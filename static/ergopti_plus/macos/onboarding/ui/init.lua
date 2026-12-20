@@ -219,21 +219,9 @@ end
 --- @return table index From onboarding_answers.load.
 local catalogue = Answers.catalogue_loader(read_shared, CATALOGUE_DRIVER)
 
---- The complete string table of a locale, straight from its locale file: the
---- page resolves every label the catalogue names, so no hand-kept subset can
---- drop one.
---- @param code string Locale code.
---- @return table|nil strings
-local function locale_strings(code)
-	local text, detail = read_shared("core/i18n/data/locales/" .. tostring(code) .. ".json")
-	local strings = text and Json.decode(text) or nil
-	if type(strings) ~= "table" then
-		Logger.error(LOG, "Onboarding locale '%s' is unavailable (%s).", tostring(code),
-			tostring(text and "invalid JSON" or detail))
-		return nil
-	end
-	return require("core.i18n.engine.product_names").fill_catalogue(strings)
-end
+--- The complete string table of a locale, filled, or nil (logged): the page
+--- resolves every label the catalogue names, so no hand-kept subset can drop one.
+local locale_strings = require("onboarding.engine.locale_strings").reader(read_shared, LOG)
 
 --- The language the wizard speaks: the one chosen on its first step, else the
 --- running script's.

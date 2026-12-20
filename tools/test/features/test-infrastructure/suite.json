@@ -646,7 +646,7 @@
 			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact.cjs"],
-			"repro": "node tools/test/test-change-impact.cjs"
+			"repro": "npm run test:change-impact"
 		},
 		{
 			"id": "js-0563",
@@ -662,7 +662,7 @@
 			"name": "A lane's Unit stage runs only the tests of the features a change touches, every row for anything else",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-unit-scope.cjs"],
-			"repro": "node tools/test/test-unit-scope.cjs"
+			"repro": "npm run test:unit-scope"
 		},
 		{
 			"id": "js-0565",
@@ -670,7 +670,7 @@
 			"name": "The Common verdict accepts a skipped site chain only when the persisted plan skipped it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-site-verdict.cjs"],
-			"repro": "node tools/test/test-common-site-verdict.cjs"
+			"repro": "npm run test:common-site-verdict"
 		}
 	]
 }

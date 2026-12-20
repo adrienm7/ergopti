@@ -407,7 +407,8 @@ function setStepLog(lines) {
 	const logArea = document.getElementById('log-area');
 	logArea.textContent = '';
 	for (const [state, text] of lines) {
-		const row = document.createElement('div');
+		// Phrasing content: the log area is a <pre>, which holds no <div>.
+		const row = document.createElement('span');
 		row.className = 'step-line step-' + state;
 		if (state === 'running') row.setAttribute('aria-current', 'step');
 		row.textContent = text;

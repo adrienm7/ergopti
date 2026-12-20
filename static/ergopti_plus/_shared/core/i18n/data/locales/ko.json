@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "데드 키 {key}: 그다음 각 키가 내는 문자",
 	"keyviz.dead_panel_close": "배열로 돌아가기",
 	"keyviz.layer_shown": "{layer} 레이어를 표시합니다.",
-	"keyviz.legend_toggle": "이 키보드를 읽는 방법",
-	"updater.ready_to_install_body": "업데이트가 준비되었습니다. 설치하려면 {@app}가 다시 시작됩니다.",
-	"updater.install_on_quit": "{@app} 종료 시 설치"
+	"keyviz.legend_toggle": "이 키보드를 읽는 방법"
 }

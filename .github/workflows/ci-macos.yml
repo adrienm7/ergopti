@@ -2435,7 +2435,7 @@ jobs:
       # prerelease-fast.yml runs too; this job adds the stage admission, the
       # native qualification receipts and the qualified managed Ollama inputs
       # above, and the launch plan below.
-      - name: Build, sign and upload the macOS application
+      - name: Build, sign and upload the application
         if: ${{ steps.stage-admission.outcome == 'success' }}
         uses: ./.github/actions/build-macos
         with:

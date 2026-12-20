@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "死键 {key}：之后每个键输出的字符",
 	"keyviz.dead_panel_close": "返回布局",
 	"keyviz.layer_shown": "正在显示 {layer} 层。",
-	"keyviz.legend_toggle": "如何阅读此键盘",
-	"updater.ready_to_install_body": "更新已就绪。{@app} 将重新启动以完成安装。",
-	"updater.install_on_quit": "在 {@app} 退出时安装"
+	"keyviz.legend_toggle": "如何阅读此键盘"
 }

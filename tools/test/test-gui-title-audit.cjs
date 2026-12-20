@@ -14,6 +14,9 @@ const { spawnSync } = require('node:child_process');
 const titles = require('../codegen/codegen-window-titles.cjs');
 const audit = path.resolve(__dirname, '../lint/audit-gui-titles.cjs');
 const { isBranded, productNames } = require('../lint/audit-gui-titles.cjs');
+const products = require('../lib/products.cjs');
+const { fillCatalogue } = products;
+const repoPaths = require('../lib/repo-paths.cjs');
 const PRODUCT_NAMES = productNames();
 const repository = path.resolve(__dirname, '../..');
 const sharedManifest = JSON.parse(fs.readFileSync(path.join(repository, titles.SOURCE), 'utf8'));
@@ -50,16 +53,19 @@ function captionKeys(manifest, strings) {
  */
 function brandedCaptions(manifest, locales) {
 	const found = [];
-	for (const [locale, strings] of Object.entries(locales))
+	for (const [locale, raw] of Object.entries(locales)) {
+		// A caption names the product through {@app}: judge it as the driver shows it.
+		const strings = fillCatalogue(raw);
 		for (const key of captionKeys(manifest, strings))
 			if (typeof strings[key] === 'string' && isBranded(strings[key], PRODUCT_NAMES))
 				found.push(`${locale}: ${key}`);
+	}
 	return found;
 }
 const shippedLocales = Object.fromEntries(
 	localeNames.map((locale) => [
 		locale,
-		JSON.parse(fs.readFileSync(path.join(localeDirectory, locale), 'utf8'))
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(localeDirectory, locale), 'utf8')))
 	])
 );
 assert.deepEqual(
@@ -108,7 +114,9 @@ for (const [key, value] of [
 	['menu.llm.api_dialog_title', 'Ergoptia — API endpoint'],
 	['dialog.unused_keys.title', 'Ergoptia — Réglages inutilisés'],
 	['menu.paths.window_title', 'Ergopti — Paths'],
-	['layout_editor.title', 'Ergopti Lab — Comparer']
+	['layout_editor.title', 'Ergopti Lab — Comparer'],
+	// The catalogues name the product through a placeholder since 4a927c93b7.
+	['menu.paths.window_title', '{@app} — Paths']
 ]) {
 	const mutant = { 'fr.json': { ...shippedLocales['fr.json'], [key]: value } };
 	assert.deepEqual(brandedCaptions(sharedManifest, mutant), [`fr.json: ${key}`]);
@@ -1280,6 +1288,12 @@ const cases = [
 ];
 try {
 	put('tools/lint/audit-gui-titles.cjs', fs.readFileSync(audit));
+	// The audit fills the catalogues' {@app} product names through the manifest
+	// resolver, which finds its repository by the paths manifest above it.
+	for (const resolver of [repoPaths.MANIFEST_REL, products.MANIFEST_REL])
+		put(resolver, fs.readFileSync(path.join(repository, resolver)));
+	for (const lib of ['repo-paths.cjs', 'products.cjs'])
+		put(repoPaths.rel('tools.lib', lib), fs.readFileSync(repoPaths.abs('tools.lib', lib)));
 	put(
 		'static/ergopti_plus/_shared/ui/apps.manifest.json',
 		JSON.stringify({ window_title: { prefix: 'Ergoptia', separator: ' — ', product_names: [] } })
@@ -1296,7 +1310,8 @@ try {
 		'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json',
 		JSON.stringify({
 			'common.error_title': 'Erreur',
-			'editor.personal_info.window_title': 'Ergoptia — Informations personnelles'
+			// Branded through its placeholder: the audit judges the filled text.
+			'editor.personal_info.window_title': '{@app} — Informations personnelles'
 		})
 	);
 	for (const [platform, source, expected, label, override] of cases) {

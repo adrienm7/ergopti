@@ -2014,6 +2014,25 @@ const BUILD_TESTS = [
 const BUILD_RECEIVERS = new Set(['Smoke test built Ergoptia.app (crash-on-launch guard)']);
 const LOT_COLD_RECEIVER = 'Receive actual isolated cold native MLX bootstrap on macOS 26';
 /**
+ * Follows the local composite actions a job runs, as GitHub does: the build of
+ * Build lives in the shared build-macos action (219235410f), so a test moved
+ * into that action is still a test Build runs.
+ * @param {object[]} steps Parsed steps of one workflow job.
+ * @returns {object[]} The steps with each local action call followed by its steps.
+ */
+function withCompositeSteps(steps) {
+	return steps.flatMap((step) => {
+		if (!/^\.\/\.github\//.test(step.uses ?? '')) return [step];
+		const action = YAML.parse(
+			fs.readFileSync(path.resolve(__dirname, '../..', step.uses, 'action.yml'), 'utf8')
+		);
+		assert.equal(action.runs?.using, 'composite', step.uses + ' must be a composite action');
+		assert.ok(action.runs.steps.length > 0, step.uses + ' must run steps');
+		return [step, ...action.runs.steps];
+	});
+}
+
+/**
  * Lists every Build step that runs a test instead of building, packaging or signing.
  * @param {object} workflow Parsed ci-macos.yml.
  * @returns {string[]}
@@ -2044,6 +2063,11 @@ check('Build only builds, packages and signs; the launcher cell owns the build-h
 		'utf8'
 	);
 	const workflow = YAML.parse(text);
+	workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
+	assert.ok(
+		workflow.jobs['package-macos'].steps.some((step) => BUILD_RECEIVERS.has(step.name)),
+		'Build keeps its crash-on-launch smoke test'
+	);
 	assert.deepEqual(buildTestProblems(workflow), []);
 	const launcher = workflow.jobs['e2e-hs'].steps.filter((step) =>
 		(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'launcher-native'")

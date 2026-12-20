@@ -53,6 +53,9 @@ const PKG = path.join(ROOT, 'package.json');
 const NOT_SUITE_ENTRIES = new Set([
 	'tools/test/run-js-suite.cjs', // the suite itself
 	'tools/test/verify-change.cjs', // derives which gates a change needs
+	// The pre-push hook's verdict store (npm run verdict), a tool rather than a
+	// check; the suite runs its own test, test-push-verdict.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'push-verdict.cjs'),
 	// The Windows layout-matrix shard's summary table: the CI step runs it after
 	// the AHK matrix, it reports results and checks nothing on its own.
 	path.posix.join(repoPaths.rel('tools.test'), 'layout-matrix-summary.cjs'),

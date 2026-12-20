@@ -19,6 +19,7 @@ local Logger = require("core.logger.engine.shim")
 local Codec  = require("core.text.engine.toml_codec")
 local Paths  = require("core.fs.engine.paths")
 local Model  = require("metrics.engine.wpm_widget_model")
+local Ledger = require("metrics.engine.wpm.ledger")
 
 local LOG = "metrics.engine.wpm.constants"
 
@@ -40,27 +41,15 @@ function M.load()
 	return _constants
 end
 
--- The dictionary's [ledger] once read (Model.colour_group).
-local _ledger = nil
-
---- The dictionary's [ledger], or nil when it cannot be read.
+--- The dictionary's [ledger], or nil when it cannot be read: read once for both
+--- Lua drivers (Model.colour_group).
 --- @return table|nil
-function M.ledger()
-	if _ledger ~= nil then return _ledger end
-	local ledger, err = Model.load_ledger(Paths.shared("dictionary/data/constants.toml"), Codec.decode,
-		require("core.fs.adapters.file_system").read)
-	if not ledger then
-		Logger.error(LOG, "The dictionary ledger is unusable (%s) — its readouts take no group colour.", tostring(err))
-		return nil
-	end
-	_ledger = ledger
-	return _ledger
-end
+M.ledger = Ledger.get
 
 --- Clears the cached canon and ledger. Tests only.
 function M._reset()
 	_constants = nil
-	_ledger = nil
+	Ledger._reset()
 end
 
 return M

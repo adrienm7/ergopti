@@ -9,6 +9,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const BRAND = /^\s*Ergopti(?:Plus|a)?\b/;
 const MANIFEST = 'static/ergopti_plus/_shared/ui/apps.manifest.json';
@@ -444,7 +445,11 @@ function main(root = ROOT) {
 		fs
 			.readdirSync(localeDir)
 			.filter((n) => n.endsWith('.json'))
-			.map((n) => [n.slice(0, -5), JSON.parse(fs.readFileSync(path.join(localeDir, n), 'utf8'))])
+			// The drivers show each text with its {@app}... product names filled.
+			.map((n) => [
+				n.slice(0, -5),
+				fillCatalogue(JSON.parse(fs.readFileSync(path.join(localeDir, n), 'utf8')))
+			])
 	);
 	const names = productNames(root);
 	let violations = 0,

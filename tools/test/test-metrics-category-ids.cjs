@@ -199,8 +199,13 @@ function loadedPage(host) {
 	const page = loadMetricsAppsPage(host);
 	// a11y_prefs.js leads the head (the reading preferences apply before the first
 	// paint), page_locale.js sets the root language and direction, and
-	// metrics_chart_values.js follows Chart.js.
-	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 18);
+	// metrics_chart_values.js follows Chart.js; the product names
+	// (_generated/identifiers.js) load before i18n.js fills them into the copy.
+	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 19);
+	assert.ok(page.scripts.includes('../_generated/identifiers.js'));
+	assert.ok(
+		page.scripts.indexOf('../_generated/identifiers.js') < page.scripts.indexOf('../i18n.js')
+	);
 	assert.ok(page.scripts.includes('../metrics_calendar.js'));
 	assert.ok(page.scripts.indexOf('../metrics_calendar.js') < page.scripts.indexOf('helpers.js'));
 	assert.equal(

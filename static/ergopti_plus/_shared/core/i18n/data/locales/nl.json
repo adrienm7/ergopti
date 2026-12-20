@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Dode toets {key}: wat elke toets daarna geeft",
 	"keyviz.dead_panel_close": "Terug naar de indeling",
 	"keyviz.layer_shown": "Laag {layer} wordt getoond.",
-	"keyviz.legend_toggle": "Zo lees je dit toetsenbord",
-	"updater.ready_to_install_body": "De update is klaar. {@app} start opnieuw op om hem te installeren.",
-	"updater.install_on_quit": "Installeren wanneer {@app} stopt"
+	"keyviz.legend_toggle": "Zo lees je dit toetsenbord"
 }

@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Мертва клавіша {key}: що дає кожна клавіша після неї",
 	"keyviz.dead_panel_close": "Повернутися до розкладки",
 	"keyviz.layer_shown": "Показано шар {layer}.",
-	"keyviz.legend_toggle": "Як читати цю клавіатуру",
-	"updater.ready_to_install_body": "Оновлення готове. {@app} перезапуститься, щоб його встановити.",
-	"updater.install_on_quit": "Встановити під час виходу з {@app}"
+	"keyviz.legend_toggle": "Як читати цю клавіатуру"
 }

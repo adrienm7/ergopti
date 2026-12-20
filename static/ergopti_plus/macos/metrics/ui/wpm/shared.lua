@@ -54,22 +54,8 @@ function M.canon()
 	return _canon
 end
 
--- The dictionary's [ledger], read once (WPMModel.colour_group).
-local _ledger = nil
-
---- The dictionary's [ledger], or nil (logged) when it cannot be read.
---- @return table|nil
-local function ledger()
-	if _ledger then return _ledger end
-	local read, err = WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode,
-		require("core.fs.adapters.file_system").read)
-	if not read then
-		Logger.error(LOG, "The dictionary ledger is unusable (%s).", tostring(err))
-		return nil
-	end
-	_ledger = read
-	return _ledger
-end
+-- The dictionary's [ledger], read once for both Lua drivers (WPMModel.colour_group).
+local ledger = require("metrics.engine.wpm.ledger").get
 
 --- A hotstring group's colour: its TOML _meta.color plus any user override.
 --- A dictionary source takes its category's colour (WPMModel.colour_group).

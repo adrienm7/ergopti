@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Tottaste {key}: was jede Taste danach ergibt",
 	"keyviz.dead_panel_close": "Zurück zum Layout",
 	"keyviz.layer_shown": "Ebene {layer} wird angezeigt.",
-	"keyviz.legend_toggle": "So liest du diese Tastatur",
-	"updater.ready_to_install_body": "Das Update ist bereit. {@app} startet neu, um es zu installieren.",
-	"updater.install_on_quit": "Beim Beenden von {@app} installieren"
+	"keyviz.legend_toggle": "So liest du diese Tastatur"
 }
