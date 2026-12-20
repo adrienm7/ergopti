@@ -52,6 +52,7 @@ local function harness(catalogue, vocabulary, files, overrides)
 		send_shortcut = record("send_shortcut"), type_text = record("type_text"), open = record("open"),
 		focus_app = record("focus_app"), clipboard_set = record("clipboard_set"), mouse_move = record("mouse_move"),
 		mouse_click = record("mouse_click"), run_action = record("run_action"), notify = record("notify"),
+		menu_command = record("menu_command"),
 		clipboard_get = function(done) world.calls[#world.calls + 1] = { name = "clipboard_get" }; done("clip") end,
 		after = function(ms, fn)
 			local timer = { ms = ms, fn = fn, live = true }

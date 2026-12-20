@@ -36,7 +36,18 @@ global WORKFLOW_SCREEN_OPS := Map("wait_for", true, "capture", true, "ocr", true
 
 ; The ports every driver supplies (effects.lua REQUIRED_PORTS).
 global WORKFLOW_REQUIRED_EFFECT_PORTS := ["send_shortcut", "type_text", "after", "open", "focus_app",
-	"clipboard_get", "clipboard_set", "mouse_move", "mouse_click", "run_action", "notify", "shell", "app_front"]
+	"clipboard_get", "clipboard_set", "mouse_move", "mouse_click", "run_action", "menu_command", "notify", "shell",
+	"app_front"]
+
+; The menu item reference a menu_command effect names: its row, plus its switch
+; mode or its choice value (effects.lua menu_reference, item_ref.ahk).
+WorkflowMenuReference(Effect) {
+	if Effect.Has("switch")
+		return Effect["item"] . ":" . Effect["switch"]
+	if Effect.Has("value")
+		return Effect["item"] . "=" . Effect["value"]
+	return Effect["item"]
+}
 
 ; The virtual key of Escape, as the keyboard hook reports it.
 global WORKFLOW_ESCAPE_VK := 0x1B
@@ -142,6 +153,10 @@ class WorkflowEffects {
 					Effect.Get("count", 1), this.Plain(Effect, Done))
 			case "run_action":
 				return Ports["run_action"].Call(Effect["action"], this.Plain(Effect, Done))
+			case "menu_command":
+				Plain := this.Plain(Effect, Done)
+				return Ports["menu_command"].Call(WorkflowMenuReference(Effect),
+					(Ran) => Ran ? Plain.Call(true) : Plain.Call(false, "menu_item_refused"))
 			case "notify":
 				return Ports["notify"].Call(Effect["text"], this.Plain(Effect, Done))
 			case "shell":
@@ -275,6 +290,11 @@ _WorkflowRunAction(Action, Done) {
 	Done.Call(true)
 }
 
+; The tray row, run and refused exactly as the menu_command action does.
+_WorkflowMenuCommand(Reference, Done) {
+	Done.Call(MenuItemRef_Run(Reference) ? true : false)
+}
+
 _WorkflowNotify(Text, Done) {
 	Done.Call(NotifierSend(Text, Map("level", "info")) ? true : false)
 }
@@ -356,7 +376,8 @@ _WorkflowDefaultEffectPorts() {
 	return Map("send_shortcut", _WorkflowSendShortcut, "type_text", _WorkflowTypeText, "after", _WorkflowAfter,
 		"open", _WorkflowOpen, "focus_app", _WorkflowFocusApp, "clipboard_get", _WorkflowClipboardGet,
 		"clipboard_set", _WorkflowClipboardSet, "mouse_move", _WorkflowMouseMove, "mouse_click", _WorkflowMouseClick,
-		"run_action", _WorkflowRunAction, "notify", _WorkflowNotify, "shell", _WorkflowShell,
+		"run_action", _WorkflowRunAction, "menu_command", _WorkflowMenuCommand, "notify", _WorkflowNotify,
+		"shell", _WorkflowShell,
 		"app_front", _WorkflowAppFront)
 }
 

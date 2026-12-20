@@ -75,6 +75,7 @@
 #Include command_origin.ahk
 #Include startup_commands.ahk
 #Include reload_replay.ahk
+#Include item_ref.ahk
 
 
 
@@ -178,6 +179,7 @@ MenuDispatcher_Reset() {
 		_MenuDispatchTokens    := Map()
 		_MenuDispatchCheckedFns := Map()
 		MenuReloadReplay_ClearIdentities()
+		MenuItemRef_ClearGreyed()
 		_MenuDispatchClickSequences := Map()
 		_MenuDispatchBypassedClicks := Map()
 		; Nothing is tracked any more, so the ownership set must go with it —

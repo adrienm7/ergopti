@@ -656,6 +656,7 @@ Test("menu reload replay: a startup Reload intent joins the reload in flight too
 #Include test_reload_replay_identity.ahk
 
 #Include test_reload_replay_hold_owner.ahk
+#Include test_item_ref.ahk
 
 
 ; Both the exiting producer and the successor must preserve a foreign stage.

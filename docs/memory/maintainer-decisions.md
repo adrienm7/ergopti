@@ -4468,3 +4468,13 @@ The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: t
 French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
 refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
 maintainer's choice. Action: write every release title, notes line and body in English.
+
+## Several actions on one binding are a workflow (2026-12-20)
+
+The maintainer decided that a binding (shortcut slot, gesture, tap-hold key) runs one action: several actions in a row
+are a user workflow, built in « Workflows personnalisés… » and bound with `run_workflow`, never a sequence stored on
+the binding. A tray row is one action (`menu_command`, a `menu_item` reference `<menu_key>/<row>` with `:on|off|toggle`
+or `=<value>`) and one workflow step (`menu_command`, fields `item`, `switch`, `value`). Both run the row through the
+tray's own handler (the published row on macOS and Linux, the reload-replay identity on Windows), never a copy of its
+logic. Action: never add an action list to a binding; extend the workflow steps instead, and name a tray row by its
+manifest reference, never by its label or its position.

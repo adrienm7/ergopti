@@ -1396,6 +1396,92 @@
 			"expected": {
 				"op": "done"
 			}
+		},
+		{
+			"id": "menu_command_effects",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "local",
+				"steps": [
+					{
+						"kind": "menu_command",
+						"item": "hotstrings_menu/hotstrings_toggle",
+						"switch": "off"
+					},
+					{
+						"kind": "menu_command",
+						"item": "configuration_menu/reading_spacing",
+						"value": "wide"
+					},
+					{
+						"kind": "menu_command",
+						"item": "debug_menu/open_logs"
+					}
+				]
+			},
+			"effects": [
+				{
+					"op": "menu_command",
+					"path": "1",
+					"item": "hotstrings_menu/hotstrings_toggle",
+					"switch": "off",
+					"deadline_ms": 1000
+				},
+				{
+					"op": "menu_command",
+					"path": "2",
+					"item": "configuration_menu/reading_spacing",
+					"value": "wide",
+					"deadline_ms": 1000
+				},
+				{
+					"op": "menu_command",
+					"path": "3",
+					"item": "debug_menu/open_logs",
+					"deadline_ms": 1000
+				}
+			],
+			"expected": {
+				"op": "done"
+			}
+		},
+		{
+			"id": "menu_command_refusal_stops_the_run",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "local",
+				"steps": [
+					{
+						"kind": "menu_command",
+						"item": "debug_menu/open_logs"
+					},
+					{
+						"kind": "type_text",
+						"text": "never"
+					}
+				]
+			},
+			"results": [
+				{
+					"ok": false,
+					"reason": "menu_item_refused"
+				}
+			],
+			"effects": [
+				{
+					"op": "menu_command",
+					"path": "1",
+					"item": "debug_menu/open_logs"
+				}
+			],
+			"expected": {
+				"op": "failed",
+				"reason": "menu_item_refused",
+				"path": "1",
+				"kind": "menu_command"
+			}
 		}
 	]
 }

@@ -22,6 +22,10 @@
  * never by its name (NVDA, 2026-12-13): it names the row only once the arrows
  * or the search moved the highlight, and keeps the attribute, empty, so the
  * keyboard walk still sees it drive its list boxes.
+ *
+ * The Workflows and Tray menu sections are preset rows: each confirms its own
+ * action with its value, a greyed tray row keeps its reason, and « New
+ * workflow… » asks the host for the workflow editor.
  * ==============================================================================
  */
 
@@ -348,6 +352,62 @@ byId.search.dispatch('input');
 check(
 	highlighted() && highlighted().dataset.id === 'escape' && pointed() === highlighted().id,
 	'a search makes the field name the first row it found'
+);
+
+// The Workflows and Tray menu sections: a preset row confirms its own action
+// with its value, a greyed tray row stays listed with its reason and is never
+// picked, and « New workflow… » asks the host to open the workflow editor.
+context = loadPage();
+posted.length = 0;
+vm.runInContext(
+	`init({ title: 'T', cancelLabel: 'Cancel', current: 'none', noneLabel: 'Nothing', items: [
+		{ type: 'action', id: 'run_workflow', label: 'Run a workflow [configurable]', parameter: 'workflow' },
+		{ type: 'heading', level: 1, text: 'Workflows' },
+		{ type: 'preset', action: 'run_workflow', value: 'wf_1', label: 'Mine' },
+		{ type: 'new_workflow', label: 'New workflow…' },
+		{ type: 'heading', level: 1, text: 'Tray menu' },
+		{ type: 'heading', level: 2, text: 'Debug' },
+		{ type: 'preset', action: 'menu_command', value: 'debug_menu/open_logs', label: 'Open logs' },
+		{ type: 'preset', action: 'menu_command', value: 'debug_menu/field_report', label: 'Field report',
+			disabled: true, hint: 'Logging is off.' },
+		{ type: 'preset', action: 'menu_command', value: 'debug_menu/detailed_log:on', label: 'Detailed log: Turn on' },
+		{ type: 'preset', action: 'menu_command', value: 'debug_menu/detailed_log:off', label: 'Detailed log: Turn off' }
+	] })`,
+	context
+);
+const sectionRows = listRows();
+const byLabel = (label) => sectionRows.find((row) => row.text().startsWith(label));
+check(
+	sectionRows.length === 8,
+	`the none row, the action and six section rows, rendered ${sectionRows.length}`
+);
+clickRow(byLabel('Mine'));
+check(
+	posted.length === 1 &&
+		posted[0].action === 'confirm' &&
+		posted[0].id === 'run_workflow' &&
+		posted[0].parameter === 'wf_1',
+	`a workflow row binds run_workflow with its id, got ${JSON.stringify(posted[0])}`
+);
+clickRow(byLabel('Detailed log: Turn off'));
+check(
+	posted.length === 2 &&
+		posted[1].id === 'menu_command' &&
+		posted[1].parameter === 'debug_menu/detailed_log:off',
+	`a switch mode binds menu_command with its reference, got ${JSON.stringify(posted[1])}`
+);
+const greyedRow = byLabel('Field report');
+check(
+	greyedRow && greyedRow.classList.contains('disabled'),
+	'a greyed tray row stays listed, greyed'
+);
+check(greyedRow && greyedRow.text().includes('Logging is off.'), 'with the reason its tray shows');
+clickRow(greyedRow);
+check(posted.length === 2, 'a greyed tray row is never picked');
+clickRow(byLabel('New workflow…'));
+check(
+	posted.length === 3 && posted[2].action === 'new_workflow',
+	'« New workflow… » asks the host for the workflow editor'
 );
 
 if (errors.length > 0) {

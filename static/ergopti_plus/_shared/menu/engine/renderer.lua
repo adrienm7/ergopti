@@ -44,6 +44,10 @@
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local Separators = require("menu.engine.separators")
+local MenuItemRef = require("menu.engine.item_ref")
+
+-- Built row -> the menu item reference naming it, shared by every instance.
+local _row_refs = require("menu.engine.row_refs")
 
 --- Captures plain source records and callback maps before a reasoned group calls native owners.
 local function reasoned_group_snapshot(value, seen)
@@ -356,6 +360,37 @@ function M.new(deps)
 	-- Parsed manifest for the session — invalidated by R.invalidate_cache().
 	local _cache = nil
 
+	--- Tags a built row or provider row with the reference that names it.
+	--- @param row table|nil The row.
+	--- @param menu_key string Owning menu declaration.
+	--- @param name string|nil Row id, or the config path of a feature row.
+	--- @param value any|nil The value of one choice of a choice row.
+	--- @return table|nil row The same row.
+	local function tag_row(row, menu_key, name, value)
+		if type(row) == "table" and type(name) == "string" and name ~= "" then
+			_row_refs[row] = menu_key .. "/" .. name .. (value ~= nil and "=" .. tostring(value) or "")
+		end
+		return row
+	end
+
+	--- The menu item reference of a row this renderer built, or nil.
+	--- @param row table A built row or provider row.
+	--- @return string|nil key « menu_key/row » or « menu_key/row=value ».
+	function R.row_ref(row)
+		return type(row) == "table" and _row_refs[row] or nil
+	end
+
+	--- Gives a row a driver rebuilt from a provider row the same reference.
+	--- @param target table Row the driver built.
+	--- @param source table Provider row it was built from.
+	--- @return table target
+	function R.carry_row_ref(target, source)
+		if type(target) == "table" and type(source) == "table" and _row_refs[source] ~= nil then
+			_row_refs[target] = _row_refs[source]
+		end
+		return target
+	end
+
 
 
 
@@ -406,6 +441,25 @@ function M.new(deps)
 			return {}
 		end
 		return arr
+	end
+
+
+
+
+	--- Checks a menu item reference against the manifest this renderer reads.
+	--- @param text any The reference (menu/engine/item_ref.lua).
+	--- @return table|nil resolved
+	--- @return string|nil code A closed MenuItemRef.ERRORS code, or "manifest" when unreadable.
+	function R.resolve_menu_ref(text)
+		local root = get_manifest_root()
+		if type(root) ~= "table" then return nil, "manifest" end
+		return MenuItemRef.resolve(root, platform, text)
+	end
+
+	--- Every row a menu item reference may name, in manifest order.
+	--- @return table entries See MenuItemRef.bindable_rows.
+	function R.bindable_menu_rows()
+		return MenuItemRef.bindable_rows(get_manifest_root())
 	end
 
 
@@ -693,6 +747,7 @@ function M.new(deps)
 				-- joins the reload in flight (menu/engine/click_intent.lua).
 				if row.joins_reload == true then entry.joins_reload = true end
 				if row.bypasses_reload == true then entry.bypasses_reload = true end
+				if _row_refs[row] ~= nil then _row_refs[entry] = _row_refs[row] end
 				if type(row.items) == "table" then
 					entry.menu = render_rows(row.items, list_id, depth + 1)
 				elseif type(row.submenu) == "table" then
@@ -784,6 +839,7 @@ function M.new(deps)
 				else
 					row = { label = title, action = action, checked = checked, disabled = disabled, image = image,
 						joins_reload = joins_reload, bypasses_reload = bypasses_reload, radio = radio, tooltip = tooltip }
+					if _row_refs[child] ~= nil then _row_refs[row] = _row_refs[child] end
 					if subtree ~= nil then
 						row.items = convert(subtree, depth + 1)
 						if row.items == nil then return nil end
@@ -1004,12 +1060,12 @@ function M.new(deps)
 			if current == value then
 				current_label = choice.current_i18n and i18n.get(choice.current_i18n) or label
 			end
-			sub[#sub + 1] = {
+			sub[#sub + 1] = tag_row({
 				label   = label,
 				checked = current == value,
 				radio   = true,
 				action  = function() return fn(value) end,
-			}
+			}, manifest_key, row_id, value)
 		end
 		-- An open catalogue closes its presets with a free-entry row whose command
 		-- prompts natively; it carries the tick when the stored value is no preset.
@@ -1054,9 +1110,10 @@ function M.new(deps)
 		-- and names its reason: no driver repeats that policy. Without a reason
 		-- it stays navigable, as before.
 		if disabled and type(item.disabled_reason_key) == "string" then
-			return { label = title, disabled = true, disabled_reason_key = item.disabled_reason_key }
+			return tag_row({ label = title, disabled = true, disabled_reason_key = item.disabled_reason_key },
+				manifest_key, row_id)
 		end
-		return { label = title, items = sub, disabled = disabled or nil }
+		return tag_row({ label = title, items = sub, disabled = disabled or nil }, manifest_key, row_id)
 	end
 
 	--- Supplies one declared choice as provider data, without a private row policy.
@@ -1106,7 +1163,20 @@ function M.new(deps)
 	--- @param commands table Native command owners.
 	--- @param getters table Native state readers.
 	--- @return table|nil row
+	local command_item_untagged
+
+	--- Builds the shared native shape for a declared command or checkbox, tagged
+	--- with the reference that names it.
+	--- @param item table Canonical declaration.
+	--- @param manifest_key string Owning menu declaration.
+	--- @param commands table Native command owners.
+	--- @param getters table Native state readers.
+	--- @return table|nil row
 	local function command_item(item, manifest_key, commands, getters)
+		return tag_row(command_item_untagged(item, manifest_key, commands, getters), manifest_key, item.id)
+	end
+
+	command_item_untagged = function(item, manifest_key, commands, getters)
 		local prefix = command_literal_prefix(item)
 		if prefix == nil then
 			Logger.error(LOG, "Invalid literal command prefix — row refused.")
@@ -1215,14 +1285,14 @@ function M.new(deps)
 			local built = command_item(item, manifest_key, commands, getters)
 			if not built then return nil end
 			local action = built.fn
-			return {
+			return tag_row({
 				label = built.title, disabled = built.disabled,
 				tooltip = built.disabled and built.tooltip or nil,
 				action = type(action) == "function" and function(...)
 					if R.resolve_disabled_when(manifest_key, row_id, getters) then return false end
 					return action(...)
 				end or nil,
-			}
+			}, manifest_key, row_id)
 		end
 		Logger.error(LOG, "Missing declared command '%s.%s' — provider row refused.", manifest_key, row_id)
 		return nil
@@ -1671,14 +1741,14 @@ function M.new(deps)
 			local built = command_item(item, manifest_key, commands, getters)
 			if not built then return nil end
 			local action = built.fn
-			return {
+			return tag_row({
 				label = built.title, checked = built.checked, disabled = built.disabled,
 				tooltip = built.disabled and built.tooltip or nil,
 				action = type(action) == "function" and function(...)
 					if R.resolve_disabled_when(manifest_key, row_id, getters) then return false end
 					return action(...)
 				end or nil,
-			}
+			}, manifest_key, row_id)
 		end
 		Logger.error(LOG, "Missing declared checkbox '%s.%s' — provider row refused.", manifest_key, row_id)
 		return nil
@@ -1759,7 +1829,8 @@ function M.new(deps)
 				-- wants it seen: a disabled stand-in with the short form of its
 				-- reason, the full one staying in the health check.
 				if item.unavailable == "grey" then
-					local stand_in = greyed_stand_in(manifest_key, item)
+					local stand_in = tag_row(greyed_stand_in(manifest_key, item), manifest_key,
+						(item.type == "feature" and item.path) or item.id)
 					if stand_in then
 						if rawget(item, "label_prefix") ~= nil then stand_in.title = prefix .. stand_in.title end
 						flush_sep()
@@ -1816,13 +1887,13 @@ function M.new(deps)
 						fn = nil
 					end
 					flush_sep()
-					table.insert(result, {
+					table.insert(result, tag_row({
 						title    = title,
 						fn       = fn,
 						checked  = R.resolve_checked_when(manifest_key, toggle_id, getters),
 						disabled = disabled or nil,
 						tooltip  = disabled and reason or nil,
-					})
+					}, manifest_key, item.id))
 					item_count = item_count + 1
 				end
 
@@ -1845,7 +1916,7 @@ function M.new(deps)
 						local rendered = render_rows({ row }, path, 1)
 						if rendered[1] then
 							flush_sep()
-							table.insert(result, rendered[1])
+							table.insert(result, tag_row(rendered[1], manifest_key, path))
 							item_count = item_count + 1
 						end
 					end

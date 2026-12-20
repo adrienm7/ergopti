@@ -172,6 +172,13 @@ GestureValidateActionParameter(ActionName, Value, &ErrorText := "") {
 				ErrorText := t("dialog.gestures.param_err_path")
 				return false
 		}
+		; Checked against the shipped menu manifest: a row it does not hold is stale.
+		if (Spec == "menu_item") {
+				if MenuItemRef_IsValid(Value)
+						return true
+				ErrorText := t("dialog.gestures.param_err_menu_item")
+				return false
+		}
 		; The id only: whether the workflow still exists is checked when it runs.
 		if (Spec == "workflow") {
 				if WorkflowParameterIsValid(Value)
@@ -262,6 +269,8 @@ GestureActionParameterPrompt(ActionName) {
 						return t("dialog.gestures.param_path")
 				case "workflow":
 						return t("dialog.gestures.param_workflow")
+				case "menu_item":
+						return t("dialog.gestures.param_menu_item")
 				case "search_url":
 						return t("dialog.gestures.param_search_url")
 				case "url":
@@ -355,6 +364,8 @@ GesturePromptActionParameter(BindingId, ActionName) {
 				return _GesturePickPath(BindingId, ActionName, Title, Prompt, Existing)
 		if (Spec == "workflow")
 				return _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing)
+		if (Spec == "menu_item")
+				return _GesturePickMenuItem(BindingId, ActionName, Title, Prompt, Existing)
 		loop {
 				; The wrap-pair, shortcut and prompt-choice prompts list a catalogue under their text.
 				Listed := (Spec = "wrap_pair" || Spec = "shortcut" || Spec = "llm_prompt")
@@ -430,6 +441,37 @@ _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing) {
 		if (Picked == "")
 				return false
 		return Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)
+}
+
+; Asks for a menu_command parameter: a row of the live tray, by its path, then
+; for a check, toggle or feature row whether to turn it on, off or toggle it.
+; @returns {Map|false} The parameter candidate, false when cancelled.
+_GesturePickMenuItem(BindingId, ActionName, Title, Prompt, Existing) {
+		Choices := MenuItemRef_TrayChoices()
+		Prior := (Existing is String) ? RegExReplace(Existing, ":(on|off|toggle)$") : ""
+		Picked := _GestureVisionPickBackend(Title, Prompt, Choices, Prior)
+		if (Picked == "")
+				return false
+		Value := Picked
+		for Choice in Choices {
+				if (Choice["value"] != Picked || !MENU_ITEM_REF_SWITCHES.Has(Choice["type"]))
+						continue
+				Modes := []
+				for Mode in ["on", "off", "toggle"]
+						Modes.Push(Map("value", Mode, "label", t("menu_command.mode." . Mode)))
+				PriorMode := RegExMatch((Existing is String) ? Existing : "", ":(on|off|toggle)$", &Match) ? Match[1] : "toggle"
+				Mode := _GestureVisionPickBackend(Title,
+						StrReplace(t("dialog.gestures.param_menu_mode"), "{1}", Choice["label"]), Modes, PriorMode)
+				if (Mode == "")
+						return false
+				Value := Picked . ":" . Mode
+		}
+		ErrorText := ""
+		if !GestureValidateActionParameter(ActionName, Value, &ErrorText) {
+				Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")
+				return false
+		}
+		return Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Value)
 }
 
 ; The steps of the native open_path prompt, replaced by recorders in the unit suite.

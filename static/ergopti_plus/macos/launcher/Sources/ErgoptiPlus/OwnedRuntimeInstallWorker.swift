@@ -55,7 +55,7 @@ enum OwnedRuntimeInstallTrail {
 	/// The calling thread's latest refusal, kept in every process: the launcher's own publisher identity names
 	/// the tree check that refused it (field report 2026-12-20: a refused folder above the app read
 	/// `launcher_unsigned`). Per thread, so a concurrent check never lends its cause.
-	private static let lastRefusalKey = "fr.ergopti.owned-runtime.last-refusal"
+	private static let lastRefusalKey = Identifiers.BundleIds.launcher + ".owned-runtime.last-refusal"
 	static func clearLastRefusal() { Thread.current.threadDictionary.removeObject(forKey: lastRefusalKey) }
 	/// - Parameter error: The error the refused check threw.
 	/// - Returns: `<case>[-<check>]` of the latest traced refusal on this thread, or the error itself when the

@@ -18,6 +18,8 @@
 local helpers = require("tests.helpers")
 
 local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
+-- The launcher sources the shell must agree with, under the driver root.
+local LAUNCHER_SOURCES = "/launcher/Sources/ErgoptiPlus/"
 
 --- Builds an installer over a fake Mac.
 --- @param answer function fn() -> code, stdout of the launcher role.
@@ -244,7 +246,7 @@ helpers.describe("owned runtime first install", function()
 		helpers.assert_eq(other.reason, "install_failed")
 		-- The step the shell names is the launcher's own constant.
 		local source = assert(require("tests.support.source_file").read(helpers.driver_root()
-			.. "/launcher/Sources/ErgoptiPlus/UninstallWorker.swift"))
+			.. LAUNCHER_SOURCES .. "UninstallWorker.swift"))
 		helpers.assert_true(source:find('static let busyStep = "' .. Install.BUSY_STEP .. '"', 1, true) ~= nil,
 			"BUSY_STEP must match OwnedRuntimeUninstall.busyStep")
 	end)
@@ -382,7 +384,7 @@ helpers.describe("owned runtime install launcher refusals", function()
 	helpers.it("maps every refusal token the launcher can write", function()
 		local Install = require("keyboard.adapters.runtime.install")
 		local source = assert(require("tests.support.source_file").read(helpers.driver_root()
-			.. "launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift"))
+			.. LAUNCHER_SOURCES .. "OwnedRuntimePublisherIdentity.swift"))
 		local seen = 0
 		for token in source:gmatch('return "(launcher_[%l_]+)') do
 			seen = seen + 1

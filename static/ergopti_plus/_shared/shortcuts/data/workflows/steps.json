@@ -1,5 +1,5 @@
 {
-	"$description": "The user workflow model: the file layout, every step kind with its closed field set, the conditions of an « if » and the bounds a workflow file must keep. One source for the canonical JS check of the editor (_shared/ui/workflow_model.js), the shared Lua validator and interpreter (_shared/shortcuts/engine/workflows/, macOS and Linux) and the AutoHotkey port (Windows). Vectors: _shared/tests/corpus/workflows/. A step's run deadline is the timing registry key its `timeout` names, in [workflows] of _shared/core/timing/data/constants.toml. A `service` step needs the per-OS screen services (capture, OCR, template matching) and stops with a named notice while they are absent. A `shell` step of an imported workflow runs only once its commands' digest is approved in the editor (README.md).",
+	"$description": "The user workflow model: the file layout, every step kind with its closed field set, the conditions of an « if » and the bounds a workflow file must keep. One source for the canonical JS check of the editor (_shared/ui/workflow_model.js), the shared Lua validator and interpreter (_shared/shortcuts/engine/workflows/, macOS and Linux) and the AutoHotkey port (Windows). Vectors: _shared/tests/corpus/workflows/. A step's run deadline is the timing registry key its `timeout` names, in [workflows] of _shared/core/timing/data/constants.toml. A `service` step needs the per-OS screen services (capture, OCR, template matching) and stops with a named notice while they are absent. A `menu_command` step names a tray row by its `item` (« <menu_key>/<row> » of menu_manifest.json, the grammar of _shared/menu/engine/item_ref.lua), with `switch` for a check, toggle or feature row or `value` for a choice, never both; the row is resolved and run by the driver, as the menu_command action does. A `shell` step of an imported workflow runs only once its commands' digest is approved in the editor (README.md).",
 	"schema_version": 1,
 	"limits": {
 		"file_bytes": 16777216,
@@ -20,30 +20,51 @@
 	"identifier_pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
 	"workflow_id_pattern": "^[A-Za-z0-9_-]{1,64}$",
 	"png_base64_prefix": "iVBORw0KGgo",
-	"placeholder": { "open": "{{", "close": "}}" },
+	"placeholder": {
+		"open": "{{",
+		"close": "}}"
+	},
 	"origins": ["local", "import"],
 	"workflow_keys": ["id", "name", "origin", "steps", "images"],
 	"common_step_keys": ["kind", "note"],
 	"kinds": {
 		"send_keys": {
-			"fields": { "combo": { "type": "shortcut", "required": true } },
+			"fields": {
+				"combo": {
+					"type": "shortcut",
+					"required": true
+				}
+			},
 			"timeout": "step_timeout_ms"
 		},
 		"type_text": {
 			"fields": {
-				"text": { "type": "text", "required": true, "placeholders": true, "multiline": true }
+				"text": {
+					"type": "text",
+					"required": true,
+					"placeholders": true,
+					"multiline": true
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"wait": {
 			"fields": {
-				"duration_ms": { "type": "integer", "required": true, "min": 0, "max_limit": "wait_max_ms" }
+				"duration_ms": {
+					"type": "integer",
+					"required": true,
+					"min": 0,
+					"max_limit": "wait_max_ms"
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"wait_for": {
 			"fields": {
-				"target": { "type": "target", "required": true },
+				"target": {
+					"type": "target",
+					"required": true
+				},
 				"timeout_ms": {
 					"type": "integer",
 					"required": true,
@@ -56,88 +77,198 @@
 		},
 		"open": {
 			"fields": {
-				"target_kind": { "type": "enum", "required": true, "values": ["app", "url", "file"] },
-				"value": { "type": "text", "required": true, "placeholders": true }
+				"target_kind": {
+					"type": "enum",
+					"required": true,
+					"values": ["app", "url", "file"]
+				},
+				"value": {
+					"type": "text",
+					"required": true,
+					"placeholders": true
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"focus_app": {
-			"fields": { "app": { "type": "text", "required": true, "placeholders": true } },
+			"fields": {
+				"app": {
+					"type": "text",
+					"required": true,
+					"placeholders": true
+				}
+			},
 			"timeout": "step_timeout_ms"
 		},
 		"capture": {
 			"fields": {
-				"mode": { "type": "enum", "required": true, "values": ["full", "window", "region"] },
-				"into": { "type": "variable", "required": false }
+				"mode": {
+					"type": "enum",
+					"required": true,
+					"values": ["full", "window", "region"]
+				},
+				"into": {
+					"type": "variable",
+					"required": false
+				}
 			},
 			"service": true,
 			"timeout": "screen_step_timeout_ms"
 		},
 		"ocr": {
 			"fields": {
-				"mode": { "type": "enum", "required": true, "values": ["full", "window", "region"] },
-				"into": { "type": "variable", "required": true }
+				"mode": {
+					"type": "enum",
+					"required": true,
+					"values": ["full", "window", "region"]
+				},
+				"into": {
+					"type": "variable",
+					"required": true
+				}
 			},
 			"service": true,
 			"timeout": "screen_step_timeout_ms"
 		},
 		"clipboard_get": {
-			"fields": { "into": { "type": "variable", "required": true } },
+			"fields": {
+				"into": {
+					"type": "variable",
+					"required": true
+				}
+			},
 			"timeout": "step_timeout_ms"
 		},
 		"clipboard_set": {
 			"fields": {
-				"text": { "type": "text", "required": true, "placeholders": true, "multiline": true }
+				"text": {
+					"type": "text",
+					"required": true,
+					"placeholders": true,
+					"multiline": true
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"click_target": {
 			"fields": {
-				"target": { "type": "target", "required": true },
-				"button": { "type": "enum", "required": false, "values": ["left", "right", "middle"] }
+				"target": {
+					"type": "target",
+					"required": true
+				},
+				"button": {
+					"type": "enum",
+					"required": false,
+					"values": ["left", "right", "middle"]
+				}
 			},
 			"service": true,
 			"timeout": "screen_step_timeout_ms"
 		},
 		"mouse_move": {
 			"fields": {
-				"x": { "type": "integer", "required": true, "min": 0, "max_limit": "coordinate_max" },
-				"y": { "type": "integer", "required": true, "min": 0, "max_limit": "coordinate_max" }
+				"x": {
+					"type": "integer",
+					"required": true,
+					"min": 0,
+					"max_limit": "coordinate_max"
+				},
+				"y": {
+					"type": "integer",
+					"required": true,
+					"min": 0,
+					"max_limit": "coordinate_max"
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"mouse_click": {
 			"fields": {
-				"x": { "type": "integer", "required": true, "min": 0, "max_limit": "coordinate_max" },
-				"y": { "type": "integer", "required": true, "min": 0, "max_limit": "coordinate_max" },
-				"button": { "type": "enum", "required": false, "values": ["left", "right", "middle"] },
-				"count": { "type": "integer", "required": false, "min": 1, "max_limit": "click_count_max" }
+				"x": {
+					"type": "integer",
+					"required": true,
+					"min": 0,
+					"max_limit": "coordinate_max"
+				},
+				"y": {
+					"type": "integer",
+					"required": true,
+					"min": 0,
+					"max_limit": "coordinate_max"
+				},
+				"button": {
+					"type": "enum",
+					"required": false,
+					"values": ["left", "right", "middle"]
+				},
+				"count": {
+					"type": "integer",
+					"required": false,
+					"min": 1,
+					"max_limit": "click_count_max"
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"run_action": {
 			"fields": {
-				"action": { "type": "action", "required": true }
+				"action": {
+					"type": "action",
+					"required": true
+				}
+			},
+			"timeout": "step_timeout_ms"
+		},
+		"menu_command": {
+			"fields": {
+				"item": {
+					"type": "menu_item",
+					"required": true
+				},
+				"switch": {
+					"type": "enum",
+					"required": false,
+					"values": ["on", "off", "toggle"]
+				},
+				"value": {
+					"type": "text",
+					"required": false
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"notify": {
 			"fields": {
-				"text": { "type": "text", "required": true, "placeholders": true, "multiline": true }
+				"text": {
+					"type": "text",
+					"required": true,
+					"placeholders": true,
+					"multiline": true
+				}
 			},
 			"timeout": "step_timeout_ms"
 		},
 		"shell": {
 			"fields": {
-				"command": { "type": "text", "required": true, "multiline": true },
-				"into": { "type": "variable", "required": false }
+				"command": {
+					"type": "text",
+					"required": true,
+					"multiline": true
+				},
+				"into": {
+					"type": "variable",
+					"required": false
+				}
 			},
 			"shell": true,
 			"timeout": "shell_timeout_ms"
 		},
 		"set_variable": {
 			"fields": {
-				"name": { "type": "variable", "required": true },
+				"name": {
+					"type": "variable",
+					"required": true
+				},
 				"value": {
 					"type": "text",
 					"required": true,
@@ -150,33 +281,82 @@
 		},
 		"if": {
 			"fields": {
-				"condition": { "type": "condition", "required": true },
-				"then": { "type": "steps", "required": true },
-				"else": { "type": "steps", "required": false }
+				"condition": {
+					"type": "condition",
+					"required": true
+				},
+				"then": {
+					"type": "steps",
+					"required": true
+				},
+				"else": {
+					"type": "steps",
+					"required": false
+				}
 			},
 			"timeout": "screen_step_timeout_ms"
 		},
 		"repeat": {
 			"fields": {
-				"count": { "type": "integer", "required": true, "min": 1, "max_limit": "repeat_max" },
-				"steps": { "type": "steps", "required": true }
+				"count": {
+					"type": "integer",
+					"required": true,
+					"min": 1,
+					"max_limit": "repeat_max"
+				},
+				"steps": {
+					"type": "steps",
+					"required": true
+				}
 			},
 			"timeout": null
 		}
 	},
 	"targets": {
-		"image": { "image": { "type": "image", "required": true } },
-		"text": { "text": { "type": "text", "required": true, "placeholders": true } }
+		"image": {
+			"image": {
+				"type": "image",
+				"required": true
+			}
+		},
+		"text": {
+			"text": {
+				"type": "text",
+				"required": true,
+				"placeholders": true
+			}
+		}
 	},
 	"conditions": {
-		"visible": { "fields": { "target": { "type": "target", "required": true } }, "service": true },
+		"visible": {
+			"fields": {
+				"target": {
+					"type": "target",
+					"required": true
+				}
+			},
+			"service": true
+		},
 		"app_front": {
-			"fields": { "app": { "type": "text", "required": true, "placeholders": true } }
+			"fields": {
+				"app": {
+					"type": "text",
+					"required": true,
+					"placeholders": true
+				}
+			}
 		},
 		"matches": {
 			"fields": {
-				"source": { "type": "enum", "required": true, "values": ["clipboard", "variable"] },
-				"variable": { "type": "variable", "required": false },
+				"source": {
+					"type": "enum",
+					"required": true,
+					"values": ["clipboard", "variable"]
+				},
+				"variable": {
+					"type": "variable",
+					"required": false
+				},
 				"op": {
 					"type": "enum",
 					"required": true,
@@ -214,7 +394,8 @@
 		"bad_image",
 		"duplicate_id",
 		"variable_required",
-		"value_required"
+		"value_required",
+		"bad_menu_item"
 	],
 	"run_reasons": [
 		"aborted",
@@ -230,7 +411,8 @@
 		"screen_permission_missing",
 		"screen_capture_refused",
 		"ocr_unavailable",
-		"screen_read_failed"
+		"screen_read_failed",
+		"menu_item_refused"
 	],
 	"screen_reasons": {
 		"capture_permission_missing": "screen_permission_missing",

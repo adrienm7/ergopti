@@ -171,6 +171,10 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 		end
 		-- A backend is picked from a list, as on the action picker page.
 		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+		-- A row of the tray, listed by its menu path (menu/ui/command.lua).
+		if spec == "menu_item" then
+			return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
+		end
 		-- The prompt belongs to the parameter kind (the gestures manager owns it).
 		-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
 		return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
