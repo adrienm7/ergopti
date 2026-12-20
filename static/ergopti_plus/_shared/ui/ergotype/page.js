@@ -122,7 +122,8 @@
 		'../vendor/smol-toml.js',
 		'../layout_analysis/layout_formats.js'
 	]);
-	const TEXT_SCRIPTS = Object.freeze(['../layout_analysis/shortcut_typing/shortcut_typing.js']);
+	// The bridge of the app's window (host_bridge.js names every bridge).
+	const BRIDGE = 'ergotype_bridge';
 	const CONFETTI_MS = 1600;
 	const CONFETTI_PIECES = 120;
 	const MODIFIER_CODES = new Set([
@@ -704,7 +705,6 @@
 				if (state.drill === DRILLS.TEXT_DRILL) {
 					const corpus = texts.find((item) => item.id === state.textId);
 					if (!corpus) throw Object.assign(new Error('no text'), { code: 'corpus_has_no_text' });
-					await loadScripts(TEXT_SCRIPTS);
 					const source = await FILES.builtinText(corpus);
 					text = DRILLS.passage(source, { typable, random: Math.random, length: PASSAGE_LENGTH });
 					const node = $('tr-source');
@@ -1220,8 +1220,17 @@
 		}
 
 		// The readers come while the page is idle; the formats they read narrow the picker.
+		// A host that inlines the page loads nothing later: there the import is off, said why.
+		if (!PAGE_BASE) {
+			const picker = $('tr-import-file');
+			picker.disabled = true;
+			picker.closest('label').setAttribute('aria-disabled', 'true');
+			picker.closest('label').title = t(`${PREFIX}import_unavailable`);
+		}
 		const readers = new Promise((resolve) =>
-			(window.requestIdleCallback || setTimeout)(() => resolve(loadScripts(IMPORT_SCRIPTS)))
+			(window.requestIdleCallback || setTimeout)(() =>
+				resolve(PAGE_BASE ? loadScripts(IMPORT_SCRIPTS) : Promise.reject(new Error('inlined')))
+			)
 		).then(() => {
 			$('tr-import-file').accept = window.LAYOUT_FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(
 				','
@@ -1252,8 +1261,11 @@
 			choose(layout.trainId);
 		});
 
+		// A host without the readers (an inlined app window) lists no editor layouts.
+		readers.catch(() => {});
 		FILES.onEditorLayouts(async (layouts) => {
 			const list = Array.isArray(layouts) ? layouts : [];
+			if (list.length && !PAGE_BASE) return;
 			if (list.length) await readers;
 			state.editor = list.map((entry) => {
 				const layout = window.LAYOUT_ANALYSIS.layoutFromRows(entry);
@@ -1270,8 +1282,92 @@
 		state.layout = findLayout(state.layoutId);
 		applyStrings();
 		document.addEventListener('i18n:applied', applyStrings);
-		choose(state.layoutId);
+		if (!hosted()) {
+			choose(state.layoutId);
+			return { choose };
+		}
+		// In the app's window the host sends the layout in use and the corpus
+		// loaders (initData) once it hears ready; the first text waits for them.
+		const post = makeHostBridge(BRIDGE);
+		listenToHost(post, (data) => {
+			const wanted = typeof data.layout === 'string' ? data.layout : '';
+			choose(byId.has(wanted) ? wanted : state.layoutId);
+		});
+		post('ready');
 		return { choose };
+	}
+
+	/** Whether an app window hosts the page (a host bridge is there). */
+	function hosted() {
+		return Boolean(
+			(window.chrome && window.chrome.webview) ||
+				(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[BRIDGE])
+		);
+	}
+
+	/**
+	 * The app's side of the corpora: the host reads a built-in corpus's tables
+	 * and runs them in the page, and downloads a text once into its cache (the
+	 * messages and answers of the Lab's Studio window, which the hosts already
+	 * serve). corpus_files.js prefers these loaders when they are set.
+	 * @param {function(object|string): void} post - The page's bridge.
+	 * @param {function(object): void} onInit - Called once with the host's data.
+	 */
+	function listenToHost(post, onInit) {
+		let next = 0;
+		const waiting = new Map();
+		const request = (action, extra) =>
+			new Promise((resolve, reject) => {
+				const id = ++next;
+				waiting.set(id, { resolve, reject });
+				post(Object.assign({ action, request: id }, extra));
+			});
+		const settle = (answer) => {
+			const entry = answer && waiting.get(answer.request);
+			if (!entry) return;
+			waiting.delete(answer.request);
+			if (answer.ok) entry.resolve(answer);
+			else
+				entry.reject(
+					Object.assign(new Error(answer.code || 'host refused'), {
+						code: 'corpus_text_unavailable'
+					})
+				);
+		};
+		window.studioCorpus = settle;
+		window.studioCorpusText = settle;
+		let started = false;
+		window.initData = (data) => {
+			const host = (window.LAYOUT_ANALYSIS_HOST = window.LAYOUT_ANALYSIS_HOST || {});
+			host.loadCorpus = (id) =>
+				request('studio_corpus', { id: String(id) }).then(() => {
+					if (!window.LAYOUT_ANALYSIS_CORPORA || !window.LAYOUT_ANALYSIS_CORPORA[id])
+						throw new Error(`typing trainer: the host ran no tables for the corpus ${id}`);
+				});
+			if (data && data.corpus_text === true)
+				host.loadCorpusText = async (corpus) => {
+					const answer = await request('studio_corpus_text', {
+						path: corpus.text.path,
+						sha256: corpus.text.sha256,
+						bytes: corpus.text.bytes
+					});
+					const binary = atob(answer.data);
+					const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+					// The host's cache is checked against the corpus register's pin.
+					if (bytes.length !== corpus.text.bytes || !crypto.subtle)
+						throw Object.assign(new Error('corpus text size'), { code: 'corpus_text_unavailable' });
+					const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+					const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+					if (hex !== corpus.text.sha256)
+						throw Object.assign(new Error('corpus text digest'), {
+							code: 'corpus_text_unavailable'
+						});
+					return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+				};
+			if (started) return;
+			started = true;
+			onInit(data || {});
+		};
 	}
 
 	const params = new URLSearchParams(location.search);

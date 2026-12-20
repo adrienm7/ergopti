@@ -153,6 +153,14 @@
 			"maximized": true,
 			"vhost": "ergopti.layouteditor"
 		},
+		"ergotype": {
+			"title_key": "typing_trainer.title",
+			"width": 1100,
+			"height": 860,
+			"min_width": 720,
+			"min_height": 560,
+			"vhost": "ergopti.typingtrainer"
+		},
 		"layout_manager": {
 			"title_key": "layout_manager.window_title",
 			"width": 720,

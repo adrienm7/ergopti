@@ -641,6 +641,7 @@ M.COMMAND = strict("COMMAND", {
 	TAP_HOLD_RESETS_WORD = "tap_hold_resets_word",
 	TAP_HOLD_VHID_UPDATE = "tap_hold_vhid_update",
 	TITLECASE_SELECTION = "titlecase_selection",
+	TYPING_TRAINER = "typing_trainer",
 	UNINSTALL = "uninstall",
 	UPDATE_CHANNEL = "update_channel",
 	UPDATE_CHECK_INTERVAL = "update_check_interval",

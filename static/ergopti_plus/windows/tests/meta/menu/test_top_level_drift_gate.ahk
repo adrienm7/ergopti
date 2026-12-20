@@ -188,6 +188,7 @@ global _DG_BUILDER_TITLES := Map(
 	"keyboard_core_status", 'MenuRenderer_CommandRow("top_level", "keyboard_core_status"',
 	"keyboard_layout", 'MenuRenderer_GroupReceiver("top_level", "keyboard_layout")',
 	"ergopti_studio",  'MenuRenderer_CommandRow("top_level", "ergopti_studio"',
+	"typing_trainer",  'MenuRenderer_CommandRow("top_level", "typing_trainer"',
 	"hotstrings",      'MenuRenderer_GroupReceiver("top_level", "hotstrings")',
 	"llm",             'LLM_Menu_TrayTitle()',
 	"agent",           't("menu.agent.title")',

@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Source: packages/layout/keyviz/src/web/index.js (@ergopti/keyviz)
-// Run: node tools/codegen/codegen-keyviz-bundle.cjs
+// Run: npm run gen
 // ==========================================
 
 // @ergopti/keyviz as one classic script defining KEYVIZ, for the pages

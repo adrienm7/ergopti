@@ -1636,6 +1636,7 @@ local WINDOW_ACTIONS = {
 	open_paths_editor        = "paths_editor",
 	open_hotstrings_settings = ConfigKeys.COMMAND.HOTSTRINGS_CONFIG_WINDOW,
 	open_layout_manager      = ConfigKeys.COMMAND.LAYOUT_MANAGER,
+	open_typing_trainer      = ConfigKeys.COMMAND.TYPING_TRAINER,
 	open_layer_editor        = "studio_nav",
 	open_model_browser       = "model_browser",
 	open_changelog           = "changelog",

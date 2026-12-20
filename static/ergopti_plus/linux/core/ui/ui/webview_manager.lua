@@ -360,6 +360,7 @@ local BRIDGE_MODULES = {
 	changelog             = "updater.ui.changelog.bridge",
 	download_window       = "updater.ui.download_window.bridge",
 	emulation_picker      = "layouts.ui.emulation_picker",
+	ergotype              = "layouts.ui.ergotype",
 	error_dialog          = "diagnostics.ui.error_dialog",
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
@@ -501,6 +502,7 @@ M.TRAY_COMMAND_PAGES = {
 	setup_wizard = "onboarding",
 	show_apps = "metrics_apps",
 	show_typing = "metrics_typing",
+	[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = "ergotype",
 }
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge

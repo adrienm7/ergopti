@@ -230,6 +230,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "open_paths_editor" })
 	Items.Push({ Kind: "action", Id: "open_hotstrings_settings" })
 	Items.Push({ Kind: "action", Id: "open_layout_manager" })
+	Items.Push({ Kind: "action", Id: "open_typing_trainer" })
 	Items.Push({ Kind: "action", Id: "open_layer_editor" })
 	Items.Push({ Kind: "action", Id: "open_model_browser" })
 	Items.Push({ Kind: "action", Id: "open_changelog" })
@@ -366,6 +367,7 @@ GestureActionCatalogueData() {
 	Actions["open_system_settings"] := { Family: "sg", LabelKey: "sg_actions.open_system_settings", Parameter: "", Confirm: false }
 	Actions["open_terminal_here"] := { Family: "sg", LabelKey: "sg_actions.open_terminal_here", Parameter: "", Confirm: false }
 	Actions["open_today_log"] := { Family: "sg", LabelKey: "sg_actions.open_today_log", Parameter: "", Confirm: false }
+	Actions["open_typing_trainer"] := { Family: "sg", LabelKey: "sg_actions.open_typing_trainer", Parameter: "", Confirm: false }
 	Actions["open_url"] := { Family: "sg", LabelKey: "sg_actions.open_url", Parameter: "url", Confirm: false }
 	Actions["open_window_spy"] := { Family: "sg", LabelKey: "sg_actions.open_window_spy", Parameter: "", Confirm: false }
 	Actions["page_down"] := { Family: "sg", LabelKey: "sg_actions.page_down", Parameter: "", Confirm: false }

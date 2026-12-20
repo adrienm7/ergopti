@@ -15,6 +15,8 @@
  *    new text; Tab leaves the field (WCAG 2.1.2).
  * 4. « My system already uses this layout » takes the system's own text.
  * 5. ?layout=bepo trains bépo.
+ * 6. In the app's window the host's layout is trained and the corpus tables
+ *    come through the host (a stand-in WebView host).
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
@@ -235,6 +237,55 @@ async function bepo(browser, origin) {
 	await context.close();
 }
 
+/**
+ * The app's window: a stand-in WebView host that answers the page as the
+ * drivers do (initData with the layout in use after ready, the corpus tables
+ * run in the page on studio_corpus), from a page served without its corpus
+ * folder, so the tables can only come through the host.
+ */
+async function hosted(browser, origin) {
+	const context = await browser.newContext({ viewport: { width: 1200, height: 1000 } });
+	const page = await context.newPage();
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.route('**/layout_analysis/_generated/corpus_*.js', (route) => route.abort());
+	const corpusDir = path.join(shared(), 'ui', 'layout_analysis', '_generated');
+	await page.exposeFunction('__hostCorpus', (id) =>
+		fs.readFileSync(path.join(corpusDir, `corpus_${id}.js`), 'utf8')
+	);
+	await page.addInitScript(() => {
+		window.__posted = [];
+		window.chrome = window.chrome || {};
+		window.chrome.webview = {
+			postMessage(raw) {
+				const message = raw === 'ready' ? 'ready' : JSON.parse(raw);
+				window.__posted.push(message);
+				if (message === 'ready')
+					setTimeout(() => window.initData({ layout: 'bepo', corpus_text: true }), 0);
+				else if (message.action === 'studio_corpus')
+					window.__hostCorpus(message.id).then((text) => {
+						(0, eval)(text);
+						window.studioCorpus({ request: message.request, ok: true });
+					});
+			}
+		};
+	});
+	await page.goto(`${origin}/ui/ergotype/index.html?lang=fr`);
+	await page.locator('#tr-input[data-train-state="ready"]:not(:disabled)').waitFor({
+		state: 'attached'
+	});
+	assert.equal(await page.inputValue('#tr-layout'), 'bepo', 'the host names the layout in use');
+	const posted = await page.evaluate(() => window.__posted);
+	assert.equal(posted[0], 'ready', 'the page says ready to its host');
+	assert.ok(
+		posted.some((message) => message.action === 'studio_corpus'),
+		'the corpus tables come through the host'
+	);
+	assert.notEqual((await progress(page)).current, '', 'a text is ready to type');
+	assert.deepEqual(errors, [], errors.join('\n'));
+	await context.close();
+}
+
 (async () => {
 	const server = await serve();
 	const origin = `http://127.0.0.1:${server.address().port}`;
@@ -242,6 +293,7 @@ async function bepo(browser, origin) {
 	try {
 		await ergopti(browser, origin);
 		await bepo(browser, origin);
+		await hosted(browser, origin);
 	} finally {
 		await browser.close();
 		server.close();

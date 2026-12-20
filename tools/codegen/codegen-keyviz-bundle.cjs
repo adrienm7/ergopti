@@ -13,7 +13,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. A projection, not a fork: the bundle is the package's public entry
- *    (src/web/index.js) as rolldown, the bundler Vite already ships, writes
+ *    (its web entry) as rolldown, the bundler Vite already ships, writes
  *    it; it is regenerated when the package changes, and the no-drift gate
  *    refuses a hand edit.
  * 2. Deterministic: no minification, no source map, no timestamp; the
@@ -21,7 +21,8 @@
  * 3. Fail fast: a bundle that does not define KEYVIZ with the package's
  *    entries throws.
  *
- * USAGE:  node tools/codegen/codegen-keyviz-bundle.cjs [--check]
+ * USAGE:  npm run gen (the generator registry runs this script; --check
+ *         compares instead of writing)
  * ==============================================================================
  */
 
@@ -31,6 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
 /** The package's browser entry, as its package.json exports it. */
 const ENTRY = path.join(repoPaths.abs('keyviz'), 'src', 'web', 'index.js');
@@ -55,12 +57,12 @@ async function render() {
 		const { output } = await bundle.generate({ format: 'iife', name: GLOBAL });
 		if (output.length !== 1) throw new Error(`keyviz bundle: ${output.length} chunks, expected 1`);
 		const header = [
-			`// ${repoPaths.rel('lab.ui', '_generated', 'keyviz_bundle.js').replace(/^.*?_shared\//, '_shared/')}`,
+			`// ${path.relative(path.dirname(shared()), path.join(repoPaths.REPO_ROOT, OUTPUT_REL)).split(path.sep).join('/')}`,
 			'',
 			'// ==========================================',
 			'// AUTO-GENERATED — do not edit manually',
 			`// Source: ${path.relative(repoPaths.REPO_ROOT, ENTRY).split(path.sep).join('/')} (@ergopti/keyviz)`,
-			'// Run: node tools/codegen/codegen-keyviz-bundle.cjs',
+			'// Run: npm run gen',
 			'// ==========================================',
 			'',
 			`// @ergopti/keyviz as one classic script defining ${GLOBAL}, for the pages`,

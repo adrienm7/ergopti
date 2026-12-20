@@ -760,6 +760,15 @@ function M.generate(ctx, menu_mods, actions)
 			})
 			return row and { row } or {}
 		end,
+		-- The typing trainer opens its own window on the layout the app emulates.
+		[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = function()
+			local command = require("settings.engine.keys").COMMAND.TYPING_TRAINER
+			local row = ManifestMenu.command_row("top_level", command, {
+				-- Required on click: the window module is not loaded to draw the tray.
+				[command] = function() return require("layouts.ui.ergotype").menu_command()() end,
+			})
+			return row and { row } or {}
+		end,
 		["apps"]            = function() return module_rows("apps") end,
 		["configuration"]   = function()
 			local root, top, section, parent, fields = configuration_source(ManifestMenu, "hs")

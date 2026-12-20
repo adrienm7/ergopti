@@ -52,6 +52,7 @@ const SCRIPTS = [
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/info_popover.js',
+	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/corpus_files.js',
 	'../metrics_wpm.js',
 	'../layout_try/typing.js',
@@ -464,7 +465,7 @@ for (const script of SCRIPTS)
 const lazy = [
 	...fs.readFileSync(path.join(PAGE_DIR, 'page.js'), 'utf8').matchAll(/'(\.\.\/[\w/.-]+\.js)'/g)
 ].map((match) => match[1]);
-assert.ok(lazy.length >= 7, 'the page names the scripts it loads on demand');
+assert.ok(lazy.length >= 6, 'the page names the scripts it loads on demand');
 for (const script of lazy)
 	assert.ok(fs.existsSync(path.join(PAGE_DIR, script)), `${script} is served on demand`);
 assert.ok(!/type="module"|importmap/.test(html), 'no module: the app hosts inline classic scripts');

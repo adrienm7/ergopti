@@ -1,9 +1,9 @@
 --- tests/hardware/desktop/run_window_toggle.lua
 
 --- ==============================================================================
---- MODULE: The Ten Window-Toggle Actions On A Real Desktop
+--- MODULE: The Window-Toggle Actions On A Real Desktop
 --- DESCRIPTION:
---- Runs each of the ten `open_*` page actions of the shared catalogue through
+--- Runs each of the `open_*` page actions of the shared catalogue through
 --- the real gestures manager (gestures/engine/manager.lua execute_action) and
 --- the real webview manager, with real WebKit2GTK windows on the session the
 --- launcher started (run_window_toggle.sh: X11 under openbox, or GNOME Shell on
@@ -21,8 +21,9 @@
 local WAIT_ATTEMPTS = 100
 local WAIT_SECONDS  = 0.05
 
---- The ten actions and the page each toggles, as the maintainer decision of
---- 2026-10-27 lists them (docs/memory/maintainer-decisions.md).
+--- The actions and the page each toggles: the ten the maintainer decision of
+--- 2026-10-27 lists (docs/memory/maintainer-decisions.md), then the typing
+--- trainer's.
 local ACTIONS = {
 	{ "open_metrics_typing", "metrics_typing" },
 	{ "open_metrics_apps", "metrics_apps" },
@@ -34,6 +35,7 @@ local ACTIONS = {
 	{ "open_model_browser", "model_browser" },
 	{ "open_changelog", "changelog" },
 	{ "open_healthcheck", "healthcheck" },
+	{ "open_typing_trainer", "ergotype" },
 }
 
 local _failures, _checks = 0, 0
@@ -107,7 +109,7 @@ local function run()
 	Manager.init()
 	if not Manager.native_available() then abort("WebKit2GTK is not available to lgi.") end
 	Gestures.init({ enabled = true, persist = false })
-	print(string.format("=== ten window-toggle actions, session %s ===", session))
+	print(string.format("=== %d window-toggle actions, session %s ===", #ACTIONS, session))
 	for _, row in ipairs(ACTIONS) do
 		local action, page = row[1], row[2]
 		print("--- " .. action .. " ---")
