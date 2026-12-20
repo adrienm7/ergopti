@@ -253,7 +253,8 @@ function readyRoots() {
  * The throwaway path a root moves to. A root the public map serves moves
  * inside the folder that serves it, so it stays published (at a new URL) and
  * the generators that derive its URLs from the map still resolve it; any other
- * root moves under zz_drill/.
+ * root moves under zz_drill/. A module root never moves: its folder is its
+ * name.
  * @param {string} id A movable root id.
  * @param {string} suffix The run's unique suffix.
  * @returns {string} Repository-relative target path.
@@ -261,6 +262,12 @@ function readyRoots() {
 function drillTarget(id, suffix) {
 	const name = `zz_drill_${id.replace(/\W/g, '_')}_${suffix}`;
 	const root = repoPaths.rel(id);
+	// A module's folder is its name (tools/lib/modules.cjs): moving it renames
+	// the npm package, which is a module rename, not a path move.
+	if (fs.existsSync(path.join(repoPaths.REPO_ROOT, root, 'module.json')))
+		throw new Error(
+			`${id} (${root}) is a module root; remove it from the manifest's movable list.`
+		);
 	const servers = repoPaths.manifest.public
 		.map((entry) => repoPaths.rel(entry.from))
 		.filter((from) => root.startsWith(`${from}/`))

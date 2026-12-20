@@ -64,7 +64,8 @@ every movable root whose baseline count is zero to a throwaway name with the
 mover, then builds the site and runs a fast subset. It runs in the Common
 integration lot `integration-generators-and-parity`. Its reach grows as the
 baseline shrinks. A root the public map serves moves inside the folder that
-serves it, so the generators that derive its URLs still resolve it.
+serves it, so the generators that derive its URLs still resolve it. A module
+root (a folder with `module.json`) is never movable: its folder is its name.
 
 `.github/workflows/rename-drill.yml` runs it nightly and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and

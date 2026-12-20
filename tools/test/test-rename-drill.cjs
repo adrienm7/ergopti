@@ -40,6 +40,16 @@ const kinds = new Set(
 );
 assert.equal(kinds.size, 2, 'the movable roots include served and unserved ones');
 
+// A module root's folder is its name, so no movable root is one, and the drill
+// refuses to move one (packages/analysis/corpus once broke every drill run).
+for (const id of repoPaths.manifest.movable)
+	assert(!fs.existsSync(repoPaths.abs(id, 'module.json')), `${id} is a module root`);
+const moduleRoot = Object.keys(repoPaths.ids).find((id) =>
+	fs.existsSync(repoPaths.abs(id, 'module.json'))
+);
+assert(moduleRoot, 'some manifest id names a module root');
+assert.throws(() => drillTarget(moduleRoot, '1'), /is a module root/);
+
 assert.throws(() => parseArgs(['--platform', 'amiga']), /--platform must be one of/);
 assert.equal(parseArgs(['--platform', 'macos']).platform, 'macos');
 // The Windows and macOS jobs only run gates in a tree a Linux drill moved.
