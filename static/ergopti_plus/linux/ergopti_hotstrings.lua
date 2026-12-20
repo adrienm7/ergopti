@@ -3634,7 +3634,7 @@ local function main()
 			owner = "linux.daemon",
 			saved = shortcuts.personal_switches,
 			persist = shortcuts.set_personal_switch,
-			category_enabled = shortcuts.is_enabled,
+			category_on = shortcuts.is_enabled,
 			default_for = require("menu.engine.manifest_reader").default_for,
 			on_changed = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
 		})

@@ -347,13 +347,6 @@ const OPENS_SUBMENU = {
 			native_sources: { linux: 'linux/menu/ui/builder/builder.lua' }
 		}
 	],
-	personal_shortcuts: {
-		menu: 'personal_shortcuts_frame',
-		platforms: ['ahk'],
-		kind: 'compose',
-		retained_frame_data: { ahk: 'personal_shortcuts' },
-		native_sources: { ahk: 'windows/shortcuts/ui/menu/shortcuts.ahk' }
-	},
 	extensions_shortcuts: [
 		{
 			menu: 'shortcut_extension_result_frame',
@@ -5221,209 +5214,6 @@ function shortcutConstructionPublication(sources, target, nativeFile) {
 	);
 }
 
-function personalFrameSources() {
-	return Object.fromEntries(
-		[
-			'windows/shortcuts/ui/menu/shortcuts.ahk',
-			'windows/menu/ui/builder/menu_init.ahk',
-			'windows/menu/engine/manifest_menu.ahk',
-			'windows/tray/adapters/menu.ahk'
-		].map((file) => [file, readSourceFile(path.join(SP, file))])
-	);
-}
-
-function personalFrameEdgePublication(edge, sources, definition, row, platform) {
-	const files = [
-		'windows/shortcuts/ui/menu/shortcuts.ahk',
-		'windows/menu/ui/builder/menu_init.ahk',
-		'windows/menu/engine/manifest_menu.ahk',
-		'windows/tray/adapters/menu.ahk'
-	];
-	if (
-		platform !== 'ahk' ||
-		edge?.kind !== 'compose' ||
-		edge.menu !== 'personal_shortcuts_frame' ||
-		!require('node:util').isDeepStrictEqual(edge.platforms, ['ahk']) ||
-		!require('node:util').isDeepStrictEqual(edge.retained_frame_data, {
-			ahk: 'personal_shortcuts'
-		}) ||
-		!require('node:util').isDeepStrictEqual(edge.native_sources, { ahk: files[0] }) ||
-		!sources ||
-		!require('node:util').isDeepStrictEqual(Object.keys(sources).sort(), files.slice().sort()) ||
-		files.some((file) => typeof sources[file] !== 'string')
-	)
-		return false;
-	return require('../lib/menu-native-personal-shortcuts-binding.cjs').personalFrameDataPublication(
-		sources,
-		definition,
-		row
-	);
-}
-
-// The proof mode is closed to its actual four native sources and graph owner.
-{
-	const assert = require('node:assert/strict');
-	const edge = OPENS_SUBMENU.personal_shortcuts;
-	const sources = personalFrameSources();
-	const definition = manifest.personal_shortcuts_frame;
-	const row = manifest.shortcuts_menu.find((item) => item.id === 'personal_shortcuts');
-	assert.equal(
-		personalFrameEdgePublication(edge, sources, definition, row, 'ahk'),
-		true,
-		'actual declared personal DATA route reaches its native frame publication'
-	);
-	// Native preprocessing ends an include at its line boundary. A flattened
-	// bootstrap cannot borrow the original constructor authority as path data.
-	const constructorSource = 'windows/menu/engine/manifest_menu.ahk';
-	const constructorText = sources[constructorSource];
-	const includeHead = '#Include population.ahk';
-	const includeAt = constructorText.indexOf(includeHead);
-	const bootstrapAt = constructorText.indexOf('if !_MR_FrameNativeConstructorCurrent(Menu)');
-	assert.ok(includeAt >= 0 && bootstrapAt > includeAt);
-	assert.ok(constructorText.slice(includeAt, bootstrapAt).includes('\n'));
-	const flattenedBootstrap =
-		constructorText.slice(0, includeAt) + includeHead + ' ' + constructorText.slice(bootstrapAt);
-	assert.notEqual(flattenedBootstrap, constructorText);
-	assert.equal(
-		personalFrameEdgePublication(
-			edge,
-			{ ...sources, [constructorSource]: flattenedBootstrap },
-			definition,
-			row,
-			'ahk'
-		),
-		false,
-		'a native include operand cannot consume the separate constructor bootstrap'
-	);
-	for (const changed of [
-		{ ...edge, kind: 'include' },
-		{ ...edge, menu: 'foreign_frame' },
-		{ ...edge, platforms: ['hs'] },
-		{ ...edge, retained_frame_data: undefined },
-		{ ...edge, retained_frame_data: { ahk: 'foreign_personal' } },
-		{ ...edge, native_sources: { ahk: 'macos/shortcuts/ui/menu/shortcuts.lua' } },
-		{ ...edge, native_sources: { ahk: 'windows/menu/ui/builder/menu_init.ahk' } }
-	])
-		assert.equal(
-			personalFrameEdgePublication(changed, sources, definition, row, 'ahk'),
-			false,
-			'foreign source, kind, mode or scope cannot borrow personal DATA ownership'
-		);
-	assert.equal(
-		personalFrameEdgePublication(edge, sources, definition, row, 'hs'),
-		false,
-		'a macOS edge cannot borrow a native Windows DATA route'
-	);
-	const missing = { ...sources };
-	delete missing['windows/menu/engine/manifest_menu.ahk'];
-	assert.equal(
-		personalFrameEdgePublication(edge, missing, definition, row, 'ahk'),
-		false,
-		'the real retained central receiving source is mandatory'
-	);
-	assert.equal(
-		personalFrameEdgePublication(
-			edge,
-			{ ...sources, 'windows/foreign.ahk': '' },
-			definition,
-			row,
-			'ahk'
-		),
-		false,
-		'foreign module context cannot enlarge the dedicated source domain'
-	);
-	const caller = 'windows/shortcuts/ui/menu/shortcuts.ahk';
-	const anchor = '"provider", _PersonalShortcutRows';
-	assert.equal(
-		sources[caller].split(anchor).length - 1,
-		1,
-		'actual personal provider registration has one genuine preimage'
-	);
-	const changed = {
-		...sources,
-		[caller]: sources[caller].replace(anchor, '"provider", Foreign._PersonalShortcutRows')
-	};
-	assert.equal(
-		personalFrameEdgePublication(edge, changed, definition, row, 'ahk'),
-		false,
-		'the selected graph route refuses a foreign callable provider'
-	);
-	assert.equal(
-		changed[caller].replace('"provider", Foreign._PersonalShortcutRows', anchor),
-		sources[caller],
-		'the actual caller mutation has an exact source inverse'
-	);
-	assert.equal(
-		personalFrameEdgePublication(
-			edge,
-			{
-				...changed,
-				[caller]: changed[caller].replace('"provider", Foreign._PersonalShortcutRows', anchor)
-			},
-			definition,
-			row,
-			'ahk'
-		),
-		true,
-		'restored actual caller retains the genuine frame route'
-	);
-
-	// The receipt protocol replaces a bare handle Boolean. Closed source evidence
-	// must retain both identities and own-data access before cleanup can publish.
-	const cleanupFile = 'windows/menu/engine/manifest_menu.ahk';
-	for (const [name, original, replacement] of [
-		['Boolean ledger', '&& OwnerReceipt is Object', '&& OwnerReceipt == true'],
-		[
-			'registry lifetime',
-			'&& Map.Prototype.Get.Call(Registries[3], Handle) == OwnerReceipt',
-			'&& true'
-		],
-		[
-			'Menu lifetime',
-			'ReceiptDescriptor.Value == OwnerReceipt',
-			'ReceiptDescriptor.Value != OwnerReceipt'
-		],
-		[
-			'own-data access',
-			'ReceiptDescriptor := Object.Prototype.GetOwnPropDesc.Call(Child, MENU_DISPATCH_OWNER_PROPERTY)',
-			'ReceiptDescriptor := {Value: Child.%MENU_DISPATCH_OWNER_PROPERTY%}'
-		]
-	]) {
-		assert.equal(
-			sources[cleanupFile].split(original).length,
-			2,
-			`${name}: one actual cleanup preimage`
-		);
-		const changedCleanup = sources[cleanupFile].replace(original, replacement);
-		assert.notEqual(
-			changedCleanup,
-			sources[cleanupFile],
-			`${name}: the mutation must change its owner`
-		);
-		assert.equal(
-			changedCleanup.replace(replacement, original),
-			sources[cleanupFile],
-			`${name}: exact inverse`
-		);
-		assert.equal(
-			personalFrameEdgePublication(
-				edge,
-				{ ...sources, [cleanupFile]: changedCleanup },
-				definition,
-				row,
-				'ahk'
-			),
-			false,
-			`${name}: withdrawn cleanup authority cannot publish a DATA frame`
-		);
-		assert.equal(
-			personalFrameEdgePublication(edge, sources, definition, row, 'ahk'),
-			true,
-			`${name}: exact restoration retains the original publication`
-		);
-	}
-}
-
 // Iterated to a fixed point rather than walked once: the graph is shallow today
 // but a group nested inside a group would make a single pass depth-dependent,
 // and a check that silently depends on declaration order is a check that breaks
@@ -5492,80 +5282,72 @@ for (let pass = 0; pass < MENU_KEYS.length + 1; pass += 1) {
 					if (
 						typeof file !== 'string' ||
 						!file.startsWith(driver + '/') ||
-						!(opened.retained_frame_data !== undefined
-							? personalFrameEdgePublication(
-									opened,
-									personalFrameSources(),
-									manifest[target],
-									row,
-									platform
-								)
-							: opened.completed_linux_ai_parent === row.id && platform === 'linux'
-								? nativeLinuxAiParentPublication(linuxAiSources, manifest, row.id, platform)
-								: opened.hotstring_language_owner
-									? hotstringLanguagePublication(
-											readLanguageOwnerSources(SP, platform),
-											manifest,
-											platform,
-											target
+						!(opened.completed_linux_ai_parent === row.id && platform === 'linux'
+							? nativeLinuxAiParentPublication(linuxAiSources, manifest, row.id, platform)
+							: opened.hotstring_language_owner
+								? hotstringLanguagePublication(
+										readLanguageOwnerSources(SP, platform),
+										manifest,
+										platform,
+										target
+									)
+								: opened.completed_parent?.[platform] === 'llm'
+									? require('../lib/menu-native-llm-parent-binding.cjs').nativeLlmParentPublication(
+											readSourceFile(path.join(SP, file)),
+											readSourceFile(path.join(SP, 'macos/menu/ui/builder/builder.lua')),
+											manifest[target],
+											manifest.top_level,
+											platform
 										)
-									: opened.completed_parent?.[platform] === 'llm'
-										? require('../lib/menu-native-llm-parent-binding.cjs').nativeLlmParentPublication(
+									: opened.forwarded_template?.[platform] === 'layout'
+										? require('../lib/menu-native-layout-binding.cjs').nativeLayoutTemplatePublication(
 												readSourceFile(path.join(SP, file)),
-												readSourceFile(path.join(SP, 'macos/menu/ui/builder/builder.lua')),
-												manifest[target],
-												manifest.top_level,
-												platform
+												target,
+												manifest[target]
 											)
-										: opened.forwarded_template?.[platform] === 'layout'
-											? require('../lib/menu-native-layout-binding.cjs').nativeLayoutTemplatePublication(
+										: opened.personal_section_choice === true
+											? require('../lib/menu-hotstring-language-binding.cjs').personalSectionChoicePublication(
 													readSourceFile(path.join(SP, file)),
-													target,
-													manifest[target]
+													platform,
+													manifest
 												)
-											: opened.personal_section_choice === true
-												? require('../lib/menu-hotstring-language-binding.cjs').personalSectionChoicePublication(
+											: opened.personal_default_choice === true
+												? require('../lib/menu-hotstring-language-binding.cjs').personalDefaultChoicePublication(
 														readSourceFile(path.join(SP, file)),
 														platform,
 														manifest
 													)
-												: opened.personal_default_choice === true
-													? require('../lib/menu-hotstring-language-binding.cjs').personalDefaultChoicePublication(
+												: opened.selected_group?.[platform]
+													? publishesSelectedMenuGroup(
 															readSourceFile(path.join(SP, file)),
-															platform,
-															manifest
+															path.extname(file),
+															target,
+															manifest[target],
+															opened.selected_group[platform]
 														)
-													: opened.selected_group?.[platform]
-														? publishesSelectedMenuGroup(
+													: opened.observed_construction === true && platform === 'ahk'
+														? shortcutConstructionPublication(
+																Object.fromEntries(
+																	[
+																		'windows/shortcuts/ui/menu/shortcuts.ahk',
+																		'windows/menu/engine/manifest_menu.ahk'
+																	].map((owned) => [owned, readSourceFile(path.join(SP, owned))])
+																),
+																target,
+																file
+															)
+														: publishesTemplate(
+																readSourceFile(path.join(SP, file)),
+																path.extname(file),
+																target
+															) ||
+															publishesIncludedCommands(
 																readSourceFile(path.join(SP, file)),
 																path.extname(file),
 																target,
-																manifest[target],
-																opened.selected_group[platform]
-															)
-														: opened.observed_construction === true && platform === 'ahk'
-															? shortcutConstructionPublication(
-																	Object.fromEntries(
-																		[
-																			'windows/shortcuts/ui/menu/shortcuts.ahk',
-																			'windows/menu/engine/manifest_menu.ahk'
-																		].map((owned) => [owned, readSourceFile(path.join(SP, owned))])
-																	),
-																	target,
-																	file
-																)
-															: publishesTemplate(
-																	readSourceFile(path.join(SP, file)),
-																	path.extname(file),
-																	target
-																) ||
-																publishesIncludedCommands(
-																	readSourceFile(path.join(SP, file)),
-																	path.extname(file),
-																	target,
-																	manifest,
-																	platform
-																))
+																manifest,
+																platform
+															))
 					)
 						errors.push(
 							`${menuKey}/${row.id}: ${kind} ${target} has no native template publication on ${platform}`

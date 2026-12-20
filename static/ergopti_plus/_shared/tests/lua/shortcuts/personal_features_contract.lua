@@ -29,7 +29,7 @@ local function fixture(saved)
 			world.saved[name] = enabled
 			return true
 		end,
-		category_enabled = function() return world.category end,
+		category_on = function() return world.category end,
 		default_for = function(path)
 			assert(path:sub(1, #Features.PATH_PREFIX + 1) == Features.PATH_PREFIX .. ".", "a personal path: " .. path)
 			return false

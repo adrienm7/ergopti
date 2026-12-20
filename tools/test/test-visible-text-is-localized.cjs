@@ -88,8 +88,7 @@ for (const french of ['"Espace"', '"Entrée"']) {
 	assert(!shortcuts.includes(french), `${french} is a French literal in a shared menu label`);
 }
 
-// 4. Platform reasons never name an engine the Linux driver no longer runs, and
-// the Linux personal-shortcuts reason describes the keyboard slots it has.
+// 4. Platform reasons never name an engine the Linux driver no longer runs.
 const LOCALES = path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales');
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
 	const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
@@ -98,9 +97,10 @@ for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json
 			assert(!/kanata/i.test(value), `${file} ${key} names kanata, which Linux no longer runs`);
 		}
 	}
+	// Linux has its personal file since 2026-12, so no reason says it has none.
 	assert(
-		catalogue['platform_reason.no_personal_shortcuts_file_on_linux'].includes('config.toml'),
-		`${file}: the Linux reason must say where shortcuts are kept`
+		!('platform_reason.no_personal_shortcuts_file_on_linux' in catalogue),
+		`${file}: the retired Linux personal-file reason is gone`
 	);
 }
 

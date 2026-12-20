@@ -26,10 +26,6 @@
 ; script control, extensions, edit action) that cannot be described in JSON.
 _BuildShortcutsSubmenu(TargetMenu := unset) {
 	DynHandlers := Map()
-	DeclaredFrames := Map("personal_shortcuts", Map(
-		"manifest_key", "personal_shortcuts_frame",
-		"children_id", "personal_shortcuts_registered",
-		"provider", _PersonalShortcutRows))
 
 	; The keyboard slots are a list, not a group: their rows are the user's own
 	; assignments, so the manifest can name the section but not enumerate it. The
@@ -45,6 +41,8 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 		; `type = "list"` now, so the renderer draws the separator, the header and
 		; one row per extension from this data.
 		"extensions_shortcuts",       () => _SC_ExtensionRows(),
+		; « — Raccourcis personnels — »: one switch per registered part.
+		"personal_shortcuts",         () => _PersonalShortcutRows(),
 	)
 
 	; `command` rows: a static label, a click, and the renderer builds the row.
@@ -65,7 +63,7 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
 
 	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,
-		IsSet(TargetMenu) ? TargetMenu : unset, , DeclaredFrames)
+		IsSet(TargetMenu) ? TargetMenu : unset)
 }
 
 ; The checked_when getters of the Shortcuts submenu: its switch and the ticks

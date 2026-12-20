@@ -53,7 +53,7 @@ local _descriptions = {}
 
 --- Takes the driver's ports. The registry starts empty.
 --- @param ports table { owner = string, saved = fn() -> table name->boolean,
----   persist = fn(name, enabled) -> boolean, category_enabled = fn() -> boolean,
+---   persist = fn(name, enabled) -> boolean, category_on = fn() -> boolean,
 ---   default_for = fn(path) -> boolean, on_changed = fn()|nil }
 function M.init(ports)
 	if type(ports) ~= "table" then error("personal_features: init requires its ports", 2) end
@@ -61,7 +61,7 @@ function M.init(ports)
 	if _ports ~= nil and _owner ~= ports.owner then
 		error("personal_features: already initialised by " .. tostring(_owner), 2)
 	end
-	for _, name in ipairs({ "saved", "persist", "category_enabled", "default_for" }) do
+	for _, name in ipairs({ "saved", "persist", "category_on", "default_for" }) do
 		if type(ports[name]) ~= "function" then error("personal_features: port " .. name .. " is missing", 2) end
 	end
 	if ports.on_changed ~= nil and type(ports.on_changed) ~= "function" then
@@ -157,7 +157,7 @@ function M.enabled(name)
 	ports()
 	local normalized = M.normalize(name)
 	if normalized == nil or _descriptions[normalized] == nil then return false end
-	return _ports.category_enabled() == true and switch_of(normalized)
+	return _ports.category_on() == true and switch_of(normalized)
 end
 
 --- The registered parts, in registration order, with their switch.

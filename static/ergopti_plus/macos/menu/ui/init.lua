@@ -2087,7 +2087,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			Logger.error(LOG, "Personal part '%s' could not be saved — its switch is unchanged.", name)
 			return false
 		end,
-		category_enabled = function() return state.shortcuts == true end,
+		category_on = function() return state.shortcuts == true end,
 		default_for = Manifest.default_for,
 		on_changed = function() if type(updateMenu) == "function" then updateMenu() end end,
 	})
