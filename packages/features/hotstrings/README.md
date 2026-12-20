@@ -21,7 +21,8 @@ generated mount of `src/common/` and `_generated/engine/`, and
 `_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
-hotstring catalogue (`_shared/hotstrings/data/`) moves here next.
+hotstring catalogue is the nested `@ergopti/hotstrings-catalog`
+([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`.
 
 ## Public API
 

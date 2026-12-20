@@ -613,7 +613,9 @@ movable by the rename drill:
    2026-12-19). The analyzer and the optimizer moved to
    `packages/analysis/` on 2026-12-19 (428c932a) through the module
    mounts of section 9.12, which the later batches reuse
-6. `features`
+6. `features` (started 2026-12-20: `hotstrings-web` in 4c76f773, the shared
+   hotstring engine and vectors in 3b946f2d, the catalogue as
+   `@ergopti/hotstrings-catalog` in 397735c8, all three through module mounts)
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed

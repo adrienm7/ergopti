@@ -215,8 +215,9 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       gate refuses the copyright holder's name in a new file.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
-      of `packages/features/hotstrings`, which gets the catalogue, the shared engine and its
-      `tests/common/unit/*.cases.json` vectors when the module mounts land.
+      of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
+      catalogue (`@ergopti/hotstrings-catalog`). Its vectors keep their `*_vectors.json` names until the drivers read
+      them as `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout`:** their plus view is the standard layout
       with the plus tap-hold keys.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
