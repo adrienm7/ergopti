@@ -19,7 +19,6 @@ from bundle_creation import create_bundle
 from keylayout_ansi_creation import create_keylayout_ansi
 from keylayout_correction import correct_keylayout
 from keylayout_plus_creation import create_keylayout_plus
-from keylayout_plus_plus_creation import create_keylayout_plus_plus
 from utilities.keylayout_extraction import extract_version_from_file
 from utilities.logger import get_error_count, logger, reset_error_count
 

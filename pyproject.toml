@@ -34,7 +34,6 @@ per-file-target-version = { "static/ergopti/linux/**/*.py" = "py38", "tools/dev/
 [tool.ruff.lint.per-file-ignores]
 # Puts its sibling packages on sys.path before importing them.
 "packages/layout/generator/src/macos/generate_keylayouts.py" = ["E402"]
-"tools/build/generate_macos_keylayouts.py" = ["E402"]
 
 [tool.ruff.format]
 quote-style = "double"
