@@ -1931,6 +1931,15 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return _cached_menu_items
 	end
 
+	--- The tray tree a menu command runs on (actions.lua run_menu_command):
+	--- the published one, rebuilt first when a state change has not reached it,
+	--- so a row's tick read for on and off is the current state.
+	--- @return table|nil items Nil when the tree cannot be built.
+	M.published_tree = function()
+		if _menu_dirty or type(_cached_menu_items) ~= "table" then return refresh_for_click() end
+		return _cached_menu_items
+	end
+
 	-- Refresh the static menu now: re-read the live pause state into ctx (the tree
 	-- bakes it) and rebuild. Coalesced by schedule_menu_refresh so bursts of state
 	-- changes cost a single rebuild on the next tick instead of one per change.

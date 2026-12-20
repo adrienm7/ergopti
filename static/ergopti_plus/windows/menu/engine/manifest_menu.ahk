@@ -856,6 +856,9 @@ _MR_CommandRowData(Item, ManifestKey, Commands, StateGetters) {
 	ReasonKey := _MR_Get(Item, "disabled_reason_key")
 	if Disabled && ReasonKey != "" && !_MR_DisabledReason(Item, ManifestKey, StateGetters, &ReasonKey)
 		return false
+	; A menu command naming this row refuses with the reason it shows (menu_item_ref.ahk).
+	if Disabled && ReasonKey != ""
+		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if Disabled && ReasonKey != "" && IsSet(Label)
 		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey)
 	if Disabled && ReasonKey != ""
@@ -2043,6 +2046,7 @@ _MR_ToggleRowData(Item, ManifestKey, Commands, StateGetters) {
 		if ReasonKey != "" && !_MR_DisabledReason(Item, ManifestKey, StateGetters, &ReasonKey)
 			return false
 		if ReasonKey != "" {
+			MenuItemRef_NoteGreyed(Row["replay_id"], ReasonKey)
 			Row["disabled_reason_key"] := ReasonKey
 			Row.Delete("action")
 			Row.Delete("replay_id")
@@ -2146,6 +2150,8 @@ _MR_ChoiceRowData(Item, ManifestKey, Commands, StateGetters) {
 	; and names its reason: no driver repeats that policy. Without a reason it
 	; stays navigable, as before.
 	ReasonKey := _MR_Get(Item, "disabled_reason_key")
+	if (Disabled && ReasonKey != "")
+		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if (Disabled && ReasonKey != "")
 		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey,
 			"replay_group", _MR_ReplayIdentity(ManifestKey, Id, "container"))

@@ -3418,8 +3418,10 @@ local function main()
 				publish = publish,
 				appearance = type(set_paused) == "function" and function(paused) return set_paused(paused) end or nil,
 				on_error = function(reason) Logger.error(LOG, "Tray menu refresh refused: %s.", reason) end,
+				carry_ref = require("menu.engine.manifest_menu").carry_row_ref,
 			})
 		end)(menu_builder, tray_menu, _build_menu_ctx)
+		require("menu.ui.menu_command").set_tree_source(privacy_owners.menu_rebuild.published_tree)
 		rebuild_tray_menu = privacy_owners.menu_rebuild.request
 		-- A preset edit or an automatic click changes the « Anti-veille » rows.
 		require("shortcuts.engine.actions.auto_click").on_change(function() rebuild_tray_menu() end)
