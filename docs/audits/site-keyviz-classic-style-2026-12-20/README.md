@@ -18,6 +18,7 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 | `4-keys-zoom-2x.png`                       | the keys at twice the size, target and restored: the adjustment |
 | `5-presentation-target.png`                | `/ergopti/presentation`, every drawing, at `a2dea9b9fb`         |
 | `6-presentation-restored.png`              | `/ergopti/presentation`, every drawing, restored                |
+| `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below      |
 
 ## What returned
 
@@ -38,6 +39,42 @@ size and weight), the SVG and PNG downloads in a bar above the frame in the opti
 turns them off: the eight-key home row figure does), and the legend and table disclosures in one quiet line under
 the frame.
 
+## Style diff against the first site
+
+Measured with Playwright at 1440 × 1000 on `/ergopti` (Ergopti 2.2, Visuel), `getComputedStyle` and
+`getBoundingClientRect`, in CSS pixels; for the SVG keys the radius and font size are the drawn ones (attribute ×
+scale). « Before » is the branch at `a3f8496943`, « after » this fix. Positions are relative to the frame (keys) or to
+the key (labels). The fonts loaded on both pages (`document.fonts`): Noto Sans 100–900 and Noto Sans Symbols 100–900;
+`document.fonts.check('300 20px "Noto Sans"')` is true on both, so the characters were never a fallback font.
+
+| Metric                                            | First site `a2dea9b9fb`                   | Before                                  | After                                   |
+| ------------------------------------------------- | ----------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Frame size                                        | 796.4 × 293.1                             | 808.4 × 297.6                           | 796.5 × 293.1                           |
+| Frame padding, radius, border                     | 16.52, 16.52, 1 px                        | 16, 16, 1 px                            | 16.52 (12.39 + SVG margin), 16.52, 1 px |
+| First key inside the frame                        | 20.1, 20.1                                | 23.7, 23.7                              | 20.1, 20.1                              |
+| Key size (1 unit)                                 | 46.5 × 46.5                               | 46 × 46                                 | 46.5 × 46.5                             |
+| Key corner radius                                 | 3.30                                      | 6.13                                    | 3.30                                    |
+| Row width (Backspace, Enter, right Shift, Option) | 14.75 units (1.75, 1.25 over 1, 2.5, 1.5) | 15 units (2, 1.5 over 1.25, 2.75, 1.75) | 14.75 units, the first site's widths    |
+| Character: font, size, weight                     | Noto Sans, 20.65, 300                     | Noto Sans, 20.43, 300                   | Noto Sans, 20.65, 300                   |
+| Character line box under the key's top            | 8.2                                       | 7.3                                     | 8.4                                     |
+| Tab, Backspace, Enter symbols: weight             | 300                                       | 400                                     | 300 (Shift 700)                         |
+| Backspace symbol size                             | 17.55 (0.85)                              | 20.43                                   | 17.55                                   |
+| Ctrl, Win, Alt: size, weight, line box            | 15.49, 400, 11.8                          | 15.32, 400, 11.3                        | 15.49, 400, 11.6                        |
+| AltGr, Option: size                               | 14.46 (0.7)                               | 15.32                                   | 14.46                                   |
+| Space bar caption: size, weight, line box         | 14.46, 400, 13.5                          | 14.30, 400, 11.8                        | 14.45, 400, 13.2                        |
+| Option bar under the frame                        | 49.9 (5vh)                                | 56.0                                    | 50.0                                    |
+| Option bar buttons: font, size, line              | system-ui stack, 13.5, 20.25              | (unchanged)                             | (unchanged)                             |
+| Download buttons: font, size, line                | — (none)                                  | Noto Sans, 13.5, normal                 | system-ui stack, 13.5, 20.25            |
+
+The causes: keyviz's own key radius (0.12 of a key) and a rim that centred the legends 1.7 px high; the SVG's 0.08-key
+margin squeezed into the first site's width, shrinking every key and character by 1.1 %; keyviz's 15-unit ISO
+widths; function symbols set regular; the frame padding of keyviz.css winning over the site's; the download buttons
+in keyviz's font. The classic look now draws flat keys with the first site's corners (`CLASSIC_DRAWING`) and line
+box (`CLASSIC_LINE_SHIFT`), its legend sizes (`CLASSIC_TYPE_SCALE.legends`) and weights, and the site's ISO takes the
+first site's widths. `tests/common/unit/classic.test.js`, `tests/web/unit/classic_style.test.js` and the browser
+walk's `exerciseBoardMetrics` pin them in key units. What still differs is data, not style: the small layers in the
+corners, a dead key's corner mark, and legends the `.keylayout` spells differently (`.` under `:`).
+
 ## Contrast: the adjusted colours (WCAG 1.4.6, 7:1)
 
 White type on the old palette read under 7:1 on the lighter hues. The type is already white, and the gate measures
@@ -49,7 +86,11 @@ the opacity and every colour already at 7:1 keep the old values.
 
 Face: `hsla(hue, saturation, lightness, opacity)` in keyviz.css and siteKeyboard.css. Seen: the median colour on the
 site. Before: the gate's lowest reading (`G17.Fail.SvgPixels`) or the lowest key measured on the pixels. After: the
-lowest key measured on the pixels; the gate reads no failure on `/ergopti` and `/ergopti/presentation`.
+lowest key measured on the pixels; the gate reads no failure on `/ergopti` and `/ergopti/presentation`. At the worst
+pixel of every key face (legends hidden as the gate hides them, the face scanned edge to edge), the lowest readings
+are 7.33:1 (frequency step 3), 7.36:1 (left ring, right pinky), 7.38:1 (left middle) and 7.51:1 (left pinky); a dead
+key reads 12.77:1 away from its corner mark, which carries no text. The accessibility menu's high contrast still
+gives keyviz's contrast look.
 
 | Colour                   | Face before → after                        | Seen before → after | White before → after |
 | ------------------------ | ------------------------------------------ | ------------------- | -------------------- |
