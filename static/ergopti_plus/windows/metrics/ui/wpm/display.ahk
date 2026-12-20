@@ -74,19 +74,17 @@ class WPMWidgetConst {
     static ALPHA_ACTIVE       := 0
     static ALPHA_IDLE         := 0
     ; [edit] — placing and sizing the widget by hand (edit.ahk); hex strings
-    ; without the leading '#'.
-    static EDIT_MIN_SCALE     := 0.0
-    static EDIT_MAX_SCALE     := 0.0
+    ; without the leading '#'. EDIT_MIN_SCALE, EDIT_MAX_SCALE, EDIT_BAR_MIN_W
+    ; and SIM_PERIOD_S have no placeholder: WPMWidget_LoadSharedConst creates
+    ; them from wpm [edit], so a read before the load raises.
     static EDIT_SCALE_STEP    := 0.0
     static EDIT_BAR_H         := 0
-    static EDIT_BAR_MIN_W     := 0
     static EDIT_BAR_FONT      := 0
     static EDIT_BAR_BG        := ""
     static EDIT_BUTTON_BG     := ""
     static EDIT_TEXT          := ""
     static SIM_CENTER_WPM     := 0
     static SIM_SWING_WPM      := 0
-    static SIM_PERIOD_S       := 0
     ; [menubar] — the notification-area readout (tray_readout.ahk); hex
     ; strings without the leading '#'.
     static MENUBAR_ALPHA      := 0.0
