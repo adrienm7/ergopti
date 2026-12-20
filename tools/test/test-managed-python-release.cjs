@@ -18,6 +18,10 @@ const {
 	render,
 	generate
 } = require('../codegen/codegen-managed-python-release.cjs');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
+
+/** Where the app ships the generated selection script. */
+const SHELL_MOUNT = mountFiles().find((file) => file.source === SHELL_OUTPUT).mount;
 
 const root = path.resolve(__dirname, '../..');
 const data = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));
@@ -211,7 +215,13 @@ for (const prefix of nativePrefixes) {
 		);
 		generate(temporary);
 		assert.equal(fs.readFileSync(luaLocator, 'utf8'), literalLocator);
-		const shell = path.join(temporary, SHELL_OUTPUT);
+		// The script sources its siblings by relative path, so it runs from the
+		// mount the app ships (manifest/paths.json mounts), copied as the
+		// generator copies it; the drift checks below edit the generated file.
+		const generatedShell = path.join(temporary, SHELL_OUTPUT);
+		const shell = path.join(temporary, SHELL_MOUNT);
+		fs.mkdirSync(path.dirname(shell), { recursive: true });
+		fs.copyFileSync(generatedShell, shell);
 		const parser = spawnSync(bashExecutable(), ['-n', bashPath(shell)], {
 			encoding: 'utf8',
 			timeout: 10000
@@ -300,10 +310,13 @@ for (const prefix of nativePrefixes) {
 		assert.equal(hostless.status, 78, hostless.stderr);
 		assert.equal(hostless.stdout, '');
 		fs.writeFileSync(shellIdentifiers, identifierBytes);
-		fs.appendFileSync(shell, '\n# Independent drift witness.\n');
-		const drifted = fs.readFileSync(shell);
+		fs.appendFileSync(generatedShell, '\n# Independent drift witness.\n');
+		const drifted = fs.readFileSync(generatedShell);
 		assert.throws(() => generate(temporary, { check: true }), /projection drift/);
-		assert.ok(fs.readFileSync(shell).equals(drifted), 'check mode preserves the edited projection');
+		assert.ok(
+			fs.readFileSync(generatedShell).equals(drifted),
+			'check mode preserves the edited projection'
+		);
 		generate(temporary);
 		const uv = path.join(temporary, 'static/ergopti_plus/macos/ai/engine/uv-release.sh');
 		fs.writeFileSync(uv, 'UV_RELEASE_VERSION="0.12.20"\n');

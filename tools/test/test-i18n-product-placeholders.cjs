@@ -205,6 +205,13 @@ const NOT_READER =
 // rel('i18n', 'data/locales/en.json') or join(rel('i18n'), 'data', 'locales').
 const NAMES_FOLDER =
 	/i18n[/\\]+data[/\\]+locales|["']i18n["']\s*\)?\s*,\s*["']data(?:[/\\]+|["']\s*,\s*["'])locales|LOCALES_DIR|locales_dir|LocalesDir/;
+// A package source the app reads through a module mount (restructure plan
+// section 9.12) is the same file as its mount, so it takes its mount's entry.
+const MOUNT_OF = new Map(
+	require('../build/build-module-mounts.cjs')
+		.mountFiles()
+		.map((file) => [file.source, file.mount])
+);
 
 /**
  * Readers of the catalogues that fill nothing and are not path-only.
@@ -221,7 +228,7 @@ function readerProblems(files, read) {
 		const text = read(rel);
 		if (text === null || !NAMES_FOLDER.test(text)) continue;
 		seen.add(rel);
-		if (FILLERS.test(text) || pathOnly.has(rel)) continue;
+		if (FILLERS.test(text) || pathOnly.has(rel) || pathOnly.has(MOUNT_OF.get(rel))) continue;
 		unfilled.push(rel);
 	}
 	const stale = [...pathOnly].filter((rel) => !seen.has(rel));

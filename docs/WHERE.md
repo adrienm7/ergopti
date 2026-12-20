@@ -11,7 +11,6 @@ this file is current and that every path below exists.
 
 - Change the tray menu: [`static/ergopti_plus/_shared/menu/data/menu.toml`](../static/ergopti_plus/_shared/menu/data/menu.toml)
 - Add a feature setting or change its default: [`static/ergopti_plus/_shared/settings/data/features/manifest.toml`](../static/ergopti_plus/_shared/settings/data/features/manifest.toml)
-- Translate a user-facing string: [`static/ergopti_plus/_shared/core/i18n/data/locales`](../static/ergopti_plus/_shared/core/i18n/data/locales)
 - Change code shared by every platform: [`static/ergopti_plus/_shared`](../static/ergopti_plus/_shared)
 - Change the Windows app (AutoHotkey): [`static/ergopti_plus/windows`](../static/ergopti_plus/windows)
 - Change the macOS app (Hammerspoon): [`static/ergopti_plus/macos`](../static/ergopti_plus/macos)
@@ -30,6 +29,16 @@ this file is current and that every path below exists.
 - Write or update a plan: [`docs/plans`](plans)
 
 ## Modules
+
+### ai
+
+Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
+
+- The module: [`packages/services/ai`](../packages/services/ai)
+- Add or change a language model: [`packages/services/ai/catalog/common/models.json`](../packages/services/ai/catalog/common/models.json)
+- Change an AI default (temperature, debounce, port): [`packages/services/ai/catalog/common/defaults.json`](../packages/services/ai/catalog/common/defaults.json)
+- Add a remote AI provider: [`packages/services/ai/catalog/common/api_providers.json`](../packages/services/ai/catalog/common/api_providers.json)
+- Change the shared AI request engine: [`packages/services/ai/src/common/engine`](../packages/services/ai/src/common/engine)
 
 ### analyzer
 
@@ -96,6 +105,16 @@ The browser's dependency-free hotstring engine, TOML reader and editor, held to 
 - Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
 - Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
 
+### i18n
+
+Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages. (package, `@ergopti/i18n`)
+
+- The module: [`packages/services/i18n`](../packages/services/i18n)
+- Translate a user-facing string: [`packages/services/i18n/locales`](../packages/services/i18n/locales)
+- Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
+- Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
+- Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)
@@ -142,6 +161,16 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 - The module: [`apps/site`](../apps/site)
 - Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
 - Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)
+
+### updater
+
+Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares. (package, `@ergopti/updater`)
+
+- The module: [`packages/services/updater`](../packages/services/updater)
+- Add or change an update channel: [`packages/services/updater/catalog/common/channels.json`](../packages/services/updater/catalog/common/channels.json)
+- Change an updater default (check interval, budgets): [`packages/services/updater/catalog/common/defaults.json`](../packages/services/updater/catalog/common/defaults.json)
+- Change how release versions are ordered: [`packages/services/updater/src/common/data/version.js`](../packages/services/updater/src/common/data/version.js)
+- Change the shared release parsing and install engine: [`packages/services/updater/src/common/engine`](../packages/services/updater/src/common/engine)
 
 ### video
 

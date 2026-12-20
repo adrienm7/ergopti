@@ -17,11 +17,16 @@ fires before i18n can be loaded.
 ## Where the strings live
 
 ```
-static/ergopti_plus/_shared/core/i18n/data/locales/
+packages/services/i18n/locales/
 ├── en.json    ← canonical key set (tracked)
-├── fr.json … zh.json   (20 more, tracked)
-└── *.tsv      ← gitignored self-healing fast-parse cache — never edit, never commit
+└── fr.json … zh.json   (20 more, tracked)
 ```
+
+The drivers read a generated, byte-identical mount of this folder at
+`static/ergopti_plus/_shared/core/i18n/data/locales/` (restructure plan
+section 9.12): edit the package, never the mount, and run `npm run gen`.
+The Windows driver keeps its gitignored self-healing `*.tsv` fast-parse cache
+beside the mount — never edit it, never commit it.
 
 21 locales: `ar cs da de en es fr he hi it ja ko nl no pl pt ru sv tr uk zh`.
 
