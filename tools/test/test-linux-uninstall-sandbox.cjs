@@ -21,12 +21,20 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 
 // The application folder under XDG_CONFIG_HOME, where the user's data stays.
 const FOLDER = AppDirs.folderName('linux');
+// The native package, its command and its desktop entries carry the slug; the
+// former file stem still names the secrets an older build stored
+// (manifest/products.json).
+const SLUG = products.name('app', 'slug');
+const DISPLAY = products.name('app', 'display');
+const FORMER_STEM = products.manifest.products.app.former[0].file_stem;
 
 const ROOT = path.resolve(__dirname, '../..');
-const script = path.join(ROOT, 'static/ergopti_plus/linux/uninstall.sh');
+const script = repoPaths.abs('ergoptia.linux', 'uninstall.sh');
 assert.ok(fs.existsSync(script), 'Linux must ship an uninstaller beside install.sh');
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-uninstall-'));
 
@@ -381,7 +389,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_desktop_exec "$2"',
 			'desktop-owner',
-			bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install/desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -393,7 +401,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_systemd_exec "$2"',
 			'service-owner',
-			bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install/desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -536,8 +544,8 @@ try {
 				`[ "$SCRIPT_DIR" = ${packagedQuote.stdout} ]`
 			)
 			.replace(
-				"'ergoptia: /usr/lib/ergopti/uninstall.sh'",
-				`'ergoptia: ${bashPath(packaged)}/uninstall.sh'`
+				`'${SLUG}: /usr/lib/ergopti/uninstall.sh'`,
+				`'${SLUG}: ${bashPath(packaged)}/uninstall.sh'`
 			)
 	);
 	for (const name of ['dirname', 'grep', 'cat', 'rm', 'sleep', 'sha256sum']) {
@@ -548,7 +556,7 @@ try {
 	}
 	fs.writeFileSync(
 		path.join(bare, 'dpkg-query'),
-		`#!/bin/bash\necho 'ergoptia: ${bashPath(packaged)}/uninstall.sh'\n`,
+		`#!/bin/bash\necho '${SLUG}: ${bashPath(packaged)}/uninstall.sh'\n`,
 		{ mode: 0o755 }
 	);
 	// A package carries its private runtime: its LuaJIT runs the dialog host,
@@ -563,7 +571,7 @@ try {
 		{ mode: 0o755 }
 	);
 	const nativeActionLog = path.join(sandbox, 'native-package-action.log');
-	let nativePackageOwner = 'ergoptia';
+	let nativePackageOwner = SLUG;
 	let nativeActionStatus = '0';
 	let nativeQueryStatus = '0';
 	const packagedRun = (...args) =>
@@ -978,7 +986,7 @@ print(json.dumps(results))
 		0,
 		'the independent owner port must accept the actual query protocol'
 	);
-	assert.equal(ownerProbe.stdout, 'ergoptia\n');
+	assert.equal(ownerProbe.stdout, `${SLUG}\n`);
 	const archPreflight = packagedRun('--check');
 	assert.equal(archPreflight.status, 0, `verified-pacman-owner: ${archPreflight.stderr}`);
 	assert.ok(!fs.existsSync(nativeActionLog), 'owner preflight never acquires removal authority');
@@ -1054,10 +1062,9 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		);
 		assert.equal(ownerWait.status, 0, `native-owner-wait: ${ownerWait.stdout}${ownerWait.stderr}`);
 	}
-	const nativeStartup = path.join(home, '.config/autostart/ergoptia.desktop');
+	const nativeStartup = path.join(home, '.config/autostart', `${SLUG}.desktop`);
 	fs.mkdirSync(path.dirname(nativeStartup), { recursive: true });
-	const ownedStartup =
-		'[Desktop Entry]\nType=Application\nName=Ergoptia\nExec=/bin/bash "/usr/bin/ergoptia" --session-start --tray\nTerminal=false\nHidden=false\nX-Ergopti-Startup=true\n';
+	const ownedStartup = `[Desktop Entry]\nType=Application\nName=${DISPLAY}\nExec=/bin/bash "/usr/bin/${SLUG}" --session-start --tray\nTerminal=false\nHidden=false\nX-Ergopti-Startup=true\n`;
 	fs.writeFileSync(nativeStartup, ownedStartup);
 	nativeQueryStatus = '23';
 	assert.notEqual(
@@ -1076,7 +1083,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		ownedStartup,
 		'foreign package ownership preserves startup'
 	);
-	nativePackageOwner = 'ergoptia';
+	nativePackageOwner = SLUG;
 	nativeActionStatus = '75';
 	assert.equal(packagedRun('--yes').status, 75, 'package-manager failure is preserved');
 	assert.equal(
@@ -1086,7 +1093,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	);
 	assert.deepEqual(
 		fs.readFileSync(nativeActionLog, 'utf8').trimEnd().split('\n'),
-		['/usr/bin/pacman', '-R', '--noconfirm', 'ergoptia'],
+		['/usr/bin/pacman', '-R', '--noconfirm', SLUG],
 		'only the verified package is delegated to its manager'
 	);
 	nativeActionStatus = '0';
@@ -1143,7 +1150,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 			`${FOLDER}:ergopti`,
 			'--erase-secrets',
 			'application',
-			'ErgoptiPlus',
+			FORMER_STEM,
 			'--erase-incomplete',
 			'Left: {1}',
 			...[owned, former, foreign, linked, absent].flatMap((folder) => ['--erase-data', folder])
@@ -1173,7 +1180,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		);
 		assert.equal(
 			fs.readFileSync(secretLog, 'utf8'),
-			'clear application ErgoptiPlus ',
+			`clear application ${FORMER_STEM} `,
 			'the secrets are cleared'
 		);
 		assert.ok(
@@ -1211,7 +1218,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	nativePackageOwner = 'another-package';
 	assert.notEqual(packagedRun('--yes').status, 0, 'foreign RPM ownership blocks removal');
 	assert.ok(!fs.existsSync(nativeActionLog));
-	nativePackageOwner = 'ergoptia';
+	nativePackageOwner = SLUG;
 	assert.equal(packagedRun('--check').status, 0, 'a successful exact RPM owner is admitted');
 	assert.ok(!fs.existsSync(nativeActionLog), 'RPM preflight is read-only');
 	nativeActionStatus = '75';
@@ -1220,7 +1227,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	assert.deepEqual(fs.readFileSync(nativeActionLog, 'utf8').trimEnd().split('\n'), [
 		'/usr/bin/rpm',
 		'-e',
-		'ergoptia'
+		SLUG
 	]);
 	nativeActionStatus = '0';
 	assert.equal(packagedRun('--yes').status, 0);

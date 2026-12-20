@@ -25,6 +25,9 @@ const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+// The app's shared Lua tree and Linux driver, from manifest/paths.json.
+const SHARED_DIR = repoPaths.abs('ergoptia.shared');
 const { findRuntime, run: runLinux } = require('./run-linux-lua.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const pipeline = require('./ci-full-default.cjs');
@@ -89,15 +92,15 @@ const updaterProbe = path.join(
 	ROOT,
 	'static/ergopti_plus/linux/tests/hardware/updater/run_live.lua'
 );
-const updaterDriver = path.join(ROOT, 'static/ergopti_plus/linux');
+const updaterDriver = repoPaths.abs('ergoptia.linux');
 // The live probe now loads the real Linux pause owner before any check.
 // These injected refusal observers must resolve driver and shared modules.
 const updaterLuaPath =
 	[
 		path.join(updaterDriver, '?.lua'),
 		path.join(updaterDriver, '?/init.lua'),
-		path.join(ROOT, 'static/ergopti_plus/_shared/?.lua'),
-		path.join(ROOT, 'static/ergopti_plus/_shared/?/init.lua')
+		path.join(SHARED_DIR, '?.lua'),
+		path.join(SHARED_DIR, '?', 'init.lua')
 	].join(';') + ';;';
 // The native Linux lane must never certify POSIX observations with Windows Lua.
 const targetCwd = 'C:\\owned checkout\\static\\ergopti_plus\\linux';
@@ -454,7 +457,7 @@ end
 				encoding: 'utf8',
 				env: {
 					...process.env,
-					LUA_PATH: `${path.join(ROOT, 'static/ergopti_plus/_shared/?.lua')};${path.join(ROOT, 'static/ergopti_plus/_shared/?/init.lua')};;`,
+					LUA_PATH: `${path.join(SHARED_DIR, '?.lua')};${path.join(SHARED_DIR, '?', 'init.lua')};;`,
 					GITHUB_ACTIONS: ci,
 					GITHUB_TOKEN: token,
 					ERGOPTI_UPDATER_LIVE_EVIDENCE_DIR: evidence,
@@ -707,7 +710,7 @@ end`
 	const managedProxy = 'http://127.0.0.1:9';
 	const managedEnvironment = (evidence, ci, status, cases) => ({
 		...process.env,
-		LUA_PATH: `${path.join(ROOT, 'static/ergopti_plus/_shared/?.lua')};${path.join(ROOT, 'static/ergopti_plus/_shared/?/init.lua')};;`,
+		LUA_PATH: `${path.join(SHARED_DIR, '?.lua')};${path.join(SHARED_DIR, '?', 'init.lua')};;`,
 		GITHUB_ACTIONS: ci,
 		GITHUB_TOKEN: fixtureToken,
 		ERGOPTI_UPDATER_LIVE_EVIDENCE_DIR: evidence,
@@ -900,7 +903,7 @@ end
 				encoding: 'utf8',
 				env: {
 					...process.env,
-					LUA_PATH: `${path.join(ROOT, 'static/ergopti_plus/_shared/?.lua')};${path.join(ROOT, 'static/ergopti_plus/_shared/?/init.lua')};;`,
+					LUA_PATH: `${path.join(SHARED_DIR, '?.lua')};${path.join(SHARED_DIR, '?', 'init.lua')};;`,
 					GITHUB_ACTIONS: 'true',
 					GITHUB_TOKEN: token,
 					UPDATER_NATIVE_CLIENT: path.join(
@@ -933,7 +936,7 @@ end
 				encoding: 'utf8',
 				env: {
 					...process.env,
-					LUA_PATH: `${path.join(ROOT, 'static/ergopti_plus/_shared/?.lua')};${path.join(ROOT, 'static/ergopti_plus/_shared/?/init.lua')};;`,
+					LUA_PATH: `${path.join(SHARED_DIR, '?.lua')};${path.join(SHARED_DIR, '?', 'init.lua')};;`,
 					GITHUB_ACTIONS: 'true',
 					GITHUB_TOKEN: fixtureToken,
 					UPDATER_GETTER_ABSENT: endpoint === null ? 'true' : 'false',

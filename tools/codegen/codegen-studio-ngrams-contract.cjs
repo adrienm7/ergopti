@@ -5,7 +5,7 @@
  * MODULE: Studio N-gram Contract Generator
  * DESCRIPTION:
  * Projects _shared/metrics/data/studio_ngrams.json, the one contract of
- * Ergopti Studio's « My typing » payload, into a Lua table the shared metrics
+ * the Lab's « My typing » payload, into a Lua table the shared metrics
  * engine requires. The engine then reads no file of its own (restructure
  * plan section 9.9: its common code makes no OS call), while Windows and the
  * Studio page keep reading the JSON itself.

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2406,
-		"total": 13214,
-		"slash": 11133,
-		"hop": 1334,
-		"piecewise": 708,
+		"files": 2384,
+		"total": 13085,
+		"slash": 11044,
+		"hop": 1326,
+		"piecewise": 676,
 		"backslash": 39
 	},
 	"files": {
@@ -51,8 +51,8 @@
 			"slash": 371
 		},
 		".github/workflows/ci-macos.yml": {
-			"hop": 7,
-			"slash": 208
+			"hop": 6,
+			"slash": 183
 		},
 		".github/workflows/ci-release.yml": {
 			"slash": 2
@@ -92,7 +92,7 @@
 			"slash": 1
 		},
 		"apps/site/src/web/lib/css/accessibility.css": {
-			"slash": 6
+			"slash": 5
 		},
 		"apps/site/src/web/lib/css/spacing.css": {
 			"slash": 1
@@ -158,7 +158,7 @@
 			"slash": 1
 		},
 		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
-			"slash": 2
+			"slash": 1
 		},
 		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
 			"slash": 5
@@ -237,9 +237,6 @@
 		},
 		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
 			"slash": 1
-		},
-		"packages/analysis/analyzer/src/web/corpus_files.js": {
-			"hop": 1
 		},
 		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
 			"slash": 1
@@ -717,18 +714,6 @@
 		"static/ergopti_plus/_shared/menu/engine/labels.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/metrics/data/db/queries.sql": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/metrics/data/keystats_tokens.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/metrics/data/studio_ngrams.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/metrics/engine/perf/hotpath_segments.lua": {
-			"slash": 2
-		},
 		"static/ergopti_plus/_shared/settings/data/config_schema/config.schema.json": {
 			"slash": 1
 		},
@@ -1060,13 +1045,13 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/fonts/atkinson-hyperlegible/font.css": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/fonts/menu_faces.json": {
 			"slash": 2
 		},
 		"static/ergopti_plus/_shared/ui/fonts/opendyslexic/font.css": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/healthcheck/style.css": {
 			"slash": 1
@@ -1087,30 +1072,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_fr_88milsms_chat.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/analysis_engine.js": {
-			"slash": 6
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js": {
-			"hop": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/layout_formats.js": {
-			"slash": 8
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing_worker.js": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
@@ -1152,16 +1113,10 @@
 		"static/ergopti_plus/_shared/ui/layout_manager/strings.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_optimizer/optimizer_core.js": {
-			"slash": 2
-		},
 		"static/ergopti_plus/_shared/ui/layout_try/try_page.js": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/metrics_apps/helpers.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/metrics_chart_values.js": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/metrics_typing/state.js": {
@@ -1418,9 +1373,6 @@
 		"static/ergopti_plus/linux/tests/hardware/core/run_managed_http_native.py": {
 			"slash": 2
 		},
-		"static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_capture_completion.c": {
-			"slash": 1
-		},
 		"static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py": {
 			"slash": 1
 		},
@@ -1430,9 +1382,6 @@
 		"static/ergopti_plus/linux/tests/hardware/core/run_sqlite_kc_hold_consumers.cjs": {
 			"hop": 1,
 			"slash": 2
-		},
-		"static/ergopti_plus/linux/tests/hardware/desktop/evdev_fifo_shim.c": {
-			"slash": 1
 		},
 		"static/ergopti_plus/linux/tests/hardware/desktop/lib/session.sh": {
 			"slash": 1
@@ -2675,7 +2624,7 @@
 			"slash": 4
 		},
 		"static/ergopti_plus/windows/shortcuts/native/ergopti_lua_export_test.c": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/windows/shortcuts/native/ergopti_network_pac.c": {
 			"slash": 1
@@ -3005,7 +2954,7 @@
 		},
 		"tools/audit/hotstring-accent-gaps.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/audit/keystats-sql-census.cjs": {
@@ -3265,7 +3214,7 @@
 		},
 		"tools/build/gen-metrics-category-aliases.cjs": {
 			"hop": 1,
-			"piecewise": 3,
+			"piecewise": 1,
 			"slash": 4
 		},
 		"tools/build/gen-process-prediction-corpus.lua": {
@@ -3511,16 +3460,10 @@
 		"tools/ci/shipped-av-surface.json": {
 			"slash": 6
 		},
-		"tools/ci/site-artifact.cjs": {
-			"slash": 1
-		},
 		"tools/ci/site-deploy-admission.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/ci/site-matrix.cjs": {
-			"slash": 1
-		},
-		"tools/ci/site-verdict.cjs": {
 			"slash": 1
 		},
 		"tools/ci/ubuntu_apt.py": {
@@ -3604,7 +3547,7 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-feature-inventory.cjs": {
-			"slash": 17
+			"slash": 12
 		},
 		"tools/codegen/codegen-feature-requirements.cjs": {
 			"slash": 3
@@ -3653,7 +3596,6 @@
 			"slash": 5
 		},
 		"tools/codegen/codegen-key-legend-js.cjs": {
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/codegen/codegen-key-names.cjs": {
@@ -3664,17 +3606,17 @@
 		},
 		"tools/codegen/codegen-keystats-queries.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/codegen/codegen-keystats-roi-case.cjs": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/codegen/codegen-keystats-roi-policy.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/codegen/codegen-keystats-tokens.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/codegen/codegen-layer-editor-data-js.cjs": {
 			"slash": 1
@@ -4790,9 +4732,6 @@
 		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership_schema.sh.frozen": {
 			"slash": 1
 		},
-		"tools/test/fixtures/lua54-provider-entry.c": {
-			"slash": 1
-		},
 		"tools/test/fixtures/macos-cold-bootstrap-receipt.cjs": {
 			"slash": 5
 		},
@@ -4971,8 +4910,7 @@
 			"slash": 1
 		},
 		"tools/test/lib/svelte-markup.cjs": {
-			"hop": 1,
-			"piecewise": 2
+			"hop": 1
 		},
 		"tools/test/lib/target-size.cjs": {
 			"slash": 1
@@ -5358,7 +5296,7 @@
 		},
 		"tools/test/test-action-catalogue-codegen.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
@@ -5644,7 +5582,7 @@
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
 			"hop": 9,
-			"slash": 129
+			"slash": 128
 		},
 		"tools/test/test-ci-pipeline.cjs": {
 			"slash": 10
@@ -5728,7 +5666,6 @@
 			"piecewise": 2
 		},
 		"tools/test/test-corpus-text-sources.cjs": {
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-crash-worker-partial-write.cjs": {
@@ -5845,7 +5782,6 @@
 		},
 		"tools/test/test-ergopti-plus-languages.cjs": {
 			"hop": 1,
-			"piecewise": 3,
 			"slash": 1
 		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
@@ -6047,7 +5983,7 @@
 		},
 		"tools/test/test-hotstring-catalogue-regressions.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-hotstring-category-submenu-order.cjs": {
@@ -6309,8 +6245,6 @@
 			"piecewise": 1
 		},
 		"tools/test/test-layout-comparer-page.cjs": {
-			"hop": 4,
-			"piecewise": 5,
 			"slash": 2
 		},
 		"tools/test/test-layout-composer-model.cjs": {
@@ -6346,7 +6280,7 @@
 			"hop": 1
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"piecewise": 4
+			"piecewise": 1
 		},
 		"tools/test/test-layout-optimizer.cjs": {
 			"slash": 1
@@ -6419,7 +6353,7 @@
 		"tools/test/test-linux-ci-evidence.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 37
+			"slash": 26
 		},
 		"tools/test/test-linux-compositor-focus-install.cjs": {
 			"hop": 1,
@@ -6620,7 +6554,7 @@
 		},
 		"tools/test/test-linux-uninstall-sandbox.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 2
 		},
 		"tools/test/test-linux-updater-archive-registration.cjs": {
 			"slash": 42
@@ -6706,7 +6640,7 @@
 		},
 		"tools/test/test-locale-names-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 2
+			"piecewise": 1
 		},
 		"tools/test/test-locale-order-single-source.cjs": {
 			"hop": 1,
@@ -7579,7 +7513,7 @@
 			"slash": 5
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"piecewise": 4,
+			"piecewise": 1,
 			"slash": 15
 		},
 		"tools/test/test-site-directory-redirect.cjs": {
@@ -7587,7 +7521,6 @@
 		},
 		"tools/test/test-site-former-routes.cjs": {
 			"hop": 1,
-			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-site-github-release.cjs": {
@@ -7595,7 +7528,6 @@
 		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 23
 		},
 		"tools/test/test-site-video-captions.cjs": {
@@ -7743,9 +7675,6 @@
 			"hop": 1,
 			"piecewise": 2,
 			"slash": 4
-		},
-		"tools/test/test-studio-try.cjs": {
-			"piecewise": 5
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
 			"slash": 10
@@ -8117,9 +8046,6 @@
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test-windows-uninstall.cjs": {
-			"hop": 1
 		},
 		"tools/test/test-windows-updater-original-source.cjs": {
 			"slash": 18

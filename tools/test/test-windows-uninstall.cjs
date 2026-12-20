@@ -16,6 +16,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 
 // The AHK suite (test_uninstall.ahk) waits on this process for its own
 // TEST_NATIVE_SETTLE_TIMEOUT_MS (60 s): stay under it so a slow hosted runner
@@ -23,10 +25,11 @@ const { spawnSync } = require('node:child_process');
 // run of 2026-11-27 timed out at the former 30 s.
 const POLICY_POWERSHELL_TIMEOUT_MS = 55000;
 
-const worker = path.resolve(
-	__dirname,
-	'../../static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1'
-);
+const worker = repoPaths.abs('ergoptia.windows', 'vendor', 'ergopti_uninstall.ps1');
+// The application's file stem today and before its rename: the worker erases
+// the data folders named after either (manifest/products.json).
+const APP = products.name('app', 'file_stem');
+const FORMER_APP = products.manifest.products.app.former[0].file_stem;
 assert.ok(fs.existsSync(worker), 'the compiled application must ship its removal worker');
 if (process.platform !== 'win32') {
 	console.log('[SKIP] Windows portable uninstall execution requires PowerShell on Windows.');
@@ -67,8 +70,8 @@ if (Test-Path -LiteralPath $shortcutPath) { throw 'Shell-normalized startup shor
 # Execute the actual worker callback, redirecting only its native folder lookup.
 $script:StartupCensusFolder = Join-Path (Split-Path $target) 'startup-census'
 [void][IO.Directory]::CreateDirectory($script:StartupCensusFolder)
-$manualPaths = @('My keyboard.lnk', 'Ergoptia.exe.lnk') | ForEach-Object { Join-Path $script:StartupCensusFolder $_ }
-$canonicalPath = Join-Path $script:StartupCensusFolder 'Ergoptia.lnk'
+$manualPaths = @('My keyboard.lnk', ${ps(`${APP}.exe.lnk`)}) | ForEach-Object { Join-Path $script:StartupCensusFolder $_ }
+$canonicalPath = Join-Path $script:StartupCensusFolder ${ps(`${APP}.lnk`)}
 $foreignPath = Join-Path $script:StartupCensusFolder 'Foreign arguments.lnk'
 $unrelatedPath = Join-Path $script:StartupCensusFolder 'retained.txt'
 [IO.File]::WriteAllText($unrelatedPath, 'unrelated startup content')
@@ -266,23 +269,23 @@ if ([IO.File]::ReadAllText($target) -ne 'original') { throw 'The test touched th
 # (uninstall-erase-data) The erase-everything choice deletes only real folders
 # named after the application, and reports every other one instead of emptying it.
 $dataRoot = Join-Path (Split-Path $target) 'erase-fixture'
-$owned = Join-Path $dataRoot 'Ergoptia'
-$former = Join-Path $dataRoot 'ErgoptiPlus'
+$owned = Join-Path $dataRoot ${ps(APP)}
+$former = Join-Path $dataRoot ${ps(FORMER_APP)}
 $foreign = Join-Path $dataRoot 'Documents'
 $linked = Join-Path $dataRoot 'linked'
-$junction = Join-Path $linked 'Ergoptia'
+$junction = Join-Path $linked ${ps(APP)}
 $outside = Join-Path $dataRoot 'outside'
 foreach ($folder in @($owned, $former, $foreign, $linked, $outside)) { [void][IO.Directory]::CreateDirectory($folder) }
 [IO.File]::WriteAllText((Join-Path $outside 'kept.txt'), 'outside the erased tree')
 [IO.File]::WriteAllText((Join-Path $foreign 'kept.txt'), 'a folder of another name')
 [void](New-Item -ItemType Junction -Path (Join-Path $owned 'inner-link') -Target $outside)
 [void](New-Item -ItemType Junction -Path $junction -Target $outside)
-$absent = Join-Path (Join-Path $dataRoot 'missing') 'Ergoptia'
-$left = Remove-ErgoptiDataFolders @($owned, $former, $foreign, $junction, $absent, 'Ergoptia') @('Ergoptia', 'ErgoptiPlus')
+$absent = Join-Path (Join-Path $dataRoot 'missing') ${ps(APP)}
+$left = Remove-ErgoptiDataFolders @($owned, $former, $foreign, $junction, $absent, ${ps(APP)}) @(${ps(APP)}, ${ps(FORMER_APP)})
 if ([IO.Directory]::Exists($owned) -or [IO.Directory]::Exists($former)) { throw 'An owned data folder survived the erasure' }
 if (-not [IO.File]::Exists((Join-Path $outside 'kept.txt'))) { throw 'The erasure followed a link out of its folder' }
 if (-not [IO.File]::Exists((Join-Path $foreign 'kept.txt'))) { throw 'A folder of another name was emptied' }
-if ((@($left) -join '|') -ne (@($foreign, $junction, 'Ergoptia') -join '|')) {
+if ((@($left) -join '|') -ne (@($foreign, $junction, ${ps(APP)}) -join '|')) {
  throw ('The refused folders were not reported: ' + (@($left) -join '|'))
 }
 Write-Output '[OK] Windows uninstall requires confirmation, exact process exit and an unchanged owned executable, and recycles that exact file (the real Recycle Bin received only this test''s own temporary fixture, removed afterwards).'

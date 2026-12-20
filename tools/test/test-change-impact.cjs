@@ -18,6 +18,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
 const Impact = require('../ci/change-impact.cjs');
+// The Windows driver's entry script is named after the application (manifest/products.json).
+const WINDOWS_ENTRY = `${require('#products').name('app', 'file_stem')}.ahk`;
 
 const ROOT = path.resolve(__dirname, '..', '..');
 let checks = 0;
@@ -166,7 +168,7 @@ checks++;
 		assert.equal(site([file]), true, file);
 	checks++;
 	// A docs or driver file a site source reads keeps it, with the reason.
-	const read = expand('{ergoptia.windows}/Ergoptia.ahk');
+	const read = expand(`{ergoptia.windows}/${WINDOWS_ENTRY}`);
 	const result = Impact.planImpact(
 		[read],
 		ports(
@@ -175,7 +177,10 @@ checks++;
 		)
 	);
 	assert.equal(result.site, true);
-	assert.match(result.siteReason, /Ergoptia\.ahk \(read by a site source\)/);
+	assert.ok(
+		result.siteReason.includes(`${WINDOWS_ENTRY} (read by a site source)`),
+		result.siteReason
+	);
 	assert.match(
 		Impact.planImpact(['TODO.md'], ports()).siteReason,
 		/no changed file reaches a site page/
@@ -185,7 +190,7 @@ checks++;
 // What a quoted string in a site source reads: the file, a folder below its
 // tree, a glob (a template placeholder is a wildcard), from the root.
 {
-	const ahk = expand('{ergoptia.windows}/Ergoptia.ahk');
+	const ahk = expand(`{ergoptia.windows}/${WINDOWS_ENTRY}`);
 	assert.ok(Impact.siteStringReads('/' + expand('{ergoptia.windows}') + '/*.ahk', ahk));
 	assert.ok(Impact.siteStringReads(expand('{ergoptia.windows}') + '/${name}.ahk', ahk));
 	assert.ok(Impact.siteStringReads('./' + ahk, ahk));
@@ -683,7 +688,7 @@ const judge = (conclusion) => ({ name: Impact.SITE_BASELINE_JOB, conclusion });
 		'TODO.md',
 		expand('{ergoptia.linux}/init.lua'),
 		expand('{ergoptia.windows}/hotstrings/engine/matcher/engine_main.ahk'),
-		expand('{ergoptia.windows}/Ergoptia.ahk')
+		expand(`{ergoptia.windows}/${WINDOWS_ENTRY}`)
 	];
 	const real = Impact.repositoryPorts(files);
 	assert.deepEqual(

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2980,
-		"total": 16297,
-		"app": 15646,
+		"files": 2978,
+		"total": 16269,
+		"app": 15618,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -7826,7 +7826,7 @@
 			"app": 1
 		},
 		"tools/test/test-linux-ci-evidence.cjs": {
-			"app": 22
+			"app": 12
 		},
 		"tools/test/test-linux-compositor-focus-install.cjs": {
 			"app": 1
@@ -7976,9 +7976,6 @@
 		},
 		"tools/test/test-linux-typing-consumer-closure.cjs": {
 			"app": 2
-		},
-		"tools/test/test-linux-uninstall-sandbox.cjs": {
-			"app": 15
 		},
 		"tools/test/test-linux-updater-archive-registration.cjs": {
 			"app": 14
@@ -9063,9 +9060,6 @@
 		},
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
-		},
-		"tools/test/test-windows-uninstall.cjs": {
-			"app": 3
 		},
 		"tools/test/test-windows-updater-original-source.cjs": {
 			"app": 5
