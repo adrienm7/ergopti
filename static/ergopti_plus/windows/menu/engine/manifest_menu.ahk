@@ -863,11 +863,9 @@ _MR_CommandRowData(Item, ManifestKey, Commands, StateGetters) {
 	if Disabled && ReasonKey != ""
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if Disabled && ReasonKey != "" && IsSet(Label)
-		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey,
-			"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
+		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey)
 	if Disabled && ReasonKey != ""
-		return Map("label", t(I18nKey), "disabled", true, "disabled_reason_key", ReasonKey,
-			"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
+		return Map("label", t(I18nKey), "disabled", true, "disabled_reason_key", ReasonKey)
 	Row := Map("label", IsSet(Label) ? Label : t(I18nKey), "action", Commands[CmdId],
 		"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
 	if Disabled
