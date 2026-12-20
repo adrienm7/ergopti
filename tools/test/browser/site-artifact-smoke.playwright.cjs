@@ -65,7 +65,9 @@ const MIME = Object.freeze({
 	'.otf': 'font/otf',
 	'.wasm': 'application/wasm',
 	'.pdf': 'application/pdf',
-	'.mp4': 'video/mp4'
+	'.mp4': 'video/mp4',
+	// The film's captions; GitHub Pages serves them as text/vtt too.
+	'.vtt': 'text/vtt; charset=utf-8'
 });
 
 /** Decode the raw request path before URL normalization can hide traversal. */
