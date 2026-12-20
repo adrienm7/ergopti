@@ -231,7 +231,7 @@
 		},
 		{
 			"id": "js-0567",
-			"ordinal": 829,
+			"ordinal": 830,
 			"name": "every macOS helper bundle the build produces or installs declares LSUIElement or LSBackgroundOnly",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-background-bundles.cjs"],
