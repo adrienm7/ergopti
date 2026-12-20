@@ -212,9 +212,6 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
 - [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
       `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
-- [ ] **Publishing keyviz and hotstrings-web** needs the repository LICENSE copied into each package at pack time:
-      neither package has a LICENSE of its own, because the module structure gate allows none at a module root and the commit identity
-      gate refuses the copyright holder's name in a new file.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which gets the catalogue, the shared engine and its
@@ -778,11 +775,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Publish the packages to npm and PyPI from CI** (maintainer, 2026-12-17; restructure plan section 9.5).
-      Prepare automatic publishing of each `packages/**` module to npm under `@ergopti` and, for its Python parts, to
-      PyPI, with trusted publishing (OIDC, no stored token), per-package versions and changelogs, and a stable public
-      entry per package. Waits for the maintainer's npm organisation and PyPI projects (Maintainer's own tasks); the
-      maintainer confirmed on 2026-12-17 that the accounts and the package release CI are important.
+- [ ] **Per-package changelogs for the published packages** (maintainer, 2026-12-17; restructure plan section 9.5).
+      Since 2026-12-20 `publish-packages.yml` releases every public package whose version npm or PyPI lacks, through
+      trusted publishing with provenance and the repository LICENSE inside each package
+      ([CI and releases](docs/tooling/ci-and-releases.md#package-publication)). Left: per-package changelogs
+      (Changesets, item 2 of the engineering platform below), then drop `private` from each package once the
+      maintainer has linked it on npm or PyPI (Maintainer's own tasks).
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
       data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
       nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
@@ -862,10 +860,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        badge.
   - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
   - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
-- [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
-      package; a short professional English root `README.md` that links each module and app README by audience, with
-      badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the
-      root README into the right module READMEs and `docs/`.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
