@@ -261,3 +261,56 @@ test('a dead key is marked by its corner, a banner with the words or a dashed ri
 	assert.match(rim, /<rect class="keyviz-dead-rim"[^>]*\/><title>dead key<\/title>/);
 	assert.throws(() => renderSvg(view, { deadMark: 'flag' }), /unknown dead-key mark/);
 });
+
+test('a stacked mark is drawn large, its ink centred in its slot, the pair apart and inside the key', () => {
+	const view = buildViewModel(AZERTY, ISO, { slots: ['base', 'shift'], keycap: true });
+	const unit = DRAWING.unit;
+	const height = (1 - DRAWING.gap) * unit;
+	// Ink in em, centre above the em box's middle: Noto Sans 500's « _ », « ¨ », « . », « : ».
+	const INK = { _: [-0.41, 0.07], '¨': [0.4, 0.12], '.': [-0.23, 0.16], ':': [-0.07, 0.56] };
+	const ink = (text) => ({ centre: INK[text][0], height: INK[text][1] });
+	const key = (id, base, shift) => ({
+		...view.keys.find((candidate) => candidate.id === id),
+		legends: [
+			{ slot: 'base', layer: 'base', kind: 'dead', text: base, value: base, state: 's' },
+			{ slot: 'shift', layer: 'shift', kind: 'text', text: shift, value: shift }
+		]
+	});
+	const custom = { ...view, keys: [key('BracketRight', '¨', '_'), key('KeyG', '.', ':')] };
+	const svg = renderSvg(custom, { look: 'classic', ink });
+	const anchors = (id) =>
+		Object.fromEntries(
+			[
+				...keyMarkup(svg, id).matchAll(
+					/<text class="([^"]+)" x="[^"]+" y="([^"]+)" font-size="([^"]+)"[^>]*>([^<]*)</g
+				)
+			].map(([, classes, y, size, text]) => [text, { y: Number(y), size: Number(size), classes }])
+		);
+	const marks = anchors('BracketRight');
+	const inkBox = (text, { y, size }) => {
+		const centre = y - INK[text][0] * size;
+		return {
+			top: centre - (INK[text][1] * size) / 2,
+			bottom: centre + (INK[text][1] * size) / 2,
+			centre
+		};
+	};
+	const top = inkBox('_', marks._);
+	const bottom = inkBox('¨', marks['¨']);
+	// As large as a single character, unless the gap asks for less.
+	assert.ok(
+		marks['¨'].size > CLASSIC_TYPE_SCALE.stacked * unit,
+		'the « ¨ » is larger than a stacked text'
+	);
+	assert.ok(marks['¨'].classes.includes('keyviz-stack-mark'));
+	// Inks centred on the two slots, apart, inside the key.
+	assert.ok(Math.abs(top.centre - 0.329 * height) < 0.01, 'the « _ » ink on the top slot');
+	assert.ok(Math.abs(bottom.centre - 0.639 * height) < 0.01, 'the « ¨ » ink on the bottom slot');
+	assert.ok(bottom.top - top.bottom >= 0.04 * unit - 1e-6, 'the inks keep their gap');
+	assert.ok(top.top >= 0 && bottom.bottom <= height, 'both inside the key');
+	// Plain punctuation keeps the first site's line boxes and size.
+	const plain = anchors('KeyG');
+	assert.equal(plain[':'].y, Number((0.329 * height).toFixed(3)));
+	assert.equal(plain['.'].y, Number((0.639 * height).toFixed(3)));
+	assert.ok(!plain['.'].classes.includes('keyviz-stack-mark'));
+});

@@ -125,6 +125,35 @@ function fillSelect(select, choices, value) {
 }
 
 /**
+ * Measures a glyph's ink in the legends' font, for the renderer's stacked
+ * marks: in em, its centre above the em box's middle and its height. The
+ * legends' font is the root's --keyviz-font, read at each measure.
+ * @param {Element} root - The keyviz root.
+ * @returns {(text: string, weight: number) => {centre: number, height: number}}
+ */
+function inkMeter(root) {
+	const context = document.createElement('canvas').getContext('2d');
+	const cache = new Map();
+	const measure = (text, weight) => {
+		const family = getComputedStyle(root).getPropertyValue('--keyviz-font').trim();
+		const font = `${weight} 100px ${family}`;
+		const key = `${font}|${text}`;
+		if (!cache.has(key)) {
+			context.font = font;
+			context.textBaseline = 'middle';
+			const metrics = context.measureText(text);
+			const ascent = metrics.actualBoundingBoxAscent;
+			const descent = metrics.actualBoundingBoxDescent;
+			cache.set(key, { centre: (ascent - descent) / 200, height: (ascent + descent) / 100 });
+		}
+		return cache.get(key);
+	};
+	// A measure taken before the web font loaded read the fallback font's ink.
+	measure.forget = () => cache.clear();
+	return measure;
+}
+
+/**
  * Mounts an interactive keyboard in a container.
  * @param {Element} container - Where the keyboard goes; its content is replaced.
  * @param {object} config
@@ -213,6 +242,7 @@ export function mountKeyviz(container, config) {
 	const keyElement = (keyId) =>
 		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 	const controlled = () => typeof state.onLayerState === 'function';
+	const ink = inkMeter(root);
 	const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 	const overlays = () => state.overlays ?? {};
 
@@ -271,7 +301,7 @@ export function mountKeyviz(container, config) {
 			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
-		board.innerHTML = renderSvg(view, { focusId, id, look, deadMark: state.deadMark });
+		board.innerHTML = renderSvg(view, { focusId, id, look, deadMark: state.deadMark, ink });
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
@@ -508,6 +538,15 @@ export function mountKeyviz(container, config) {
 	for (const [target, type, listener, capture] of listeners)
 		target.addEventListener(type, listener, capture === true);
 	render(false);
+	// The legends' web font loads after the first drawing, and a font served in
+	// Unicode subsets loads each subset when a glyph first needs it: the stacked
+	// marks are measured again whenever a font finishes loading.
+	const remeasure = () => {
+		if (destroyed) return;
+		ink.forget();
+		render(board.contains(document.activeElement));
+	};
+	document.fonts?.addEventListener('loadingdone', remeasure);
 
 	return {
 		/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
@@ -540,6 +579,7 @@ export function mountKeyviz(container, config) {
 		destroy() {
 			if (destroyed) throw new Error('keyviz: destroyed twice');
 			destroyed = true;
+			document.fonts?.removeEventListener('loadingdone', remeasure);
 			for (const [target, type, listener, capture] of listeners)
 				target.removeEventListener(type, listener, capture === true);
 			root.remove();

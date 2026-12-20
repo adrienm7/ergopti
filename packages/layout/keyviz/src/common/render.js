@@ -116,6 +116,18 @@ const SPAN_POSITIONS = Object.freeze({ left: { x: 0.28, y: 0.5 }, right: { x: 0.
 // The classic look's stacked pair, as fractions of the key's height: the
 // first site's line boxes of 0.7 of a character, centred 0.329 and 0.639 down.
 const STACK_POSITIONS = Object.freeze({ top: { x: 0.5, y: 0.329 }, bottom: { x: 0.5, y: 0.639 } });
+// A stacked mark (a spacing diacritic such as « ¨ », a superscript, « _ »):
+// its weight for the ink measure, the smallest gap between the pair's inks
+// and between an ink and the key's edge, in key units, and the step its size
+// shrinks by until the pair keeps that gap.
+const STACK_MARK = Object.freeze({ weight: 500, gap: 0.04, edge: 0.04, shrink: 0.92 });
+// Plain punctuation keeps the first site's stacked line boxes (« : » over
+// « . »); letters and digits are never marks.
+const NOT_MARK = /[\p{L}\p{Nd}\p{Po}]/u;
+const MARK = /^[\p{Sk}\p{Lm}\p{Pc}\p{So}\p{Lo}\p{No}\p{Sm}\p{Ps}\p{Pe}\p{Pi}\p{Pf}]$/u;
+// Ink smaller than this share of the em, and off its centre by more than
+// this, makes a symbol a mark: it shows small, high or low, in its slot.
+const MARK_INK = Object.freeze({ height: 0.5, offset: 0.15 });
 // The classic look's corners: where the layers other than the centred one
 // sit, as fractions of the key's first unit.
 const CORNER_POSITIONS = Object.freeze({
@@ -219,6 +231,64 @@ function arrange(legends, classic) {
 function unmarked(text) {
 	const kept = text.split(NARROW_NO_BREAK_MARK).join('').split(NO_BREAK_MARK).join('');
 	return kept === '' ? text : kept;
+}
+
+/** Whether a stacked text is a mark, from its ink measured in em. */
+function isMark(text, ink) {
+	const chars = Array.from(text);
+	if (chars.length !== 1 || !MARK.test(text)) return false;
+	if (NOT_MARK.test(text) && !/\p{Lm}/u.test(text)) return false;
+	return ink.height < MARK_INK.height && Math.abs(ink.centre) > MARK_INK.offset;
+}
+
+/**
+ * Where a stacked pair goes when the page can measure ink (drawing.ink): a mark
+ * is drawn at a character's size with its ink centred in its slot, a text
+ * keeps the first site's line box; marks, then both, shrink until the inks
+ * keep their gap, and the pair stays inside the key.
+ * @returns {Map<string, {ty: number, size: number, mark: boolean}>} By stack (top, bottom).
+ */
+function placeStack(entries, ink, box, unit, singleSize, minimum) {
+	const placed = new Map();
+	const parts = entries.map((entry) => {
+		const metrics = ink(entry.text, STACK_MARK.weight);
+		const mark = isMark(entry.text, metrics);
+		const slot = box.y + STACK_POSITIONS[entry.stack].y * box.h;
+		return { entry, metrics, mark, slot, size: mark ? singleSize(entry) : entry.size };
+	});
+	// The ink centre of a part, in the key's coordinates (y down), kept inside
+	// the key with its edge margin.
+	const edge = STACK_MARK.edge * unit;
+	const centreOf = (part) => {
+		const centre = part.mark ? part.slot : part.slot - part.metrics.centre * part.size;
+		const half = (part.metrics.height * part.size) / 2;
+		const low = box.y + edge + half;
+		const high = box.y + box.h - edge - half;
+		return Math.min(Math.max(centre, low), Math.max(low, high));
+	};
+	const inkOf = (part) => {
+		const half = (part.metrics.height * part.size) / 2;
+		return { top: centreOf(part) - half, bottom: centreOf(part) + half };
+	};
+	const top = parts.find((part) => part.entry.stack === 'top');
+	const bottom = parts.find((part) => part.entry.stack === 'bottom');
+	const gap = () => inkOf(bottom).top - inkOf(top).bottom;
+	// Marks shrink back to a text's size first, then both, to the smallest
+	// legend, until the inks keep their gap (two tall glyphs, « ฿ » over « ₿ »).
+	const floor = (part) => (part.mark && part.size > part.entry.size ? part.entry.size : minimum);
+	while (top && bottom && gap() < STACK_MARK.gap * unit) {
+		const marks = parts.filter((part) => part.mark && part.size > part.entry.size);
+		const shrinkable = marks.length ? marks : parts.filter((part) => part.size > minimum);
+		if (shrinkable.length === 0) break;
+		for (const part of shrinkable) part.size = Math.max(floor(part), part.size * STACK_MARK.shrink);
+	}
+	for (const part of parts)
+		placed.set(part.entry.stack, {
+			ty: centreOf(part) + part.metrics.centre * part.size,
+			size: part.size,
+			mark: part.mark
+		});
+	return placed;
 }
 
 /** One key's group. */
@@ -339,7 +409,22 @@ function renderKey(key, drawing, origin, focusId) {
 	const pad = PADDING * unit;
 	const classic = drawing.look === 'classic';
 	const scale = classic ? CLASSIC_TYPE_SCALE : TYPE_SCALE;
-	const texts = arrange(key.legends, classic).map((entry) => {
+	const arranged = arrange(key.legends, classic);
+	// A stacked pair measured on its ink, when the page gives a way to measure it.
+	let stackPlaces = null;
+	const stacked = arranged.filter((entry) => entry.stack);
+	if (classic && drawing.ink && stacked.length) {
+		const room = surfaceW - 2 * pad;
+		stackPlaces = placeStack(
+			stacked.map((entry) => ({ ...entry, size: fitLegend(entry, room, unit, scale).size })),
+			drawing.ink,
+			{ y: surfaceY, h: surfaceH },
+			unit,
+			(entry) => fitLegend({ ...entry, stack: undefined }, room, unit, scale).size,
+			scale.minimum * unit
+		);
+	}
+	const texts = arranged.map((entry) => {
 		const whole = entry.slot === 'single';
 		const position = entry.stack
 			? STACK_POSITIONS[entry.stack]
@@ -357,6 +442,11 @@ function renderKey(key, drawing, origin, focusId) {
 		const half = entry.slot === 'single' || entry.slot === 'tap' || entry.slot === 'hold';
 		const room = entry.corner ? boxW * 0.4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad;
 		const fit = fitLegend(entry, room, unit, scale);
+		const place = entry.stack ? stackPlaces?.get(entry.stack) : undefined;
+		if (place) {
+			ty = place.ty;
+			fit.size = place.size;
+		}
 		// The first site centred each legend's line box, which sits 0.04 of
 		// its size above the em box an SVG central baseline centres.
 		// A stacked pair's positions are the first site's glyph centres already.
@@ -370,6 +460,7 @@ function renderKey(key, drawing, origin, focusId) {
 		if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
 		if (entry.corner) legendClasses.push('keyviz-corner');
 		if (entry.stack) legendClasses.push('keyviz-stacked', `keyviz-stack-${entry.stack}`);
+		if (place?.mark) legendClasses.push('keyviz-stack-mark');
 		if (entry.legend) legendClasses.push(`keyviz-fn-${entry.legend}`);
 		const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : '';
 		const length = fit.length
@@ -389,9 +480,11 @@ function renderKey(key, drawing, origin, focusId) {
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, deadMark?: string}} [options] -
- *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default)
- *   and the dead-key mark (DEAD_MARKS, `corner` by default).
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, deadMark?: string, ink?: Function}} [options] -
+ *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
+ *   the dead-key mark (DEAD_MARKS, `corner` by default) and, in a browser, `ink(text,
+ *   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
+ *   em box's middle, which places the classic look's stacked marks on their ink.
  * @returns {string} The SVG markup.
  */
 export function renderSvg(view, options = {}) {
