@@ -227,7 +227,7 @@ function M.build(ctx, actions)
 		local latest = type(checks) == "table" and checks.latest() or nil
 		-- "Check for updates" asks the Lua driver and answers in the shared
 		-- update-check window; a row that already names a release is the user's
-		-- consent to install it, so it goes straight to Sparkle.
+		-- consent to install it, so Sparkle installs it with no prompt of its own.
 		local check_action = function()
 				Logger.info(LOG, "User asked for an update check (channel: %s).", channel)
 				local on_change = type(ctx) == "table" and ctx.updateMenu or nil
@@ -255,7 +255,8 @@ function M.build(ctx, actions)
 					if current_channel ~= offered_channel or type(current_offer) ~= "table"
 						or current_offer.tag ~= offered_tag or current_offer.channel ~= offered_channel then return false end
 					Logger.info(LOG, "User triggered one-click update to %s (channel: %s).", offered_tag, offered_channel)
-					return UpdateLauncher.request_check(offered_channel) == true
+					-- The click is the decision: install, never a check that asks again.
+					return UpdateLauncher.request_install(offered_channel, offered_tag) == true
 				end)
 				return ok and accepted == true
 			end

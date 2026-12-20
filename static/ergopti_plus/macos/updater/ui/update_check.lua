@@ -196,8 +196,9 @@ local function session_for(view, ctx)
 			if committed then changed() end
 			return committed
 		end,
-		-- Sparkle reads the same channel's feed and shows its own install dialog.
-		install = function(result) return UpdateLauncher.request_check(result.channel) end,
+		-- The window's Update button is the decision: Sparkle installs the
+		-- release it named with no prompt of its own (one-click-install).
+		install = function(result) return UpdateLauncher.request_install(result.channel, result.latest) end,
 		open_changelog = function(channel)
 			return require("updater.ui.changelog").open({ channel = channel, channel_owner = ctx.channel_owner }) == true
 		end,

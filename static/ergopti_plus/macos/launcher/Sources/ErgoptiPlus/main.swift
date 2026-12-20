@@ -920,7 +920,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			do {
 				try sparkle.start()
 				updater = sparkle
-				updaterCommandRouter.bind(sparkle, channelSelector: updateChannelFeed)
+				updaterCommandRouter.bind(sparkle, channelSelector: updateChannelFeed, installConsent: userDriver)
 				LauncherLog.write("launcher stage: Sparkle updater wired (+\(elapsedMilliseconds()) ms)")
 			} catch {
 				let failure = error as NSError
