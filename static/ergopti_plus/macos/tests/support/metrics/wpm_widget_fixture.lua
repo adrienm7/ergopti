@@ -8,7 +8,7 @@ local helpers = require("tests.helpers")
 --- @param callback function Receives the widget and its native state.
 --- @param position table|nil Persisted coordinates keyed by storage setting.
 local function with_widget(callback, position)
-	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.adapters.dock_frame", "metrics.ui.wpm.shared",
+	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.adapters.dock_frame", "platform.focus.running_application", "metrics.ui.wpm.shared",
 		"core.ui.ui.tooltip",
 		"metrics.engine", "core.logger.engine.logger", "core.fs.engine.paths", "core.timing.engine.timings", "core.events.timer_scheduler",
 		"core.ui.adapters.graphics_renderer", "core.fs.adapters.storage",
@@ -101,10 +101,10 @@ local function with_widget(callback, position)
 			timer = { absoluteTime = function() return state.now * 1000000000 end },
 			processInfo = { processID = 4242 },
 			-- state.dock_frame is the Dock tile list's AXFrame; nil = no Dock running.
-			application = { get = function(bundle_id)
+			application = { applicationsForBundleID = function(bundle_id)
 				state.dock_reads = (state.dock_reads or 0) + 1
 				helpers.assert_eq(bundle_id, "com.apple.dock")
-				return state.dock_frame and { bundle = bundle_id } or nil
+				return state.dock_frame and { { bundle = bundle_id } } or {}
 			end },
 			axuielement = { applicationElement = function()
 				local function element(attributes)

@@ -29,6 +29,8 @@ local M = {}
 
 local hs = hs
 
+local RunningApplication = require("platform.focus.running_application")
+
 local DOCK_BUNDLE_ID = "com.apple.dock"
 local LIST_ROLE = "AXList"
 
@@ -65,7 +67,7 @@ end
 --- @param timeout_s number The Accessibility messaging timeout, in seconds.
 --- @return table|nil frame, string|nil reason
 local function read_dock_frame(timeout_s)
-	local app = hs.application.get(DOCK_BUNDLE_ID)
+	local app = RunningApplication.by_bundle_id(DOCK_BUNDLE_ID)
 	if not app then return nil, "the Dock is not running" end
 	local root = hs.axuielement.applicationElement(app)
 	if not root then return nil, "the Dock has no Accessibility element" end
