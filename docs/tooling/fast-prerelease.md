@@ -9,7 +9,7 @@ only; `ci.yml` stays the one path to a tested release.
 
 ```bash
 gh workflow run prerelease-fast.yml --ref dev \
-    -f ref=dev -f os=windows -f notes="Pré-version de test Windows"
+    -f ref=dev -f os=windows -f notes="Windows test prerelease"
 gh run watch "$(gh run list --workflow prerelease-fast.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
 ```
 
@@ -45,7 +45,7 @@ one, and any malformed input, before a runner builds anything.
 ## What it publishes
 
 - A GitHub prerelease, never the latest release, whose notes open with
-  « Pré-version rapide, non testée par la CI complète », the commit and the
+  "Fast prerelease, not tested by the full CI", the commit and the
   `notes` line, then the usual downloads of the selected OSes only.
 - Tag `vX.Y.Z-dev.N.fast.M` by default: `vX.Y.Z-dev.N` is the newest dev
   prerelease of the current core (`N` is `0` before the first one) and `M` the

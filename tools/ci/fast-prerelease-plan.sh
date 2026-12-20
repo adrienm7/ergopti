@@ -11,7 +11,7 @@
 #   FAST_REF    branch, tag or full commit SHA to build; resolved once, so
 #               every job builds and tags one commit even when dev moves
 #   FAST_OS     windows, linux, windows+linux or all (the three OSes)
-#   FAST_NOTES  one line added to the release notes, at most 500 characters
+#   FAST_NOTES  one English line added to the release notes, at most 500 characters
 #   FAST_OFFER  'true' or 'false': whether the dev-channel updaters offer it
 #   GITHUB_REF  the ref the workflow was dispatched from
 #   GITHUB_SHA  the commit the workflow was dispatched on (macOS only)
@@ -81,6 +81,11 @@ if [[ "$notes" == *$'\n'* || "$notes" == *$'\r'* ]]; then
 fi
 if [[ "$notes" == *'<!--'* || "$notes" == *'-->'* ]]; then
     fail "notes must not contain an HTML comment marker: the in-app Versions page splits the body on them."
+fi
+# Release notes are written in English, like the rest of the release body: a
+# French letter or quote (é, à, ç, œ, «, ») refuses the note.
+if printf '%s' "$notes" | LC_ALL=C grep -qE $'\xc3|\xc5\x93|\xc2\xab|\xc2\xbb'; then
+    fail "notes must be written in English: they contain a French letter or quote."
 fi
 
 ref="${FAST_REF:-}"

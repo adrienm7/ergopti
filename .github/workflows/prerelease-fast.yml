@@ -6,8 +6,7 @@
 # run (build-windows, build-linux, and for macOS build-managed-ollama on each
 # architecture then build-macos), and publishes them with the very action
 # ci.yml's release runs (publish-release),
-# whose notes then open with « Pré-version rapide, non testée par la CI
-# complète ». Nothing here holds a copy of a build or publication step.
+# whose notes then open with "Fast prerelease, not tested by the full CI". Nothing here holds a copy of a build or publication step.
 #
 # Guarantees, all enforced by the fast prerelease plan script and the shared
 # action (test-prerelease-fast-workflow.cjs pins them):
