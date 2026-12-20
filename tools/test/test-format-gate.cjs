@@ -134,9 +134,28 @@ check('every generated output Prettier would format is ignored', () => {
 		.map((line) => line.trim())
 		.filter((line) => line && !line.startsWith('#'));
 	assert.ok(ignore.includes('**/_generated/') && ignore.includes('**/vendor/'));
-	for (const output of allOutputs()) {
+	const outputs = new Set(allOutputs());
+	// A folder entry may cover a package mount (manifest/paths.json mounts),
+	// whose generator owns every file of the folder: it counts for a generated
+	// output only when no tracked file under it is hand-written.
+	const folders = ignore.filter((line) => /^[^*!/][^*]*\/$/.test(line));
+	const coverFolders = folders.filter((folder) => {
+		if (![...outputs].some((output) => output.startsWith(folder))) return false;
+		const tracked = spawnSync('git', ['ls-files', '--', folder], { cwd: ROOT, encoding: 'utf8' });
+		assert.equal(tracked.status, 0, tracked.stderr);
+		const handWritten = tracked.stdout
+			.split('\n')
+			.filter((file) => file && Format.PRETTIER_EXTENSIONS.has(path.extname(file)))
+			.filter((file) => !outputs.has(file) && !file.split('/').includes('_generated'));
+		assert.deepEqual(handWritten, [], `${folder} in .prettierignore hides hand-written files`);
+		return true;
+	});
+	for (const output of outputs) {
 		if (!Format.PRETTIER_EXTENSIONS.has(path.extname(output))) continue;
-		const ignored = ignore.includes(output) || output.split('/').includes('_generated');
+		const ignored =
+			ignore.includes(output) ||
+			output.split('/').includes('_generated') ||
+			coverFolders.some((folder) => output.startsWith(folder));
 		assert.ok(ignored, `${output} is generated but not in .prettierignore`);
 	}
 });
