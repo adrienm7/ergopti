@@ -672,6 +672,20 @@ local function _build_shortcuts(ctx)
 	-- the hotstring catalogue (in its order, with its separators and labels) and
 	-- one per declared pointer kind. Each change is published, then cached, and
 	-- applies to the CapsWord running now from its next event.
+	-- « — Raccourcis personnels — »: one switch per part the personal file
+	-- registered (shortcuts/engine/personal_features.lua), or one greyed hint
+	-- row when it registered none.
+	providers["personal_shortcuts"] = function()
+		local Personal = require("shortcuts.engine.personal_features")
+		local rows = {}
+		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+			rows[#rows + 1] = { label = part.label, checked = part.checked,
+				action = function() return Personal.toggle(part.name) end }
+		end
+		if #rows > 0 then return rows end
+		return ManifestMenu.status_rows("shortcuts_menu", "personal_shortcuts", "none_registered")
+	end
+
 	-- « Anti-veille », in the « Actions et automatisations » section since
 	-- 2026-12-20 (maintainer): its rows are the keep-awake part's, unchanged.
 	group_builders["keep_awake"] = function() return _build_keep_awake() end
@@ -831,6 +845,14 @@ local function _build_shortcuts(ctx)
 	end
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
+	-- « Éditer le fichier… » runs the catalogue's open_personal_shortcuts, the
+	-- action AltGr+Delete runs: the file is created from its template first.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_SHORTCUTS] = function()
+		-- A catalogue action id, not a program: the owned-runtimes scan reads a
+		-- literal passed straight to an execute_* call as a program it starts.
+		local action_id = "open_personal_shortcuts"
+		return require("gestures.engine.manager").execute_action(action_id)
+	end
 	-- The user's workflows open in their shared window (ui/user_workflows_bridge).
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.user_workflows_bridge").open()

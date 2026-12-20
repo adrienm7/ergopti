@@ -1769,22 +1769,28 @@
 			]
 		},
 		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.shortcuts.personal"
+		},
+		{
 			"type": "list",
 			"id": "personal_shortcuts",
-			"platforms": [
-				"ahk"
-			],
-			"reason_key": "platform_reason.chord_families_are_each_platforms"
+			"status_rows": {
+				"none_registered": [
+					{
+						"type": "label",
+						"i18n": "menu.shortcuts.personal_empty"
+					}
+				]
+			}
 		},
 		{
 			"type": "command",
 			"id": "edit_shortcuts",
-			"platforms": [
-				"ahk",
-				"hs"
-			],
-			"reason_key": "platform_reason.no_personal_shortcuts_file_on_linux",
-			"i18n": "menu.global.edit_shortcuts"
+			"i18n": "menu.shortcuts.edit_personal_file"
 		},
 		{
 			"type": "list",
@@ -4629,24 +4635,6 @@
 			"checked_when": [
 				"llm_profile_auto_detect_checked"
 			]
-		}
-	],
-	"personal_shortcuts_frame": [
-		{
-			"type": "---",
-			"platforms": [
-				"ahk"
-			],
-			"unavailable": "hide"
-		},
-		{
-			"type": "group",
-			"id": "personal_shortcuts_registered",
-			"i18n": "menu.shortcuts.personal",
-			"platforms": [
-				"ahk"
-			],
-			"unavailable": "hide"
 		}
 	],
 	"hotstrings_delay_captions": {

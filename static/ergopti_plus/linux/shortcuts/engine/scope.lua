@@ -249,6 +249,12 @@ function M.new(options)
 		return manifest.scope_inventory("shortcuts", {
 			keyboard = function() return keyboard.configuration_paths(document) end,
 			parameters = function() return paths end,
+			-- The switches of the parts the personal file registered, as on
+			-- Windows (PersonalShortcutScopePaths); none before it has run.
+			personal = function()
+				local Personal = require("shortcuts.engine.personal_features")
+				return Personal.is_initialised() and Personal.scope_paths() or {}
+			end,
 			combinations = function()
 				local pair_paths = {}
 				if not combinations then return pair_paths end

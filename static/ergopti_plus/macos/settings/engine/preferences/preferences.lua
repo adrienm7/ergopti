@@ -292,6 +292,9 @@ local NESTED_KEY_MAP = {
 	-- Shortcuts nested tables
 	shortcut_keys            = { sec = "shortcuts",  key = "keys"                       },
 	script_control_shortcuts = { sec = "shortcuts",  key = ConfigKeys.LEAF.SCRIPT_CONTROL             },
+	-- The switches of the parts personal_shortcuts.lua registers, one boolean
+	-- per name (shortcuts/engine/personal_features.lua, as on Windows).
+	personal_shortcuts       = { sec = "shortcuts",  key = ConfigKeys.LEAF.PERSONAL                   },
 	-- One boolean per manifest pointer kind (infra/capsword_auto_off).
 	caps_word_pointer        = { sec = "shortcuts",  key = "caps_word.pointer"          },
 	wrap_symbol_states       = WrapPreferences.locations.wrap_symbol_states,

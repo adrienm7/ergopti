@@ -448,11 +448,18 @@ _MM_AppendTemplateAdmitsWholeTreeBeforeDrawing() {
 	Callback := (*) => Calls["actions"] += 1
 	First := Map("label", "Hand original child", "action", Callback, "checked", true)
 	Children := [First]
+	; A separator then one group, the shape of the retired personal frame: the
+	; probe is declared for this test alone and removed after it.
+	Root := _MM_GetManifestRoot()
+	Assert(!Root.Has("probe_append_frame"), "the probe template is this test's own")
+	Root["probe_append_frame"] := [Map("type", "---", "platforms", ["ahk"], "unavailable", "hide"),
+		Map("type", "group", "id", "probe_append_group", "i18n", "menu.shortcuts.personal",
+			"platforms", ["ahk"], "unavailable", "hide")]
 	try {
 		OriginalHandle := Native.Handle
 		AssertEqual(1, RegisterMenuItem(Native, "Existing owned destination", Callback))
-		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Children)))
+		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Children)))
 		AssertEqual(OriginalHandle, Native.Handle, "the declared append keeps the exact native object")
 		AssertEqual(3, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual("Existing owned destination", _MUR_LabelAt(Native, 0))
@@ -466,34 +473,35 @@ _MM_AppendTemplateAdmitsWholeTreeBeforeDrawing() {
 		Assert((ChildState & 0x8) != 0, "the exact supplied checked state reaches the native child")
 		AssertEqual(0, Calls["actions"], "admission and drawing do not execute child commands")
 		Before := DllCall("GetMenuItemCount", "ptr", Native.Handle, "int")
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", [First, false])), "later malformed child cannot publish earlier siblings")
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", [First, false])), "later malformed child cannot publish earlier siblings")
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "missing_shortcut_template", Map(), Map(), Map()))
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		Cyclic := [], Nested := Map("label", "Cyclic", "items", Cyclic)
 		Cyclic.Push(Nested)
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Cyclic)))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Cyclic)))
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		NamedChildren := [First]
 		NamedChildren.DefineProp("Length", {Get: _MM_ForeignTemplateRead.Bind(Calls)})
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", NamedChildren)))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", NamedChildren)))
 		NamedRow := Map("label", "Unadmitted row")
 		NamedRow.DefineProp("Has", {Get: _MM_ForeignTemplateRead.Bind(Calls)})
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", [NamedRow])))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", [NamedRow])))
 		AssertEqual(0, Calls["foreign"], "intrinsic admission never invokes foreign container hooks")
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual(0, Calls["actions"])
-		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Children)), "same current declared data repairs the refusal")
+		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Children)), "same current declared data repairs the refusal")
 		AssertEqual(Before + 1, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"),
 			"the original native duplicate-label update replaces the group while adding its separator")
 		_MenuDispatchCallbacks[ChildId].Call()
 		AssertEqual(1, Calls["actions"], "the genuine retained dispatcher invokes only the original child callback")
 	} finally {
+		Root.Delete("probe_append_frame")
 		if FirstChild is Menu
 			_CTC_ReleaseMenu(FirstChild, Released)
 		_CTC_ReleaseMenu(Native, Released)
