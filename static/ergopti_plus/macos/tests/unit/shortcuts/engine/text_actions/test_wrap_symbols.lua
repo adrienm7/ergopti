@@ -44,7 +44,7 @@ helpers.describe("build_active_wrap_pairs: disabled symbols", function()
 	end)
 
 	helpers.it("keeps other symbols active when one is disabled", function()
-		local active = text_acts.build_active_wrap_pairs({ ["@"] = false }, {})
+		local active = text_acts.build_active_wrap_pairs({ ["@"] = false, ["#"] = true }, {})
 		helpers.assert_true(active["#"] ~= nil, "'#' must stay active when only '@' is disabled")
 		helpers.assert_eq(active["#"].left,  "#")
 		helpers.assert_eq(active["#"].right, "#")
@@ -69,9 +69,12 @@ end)
 -- =====================================
 
 helpers.describe("build_active_wrap_pairs: defaults and custom pairs", function()
-	helpers.it("treats a symbol with no state entry as enabled (opt-out semantics)", function()
+	-- Since 2026-12-20 a symbol with no stored choice follows its catalogue group:
+	-- on for the delimiters, quotes and formatting marks, off for the others.
+	helpers.it("treats a symbol with no state entry as its group's default", function()
 		local active = text_acts.build_active_wrap_pairs({}, {})
-		helpers.assert_true(active["@"] ~= nil, "'@' must be active by default when no state is stored")
+		helpers.assert_true(active["("] ~= nil, "'(' must be active by default when no state is stored")
+		helpers.assert_nil(active["@"], "'@' waits for its check when no state is stored")
 	end)
 
 	helpers.it("registers a symmetric custom pair under its single key", function()
@@ -123,7 +126,10 @@ helpers.describe("wrap-symbols shared catalogue", function()
 	end)
 
 	helpers.it("includes the newly-added Unicode bracket families", function()
-		local active = text_acts.build_active_wrap_pairs({}, {})
+		-- The decorative brackets are off by default; checked, they wrap.
+		local active = text_acts.build_active_wrap_pairs({
+			[utf8.char(0x3008)] = true, [utf8.char(0x27E6)] = true,
+		}, {})
 		local angle_open   = utf8.char(0x3008)  -- 〈
 		local angle_close  = utf8.char(0x3009)  -- 〉
 		local corner_open  = utf8.char(0x300C)  -- 「
@@ -206,17 +212,35 @@ end)
 -- ==========================================
 -- ==========================================
 
--- A dash or a full stop typed over a selection usually replaces it, so the
--- catalogue ships those pairs off (enabled_by_default = false) and they wrap only
--- once the user checks them (wrap-default-off-2026-12-20).
-helpers.describe("build_active_wrap_pairs: default-off catalogue pairs (wrap-default-off-2026-12-20)", function()
-	helpers.it("leaves the hyphen, the dashes, the full stop and the comma off with no choice", function()
+-- Only the delimiters, the quotes and the formatting marks wrap by default: the
+-- catalogue declares default_enabled once per group, and every other group
+-- wraps only once the user checks a symbol (wrap-default-off-2026-12-20).
+helpers.describe("build_active_wrap_pairs: catalogue group defaults (wrap-default-off-2026-12-20)", function()
+	helpers.it("wraps with the delimiters, quotes and formatting marks only, with no choice", function()
 		local active = text_acts.build_active_wrap_pairs({}, {})
-		for _, symbol in ipairs({ "-", "\226\136\146", "\226\128\147", "\226\128\148", ".", "," }) do
-			helpers.assert_nil(active[symbol], "a default-off symbol must not wrap before it is checked: " .. symbol)
+		for _, symbol in ipairs({ "(", "[", "<", "\"", "'", "\194\171", "*", "_", "~", "`" }) do
+			helpers.assert_true(active[symbol] ~= nil, "a symbol of a default-on group wraps: " .. symbol)
 		end
-		helpers.assert_true(active["("] ~= nil, "a default-on pair still wraps")
-		helpers.assert_true(active["|"] ~= nil, "| moved to the other symbols and stays on")
+		for _, symbol in ipairs({ "-", "\226\136\146", "\226\128\148", "\227\128\136", "!", ".", ",",
+			"|", "/", "%", "@", "#", "\194\176" }) do
+			helpers.assert_nil(active[symbol], "a symbol of a default-off group waits for its check: " .. symbol)
+		end
+	end)
+
+	helpers.it("declares the default on each group, read from the catalogue", function()
+		local defaults = {}
+		for _, group in ipairs(text_acts.WRAP_GROUPS) do
+			defaults[group.i18n] = group.pairs[1].enabled_by_default
+			for _, pair in ipairs(group.pairs) do
+				helpers.assert_eq(pair.enabled_by_default, defaults[group.i18n], "one default per group: " .. pair.left)
+			end
+		end
+		helpers.assert_eq(defaults, {
+			["menu.shortcuts.wrap_group_delimiters"] = true, ["menu.shortcuts.wrap_group_quotes"] = true,
+			["menu.shortcuts.wrap_group_formatting"] = true, ["menu.shortcuts.wrap_group_dashes"] = false,
+			["menu.shortcuts.wrap_group_decorative"] = false, ["menu.shortcuts.wrap_group_punctuation"] = false,
+			["menu.shortcuts.wrap_group_operators"] = false, ["menu.shortcuts.wrap_group_signs"] = false,
+		})
 	end)
 
 	helpers.it("wraps a default-off pair once the user checks it", function()
@@ -237,8 +261,20 @@ helpers.describe("build_active_wrap_pairs: default-off catalogue pairs (wrap-def
 		helpers.assert_eq(WrapPair.label({ left = "(", right = ")" }), "( \226\128\166 )")
 	end)
 
+	helpers.it("titles each group with its name and sample symbols generated from its pairs", function()
+		local WrapPair = require("keyboard.engine.wrap_pair")
+		local samples = {}
+		for _, group in ipairs(text_acts.WRAP_GROUPS) do samples[#samples + 1] = WrapPair.group_sample(group.pairs) end
+		helpers.assert_eq(samples[1], "( ) [ ] { } < >")
+		helpers.assert_eq(samples[2], "\" ' \194\171 \194\187 \226\128\158 \226\128\156 \226\128\154 \226\128\152")
+		helpers.assert_eq(samples[3], "* _ ~ `")
+		helpers.assert_eq(samples[6], "! ? . , ; :")
+		helpers.assert_eq(WrapPair.group_label("Signes", text_acts.WRAP_GROUPS[8].pairs), "Signes  @ # $ & \194\176")
+	end)
+
 	helpers.it("uses the defaults for the fallback table the eventtap reads before the menu is built", function()
 		helpers.assert_nil(text_acts.DEFAULT_WRAP_PAIRS["-"], "the fallback must not wrap a default-off pair")
 		helpers.assert_true(text_acts.DEFAULT_WRAP_PAIRS["("] ~= nil, "the fallback keeps the default-on pairs")
+		helpers.assert_nil(text_acts.DEFAULT_WRAP_PAIRS["@"], "the fallback leaves the default-off groups off")
 	end)
 end)

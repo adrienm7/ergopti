@@ -76,55 +76,36 @@
 	"hidden_platform": "linux",
 	"catalogue_groups": [
 		{
-			"i18n": "menu.shortcuts.wrap_group_brackets",
+			"i18n": "menu.shortcuts.wrap_group_delimiters",
 			"lefts": ["(", "[", "{", "<"]
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_quotes",
-			"lefts": ["\"", "'", "`", "‘", "“", "„", "« "]
+			"lefts": ["\"", "'", "« ", "„", "‚", "“", "‘", "‹", "「", "『"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_angle",
-			"lefts": ["〈", "❬", "❰", "❲", "❴", "⟦", "⟪"]
-		},
-		{
-			"i18n": "menu.shortcuts.wrap_group_cjk",
-			"lefts": ["「", "【", "〖", "《", "〘", "〚"]
-		},
-		{
-			"i18n": "menu.shortcuts.wrap_group_braces",
-			"lefts": ["⎴", "⏞"]
-		},
-		{
-			"i18n": "menu.shortcuts.wrap_group_markdown",
-			"lefts": ["*", "_", "~"]
+			"i18n": "menu.shortcuts.wrap_group_formatting",
+			"lefts": ["*", "_", "~", "`"]
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_dashes",
 			"lefts": ["-", "−", "–", "—", "‒", "―", "‑", "‐"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_other",
-			"lefts": [
-				"@",
-				"#",
-				"%",
-				"$",
-				"&",
-				"!",
-				"?",
-				"+",
-				"=",
-				";",
-				":",
-				"|",
-				"/",
-				"\\",
-				"^",
-				"°",
-				".",
-				","
-			]
+			"i18n": "menu.shortcuts.wrap_group_decorative",
+			"lefts": ["〈", "❬", "❰", "❲", "❴", "⟦", "⟪", "【", "〖", "《", "〘", "〚", "⎴", "⏞"]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_punctuation",
+			"lefts": ["!", "?", ".", ",", ";", ":"]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_operators",
+			"lefts": ["|", "/", "\\", "+", "=", "^", "%"]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_signs",
+			"lefts": ["@", "#", "$", "&", "°"]
 		}
 	],
 	"custom_labels": [

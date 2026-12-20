@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by the Windows, macOS and Linux drivers to build the "wrap selection" sub-menu and the typed-symbol lookup. Groups (brackets, quotes, angle, CJK, braces, Markdown, dashes, other symbols) carry an `i18n` key that each menu resolves to a named sub-menu; the catalogue is the SSoT so adding a new pair requires only one file edit.
+Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by the Windows, macOS and Linux drivers to build the "wrap selection" sub-menu and the typed-symbol lookup. Groups (delimiters, quotes, formatting, dashes, decorative brackets, punctuation, bars and operators, signs) carry an `i18n` key that each menu resolves to a named sub-menu; the catalogue is the SSoT so adding a new pair requires only one file edit.
 
 ## Key files
 
@@ -10,15 +10,16 @@ Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by t
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `wrap_symbols.json` | Ordered `groups`, each with an `i18n` label key and a `pairs` array of `{left, right}`; rendered by every menu UI |
 
-## Pair flags
+## Group and pair fields
 
-| Flag                        | Meaning                                                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled_by_default: false` | The pair wraps only once the user checks it. Reserved for the characters people type over a selection to replace it (the dashes, the full stop, the comma). Absent means on. |
-| `show_codepoint: true`      | The menu label carries the code point (`‑  U+2011`): the dashes look alike, and a row titled `-` alone is a separator for the shared menu renderer.                          |
+| Field                       | Meaning                                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| group `default_enabled`     | The whole default-enabled policy: a pair wraps by default only in a group that declares it true (the delimiters, the quotes and the formatting marks). « Restore » returns to it; a user's choice wins. |
+| group `i18n`                | The group's short name. The menu title appends sample symbols generated from the group's own pairs (`WrapPair.group_sample`), so they never drift.                                                      |
+| pair `show_codepoint: true` | The menu label carries the code point (`‑  U+2011`): the dashes look alike, and a row titled `-` alone is a separator for the shared menu renderer.                                                     |
 
-`tools/test/test-wrap-symbol-catalogue-policy.cjs` pins the groups, the ASCII
-punctuation coverage and both flags.
+The test-wrap-symbol-catalogue-policy JS gate pins the groups, their defaults,
+the ASCII punctuation coverage, the title samples and the code point labels.
 
 ## Editing rules
 

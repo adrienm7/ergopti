@@ -344,9 +344,10 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			}
 		end
 
-		local group_title = (type(group.i18n) == "string" and group.i18n ~= "")
+		-- The group's name, then sample symbols generated from its own pairs.
+		local group_title = WrapPair.group_label((type(group.i18n) == "string" and group.i18n ~= "")
 				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title")
+				or i18n.get("menu.shortcuts.wrap_symbols_title"), group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.

@@ -111,6 +111,11 @@ end
 
 local function wrap_row(rows, title)
 	for _, row in ipairs(rows) do if row.title == title then return row end end
+	-- A catalogue group is titled with its name, then its sample symbols.
+	local prefix = title .. require("keyboard.engine.wrap_pair").GROUP_SAMPLE_SEPARATOR
+	for _, row in ipairs(rows) do
+		if type(row.title) == "string" and row.title:sub(1, #prefix) == prefix then return row end
+	end
 	error("actual native row missing: " .. title, 0)
 end
 
@@ -125,7 +130,9 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 			helpers.assert_eq(wrap.menu[4].title, "-")
 			for index, expected in ipairs(wrap_expectations.catalogue_groups) do
 				local group = wrap.menu[index + 4]
-				helpers.assert_eq(group.title, expected.i18n)
+				-- The name, then sample symbols generated from the group's own pairs.
+				helpers.assert_eq(group.title, require("keyboard.engine.wrap_pair").group_label(expected.i18n,
+					f.text.WRAP_GROUPS[index].pairs))
 				helpers.assert_eq(group.menu[1].title, "menu.shortcuts.wrap_symbols_check_all")
 				helpers.assert_eq(group.menu[2].title, "menu.shortcuts.wrap_symbols_uncheck_all")
 				helpers.assert_eq(group.menu[3].title, "-")
@@ -194,7 +201,7 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 	helpers.it("captures each group payload while using current native state (wrap-controls)", function()
 		with_wrap_controls({}, function(f)
 			local rows = f.build().menu
-			local first = wrap_row(rows, "menu.shortcuts.wrap_group_brackets")
+			local first = wrap_row(rows, "menu.shortcuts.wrap_group_delimiters")
 			local second = wrap_row(rows, "menu.shortcuts.wrap_group_quotes")
 			f.state.wrap_symbol_states = { ["sentinel"] = true }
 			first.menu[2].fn()
@@ -380,8 +387,8 @@ helpers.describe("every fixed wrap mutation retains its exact native receipt", f
 	local commands = {
 		{ name = "global disable", title = "menu.shortcuts.wrap_symbols_uncheck_all" },
 		{ name = "global restore", title = "common.restore_recommended" },
-		{ name = "group enable", group = "menu.shortcuts.wrap_group_brackets", index = 1 },
-		{ name = "group disable", group = "menu.shortcuts.wrap_group_brackets", index = 2 },
+		{ name = "group enable", group = "menu.shortcuts.wrap_group_delimiters", index = 1 },
+		{ name = "group disable", group = "menu.shortcuts.wrap_group_delimiters", index = 2 },
 		{ name = "custom delete", custom = true },
 		{ name = "add custom", title = "menu.shortcuts.wrap_symbols_add_custom" },
 	}
@@ -446,8 +453,8 @@ helpers.describe("acknowledged native Wrap mutations", function()
 	local function callback(f, action)
 		local rows = f.build().menu
 		if action == "delete" then return wrap_row(rows, "a … b : menu.shortcuts.wrap_symbols_custom_label").menu[1].fn end
-		if action == "group" then return wrap_row(rows, "menu.shortcuts.wrap_group_brackets").menu[2].fn end
-		if action == "symbol" then return wrap_row(wrap_row(rows, "menu.shortcuts.wrap_group_brackets").menu, "( … )").fn end
+		if action == "group" then return wrap_row(rows, "menu.shortcuts.wrap_group_delimiters").menu[2].fn end
+		if action == "symbol" then return wrap_row(wrap_row(rows, "menu.shortcuts.wrap_group_delimiters").menu, "( … )").fn end
 		return wrap_row(rows, action).fn
 	end
 	local function custom()

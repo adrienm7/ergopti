@@ -66,10 +66,11 @@ function M.register(lookup, pair)
 end
 
 --- Whether a catalogue pair wraps under the user's choices. A choice the user
---- made wins; otherwise the catalogue's `enabled_by_default` decides, absent
---- meaning on, so a dash or a full stop typed over a selection keeps replacing it
+--- made wins; otherwise the pair's group default decides (a pair built outside
+--- the catalogue loaders, with no flag, is on), so a dash or a full stop typed over a selection keeps replacing it
 --- until the user checks that symbol.
---- @param pair table Catalogue pair { left, right, enabled_by_default? }.
+--- @param pair table Catalogue pair { left, right, enabled_by_default }, the
+---   default derived from its group (M.group_default) by the loader.
 --- @param states table|nil Map opening symbol -> boolean chosen by the user.
 --- @return boolean
 function M.is_enabled(pair, states)
@@ -98,6 +99,46 @@ function M.label(pair)
 		text = string.format("%s  U+%04X", text, Utf8.codepoint(pair.left))
 	end
 	return text
+end
+
+--- The most symbols a group title samples: whole pairs, up to this many.
+M.GROUP_SAMPLE_SYMBOLS = 8
+
+--- What separates a group's name from its sample symbols.
+M.GROUP_SAMPLE_SEPARATOR = "  "
+
+--- The sample symbols of a group, generated from its own pairs so they never
+--- drift from the catalogue: whole pairs in catalogue order, each delimiter
+--- trimmed, a symmetric pair shown once, up to GROUP_SAMPLE_SYMBOLS symbols.
+--- @param pairs_list table The group's pairs.
+--- @return string
+function M.group_sample(pairs_list)
+	local symbols = {}
+	for _, pair in ipairs(pairs_list or {}) do
+		local left, right = trim(pair.left), trim(pair.right)
+		local pair_symbols = left == right and { left } or { left, right }
+		if #symbols + #pair_symbols > M.GROUP_SAMPLE_SYMBOLS then break end
+		for _, symbol in ipairs(pair_symbols) do symbols[#symbols + 1] = symbol end
+	end
+	return table.concat(symbols, " ")
+end
+
+--- The menu title of a catalogue group: its translated name, then its sample.
+--- @param name string The translated group name.
+--- @param pairs_list table The group's pairs.
+--- @return string
+function M.group_label(name, pairs_list)
+	local sample = M.group_sample(pairs_list)
+	if sample == "" then return name end
+	return name .. M.GROUP_SAMPLE_SEPARATOR .. sample
+end
+
+--- The catalogue default of a group: only an explicit true switches its pairs
+--- on by default (_shared/keyboard/data/wrap_symbols/wrap_symbols.json).
+--- @param group table A raw catalogue group.
+--- @return boolean
+function M.group_default(group)
+	return type(group) == "table" and group.default_enabled == true
 end
 
 --- Resolves a stored parameter value.

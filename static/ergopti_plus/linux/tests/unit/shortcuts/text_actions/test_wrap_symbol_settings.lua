@@ -140,19 +140,28 @@ helpers.describe("Linux wrap symbol defaults (wrap-default-off-2026-12-20)", fun
 		end)
 	end)
 
-	helpers.it("loads the shipped catalogue with the dashes, the full stop and the comma off", function()
+	helpers.it("loads one default per group: only delimiters, quotes and formatting wrap by default", function()
 		package.loaded["shortcuts.engine.manager"] = nil
 		local Manager = helpers.load_module("shortcuts.engine.manager")
-		local off = {}
-		for _, pair in ipairs(Manager.get_wrap_pair_list()) do
-			if not WrapPair.is_enabled(pair, {}) then off[#off + 1] = pair.left end
+		local defaults, titles = {}, {}
+		for _, group in ipairs(Manager.get_wrap_groups()) do
+			defaults[group.i18n] = group.pairs[1].enabled_by_default
+			for _, pair in ipairs(group.pairs) do
+				helpers.assert_eq(pair.enabled_by_default, defaults[group.i18n], "one default per group: " .. pair.left)
+			end
+			titles[#titles + 1] = WrapPair.group_label(group.i18n, group.pairs)
 		end
-		table.sort(off)
-		local expected = { "-", "\226\128\144", "\226\128\145", "\226\128\146", "\226\128\147", "\226\128\148",
-			"\226\128\149", "\226\136\146", ".", "," }
-		table.sort(expected)
-		helpers.assert_eq(off, expected)
+		helpers.assert_eq(defaults, {
+			["menu.shortcuts.wrap_group_delimiters"] = true, ["menu.shortcuts.wrap_group_quotes"] = true,
+			["menu.shortcuts.wrap_group_formatting"] = true, ["menu.shortcuts.wrap_group_dashes"] = false,
+			["menu.shortcuts.wrap_group_decorative"] = false, ["menu.shortcuts.wrap_group_punctuation"] = false,
+			["menu.shortcuts.wrap_group_operators"] = false, ["menu.shortcuts.wrap_group_signs"] = false,
+		})
+		-- The title samples come from the group's own pairs, never from the locale.
+		helpers.assert_eq(titles[1], "menu.shortcuts.wrap_group_delimiters  ( ) [ ] { } < >")
+		helpers.assert_eq(titles[7], "menu.shortcuts.wrap_group_operators  | / \\ + = ^ %")
 		helpers.assert_nil(Manager.get_wrap_pair("-"), "the shipped hyphen must not wrap before it is checked")
+		helpers.assert_true(Manager.get_wrap_pair("(") ~= nil, "a delimiter wraps by default")
 		local labels = {}
 		for _, group in ipairs(Manager.get_wrap_groups()) do
 			if group.i18n == "menu.shortcuts.wrap_group_dashes" then

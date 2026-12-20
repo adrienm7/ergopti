@@ -41,21 +41,25 @@
 ;                        tray menu renders each group as a NAMED nested sub-submenu.
 global _WS_BUILTIN_PAIRS  := []
 global _WS_BUILTIN_GROUPS := []
-; Opening symbol -> true for every catalogue pair whose "enabled_by_default" is
-; false: it wraps only once the user checks it (a dash, a full stop).
+; Opening symbol -> true for every catalogue pair of a group whose
+; "default_enabled" is not true: it wraps only once the user checks it.
 global _WS_DEFAULT_OFF    := Map()
 ; Opening symbol -> true for every catalogue pair whose menu label carries its
 ; code point ("show_codepoint": true): the dashes look alike.
 global _WS_SHOW_CODEPOINT := Map()
+; The most symbols a group title samples, and what separates them from the
+; group name; the macOS and Linux rule is WrapPair.group_sample.
+global _WS_GROUP_SAMPLE_SYMBOLS := 8
+global _WS_GROUP_SAMPLE_SEPARATOR := "  "
 
 ; Emergency-only fallback used when the shared JSON cannot be read/parsed. Kept
 ; intentionally minimal (the ASCII brackets + straight quotes) so a transient
 ; I/O failure still leaves basic wrapping usable; the real catalogue is the JSON.
 global _WS_FALLBACK_GROUPS := [
-		Map("i18n", "menu.shortcuts.wrap_group_brackets", "pairs",
+		Map("i18n", "menu.shortcuts.wrap_group_delimiters", "default_enabled", 1, "pairs",
 				[ Map("left", "(", "right", ")"), Map("left", "[", "right", "]"),
 					Map("left", "{", "right", "}"), Map("left", "<", "right", ">") ]),
-		Map("i18n", "menu.shortcuts.wrap_group_quotes", "pairs",
+		Map("i18n", "menu.shortcuts.wrap_group_quotes", "default_enabled", 1, "pairs",
 				[ Map("left", Chr(0x22), "right", Chr(0x22)), Map("left", "'", "right", "'") ]),
 ]
 
@@ -187,6 +191,10 @@ _WS_IngestGroups(Groups) {
 				if !(Group is Map) or !Group.Has("pairs") or !(Group["pairs"] is Array)
 						continue
 				I18nKey := (Group.Has("i18n") and Group["i18n"] is String) ? Group["i18n"] : ""
+				; The catalogue declares the default once per group: only true (JsonParse
+				; decodes it to 1) switches its pairs on by default.
+				DefaultOn := Group.Has("default_enabled") && (Group["default_enabled"] is Integer)
+						&& Group["default_enabled"] == 1
 				GroupPairs := []
 				for P in Group["pairs"] {
 						if !(P is Map) or !P.Has("left") or !P.Has("right")
@@ -194,10 +202,7 @@ _WS_IngestGroups(Groups) {
 						Pair := Map("left", P["left"], "right", P["right"])
 						GroupPairs.Push(Pair)
 						_WS_BUILTIN_PAIRS.Push(Pair)
-						; JsonParse decodes false to the integer 0; only that switches a
-						; pair off by default, an absent flag means on.
-						if P.Has("enabled_by_default") && (P["enabled_by_default"] is Integer)
-								&& P["enabled_by_default"] == 0
+						if !DefaultOn
 							_WS_DEFAULT_OFF[P["left"]] := true
 						if P.Has("show_codepoint") && (P["show_codepoint"] is Integer)
 								&& P["show_codepoint"] == 1
@@ -333,6 +338,31 @@ WrapSymbols_RemoveCustom(Idx, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0) {
 WrapSymbols_IsEnabled(OpenChar) {
 		global _WS_Disabled
 		return _WS_StateEnabled(_WS_Disabled, OpenChar)
+}
+
+; The menu title of a catalogue group: its translated name, then sample symbols
+; generated from its own pairs (whole pairs in catalogue order, each delimiter
+; trimmed, a symmetric pair shown once, up to _WS_GROUP_SAMPLE_SYMBOLS).
+; @param Name string The translated group name.
+; @param Pairs Array The group's pair Maps.
+; @return string
+WrapSymbols_GroupLabel(Name, Pairs) {
+	global _WS_GROUP_SAMPLE_SYMBOLS, _WS_GROUP_SAMPLE_SEPARATOR
+	Symbols := []
+	for Pair in Pairs {
+		Left := Trim(Pair["left"], " `t`r`n"), Right := Trim(Pair["right"], " `t`r`n")
+		PairSymbols := (Left == Right) ? [Left] : [Left, Right]
+		if (Symbols.Length + PairSymbols.Length > _WS_GROUP_SAMPLE_SYMBOLS)
+			break
+		for Symbol in PairSymbols
+			Symbols.Push(Symbol)
+	}
+	if (Symbols.Length == 0)
+		return Name
+	Sample := ""
+	for Index, Symbol in Symbols
+		Sample .= (Index > 1 ? " " : "") . Symbol
+	return Name . _WS_GROUP_SAMPLE_SEPARATOR . Sample
 }
 
 ; Whether the menu label of a catalogue symbol carries its code point.

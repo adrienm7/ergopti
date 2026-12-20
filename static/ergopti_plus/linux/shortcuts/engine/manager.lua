@@ -224,9 +224,8 @@ local function load_wrap_pairs()
 			if type(pair) == "table"
 					and type(pair.left) == "string" and pair.left ~= ""
 					and type(pair.right) == "string" and pair.right ~= "" then
-				-- Only an explicit false switches a pair off by default; any other
-				-- value is the catalogue's absent flag.
-				local default, codepoint = pair.enabled_by_default ~= false, pair.show_codepoint == true
+				-- The catalogue declares the default once per group (default_enabled).
+				local default, codepoint = WrapPair.group_default(group), pair.show_codepoint == true
 				ordered[#ordered + 1] = { left = pair.left, right = pair.right,
 					enabled_by_default = default, show_codepoint = codepoint }
 				listed.pairs[#listed.pairs + 1] = { left = pair.left, right = pair.right,

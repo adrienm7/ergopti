@@ -213,7 +213,8 @@ local function wrap_symbol_rows(ctx, sc)
 			}
 		end
 		rows[#rows + 1] = {
-			label = i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title"),
+			-- The group's name, then sample symbols generated from its own pairs.
+			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title"), group.pairs),
 			items = items,
 			checked = all_on,
 		}

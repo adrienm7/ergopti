@@ -640,10 +640,10 @@ local MAX_RESELECT_CHARS = 5000   -- Safety cap: avoid freezing on huge pastes
 -- intentionally minimal (ASCII brackets + straight quotes) so a transient I/O
 -- failure still leaves basic wrapping usable; the real catalogue is the JSON.
 local FALLBACK_GROUPS = {
-	{ i18n = "menu.shortcuts.wrap_group_brackets", pairs = {
+	{ i18n = "menu.shortcuts.wrap_group_delimiters", default_enabled = true, pairs = {
 		{ left = "(", right = ")" }, { left = "[", right = "]" },
 		{ left = "{", right = "}" }, { left = "<", right = ">" } } },
-	{ i18n = "menu.shortcuts.wrap_group_quotes", pairs = {
+	{ i18n = "menu.shortcuts.wrap_group_quotes", default_enabled = true, pairs = {
 		{ left = '"', right = '"' }, { left = "'", right = "'" } } },
 }
 
@@ -678,7 +678,18 @@ local function normalize_groups(raw)
 	for _, g in ipairs(raw or {}) do
 		if type(g) == "table" then
 			if type(g.pairs) == "table" then
-				out[#out + 1] = { i18n = g.i18n, pairs = g.pairs }
+				-- Each pair carries its group's default: the catalogue declares it once
+				-- per group (default_enabled), the menus and the active table read it per pair.
+				local default, pairs_out = WrapPair.group_default(g), {}
+				for index, pair in ipairs(g.pairs) do
+					if type(pair) == "table" then
+						pairs_out[index] = { left = pair.left, right = pair.right,
+							enabled_by_default = default, show_codepoint = pair.show_codepoint == true }
+					else
+						pairs_out[index] = pair
+					end
+				end
+				out[#out + 1] = { i18n = g.i18n, pairs = pairs_out }
 			elseif type(g[1]) == "table" then
 				-- Bare array of {left,right} pairs (legacy / hand-edited shape).
 				out[#out + 1] = { i18n = nil, pairs = g }

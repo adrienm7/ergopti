@@ -378,7 +378,9 @@ _WS_BuildSymbolRows() {
 				GroupAllOn := false
 			}
 		}
-		GroupLabel := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		; The group's name, then sample symbols generated from its own pairs.
+		GroupLabel := WrapSymbols_GroupLabel((Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title"),
+			Group["pairs"])
 		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
 	}
 
