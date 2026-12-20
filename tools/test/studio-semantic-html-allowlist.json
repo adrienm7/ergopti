@@ -744,69 +744,6 @@
 		},
 		{
 			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "div.tr-settings",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The row of labelled settings, each applied at once: a form would ask for a submit button it never has, and a fieldset for a legend the page's heading already gives."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-inline",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Keeps the layout list and its « Import » button on one wrapping row inside the field's paragraph, where a div is not allowed; layout only."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-input-label",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The typing field's visible label text, inside the label that also wraps the drawn text; a block above that text, phrasing content no element means."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-text",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "The text to type as drawn for the eye, aria-hidden: the field's description and the « Next » line say the character to type."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-done",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Colours the typed part of the drawn text; a run of text no phrasing element means (ins would claim an edit)."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-wrong",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Colours the wrong characters standing in insert mode; del would claim a removal the visitor has not made yet."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-current",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Marks the character to type next in the drawn text; mark would claim a relevance for a reader, and the text is aria-hidden anyway."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span.tr-rest",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Colours the part of the drawn text still to type; a run of text no phrasing element means."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "div.tr-results",
-			"count": 1,
-			"kind": "mount",
-			"reason": "The status region the page fills with the result line and the errors table at the end of a text; empty before."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
 			"element": "div#tr-board",
 			"count": 1,
 			"kind": "mount",
@@ -818,13 +755,6 @@
 			"count": 1,
 			"kind": "dl-group",
 			"reason": "Groups each measure's dt and dd inside the statistics list, as HTML allows a div to group a dl's name and value."
-		},
-		{
-			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The words of the « Import » file picker, whose label is the button: they sit beside the clipped file field inside the label, phrasing content no element means."
 		}
 	],
 	"svelteIgnores": []

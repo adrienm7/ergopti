@@ -265,7 +265,9 @@ var TYPING_TRAINER_DRILLS = (function () {
 		if (!Number.isInteger(spec.length) || spec.length < 1)
 			throw new Error('typing trainer: a passage has a length');
 		const sentences = text
-			.replace(/\s+/gu, ' ')
+			// Line breaks and runs of plain spaces join the text; a no-break space
+			// stays, for the equivalence settings to judge.
+			.replace(/[ \t\r\n]+/gu, ' ')
 			.split(/(?<=[.!?…])\s+/u)
 			.map((sentence) => sentence.trim())
 			.filter((sentence) => sentence !== '' && spec.typable(sentence));

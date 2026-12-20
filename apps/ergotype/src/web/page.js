@@ -37,6 +37,19 @@
  *    a new one once it is over; the results are said in a status line.
  * 6. Every visible string is a typing_trainer.* key of the 21 locales; the
  *    keyboard's words are the shared keyviz.* keys.
+ * 7. Settings from the competitor review (the trainer's audit folder):
+ *    equivalences (case, accents, no-break space, apostrophe; the engine's
+ *    session.js), key sounds synthesized with Web Audio (no audio file),
+ *    the keyboard above, below or hidden (below by default, maintainer
+ *    2026-12-20) and the live measures shown or hidden.
+ * 8. Semantic markup: the settings are fieldsets, the text to type is a kbd
+ *    whose typed part is an ins, the wrong characters a del and the next
+ *    character a mark; the results are a status section, a wrong key is said
+ *    in its own polite status line.
+ * 9. Motion only through transform and opacity (Web Animations and CSS):
+ *    a shake on a wrong key, a fade between texts, counters that count up,
+ *    confetti on a text typed without error; none of it under
+ *    prefers-reduced-motion, and none of it between a key and its drawing.
  * ==============================================================================
  */
 
@@ -66,7 +79,28 @@ const PASSAGE_LENGTH = 300;
 // The board each library geometry is drawn on (the rows are keyed like ISO).
 const BOARDS = Object.freeze({ '': 'iso', iso: 'iso', ansi: 'ansi' });
 const LIVE_STATS_MS = 500;
-const STORAGE_KEY = 'ergopti.lab.train.v1';
+const STORAGE_KEY = 'ergopti.typing_trainer.v1';
+// Where the keyboard goes; below the text by default (maintainer, 2026-12-20).
+const KEYBOARD_POSITIONS = Object.freeze(['below', 'above', 'hidden']);
+const DEFAULT_KEYBOARD_POSITION = KEYBOARD_POSITIONS[0];
+// Key sounds, off by default; each theme is synthesized (playSound).
+const SOUND_THEMES = Object.freeze(['off', 'typewriter', 'mechanical', 'soft']);
+const DEFAULT_SOUND = SOUND_THEMES[0];
+const SOUND_VOLUME = 0.25;
+// How long a pressed key stays lit on the board after its release.
+const HIT_HOLD_MS = 120;
+// A wrong key is said at most this often, so a burst of errors is one sentence.
+const ANNOUNCE_GAP_MS = 700;
+// The equivalence checkboxes, by engine setting (TYPING_TRAINER_SESSION.EQUIVALENCES).
+const EQUIVALENCE_FIELDS = Object.freeze({
+	ignoreCase: 'tr-ignore-case',
+	ignoreAccents: 'tr-ignore-accents',
+	nbspAsSpace: 'tr-nbsp',
+	apostrophes: 'tr-apostrophes'
+});
+const COUNT_UP_MS = 600;
+const CONFETTI_MS = 1600;
+const CONFETTI_PIECES = 120;
 const MODIFIER_CODES = new Set([
 	'ShiftLeft',
 	'ShiftRight',
@@ -83,48 +117,67 @@ const MARKUP = `<header class="tr-header">
 	<h1 data-i18n="typing_trainer.title"></h1>
 	<p class="tr-lead" data-i18n="typing_trainer.intro"></p>
 </header>
-<div class="tr-settings">
-	<p class="tr-field tr-field-wide">
-		<label for="tr-layout" data-i18n="typing_trainer.layout_label"></label>
-		<span class="tr-inline">
+<section class="tr-settings" aria-labelledby="tr-settings-title">
+	<h2 id="tr-settings-title" class="tr-visually-hidden" data-i18n="typing_trainer.settings_title"></h2>
+	<fieldset class="tr-group">
+		<legend class="tr-visually-hidden" data-i18n="typing_trainer.exercise_legend"></legend>
+		<p class="tr-field tr-field-wide">
+			<label for="tr-layout" data-i18n="typing_trainer.layout_label"></label>
 			<select id="tr-layout"></select>
-			<label class="tr-file tr-secondary"><span data-i18n="typing_trainer.import"></span><input id="tr-import-file" type="file" /></label>
-		</span>
-	</p>
-	<p class="tr-field">
-		<label for="tr-drill" data-i18n="typing_trainer.drill_label"></label>
-		<select id="tr-drill"></select>
-	</p>
-	<p class="tr-field" id="tr-finger-field" hidden>
-		<label for="tr-finger" data-i18n="typing_trainer.finger_label"></label>
-		<select id="tr-finger"></select>
-	</p>
-	<p class="tr-field" id="tr-text-field" hidden>
-		<label for="tr-text-source" data-i18n="typing_trainer.text_label"></label>
-		<select id="tr-text-source"></select>
-	</p>
-	<p class="tr-field">
-		<label for="tr-language" data-i18n="typing_trainer.language_label"></label>
-		<select id="tr-language"></select>
-	</p>
-	<p class="tr-field">
-		<label for="tr-mode" data-i18n="typing_trainer.mode_label"></label>
-		<select id="tr-mode"></select>
-	</p>
-	<p class="tr-field tr-check">
-		<input id="tr-native" type="checkbox" />
-		<label for="tr-native" data-i18n="typing_trainer.native_label"></label>
-	</p>
-</div>
+			<label class="tr-file tr-secondary"><strong data-i18n="typing_trainer.import"></strong><input id="tr-import-file" type="file" /></label>
+		</p>
+		<p class="tr-field">
+			<label for="tr-drill" data-i18n="typing_trainer.drill_label"></label>
+			<select id="tr-drill"></select>
+		</p>
+		<p class="tr-field" id="tr-finger-field" hidden>
+			<label for="tr-finger" data-i18n="typing_trainer.finger_label"></label>
+			<select id="tr-finger"></select>
+		</p>
+		<p class="tr-field" id="tr-text-field" hidden>
+			<label for="tr-text-source" data-i18n="typing_trainer.text_label"></label>
+			<select id="tr-text-source"></select>
+		</p>
+		<p class="tr-field">
+			<label for="tr-language" data-i18n="typing_trainer.language_label"></label>
+			<select id="tr-language"></select>
+		</p>
+	</fieldset>
+	<details class="tr-more">
+		<summary data-i18n="typing_trainer.options_summary"></summary>
+		<fieldset class="tr-group">
+			<legend data-i18n="typing_trainer.input_legend"></legend>
+			<p class="tr-field">
+				<label for="tr-mode" data-i18n="typing_trainer.mode_label"></label>
+				<select id="tr-mode"></select>
+			</p>
+			<p class="tr-check"><input id="tr-native" type="checkbox" /><label for="tr-native" data-i18n="typing_trainer.native_label"></label></p>
+			<p class="tr-check"><input id="tr-ignore-case" type="checkbox" /><label for="tr-ignore-case" data-i18n="typing_trainer.ignore_case_label"></label></p>
+			<p class="tr-check"><input id="tr-ignore-accents" type="checkbox" /><label for="tr-ignore-accents" data-i18n="typing_trainer.ignore_accents_label"></label></p>
+			<p class="tr-check"><input id="tr-nbsp" type="checkbox" /><label for="tr-nbsp" data-i18n="typing_trainer.nbsp_label"></label></p>
+			<p class="tr-check"><input id="tr-apostrophes" type="checkbox" /><label for="tr-apostrophes" data-i18n="typing_trainer.apostrophe_label"></label></p>
+		</fieldset>
+		<fieldset class="tr-group">
+			<legend data-i18n="typing_trainer.display_legend"></legend>
+			<p class="tr-field">
+				<label for="tr-keyboard-position" data-i18n="typing_trainer.keyboard_position_label"></label>
+				<select id="tr-keyboard-position"></select>
+			</p>
+			<p class="tr-field">
+				<label for="tr-sound" data-i18n="typing_trainer.sound_label"></label>
+				<select id="tr-sound"></select>
+			</p>
+			<p class="tr-check"><input id="tr-error-sound" type="checkbox" /><label for="tr-error-sound" data-i18n="typing_trainer.error_sound_label"></label></p>
+			<p class="tr-check"><input id="tr-hide-stats" type="checkbox" /><label for="tr-hide-stats" data-i18n="typing_trainer.hide_stats_label"></label></p>
+		</fieldset>
+	</details>
+</section>
 <p id="tr-error" class="tr-error" role="alert" hidden></p>
 <section class="tr-stage" aria-labelledby="tr-typing-title">
 	<h2 id="tr-typing-title" class="tr-visually-hidden" data-i18n="typing_trainer.typing_title"></h2>
 	<dl class="tr-stats" id="tr-stats"></dl>
-	<label class="tr-typing" for="tr-input">
-		<span class="tr-input-label" data-i18n="typing_trainer.input_label"></span>
-		<span class="tr-text" id="tr-text" aria-hidden="true"><span class="tr-done"></span><span class="tr-wrong"></span><span class="tr-current"></span><span class="tr-rest"></span></span>
-		<input id="tr-input" class="tr-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tr-next tr-help" data-train-state="loading" disabled />
-	</label>
+	<label class="tr-typing" for="tr-input"><strong class="tr-input-label" data-i18n="typing_trainer.input_label"></strong><kbd class="tr-text" id="tr-text" aria-hidden="true"><ins></ins><del></del><mark></mark></kbd></label>
+	<input id="tr-input" class="tr-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tr-next tr-help" data-train-state="loading" disabled />
 	<p id="tr-next" class="tr-next"></p>
 	<p id="tr-help" class="tr-muted" data-i18n="typing_trainer.help"></p>
 	<p id="tr-source" class="tr-muted tr-source" hidden></p>
@@ -132,12 +185,14 @@ const MARKUP = `<header class="tr-header">
 		<button id="tr-restart" type="button" class="tr-secondary" data-i18n="typing_trainer.restart"></button>
 		<button id="tr-new" type="button" data-i18n="typing_trainer.new_exercise"></button>
 	</p>
-	<div id="tr-results" class="tr-results" role="status"></div>
+	<p id="tr-announce" class="tr-visually-hidden" role="status"></p>
+	<section id="tr-results" class="tr-results" role="status"></section>
 </section>
-<section class="tr-keyboard" aria-hidden="true" inert>
-	<h2 id="tr-board-title"></h2>
+<figure class="tr-keyboard" aria-hidden="true" inert>
+	<figcaption id="tr-board-title"></figcaption>
 	<div id="tr-board" data-colors="fingers"></div>
-</section>`;
+</figure>
+<canvas class="tr-confetti" aria-hidden="true" hidden></canvas>`;
 
 // ============================
 // ======= 2/ Helpers =========
@@ -174,6 +229,84 @@ function writePrefs(prefs) {
 		// Blocked storage: the choices hold for this page only.
 	}
 }
+
+/** Whether the visitor asked for less motion (read each time: it can change). */
+function calm() {
+	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * The key sounds: one AudioContext, made on the first key (a page may not
+ * start audio before a gesture); each theme is a few milliseconds of shaped
+ * noise or tone, so no audio file is loaded.
+ */
+const SOUND = (function () {
+	let context = null;
+	let noise = null;
+
+	function ready() {
+		if (!context) {
+			const Context = window.AudioContext || window.webkitAudioContext;
+			if (!Context) return null;
+			context = new Context();
+			noise = context.createBuffer(1, Math.ceil(context.sampleRate * 0.05), context.sampleRate);
+			const data = noise.getChannelData(0);
+			for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+		}
+		if (context.state === 'suspended') context.resume();
+		return context;
+	}
+
+	function envelope(audio, peak, length) {
+		const gain = audio.createGain();
+		gain.gain.setValueAtTime(peak * SOUND_VOLUME, audio.currentTime);
+		gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + length);
+		gain.connect(audio.destination);
+		return gain;
+	}
+
+	function burst(audio, type, frequency, length, peak) {
+		const source = audio.createBufferSource();
+		source.buffer = noise;
+		const filter = audio.createBiquadFilter();
+		filter.type = type;
+		filter.frequency.value = frequency;
+		source.connect(filter).connect(envelope(audio, peak, length));
+		source.start();
+		source.stop(audio.currentTime + length);
+	}
+
+	function tone(audio, wave, frequency, length, peak) {
+		const oscillator = audio.createOscillator();
+		oscillator.type = wave;
+		oscillator.frequency.value = frequency;
+		oscillator.connect(envelope(audio, peak, length));
+		oscillator.start();
+		oscillator.stop(audio.currentTime + length);
+	}
+
+	/**
+	 * Plays a key or a wrong key in a theme.
+	 * @param {string} theme - One of SOUND_THEMES other than off.
+	 * @param {boolean} wrong - A wrong key.
+	 */
+	function play(theme, wrong) {
+		const audio = ready();
+		if (!audio) return;
+		if (wrong) {
+			tone(audio, 'square', 160, 0.12, 0.35);
+			return;
+		}
+		if (theme === 'typewriter') {
+			burst(audio, 'bandpass', 2200, 0.03, 0.9);
+			tone(audio, 'sine', 120, 0.06, 0.6);
+		} else if (theme === 'mechanical') burst(audio, 'highpass', 3000, 0.018, 1);
+		else if (theme === 'soft') tone(audio, 'sine', 660, 0.02, 0.4);
+		else throw new Error(`typing trainer: no sound theme ${theme}`);
+	}
+
+	return Object.freeze({ play });
+})();
 
 /** A character as the page names it: Space has a word, others stand as they are. */
 function charName(char) {
@@ -246,6 +379,23 @@ function mount(root) {
 		textId: prefs.text || null,
 		mode: SESSION.MODES.includes(prefs.mode) ? prefs.mode : SESSION.DEFAULT_MODE,
 		native: prefs.native === true,
+		equivalences: SESSION.equivalences(
+			Object.fromEntries(
+				Object.keys(SESSION.EQUIVALENCES)
+					.filter((name) => typeof (prefs.equivalences || {})[name] === 'boolean')
+					.map((name) => [name, prefs.equivalences[name]])
+			)
+		),
+		keyboard: KEYBOARD_POSITIONS.includes(prefs.keyboard)
+			? prefs.keyboard
+			: DEFAULT_KEYBOARD_POSITION,
+		sound: SOUND_THEMES.includes(prefs.sound) ? prefs.sound : DEFAULT_SOUND,
+		errorSound: prefs.errorSound === true,
+		hideStats: prefs.hideStats === true,
+		// The key just pressed, lit on the board until shortly after its release.
+		hit: null,
+		hitTimer: null,
+		announcedAt: -Infinity,
 		editor: [],
 		imported: [],
 		layout: null,
@@ -271,7 +421,12 @@ function mount(root) {
 			language: state.language,
 			text: state.textId,
 			mode: state.mode,
-			native: state.native
+			native: state.native,
+			equivalences: state.equivalences,
+			keyboard: state.keyboard,
+			sound: state.sound,
+			errorSound: state.errorSound,
+			hideStats: state.hideStats
 		});
 	}
 
@@ -341,6 +496,20 @@ function mount(root) {
 			state.textId = ofLanguage.length ? ofLanguage[0].id : null;
 		if (state.textId) $('tr-text-source').value = state.textId;
 		$('tr-native').checked = state.native;
+		for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
+			$(id).checked = state.equivalences[name];
+		$('tr-keyboard-position').replaceChildren(
+			...KEYBOARD_POSITIONS.map((place) => option(place, t(`${PREFIX}keyboard_position.${place}`)))
+		);
+		$('tr-keyboard-position').value = state.keyboard;
+		$('tr-sound').replaceChildren(
+			...SOUND_THEMES.map((theme) => option(theme, t(`${PREFIX}sound.${theme}`)))
+		);
+		$('tr-sound').value = state.sound;
+		$('tr-error-sound').checked = state.errorSound;
+		$('tr-hide-stats').checked = state.hideStats;
+		root.dataset.keyboard = state.keyboard;
+		root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
 		fillFingers();
 		$('tr-finger-field').hidden = state.drill !== DRILLS.FINGER_DRILL;
 		$('tr-text-field').hidden = state.drill !== DRILLS.TEXT_DRILL;
@@ -461,6 +630,7 @@ function mount(root) {
 		state.session = null;
 		state.input.reset();
 		$('tr-results').replaceChildren();
+		$('tr-results').removeAttribute('aria-labelledby');
 		$('tr-source').hidden = true;
 		setReady(false);
 		const allowed = DRILLS.allowedKeys(state.drill, {
@@ -468,7 +638,9 @@ function mount(root) {
 			fingering: fingeringOf(state.layout),
 			finger: state.finger
 		});
-		const typable = KEYS.typableBy(state.strokes, allowed || undefined);
+		const typable = KEYS.typableBy(state.strokes, allowed || undefined, (char) =>
+			SESSION.accepted(char, state.equivalences)
+		);
 		let text;
 		try {
 			if (state.drill === DRILLS.TEXT_DRILL) {
@@ -505,9 +677,18 @@ function mount(root) {
 	function start(text) {
 		stopTicking();
 		state.input.reset();
-		state.session = SESSION.create(text, { mode: state.mode });
+		state.session = SESSION.create(text, { mode: state.mode, equivalences: state.equivalences });
 		$('tr-results').replaceChildren();
+		$('tr-results').removeAttribute('aria-labelledby');
 		drawText();
+		if (!calm())
+			$('tr-text').animate(
+				[
+					{ opacity: 0, transform: 'translateY(6px)' },
+					{ opacity: 1, transform: 'none' }
+				],
+				{ duration: 220, easing: 'ease-out' }
+			);
 		drawStats();
 		setReady(true);
 	}
@@ -529,18 +710,23 @@ function mount(root) {
 	/** The next stroke to press: the second one once a dead key waits. */
 	function nextStroke(expected) {
 		if (expected === null) return null;
-		const strokes = state.strokes.get(expected);
-		if (!strokes) return null;
+		const typed = SESSION.accepted(expected, state.equivalences).find((char) =>
+			state.strokes.has(char)
+		);
+		if (typed === undefined) return null;
+		const strokes = state.strokes.get(typed);
 		const waiting = !state.native && state.input.pending() !== null;
 		return waiting && strokes.length > 1 ? strokes[1] : strokes[0];
 	}
 
 	function drawText() {
 		const node = $('tr-text');
-		const [done, wrong, current, rest] = node.children;
+		const [done, wrong, current] = node.children;
+		if (node.lastChild === current) node.append(document.createTextNode(''));
+		const rest = node.lastChild;
 		const snap = state.session ? state.session.snapshot() : null;
 		if (!snap) {
-			for (const part of node.children) part.textContent = '';
+			for (const part of [done, wrong, current, rest]) part.textContent = '';
 			$('tr-next').textContent = '';
 			return;
 		}
@@ -555,7 +741,8 @@ function mount(root) {
 
 	function drawNext(snap) {
 		const stroke = snap.finished || snap.wrong ? null : nextStroke(snap.expected);
-		if (state.board) state.board.update({ options: { keys: BOARD.marks(stroke, boardIds()) } });
+		if (state.board)
+			state.board.update({ options: { keys: BOARD.marks(stroke, boardIds(), state.hit) } });
 		const next = $('tr-next');
 		if (snap.finished) next.textContent = t(`${PREFIX}finished`);
 		else if (snap.wrong) next.textContent = t(`${PREFIX}erase_first`);
@@ -605,15 +792,28 @@ function mount(root) {
 		const snap = state.session.snapshot();
 		const measure = STATS.measure(snap, performance.now(), WPM);
 		const node = $('tr-results');
+		const title = document.createElement('h3');
+		title.id = 'tr-results-title';
+		title.textContent = t(`${PREFIX}results_title`);
 		const summary = document.createElement('p');
 		summary.className = 'tr-summary';
-		summary.textContent = t(`${PREFIX}result`, {
+		const values = {
 			wpm: Math.round(measure.wpm),
 			raw: Math.round(measure.raw),
 			accuracy: Math.round(measure.accuracy),
 			time: Math.round(measure.elapsedMs / 1000)
-		});
-		node.replaceChildren(summary);
+		};
+		summary.textContent = t(`${PREFIX}result`, values);
+		node.replaceChildren(title, summary);
+		node.setAttribute('aria-labelledby', title.id);
+		if (measure.errors === 0) {
+			const perfect = document.createElement('p');
+			perfect.className = 'tr-perfect';
+			perfect.textContent = t(`${PREFIX}result_perfect`);
+			node.append(perfect);
+			celebrate();
+		}
+		countUp(summary, values);
 		if (measure.errorsByKey.length) {
 			const table = document.createElement('table');
 			table.className = 'tr-errors';
@@ -640,22 +840,137 @@ function mount(root) {
 		}
 	}
 
-	/** Marks a wrong key: the stylesheet's short animation, restarted on each error, no timer. */
-	function flash() {
+	/**
+	 * Counts the result line's numbers up to their values; the status line
+	 * already holds the final sentence, so a screen reader hears it once.
+	 */
+	function countUp(line, values) {
+		if (calm()) return;
+		const final = line.textContent;
+		const startAt = performance.now();
+		const frame = (now) => {
+			const share = Math.min(1, (now - startAt) / COUNT_UP_MS);
+			if (share >= 1 || !line.isConnected) {
+				line.textContent = final;
+				return;
+			}
+			const eased = 1 - (1 - share) ** 3;
+			const shown = Object.fromEntries(
+				Object.entries(values).map(([name, value]) => [name, Math.round(value * eased)])
+			);
+			line.textContent = t(`${PREFIX}result`, shown);
+			requestAnimationFrame(frame);
+		};
+		requestAnimationFrame(frame);
+	}
+
+	/** Confetti on a canvas over the page, for a text typed without error. */
+	function celebrate() {
+		if (calm()) return;
+		const canvas = root.querySelector('.tr-confetti');
+		const context = canvas.getContext('2d');
+		if (!context) return;
+		const ratio = window.devicePixelRatio || 1;
+		canvas.width = innerWidth * ratio;
+		canvas.height = innerHeight * ratio;
+		canvas.hidden = false;
+		const style = getComputedStyle(root);
+		const colours = [
+			'--theme-accent',
+			'--theme-good-text',
+			'--theme-chart-cat-3',
+			'--theme-chart-cat-5'
+		]
+			.map((name) => style.getPropertyValue(name).trim())
+			.filter(Boolean);
+		const pieces = Array.from({ length: CONFETTI_PIECES }, () => ({
+			x: innerWidth / 2,
+			y: innerHeight / 3,
+			vx: (Math.random() - 0.5) * 12,
+			vy: -Math.random() * 10 - 4,
+			size: 4 + Math.random() * 5,
+			turn: Math.random() * Math.PI,
+			colour: colours[Math.floor(Math.random() * colours.length)]
+		}));
+		const startAt = performance.now();
+		const frame = (now) => {
+			const age = now - startAt;
+			context.setTransform(ratio, 0, 0, ratio, 0, 0);
+			context.clearRect(0, 0, innerWidth, innerHeight);
+			if (age > CONFETTI_MS) {
+				canvas.hidden = true;
+				return;
+			}
+			context.globalAlpha = 1 - age / CONFETTI_MS;
+			for (const piece of pieces) {
+				piece.vy += 0.35;
+				piece.x += piece.vx;
+				piece.y += piece.vy;
+				piece.turn += 0.2;
+				context.fillStyle = piece.colour;
+				context.save();
+				context.translate(piece.x, piece.y);
+				context.rotate(piece.turn);
+				context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+				context.restore();
+			}
+			requestAnimationFrame(frame);
+		};
+		requestAnimationFrame(frame);
+	}
+
+	/** Marks a wrong key: a short shake of the next character, and its sentence. */
+	function flash(expected) {
 		const node = $('tr-text');
 		node.classList.remove('tr-flash');
-		// Reading the layout restarts the animation when the class comes back.
+		// Reading the layout restarts the colour animation when the class comes back.
 		void node.offsetWidth;
 		node.classList.add('tr-flash');
+		if (!calm())
+			node
+				.querySelector('mark')
+				.animate(
+					[
+						{ transform: 'translateX(0)' },
+						{ transform: 'translateX(-3px)' },
+						{ transform: 'translateX(3px)' },
+						{ transform: 'translateX(0)' }
+					],
+					{ duration: 160, easing: 'ease-in-out' }
+				);
+		const now = performance.now();
+		if (now - state.announcedAt >= ANNOUNCE_GAP_MS) {
+			state.announcedAt = now;
+			$('tr-announce').textContent = t(`${PREFIX}announce.error`, { char: charName(expected) });
+		}
+	}
+
+	/** Lights the key just pressed on the board, right or wrong, and sounds it. */
+	function hit(code, right) {
+		clearTimeout(state.hitTimer);
+		state.hit = code ? { code, right } : null;
+		if (state.sound !== 'off' && (right || !state.errorSound)) SOUND.play(state.sound, false);
+		if (!right && state.errorSound) SOUND.play(state.sound === 'off' ? 'soft' : state.sound, true);
+	}
+
+	/** Puts the pressed key out shortly after its release. */
+	function release() {
+		clearTimeout(state.hitTimer);
+		state.hitTimer = setTimeout(() => {
+			state.hit = null;
+			if (state.session) drawNext(state.session.snapshot());
+		}, HIT_HOLD_MS);
 	}
 
 	// ----- Typing -----
 
-	function typeChars(text) {
+	function typeChars(text, code) {
 		for (const char of text) {
 			if (!state.session || state.session.snapshot().finished) return;
 			const result = state.session.type(char, performance.now());
-			if (!result.accepted || (state.mode === 'insert' && state.session.snapshot().wrong)) flash();
+			const wrong = !result.accepted || (state.mode === 'insert' && state.session.snapshot().wrong);
+			hit(code, !wrong);
+			if (wrong) flash(result.expected);
 			if (!state.ticking) state.ticking = setInterval(drawStats, LIVE_STATS_MS);
 			if (result.finished) {
 				stopTicking();
@@ -714,24 +1029,31 @@ function mount(root) {
 			caps: event.getModifierState('CapsLock')
 		});
 		if (result.kind === 'erase') erase();
-		else if (result.kind === 'text') typeChars(result.text);
+		else if (result.kind === 'text') typeChars(result.text, event.code);
 		else if (result.kind === 'wait') drawText();
 	});
 	field.addEventListener('keyup', (event) => {
 		if (event.code === 'AltRight') state.altRight = false;
+		if (state.hit && state.hit.code === event.code) release();
 	});
 	field.addEventListener('blur', () => {
 		state.altRight = false;
 	});
 	// The system's text (« my system already uses this layout »); nothing stays in the field.
+	// The physical key of the system's text, for the board to light it up.
+	let lastCode = null;
+	field.addEventListener('keydown', (event) => {
+		lastCode = event.code;
+	});
 	field.addEventListener('beforeinput', (event) => {
 		if (event.inputType === 'insertCompositionText') return;
 		event.preventDefault();
-		if (state.native && event.inputType === 'insertText' && event.data) typeChars(event.data);
+		if (state.native && event.inputType === 'insertText' && event.data)
+			typeChars(event.data, lastCode);
 	});
 	field.addEventListener('compositionend', (event) => {
 		field.value = '';
-		if (state.native && event.data) typeChars(event.data);
+		if (state.native && event.data) typeChars(event.data, lastCode);
 	});
 
 	// ----- Settings -----
@@ -768,6 +1090,32 @@ function mount(root) {
 		state.native = $('tr-native').checked;
 		savePrefs();
 		if (state.session) start(state.session.snapshot().text);
+	});
+	for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
+		$(id).addEventListener('change', () => {
+			state.equivalences = SESSION.equivalences({ ...state.equivalences, [name]: $(id).checked });
+			savePrefs();
+			newExercise();
+		});
+	$('tr-keyboard-position').addEventListener('change', () => {
+		state.keyboard = $('tr-keyboard-position').value;
+		root.dataset.keyboard = state.keyboard;
+		savePrefs();
+	});
+	$('tr-sound').addEventListener('change', () => {
+		state.sound = $('tr-sound').value;
+		savePrefs();
+		// The choice is heard at once (the change is the gesture audio needs).
+		if (state.sound !== 'off') SOUND.play(state.sound, false);
+	});
+	$('tr-error-sound').addEventListener('change', () => {
+		state.errorSound = $('tr-error-sound').checked;
+		savePrefs();
+	});
+	$('tr-hide-stats').addEventListener('change', () => {
+		state.hideStats = $('tr-hide-stats').checked;
+		root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
+		savePrefs();
 	});
 	$('tr-restart').addEventListener('click', () => {
 		if (state.session) start(state.session.snapshot().text);

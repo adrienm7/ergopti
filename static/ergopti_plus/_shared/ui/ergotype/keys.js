@@ -127,16 +127,25 @@ var TYPING_TRAINER_KEYS = (function () {
 	 * the allowed keys only.
 	 * @param {Map<string, object[]>} index - From strokeIndex.
 	 * @param {{codes?: Set<string>, levels?: Set<string>}} [allowed]
+	 * @param {function(string): string[]} [acceptedOf] - The characters a key may type
+	 *   for an expected one (TYPING_TRAINER_SESSION.accepted with the settings); the
+	 *   expected character alone by default.
 	 * @returns {function(string): boolean}
 	 */
-	function typableBy(index, allowed) {
+	function typableBy(index, allowed, acceptedOf) {
 		const limits = allowed || {};
 		const cache = new Map();
 		return (text) => {
 			for (const char of text) {
 				if (!cache.has(char)) {
-					const strokes = index.get(char);
-					cache.set(char, Boolean(strokes) && strokesAllowed(strokes, limits));
+					const candidates = acceptedOf ? acceptedOf(char) : [char];
+					cache.set(
+						char,
+						candidates.some((candidate) => {
+							const strokes = index.get(candidate);
+							return Boolean(strokes) && strokesAllowed(strokes, limits);
+						})
+					);
 				}
 				if (!cache.get(char)) return false;
 			}

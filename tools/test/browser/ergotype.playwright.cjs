@@ -83,13 +83,16 @@ async function open(browser, origin, query) {
 	return { page, errors, context };
 }
 
-/** What the page shows as typed, and what is still to type. */
+/** What the page shows as typed (ins), the next character (mark) and the rest. */
 async function progress(page) {
-	return page.evaluate(() => ({
-		done: document.querySelector('#tr-text .tr-done').textContent,
-		current: document.querySelector('#tr-text .tr-current').textContent,
-		rest: document.querySelector('#tr-text .tr-rest').textContent
-	}));
+	return page.evaluate(() => {
+		const text = document.getElementById('tr-text');
+		return {
+			done: text.querySelector('ins').textContent,
+			current: text.querySelector('mark').textContent,
+			rest: text.lastChild.nodeType === Node.TEXT_NODE ? text.lastChild.textContent : ''
+		};
+	});
 }
 
 /** The strokes of a character with the selected layout (the page's own index). */
@@ -156,6 +159,16 @@ async function ergopti(browser, origin) {
 	await typeChar(page, before.current);
 	const after = await progress(page);
 	assert.equal(after.done, before.current, 'the expected character advances the text');
+	assert.equal(
+		await page.getAttribute('.typing-trainer', 'data-keyboard'),
+		'below',
+		'keyboard below by default'
+	);
+	const [stageTop, boardTop] = await page.evaluate(() => [
+		document.querySelector('.tr-stage').getBoundingClientRect().top,
+		document.querySelector('.tr-keyboard').getBoundingClientRect().top
+	]);
+	assert.ok(stageTop < boardTop, 'the text is above the keyboard');
 
 	// A wrong key: the physical key of a character that is not expected.
 	const wrongChar = [...'zwxkjq'].find((char) => char !== after.current);
@@ -163,6 +176,11 @@ async function ergopti(browser, origin) {
 	assert.deepEqual(await progress(page), after, 'a wrong key does not advance the text');
 	assert.equal(await stat(page, 3), '1', 'the error counts');
 	assert.ok(await page.locator('#tr-text.tr-flash').count(), 'the wrong key flashes');
+	assert.match(await page.textContent('#tr-announce'), /Mauvaise touche/, 'the wrong key is said');
+	assert.ok(
+		await page.locator('#tr-board .tr-key-wrong').count(),
+		'the board lights the wrong key'
+	);
 
 	// The rest of the text, then the result.
 	for (let state = await progress(page); state.current !== ''; state = await progress(page))
@@ -175,8 +193,8 @@ async function ergopti(browser, origin) {
 	await page.keyboard.press('Enter');
 	await page.waitForFunction(
 		(old) =>
-			document.querySelector('#tr-text .tr-done').textContent === '' &&
-			document.querySelector('#tr-text .tr-rest').textContent !== old,
+			document.querySelector('#tr-text ins').textContent === '' &&
+			document.getElementById('tr-text').lastChild.textContent !== old,
 		finished
 	);
 	assert.equal(await page.textContent('#tr-results'), '', 'Enter starts a new text');
@@ -191,6 +209,8 @@ async function ergopti(browser, origin) {
 	);
 
 	// The system's own layout: the input's text is taken as it is.
+	// The system toggle sits in « More options ».
+	await page.click('.tr-more summary');
 	await page.check('#tr-native');
 	await page.focus('#tr-input');
 	const native = await progress(page);

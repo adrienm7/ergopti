@@ -54,6 +54,8 @@ var TYPING_TRAINER_BOARD = (function () {
 	// The class keyviz gives a held modifier; the next key gets the trainer's own.
 	const PRESSED_CLASS = 'keyviz-pressed';
 	const NEXT_CLASS = 'tr-next-key';
+	// A key just pressed: right or wrong, for the board to light it up.
+	const HIT_CLASSES = Object.freeze({ right: 'tr-key-right', wrong: 'tr-key-wrong' });
 
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
@@ -133,14 +135,20 @@ var TYPING_TRAINER_BOARD = (function () {
 	 * modifiers its level holds.
 	 * @param {{code: string, level: string}|null} stroke - The next stroke, or none.
 	 * @param {Set<string>} ids - The geometry's key ids.
+	 * @param {{code: string, right: boolean}|null} [hit] - The key just pressed.
 	 * @returns {Object<string,{classes: string[]}>}
 	 */
-	function marks(stroke, ids) {
+	function marks(stroke, ids, hit) {
 		const out = {};
+		if (hit && ids.has(hit.code))
+			out[hit.code] = { classes: [hit.right ? HIT_CLASSES.right : HIT_CLASSES.wrong] };
 		if (!stroke) return out;
 		const entry = LAYERS.find((layer) => layer.level === stroke.level);
 		if (!entry) throw new Error(`typing trainer: no level ${stroke.level}`);
-		if (ids.has(stroke.code)) out[stroke.code] = { classes: [NEXT_CLASS] };
+		if (ids.has(stroke.code))
+			out[stroke.code] = {
+				classes: [...(out[stroke.code] ? out[stroke.code].classes : []), NEXT_CLASS]
+			};
 		const held = stroke.level === 'base' ? [] : stroke.level.split('_');
 		for (const modifier of held)
 			for (const id of MODIFIER_KEYS[modifier])
@@ -148,5 +156,5 @@ var TYPING_TRAINER_BOARD = (function () {
 		return out;
 	}
 
-	return Object.freeze({ LAYERS, NEXT_CLASS, keyvizModel, marks });
+	return Object.freeze({ LAYERS, NEXT_CLASS, HIT_CLASSES, keyvizModel, marks });
 })();

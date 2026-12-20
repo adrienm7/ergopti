@@ -7,7 +7,7 @@
  * The engine on synthetic data, with Node only: the strict and insert
  * sessions, the statistics over an injected words-per-minute rule, the
  * drills' word sources, language mix and passages, and the entry's loader.
- * The real library, corpus and keyviz are replayed by tools/test/test-ergotype.cjs.
+ * The real library, corpus and keyviz are replayed by the test-ergotype.cjs gate.
  * ==============================================================================
  */
 
@@ -94,4 +94,39 @@ test('a passage keeps only typable sentences', () => {
 		length: 100
 	});
 	assert.ok(!out.includes('@'));
+});
+
+test('equivalences accept what the settings allow, and nothing else', () => {
+	assert.deepEqual([...session.accepted('e', {})], ['e']);
+	assert.ok(
+		session.accepted('\u00a0', {}).includes(' '),
+		'a space types a no-break space by default'
+	);
+	assert.ok(!session.accepted('\u00a0', { nbspAsSpace: false }).includes(' '));
+	assert.ok(session.accepted('\u2019', {}).includes("'"), "' types ’ by default");
+	assert.ok(session.accepted('É', { ignoreCase: true }).includes('é'));
+	assert.ok(session.accepted('é', { ignoreAccents: true }).includes('e'));
+	assert.ok(session.accepted('É', { ignoreCase: true, ignoreAccents: true }).includes('e'));
+	assert.ok(!session.accepted('é', {}).includes('e'), 'accents count by default');
+	assert.throws(() => session.accepted('a', { ignoreSpaces: true }), /no equivalence/);
+	const run = session.create('É', { equivalences: { ignoreAccents: true, ignoreCase: true } });
+	assert.equal(run.type('e', 0).finished, true, 'the session follows its equivalences');
+});
+
+test('a character is typable through its equivalents', () => {
+	const index = new Map([[' ', [{ code: 'Space', level: 'base' }]]]);
+	assert.equal(keys.typableBy(index)('\u00a0'), false);
+	assert.equal(
+		keys.typableBy(index, undefined, (char) => session.accepted(char, {}))('\u00a0'),
+		true
+	);
+});
+
+test('the board lights the key just pressed and keeps the next one', () => {
+	const ids = new Set(['KeyD', 'KeyF', 'ShiftLeft']);
+	const marks = board.marks({ code: 'KeyD', level: 'base' }, ids, { code: 'KeyF', right: false });
+	assert.deepEqual([...marks.KeyF.classes], [board.HIT_CLASSES.wrong]);
+	assert.deepEqual([...marks.KeyD.classes], [board.NEXT_CLASS]);
+	const same = board.marks({ code: 'KeyD', level: 'base' }, ids, { code: 'KeyD', right: true });
+	assert.deepEqual([...same.KeyD.classes], [board.HIT_CLASSES.right, board.NEXT_CLASS]);
 });
