@@ -200,10 +200,11 @@ const PATH_ONLY = {
 const READER_SCOPE = new RegExp(`^(?:${esc(APP_ROOT)}/|src/|tools/|packages/)`);
 const NOT_READER =
 	/(?:^|\/)(?:[Tt]ests?|_generated|old)\/|^tools\/(?:test|audit)\/|\.(?:md|json|tsv|msg|txt)$|^tools\/lint\/.*baseline/;
-// The folder is spelled literally, or derived from its manifest id i18n as
-// rel('i18n', 'data/locales/en.json') or abs('i18n', 'data/locales').
+// The folder is spelled literally, segment by segment ('i18n', 'data',
+// 'locales'), or derived from its manifest id i18n as
+// rel('i18n', 'data/locales/en.json') or join(rel('i18n'), 'data', 'locales').
 const NAMES_FOLDER =
-	/i18n[/\\]+data[/\\]+locales|["']i18n["']\s*,\s*["']data[/\\]+locales|LOCALES_DIR|locales_dir|LocalesDir/;
+	/i18n[/\\]+data[/\\]+locales|["']i18n["']\s*\)?\s*,\s*["']data(?:[/\\]+|["']\s*,\s*["'])locales|LOCALES_DIR|locales_dir|LocalesDir/;
 
 /**
  * Readers of the catalogues that fill nothing and are not path-only.
@@ -275,13 +276,21 @@ function selfTest() {
 	const reads = {
 		[`${APP_ROOT}/x/reader.lua`]: 'io.open(dir .. "/i18n/data/locales/en.json")',
 		[`${APP_ROOT}/x/derived.cjs`]: "fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'))",
+		[`${APP_ROOT}/x/pieces.cjs`]:
+			"read(path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'))",
+		[`${APP_ROOT}/x/segments.cjs`]: "shared('core', 'i18n', 'data', 'locales', 'en.json')",
 		[`${APP_ROOT}/x/filled.lua`]:
 			'local c = ProductNames.fill_catalogue(decode(read("i18n/data/locales/en.json")))'
 	};
 	const found = readerProblems(Object.keys(reads), (rel) => reads[rel]);
 	assert.deepEqual(
 		found.unfilled.sort(),
-		[`${APP_ROOT}/x/reader.lua`, `${APP_ROOT}/x/derived.cjs`].sort()
+		[
+			`${APP_ROOT}/x/reader.lua`,
+			`${APP_ROOT}/x/derived.cjs`,
+			`${APP_ROOT}/x/pieces.cjs`,
+			`${APP_ROOT}/x/segments.cjs`
+		].sort()
 	);
 	const ui = { [`${APP_ROOT}/x/a.ahk`]: `MsgBox("x", "${app.current.display} Demo")` };
 	assert.equal(uiCallProblems(Object.keys(ui), (rel) => ui[rel]).length, 1);
