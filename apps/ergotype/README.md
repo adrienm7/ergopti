@@ -13,6 +13,11 @@ page. It owns only the page: the engine is `@ergopti/ergotype-engine`, the
 keyboard `@ergopti/keyviz`, the words per minute the metrics engine's, the
 layouts and corpora the Lab's and the corpus module's.
 
+Its research and screenshots sit beside it: the competitor review of 52
+typing trainers, with the ideas taken and the backlog, in
+[docs/competitor-review.md](docs/competitor-review.md), and the page's
+screenshots in [docs/screenshots/](docs/screenshots/README.md).
+
 ## Public API
 
 The entry is `src/web/index.html`, which loads the Lab's shared scripts, the

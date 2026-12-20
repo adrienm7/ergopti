@@ -1,9 +1,9 @@
-<!-- docs/audits/typing-trainer-2026-12-20/README.md -->
+<!-- apps/ergotype/docs/screenshots/README.md -->
 
-# Typing trainer screenshots and review, 20 December 2026
+# Typing trainer screenshots, 20 December 2026
 
 The competitor review (52 trainers, scores, ideas to take and a backlog) is
-[competitor-review.md](competitor-review.md).
+[competitor-review.md](../competitor-review.md).
 
 Screenshots of Ergopti Lab's « S'entraîner » page
 (`_shared/ui/layout_train/index.html?lang=fr`), taken in Chromium at device

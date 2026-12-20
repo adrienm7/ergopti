@@ -1,4 +1,4 @@
-<!-- docs/audits/typing-trainer-2026-12-20/competitor-review.md -->
+<!-- apps/ergotype/docs/competitor-review.md -->
 
 # Typing trainers review, 20 December 2026
 
