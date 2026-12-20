@@ -307,6 +307,8 @@ _MWS_RegisterWarmSidecarCases()
 ; 1.1 GB of working set. A new chain waits for memory instead (warm-memory-gate).
 _MWS_WarmWaitsForMemory(MetricsDir, Paths) {
 	global _MWS_Spawns, _MWS_Timers
+	AssertEqual(RegistryEarlyGet("keystats", "warm_max_memory_load_pct"), KLWV.WARM_MAX_MEMORY_LOAD_PCT,
+		"the memory limit is the shared timing registry's, not a driver copy")
 	KLWV.memory_load_fn := () => KLWV.WARM_MAX_MEMORY_LOAD_PCT
 	AssertTrue(KLWV_WarmSchedule(MetricsDir, KLWV.WARM_START_DELAY_MS))
 	_MWS_Timers := []

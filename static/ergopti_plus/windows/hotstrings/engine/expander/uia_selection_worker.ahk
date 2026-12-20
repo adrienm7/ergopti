@@ -27,6 +27,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
+; The spawn bounds below are read before the boot loads the timing registry.
+#Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
 
 
 
@@ -46,13 +48,13 @@ global UIASW_START_DEADLINE_MS := 5000
 global UIASW_START_BACKOFF_MS := 30000
 ; Each further consecutive failed start doubles the backoff, up to this bound:
 ; a worker that cannot start on a starved PC is not respawned every 30 s.
-global UIASW_START_BACKOFF_MAX_MS := 600000
+global UIASW_START_BACKOFF_MAX_MS := RegistryEarlyGet("adapters", "uia_worker_start_backoff_max_ms")
 ; A system memory load at or above this percentage defers the spawn: creating a
 ; process then pages, and the page-in waits on the thread of the keyboard hook.
-global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT := 90
+global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT := RegistryEarlyGet("adapters", "uia_worker_spawn_max_memory_load_pct")
 ; The idle poll spawns the worker only after this much physical idle time, so
 ; no keystroke arrives while the process start holds the thread.
-global UIASW_SPAWN_IDLE_MS := 1500
+global UIASW_SPAWN_IDLE_MS := RegistryEarlyGet("adapters", "uia_worker_spawn_idle_ms")
 global UIASW_MAX_RESULT_BYTES := 40000
 global UIASW_READY_MAX_BYTES := 64
 global UIASW_TERMINATION_RETRY_MS := 250

@@ -624,6 +624,10 @@ _UIASW_QuietSpawnReset() {
 
 _UIASW_QuietSpawnRefusesPressureAndTyping() {
 	global _UIASW_TestSpawnCount, UIASW_SPAWN_MAX_MEMORY_LOAD_PCT, UIASW_SPAWN_IDLE_MS
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_spawn_max_memory_load_pct"), UIASW_SPAWN_MAX_MEMORY_LOAD_PCT,
+		"the spawn's memory limit is the shared timing registry's, not a driver copy")
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_spawn_idle_ms"), UIASW_SPAWN_IDLE_MS,
+		"the spawn's idle wait is the shared timing registry's")
 	Saved := _UIASW_QuietSpawnSaved()
 	try {
 		_UIASW_QuietSpawnReset()
@@ -671,6 +675,8 @@ Test("UIA worker: the spawn waits for free memory and paused input (uia-spawn-qu
 
 _UIASW_StartBackoffDoubles() {
 	global UIASW_START_BACKOFF_MS, UIASW_START_BACKOFF_MAX_MS, _UIASW_TestSpawnCount
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_start_backoff_max_ms"), UIASW_START_BACKOFF_MAX_MS,
+		"the backoff bound is the shared timing registry's")
 	Saved := _UIASW_QuietSpawnSaved()
 	try {
 		_UIASW_QuietSpawnReset()
