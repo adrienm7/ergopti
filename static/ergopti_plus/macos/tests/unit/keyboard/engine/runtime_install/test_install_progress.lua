@@ -376,6 +376,15 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		Presenter.detach()
 	end)
 
+	helpers.it("reads its step notes from the shared names, which refuse a typo", function()
+		local Progress = fresh_progress()
+		local Names = require("keyboard.engine.runtime_install_names")
+		helpers.assert_eq(Progress.NOTES, Names.NOTE, "the notes are the _shared table, not a driver copy")
+		helpers.assert_eq(Progress.NOTES.FILES_COPIED, "files_copied")
+		local ok = pcall(function() return Progress.NOTES.FILE_COPIED end)
+		helpers.assert_true(not ok, "an unknown note name raises instead of reading as nil")
+	end)
+
 	helpers.it("gives the Tap-Holds title the warning dot while an install runs", function()
 		local Progress = fresh_progress()
 		package.loaded["tap_hold.ui.tap_holds_status"] = nil

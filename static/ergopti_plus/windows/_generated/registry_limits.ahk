@@ -9,7 +9,8 @@
 ; The [limits] section of the timing registry as a dependency-free function,
 ; for code that runs before TimingsLoadShared(): the detached keystats
 ; projection worker leaves the driver entry before the boot loads the registry,
-; and class static initializers run before any auto-execute body.
+; and class static initializers run before any auto-execute body. The few other
+; keys such an initializer reads come through RegistryEarlyGet.
 ; ==============================================================================
 
 /**
@@ -56,4 +57,23 @@ RegistryLimitsCount(Section, Key) {
 	if !Values.Has(Key)
 		throw ValueError("[registry_limits] missing key [limits]." . Key . " in constants.toml")
 	return Values[Key]
+}
+
+/**
+ * The value of one registry key read before TimingsLoadShared(), failing fast
+ * on a key this projection does not carry (codegen-registry-constants.cjs
+ * EARLY_AHK_KEYS lists them).
+ * @param {String} Section The registry section, the call shape of TimingsGet.
+ * @param {String} Key The key within that section.
+ * @returns {Integer}
+ */
+RegistryEarlyGet(Section, Key) {
+	static Values := Map(
+		"adapters.uia_worker_start_backoff_max_ms", 600000,
+		"adapters.uia_worker_spawn_max_memory_load_pct", 90,
+		"adapters.uia_worker_spawn_idle_ms", 1500,
+		"keystats.warm_max_memory_load_pct", 85)
+	if !Values.Has(Section . "." . Key)
+		throw ValueError("[registry_limits] [" . Section . "]." . Key . " is not projected for early reads")
+	return Values[Section . "." . Key]
 }

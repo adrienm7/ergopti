@@ -320,9 +320,11 @@ _MLG_DebugDrawsNoEmptyTests() {
 Test("menu layout: Debug draws no empty Tests submenu (debug-tests-submenu-empty)",
 	_MLG_DebugDrawsNoEmptyTests)
 
-; The shared corpus captions the Debug parent and its closing Tests submenu in
-; English and French; its row lists belong to macOS and Linux, whose Debug
-; rows differ from the Windows ones by declaration.
+; The shared corpus captions the Debug parent and the Tests submenu closing its
+; Diagnostic group in English and French; its row lists belong to macOS and
+; Linux, whose Debug rows differ from the Windows ones by declaration. Since
+; 2026-12-19 the developer tools follow Tests under their own title, so Tests
+; is the row just above the separator that heads them, not the last row.
 _MLG_DebugCorpus() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\menus\debug_parent.json", "UTF-8"))
@@ -337,7 +339,13 @@ _MLG_CheckDebugCorpus(Code, Expected) {
 	Built := _MI_BuildDebuggingMenu()
 	try {
 		Labels := _MLG_NativeLabels(Built)
-		AssertEqual(Expected["tests"], Labels[Labels.Length], Code . ": the Tests submenu closes Debug")
+		Header := 0
+		for Position, Label in Labels
+			if (Label == MenuSectionTitle(t("menu.debug.header_developer_tools")))
+				Header := Position
+		AssertTrue(Header > 2, Code . ": the developer tools title follows the Diagnostic group")
+		AssertEqual("", Labels[Header - 1], Code . ": a separator sets the developer tools apart")
+		AssertEqual(Expected["tests"], Labels[Header - 2], Code . ": the Tests submenu closes the Diagnostic group")
 	} finally _CTC_ReleaseMenu(Built)
 }
 Test("menu layout: the Debug parent and its Tests submenu keep their corpus captions (debug-parent)",

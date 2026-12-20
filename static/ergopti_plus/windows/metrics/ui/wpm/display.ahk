@@ -74,19 +74,17 @@ class WPMWidgetConst {
     static ALPHA_ACTIVE       := 0
     static ALPHA_IDLE         := 0
     ; [edit] — placing and sizing the widget by hand (edit.ahk); hex strings
-    ; without the leading '#'.
-    static EDIT_MIN_SCALE     := 0.0
-    static EDIT_MAX_SCALE     := 0.0
+    ; without the leading '#'. EDIT_MIN_SCALE, EDIT_MAX_SCALE, EDIT_BAR_MIN_W
+    ; and SIM_PERIOD_S have no placeholder: WPMWidget_LoadSharedConst creates
+    ; them from wpm [edit], so a read before the load raises.
     static EDIT_SCALE_STEP    := 0.0
     static EDIT_BAR_H         := 0
-    static EDIT_BAR_MIN_W     := 0
     static EDIT_BAR_FONT      := 0
     static EDIT_BAR_BG        := ""
     static EDIT_BUTTON_BG     := ""
     static EDIT_TEXT          := ""
     static SIM_CENTER_WPM     := 0
     static SIM_SWING_WPM      := 0
-    static SIM_PERIOD_S       := 0
     ; [menubar] — the notification-area readout (tray_readout.ahk); hex
     ; strings without the leading '#'.
     static MENUBAR_ALPHA      := 0.0
@@ -860,10 +858,6 @@ WPMWidget_Tick() {
 
     result := WPMWidget_Calc()
     wpm    := result["wpm"]
-    ; While the user places the widget it shows a simulated speed, so it looks
-    ; as it will while typing.
-    if WPMWidget.editing
-        wpm := WPMWidget_SimulatedWpm(A_TickCount / 1000)
     ; Sample native time with the source/input watermarks after calculation.
     ; Keep this snapshot RAM-only and preserve an enclosing Critical caller.
     StampCritical := Critical("On")
@@ -883,6 +877,11 @@ WPMWidget_Tick() {
     } finally {
         Critical(StampCritical)
     }
+    ; While the user places the widget it shows a simulated speed, so it looks
+    ; as it will while typing. It reads the tick's one clock sample: a second
+    ; A_TickCount read here is a second, unobserved clock in the same tick.
+    if WPMWidget.editing
+        wpm := WPMWidget_SimulatedWpm(now / 1000)
     ; Zero means no source event, not an event in a later UInt32 era.
     has_hs := last_hs is Integer && last_hs > 0 && last_hs <= now
         && _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS

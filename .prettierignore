@@ -48,6 +48,16 @@ docs/design/owned-runtimes.md
 # build-module-mounts owns, formatted at their package source.
 **/_shared/ui/layout_analysis/
 **/_shared/ui/layout_optimizer/
+**/_shared/metrics/engine/
+**/_shared/metrics/data/
+**/_shared/ui/metrics_calendar.js
+**/_shared/ui/metrics_chart_values.js
+**/_shared/ui/metrics_freshness.js
+**/_shared/ui/metrics_manifest_keys.js
+**/_shared/ui/metrics_rebuild_banner.js
+**/_shared/hotstrings/engine/
+**/_shared/hotstrings/data/
+**/_shared/tests/corpus/hotstrings/
 # Owned by codegen-where.cjs and codegen-glossary.cjs.
 docs/WHERE.md
 docs/glossary.md

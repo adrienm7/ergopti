@@ -144,6 +144,14 @@ check('every generated output Prettier would format is ignored', () => {
 			? ('/' + file).includes('/' + folder.slice(3))
 			: file.startsWith(folder);
 	const folders = ignore.filter((line) => /^(?:\*\*\/)?[^*!/][^*]*\/$/.test(line));
+	// A **/ file entry names one generated file without its driver tree, as
+	// Prettier reads it: the file at that path below any folder.
+	const anywhereFiles = ignore.filter((line) => /^\*\*\/[^*!]+[^/]$/.test(line));
+	for (const entry of anywhereFiles)
+		assert.ok(
+			[...outputs].some((output) => ('/' + output).endsWith('/' + entry.slice(3))),
+			`${entry} in .prettierignore names no generated output`
+		);
 	const coverFolders = folders.filter((folder) => {
 		if (![...outputs].some((output) => underFolder(folder, output))) return false;
 		const tracked = spawnSync('git', ['ls-files', '--', `:(glob)${folder}**`], {
@@ -163,6 +171,7 @@ check('every generated output Prettier would format is ignored', () => {
 		if (!Format.PRETTIER_EXTENSIONS.has(path.extname(output))) continue;
 		const ignored =
 			ignore.includes(output) ||
+			anywhereFiles.some((entry) => ('/' + output).endsWith('/' + entry.slice(3))) ||
 			output.split('/').includes('_generated') ||
 			coverFolders.some((folder) => underFolder(folder, output));
 		assert.ok(ignored, `${output} is generated but not in .prettierignore`);

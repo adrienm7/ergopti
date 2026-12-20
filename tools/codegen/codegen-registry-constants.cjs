@@ -8,7 +8,8 @@
  * parse it at runtime: macos/_generated/registry_limits.lua, the [limits] byte
  * caps for the macOS modules loaded before infra.timings exists,
  * windows/_generated/registry_limits.ahk, the same caps for the Windows code
- * that runs before TimingsLoadShared() (the detached keystats worker), and
+ * that runs before TimingsLoadShared() (the detached keystats worker) plus the
+ * few other keys a Windows global or class static initializer reads, and
  * LauncherTimings.generated.swift, the [launcher] durations of the Swift
  * launcher's sleeps and polls plus its shared LLM route-probe budget and the
  * quit deadline, and linux/_generated/launch_timings.sh, the bound a second
@@ -111,6 +112,25 @@ end
 return M
 `;
 
+// Keys of other sections that Windows code reads before TimingsLoadShared():
+// a global or class static initializer of a file the driver includes above
+// core/lifecycle/engine/boot.ahk, or under the headless test runner that loads
+// no registry. Each must be a positive integer.
+const EARLY_AHK_KEYS = [
+	['adapters', 'uia_worker_start_backoff_max_ms'],
+	['adapters', 'uia_worker_spawn_max_memory_load_pct'],
+	['adapters', 'uia_worker_spawn_idle_ms'],
+	['keystats', 'warm_max_memory_load_pct']
+];
+for (const [section, key] of EARLY_AHK_KEYS) {
+	const value = registry[section]?.[key];
+	if (!Number.isSafeInteger(value) || value < 1)
+		fail(`[${section}].${key} must be a positive integer (read by RegistryEarlyGet).`);
+}
+const earlyRows = EARLY_AHK_KEYS.map(
+	([section, key]) => `\t\t"${section}.${key}", ${registry[section][key]}`
+).join(',\n');
+
 const ahkRows = Object.entries(limits)
 	.map(([key, value]) => `\t\t"${key}", ${value}`)
 	.join(',\n');
@@ -127,7 +147,8 @@ const ahk = `﻿; _generated/registry_limits.ahk
 ; The [limits] section of the timing registry as a dependency-free function,
 ; for code that runs before TimingsLoadShared(): the detached keystats
 ; projection worker leaves the driver entry before the boot loads the registry,
-; and class static initializers run before any auto-execute body.
+; and class static initializers run before any auto-execute body. The few other
+; keys such an initializer reads come through RegistryEarlyGet.
 ; ==============================================================================
 
 /**
@@ -144,6 +165,22 @@ ${ahkRows})
 	if !Values.Has(Key)
 		throw ValueError("[registry_limits] missing key [limits]." . Key . " in constants.toml")
 	return Values[Key]
+}
+
+/**
+ * The value of one registry key read before TimingsLoadShared(), failing fast
+ * on a key this projection does not carry (codegen-registry-constants.cjs
+ * EARLY_AHK_KEYS lists them).
+ * @param {String} Section The registry section, the call shape of TimingsGet.
+ * @param {String} Key The key within that section.
+ * @returns {Integer}
+ */
+RegistryEarlyGet(Section, Key) {
+	static Values := Map(
+${earlyRows})
+	if !Values.Has(Section . "." . Key)
+		throw ValueError("[registry_limits] [" . Section . "]." . Key . " is not projected for early reads")
+	return Values[Section . "." . Key]
 }
 `;
 

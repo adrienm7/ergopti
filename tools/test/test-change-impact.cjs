@@ -215,6 +215,21 @@ assert.ok(!quotedRead.test(`-- see ${FIELD_REPORTS} for the format`));
 assert.ok(!quotedRead.test(`"${FIELD_REPORTS}X"`));
 assert.ok(!new RegExp(Impact.quotedReadPattern('a.md')).test('"aXmd"'));
 checks++;
+// The fixed-string port reads the same quoted strings as the pattern.
+{
+	const spellings = new Set([FIELD_REPORTS, 'a.md']);
+	assert.deepEqual(Impact.quotedReadsOf(`local DIR = "${FIELD_REPORTS}"`, spellings), [
+		FIELD_REPORTS
+	]);
+	assert.deepEqual(Impact.quotedReadsOf(`open('${FIELD_REPORTS}/latest.md')`, spellings), [
+		`${FIELD_REPORTS}/latest.md`
+	]);
+	assert.deepEqual(Impact.quotedReadsOf(`-- see ${FIELD_REPORTS} for the format`, spellings), []);
+	assert.deepEqual(Impact.quotedReadsOf(`"${FIELD_REPORTS}X"`, spellings), []);
+	assert.deepEqual(Impact.quotedReadsOf(`"${FIELD_REPORTS}'`, spellings), []);
+	assert.deepEqual(Impact.quotedReadsOf(`f('x', "a.md")`, spellings), ['a.md']);
+	checks++;
+}
 // A change too large to grep counts as read by every lane, never as read by none.
 {
 	const many = Array.from({ length: Impact.MAX_GUARDED_NAMES + 1 }, (_, i) => `docs/many/${i}.md`);

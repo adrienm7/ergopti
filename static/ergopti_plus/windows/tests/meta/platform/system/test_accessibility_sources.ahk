@@ -49,9 +49,11 @@ Test("a11y sources: the unlabelled native fields have a label (a11y-native-2026-
 ; scale their sizes through the style globals, the WPM pill keeps the canon's
 ; fixed geometry, and the helper itself is the one direct call.
 _A11yS_FontSizesFollowTheTextScale() {
-	; The helper and the WPM pill are found by the functions they define, so a
-	; move cannot silently drop their exemption.
-	ExemptFiles := [_DriverProductionFileForSymbol("Gui_SetFont"), _DriverProductionFileForSymbol("WPMWidget_BuildCompact")]
+	; The helper, the WPM pill and the pill's edit bar (sized from the pill:
+	; WPMWidgetConst.EDIT_BAR_H high, at least EDIT_BAR_MIN_W wide) are found
+	; by the functions they define, so a move cannot silently drop their exemption.
+	ExemptFiles := [_DriverProductionFileForSymbol("Gui_SetFont"), _DriverProductionFileForSymbol("WPMWidget_BuildCompact"),
+		_DriverProductionFileForSymbol("_WPMWidget_BuildEditBar")]
 	static ExemptDirs := ["/core/ui/ui/tooltip/"]
 	Offenders := [], Scanned := 0, Routed := 0
 	for Path in _DriverProductionSourceCensus().Paths {

@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const Verdict = require('./push-verdict.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-push-verdict-'));
@@ -160,11 +160,40 @@ try {
 }
 
 // verify-change honours --only-gates: a gate the change does not select is
-// refused, a selected one is kept alone (a past three-file commit: format, js).
+// refused, a selected one is kept alone. The planned change is a commit built
+// here on top of HEAD (this file with one more line), through a private index
+// and commit-tree, so the range exists in a one-commit CI checkout and the
+// working tree is left alone.
 {
 	const ROOT = path.resolve(__dirname, '..', '..');
-	const range =
-		'--range=641541dfd34c4367ef08c913e258614dd165e56a~1..641541dfd34c4367ef08c913e258614dd165e56a';
+	const index = path.join(os.tmpdir(), `push-verdict-index-${process.pid}`);
+	const rootGit = (args, options = {}) =>
+		execFileSync('git', args, {
+			cwd: ROOT,
+			encoding: 'utf8',
+			env: {
+				...process.env,
+				GIT_INDEX_FILE: index,
+				GIT_AUTHOR_NAME: 'Push verdict fixture',
+				GIT_AUTHOR_EMAIL: 'fixture@invalid',
+				GIT_COMMITTER_NAME: 'Push verdict fixture',
+				GIT_COMMITTER_EMAIL: 'fixture@invalid'
+			},
+			...options
+		}).trim();
+	let fixture;
+	try {
+		rootGit(['read-tree', 'HEAD']);
+		const blob = rootGit(['hash-object', '-w', '--stdin'], {
+			input: fs.readFileSync(__filename, 'utf8') + '\n'
+		});
+		const self = path.relative(ROOT, __filename).split(path.sep).join('/');
+		rootGit(['update-index', '--cacheinfo', `100644,${blob},${self}`]);
+		fixture = rootGit(['commit-tree', rootGit(['write-tree']), '-p', 'HEAD', '-m', 'fixture']);
+	} finally {
+		fs.rmSync(index, { force: true });
+	}
+	const range = `--range=HEAD..${fixture}`;
 	const plan = (gates) =>
 		spawnSync(process.execPath, ['tools/test/verify-change.cjs', '--plan', range, gates], {
 			cwd: ROOT,

@@ -295,6 +295,9 @@ def main():
         CONTENTS / "MacOS/AppCloner",
         CONTENTS / "Resources/ShortcutBuilder.applescript",
         Path("static/ergopti_plus/_shared/core/i18n/data/locales/en.json"),
+        # The launcher fills the product names from the generated identifiers
+        # beside the locales (core/text/data next to core/i18n/data/locales).
+        Path("static/ergopti_plus/_shared/core/text/data/identifiers.py"),
     ]
     hashes = {}
     for relative in sources:

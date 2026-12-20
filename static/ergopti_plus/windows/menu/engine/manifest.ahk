@@ -279,22 +279,26 @@ MenuManifest_LoadDebugMenu() {
 ; Hard-coded fallback — mirrors the canonical order defined in menu_manifest.json.
 _MM_DebugFallback() {
 	return [
-		Map("id", MenuCommand.WINDOW_SPY),
-		Map("id", MenuCommand.LIST_VARS),
-		Map("id", MenuCommand.KEY_HISTORY),
+		Map("id", MenuCommand.REPORT_BUG),
+		Map("id", MenuCommand.SUGGEST_FEATURE),
 		Map("id", "---"),
 		Map("id", MenuCommand.DETAILED_LOG),
-		Map("id", MenuCommand.OPEN_LOGS),
+		Map("id", MenuCommand.SHOW_ERROR_DIALOG),
+		Map("id", "---"),
 		Map("id", MenuCommand.OPEN_TODAY_LOG),
 		Map("id", MenuCommand.OPEN_ERROR_LOG),
+		Map("id", MenuCommand.OPEN_LOGS),
 		Map("id", MenuCommand.EXPORT_LOGS),
 		Map("id", "---"),
-		Map("id", "healthcheck"),
+		Map("id", MenuCommand.HEALTHCHECK),
+		Map("id", MenuCommand.FIELD_REPORT),
 		Map("id", MenuCommand.SEND_PROBE),
 		Map("id", MenuCommand.HOOK_PROBE),
 		Map("id", MenuCommand.COMPOSER_CHECK),
-		Map("id", MenuCommand.REPORT_BUG),
-		Map("id", MenuCommand.SUGGEST_FEATURE),
+		Map("id", "---"),
+		Map("id", MenuCommand.WINDOW_SPY),
+		Map("id", MenuCommand.LIST_VARS),
+		Map("id", MenuCommand.KEY_HISTORY),
 	]
 }
 

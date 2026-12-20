@@ -54,6 +54,8 @@ ConfigCommitUpdates(Path, Updates, Context, WriterFn := 0, NotifyFn := 0, Publis
 #Include ..\..\core\process\adapters\shell_runner.ahk
 #Include ..\..\core\network\adapters\http_client.ahk
 #Include ..\..\core\network\proxy_override.ahk
+; The owner fills the product names of the locale it reads (4a927c93b7).
+#Include ..\..\core\i18n\engine\product_names.ahk
 
 _OwnerMain(A_Args[1])
 

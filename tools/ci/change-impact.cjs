@@ -592,6 +592,33 @@ function quotedReadPattern(name) {
 }
 
 /**
+ * The quoted strings of a source line that read one of the spellings: the
+ * spelling itself or a path below it, between two identical quotes, as
+ * quotedReadPattern matches them.
+ * @param {string} line One source line.
+ * @param {Set<string>} spellings The names and manifest ids looked for.
+ * @returns {string[]} Each such string, without its quotes.
+ */
+function quotedReadsOf(line, spellings) {
+	const reads = [];
+	const quote = /["']/g;
+	const starts = [];
+	for (let match = quote.exec(line); match; match = quote.exec(line)) starts.push(match.index);
+	for (let i = 0; i + 1 < starts.length; i++) {
+		if (line[starts[i]] !== line[starts[i + 1]]) continue;
+		const text = line.slice(starts[i] + 1, starts[i + 1]);
+		const parts = text.split('/');
+		for (let k = parts.length; k > 0; k--) {
+			if (spellings.has(parts.slice(0, k).join('/'))) {
+				reads.push(text);
+				break;
+			}
+		}
+	}
+	return reads;
+}
+
+/**
  * The manifest anchor ids of each repository path. A driver reads a
  * folder through its id (repo_paths.dir('docs.memory')) as well as its path.
  * @returns {Map<string, string[]>} Path to ids.
@@ -656,14 +683,23 @@ function quotedReadPort(files) {
 		rel('packages'),
 		...LANES.map((lane) => rel('github.workflows', 'ci-' + lane + '.yml'))
 	];
+	// A fixed-string grep for the opening quote and each spelling stays fast
+	// with thousands of patterns, where one extended regular expression per
+	// spelling made git grep run for hours on a restructure-sized change; the
+	// quoted strings of each hit line are then matched exactly in JS.
 	const patternFile = path.join(os.tmpdir(), 'change-impact-' + process.pid + '.txt');
-	fs.writeFileSync(patternFile, spellings.map(quotedReadPattern).join('\n') + '\n', 'utf8');
+	fs.writeFileSync(
+		patternFile,
+		spellings.flatMap((name) => ['"' + name, "'" + name]).join('\n') + '\n',
+		'utf8'
+	);
 	let output = '';
 	try {
 		output = git([
 			'grep',
-			'-o',
-			'-E',
+			'-I',
+			'-z',
+			'-F',
 			'-f',
 			patternFile,
 			'--',
@@ -676,10 +712,13 @@ function quotedReadPort(files) {
 	} finally {
 		fs.rmSync(patternFile, { force: true });
 	}
+	const spelled = new Set(spellings);
 	const reads = [];
 	for (const line of output.split('\n')) {
-		const match = line.match(/^(.+?):(["'])(.*)\2$/);
-		if (match) reads.push({ read: match[3], ...readerLanes(match[1]) });
+		const nul = line.indexOf('\0');
+		if (nul < 0) continue;
+		const lanes = readerLanes(line.slice(0, nul));
+		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) reads.push({ read, ...lanes });
 	}
 	const under = (name, read) => read === name || read.startsWith(name + '/');
 	return (name, lane, shared = true) =>
@@ -1249,6 +1288,7 @@ module.exports = {
 	lanesOfAppFile,
 	namesOf,
 	quotedReadPattern,
+	quotedReadsOf,
 	toolsNamedBy,
 	npmScriptsOf,
 	planImpact,

@@ -27,6 +27,8 @@
 
 #Include %A_LineFile%\..\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\..\core\ui\engine\webview\reading_preferences.ahk
+; KLWV's warm-up memory bound is read before the boot loads the timing registry.
+#Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
 
 #Requires Autohotkey v2.0+
 #Include webview_range_script.ahk
@@ -101,7 +103,7 @@ class KLWV {
 		; working set on the maintainer's PC, field log of 2026-12-17, started at
 		; 18:59:20 with 92-98 % of memory in use). At or above this system memory
 		; load a chain does not start; it retries after WARM_IDLE_DELAY_MS.
-		static WARM_MAX_MEMORY_LOAD_PCT := 85
+		static WARM_MAX_MEMORY_LOAD_PCT := RegistryEarlyGet("keystats", "warm_max_memory_load_pct")
 		; Test seam: () => system memory load in percent; 0 reads the system.
 		static memory_load_fn := 0
 		static warm_metrics_dir := ""

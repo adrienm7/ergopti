@@ -14,7 +14,7 @@ Run the corresponding npm script to regenerate.
 | `native_theme.ahk`       | `node tools/codegen/codegen-native-theme.cjs` | ✅ Wired — `#Include`'d by `hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk` |
 | `unicode_title.ahk`      | `npm run codegen:unicode-case`               | ✅ Wired — `#Include`'d by `hotstrings/engine/text_case.ahk` |
 | `exe_version_info.ahk`   | `npm run codegen:exe-version-info`           | ✅ Wired — `#Include`'d in `Ergoptia.ahk` right after `core/lifecycle/engine/bundle.ahk` (Ahk2Exe directives only) |
-| `registry_limits.ahk`    | `npm run codegen:registry-constants`         | ✅ Wired — `#Include`'d by `metrics/engine/reader/db.ahk` (read before the timing registry loads) |
+| `registry_limits.ahk`    | `npm run codegen:registry-constants`         | ✅ Wired — `#Include`'d by `metrics/engine/reader/db.ahk`, `metrics/engine/view/webview.ahk` and `hotstrings/engine/expander/uia_selection_worker.ahk` (read before the timing registry loads) |
 
 > **Removed (audit 2026-06-26, GEN-1/2):** `registry.ahk` and `expander.ahk` were
 > orphaned codegen ports of the `Registry.spec.js` / `Expander.spec.js` domain

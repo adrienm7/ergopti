@@ -897,6 +897,14 @@ paste_burst_window_ms = 10000
 # AHK: keystats_app_categories.ahk -5000 SetTimer.
 app_category_save_debounce_ms = 5000
 
+# Windows: the background metrics sidecar warm-up is speculative, and the
+# typing projection of a large store maps its whole reader image (1.1 GB of
+# working set, field log of 2026-12-17). At or above this system memory load,
+# in percent, a warm-up chain does not start. Read before the registry loads
+# (a class static), through windows/_generated/registry_limits.ahk.
+# AHK: metrics/engine/view/webview.ahk.
+warm_max_memory_load_pct = 85
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Privacy focus detection
@@ -1432,6 +1440,16 @@ editor_open_after_click_ms = 100
 # HS: menu/ui/init.lua.
 config_editor_reload_delay_ms = 250
 
+# macOS: the tray header pill's centring measures the menu AppKit draws. The
+# read of the open menu's window waits this long after AppKit asked for the
+# menu (the window is ordered on screen once the callback has returned); the
+# check that the measured menu has closed runs this often, at most this many
+# times (ten minutes), before the owner stops waiting.
+# HS: menu/ui/builder/badge_measure.lua.
+menu_badge_measure_delay_ms = 250
+menu_badge_close_poll_ms = 400
+menu_badge_close_poll_limit = 1500
+
 # macOS: delay after a webview finished navigating before queued JavaScript is
 # flushed, belt and braces beside the page's own ready message.
 # HS: ui/model_browser, ui/changelog.
@@ -1704,6 +1722,19 @@ nav_event_owner_service_poll_ms = 100
 # apps that need it (a cross-process COM round trip). AHK: layouts/engine/layout.ahk.
 uia_selection_poll_ms = 500
 
+# Windows: the UIA probe worker's spawn. Consecutive failed starts double the
+# start backoff up to this bound, so a worker that cannot start on a starved PC
+# is not respawned every 30 s; a system memory load at or above this
+# percentage defers the spawn (creating a process then pages, and the page-in
+# waits on the keyboard hook's thread); the idle poll spawns it only after this
+# much physical idle time, so no keystroke arrives while the start holds the
+# thread. Read before the registry loads (globals), through
+# windows/_generated/registry_limits.ahk.
+# AHK: hotstrings/engine/expander/uia_selection_worker.ahk.
+uia_worker_start_backoff_max_ms = 600000
+uia_worker_spawn_max_memory_load_pct = 90
+uia_worker_spawn_idle_ms = 1500
+
 # Windows: the poll of a managed HTTP request an owner waits for.
 http_managed_wait_poll_ms = 10
 # Windows: the delay before a closed WebView profile folder is removed.
@@ -1786,6 +1817,12 @@ hook_restart_attempts = 5
 # budget. HS: diagnostics/adapters/runtime_capture_port.lua.
 capture_acquire_retry_ms = 1000
 capture_acquire_attempts = 15
+# macOS: when the capture refuses the runtime's custody, its diagnostic lists
+# the runtime tree with /bin/ls; each listing is retired past this deadline,
+# and at most this many offending nodes are logged with their total.
+# HS: keyboard/adapters/runtime/custody_diagnostic.lua.
+runtime_custody_listing_timeout_ms = 10000
+runtime_custody_max_logged_nodes = 40
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

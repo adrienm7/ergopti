@@ -47,6 +47,16 @@ local TREE = table.concat({
 }, "\n") .. "\n"
 
 helpers.describe("owned runtime custody diagnostic", function()
+	helpers.it("reads its listing deadline and logged-node bound from the timing registry", function()
+		local Timings = require("core.timing.engine.timings")
+		helpers.assert_eq(Custody.TIMEOUT_S, Timings.sec("adapters", "runtime_custody_listing_timeout_ms"))
+		helpers.assert_eq(Custody.MAX_LINES, Timings.count("adapters", "runtime_custody_max_logged_nodes"))
+		local source = assert(helpers.read_driver_source("runtime_custody_max_logged_nodes"))
+		helpers.assert_true(source:find("M.MAX_LINES = Timings.count(", 1, true) ~= nil
+			and source:find("M.TIMEOUT_S = Timings.sec(", 1, true) ~= nil,
+			"the bounds are read from _shared, never typed in the driver")
+	end)
+
 	helpers.it("lists every folder from / down to the runtime folder", function()
 		helpers.assert_eq(Custody.anchors(RUNTIME), {
 			"/", "/Library", "/Library/Application Support",
