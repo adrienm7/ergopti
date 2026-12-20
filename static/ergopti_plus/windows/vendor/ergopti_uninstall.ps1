@@ -201,12 +201,35 @@ function Remove-ErgoptiStartupShortcuts {
 	}
 }
 
+# Deletes a real directory tree without following any link inside it. The
+# recursive [IO.Directory]::Delete of the .NET Framework this worker runs on
+# calls DeleteVolumeMountPoint on every junction it meets; a plain junction
+# refuses it with "The parameter is incorrect", and the delete unlinks the
+# junction yet throws before removing the folder, which then survives the
+# erasure. Each link is removed here as a link: a non-recursive delete removes
+# the reparse point itself, never the folder it targets.
+function Remove-ErgoptiTreeWithoutLinks {
+	param([string]$Folder)
+	foreach ($entry in [IO.Directory]::GetFileSystemEntries($Folder)) {
+		$attributes = [IO.File]::GetAttributes($entry)
+		$isDirectory = ($attributes -band [IO.FileAttributes]::Directory) -ne 0
+		if (($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+			if ($isDirectory) { [IO.Directory]::Delete($entry, $false) } else { [IO.File]::Delete($entry) }
+		} elseif ($isDirectory) {
+			Remove-ErgoptiTreeWithoutLinks $entry
+		} else {
+			[IO.File]::Delete($entry)
+		}
+	}
+	[IO.Directory]::Delete($Folder, $false)
+}
+
 # Deletes the data folders of the erase-everything choice. A folder is deleted
 # only when it is an absolute, normalized path below a parent, named after the
 # application (current or former name), and a real directory, never a link: a
 # configuration folder the user moved to a folder of another name is reported,
-# not emptied. Directory.Delete removes a link it meets inside without
-# following it. Returns every folder that is still there.
+# not emptied. A link met inside is removed as a link, never followed
+# (Remove-ErgoptiTreeWithoutLinks). Returns every folder that is still there.
 function Remove-ErgoptiDataFolders {
 	param([string[]]$Folders, [string[]]$Names)
 	$remaining = New-Object Collections.Generic.List[string]
@@ -226,7 +249,7 @@ function Remove-ErgoptiDataFolders {
 		try {
 			$item = Get-Item -LiteralPath $folder -Force
 			if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { $remaining.Add($folder); continue }
-			[IO.Directory]::Delete($folder, $true)
+			Remove-ErgoptiTreeWithoutLinks $folder
 		} catch {
 			[Console]::Error.WriteLine("Data folder not erased: $($_.Exception.Message)")
 		}
