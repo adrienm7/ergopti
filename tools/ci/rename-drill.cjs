@@ -262,7 +262,7 @@ function readyRoots() {
 function drillTarget(id, suffix) {
 	const name = `zz_drill_${id.replace(/\W/g, '_')}_${suffix}`;
 	const root = repoPaths.rel(id);
-	// A module's folder is its name (tools/lib/modules.cjs): moving it renames
+	// A module's folder is its name (the module manifest check): moving it renames
 	// the npm package, which is a module rename, not a path move.
 	if (fs.existsSync(path.join(repoPaths.REPO_ROOT, root, 'module.json')))
 		throw new Error(
