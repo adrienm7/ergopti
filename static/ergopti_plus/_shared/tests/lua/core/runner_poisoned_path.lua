@@ -17,7 +17,7 @@
 ---    fixture commands keep the real PATH.
 --- 2. Files the static gate lists as pending, and the folders its
 ---    pendingPrefixes name (the Linux driver, until its NixOS-safe resolver),
----    in tools/test/absolute-command-paths-allowlist.json are skipped, and so is
+---    in the gate's absolute-command-paths-allowlist.json are skipped, and so is
 ---    a call whose parent process names a pending script: their conversion is
 ---    a later pass, and the gate counts them.
 --- 3. The fakes are POSIX shell scripts; the Windows test mode has no /bin/sh
@@ -27,6 +27,9 @@
 --- ==============================================================================
 
 local M = {}
+
+-- Repository paths come from the manifest projection, never typed here.
+local RepoPaths = require("core.text.engine.repo_paths")
 
 -- The programs a user commonly replaces or aliases, and the ones the drivers
 -- run most: a bare spelling of any of them reaches a fake.
@@ -61,20 +64,32 @@ local function read(path)
 	return text
 end
 
+--- Expands the {id} templates of an allowlist path through the manifest ids.
+--- @param template string A path starting with a manifest id in braces.
+--- @return string path Repository-relative.
+local function expand(template)
+	return (template:gsub("{([%w._]+)}", function(id)
+		local value = RepoPaths.ids[id]
+		if value == nil then error("runner_poisoned_path: unknown manifest id " .. id, 0) end
+		return value
+	end))
+end
+
 --- The pending sources of the static gate, repository-relative.
 --- @param repo_root string
 --- @return table set
+--- @return table prefixes
 local function pending_files(repo_root)
-	local raw = read(repo_root .. "/tools/test/absolute-command-paths-allowlist.json")
+	local raw = read(repo_root .. "/" .. RepoPaths.ids["tools.test"] .. "/absolute-command-paths-allowlist.json")
 	if raw == nil then error("runner_poisoned_path: the absolute command path allowlist is missing", 2) end
 	local set, prefixes = {}, {}
-	for file in raw:gmatch('"file"%s*:%s*"([^"]+)"') do set[file] = true end
-	for prefix in raw:gmatch('"prefix"%s*:%s*"([^"]+)"') do prefixes[#prefixes + 1] = prefix end
+	for file in raw:gmatch('"file"%s*:%s*"([^"]+)"') do set[expand(file)] = true end
+	for prefix in raw:gmatch('"prefix"%s*:%s*"([^"]+)"') do prefixes[#prefixes + 1] = expand(prefix) end
 	return set, prefixes
 end
 
 --- Whether the code that started a child is a production source to poison.
---- @param drivers_root string Absolute static/ergopti_plus folder.
+--- @param drivers_root string Absolute drivers folder (from the manifest ids).
 --- @param repo_root string Absolute repository root.
 --- @param pending table Pending repository-relative files.
 --- @return string|nil caller Repository-relative production source, or nil.
@@ -137,12 +152,14 @@ function M.calls()
 end
 
 --- Poisons production spawns and fails the run on a caught call.
---- @param drivers_root string Absolute static/ergopti_plus folder.
+--- @param drivers_root string Absolute drivers folder (from the manifest ids).
 --- @return boolean installed False on a host without /bin/sh (Windows).
 function M.install(drivers_root)
 	if _installed ~= nil then error("runner_poisoned_path.install called twice", 2) end
 	if package.config:sub(1, 1) ~= "/" then return false end
-	local repo_root = assert(drivers_root:match("^(.*)/static/ergopti_plus$"), "runner_poisoned_path: unexpected drivers root")
+	local suffix = "/" .. expand("{ergoptia}")
+	if drivers_root:sub(-#suffix) ~= suffix then error("runner_poisoned_path: unexpected drivers root " .. drivers_root, 2) end
+	local repo_root = drivers_root:sub(1, #drivers_root - #suffix)
 	local base = os.tmpname()
 	os.remove(base)
 	local pending, prefixes = pending_files(repo_root)

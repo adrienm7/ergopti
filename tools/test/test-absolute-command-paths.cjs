@@ -33,9 +33,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
-const ALLOWLIST_PATH = path.join(__dirname, 'absolute-command-paths-allowlist.json');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const DRIVERS = path.join(ROOT, repoPaths.expand('{ergoptia}'));
+const ALLOWLIST_PATH = repoPaths.abs('tools.test', 'absolute-command-paths-allowlist.json');
 
 // Floors per language: a walk that finds nothing would report nothing and pass.
 const MIN_FILES = { lua: 800, ahk: 300, ps1: 15, sh: 25, swift: 50 };
@@ -444,9 +446,16 @@ const allowUsed = new Set();
 // inject fakes through PATH, or a Linux Lua source waiting for the system
 // command resolver (NixOS has no /usr/bin tools). Each records its exact count
 // of findings: a new one fails, a fixed one must lower the count.
-const pendingFiles = new Map(allowlist.pending.map((entry) => [entry.file, entry]));
+// Entries name their files from a manifest id in braces, so a
+// moved folder needs no edit here.
+const pendingFiles = new Map(
+	allowlist.pending.map((entry) => [repoPaths.expand(entry.file), entry])
+);
 const pendingSeen = new Map();
-const PENDING_ELIGIBLE = /(\.sh$|^static\/ergopti_plus\/linux\/.*\.lua$)/;
+const LINUX_DRIVER = `${repoPaths.rel('ergoptia.linux')}/`;
+/** Whether a file may wait for a later pass: a shell script or a Linux Lua source. */
+const pendingEligible = (file) =>
+	file.endsWith('.sh') || (file.startsWith(LINUX_DRIVER) && file.endsWith('.lua'));
 let spawnSites = 0;
 
 /**
@@ -458,7 +467,7 @@ let spawnSites = 0;
  */
 function report(file, line, word, why) {
 	const index = allowlist.entries.findIndex(
-		(entry) => entry.file === file && entry.command === word
+		(entry) => repoPaths.expand(entry.file) === file && entry.command === word
 	);
 	if (index >= 0) {
 		allowUsed.add(index);
@@ -1413,11 +1422,13 @@ function checkShellScript(abs) {
 // ====================================
 
 const files = {
-	lua: ['macos', 'linux', '_shared'].flatMap((d) => walk(path.join(DRIVERS, d), '.lua')),
-	ahk: walk(path.join(DRIVERS, 'windows'), '.ahk'),
+	lua: ['{ergoptia.macos}', '{ergoptia.linux}', '{ergoptia.shared}'].flatMap((id) =>
+		walk(repoPaths.abs(id.slice(1, -1)), '.lua')
+	),
+	ahk: walk(repoPaths.abs('ergoptia.windows'), '.ahk'),
 	ps1: walk(DRIVERS, '.ps1'),
 	sh: walk(DRIVERS, '.sh'),
-	swift: walk(path.join(DRIVERS, 'macos'), '.swift')
+	swift: walk(repoPaths.abs('ergoptia.macos'), '.swift')
 };
 for (const [lang, list] of Object.entries(files)) {
 	if (list.length < MIN_FILES[lang])
@@ -1444,19 +1455,19 @@ allowlist.entries.forEach((entry, index) => {
 });
 
 for (const entry of allowlist.pendingPrefixes) {
-	if (entry.prefix !== 'static/ergopti_plus/linux/')
+	if (entry.prefix !== '{ergoptia.linux}/')
 		errors.push(`pending prefix ${entry.prefix} is not the Linux driver: list its files instead`);
 	if (typeof allowlist.pendingReasons[entry.reason] !== 'string')
 		errors.push(`pending prefix ${entry.prefix} names an unknown reason '${entry.reason}'`);
 }
 for (const entry of allowlist.pending) {
-	if (!PENDING_ELIGIBLE.test(entry.file))
+	if (!pendingEligible(repoPaths.expand(entry.file)))
 		errors.push(
 			`pending entry ${entry.file} is not a shell script or a Linux Lua source: fix it now`
 		);
 	if (typeof allowlist.pendingReasons[entry.reason] !== 'string')
 		errors.push(`pending entry ${entry.file} names an unknown reason '${entry.reason}'`);
-	const seen = pendingSeen.get(entry.file)?.size || 0;
+	const seen = pendingSeen.get(repoPaths.expand(entry.file))?.size || 0;
 	if (seen > entry.count)
 		errors.push(
 			`${entry.file}: ${seen - entry.count} new bare command name(s) beyond its pending count ${entry.count}`
@@ -1470,7 +1481,7 @@ if (process.argv.includes('--print-pending')) {
 	console.log(
 		JSON.stringify(
 			[...pendingSeen].map(([file, found]) => ({
-				file,
+				file: pendingFiles.get(file).file,
 				count: found.size,
 				reason: pendingFiles.get(file).reason
 			})),
@@ -1484,7 +1495,7 @@ if (errors.length > 0) {
 	console.error(`absolute command paths: ${errors.length} problem(s)`);
 	for (const error of errors) console.error(`  ${error}`);
 	console.error(
-		'Name every external command by its absolute path (see docs/memory/maintainer-decisions.md, decision-absolute-command-paths).'
+		'Name every external command by its absolute path (decision-absolute-command-paths in the maintainer decisions of the project memory).'
 	);
 	process.exit(1);
 }
