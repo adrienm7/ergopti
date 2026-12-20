@@ -164,6 +164,11 @@
 			"to": "{lab.ui}/layout_try",
 			"from": ["{lab}/src/common/layout_try", "{lab}/src/web/layout_try"]
 		},
+		{
+			"to": "{lab.ui}/layout_train",
+			"from": ["{lab}/src/common/layout_train", "{lab}/src/web/layout_train"]
+		},
+		{ "to": "{lab.ui}/keyviz", "from": ["{keyviz}/src"] },
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
 		{

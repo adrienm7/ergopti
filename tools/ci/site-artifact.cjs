@@ -49,7 +49,8 @@ const SITE_ROUTES = Object.freeze([
 	'/ergoptia/faq',
 	'/lab',
 	'/lab/comparer',
-	'/lab/essayer'
+	'/lab/essayer',
+	'/lab/entrainer'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

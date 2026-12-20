@@ -1,0 +1,356 @@
+/* apps/lab/src/web/layout_train/style.css */
+
+/* =========================================================================== */
+/* Layout Train — the « S'entraîner » tab of Ergopti Lab: the settings, the    */
+/* text to type with its live measures, and the layout's keyboard (keyviz)     */
+/* marking the next key. Light and dark through theme.css; one column at       */
+/* phone width.                                                                */
+/* =========================================================================== */
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Tokens & Base ====== */
+/* =============================== */
+/* =============================== */
+
+.layout-train,
+.layout-train *,
+.layout-train *::before,
+.layout-train *::after {
+	box-sizing: border-box;
+}
+
+/* The site's standalone page only: a host that mounts the page styles its own body. */
+body:has(> main.layout-train) {
+	background: var(--theme-bg);
+	color: var(--theme-text);
+	margin: 0;
+}
+
+.layout-train {
+	--tr-space-1: 4px;
+	--tr-space-2: 8px;
+	--tr-space-3: 12px;
+	--tr-space-4: 16px;
+	--tr-space-5: 24px;
+	font:
+		14px/1.5 system-ui,
+		sans-serif;
+	margin: 0 auto;
+	max-width: 1040px;
+	padding: var(--tr-space-5) var(--tr-space-4);
+}
+
+.layout-train h1 {
+	font-size: 1.6em;
+	line-height: 1.25;
+	margin: 0 0 var(--tr-space-2);
+	overflow-wrap: anywhere;
+}
+
+.layout-train h2 {
+	font-size: 1.1em;
+	margin: 0 0 var(--tr-space-3);
+}
+
+/* Running text keeps lines a reader can follow (WCAG 1.4.8). */
+.tr-lead,
+.tr-muted {
+	max-width: 60ch;
+}
+
+.tr-lead,
+.tr-muted {
+	color: var(--theme-sub);
+	margin: 0;
+}
+
+.tr-error {
+	color: var(--theme-bad-text);
+	font-weight: 600;
+}
+
+.tr-visually-hidden {
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 2/ Settings =========== */
+/* =============================== */
+/* =============================== */
+
+.tr-settings {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-3) var(--tr-space-4);
+	margin: var(--tr-space-4) 0;
+}
+
+.tr-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tr-space-1);
+	margin: 0;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.tr-field label {
+	font-weight: 600;
+}
+
+.tr-field[hidden] {
+	display: none;
+}
+
+.tr-field-wide {
+	flex: 1 1 18em;
+}
+
+.tr-inline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-2);
+}
+
+.tr-inline select {
+	flex: 1 1 12em;
+	min-width: 0;
+}
+
+.layout-train select,
+.layout-train button {
+	font: inherit;
+	max-width: 100%;
+	min-height: 2.4em;
+}
+
+.layout-train button {
+	background: var(--theme-accent-soft);
+	border: 1px solid var(--theme-accent);
+	border-radius: 8px;
+	color: var(--theme-text);
+	cursor: pointer;
+	font-weight: 600;
+	padding: 0 var(--tr-space-4);
+}
+
+.layout-train button.tr-secondary {
+	background: var(--theme-surface);
+	border-color: var(--theme-separator);
+}
+
+.layout-train :is(button, select, input):focus-visible {
+	outline: 3px solid var(--theme-accent);
+	outline-offset: 2px;
+}
+
+.tr-check {
+	align-items: center;
+	flex-direction: row;
+	min-height: 2.4em;
+}
+
+.tr-check input {
+	height: 1.2em;
+	margin: 0;
+	width: 1.2em;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 3/ Typing ============= */
+/* =============================== */
+/* =============================== */
+
+.tr-stage {
+	background: var(--theme-surface);
+	border: 1px solid var(--theme-separator);
+	border-radius: 12px;
+	padding: var(--tr-space-4);
+}
+
+.tr-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-2) var(--tr-space-5);
+	margin: 0 0 var(--tr-space-3);
+}
+
+.tr-stat {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.tr-stat dt {
+	color: var(--theme-sub);
+	font-size: 0.9em;
+}
+
+.tr-stat dd {
+	font-size: 1.6em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	line-height: 1.2;
+	margin: 0;
+}
+
+/* The text and the field share one box: the field takes the keys, the text shows them. */
+.tr-typing {
+	border-radius: 8px;
+	cursor: text;
+	display: block;
+	position: relative;
+}
+
+.tr-text {
+	display: block;
+	font:
+		1.5em/1.7 ui-monospace,
+		'Cascadia Mono',
+		'SF Mono',
+		Menlo,
+		Consolas,
+		monospace;
+	min-height: 5.1em;
+	overflow-wrap: anywhere;
+	padding: var(--tr-space-3);
+	white-space: pre-wrap;
+}
+
+.tr-done {
+	color: var(--theme-good-text);
+}
+
+.tr-rest {
+	color: var(--theme-sub);
+}
+
+.tr-wrong {
+	background: var(--theme-bad-text);
+	color: var(--theme-bg);
+	text-decoration: line-through;
+}
+
+.tr-current {
+	border-radius: 3px;
+	box-shadow: inset 0 -3px 0 var(--theme-accent);
+	color: var(--theme-text);
+}
+
+/* A space to type is drawn as a dot, so the caret never sits on nothing. */
+.tr-current.tr-space::before {
+	color: var(--theme-accent);
+	content: '·';
+	position: absolute;
+}
+
+.tr-flash .tr-current {
+	animation: tr-flash 220ms ease-out;
+}
+
+/* A wrong key: the expected character turns red a moment (a colour, no motion). */
+@keyframes tr-flash {
+	from {
+		background: var(--theme-bad-text);
+		color: var(--theme-bg);
+	}
+}
+
+/* The field lies over the text, invisible: it keeps the focus, the caret is the text's. */
+.tr-input {
+	background: transparent;
+	border: 0;
+	caret-color: transparent;
+	color: transparent;
+	height: 100%;
+	inset: 0;
+	opacity: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.tr-typing:focus-within {
+	outline: 3px solid var(--theme-accent);
+	outline-offset: 2px;
+}
+
+.tr-typing:has(.tr-input:disabled) {
+	cursor: progress;
+}
+
+.tr-next {
+	font-weight: 600;
+	margin: var(--tr-space-3) 0 var(--tr-space-1);
+	min-height: 1.5em;
+}
+
+.tr-source {
+	font-style: italic;
+	margin-top: var(--tr-space-2);
+}
+
+.tr-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-2);
+	margin: var(--tr-space-3) 0 0;
+}
+
+.tr-results:not(:empty) {
+	border-top: 1px solid var(--theme-separator);
+	margin-top: var(--tr-space-3);
+	padding-top: var(--tr-space-3);
+}
+
+.tr-summary {
+	font-size: 1.15em;
+	font-weight: 700;
+	margin: 0 0 var(--tr-space-2);
+}
+
+.tr-errors {
+	border-collapse: collapse;
+}
+
+.tr-errors caption {
+	font-weight: 600;
+	text-align: start;
+}
+
+.tr-errors :is(th, td) {
+	border-bottom: 1px solid var(--theme-separator);
+	padding: var(--tr-space-1) var(--tr-space-3);
+	text-align: start;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 4/ Keyboard =========== */
+/* =============================== */
+/* =============================== */
+
+.tr-keyboard {
+	margin-top: var(--tr-space-4);
+}
+
+/* The next key: the accent fills its cap, above the finger colours. */
+.layout-train .keyviz-root .tr-next-key .keyviz-cap {
+	fill: var(--theme-accent);
+	stroke: var(--theme-text);
+	stroke-width: 2px;
+}
+
+.layout-train .keyviz-root .tr-next-key text {
+	fill: var(--theme-bg);
+	font-weight: 700;
+}
