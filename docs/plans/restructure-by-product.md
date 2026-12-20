@@ -814,7 +814,15 @@ receives, merged (`src/common/` and `src/web/` land side by side, so the
 relative links stay as they were). `tools/build/build-module-mounts.cjs`
 writes exact bytes and modes, removes any other file from a mount folder,
 and refuses two sources naming one file, a missing source or a source inside
-a mount. It is a declared generator: the registry lists every mount file, so
+a mount. A `from` that is one file is copied to `to` itself and owns only
+that file, so a single script can join a folder other code still holds
+(`_shared/ui/i18n.js`). Files Git ignores are neither copied nor removed, so
+a runtime cache beside a mounted file stays and a package's bytecode never
+reaches the app tree. The generator runs first in the registry, so every
+generator that still reads a mounted path reads the package's current bytes;
+a mount marked `"generated": true` (a package's `_generated/` folder) is
+copied by `build-generated-mounts.cjs`, after the generators that fill it.
+It is a declared generator: the registry lists every mount file, so
 the no-drift gate refuses a hand edit, and the pre-commit hook rewrites the
 mount when a package file is staged. Git stores a mount file and its source
 as one blob, so a mount costs nothing in history. `tools/test/test-module-mounts.cjs`
@@ -830,13 +838,18 @@ at the relative path the hosts resolve.
   Do not use the folder mover for code a mount serves: its relative-link
   rewrite would point the mount at the package.
 - Point every generator and importer that writes the module's files at the
-  package (`repoPaths.abs('<id>', …)`), and every generator that reads them
-  too, since the mount is rewritten after them in one `npm run gen`. Tests
-  and dev tools may keep reading the mount: it is the shipped copy.
+  package (`repoPaths.abs('<id>', …)`), and mark a mount of generated files
+  `"generated": true`. Readers may keep the mounted path: the mounts of
+  hand-edited files are rewritten before any generator runs.
 - Rekey the literal baselines (repo paths, product names) from the old paths
   to the new ones; the mounts are generated outputs, so the ratchets skip
-  them. File headers name the package file, and the header audit skips a
-  mount, whose copy names its source.
+  them; with no Git rename to follow, take the pairs from `mountFiles()`.
+  The header audit skips a mount. Web code may name its package file in its
+  header; driver code (Lua, AutoHotkey) moves byte-identical and keeps the
+  header of the path it runs from, so the Windows source seals, the in-driver
+  header tests and the module names stay untouched.
+- Point the instructions that say where to edit (skills, READMEs, design
+  notes) at the package: an edit made in a mount is overwritten.
 - A mount is removed when its consumers read the package directly: the site
   through an npm workspace import or a public-map entry, the app once
   `apps/<app>` assembles its tree at build time.

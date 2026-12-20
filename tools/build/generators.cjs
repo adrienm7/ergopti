@@ -49,7 +49,30 @@ const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
  * @type {{script: string, outputs: string[], note?: string}[]}
  * `script` is relative to tools/, `outputs` to the repo root.
  */
+/**
+ * What makes one mount pass regenerate before a commit: the manifest, the
+ * generator and the source and mount folders of that pass.
+ * @param {'sources' | 'generated'} pass The pass.
+ * @returns {string[]}
+ */
+function mountInputs(pass) {
+	return [
+		'manifest/paths.json',
+		'{tools}/build/build-module-mounts.cjs',
+		'{tools}/build/build-generated-mounts.cjs',
+		...moduleMounts
+			.passMounts(moduleMounts.mountList(), pass)
+			.flatMap((mount) => [...mount.from, mount.to].map((dir) => `${dir}/`))
+	];
+}
+
 const GENERATORS = [
+	{
+		// First, so a generator reading a mounted path reads the package's bytes.
+		script: 'build/build-module-mounts.cjs',
+		precommitInputs: mountInputs('sources'),
+		outputs: moduleMounts.mountOutputs('sources')
+	},
 	{
 		script: 'codegen/codegen-repo-paths.cjs',
 		outputs: [
@@ -697,16 +720,10 @@ const GENERATORS = [
 		outputs: ['.commitlintrc.json', '.vscode/settings.json', '.zed/snippets/git-commit.json']
 	},
 	{
-		// After every generator that writes into a package a mount copies.
-		script: 'build/build-module-mounts.cjs',
-		precommitInputs: [
-			'manifest/paths.json',
-			'{tools}/build/build-module-mounts.cjs',
-			...moduleMounts
-				.mountList()
-				.flatMap((mount) => [...mount.from, mount.to].map((dir) => `${dir}/`))
-		],
-		outputs: moduleMounts.mountOutputs()
+		// After every generator that fills a package's _generated/ folder.
+		script: 'build/build-generated-mounts.cjs',
+		precommitInputs: mountInputs('generated'),
+		outputs: moduleMounts.mountOutputs('generated')
 	},
 	{
 		script: 'codegen/gen-architecture-diagram.cjs',

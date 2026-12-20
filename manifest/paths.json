@@ -96,10 +96,14 @@
 		"site_documents",
 		"site_demo"
 	],
-	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
+	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
 		{ "to": "{lab.ui}/layout_analysis", "from": ["{analyzer}/src/common", "{analyzer}/src/web"] },
-		{ "to": "{lab.ui}/layout_analysis/_generated", "from": ["{analyzer}/_generated"] },
+		{
+			"to": "{lab.ui}/layout_analysis/_generated",
+			"from": ["{analyzer}/_generated"],
+			"generated": true
+		},
 		{ "to": "{lab.ui}/layout_optimizer", "from": ["{optimizer}/src/common", "{optimizer}/src/web"] }
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
