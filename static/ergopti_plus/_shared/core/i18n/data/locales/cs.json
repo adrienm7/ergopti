@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Mrtvá klávesa {key}: co dává každá klávesa po ní",
 	"keyviz.dead_panel_close": "Zpět na rozložení",
 	"keyviz.layer_shown": "Zobrazena vrstva {layer}.",
-	"keyviz.legend_toggle": "Jak číst tuto klávesnici",
-	"updater.ready_to_install_body": "Aktualizace je připravena. {@app} se kvůli její instalaci restartuje.",
-	"updater.install_on_quit": "Nainstalovat při ukončení {@app}"
+	"keyviz.legend_toggle": "Jak číst tuto klávesnici"
 }

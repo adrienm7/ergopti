@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Tecla morta {key}: o que cada tecla produz depois dela",
 	"keyviz.dead_panel_close": "Voltar ao layout",
 	"keyviz.layer_shown": "Mostrando a camada {layer}.",
-	"keyviz.legend_toggle": "Como ler este teclado",
-	"updater.ready_to_install_body": "A atualização está pronta. O {@app} reinicia para instalá-la.",
-	"updater.install_on_quit": "Instalar ao sair do {@app}"
+	"keyviz.legend_toggle": "Como ler este teclado"
 }
