@@ -36,7 +36,11 @@ import desktop_activation  # noqa: E402
 from desktop_activation import LayoutSpec, libxkbcommon_version  # noqa: E402
 
 STATIC_DIR = INSTALLATION_DIR.parents[2]
-REGISTRY_DIR = STATIC_DIR / "layouts" / "registry"
+# The layout registry, through the repository path resolver (from the root).
+sys.path.insert(0, str(STATIC_DIR.parent))
+from tools.lib.paths import repo
+
+REGISTRY_DIR = repo("layouts.registry")
 KEYCODES = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
 
 
