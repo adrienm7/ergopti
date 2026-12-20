@@ -1857,6 +1857,27 @@ platforms = ["hs"]
 unavailable = "hide"
 fixes = ["remap_runtime"]
 
+# The way out of a red block no install, repair or driver update resolves:
+# the launch it calls for (a capture refused, lost or timed out, a download
+# that failed, a Karabiner that could not be closed), and on Linux a keyboard
+# capture that stopped. The tray's own Reload, offered where the greyed
+# features are; the Tap-Holds gate test holds every red block to a fix.
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload_macos"
+platforms = ["hs"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
+
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload"
+platforms = ["linux"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
+
 [[menu.tap_hold_owned_other_running_rows]]
 type = "label"
 id = "tap_hold_owned_other_running"

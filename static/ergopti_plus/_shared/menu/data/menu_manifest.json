@@ -1998,6 +1998,32 @@
 			]
 		}
 	],
+	"tap_hold_runtime_reload_rows": [
+		{
+			"type": "command",
+			"id": "tap_hold_runtime_reload",
+			"i18n": "menu.global.reload_macos",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide",
+			"fixes": [
+				"remap_runtime"
+			]
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_runtime_reload",
+			"i18n": "menu.global.reload",
+			"platforms": [
+				"linux"
+			],
+			"unavailable": "hide",
+			"fixes": [
+				"remap_runtime"
+			]
+		}
+	],
 	"tap_hold_owned_other_running_rows": [
 		{
 			"type": "label",

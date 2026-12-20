@@ -359,7 +359,9 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 	--- @return table built The parent row, its submenu in `submenu`.
 	local function owned_build(status, extra)
 		local menu, karabiner = owned_menu(status, extra)
-		local built = menu.build({ karabiner = karabiner, updateMenu = function() end })
+		-- The tray's Reload, which the menu context carries.
+		local built = menu.build({ karabiner = karabiner, updateMenu = function() end,
+			reload_from_menu = function() return true end })
 		require("menu.engine.capabilities")._reset_for_test()
 		helpers.assert_true(type(built) == "table" and type(built.submenu) == "table",
 			"the Tap-Holds submenu must build")
@@ -437,20 +439,65 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		helpers.assert_true(built.checked ~= true)
 	end)
 
-	helpers.it("greys the whole submenu for a missing runtime this menu cannot fix (menu-capability-gating)", function()
+	local RELOAD = "menu.global.reload_macos"
+
+	helpers.it("greys the whole submenu for a block a launch resolves, Reload its way out (menu-capability-gating)", function()
 		-- Field report of 2026-12-20: the capture refused the runtime, the title
 		-- was red, and every Tap-Holds row stayed clickable, since only a block
-		-- with a fix row here greyed anything.
+		-- with a fix row here greyed anything. Greyed, it must still keep a way out.
 		for _, case in ipairs({
 			{ reason = "capture_start_refused", explanation = "menu.tapholds.owned_capture_refused" },
 			{ reason = "artifact_fetch_failed", explanation = "menu.tapholds.owned_fetch_failed" },
+			-- No install facade on this boot: the install cannot be offered, Reload is.
 			{ reason = "runtime_not_installed", explanation = "menu.tapholds.owned_not_installed" },
 		}) do
 			local built = owned_build({ state = "unavailable", reason = case.reason })
-			helpers.assert_true(titled(built.submenu, case.explanation) ~= nil, case.reason .. ": the block is explained")
-			assert_all_greyed_but(built.submenu, { [case.explanation] = true }, case.reason)
+			local explanation_at, reload_at
+			for index, row in ipairs(built.submenu) do
+				if row.title == case.explanation then explanation_at = index end
+				if row.title == RELOAD then reload_at = index end
+			end
+			helpers.assert_true(explanation_at ~= nil, case.reason .. ": the block is explained")
+			helpers.assert_eq(reload_at, explanation_at + 1, case.reason .. ": Reload follows the explanation")
+			local reload = built.submenu[reload_at]
+			helpers.assert_true(type(reload.fn) == "function" and reload.disabled ~= true,
+				case.reason .. ": Reload stays clickable")
+			assert_all_greyed_but(built.submenu, { [case.explanation] = true, [RELOAD] = true }, case.reason)
 			helpers.assert_true(built.checked ~= true, case.reason .. ": the parent row must not read as on")
 		end
+	end)
+
+	helpers.it("maps every red block to a fix row that stays clickable (menu-capability-gating)", function()
+		-- A red block greys the features; a fix that is not offered leaves the
+		-- user in a dead end, as on the field report's Mac.
+		local Status = require("tap_hold.ui.tap_holds_status")
+		local menu = owned_menu({ state = "ready" })
+		local fixes = menu._block_fixes()
+		local labels = { ["menu.tapholds.owned_install"] = true, ["menu.tapholds.owned_repair"] = true,
+			["menu.tapholds.vhid_update"] = true, [RELOAD] = true }
+		local red = 0
+		for reason, colour in pairs(Status.OWNED_REASONS) do
+			if colour == "unreachable" then
+				red = red + 1
+				helpers.assert_true(fixes[reason] ~= nil, reason .. ": a red block names its fix")
+				for _, state in ipairs({ "unavailable", "failed" }) do
+					local built = owned_build({ state = state, reason = reason }, {
+						install_owned_runtime = function() return true end,
+						repair_owned_runtime = function() return true end,
+						update_virtual_hid_driver = function() return true end,
+					})
+					local live = 0
+					for _, row in ipairs(built.submenu) do
+						if labels[row.title] and type(row.fn) == "function" and row.disabled ~= true then live = live + 1 end
+					end
+					helpers.assert_eq(live, 1, reason .. " (" .. state .. "): exactly one live fix row")
+				end
+			end
+		end
+		for reason in pairs(fixes) do
+			helpers.assert_eq(Status.OWNED_REASONS[reason], "unreachable", reason .. ": only a red block names a fix")
+		end
+		helpers.assert_true(red > 10, "the red reasons are found")
 	end)
 
 	helpers.it("greys the key combinations too while the runtime is missing (menu-capability-gating)", function()

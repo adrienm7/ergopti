@@ -480,6 +480,7 @@ return {
 	"tests.unit.keyboard.tap_hold.test_engine_under_modifier_layer",
 	"tests.unit.keyboard.tap_hold.test_loader",
 	"tests.unit.keyboard.tap_hold.test_capability",
+	"tests.unit.keyboard.tap_hold.test_capability_fix",
 	"tests.unit.keyboard.tap_hold.test_obsolete_shapes",
 	"tests.unit.settings.test_empty_config_neutral",
 	"tests.unit.keyboard.tap_hold.test_manager_lifecycle",
