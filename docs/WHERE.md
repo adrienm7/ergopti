@@ -77,6 +77,16 @@ Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a t
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
 - Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
+### metrics
+
+The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers. (package, `@ergopti/metrics`)
+
+- The module: [`packages/services/metrics`](../packages/services/metrics)
+- Change the shared metrics engine (macOS, Linux): [`packages/services/metrics/src/common`](../packages/services/metrics/src/common)
+- Change the keystats database schema or a named query: [`packages/services/metrics/catalog/common/db`](../packages/services/metrics/catalog/common/db)
+- Change the typing-speed widget's canon: [`packages/services/metrics/catalog/common/wpm_widget/constants.toml`](../packages/services/metrics/catalog/common/wpm_widget/constants.toml)
+- Change a metrics dashboard helper script: [`packages/services/metrics/src/web`](../packages/services/metrics/src/web)
+
 ### optimizer
 
 Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)

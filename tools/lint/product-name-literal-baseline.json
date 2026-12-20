@@ -140,10 +140,10 @@
 			"reverse_dns": 4
 		},
 		"apps/video/README.md": {
-			"app": 10
+			"app": 12
 		},
 		"apps/video/package.json": {
-			"app": 5
+			"app": 6
 		},
 		"apps/video/src/common/components/Stage.tsx": {
 			"app": 1
@@ -10226,6 +10226,15 @@
 		},
 		"video/src/styles.ts": {
 			"app": 5
+		},
+		"packages/services/metrics/catalog/common/wpm_widget/constants.toml": {
+			"app": 1
+		},
+		"packages/services/metrics/schema/studio_ngrams.json": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
+			"lab": 15
 		}
 	}
 }

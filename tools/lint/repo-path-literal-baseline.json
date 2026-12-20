@@ -8341,6 +8341,21 @@
 		},
 		"video/src/styles.ts": {
 			"hop": 3
+		},
+		"packages/services/metrics/catalog/common/db/queries.sql": {
+			"slash": 2
+		},
+		"packages/services/metrics/catalog/common/keystats_tokens.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/schema/studio_ngrams.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
+			"slash": 2
+		},
+		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"slash": 1
 		}
 	}
 }

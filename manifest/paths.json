@@ -50,6 +50,7 @@
 		"hotstrings_web": "{packages}/features/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
 		"analyzer": "{packages}/analysis/analyzer",
+		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
@@ -104,7 +105,70 @@
 			"from": ["{analyzer}/_generated"],
 			"generated": true
 		},
-		{ "to": "{lab.ui}/layout_optimizer", "from": ["{optimizer}/src/common", "{optimizer}/src/web"] }
+		{
+			"to": "{lab.ui}/layout_optimizer",
+			"from": ["{optimizer}/src/common", "{optimizer}/src/web"]
+		},
+		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
+		{
+			"to": "{ergoptia.shared}/metrics/engine/queries.lua",
+			"from": ["{metrics}/_generated/queries.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/tokens_data.lua",
+			"from": ["{metrics}/_generated/privacy/tokens_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_case.lua",
+			"from": ["{metrics}/_generated/privacy/roi_case.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
+			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/view/studio_ngrams_contract.lua",
+			"from": ["{metrics}/_generated/view/studio_ngrams_contract.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data",
+			"from": ["{metrics}/catalog/common", "{metrics}/schema"]
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data/metrics_general_category_aliases.json",
+			"from": ["{metrics}/_generated/metrics_general_category_aliases.json"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/metrics_calendar.js",
+			"from": ["{metrics}/src/web/metrics_calendar.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_chart_values.js",
+			"from": ["{metrics}/src/web/metrics_chart_values.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_freshness.js",
+			"from": ["{metrics}/src/web/metrics_freshness.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_manifest_keys.js",
+			"from": ["{metrics}/src/web/metrics_manifest_keys.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_rebuild_banner.js",
+			"from": ["{metrics}/src/web/metrics_rebuild_banner.js"]
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
+			"from": ["{metrics}/_generated/web/metrics_general_category_aliases.js"],
+			"generated": true
+		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",

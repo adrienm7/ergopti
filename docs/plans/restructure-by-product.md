@@ -625,6 +625,21 @@ template (82ba0c93, 2026-12-19). It stays an independent project with its
 own lockfile, left out of the root workspaces, which the structure gate
 allows since b9713f2c.
 
+Batch 2, `metrics`, moved to `packages/services/metrics/` (07a1e783,
+2026-12-20) behind module mounts (section 9.12): the shared Lua engine, its
+SQL and data and the five dashboard helper scripts, with mounts at
+`_shared/metrics/` and `_shared/ui/metrics_*.js`. Three commits before it
+made the engine pure (each driver hands its file reader, path resolver and
+time zone in; `test-metrics-shared-purity`). The planned rename of the
+shared Lua modules to a package-specific name was dropped: the mount keeps
+`metrics.engine.*` resolving from the shared tree on every driver, worker
+and launcher, and the driver engines keep their own `<os>/metrics/` root, so
+a package-relative name is needed only once a later step removes the mount.
+Left for later steps: the metrics dashboards (they load the shared UI's
+theme, i18n and host bridge by relative path, so they move with the Lab),
+the shared metrics tests and corpora under `_shared/tests/`, and the core and
+settings helpers the engine requires (listed in its README).
+
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 
 Validated by the maintainer on 2026-12-18; it makes section 9.2 precise.

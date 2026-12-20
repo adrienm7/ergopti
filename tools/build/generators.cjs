@@ -198,8 +198,8 @@ const GENERATORS = [
 	{
 		script: 'build/gen-metrics-category-aliases.cjs',
 		outputs: [
-			'{ergoptia}/_shared/metrics/data/metrics_general_category_aliases.json',
-			'{ergoptia}/_shared/ui/_generated/metrics_general_category_aliases.js'
+			'{metrics}/_generated/metrics_general_category_aliases.json',
+			'{metrics}/_generated/web/metrics_general_category_aliases.js'
 		]
 	},
 	{
@@ -253,12 +253,12 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-studio-ngrams-contract.cjs',
-		outputs: ['{ergoptia}/_shared/metrics/engine/view/studio_ngrams_contract.lua']
+		outputs: ['{metrics}/_generated/view/studio_ngrams_contract.lua']
 	},
 	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
-			'{ergoptia}/_shared/metrics/engine/privacy/tokens_data.lua',
+			'{metrics}/_generated/privacy/tokens_data.lua',
 			'{ergoptia}/windows/_generated/keystats_tokens.ahk',
 			'{ergoptia}/_shared/ui/metrics_typing/_generated/keystats_tokens.js'
 		]
@@ -593,7 +593,7 @@ const GENERATORS = [
 		script: 'codegen/codegen-keystats-roi-case.cjs',
 		precommitSkip: 'needs its qualified Node and Unicode versions; CI regenerates it',
 		outputs: [
-			'{ergoptia}/_shared/metrics/engine/privacy/roi_case.lua',
+			'{metrics}/_generated/privacy/roi_case.lua',
 			'{ergoptia}/_shared/tests/corpus/keystats/roi_lowercase_vectors.json'
 		]
 	},
@@ -606,12 +606,12 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-keystats-roi-policy.cjs',
-		outputs: ['{ergoptia}/_shared/metrics/engine/privacy/roi_policy_core.lua']
+		outputs: ['{metrics}/_generated/privacy/roi_policy_core.lua']
 	},
 	{
 		script: 'codegen/codegen-keystats-queries.cjs',
 		outputs: [
-			'{ergoptia}/_shared/metrics/engine/queries.lua',
+			'{metrics}/_generated/queries.lua',
 			'{ergoptia}/windows/_generated/keystats_queries.ahk'
 		]
 	},
