@@ -932,6 +932,7 @@
 		"test:layout-editor-levels": "node ./tools/test/test-layout-editor-levels.cjs",
 		"test:studio-edit-history": "node ./tools/test/test-studio-edit-history.cjs",
 		"test:studio-try": "node ./tools/test/test-studio-try.cjs",
+		"test:lab-train": "node ./tools/test/test-lab-train.cjs",
 		"test:browser:layout-editor": "node ./tools/test/browser/layout-editor.playwright.cjs",
 		"test:browser:layout-optimizer": "node ./tools/test/browser/layout-optimizer.playwright.cjs",
 		"test:browser:studio-keyboard": "node ./tools/test/browser/studio-keyboard.playwright.cjs",

@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. A reader is recognised by what it must do: name a keylayout element in a
  *    quoted tag comparison or pattern ("keyMapSet", '<keyMap ', ...).
- * 2. Three readers are admitted with a stated reason: the web composer's own
+ * 2. Three readers (and keyviz's mount in the Lab tree) are admitted with a stated reason: the web composer's own
  *    reader (a web view cannot load Lua), the self-contained keyboard viewer
  *    package @ergopti/keyviz and the layout index builder's element-presence
  *    check. The list may only shrink: an entry whose file no longer reads a
@@ -51,6 +51,10 @@ const ADMITTED = new Map([
 	[
 		`${repoPaths.rel('keyviz')}/src/common/keylayout.js`,
 		'@ergopti/keyviz is a self-contained package that may import nothing of the repository; it reads the same canonical form and test-keyviz-keylayout-parity replays the shared vectors and every shipped layout against the web composer'
+	],
+	[
+		repoPaths.rel('lab.ui', 'keyviz/common/keylayout.js'),
+		'the module mount of the @ergopti/keyviz reader above, a byte copy the Lab typing trainer loads (manifest/paths.json mounts): the same reader, not a second one'
 	],
 	[
 		'tools/build/build-layouts-index.cjs',

@@ -44,7 +44,8 @@ const STUDIO_TABS = Object.freeze([
 	['/lab', 'Éditer'],
 	['/lab/comparer', 'Comparer'],
 	['/lab/optimiser', 'Optimiser'],
-	['/lab/essayer', 'Essayer']
+	['/lab/essayer', 'Essayer'],
+	['/lab/entrainer', 'S’entraîner']
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
@@ -64,7 +65,8 @@ const REFERENCE_KEYBOARD = Object.freeze({
 		'/lab',
 		'/lab/comparer',
 		'/lab/optimiser',
-		'/lab/essayer'
+		'/lab/essayer',
+		'/lab/entrainer'
 	]
 });
 // Each Ergoptia page renders exactly these sections, so a page never pays

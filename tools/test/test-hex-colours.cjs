@@ -89,6 +89,16 @@ assert.ok(
 	!files.some((file) => /(^|\/)tests?\//.test(file)),
 	'test fixtures are not part of the census'
 );
+// 10. The Lab's keyviz mount keeps the package's own palette and is left out;
+//     the trainer page that loads it is still scanned.
+assert.ok(
+	!files.some((file) => file.startsWith(`${hex.DRIVERS_REL}/_shared/ui/keyviz/`)),
+	'the keyviz mount is not part of the census'
+);
+assert.ok(
+	files.includes(`${hex.DRIVERS_REL}/_shared/ui/layout_train/style.css`),
+	'the trainer page beside it is scanned'
+);
 const result = hex.census(ROOT);
 assert.ok(result.gate.literals > 0 && result.audit.literals > 0, 'the census measured nothing');
 assert.match(hex.formatCensus(result), /--accent declarations: \d+/);

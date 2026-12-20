@@ -145,6 +145,12 @@ export const LAB_PAGES = Object.freeze([
 		label: 'Essayer',
 		// A keyboard: its frame, two rows of keys and the space bar.
 		icon: 'M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h1M8 14h8'
+	}),
+	Object.freeze({
+		route: '/lab/entrainer',
+		label: 'S’entraîner',
+		// A stopwatch: its dial, its hand and its button.
+		icon: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2.5M10 2h4'
 	})
 ]);
 
