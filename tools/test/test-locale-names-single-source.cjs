@@ -37,12 +37,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
 const DATA = path.join(SP, '_shared');
 const SITE_LOADER = fs.readFileSync(
-	path.join(ROOT, 'src', 'site', 'routes', 'ergoptia', 'site-data.server.js'),
+	path.join(repoPaths.abs('site'), 'routes', 'ergoptia', 'site-data.server.js'),
 	'utf8'
 );
 

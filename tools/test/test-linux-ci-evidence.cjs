@@ -1391,15 +1391,15 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 	};
 	const verifyWith = (state, record) =>
 		verifyAggregate({ manifest: MANIFEST, ...state, expectedSha: PLAN_SHA, plan: record });
+	// Every module-group row of the coverage manifest but the one the plan runs:
+	// unit groups, not source trees, so the list derives from the manifest.
+	const leftOutRows = MANIFEST.jobs['test-linux'].shards.filter(
+		(shard) => shard !== 'input' && !INTEGRATION_DISTROS.includes(shard)
+	);
+	assert.ok(leftOutRows.length > 0, 'the coverage manifest declares module-group rows');
 	const allowed = planFixtures();
-	for (const shard of ['meta', 'core', 'infra', 'modules', 'ui']) scopedOut(allowed, shard);
-	assert.deepEqual(verifyWith(allowed, plan('scoped:input')).scoped_out, [
-		'meta',
-		'core',
-		'infra',
-		'modules',
-		'ui'
-	]);
+	for (const shard of leftOutRows) scopedOut(allowed, shard);
+	assert.deepEqual(verifyWith(allowed, plan('scoped:input')).scoped_out, leftOutRows);
 	for (const [label, shard, record] of [
 		['without a plan', 'meta', null],
 		['a row the plan runs', 'input', plan('scoped:input')],
@@ -2666,8 +2666,12 @@ function assertLinuxUnitFailureLog(job) {
 	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'static/ergopti_plus/linux');
 	assert.strictEqual(pipeline.stepField(unit, 'id'), 'linux_unit');
 	assert.strictEqual(pipeline.stepField(unit, 'shell'), 'bash');
-	// Only a module-group row runs the Ubuntu suite; a distribution row has its own step.
-	assert.strictEqual(pipeline.stepField(unit, 'if'), 'matrix.group');
+	// Only a module-group row the change impact plan keeps runs the Ubuntu suite;
+	// a distribution row has its own step, a scoped-out row records its envelope.
+	assert.strictEqual(
+		pipeline.stepField(unit, 'if'),
+		"matrix.group && steps.unit-scope.outputs.run == 'true'"
+	);
 	assert.strictEqual(pipeline.stepField(unit, 'continue-on-error'), null);
 	const code = pipeline.runOf(unit);
 	assert.ok(Array.isArray(code) && code.length === 7, 'the original unit pipeline must be present');
@@ -2732,8 +2736,19 @@ const unitLogMutations = [
 	// A row that runs the whole suite instead of its group.
 	['-- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1', '-- luajit tests/run.lua 2>&1'],
 	['working-directory: static/ergopti_plus/linux', 'working-directory: static/ergopti_plus'],
-	['if: matrix.group\n        working-directory', 'working-directory'],
-	['if: matrix.group\n        working-directory', 'if: matrix.distro\n        working-directory'],
+	[
+		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
+		'working-directory'
+	],
+	[
+		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
+		"if: matrix.distro && steps.unit-scope.outputs.run == 'true'\n        working-directory"
+	],
+	// A row the plan left out must not run the suite as well.
+	[
+		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
+		'if: matrix.group\n        working-directory'
+	],
 	["failure() && !cancelled() && steps.linux_unit.outcome == 'failure'", 'success()'],
 	["failure() && !cancelled() && steps.linux_unit.outcome == 'failure'", 'failure()'],
 	['            ${{ runner.temp }}/linux-unit.log', '            ${{ runner.temp }}'],
@@ -2748,7 +2763,7 @@ const unitLogMutations = [
 ];
 assert.strictEqual(
 	unitLogMutations.length,
-	19,
+	20,
 	'all independent diagnostic wiring mutations are present'
 );
 for (const [from, to] of unitLogMutations) {

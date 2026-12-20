@@ -860,10 +860,6 @@ WPMWidget_Tick() {
 
     result := WPMWidget_Calc()
     wpm    := result["wpm"]
-    ; While the user places the widget it shows a simulated speed, so it looks
-    ; as it will while typing.
-    if WPMWidget.editing
-        wpm := WPMWidget_SimulatedWpm(A_TickCount / 1000)
     ; Sample native time with the source/input watermarks after calculation.
     ; Keep this snapshot RAM-only and preserve an enclosing Critical caller.
     StampCritical := Critical("On")
@@ -883,6 +879,11 @@ WPMWidget_Tick() {
     } finally {
         Critical(StampCritical)
     }
+    ; While the user places the widget it shows a simulated speed, so it looks
+    ; as it will while typing. It reads the tick's one clock sample: a second
+    ; A_TickCount read here is a second, unobserved clock in the same tick.
+    if WPMWidget.editing
+        wpm := WPMWidget_SimulatedWpm(now / 1000)
     ; Zero means no source event, not an event in a later UInt32 era.
     has_hs := last_hs is Integer && last_hs > 0 && last_hs <= now
         && _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS

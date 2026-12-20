@@ -1,8 +1,8 @@
-// _shared/ui/layout_analysis/_generated/hotstring_catalogue.js
+// packages/analysis/analyzer/_generated/hotstring_catalogue.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: static/ergopti_plus/_shared/hotstrings/data/catalogue, src/shared/layouts/registry/ergopti/hotstrings,
+// Source: packages/features/hotstrings/catalog, src/shared/layouts/registry/ergopti/hotstrings,
 // static/ergopti_plus/_shared/settings/data/features/manifest.toml
 // Run: npm run codegen:hotstring-catalogue:js
 // ==========================================

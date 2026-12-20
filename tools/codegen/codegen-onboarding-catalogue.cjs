@@ -53,9 +53,9 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
+const catalogue = require('../lib/hotstring-catalogue.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
-const HOTSTRINGS_DIR = shared('hotstrings', 'data', 'catalogue');
 // The Ergopti layout extension every driver ships and counts as installed. Its
 // manifest binds the Ergopti-only hotstring files (SFB reduction, rolls, the
 // magic key's repeat corrections) to their historical categories and sections.
@@ -946,7 +946,7 @@ function recommendedItems(id, page, platform, master, features, projection, labe
  * @returns {object[]} Ordered languages { id, locale|null, files: [{stem, group, file}] }.
  */
 function loadHotstringLanguages() {
-	const index = TOML.parse(fs.readFileSync(path.join(HOTSTRINGS_DIR, '_index.toml'), 'utf8'));
+	const index = TOML.parse(fs.readFileSync(catalogue.catalogueFile('_index.toml'), 'utf8'));
 	const root = index.menu && index.menu.categories_order;
 	if (!Array.isArray(root) || root.length === 0)
 		throw new Error('_index.toml needs [menu] categories_order');
@@ -1008,7 +1008,7 @@ function loadExtensionBindings() {
 function readHotstringMeta(relative, extension) {
 	const file = extension
 		? path.join(ERGOPTI_EXTENSION_DIR, 'hotstrings', relative)
-		: path.join(HOTSTRINGS_DIR, relative);
+		: catalogue.catalogueFile(relative);
 	const meta = TOML.parse(fs.readFileSync(file, 'utf8'))._meta;
 	if (
 		!isPlainObject(meta) ||

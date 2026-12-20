@@ -29,7 +29,7 @@ const COLLISION_VECTORS = path.join(
 	SHARED,
 	'tests/corpus/hotstrings/collision_priority_vectors.json'
 );
-const CORPORA = path.join(SHARED, 'layouts/data/analysis/corpora.json');
+const CORPORA = repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json');
 const { buildCatalogue, buildSource } = require('../codegen/codegen-hotstring-catalogue-js.cjs');
 // The built-in corpus a slice of which is typed and expanded back.
 const SLICE_CORPUS = 'fr_swann';

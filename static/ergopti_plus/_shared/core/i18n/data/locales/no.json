@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Død tast {key}: hva hver tast gir etter den",
 	"keyviz.dead_panel_close": "Tilbake til oppsettet",
 	"keyviz.layer_shown": "Viser laget {layer}.",
-	"keyviz.legend_toggle": "Slik leser du dette tastaturet",
-	"updater.ready_to_install_body": "Oppdateringen er klar. {@app} starter på nytt for å installere den.",
-	"updater.install_on_quit": "Installer når {@app} avsluttes"
+	"keyviz.legend_toggle": "Slik leser du dette tastaturet"
 }

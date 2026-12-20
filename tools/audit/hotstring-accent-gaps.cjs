@@ -28,7 +28,15 @@ const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const CATALOGUE = path.join(ROOT, repoPaths.rel('hotstrings'), 'data', 'catalogue');
+const CATALOGUE = path.join(
+	ROOT,
+	'static',
+	'ergopti_plus',
+	'_shared',
+	'hotstrings',
+	'data',
+	'catalogue'
+);
 const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
 const RULE_FILES = ['autocorrection.toml', path.join('french', 'autocorrection.toml')];
 

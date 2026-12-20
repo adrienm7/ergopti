@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "デッドキー {key}：その後に各キーが出す文字",
 	"keyviz.dead_panel_close": "配列に戻る",
 	"keyviz.layer_shown": "レイヤー {layer} を表示しています。",
-	"keyviz.legend_toggle": "このキーボードの見方",
-	"updater.ready_to_install_body": "アップデートの準備ができました。インストールするため {@app} を再起動します。",
-	"updater.install_on_quit": "{@app} の終了時にインストール"
+	"keyviz.legend_toggle": "このキーボードの見方"
 }

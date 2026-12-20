@@ -77,7 +77,8 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE = repoPaths.rel('hotstrings', 'data/catalogue/french/autocorrection.toml');
+const BUNDLED_SAMPLE =
+	'static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
 const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');

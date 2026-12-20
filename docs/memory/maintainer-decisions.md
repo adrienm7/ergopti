@@ -587,7 +587,7 @@ Decided by the maintainer on 2026-11-26, built the same day:
   (`hotstrings.cascade_max_arrows`, one net edit, same-rule guard, `final_result`
   ends it) and the collision priority tiers (individual > section > file > source
   tier, `priority.json`), as `matcher/init.lua` does, in
-  `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
+  `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`
   (`docs/design/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
   The user's own end characters and the cascade bound come from the host's
   `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a
@@ -866,7 +866,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
   is off, and the three drivers honour it from the shared vectors
-  (`_shared/tests/corpus/hotstrings/action_entry_vectors.json`).
+  (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
 (`_shared/shortcuts/data/workflows/`) replayed by every driver from
@@ -1556,7 +1556,7 @@ its four levels and its dead keys, keyboard and screen-reader accessible.
 anchors (`#input-text`, `#keyboard_emulation`) handed on to the frame; the
 Disposition Ergopti's « Essayer » link and the Studio tab bar open it. No
 compatibility beyond the redirect. Agent choices inside the decision: the
-former emulator (`src/site/lib/keyboard/KeyboardEmulation.js`) knew only Ergopti's
+former emulator (`apps/site/src/web/lib/keyboard/KeyboardEmulation.js`) knew only Ergopti's
 visualisation file and its six dead keys, so its text-area behaviour (typing
 at the caret, Tab leaving the field, Backspace, a waiting dead key) moved to
 `layout_try/typing.js`, which reads any library layout; the former page's
@@ -1572,7 +1572,7 @@ the site shows ★ as written in the data. The Studio tab stays layout only.
 The maintainer chose to translate now. The ten Ergopti+ sections that were
 French only, the accessibility statement (`/accessibilite`) and its settings
 dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
-(`src/site/routes/ergopti-plus/locales/en.js`, keyed by the French source); none of
+(`apps/site/src/web/routes/ergopti-plus/locales/en.js`, keyed by the French source); none of
 them carries a section-level `lang="fr"` any more (French example words keep
 their own). The statement restores the Ergopti+ language choice and offers its
 toggle; the dialog follows it with `lang={i18n.lang}` inside the French site
@@ -1586,7 +1586,7 @@ apps' own.
 
 The maintainer removed `/ergopti-plus-old` and the « Ancienne version de cette
 page » link. The old address is a prerendered 308 redirect to `/ergopti-plus`
-(`src/site/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
+(`apps/site/src/web/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
 `site-structure.playwright.cjs`'s redirects; it is no site page in
 `tools/ci/site-artifact.cjs`. Do not restore the old content.
 
@@ -1714,7 +1714,7 @@ Decided by the maintainer on 2026-11-21, from
   (`run_trigger_checks`) and its cascade (`pick_cascade_step`) filter the
   candidates on their group only and ask the delay of the winner
   (`delay_gate` of `try_auto_expand` / `try_terminator_expand`). Pinned by
-  `_shared/tests/corpus/hotstrings/expired_winner_vectors.json` on the three OS.
+  `packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json` on the three OS.
 - HCD-2, a bare `:` or `;` ends a trigger on the three OS; the no-break space
   the Ergopti layout types before them is still looked past and replaced. Why:
   the user is responsible for the hotstrings they create. Windows
@@ -1725,7 +1725,7 @@ Decided by the maintainer on 2026-11-21, from
   digit or a colon, and the only ones a URL scheme or a drive letter reaches
   (`r`, `ssh`, `vscode`) only re-case it, which a case-insensitive URL scheme
   or drive letter tolerates; a new such rule fails the gate until reviewed.
-  Pinned by `_shared/tests/corpus/hotstrings/end_character_vectors.json`.
+  Pinned by `packages/features/hotstrings/tests/common/unit/end_character_vectors.json`.
 - HCD-4, the personal `@` tags and combos wait the dynamic category's
   expansion delay on the three OS, as Linux did since `e64e7faa6`: Windows
   gives the registered tags and the fire-time combo `_DynamicHotstringDelay()`,
@@ -1737,7 +1737,7 @@ Decided by the maintainer on 2026-11-21, from
   « aaa BBB ccc », `@ABC` all capitals, `@Np` « NOM Prénom »). A letter alias
   is case-insensitive; a named tag (`@iban`, `@IBAN`) types its value as
   stored, since it names a field, not a letter. One rule:
-  `_shared/hotstrings/engine/personal_info/tags.lua` `cased_value` and its
+  `packages/features/hotstrings/src/common/personal_info/tags.lua` `cased_value` and its
   Windows twin `PersonalInfoTagCasedValue`, replayed by
   `_shared/tests/corpus/personal_info/tag_case_vectors.json`. This replaces
   Linux's exact-case one-letter rules (Linux and Windows now register one rule
@@ -1912,10 +1912,10 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   gone, and since 2026-11-22 so is the `replace` section (below).
 - Its default follows the layout that types: « ù » on AZERTY, « ; » on
   QWERTY, the manifest default « ★ » elsewhere. One source:
-  `_shared/hotstrings/data/magic_key.json` (`layout_families`, probed on the
-  base level of named keys), read by `_shared/hotstrings/engine/magic_key_rules.lua`
-  and `_shared/hotstrings/data/magic_key.ahk`, replaying
-  `_shared/tests/corpus/hotstrings/magic_key_vectors.json`. Linux accepts any
+  `packages/features/hotstrings/catalog/common/magic_key.json` (`layout_families`, probed on the
+  base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
+  and `packages/features/hotstrings/src/windows/data/magic_key.ahk`, replaying
+  `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the
   real ★; each driver replaces it by the configured character at runtime.
@@ -1960,7 +1960,7 @@ Completed by the maintainer on 2026-11-22 (QCM), on the three OS:
 Decided by the maintainer on 2026-11-19: undoing an expansion keeps the
 measured per-host Backspace count (`HSE_BackspaceSegments` with the family of
 the focused control: Win32 Edit, RichEdit, Chromium; vectors in
-`_shared/tests/corpus/hotstrings/backspace_step_vectors.json`, see
+`packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json`, see
 `project-backspace-steps-per-host` in `text-input-and-config.md`), not the
 perceived-character (grapheme) count `dev` had: one Backspace erases a
 different span in each host, so a grapheme count leaves accents or emoji parts
@@ -3941,7 +3941,7 @@ not a text label: ✓ autocorrection, ✦ magic key and text expansion, ✎ the
 user's own hotstrings, • any other category. Each category declares `glyph`
 and `glyph_name_key` in its `[_meta]`; `defaults.toml [glyphs]` holds the
 personal and shared defaults, resolved by
-`_shared/hotstrings/engine/category_glyph.lua` (AHK port `category_glyph.ahk`,
+`packages/features/hotstrings/src/common/category_glyph.lua` (AHK port `category_glyph.ahk`,
 both pinned by `category_glyph_vectors.json`) on the tint's rungs. The same
 day the maintainer asked for the glyph on the left and visibly apart from the
 output (« les glyphes doivent être plutôt à gauche [...] avec une bordure »):
@@ -4093,7 +4093,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   reworked. Mechanism: one zero-specificity rule in
   `static/ergopti_plus/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
-  `src/site/lib/css/accessibility.css` (`--site-target-min`) for the site. A
+  `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
   control must write its own minimum, which the `target-size-enhanced` rows of
   the two accessibility ratchets refuse. A native checkbox or radio button
@@ -4112,7 +4112,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **Pareto tab defaults:** keep them as shipped.
 - **Trace sample text:** keep the fixed sample sentence in the page's language.
 - **Analyser fidelity per corpus kind.** `fidelity` in
-  `_shared/layouts/data/analysis/analyser_models.json` is one value per corpus
+  `packages/analysis/analyzer/catalog/common/analyser_models.json` is one value per corpus
   a scorer reads: `text` (a text corpus, which ships its own counts through
   `textTables`) and `tables` (n-gram tables alone: word lists, count tables,
   blends, « Ma frappe »). genkey is `exact` on texts and `close` on tables;
@@ -4256,7 +4256,7 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 
 ## 2026-12-06 — The optimizer search is measured before it is a Stryker target
 
-`_shared/ui/layout_optimizer/optimizer_core.js` is 1 573 lines and 1 564 mutants, and its search state is a random
+`packages/analysis/optimizer/src/common/optimizer_core.js` is 1 573 lines and 1 564 mutants, and its search state is a random
 walk: `--mutate` scored **80.43 %**, then **85.29 %**, **85.87 %**, **86.96 %**, **87.21 %** and **90.41 %** as six
 waves of tests went in (the problem, the constraints, the change cost, the five methods, one pinned iteration trace
 per method, every exported constant, the kind matrix, every option refusal, and one crowded problem whose problem

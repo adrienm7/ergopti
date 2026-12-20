@@ -1473,7 +1473,7 @@ const MACOS_RELEASE_CONDITIONS = [
 function macosReleaseCondition(condition) {
 	return '${{ ' + condition.replace('inputs.release', "inputs.release == 'true'") + ' }}';
 }
-const macosBuildCall = releaseStep('Build, sign and upload the macOS application', MACOS_BOX);
+const macosBuildCall = releaseStep('Build, sign and upload the application', MACOS_BOX);
 if (
 	macosBuildCall === null ||
 	pipeline.stepField(macosBuildCall, 'if') !== Mac.condition('package-macos') ||
@@ -1979,7 +1979,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const ownerPipeline = require('./ci-full-default.cjs');
 	const Mac = require('./fixtures/macos-stage-source.cjs');
 	/** Require the consumed CI policy, separate source authority and installed evidence. */
-	const BUILD_CALL = 'Build, sign and upload the macOS application';
+	const BUILD_CALL = 'Build, sign and upload the application';
 	function ciArchiveWorkflowProblems(text) {
 		const problems = [];
 		const jobs = ownerPipeline.jobsOfText(text);

@@ -195,7 +195,15 @@ const squash = (text) => text.replace(/\s+/g, ' ').trim();
  * @returns {{section: string, line: string}|null}
  */
 function shippedRule(relative, trigger) {
-	const file = repoPaths.abs('hotstrings', 'data', 'catalogue');
+	const file = path.join(
+		live.ROOT,
+		'static',
+		'ergopti_plus',
+		'_shared',
+		'hotstrings',
+		'data',
+		'catalogue'
+	);
 	let section = '';
 	for (const line of fs.readFileSync(path.join(file, relative), 'utf8').split(/\r?\n/)) {
 		const header = /^\[\[([a-z0-9_]+)\]\]/.exec(line);

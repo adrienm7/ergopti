@@ -23,6 +23,8 @@
 
 local M = {}
 
+local LocalTime = require("metrics.engine.local_time")
+
 
 
 
@@ -55,27 +57,33 @@ M.EXPORT_EXTENSION = ".sqlite"
 
 --- Builds the tombstone row of a purge taken at one wall-clock instant.
 --- @param epoch number Seconds since the Unix epoch, fraction included.
+--- @param zone table The device's zone (core.timing.host_zone).
 --- @return table { ts, date, action, metadata = { utc } } for events_system.
-function M.tombstone(epoch)
+function M.tombstone(epoch, zone)
 	assert(type(epoch) == "number" and epoch >= 0, "a purge tombstone needs a wall-clock instant")
 	local seconds = math.floor(epoch)
-	local millis = math.floor((epoch - seconds) * 1000)
+	local millis = string.format(".%03d", math.floor((epoch - seconds) * 1000))
+	local here = LocalTime.local_fields(seconds, zone)
+	local date = string.format("%04d-%02d-%02d", here.year, here.month, here.day)
 	return {
-		ts = os.date("%Y-%m-%d %H:%M:%S", seconds) .. string.format(".%03d", millis),
-		date = os.date("%Y-%m-%d", seconds),
+		ts = date .. string.format(" %02d:%02d:%02d", here.hour, here.min, here.sec) .. millis,
+		date = date,
 		action = M.TOMBSTONE_ACTION,
 		-- With its milliseconds: a row of the same second stamped in UTC with
 		-- milliseconds (macOS, maintainer decision KMD-1) still precedes it.
-		metadata = { utc = os.date("!%Y-%m-%d %H:%M:%S", seconds) .. string.format(".%03d", millis) },
+		metadata = { utc = LocalTime.utc_ts(seconds) .. millis },
 	}
 end
 
 --- Names the Export copy taken at one instant, in local time.
 --- @param epoch number Seconds since the Unix epoch.
+--- @param zone table The device's zone (core.timing.host_zone).
 --- @return string file name
-function M.export_file_name(epoch)
+function M.export_file_name(epoch, zone)
 	assert(type(epoch) == "number" and epoch >= 0, "an export name needs a wall-clock instant")
-	return M.EXPORT_PREFIX .. os.date("%Y-%m-%d_%H-%M-%S", math.floor(epoch)) .. M.EXPORT_EXTENSION
+	local here = LocalTime.local_fields(epoch, zone)
+	return M.EXPORT_PREFIX .. string.format("%04d-%02d-%02d_%02d-%02d-%02d", here.year, here.month, here.day,
+		here.hour, here.min, here.sec) .. M.EXPORT_EXTENSION
 end
 
 --- Resolves the folder an Export lands in: XDG_DOWNLOAD_DIR when the session

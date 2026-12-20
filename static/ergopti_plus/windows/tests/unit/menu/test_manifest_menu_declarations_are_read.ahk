@@ -83,9 +83,10 @@ Test("manifest_menu: the key-combinations group opens with its own switch", () =
 ))
 
 ; Maintainer decision of 2026-11-03: the layout menu keeps its two axes apart.
-; The emulated layers open the layout tuning section (maintainer, 2026-11-19,
-; whose header replaced « Couches émulées »), the row switches sit in a
-; submenu; flat, the second block read as a copy of the first.
+; The emulated layers follow the emulated layout under the emulation header
+; (maintainer, 2026-12-19; they opened the tuning section from 2026-11-19),
+; the row switches sit in a submenu; flat, the second block read as a copy of
+; the first. The tuning header follows them, for the settings of every layout.
 _MM_LayoutAxesAreApart() {
 	Sequence := ""
 	for Row in _MR_GetMenuDef("layout_menu") {
@@ -94,12 +95,13 @@ _MM_LayoutAxesAreApart() {
 		Type := _MR_Get(Row, "type")
 		Name := Type == "section_header" ? _MR_Get(Row, "i18n") : _MR_Get(Row, Type == "feature" ? "path" : "id")
 		if InStr(Name, "layout_features_") || InStr(Name, "header_tuning") || InStr(Name, "emulated_rows")
-			|| InStr(Name, "emulate_")
+			|| InStr(Name, "emulate_") || InStr(Name, "header_emulation") || Name == "layout_emulation"
 			Sequence .= (Sequence == "" ? "" : ",") . Type . ":" . Name
 	}
-	AssertEqual("section_header:menu.layout.header_tuning,list:layout_features_base,list:layout_features_altgr,"
-		. "group:layout_emulated_rows", Sequence,
-		"the tuning header, the two layer rows, then the one row-switch submenu; no row switch left inline")
+	AssertEqual("section_header:menu.layout.header_emulation,list:layout_emulation,list:layout_features_base,"
+		. "list:layout_features_altgr,group:layout_emulated_rows,section_header:menu.layout.header_tuning", Sequence,
+		"the emulation header, the emulated layout, the two layer rows, then the one row-switch submenu before "
+		. "the tuning header; no row switch left inline")
 	AssertEqual("layout.emulate_number_row,layout.emulate_top_row,layout.emulate_home_row,layout.emulate_bottom_row",
 		_MM_AhkRowIds("layout_emulated_rows_group", "feature"), "the submenu holds the four row switches in order")
 }

@@ -42,6 +42,7 @@
 const fs = require('fs');
 const path = require('path');
 const { shared, sharedRel } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '../../');
@@ -260,7 +261,11 @@ function findUnusedKeys(available) {
 	const literals = new Set();
 	const prefixes = new Set();
 	const literal = /["'`]([A-Za-z0-9_.-]+)["'`]/g;
-	const roots = ['static', 'tools'].map((name) => path.join(REPO_ROOT, name));
+	// A template literal that builds a key (`keyviz.${key}`) names its family.
+	const templatePrefix = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
+	// The drivers and tools, the site and the packages it renders with: each
+	// reads the shared catalogue.
+	const roots = ['site_static', 'tools', 'site', 'packages'].map((id) => repoPaths.abs(id));
 	for (const root of roots) {
 		for (const file of walkFiles(root, [...USAGE_EXTENSIONS], USAGE_SKIPPED)) {
 			let stat;
@@ -286,6 +291,8 @@ function findUnusedKeys(available) {
 				literals.add(match[1]);
 				if (match[1].endsWith('.')) prefixes.add(match[1]);
 			}
+			templatePrefix.lastIndex = 0;
+			while ((match = templatePrefix.exec(content)) !== null) prefixes.add(match[1]);
 			// The HTML attributes are quoted, so the literal scan already saw them.
 		}
 	}

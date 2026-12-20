@@ -22,11 +22,18 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
 const TOML = require('smol-toml');
 
 const root = path.resolve(__dirname, '..', '..');
-const catalogue = repoPaths.abs('hotstrings', 'data', 'catalogue');
+const catalogue = path.join(
+	root,
+	'static',
+	'ergopti_plus',
+	'_shared',
+	'hotstrings',
+	'data',
+	'catalogue'
+);
 
 // Common URL schemes (RFC 3986 makes the scheme case-insensitive) and other
 // tokens a bare colon follows in code, paths and addresses.

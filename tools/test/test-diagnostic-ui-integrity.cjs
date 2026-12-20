@@ -114,9 +114,10 @@ const needed = [
 	'../page_locale.js',
 	'../dom_utils.js',
 	'../host_bridge.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../redact.js',
-	'../_generated/identifiers.js',
 	'model.js',
 	'checks.js',
 	'script.js'

@@ -19,7 +19,13 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = 'static/ergopti_plus/_shared/metrics/data/keystats_roi_lowercase.json';
 const UNICODE_SOURCE = 'static/ergopti_plus/_shared/core/text/engine/unicode_case/data.lua';
-const LUA_OUTPUT = 'static/ergopti_plus/_shared/metrics/engine/privacy/roi_case.lua';
+// Written into the metrics package; its mount serves the file at the old engine path.
+const LUA_OUTPUT = require('../lib/repo-paths.cjs').rel(
+	'metrics',
+	'_generated',
+	'privacy',
+	'roi_case.lua'
+);
 const CORPUS_OUTPUT =
 	'static/ergopti_plus/_shared/tests/corpus/keystats/roi_lowercase_vectors.json';
 

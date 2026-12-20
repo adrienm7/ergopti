@@ -462,6 +462,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -482,6 +483,17 @@ cases = []
 with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixture:
     root = Path(fixture)
     tempfile.tempdir = str(root)
+    # The launcher reads the product names from the generated identifiers
+    # beside the locales (core/text/data beside core/i18n/data/locales), so a
+    # fixture catalogue keeps that layout around its own locales folder.
+    identifiers = locales.parent.parent.parent / "text" / "data" / "identifiers.py"
+    def catalogue_dir(name):
+        directory = root / name / "core" / "i18n" / "data" / "locales"
+        directory.mkdir(parents=True)
+        names = root / name / "core" / "text" / "data"
+        names.mkdir(parents=True)
+        shutil.copyfile(identifiers, names / "identifiers.py")
+        return directory
     def run_case(name, locale, status, stderr, stdout="", override=None, expected_failure=None, remove_catalogue=False):
         events = []
         def capture(argv, **kwargs):
@@ -514,8 +526,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixtur
         run_case("success", "en", 0, "")
         run_case("legacy-negative-status", "en", -128, "Injected negative status.")
         baseline = json.loads((locales / "en.json").read_text(encoding="utf-8"))
-        changing = root / "changing-catalogue"
-        changing.mkdir()
+        changing = catalogue_dir("changing-catalogue")
         (changing / "en.json").write_text(json.dumps(baseline), encoding="utf-8")
         run_case("catalogue-changed-after-ui", "en", 1, "Native panel operation failed.", override=changing, remove_catalogue=True)
         invalid = [("missing-file", None), ("malformed", "{"), ("not-object", "[]")]
@@ -532,8 +543,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixtur
         invalid.append(("duplicate-diagnostic-placeholder", json.dumps(document)))
         direct_loader_cases = []
         for index, (name, document) in enumerate(invalid):
-            directory = root / ("invalid-" + str(index))
-            directory.mkdir()
+            directory = catalogue_dir("invalid-" + str(index))
             if document is not None: (directory / "en.json").write_text(document, encoding="utf-8")
             if name in ("missing-file", "malformed"):
                 expected = "App Cloner startup locale catalogue is unavailable or invalid."

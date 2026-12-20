@@ -1,0 +1,2282 @@
+{
+	"description": "Hotstring output template vectors (docs/design/hotstring-templates.md). `parse` vectors give the load-time verdict of a template (ok, or the closed refusal reason with the 1-based code point position of the tag and the offending name); `render` vectors give the operation list and the counter commits for an injected env, or the render refusal. `env` is the base environment; a render vector's `env` replaces its top-level keys and merges `values` key by key. A provider value is `{ value }` or `{ reason }`, keyed `name:argument`; `random` returns `min + random_offset % (max - min + 1)`; `counter` returns the entry of `counters`. Replayed by the shared Lua engine (macOS and Linux suites, _shared/tests/lua/hotstrings/template_vectors_contract.lua), the JavaScript port (tools/test/test-hotstring-template-vectors.cjs) and the AutoHotkey port, so the three cannot drift. Names printed are English unless `env.names` says otherwise; case mapping vectors stay inside characters every runtime maps alike.",
+	"env": {
+		"os": "linux",
+		"now": {
+			"year": 2026,
+			"month": 12,
+			"day": 1,
+			"hour": 9,
+			"min": 5,
+			"sec": 7
+		},
+		"timestamp": 1796115907,
+		"uuid": "123e4567-e89b-42d3-a456-426614174000",
+		"random_offset": 0,
+		"counters": {
+			"invoice": 7
+		},
+		"values": {
+			"clipboard:": {
+				"value": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/edit#gid=0"
+			},
+			"selection:": {
+				"value": "Selected text"
+			},
+			"url:": {
+				"value": "https://www.example.com:8080/path/page?q=1#top"
+			},
+			"title:": {
+				"value": "Notes - Document"
+			},
+			"app:": {
+				"value": "TextEdit"
+			},
+			"user:": {
+				"value": "ada"
+			},
+			"host:": {
+				"value": "ada-laptop"
+			},
+			"locale:": {
+				"value": "fr-FR"
+			},
+			"lang:": {
+				"value": "fr"
+			},
+			"battery:": {
+				"value": "87"
+			},
+			"clipboard_history:2": {
+				"value": "older clip"
+			},
+			"pi:email_address": {
+				"value": "ada@example.com"
+			},
+			"pi:first_name": {
+				"value": "Ada"
+			},
+			"pi:last_name": {
+				"value": "Lovelace"
+			},
+			"file:signature.txt": {
+				"value": "Kind regards,\nAda"
+			}
+		}
+	},
+	"parse": [
+		{
+			"name": "plain-text-is-valid",
+			"template": "Just text, no tags.",
+			"ok": true
+		},
+		{
+			"name": "escaped-braces-are-valid",
+			"template": "{{literal}} braces",
+			"ok": true
+		},
+		{
+			"name": "every-spec-example-parses",
+			"template": "bonjour, ça va{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}",
+			"ok": true
+		},
+		{
+			"name": "block-constructs-parse",
+			"template": "{repeat:2}a{/repeat}{if:clipboard}b{else}c{/if}",
+			"ok": true
+		},
+		{
+			"name": "available-on-linux-os-check",
+			"template": "{url}",
+			"os": "linux",
+			"ok": true
+		},
+		{
+			"name": "empty-template-is-valid",
+			"template": "",
+			"ok": true
+		},
+		{
+			"name": "unknown-variable",
+			"template": "Hi {nope}!",
+			"reason": "unknown_variable",
+			"pos": 4,
+			"name_hint": "nope"
+		},
+		{
+			"name": "unknown-variable-position-counts-code-points",
+			"template": "é€{nope}",
+			"reason": "unknown_variable",
+			"pos": 3,
+			"name_hint": "nope"
+		},
+		{
+			"name": "unknown-filter",
+			"template": "{clipboard|nope}",
+			"reason": "unknown_filter",
+			"pos": 1,
+			"name_hint": "nope"
+		},
+		{
+			"name": "empty-tag",
+			"template": "a{}b",
+			"reason": "empty_tag",
+			"pos": 2
+		},
+		{
+			"name": "empty-name-with-argument",
+			"template": "{:x}",
+			"reason": "empty_tag",
+			"pos": 1
+		},
+		{
+			"name": "unterminated-tag",
+			"template": "a {clipboard",
+			"reason": "unbalanced_brace",
+			"pos": 3
+		},
+		{
+			"name": "stray-closing-brace",
+			"template": "a }",
+			"reason": "unbalanced_brace",
+			"pos": 3
+		},
+		{
+			"name": "open-brace-inside-tag",
+			"template": "{type:{clipboard}}",
+			"reason": "unbalanced_brace",
+			"pos": 1
+		},
+		{
+			"name": "missing-required-argument",
+			"template": "{key}",
+			"reason": "missing_argument",
+			"pos": 1,
+			"name_hint": "key"
+		},
+		{
+			"name": "missing-argument-before-filter",
+			"template": "{random|upper}",
+			"reason": "missing_argument",
+			"pos": 1,
+			"name_hint": "random"
+		},
+		{
+			"name": "empty-required-argument",
+			"template": "{random:}",
+			"reason": "missing_argument",
+			"pos": 1,
+			"name_hint": "random"
+		},
+		{
+			"name": "unexpected-argument",
+			"template": "{os:x}",
+			"reason": "unexpected_argument",
+			"pos": 1,
+			"name_hint": "os"
+		},
+		{
+			"name": "key-name-unknown",
+			"template": "{key:ctrl+nope}",
+			"reason": "bad_key",
+			"pos": 1,
+			"name_hint": "nope"
+		},
+		{
+			"name": "key-modifier-unknown",
+			"template": "{key:hyper+a}",
+			"reason": "bad_key",
+			"pos": 1,
+			"name_hint": "hyper"
+		},
+		{
+			"name": "key-repeat-too-large",
+			"template": "{key:a*51}",
+			"reason": "bad_key",
+			"pos": 1
+		},
+		{
+			"name": "duration-not-a-number",
+			"template": "{wait:soon}",
+			"reason": "bad_duration",
+			"pos": 1
+		},
+		{
+			"name": "duration-zero",
+			"template": "{wait:0}",
+			"reason": "bad_duration",
+			"pos": 1
+		},
+		{
+			"name": "duration-fraction-of-milliseconds",
+			"template": "{wait:1.5ms}",
+			"reason": "bad_duration",
+			"pos": 1
+		},
+		{
+			"name": "regex-group-extension-refused",
+			"template": "{clipboard|regex:(?:a)}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "regex-double-quantifier-refused",
+			"template": "{clipboard|regex:a**}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "regex-lazy-quantifier-refused",
+			"template": "{clipboard|regex:a+?}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "regex-bad-range-refused",
+			"template": "{clipboard|regex:[z-a]}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "regex-unknown-escape-refused",
+			"template": "{clipboard|regex:\\b}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "regex-unclosed-group-refused",
+			"template": "{clipboard|regex:(a}",
+			"reason": "bad_regex",
+			"pos": 1,
+			"name_hint": "regex"
+		},
+		{
+			"name": "expression-incomplete",
+			"template": "{calc:1+}",
+			"reason": "bad_expression",
+			"pos": 1,
+			"name_hint": "calc"
+		},
+		{
+			"name": "expression-unknown-function",
+			"template": "{calc:cos(1)}",
+			"reason": "bad_expression",
+			"pos": 1,
+			"name_hint": "calc"
+		},
+		{
+			"name": "block-never-closed",
+			"template": "{if:clipboard}x",
+			"reason": "unclosed_block",
+			"pos": 1,
+			"name_hint": "if"
+		},
+		{
+			"name": "block-end-without-start",
+			"template": "x{/if}",
+			"reason": "unexpected_block_end",
+			"pos": 2,
+			"name_hint": "/if"
+		},
+		{
+			"name": "else-without-if",
+			"template": "{else}",
+			"reason": "unexpected_block_end",
+			"pos": 1,
+			"name_hint": "else"
+		},
+		{
+			"name": "else-twice",
+			"template": "{if:clipboard}a{else}b{else}c{/if}",
+			"reason": "unexpected_block_end",
+			"pos": 23,
+			"name_hint": "else"
+		},
+		{
+			"name": "repeat-zero",
+			"template": "{repeat:0}x{/repeat}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "repeat-too-large",
+			"template": "{repeat:51}x{/repeat}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "repeat-closed-by-wrong-end",
+			"template": "{repeat:2}x{/if}",
+			"reason": "unexpected_block_end",
+			"pos": 12,
+			"name_hint": "/if"
+		},
+		{
+			"name": "nesting-too-deep",
+			"template": "{repeat:2}{repeat:2}{repeat:2}{repeat:2}{repeat:2}x{/repeat}{/repeat}{/repeat}{/repeat}{/repeat}",
+			"reason": "nesting_too_deep",
+			"pos": 41,
+			"name_hint": "repeat"
+		},
+		{
+			"name": "two-cursors",
+			"template": "{cursor}a{cursor}",
+			"reason": "duplicate_cursor",
+			"pos": 10
+		},
+		{
+			"name": "cursor-before-key",
+			"template": "a{cursor}{key:enter}",
+			"reason": "cursor_not_last",
+			"pos": 10,
+			"name_hint": "key"
+		},
+		{
+			"name": "cursor-inside-repeat",
+			"template": "{repeat:2}{cursor}{/repeat}",
+			"reason": "cursor_not_last",
+			"pos": 11,
+			"name_hint": "cursor"
+		},
+		{
+			"name": "history-unavailable-on-macos",
+			"template": "{clipboard_history:2}",
+			"os": "macos",
+			"reason": "unavailable_on_os",
+			"pos": 1,
+			"name_hint": "clipboard_history"
+		},
+		{
+			"name": "ask-deferred-everywhere",
+			"template": "{ask:Name?}",
+			"os": "linux",
+			"reason": "unavailable_on_os",
+			"pos": 1,
+			"name_hint": "ask"
+		},
+		{
+			"name": "pi-field-unknown",
+			"template": "{pi:shoe_size}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "pi"
+		},
+		{
+			"name": "file-parent-directory",
+			"template": "{file:../secret.txt}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "file-absolute-path",
+			"template": "{file:/etc/passwd}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "file-windows-drive",
+			"template": "{file:C:\\x.txt}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "open-not-http",
+			"template": "{open:ftp://example.com}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "workflow-id-with-space",
+			"template": "{workflow:my flow}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "workflow"
+		},
+		{
+			"name": "pad-zero-width",
+			"template": "{clipboard|pad:0}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "replace-missing-second-part",
+			"template": "{clipboard|replace:a}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "replace"
+		},
+		{
+			"name": "replace-empty-search",
+			"template": "{clipboard|replace:,x}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "replace"
+		},
+		{
+			"name": "between-one-marker",
+			"template": "{clipboard|between:a}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "between"
+		},
+		{
+			"name": "random-range-reversed",
+			"template": "{random:5-1}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "counter-name-with-space",
+			"template": "{counter:a b}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "set-without-equals",
+			"template": "{set:name}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "set"
+		},
+		{
+			"name": "filter-on-key",
+			"template": "{key:a|upper}",
+			"reason": "unexpected_argument",
+			"pos": 1,
+			"name_hint": "key"
+		},
+		{
+			"name": "filter-on-choose",
+			"template": "{choose:a|b|upper}",
+			"ok": true
+		},
+		{
+			"name": "sink-filter-not-last",
+			"template": "{clipboard|paste|upper}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "paste"
+		},
+		{
+			"name": "condition-on-key",
+			"template": "{if:key:a=x}y{/if}",
+			"reason": "bad_condition",
+			"pos": 1,
+			"name_hint": "key"
+		},
+		{
+			"name": "condition-with-sink",
+			"template": "{if:clipboard|paste}y{/if}",
+			"reason": "bad_condition",
+			"pos": 1,
+			"name_hint": "paste"
+		},
+		{
+			"name": "template-too-long",
+			"template": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"reason": "template_too_long",
+			"pos": 1
+		},
+		{
+			"name": "duplicate-set-names-over-limit",
+			"template": "{set:v0=1}{set:v1=1}{set:v2=1}{set:v3=1}{set:v4=1}{set:v5=1}{set:v6=1}{set:v7=1}{set:v8=1}{set:v9=1}{set:v10=1}{set:v11=1}{set:v12=1}{set:v13=1}{set:v14=1}{set:v15=1}{set:v16=1}",
+			"reason": "too_many_locals",
+			"pos": 1
+		},
+		{
+			"name": "date-offset-unknown-unit",
+			"template": "{date:+3x}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "clipboard-history-out-of-range",
+			"template": "{clipboard_history:26}",
+			"reason": "bad_argument",
+			"pos": 1
+		}
+	],
+	"render": [
+		{
+			"name": "sheet-link-from-pasted-id",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim}/",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  1AbC-dEf_123\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "sheet-link-from-full-url",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|between:/d/,/}/",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/edit#gid=0"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "sheet-link-from-id-or-url",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim|between:/d/,/|or_raw}/",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1AbC-dEf_123"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "sheet-link-url-case-of-or-raw",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim|between:/d/,/|or_raw}/",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/edit#gid=0"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "todays-date",
+			"template": "{date:YYYY-MM-DD}",
+			"ops": [
+				{
+					"text": "2026-12-01"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "type-then-select-cut-paste",
+			"template": "bonjour, ça va{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}",
+			"ops": [
+				{
+					"text": "bonjour, ça va"
+				},
+				{
+					"key": "ctrl+a"
+				},
+				{
+					"key": "ctrl+x"
+				},
+				{
+					"key": "ctrl+v"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "domain-by-between",
+			"template": "{url|between://,/}",
+			"ops": [
+				{
+					"text": "www.example.com:8080"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "hello-title-cursor",
+			"template": "Hello {clipboard|trim|title}{cursor}!",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  ada LOVELACE "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Hello Ada Lovelace!"
+				},
+				{
+					"after": "!",
+					"cursor": true
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "clipboard-plain",
+			"template": "[{clipboard}]",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "[x]"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "selection-text",
+			"template": "{selection|upper}",
+			"ops": [
+				{
+					"text": "SELECTED TEXT"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "app-and-title",
+			"template": "{app} / {title}",
+			"ops": [
+				{
+					"text": "TextEdit / Notes - Document"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "domain-variable",
+			"template": "{domain}",
+			"ops": [
+				{
+					"text": "www.example.com"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "user-host-os",
+			"template": "{user}@{host} on {os}",
+			"ops": [
+				{
+					"text": "ada@ada-laptop on linux"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "os-name-macos",
+			"template": "{os}",
+			"env": {
+				"os": "macos"
+			},
+			"ops": [
+				{
+					"text": "macos"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "locale-and-lang",
+			"template": "{locale} {lang}",
+			"ops": [
+				{
+					"text": "fr-FR fr"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "battery-percent",
+			"template": "{battery}%",
+			"ops": [
+				{
+					"text": "87%"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "clipboard-history-second",
+			"template": "{clipboard_history:2}",
+			"ops": [
+				{
+					"text": "older clip"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "personal-info-field",
+			"template": "{pi:first_name} <{pi:email_address}>",
+			"ops": [
+				{
+					"text": "Ada <ada@example.com>"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "file-text",
+			"template": "{file:signature.txt}",
+			"ops": [
+				{
+					"text": "Kind regards,\nAda"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "time-default-formats",
+			"template": "{date} {time} {datetime}",
+			"ops": [
+				{
+					"text": "2026-12-01 09:05 2026-12-01 09:05"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "time-parts",
+			"template": "{weekday} {day}/{month}/{year} {hour}:{minute}:{second} #{week} @{timestamp}",
+			"ops": [
+				{
+					"text": "Tuesday 01/12/2026 09:05:07 #49 @1796115907"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-days",
+			"template": "{date:+7d}",
+			"ops": [
+				{
+					"text": "2026-12-08"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-month-back",
+			"template": "{date:-1m}",
+			"ops": [
+				{
+					"text": "2026-11-01"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-month-clamps-day",
+			"template": "{date:+1m}",
+			"env": {
+				"now": {
+					"year": 2026,
+					"month": 1,
+					"day": 31,
+					"hour": 9,
+					"min": 5,
+					"sec": 7
+				}
+			},
+			"ops": [
+				{
+					"text": "2026-02-28"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-with-format",
+			"template": "{date:+1y,dddd DD MMMM YYYY}",
+			"ops": [
+				{
+					"text": "Wednesday 01 December 2027"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-hours-roll-over",
+			"template": "{datetime:+20h}",
+			"ops": [
+				{
+					"text": "2026-12-02 05:05"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-offset-minutes-back",
+			"template": "{time:-10min,HH:mm}",
+			"ops": [
+				{
+					"text": "08:55"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-chained-offsets",
+			"template": "{date:+1y-2d}",
+			"ops": [
+				{
+					"text": "2027-11-29"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-leap-day",
+			"template": "{date:+1d}",
+			"env": {
+				"now": {
+					"year": 2028,
+					"month": 2,
+					"day": 28,
+					"hour": 23,
+					"min": 59,
+					"sec": 59
+				}
+			},
+			"ops": [
+				{
+					"text": "2028-02-29"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-new-year-week-53",
+			"template": "{date:YYYY-MM-DD} W{week}",
+			"env": {
+				"now": {
+					"year": 2026,
+					"month": 12,
+					"day": 31,
+					"hour": 0,
+					"min": 0,
+					"sec": 0
+				}
+			},
+			"ops": [
+				{
+					"text": "2026-12-31 W53"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-new-year-week-1",
+			"template": "W{week}",
+			"env": {
+				"now": {
+					"year": 2024,
+					"month": 12,
+					"day": 30,
+					"hour": 0,
+					"min": 0,
+					"sec": 0
+				}
+			},
+			"ops": [
+				{
+					"text": "W01"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-short-year-and-names",
+			"template": "{date:YY MMM ddd}",
+			"ops": [
+				{
+					"text": "26 Dec Tue"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-localized-names",
+			"template": "{date:dddd DD MMMM YYYY} ({date:ddd MMM})",
+			"env": {
+				"names": {
+					"months": [
+						"janvier",
+						"février",
+						"mars",
+						"avril",
+						"mai",
+						"juin",
+						"juillet",
+						"août",
+						"septembre",
+						"octobre",
+						"novembre",
+						"décembre"
+					],
+					"weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+					"months_short": [
+						"janv.",
+						"févr.",
+						"mars",
+						"avr.",
+						"mai",
+						"juin",
+						"juil.",
+						"août",
+						"sept.",
+						"oct.",
+						"nov.",
+						"déc."
+					],
+					"weekdays_short": ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
+				}
+			},
+			"ops": [
+				{
+					"text": "mardi 01 décembre 2026 (mar. déc.)"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "date-literal-brackets",
+			"template": "{date:[Today is] dddd}",
+			"ops": [
+				{
+					"text": "Today is Tuesday"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "time-colon-in-format",
+			"template": "{time:HH:mm:ss}",
+			"ops": [
+				{
+					"text": "09:05:07"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "uuid-value",
+			"template": "{uuid}",
+			"ops": [
+				{
+					"text": "123e4567-e89b-42d3-a456-426614174000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "random-lowest-first",
+			"template": "{random:3-9}",
+			"ops": [
+				{
+					"text": "3"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "random-offset-picks-later",
+			"template": "{random:3-9}",
+			"env": {
+				"random_offset": 4
+			},
+			"ops": [
+				{
+					"text": "7"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "counter-padded-and-committed",
+			"template": "INV-{date:YYYY}-{counter:invoice|pad:4}",
+			"ops": [
+				{
+					"text": "INV-2026-0007"
+				}
+			],
+			"commits": [
+				{
+					"counter": "invoice",
+					"value": 7
+				}
+			]
+		},
+		{
+			"name": "counter-used-twice-is-one-value",
+			"template": "{counter:invoice}/{counter:invoice}",
+			"ops": [
+				{
+					"text": "7/7"
+				}
+			],
+			"commits": [
+				{
+					"counter": "invoice",
+					"value": 7
+				}
+			]
+		},
+		{
+			"name": "lorem-words",
+			"template": "{lorem:5}",
+			"ops": [
+				{
+					"text": "Lorem ipsum dolor sit amet."
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "lorem-wraps-the-word-list",
+			"template": "{lorem:31}",
+			"ops": [
+				{
+					"text": "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex."
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-precedence",
+			"template": "{calc:(2+3)*4-6/4}",
+			"ops": [
+				{
+					"text": "18.5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-functions",
+			"template": "{calc:max(2,round(3.5),floor(2.9))+abs(-1)}",
+			"ops": [
+				{
+					"text": "5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-decimals-trimmed",
+			"template": "{calc:1/3}",
+			"ops": [
+				{
+					"text": "0.3333333333"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-power-and-modulo",
+			"template": "{calc:2^10%1000}",
+			"ops": [
+				{
+					"text": "24"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-negative-unary",
+			"template": "{calc:-3+--2}",
+			"ops": [
+				{
+					"text": "-1"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "choose-first-option",
+			"template": "{choose:Hi|Hello|Hey}",
+			"ops": [
+				{
+					"text": "Hi"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "choose-by-offset",
+			"template": "{choose:Hi|Hello|Hey}",
+			"env": {
+				"random_offset": 2
+			},
+			"ops": [
+				{
+					"text": "Hey"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "random-choice-comma-with-filter",
+			"template": "{random_choice:a,b,c|upper}",
+			"env": {
+				"random_offset": 1
+			},
+			"ops": [
+				{
+					"text": "B"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-ctrl-on-linux",
+			"template": "{key:ctrl+shift+left}{key:enter}{key:mod+v}",
+			"ops": [
+				{
+					"key": "ctrl+shift+left"
+				},
+				{
+					"key": "enter"
+				},
+				{
+					"key": "ctrl+v"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-mod-on-macos",
+			"template": "{key:mod+v}{key:cmd+a}{key:super+l}",
+			"env": {
+				"os": "macos"
+			},
+			"ops": [
+				{
+					"key": "cmd+v"
+				},
+				{
+					"key": "cmd+a"
+				},
+				{
+					"key": "cmd+l"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-cmd-on-windows-is-super",
+			"template": "{key:cmd+e}{key:win+d}",
+			"env": {
+				"os": "windows"
+			},
+			"ops": [
+				{
+					"key": "super+e"
+				},
+				{
+					"key": "super+d"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-modifier-order-is-canonical",
+			"template": "{key:shift+alt+ctrl+f5}",
+			"ops": [
+				{
+					"key": "ctrl+alt+shift+f5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-repeat-count",
+			"template": "{key:mod+v*3}",
+			"ops": [
+				{
+					"key": "ctrl+v"
+				},
+				{
+					"key": "ctrl+v"
+				},
+				{
+					"key": "ctrl+v"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "keys-aliases",
+			"template": "{key:Ctrl+Return}{key:pgup}{key:esc}",
+			"ops": [
+				{
+					"key": "ctrl+enter"
+				},
+				{
+					"key": "page_up"
+				},
+				{
+					"key": "escape"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "enter-tab-space",
+			"template": "a{enter}b{tab}c{space}d",
+			"ops": [
+				{
+					"text": "a"
+				},
+				{
+					"key": "enter"
+				},
+				{
+					"text": "b"
+				},
+				{
+					"key": "tab"
+				},
+				{
+					"text": "c d"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "type-literal",
+			"template": "{type:\\{clipboard\\}}",
+			"ops": [
+				{
+					"text": "{clipboard}"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "wait-units",
+			"template": "{wait:500}{wait:250ms}{wait:1.5s}{sleep:2}",
+			"ops": [
+				{
+					"wait": 500
+				},
+				{
+					"wait": 250
+				},
+				{
+					"wait": 1500
+				},
+				{
+					"wait": 2000
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "cursor-after-text",
+			"template": "func(){cursor});",
+			"ops": [
+				{
+					"text": "func());"
+				},
+				{
+					"after": ");",
+					"cursor": true
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "cursor-alone-at-end",
+			"template": "ab{cursor}",
+			"ops": [
+				{
+					"text": "ab"
+				},
+				{
+					"after": "",
+					"cursor": true
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "paste-literal",
+			"template": "a{paste:Hello world}b",
+			"ops": [
+				{
+					"text": "a"
+				},
+				{
+					"paste": "Hello world"
+				},
+				{
+					"text": "b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "paste-filter-sink",
+			"template": "{clipboard|trim|paste}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  pasted  "
+					}
+				}
+			},
+			"ops": [
+				{
+					"paste": "pasted"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "notify-and-beep",
+			"template": "{notify:Done}{beep}",
+			"ops": [
+				{
+					"notify": "Done"
+				},
+				{
+					"beep": true
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "open-literal",
+			"template": "{open:https://example.com/a?b=1}",
+			"ops": [
+				{
+					"open": "https://example.com/a?b=1"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "open-filter-sink",
+			"template": "{clipboard|open}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "https://example.org/"
+					}
+				}
+			},
+			"ops": [
+				{
+					"open": "https://example.org/"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "workflow-op",
+			"template": "{workflow:my_flow}",
+			"ops": [
+				{
+					"workflow": "my_flow"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "repeat-block",
+			"template": "{repeat:3}ab{/repeat}",
+			"ops": [
+				{
+					"text": "ababab"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "repeat-with-key",
+			"template": "{repeat:2}x{key:tab}{/repeat}",
+			"ops": [
+				{
+					"text": "x"
+				},
+				{
+					"key": "tab"
+				},
+				{
+					"text": "x"
+				},
+				{
+					"key": "tab"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-nonempty-true",
+			"template": "{if:clipboard}Y{else}N{/if}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Y"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-empty-false-is-not-a-refusal",
+			"template": "{if:clipboard}Y{else}N{/if}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": ""
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "N"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-equals",
+			"template": "{if:lang=fr}Bonjour{else}Hello{/if}",
+			"ops": [
+				{
+					"text": "Bonjour"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-not-equals",
+			"template": "{if:lang!=fr}Hello{else}Bonjour{/if}",
+			"ops": [
+				{
+					"text": "Bonjour"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-contains",
+			"template": "{if:clipboard|lower~docs}docs{/if}",
+			"ops": [
+				{
+					"text": "docs"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-weekday-compare",
+			"template": "{if:date:ddd=Tue}Tuesday!{else}other{/if}",
+			"ops": [
+				{
+					"text": "Tuesday!"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "if-nested-in-repeat",
+			"template": "{repeat:2}{if:lang=fr}f{else}e{/if}{/repeat}",
+			"ops": [
+				{
+					"text": "ff"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "locals-set-get",
+			"template": "{set:who=Ada}Hi {get:who|upper}",
+			"ops": [
+				{
+					"text": "Hi ADA"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "locals-store-and-hide",
+			"template": "{clipboard|between:/d/,/|store:id|hide}ID={get:id}",
+			"ops": [
+				{
+					"text": "ID=1AbC-dEf_123"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "locals-escaped-equals",
+			"template": "{set:eq=a\\=b}{get:eq}",
+			"ops": [
+				{
+					"text": "a=b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-case",
+			"template": "{clipboard|upper} {clipboard|lower} {clipboard|title} {clipboard|capitalize}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "hello wORLD-wide é"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "HELLO WORLD-WIDE É hello world-wide é Hello World-Wide É Hello wORLD-wide é"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-case-accents",
+			"template": "{clipboard|upper}|{clipboard|lower}|{clipboard|title}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "éCOLE élève"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "ÉCOLE ÉLÈVE|école élève|École Élève"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-trim-squash",
+			"template": "[{clipboard|trim}] [{clipboard|squash|trim}]",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  a \t\n b  "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "[a \t\n b] [a b]"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-lines",
+			"template": "{clipboard|first_line}|{clipboard|line:2}|{clipboard|lines:2}|{clipboard|line:9|default:none}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "one\r\ntwo\nthree"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one|two|one\ntwo|none"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-word",
+			"template": "{clipboard|word:2}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "alpha  beta\tgamma"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "beta"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-urlencode",
+			"template": "{clipboard|urlencode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a b&c=d/é~"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a%20b%26c%3Dd%2F%C3%A9~"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-urldecode",
+			"template": "{clipboard|urldecode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a%20b%26c%3Dd%2F%C3%A9%zz"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a b&c=d/é%zz"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-slug",
+			"template": "{clipboard|slug}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  Café Crème -- Œuvre n°5 !  "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "cafe-creme-oeuvre-n-5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-reverse-length",
+			"template": "{clipboard|reverse} {clipboard|length}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "añb😀"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "😀bña 4"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-replace",
+			"template": "{clipboard|replace:a,o}|{clipboard|replace:\\,,;}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "banana, split"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "bonono, split|banana; split"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-replace-escaped-comma-and-newline",
+			"template": "{clipboard|replace:\\n, / }",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a / b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-truncate-pad",
+			"template": "{clipboard|truncate:3}|{clipboard|pad:6}|{clipboard|pad:6,*}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abcdef"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "abc|abcdef|abcdef"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-pad-keeps-longer",
+			"template": "{clipboard|pad:2}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "abc"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-prefix-suffix",
+			"template": "{clipboard|prefix:> }{clipboard|suffix:.}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "> xx."
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-default-used",
+			"template": "{clipboard|default:nothing}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": ""
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "nothing"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-default-unused",
+			"template": "{clipboard|default:nothing}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "x"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-default-after-filter",
+			"template": "{clipboard|trim|default:blank}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "   "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "blank"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-between-without-end-takes-rest",
+			"template": "{clipboard|between:id=,&}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a?id=42"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "42"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-between-empty-start",
+			"template": "{clipboard|between:,/}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abc/def"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "abc"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-group",
+			"template": "{clipboard|regex:id=(\\d+)}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "user id=42 ok"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "42"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-whole-match",
+			"template": "{clipboard|regex:\\d\\{2,3\\}}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a1b12345"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "123"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-alternation-escaped-pipe",
+			"template": "{clipboard|regex:(cat\\|dog)s}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "hotdogs"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "dog"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-class-and-anchors",
+			"template": "{clipboard|regex:^([A-Z][a-z]+)\\s}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Hello world"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Hello"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-negated-class",
+			"template": "{clipboard|regex:([^,]+)$}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a,b,last"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "last"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-dot-skips-newline",
+			"template": "{clipboard|regex:a.c|default:none}|{clipboard|regex:(a\\sc)}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "none|a\nc"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-leftmost-first-alternative",
+			"template": "{clipboard|regex:(a\\|ab)c?}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-nested-quantifiers",
+			"template": "{clipboard|regex:((ab)+)c}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "xababc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "abab"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-regex-unicode-dot",
+			"template": "{clipboard|regex:(.)\\w}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "éa"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "é"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-chain-trim-title",
+			"template": "{clipboard|trim|lower|title}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  JEAN-PIERRE dupont "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Jean-Pierre Dupont"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "refuse-empty-clipboard",
+			"template": "x{clipboard}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": ""
+					}
+				}
+			},
+			"refusal": "empty_value",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "refuse-filtered-to-empty",
+			"template": "{clipboard|between:zz,/}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abc"
+					}
+				}
+			},
+			"refusal": "empty_value",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "refuse-provider-missing-value",
+			"template": "{url}",
+			"env": {
+				"values": {
+					"url:": {
+						"reason": "unavailable"
+					}
+				}
+			},
+			"refusal": "provider_unavailable",
+			"name_hint": "url"
+		},
+		{
+			"name": "refuse-permission-missing",
+			"template": "{url}",
+			"env": {
+				"values": {
+					"url:": {
+						"reason": "permission_missing"
+					}
+				}
+			},
+			"refusal": "permission_missing",
+			"name_hint": "url"
+		},
+		{
+			"name": "refuse-no-browser-url",
+			"template": "{domain}",
+			"env": {
+				"values": {
+					"url:": {
+						"reason": "no_browser_url"
+					}
+				}
+			},
+			"refusal": "no_browser_url",
+			"name_hint": "url"
+		},
+		{
+			"name": "refuse-secure-field",
+			"template": "{clipboard}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"reason": "secure_field"
+					}
+				}
+			},
+			"refusal": "secure_field",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "refuse-provider-cancelled",
+			"template": "{selection}",
+			"env": {
+				"values": {
+					"selection:": {
+						"reason": "cancelled"
+					}
+				}
+			},
+			"refusal": "cancelled",
+			"name_hint": "selection"
+		},
+		{
+			"name": "refuse-provider-unknown-reason-maps-to-unavailable",
+			"template": "{selection}",
+			"env": {
+				"values": {
+					"selection:": {
+						"reason": "weird"
+					}
+				}
+			},
+			"refusal": "provider_unavailable",
+			"name_hint": "selection"
+		},
+		{
+			"name": "refuse-unprefetched-provider",
+			"template": "{clipboard_history:3}",
+			"refusal": "provider_unavailable",
+			"name_hint": "clipboard_history"
+		},
+		{
+			"name": "refuse-unset-local",
+			"template": "{get:nothing}",
+			"refusal": "unset_variable",
+			"name_hint": "nothing"
+		},
+		{
+			"name": "refuse-counter-unavailable",
+			"template": "{counter:other}",
+			"refusal": "counter_unavailable",
+			"name_hint": "other"
+		},
+		{
+			"name": "refuse-calc-division-by-zero",
+			"template": "{calc:1/0}",
+			"refusal": "calc_error",
+			"name_hint": "calc"
+		},
+		{
+			"name": "refuse-calc-root-of-negative",
+			"template": "{calc:sqrt(0-4)}",
+			"refusal": "calc_error",
+			"name_hint": "calc"
+		},
+		{
+			"name": "refuse-open-filter-not-a-url",
+			"template": "{clipboard|open}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "javascript:alert(1)"
+					}
+				}
+			},
+			"refusal": "bad_url",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "refuse-waits-over-total",
+			"template": "{wait:5s}{wait:6s}",
+			"refusal": "wait_too_long"
+		},
+		{
+			"name": "refuse-too-many-operations",
+			"template": "{repeat:50}{key:a*50}{/repeat}",
+			"refusal": "too_many_operations"
+		},
+		{
+			"name": "refuse-output-too-long",
+			"template": "{repeat:50}{lorem:200}{/repeat}",
+			"refusal": "output_too_long"
+		},
+		{
+			"name": "refuse-regex-over-budget",
+			"template": "{clipboard|regex:(a\\|b)*c}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+					}
+				}
+			},
+			"refusal": "regex_too_complex",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "regex-simple-star-is-iterative",
+			"template": "{clipboard|regex:([ab]*)c|length}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "4000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "default-rescues-empty-provider-value",
+			"template": "{selection|default:none}",
+			"env": {
+				"values": {
+					"selection:": {
+						"value": ""
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "none"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "refuse-value-too-long",
+			"template": "{clipboard|length}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": {
+							"repeat": ["x", 100001]
+						}
+					}
+				}
+			},
+			"refusal": "value_too_long",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "hide-allows-empty-output",
+			"template": "a{clipboard|hide}b",
+			"ops": [
+				{
+					"text": "ab"
+				}
+			],
+			"commits": []
+		}
+	]
+}

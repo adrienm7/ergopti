@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Touche morte {key} : ce que donne chaque touche après elle",
 	"keyviz.dead_panel_close": "Revenir à la disposition",
 	"keyviz.layer_shown": "Couche {layer} affichée.",
-	"keyviz.legend_toggle": "Comment lire ce clavier",
-	"updater.ready_to_install_body": "La mise à jour est prête. {@app} redémarre pour l’installer.",
-	"updater.install_on_quit": "Installer à la fermeture d’{@app}"
+	"keyviz.legend_toggle": "Comment lire ce clavier"
 }

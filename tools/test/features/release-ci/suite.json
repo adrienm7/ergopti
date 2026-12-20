@@ -354,6 +354,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-github-api-read.cjs"],
 			"repro": "node tools/test/test-github-api-read.cjs"
+		},
+		{
+			"id": "package-publication",
+			"ordinal": 818,
+			"name": "the Publish packages workflow releases every public package whose version its registry lacks, through OIDC with no stored token",
+			"cmd": "node",
+			"args": ["tools/test/test-package-publication.cjs"],
+			"repro": "npm run test:package-publication"
+		},
+		{
+			"id": "lockfile-workspaces",
+			"ordinal": 819,
+			"name": "package-lock.json locks every npm workspace package.json declares, and no other, so npm ci runs after a merge",
+			"cmd": "node",
+			"args": ["tools/test/test-lockfile-workspaces.cjs"],
+			"repro": "npm run test:lockfile-workspaces"
 		}
 	]
 }

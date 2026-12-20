@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/analyser_tab.js
+// packages/analysis/analyzer/src/web/analyser_tab.js
 
 /**
  * ==============================================================================

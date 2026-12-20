@@ -35,7 +35,8 @@ local function child()
  local typing = { type = 'typing', timestamp = '2026-11-06 09:00:00.000', app = 'Editor', text = 'a', events = { { 'a', 100, {} } } }
  -- The tombstone's UTC instant is its local time's, as metrics_maintenance renders it (KMD-1).
  local tombstone = { type = 'system_event', action = 'metrics_purge', timestamp = '2026-11-06 10:00:00.000',
-  utc = (require('metrics.engine.local_time').from_local('2026-11-06 10:00:00.000')) }
+  utc = (require('metrics.engine.local_time').from_local('2026-11-06 10:00:00.000',
+   require('core.timing.host_zone'))) }
  local batches, offset = { { { entry = typing } }, { { entry = tombstone } } }, 0
  package.loaded['metrics.engine.journal.rotation'] = { get_date = function() return '2026-11-06' end,
   get_offset = function() return offset end, set_offset = function(n) offset = n end,

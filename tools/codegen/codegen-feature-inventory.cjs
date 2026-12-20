@@ -21,12 +21,12 @@ const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT_JSON = 'src/site/routes/ergoptia/feature-inventory.json';
+const OUT_JSON = repoPaths.rel('site.routes', 'ergoptia/feature-inventory.json');
 const OUT_MD = 'docs/feature-inventory.md';
-const OUT_ACTIONS = 'src/site/routes/ergoptia/action-inventory.json';
-const OUT_MENU = 'src/site/routes/ergoptia/menu-gaps.json';
-const OUT_INPUT = 'src/site/routes/ergoptia/input-inventory.json';
-const OUT_BEHAVIORS = 'src/site/routes/ergoptia/behavior-inventory.json';
+const OUT_ACTIONS = repoPaths.rel('site.routes', 'ergoptia/action-inventory.json');
+const OUT_MENU = repoPaths.rel('site.routes', 'ergoptia/menu-gaps.json');
+const OUT_INPUT = repoPaths.rel('site.routes', 'ergoptia/input-inventory.json');
+const OUT_BEHAVIORS = repoPaths.rel('site.routes', 'ergoptia/behavior-inventory.json');
 const OUT_BEHAVIOR_MD = 'docs/behavior-inventory.md';
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 

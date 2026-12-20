@@ -224,7 +224,9 @@ local function with_about_parent(code, options, body)
 	for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	local ok, detail = xpcall(function()
 		local file = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "rb"))
-		local labels = assert(require("core.text.engine.json").decode(assert(file:read("*a"))))
+		-- The real translator fills the product names at load: so does this one.
+		local labels = require("core.i18n.engine.product_names").fill_catalogue(
+			assert(require("core.text.engine.json").decode(assert(file:read("*a")))))
 		assert(file:close())
 		package.loaded["core.i18n.engine.i18n"] = {
 			get = function(key) return labels[key] or key end,

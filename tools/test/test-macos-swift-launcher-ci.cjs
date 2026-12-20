@@ -895,7 +895,7 @@ check(
 // it to the shared build-macos action once, and inside the action only the
 // signing step reads that input.
 const MACOS_BUILD_CALL = withoutFullLineComments(
-	pipeline.step(packageJob, 'Build, sign and upload the macOS application')
+	pipeline.step(packageJob, 'Build, sign and upload the application')
 );
 const MACOS_BUILD_ACTION = withoutFullLineComments(
 	fs.readFileSync(path.join(ROOT, '.github', 'actions', 'build-macos', 'action.yml'), 'utf8')

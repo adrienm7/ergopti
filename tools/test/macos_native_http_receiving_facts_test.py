@@ -258,11 +258,51 @@ def structure_move_projection(source):
     return source
 
 
+# The watchdog margin (34c171aaf6): the worker's own deadlines end before its
+# watchdog's _exit(75), so a slow stage writes its deadline frame. The four
+# spans are literal and unique; peeled first, every older reviewed layer and
+# the historical whole pin still apply to every other byte.
+WATCHDOG_MARGIN_INVERSE = (
+    (
+        "\t\t// Every internal deadline ends before the watchdog's, so a slow stage writes its own\n\t\t// `deadline` frame naming the stage instead of being killed with no frame at all.\n\t\tlet internalTimeout = request.timeout.map(managedHTTPInternalBudget)\n\t\tlet routes: [[String: Any]]\n",
+        "\t\tlet routes: [[String: Any]]\n",
+    ),
+    (
+        "\t\t\tlet lookupRemaining = internalTimeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }\n",
+        "\t\t\tlet lookupRemaining = request.timeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }\n",
+    ),
+    (
+        "\t\t\tlet remaining = internalTimeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }\n",
+        "\t\t\tlet remaining = request.timeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }\n",
+    ),
+    (
+        "/// How long before the watchdog's `_exit(75)` the worker's own deadlines end:\n/// the lookup budget, the session's resource timeout and the dispatch check\n/// all used the whole budget, so the watchdog always won the race and the\n/// caller read « exited 75 with no terminal frame » with no stage named (field\n/// report 2026-12-18, every update check of v1.2.1-dev.2).\nlet managedHTTPWatchdogMargin: TimeInterval = 1\n\n/// The budget the worker's own deadlines use, inside the watchdog's: the margin,\n/// capped at a quarter of a short budget so a small one still dispatches.\n/// - Parameter budget: The request's total budget, the watchdog's deadline.\n/// - Returns: A positive budget strictly below `budget`.\nfunc managedHTTPInternalBudget(_ budget: TimeInterval) -> TimeInterval {\n\tbudget - min(managedHTTPWatchdogMargin, budget / 4)\n}\n\n/// The closed kind of a selected route: direct, http, https, socks or other.\n",
+        "/// The closed kind of a selected route: direct, http, https, socks or other.\n",
+    ),
+)
+WATCHDOG_MARGIN_MARKERS = ("managedHTTPInternalBudget", "internalTimeout")
+
+
+def watchdog_margin_projection(source):
+    """Invert the complete reviewed watchdog margin, or keep a source that has none of it."""
+    if not any(marker in source for marker in WATCHDOG_MARGIN_MARKERS):
+        return source
+    if any(source.count(new) != 1 for new, _ in WATCHDOG_MARGIN_INVERSE):
+        raise ValueError("Watchdog margin enrollment refused")
+    for new, old in WATCHDOG_MARGIN_INVERSE:
+        source = source.replace(new, old, 1)
+    if any(marker in source for marker in WATCHDOG_MARGIN_MARKERS):
+        raise ValueError("Watchdog margin projection refused")
+    return source
+
+
 def worker_source():
     """Read the worker with the newest reviewed layer peeled, as every historical pin expects."""
     return managed_lookup_stage_projection(
         route_kind_observation_projection(
-            structure_move_projection(WORKER.read_text(encoding="utf-8"))
+            structure_move_projection(
+                watchdog_margin_projection(WORKER.read_text(encoding="utf-8"))
+            )
         )
     )
 
@@ -2395,6 +2435,27 @@ NATIVE_FIXTURE_CLOCK_CONTROLS = load(
     NativeFixtureClockFrameContractControls,
     NativeFixtureClockContextContractControls,
 ) = NATIVE_FIXTURE_CLOCK_CONTROLS.enrolled_cases()
+
+
+class WatchdogMarginTests(unittest.TestCase):
+    """34c171aaf6: the internal deadlines end inside the watchdog's, enrolled exactly."""
+
+    def test_every_span_is_present_once_and_peels_to_the_reviewed_worker(self):
+        current = WORKER.read_text(encoding="utf-8")
+        for new, _ in WATCHDOG_MARGIN_INVERSE:
+            self.assertEqual(current.count(new), 1)
+        peeled = watchdog_margin_projection(current)
+        for marker in WATCHDOG_MARGIN_MARKERS:
+            self.assertNotIn(marker, peeled)
+        self.assertEqual(watchdog_margin_projection(peeled), peeled)
+
+    def test_a_partial_or_altered_margin_refuses(self):
+        current = WORKER.read_text(encoding="utf-8")
+        for new, old in WATCHDOG_MARGIN_INVERSE:
+            with self.subTest(span=new[:40]):
+                for replacement in (old, new + new):
+                    with self.assertRaises(ValueError):
+                        watchdog_margin_projection(current.replace(new, replacement, 1))
 
 
 class RouteKindObservationTests(unittest.TestCase):

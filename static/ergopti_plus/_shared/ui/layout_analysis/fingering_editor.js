@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/fingering_editor.js
+// packages/analysis/analyzer/src/web/fingering_editor.js
 
 /**
  * ==============================================================================

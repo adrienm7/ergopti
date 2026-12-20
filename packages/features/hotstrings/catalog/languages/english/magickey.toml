@@ -1,0 +1,58 @@
+# _shared/hotstrings/data/catalogue/english/magickey.toml
+# ====================
+# ====================
+# ======= Meta =======
+# ====================
+# ====================
+
+[_meta]
+color = "#e53935"
+# The symbol a preview row shows beside its trigger label, so a reader who
+# cannot tell the tints apart still tells the categories apart; the key names it
+# for a screen reader (_shared/hotstrings/engine/category_glyph.lua).
+glyph = "✦"
+glyph_name_key = "hs_config.cat_magickey"
+delay = 2.0
+show_tooltip = true
+description = { fr = "Touche ★ et expansion de texte", en = "★ key and text expansion", de = "★-Taste und Texterweiterung", es = "Tecla ★ y expansión de texto", zh = "★ 键与文本扩展", ar = "مفتاح ★ وتوسيع النص", cs = "Klávesa ★ a rozšíření textu", da = "★-tast og tekstudvidelse", he = "מקש ★ והרחבת טקסט", hi = "★ कुंजी और टेक्स्ट विस्तार", it = "Tasto ★ e espansione testo", ja = "★キーとテキスト展開", ko = "★ 키와 텍스트 확장", nl = "★-toets en tekstuitbreiding", no = "★-tast og tekstutvidelse", pl = "Klawisz ★ i rozszerzenie tekstu", pt = "Tecla ★ e expansão de texto", ru = "Клавиша ★ и расширение текста", sv = "★-tangent och textutvidgning", tr = "★ tuşu ve metin genişletme", uk = "Клавіша ★ та розширення тексту" }
+sections_order = ["abbreviations"]
+
+
+
+# =========================
+# ===== Meta.Sections =====
+# =========================
+
+[_meta.sections]
+abbreviations = { fr = "Abréviations anglaises", en = "English abbreviations", de = "Englische Abkürzungen", es = "Abreviaturas inglesas", zh = "英语缩写", ar = "الاختصارات الإنجليزية", cs = "Anglické zkratky", da = "Engelske forkortelser", he = "קיצורים באנגלית", hi = "अंग्रेज़ी संक्षिप्त रूप", it = "Abbreviazioni inglesi", ja = "英語の略語", ko = "영어 약어", nl = "Engelse afkortingen", no = "Engelske forkortelser", pl = "Skróty angielskie", pt = "Abreviações em inglês", ru = "Английские сокращения", sv = "Engelska förkortningar", tr = "İngilizce kısaltmalar", uk = "Англійські скорочення" }
+
+
+
+
+
+# =============================
+# =============================
+# ======= Abbreviations =======
+# =============================
+# =============================
+
+[[abbreviations]]
+"asap★" = { output = "as soon as possible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bc★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bec★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ddl★" = { output = "download", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"eng★" = { output = "english", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"gov★" = { output = "government", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"htu★" = { output = "how to use", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"idk★" = { output = "I don’t know", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"imo★" = { output = "in my opinion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"kbd★" = { output = "keyboard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"kb★" = { output = "keyboard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pics★" = { output = "pictures", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pic★" = { output = "picture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pls★" = { output = "please", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"smth★" = { output = "something", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sth★" = { output = "something", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tgh★" = { output = "together", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ty★" = { output = "thank you", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"w★" = { output = "with", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }

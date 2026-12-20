@@ -14,7 +14,8 @@
 ;    Downloads folder, copies its path, reveals it and tells the user; an empty
 ;    folder and a refused tar are told too, and no partial archive or staging
 ;    folder is left behind.
-; 3. The Debug menu draws the row right after « open today's errors file ».
+; 3. The Debug menu draws the row right after « Open logs folder », which closes
+;    the Logs section (maintainer order of 2026-12-19).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -323,13 +324,13 @@ _LEX_ExistingArchiveIsNotReplacedBody() {
 	}
 }
 
-_LEX_DebugRowFollowsTheErrorsFile() {
+_LEX_DebugRowFollowsTheLogsFolder() {
 	Built := _MI_BuildDebuggingMenu()
 	try {
-		Errors := _MLG_RowStarting(Built, "menu.debug.open_error_log")
+		Folder := _MLG_RowStarting(Built, "menu.debug.open_logs")
 		Export := _MLG_RowStarting(Built, "menu.debug.export_logs")
-		AssertTrue(Errors >= 0, "the errors row is drawn")
-		AssertEqual(Errors + 1, Export, "« Export the logs (zip) » follows « open today's errors file »")
+		AssertTrue(Folder >= 0, "the logs folder row is drawn")
+		AssertEqual(Folder + 1, Export, "« Export the logs (zip) » follows « Open logs folder »")
 	} finally _CTC_ReleaseMenu(Built)
 	Fallback := _DriverFuncBody("_MM_DebugFallback")
 	; The source scan reads each generated constant as the literal it stands for.
@@ -359,4 +360,4 @@ Test("log export: a refused tar leaves no archive and is told", _LEX_RefusedTarL
 Test("log export: lines queued while the log flushes do not refuse the export (log-export-flush-read)",
 	_LEX_LinesQueuedDuringTheFlush)
 Test("log export: an existing archive name is never replaced", _LEX_ExistingArchiveIsNotReplaced)
-Test("log export: the Debug row follows today's errors file", _LEX_DebugRowFollowsTheErrorsFile)
+Test("log export: the Debug row follows the logs folder row", _LEX_DebugRowFollowsTheLogsFolder)

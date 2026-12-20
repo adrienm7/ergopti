@@ -1,4 +1,4 @@
-// _shared/ui/layout_optimizer/optimizer_page.js
+// packages/analysis/optimizer/src/web/optimizer_page.js
 
 /**
  * ==============================================================================

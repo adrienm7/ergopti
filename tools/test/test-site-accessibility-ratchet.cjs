@@ -178,7 +178,7 @@ function checkHtmlcs() {
  */
 function checkStatementTarget() {
 	const statement = fs.readFileSync(
-		path.join(ROOT, 'src/site/routes/accessibilite/+page.svelte'),
+		path.join(ROOT, 'apps/site/src/web/routes/accessibilite/+page.svelte'),
 		'utf8'
 	);
 	assert.match(statement, /<strong>AAA<\/strong>/, 'The statement names AAA as the target');
@@ -192,9 +192,9 @@ function checkStatementTarget() {
 	if (small) assert.match(statement, /44 pixels/, 'The known gaps name the small targets');
 }
 
-/** Every page of src/site/routes is audited, except the former addresses that redirect. */
+/** Every page of apps/site/src/web/routes is audited, except the former addresses that redirect. */
 function checkRouteCoverage() {
-	const routesRoot = path.join(ROOT, 'src/site/routes');
+	const routesRoot = path.join(ROOT, 'apps/site/src/web/routes');
 	const pages = [];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -364,7 +364,7 @@ function checkPreferences() {
  * No button inside a link anywhere on the site: two focus stops for one
  * action and an invalid tree for assistive technology (axe does not flag a
  * button in a link). A download or a page reached from a button look is a
- * link styled as one (src/site/lib/css/buttons.css, .button-link).
+ * link styled as one (apps/site/src/web/lib/css/buttons.css, .button-link).
  */
 function checkNoButtonInLink() {
 	const offenders = [];
@@ -380,7 +380,7 @@ function checkNoButtonInLink() {
 			}
 		}
 	};
-	walk(path.join(ROOT, 'src'));
+	walk(repoPaths.abs('site'));
 	assert.deepEqual(offenders, [], 'A button nested in a link');
 	// The check itself finds the shape it forbids.
 	assert.match('<a href="x" download>\n\t<button>y</button></a>', /<a\b[^>]*>[\s\S]*?<button\b/);
@@ -392,7 +392,10 @@ function checkNoButtonInLink() {
  * starts it again, and the page translates its words.
  */
 function checkHeroPause() {
-	const hero = fs.readFileSync(path.join(ROOT, 'src/site/routes/ergoptia/Hero.svelte'), 'utf8');
+	const hero = fs.readFileSync(
+		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/Hero.svelte'),
+		'utf8'
+	);
 	assert.match(
 		hero,
 		/class="demo-pause"[^>]*onclick=\{togglePause\}/,
@@ -400,7 +403,7 @@ function checkHeroPause() {
 	);
 	assert.match(hero, /if \(!cycles \|\| paused\) \{/, 'A pause stops the cycle');
 	const english = fs.readFileSync(
-		path.join(ROOT, 'src/site/routes/ergoptia/locales/en.js'),
+		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/locales/en.js'),
 		'utf8'
 	);
 	for (const words of ['Mettre la démo en pause', 'Relancer la démo'])
@@ -567,7 +570,7 @@ function checkNoJustifiedText() {
 			}
 		}
 	};
-	walk(path.join(ROOT, 'src'));
+	walk(repoPaths.abs('site'));
 	assert.deepEqual(offenders, [], 'Justified text on the site');
 }
 
@@ -591,13 +594,16 @@ function checkHeaderOffset() {
 			}
 		}
 	};
-	walk(path.join(ROOT, 'src'));
+	walk(repoPaths.abs('site'));
 	assert.deepEqual(
 		users.sort(),
-		['src/site/lib/components/Header.svelte', ...HEADER_HEIGHT_PENDING].sort(),
+		['apps/site/src/web/lib/components/Header.svelte', ...HEADER_HEIGHT_PENDING].sort(),
 		'Offset by var(--header-offset), the header measured height, not its minimum'
 	);
-	const header = fs.readFileSync(path.join(ROOT, 'src/site/lib/components/Header.svelte'), 'utf8');
+	const header = fs.readFileSync(
+		path.join(ROOT, 'apps/site/src/web/lib/components/Header.svelte'),
+		'utf8'
+	);
 	assert.match(header, /new ResizeObserver/, 'The header measures itself');
 	assert.match(header, /setProperty\('--header-offset'/, 'The header publishes its height');
 }
@@ -607,7 +613,10 @@ function checkHeaderOffset() {
  * its 44 px, as theme.css does in the Studio frames it holds.
  */
 function checkTargetMinimum() {
-	const css = fs.readFileSync(path.join(ROOT, 'src/site/lib/css/accessibility.css'), 'utf8');
+	const css = fs.readFileSync(
+		path.join(ROOT, 'apps/site/src/web/lib/css/accessibility.css'),
+		'utf8'
+	);
 	assert.deepEqual(targetSize.stylesheetTargetProblems(css, '--site-target-min'), []);
 }
 
@@ -718,8 +727,8 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergoptia/faq': 'src/site/routes/ergoptia/Faq.svelte',
-		'/ergoptia/hotstrings': 'src/site/routes/ergoptia/TextReplacements.svelte'
+		'/ergoptia/faq': 'apps/site/src/web/routes/ergoptia/Faq.svelte',
+		'/ergoptia/hotstrings': 'apps/site/src/web/routes/ergoptia/TextReplacements.svelte'
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
@@ -873,7 +882,10 @@ checkLocales();
  * label the pixel check read its grey as the label's background (2.69:1).
  */
 function checkBannerLabelHoldsNoEmoji() {
-	const layout = fs.readFileSync(path.join(ROOT, 'src/site/routes/+layout.svelte'), 'utf8');
+	const layout = fs.readFileSync(
+		path.join(ROOT, 'apps/site/src/web/routes/+layout.svelte'),
+		'utf8'
+	);
 	const start = layout.indexOf('<aside class="banner"');
 	const banner = layout.slice(start, layout.indexOf('</aside>', start));
 	assert.ok(banner.includes('VERSION DE DEV'), 'the dev banner label is where this check reads it');

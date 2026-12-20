@@ -75,7 +75,8 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE = repoPaths.rel('hotstrings', 'data/catalogue/french/autocorrection.toml');
+const BUNDLED_SAMPLE =
+	'static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
 const APP_DIRS = 'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml';

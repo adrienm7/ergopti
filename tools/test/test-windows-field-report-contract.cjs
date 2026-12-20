@@ -33,7 +33,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
@@ -52,7 +51,8 @@ const FACTS = 'tools/dev/field-report-facts.py';
 // The field run protocol every driver shares, and the Windows steps.
 const FIELD_RUN_PROTOCOL = 'static/ergopti_plus/_shared/diagnostics/data/field_run_protocol.json';
 const FIELD_RUN_STEPS = 'static/ergopti_plus/windows/diagnostics/data/field_run_steps.json';
-const BUNDLED_SAMPLE = repoPaths.rel('hotstrings', 'data/catalogue/french/autocorrection.toml');
+const BUNDLED_SAMPLE =
+	'static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 const GUARD =
 	"if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Fail 'This collector runs on Windows only.' }\n";
 

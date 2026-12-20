@@ -24,8 +24,9 @@
 
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const SOURCE = shared('hotstrings', 'data', 'template_variables.json');
+const SOURCE = repoPaths.abs('hotstrings.catalog', 'common', 'template_variables.json');
 const OUTPUT = shared('ui', '_generated', 'hotstring_template_registry.js');
 
 const registry = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));

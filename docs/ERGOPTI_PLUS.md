@@ -162,8 +162,8 @@ ne jamais l'éditer à la main.
 | `_shared/menu/data/menu_manifest.json` (862 l)                                       | l'arbre de menu : ordre, types, filtres de plateforme                        | **oui** (`build:menu`)     | Windows + macOS. **Pas Linux**                      | `test-menu-manifest`, `test:manifest-equivalence` |
 | `_shared/shortcuts/data/actions/actions.toml` (765 l)                                | le catalogue d'actions : id, plateforme, ordre, paramètres                   | non                        | les trois drivers                                   | `test-gesture-slots-single-source`                |
 | `_shared/shortcuts/data/actions/modifier_chords.json`                                | **le seul fichier exprimant une équivalence de modificateur par OS**         | non                        | les trois + le générateur Karabiner                 | —                                                 |
-| `_shared/hotstrings/data/catalogue/*.toml` (2 994 entrées)                           | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
-| `_shared/hotstrings/data/catalogue/priority.json`                                    | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
+| `packages/features/hotstrings/catalog/common/catalogue/*.toml` (2 994 entrées)       | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
+| `packages/features/hotstrings/catalog/common/catalogue/priority.json`                | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
 | `_shared/tap_hold/data/defaults.toml` (430 l)                                        | défauts tap-hold ⚠ **deux espaces de noms non reliés dans un seul fichier** | non                        | Windows + Linux (`[tap_hold.*]`) ; macOS (`[hs_*]`) | corpus `tap_hold/`                                |
 | `_shared/core/timing/data/constants.toml` (523 l)                                    | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
 | `_shared/core/ui/data/tooltip/constants.toml` (360 l)                                | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
@@ -309,27 +309,27 @@ aujourd'hui.
 
 | #   | Implémentation                                                              | Utilisée par                                                                                |
 | --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1   | `_shared/hotstrings/engine/matcher/init.lua` (281 l)                        | **Linux uniquement** — malgré une docstring affirmant « partagée par tous les drivers Lua » |
+| 1   | `packages/features/hotstrings/src/common/matcher/init.lua` (281 l)          | **Linux uniquement** — malgré une docstring affirmant « partagée par tous les drivers Lua » |
 | 2   | `macos/tap_hold/engine/{registry*,expander}.lua` (2 302 l)                  | macOS                                                                                       |
 | 3   | `windows/hotstrings/engine/matcher/match.ahk` + `hotstring_engine_main.ahk` | Windows                                                                                     |
 | 4   | un matcher **écrit dans un fichier de test AHK**                            | personne (fixture)                                                                          |
 | 5   | un algorithme de référence JS dans un script de mutation                    | personne                                                                                    |
 
-**Données** : `_shared/hotstrings/data/catalogue/<catégorie>.toml`. La forme réelle d'une entrée :
+**Données** : `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`. La forme réelle d'une entrée :
 
 ```toml
 [[assign]]
 " #!" = { output = " := ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
 ```
 
-⚠ `_shared/hotstrings/data/catalogue/schema.md` décrit un **format qui n'existe pas** (`trigger` /
+⚠ `packages/features/hotstrings/catalog/common/catalogue/schema.md` décrit un **format qui n'existe pas** (`trigger` /
 `replacement` / `flags[]`). Ignorez-le ; les champs réels sont ceux ci-dessus plus
 `is_case_sensitive_strict` (utilisé par 1 302 entrées, documenté nulle part) et les blocs
 `[_meta]` / `[_meta.sections]` / `sections_order` / `section_priorities`.
 
 **Priorité** : `individual > section > file > défaut de source`, avec les rangs
 `common: 10`, `package: 30`, `personal: 50` dans `priority.json`
-(`_shared/hotstrings/engine/priority.lua`). Ordre de collision, identique sur les trois
+(`packages/features/hotstrings/src/common/priority.lua`). Ordre de collision, identique sur les trois
 OS (décision du mainteneur du 2026-12-04) : **priorité effective** (la plus haute gagne,
 même contre un déclencheur plus long) ▸ **longueur du déclencheur** ▸ ordre de groupe ▸
 ordre d'enregistrement. `is_word` est un filtre, jamais un départage. Entre les deux
@@ -339,7 +339,7 @@ plus haute, ou à priorité égale par un déclencheur strictement plus long
 end-char `final_result` de priorité strictement plus haute, quelle que soit sa longueur
 (`_HSE_FinalEndOutranks`, `final_end_outranks`). Une règle identité (`prochaine` >
 `prochaine`) est un **masque** : elle gagne sans édition et bloque toute règle plus basse,
-tapée ou en cascade. Vecteurs : `_shared/tests/corpus/hotstrings/collision_priority_vectors.json`.
+tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json`.
 
 **Le seul composant du moteur qui n'a jamais dérivé** est le catalogue de terminateurs :
 une source (`_shared/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
@@ -860,9 +860,9 @@ l'autorise. Si votre fonctionnalité existe sur Linux, ajoutez-la — c'est le d
 
 | Je veux changer…                                                | J'édite                                                                                        | Puis                                                                                                                                       |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Le texte ou les flags d'une hotstring                           | `_shared/hotstrings/data/catalogue/<catégorie>.toml`                                           | rien d'autre. Les trois drivers lisent ce fichier. Supprimer le cache `.tsv` si le côté Windows semble périmé (il s'auto-répare par mtime) |
+| Le texte ou les flags d'une hotstring                           | `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`                       | rien d'autre. Les trois drivers lisent ce fichier. Supprimer le cache `.tsv` si le côté Windows semble périmé (il s'auto-répare par mtime) |
 | Le délai / la couleur / l'infobulle par défaut d'une catégorie  | le bloc `[_meta]` / `[_meta.sections]` de ce TOML                                              | `npm run test:js`                                                                                                                          |
-| Le repli global de délai / couleur                              | `_shared/hotstrings/data/catalogue/defaults.toml`                                              | les deux drivers échouent bruyamment sur une clé manquante — lancer les deux suites                                                        |
+| Le repli global de délai / couleur                              | `packages/features/hotstrings/catalog/common/catalogue/defaults.toml`                          | les deux drivers échouent bruyamment sur une clé manquante — lancer les deux suites                                                        |
 | Un rang de priorité de collision                                | `priority.json` **et** les constantes `HSE_PRIORITY_*` (AHK) **et** `PRIORITY_*` (macOS)       | `npm run test:priority-parity` (scan de texte sur les trois)                                                                               |
 | Quels caractères terminent un mot                               | `_shared/core/text/data/domain/Terminators.spec.js`                                            | `npm run codegen:terminators`, puis les trois suites. **Ne jamais** éditer les deux fichiers générés                                       |
 | Le plafond de tampon                                            | 4 sites : le moteur partagé, deux fichiers AHK, et `macos/hotstrings/engine/expander/init.lua` | ⚠ la barrière de parité de plafond **ne vérifie pas le site macOS** (d'où la valeur 500 contre 256 ailleurs)                              |
@@ -884,12 +884,12 @@ chacun :
    aussi**. Sa docstring documente que deux implémentations indépendantes avaient auparavant
    divergé sur quatre points. **N'ajoutez jamais un second prédicat.** L'ordre de tri est
    dans `registry.lua`.
-3. **Linux** — `_shared/hotstrings/engine/matcher/init.lua` : `is_word_char`, `engine:on_char`,
+3. **Linux** — `packages/features/hotstrings/src/common/matcher/init.lua` : `is_word_char`, `engine:on_char`,
    le tri du bucket. ⚠ Ce fichier est `require`é **par Linux uniquement** : une modification
    ici n'atteint pas macOS, malgré ce que dit sa propre docstring.
 
 **Étendre le corpus est obligatoire** (règle du projet : tout bug corrigé part avec son test
-de régression). Ajoutez le vecteur dans `_shared/tests/corpus/hotstrings/vectors.json`
+de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/vectors.json`
 (`vectors` pour un comportement simple, `collision_vectors` pour un départage) et **fixez
 `is_word` explicitement** : les consommateurs ne s'accordent pas sur le défaut (le
 consommateur AHK suppose `true`, le Linux et le moteur partagé supposent `false`).
@@ -907,7 +907,7 @@ que le terminateur n'est jamais consommé.
 
 ### 10.6 Ajouter ou modifier une hotstring livrée
 
-Un seul fichier : `_shared/hotstrings/data/catalogue/<catégorie>.toml`. Les champs réels sont
+Un seul fichier : `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`. Les champs réels sont
 `output`, `is_word`, `is_case_sensitive`, `is_case_sensitive_strict`, `auto_expand`,
 `final_result`. Les trois drivers lisent le TOML directement.
 

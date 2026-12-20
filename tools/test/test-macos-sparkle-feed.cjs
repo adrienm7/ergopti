@@ -138,7 +138,7 @@ for (const [label, value] of [
 // prerelease-fast.yml runs too: its call carries the predecessor admission
 // and every step of it compares the string input release with 'true'.
 const releaseGate = "${{ inputs.release == 'true' }}";
-const buildCall = pipeline.step(macosJob, 'Build, sign and upload the macOS application');
+const buildCall = pipeline.step(macosJob, 'Build, sign and upload the application');
 if (pipeline.stepField(buildCall, 'if') !== MacStage.condition('package-macos')) {
 	errors.push('the macOS build action must run only after predecessor admission');
 }

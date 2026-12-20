@@ -642,7 +642,7 @@ assert.equal(
 	'managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}'
 );
 assert.ok(
-	names.indexOf('Build, sign and upload the macOS application') > download,
+	names.indexOf('Build, sign and upload the application') > download,
 	'the application is built from the qualified inputs only'
 );
 controls += 4;

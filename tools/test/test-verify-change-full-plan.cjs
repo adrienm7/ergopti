@@ -219,7 +219,7 @@ assert.deepEqual(
 );
 for (const file of [
 	'static/ergopti_plus/_shared/shortcuts/data/magic_editor.ahk',
-	repoPaths.rel('hotstrings', 'data/catalogue/scope_overrides.ahk'),
+	'static/ergopti_plus/_shared/hotstrings/data/catalogue/scope_overrides.ahk',
 	repoPaths.rel('ai', 'data/local_model_policy.ahk'),
 	'static/ergopti_plus/_shared/modules/future/owner.ahk'
 ]) {

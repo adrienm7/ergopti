@@ -40,13 +40,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOCALES_DIR = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
-const OUT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
+// Written into the metrics package; its mounts serve both files at their old paths.
+const OUT = require('../lib/repo-paths.cjs').abs(
 	'metrics',
-	'data',
+	'_generated',
 	'metrics_general_category_aliases.json'
 );
 
@@ -79,10 +76,10 @@ function collect() {
 	return out;
 }
 
-const SCRIPT_OUT = path.join(
-	ROOT,
-	repoPaths.rel('lab.ui'),
+const SCRIPT_OUT = require('../lib/repo-paths.cjs').abs(
+	'metrics',
 	'_generated',
+	'web',
 	'metrics_general_category_aliases.js'
 );
 

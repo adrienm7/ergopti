@@ -8,9 +8,9 @@
 import { loadFont as loadMono } from '@remotion/google-fonts/FiraCode';
 import { loadFont as loadSans } from '@remotion/google-fonts/NotoSans';
 
-import '../../../../src/site/lib/css/global.css';
-import '../../../../src/site/lib/css/ergopti_name.css';
-import '../../../../src/site/routes/ergoptia/ergoptia.css';
+import '../../../site/src/web/lib/css/global.css';
+import '../../../site/src/web/lib/css/ergopti_name.css';
+import '../../../site/src/web/routes/ergoptia/ergoptia.css';
 
 export const SANS = loadSans('normal', {
 	weights: ['400', '500', '600', '700', '800'],

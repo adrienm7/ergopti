@@ -26,14 +26,16 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { pathToFileURL } = require('url');
 const { parse: parseToml } = require('smol-toml');
+const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HELPER = path.join(ROOT, 'src/site/routes/ergoptia/action-platforms.js');
-const PAGE = path.join(ROOT, 'src/site/routes/ergoptia/KeyboardPower.svelte');
+const HELPER = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/action-platforms.js');
+const PAGE = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/KeyboardPower.svelte');
 const CATALOGUE = path.join(
 	ROOT,
 	'static/ergopti_plus/_shared/shortcuts/data/actions/actions.toml'
 );
+const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');
 const DRIVERS = ['ahk', 'hs', 'linux'];
 
 (async () => {
@@ -80,7 +82,7 @@ const DRIVERS = ['ahk', 'hs', 'linux'];
 	// Execute the actual server loader against the physical shared catalogue.
 	// Picker structure is not dispatchable and must not become a marketed action.
 	const loader = fs.readFileSync(
-		path.join(ROOT, 'src/site/routes/ergoptia/site-data.server.js'),
+		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/site-data.server.js'),
 		'utf8'
 	);
 	const first = loader.indexOf('function loadActionGroups() {');
@@ -92,7 +94,11 @@ const DRIVERS = ['ahk', 'hs', 'linux'];
 		resolve: path.resolve,
 		parseToml,
 		ACTIONS_ROOT: path.dirname(CATALOGUE),
-		LOCALES_ROOT: repoPaths.abs('i18n', 'data/locales')
+		// The loader reads its locales filled, as the drivers read them.
+		readLocale: (code) =>
+			products.fillCatalogue(
+				JSON.parse(fs.readFileSync(path.join(LOCALES_ROOT, `${code}.json`), 'utf8'))
+			)
 	});
 	const loaded = groups.flatMap((group) => group.sections.flatMap((section) => section.actions));
 	const dispatchable = doc.sg_order.items.filter(

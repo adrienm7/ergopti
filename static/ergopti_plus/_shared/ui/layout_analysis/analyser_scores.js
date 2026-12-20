@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/analyser_scores.js
+// packages/analysis/analyzer/src/common/analyser_scores.js
 
 /**
  * ==============================================================================
@@ -23,7 +23,7 @@
  *    character on the base and Shift layers and no dead keys, so a character
  *    the analyser cannot type is dropped or counted as unknown, as it would be.
  * 3. Constants come from LAYOUT_ANALYSIS_DATA.analysers
- *    (_shared/layouts/data/analysis/analyser_models.json); an unknown analyser
+ *    (@ergopti/analyzer catalog/common/analyser_models.json); an unknown analyser
  *    or keyboard throws.
  * 4. Fidelity is per corpus a scorer reads: a text's own counts (genkey's and
  *    Oxeylyzer's skipgrams) or the n-gram tables alone, where the trigrams'
