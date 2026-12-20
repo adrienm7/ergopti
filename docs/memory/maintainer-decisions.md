@@ -4525,3 +4525,14 @@ Dock frame and their taskbar or panel spans the screen with the tray and clock
 at its right end, so the pill sits in the work area's corner above it, never
 sized to the band. Action: never size or place the widget from the bottom band
 alone; give it the Dock's own frame or the corner.
+
+## The remote-contract mirrors are dropped before D8 (2026-12-20)
+
+Asked whether `static/` and `src/` may go before the D8 window (two stable releases or 60 days), the maintainer
+answered « Tout supprimer maintenant »: the layout registry mirrors at `src/shared/layouts/registry` and
+`static/layouts/registry` are removed, and `static/ergopti/linux` moves without a mirror. Installed v1.2.0 and
+v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linux `curl` command pasted before the move
+stops working. `manifest/paths.json` lists the removed paths as `dropped` in their contract, which
+`tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:
+keep a mirror for any later move of a contract folder unless the maintainer drops it again, and never list a path as
+`dropped` without that decision.

@@ -21,7 +21,9 @@
  *    fetch today, at today's path;
  * 6. every path a contract folder used to have (its `former` entries) is
  *    frozen: a release shipped clients that read it there, so a move that
- *    records the old path without freezing it breaks them.
+ *    records the old path without freezing it breaks them. The one exception
+ *    is a path the contract lists as `dropped`: the maintainer chose to stop
+ *    serving it (the registry mirrors, 2026-12-20).
  * ==============================================================================
  */
 
@@ -140,7 +142,8 @@ function unfrozenFormerPaths(manifest) {
 	const out = [];
 	for (const [id, contract] of Object.entries(manifest.remote_contracts || {}))
 		for (const old of [].concat((manifest.former || {})[id] || []))
-			if (!contract.frozen.includes(old)) out.push(`${id}: ${old}`);
+			if (!contract.frozen.includes(old) && !(contract.dropped || []).includes(old))
+				out.push(`${id}: ${old}`);
 	return out;
 }
 assert.deepEqual(
@@ -154,6 +157,14 @@ assert.deepEqual(
 		former: { reg: ['old/a', 'old/b'] }
 	}),
 	['reg: old/b']
+);
+// A dropped former path is the maintainer's choice, not a lost contract.
+assert.deepEqual(
+	unfrozenFormerPaths({
+		remote_contracts: { reg: { frozen: ['old/a'], dropped: ['old/b'], until: 'D8' } },
+		former: { reg: ['old/a', 'old/b'] }
+	}),
+	[]
 );
 
 console.log(

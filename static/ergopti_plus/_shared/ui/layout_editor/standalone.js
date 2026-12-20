@@ -39,10 +39,10 @@
 		setTimeout(() => URL.revokeObjectURL(url), 0);
 	}
 
-	// The registry folder the site serves at its manifest path (the public map):
+	// The registry folder the site serves at its public map URL (layouts/registry):
 	// from the site root, four folders up like the XKB data below, so the page
 	// stays inside its base path (/dev) instead of climbing past it.
-	const REGISTRY = new URL('../../../../src/shared/layouts/registry/', location.href);
+	const REGISTRY = new URL('../../../../layouts/registry/', location.href);
 
 	/** The registry layouts a layer can be filled from, as the drivers' composer host lists them. */
 	async function registrySources() {

@@ -44,7 +44,7 @@ from tools.lib.paths import repo  # noqa: E402
 
 BUNDLES_DIR = repo("layouts.macos_bundles")
 KEYCODES_PATH = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
-REGISTRY_INDEX_PATH = STATIC_DIR / "layouts" / "registry" / "index.json"
+REGISTRY_INDEX_PATH = repo("layouts.registry", "index.json")
 
 # Registry entry whose keysym choices every Ergopti file uses.
 ERGOPTI_REGISTRY_ID = "ergopti"

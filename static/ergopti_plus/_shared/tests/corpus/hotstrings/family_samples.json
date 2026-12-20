@@ -113,7 +113,7 @@
 		{
 			"id": "magic_key.repeat_corrections.ccê",
 			"family": "magic_key",
-			"file": "layouts/registry/ergopti/hotstrings/repeatcorrections.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/repeatcorrections.toml",
 			"section": "repeat_corrections",
 			"trigger": "ccê",
 			"buffer": "ccê",
@@ -127,7 +127,7 @@
 		{
 			"id": "distances_reduction.qu.qa",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/distancesreduction.toml",
 			"section": "qu",
 			"trigger": "qa",
 			"buffer": "qa",
@@ -141,7 +141,7 @@
 		{
 			"id": "distances_reduction.comma_j.,a",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/distancesreduction.toml",
 			"section": "comma_j",
 			"trigger": ",a",
 			"buffer": ",a",
@@ -155,7 +155,7 @@
 		{
 			"id": "distances_reduction.comma_far_letters.,c",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/distancesreduction.toml",
 			"section": "comma_far_letters",
 			"trigger": ",c",
 			"buffer": ",c",
@@ -169,7 +169,7 @@
 		{
 			"id": "sfbs_reduction.comma.,d",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "comma",
 			"trigger": ",d",
 			"buffer": ",d",
@@ -183,7 +183,7 @@
 		{
 			"id": "sfbs_reduction.e_circ.éê",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "e_circ",
 			"trigger": "éê",
 			"buffer": "éê",
@@ -197,7 +197,7 @@
 		{
 			"id": "sfbs_reduction.i_e_acute.àé",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "i_e_acute",
 			"trigger": "àé",
 			"buffer": "àé",
@@ -211,7 +211,7 @@
 		{
 			"id": "rolls.hc.hc",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml",
 			"section": "hc",
 			"trigger": "hc",
 			"buffer": "hc",
@@ -225,7 +225,7 @@
 		{
 			"id": "rolls.sx.sx",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml",
 			"section": "sx",
 			"trigger": "sx",
 			"buffer": "sx",
@@ -239,7 +239,7 @@
 		{
 			"id": "rolls.close_chevron_tag.<@",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml",
 			"section": "close_chevron_tag",
 			"trigger": "<@",
 			"buffer": "<@",
@@ -253,7 +253,7 @@
 		{
 			"id": "french_distancesreduction.suffixes_a.à'",
 			"family": "french_distancesreduction",
-			"file": "layouts/registry/ergopti/hotstrings/suffixes_a.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml",
 			"section": "suffixes_a",
 			"trigger": "à'",
 			"buffer": "à'",
@@ -267,7 +267,7 @@
 		{
 			"id": "french_distancesreduction.suffixes_a.àa",
 			"family": "french_distancesreduction",
-			"file": "layouts/registry/ergopti/hotstrings/suffixes_a.toml",
+			"file": "../packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml",
 			"section": "suffixes_a",
 			"trigger": "àa",
 			"buffer": "àa",
