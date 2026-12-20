@@ -732,6 +732,12 @@
 	font-weight: 700;
 }
 
+/* A Shift output stacked over its base, as the first site printed its
+   punctuation: a medium weight at 0.7 of a character. */
+.keyviz-root[data-look='classic'] .keyviz-stacked {
+	font-weight: 500;
+}
+
 /* The other layers of a key: small and quiet in its corners, quiet by their
    size and light weight, never by a fainter ink, which would fall under the
    4.5:1 a small text needs on the lighter (cyan, olive) keys. */

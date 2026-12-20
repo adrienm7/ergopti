@@ -108,6 +108,7 @@ test('classic function keys are black, its type light white Noto Sans', () => {
 	);
 	assert.equal(rule(`${LOOK} :is(.keyviz-size-word, .keyviz-kind-caption)`)['font-weight'], '400');
 	assert.equal(rule(`${LOOK} .keyviz-fn-shift`)['font-weight'], '700');
+	assert.equal(rule(`${LOOK} .keyviz-stacked`)['font-weight'], '500', 'a stacked pair is medium');
 	const corner = rule(`${LOOK} .keyviz-corner`);
 	assert.equal(corner['font-weight'], '300');
 	assert.ok(!('fill-opacity' in corner), 'corner legends keep full ink (4.5:1 on cyan keys)');

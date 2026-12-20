@@ -25,7 +25,7 @@ modules, and the Unicode character names to the page that mounts it.
   at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
 - **Two looks** (`LOOKS`): `contrast`, the default, holds every legend at 7:1 on light or dark keys; `classic` draws
   keys as Ergopti's first site did — translucent finger hues along a rainbow, a saturated edge under each key, light
-  white type, the key's first layer centred at 0.4 of a key with the other layers small in its corners, black
+  white type, the key's first layer centred at 0.4 of a key with a different Shift output stacked over it, black
   function keys, Win and Option spelled out. Its white type reads at 7:1 too: the faces of the lighter hues (cyan,
   olive, green, the default teal) are darkened as little as reaches it, in their hue, their edges kept.
 - **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr

@@ -20,12 +20,13 @@
  * 3. Styling is classes only (finger, hand, kind of legend, dead key), so the
  *    page's theme and keyviz.css decide colours and contrast.
  * 4. The classic look (LOOKS) draws keys as Ergopti's first site did: one
- *    large character centred on the key, the other layers small in its
- *    corners, the old type sizes and a deeper key edge.
+ *    large character centred on the key, a different Shift output stacked
+ *    over it, the old type sizes and a deeper key edge; layers other than
+ *    base and Shift go small in its corners.
  * ==============================================================================
  */
 
-import { NO_BREAK_MARK, escapeXml } from './text.js';
+import { NARROW_NO_BREAK_MARK, NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
 import { LOOKS, checkLook } from './legends.js';
@@ -50,8 +51,8 @@ export const TYPE_SCALE = Object.freeze({
 /**
  * The classic look's type scale, in key units: Ergopti's first site set a
  * key's character at 0.4 of a key, its words (Ctrl, Win, Alt) at 0.3 and the
- * space bar's caption and AltGr at 0.28; the other layers sit small in the
- * corners.
+ * space bar's caption and AltGr at 0.28, a stacked pair at 0.28; layers
+ * other than base and Shift sit small in the corners.
  */
 export const CLASSIC_TYPE_SCALE = Object.freeze({
 	single: 0.4,
@@ -60,6 +61,7 @@ export const CLASSIC_TYPE_SCALE = Object.freeze({
 	word: 0.3,
 	caption: 0.28,
 	corner: 0.19,
+	stacked: 0.28,
 	tapHold: 0.2,
 	minimum: 0.15,
 	// Functional legends the first site set apart: Backspace and Delete at
@@ -99,6 +101,9 @@ const SLOT_POSITIONS = Object.freeze({
 });
 // A legend that fills its column (two slots typing the same) sits midway.
 const SPAN_POSITIONS = Object.freeze({ left: { x: 0.28, y: 0.5 }, right: { x: 0.72, y: 0.5 } });
+// The classic look's stacked pair, as fractions of the key's height: the
+// first site's line boxes of 0.7 of a character, centred 0.329 and 0.639 down.
+const STACK_POSITIONS = Object.freeze({ top: { x: 0.5, y: 0.329 }, bottom: { x: 0.5, y: 0.639 } });
 // The classic look's corners: where the layers other than the centred one
 // sit, as fractions of the key's first unit.
 const CORNER_POSITIONS = Object.freeze({
@@ -132,6 +137,7 @@ export function textEms(text) {
 function scaleStep(entry, scale) {
 	if (entry.slot === 'tap' || entry.slot === 'hold') return 'tapHold';
 	if (entry.corner) return 'corner';
+	if (entry.stack) return 'stacked';
 	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
 	if (entry.kind === 'caption') return Object.hasOwn(scale, 'caption') ? 'caption' : 'single';
 	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
@@ -169,8 +175,12 @@ function legendContent(text) {
 
 /**
  * The legends of a key as the look places them. The classic look centres the
- * character of the key's first layer, as a keycap prints it, and moves the
- * other layers to its corners, small; any other look keeps the slots.
+ * character of the key's first layer, as a keycap prints it; a Shift output
+ * that is not simply its capital stacks above it, as the first site printed
+ * its punctuation (« : » over « . »), the no-break space it may type unmarked;
+ * a Shift output that is the same character once that space is left out
+ * leaves the base alone. Other layers go to the corners, small. Any other
+ * look keeps the slots.
  */
 function arrange(legends, classic) {
 	if (!classic) return legends;
@@ -179,11 +189,24 @@ function arrange(legends, classic) {
 	);
 	if (!primary || legends.some((entry) => entry.slot === 'tap' || entry.slot === 'hold'))
 		return legends;
-	return legends.map((entry) =>
-		entry === primary
-			? { ...entry, slot: 'single', span: undefined }
-			: { ...entry, corner: entry.span === 'right' ? 'right' : entry.slot }
-	);
+	const shift = primary.span === 'left' ? null : legends.find((entry) => entry.slot === 'shift');
+	const shiftText = shift ? unmarked(shift.text) : null;
+	const stacked = shift !== null && shift !== undefined && shiftText !== primary.text;
+	return legends.flatMap((entry) => {
+		if (entry === primary)
+			return stacked
+				? [{ ...entry, slot: 'single', span: undefined, stack: 'bottom' }]
+				: [{ ...entry, slot: 'single', span: undefined }];
+		if (entry === shift)
+			return stacked ? [{ ...entry, slot: 'single', text: shiftText, stack: 'top' }] : [];
+		return [{ ...entry, corner: entry.span === 'right' ? 'right' : entry.slot }];
+	});
+}
+
+/** A legend's text without its no-break space marks, unless it is nothing else. */
+function unmarked(text) {
+	const kept = text.split(NARROW_NO_BREAK_MARK).join('').split(NO_BREAK_MARK).join('');
+	return kept === '' ? text : kept;
 }
 
 /** One key's group. */
@@ -286,11 +309,13 @@ function renderKey(key, drawing, origin, focusId) {
 	const scale = classic ? CLASSIC_TYPE_SCALE : TYPE_SCALE;
 	const texts = arrange(key.legends, classic).map((entry) => {
 		const whole = entry.slot === 'single';
-		const position = entry.corner
-			? CORNER_POSITIONS[entry.corner]
-			: entry.span
-				? SPAN_POSITIONS[entry.span]
-				: SLOT_POSITIONS[entry.slot];
+		const position = entry.stack
+			? STACK_POSITIONS[entry.stack]
+			: entry.corner
+				? CORNER_POSITIONS[entry.corner]
+				: entry.span
+					? SPAN_POSITIONS[entry.span]
+					: SLOT_POSITIONS[entry.slot];
 		const boxX = whole ? surfaceX : slotX;
 		const boxY = whole ? surfaceY : slotY;
 		const boxW = whole ? surfaceW : slotW;
@@ -302,7 +327,8 @@ function renderKey(key, drawing, origin, focusId) {
 		const fit = fitLegend(entry, room, unit, scale);
 		// The first site centred each legend's line box, which sits 0.04 of
 		// its size above the em box an SVG central baseline centres.
-		if (classic) ty -= CLASSIC_LINE_SHIFT * fit.size;
+		// A stacked pair's positions are the first site's glyph centres already.
+		if (classic && !entry.stack) ty -= CLASSIC_LINE_SHIFT * fit.size;
 		const legendClasses = [
 			'keyviz-legend',
 			`keyviz-slot-${entry.slot}`,
@@ -311,6 +337,7 @@ function renderKey(key, drawing, origin, focusId) {
 		];
 		if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
 		if (entry.corner) legendClasses.push('keyviz-corner');
+		if (entry.stack) legendClasses.push('keyviz-stacked', `keyviz-stack-${entry.stack}`);
 		if (entry.legend) legendClasses.push(`keyviz-fn-${entry.legend}`);
 		const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : '';
 		const length = fit.length

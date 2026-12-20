@@ -21,6 +21,7 @@ import {
 	parseKeylayout,
 	renderSvg
 } from '../../../src/common/index.js';
+import { NARROW_NO_BREAK_MARK, NO_BREAK_MARK } from '../../../src/common/text.js';
 
 const AZERTY = parseKeylayout(
 	fs.readFileSync(new URL('./fixtures/azerty_mini.keylayout', import.meta.url), 'utf8'),
@@ -76,32 +77,93 @@ test('function keys carry keyviz-function, character keys do not', () => {
 	assert.ok(!classes('KeyQ').includes('keyviz-function'));
 });
 
-test('the classic look centres the first layer at 0.4 of a key and puts the others in corners', () => {
+test('the classic look centres the first layer at 0.4 of a key and stacks a different Shift above it', () => {
 	const view = buildViewModel(AZERTY, ISO, { slots: ['base', 'shift'], keycap: true });
 	const svg = renderSvg(view, { look: 'classic' });
 	assert.match(svg, /class="keyviz [^"]*keyviz-look-classic/);
 	const unit = DRAWING.unit;
+	const height = (1 - DRAWING.gap) * unit;
 	// KeyQ types â and Â: the keycap merges them into the capital, centred.
 	const [single] = legendsOf(keyMarkup(svg, 'KeyQ'));
 	assert.ok(single.classes.includes('keyviz-slot-single'));
 	assert.equal(single.size, Number((CLASSIC_TYPE_SCALE.single * unit).toFixed(3)));
 	assert.equal(CLASSIC_TYPE_SCALE.single, 0.4);
-	// A key with two different characters: base centred, Shift in the top-left corner.
+	// A key with two different characters: Shift stacked over the base, both at
+	// 0.28 of a key, centred across, 0.329 and 0.639 down the key (the first
+	// site's punctuation), and no corner legend anywhere.
 	const twoLayers = view.keys.find(
 		(key) => key.legends.length === 2 && key.legends.every((entry) => entry.kind === 'text')
 	);
 	assert.ok(twoLayers, 'the fixture has a key with two characters');
-	const legends = legendsOf(keyMarkup(svg, twoLayers.id));
-	const base = legends.find((entry) => entry.classes.includes('keyviz-slot-single'));
-	const corner = legends.find((entry) => entry.classes.includes('keyviz-corner'));
-	assert.ok(base && corner, 'one centred legend and one in a corner');
-	assert.ok(corner.classes.includes('keyviz-slot-shift'));
-	assert.ok(corner.size <= CLASSIC_TYPE_SCALE.corner * unit);
-	assert.ok(corner.size < base.size, 'the corner legend is the smaller');
-	// The contrast look keeps the slots: no corner, the slot size.
+	const markup = keyMarkup(svg, twoLayers.id);
+	const anchors = [
+		...markup.matchAll(/<text class="([^"]+)" x="([^"]+)" y="([^"]+)" font-size="([^"]+)"/g)
+	].map(([, classes, x, y, size]) => ({
+		classes: classes.split(' '),
+		x: Number(x),
+		y: Number(y),
+		size: Number(size)
+	}));
+	const top = anchors.find((entry) => entry.classes.includes('keyviz-stack-top'));
+	const bottom = anchors.find((entry) => entry.classes.includes('keyviz-stack-bottom'));
+	assert.ok(top && bottom, 'a stacked pair');
+	const text = (slot) => twoLayers.legends.find((entry) => entry.slot === slot).text;
+	const unescape = (value) =>
+		value
+			.replace(/&lt;/g, '<')
+			.replace(/&gt;/g, '>')
+			.replace(/&quot;/g, '"')
+			.replace(/&amp;/g, '&');
+	const drawn = legendsOf(markup).map((entry) => ({ ...entry, text: unescape(entry.text) }));
+	assert.equal(
+		drawn.find((entry) => entry.classes.includes('keyviz-stack-top')).text,
+		text('shift')
+	);
+	assert.equal(
+		drawn.find((entry) => entry.classes.includes('keyviz-stack-bottom')).text,
+		text('base')
+	);
+	assert.equal(CLASSIC_TYPE_SCALE.stacked, 0.28);
+	for (const entry of [top, bottom]) {
+		assert.ok(entry.size <= CLASSIC_TYPE_SCALE.stacked * unit);
+		assert.equal(entry.x, Number((((twoLayers.w - DRAWING.gap) * unit) / 2).toFixed(3)));
+	}
+	assert.equal(top.y, Number((0.329 * height).toFixed(3)));
+	assert.equal(bottom.y, Number((0.639 * height).toFixed(3)));
+	assert.doesNotMatch(svg, /keyviz-corner/, 'no Shift corner legend');
+	// The contrast look keeps the slots: no stack, the slot size.
 	const contrast = legendsOf(keyMarkup(renderSvg(view), twoLayers.id));
-	assert.ok(contrast.every((entry) => !entry.classes.includes('keyviz-corner')));
+	assert.ok(contrast.every((entry) => !entry.classes.includes('keyviz-stacked')));
 	assert.ok(contrast.every((entry) => entry.size <= TYPE_SCALE.slot * unit));
+});
+
+test('the classic look leaves a no-break space unmarked in a stack, and a Shift equal once it is left out', () => {
+	const view = buildViewModel(AZERTY, ISO, { slots: ['base', 'shift'], keycap: true });
+	const key = (id, base, shift) => ({
+		...view.keys.find((candidate) => candidate.id === id),
+		legends: [
+			{ slot: 'base', layer: 'base', kind: 'text', text: base, value: base },
+			{ slot: 'shift', layer: 'shift', kind: 'text', text: shift, value: shift }
+		]
+	});
+	const custom = {
+		...view,
+		keys: [key('KeyG', '.', `${NARROW_NO_BREAK_MARK}:`), key('Minus', '%', `${NO_BREAK_MARK}%`)]
+	};
+	const svg = renderSvg(custom, { look: 'classic' });
+	assert.deepEqual(
+		legendsOf(keyMarkup(svg, 'KeyG')).map((entry) => entry.text),
+		[':', '.'].reverse(),
+		'« : » stacked over « . », its narrow no-break space unmarked'
+	);
+	assert.deepEqual(
+		legendsOf(keyMarkup(svg, 'Minus')).map((entry) => [
+			entry.text,
+			entry.classes.includes('keyviz-stacked')
+		]),
+		[['%', false]],
+		'a Shift that only adds a no-break space leaves the base alone'
+	);
 });
 
 test('the classic look sizes words and the space bar caption as its first site did', () => {
