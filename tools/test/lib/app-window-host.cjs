@@ -5,8 +5,8 @@
  * MODULE: App Window Host
  * DESCRIPTION:
  * What the browser tests of the app's own WebView windows put in place of a
- * native host: a loopback server serving static/ as the hosts' virtual hosts
- * do, and the fake host run in the page before its scripts (the locale seed,
+ * native host: a loopback server serving the folder that holds the app folder
+ * as the hosts' virtual hosts do, and the fake host run in the page before its scripts (the locale seed,
  * one driver family's bridge and a log of the messages the page posts).
  * The accessibility scan (app-windows-accessibility.playwright.cjs) and the
  * reading preferences check (app-windows-reading.playwright.cjs) share it.
@@ -18,6 +18,16 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+/** The app folder, the parent of its shared tree. */
+const APP_ROOT = path.dirname(repoPaths.abs('ergoptia.shared'));
+
+/** The folder served by default: the one holding the app folder, as on the hosts. */
+const APP_SERVE_ROOT = path.dirname(APP_ROOT);
+
+/** The app folder's name below the served folder, the first segment of its URLs. */
+const APP_FOLDER = path.basename(APP_ROOT);
 
 const TYPES = {
 	'.html': 'text/html',
@@ -32,9 +42,9 @@ const TYPES = {
 };
 
 /**
- * Serves a static/ folder read-only on loopback, as the hosts' virtual hosts
- * serve a window.
- * @param {string} root - Absolute path of the static/ folder.
+ * Serves a folder read-only on loopback, as the hosts' virtual hosts serve a
+ * window.
+ * @param {string} root - Absolute path of the folder (APP_SERVE_ROOT by default).
  * @param {number} port - 0 for any free port.
  */
 function serveStatic(root, port) {
@@ -121,4 +131,4 @@ function bindHostGlobals(globals, targets) {
 	return targets;
 }
 
-module.exports = { serveStatic, installFakeHost, bindHostGlobals };
+module.exports = { APP_SERVE_ROOT, APP_FOLDER, serveStatic, installFakeHost, bindHostGlobals };

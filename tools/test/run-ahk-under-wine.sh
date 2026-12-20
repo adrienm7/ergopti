@@ -41,7 +41,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
-TESTS_DIR="$PROJECT_ROOT/static/ergopti_plus/windows/tests"
+TESTS_DIR="$PROJECT_ROOT/apps/ergoptia/windows/tests"
 SELF="tools/test/run-ahk-under-wine.sh"
 
 die() {

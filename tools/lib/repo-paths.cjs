@@ -109,6 +109,25 @@ function expand(template) {
 	return template.replace(/\{([\w.]+)\}/g, (_, id) => rel(id));
 }
 
+/** Every former path of the manifest with the id it belongs to, longest first. */
+const FORMERS = Object.entries(manifest.former || {})
+	.flatMap(([id, olds]) => [].concat(olds).map((old) => ({ id, old })))
+	.sort((a, b) => b.old.length - a.old.length);
+
+/**
+ * Where a path recorded before a folder move sits now: a path below a former
+ * value of a root or anchor (manifest `former`, the longest match) is carried
+ * to that id's current value; any other path is returned as it is. History
+ * files keep the paths of their day (the structure plan's move map), and their
+ * readers locate the files through this, never through a spelled former root.
+ * @param {string} file Repository-relative POSIX path, as recorded.
+ * @returns {string} The path in the current tree.
+ */
+function currentPath(file) {
+	const hit = FORMERS.find(({ old }) => file === old || file.startsWith(`${old}/`));
+	return hit ? rel(hit.id) + file.slice(hit.old.length) : file;
+}
+
 module.exports = Object.freeze({
 	MANIFEST_REL,
 	REPO_ROOT,
@@ -117,6 +136,7 @@ module.exports = Object.freeze({
 	rel,
 	abs,
 	expand,
+	currentPath,
 	findRepoRoot,
 	resolveIds
 });

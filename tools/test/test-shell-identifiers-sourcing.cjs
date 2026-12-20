@@ -41,11 +41,13 @@ const { execFileSync, spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const payload = require('../build/macos-bundle-payload.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const IDENTIFIERS_REL = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
-const DRIVERS_ROOT_REL = 'apps/ergoptia';
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
+const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia');
 const BUILD_LINE =
-	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/static\/ergopti_plus\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
+	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
 const RELATIVE = String.raw`((?:\/\.\.)*(?:\/_shared)?\/core\/text\/data\/identifiers\.sh)`;
 const PROPAGATE = String.raw`( \|\| return [1-9][0-9]*)?`;
@@ -111,7 +113,7 @@ assert.equal(
 	'a tolerated failure is not a recognised form'
 );
 
-const scripts = execFileSync('git', ['ls-files', '-z', '--', 'tools', 'static'], {
+const scripts = execFileSync('git', ['ls-files', '-z', '--', 'tools', DRIVERS_ROOT_REL], {
 	cwd: ROOT,
 	encoding: 'utf8',
 	maxBuffer: 64 * 1024 * 1024
@@ -145,7 +147,7 @@ const linuxBundle = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-dri
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = /^static\/ergopti_plus\/(?:linux|_shared)\//;
+const LINUX_BUNDLED = /^apps\/ergoptia\/(?:linux|_shared)\//;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {

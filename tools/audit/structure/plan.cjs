@@ -54,9 +54,9 @@ const NEVER_REWRITTEN = [
 	/^tools\/audit\/structure\/(?!rules\.cjs$)/,
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
-	/^static\/ergopti_plus\/_shared\/ui\/vendor\/[^/]+\.js$/,
-	/^static\/ergopti_plus\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
-	/^static\/ergopti_plus\/macos\/vendor\/hs_asm\//
+	/^apps\/ergoptia\/_shared\/ui\/vendor\/[^/]+\.js$/,
+	/^apps\/ergoptia\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
+	/^apps\/ergoptia\/macos\/vendor\/hs_asm\//
 ];
 
 /** True for a file no structure step rewrites. */
@@ -488,7 +488,7 @@ function resolvePathToken(
 			abs: path.posix.normalize(`${PREFIX}_shared/${token.replace(/^\//, '')}`)
 		});
 	if (token.startsWith(PREFIX)) candidates.push({ form: 'repo', lead: '', abs: token });
-	// repository .. "/static/ergopti_plus/…": the leading slash joins the root.
+	// repository .. "/apps/ergoptia/…": the leading slash joins the root.
 	if (token.startsWith(`/${PREFIX}`))
 		candidates.push({ form: 'repo', lead: '', abs: token.slice(1) });
 	const tree = Census.TREES.find((t) => token.startsWith(`${t}/`));
@@ -571,7 +571,7 @@ function resolvePathToken(
 		if (abs.startsWith(`${PREFIX}windows/`))
 			candidates.push({ form: 'tests-relative', lead: '', keep: base, abs });
 	}
-	// require('../../static/ergopti_plus/_shared/x.json') from a tool.
+	// require('../../apps/ergoptia/_shared/x.json') from a tool.
 	if (!inTree && /^\.\.?\//.test(token))
 		candidates.push({
 			form: 'file',
@@ -2230,7 +2230,7 @@ function scanFile(file, text, ctx) {
 			add('lua-concat', m[0], m[0].replace(j.text, `${m[1]}${lead}${piece}${trail}${m[1]}`), hit);
 		}
 	}
-	// $shared = Join-Path $PSScriptRoot '..\..\static\ergopti_plus\_shared' and
+	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\_shared' and
 	// then Join-Path $shared 'modules\control\x.json': a PowerShell path joined
 	// onto a base the script anchors on itself follows its file, spelled from
 	// the same base.
@@ -2649,12 +2649,12 @@ function scanFile(file, text, ctx) {
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
 	}
-	// A path in a regular expression: /static\/ergopti_plus\/_shared\/x\.json/.
+	// A path in a regular expression: /apps\/ergoptia\/_shared\/x\.json/.
 	if (/\.(c?js|mjs)$/.test(file))
 		for (const found of text.matchAll(/(?<![\w-])[\w-]+(?:\\\/[\w-]+)+(?:\\\.[A-Za-z0-9]+)?/g)) {
-			// \$REPO_ROOT\/static\/ergopti_plus\/…: the path starts at the tree,
+			// \$REPO_ROOT\/apps\/ergoptia\/…: the path starts at the tree,
 			// after the variable that holds the checkout.
-			const anchor = found[0].indexOf('static\\/ergopti_plus\\/');
+			const anchor = found[0].indexOf('apps\\/ergoptia\\/');
 			const m = anchor > 0 ? [found[0].slice(anchor)] : found;
 			const plain = m[0].replace(/\\\//g, '/').replace(/\\\./g, '.');
 			const isFile = /\.[A-Za-z0-9]+$/.test(plain);
@@ -2685,7 +2685,7 @@ function scanFile(file, text, ctx) {
 	// A_ScriptDir . "\..\adapters\x.ahk" in a test run_all.ahk includes: the
 	// script is run_all.ahk, so the climb starts at windows/tests, not at the
 	// test's own folder (a standalone fixture's own folder is the file reading).
-	if (/^static\/ergopti_plus\/windows\/tests\/(?:unit|meta|support)\/.*\.ahk$/.test(file)) {
+	if (/^apps\/ergoptia\/windows\/tests\/(?:unit|meta|support)\/.*\.ahk$/.test(file)) {
 		const base = `${PREFIX}windows/tests`;
 		for (const m of text.matchAll(/A_ScriptDir\s*\.\s*(["'])(\\\.\.\\[^"'\n]*)\1/g)) {
 			const plain = m[2].replace(/\\/g, '/');
@@ -3501,7 +3501,7 @@ function jsConstants(text, file) {
 			return norm(path.posix.dirname(env.get(dirnameCall[1]) || '.'));
 		const tpl = expr.match(/^`\$\{([A-Za-z_$][\w$]*)\}\/([^`$]*)`$/);
 		if (tpl && env.has(tpl[1])) return norm(`${env.get(tpl[1]) || '.'}/${tpl[2]}`);
-		const lit = expr.match(/^(['"])((?:static\/ergopti_plus|tools|docs)(?:\/[^'"]*)?)\1$/);
+		const lit = expr.match(/^(['"])((?:apps\/ergoptia|tools|docs)(?:\/[^'"]*)?)\1$/);
 		if (lit) return norm(lit[2]);
 		return null;
 	};

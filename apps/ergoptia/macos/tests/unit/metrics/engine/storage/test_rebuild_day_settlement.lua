@@ -4,7 +4,7 @@
 --- refused recovery names its failing step.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/static/ergopti_plus/macos', root .. '/static/ergopti_plus/_shared'
+ local driver, shared = root .. '/apps/ergoptia/macos', root .. '/apps/ergoptia/_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)

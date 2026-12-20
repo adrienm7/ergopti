@@ -365,7 +365,7 @@ runs:
         name: assets-managed-ollama-catalogue
         if-no-files-found: error
         retention-days: 7
-        path: build/macos/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/managed_ollama_release.json
+        path: build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/_shared/ai/data/managed_ollama_release.json
 
     - name: Upload the independent CI archive source
       uses: actions/upload-artifact@v4

@@ -40,9 +40,9 @@ const isWarning = (line) => new RegExp(warningPattern[1]).test(line);
 const isError = (line) =>
 	new RegExp(errorPattern[1]).test(line) && !new RegExp(errorPattern[2]).test(line);
 const warning =
-	'D:\\a\\ergopti\\static\\ergopti_plus\\windows\\tests\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.';
+	'D:\\a\\ergopti\\apps\\ergoptia\\windows\\tests\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.';
 const loadError =
-	'D:\\a\\ergopti\\static\\ergopti_plus\\windows\\tests\\run_all.ahk (12) : ==> Missing ")"';
+	'D:\\a\\ergopti\\apps\\ergoptia\\windows\\tests\\run_all.ahk (12) : ==> Missing ")"';
 assert.ok(isWarning(warning), 'a real /ErrorStdOut warning line fails the gate');
 assert.ok(!isError(warning), 'a warning is not double-counted as an error');
 assert.ok(isError(loadError), 'a real /ErrorStdOut load error fails the gate');

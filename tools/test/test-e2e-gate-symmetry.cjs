@@ -145,9 +145,7 @@ for (const { driver, runner } of runners) {
 		const spec = GATE_COMMANDS[gate] || {};
 		if (spec.ahk) return spec.ahk.endsWith(runnerFile);
 		if (spec.npm)
-			return (PKG.scripts[spec.npm] || '').includes(
-				runner.replace(/^static\/ergopti_plus\/[^/]+\//, '')
-			);
+			return (PKG.scripts[spec.npm] || '').includes(runner.replace(/^apps\/ergoptia\/[^/]+\//, ''));
 		return false;
 	});
 	check(

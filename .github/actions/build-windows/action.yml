@@ -187,7 +187,7 @@ runs:
         $owner   = "${{ github.repository_owner }}"
         $repo    = "${{ github.event.repository.name }}"
         $releaseUrl = "https://github.com/$owner/$repo/releases/tag/$tag"
-        $bundlePath = "${{ github.workspace }}\static\ergopti_plus\windows\core\lifecycle\engine\bundle.ahk"
+        $bundlePath = "${{ github.workspace }}\apps\ergoptia\windows\core\lifecycle\engine\bundle.ahk"
         $text = Get-Content -Raw -Path $bundlePath
         $text = $text.Replace("__BUNDLE_VERSION__",     $version)
         $text = $text.Replace("__BUNDLE_RELEASE_URL__", $releaseUrl)
@@ -209,7 +209,7 @@ runs:
         if ($LASTEXITCODE -ne 0 -or $year -notmatch '^[0-9]{4}$') {
             throw "The build year could not be derived: '$year'."
         }
-        $bundlePath = "${{ github.workspace }}\static\ergopti_plus\windows\core\lifecycle\engine\bundle.ahk"
+        $bundlePath = "${{ github.workspace }}\apps\ergoptia\windows\core\lifecycle\engine\bundle.ahk"
         $text = Get-Content -Raw -Path $bundlePath
         if (-not $text.Contains("__BUNDLE_BUILD_YEAR__")) { throw "bundle.ahk has no BUNDLE_BUILD_YEAR placeholder." }
         $text = $text.Replace("__BUNDLE_BUILD_YEAR__", $year)
@@ -219,7 +219,7 @@ runs:
     - name: Download the authenticated compiler toolchain
       shell: pwsh
       run: |
-        $contractPath = "${{ github.workspace }}\static\ergopti_plus\_shared\updater\data\windows_release_toolchain.json"
+        $contractPath = "${{ github.workspace }}\apps\ergoptia\_shared\updater\data\windows_release_toolchain.json"
         $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
         $runtimeUrl = $contract.runtime.url
         $runtimeSha256 = $contract.runtime.sha256
@@ -256,8 +256,8 @@ runs:
       run: |
         $ahk2exe = "$env:TEMP\Ahk2Exe\Ahk2Exe.exe"
         $runtime = "$env:TEMP\AutoHotkey\AutoHotkey64.exe"
-        $in   = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.ahk"
-        $out  = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+        $in   = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.ahk"
+        $out  = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
         Import-Module "${{ github.workspace }}\tools\lib\RepoPaths.psm1"
         $icon = Get-RepoPath -Id site.favicon -Start "${{ github.workspace }}"
         $stdout = "$env:RUNNER_TEMP\ahk2exe_stdout.txt"
@@ -306,7 +306,7 @@ runs:
     - name: Verify the Ergoptia.exe version resource
       shell: pwsh
       run: |
-        $out = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+        $out = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
         $version = "${{ inputs.version || '0.0.0-dev' }}"
         $expected = node tools/ci/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
@@ -331,7 +331,7 @@ runs:
         # printed in the job summary: the hash is what a false-positive
         # submission and a VirusTotal lookup need.
         $record = Join-Path $env:RUNNER_TEMP "ergoptia-av-surface.json"
-        node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\static\ergopti_plus\windows" --record $record "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+        node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\windows" --record $record "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
         $gateExit = $LASTEXITCODE
         if (Test-Path -LiteralPath $record) {
             $counts = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
@@ -404,7 +404,7 @@ runs:
         WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ inputs.windows_signing_certificate_password }}
         WINDOWS_SIGNER_SUBJECT: ${{ inputs.windows_signer_subject }}
       run: |
-        $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+        $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
         function Test-Unset([string] $Name) {
             [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))
         }
@@ -455,7 +455,7 @@ runs:
                 Write-Warning "Publishing an unsigned Windows artifact for the dev prerelease channel."
                 exit 0
             }
-            $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+            $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
             $signature = Get-AuthenticodeSignature -LiteralPath $exe
             if ($signature.Status -ne 'NotSigned' -or $null -ne $signature.SignerCertificate) {
                 throw "The unsigned exception refuses an invalid or existing signature."
@@ -464,7 +464,7 @@ runs:
             $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
             $receipt = & node tools/ci/windows-stable-signing.cjs --receipt
             if ($LASTEXITCODE -ne 0) { throw "Stable Windows releases require every signing secret." }
-            [IO.File]::WriteAllText("${{ github.workspace }}\static\ergopti_plus\windows\windows-signing-qualification.json",
+            [IO.File]::WriteAllText("${{ github.workspace }}\apps\ergoptia\windows\windows-signing-qualification.json",
                 ($receipt -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
             Write-Warning "Publishing the explicitly authorized unsigned stable artifact with public signature disclosure; all tests remain mandatory."
             exit 0
@@ -473,7 +473,7 @@ runs:
             throw "Partial Windows signing configuration; missing: $($missing -join ', ')."
         }
 
-        $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
+        $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
         $pfx = "$env:RUNNER_TEMP\ergopti-windows-signing.pfx"
         $signTools = @(Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
             -Recurse -Filter "signtool.exe" -File |

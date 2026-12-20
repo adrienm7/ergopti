@@ -41,8 +41,19 @@ const path = require('path');
 const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'tests');
+const repoPaths = require('../lib/repo-paths.cjs');
+const TESTS_DIR = repoPaths.abs('ergoptia.windows', 'tests');
+// The app folder's repository path, in either separator: a test that rebuilds
+// the app tree under a fixture root spells it, and its first segment (apps)
+// must not read as the driver's apps/ feature folder.
+const APP_PREFIX_RE = new RegExp(
+	repoPaths
+		.rel('ergoptia')
+		.split('/')
+		.map((segment) => segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+		.join('[\\\\/]') + '[\\\\/]',
+	'gi'
+);
 
 // Location-pinned source-reading test files, once a frozen count. Drive toward
 // zero by migrating each to a _Driver* helper; NEVER add an entry to make a new
@@ -128,7 +139,7 @@ const TEST_FIXTURE_RE = /(?:^["']|[\\/])(?:fixtures|support)[\\/]/i;
  * @returns {string[]} The quoted source path literals the line resolves.
  */
 function sourcePathLiterals(line) {
-	return (line.match(SOURCE_PATH_RE_G) || []).filter(
+	return (line.replace(APP_PREFIX_RE, '').match(SOURCE_PATH_RE_G) || []).filter(
 		(literal) => !PACKAGE_MENU_RE.test(literal) && !TEST_FIXTURE_RE.test(literal)
 	);
 }

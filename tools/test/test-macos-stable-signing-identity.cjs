@@ -194,12 +194,12 @@ assemble_native_runtime() {
 assemble_app() {
 	assemble_native_runtime
 	mkdir -p "$APP_PATH/Contents/Frameworks/Hammerspoon.app" \\
-		"$APP_PATH/Contents/Resources/static/ergopti_plus/macos/socket"
-	: > "$APP_PATH/Contents/Resources/static/ergopti_plus/macos/socket/core.so"
+		"$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket"
+	: > "$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket/core.so"
 }
 bash() { :; }
 build_installed_source_module() {
-	local module="$APP_PATH/Contents/Resources/static/ergopti_plus/macos/$INSTALLED_SOURCE_MODULE"
+	local module="$APP_PATH/Contents/Resources/apps/ergoptia/macos/$INSTALLED_SOURCE_MODULE"
 	mkdir -p "$(dirname "$module")"
 	: > "$module"
 }

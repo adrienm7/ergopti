@@ -136,7 +136,7 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	const reachable = new Set([...includeClosure(runner)].map((file) => file.toLowerCase()));
 	const problems = [];
 	for (const f of files) {
-		const m = f.match(/^static\/ergopti_plus\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
+		const m = f.match(/^apps\/ergoptia\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
 		if (!fs.existsSync(absolute)) continue;
@@ -280,8 +280,7 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/static\/ergopti_plus\/windows\/tests\/.*\.ahk$/.test(f) &&
-			fs.existsSync(path.join(REPO_ROOT, f))
+			/apps\/ergoptia\/windows\/tests\/.*\.ahk$/.test(f) && fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];
 

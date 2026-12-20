@@ -46,7 +46,7 @@ M.CLOCK_ROLE = "--hs274-clock"
 --- The only external executable this port forwards to the shell runner.
 M.CODESIGN = "/usr/bin/codesign"
 --- The loadable module's name inside the bundle and its entry point.
-M.MODULE_RELATIVE = "/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so"
+M.MODULE_RELATIVE = "/Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so"
 M.MODULE_ENTRY = "luaopen_ergopti_installed_source_native"
 --- Seconds between two pumps of an open stream. The producer polls every 25 ms.
 M.SOURCE_PUMP_INTERVAL_SEC = 0.025

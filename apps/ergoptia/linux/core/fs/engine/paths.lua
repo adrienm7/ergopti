@@ -120,7 +120,7 @@ local function absolute(path)
 	return cwd .. "/" .. relative
 end
 
---- The driver root (…/static/ergopti_plus/linux), derived from this file.
+--- The driver root (…/apps/ergoptia/linux), derived from this file.
 --- @return string Absolute native path with no trailing slash.
 local function driver_root()
 	local src = debug.getinfo(1, "S").source

@@ -5,7 +5,7 @@
  * MODULE: No User Data Under The Driver Folder (hardening-b-installed-layout)
  * DESCRIPTION:
  * Installed, the macOS driver runs from inside the signed application bundle
- * (hs.configdir is Contents/Resources/static/ergopti_plus/macos) and the Linux
+ * (hs.configdir is Contents/Resources/apps/ergoptia/macos) and the Linux
  * driver from its install prefix. Both are the package: read-only, replaced by
  * every update. A path a production module builds from the driver folder must
  * therefore name something the package ships; the user's files belong in the
@@ -45,13 +45,16 @@ const {
 	isGeneratedLinuxAsset
 } = require('./generated-linux-native-artifacts.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
 const revArg = process.argv.indexOf('--rev');
 const REV = revArg > 0 ? process.argv[revArg + 1] : null;
-// The package root: the macOS bundle ships Contents/Resources/static, whose
-// ergopti_plus/<driver> folder is hs.configdir.
-const STATIC = 'static';
-const SP = 'apps/ergoptia';
+// The package root: the macOS bundle ships Contents/Resources/<parent of the
+// app folder>, whose <app>/<driver> folder is hs.configdir, as in the clone.
+const SP = repoPaths.rel('ergoptia');
+const STATIC = path.posix.dirname(SP);
+const APP = path.posix.basename(SP);
 
 // Sites that build a path from a driver anchor without reading or writing
 // user data there. Each entry must still match its exact line.
@@ -65,7 +68,7 @@ const ALLOWED = [
 	}
 ];
 
-/** Every tracked path under static/, as a set of files and folders. */
+/** Every tracked path under the package root, as a set of files and folders. */
 function trackedTree() {
 	const listing = REV
 		? execFileSync('git', ['ls-tree', '-r', '--name-only', REV, '--', STATIC], {
@@ -90,7 +93,7 @@ function trackedTree() {
 
 /**
  * Production Lua of one driver, tests, vendor code and launcher sources
- * excluded: [{ rel, content }] with rel relative to static/ergopti_plus.
+ * excluded: [{ rel, content }] with rel relative to apps/ergoptia.
  */
 function driverSources(driver) {
 	const keep = (rel) => rel.endsWith('.lua') && !/\/(tests|vendor|launcher)\//.test(`/${rel}`);
@@ -166,15 +169,15 @@ function stripLuaComments(src) {
 const ANCHORS = [
 	{
 		re: /\(\s*hs\.configdir\s+or\s+"[^"]*"\s*\)|hs\.configdir/g,
-		root: (d) => `ergopti_plus/${d}`,
+		root: (d) => `${APP}/${d}`,
 		name: 'hs.configdir'
 	},
 	{
 		re: /Paths\.driver_root\(\)|require\("core\.fs\.engine\.paths"\)\.driver_root\(\)/g,
-		root: (d) => `ergopti_plus/${d}`,
+		root: (d) => `${APP}/${d}`,
 		name: 'driver_root()'
 	},
-	{ re: /Paths\.shared_root\(\)/g, root: () => 'ergopti_plus/_shared', name: 'shared_root()' }
+	{ re: /Paths\.shared_root\(\)/g, root: () => `${APP}/_shared`, name: 'shared_root()' }
 ];
 
 /**
@@ -234,7 +237,7 @@ function anchoredPaths(code, driver) {
 		found.push({
 			line: lineOf(m.index),
 			text: lineText(m.index),
-			target: resolve('ergopti_plus/_shared', m[2]),
+			target: resolve(`${APP}/_shared`, m[2]),
 			anchor: 'Paths.shared()'
 		});
 	}
@@ -276,16 +279,16 @@ const allowedSeen = new Set();
 		'local ok = Paths.shared("hotstrings/data/catalogue/_index.toml")'
 	].join('\n');
 	const shipped = new Set([
-		'ergopti_plus/macos/data',
-		'ergopti_plus/macos/diagnostics/data',
+		`${APP}/macos/data`,
+		`${APP}/macos/diagnostics/data`,
 		'img/logo',
-		'ergopti_plus/_shared/hotstrings/data/catalogue/_index.toml'
+		`${APP}/_shared/hotstrings/data/catalogue/_index.toml`
 	]);
 	const bad = anchoredPaths(stripLuaComments(fixture), 'macos').filter(
 		(p) => p.target === null || !shipped.has(p.target)
 	);
 	const got = bad.map((p) => p.target).join(', ');
-	const want = 'ergopti_plus/macos/data/app_categories.json';
+	const want = `${APP}/macos/data/app_categories.json`;
 	if (got !== want) {
 		errors.push(`self-check: the scanner flagged [${got}], expected [${want}]`);
 	}

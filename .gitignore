@@ -252,7 +252,7 @@ version.json
 .locale_work/
 .scratch/
 # Built by tools/dev/run-linux-dev.sh; the packages build their own copy.
-/static/ergopti_plus/linux/bin/libergopti_archive_publication.so
+/apps/ergoptia/linux/bin/libergopti_archive_publication.so
 
 # The site's public tree (manifest/paths.json public_tree), assembled at build.
 /.site-static/

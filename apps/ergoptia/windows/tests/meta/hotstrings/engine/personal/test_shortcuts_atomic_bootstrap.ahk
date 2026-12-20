@@ -187,7 +187,7 @@ Test("personal shortcuts: compiled bootstrap keeps the current process before re
 _PSAB_NativeOwner(Symbol) {
 	global _StaticDir
 	Owners := []
-	Loop Files, _StaticDir . "\ergopti_plus\windows\*.ahk", "R" {
+	Loop Files, _AppDir . "\windows\*.ahk", "R" {
 		if !_DriverIsProductionSource(A_LoopFileFullPath)
 			continue
 		Source := FileRead(A_LoopFileFullPath, "UTF-8")

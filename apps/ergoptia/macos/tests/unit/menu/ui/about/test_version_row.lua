@@ -23,10 +23,10 @@ local Snapshot = require("diagnostics.engine.snapshot")
 local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/Users/dev/ergopti"
-local SOURCE_DIR = REPO .. "/static/ergopti_plus/macos/updater/engine"
-local SHARED = REPO .. "/static/ergopti_plus/_shared"
-local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared"
-local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos/updater/engine"
+local SOURCE_DIR = REPO .. "/apps/ergoptia/macos/updater/engine"
+local SHARED = REPO .. "/apps/ergoptia/_shared"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/_shared"
+local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/macos/updater/engine"
 
 -- The modules a case replaces or reloads; restored after each case.
 local FIXTURE_MODULES = {

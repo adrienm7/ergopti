@@ -144,7 +144,7 @@ _SRIL_DeferredHelperReturnsBeforeLogging() {
 ; assertion, even though the receipt boundary is protected from timer interrupts.
 _SRIL_NativeDeferredMutationProof() {
 	global _StaticDir
-	local windows_dir := _StaticDir . "\ergopti_plus\windows"
+	local windows_dir := _AppDir . "\windows"
 	local adapter_source := FileRead(windows_dir . "\core\process\adapters\shell_runner.ahk", "UTF-8")
 	local meta_source := FileRead(windows_dir . "\tests\meta\core\process\shell_runner\test_isolated_logger.ahk", "UTF-8")
 	local log_helper := _DriverExtractFunctionBody(&adapter_source, "_SR_LogError")

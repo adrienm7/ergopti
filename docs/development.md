@@ -29,7 +29,7 @@ Install [AutoHotkey v2](https://www.autohotkey.com/), then run the driver
 straight from the clone:
 
 ```powershell
-AutoHotkey64.exe static\ergopti_plus\windows\ErgoptiPlus.ahk
+AutoHotkey64.exe apps\ergoptia\windows\ErgoptiPlus.ahk
 ```
 
 Source files are UTF-8 **with BOM** + LF — run `npm run test:ahk-encoding` after

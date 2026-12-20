@@ -20,7 +20,7 @@ local function historical_child_scope(source)
 end
 local function composition_child()
 	local root = assert(arg[3])
-	local original = root .. "/static/ergopti_plus/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
+	local original = root .. "/apps/ergoptia/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
 	local file = assert(io.open(original, "r")); local source = file:read("*a"); file:close()
 	local media_suffix
 	source, media_suffix = historical_child_scope(source)
@@ -467,7 +467,7 @@ end)
 helpers.describe("historical bootstrap fixture source scope", function()
 	helpers.it("preserves the separate media child and rejects ambiguous scope boundaries", function()
 		local root = helpers.driver_root() .. "../../.."
-		local original = root .. "/static/ergopti_plus/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
+		local original = root .. "/apps/ergoptia/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
 		local file = assert(io.open(original, "rb")); local source = assert(file:read("*a")); assert(file:close())
 		local prefix, suffix = historical_child_scope(source)
 		helpers.assert_eq(prefix .. suffix, source)

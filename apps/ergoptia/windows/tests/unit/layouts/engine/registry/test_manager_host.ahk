@@ -23,7 +23,7 @@
 ; ==========================
 ; ==========================
 
-_LMH_Index() => JsonParse(FileRead(_StaticDir . "\layouts\registry\index.json", "UTF-8-RAW"))
+_LMH_Index() => JsonParse(FileRead(RepoPaths.Abs("layouts.registry") . "\index.json", "UTF-8-RAW"))
 
 _LMH_ReadyOncePerEpoch() {
 	global _LayMgrWeb_SessionEpoch, _LayMgrWeb_ReadyEpoch, _LayoutCatalogueLast

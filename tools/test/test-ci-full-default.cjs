@@ -416,7 +416,7 @@ for (const mode of ['delete-step', 'missing-run']) {
 }
 check('native custody scope preserves the complete original full block', () => {
 	const script = fs.readFileSync(
-		Raw.ROOT + '/static/ergopti_plus/linux/tests/hardware/run_daemon_live.sh',
+		Raw.ROOT + '/apps/ergoptia/linux/tests/hardware/run_daemon_live.sh',
 		'utf8'
 	);
 	const retained = Scoped.projectLinuxHarness(script);

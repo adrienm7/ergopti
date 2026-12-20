@@ -88,7 +88,7 @@ function stateCell(state) {
 	if (state.status === 'unavailable') return `— \`${state.reason_key}\``;
 	const mark = state.status === 'degraded' ? '◐' : '✓';
 	if (!state.owner) return `${mark} **no owner**`;
-	const file = state.owner.replace(/^static\/ergopti_plus\//, '');
+	const file = state.owner.replace(/^apps\/ergoptia\//, '');
 	const more = state.owner_files > 1 ? ` +${state.owner_files - 1}` : '';
 	const rule = state.owner_rule && state.owner_rule !== 'spelled' ? ' (declared)' : '';
 	return `${mark} [${file}](../${state.owner})${more}${rule}`;

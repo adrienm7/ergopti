@@ -1348,7 +1348,7 @@ function checkCompiledUpgradeGate(body) {
 	assert.match(run, /\.\/tools\/test\/run-compiled-save-upgrade\.ps1/);
 	assert.match(
 		run,
-		/-Executable "\$env:RUNNER_TEMP\/package\/ergopti_plus\/windows\/Ergoptia\.exe"/
+		/-Executable "\$env:RUNNER_TEMP\/package\/apps\/ergoptia\/windows\/Ergoptia\.exe"/
 	);
 	assert.match(run, /-StartupEvidence "\$env:RUNNER_TEMP\/evidence\.json"/);
 	assert.ok(body.indexOf('name: Smoke test compiled Ergoptia.exe') < body.indexOf(step));
@@ -1636,7 +1636,7 @@ for (const replacement of [
 		)
 	);
 assert.match(launch, /name: assets-windows/);
-assert.match(launch, /\$env:RUNNER_TEMP\\package\\ergopti_plus\\windows\\Ergoptia\.exe/);
+assert.match(launch, /\$env:RUNNER_TEMP\\package\\apps\\ergoptia\\windows\\Ergoptia\.exe/);
 assert.doesNotMatch(launch, /build_static_bundle|Ahk2Exe/);
 const profile = "${{ inputs.release && 'release' || 'ci' }}";
 assert.ok(
@@ -2669,7 +2669,7 @@ function checkColdJob(body) {
 	const role = macRoleBody(body, 'cold-bootstrap-native', 8);
 	assert.match(
 		role,
-		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version-file: static\/ergopti_plus\/_shared\/core\/network\/native\/go\/native_http\/go\.mod/
+		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version-file: apps\/ergoptia\/_shared\/core\/network\/native\/go\/native_http\/go\.mod/
 	);
 	const prerequisites = pipeline.step(role, 'Require actual arm64 cold runtime prerequisites');
 	assert.match(prerequisites, /test -x \/usr\/bin\/sandbox-exec/);

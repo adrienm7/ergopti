@@ -244,7 +244,7 @@ function rowPattern(label, value) {
 		versions: { commit: 'f58d15798 (build)' },
 		paths: {
 			config_dir: '/Volumes/Fixture/alice/Chosen/Ergopti',
-			app_dir: '/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos'
+			app_dir: '/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/macos'
 		}
 	});
 	report(
@@ -253,7 +253,7 @@ function rowPattern(label, value) {
 			html.includes('/Volumes/Fixture/alice/Chosen/Ergopti') &&
 			rowPattern(
 				t('healthcheck.field.app_dir'),
-				'/Applications/Ergoptia\\.app/Contents/Resources/static/ergopti_plus/macos'
+				'/Applications/Ergoptia\\.app/Contents/Resources/apps/ergoptia/macos'
 			).test(html),
 		'a commit, config or app folder row is missing'
 	);

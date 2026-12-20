@@ -27,7 +27,7 @@ const MACOS_ONLY_IDS = new Set(['sticky_shift']);
 
 /**
  * Reads one tracked source file as text.
- * @param {string} rel Path under static/ergopti_plus.
+ * @param {string} rel Path under apps/ergoptia.
  * @returns {string}
  */
 function read(rel) {

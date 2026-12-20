@@ -123,7 +123,7 @@ const READING_MODULE = 'windows/core/ui/engine/webview/reading_preferences.ahk';
 const WEBVIEW_UTILITIES = 'windows/core/ui/engine/webview/utils.ahk';
 
 /**
- * The files one Windows file includes, as paths under static/ergopti_plus.
+ * The files one Windows file includes, as paths under apps/ergoptia.
  * `%A_LineFile%\..` is the file's folder, and a relative path is read from it.
  */
 function includesOf(file, source) {

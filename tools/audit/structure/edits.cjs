@@ -390,15 +390,15 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The same vectors, continued.
 		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
-		from: '\t\thelpers.assert_eq(inside("@/repo/static/ergopti_plus/linux/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/adapters/file_system.lua", own_package, "linux"), false,',
-		to: '\t\thelpers.assert_eq(inside("@/repo/static/ergopti_plus/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/core/fs/adapters/file_system.lua", own_package, "linux"), false,'
+		from: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/linux/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/adapters/file_system.lua", own_package, "linux"), false,',
+		to: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/core/fs/adapters/file_system.lua", own_package, "linux"), false,'
 	},
 	{
 		// The same vectors, continued.
 		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
-		from: '\t\thelpers.assert_eq(inside("@/repo/static/ergopti_plus/macos/adapters/file_system.lua", own_checkout, "linux"), false)',
-		to: '\t\thelpers.assert_eq(inside("@/repo/static/ergopti_plus/macos/core/fs/adapters/file_system.lua", own_checkout, "linux"), false)'
+		from: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/macos/adapters/file_system.lua", own_checkout, "linux"), false)',
+		to: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/macos/core/fs/adapters/file_system.lua", own_checkout, "linux"), false)'
 	},
 	{
 		// The serve-command receiving test copies the shared Python the emitted
@@ -619,7 +619,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		file: 'tools/test/macos_native_http_receiving_facts_test.py',
 		moves: '_shared/modules/network/proxy_policy.json',
 		from: 'def worker_source():\n    """Read the worker with the newest reviewed layer peeled, as every historical pin expects."""\n    return managed_lookup_stage_projection(\n        route_kind_observation_projection(WORKER.read_text(encoding="utf-8"))\n    )\n',
-		to: '# The structure migration moved the bundled proxy policy into the network\n# feature; every historical pin names its first place.\nSTRUCTURE_MOVE_INVERSE = (\n    (\n        "Contents/Resources/static/ergopti_plus/_shared/core/network/data/proxy_policy.json",\n        "Contents/Resources/static/ergopti_plus/_shared/modules/network/proxy_policy.json",\n    ),\n)\n\n\ndef structure_move_projection(source):\n    """Spell each moved resource at its historical place, exactly once."""\n    for new, old in STRUCTURE_MOVE_INVERSE:\n        if source.count(new) != 1 or old in source:\n            raise ValueError("Structure move projection refused")\n        source = source.replace(new, old, 1)\n    return source\n\n\ndef worker_source():\n    """Read the worker with the newest reviewed layer peeled, as every historical pin expects."""\n    return managed_lookup_stage_projection(\n        route_kind_observation_projection(\n            structure_move_projection(WORKER.read_text(encoding="utf-8"))\n        )\n    )\n'
+		to: '# The structure migration moved the bundled proxy policy into the network\n# feature; every historical pin names its first place.\nSTRUCTURE_MOVE_INVERSE = (\n    (\n        "Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json",\n        "Contents/Resources/apps/ergoptia/_shared/modules/network/proxy_policy.json",\n    ),\n)\n\n\ndef structure_move_projection(source):\n    """Spell each moved resource at its historical place, exactly once."""\n    for new, old in STRUCTURE_MOVE_INVERSE:\n        if source.count(new) != 1 or old in source:\n            raise ValueError("Structure move projection refused")\n        source = source.replace(new, old, 1)\n    return source\n\n\ndef worker_source():\n    """Read the worker with the newest reviewed layer peeled, as every historical pin expects."""\n    return managed_lookup_stage_projection(\n        route_kind_observation_projection(\n            structure_move_projection(WORKER.read_text(encoding="utf-8"))\n        )\n    )\n'
 	},
 	{
 		// The installed network fixture stages two shared modules under _shared/lua;
@@ -830,7 +830,7 @@ const PUBLISHED_RECORDS = [
 	},
 	{
 		file: 'tools/test/run-compiled-save-upgrade.ps1',
-		region: /^.*\$bundleRoot 'static\/ergopti_plus\/[^'\n]*'.*$/gm,
+		region: /^.*\$bundleRoot 'apps\/ergoptia\/[^'\n]*'.*$/gm,
 		why: 'reads of the prior release bundle, at the paths it ships'
 	},
 	{

@@ -21,8 +21,8 @@ local Snapshot = require("diagnostics.engine.snapshot")
 
 local SHA = "f58d15798aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "f58d15798"
-local APP_SCRIPTS = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos"
-local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared"
+local APP_SCRIPTS = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/macos"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/_shared"
 local CHOSEN_DIR = "/Users/alice/Documents/ErgoptiConfig/"
 
 -- The modules these fixtures replace or reload; restored after each case.

@@ -69,7 +69,7 @@ class issuer_lineage final {
     const auto normal_main = bundle_executable(app, "fr.ergopti.ergoptia");
     const auto embedded = app + "/Contents/Frameworks/Hammerspoon.app";
     const auto embedded_main = bundle_executable(embedded, "fr.ergopti.ergoptia.hammerspoon");
-    const auto module = app + "/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so";
+    const auto module = app + "/Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so";
     if (!normal_main || *normal_main != *headless_path || !embedded_main || *embedded_main != *hs_path) return nullptr;
     // The unchanged original peer predicate owns the closed CLI route.
     // Join its actual native executable; do not invent a second bundle route.

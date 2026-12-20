@@ -1117,7 +1117,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
                 self.assertFalse(
                     (
                         root
-                        / "OwnedPayload.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/managed_ollama_release.json"
+                        / "OwnedPayload.app/Contents/Resources/apps/ergoptia/_shared/ai/data/managed_ollama_release.json"
                     ).exists()
                 )
 

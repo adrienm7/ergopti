@@ -80,6 +80,10 @@
 			"generated": ["version.json"]
 		},
 		{
+			"url": "ergopti_plus",
+			"from": "ergoptia"
+		},
+		{
 			"url": "",
 			"from": "site.assets"
 		},

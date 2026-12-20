@@ -44,8 +44,10 @@ const crypto = require('node:crypto');
 const products = require('../lib/products.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const repoPaths = require('../lib/repo-paths.cjs');
+const ROOT = repoPaths.REPO_ROOT;
+const APP_REL = repoPaths.rel('ergoptia');
+const SP = repoPaths.abs('ergoptia');
 const BASELINE_PATH = path.join(__dirname, 'native-menu-rows-baseline.json');
 const UPDATE = process.argv.includes('--update-baseline');
 
@@ -526,17 +528,19 @@ const STRUCTURE_MOVES = new Map(
 		.split('\n')
 		.slice(1)
 		.filter(Boolean)
-		.map((line) => line.split('\t').slice(0, 2))
-		.filter(([, target]) => target.startsWith('apps/ergoptia/'))
-		.map(([old, target]) => [
-			old.slice('apps/ergoptia/'.length),
-			target.slice('apps/ergoptia/'.length)
-		])
+		.map((line) =>
+			line
+				.split('\t')
+				.slice(0, 2)
+				.map((f) => repoPaths.currentPath(f))
+		)
+		.filter(([, target]) => target.startsWith(`${APP_REL}/`))
+		.map(([old, target]) => [old.slice(APP_REL.length + 1), target.slice(APP_REL.length + 1)])
 );
 
 /**
  * The current path of an oracle source: its spelling renames, then a landed structure move.
- * @param {string} rel Oracle path relative to static/ergopti_plus.
+ * @param {string} rel Oracle path relative to apps/ergoptia.
  * @returns {string}
  */
 function currentSourcePath(rel) {

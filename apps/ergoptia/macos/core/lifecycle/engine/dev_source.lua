@@ -32,7 +32,7 @@ local M = {}
 --- Environment variable naming the clone root, set only by a developer launcher.
 M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone or a bundle's Resources.
-M.DRIVER_SUBPATH = "/static/ergopti_plus/macos"
+M.DRIVER_SUBPATH = "/apps/ergoptia/macos"
 
 -- The embedded runtime lives at <app>/Contents/Frameworks/Hammerspoon.app.
 local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/Hammerspoon.app"

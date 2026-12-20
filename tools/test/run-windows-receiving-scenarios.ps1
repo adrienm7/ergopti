@@ -37,7 +37,7 @@ $ExpectedNames = @(
 )
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$runner = Join-Path $root 'static\ergopti_plus\windows\tests\run_all.ahk'
+$runner = Join-Path $root 'apps\ergoptia\windows\tests\run_all.ahk'
 if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw "Test runner not found at $runner." }
 if (-not $Ahk) { $Ahk = $env:ERGOPTI_AHK_EXE }
 if (-not $Ahk -and (Test-Path -LiteralPath 'C:\AutoHotkey')) {

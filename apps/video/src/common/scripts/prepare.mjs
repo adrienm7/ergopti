@@ -51,16 +51,16 @@ function repoFolder(id) {
 	};
 	return join(REPO_ROOT, expand(id));
 }
-const STATIC_ROOT = join(REPO_ROOT, 'static');
-const HOTSTRINGS_ROOT = join(STATIC_ROOT, 'ergopti_plus/_shared/hotstrings/data/catalogue');
-const ERGOPTI_EXTENSION_ROOT = join(STATIC_ROOT, 'layouts/registry/ergopti');
+const SHARED_ROOT = repoFolder('ergoptia.shared');
+const HOTSTRINGS_ROOT = repoFolder('ergoptia.hotstrings_catalogue');
+const ERGOPTI_EXTENSION_ROOT = join(repoFolder('layouts.registry'), 'ergopti');
 const DEMO_SCRIPT_PATH = join(VIDEO_ROOT, 'catalog/common/demo-script.json');
 const OUTPUT_PATH = join(VIDEO_ROOT, '_generated/driver-data.json');
 const PUBLIC_ROOT = join(VIDEO_ROOT, 'public');
 
 /** Published path under public/ → mirrored folder. */
 const PUBLIC_MIRRORS = {
-	'ergopti_plus/_shared': join(STATIC_ROOT, 'ergopti_plus/_shared'),
+	'ergopti_plus/_shared': SHARED_ROOT,
 	demo: repoFolder('site_demo'),
 	img: repoFolder('site_img'),
 	// Unedited recordings of the installed driver (src/windows/record-screen.ps1).
@@ -251,7 +251,6 @@ const allActions = site.actionGroups
 const actionsOn = (tag) => allActions.filter((a) => isActionOnPlatform(a.platform, tag)).length;
 
 // English labels, through the same locale keys the driver menus use.
-const SHARED_ROOT = join(STATIC_ROOT, 'ergopti_plus/_shared');
 const en = JSON.parse(readFileSync(join(SHARED_ROOT, 'core/i18n/data/locales/en.json'), 'utf-8'));
 /**
  * @param {string} key
@@ -518,7 +517,7 @@ const data = {
 	shortcuts,
 	// The native tooltip's spec (colours, radius, padding, LLM line colours),
 	// so the drawn tooltips match the driver's.
-	tooltip: readToml(join(STATIC_ROOT, 'ergopti_plus/_shared/core/ui/data/tooltip/constants.toml')),
+	tooltip: readToml(join(SHARED_ROOT, 'core/ui/data/tooltip/constants.toml')),
 	hotstrings
 };
 

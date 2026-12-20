@@ -804,7 +804,7 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
 
 
 SDK_SOURCE_PATH = "tools/build/core_sdk/sdk_source.py"
-SDK_SOURCE_SHA256 = "fce7db8c4c0ea2cb252e27d3e9f286d1da7da715d44e7703e7164b2fd68f10bc"
+SDK_SOURCE_SHA256 = "a625eb40b0447befbe00f3671974f3db6bdcaef98c12865402afbbfe10d00939"
 SDK_SOURCE_PREFIX = "tools/build/core_sdk/source/"
 
 

@@ -39,13 +39,12 @@ const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 const { operabilityProblems, hoverProblems } = require('./studio-operability.cjs');
 const appChecks = require('../lib/app-window-checks.cjs');
+const { APP_FOLDER, APP_SERVE_ROOT } = require('../lib/app-window-host.cjs');
 
-// --root=<folder> serves another copy of static/ (a revert proof on an older
+// --root=<folder> serves another copy of the app's parent folder (a revert proof on an older
 // commit's pages); --report prints every problem instead of stopping at the first page.
 const ROOT_ARG = process.argv.find((arg) => arg.startsWith('--root='));
-const STATIC_ROOT = ROOT_ARG
-	? path.resolve(ROOT_ARG.slice('--root='.length))
-	: path.resolve(__dirname, '..', '..', '..', 'static');
+const STATIC_ROOT = ROOT_ARG ? path.resolve(ROOT_ARG.slice('--root='.length)) : APP_SERVE_ROOT;
 const REPORT = process.argv.includes('--report');
 const reported = [];
 const TYPES = {
@@ -58,7 +57,7 @@ const TYPES = {
 	'.woff2': 'font/woff2',
 	'.toml': 'text/plain'
 };
-const UI = '/ergopti_plus/_shared/ui/';
+const UI = `/${APP_FOLDER}/_shared/ui/`;
 // The pages the site frames under /lab, /lab/comparer, /lab/optimiser
 // and /lab/essayer.
 const PAGES = Object.freeze([

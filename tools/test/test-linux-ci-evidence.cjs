@@ -100,7 +100,7 @@ const updaterLuaPath =
 		path.join(SHARED_DIR, '?', 'init.lua')
 	].join(';') + ';;';
 // The native Linux lane must never certify POSIX observations with Windows Lua.
-const targetCwd = 'C:\\owned checkout\\static\\ergopti_plus\\linux';
+const targetCwd = 'C:\\owned checkout\\apps\\ergoptia\\linux';
 const targetArgv = ['tests/run.lua', '--only', 'an exact case with spaces'];
 const goodTarget = { status: 0, stdout: 'LuaJIT 2.1.fixture\nLinux\n', stderr: '' };
 function observeRouting(platform, receipts) {
@@ -2101,14 +2101,19 @@ const xkbHelpers = fs.readFileSync(
 	path.join(ROOT, 'apps/ergoptia/linux/install/xkb_helpers.sh'),
 	'utf8'
 );
-const xkbCheckout = /^XKB_HELPERS_CHECKOUT_FOLDER="\.\.\/([^"]+)"$/m.exec(xkbHelpers);
-assert.ok(xkbCheckout, 'xkb_helpers.sh names no checkout folder');
+// xkb_helpers.sh reads that folder from the checkout's generated paths.env, so
+// the harness copies it too.
+assert.match(xkbHelpers, /"\$\{P_ERGOPTI_LINUX:\?\}"/, 'xkb_helpers.sh names no checkout folder');
+assert.ok(
+	firstInstallFixture.includes('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"'),
+	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
+);
 for (const folder of new Set(
 	[...xkbHelpers.matchAll(/\$\{checkout\}\/([a-z_]+)\//g)].map((m) => m[1])
 )) {
 	assert.ok(
-		firstInstallFixture.includes(`"\${SRC}/static/${xkbCheckout[1]}/${folder}"`),
-		`the first-install harness does not copy static/${xkbCheckout[1]}/${folder}, which install.sh requires`
+		firstInstallFixture.includes(`"\${SRC}/\${P_ERGOPTI_LINUX}/${folder}"`),
+		`the first-install harness does not copy the layout's Linux folder's ${folder}, which install.sh requires`
 	);
 }
 assert.strictEqual(
@@ -2224,7 +2229,7 @@ function assertUpdaterAuthentication(step) {
 	assert.strictEqual(pipeline.stepField(step, 'if'), UPDATER_IF);
 	assert.match(
 		step,
-		/^ {8}run: bash static\/ergopti_plus\/linux\/tests\/hardware\/updater\/run_updater_live\.sh$/m
+		/^ {8}run: bash apps\/ergoptia\/linux\/tests\/hardware\/updater\/run_updater_live\.sh$/m
 	);
 }
 assertUpdaterAuthentication(updaterStep);

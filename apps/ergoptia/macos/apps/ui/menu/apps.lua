@@ -115,7 +115,7 @@ local APP_DESCRIPTION_KEYS = {
 --- @param ctx table|nil Menu build context.
 --- @return string|nil The path, or nil if it cannot be determined.
 local function apps_dir(ctx)
-	-- Primary source: menu context base_dir points at .../static/ergopti_plus/macos/
+	-- Primary source: menu context base_dir points at .../apps/ergoptia/macos/
 	-- in both repo and deployed setups where the apps bundles are colocated.
 	local base = ctx and type(ctx.base_dir) == "string" and ctx.base_dir or nil
 	if base and base ~= "" then

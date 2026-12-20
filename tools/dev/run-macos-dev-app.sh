@@ -25,7 +25,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
+. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
 fail() { printf '[macos-dev-app] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -39,8 +39,8 @@ case "$#:${1:-}" in
 esac
 
 [ "$(uname -s)" = Darwin ] || fail "The developer app is built and run on macOS only."
-[ -f "$REPO_ROOT/static/ergopti_plus/macos/init.lua" ] \
-	|| fail "No driver at $REPO_ROOT/static/ergopti_plus/macos/init.lua."
+[ -f "$REPO_ROOT/apps/ergoptia/macos/init.lua" ] \
+	|| fail "No driver at $REPO_ROOT/apps/ergoptia/macos/init.lua."
 
 # Every process running a binary of an ErgoptiPlus bundle, installed or built
 # here: the launcher, its embedded Hammerspoon and the remap guardian, which
@@ -115,10 +115,10 @@ python3 "$REPO_ROOT/tools/dev/stage-macos-dev-ollama-catalogue.py" || catalogue_
 	|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (exit $catalogue_status, reason above); the owned Ollama install stays unavailable until this runs again."
 
 open "$APP_PATH"
-log "Opened $APP_PATH; its Lua runs from $REPO_ROOT/static/ergopti_plus/macos."
+log "Opened $APP_PATH; its Lua runs from $REPO_ROOT/apps/ergoptia/macos."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
-field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/static/ergopti_plus/_shared")" \
+field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/_shared")" \
 	|| fail "Cannot resolve the driver folders from app_dirs.toml."
 eval "$field_paths"
 log "Launcher trail: $LOG_DEFAULT_DIR/$LOG_LAUNCHER (look for 'developer source mode')."

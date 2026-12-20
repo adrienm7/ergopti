@@ -50,7 +50,7 @@ try {
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: output }
 			});
 			assert.notEqual(permitted.status, 0, 'the fake checkout has no source copier');
-			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/static/ergopti_plus/linux`));
+			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/apps/ergoptia/linux`));
 			assert.ok(fs.existsSync(output), 'the ordinary output below build remains allowed');
 			for (const filename of [
 				'build-linux-deb.sh',

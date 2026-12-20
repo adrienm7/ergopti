@@ -10,8 +10,8 @@
 
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver = root .. "/static/ergopti_plus/macos"
-	local shared = root .. "/static/ergopti_plus/_shared"
+	local driver = root .. "/apps/ergoptia/macos"
+	local shared = root .. "/apps/ergoptia/_shared"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 	local json = require("core.text.engine.json")

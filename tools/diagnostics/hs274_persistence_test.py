@@ -220,7 +220,7 @@ class PhysicalReleasePersistenceTests(unittest.TestCase):
             )
             fixture = root / "confinement.lua"
             source = [
-                'package.path = arg[1] .. "/static/ergopti_plus/_shared/?.lua;" .. package.path',
+                'package.path = arg[1] .. "/apps/ergoptia/_shared/?.lua;" .. package.path',
                 'local json, refusals = require("core.text.engine.json"), {}',
             ]
             for message in requests:

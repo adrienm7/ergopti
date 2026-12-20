@@ -21,7 +21,7 @@
 _NDT_FileFilterUiaOwner() {
 	global _StaticDir
 	UiaOwners := []
-	Loop Files, _StaticDir . "\ergopti_plus\windows\*.ahk" {
+	Loop Files, _AppDir . "\windows\*.ahk" {
 		UiaSource := FileRead(A_LoopFileFullPath, "UTF-8")
 		if !RegExMatch(UiaSource, "m)^#Include \*i ([^\r\n]+?UIA\.ahk)(?: |$)", &UiaInclude)
 			continue

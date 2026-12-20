@@ -397,7 +397,7 @@ try {
 	assert.equal(result.status, 1);
 	assert.match(
 		result.stdout,
-		/file=static\/ergopti_plus\/macos\/launcher\/Tests\/ErgoptiPlusTests\/WindowTitlePolicyTests\.swift,line=99/
+		/file=apps\/ergoptia\/macos\/launcher\/Tests\/ErgoptiPlusTests\/WindowTitlePolicyTests\.swift,line=99/
 	);
 	assert.match(result.stdout, /Échec %25 native/);
 	assert.equal(JSON.parse(fs.readFileSync(json, 'utf8')).complete, false);

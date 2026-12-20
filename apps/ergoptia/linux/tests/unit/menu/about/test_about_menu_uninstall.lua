@@ -136,7 +136,7 @@ helpers.describe("tray (linux): Uninstall closes the Version / Updates submenu",
 		local Uninstall = helpers.load_module("menu.ui.transactions.uninstall")
 		local calls = { commands = 0, failures = 0, quits = 0 }
 		local launched = Uninstall.run({
-			root = "/checkout/static/ergopti_plus/linux",
+			root = "/checkout/apps/ergoptia/linux",
 			version_source = "local",
 			title = "t", confirmation = "c", failure = "f",
 			run = function() calls.commands = calls.commands + 1; return true end,

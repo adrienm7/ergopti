@@ -9,7 +9,7 @@
  * - a path built from pieces, path.join(SP, '_shared', 'data', 'locales');
  * - Paths.shared("modules/hotstrings"), read as the driver's own
  *   modules/hotstrings folder because that one exists too;
- * - repository .. "/static/ergopti_plus/…", a repository path behind a slash;
+ * - repository .. "/apps/ergoptia/…", a repository path behind a slash;
  * - a redaction corpus's "<config>/hotstrings/x", read relative to the old
  *   shared Lua root although it is a user path;
  * - and a moved file finding itself: "../../vendor/x" from its own folder,
@@ -117,7 +117,7 @@ function run() {
 		);
 		// A folder whose files only move into its own subfolders keeps its name,
 		// escapes and all: S02 rewrote such a regex into invalid JavaScript.
-		const inward = 'const m = f.match(/^static\\/ergopti_plus\\/_shared\\/zz_inward\\/(.+)$/);';
+		const inward = 'const m = f.match(/^apps\\/ergoptia\\/_shared\\/zz_inward\\/(.+)$/);';
 		assert.equal(rewrite('tools/x.cjs', inward), inward);
 		// A driver folder that scatters with the driver root as its nearest
 		// home: a list element names each real home, never the whole driver;
@@ -140,9 +140,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/x.cjs',
-				'assert.match(s, /\\$REPO_ROOT\\/static\\/ergopti_plus\\/_shared\\/zz_probe_mod\\/hotstrings\\/a\\.json/);'
+				'assert.match(s, /\\$REPO_ROOT\\/apps\\/ergoptia\\/_shared\\/zz_probe_mod\\/hotstrings\\/a\\.json/);'
 			),
-			'assert.match(s, /\\$REPO_ROOT\\/static\\/ergopti_plus\\/_shared\\/zz_probe_hs\\/data\\/a\\.json/);'
+			'assert.match(s, /\\$REPO_ROOT\\/apps\\/ergoptia\\/_shared\\/zz_probe_hs\\/data\\/a\\.json/);'
 		);
 		assert.equal(
 			rewrite(
@@ -154,7 +154,7 @@ function run() {
 		// A Go module path names the module, wherever its folder moves: the
 		// relay binary built from it stays the committed one.
 		const goImport =
-			'import "github.com/adrienm7/ergopti/static/ergopti_plus/_shared/zz_probe_mod/hotstrings"';
+			'import "github.com/adrienm7/ergopti/apps/ergoptia/_shared/zz_probe_mod/hotstrings"';
 		assert.equal(rewrite(`${P}_shared/zz_probe_mod/x.go`, goImport), goImport);
 		// A Python path anchored on its own file: the climb follows the file's
 		// new place (S01 moved the proxy policy reader two folders deeper).
@@ -174,7 +174,7 @@ function run() {
 		);
 		// A regex of the Go module line is the module path, escapes and all.
 		const goRegex =
-			'assert.match(m, /^module github\\.com\\/adrienm7\\/ergopti\\/static\\/ergopti_plus\\/_shared\\/zz_probe_mod\\/hotstrings$/m);';
+			'assert.match(m, /^module github\\.com\\/adrienm7\\/ergopti\\/apps\\/ergoptia\\/_shared\\/zz_probe_mod\\/hotstrings$/m);';
 		assert.equal(rewrite('tools/x.cjs', goRegex), goRegex);
 		// Driver sections key paths of their driver, never the shared folder
 		// of the same name; a moved driver file follows on its own line.
@@ -254,9 +254,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/x.cjs',
-				'assert.match(text, /static\\/ergopti_plus\\/_shared\\/zz_probe_mod\\/hotstrings\\/a\\.toml/);'
+				'assert.match(text, /apps\\/ergoptia\\/_shared\\/zz_probe_mod\\/hotstrings\\/a\\.toml/);'
 			),
-			'assert.match(text, /static\\/ergopti_plus\\/_shared\\/zz_probe_hs\\/data\\/a\\.toml/);',
+			'assert.match(text, /apps\\/ergoptia\\/_shared\\/zz_probe_hs\\/data\\/a\\.toml/);',
 			'a path escaped in a regular expression'
 		);
 		assert.equal(
@@ -683,11 +683,8 @@ function run() {
 			'a fixture tree that spells a shared file names its folder as the shared one too'
 		);
 		assert.equal(
-			rewrite(
-				'tools/t.lua',
-				'loadfile(repo .. "/static/ergopti_plus/_shared/zz_probe_lua/codec/x.lua")'
-			),
-			'loadfile(repo .. "/static/ergopti_plus/_shared/zz_probe_text/codec/x.lua")'
+			rewrite('tools/t.lua', 'loadfile(repo .. "/apps/ergoptia/_shared/zz_probe_lua/codec/x.lua")'),
+			'loadfile(repo .. "/apps/ergoptia/_shared/zz_probe_text/codec/x.lua")'
 		);
 		assert.equal(
 			rewrite(`${P}_shared/tests/corpus/redaction.json`, '{"in": "<config>/zz_probe_hot"}'),
@@ -952,7 +949,7 @@ function run() {
 	if (fs.existsSync(path.join(repo, P, control)) && full.get(control) !== control) {
 		const ps1 = 'tools/control/z.ps1';
 		const script =
-			"$shared = Join-Path $PSScriptRoot '..\\..\\static\\ergopti_plus\\_shared'\n" +
+			"$shared = Join-Path $PSScriptRoot '..\\..\\apps\\ergoptia\\_shared'\n" +
 			"$spec = Join-Path $shared 'modules\\control\\driver_control.json'\n";
 		const out = Apply.rewriteText(script, Plan.scanFile(ps1, script, fullCtx), moved, ps1);
 		const rel = full.get(control).slice('_shared/'.length).replace(/\//g, '\\');

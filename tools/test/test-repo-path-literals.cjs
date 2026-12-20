@@ -8,7 +8,7 @@
  * plan section 1.5). This gate counts, per tracked file and kind, the literal
  * spellings of every root and anchor that remain elsewhere:
  *   slash      apps/ergoptia/windows, ./tools/test
- *   backslash  static\ergopti_plus\windows
+ *   backslash  apps\ergoptia\windows
  *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
@@ -181,7 +181,7 @@ function selfTest() {
 	// Planted in a file two folders below the tools root: one literal per kind.
 	const planted = [
 		"const a = 'apps/ergoptia/windows/x.ahk';",
-		'const b = "static\\\\ergopti_plus\\\\windows";',
+		'const b = "apps\\\\ergoptia\\\\windows";',
 		"const c = path.join(ROOT, 'apps', 'ergoptia');",
 		"const d = require('../../../static/x');",
 		"const e = path.join(__dirname, '..', '..', '..');",

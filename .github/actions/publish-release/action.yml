@@ -74,7 +74,7 @@ runs:
 
     # upload-artifact stores each file below the deepest directory common to
     # the paths its step lists, so Ergoptia.exe arrives as
-    # ergopti_plus/windows/Ergoptia.exe and Ergopti_xkb.zip as
+    # apps/ergoptia/windows/Ergoptia.exe and Ergopti_xkb.zip as
     # xkb/Ergopti_xkb.zip. A release names each asset by its file name alone,
     # so every file is brought to the top here, and two files with one name
     # stop the release: GitHub would keep only one of them.

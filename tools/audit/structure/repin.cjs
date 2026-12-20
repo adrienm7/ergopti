@@ -53,6 +53,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 // The plan's committed move map: old path, new path and step, by line.
 const MOVE_MAP = 'docs/design/structure-plan/move-map.tsv';
@@ -143,7 +144,7 @@ function deriveAll({
 					.split('\n')
 					.slice(1)
 					.filter(Boolean)
-					.map((line) => line.split('\t'))
+					.map((line) => line.split('\t').map((f) => repoPaths.currentPath(f)))
 			);
 		const moved = finals.get(f);
 		if (moved && fs.existsSync(at(moved))) return moved;

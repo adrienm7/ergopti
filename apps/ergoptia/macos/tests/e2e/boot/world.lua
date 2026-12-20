@@ -764,7 +764,7 @@ function M.launcher_environment(app_root, home)
 		ERGOPTI_LOG_PORT = "49321",
 		ERGOPTI_LOG_TOKEN = string.rep("e2e-token-", 5),
 		ERGOPTI_LAUNCHER_VERSION = "0.0.0-e2e",
-		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/static/ergopti_plus/macos",
+		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/apps/ergoptia/macos",
 		ERGOPTI_PATHS_FILE = home .. "/" .. AppDirs.config.macos_paths_file,
 		ERGOPTI_LAUNCHER_EXECUTABLE = bundle .. "/Contents/MacOS/" .. stem,
 		ERGOPTI_REMAP_GUARDIAN_STATUS = "ready",
@@ -1434,7 +1434,7 @@ function M.install(hs, options)
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,
-		options.app_root .. "/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared")
+		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/_shared")
 	hs.configdir = env.ERGOPTI_CONFIG_DIR
 	local real_exit = os.exit
 	os.exit = function(code)

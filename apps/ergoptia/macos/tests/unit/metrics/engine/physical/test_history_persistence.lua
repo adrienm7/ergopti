@@ -5,10 +5,10 @@ local function child()
 -- tools/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/static/ergopti_plus/macos"
-local shared = root .. "/static/ergopti_plus/_shared"
+local driver = source_root .. "/apps/ergoptia/macos"
+local shared = root .. "/apps/ergoptia/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/static/ergopti_plus/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/apps/ergoptia/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"
@@ -377,10 +377,10 @@ local function media_child()
 -- tools/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/static/ergopti_plus/macos"
-local shared = root .. "/static/ergopti_plus/_shared"
+local driver = source_root .. "/apps/ergoptia/macos"
+local shared = root .. "/apps/ergoptia/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/static/ergopti_plus/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/apps/ergoptia/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"

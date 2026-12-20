@@ -5116,10 +5116,10 @@ function stepProblems(files) {
 
 const WINDOWS_FILE_RECEIVER_LINES = [
 	'node "$root/tools/test/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/static/ergopti_plus/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err',
+	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err',
 	'if ($modelsExit -ne 0) { throw "File component source models refused (exit $modelsExit)." }',
 	'if ($nativeExit -ne 0 -or $stderr.Length -ne 0 -or',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/static/ergopti_plus/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr',
+	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr',
 	'if ($bootstrapExit -ne 0 -or $bootstrapStderr.Length -ne 0 -or'
 ];
 
@@ -7554,7 +7554,7 @@ const DISTRO_SUITE_SELECTION = [
 // call. Pin its shell ownership envelope per row; a comment, unreachable call
 // or extra helper cannot satisfy this contract.
 const distroDiagnosticCommand = (row) =>
-	'python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/tests/run.lua" "' +
+	'python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/linux/tests/run.lua" "' +
 	row.distro +
 	'" "$native_status" ' +
 	row.suite;
@@ -7645,14 +7645,13 @@ function distroUnitProblems(
 		'test "$(id -u ergopti-ci)" -ge 1000',
 		'unit_root="$(mktemp -d /tmp/ergopti-distro-source.XXXXXXXX)"',
 		'cp -a "$source_root/." "$unit_root/"',
-		'cd "$unit_root/static/ergopti_plus/linux"'
+		'cd "$unit_root/apps/ergoptia/linux"'
 	]) {
 		if (code.split('\n').filter((row) => row.trim() === line).length !== 1)
 			problems.push('the distro helper must give the ordinary user a private copy: ' + line);
 	}
 	if (
-		code.indexOf('cd "$unit_root/static/ergopti_plus/linux"') >
-			code.indexOf('unit_driver="$(pwd -P)"') ||
+		code.indexOf('cd "$unit_root/apps/ergoptia/linux"') > code.indexOf('unit_driver="$(pwd -P)"') ||
 		code.indexOf('test "$(id -u ergopti-ci)" -ge 1000') >
 			code.indexOf('chown -R ergopti-ci:ergopti-ci "$unit_root"')
 	) {
@@ -7816,8 +7815,8 @@ for (const [what, from, to] of [
 	['missing private source copy', 'cp -a "$source_root/." "$unit_root/"', 'true'],
 	[
 		'suite runs in the mounted checkout',
-		'cd "$unit_root/static/ergopti_plus/linux"',
-		'cd "$source_root/static/ergopti_plus/linux"'
+		'cd "$unit_root/apps/ergoptia/linux"',
+		'cd "$source_root/apps/ergoptia/linux"'
 	],
 	['missing ordinary user', 'useradd -m -d /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],
 	['missing musl ordinary user', 'adduser -D -h /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],

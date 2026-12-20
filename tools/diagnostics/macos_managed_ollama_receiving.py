@@ -732,7 +732,7 @@ class Receiver:
         }
 
     def payload(self, app):
-        payload = app / "Contents/Resources/static/ergopti_plus"
+        payload = app / "Contents/Resources/apps/ergoptia"
         relatives = [
             "_shared/core/network/data/http/redirect_policy.json",
             "_shared/core/network/data/proxy_policy.json",

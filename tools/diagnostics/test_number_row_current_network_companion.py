@@ -36,18 +36,18 @@ if args.receiving.is_symlink() or not args.receiving.is_dir():
     raise ValueError("explicit owned receiving directory required")
 images = {}
 for name, path, expected in (
-    ("subject", args.receiver, "7ff544e5b1237a9f174feb2246e748fac503014a92e1d3092496588e83351534"),
+    ("subject", args.receiver, "47f3f65f00d31683f64c33d23d72b5d4b7629af61b3b2104d69452639dc78962"),
     (
         "core",
         args.core_receiver,
-        "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f",
+        "fcbfae7563513d280c0ccfacd43b0fd2c2efd9996d487d4d86cdf72d38f5f476",
     ),
     (
         "positive",
         args.positive_receiver,
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     ),
-    ("recipe", args.recipe, "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2"),
+    ("recipe", args.recipe, "bab5898693bc066b35bc8283e743b55206b1a5b9d6c5f70068f3323f992c93bb"),
     (
         "base",
         args.base_approval,
@@ -351,7 +351,7 @@ class CurrentNetworkControls(unittest.TestCase):
             "--head",
             "a" * 40,
             "--companion-sha256",
-            "7ff544e5b1237a9f174feb2246e748fac503014a92e1d3092496588e83351534",
+            "47f3f65f00d31683f64c33d23d72b5d4b7629af61b3b2104d69452639dc78962",
             mode,
             "--recipe",
             str(args.recipe),

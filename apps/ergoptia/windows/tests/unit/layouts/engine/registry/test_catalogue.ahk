@@ -25,7 +25,7 @@
 ; ==========================
 ; ==========================
 
-_LCT_RegistryDir() => _StaticDir . "\layouts\registry\"
+_LCT_RegistryDir() => RepoPaths.Abs("layouts.registry") . "\"
 
 _LCT_Read(Path) => FileRead(Path, "UTF-8-RAW")
 

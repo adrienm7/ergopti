@@ -1,8 +1,8 @@
 --- tools/test/managed_ollama_cleanup_owner_test.lua
 --- Real manager/adapter receiving over controlled ports, never native authority.
 local root = assert(arg[1])
-package.path = root .. "/static/ergopti_plus/macos/?.lua;" .. root .. "/static/ergopti_plus/macos/?/init.lua;"
-	.. root .. "/static/ergopti_plus/_shared/?.lua;" .. root .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/macos/?.lua;" .. root .. "/apps/ergoptia/macos/?/init.lua;"
+	.. root .. "/apps/ergoptia/_shared/?.lua;" .. root .. "/apps/ergoptia/_shared/?/init.lua;" .. package.path
 local with_fixture = require("tests.support.ai.ollama_pull_fixture").with_fixture
 local Json = require("core.text.engine.json")
 local ORIGINAL = "12345678-abcd-4321-abcd-123456789abc"

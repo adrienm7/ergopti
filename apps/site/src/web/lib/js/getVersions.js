@@ -43,13 +43,13 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			});
 			break;
 		case 'autohotkey':
-			files = import.meta.glob('/static/ergopti_plus/windows/*.ahk', {
+			files = import.meta.glob('/apps/ergoptia/windows/*.ahk', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'autohotkey_exe':
-			files = import.meta.glob('/static/ergopti_plus/windows/compiled/*.exe', {
+			files = import.meta.glob('/apps/ergoptia/windows/compiled/*.exe', {
 				query: '?url',
 				import: 'default'
 			});
@@ -64,13 +64,13 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json');
 			break;
 		case 'kalamine_1dk':
-			files = import.meta.glob('/static/ergopti_plus/old/kalamine/1dk/*.toml');
+			files = import.meta.glob('/apps/ergoptia/old/kalamine/1dk/*.toml');
 			break;
 		case 'kalamine_analyse':
-			files = import.meta.glob('/static/ergopti_plus/old/kalamine/standard/*_analyse.toml');
+			files = import.meta.glob('/apps/ergoptia/old/kalamine/standard/*_analyse.toml');
 			break;
 		case 'kalamine_standard':
-			files = import.meta.glob('/static/ergopti_plus/old/kalamine/standard/*.toml', {
+			files = import.meta.glob('/apps/ergoptia/old/kalamine/standard/*.toml', {
 				query: '?url',
 				import: 'default'
 			});

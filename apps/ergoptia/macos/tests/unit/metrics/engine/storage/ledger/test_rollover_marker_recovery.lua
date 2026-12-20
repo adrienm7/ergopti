@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 if arg and arg[0] and arg[0]:match("test_rollover_marker_recovery%.lua$") then
-	local driver = assert(arg[3]) .. "/static/ergopti_plus/macos"
+	local driver = assert(arg[3]) .. "/apps/ergoptia/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
 	require("tests.support.keystats.rollover_marker_process")(); return
 end

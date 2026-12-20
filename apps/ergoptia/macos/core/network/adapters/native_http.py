@@ -132,7 +132,7 @@ def _developer_launcher(root):
     """
     names = _dev_source_names(root)
     clone = os.environ.get(names["environment"])
-    if not clone or str(root) != clone + "/static/ergopti_plus/macos":
+    if not clone or str(root) != clone + "/apps/ergoptia/macos":
         raise NativeHTTPError("unavailable")
     launcher = os.environ.get("ERGOPTI_LAUNCHER_EXECUTABLE") or ""
     suffix = "/Contents/MacOS/Ergoptia"
@@ -150,7 +150,7 @@ def _developer_launcher(root):
 
 def _resolve_worker():
     root = Path(__file__).absolute().parents[3]
-    suffix = "/Contents/Resources/static/ergopti_plus/macos"
+    suffix = "/Contents/Resources/apps/ergoptia/macos"
     if str(root).endswith(suffix):
         expected = str(root)[: -len(suffix)] + "/Contents/MacOS/Ergoptia"
     else:

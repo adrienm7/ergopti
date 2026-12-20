@@ -9499,8 +9499,9 @@ suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () =
 		const corpus = { id: 'fr', text: { path: 'texts/fr.txt', format: 'lines' } };
 		assert.equal(await api.builtinText(corpus), 'lu Texte brut');
 		assert.deepEqual(fetched, [
-			// SITE_ROOT climbs from this folder to the folder the site serves.
-			`https://example.test/${repoPaths.rel('site_static')}/texts/fr.txt`
+			// SITE_ROOT climbs from this folder to the one holding the app folder,
+			// the root the site serves the app under.
+			`https://example.test/${require('node:path').posix.dirname(require('node:path').posix.dirname(repoPaths.rel('ergoptia.shared')))}/texts/fr.txt`
 		]);
 		assert.deepEqual(same(calls), [
 			{

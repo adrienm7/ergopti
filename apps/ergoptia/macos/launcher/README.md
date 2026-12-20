@@ -35,7 +35,7 @@ with the stable certificate (`MACOS_SIGNING_CERTIFICATE_BASE64`).
 
 The build records the clone root in the launcher `Info.plist` under the key
 `dev_source.plist_key` of `_shared/core/text/data/identifiers.json`, before signing. The
-launcher then points `MJConfigFile` at `<clone>/static/ergopti_plus/macos/init.lua`,
+launcher then points `MJConfigFile` at `<clone>/apps/ergoptia/macos/init.lua`,
 logs `developer source mode; Lua runs from <clone>` in `launcher.log`, hands the
 root to the runtime as `dev_source.environment`, and starts no Sparkle. The Lua
 driver treats that runtime as a source run (`Updater.is_local_source()`), so its

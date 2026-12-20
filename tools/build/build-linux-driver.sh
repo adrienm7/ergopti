@@ -51,8 +51,8 @@ copy_tree() {
 	node "${SCRIPT_DIR}/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"
 }
 
-LINUX_SRC="${REPO_ROOT}/static/ergopti_plus/linux"
-SHARED_SRC="${REPO_ROOT}/static/ergopti_plus/_shared"
+LINUX_SRC="${REPO_ROOT}/apps/ergoptia/linux"
+SHARED_SRC="${REPO_ROOT}/apps/ergoptia/_shared"
 SHARED_RELATIVE="apps/ergoptia/_shared"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-${REPO_ROOT}/build/linux}"

@@ -46,7 +46,7 @@ check('reads the developer variable from the shared identifiers', () => {
 });
 
 check("starts the clone's Ergoptia.ahk with AutoHotkey v2 x64", () => {
-	assert.match(source, /'static\\ergopti_plus\\windows'/);
+	assert.match(source, /'apps\\ergoptia\\windows'/);
 	assert.match(source, /Join-Path \$DriverDir \$Identifiers\.app\.ahk/);
 	assert.match(source, /AutoHotkey\\v2\\AutoHotkey64\.exe/);
 	assert.match(source, /Start-Process -FilePath \$Interpreter/);

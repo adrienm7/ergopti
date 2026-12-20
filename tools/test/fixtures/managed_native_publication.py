@@ -52,9 +52,7 @@ VERSION = "0.40.6"
 CAPABILITY = "ERGOPTI_OLLAMA_NATIVE_HTTP_V1"
 REPOSITORY = "adrienm7/ergopti"
 CATALOGUE = "managed_ollama_release.json"
-BUNDLE_CATALOGUE = (
-    "Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/" + CATALOGUE
-)
+BUNDLE_CATALOGUE = "Ergoptia.app/Contents/Resources/apps/ergoptia/_shared/ai/data/" + CATALOGUE
 NATIVE_ASSETS = (
     ("arm64", "ollama-ergopti-native-http-darwin-arm64.tgz"),
     ("amd64", "ollama-ergopti-native-http-darwin-amd64.tgz"),

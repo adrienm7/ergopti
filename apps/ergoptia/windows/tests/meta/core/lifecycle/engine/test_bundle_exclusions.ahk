@@ -39,7 +39,7 @@ _MetaCheckBundleExclusions() {
 	; tests/ sits at  apps/ergoptia/windows/tests/
 	; manifest at     tools/build/windows_bundle_manifest.json
 	SplitPath(A_ScriptDir, , &TestsParent)      ; windows/
-	SplitPath(TestsParent, , &WindowsParent)    ; ergopti_plus/
+	SplitPath(TestsParent, , &WindowsParent)    ; ergoptia/
 	SplitPath(WindowsParent, , &EpParent)       ; static/
 	SplitPath(EpParent, , &RepoRoot)            ; repo root
 	ManifestPath := RepoRoot . "\tools\build\windows_bundle_manifest.json"

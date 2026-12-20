@@ -40,42 +40,42 @@ _RSH_Partition() {
 Test("runner module: the module groups partition the suite in order (runner-module)", _RSH_Partition)
 
 _RSH_GroupRules() {
-	AssertEqual("meta", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\meta\test_x.ahk"))
-	AssertEqual("llm-server-panel", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\servers\test_local_server_panel.ahk"))
-	AssertEqual("llm-server-panel", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\servers\test_local_server_panel_view_preparation.ahk"))
-	AssertEqual("llm-servers", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\servers\test_local_server_join.ahk"))
-	AssertEqual("llm-servers", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\servers\test_local_server_scope_cohort.ahk"))
-	AssertEqual("llm-servers", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\servers\test_ollama_runtime_owner.ahk"))
-	AssertEqual("llm-terminal", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\nav_event_owner\test_terminal_route_metadata.ahk"))
-	AssertEqual("llm", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\ai\prediction\test_live_mode.ahk"))
-	AssertEqual("config-transition", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\settings\engine\transition\test_windows_port.ahk"))
-	AssertEqual("config-scope-global", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\settings\engine\scope\test_global_config_scope.ahk"))
-	AssertEqual("config-scope-global", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\test_config_scope_manifest.ahk"))
-	AssertEqual("config-scope-features", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\settings\engine\scope\test_hotstrings_scope.ahk"))
-	AssertEqual("config-scope-features", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\settings\engine\scope\test_personal_file_captions.ahk"))
-	AssertEqual("config-updater", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\core\text\toml\test_writer_admission.ahk"))
-	AssertEqual("config-updater", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\test_updater.ahk"))
-	AssertEqual("config-updater", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\updater\engine\test_curl_capture.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\hotstrings\engine\personal\test_user_hotstrings.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\hotstrings\engine\test_dynamic_hotstrings_module.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\hotstrings\test_user_hotstrings_native.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\shortcuts\engine\test_capsword_auto_off.ahk"))
-	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\shortcuts\engine\take_note\test_async_job.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\hotstrings\engine\expander\test_kbd_register.ahk"))
-	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\keyboard\engine\tap_hold\test_loader.ahk"))
-	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\gestures\engine\test_gestures.ahk"))
-	AssertEqual("keystats", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\metrics\engine\journal\test_event_id.ahk"))
-	AssertEqual("ui", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\menu\test_script_control_submenu.ahk"))
-	AssertEqual("ui", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\diagnostics\ui\healthcheck\test_healthcheck.ahk"))
-	AssertEqual("core", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\diagnostics\adapters\crash_report\test_crash_report.ahk"))
-	AssertEqual("core", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\diagnostics\engine\control\test_driver_control.ahk"))
-	AssertEqual("core", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\core\process\shell_runner\test_tree_owned.ahk"))
-	AssertEqual("core", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\core\network\adapters\test_managed_remote_transport.ahk"))
-	AssertEqual("core", _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\core\text\test_utils.ahk"))
+	AssertEqual("meta", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\meta\test_x.ahk"))
+	AssertEqual("llm-server-panel", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\servers\test_local_server_panel.ahk"))
+	AssertEqual("llm-server-panel", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\servers\test_local_server_panel_view_preparation.ahk"))
+	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\servers\test_local_server_join.ahk"))
+	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\servers\test_local_server_scope_cohort.ahk"))
+	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\servers\test_ollama_runtime_owner.ahk"))
+	AssertEqual("llm-terminal", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\nav_event_owner\test_terminal_route_metadata.ahk"))
+	AssertEqual("llm", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\ai\prediction\test_live_mode.ahk"))
+	AssertEqual("config-transition", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\settings\engine\transition\test_windows_port.ahk"))
+	AssertEqual("config-scope-global", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\settings\engine\scope\test_global_config_scope.ahk"))
+	AssertEqual("config-scope-global", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\test_config_scope_manifest.ahk"))
+	AssertEqual("config-scope-features", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\settings\engine\scope\test_hotstrings_scope.ahk"))
+	AssertEqual("config-scope-features", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\settings\engine\scope\test_personal_file_captions.ahk"))
+	AssertEqual("config-updater", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\core\text\toml\test_writer_admission.ahk"))
+	AssertEqual("config-updater", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\test_updater.ahk"))
+	AssertEqual("config-updater", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\updater\engine\test_curl_capture.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\hotstrings\engine\personal\test_user_hotstrings.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\hotstrings\engine\test_dynamic_hotstrings_module.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\hotstrings\test_user_hotstrings_native.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\shortcuts\engine\test_capsword_auto_off.ahk"))
+	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\shortcuts\engine\take_note\test_async_job.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\hotstrings\engine\expander\test_kbd_register.ahk"))
+	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\keyboard\engine\tap_hold\test_loader.ahk"))
+	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\gestures\engine\test_gestures.ahk"))
+	AssertEqual("keystats", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\metrics\engine\journal\test_event_id.ahk"))
+	AssertEqual("ui", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\menu\test_script_control_submenu.ahk"))
+	AssertEqual("ui", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\diagnostics\ui\healthcheck\test_healthcheck.ahk"))
+	AssertEqual("core", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\diagnostics\adapters\crash_report\test_crash_report.ahk"))
+	AssertEqual("core", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\diagnostics\engine\control\test_driver_control.ahk"))
+	AssertEqual("core", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\core\process\shell_runner\test_tree_owned.ahk"))
+	AssertEqual("core", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\core\network\adapters\test_managed_remote_transport.ahk"))
+	AssertEqual("core", _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\core\text\test_utils.ahk"))
 	; No catch-all: a file no category declares is refused, never filed under core.
-	AssertThrows(() => _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\run_all.ahk"))
-	AssertThrows(() => _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\new_area\test_x.ahk"))
-	AssertThrows(() => _TestModuleOf("C:\repo\static\ergopti_plus\windows\tests\unit\test_unfiled.ahk"))
+	AssertThrows(() => _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\run_all.ahk"))
+	AssertThrows(() => _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\new_area\test_x.ahk"))
+	AssertThrows(() => _TestModuleOf("C:\repo\apps\ergoptia\windows\tests\unit\test_unfiled.ahk"))
 	AssertThrows(() => _SelectModule([], "no-such-group"))
 }
 Test("runner module: files map to their product module and unknown groups are refused (runner-module)", _RSH_GroupRules)
@@ -157,8 +157,8 @@ Test("runner list: unknown names refuse an otherwise valid replay (runner-list-c
 
 
 _RSH_ListSelectionIntersections() {
-	Core := "C:\repo\static\ergopti_plus\windows\tests\unit\core\text\test_utils.ahk"
-	Ui := "C:\repo\static\ergopti_plus\windows\tests\unit\ui\menu\test_menu.ahk"
+	Core := "C:\repo\apps\ergoptia\windows\tests\unit\core\text\test_utils.ahk"
+	Ui := "C:\repo\apps\ergoptia\windows\tests\unit\ui\menu\test_menu.ahk"
 	Rows := [{name: "alpha", file: Core, interactive: false},
 		{name: "beta", file: Ui, interactive: false},
 		{name: "gamma", file: Core, interactive: true},
@@ -216,7 +216,7 @@ Test("runner module: --reverse runs the selection backwards (runner-module)", _R
 
 _RSH_DefaultPlanOwner() {
 	global TEST_MODULE_GROUPS
-	File := "C:\repo\static\ergopti_plus\windows\tests\unit\core\text\test_utils.ahk"
+	File := "C:\repo\apps\ergoptia\windows\tests\unit\core\text\test_utils.ahk"
 	Rows := [{file: File, name: "first"}, {file: File, name: "second"}]
 	Expected := "core`t" . File . "`tfirst`ncore`t" . File . "`tsecond`n"
 	AssertEqual(Expected, _TestBuildPlan(Rows), "the default plan preserves canonical unit classification and order")
@@ -224,8 +224,8 @@ _RSH_DefaultPlanOwner() {
 	; Fifteen unit shards since the layout matrix took its own (7fee3f4bf1).
 	AssertEqual(15, TEST_MODULE_GROUPS.Length, "the E2E owner must not create an empty unit shard")
 	for Unowned in ["unit\new_area\test_x.ahk", "e2e\run_e2e.ahk"] {
-		AssertThrows(_TestModuleOf.Bind("C:\repo\static\ergopti_plus\windows\tests\" . Unowned))
-		AssertThrows(_TestBuildPlan.Bind([{file: "C:\repo\static\ergopti_plus\windows\tests\" . Unowned, name: "unknown"}]))
+		AssertThrows(_TestModuleOf.Bind("C:\repo\apps\ergoptia\windows\tests\" . Unowned))
+		AssertThrows(_TestBuildPlan.Bind([{file: "C:\repo\apps\ergoptia\windows\tests\" . Unowned, name: "unknown"}]))
 	}
 	AssertThrows(_SelectModule.Bind([], "e2e"), "E2E must remain outside the unit module vocabulary")
 }

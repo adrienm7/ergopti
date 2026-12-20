@@ -3,8 +3,8 @@
 --- Exercises source witnesses, native-owner cleanup and day-by-day publication on real SQLite.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver = root .. '/static/ergopti_plus/macos'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/static/ergopti_plus/_shared/?.lua;' .. root .. '/static/ergopti_plus/_shared/?/init.lua;' .. package.path
+ local driver = root .. '/apps/ergoptia/macos'
+ package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/apps/ergoptia/_shared/?.lua;' .. root .. '/apps/ergoptia/_shared/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'; assert(io.stdout:write(json.encode(message) .. '\n')); assert(io.stdout:flush())

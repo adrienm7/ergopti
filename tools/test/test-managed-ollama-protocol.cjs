@@ -787,8 +787,8 @@ for (const [script, expectedCases, expectedAssertions] of [
 const pullRoot = path.resolve(__dirname, '../..');
 const pullProgram = `
 local root = ${JSON.stringify(pullRoot)}
-local driver = root .. "/static/ergopti_plus/macos"
-local shared = root .. "/static/ergopti_plus/_shared"
+local driver = root .. "/apps/ergoptia/macos"
+local shared = root .. "/apps/ergoptia/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
 assert(loadfile(driver .. "/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua"))()

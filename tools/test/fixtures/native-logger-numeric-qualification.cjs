@@ -174,7 +174,8 @@ module.exports = function run({
 			fs.copyFileSync(path.join(ROOT, file), dest);
 		}
 		git(['init', '--quiet']);
-		git(['add', '--', '.github', 'tools', 'static']);
+		// The top-level folders of the copied inputs, wherever the manifest puts them.
+		git(['add', '--', ...new Set(inputs.map((file) => file.split('/')[0]))]);
 		git([
 			'-c',
 			'user.name=Numeric logger control',

@@ -758,7 +758,7 @@ assert.match(
 );
 assert.match(visionBuilder, /"\/langversion:5"/, 'the builder holds the C# 5 language level');
 assert.ok(
-	visionBuilder.includes('static\\ergopti_plus\\windows\\vendor\\ergopti_screen_vision.dll'),
+	visionBuilder.includes('apps\\ergoptia\\windows\\vendor\\ergopti_screen_vision.dll'),
 	'the builder writes the assembly the worker loads'
 );
 const bundleListing = JSON.parse(listing.stdout).files;

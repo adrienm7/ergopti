@@ -28,7 +28,7 @@
 # XDG_RUNTIME_DIR), the ready, request, refused, results and done names, the
 # every-step word, the schema and the default deadline, one per line, as the driver resolves them.
 field_run_layout() {
-	local driver_root="$1/static/ergopti_plus/linux" shared="$1/static/ergopti_plus/_shared"
+	local driver_root="$1/apps/ergoptia/linux" shared="$1/apps/ergoptia/_shared"
 	# luajit -e takes no script arguments: the roots travel in the environment.
 	FIELD_RUN_CLONE_ROOT="$1" FIELD_RUN_DRIVER_ROOT="$driver_root" FIELD_RUN_SHARED_ROOT="$shared" \
 	LUA_PATH="$driver_root/?.lua;$driver_root/?/init.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e '
@@ -54,7 +54,7 @@ field_run_ready_pid() {
 # then reports SKIP python_not_installed with its reason.
 # $1 the clone root. Prints field_python=installed or field_python=<code>.
 field_linux_ensure_python() {
-	local driver_root="$1/static/ergopti_plus/linux" shared="$1/static/ergopti_plus/_shared"
+	local driver_root="$1/apps/ergoptia/linux" shared="$1/apps/ergoptia/_shared"
 	LUA_PATH="$driver_root/?.lua;$driver_root/?/init.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e '
 		local uv = require("luv")
 		local Pins = require("_generated.native_runtime").managed_python

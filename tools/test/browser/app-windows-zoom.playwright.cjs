@@ -46,15 +46,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const reading = require('./site-reading.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 
-const STATIC_ROOT = path.resolve(__dirname, '..', '..', '..', 'static');
-const UI = '/ergopti_plus/_shared/ui/';
+const STATIC_ROOT = APP_SERVE_ROOT;
+const UI = `/${APP_FOLDER}/_shared/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(
-		path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'ui', 'apps.manifest.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'), 'utf8')
 );
 const BASELINE_PATH = path.join(__dirname, 'app-windows-zoom-baseline.json');
 

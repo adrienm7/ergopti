@@ -132,7 +132,7 @@ function run() {
 	if (fs.existsSync(path.join(__dirname, '../../apps/ergoptia/macos/infra/logger.lua'))) {
 		const STUB = 'tools/test/zz_probe_stub.lua';
 		const stub =
-			"package.path = root .. '/static/ergopti_plus/linux/?.lua;' .. package.path\n" +
+			"package.path = root .. '/apps/ergoptia/linux/?.lua;' .. package.path\n" +
 			"package.loaded['infra.logger'] = logger\n";
 		const stubMap = new Map([['macos/infra/logger.lua', 'macos/core/logger/engine/logger.lua']]);
 		const stubRows = Plan.scanFile(STUB, stub, Plan.referenceContext(stubMap));

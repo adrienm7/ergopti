@@ -43,7 +43,7 @@
 ; resolved relative to the tests directory, so the build reads the genuine TOMLs.
 _HsCacheTestSharedDir() {
 	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows
-	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergopti_plus
+	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergoptia
 	return DriversDir . "\_shared"
 }
 

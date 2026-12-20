@@ -169,7 +169,7 @@ for _OIE_Row in [
 ; whatever the Windows language.
 _OIE_PowerShellEvidence() {
 	global _StaticDir
-	Helper := _StaticDir . "\ergopti_plus\windows\ai\engine\ollama\ollama_managed_files.ps1"
+	Helper := _AppDir . "\windows\ai\engine\ollama\ollama_managed_files.ps1"
 	ScriptPath := A_Temp . "\ergopti_install_evidence_" . A_TickCount . "_" . Random(1000, 999999) . ".ps1"
 	OutPath := ScriptPath . ".out"
 	Script := ". '" . Helper . "'`n"

@@ -148,7 +148,7 @@ helpers.describe("installed source port: the closed task set", function()
 		package.loaded["layouts.adapters.installed_physical_source"] = nil
 		local Source = require("layouts.adapters.installed_physical_source")
 		helpers.assert_eq(Source.module_path(LAUNCHER),
-			"/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so")
+			"/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so")
 		helpers.assert_nil(Source.module_path("/usr/local/bin/ErgoptiPlus"))
 		helpers.assert_nil(Source.module_path(nil))
 	end)

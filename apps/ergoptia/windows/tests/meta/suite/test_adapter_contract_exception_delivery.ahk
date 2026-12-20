@@ -15,7 +15,7 @@ _ACED_Receive(Mode, FixtureLeaf, ExpectedCases, ExpectedCode) {
 	if !DllCall("Kernel32\CreateDirectoryW", "Str", Directory, "Ptr", 0, "Int")
 		throw OSError(A_LastError, "Cannot acquire the owned contract exception fixture")
 	Receipt := Directory . "\receipt.tap"
-	Fixture := _StaticDir . "\ergopti_plus\windows\tests\fixtures\" . FixtureLeaf
+	Fixture := _AppDir . "\windows\tests\fixtures\" . FixtureLeaf
 	Observation := {Calls: 0, Code: -1, Output: "", Errors: ""}
 	Handle := 0
 	CanRetire := true

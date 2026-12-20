@@ -12,10 +12,10 @@
 local repository, port = assert(arg[1]), assert(tonumber(arg[2]))
 -- Production acceptance loads the actual adopted checkout sources. Frozen
 -- packet paths are evidence/fixture locations, never an implementation override.
-package.path = repository .. "/static/ergopti_plus/linux/?.lua;"
-	.. repository .. "/static/ergopti_plus/linux/?/init.lua;"
-	.. repository .. "/static/ergopti_plus/_shared/?.lua;"
-	.. repository .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+package.path = repository .. "/apps/ergoptia/linux/?.lua;"
+	.. repository .. "/apps/ergoptia/linux/?/init.lua;"
+	.. repository .. "/apps/ergoptia/_shared/?.lua;"
+	.. repository .. "/apps/ergoptia/_shared/?/init.lua;" .. package.path
 local action = "download"
 assert(action == "download" or action == "start", "explicit expected runtime choice")
 local uv = require("luv")

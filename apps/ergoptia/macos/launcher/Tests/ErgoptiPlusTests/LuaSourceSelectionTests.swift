@@ -9,7 +9,7 @@
 // instead of falling back to the payload.
 //
 // FEATURES & RATIONALE:
-// 1. Packaged default: no key selects Contents/Resources/static/ergopti_plus/macos.
+// 1. Packaged default: no key selects Contents/Resources/apps/ergoptia/macos.
 // 2. Developer clone: an absolute root with init.lua selects that clone.
 // 3. Fail fast: a non-string, relative, trailing-slash or missing-init.lua key
 //    is refused with a reason naming the problem.
@@ -34,7 +34,7 @@ final class LuaSourceSelectionTests: XCTestCase {
 			bundlePath: bundle,
 			fileExists: { _ in XCTFail("a packaged app must not probe a clone"); return false }
 		)
-		XCTAssertEqual(selection, .packaged(configDir: "\(bundle)/Contents/Resources/static/ergopti_plus/macos"))
+		XCTAssertEqual(selection, .packaged(configDir: "\(bundle)/Contents/Resources/apps/ergoptia/macos"))
 		XCTAssertNil(selection.developerRoot)
 	}
 
@@ -45,10 +45,10 @@ final class LuaSourceSelectionTests: XCTestCase {
 			bundlePath: bundle,
 			fileExists: { probed.append($0); return true }
 		)
-		XCTAssertEqual(selection, .developer(root: clone, configDir: "\(clone)/static/ergopti_plus/macos"))
-		XCTAssertEqual(probed, ["\(clone)/static/ergopti_plus/macos/init.lua"])
+		XCTAssertEqual(selection, .developer(root: clone, configDir: "\(clone)/apps/ergoptia/macos"))
+		XCTAssertEqual(probed, ["\(clone)/apps/ergoptia/macos/init.lua"])
 		XCTAssertEqual(selection.developerRoot, clone)
-		XCTAssertEqual(selection.configDir, "\(clone)/static/ergopti_plus/macos")
+		XCTAssertEqual(selection.configDir, "\(clone)/apps/ergoptia/macos")
 	}
 
 	func testDeveloperCloneWithoutInitLuaIsRefused() {
@@ -58,7 +58,7 @@ final class LuaSourceSelectionTests: XCTestCase {
 		guard case let .refused(reason) = selection else {
 			return XCTFail("a missing clone init.lua must refuse the launch, not run the payload")
 		}
-		XCTAssertTrue(reason.contains("\(clone)/static/ergopti_plus/macos/init.lua is missing"), reason)
+		XCTAssertTrue(reason.contains("\(clone)/apps/ergoptia/macos/init.lua is missing"), reason)
 		XCTAssertNil(selection.configDir)
 	}
 

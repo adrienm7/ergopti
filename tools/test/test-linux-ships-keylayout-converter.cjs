@@ -45,11 +45,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-const CONVERTER_DIR = 'static/ergopti/linux/xkb_generation';
+const CONVERTER_DIR = repoPaths.rel('ergopti.linux', 'xkb_generation');
 const BUILD = 'tools/build/build-linux-driver.sh';
-const LUA_MODULE = 'apps/ergoptia/linux/layouts/engine/registry/registry.lua';
+const LUA_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/registry.lua');
 const PACKAGED_DIR = 'linux/xkb_generation';
-const INSTALLER_DIR = 'static/ergopti/linux/xkb_installation';
+const INSTALLER_DIR = repoPaths.rel('ergopti.linux', 'xkb_installation');
 const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
 const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/_shared/layouts/data/defaults.json'));
@@ -60,6 +60,34 @@ const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
 const INSTALL_SH = 'apps/ergoptia/linux/install.sh';
 const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
 const SYSTEM_DIR = 'xkb_system';
+
+/**
+ * Where the Lua checkout_candidate(suffix) of the driver resolves a file of the
+ * layout's Linux folder: back over the driver folder's depth, then into that
+ * folder, both from the paths manifest.
+ * @param {string} suffix Path below the layout's Linux folder.
+ * @returns {string} Absolute path.
+ */
+function checkoutCandidate(suffix) {
+	const depth = repoPaths.rel('ergoptia.linux').split('/').length;
+	const relative = `${Array(depth).fill('..').join('/')}/${repoPaths.rel('ergopti.linux')}/${suffix}`;
+	return path.resolve(repoPaths.abs('ergoptia.linux'), relative);
+}
+
+/**
+ * Reads a Lua candidate list: the packaged path literal, then the checkout one
+ * through checkout_candidate().
+ * @param {string} block The list's body.
+ * @returns {{packaged: string, checkout: string}}
+ */
+function candidatesOf(block) {
+	const entries = block.trim().split(/,\s*/).filter(Boolean);
+	assert.strictEqual(entries.length, 2, 'a packaged and a source-checkout candidate are expected');
+	const packaged = /^"([^"]+)"$/.exec(entries[0]);
+	const checkout = /^checkout_candidate\("([^"]+)"\)$/.exec(entries[1]);
+	assert.ok(packaged && checkout, `unexpected candidates: ${entries.join(', ')}`);
+	return { packaged: packaged[1], checkout: checkoutCandidate(checkout[1]) };
+}
 
 /** Quotes one value for Bash. */
 function shellQuote(value) {
@@ -195,20 +223,14 @@ check('the Lua module looks where the package and the source tree put the conver
 	const source = read(LUA_MODULE);
 	const block = /CONVERTER_DATA_CANDIDATES\s*=\s*\{([\s\S]*?)\}/.exec(source);
 	assert.ok(block, `${LUA_MODULE} declares no CONVERTER_DATA_CANDIDATES`);
-	const candidates = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+	const candidates = candidatesOf(block[1]);
 	assert.strictEqual(
-		candidates.length,
-		2,
-		'a packaged and a source-checkout candidate are expected'
-	);
-	assert.strictEqual(
-		`linux/${candidates[0]}`,
+		`linux/${candidates.packaged}`,
 		`${PACKAGED_DIR}/data`,
 		'the first candidate must be where the build puts the data'
 	);
-	const fromDriver = path.resolve(ROOT, 'apps/ergoptia/linux', candidates[1]);
 	assert.strictEqual(
-		fromDriver,
+		candidates.checkout,
 		path.join(ROOT, CONVERTER_DIR, 'data'),
 		'the source candidate must resolve to the real data folder'
 	);
@@ -310,19 +332,13 @@ check('the Lua module looks where the package and the source tree put the instal
 	const source = read(LUA_MODULE);
 	const block = /INSTALLER_CANDIDATES\s*=\s*\{([\s\S]*?)\}/.exec(source);
 	assert.ok(block, `${LUA_MODULE} declares no INSTALLER_CANDIDATES`);
-	const candidates = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+	const candidates = candidatesOf(block[1]);
 	assert.strictEqual(
-		candidates.length,
-		2,
-		'a packaged and a source-checkout candidate are expected'
-	);
-	assert.strictEqual(
-		`linux/${candidates[0]}`,
+		`linux/${candidates.packaged}`,
 		`${PACKAGED_INSTALLER_DIR}/user_layout_installer.py`
 	);
-	const fromDriver = path.resolve(ROOT, 'apps/ergoptia/linux', candidates[1]);
 	assert.strictEqual(
-		fromDriver,
+		candidates.checkout,
 		path.join(ROOT, INSTALLER),
 		'the source candidate must resolve to the real installer'
 	);

@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "cf1b8674117db33252acb8e700d42a40f075dd3dc40927affd8bb1759b3c4fa5"
+PRODUCTION_SHA256 = "746e717a0a489a5f311e1304a58232781e2e7eef1ccb6565a33b5c6a7321f287"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2822,7 +2822,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "fce7db8c4c0ea2cb252e27d3e9f286d1da7da715d44e7703e7164b2fd68f10bc"
+SDK_SOURCE_SUPPLIER_SHA256 = "a625eb40b0447befbe00f3671974f3db6bdcaef98c12865402afbbfe10d00939"
 
 
 def validate_owned_record(record):
@@ -3153,7 +3153,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "34ce91a3b18910613a499a2154019d66048f94b121746f6928c01a19e1d11a2d"
+SOURCE_FACTORY_SHA256 = "6d1e8940b191c558f3fc16c72317e22f3dc2c8b818792cfb64affc1841546550"
 _SOURCE_FACTORY = None
 
 

@@ -684,9 +684,9 @@ function Assert-TrackedManifest {
 # =================================
 
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
-$sourceDir = Join-Path $repoRoot "static\ergopti_plus\windows\platform\native"
-$buildDir = Join-Path $repoRoot "static\ergopti_plus\windows\build\native\nav_event_owner"
-$vendorDir = Join-Path $repoRoot "static\ergopti_plus\windows\vendor"
+$sourceDir = Join-Path $repoRoot "apps\ergoptia\windows\platform\native"
+$buildDir = Join-Path $repoRoot "apps\ergoptia\windows\build\native\nav_event_owner"
+$vendorDir = Join-Path $repoRoot "apps\ergoptia\windows\vendor"
 $sourcePath = Join-Path $sourceDir "nav_event_owner.c"
 $editorSourcePath = Join-Path $sourceDir "editor_replace.c"
 $replaySourcePath = Join-Path $sourceDir "replay_route_core.c"

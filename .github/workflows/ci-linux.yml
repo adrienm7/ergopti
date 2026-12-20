@@ -272,7 +272,7 @@ jobs:
           set -e
           native_status="${suite_pipeline_status[0]}"
           set +e
-          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/tests/run.lua" "$LINUX_UNIT_DISTRO" "$native_status" unit
+          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/linux/tests/run.lua" "$LINUX_UNIT_DISTRO" "$native_status" unit
           diagnostic_status=$?
           set -e
           # Diagnostics and tee must never turn a refused native run green.
@@ -432,7 +432,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B apps/ergoptia/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py
-          python3 apps/ergoptia/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua"
+          python3 apps/ergoptia/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/apps/ergoptia/linux/layouts/adapters/xkb_source_probe.lua"
         timeout-minutes: 7
 
       - name: Retain actual LuaJIT XI2 diagnostic evidence
@@ -482,7 +482,7 @@ jobs:
           set -e
           native_status="${suite_pipeline_status[0]}"
           set +e
-          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/tests/run.lua" "$LINUX_INTEGRATION_DISTRO" "$native_status" integration
+          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/linux/tests/run.lua" "$LINUX_INTEGRATION_DISTRO" "$native_status" integration
           diagnostic_status=$?
           set -e
           # Diagnostics and tee must never turn a refused native run green.
@@ -5344,7 +5344,7 @@ jobs:
           # Checkout's temporary HOME does not carry ownership admission into this step.
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
           source apps/ergoptia/linux/install/native_source_build.sh
-          native_source_compile_probe "$GITHUB_WORKSPACE/static/ergopti_plus/linux/updater/native"
+          native_source_compile_probe "$GITHUB_WORKSPACE/apps/ergoptia/linux/updater/native"
 
       - name: Create the installation user
         if: env.INSTALL_KIND == 'install'
@@ -6028,7 +6028,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          check_dir="$(pwd)/static/ergopti_plus/linux/tests/hardware"
+          check_dir="$(pwd)/apps/ergoptia/linux/tests/hardware"
           flatpak run --user \
               --filesystem="$check_dir:ro" \
               --env=LUA_PATH="/app/lib/ergopti/?.lua;/app/lib/ergopti/?/init.lua;/app/lib/ergopti/_shared/?.lua;/app/lib/ergopti/_shared/?/init.lua;;" \

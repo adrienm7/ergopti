@@ -21,7 +21,7 @@
  * Single-name declarations of `*_MS`, `*_SEC`, `*_TIMEOUT`, `*_MAX` and
  * `*_BYTES` names in production AHK (`static`/`global`), Lua (`local`, `M.`),
  * JavaScript (`const`/`let`/`var`) and Swift (`let`/`var`) under
- * static/ergopti_plus. Tests, vendor and generated code are excluded.
+ * apps/ergoptia. Tests, vendor and generated code are excluded.
  *
  * A name is a duplicate when it is declared in two files or more and at least
  * one declaration is hand-made (a literal or a computed value). Declarations

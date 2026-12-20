@@ -836,7 +836,7 @@ enum ManagedHTTPWorker {
 		}
 		guard let request = ManagedHTTPRequest.parse(input), request.idleTimeout <= idle,
 			request.timeout == budget else { return 64 }
-		let policyURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/static/ergopti_plus/_shared/core/network/data/proxy_policy.json")
+		let policyURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json")
 		guard let bytes = try? Data(contentsOf: policyURL),
 			let object = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
 			let maximum = object["max_selections"] as? NSNumber,

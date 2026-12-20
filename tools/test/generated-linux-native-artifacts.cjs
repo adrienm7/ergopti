@@ -18,6 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const DRIVER = 'tools/build/build-linux-driver.sh';
 const BUILDER = 'tools/build/build-linux-native-output.sh';
@@ -83,7 +84,7 @@ function classifyGeneratedNativeArtifacts(sources) {
 		refused();
 	for (const fragment of [
 		'set -euo pipefail',
-		'SOURCE_DIR="${REPO_ROOT}/static/ergopti_plus/linux/updater/native"',
+		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/linux/updater/native"',
 		DEFAULT_OUTPUT,
 		'for source_name in archive_publication.c archive_publication.h; do',
 		'[[ -f "${SOURCE_DIR}/${source_name}" && ! -L "${SOURCE_DIR}/${source_name}" ]]',
@@ -121,7 +122,7 @@ function classifyGeneratedNativeArtifacts(sources) {
 		refused();
 	for (const fragment of [
 		'set -euo pipefail',
-		'SOURCE_DIR="${REPO_ROOT}/static/ergopti_plus/_shared/core/network/native/go/native_http"',
+		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/_shared/core/network/native/go/native_http"',
 		'[[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]]',
 		'export GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-mod=readonly GOWORK=off CGO_ENABLED=1',
 		'go build -trimpath -buildvcs=false -ldflags=\'-s -w\' -o "$STAGE" ./cmd/ergopti-proxy-relay',
@@ -166,10 +167,12 @@ function generatedNativeRecipe(root, rev = null) {
 
 /** Match the resolved static-tree key without crossing the actual Linux driver root. */
 function isGeneratedLinuxAsset(target, artifacts) {
+	// A package target starts with the app folder's name, as the clone does.
+	const app = `${path.posix.basename(repoPaths.rel('ergoptia'))}/`;
 	return (
 		typeof target === 'string' &&
-		target.startsWith('ergopti_plus/linux/') &&
-		artifacts.has(target.slice('ergopti_plus/'.length))
+		target.startsWith(`${app}linux/`) &&
+		artifacts.has(target.slice(app.length))
 	);
 }
 

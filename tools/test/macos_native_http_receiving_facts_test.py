@@ -243,8 +243,8 @@ def route_kind_observation_projection(source):
 # feature; every historical pin names its first place.
 STRUCTURE_MOVE_INVERSE = (
     (
-        "Contents/Resources/static/ergopti_plus/_shared/core/network/data/proxy_policy.json",
-        "Contents/Resources/static/ergopti_plus/_shared/modules/network/proxy_policy.json",
+        "Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json",
+        "Contents/Resources/apps/ergoptia/_shared/modules/network/proxy_policy.json",
     ),
 )
 

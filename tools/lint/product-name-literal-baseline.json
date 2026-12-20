@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2573,
-		"total": 15225,
-		"app": 14574,
+		"files": 2559,
+		"total": 15134,
+		"app": 14483,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -746,7 +746,7 @@
 			"lab": 2
 		},
 		"apps/ergoptia/linux/tests/distro/e2e_install.sh": {
-			"app": 6
+			"app": 3
 		},
 		"apps/ergoptia/linux/tests/distro/run_in_docker.sh": {
 			"app": 3
@@ -1806,7 +1806,7 @@
 			"app": 3
 		},
 		"apps/ergoptia/macos/tests/e2e/boot/boot_scenarios.lua": {
-			"app": 25
+			"app": 18
 		},
 		"apps/ergoptia/macos/tests/e2e/boot/world.lua": {
 			"app": 9,
@@ -2550,9 +2550,6 @@
 		"apps/ergoptia/macos/tests/unit/platform/system/test_tray_menu_native_failures.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/macos/tests/unit/settings/personal_files/test_ergopti_extension_hotstrings.lua": {
-			"app": 5
-		},
 		"apps/ergoptia/macos/tests/unit/settings/test_paths_managed_bootstrap.lua": {
 			"app": 7
 		},
@@ -2925,7 +2922,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/windows/tests/e2e/run_e2e.ahk": {
-			"app": 4
+			"app": 2
 		},
 		"apps/ergoptia/windows/tests/fixtures/artifact_ntlm_proxy.ps1": {
 			"app": 1
@@ -3035,9 +3032,6 @@
 		"apps/ergoptia/windows/tests/meta/core/process/shell_runner/test_boot_crash_and_quoting.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/windows/tests/meta/core/process/shell_runner/test_isolated_logger.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/windows/tests/meta/core/text/test_toml_inline_comment_stripping.ahk": {
 			"app": 2
 		},
@@ -3088,9 +3082,6 @@
 		},
 		"apps/ergoptia/windows/tests/meta/hotstrings/engine/personal/test_seed.ahk": {
 			"app": 3
-		},
-		"apps/ergoptia/windows/tests/meta/hotstrings/engine/personal/test_shortcuts_atomic_bootstrap.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/windows/tests/meta/hotstrings/engine/personal/test_shortcuts_compiled_include_path.ahk": {
 			"app": 5
@@ -3194,9 +3185,6 @@
 		"apps/ergoptia/windows/tests/meta/suite/os_purity_ledger.txt": {
 			"app": 3
 		},
-		"apps/ergoptia/windows/tests/meta/suite/test_adapter_contract_exception_delivery.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk": {
 			"app": 4
 		},
@@ -3213,9 +3201,6 @@
 			"lab": 1
 		},
 		"apps/ergoptia/windows/tests/meta/suite/test_run_all_include_integrity.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/windows/tests/meta/suite/test_runner_failure_ergonomics.ahk": {
 			"app": 3
 		},
 		"apps/ergoptia/windows/tests/meta/updater/test_download_integrity_guard.ahk": {
@@ -3246,7 +3231,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/windows/tests/test_stubs.ahk": {
-			"app": 13
+			"app": 10
 		},
 		"apps/ergoptia/windows/tests/unit/ai/api/test_backboard_cancel_exchange.ahk": {
 			"app": 2
@@ -3268,9 +3253,6 @@
 		},
 		"apps/ergoptia/windows/tests/unit/ai/prediction/test_live_mode.ahk": {
 			"app": 3
-		},
-		"apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_install_errors.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_model_environment.ps1": {
 			"app": 2
@@ -3332,9 +3314,6 @@
 		"apps/ergoptia/windows/tests/unit/core/timing/test_reload_timing.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/windows/tests/unit/core/ui/tooltip/test_dequeue_contract.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/windows/tests/unit/core/ui/tooltip/test_tint_contract.ahk": {
 			"app": 3
 		},
@@ -3346,10 +3325,7 @@
 			"lab": 1
 		},
 		"apps/ergoptia/windows/tests/unit/core/ui/windows/test_native_dialog_titles.ahk": {
-			"app": 8
-		},
-		"apps/ergoptia/windows/tests/unit/core/ui/windows/test_native_file_filter_behavior.ahk": {
-			"app": 1
+			"app": 6
 		},
 		"apps/ergoptia/windows/tests/unit/core/ui/windows/test_native_folder_orchestration.ahk": {
 			"app": 2
@@ -3964,7 +3940,7 @@
 			"lab": 1
 		},
 		"apps/video/src/common/scripts/prepare.mjs": {
-			"app": 7
+			"app": 3
 		},
 		"apps/video/src/common/scripts/render-gifs.mjs": {
 			"app": 1
@@ -4171,9 +4147,6 @@
 		},
 		"packages/services/ai/src/windows/engine/defaults.ahk": {
 			"app": 3
-		},
-		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
-			"app": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
 			"app": 3
@@ -4932,9 +4905,6 @@
 		"tools/codegen/new-driver.js": {
 			"app": 11
 		},
-		"tools/compact_data_sql.py": {
-			"app": 1
-		},
 		"tools/control/request_driver_reload.ps1": {
 			"app": 2
 		},
@@ -5483,7 +5453,7 @@
 			"app": 1
 		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/browser/app-windows-fixtures.cjs": {
 			"app": 1
@@ -5494,19 +5464,13 @@
 		"tools/test/browser/app-windows-fixtures/editors.cjs": {
 			"app": 1
 		},
-		"tools/test/browser/app-windows-reading.playwright.cjs": {
-			"app": 3
-		},
 		"tools/test/browser/app-windows-zoom.playwright.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/browser/changelog-release-install.playwright.cjs": {
 			"app": 1
 		},
 		"tools/test/browser/field-report-window.playwright.cjs": {
-			"app": 1
-		},
-		"tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs": {
 			"app": 1
 		},
 		"tools/test/browser/hotstring-editor-whitespace.playwright.cjs": {
@@ -5525,9 +5489,6 @@
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
 			"app": 1,
 			"lab": 1
-		},
-		"tools/test/browser/metrics-card-colours.playwright.cjs": {
-			"app": 1
 		},
 		"tools/test/browser/model-browser-draft.playwright.cjs": {
 			"app": 1
@@ -5557,7 +5518,6 @@
 			"lab": 1
 		},
 		"tools/test/browser/studio-keyboard.playwright.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/browser/studio-numbers.cjs": {
@@ -5679,7 +5639,7 @@
 			"app": 2
 		},
 		"tools/test/generated-linux-native-artifacts.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/test/lib/app-cloner-identity-probe.py": {
 			"reverse_dns": 2
@@ -5937,7 +5897,7 @@
 			"app": 1
 		},
 		"tools/test/screen-reader/run.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/screen-reader/windows-live-region.ahk": {
 			"app": 1
@@ -6322,7 +6282,7 @@
 			"app": 4
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
-			"app": 20
+			"app": 19
 		},
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"app": 4
@@ -6390,7 +6350,7 @@
 			"app": 14
 		},
 		"tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs": {
-			"app": 12
+			"app": 3
 		},
 		"tools/test/test-hardening-c-ahk-scan-code-precedence.cjs": {
 			"app": 3
@@ -6779,7 +6739,7 @@
 			"app": 1
 		},
 		"tools/test/test-linux-ships-keylayout-converter.cjs": {
-			"app": 7
+			"app": 4
 		},
 		"tools/test/test-linux-source-toolchain.cjs": {
 			"app": 3
@@ -6893,10 +6853,10 @@
 			"app": 6
 		},
 		"tools/test/test-macos-bundle-layout.cjs": {
-			"app": 45
+			"app": 36
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
-			"app": 130
+			"app": 128
 		},
 		"tools/test/test-macos-config-folder.cjs": {
 			"app": 4
@@ -7181,7 +7141,7 @@
 			"app": 1
 		},
 		"tools/test/test-native-menu-rows.cjs": {
-			"app": 5,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/test/test-native-pac-source-contract.cjs": {
@@ -7260,7 +7220,7 @@
 			"app": 4
 		},
 		"tools/test/test-packaging-paths-exist.cjs": {
-			"app": 9
+			"app": 5
 		},
 		"tools/test/test-page-direction.cjs": {
 			"app": 2
@@ -7408,7 +7368,7 @@
 			"app": 1
 		},
 		"tools/test/test-shared-pages-never-show-raw-keys.cjs": {
-			"app": 9
+			"app": 4
 		},
 		"tools/test/test-shared-root-resolvers.cjs": {
 			"app": 1
@@ -7432,7 +7392,7 @@
 			"app": 1
 		},
 		"tools/test/test-shell-identifiers-sourcing.cjs": {
-			"app": 9
+			"app": 8
 		},
 		"tools/test/test-shortcut-inventory-matches-sources.cjs": {
 			"app": 1
@@ -7704,7 +7664,7 @@
 			"app": 1
 		},
 		"tools/test/test-version-compare-contract.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-visible-text-is-localized.cjs": {
 			"app": 1
@@ -7730,7 +7690,7 @@
 			"app": 1
 		},
 		"tools/test/test-windows-bundle-manifest.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"app": 2
@@ -7857,9 +7817,6 @@
 		},
 		"tools/test/test_automation_query_ci_publisher.py": {
 			"app": 3
-		},
-		"tools/test/test_compact_data_sql.py": {
-			"app": 1
 		},
 		"tools/test/test_input_source_xctest_isolation.py": {
 			"app": 4

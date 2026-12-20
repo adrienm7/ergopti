@@ -133,7 +133,7 @@ try {
 			calls(paths),
 			`build ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native\ncatalogue\nopen ${app}\n`
 		);
-		assert.match(result.stdout, /Lua runs from .*clone with space\/static\/ergopti_plus\/macos/);
+		assert.match(result.stdout, /Lua runs from .*clone with space\/apps\/ergoptia\/macos/);
 		// The launcher log is named where the launcher writes it (app_dirs.toml).
 		const launcherLog = path.join(
 			paths.home,

@@ -315,35 +315,37 @@ BootProfile_Stamp("Bundle extracted")
 
 ; Compute _StaticDir and _VendorDir early so i18n.ahk and any module-level
 ; t() calls that run during #Include processing can resolve locale file paths.
-; In compiled mode both point at the extracted bundle dir under LocalAppData
-; (resolved by Bundle_Init above). In dev mode _StaticDir walks up two levels
-; from the script location (apps/ergoptia/windows → static) and _VendorDir
-; is the vendor/ sibling of the entry script.
+; _AppDir is the app folder: in compiled mode its repository-relative path under
+; the extracted bundle dir in LocalAppData (resolved by Bundle_Init above, the
+; bundle mirrors the repository layout), in dev mode the parent of the script
+; folder. _StaticDir is the folder that holds it, and _VendorDir is the vendor/
+; sibling of the entry script in dev mode and of the bundle in compiled mode.
 ; _ImgDir is the site's image folder (the manifest's site_img id), which holds
 ; the tray logos, the language flags and the app icons: the bundle keeps its
 ; repository-relative path under _BundleDir, a source run finds it from the
 ; checkout root.
 #Include _generated/repo_paths.ahk
 if A_IsCompiled {
-		_StaticDir := _BundleDir . "\static"
+		_AppDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia"], "/", "\")
 		_VendorDir := _BundleDir . "\vendor"
 		_ImgDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["site_img"], "/", "\")
 } else {
-		SplitPath(A_ScriptDir, , &_DriversDir_early)    ; apps/ergoptia
-		SplitPath(_DriversDir_early, , &_StaticDir)     ; static
+		SplitPath(A_ScriptDir, , &_AppDir)    ; the app folder, parent of windows/
 		_VendorDir := A_ScriptDir . "\vendor"
 		_ImgDir := RepoPaths.Abs("site_img", A_ScriptDir)
 }
+SplitPath(_AppDir, , &_StaticDir)    ; the folder holding the app folder
+global _AppDir
 global _StaticDir
 global _VendorDir
 global _ImgDir
-; Sub-roots derived from _StaticDir — declared here so every #Include below can use them.
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
-; Extension packs sit beside _shared, not under static/. Resolved once here because
-; two read sites had independently derived the pre-reorg path and both failed
-; silently behind a DirExist() guard.
-global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
+; Sub-roots derived from _AppDir — declared here so every #Include below can use them.
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
+; Extension packs sit beside _shared. Resolved once here because two read sites
+; had independently derived the pre-reorg path and both failed silently behind
+; a DirExist() guard.
+global _ExtensionsDir := _AppDir . "\extensions"
 
 ; #Warn directives apply to the whole compilation unit in AHK v2 — they
 ; cannot be scoped to a single #Include. VarUnset and LocalSameAsGlobal are

@@ -30,7 +30,7 @@ const expected = [
 function checkRunner(source) {
 	source = source.replace(/^\s*#.*$/gm, '');
 	assert.match(source, /if \(Test-Path -LiteralPath \$evidence\) \{ throw/);
-	assert.match(source, /'static\\ergopti_plus\\windows\\tests\\run_native_desktop\.ahk'/);
+	assert.match(source, /'apps\\ergoptia\\windows\\tests\\run_native_desktop\.ahk'/);
 	assert.match(source, /Start-Process -FilePath \$ahk/);
 	assert.match(source, /\$null = \$proc\.Handle/);
 	assert.match(source, /while \(-not \$proc\.HasExited\)/);

@@ -28,7 +28,8 @@ local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.16+20260929-x8
 local LOCAL_DIR = "/cfg/layouts/"
 local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
-local DATA_SOURCE = helpers.driver_root() .. "/../../ergopti/linux/xkb_generation/data/"
+local LAYOUT_LINUX = require("core.text.engine.repo_paths").ids["ergopti.linux"]
+local DATA_SOURCE = helpers.driver_root() .. "/../../../" .. LAYOUT_LINUX .. "/xkb_generation/data/"
 local KEYCODES_PATH = "/pkg/_shared/layouts/data/mac_keycodes.json"
 local INSTALLER = "/pkg/linux/xkb_installation/user_layout_installer.py"
 
@@ -1021,16 +1022,16 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		helpers.assert_eq(LayoutRegistry.installer_path("/pkg/linux", exists), INSTALLER)
 		helpers.assert_eq(LayoutRegistry.bundled_dir("/pkg/linux", settings, exists), SHIPPED_DIR)
 		local checkout = {
-			["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/repo/static/ergopti_plus/linux/../../../packages/layout/layouts/catalog/common/index.json"] = true,
+			["/repo/apps/ergoptia/linux/../../../" .. LAYOUT_LINUX .. "/xkb_installation/user_layout_installer.py"] = true,
+			["/repo/apps/ergoptia/linux/../../../packages/layout/layouts/catalog/common/index.json"] = true,
 		}
 		local function in_checkout(path) return checkout[path] == true end
-		checkout["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_generation/data/key_sym.json"] = true
-		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/static/ergopti_plus/linux", in_checkout),
+		checkout["/repo/apps/ergoptia/linux/../../../" .. LAYOUT_LINUX .. "/xkb_generation/data/key_sym.json"] = true
+		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/apps/ergoptia/linux", in_checkout),
 			"/ergopti/linux/xkb_generation/data")
-		helpers.assert_contains(LayoutRegistry.installer_path("/repo/static/ergopti_plus/linux", in_checkout),
+		helpers.assert_contains(LayoutRegistry.installer_path("/repo/apps/ergoptia/linux", in_checkout),
 			"/ergopti/linux/xkb_installation/user_layout_installer.py")
-		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/static/ergopti_plus/linux", settings, in_checkout),
+		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/apps/ergoptia/linux", settings, in_checkout),
 			"/packages/layout/layouts/catalog/common/")
 		helpers.assert_nil(LayoutRegistry.installer_path("/nowhere", function() return false end))
 		helpers.assert_nil(LayoutRegistry.converter_data_path("/nowhere", function() return false end))

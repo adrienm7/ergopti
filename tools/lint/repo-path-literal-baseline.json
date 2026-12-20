@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2308,
-		"total": 11073,
-		"slash": 9433,
-		"hop": 997,
-		"piecewise": 604,
+		"files": 2303,
+		"total": 10956,
+		"slash": 9336,
+		"hop": 985,
+		"piecewise": 596,
 		"backslash": 39
 	},
 	"files": {
@@ -766,7 +766,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/linux/install/xkb_helpers.sh": {
-			"slash": 3
+			"slash": 2
 		},
 		"apps/ergoptia/linux/layouts/engine/emulation/x11_layout_reapply.lua": {
 			"slash": 1
@@ -1618,7 +1618,7 @@
 		},
 		"apps/ergoptia/windows/Ergoptia.ahk": {
 			"hop": 1,
-			"slash": 8
+			"slash": 5
 		},
 		"apps/ergoptia/windows/ai/ui/model_browser/init.ahk": {
 			"slash": 2
@@ -2800,7 +2800,7 @@
 		},
 		"tools/audit/parity-census.cjs": {
 			"hop": 1,
-			"slash": 6
+			"slash": 5
 		},
 		"tools/audit/shared-literal-inventory.cjs": {
 			"hop": 1,
@@ -2812,11 +2812,11 @@
 		},
 		"tools/audit/structure/apply-step.cjs": {
 			"hop": 2,
-			"slash": 9
+			"slash": 8
 		},
 		"tools/audit/structure/census.cjs": {
 			"hop": 1,
-			"slash": 8
+			"slash": 6
 		},
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
@@ -2947,30 +2947,29 @@
 		},
 		"tools/build/build_windows_keyboard_layout.ps1": {
 			"backslash": 4,
-			"slash": 8
+			"slash": 4
 		},
 		"tools/build/build_windows_lua_export.ps1": {
 			"backslash": 4,
-			"slash": 5
+			"slash": 1
 		},
 		"tools/build/build_windows_nav_owner.ps1": {
 			"backslash": 3,
-			"slash": 7
+			"slash": 4
 		},
 		"tools/build/build_windows_network_pac.ps1": {
-			"backslash": 6,
-			"slash": 6
+			"backslash": 6
 		},
 		"tools/build/build_windows_proxy_relay.ps1": {
 			"slash": 4
 		},
 		"tools/build/build_windows_screen_vision.ps1": {
 			"backslash": 2,
-			"slash": 4
+			"slash": 2
 		},
 		"tools/build/build_windows_script_assemblies.ps1": {
 			"backslash": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/build/check-appimage-update.cjs": {
 			"hop": 1,
@@ -3234,7 +3233,7 @@
 		},
 		"tools/ci/download-sites.cjs": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/ci/download-sites.json": {
 			"slash": 64
@@ -3599,11 +3598,10 @@
 		"tools/codegen/new-driver.js": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 13
+			"slash": 12
 		},
 		"tools/compact_data_sql.py": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/control/request_driver_reload.ps1": {
@@ -3681,7 +3679,7 @@
 		},
 		"tools/dev/field-todo-summary.py": {
 			"hop": 1,
-			"slash": 19
+			"slash": 18
 		},
 		"tools/dev/gen-demo-metrics.cjs": {
 			"hop": 1,
@@ -3752,7 +3750,7 @@
 		},
 		"tools/dev/run-windows-dev.ps1": {
 			"backslash": 3,
-			"slash": 5
+			"slash": 2
 		},
 		"tools/dev/scrub-release-notes.py": {
 			"hop": 1,
@@ -3942,7 +3940,7 @@
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving.py": {
 			"hop": 1,
-			"slash": 15
+			"slash": 14
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving_test.py": {
 			"hop": 1,
@@ -4178,7 +4176,7 @@
 			"hop": 1
 		},
 		"tools/lib/driver-roots.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/lib/driver-source-owner.cjs": {
 			"slash": 1
@@ -4283,7 +4281,7 @@
 		"tools/lint/audit-translations.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/lint/check-commit-identity.cjs": {
 			"slash": 2
@@ -4367,15 +4365,10 @@
 			"slash": 1
 		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/browser/app-windows-reading.playwright.cjs": {
-			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/browser/app-windows-zoom.playwright.cjs": {
-			"hop": 1
 		},
 		"tools/test/browser/changelog-release-install.playwright.cjs": {
 			"hop": 1,
@@ -4383,9 +4376,6 @@
 			"slash": 1
 		},
 		"tools/test/browser/field-report-window.playwright.cjs": {
-			"hop": 1
-		},
-		"tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs": {
 			"hop": 1
 		},
 		"tools/test/browser/hotstring-editor-whitespace.playwright.cjs": {
@@ -4418,9 +4408,6 @@
 			"piecewise": 1,
 			"slash": 1
 		},
-		"tools/test/browser/metrics-card-colours.playwright.cjs": {
-			"hop": 1
-		},
 		"tools/test/browser/model-browser-draft.playwright.cjs": {
 			"hop": 1
 		},
@@ -4445,9 +4432,6 @@
 			"piecewise": 1,
 			"slash": 1
 		},
-		"tools/test/browser/studio-keyboard.playwright.cjs": {
-			"hop": 1
-		},
 		"tools/test/browser/studio-views.cjs": {
 			"slash": 1
 		},
@@ -4463,7 +4447,7 @@
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/driver-tree-parity-baseline.json": {
 			"slash": 1
@@ -4523,7 +4507,7 @@
 			"slash": 1
 		},
 		"tools/test/fixtures/macos-cold-bootstrap-receipt.cjs": {
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/fixtures/macos-guardian-receipt.cjs": {
 			"slash": 1
@@ -4587,7 +4571,7 @@
 		},
 		"tools/test/fixtures/windows_dev_interpreter_controls.ps1": {
 			"backslash": 2,
-			"slash": 3
+			"slash": 1
 		},
 		"tools/test/generated-linux-native-artifacts.cjs": {
 			"slash": 6
@@ -4624,11 +4608,8 @@
 		"tools/test/lib/htmlcs.cjs": {
 			"slash": 1
 		},
-		"tools/test/lib/i18n-dynamic-keys/drivers.cjs": {
-			"slash": 1
-		},
 		"tools/test/lib/i18n-dynamic-keys/pages.cjs": {
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/lib/i18n-dynamic-keys/studio-analysis.cjs": {
 			"slash": 1
@@ -4972,11 +4953,11 @@
 		},
 		"tools/test/run-windows-native-desktop.ps1": {
 			"backslash": 2,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/run-windows-receiving-scenarios.ps1": {
 			"backslash": 2,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"slash": 1
@@ -4998,7 +4979,6 @@
 		},
 		"tools/test/screen-reader/run.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/screen-reader/windows-live-region.ahk": {
@@ -5073,8 +5053,7 @@
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-action-chord-notation.cjs": {
 			"hop": 1,
@@ -5305,8 +5284,7 @@
 		},
 		"tools/test/test-capsword-fixed-exits-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-cascade-arrow-bounds.cjs": {
 			"slash": 1
@@ -5340,8 +5318,7 @@
 		},
 		"tools/test/test-chord-refused-actions-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
 			"slash": 36
@@ -5417,7 +5394,7 @@
 		},
 		"tools/test/test-convention-p-platform-only.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-corpus-backspace-count-semantics.cjs": {
 			"hop": 1,
@@ -5473,7 +5450,7 @@
 		"tools/test/test-doc-paths.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 9
+			"slash": 6
 		},
 		"tools/test/test-download-sites.cjs": {
 			"slash": 10
@@ -5510,12 +5487,11 @@
 		"tools/test/test-driver-tree-parity.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-duplicate-constant-names.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-dynamic-hotstrings-menu-labels.cjs": {
 			"slash": 1
@@ -5559,14 +5535,12 @@
 			"hop": 1
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 18
 		},
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"hop": 1,
 			"piecewise": 3,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-feature-family-rule.cjs": {
 			"slash": 1
@@ -5667,7 +5641,7 @@
 		"tools/test/test-glossary-matches-code.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-gui-title-audit.cjs": {
 			"slash": 33
@@ -5676,8 +5650,7 @@
 			"slash": 14
 		},
 		"tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs": {
-			"hop": 2,
-			"slash": 2
+			"hop": 1
 		},
 		"tools/test/test-hardening-c-ahk-scan-code-precedence.cjs": {
 			"hop": 2,
@@ -5833,7 +5806,6 @@
 		},
 		"tools/test/test-i18n-fallback-path.cjs": {
 			"hop": 4,
-			"piecewise": 2,
 			"slash": 2
 		},
 		"tools/test/test-input-source-enabled-list-edit.cjs": {
@@ -6100,7 +6072,7 @@
 		"tools/test/test-linux-ci-evidence.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 26
+			"slash": 25
 		},
 		"tools/test/test-linux-compositor-focus-install.cjs": {
 			"hop": 1,
@@ -6279,7 +6251,7 @@
 		},
 		"tools/test/test-linux-ships-keylayout-converter.cjs": {
 			"hop": 2,
-			"slash": 11
+			"slash": 6
 		},
 		"tools/test/test-linux-source-toolchain.cjs": {
 			"slash": 8
@@ -6390,7 +6362,7 @@
 		},
 		"tools/test/test-locale-resolution-single-source.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-log-export-contract.cjs": {
 			"hop": 1,
@@ -6413,7 +6385,7 @@
 		"tools/test/test-logger-scalars-single-source.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/test-lua-closure-before-local.cjs": {
 			"hop": 1,
@@ -6421,8 +6393,7 @@
 		},
 		"tools/test/test-lua-features-manifest-projection.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs": {
 			"hop": 1,
@@ -6451,7 +6422,7 @@
 		"tools/test/test-macos-bundle-layout.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 19
+			"slash": 15
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
 			"hop": 5,
@@ -6843,15 +6814,14 @@
 		"tools/test/test-native-menu-census-admission.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 17
+			"slash": 16
 		},
 		"tools/test/test-native-menu-flags.cjs": {
 			"slash": 3
 		},
 		"tools/test/test-native-menu-rows.cjs": {
-			"hop": 1,
-			"piecewise": 2,
-			"slash": 5
+			"piecewise": 1,
+			"slash": 1
 		},
 		"tools/test/test-native-pac-source-contract.cjs": {
 			"piecewise": 4,
@@ -6871,7 +6841,7 @@
 		"tools/test/test-new-driver-scaffold.cjs": {
 			"hop": 1,
 			"piecewise": 6,
-			"slash": 6
+			"slash": 5
 		},
 		"tools/test/test-no-fallback-literals.cjs": {
 			"hop": 1
@@ -6879,7 +6849,7 @@
 		"tools/test/test-no-hardcoded-ui-strings.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-no-pinned-source-reads-linux.cjs": {
 			"hop": 1,
@@ -6892,13 +6862,11 @@
 			"slash": 2
 		},
 		"tools/test/test-no-pinned-source-reads.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-no-plan-refs-in-source.cjs": {
 			"hop": 1,
-			"slash": 14
+			"slash": 13
 		},
 		"tools/test/test-node-runtime-single-source.cjs": {
 			"hop": 1,
@@ -7044,7 +7012,6 @@
 			"hop": 1
 		},
 		"tools/test/test-proxy-policy-single-source.cjs": {
-			"hop": 1,
 			"slash": 3
 		},
 		"tools/test/test-pty-process-group-escalation.cjs": {
@@ -7057,8 +7024,7 @@
 		},
 		"tools/test/test-reading-preferences-seed.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-reason-keys-are-readable.cjs": {
 			"hop": 1,
@@ -7104,11 +7070,11 @@
 			"backslash": 1,
 			"hop": 3,
 			"piecewise": 4,
-			"slash": 13
+			"slash": 12
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
 			"hop": 1,
-			"slash": 32
+			"slash": 31
 		},
 		"tools/test/test-report-button-contrast.cjs": {
 			"hop": 1
@@ -7134,8 +7100,7 @@
 		},
 		"tools/test/test-script-chords-three-os.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-script-source.cjs": {
 			"slash": 1
@@ -7154,8 +7119,7 @@
 		},
 		"tools/test/test-shared-contract-gate-coverage.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-shared-js-is-loadable.cjs": {
 			"hop": 1,
@@ -7165,7 +7129,7 @@
 		"tools/test/test-shared-js-is-reachable.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-shared-literal-inventory.cjs": {
 			"slash": 6
@@ -7189,7 +7153,7 @@
 		},
 		"tools/test/test-shared-sources-are-lf.cjs": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-shared-test-format.cjs": {
 			"hop": 1,
@@ -7209,8 +7173,8 @@
 			"hop": 1
 		},
 		"tools/test/test-shell-identifiers-sourcing.cjs": {
-			"hop": 4,
-			"slash": 9
+			"hop": 3,
+			"slash": 7
 		},
 		"tools/test/test-shipped-av-surface.cjs": {
 			"hop": 1,
@@ -7266,7 +7230,7 @@
 		},
 		"tools/test/test-source-trees-are-scanned.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-space-wrap-toggle-retired.cjs": {
 			"hop": 1,
@@ -7319,7 +7283,7 @@
 		"tools/test/test-structure-path-forms.cjs": {
 			"hop": 16,
 			"piecewise": 11,
-			"slash": 80
+			"slash": 79
 		},
 		"tools/test/test-structure-plan-prettier.cjs": {
 			"hop": 1,
@@ -7359,7 +7323,7 @@
 		},
 		"tools/test/test-structure-shared-driver-paths.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/test-structure-shared-root-switch.cjs": {
 			"slash": 13
@@ -7509,7 +7473,7 @@
 		},
 		"tools/test/test-ui-focus-fix.cjs": {
 			"piecewise": 1,
-			"slash": 9
+			"slash": 8
 		},
 		"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs": {
 			"hop": 1,
@@ -7615,7 +7579,7 @@
 		"tools/test/test-windows-bundle-manifest.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 23
+			"slash": 22
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"hop": 1,
@@ -7668,7 +7632,7 @@
 		},
 		"tools/test/test-windows-keyboard-layout.ps1": {
 			"backslash": 2,
-			"slash": 3
+			"slash": 1
 		},
 		"tools/test/test-windows-llm-accept-injection.cjs": {
 			"hop": 1,
@@ -7797,7 +7761,7 @@
 		},
 		"tools/test/test_compact_data_sql.py": {
 			"hop": 1,
-			"piecewise": 2
+			"piecewise": 1
 		},
 		"tools/test/test_input_source_xctest_isolation.py": {
 			"hop": 1,
@@ -7816,7 +7780,7 @@
 		},
 		"tools/test/test_screen_vision_matcher_replay.ps1": {
 			"backslash": 2,
-			"slash": 3
+			"slash": 1
 		},
 		"tools/test/test_validation_keyring_preparation.py": {
 			"hop": 1

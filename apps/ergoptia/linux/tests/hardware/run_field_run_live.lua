@@ -28,7 +28,7 @@ ffi.cdef([[
 ]])
 
 local SCRIPT = debug.getinfo(1, "S").source:sub(2)
-local ROOT = SCRIPT:match("^(.*)/static/ergopti_plus/linux/tests/hardware/[^/]+$")
+local ROOT = SCRIPT:match("^(.*)/apps/ergoptia/linux/tests/hardware/[^/]+$")
 
 local function setenv(name, value) assert(ffi.C.setenv(name, value, 1) == 0, "setenv " .. name) end
 local function quote(text) return "'" .. text:gsub("'", "'\\''") .. "'" end
@@ -124,7 +124,7 @@ io.write(output)
 -- The run's steps are the Linux steps file's, then its configuration guard; the
 -- collector numbers each result file by its position in that run.
 local spec = require("core.text.engine.json").decode(
-	assert(read(ROOT .. "/static/ergopti_plus/linux/diagnostics/data/field_run_steps.json")))
+	assert(read(ROOT .. "/apps/ergoptia/linux/diagnostics/data/field_run_steps.json")))
 local steps = {}
 for _, step in ipairs(spec.steps) do steps[#steps + 1] = step.id end
 steps[#steps + 1] = spec.guard_step

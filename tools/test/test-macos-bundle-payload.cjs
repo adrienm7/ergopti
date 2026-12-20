@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Bundle Payload Guard
  * DESCRIPTION:
- * Stages the packaged app's Contents/Resources/static payload exactly as
+ * Stages the packaged app's Contents/Resources/apps payload exactly as
  * build_macos_app.sh does (tools/build/macos-bundle-payload.cjs) and proves
  * that every path the macOS runtime reads is inside it, and that no group the
  * runtime never reads has come back.
@@ -63,12 +63,12 @@ const BUILD_REL = 'tools/build/build_macos_app.sh';
 const BUILD = fs.readFileSync(path.join(ROOT, BUILD_REL), 'utf8');
 
 // Static-root-relative roots the runtime resolves literals against
-const DRIVER_ROOT = 'ergopti_plus/macos';
-const SHARED_ROOT = 'ergopti_plus/_shared';
+const DRIVER_ROOT = 'ergoptia/macos';
+const SHARED_ROOT = 'ergoptia/_shared';
 
 // Static-root entries the packaged app may contain: the staged trees plus the
 // directories the keyboard-layout and registry functions own
-const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'ergopti']);
+const ALLOWED_TOP_LEVEL = new Set(['ergoptia', 'ergopti']);
 
 // Reads that no path literal of the reader shows. `reader` is a staged target
 // or, for the launcher, a repository path; every `needle` must still be in it.
@@ -76,7 +76,7 @@ const CURATED_READS = [
 	{
 		reader: 'repo:apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift',
 		needles: ['bundledConfigDir() + "/init.lua"'],
-		targets: ['ergopti_plus/macos/init.lua'],
+		targets: ['ergoptia/macos/init.lua'],
 		why: 'the launcher points MJConfigFile at the bundled init.lua'
 	},
 	{
@@ -85,11 +85,11 @@ const CURATED_READS = [
 			'"\\(bundlePath)/Contents/Resources/\\(driverSubpath)"',
 			'static let driverSubpath = "apps/ergoptia/macos"'
 		],
-		targets: ['ergopti_plus/macos/init.lua'],
+		targets: ['ergoptia/macos/init.lua'],
 		why: 'a packaged launcher selects the bundled driver folder'
 	},
 	{
-		reader: 'ergopti_plus/macos/menu/ui/init.lua',
+		reader: 'ergoptia/macos/menu/ui/init.lua',
 		needles: ['MenubarLogo.choose(Paths.shared("tray/data/")'],
 		targets: [
 			`${SHARED_ROOT}/tray/data/ergopti_tray.png`,
@@ -100,7 +100,7 @@ const CURATED_READS = [
 		why: 'the menu bar icon passes the logo folder to the logo chooser'
 	},
 	{
-		reader: 'ergopti_plus/macos/menu/ui/menubar_logo.lua',
+		reader: 'ergoptia/macos/menu/ui/menubar_logo.lua',
 		needles: [
 			'"ergopti_tray.png"',
 			'"ergopti_tray_paused.png"',
@@ -117,42 +117,42 @@ const CURATED_READS = [
 		why: 'the logo chooser joins one of four logo names to the logo folder'
 	},
 	{
-		reader: 'ergopti_plus/macos/core/ui/engine/notifications.lua',
+		reader: 'ergoptia/macos/core/ui/engine/notifications.lua',
 		needles: ['require("core.fs.engine.paths").shared("tray/data/ergopti_tray.png")'],
 		targets: [`${SHARED_ROOT}/tray/data/ergopti_tray.png`],
 		why: 'notifications carry the logo'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh',
+		reader: 'ergoptia/macos/ai/engine/ensure-mlx-deps.sh',
 		needles: [
 			'HS_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"',
 			'"$HS_ROOT/pyproject.toml"',
 			'"$HS_ROOT/uv.lock"'
 		],
-		targets: ['ergopti_plus/macos/pyproject.toml', 'ergopti_plus/macos/uv.lock'],
+		targets: ['ergoptia/macos/pyproject.toml', 'ergoptia/macos/uv.lock'],
 		why: 'the MLX bootstrap fingerprints and syncs the committed Python project'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh',
+		reader: 'ergoptia/macos/ai/engine/ensure-mtplx-deps.sh',
 		needles: [
 			'PROJECT_DIR="$SCRIPT_DIR/runtimes/mtplx_python"',
 			'"$PROJECT_DIR/pyproject.toml"',
 			'"$PROJECT_DIR/uv.lock"'
 		],
 		targets: [
-			'ergopti_plus/macos/ai/engine/runtimes/mtplx_python/pyproject.toml',
-			'ergopti_plus/macos/ai/engine/runtimes/mtplx_python/uv.lock'
+			'ergoptia/macos/ai/engine/runtimes/mtplx_python/pyproject.toml',
+			'ergoptia/macos/ai/engine/runtimes/mtplx_python/uv.lock'
 		],
 		why: 'the MTPLX bootstrap fingerprints and syncs its own committed Python project'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/network-retry.sh',
+		reader: 'ergoptia/macos/ai/engine/network-retry.sh',
 		needles: ['"$SCRIPT_DIR/managed_bootstrap_http.py"'],
-		targets: ['ergopti_plus/macos/ai/engine/managed_bootstrap_http.py'],
+		targets: ['ergoptia/macos/ai/engine/managed_bootstrap_http.py'],
 		why: 'native bootstrap downloads use the bundled offline-input producer'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/managed_bootstrap_http.py',
+		reader: 'ergoptia/macos/ai/engine/managed_bootstrap_http.py',
 		needles: [
 			'SHARED_ROOT / "core/network/data/http/redirect_policy.json"',
 			'SHARED_ROOT / "core/network/adapters/python_network_proxy_policy.py"',
@@ -160,33 +160,33 @@ const CURATED_READS = [
 			'DRIVER_ROOT / "core/network/adapters/native_http.py"'
 		],
 		targets: [
-			'ergopti_plus/_shared/core/network/data/http/redirect_policy.json',
-			'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergopti_plus/_shared/ai/data/managed_python_release.json',
-			'ergopti_plus/macos/core/network/adapters/native_http.py'
+			'ergoptia/_shared/core/network/data/http/redirect_policy.json',
+			'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/_shared/ai/data/managed_python_release.json',
+			'ergoptia/macos/core/network/adapters/native_http.py'
 		],
 		why: 'offline inputs retain the canonical routing policy, pinned Python and native request owner'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/ui/menu/models/manager_mlx_download.lua',
+		reader: 'ergoptia/macos/ai/ui/menu/models/manager_mlx_download.lua',
 		needles: ['from managed_http import install_huggingface_transport'],
-		targets: ['ergopti_plus/macos/core/network/adapters/managed_http.py'],
+		targets: ['ergoptia/macos/core/network/adapters/managed_http.py'],
 		why: 'the emitted Hugging Face downloader activates the bundled native HTTPX transport'
 	},
 	{
-		reader: 'ergopti_plus/macos/core/network/adapters/managed_http.py',
+		reader: 'ergoptia/macos/core/network/adapters/managed_http.py',
 		needles: [
 			'with_name("native_http.py")',
 			'_ROOT.parent / "_shared/core/network/adapters/python_network_proxy_policy.py"'
 		],
 		targets: [
-			'ergopti_plus/macos/core/network/adapters/native_http.py',
-			'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py'
+			'ergoptia/macos/core/network/adapters/native_http.py',
+			'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py'
 		],
 		why: 'the HTTPX transport loads the exact native protocol owner and shared policy'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_runtime.py',
 		needles: [
 			'SHARED / "ai/adapters/python/managed_ollama_runtime.py"',
 			'DRIVER / "ai/engine/managed_bootstrap_http.py"',
@@ -196,17 +196,17 @@ const CURATED_READS = [
 			'SHARED / "ai/data/managed_ollama_release.json"'
 		],
 		targets: [
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py',
-			'ergopti_plus/macos/ai/engine/managed_bootstrap_http.py',
-			'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_source_alias.py',
-			'ergopti_plus/_shared/ai/data/managed_ollama_runtime.json',
-			'ergopti_plus/_shared/ai/data/managed_ollama_release.json'
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/macos/ai/engine/managed_bootstrap_http.py',
+			'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/_shared/ai/adapters/python/managed_source_alias.py',
+			'ergoptia/_shared/ai/data/managed_ollama_runtime.json',
+			'ergoptia/_shared/ai/data/managed_ollama_release.json'
 		],
 		why: 'native runtime admission retains its canonical source, alias and network policy'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_pull.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_pull.py',
 		needles: [
 			'DRIVER / "core/network/adapters/native_ollama_api.py"',
 			'with_name("managed_ollama_runtime.py")',
@@ -221,22 +221,22 @@ const CURATED_READS = [
 			'SHARED / "ai/data/managed_ollama_bootstrap.json"'
 		],
 		targets: [
-			'ergopti_plus/macos/core/network/adapters/native_ollama_api.py',
-			'ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_pull.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_sessions.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_operation_receipt.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
-			'ergopti_plus/macos/ai/engine/ollama/managed_ollama_cleanup.py',
-			'ergopti_plus/macos/ai/adapters/ollama_daemon_authority.py',
-			'ergopti_plus/macos/ai/adapters/ollama_bootstrap_owner.py',
-			'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json'
+			'ergoptia/macos/core/network/adapters/native_ollama_api.py',
+			'ergoptia/macos/ai/engine/ollama/managed_ollama_runtime.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_pull.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_sessions.py',
+			'ergoptia/_shared/ai/adapters/python/managed_operation_receipt.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
+			'ergoptia/macos/ai/engine/ollama/managed_ollama_cleanup.py',
+			'ergoptia/macos/ai/adapters/ollama_daemon_authority.py',
+			'ergoptia/macos/ai/adapters/ollama_bootstrap_owner.py',
+			'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/_shared/ai/data/managed_ollama_bootstrap.json'
 		],
 		why: 'the request owner loads its original session, receipt and cleanup authorities'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_cleanup.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_cleanup.py',
 		needles: [
 			'DRIVER / "core/network/adapters/native_ollama_api.py"',
 			'SHARED / "ai/adapters/python/managed_ollama_operation_authority.py"',
@@ -244,21 +244,21 @@ const CURATED_READS = [
 			'SHARED / "ai/adapters/python/managed_operation_receipt.py"'
 		],
 		targets: [
-			'ergopti_plus/macos/core/network/adapters/native_ollama_api.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
-			'ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_operation_receipt.py'
+			'ergoptia/macos/core/network/adapters/native_ollama_api.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
+			'ergoptia/macos/ai/engine/ollama/managed_ollama_runtime.py',
+			'ergoptia/_shared/ai/adapters/python/managed_operation_receipt.py'
 		],
 		why: 'explicit retirement resumes only the original request authority'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/managed_ollama_hint.lua',
+		reader: 'ergoptia/macos/ai/adapters/managed_ollama_hint.lua',
 		needles: ['driver .. "/ai/engine/ollama/managed_ollama_hint.py"'],
-		targets: ['ergopti_plus/macos/ai/engine/ollama/managed_ollama_hint.py'],
+		targets: ['ergoptia/macos/ai/engine/ollama/managed_ollama_hint.py'],
 		why: 'asynchronous metadata dispatch reads the fixed bundled native hint entry'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_hint.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_hint.py',
 		needles: [
 			'SHARED / "ai/adapters/python/managed_ollama_runtime.py"',
 			'SHARED / "ai/adapters/python/managed_ollama_hint.py"',
@@ -271,39 +271,39 @@ const CURATED_READS = [
 			'driver.parent / "_shared/core/network/data/bootstrap_retry.json"'
 		],
 		targets: [
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_hint.py',
-			'ergopti_plus/macos/ai/adapters/ollama_hint_metadata.py',
-			'ergopti_plus/macos/ai/engine/network-retry.sh',
-			'ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json',
-			'ergopti_plus/_shared/ai/data/managed_ollama_runtime.json',
-			'ergopti_plus/_shared/ai/data/managed_ollama_release.json',
-			'ergopti_plus/_shared/core/network/data/bootstrap_retry.json'
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_hint.py',
+			'ergoptia/macos/ai/adapters/ollama_hint_metadata.py',
+			'ergoptia/macos/ai/engine/network-retry.sh',
+			'ergoptia/_shared/ai/data/managed_ollama_bootstrap.json',
+			'ergoptia/_shared/ai/data/managed_ollama_runtime.json',
+			'ergoptia/_shared/ai/data/managed_ollama_release.json',
+			'ergoptia/_shared/core/network/data/bootstrap_retry.json'
 		],
 		why: 'bounded metadata reads retain actual shared policy, native FD owner and catalogue inputs'
 	},
 	{
-		reader: 'ergopti_plus/_shared/ai/adapters/python/managed_ollama_pull.py',
+		reader: 'ergoptia/_shared/ai/adapters/python/managed_ollama_pull.py',
 		needles: ['Path(__file__).with_name("managed_ollama_runtime.py")'],
-		targets: ['ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py'],
+		targets: ['ergoptia/_shared/ai/adapters/python/managed_ollama_runtime.py'],
 		why: 'the shared operation caller retains the exact runtime admission policy'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/managed_ollama_pull.lua',
+		reader: 'ergoptia/macos/ai/adapters/managed_ollama_pull.lua',
 		needles: [
 			'context.arguments[2]:gsub("/managed_ollama_pull%.py$", "/managed_ollama_cleanup.py")'
 		],
-		targets: ['ergopti_plus/macos/ai/engine/ollama/managed_ollama_cleanup.py'],
+		targets: ['ergoptia/macos/ai/engine/ollama/managed_ollama_cleanup.py'],
 		why: 'explicit retirement derives its worker from the original caller script'
 	},
 	{
-		reader: 'ergopti_plus/_shared/ai/adapters/python/managed_ollama_sessions.py',
+		reader: 'ergoptia/_shared/ai/adapters/python/managed_ollama_sessions.py',
 		needles: ['Path(__file__).with_name("managed_ollama_runtime.py")'],
-		targets: ['ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py'],
+		targets: ['ergoptia/_shared/ai/adapters/python/managed_ollama_runtime.py'],
 		why: 'session authentication reuses the shared runtime admission policy'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_serve.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_serve.py',
 		needles: [
 			'with_name("managed_ollama_runtime.py")',
 			'DRIVER / "ai/adapters/suspended_image_owner.py"',
@@ -317,101 +317,101 @@ const CURATED_READS = [
 			'Path(__file__).with_name("managed_ollama_proxy_relay.py")'
 		],
 		targets: [
-			'ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py',
-			'ergopti_plus/macos/ai/adapters/suspended_image_owner.py',
-			'ergopti_plus/macos/ai/adapters/source_alias_owner.py',
-			'ergopti_plus/macos/ai/adapters/ollama_bootstrap_owner.py',
-			'ergopti_plus/macos/ai/adapters/ollama_daemon_authority.py',
-			'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergopti_plus/macos/core/network/adapters/native_http.py',
-			'ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json',
-			'ergopti_plus/_shared/core/network/data/proxy_policy.json',
-			'ergopti_plus/macos/ai/engine/ollama/managed_ollama_proxy_relay.py'
+			'ergoptia/macos/ai/engine/ollama/managed_ollama_runtime.py',
+			'ergoptia/macos/ai/adapters/suspended_image_owner.py',
+			'ergoptia/macos/ai/adapters/source_alias_owner.py',
+			'ergoptia/macos/ai/adapters/ollama_bootstrap_owner.py',
+			'ergoptia/macos/ai/adapters/ollama_daemon_authority.py',
+			'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/macos/core/network/adapters/native_http.py',
+			'ergoptia/_shared/ai/data/managed_ollama_bootstrap.json',
+			'ergoptia/_shared/core/network/data/proxy_policy.json',
+			'ergoptia/macos/ai/engine/ollama/managed_ollama_proxy_relay.py'
 		],
 		why: 'the serve owner binds original source, empty bootstrap and sealed daemon authority'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/ollama/managed_ollama_proxy_relay.py',
+		reader: 'ergoptia/macos/ai/engine/ollama/managed_ollama_proxy_relay.py',
 		needles: ['SHARED / "core/network/adapters/python_proxy_auth_relay.py"'],
-		targets: ['ergopti_plus/_shared/core/network/adapters/python_proxy_auth_relay.py'],
+		targets: ['ergoptia/_shared/core/network/adapters/python_proxy_auth_relay.py'],
 		why: 'the managed daemon owner reads the sign-in relay probe through the shared policy'
 	},
 	{
-		reader: 'ergopti_plus/_shared/core/network/adapters/python_proxy_auth_relay.py',
+		reader: 'ergoptia/_shared/core/network/adapters/python_proxy_auth_relay.py',
 		needles: ['parents[1] / "data/proxy_auth_relay.json"'],
-		targets: ['ergopti_plus/_shared/core/network/data/proxy_auth_relay.json'],
+		targets: ['ergoptia/_shared/core/network/data/proxy_auth_relay.json'],
 		why: 'the relay policy reads the closed refusal and probe sets'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/suspended_image_owner.py',
+		reader: 'ergoptia/macos/ai/adapters/suspended_image_owner.py',
 		needles: ['Path(__file__).with_name("trusted_native_guardian.py")'],
-		targets: ['ergopti_plus/macos/ai/adapters/trusted_native_guardian.py'],
+		targets: ['ergoptia/macos/ai/adapters/trusted_native_guardian.py'],
 		why: 'the suspended original image uses only the admitted bundle guardian'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/trusted_native_guardian.py',
+		reader: 'ergoptia/macos/ai/adapters/trusted_native_guardian.py',
 		needles: ['Path(__file__).parent.parent.parent / "core/network/adapters/native_http.py"'],
-		targets: ['ergopti_plus/macos/core/network/adapters/native_http.py'],
+		targets: ['ergoptia/macos/core/network/adapters/native_http.py'],
 		why: 'guardian admission retains the existing native helper trust boundary'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/ollama_bootstrap_owner.py',
+		reader: 'ergoptia/macos/ai/adapters/ollama_bootstrap_owner.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
 			'Path(__file__).absolute().parents[3] / "_shared/ai/adapters/python/managed_ollama_bootstrap.py"'
 		],
 		targets: [
-			'ergopti_plus/macos/ai/adapters/suspended_image_owner.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_bootstrap.py'
+			'ergoptia/macos/ai/adapters/suspended_image_owner.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_bootstrap.py'
 		],
 		why: 'native descriptor ownership delegates bootstrap data and policy to shared code'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/ollama_daemon_authority.py',
+		reader: 'ergoptia/macos/ai/adapters/ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
 			'Path(__file__).absolute().parents[3]\n    / "_shared/ai/adapters/python/managed_ollama_daemon_authority.py"'
 		],
 		targets: [
-			'ergopti_plus/macos/ai/adapters/suspended_image_owner.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_daemon_authority.py'
+			'ergoptia/macos/ai/adapters/suspended_image_owner.py',
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_daemon_authority.py'
 		],
 		why: 'the same-session source receipt retains its shared lexical authority'
 	},
 	{
-		reader: 'ergopti_plus/_shared/ai/adapters/python/managed_ollama_daemon_authority.py',
+		reader: 'ergoptia/_shared/ai/adapters/python/managed_ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("managed_ollama_runtime.py")',
 			'Path(__file__).with_name("managed_source_alias.py")'
 		],
 		targets: [
-			'ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_source_alias.py'
+			'ergoptia/_shared/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/_shared/ai/adapters/python/managed_source_alias.py'
 		],
 		why: 'sealed source admission preserves the original session and strict alias policy'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/source_alias_owner.py',
+		reader: 'ergoptia/macos/ai/adapters/source_alias_owner.py',
 		needles: [
 			'Path(__file__).resolve().parents[3] / "_shared/ai/adapters/python/managed_source_alias.py"'
 		],
-		targets: ['ergopti_plus/_shared/ai/adapters/python/managed_source_alias.py'],
+		targets: ['ergoptia/_shared/ai/adapters/python/managed_source_alias.py'],
 		why: 'the native alias owner retains the canonical private namespace admission'
 	},
 	{
-		reader: 'ergopti_plus/macos/core/network/adapters/native_ollama_api.py',
+		reader: 'ergoptia/macos/core/network/adapters/native_ollama_api.py',
 		needles: [
 			'Path(__file__).with_name("native_http.py")',
 			'Path(__file__).resolve().parents[4] / "_shared/ai/adapters/python/managed_source_alias.py"'
 		],
 		targets: [
-			'ergopti_plus/macos/core/network/adapters/native_http.py',
-			'ergopti_plus/_shared/ai/adapters/python/managed_source_alias.py'
+			'ergoptia/macos/core/network/adapters/native_http.py',
+			'ergoptia/_shared/ai/adapters/python/managed_source_alias.py'
 		],
 		why: 'authenticated loopback calls keep the actual native wire and alias contract'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/engine/bootstrap/managed_native_python.lua',
+		reader: 'ergoptia/macos/ai/engine/bootstrap/managed_native_python.lua',
 		needles: [
 			'require("core.lifecycle.engine.core.managed_python_locator")',
 			'require("ai.adapters.native_python_probe")',
@@ -419,23 +419,23 @@ const CURATED_READS = [
 			'require("ai.engine.bootstrap.retry_generated")'
 		],
 		targets: [
-			'ergopti_plus/_shared/core/lifecycle/engine/core/managed_python_locator.lua',
-			'ergopti_plus/macos/ai/adapters/native_python_probe.lua',
-			'ergopti_plus/macos/core/events/timer_scheduler.lua',
-			'ergopti_plus/macos/ai/engine/bootstrap/retry_generated.lua'
+			'ergoptia/_shared/core/lifecycle/engine/core/managed_python_locator.lua',
+			'ergoptia/macos/ai/adapters/native_python_probe.lua',
+			'ergoptia/macos/core/events/timer_scheduler.lua',
+			'ergoptia/macos/ai/engine/bootstrap/retry_generated.lua'
 		],
 		why: 'private Python selection consumes the generated pinned locator and retained native header probe'
 	},
 	{
-		reader: 'ergopti_plus/macos/ai/adapters/native_python_probe.lua',
+		reader: 'ergoptia/macos/ai/adapters/native_python_probe.lua',
 		needles: ['require("ai.engine.bootstrap.retry_generated")'],
-		targets: ['ergopti_plus/macos/ai/engine/bootstrap/retry_generated.lua'],
+		targets: ['ergoptia/macos/ai/engine/bootstrap/retry_generated.lua'],
 		why: 'the exact native header probe preserves canonical original admission and retirement budgets'
 	},
 	{
-		reader: 'ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
+		reader: 'ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
 		needles: ['Path(__file__).parent.parent / "data/proxy_policy.json"'],
-		targets: ['ergopti_plus/_shared/core/network/data/proxy_policy.json'],
+		targets: ['ergoptia/_shared/core/network/data/proxy_policy.json'],
 		why: 'Python routing consumes the same canonical proxy policy as the other clients'
 	}
 ];
@@ -810,7 +810,7 @@ const OWNED_COPIES = new Set(['bundle_layout_registry']);
 
 // This one absent repository file is generated only by its exact qualified
 // owner. An external entry inventories an output; it never supplies its bytes.
-const MANAGED_CATALOGUE_TARGET = 'ergopti_plus/_shared/ai/data/managed_ollama_release.json';
+const MANAGED_CATALOGUE_TARGET = 'ergoptia/_shared/ai/data/managed_ollama_release.json';
 const MANAGED_CATALOGUE_OWNER = 'tools/build/stage-macos-managed-ollama-inputs.py';
 const MANAGED_CATALOGUE_RECIPE = [
 	'python3 "$REPO_ROOT/tools/build/stage-macos-managed-ollama-inputs.py" \\',
@@ -820,7 +820,7 @@ const MANAGED_CATALOGUE_RECIPE = [
 	'--go "${ERGOPTI_MANAGED_OLLAMA_GO:?absolute pinned Go is required}" \\',
 	'--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \\',
 	'--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \\',
-	'--output "$static_root/ergopti_plus/_shared/ai/data/managed_ollama_release.json"'
+	'--output "$app_root/_shared/ai/data/managed_ollama_release.json"'
 ];
 
 /** Bind the precise generated external to one actual source-qualified owner. */
@@ -885,7 +885,7 @@ function buildScriptProblems(source, externals) {
 	for (const match of source.matchAll(/^([a-z_]+)\(\) \{\n[\s\S]*?\n\}\n/gm)) {
 		if (OWNED_COPIES.has(match[1])) continue;
 		for (const line of match[0].split('\n')) {
-			if (/^\s*#/.test(line) || !/\bcp\b[^\n]*\$REPO_ROOT\/static\//.test(line)) continue;
+			if (/^\s*#/.test(line) || !/\bcp\b[^\n]*\$REPO_ROOT\/apps\//.test(line)) continue;
 			problems.push(
 				`${BUILD_REL}: ${match[1]}() copies repository static files outside the payload manifest: ${line.trim()}`
 			);
@@ -954,7 +954,7 @@ const bypasses = [
 		'a duplicate copy at the static root',
 		BUILD.replace(
 			stageLine,
-			`${stageLine}\tcp -R "$REPO_ROOT/static/ergopti_plus/_shared/core/i18n/data/locales" "$static_root/"\n`
+			`${stageLine}\tcp -R "$REPO_ROOT/apps/ergoptia/_shared/core/i18n/data/locales" "$static_root/"\n`
 		)
 	],
 	[
@@ -998,7 +998,7 @@ const managedOwnerMutants = [
 	[
 		'foreign output',
 		BUILD.replace(
-			'--output "$static_root/ergopti_plus/_shared/ai/data/managed_ollama_release.json"',
+			'--output "$app_root/_shared/ai/data/managed_ollama_release.json"',
 			'--output "$static_root/foreign_catalogue.json"'
 		)
 	],
@@ -1039,7 +1039,7 @@ for (const [label, externals] of [
 		'foreign catalogue target',
 		manifest.external.map((entry) =>
 			entry === managedExternal
-				? { ...entry, target: 'ergopti_plus/_shared/ai/data/foreign_catalogue.json' }
+				? { ...entry, target: 'ergoptia/_shared/ai/data/foreign_catalogue.json' }
 				: entry
 		)
 	]
@@ -1109,7 +1109,7 @@ try {
 	const outside = path.join(scratch, 'outside');
 	fs.mkdirSync(hijacked);
 	fs.mkdirSync(outside);
-	fs.symlinkSync(outside, path.join(hijacked, 'ergopti_plus'), linkType);
+	fs.symlinkSync(outside, path.join(hijacked, 'ergoptia'), linkType);
 	let refusal = '';
 	try {
 		payload.stage(ROOT, hijacked);
@@ -1203,13 +1203,13 @@ try {
 
 	// One removal per reference kind: the audit must name the missing file
 	const removals = [
-		['ergopti_plus/_shared/core/text/engine/json.lua', 'a required shared Lua module'],
-		['ergopti_plus/macos/ai/engine/network-retry.sh', 'a file a bootstrap script sources'],
-		['ergopti_plus/_shared/ui/host_bridge.js', 'a script a WebView page loads'],
-		['ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml', 'a shared data file'],
+		['ergoptia/_shared/core/text/engine/json.lua', 'a required shared Lua module'],
+		['ergoptia/macos/ai/engine/network-retry.sh', 'a file a bootstrap script sources'],
+		['ergoptia/_shared/ui/host_bridge.js', 'a script a WebView page loads'],
+		['ergoptia/_shared/hotstrings/data/catalogue/defaults.toml', 'a shared data file'],
 		[`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`, 'a curated image read'],
-		['ergopti_plus/macos/uv.lock', 'the committed MLX lock file'],
-		['ergopti_plus/_shared/ui/vendor/LICENSES.md', 'the vendored code license notice']
+		['ergoptia/macos/uv.lock', 'the committed MLX lock file'],
+		['ergoptia/_shared/ui/vendor/LICENSES.md', 'the vendored code license notice']
 	];
 	for (const [removed, kind] of removals) {
 		check(staged.has(removed), `self-check: ${removed} (${kind}) is not staged to begin with`);
@@ -1303,7 +1303,7 @@ const moduleRelative =
 		.readFileSync(path.join(ROOT, MODULE_LUA), 'utf8')
 		.match(/^M\.MODULE_RELATIVE = "([^"\n]+)"$/m) || [])[1] || '';
 check(moduleRelative !== '', `${MODULE_LUA}: MODULE_RELATIVE not found`);
-const STATIC_PREFIX = '/Contents/Resources/static/';
+const STATIC_PREFIX = '/Contents/Resources/apps/';
 const moduleExternal = manifest.external.find(
 	(entry) => STATIC_PREFIX + entry.target === moduleRelative
 );
@@ -1317,9 +1317,7 @@ const DRIVER_PREFIX = `${STATIC_PREFIX}${DRIVER_ROOT}/`;
 const buildModule = (BUILD.match(/^INSTALLED_SOURCE_MODULE="([^"\n]+)"$/m) || [])[1] || '';
 check(
 	DRIVER_PREFIX + buildModule === moduleRelative &&
-		BUILD.includes(
-			'"$APP_PATH/Contents/Resources/static/ergopti_plus/macos/$INSTALLED_SOURCE_MODULE"'
-		) &&
+		BUILD.includes('"$APP_PATH/Contents/Resources/apps/ergoptia/macos/$INSTALLED_SOURCE_MODULE"') &&
 		BUILD.includes('"$driver_root/$INSTALLED_SOURCE_MODULE"'),
 	`${BUILD_REL}: INSTALLED_SOURCE_MODULE must stage and sign ${moduleRelative}, the path the Lua adapter loads`
 );

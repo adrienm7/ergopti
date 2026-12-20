@@ -70,27 +70,27 @@ async function assertDownloadAssetGlobs() {
 		);
 		const entry = path.join(fixture, 'getVersions.js');
 		fs.writeFileSync(entry, source);
+		// Each sample sits at its repository path, as the globs name it.
+		const APP = repoPaths.rel('ergoptia');
+		const STATIC = repoPaths.rel('site_static');
 		const samples = [
-			['ergopti/windows/Ergopti_v2.2.0.exe', Buffer.from([0x4d, 0x5a, 0xff])],
-			['ergopti/windows/Ergopti_v2.2.0.kbe', Buffer.from([0xff, 0x00])],
+			[`${STATIC}/ergopti/windows/Ergopti_v2.2.0.exe`, Buffer.from([0x4d, 0x5a, 0xff])],
+			[`${STATIC}/ergopti/windows/Ergopti_v2.2.0.kbe`, Buffer.from([0xff, 0x00])],
 			[
-				'ergopti/macos/bundles/zipped_bundles/Ergopti_v2.2.0.bundle.zip',
+				`${STATIC}/ergopti/macos/bundles/zipped_bundles/Ergopti_v2.2.0.bundle.zip`,
 				Buffer.from([0x50, 0x4b, 0xff])
 			],
 			[
-				'ergopti/macos/bundles/zipped_bundles/Ergopti_v2.2.2.bundle.zip',
+				`${STATIC}/ergopti/macos/bundles/zipped_bundles/Ergopti_v2.2.2.bundle.zip`,
 				Buffer.from([0x50, 0x4b, 0xfe])
 			],
-			['ergopti_plus/windows/Ergopti_v2.2.0.ahk', Buffer.from('; fixture')],
-			['ergopti_plus/windows/compiled/Ergopti_v2.2.0.exe', Buffer.from([0x4d, 0x5a, 0xfe])],
-			['ergopti_plus/old/kalamine/standard/Ergopti_v2.2.0.toml', Buffer.from('name="fixture"')],
-			[
-				'ergopti_plus/old/kalamine/standard/Ergopti_v9.0.0_analyse.toml',
-				Buffer.from('name="analysis"')
-			]
+			[`${APP}/windows/Ergopti_v2.2.0.ahk`, Buffer.from('; fixture')],
+			[`${APP}/windows/compiled/Ergopti_v2.2.0.exe`, Buffer.from([0x4d, 0x5a, 0xfe])],
+			[`${APP}/old/kalamine/standard/Ergopti_v2.2.0.toml`, Buffer.from('name="fixture"')],
+			[`${APP}/old/kalamine/standard/Ergopti_v9.0.0_analyse.toml`, Buffer.from('name="analysis"')]
 		];
 		for (const [relative, bytes] of samples) {
-			const file = path.join(fixture, 'static', relative);
+			const file = path.join(fixture, relative);
 			fs.mkdirSync(path.dirname(file), { recursive: true });
 			fs.writeFileSync(file, bytes);
 		}
@@ -130,7 +130,7 @@ async function assertDownloadAssetGlobs() {
 			'asset URLs retain the configured base'
 		);
 		for (const [relative, bytes] of samples) {
-			assert.deepEqual(fs.readFileSync(path.join(fixture, 'static', relative)), bytes);
+			assert.deepEqual(fs.readFileSync(path.join(fixture, relative)), bytes);
 		}
 		console.log(
 			'[OK] Vite builds binary download assets with URL queries and preserves version selection.'

@@ -57,11 +57,10 @@ const DEAD = [
 	{ label: 'removed update-ahk-date.js', re: /update-ahk-date/ }
 ];
 
-// path.join segment form of the canonical override: 'ergopti_plus', 'windows', '.local_ahk_path'.
-const OVERRIDE_JOIN_RE =
-	/['"]ergopti_plus['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]/;
+// path.join segment form of the canonical override: 'ergoptia', 'windows', '.local_ahk_path'.
+const OVERRIDE_JOIN_RE = /['"]ergoptia['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]/;
 // The entry file name comes from the shared identifiers (app.ahk), never typed again.
-const PUBLIC_JOIN_RE = /['"]ergopti_plus['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)/;
+const PUBLIC_JOIN_RE = /['"]ergoptia['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)/;
 const IDENTIFIERS_IMPORT_RE =
 	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/lib\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(

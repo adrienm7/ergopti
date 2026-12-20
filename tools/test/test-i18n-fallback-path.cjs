@@ -30,6 +30,9 @@ const p = require('path');
 const ROOT = p.resolve(__dirname, '..', '..');
 const I18N_REL = repoPaths.rel('lab.ui', 'i18n.js');
 const I18N_ABS = p.join(ROOT, I18N_REL);
+// The pages are served from the folder holding the app folder, as the hosts serve them.
+const SERVE_ROOT = p.dirname(repoPaths.abs('ergoptia'));
+const APP = p.basename(repoPaths.abs('ergoptia'));
 
 const errors = [];
 
@@ -53,9 +56,9 @@ if (!fs.existsSync(I18N_ABS)) {
 			`${I18N_REL}: script-src fallback replace() not found — did the resolver change shape?`
 		);
 	} else {
-		const scriptUrl = 'https://example.org/ergopti_plus/_shared/ui/i18n.js';
+		const scriptUrl = `https://example.org/${APP}/_shared/ui/i18n.js`;
 		const resolved = new URL(scriptUrl.replace(/[^/]+$/, srcBranch[1]) + 'fr.json');
-		const repoPath = p.join(ROOT, 'static', ...resolved.pathname.split('/').filter(Boolean));
+		const repoPath = p.join(SERVE_ROOT, ...resolved.pathname.split('/').filter(Boolean));
 		if (!fs.existsSync(repoPath)) {
 			errors.push(
 				`${I18N_REL}: script-src fallback resolves to ${resolved.pathname} — not found at ${repoPath}`
@@ -70,11 +73,11 @@ if (!fs.existsSync(I18N_ABS)) {
 	if (!hrefBranch || !hrefSuffix) {
 		errors.push(`${I18N_REL}: location.href fallback not found — did the resolver change shape?`);
 	} else {
-		const href = 'https://example.org/ergopti_plus/_shared/ui/metrics_typing/index.html';
+		const href = `https://example.org/${APP}/_shared/ui/metrics_typing/index.html`;
 		const parts = href.split('/');
 		const baseParts = parts.slice(0, parts.length - Number(hrefBranch[1]));
 		const resolved = new URL(baseParts.join('/') + hrefSuffix[1] + 'fr.json');
-		const repoPath = p.join(ROOT, 'static', ...resolved.pathname.split('/').filter(Boolean));
+		const repoPath = p.join(SERVE_ROOT, ...resolved.pathname.split('/').filter(Boolean));
 		if (!fs.existsSync(repoPath)) {
 			errors.push(
 				`${I18N_REL}: location.href fallback resolves to ${resolved.pathname} — not found at ${repoPath}`

@@ -55,29 +55,25 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 const reading = require('./site-reading.cjs');
 
-const STATIC_ROOT = path.resolve(__dirname, '..', '..', '..', 'static');
-const SHARED_UI = path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'ui');
-const UI = '/ergopti_plus/_shared/ui/';
+const STATIC_ROOT = APP_SERVE_ROOT;
+const SHARED_UI = path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui');
+const UI = `/${APP_FOLDER}/_shared/ui/`;
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(SHARED_UI, 'apps.manifest.json'), 'utf8'));
 // The wizard runs in French here; its labels are read from the catalogue so a
 // reworded label does not break the check that the wizard's language is used.
 const FRENCH = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(
-			path.join(
-				STATIC_ROOT,
-				'ergopti_plus',
-				'_shared',
-				'core',
-				'i18n',
-				'data',
-				'locales',
-				'fr.json'
-			),
+			path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
 			'utf8'
 		)
 	)

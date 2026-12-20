@@ -56,7 +56,7 @@ def observe(application, output):
     for relative in (
         "Contents/Frameworks/Hammerspoon.app",
         "Contents/Resources/Tools",
-        "Contents/Resources/static",
+        "Contents/Resources/apps",
     ):
         if (application / relative).exists():
             raise ValueError("Helper package unexpectedly includes full-application payloads")

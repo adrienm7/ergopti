@@ -20,4 +20,4 @@ exec docker run --rm --network host \
 	-v "${REPO_ROOT}:/src:ro" \
 	${ERGOPTI_E2E_DOCKER_ARGS:-} \
 	"${IMAGE}" sh -c 'command -v bash >/dev/null 2>&1 || apk add --no-cache bash >/dev/null
-		exec bash /src/static/ergopti_plus/linux/tests/distro/e2e_install.sh'
+		exec bash /src/apps/ergoptia/linux/tests/distro/e2e_install.sh'

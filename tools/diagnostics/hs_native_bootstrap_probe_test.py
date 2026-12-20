@@ -37,7 +37,7 @@ class NativeFixture:
             plistlib.dump(
                 {"CFBundleIdentifier": DOMAIN, "CFBundleShortVersionString": "1.1.1"}, handle
             )
-        macos = self.app / "Contents/Resources/static/ergopti_plus/macos"
+        macos = self.app / "Contents/Resources/apps/ergoptia/macos"
         macos.mkdir(parents=True)
         (macos / "init.lua").write_text("-- Must never execute the full driver.")
         (macos.parent / "_shared").mkdir(parents=True)
@@ -573,7 +573,7 @@ class BudgetAndProductTests(unittest.TestCase):
             def swapped(path, timeout):
                 result = original_settle(path, timeout)
                 if path.name == "settled.json":
-                    macos = fixture.app / "Contents/Resources/static/ergopti_plus/macos"
+                    macos = fixture.app / "Contents/Resources/apps/ergoptia/macos"
                     (macos / "init.lua").write_text("-- swapped during qualification")
                 return result
 

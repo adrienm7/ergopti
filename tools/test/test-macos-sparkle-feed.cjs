@@ -1227,7 +1227,7 @@ try {
 		'utf8'
 	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
-	assert.match(fixture, /static\/ergopti_plus\/_shared\/updater\/data\/defaults\.json/);
+	assert.match(fixture, /apps\/ergoptia\/_shared\/updater\/data\/defaults\.json/);
 	assert.match(fixture, /let github = defaults\["github"\]/);
 	assert.match(fixture, /"GH_OWNER=" \+ identity.owner, "GH_REPO=" \+ identity.name/);
 	assert.match(fixture, /"FixtureArchiveOrigin": identity.archiveOrigin/);

@@ -31,8 +31,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$NativeDir = Join-Path $RepoRoot "static\ergopti_plus\windows\shortcuts\native"
-$Output = Join-Path $RepoRoot "static\ergopti_plus\windows\vendor\ergopti_screen_vision.dll"
+$NativeDir = Join-Path $RepoRoot "apps\ergoptia\windows\shortcuts\native"
+$Output = Join-Path $RepoRoot "apps\ergoptia\windows\vendor\ergopti_screen_vision.dll"
 $Sources = @("ergopti_screen_vision_matcher.cs", "ergopti_screen_vision_capture.cs") |
 	ForEach-Object { Join-Path $NativeDir $_ }
 

@@ -20,11 +20,16 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 const editors = require('./app-windows-fixtures/editors.cjs');
 
-const STATIC_ROOT = path.resolve(__dirname, '../../../static');
-const PAGE = '/ergopti_plus/_shared/ui/hotstring_editor/index.html';
+const STATIC_ROOT = APP_SERVE_ROOT;
+const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
 const TARGET = editors.find((window) => window.id === 'hotstring_editor');
 // WebView2 posts through chrome.webview; both WebKit hosts through a handler.
 const ENGINES = [

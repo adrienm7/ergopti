@@ -49,7 +49,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
-const DRIVER_REL = 'apps/ergoptia/windows';
+const DRIVER_REL = repoPaths.rel('ergoptia.windows');
+// The app folder holds the driver folder; the gate names it through the driver's id.
+const APP_REL = path.posix.dirname(DRIVER_REL);
 const IMG_REL = repoPaths.rel('site_img');
 const ENTRY_REL = `${DRIVER_REL}/Ergoptia.ahk`;
 const VENDOR_REL = `${DRIVER_REL}/vendor`;
@@ -452,8 +454,9 @@ function tracked(prefixes) {
 
 /**
  * The bundle path a tracked file would have: the compiled driver resolves
- * _VendorDir to <bundle>\vendor and _StaticDir to <bundle>\static, and a source
- * run resolves them to windows\vendor and the checkout's static folder.
+ * _VendorDir to <bundle>\vendor and _AppDir to the app folder's repository path
+ * below <bundle>, and a source run resolves them to windows\vendor and the
+ * checkout's app folder.
  * @param {string} rel - Repo-relative path.
  * @returns {string} Path inside the bundle.
  */
@@ -463,7 +466,8 @@ function arcnameOf(rel) {
 
 const entry = read(ENTRY_REL);
 for (const [label, pattern] of [
-	['compiled _StaticDir', /_StaticDir := _BundleDir \. "\\static"/],
+	['source-run _AppDir', /SplitPath\(A_ScriptDir, , &_AppDir\)/],
+	['_StaticDir from _AppDir', /SplitPath\(_AppDir, , &_StaticDir\)/],
 	[
 		'compiled _ImgDir',
 		/_ImgDir := _BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["site_img"\], "\/", "\\"\)/
@@ -475,6 +479,21 @@ for (const [label, pattern] of [
 	if (!pattern.test(entry)) {
 		errors.push(`${ENTRY_REL} no longer assigns the ${label} this gate maps bundle paths with.`);
 	}
+}
+// The compiled _AppDir is the app folder's repository path below the bundle,
+// named by a path id that must resolve to the app folder this gate maps.
+{
+	const compiled = entry.match(
+		/_AppDir := _BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\)/
+	);
+	if (
+		!compiled ||
+		!Object.hasOwn(repoPaths.ids, compiled[1]) ||
+		repoPaths.rel(compiled[1]) !== APP_REL
+	)
+		errors.push(
+			`${ENTRY_REL} no longer assigns the compiled _AppDir this gate maps bundle paths with.`
+		);
 }
 
 // Every tree a runtime root global reaches: _SharedDir, _ExtensionsDir, the
@@ -605,12 +624,14 @@ function ahkReferences() {
 		}
 	}
 
-	// Root globals: _BundleDir and the two directories the compiled entry assigns
-	// from it, then every global derived from a root and one literal (_SharedDir,
-	// _ExtensionsDir, _LogoDir...).
+	// Root globals: _BundleDir and the directories the compiled entry assigns
+	// from it (the app folder, the folder holding it, the images, the vendor
+	// folder), then every global derived from a root and one literal
+	// (_SharedDir, _ExtensionsDir, _LogoDir...).
 	const roots = new Map([
 		['_BundleDir', ''],
-		['_StaticDir', 'static'],
+		['_AppDir', APP_REL],
+		['_StaticDir', path.posix.dirname(APP_REL)],
 		['_ImgDir', IMG_REL],
 		['_VendorDir', 'vendor']
 	]);
@@ -981,10 +1002,12 @@ function audit(shipped, refs) {
 			if (test(arc)) problems.push(`${arc} ships but is a ${label}`);
 		}
 		if (
-			!/^(?:static|vendor)\//.test(arc) &&
-			![IMG_REL, registryFolder].some((folder) => arc.startsWith(`${folder}/`))
+			!/^vendor\//.test(arc) &&
+			![APP_REL, IMG_REL, registryFolder].some((folder) => arc.startsWith(`${folder}/`))
 		)
-			problems.push(`${arc} ships outside static/, vendor/, ${IMG_REL}/ and ${registryFolder}/`);
+			problems.push(
+				`${arc} ships outside ${APP_REL}/, vendor/, ${IMG_REL}/ and ${registryFolder}/`
+			);
 	}
 	return problems;
 }

@@ -98,7 +98,7 @@ duration to `feature.json.progress`, so a timeout still reports how far it got.
 
 ### project-macos-bundle-payload-is-declared
 
-`Contents/Resources/static` holds only what
+`Contents/Resources/apps` holds only what
 `tools/build/macos-bundle-manifest.json` declares, staged from tracked files by
 `tools/build/macos-bundle-payload.cjs`, whose `stage` command refuses a local
 build while an untracked, non-ignored file the payload would ship exists (git

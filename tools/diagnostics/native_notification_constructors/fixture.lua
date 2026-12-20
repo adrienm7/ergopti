@@ -79,8 +79,8 @@ local function source_pins()
         check(hs.hash.SHA256(bytes) == digest)
     end
 end
-package.path = input.source_root .. "/static/ergopti_plus/macos/?.lua;"
-    .. input.source_root .. "/static/ergopti_plus/_shared/?.lua;" .. package.path
+package.path = input.source_root .. "/apps/ergoptia/macos/?.lua;"
+    .. input.source_root .. "/apps/ergoptia/_shared/?.lua;" .. package.path
 local callback_note, nil_note, default_note
 -- The application caption: the current app name of the products manifest.
 local APP = require("core.text.engine.repo_paths").products["app.display"]

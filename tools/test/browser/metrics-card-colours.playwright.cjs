@@ -33,11 +33,16 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 
-const STATIC_ROOT = path.resolve(__dirname, '../../../static');
-const PAGE = '/ergopti_plus/_shared/ui/metrics_typing/index.html';
+const STATIC_ROOT = APP_SERVE_ROOT;
+const PAGE = `/${APP_FOLDER}/_shared/ui/metrics_typing/index.html`;
 const SCHEMES = ['light', 'dark'];
 // The reading settings that recolour the page (theme.css « Reading preferences »).
 const VARIANTS = [

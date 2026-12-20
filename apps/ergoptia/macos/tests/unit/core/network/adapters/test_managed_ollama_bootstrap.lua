@@ -350,7 +350,7 @@ helpers.describe("native installer source and fixed environment receiving", func
 		local worker = read(helpers.driver_root() .. "launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift")
 		local guardian = assert(worker:match("private static func guardian%(.-\n\t}\n"))
 		helpers.assert_true(guardian:find("admittedSources(for: LuaSourceSelection.resolve(", 1, true) ~= nil)
-		helpers.assert_eq(guardian:find("Contents/Resources/static/ergopti_plus/macos/ai/engine", 1, true), nil)
+		helpers.assert_eq(guardian:find("Contents/Resources/apps/ergoptia/macos/ai/engine", 1, true), nil)
 		local names = assert(worker:match("static let admittedSourceNames = (%b[])"))
 		helpers.assert_true(names:find('"ensure-ollama-native-deps.sh"', 1, true) ~= nil)
 	end)

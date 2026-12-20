@@ -151,7 +151,7 @@ function validateManual(root) {
 	assert.match(run, /set -euo pipefail/);
 	assert.match(
 		run,
-		/python3 static\/ergopti_plus\/linux\/tests\/hardware\/ai\/run_ollama_runtime_acceptance\.py/
+		/python3 apps\/ergoptia\/linux\/tests\/hardware\/ai\/run_ollama_runtime_acceptance\.py/
 	);
 	assert.match(run, /--repository "\$GITHUB_WORKSPACE"/);
 	assert.match(run, /--evidence "\$RUNNER_TEMP\/ollama-runtime-acceptance"/);

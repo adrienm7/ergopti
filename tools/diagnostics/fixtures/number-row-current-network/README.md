@@ -21,7 +21,7 @@ python3 -B tools/diagnostics/test_number_row_current_network_companion.py \
   --receiving "$number_row_control_receiving" -v
 ```
 
-Expected count is31 with no skips. Preserve the command exit status before any cleanup. The original test finalizer removes its own nested temporary fixtures. No missing input is silently skipped or replaced. Required existing core SHA256 is 171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f; positive receiver SHA256 is9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094. The immutable recipe and original Remap approval are already in the existing number-row-native-causal fixture directory.
+Expected count is31 with no skips. Preserve the command exit status before any cleanup. The original test finalizer removes its own nested temporary fixtures. No missing input is silently skipped or replaced. Required existing core SHA256 is fcbfae7563513d280c0ccfacd43b0fd2c2efd9996d487d4d86cdf72d38f5f476; positive receiver SHA256 is9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094. The immutable recipe and original Remap approval are already in the existing number-row-native-causal fixture directory.
 
 ## Evidence scope and recovery
 

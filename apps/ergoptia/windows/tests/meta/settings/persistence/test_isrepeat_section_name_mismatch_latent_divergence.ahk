@@ -46,7 +46,7 @@
 ; Reads a _shared/-relative source file (the TOML tree lives beside windows/).
 _ISRMM_ReadSharedSource(RelPath) {
 	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows
-	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergopti_plus
+	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergoptia
 	Path := StrReplace(DriversDir, "\", "/") . "/_shared/" . RelPath
 	return FileRead(Path)
 }

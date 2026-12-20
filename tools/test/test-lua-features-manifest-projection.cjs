@@ -65,7 +65,7 @@ end
 
 /**
  * Runs a Lua chunk with a driver's require paths.
- * @param {string} driverRoot Driver directory under static/ergopti_plus.
+ * @param {string} driverRoot Driver directory under apps/ergoptia.
  * @param {string} body Lua source run after the serializer.
  * @returns {{status: number, stdout: string, stderr: string}}
  */

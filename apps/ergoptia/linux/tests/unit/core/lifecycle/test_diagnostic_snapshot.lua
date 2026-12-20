@@ -93,7 +93,7 @@ describe("Diagnostic snapshot: commit lookup", function()
 
 	it("reads a detached HEAD", function()
 		local fs = fixture_fs({ ["/repo/.git/HEAD"] = sha .. "\n" })
-		assert_eq("3b924cd46", Snapshot.git_commit(fs, "/repo/static/ergopti_plus/linux"))
+		assert_eq("3b924cd46", Snapshot.git_commit(fs, "/repo/apps/ergoptia/linux"))
 	end)
 
 	it("follows a branch ref in a linked worktree to the common directory", function()

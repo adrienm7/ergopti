@@ -23,7 +23,7 @@ const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 /**
  * Reads one tracked source file as text.
- * @param {string} rel Path under static/ergopti_plus.
+ * @param {string} rel Path under apps/ergoptia.
  * @returns {string}
  */
 function read(rel) {

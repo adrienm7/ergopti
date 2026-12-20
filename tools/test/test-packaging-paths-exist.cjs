@@ -175,7 +175,7 @@ function managedCatalogueOutputLine(source) {
 		'--go "${ERGOPTI_MANAGED_OLLAMA_GO:?absolute pinned Go is required}" \\',
 		'--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \\',
 		'--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \\',
-		'--output "$static_root/ergopti_plus/' + MANAGED_OUTPUT + '"'
+		'--output "$app_root/' + MANAGED_OUTPUT + '"'
 	];
 	assert.deepEqual(
 		lines.slice(start, start + expected.length).map((line) => line.trim()),
@@ -209,10 +209,7 @@ for (const [before, after] of [
 }
 assert.throws(() => managedCatalogueOutputLine(managedBuilderSource + '\n' + managedBuilderSource));
 const copiedCatalogue =
-	managedBuilderSource +
-	'\ncp "$REPO_ROOT/static/ergopti_plus/' +
-	MANAGED_OUTPUT +
-	'" "$destination"\n';
+	managedBuilderSource + '\ncp "$REPO_ROOT/apps/ergoptia/' + MANAGED_OUTPUT + '" "$destination"\n';
 assert.equal(
 	managedCatalogueOutputLine(copiedCatalogue),
 	managedOutputLine,
@@ -227,22 +224,24 @@ assert.notEqual(
 // Generated native files are admitted separately from tracked copied assets.
 // Every negative modifies one real recipe input and must fail source admission.
 const generated = generatedNativeRecipe(ROOT);
+// A package target starts with the app folder's name, as the clone does.
+const APP_FOLDER = path.posix.basename(require('../lib/repo-paths.cjs').rel('ergoptia'));
 assert.ok(
 	generated.artifacts.has(OUTPUT),
 	'the current bundle must admit its complete native recipe'
 );
 assert.equal(
 	isGeneratedLinuxAsset(
-		'ergopti_plus/linux/bin/libergopti_archive_publication.so',
+		`${APP_FOLDER}/linux/bin/libergopti_archive_publication.so`,
 		generated.artifacts
 	),
 	true,
 	'actual resolved Linux asset matches its bundle-relative generated key'
 );
 for (const target of [
-	'ergopti_plus/macos/bin/libergopti_archive_publication.so',
-	'ergopti_plus/linux/bin/foreign.so',
-	'ergopti_plus/linux/cache/libergopti_archive_publication.so'
+	`${APP_FOLDER}/macos/bin/libergopti_archive_publication.so`,
+	`${APP_FOLDER}/linux/bin/foreign.so`,
+	`${APP_FOLDER}/linux/cache/libergopti_archive_publication.so`
 ])
 	assert.equal(
 		isGeneratedLinuxAsset(target, generated.artifacts),

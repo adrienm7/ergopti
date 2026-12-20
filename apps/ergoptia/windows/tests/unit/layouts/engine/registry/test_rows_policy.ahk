@@ -380,7 +380,7 @@ for _LRPN_Scan in ["SC002", "SC029", "SC00C", "SC00D"]
 			Test("built-in number row: " . _LRPN_Scan . " " . (_LRPN_Emulated ? "emulated" : "native")
 				. " row caps " . (_LRPN_Caps ? "on" : "off") . " types its own row, never the magic key (builtin-number-row-owner)",
 				_LRPS_LevelCustody.Bind(0, false, _LRPN_ChildSource,
-					[_LRPN_Scan, _LRPN_Emulated ? "on" : "off", _LRPN_Caps ? "on" : "off", _StaticDir, _DriverDir],
+					[_LRPN_Scan, _LRPN_Emulated ? "on" : "off", _LRPN_Caps ? "on" : "off", _StaticDir, _DriverDir, RepoPaths.Abs("layouts.registry")],
 					"PASS builtin-number-row-owner"))
 
 

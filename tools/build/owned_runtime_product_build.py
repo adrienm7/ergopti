@@ -741,8 +741,8 @@ REPORT_MODULE_MAP_MODE = 0o644
 INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
 MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
-CURRENT_SOURCE_FACTORY_SHA256 = "34ce91a3b18910613a499a2154019d66048f94b121746f6928c01a19e1d11a2d"
-SDK_SOURCE_SUPPLIER_SHA256 = "fce7db8c4c0ea2cb252e27d3e9f286d1da7da715d44e7703e7164b2fd68f10bc"
+CURRENT_SOURCE_FACTORY_SHA256 = "6d1e8940b191c558f3fc16c72317e22f3dc2c8b818792cfb64affc1841546550"
+SDK_SOURCE_SUPPLIER_SHA256 = "a625eb40b0447befbe00f3671974f3db6bdcaef98c12865402afbbfe10d00939"
 
 
 def _snapshot(root, deadline, *, resource_owner=None):
@@ -1474,7 +1474,7 @@ def _package_live(
         # detached path/report authorizes a later copy or validator execution.
         app = Path(repository) / "build/macos/Ergoptia.app"
         helper_root = app / "Contents/Resources/OwnedRuntimeInstaller"
-        module_root = app / "Contents/Resources/static/ergopti_plus/macos/adapters/native"
+        module_root = app / "Contents/Resources/apps/ergoptia/macos/adapters/native"
         for target in (app, helper_root.parent, module_root.parent):
             require(
                 target.resolve(strict=True) == target and target.is_dir(),

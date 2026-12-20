@@ -798,7 +798,7 @@ _native_luv_stage_create() {
 _prepare_source_network_runtime() {
 	local repository manager packages package_name builder
 	IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../.." && printf '%s\0' "$PWD") || return 1
-	if [ "$SRC_DRIVER" != "${repository}/static/ergopti_plus/linux" ]; then return 0; fi
+	if [ "$SRC_DRIVER" != "${repository}/apps/ergoptia/linux" ]; then return 0; fi
 	if _network_runtime_available; then return 0; fi
 	manager="$(_detect_pkg_manager)"
 	# No bootstrap entry means normal package-based repair still owns admission.
@@ -1205,7 +1205,7 @@ command -v tar >/dev/null || { ergopti_msg install.tar_required >&2; exit 1; }
 NATIVE_OUTPUT_STAGE=""
 NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"
 IFS= read -r -d '' NATIVE_OUTPUT_REPO < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../.." && printf '%s\0' "$PWD")
-if [ "$SRC_DRIVER" = "${NATIVE_OUTPUT_REPO}/static/ergopti_plus/linux" ]; then
+if [ "$SRC_DRIVER" = "${NATIVE_OUTPUT_REPO}/apps/ergoptia/linux" ]; then
 	NATIVE_OUTPUT_BUILD="${NATIVE_OUTPUT_REPO}/tools/build/build-linux-native-output.sh"
 	[ -f "$NATIVE_OUTPUT_BUILD" ] && [ ! -L "$NATIVE_OUTPUT_BUILD" ] || {
 		ergopti_msg install.native_helper_unavailable >&2
@@ -1348,7 +1348,7 @@ done
 # the checkout it was installed from, marked as a checkout copy so it stays a
 # local version (tools/build/write_build_stamp.sh write-checkout); the receipt
 # owns that file like the payload. A release bundle ships its own stamp.
-CHECKOUT_ROOT="$(cd -- "${DRIVERS_ROOT}/../../../static" && pwd -P)"
+CHECKOUT_ROOT="$(cd -- "${DRIVERS_ROOT}/../.." && pwd -P)"
 CHECKOUT_STAMP_WRITER="${CHECKOUT_ROOT}/tools/build/write_build_stamp.sh"
 if [ -f "$CHECKOUT_STAMP_WRITER" ] \
 	&& [ "$(git -C "$CHECKOUT_ROOT" rev-parse --show-toplevel 2>/dev/null)" = "$CHECKOUT_ROOT" ]; then

@@ -367,15 +367,21 @@ const manifest = payload.loadManifest(ROOT);
 const shipped = new Set(
 	payload.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest)).files.map((f) => f.target)
 );
+// Where the payload puts the shared tree, read from its own manifest.
+const sharedTree = manifest.trees.find(
+	(tree) => tree.source === require('../lib/repo-paths.cjs').rel('ergoptia.shared')
+);
+if (!sharedTree) fail('macOS: the payload manifest no longer stages the shared tree');
+const SHARED_TARGET = sharedTree ? sharedTree.target : '';
 const required = [
-	'ergopti_plus/_shared/ui/i18n.js',
-	'ergopti_plus/_shared/core/ui/engine/webview/i18n_seed.lua',
-	'ergopti_plus/_shared/core/i18n/engine/core.lua',
+	`${SHARED_TARGET}/ui/i18n.js`,
+	`${SHARED_TARGET}/core/ui/engine/webview/i18n_seed.lua`,
+	`${SHARED_TARGET}/core/i18n/engine/core.lua`,
 	...fs
 		.readdirSync(LOCALES)
 		.filter((name) => name.endsWith('.json'))
-		.map((name) => `ergopti_plus/_shared/core/i18n/data/locales/${name}`),
-	...checkedPages.map((page) => `ergopti_plus/_shared/ui/${page}/index.html`)
+		.map((name) => `${SHARED_TARGET}/core/i18n/data/locales/${name}`),
+	...checkedPages.map((page) => `${SHARED_TARGET}/ui/${page}/index.html`)
 ];
 if (required.filter((rel) => rel.includes('/data/locales/')).length < 21)
 	fail('fewer than 21 locale files found — the locale scan is broken');

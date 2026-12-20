@@ -29,8 +29,8 @@ if ($env:GITHUB_ACTIONS -cne "true" -or -not $env:RUNNER_TEMP) {
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$SpecPath = Join-Path $RepoRoot "static\ergopti_plus\_shared\layouts\data\windows_system_layout.json"
-$VendorDirectory = Join-Path $RepoRoot "static\ergopti_plus\windows\vendor\keyboard_layout"
+$SpecPath = Join-Path $RepoRoot "apps\ergoptia\_shared\layouts\data\windows_system_layout.json"
+$VendorDirectory = Join-Path $RepoRoot "apps\ergoptia\windows\vendor\keyboard_layout"
 $Installer = Join-Path $VendorDirectory "install_keyboard_layout.ps1"
 $ResultPath = Join-Path $env:RUNNER_TEMP "ergopti-layout-install.json"
 

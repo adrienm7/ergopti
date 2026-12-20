@@ -165,7 +165,7 @@ async function run({
 			if (kind === 'connect') {
 				if (
 					identities.get(source) !==
-					'ba6fd789f11d3631027af29b0cb5bbad79a9d861363a56394135fd11923e97d5'
+					'f6993f61884dc34e835f6b39a441726ff9f7c299b0d6ea1e61a8c9947e7a3b09'
 				)
 					throw new Error('CONNECT fixture identity refused');
 				args = [

@@ -390,7 +390,7 @@ _THR_Wiring() {
 	RollAt := RegExMatch(Remap, "m)^#Include \S*/tap_hold/engine/roll_keys\.ahk$")
 	Assert(RollAt > 0 and RollAt < RegExMatch(Remap, "m)^#Include \S*/capslock\.ahk$"),
 		"the roll hotkeys must be created before every key file's own: the earliest-created eligible variant fires")
-	Roll := FSReadStrict(A_ScriptDir . "\.\engine\roll_keys.ahk")
+	Roll := FSReadStrict(A_ScriptDir . "\..\tap_hold\engine\roll_keys.ahk")
 	Assert(InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled`n") > 0,
 		"the character keys wait only while a key is undecided, and stand down under the layer")
 	NativeAt := InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled and not TapHoldKanaAltGrHeld()`n")

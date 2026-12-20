@@ -239,7 +239,7 @@ local function with_source_startup(body)
 	local Shell
 	local source_root, original_root = Paths.driver_root(), Paths.driver_root
 	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-source-login-XXXXXX"))
-	local driver = root .. "/clone d'été/static/ergopti_plus/linux"
+	local driver = root .. "/clone d'été/apps/ergoptia/linux"
 	local environment = { PATH = root .. "/commands:" .. assert(os.getenv("PATH")), XDG_CONFIG_HOME = root .. "/config" }
 	local saved = {}
 	for key in pairs(environment) do saved[key] = os.getenv(key) end
@@ -303,7 +303,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nName=Ergopti\n'
-				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/install/ergopti-hotstrings" --tray\n'
+				.. 'Exec=/bin/bash "/moved/clone/apps/ergoptia/linux/install/ergopti-hotstrings" --tray\n'
 				.. 'Terminal=false\nHidden=false\nX-Ergopti-Startup=true\n')
 			local previous_logger = package.loaded["core.logger.engine.shim"]
 			local logs = {}

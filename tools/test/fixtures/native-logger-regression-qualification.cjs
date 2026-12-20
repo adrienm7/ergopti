@@ -301,7 +301,8 @@ module.exports = function run({
 				fs.writeFileSync(destination, bytes, { flag: 'wx', mode: 0o600 });
 			}
 			git(['init', '--quiet']);
-			git(['add', '--', '.github', 'tools', 'static']);
+			// The top-level folders of the copied inputs, wherever the manifest puts them.
+			git(['add', '--', ...new Set(fixtureInputs.map((file) => file.split('/')[0]))]);
 			let candidate = commit();
 			const evidence = path.join(fixture, 'evidence');
 			fs.mkdirSync(evidence, { mode: 0o700 });
@@ -455,7 +456,7 @@ module.exports = function run({
 				fs.writeFileSync(hidden, '// unchanged ownership refusal\n', { flag: 'wx', mode: 0o600 });
 				fs.appendFileSync(
 					path.join(fixture, '.git/info/exclude'),
-					'/static/ergopti_plus/macos/launcher/Sources/ignored-source.swift\n'
+					'/apps/ergoptia/macos/launcher/Sources/ignored-source.swift\n'
 				);
 				assert.equal(begin(fresh('implicit-source')).status, 1);
 				fs.unlinkSync(hidden);

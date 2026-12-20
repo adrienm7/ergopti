@@ -24,9 +24,7 @@ IDENTIFIERS = json.loads(
 )
 APP_BUNDLE = IDENTIFIERS["app"]["bundle"]
 CATALOGUE = "managed_ollama_release.json"
-BUNDLE_CATALOGUE = (
-    APP_BUNDLE + "/Contents/Resources/static/ergopti_plus/_shared/ai/data/" + CATALOGUE
-)
+BUNDLE_CATALOGUE = APP_BUNDLE + "/Contents/Resources/apps/ergoptia/_shared/ai/data/" + CATALOGUE
 
 
 def module(name, path):

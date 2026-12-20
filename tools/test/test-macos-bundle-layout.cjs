@@ -9,15 +9,15 @@
  * the driver at apps/ergoptia/macos (guarded by the Lua suite's
  * test_download_window_assets_dir and test_config_repo_root), but the macOS
  * packaging kept shipping the driver under the legacy
- * Contents/Resources/static/drivers/hammerspoon prefix. That divergence meant
- * hs.configdir-relative resolution and every gsub("/static/ergopti_plus/macos$")
+ * Contents/Resources/apps/drivers/hammerspoon prefix. That divergence meant
+ * hs.configdir-relative resolution and every gsub("/apps/ergoptia/macos$")
  * only worked via resilient fallbacks in the bundle, silently differing from a
  * dev checkout.
  *
  * ROOT CAUSE ENCODED:
  * The bundle must mirror the repo layout exactly: the payload manifest
  * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
- * Contents/Resources/static) maps the driver to apps/ergoptia/macos and
+ * Contents/Resources/apps) maps the driver to apps/ergoptia/macos and
  * _shared to apps/ergoptia/_shared, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
@@ -31,6 +31,11 @@ const path = require('path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const Archives = require('../build/macos-release-archives.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The app folder and its name below the bundle's static root, from the manifest.
+const APP_REL = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
+const APP_TARGET = path.posix.basename(APP_REL);
 const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -45,34 +50,30 @@ const errors = [];
 // 1. The build script must not bundle under the legacy drivers/ prefix...
 if (/drivers\/hammerspoon/.test(build)) {
 	errors.push(
-		'build_macos_app.sh: still bundles the driver under drivers/hammerspoon — must be ergopti_plus/macos.'
+		"build_macos_app.sh: still bundles the driver under drivers/hammerspoon — must be the app folder's macos/ under the static root."
 	);
 }
 if (/drivers\/_shared/.test(build)) {
 	errors.push(
-		'build_macos_app.sh: still bundles _shared under drivers/_shared — must be ergopti_plus/_shared.'
+		"build_macos_app.sh: still bundles _shared under drivers/_shared — must be the app folder's _shared/ under the static root."
 	);
 }
 // ...and the payload manifest must place both at the repo-mirroring location,
-// below the Contents/Resources/static root the build stages it into.
+// below the Contents/Resources/apps root the build stages it into.
 const mirrors = (source, target) =>
 	manifest.trees.some((tree) => tree.source === source && tree.target === target);
-if (!mirrors('apps/ergoptia/macos', 'ergopti_plus/macos')) {
-	errors.push('macos-bundle-manifest.json: must map apps/ergoptia/macos to ergopti_plus/macos.');
+if (!mirrors(`${APP_REL}/macos`, `${APP_TARGET}/macos`)) {
+	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/macos to ${APP_TARGET}/macos.`);
 }
-if (!mirrors('apps/ergoptia/_shared', 'ergopti_plus/_shared')) {
-	errors.push(
-		'macos-bundle-manifest.json: must map apps/ergoptia/_shared to ergopti_plus/_shared.'
-	);
+if (!mirrors(`${APP_REL}/_shared`, `${APP_TARGET}/_shared`)) {
+	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/_shared to ${APP_TARGET}/_shared.`);
 }
 if (
-	!build.includes('local static_root="$res/static"') ||
+	!build.includes('local static_root="$res/${P_ERGOPTIA%/*}"') ||
 	!build.includes('local res="$APP_PATH/Contents/Resources"') ||
 	!build.includes('macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"')
 ) {
-	errors.push(
-		'build_macos_app.sh: must stage the payload manifest into Contents/Resources/static.'
-	);
+	errors.push('build_macos_app.sh: must stage the payload manifest into Contents/Resources/apps.');
 }
 
 // 2. The Swift launcher's MJConfigDir must agree with that layout.
@@ -81,7 +82,7 @@ if (/static\/drivers\/hammerspoon/.test(swift)) {
 		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be apps/ergoptia/macos.'
 	);
 }
-if (!/static\/ergopti_plus\/macos/.test(swift)) {
+if (!/apps\/ergoptia\/macos/.test(swift)) {
 	errors.push('main.swift: must point the bundled config dir at apps/ergoptia/macos.');
 }
 

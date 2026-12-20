@@ -20,9 +20,9 @@ def main():
     if args.receiver.as_posix() != "tools/diagnostics/number_row_native_causal.py":
         raise ValueError("exact dedicated receiver path required")
     pins = {
-        "tools/diagnostics/number_row_native_causal.py": "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f",
+        "tools/diagnostics/number_row_native_causal.py": "fcbfae7563513d280c0ccfacd43b0fd2c2efd9996d487d4d86cdf72d38f5f476",
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/test_number_row_native_causal.py": "3ddf9ccabc63a1f714e7e65bfd4cb4daf8c55a0e655b080a658c640aba3a86dc",
+        "tools/diagnostics/test_number_row_native_causal.py": "b955117a10d4d530aca2b6fe2a921d8a595eb09601bcf0484ecb5331b3e91c79",
         "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != args.head:

@@ -32,7 +32,7 @@
 ; ==========================
 ; ==========================
 
-_KLT_RegistryDir() => _StaticDir . "\layouts\registry\"
+_KLT_RegistryDir() => RepoPaths.Abs("layouts.registry") . "\"
 
 _KLT_IndexText() => FileRead(_KLT_RegistryDir() . "index.json", "UTF-8-RAW")
 

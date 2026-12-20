@@ -247,7 +247,7 @@ function commentBody(line) {
 
 // Expected header path for an absolute file path, or null when out of scope.
 function expectedRel(absPosix) {
-	const m = absPosix.replace(/\\/g, '/').match(/static\/ergopti_plus\/(.+)$/);
+	const m = absPosix.replace(/\\/g, '/').match(/apps\/ergoptia\/(.+)$/);
 	if (!m) return null;
 	const after = m[1];
 	const top = after.split('/')[0];

@@ -49,12 +49,12 @@ install_from() { # tree log
 	# shellcheck source=/dev/null
 	. "$1/tools/lib/_generated/paths.env"
 	mkdir -p "${PHYS_HOME}/ergopti/static" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
-	cp -r "$1/static/ergopti_plus" "${PHYS_HOME}/ergopti/static/"
+	cp -r "$1/apps/ergoptia" "${PHYS_HOME}/ergopti/static/"
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
 	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
-	as_user "bash ~/ergopti/static/ergopti_plus/linux/install.sh" > "$2" 2>&1
+	as_user "bash ~/ergopti/apps/ergoptia/linux/install.sh" > "$2" 2>&1
 }
 VERIFY_SCRIPT="$(mktemp /tmp/ergopti-phys-verify.XXXXXX.lua)"
 cat > "${VERIFY_SCRIPT}" <<'LUA'
@@ -72,7 +72,7 @@ say "=== Reinstall over an older tree ==="
 OLDER="$(mktemp -d)"
 cp -a "${SRC}/." "${OLDER}/"
 printf -- '-- A driver file the newer version no longer ships.\nreturn {}\n' \
-	> "${OLDER}/static/ergopti_plus/${EXTRA}"
+	> "${OLDER}/apps/ergoptia/${EXTRA}"
 check "the older version installs" install_from "${OLDER}" "${RECEIPTS}/reinstall-older.log"
 check "the older tree ships ${EXTRA}" test -f "${LIB_ROOT}/${EXTRA}"
 rm -rf "${OLDER}"

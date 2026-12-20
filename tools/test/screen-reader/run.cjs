@@ -45,17 +45,19 @@ const http = require('node:http');
 const path = require('node:path');
 const phrases = require('./phrases.cjs');
 const { openReader, focusedControl } = require('./readers.cjs');
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const STATIC_ROOT = path.join(ROOT, 'static');
-const UI = '/ergopti_plus/_shared/ui/';
+const STATIC_ROOT = APP_SERVE_ROOT;
+const UI = `/${APP_FOLDER}/_shared/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(
-		path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'ui', 'apps.manifest.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'), 'utf8')
 );
 const BASELINE_PATH = path.join(__dirname, 'baseline.json');
 // Tab stops announced per target: enough to meet each kind of control a

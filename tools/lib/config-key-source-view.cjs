@@ -24,8 +24,8 @@
 const fs = require('node:fs');
 const { expandConfigKeys, expandAhkConfigKeys } = require('./config-key-tokens.cjs');
 
-const DRIVER_LUA = /[\\/]static[\\/]ergopti_plus[\\/].*\.lua$/;
-const DRIVER_AHK = /[\\/]static[\\/]ergopti_plus[\\/].*\.ahk$/;
+const DRIVER_LUA = /[\\/]apps[\\/]ergoptia[\\/].*\.lua$/;
+const DRIVER_AHK = /[\\/]apps[\\/]ergoptia[\\/].*\.ahk$/;
 let installed = false;
 
 /** Reports whether a read asks for text. */

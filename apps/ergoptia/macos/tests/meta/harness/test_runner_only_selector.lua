@@ -101,7 +101,7 @@ helpers.describe("Hammerspoon --only selects modules before require", function()
 
 	helpers.it("maps an absolute test path to one module", function()
 		assert_exact_module_target(
-			"/checkout/static/ergopti_plus/macos/tests/unit/test_target.lua"
+			"/checkout/apps/ergoptia/macos/tests/unit/test_target.lua"
 		)
 	end)
 

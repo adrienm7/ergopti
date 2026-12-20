@@ -144,7 +144,7 @@ check('no driver keeps its own OLLAMA_NO_CLOUD literal', () => {
 		maxBuffer: 256 * 1024 * 1024
 	})
 		.split('\0')
-		.filter((name) => /^static\/ergopti_plus\/(?:windows|macos|linux)\//.test(name))
+		.filter((name) => /^apps\/ergoptia\/(?:windows|macos|linux)\//.test(name))
 		.filter((name) => !/\/tests\//.test(name) && fs.existsSync(path.join(ROOT, name)));
 	assert.ok(tracked.length > 500, 'the driver inventory must not be empty');
 	const offenders = tracked.filter((name) => {

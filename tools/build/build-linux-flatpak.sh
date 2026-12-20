@@ -95,7 +95,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../.." && printf '%s\0' "$PWD")
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
+. "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in
@@ -218,7 +218,7 @@ modules:
 MANIFEST_EOF
 # The pinned source is read from the runtime catalogue, the one place the other
 # owned modules are pinned too.
-node - "$PROJECT_ROOT/static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json" >> "$MANIFEST_FILE" << 'LUAJIT_SOURCE_EOF'
+node - "$PROJECT_ROOT/apps/ergoptia/_shared/core/network/data/linux_native_runtime.json" >> "$MANIFEST_FILE" << 'LUAJIT_SOURCE_EOF'
 const source = require(process.argv[2]).network_runtime.portable.flatpak_sources.luajit;
 process.stdout.write(`        url: ${source.url}\n        commit: ${source.commit}\n\n`);
 LUAJIT_SOURCE_EOF

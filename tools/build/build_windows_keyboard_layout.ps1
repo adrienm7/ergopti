@@ -42,10 +42,10 @@ $ErrorActionPreference = "Stop"
 Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$SpecPath = Join-Path $RepoRoot "static\ergopti_plus\_shared\layouts\data\windows_system_layout.json"
-$SourceDirectory = Join-Path $RepoRoot "static\ergopti_plus\windows\layouts\native"
+$SpecPath = Join-Path $RepoRoot "apps\ergoptia\_shared\layouts\data\windows_system_layout.json"
+$SourceDirectory = Join-Path $RepoRoot "apps\ergoptia\windows\layouts\native"
 if (-not $OutputDirectory) {
-	$OutputDirectory = Join-Path $RepoRoot "static\ergopti_plus\windows\vendor\keyboard_layout"
+	$OutputDirectory = Join-Path $RepoRoot "apps\ergoptia\windows\vendor\keyboard_layout"
 }
 
 # vcvarsall.bat argument, cl defines, link machine and the PE machine dumpbin
@@ -191,7 +191,7 @@ try {
 			Copy-Item -LiteralPath (Join-Path $OutputDirectory "$build\$name.dll") -Destination (Join-Path $package $build)
 		}
 		foreach ($script in @("install_keyboard_layout.ps1", "add_user_keyboard_layout.ps1")) {
-			Copy-Item -LiteralPath (Join-Path $RepoRoot "static\ergopti_plus\windows\vendor\keyboard_layout\$script") -Destination $package
+			Copy-Item -LiteralPath (Join-Path $RepoRoot "apps\ergoptia\windows\vendor\keyboard_layout\$script") -Destination $package
 		}
 		foreach ($file in @("install.cmd", "install_package.ps1")) {
 			Copy-Item -LiteralPath (Join-Path $PSScriptRoot "windows_keyboard_layout_package\$file") -Destination $package

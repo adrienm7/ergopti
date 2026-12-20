@@ -27,8 +27,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
-DRIVER_ROOT="$REPO_ROOT/static/ergopti_plus/linux"
+. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"
 UNIT="ergopti-hotstrings.service"
@@ -70,7 +70,7 @@ if [ "$native_stale" = true ]; then
 	rm -rf "$stage"
 fi
 
-export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/static/ergopti_plus/_shared/?.lua;$REPO_ROOT/static/ergopti_plus/_shared/?/init.lua;;"
+export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/apps/ergoptia/_shared/?.lua;$REPO_ROOT/apps/ergoptia/_shared/?/init.lua;;"
 export "$ERGOPTI_DEV_SOURCE_ENVIRONMENT=$REPO_ROOT"
 log "Starting the daemon from $DRIVER_ROOT (developer source mode)."
 log "A saved .lua reloads it; the tray's Reload does it on demand."

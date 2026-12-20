@@ -52,7 +52,7 @@ const SOURCE_SUFFIX =
 const PATH_TOKEN = new RegExp(`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:${SOURCE_SUFFIX})\\b`, 'g');
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
 const FOLDER_TOKEN =
-	/`(?:static\/ergopti_plus\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
+	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
 // The pinned-source line every report since 2026-11-04 opens with.
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
@@ -65,7 +65,7 @@ const DECLARED_SCOPE = {
 	'2026-11-13-tooltips-wpm': [/\/tooltip\//, /\/wpm\//, /wpm_widget/, /wpm_surface/],
 	// « the personal information, prompt, paths and personal hotstrings editors »: their shared pages
 	'2026-11-12-editors': [
-		/^static\/ergopti_plus\/_shared\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
+		/^apps\/ergoptia\/_shared\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
 	]
 };
 
@@ -97,7 +97,7 @@ function campaignTokens(dir) {
 				const text = fs.readFileSync(full, 'utf8');
 				for (const raw of text.match(PATH_TOKEN) || [])
 					for (const token of expandBraces(raw)) {
-						const clean = token.replace(/^\.?\/+/, '').replace(/^static\/ergopti_plus\//, '');
+						const clean = token.replace(/^\.?\/+/, '').replace(/^apps\/ergoptia\//, '');
 						if (clean && !clean.includes('{') && !clean.includes(',')) files.add(clean);
 					}
 				for (const match of text.matchAll(FOLDER_TOKEN))

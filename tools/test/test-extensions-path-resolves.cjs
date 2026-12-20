@@ -41,9 +41,10 @@ const fs = require('fs');
 const path = require('path');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'static');
-const DRIVERS = path.join(STATIC, 'ergopti_plus');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const DRIVERS = repoPaths.abs('ergoptia');
 
 // The anchor: a directory only counts as the extensions tree if it holds a pack.
 const ANCHOR_REL = path.join('ergopti-demo', 'manifest.toml');
@@ -85,16 +86,17 @@ const entry = read('apps/ergoptia/windows/Ergoptia.ahk');
 if (!entry) {
 	errors.push('windows/Ergoptia.ahk is unreadable.');
 } else {
-	// _StaticDir is <bundle>/static; the global must append ergopti_plus\extensions.
-	const m = entry.match(/global\s+_ExtensionsDir\s*:=\s*_StaticDir\s*\.\s*"([^"]+)"/);
+	// _AppDir is the app folder (of the clone or of the bundle); the global
+	// must append extensions.
+	const m = entry.match(/global\s+_ExtensionsDir\s*:=\s*_AppDir\s*\.\s*"([^"]+)"/);
 	if (!m) {
 		errors.push(
-			'windows/Ergoptia.ahk: no `global _ExtensionsDir := _StaticDir . "…"` found. ' +
+			'windows/Ergoptia.ahk: no `global _ExtensionsDir := _AppDir . "…"` found. ' +
 				'The AHK driver must resolve the extensions root exactly once.'
 		);
 	} else {
 		const suffix = m[1].replace(/\\/g, path.sep).replace(/^[\\/]+/, '');
-		assertIsExtensionsTree('windows _ExtensionsDir', path.join(STATIC, suffix));
+		assertIsExtensionsTree('windows _ExtensionsDir', path.join(DRIVERS, suffix));
 	}
 
 	// The bundled pack's shortcut menu is pulled in by a relative #Include, which

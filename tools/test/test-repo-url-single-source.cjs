@@ -62,12 +62,12 @@ const CODE_EXTENSIONS = new Set([
 
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
-const EXAMPLE_EXTENSION = /^static\/ergopti_plus\/extensions\//;
+const EXAMPLE_EXTENSION = /^apps\/ergoptia\/extensions\//;
 
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
 const FIXTURE_PATH =
-	/^static\/ergopti_plus\/(?:(?:windows|macos|linux|_shared)\/tests|_shared\/lua\/test)\//;
+	/^apps\/ergoptia\/(?:(?:windows|macos|linux|_shared)\/tests|_shared\/lua\/test)\//;
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {
@@ -86,7 +86,7 @@ for (const [file, expected] of [
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
 // the issue tracker tools/lib/app-metadata.cjs derives from the defaults).
 const GENERATED_OUTPUT =
-	/^static\/ergopti_plus\/(?:windows|macos|linux|_shared)\/(?:[^/]+\/)*_generated\//;
+	/^apps\/ergoptia\/(?:windows|macos|linux|_shared)\/(?:[^/]+\/)*_generated\//;
 
 // Any GitHub repository whose name is an Ergopti one; "%." is the Lua pattern
 // spelling of the dot, which the changelog allow-pattern used
@@ -283,7 +283,7 @@ const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
 const IDENTIFIER_EXEMPT =
-	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^static\/ergopti_plus\/(extensions|_shared\/core\/text\/engine\/identifiers\.lua|_shared\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
+	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/(extensions|_shared\/core\/text\/engine\/identifiers\.lua|_shared\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {

@@ -63,7 +63,12 @@ const appChecks = require('../lib/app-window-checks.cjs');
 const { catalogueShape, pageRawKeys } = require('../lib/raw-locale-keys.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 // The loopback server and the fake native host every app window test shares.
-const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const {
+	APP_FOLDER,
+	APP_SERVE_ROOT,
+	serveStatic,
+	installFakeHost
+} = require('../lib/app-window-host.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 // The 44 px targets of WCAG 2.5.5, which axe does not measure.
@@ -75,12 +80,10 @@ const cognitive = require('../lib/cognitive-checks.cjs');
 // --root=dir serves another copy of static/ (an older commit's, to prove a fix
 // by scanning the code it replaced); the fixtures and the baseline stay these.
 const ROOT_FLAG = process.argv.find((arg) => arg.startsWith('--root='));
-const STATIC_ROOT = ROOT_FLAG
-	? path.resolve(ROOT_FLAG.slice('--root='.length))
-	: path.resolve(__dirname, '..', '..', '..', 'static');
-const UI = '/ergopti_plus/_shared/ui/';
+const STATIC_ROOT = ROOT_FLAG ? path.resolve(ROOT_FLAG.slice('--root='.length)) : APP_SERVE_ROOT;
+const UI = `/${APP_FOLDER}/_shared/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'ui', 'apps.manifest.json'))
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'))
 );
 const BASELINE_PATH = path.join(__dirname, 'app-windows-accessibility-baseline.json');
 // The HTML_CodeSniffer ratchet: error messages per window, scheme, state and

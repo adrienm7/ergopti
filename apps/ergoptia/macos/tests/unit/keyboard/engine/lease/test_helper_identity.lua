@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local HELPER_ENV = "ERGOPTI_LAUNCHER_EXECUTABLE"
 local HELPER_DEVICE_ENV = "ERGOPTI_LAUNCHER_DEVICE"
 local HELPER_INODE_ENV = "ERGOPTI_LAUNCHER_INODE"
-local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos"
+local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/macos"
 local EXPECTED_HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 local EXPECTED_DEVICE = "16777234"
 local EXPECTED_INODE = "987654321"
@@ -248,7 +248,7 @@ local function resolve_relocated(driver_root, exported, files, resolved)
 end
 
 local SAME = { dev = tonumber(EXPECTED_DEVICE), ino = tonumber(EXPECTED_INODE) }
-local SUFFIX = "/Contents/Resources/static/ergopti_plus/macos"
+local SUFFIX = "/Contents/Resources/apps/ergoptia/macos"
 
 helpers.describe("karabiner lease helper: relocated launcher (mlc-005-relocated-launcher)", function()
 	helpers.it("accepts a translocated app whose two spellings name one file", function()

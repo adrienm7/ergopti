@@ -31,7 +31,7 @@ local APP_SUPPORT = HOME .. "/Library/Application Support/" .. APP_FOLDER
 local MLX_VENV = APP_SUPPORT .. "/mlx-venv"
 local LAUNCHER_ENV = {
 	HOME = HOME,
-	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/static",
+	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps",
 }
 
 local OWNED = {

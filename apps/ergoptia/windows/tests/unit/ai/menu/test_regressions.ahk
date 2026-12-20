@@ -263,7 +263,7 @@ Test("LLM regression: MakeSetNHandler captures 1/3/10 not last N only",
 ; suite is #Include-d by run_all.ahk). Same derivation as test_locale_json_valid.
 _LLMPL_LocaleDir() {
 	SplitPath(A_ScriptDir, , &DriverDir)   ; -> windows
-	SplitPath(DriverDir, , &EpDir)         ; -> ergopti_plus
+	SplitPath(DriverDir, , &EpDir)         ; -> ergoptia
 	return EpDir . "\_shared\core\i18n\data\locales"
 }
 

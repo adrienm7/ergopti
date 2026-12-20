@@ -274,7 +274,7 @@ function literalDelayCount(ext, text) {
 	return count;
 }
 
-/** Literal-delay call count per production file under static/ergopti_plus. */
+/** Literal-delay call count per production file under apps/ergoptia. */
 function literalDelayCounts() {
 	const counts = {};
 	let walked = 0;

@@ -332,7 +332,7 @@ function read(folder, name) {
 			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/static\/ergopti_plus\/_shared\/core\/text\/data\/identifiers\.sh"$/m
+					/^\. "\$REPO_ROOT\/apps\/ergoptia\/_shared\/core\/text\/data\/identifiers\.sh"$/m
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-git\.sh"$/m);
 			}

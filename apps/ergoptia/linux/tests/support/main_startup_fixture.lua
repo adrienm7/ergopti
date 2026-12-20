@@ -284,7 +284,7 @@ function M.run(options)
 		elseif name == "core.lifecycle.engine.dev_source" then
 			-- An installed daemon: no developer root, no source watchers.
 			return { root = function() return nil end, is_active = function() return false end,
-				source_dirs = function() return nil end, DRIVER_SUBPATH = "/static/ergopti_plus/linux" }
+				source_dirs = function() return nil end, DRIVER_SUBPATH = "/apps/ergoptia/linux" }
 		elseif name == "core.ui.engine.display_server" then
 			-- A Wayland session unless the case asks for X11.
 			return { is_wayland = function() return options.display ~= "x11" end }

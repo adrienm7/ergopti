@@ -46,7 +46,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '../../');
-const DRIVERS_DIR = path.join(REPO_ROOT, 'apps/ergoptia');
+const DRIVERS_DIR = repoPaths.abs('ergoptia');
 const LOCALES_DIR = shared('core/i18n/data/locales');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
 const BASELINE_PATH = path.join(__dirname, 'audit-translations-unused-baseline.json');
@@ -265,7 +265,10 @@ function findUnusedKeys(available) {
 	const templatePrefix = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
 	// The drivers and tools, the site and the packages it renders with: each
 	// reads the shared catalogue.
-	const roots = ['site_static', 'tools', 'site', 'packages'].map((id) => repoPaths.abs(id));
+	const roots = [
+		DRIVERS_DIR,
+		...['site_static', 'tools', 'site', 'packages'].map((id) => repoPaths.abs(id))
+	];
 	for (const root of roots) {
 		for (const file of walkFiles(root, [...USAGE_EXTENSIONS], USAGE_SKIPPED)) {
 			let stat;

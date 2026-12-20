@@ -35,7 +35,7 @@ end
 --- @return string Absolute repository root.
 local function repository_root()
 	local driver_root = helpers.driver_root():gsub("\\", "/"):gsub("/$", "")
-	local root = driver_root:match("^(.*)/static/ergopti_plus/macos$")
+	local root = driver_root:match("^(.*)/apps/ergoptia/macos$")
 	helpers.assert_not_nil(root, "driver root must resolve beneath apps/ergoptia/macos")
 	return root
 end

@@ -28,7 +28,7 @@ local REPO_DRIVER, APP_ROOT, MACHINE_ROOT, HOME, ACTION, ARCH, SETTINGS_FILE, MA
 assert(REPO_DRIVER and APP_ROOT and MACHINE_ROOT and HOME and ACTION and ARCH,
 	"usage: boot_child.lua <repo driver> <app root> <machine root> <home> <action> <arch>")
 
-local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/static/ergopti_plus"
+local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/apps/ergoptia"
 local DRIVER = RESOURCES .. "/macos"
 local SHARED = RESOURCES .. "/_shared"
 

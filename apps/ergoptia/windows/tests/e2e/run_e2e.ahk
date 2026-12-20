@@ -76,9 +76,10 @@ _TestResultsBeginRun()
 #Include ../../metrics/engine/capture/hook.ahk
 #Include ../test_stubs.ahk
 ; The stubs place the roots for tests/; this harness runs one folder deeper.
-global _StaticDir := A_ScriptDir . "\..\..\..\..\..\static"
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
+global _AppDir := A_ScriptDir . "\..\..\.."
+global _StaticDir := _AppDir . "\.."
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
 
 ; Production engine dependencies (same order as run_all.ahk).
 #Include ../../core/text/engine/json.ahk

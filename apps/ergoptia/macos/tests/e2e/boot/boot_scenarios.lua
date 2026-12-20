@@ -16,7 +16,7 @@
 ---    wizard. Each scenario judges the whole boot plus a virtual minute of its
 ---    deferred work.
 --- 2. hardening-b-installed-layout: the driver runs from a copy staged as the
----    app bundle (Contents/Resources/static), its configuration elsewhere.
+---    app bundle (Contents/Resources/apps), its configuration elsewhere.
 ---    The apps dashboard read its categories from hs.configdir/data, inside the
 ---    bundle, and showed nothing (982f2b801).
 --- 3. hardening-e-presets: the recommended preset is imported by clicking the
@@ -112,19 +112,21 @@ end
 --- @param repo string Repository root.
 --- @param root string Scenario root.
 local function stage_app(repo, root)
-	local static = root .. "/Ergoptia.app/Contents/Resources/static"
-	-- The registry keeps its manifest path below Contents/Resources, which
-	-- mirrors the repository root (layouts/engine/registry/registry.lua).
-	local registry = require("core.text.engine.repo_paths").ids["layouts.registry"]
+	-- Contents/Resources mirrors the repository root: the app folder and the
+	-- registry keep their manifest paths below it (layouts/engine/registry/registry.lua).
+	local ids = require("core.text.engine.repo_paths").ids
+	local app = root .. "/Ergoptia.app/Contents/Resources/" .. ids["ergoptia"]
+	local static = app:match("^(.*)/[^/]+$")
+	local registry = ids["layouts.registry"]
 	local registry_parent = static .. "/../" .. registry:match("^(.*)/[^/]+$")
-	run("mkdir -p " .. q(static .. "/ergopti_plus") .. " "
+	run("mkdir -p " .. q(app) .. " "
 		.. q(registry_parent) .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
 		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
-	run("cp -R " .. q(repo .. "/static/ergopti_plus/macos") .. " " .. q(repo .. "/static/ergopti_plus/_shared")
-		.. " " .. q(static .. "/ergopti_plus/"))
-	run("rm -rf " .. q(static .. "/ergopti_plus/macos/tests") .. " " .. q(static .. "/ergopti_plus/macos/launcher")
-		.. " " .. q(static .. "/ergopti_plus/_shared/tests") .. " " .. q(static .. "/ergopti_plus/_shared/tests/lua"))
-	run("find " .. q(static .. "/ergopti_plus") .. " -name '*.md' -type f -exec rm -f {} +")
+	run("cp -R " .. q(repo .. "/apps/ergoptia/macos") .. " " .. q(repo .. "/apps/ergoptia/_shared")
+		.. " " .. q(app .. "/"))
+	run("rm -rf " .. q(app .. "/macos/tests") .. " " .. q(app .. "/macos/launcher")
+		.. " " .. q(app .. "/_shared/tests") .. " " .. q(app .. "/_shared/tests/lua"))
+	run("find " .. q(app) .. " -name '*.md' -type f -exec rm -f {} +")
 	run("cp -R " .. q(repo .. "/" .. registry) .. " " .. q(registry_parent .. "/"))
 	local newest = nil
 	local listing = io.popen("ls " .. q(repo .. "/static/ergopti/macos/bundles"))
@@ -134,7 +136,7 @@ local function stage_app(repo, root)
 	listing:close()
 	run("cp -R " .. q(repo .. "/static/ergopti/macos/bundles/" .. assert(newest, "no keyboard-layout bundle"))
 		.. " " .. q(static .. "/ergopti/macos/bundles/"))
-	local stamp = assert(io.open(static .. "/ergopti_plus/_shared/build_stamp.txt", "w"))
+	local stamp = assert(io.open(app .. "/_shared/build_stamp.txt", "w"))
 	stamp:write("commit=0000000000000000000000000000000000e2e000\n")
 	stamp:close()
 	local helper = assert(io.open(root .. "/Ergoptia.app/Contents/MacOS/Ergoptia", "w"))
@@ -181,7 +183,7 @@ end
 --- @param ctx table Scenario context.
 local function neutral_defaults(ctx)
 	-- Stamped at the oldest version, so the boot climbs the chain as a release file does.
-	local registry = assert(read(ctx.repo .. "/static/ergopti_plus/_shared/settings/data/config_schema/migrations.toml"),
+	local registry = assert(read(ctx.repo .. "/apps/ergoptia/_shared/settings/data/config_schema/migrations.toml"),
 		"migration registry missing")
 	local version = assert(registry:match("\noldest_version = (%d+)"), "registry has no oldest version")
 	write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml",
@@ -254,7 +256,7 @@ end
 --- @return function setup
 local function older_release(case, extra)
 	return function(ctx)
-		local input = ctx.repo .. "/static/ergopti_plus/_shared/tests/corpus/config_migrations/" .. case .. "/input.toml"
+		local input = ctx.repo .. "/apps/ergoptia/_shared/tests/corpus/config_migrations/" .. case .. "/input.toml"
 		write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml", assert(read(input), "missing " .. input))
 		write_home(ctx.home, CONFIG_REL .. "/wrap_symbols.toml", "")
 		ctx.world.install_karabiner(ctx.root .. "/machine", ctx.home)
@@ -304,7 +306,7 @@ end
 -- shared migration corpus, found by name so a new case boots without an edit
 -- here. An unstamped one predates the namespaced settings, and its release
 -- also left their preference keys and a tilde paths.toml.
-local CORPUS_REL = "/static/ergopti_plus/_shared/tests/corpus/config_migrations"
+local CORPUS_REL = "/apps/ergoptia/_shared/tests/corpus/config_migrations"
 
 --- Reads one key of one table of a flat config.toml (headers, then
 --- `key = value` lines), the shape every corpus input has.
@@ -679,7 +681,7 @@ function M.run(check, options)
 	local json = dofile(options.driver .. "/../_shared/core/text/engine/json.lua")
 	-- A source checkout may differ from the harness for a safe red/green replay.
 	-- Normal E2E stages the same checkout that supplies its test support.
-	local repo = options.source_repo or options.driver:gsub("/static/ergopti_plus/macos/?$", "")
+	local repo = options.source_repo or options.driver:gsub("/apps/ergoptia/macos/?$", "")
 	local selected = {}
 	for _, scenario in ipairs(scenarios(repo)) do
 		if options.scenario == nil or scenario.name:find(options.scenario, 1, true) then
@@ -779,7 +781,7 @@ function M.run(check, options)
 				-- Every key the preset binds on macOS has at least one manipulator gated
 				-- on the layer; the layer was empty before db71c39bf.
 				local layer_rows, entering = navigation_layer(ctx.home, json)
-				local preset_keys = recommended_layer_keys(repo .. "/static/ergopti_plus/_shared", "macos")
+				local preset_keys = recommended_layer_keys(repo .. "/apps/ergoptia/_shared", "macos")
 				if layer_rows >= preset_keys and preset_keys > 0 and entering > 0 then
 					check.pass(string.format("hardening-e-presets (%s): the recommended navigation layer is deployed "
 						.. "(%d rows for %d preset keys) and a key enters it (%d)", ctx.arch, layer_rows, preset_keys,

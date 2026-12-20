@@ -866,7 +866,7 @@ captureControl('native capture skip refused', () =>
 );
 function captureRegistration(producer, planner) {
 	assert.ok(planner.selectGates([captureFixture]).has('linux-updater-temp-native'));
-	assert.match(producer, /'static\/ergopti_plus\/linux\/'\s*\+\s*CAPTURE/);
+	assert.match(producer, /'apps\/ergoptia\/linux\/'\s*\+\s*CAPTURE/);
 	assert.match(
 		producer,
 		/await\s+child\s*\(\s*compiler,\s*\[\s*'-std=c11',\s*'-I',\s*sourceDirectory,\s*path\.join\(\s*driver,\s*CAPTURE\),\s*generated,\s*'-Wl,-rpath,'\s*\+\s*outputDirectory,\s*'-o',\s*captureBinary\s*\]/

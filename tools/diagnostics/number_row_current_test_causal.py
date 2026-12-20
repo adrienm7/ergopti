@@ -12,7 +12,7 @@ from types import ModuleType
 
 OWNER_PATH = "tools/diagnostics/number_row_current_test_causal.py"
 NETWORK_PATH = "tools/diagnostics/number_row_current_network_causal.py"
-NETWORK_SHA = "7ff544e5b1237a9f174feb2246e748fac503014a92e1d3092496588e83351534"
+NETWORK_SHA = "47f3f65f00d31683f64c33d23d72b5d4b7629af61b3b2104d69452639dc78962"
 TEST_PATH = "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
 # Independently reviewed fixture v3 (maintainer review, 2026-11-21); neither a
 # transcript nor an approval may select another test image or move the
@@ -21,7 +21,7 @@ CURRENT_TEST_SHA = "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d
 CURRENT_TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "480adafc43c2fc7b5d36f681026935ab4ed29930b898ed38ffbd7bd6e507e42c"
+ROSTER_SHA = "783d77ebeb5df953c149288a4097c03298f3ebea8f0a3fa13fd0d9f1b3f83d58"
 LAUNCHER = "apps/ergoptia/macos/launcher/"
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",

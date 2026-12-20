@@ -18,7 +18,7 @@ local DevSource = require("core.lifecycle.engine.dev_source")
 local Admission = require("core.lifecycle.engine.reload.instance_admission")
 
 local CLONE = "/Users/maintainer/ergopti"
-local DRIVER = CLONE .. "/static/ergopti_plus/macos"
+local DRIVER = CLONE .. "/apps/ergoptia/macos"
 local APP = "/Users/maintainer/ergopti/build/macos/Ergoptia.app"
 local RUNTIME = APP .. "/Contents/Frameworks/Hammerspoon.app"
 

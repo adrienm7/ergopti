@@ -63,7 +63,7 @@ choco install lua
 Then:
 
 ```powershell
-cd static\ergopti_plus\macos
+cd apps\ergoptia\macos
 lua tests\run.lua
 ```
 

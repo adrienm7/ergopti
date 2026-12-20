@@ -5,7 +5,7 @@
  * MODULE: macOS Bundle Payload
  * DESCRIPTION:
  * Resolves and stages the repository files Ergoptia.app ships under
- * Contents/Resources/static, from the single manifest
+ * Contents/Resources/apps, from the single manifest
  * tools/build/macos-bundle-manifest.json.
  *
  * WHY THIS EXISTS:
@@ -35,7 +35,7 @@
  *    owned runtime's capture module and nothing noticed.
  *
  * USAGE:  node tools/build/macos-bundle-payload.cjs stage <repo-root> <static-root>
- *         Copies the payload into <static-root> (Contents/Resources/static).
+ *         Copies the payload into <static-root> (Contents/Resources/apps).
  *         node tools/build/macos-bundle-payload.cjs list <repo-root>
  *         Prints one staged target path per line.
  * ==============================================================================
@@ -399,7 +399,7 @@ function ensureDirectory(directory, known) {
  * Copies the resolved payload into a static root, preserving modes and
  * modification times so the bundle's executables stay executable.
  * @param {string} root Repository root.
- * @param {string} staticRoot Destination (Contents/Resources/static).
+ * @param {string} staticRoot Destination (Contents/Resources/apps).
  * @return {number} Number of files copied.
  */
 function stage(root, staticRoot) {
@@ -433,7 +433,7 @@ function stage(root, staticRoot) {
  * Lists the external outputs a built bundle lacks. An entry with a
  * `condition` is written only on some builds and is never required.
  * @param {{external: object[]}} manifest Validated manifest.
- * @param {string} staticRoot Built Contents/Resources/static.
+ * @param {string} staticRoot Built Contents/Resources/apps.
  * @return {string[]} Missing external targets.
  */
 function missingExternals(manifest, staticRoot) {
@@ -463,7 +463,7 @@ function externalPath(entry) {
 function requireExternals(root, app) {
 	const missing = missingExternals(
 		loadManifest(root),
-		path.join(app, 'Contents', 'Resources', 'static')
+		path.join(app, 'Contents', 'Resources', 'apps')
 	);
 	if (missing.length > 0) {
 		throw new Error(

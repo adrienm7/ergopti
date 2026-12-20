@@ -846,7 +846,7 @@ function reportFolder(paths) {
 			const checks = fs.readFileSync(path.join(ROOT, SHELL_CHECKS), 'utf8');
 			assert.match(
 				checks,
-				/PRIVACY_PANES_SPEC="static\/ergopti_plus\/macos\/onboarding\/privacy_panes\.json"/
+				/PRIVACY_PANES_SPEC="apps\/ergoptia\/macos\/onboarding\/privacy_panes\.json"/
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(

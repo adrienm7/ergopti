@@ -297,7 +297,7 @@ global ConfigurationFile := A_ScriptDir . "\test_config.ini"
 global _PathsFile := A_Temp . "\ergopti_test_paths_" . A_ScriptHwnd . ".toml"
 global SpaceAroundSymbols := ""
 
-; ``_StaticDir`` is normally computed by Ergoptia.ahk and read by
+; ``_AppDir`` and ``_StaticDir`` are normally computed by Ergoptia.ahk and read by
 ; core/i18n/engine/i18n.ahk to build the path to the locale JSON files. Without this stub,
 ; the very first t() call (e.g. from modules/gestures.ahk's top-level
 ; GESTURE_SLOT_LABELS builder) raised "global variable has not been assigned a
@@ -306,8 +306,7 @@ global SpaceAroundSymbols := ""
 ; headless CI runner, which is the root cause of the recurring "5-minute
 ; timeout" failures of the AHK test suite.
 ;
-; Points at the real ``static/`` tree (three levels up from the tests folder)
-; so:
+; Points at the real app folder (two levels up from the tests folder) so:
 ;   - i18n.ahk resolves real locale JSONs and t() returns translated strings
 ;   - the gesture tests resolve the production catalogue's labels and
 ;     headings (_generated/action_catalogue.ahk) through t().
@@ -315,13 +314,14 @@ global SpaceAroundSymbols := ""
 ; The hotstrings-config tests guard against picking up the bundled
 ; rolls.toml / autocorrection.toml metadata by pre-caching empty entries in
 ; ``HotstringGroupConfig`` from ``_HCfgTestReset`` — see test_hotstrings_config.ahk.
-global _StaticDir := A_ScriptDir . "\..\..\..\..\static"
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
+global _AppDir := A_ScriptDir . "\..\.."
+global _StaticDir := _AppDir . "\.."
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
 ; Mirrors the entry point's sub-root for extension packs. Any new pre-pump global
 ; in Ergoptia.ahk must be mirrored here or the first read from a unit test
 ; raises "global variable has not been assigned a value".
-global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
+global _ExtensionsDir := _AppDir . "\extensions"
 ; The site's image folder (logos, flags, app icons), found as the entry point
 ; finds it in a source run.
 #Include %A_LineFile%\..\..\_generated\repo_paths.ahk

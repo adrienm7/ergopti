@@ -28,7 +28,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
+. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
 
 fail() { printf '[owned-runtime-reset] REFUSED: %s\n' "$*" >&2; exit 1; }
 log() { printf '[owned-runtime-reset] %s\n' "$*"; }

@@ -311,6 +311,8 @@ const canonicalEmbeds = new Map([
 	['managed_ollama_environment.json', serveEnvironment]
 ]);
 function admitGoClosure(moduleText, inputs) {
+	// The module path keeps the folder of its first build: the committed binaries
+	// embed it, so a folder move leaves it as it is.
 	assert.match(
 		moduleText,
 		/^module github\.com\/adrienm7\/ergopti\/static\/ergopti_plus\/_shared\/go\/native_http$/m

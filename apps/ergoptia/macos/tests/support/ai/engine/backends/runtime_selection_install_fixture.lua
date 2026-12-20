@@ -59,7 +59,7 @@ end
 local DEFAULT_ENV = {
 	HOME = HOME,
 	PATH = PATH_DIR,
-	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/static",
+	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps",
 	ERGOPTI_OLLAMA_BIN = false,
 }
 

@@ -897,13 +897,7 @@ try {
 			`${WINDOWS_BOX} must not set GITHUB_ACTIONS: the AHK runtime-contract test enforces the pinned runtime only when GitHub's own value ("true") reaches it`
 		);
 	}
-	const testsDir = path.join(
-		root,
-		`${repoPaths.rel('site_static')}`,
-		'ergopti_plus',
-		'windows',
-		'tests'
-	);
+	const testsDir = path.join(root, repoPaths.rel('ergoptia.windows'), 'tests');
 	const runtimeTest = fs.readFileSync(
 		path.join(testsDir, 'unit', 'core', 'lifecycle', 'engine', 'test_runtime_contract_version.ahk'),
 		'utf8'
@@ -2753,7 +2747,8 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				app,
 				'Contents',
 				'Resources',
-				`${repoPaths.rel('site_static')}`,
+				// The static root holds the app folder, as in the repository.
+				path.posix.dirname(repoPaths.rel('ergoptia')),
 				...entry.target.split('/')
 			);
 			fs.mkdirSync(path.dirname(output), { recursive: true });

@@ -70,7 +70,7 @@
     "projection-manifest.original-c15.json.raw": {
       "bytes": 26551,
       "retained_original_path": "/workspace/.ergopti-cloud/continuation-2026-10-11/number-row-one-causal-private-v1/projection-manifest.json",
-      "sha256": "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2"
+      "sha256": "bab5898693bc066b35bc8283e743b55206b1a5b9d6c5f70068f3323f992c93bb"
     }
   },
   "historical_native_head": "3c2a4bbb1cef1c71a24b10a28972123bd81ba193",

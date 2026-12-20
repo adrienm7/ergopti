@@ -95,7 +95,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # identifiers: a missing file stops it here.
 set -e
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
+. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
 # shellcheck source=field-report-git.sh
 . "$REPO_ROOT/tools/dev/field-report-git.sh"
 # shellcheck source=linux-field-shell-checks.sh
@@ -107,8 +107,8 @@ set -e
 # shellcheck source=linux-field-diagnostics.sh
 . "$REPO_ROOT/tools/dev/linux-field-diagnostics.sh"
 set +e
-DRIVER_ROOT="$REPO_ROOT/static/ergopti_plus/linux"
-SHARED_LUA="$REPO_ROOT/static/ergopti_plus/_shared"
+DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/linux"
+SHARED_LUA="$REPO_ROOT/apps/ergoptia/_shared"
 # shellcheck source=../lib/_generated/paths.env
 . "$REPO_ROOT/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"

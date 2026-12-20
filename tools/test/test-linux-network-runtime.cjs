@@ -461,7 +461,7 @@ function portable() {
 			assert.match(prepare, /_network_runtime_available; then return 0; fi/);
 			assert.match(
 				prepare,
-				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/static\/ergopti_plus\/linux" \]; then return 0; fi/
+				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/apps\/ergoptia\/linux" \]; then return 0; fi/
 			);
 			assert.match(prepare, /NATIVE_LUV_CMAKE_OPTIONS\[@\]/);
 			const admission = installer.indexOf(
@@ -564,7 +564,7 @@ function portable() {
 			);
 			assert.match(
 				sourceBranch,
-				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/static\/ergopti_plus\/linux" \]; then/
+				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/apps\/ergoptia\/linux" \]; then/
 			);
 			assert.ok(
 				sourceBranch.indexOf('_ensure_native_output_toolchain || exit 1') <
