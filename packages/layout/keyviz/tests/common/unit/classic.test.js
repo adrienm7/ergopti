@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
 	CLASSIC_TYPE_SCALE,
+	DEAD_MARKS,
 	DRAWING,
 	LOOKS,
 	TYPE_SCALE,
@@ -260,6 +261,38 @@ test('a dead key is marked by its corner, a banner with the words or a dashed ri
 	const rim = marked('rim');
 	assert.match(rim, /<rect class="keyviz-dead-rim"[^>]*\/><title>dead key<\/title>/);
 	assert.throws(() => renderSvg(view, { deadMark: 'flag' }), /unknown dead-key mark/);
+});
+
+test('every dead-key mark of the gallery is its own drawing, on dead keys only, its references inside the key', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		slots: ['base', 'shift'],
+		keycap: true,
+		look: 'classic'
+	});
+	const dead = view.keys.find((key) => key.deadState);
+	const plain = view.keys.find((key) => !key.deadState && key.legends.length);
+	assert.equal(DEAD_MARKS[0], 'corner', 'the corner stays the default');
+	assert.ok(DEAD_MARKS.length >= 13, 'the gallery has at least ten new marks');
+	const drawings = new Set();
+	for (const deadMark of DEAD_MARKS) {
+		const svg = renderSvg(view, { look: 'classic', deadMark });
+		assert.match(svg, new RegExp(`class="keyviz [^"]*keyviz-mark-${deadMark}`));
+		const markup = keyMarkup(svg, dead.id);
+		const cap = markup.indexOf('class="keyviz-cap"');
+		const legends = markup.indexOf('class="keyviz-legends"');
+		const drawn = markup.slice(markup.indexOf('/>', cap) + 2, legends);
+		assert.ok(drawn.length > 0, `${deadMark}: a mark over the cap`);
+		drawings.add(drawn.replace(/id="[^"]+"|url\(#[^)]+\)/g, ''));
+		for (const [, ref] of markup.matchAll(/url\(#([^)]+)\)/g))
+			assert.match(markup, new RegExp(`id="${ref}"`), `${deadMark}: #${ref} is defined in the key`);
+		assert.match(markup, /aria-label="[^"]*dead key/, `${deadMark}: named a dead key`);
+		assert.doesNotMatch(
+			keyMarkup(svg, plain.id),
+			/keyviz-dead-|<title>/,
+			`${deadMark}: a plain key carries no mark`
+		);
+	}
+	assert.equal(drawings.size, DEAD_MARKS.length, 'no two marks draw the same thing');
 });
 
 test('a stacked mark is drawn large, its ink centred in its slot, the pair apart and inside the key', () => {

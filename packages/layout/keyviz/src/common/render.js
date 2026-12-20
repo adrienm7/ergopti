@@ -86,17 +86,204 @@ const FLAT = Object.freeze({ side: 0, top: 0, bottom: 0 });
 const CLASSIC_DRAWING = Object.freeze({ radius: 0.064 });
 const CLASSIC_LINE_SHIFT = 0.04;
 
-/**
- * How a dead key is marked, besides its accessible name: `corner`, a corner of
- * the dead-key colour (the default); `banner`, a band along the key's foot
- * with the words « dead key » in the page's language; `rim`, a dashed inner
- * rim, the words in the key's tooltip.
- */
-export const DEAD_MARKS = Object.freeze(['corner', 'banner', 'rim']);
 // The banner and the rim, in key units: the band's height and inset from the
 // key's foot, its words' largest size, the rim's inset.
 const DEAD_BANNER = Object.freeze({ height: 0.15, foot: 0.04, side: 0.05, size: 0.11 });
 const DEAD_RIM_INSET = 0.07;
+// The gallery marks' sizes, in key units.
+const DEAD_FOLD = 0.24;
+const DEAD_TEXTURE = Object.freeze({ hatch: 0.1, dots: 0.11, dot: 0.03 });
+
+/**
+ * One dead-key mark's drawing: what it adds over the cap and over the
+ * legends, from the key's top surface (`width`, `height`, `r`, in pixels).
+ * @typedef {{mark: string, over?: string}} DeadDrawing
+ */
+
+// Circles laid on a grid, as one path.
+function dotGrid(width, height, step, radius) {
+	const parts = [];
+	for (let y = step / 2; y < height; y += step)
+		for (let x = step / 2; x < width; x += step)
+			parts.push(
+				`M ${n(x - radius)} ${n(y)} a ${n(radius)} ${n(radius)} 0 1 0 ${n(2 * radius)} 0 ` +
+					`a ${n(radius)} ${n(radius)} 0 1 0 ${n(-2 * radius)} 0`
+			);
+	return parts.join(' ');
+}
+
+// Diagonal lines across the box, as one path.
+function hatchLines(width, height, step) {
+	const parts = [];
+	for (let start = -height; start < width; start += step)
+		parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
+	return parts.join(' ');
+}
+
+// An inset rounded rectangle of the given class.
+function insetRect(className, width, height, r, inset, extra = '') {
+	return (
+		`<rect class="${className}" x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" ` +
+		`height="${n(height - 2 * inset)}" rx="${n(Math.max(r - inset, 0))}"${extra}/>`
+	);
+}
+
+/**
+ * How a dead key is marked, besides its accessible name (« dead key » in the
+ * page's language, in the key's name): one drawing per mark, the first the
+ * default. `corner`, a corner of the dead-key colour; `banner`, a band along
+ * the key's foot with the words; `rim`, a dashed inner rim, the words in the
+ * key's tooltip. The gallery of 2026-12-20, one of them to keep: `engraved`, a
+ * hollow face with an inner bevel; `glow`, a soft inner glow in the key's hue;
+ * `split`, the lower right half in the key's face; `lower`, the lower half in
+ * it; `dotted`, a dotted circle, the typographic base of a combining accent;
+ * `dogear`, a folded corner; `double`, a thin inner line in the hue's light
+ * tone; `hatched` and `dots`, a texture in the hue; `chevron`, « › » in the
+ * free corner, another key to come; `frosted`, a glass face; `pulse`, a dot in
+ * the hue whose ring breathes on hover and focus (still under reduced motion).
+ * @type {Readonly<Record<string, (key: {width: number, height: number, r: number, unit: number, clip: string, outline: string, words: string, label: string}) => DeadDrawing>>}
+ */
+const DEAD_DRAWINGS = Object.freeze({
+	corner: ({ width, r, unit }) => ({
+		mark: `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`
+	}),
+	banner: ({ width, height, unit, words, label }) => {
+		const bandX = DEAD_BANNER.side * unit;
+		const bandW = width - 2 * bandX;
+		const bandH = DEAD_BANNER.height * unit;
+		const bandY = height - (DEAD_BANNER.foot + DEAD_BANNER.height) * unit;
+		const size = Math.min(DEAD_BANNER.size * unit, (bandW - 0.04 * unit) / textEms(label));
+		return {
+			mark: `<rect class="keyviz-dead-banner" x="${n(bandX)}" y="${n(bandY)}" width="${n(bandW)}" height="${n(bandH)}" rx="${n(0.03 * unit)}"/>`,
+			over:
+				`<text class="keyviz-dead-banner-text" x="${n(width / 2)}" y="${n(bandY + bandH / 2)}" font-size="${n(size)}" ` +
+				`text-anchor="middle" dominant-baseline="central">${words}</text>`
+		};
+	},
+	rim: ({ width, height, r, unit, words }) => ({
+		mark:
+			insetRect('keyviz-dead-rim', width, height, r, DEAD_RIM_INSET * unit) +
+			`<title>${words}</title>`
+	}),
+	engraved: ({ width, height, r, unit, clip }) => ({
+		mark:
+			`<linearGradient id="${clip}-bevel" x1="0" y1="0" x2="1" y2="1">` +
+			'<stop offset="0" stop-color="#000000" stop-opacity="0.6"/>' +
+			'<stop offset="0.55" stop-color="#000000" stop-opacity="0.1"/>' +
+			'<stop offset="1" stop-color="#ffffff" stop-opacity="0.45"/></linearGradient>' +
+			insetRect(
+				'keyviz-dead-bevel',
+				width,
+				height,
+				r,
+				0.035 * unit,
+				` style="stroke: url(#${clip}-bevel)" stroke-width="${n(0.05 * unit)}"`
+			)
+	}),
+	glow: ({ width, height, r, unit, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<filter id="${clip}-blur" x="-0.2" y="-0.2" width="1.4" height="1.4">` +
+			`<feGaussianBlur stdDeviation="${n(0.045 * unit)}"/></filter>` +
+			`<g clip-path="url(#${clip})"><rect class="keyviz-dead-glow" width="${n(width)}" height="${n(height)}" ` +
+			`rx="${n(r)}" stroke-width="${n(0.14 * unit)}" filter="url(#${clip}-blur)"/></g>`
+	}),
+	split: ({ width, height, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<path class="keyviz-dead-half" clip-path="url(#${clip})" d="M ${n(width)} 0 V ${n(height)} H 0 Z"/>`
+	}),
+	lower: ({ width, height, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<rect class="keyviz-dead-half" clip-path="url(#${clip})" y="${n(height / 2)}" width="${n(width)}" height="${n(height / 2)}"/>` +
+			`<path class="keyviz-dead-seam" d="M 0 ${n(height / 2)} H ${n(width)}"/>`
+	}),
+	dotted: ({ width, height, unit }) => ({
+		mark:
+			`<circle class="keyviz-dead-base" cx="${n(width / 2)}" cy="${n(height / 2)}" r="${n(0.27 * unit)}" ` +
+			`stroke-width="${n(0.045 * unit)}" stroke-dasharray="0 ${n(0.085 * unit)}"/>`
+	}),
+	dogear: ({ width, unit, clip }) => {
+		const s = DEAD_FOLD * unit;
+		const corner = width - s;
+		return {
+			mark:
+				`<linearGradient id="${clip}-fold" x1="0" y1="1" x2="1" y2="0">` +
+				'<stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/>' +
+				'<stop offset="1" stop-color="#ffffff" stop-opacity="0.55"/></linearGradient>' +
+				`<path class="keyviz-dead-fold-cut" d="M ${n(corner - 1)} -1 H ${n(width + 1)} V ${n(s + 1)} Z"/>` +
+				`<path class="keyviz-dead-fold-shadow" d="M ${n(corner)} 0 V ${n(s)} H ${n(width)} Z" ` +
+				`transform="translate(${n(-0.025 * unit)} ${n(0.03 * unit)})"/>` +
+				`<path class="keyviz-dead-fold" d="M ${n(corner)} 0 V ${n(s)} H ${n(width)} Z"/>` +
+				`<path d="M ${n(corner)} 0 V ${n(s)} H ${n(width)} Z" fill="url(#${clip}-fold)" pointer-events="none"/>`
+		};
+	},
+	double: ({ width, height, r, unit }) => ({
+		mark: insetRect(
+			'keyviz-dead-line',
+			width,
+			height,
+			r,
+			0.055 * unit,
+			` stroke-width="${n(0.024 * unit)}"`
+		)
+	}),
+	hatched: ({ width, height, unit, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<path class="keyviz-dead-texture" clip-path="url(#${clip})" stroke-width="${n(0.03 * unit)}" ` +
+			`d="${hatchLines(width, height, DEAD_TEXTURE.hatch * unit)}"/>`
+	}),
+	dots: ({ width, height, unit, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<path class="keyviz-dead-dots" clip-path="url(#${clip})" ` +
+			`d="${dotGrid(width, height, DEAD_TEXTURE.dots * unit, DEAD_TEXTURE.dot * unit)}"/>`
+	}),
+	chevron: ({ width, unit }) => {
+		const x = width - 0.17 * unit;
+		const y = 0.15 * unit;
+		const a = 0.05 * unit;
+		return {
+			mark:
+				`<path class="keyviz-dead-chevron" stroke-width="${n(0.03 * unit)}" ` +
+				`d="M ${n(x - a)} ${n(y - a)} L ${n(x)} ${n(y)} L ${n(x - a)} ${n(y + a)} ` +
+				`M ${n(x - a + 0.065 * unit)} ${n(y - a)} L ${n(x + 0.065 * unit)} ${n(y)} L ${n(x - a + 0.065 * unit)} ${n(y + a)}"/>`
+		};
+	},
+	frosted: ({ width, height, r, unit, clip, outline }) => ({
+		mark:
+			`<clipPath id="${clip}">${outline}</clipPath>` +
+			`<linearGradient id="${clip}-glass" x1="0" y1="0" x2="0" y2="1">` +
+			'<stop offset="0" stop-color="#ffffff" stop-opacity="0.2"/>' +
+			'<stop offset="0.45" stop-color="#ffffff" stop-opacity="0.06"/>' +
+			'<stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/></linearGradient>' +
+			`<rect clip-path="url(#${clip})" width="${n(width)}" height="${n(height)}" fill="url(#${clip}-glass)" pointer-events="none"/>` +
+			`<path class="keyviz-dead-shine" stroke-width="${n(0.02 * unit)}" d="M ${n(r + 0.03 * unit)} ${n(0.03 * unit)} H ${n(width - r - 0.03 * unit)}"/>` +
+			insetRect(
+				'keyviz-dead-frost',
+				width,
+				height,
+				r,
+				0.02 * unit,
+				` stroke-width="${n(0.012 * unit)}"`
+			)
+	}),
+	pulse: ({ width, height, r, unit }) => ({
+		mark:
+			`<circle class="keyviz-dead-dot" cx="${n(width - 0.14 * unit)}" cy="${n(0.14 * unit)}" r="${n(0.045 * unit)}"/>` +
+			insetRect(
+				'keyviz-dead-pulse',
+				width,
+				height,
+				r,
+				0.04 * unit,
+				` stroke-width="${n(0.03 * unit)}"`
+			)
+	})
+});
+export const DEAD_MARKS = Object.freeze(Object.keys(DEAD_DRAWINGS));
 // Legends keep this padding from the edges of the top surface.
 const PADDING = 0.1;
 
@@ -372,29 +559,18 @@ function renderKey(key, drawing, origin, focusId) {
 			`width="${n(width - 2 * inset.side * unit)}" height="${n(height - (inset.top + inset.bottom) * unit)}" ` +
 			`rx="${n(Math.max(radius - inset.side, 0.04) * unit)}"/>`;
 	}
-	const deadWords = escapeXml(drawing.deadLabel);
-	let mark = '';
-	let banner = '';
-	if (key.deadState && drawing.deadMark === 'corner')
-		mark = `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`;
-	else if (key.deadState && drawing.deadMark === 'rim') {
-		const inset = DEAD_RIM_INSET * unit;
-		mark =
-			`<rect class="keyviz-dead-rim" x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" ` +
-			`height="${n(height - 2 * inset)}" rx="${n(Math.max(r - inset, 0.02 * unit))}"/>` +
-			`<title>${deadWords}</title>`;
-	} else if (key.deadState && drawing.deadMark === 'banner') {
-		const bandX = DEAD_BANNER.side * unit;
-		const bandW = width - 2 * bandX;
-		const bandH = DEAD_BANNER.height * unit;
-		const bandY = height - (DEAD_BANNER.foot + DEAD_BANNER.height) * unit;
-		mark = `<rect class="keyviz-dead-banner" x="${n(bandX)}" y="${n(bandY)}" width="${n(bandW)}" height="${n(bandH)}" rx="${n(0.03 * unit)}"/>`;
-		const room = bandW - 0.04 * unit;
-		const size = Math.min(DEAD_BANNER.size * unit, room / textEms(drawing.deadLabel));
-		banner =
-			`<text class="keyviz-dead-banner-text" x="${n(width / 2)}" y="${n(bandY + bandH / 2)}" font-size="${n(size)}" ` +
-			`text-anchor="middle" dominant-baseline="central">${deadWords}</text>`;
-	}
+	const { mark, over: banner = '' } = key.deadState
+		? DEAD_DRAWINGS[drawing.deadMark]({
+				width,
+				height,
+				r: Number(r),
+				unit,
+				clip: escapeXml(`${drawing.id}-dead-${key.id}`),
+				outline: outline('keyviz-dead-clip', scaled(0, 0)),
+				words: escapeXml(drawing.deadLabel),
+				label: drawing.deadLabel
+			})
+		: { mark: '' };
 	// The surface the legends sit on: the top of the key (the upper row of an
 	// ISO Enter), less the rim.
 	const surfaceX = inset.side * unit;
@@ -515,7 +691,12 @@ export function renderSvg(view, options = {}) {
 			focusId
 		)
 	);
-	const classes = ['keyviz', `keyviz-geometry-${view.geometry.id}`, `keyviz-look-${drawing.look}`];
+	const classes = [
+		'keyviz',
+		`keyviz-geometry-${view.geometry.id}`,
+		`keyviz-look-${drawing.look}`,
+		`keyviz-mark-${drawing.deadMark}`
+	];
 	if (view.deadKey !== null) classes.push('keyviz-dead-mode');
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" ` +
