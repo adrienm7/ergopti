@@ -848,6 +848,7 @@
 		"test:launcher-sleep-registry": "node ./tools/test/test-launcher-sleep-registry.cjs",
 		"test:no-plan-refs-in-source": "node ./tools/test/test-no-plan-refs-in-source.cjs",
 		"test:wpm-constants-single-source": "node ./tools/test/test-wpm-constants-single-source.cjs",
+		"test:wpm-child-fixture-canon": "node ./tools/test/test-wpm-child-fixture-canon.cjs",
 		"test:wpm-color-normalisation-single-source": "node ./tools/test/test-wpm-color-normalisation-single-source.cjs",
 		"test:find-false-greens": "node ./tools/test/find-false-greens.cjs",
 		"test:false-green-pcall-rejection": "node ./tools/test/test-false-green-pcall-rejection.cjs",

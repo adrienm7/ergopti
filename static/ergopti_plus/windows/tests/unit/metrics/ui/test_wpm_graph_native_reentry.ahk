@@ -29,6 +29,24 @@ _WPMG_Source(Directory, Canon) {
 	Source .= "#Include " . _DriverDir . "\tests\fixtures\metrics\wpm_graph_native_reentry_body.ahk`n"
 	return Source
 }
+; The boot staging carries no WPM canon or timing registry, so the child reads
+; the actual canon through WPMWidget_LoadSharedConst from these private copies.
+_WPMG_StageCanon(Directory) {
+	global _SharedDir
+	for Relative in ["core\timing\data\constants.toml", "metrics\data\wpm_widget\constants.toml"] {
+		Parts := StrSplit(Relative, "\"), Folder := Directory . "\shared"
+		Loop Parts.Length - 1 {
+			Folder .= "\" . Parts[A_Index]
+			if !DirExist(Folder)
+				AssertEqual(1, FSCreateDirectoryExclusiveStrict(Folder), "the private canon folder must be exclusively owned")
+		}
+		Source := _SharedDir . "\" . Relative, Target := Directory . "\shared\" . Relative
+		Expected := CryptoSha256Bytes(FSReadBytesStrict(Source))
+		AssertTrue(Expected != "" && !FileExist(Target), "only an exclusive private target may receive the canon")
+		FileCopy(Source, Target, false)
+		AssertEqual(Expected, CryptoSha256Bytes(FSReadBytesStrict(Target)), "the private canon must keep the source bytes")
+	}
+}
 _WPMG_Complete(State, Code, Output, ErrorText) {
 	State.Calls += 1, State.Code := Code, State.Output := Output, State.ErrorText := ErrorText
 }
@@ -42,6 +60,7 @@ _WPMG_Case(Mode) {
 	PreviousCritical := Critical("Off")
 	try {
 		_MBPT_StageAssets(Directory)
+		_WPMG_StageCanon(Directory)
 		Script := Directory . "\subject.ahk"
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _WPMG_Source(Directory, _WPMZ_Canon())))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Directory], _WPMG_Complete.Bind(State))
