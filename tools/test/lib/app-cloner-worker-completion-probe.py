@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 
-CONTENTS = Path("static/ergopti_plus/macos/apps/App Cloner.app/Contents")
+CONTENTS = Path(rel("ergoptia.macos", "apps/App Cloner.app/Contents"))
 CHILD_DEADLINE = 5
 RETIREMENT_DEADLINE = 5
 
@@ -300,7 +300,7 @@ def main():
         Path(rel("i18n", "data/locales/en.json")),
         # The launcher fills the product names from the generated identifiers
         # beside the locales (core/text/data next to core/i18n/data/locales).
-        Path(rel("i18n", "data/locales/en.json")).parents[3] / "text" / "data" / "identifiers.py",
+        Path(rel("ergoptia.shared", "core/text/data/identifiers.py")),
     ]
     hashes = {}
     for relative in sources:

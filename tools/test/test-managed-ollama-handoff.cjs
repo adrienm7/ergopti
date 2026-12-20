@@ -29,7 +29,7 @@ const Handoff = require('../ci/managed-ollama-handoff.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
 const { roleLot } = require('../ci/macos-stage-roles.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const CONTRACT_PATH = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const CONTRACT_BYTES = fs.readFileSync(path.join(ROOT, CONTRACT_PATH));
 const CONTRACT = JSON.parse(CONTRACT_BYTES.toString('utf8'));
@@ -557,7 +557,7 @@ for (const [label, jobs, artifacts, pattern] of [
 // The workflow uploads and names exactly what the receiver waits for
 // ─────────────────────────────────────────────────
 const workflow = YAML.parse(
-	fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
+	fs.readFileSync(path.join(ROOT, `${repoPaths.rel('github.workflows')}/ci-macos.yml`), 'utf8')
 );
 const e2e = workflow.jobs['e2e-hs'];
 const producerJob = workflow.jobs['e2e-ollama-build'];
@@ -597,7 +597,7 @@ const producerSteps = producerJob.steps.filter((step) =>
 // The clean build is the shared build-managed-ollama action, which
 // prerelease-fast.yml runs too; its steps never restore a cache either.
 assert.ok(producerSteps.length >= 4, 'the build job runs the clean build');
-assert.equal(producerSteps[0].uses, './.github/actions/build-managed-ollama');
+assert.equal(producerSteps[0].uses, `./${repoPaths.rel('github')}/actions/build-managed-ollama`);
 const producerAction = YAML.parse(
 	fs.readFileSync(
 		path.resolve(__dirname, '../../.github/actions/build-managed-ollama/action.yml'),
@@ -635,7 +635,10 @@ const names = build.steps.map((step) => step.name);
 const awaiting = names.indexOf('Await both source-qualified native producer inputs');
 const download = names.indexOf('Receive both source-qualified native producer inputs');
 assert.ok(awaiting > 0 && download === awaiting + 1, 'the build waits right before downloading');
-assert.equal(build.steps[awaiting].run, 'node tools/ci/managed-ollama-handoff.cjs await-qualified');
+assert.equal(
+	build.steps[awaiting].run,
+	`node ${repoPaths.rel('tools.ci')}/managed-ollama-handoff.cjs await-qualified`
+);
 assert.equal(build.steps[awaiting].env.GITHUB_TOKEN, '${{ github.token }}');
 assert.equal(
 	build.steps[download].with.pattern,

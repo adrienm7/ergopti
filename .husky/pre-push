@@ -7,7 +7,7 @@
 # about twenty dev reds were first seen in CI because nobody ran them locally.
 #
 # A passing verdict is kept, keyed on the pushed commits' stable patch-ids
-# (tools/test/push-verdict.cjs). The same patches pushed again after a rebase
+# (push-verdict.cjs of the test tools). The same patches pushed again after a rebase
 # reuse it and re-run only the gates the upstream changes touching their files
 # select, or none. When the remote moves during a run without touching the
 # patch's files, the hook rebases the branch and pushes it itself, so an

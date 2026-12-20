@@ -8,6 +8,7 @@ const path = require('node:path');
 const YAML = require('yaml');
 const roles = require('../ci/macos-stage-roles.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 let controls = 0;
 function check(name, body) {
 	body();
@@ -239,7 +240,7 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 	assert.ok(built('e2e-ollama-build').length >= 4, 'The build job runs the build role');
 	assert.equal(
 		built('e2e-ollama-build')[0].uses,
-		'./.github/actions/build-managed-ollama',
+		`./${repoPaths.rel('github')}/actions/build-managed-ollama`,
 		'The build role runs the shared build action'
 	);
 	assert.deepEqual(built('e2e-hs'), [], 'The receiving job keeps no build step');
@@ -607,7 +608,10 @@ check('existing scope owner admits every retained Mac command after address relo
 		'utf8'
 	);
 	const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
-	const projected = scoped.projectScopedSteps(source, '.github/workflows/ci-macos.yml');
+	const projected = scoped.projectScopedSteps(
+		source,
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`
+	);
 	assert.ok(projected.length > 0 && projected !== source);
 });
 
@@ -1079,7 +1083,7 @@ function assertLiteralUnit(source) {
 	}
 	exact('Admit the authored unit lot', {
 		id: 'stage-selection',
-		run: 'node tools/ci/macos-stage-roles.cjs select unit'
+		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs select unit`
 	});
 	exact('Record actual stage role outcome', {
 		if: 'always()',
@@ -1087,7 +1091,7 @@ function assertLiteralUnit(source) {
 			MACOS_STAGE_CELL: '${{ steps.stage-selection.outputs.cell }}',
 			MACOS_STAGE_RESULT: '${{ job.status }}'
 		},
-		run: 'node tools/ci/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"'
+		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"`
 	});
 	exact('Retain exact stage role outcome', {
 		if: 'always()',
@@ -1176,10 +1180,10 @@ function assertLiteralIntegration(source) {
 	exact('Admit complete successful predecessor stage', {
 		id: 'stage-admission',
 		env: { MACOS_STAGE_NEEDS: '${{ toJSON(needs) }}' },
-		run: 'node tools/ci/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"'
+		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
 	});
 	exact('Run integration tests', {
-		'working-directory': 'static/ergopti_plus/macos',
+		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
 			'node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
@@ -1187,12 +1191,12 @@ function assertLiteralIntegration(source) {
 	});
 	exact('Resolve exact E2E stage roles', {
 		id: 'stage-plan',
-		run: 'node tools/ci/macos-stage-roles.cjs plan e2e'
+		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan e2e`
 	});
 	exact('Record actual stage role outcome', {
 		if: 'always()',
 		env: { MACOS_STAGE_CELL: JSON.stringify(cell), MACOS_STAGE_RESULT: '${{ job.status }}' },
-		run: 'node tools/ci/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"'
+		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"`
 	});
 	exact('Retain exact stage role outcome', {
 		if: 'always()',
@@ -1339,7 +1343,7 @@ for (const [name, mutate] of [
 			job.steps.push({
 				name: 'Resolve exact E2E stage roles',
 				id: 'stage-plan',
-				run: 'node tools/ci/macos-stage-roles.cjs plan e2e'
+				run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan e2e`
 			});
 		}
 	],
@@ -1355,7 +1359,7 @@ for (const [name, mutate] of [
 		'wrong receipt stage',
 		(job) => {
 			job.steps.find((step) => step.name === 'Record actual stage role outcome').run =
-				'node tools/ci/macos-stage-roles.cjs record e2e - receipt.json';
+				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record e2e - receipt.json`;
 		}
 	],
 	[
@@ -1464,7 +1468,7 @@ for (const [name, mutate] of [
 		'a foreign E2E plan',
 		(job) => {
 			job.steps.find((step) => step.id === 'stage-plan').run =
-				'node tools/ci/macos-stage-roles.cjs plan testbuild';
+				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan testbuild`;
 		}
 	],
 	[
@@ -1486,14 +1490,14 @@ for (const [name, mutate] of [
 		'a receipt of another stage',
 		(job) => {
 			job.steps.find((step) => step.name === 'Record actual stage role outcome').run =
-				'node tools/ci/macos-stage-roles.cjs record unit - receipt.json';
+				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record unit - receipt.json`;
 		}
 	],
 	[
 		'admission of another stage',
 		(job) => {
 			job.steps.find((step) => step.id === 'stage-admission').run =
-				'node tools/ci/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"';
+				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`;
 		}
 	],
 	[
@@ -1812,8 +1816,8 @@ function checkLaunchLotLoop(workflow) {
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
 		'--scope macos-launch-appleevents',
-		'python3 tools/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app',
-		'node tools/test/desktop-ci-evidence.cjs record-macos'
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app`,
+		`node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs record-macos`
 	])
 		assert.equal(run.split(command).length, 2, command + ' runs once per scenario');
 	assert.ok(!names.includes('Install the package the way a user does'));
@@ -1919,7 +1923,7 @@ check(
 				'no reset after a scenario',
 				(run) =>
 					run.replace(
-						'\n  python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"',
+						`\n  python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"`,
 						''
 					)
 			],
@@ -2057,106 +2061,109 @@ function buildTestProblems(workflow) {
 		found.push('the macOS 26 launch lot must receive and record the cold MLX bootstrap');
 	return found;
 }
-check('Build only builds, packages and signs; the launcher cell owns the build-host tests', () => {
-	const text = fs.readFileSync(
-		path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-		'utf8'
-	);
-	const workflow = YAML.parse(text);
-	workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
-	assert.ok(
-		workflow.jobs['package-macos'].steps.some((step) => BUILD_RECEIVERS.has(step.name)),
-		'Build keeps its crash-on-launch smoke test'
-	);
-	assert.deepEqual(buildTestProblems(workflow), []);
-	const launcher = workflow.jobs['e2e-hs'].steps.filter((step) =>
-		(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'launcher-native'")
-	);
-	for (const name of [
-		'Run reporter lifecycle self-tests',
-		'Run Swift launcher tests on macOS 26',
-		'Run signed Hammerspoon program provider inventory',
-		'Observe native notification constructors',
-		'Observe native global application switcher',
-		'Observe native Apple Shortcuts discovery',
-		'Self-test the launch verdict'
-	])
-		assert.equal(launcher.filter((step) => step.name === name).length, 1, name);
-	// The released launcher log is never left behind on the runner that builds it.
-	const launcherLogs = appDirs.segments('logs.macos', 'macos').join('/');
-	assert.equal(
-		workflow.jobs['package-macos'].steps.some((step) => (step.run ?? '').includes(launcherLogs)),
-		false
-	);
-	for (const name of [
-		'Run Swift launcher tests on macOS 26',
-		'Self-test the launch verdict',
-		'Lint remap guardian LaunchAgent',
-		'Observe native Apple Shortcuts discovery'
-	]) {
-		const moved = structuredClone(workflow);
-		const step = moved.jobs['e2e-hs'].steps.find((candidate) => candidate.name === name);
-		moved.jobs['package-macos'].steps.push(step);
-		assert.ok(buildTestProblems(moved).length > 0, name + ' back in Build must refuse');
+check(
+	`Build only builds, ${repoPaths.rel('packages')} and signs; the launcher cell owns the build-host tests`,
+	() => {
+		const text = fs.readFileSync(
+			path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
+			'utf8'
+		);
+		const workflow = YAML.parse(text);
+		workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
+		assert.ok(
+			workflow.jobs['package-macos'].steps.some((step) => BUILD_RECEIVERS.has(step.name)),
+			'Build keeps its crash-on-launch smoke test'
+		);
+		assert.deepEqual(buildTestProblems(workflow), []);
+		const launcher = workflow.jobs['e2e-hs'].steps.filter((step) =>
+			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'launcher-native'")
+		);
+		for (const name of [
+			'Run reporter lifecycle self-tests',
+			'Run Swift launcher tests on macOS 26',
+			'Run signed Hammerspoon program provider inventory',
+			'Observe native notification constructors',
+			'Observe native global application switcher',
+			'Observe native Apple Shortcuts discovery',
+			'Self-test the launch verdict'
+		])
+			assert.equal(launcher.filter((step) => step.name === name).length, 1, name);
+		// The released launcher log is never left behind on the runner that builds it.
+		const launcherLogs = appDirs.segments('logs.macos', 'macos').join('/');
+		assert.equal(
+			workflow.jobs['package-macos'].steps.some((step) => (step.run ?? '').includes(launcherLogs)),
+			false
+		);
+		for (const name of [
+			'Run Swift launcher tests on macOS 26',
+			'Self-test the launch verdict',
+			'Lint remap guardian LaunchAgent',
+			'Observe native Apple Shortcuts discovery'
+		]) {
+			const moved = structuredClone(workflow);
+			const step = moved.jobs['e2e-hs'].steps.find((candidate) => candidate.name === name);
+			moved.jobs['package-macos'].steps.push(step);
+			assert.ok(buildTestProblems(moved).length > 0, name + ' back in Build must refuse');
+		}
+		// The cold MLX bootstrap cannot return to Build, under its old name or any
+		// other, and the macOS 26 lot cannot drop, skip or stop recording it.
+		const coldStep = workflow.jobs.launch.steps.find((step) => step.name === LOT_COLD_RECEIVER);
+		for (const [label, mutate] of [
+			[
+				'the cold receiver back in Build',
+				(moved) => moved.jobs['package-macos'].steps.push(structuredClone(coldStep))
+			],
+			[
+				'the old Build cold step',
+				(moved) =>
+					moved.jobs['package-macos'].steps.push({
+						name: 'Receive actual cold native MLX bootstrap',
+						run: `python3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py --app "$PWD/build/macos/Ergoptia.app" --output "$RUNNER_TEMP/native-cold-bootstrap"`
+					})
+			],
+			[
+				'the cold receiver hidden in the smoke test',
+				(moved) => {
+					const smoke = moved.jobs['package-macos'].steps.find((step) =>
+						BUILD_RECEIVERS.has(step.name)
+					);
+					smoke.run += `\npython3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py --app x --output y\n`;
+				}
+			],
+			[
+				'the macOS 26 lot without the cold receiver',
+				(moved) => {
+					moved.jobs.launch.steps = moved.jobs.launch.steps.filter(
+						(step) => step.name !== LOT_COLD_RECEIVER
+					);
+				}
+			],
+			[
+				'the cold receiver on every lot',
+				(moved) => {
+					const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
+					step.if = step.if.replace("env.MACOS_STAGE_ARCHITECTURE == 'host' && ", '');
+				}
+			],
+			[
+				'an unrecorded cold receipt',
+				(moved) => {
+					const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
+					step.run = step.run.replace(
+						/node tools\/test\/desktop-ci-evidence\.cjs record-cold-macos[^]*$/,
+						''
+					);
+				}
+			]
+		]) {
+			const moved = structuredClone(workflow);
+			const before = JSON.stringify(moved);
+			mutate(moved);
+			assert.notEqual(JSON.stringify(moved), before, label + ' must change the workflow');
+			assert.ok(buildTestProblems(moved).length > 0, label + ' must refuse');
+		}
 	}
-	// The cold MLX bootstrap cannot return to Build, under its old name or any
-	// other, and the macOS 26 lot cannot drop, skip or stop recording it.
-	const coldStep = workflow.jobs.launch.steps.find((step) => step.name === LOT_COLD_RECEIVER);
-	for (const [label, mutate] of [
-		[
-			'the cold receiver back in Build',
-			(moved) => moved.jobs['package-macos'].steps.push(structuredClone(coldStep))
-		],
-		[
-			'the old Build cold step',
-			(moved) =>
-				moved.jobs['package-macos'].steps.push({
-					name: 'Receive actual cold native MLX bootstrap',
-					run: 'python3 tools/diagnostics/macos_cold_bootstrap.py --app "$PWD/build/macos/Ergoptia.app" --output "$RUNNER_TEMP/native-cold-bootstrap"'
-				})
-		],
-		[
-			'the cold receiver hidden in the smoke test',
-			(moved) => {
-				const smoke = moved.jobs['package-macos'].steps.find((step) =>
-					BUILD_RECEIVERS.has(step.name)
-				);
-				smoke.run += '\npython3 tools/diagnostics/macos_cold_bootstrap.py --app x --output y\n';
-			}
-		],
-		[
-			'the macOS 26 lot without the cold receiver',
-			(moved) => {
-				moved.jobs.launch.steps = moved.jobs.launch.steps.filter(
-					(step) => step.name !== LOT_COLD_RECEIVER
-				);
-			}
-		],
-		[
-			'the cold receiver on every lot',
-			(moved) => {
-				const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
-				step.if = step.if.replace("env.MACOS_STAGE_ARCHITECTURE == 'host' && ", '');
-			}
-		],
-		[
-			'an unrecorded cold receipt',
-			(moved) => {
-				const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
-				step.run = step.run.replace(
-					/node tools\/test\/desktop-ci-evidence\.cjs record-cold-macos[^]*$/,
-					''
-				);
-			}
-		]
-	]) {
-		const moved = structuredClone(workflow);
-		const before = JSON.stringify(moved);
-		mutate(moved);
-		assert.notEqual(JSON.stringify(moved), before, label + ' must change the workflow');
-		assert.ok(buildTestProblems(moved).length > 0, label + ' must refuse');
-	}
-});
+);
 assert.equal(controls, 226, 'all prior 225 controls and the Build purity control execute');
 
 console.log('macos-stage-roles: ' + controls + ' controls passed');

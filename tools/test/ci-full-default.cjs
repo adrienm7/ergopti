@@ -19,9 +19,9 @@ const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs')
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
 const JOBS = [
-	['.github/workflows/ci.yml', 'validate', null],
-	['.github/workflows/ci.yml', 'core', null],
-	['.github/workflows/ci.yml', 'prepare-common', null],
+	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
+	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
+	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'prepare-common', null],
 	[CI_COMMON, 'shared-validation', null],
 	[CI_COMMON, 'common-integration', null],
 	[CI_COMMON, 'common-verdict', 'always()'],
@@ -33,105 +33,117 @@ const JOBS = [
 	[CI_COMMON, 'common-site-a11y', null],
 	[CI_COMMON, 'common-testbuild', null],
 	[CI_COMMON, 'common-site-judge', null],
-	['.github/workflows/ci.yml', 'macos', "needs.validate.outputs.lane_macos == 'true'"],
-	['.github/workflows/ci.yml', 'windows', "needs.validate.outputs.lane_windows == 'true'"],
-	['.github/workflows/ci.yml', 'linux', "needs.validate.outputs.lane_linux == 'true'"],
-	['.github/workflows/ci.yml', 'publication', 'always() && !cancelled()'],
-	['.github/workflows/ci-release.yml', 'publication-plan', null],
 	[
-		'.github/workflows/ci-release.yml',
+		`${repoPaths.rel('github.workflows')}/ci.yml`,
+		'macos',
+		"needs.validate.outputs.lane_macos == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci.yml`,
+		'windows',
+		"needs.validate.outputs.lane_windows == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci.yml`,
+		'linux',
+		"needs.validate.outputs.lane_linux == 'true'"
+	],
+	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'publication', 'always() && !cancelled()'],
+	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'release',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],
-	['.github/workflows/ci-macos.yml', 'test-hs', null],
-	['.github/workflows/ci-macos.yml', 'integration-hs', null],
-	['.github/workflows/ci-macos.yml', 'e2e-ollama-build', null],
-	['.github/workflows/ci-macos.yml', 'e2e-hs', null],
-	['.github/workflows/ci-macos.yml', 'package-macos', null],
-	['.github/workflows/ci-macos.yml', 'launch', null],
-	['.github/workflows/ci-macos.yml', 'macos-ok', 'always()'],
-	['.github/workflows/ci-windows.yml', 'test-ahk', null],
-	['.github/workflows/ci-windows.yml', 'integration-ahk', null],
-	['.github/workflows/ci-windows.yml', 'e2e-ahk', null],
-	['.github/workflows/ci-windows.yml', 'package-windows', null],
-	['.github/workflows/ci-windows.yml', 'launch-windows', null],
-	['.github/workflows/ci-windows.yml', 'windows-ok', 'always()'],
-	['.github/workflows/ci-linux.yml', 'test-linux', null],
-	['.github/workflows/ci-linux.yml', 'integration-linux', null],
-	['.github/workflows/ci-linux.yml', 'e2e-linux', null],
-	['.github/workflows/ci-linux.yml', 'package-linux', null],
-	['.github/workflows/ci-linux.yml', 'install-linux', null],
-	['.github/workflows/ci-linux.yml', 'linux-ok', 'always()']
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'test-hs', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'macos-ok', 'always()'],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'test-ahk', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'e2e-ahk', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'package-windows', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'launch-windows', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always()'],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'test-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'e2e-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always()']
 ];
 const FULL_STEPS = [
 	[
-		'.github/workflows/ci-common.yml',
+		`${repoPaths.rel('github.workflows')}/ci-common.yml`,
 		'shared-validation',
 		'Check hotstring TOML files are sorted and formatted',
 		"${{ !cancelled() && steps.common-lot.outputs.suite == 'hotstrings-format' }}"
 	],
 	[
-		'.github/workflows/ci-common.yml',
+		`${repoPaths.rel('github.workflows')}/ci-common.yml`,
 		'common-build',
 		'Build and seal production site — ${{ matrix.lot }}',
 		null
 	],
 	[
-		'.github/workflows/ci-common.yml',
+		`${repoPaths.rel('github.workflows')}/ci-common.yml`,
 		'common-site-a11y',
 		'Scan received production site accessibility — ${{ matrix.lot }}, ${{ matrix.shard }}',
 		null
 	],
 	[
-		'.github/workflows/ci-common.yml',
+		`${repoPaths.rel('github.workflows')}/ci-common.yml`,
 		'common-testbuild',
 		'Test received production site — ${{ matrix.lot }}',
 		null
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive closed lease silence transcript controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Execute the actual paired native silence control',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain exact paired-process native receiving',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Observe independent native Apple Shortcuts SDK preflight and discovery',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && github.event_name == 'workflow_dispatch' && !inputs.release && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain independent native Apple Shortcuts SDK observation',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && github.event_name == 'workflow_dispatch' && !inputs.release && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-linux.yml',
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
 		'integration-linux',
 		'Qualify actual LuaJIT XI2 ABI and property cookies',
 		"${{ !cancelled() && matrix.group == 'native' }}"
 	],
 	[
-		'.github/workflows/ci-linux.yml',
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
 		'integration-linux',
 		'Retain actual LuaJIT XI2 diagnostic evidence',
 		"${{ always() && matrix.group == 'native' }}"
 	],
 	[
-		'.github/workflows/ci-linux.yml',
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
 		'integration-linux',
 		'Qualify X11 input source activation',
 		"${{ !cancelled() && matrix.group == 'native' }}"
@@ -139,301 +151,301 @@ const FULL_STEPS = [
 	// The clean build is the shared build-managed-ollama action: its call
 	// carries the role guard, and its steps run unconditionally inside it.
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Build the clean native source asset',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Prepare genuine pinned Go toolchain',
 		null
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Acquire and verify genuine pinned upstream inputs',
 		null
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Build and admit the actual native source asset',
 		null
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Seal the clean native source build for its receiving cell',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' && (!cancelled() && steps.ollama-native-producer.outcome == 'success') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-ollama-build',
 		'Hand the clean native source build to its receiving cell',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' && (!cancelled() && steps.ollama-native-seal.outcome == 'success') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive and admit the clean native source asset from its build cell',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify actual selected number-row Carbon XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive selected-release shell corpus and native guardian cancellation',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain selected number-row Carbon XCTest diagnostics',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify native input-source and launcher XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain native input-source and launcher XCTest diagnostics',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain selected-release native ownership receiving',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Observe the actual no-prompt SDK permission API independently',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) && (!cancelled()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Prepare locked native HTTP receiving clients',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive actual private-session and numeric TLS peer controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain actual private-session and numeric TLS peer diagnostics',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify actual SDK accepted-owner and deadline XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify numeric logger boundary XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify actual native PAC source ownership XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain independent native SDK XCTest diagnostics',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify actual native PAC and WPAD XCTest controls',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain independent native PAC XCTest diagnostics',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && matrix.scenario != 'runtime') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive actual independent managed HTTP native clients',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain independent native HTTP clock receiving',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (always() && steps.native_http_clock.outputs.clock_expected == 'true' && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Qualify actual explicit curl stream ownership',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive actual native model create, pull, inference and retirement',
 		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-native' && (!cancelled() && steps.ollama-native-build.outcome == 'success' && matrix.scenario != 'xctest') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Run reporter lifecycle self-tests',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Run owned program XCTest notice constructed-policy controls',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Admit native nonreaping Python prerequisites',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Prepare locked managed HTTP native clients',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Prepare scoped native qualification profile',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Run portable Brew ownership and refusal controls',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Verify scoped Swift test target exclusion',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Receive actual managed HTTP native clients',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Run Swift launcher tests on macOS 26',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain scoped native Brew qualification receipt',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Upload Swift launcher failure transcript',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (failure() && steps.swift-launcher-tests.outcome == 'failure') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain archive diagnostic session',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always() && steps.swift-launcher-tests.outputs.archive_session_dir != '') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain closed TIS diagnostic session',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always() && steps.swift-launcher-tests.outcome != 'skipped' && steps.swift-launcher-tests.outputs.tis_session_dir != '') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Run signed Hammerspoon program provider inventory',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain native Hammerspoon provider inventory',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Observe native notification constructors',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain native notification constructor observations',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Observe native global application switcher',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain native global application switcher observations',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Observe native Apple Shortcuts discovery',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Retain native Apple Shortcuts observation',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Admit the received native qualification receipts',
 		"${{ steps.stage-admission.outcome == 'success' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Build, sign and upload the application',
 		"${{ steps.stage-admission.outcome == 'success' }}"
@@ -441,68 +453,98 @@ const FULL_STEPS = [
 	// The build is the shared build-macos action: its steps compare the string
 	// input release with 'true'.
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Install Sparkle signing tool',
 		"${{ inputs.release == 'true' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
 		'Self-test the launch verdict',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	// The cold MLX bootstrap of macOS 26 left Build for the macOS 26 launch lot.
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'launch',
 		'Receive actual isolated cold native MLX bootstrap on macOS 26',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled() && steps.lot-cold-app.outcome == 'success') }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'launch',
 		'Retain native cold bootstrap evidence of macOS 26',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && always()) }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Smoke test built Ergoptia.app (crash-on-launch guard)',
 		"${{ inputs.release == 'true' }}"
 	],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Retain packaged application startup evidence',
 		"${{ always() && inputs.release == 'true' }}"
 	],
-	['.github/workflows/ci-macos.yml', 'macos-ok', 'Download launch evidence', null],
-	['.github/workflows/ci-macos.yml', 'macos-ok', 'Download native cold bootstrap evidence', null],
 	[
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		'macos-ok',
+		'Download launch evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		'macos-ok',
+		'Download native cold bootstrap evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'macos-ok',
 		'Verify mandatory jobs and launch scenarios',
 		null
 	],
-	['.github/workflows/ci-windows.yml', 'windows-ok', 'Download launch evidence', null],
 	[
-		'.github/workflows/ci-windows.yml',
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
+		'windows-ok',
+		'Download launch evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
 		'windows-ok',
 		'Install locked evidence validation dependencies',
 		null
 	],
 	[
-		'.github/workflows/ci-windows.yml',
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
 		'windows-ok',
 		'Verify mandatory jobs and launch scenarios',
 		null
 	],
-	['.github/workflows/ci-linux.yml', 'package-linux', 'Record mandatory package evidence', null],
-	['.github/workflows/ci-linux.yml', 'package-linux', 'Upload mandatory package evidence', null],
-	['.github/workflows/ci-linux.yml', 'linux-ok', 'Download assertion evidence', null],
 	[
-		'.github/workflows/ci-linux.yml',
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
+		'package-linux',
+		'Record mandatory package evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
+		'package-linux',
+		'Upload mandatory package evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
+		'linux-ok',
+		'Download assertion evidence',
+		null
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
 		'linux-ok',
 		'Assert all mandatory subjects ran and passed',
 		null
@@ -515,8 +557,7 @@ function refuse(message) {
 function requireEqual(actual, expected, label) {
 	if (actual !== expected) refuse(label);
 }
-const LEASE_SILENCE_NATIVE_BODY =
-	"    name: 'Native paired lease silence · ${{ matrix.architecture }}'\n    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: ${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node tools/test/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash tools/diagnostics/run_lease_silence_native.sh '${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-${{ github.sha }}-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            ${{ runner.temp }}/lease-silence-native/source.json\n            ${{ runner.temp }}/lease-silence-native/verdict.json\n            ${{ runner.temp }}/lease-silence-native/xctest.log\n            ${{ runner.temp }}/lease-silence-native/swift-status.txt\n            ${{ runner.temp }}/lease-silence-native/script-status.txt\n            ${{ runner.temp }}/lease-silence-native/capture-status.txt";
+const LEASE_SILENCE_NATIVE_BODY = `    name: 'Native paired lease silence · \${{ matrix.architecture }}'\n    if: \${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: \${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node ${repoPaths.rel('tools.test')}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash ${repoPaths.rel('tools')}/diagnostics/run_lease_silence_native.sh '\${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-\${{ github.sha }}-\${{ matrix.architecture }}-\${{ github.run_id }}-\${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            \${{ runner.temp }}/lease-silence-native/source.json\n            \${{ runner.temp }}/lease-silence-native/verdict.json\n            \${{ runner.temp }}/lease-silence-native/xctest.log\n            \${{ runner.temp }}/lease-silence-native/swift-status.txt\n            \${{ runner.temp }}/lease-silence-native/script-status.txt\n            \${{ runner.temp }}/lease-silence-native/capture-status.txt`;
 function validateRaw(files) {
 	if (!Array.isArray(files)) refuse('workflow files must be an array');
 	const entries = new Map();
@@ -555,13 +596,15 @@ function validateRaw(files) {
 		const job = jobs.find((entry) => entry.file === rel && entry.id === id);
 		const body = raw.step(job.body, name);
 		const expectedCondition =
-			rel === '.github/workflows/ci-macos.yml' ? macRole.metadata(condition, id) : condition;
+			rel === `${repoPaths.rel('github.workflows')}/ci-macos.yml`
+				? macRole.metadata(condition, id)
+				: condition;
 		requireEqual(raw.stepField(body, 'if'), expectedCondition, `${id}/${name} full step condition`);
 		if (name === 'Check hotstring TOML files are sorted and formatted') {
 			requireEqual(raw.stepField(body, 'id'), 'hotstrings-format', 'mandatory TOML step identity');
 			requireEqual(
 				raw.runOf(body)?.join('\n'),
-				'python tools/format_toml.py --hotstrings --all --check',
+				`python ${repoPaths.rel('tools')}/format_toml.py --hotstrings --all --check`,
 				'mandatory TOML check command'
 			);
 		}
@@ -593,7 +636,7 @@ function validateRaw(files) {
 			requireEqual(raw.stepField(body, 'id'), 'ollama-native-build', 'native admission build id');
 			requireEqual(
 				raw.runOf(body)?.join('\n'),
-				'set -euo pipefail\nnode tools/ci/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"',
+				`set -euo pipefail\nnode ${repoPaths.rel('tools.ci')}/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"`,
 				'native admission exact command'
 			);
 			const members = raw.steps(job.body);
@@ -619,7 +662,7 @@ function validateRaw(files) {
 				raw.runOf(body)?.join('\n'),
 				[
 					'set -euo pipefail',
-					'node tools/diagnostics/macos_release_stage_native_receiving.cjs \\',
+					`node ${repoPaths.rel('tools')}/diagnostics/macos_release_stage_native_receiving.cjs \\`,
 					'  --output "$RUNNER_TEMP/native-selected-release-$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE"'
 				].join('\n'),
 				'selected-release receiver exact command'
@@ -631,7 +674,7 @@ function validateRaw(files) {
 			`${id}/${name} failure must remain fatal`
 		);
 	}
-	const macText = entries.get('.github/workflows/ci-macos.yml');
+	const macText = entries.get(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
 	const macContract = require('./fixtures/macos-stage-contract.json');
 	const macJobs = YAML.parse(macText).jobs;
 	assert.deepEqual(
@@ -647,7 +690,7 @@ function validateRaw(files) {
 		{
 			name: 'Admit the authored unit lot',
 			id: 'stage-selection',
-			run: 'node tools/ci/macos-stage-roles.cjs select unit'
+			run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs select unit`
 		}
 	]);
 	assert.equal(
@@ -693,7 +736,7 @@ function validateRaw(files) {
 				name: 'Admit complete successful predecessor stage',
 				id: 'stage-admission',
 				env: { MACOS_STAGE_NEEDS: '${{ toJSON(needs) }}' },
-				run: `node tools/ci/macos-stage-roles.cjs admit ${prior} "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
+				run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit ${prior} "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
 			}
 		]);
 		assert.equal(macJobs[id].steps.indexOf(admissions[0]), 2, `${id} admits before products`);
@@ -734,7 +777,7 @@ function validateRaw(files) {
 		const caller = jobs.find((job) => job.file === ENTRY_REL && job.id === lane);
 		requireEqual(
 			raw.field(caller.body, 'uses'),
-			`./.github/workflows/ci-${lane}.yml`,
+			`./${repoPaths.rel('github.workflows')}/ci-${lane}.yml`,
 			`${lane} actual caller`
 		);
 		for (const key of ['release', 'prerelease', 'channel', 'tag', 'version']) {

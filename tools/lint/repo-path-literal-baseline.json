@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2315,
-		"total": 11350,
-		"slash": 9700,
-		"hop": 1002,
-		"piecewise": 609,
+		"files": 2311,
+		"total": 11084,
+		"slash": 9443,
+		"hop": 998,
+		"piecewise": 604,
 		"backslash": 39
 	},
 	"files": {
@@ -294,74 +294,6 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"slash": 1
 		},
-		"packages/services/metrics/catalog/common/db/queries.sql": {
-			"slash": 2
-		},
-		"packages/services/metrics/catalog/common/keystats_tokens.json": {
-			"slash": 1
-		},
-		"packages/services/metrics/schema/studio_ngrams.json": {
-			"slash": 1
-		},
-		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
-			"slash": 2
-		},
-		"packages/services/metrics/src/web/metrics_chart_values.js": {
-			"slash": 1
-		},
-		"pyproject.toml": {
-			"slash": 4
-		},
-		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
-			"slash": 2
-		},
-		"static/ergopti/linux/xkb_generation/keylayout_to_xkb.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/run_all_tests.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_composer_corpus.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_ergopti_golden.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/desktop_activation.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/install.sh": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/e2e_distro.sh": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/run_all_tests.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_activation_and_drift.py": {
-			"hop": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_generated_layouts_consistency.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_wayland_live_replace.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/user_layout_installer.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/common/adapters/python/managed_ollama_runtime.py": {
-			"slash": 1
-		},
 		"packages/services/ai/catalog/common/backends.json": {
 			"slash": 1
 		},
@@ -383,6 +315,12 @@
 		"packages/services/ai/catalog/common/validate_api_providers.py": {
 			"slash": 1
 		},
+		"packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py": {
+			"slash": 1
+		},
+		"packages/services/ai/src/common/adapters/python/managed_ollama_runtime.py": {
+			"slash": 1
+		},
 		"packages/services/ai/src/common/engine/benchmark_core.lua": {
 			"slash": 1
 		},
@@ -392,19 +330,94 @@
 		"packages/services/ai/src/common/engine/prediction/test_prediction.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/apps/data/app_cloner/families.json": {
+		"packages/services/ai/src/linux/engine/api/backend_brands.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/apps/data/encryptor/format.json": {
+		"packages/services/ai/src/linux/engine/bridge.lua": {
+			"slash": 2
+		},
+		"packages/services/ai/src/linux/engine/ollama/managed_ollama_proxy.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/apps/engine/secure_apps.lua": {
+		"packages/services/ai/src/linux/engine/prediction/display_budget.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
-			"slash": 5
+		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
+			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/fs/engine/ports.lua": {
+		"packages/services/ai/src/macos/adapters/managed_ollama_daemon.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/adapters/suspended_image_owner.py": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/api/network_env.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/bridge.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ensure-mlx-deps.sh": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ensure-mtplx-deps.sh": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_proxy_relay.py": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_runtime.py": {
+			"slash": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
+			"slash": 3
+		},
+		"packages/services/ai/src/macos/engine/ollama/server_command.lua": {
+			"slash": 2
+		},
+		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/catalogue.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/api/common.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/defaults.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
+			"slash": 2
+		},
+		"packages/services/ai/src/windows/engine/ollama/ollama-runtime-launch.ps1": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/ollama/ollama_managed_files.ps1": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/engine/settings/scope_reset.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/src/windows/graph.ahk": {
+			"slash": 2
+		},
+		"packages/services/ai/src/windows/graph_off.ahk": {
+			"slash": 2
+		},
+		"packages/services/ai/src/windows/off_variant.ahk": {
 			"slash": 1
 		},
 		"packages/services/i18n/catalog/common/locale_order.json": {
@@ -474,6 +487,119 @@
 			"slash": 2
 		},
 		"packages/services/i18n/src/common/label_value.lua": {
+			"slash": 1
+		},
+		"packages/services/i18n/src/macos/i18n.lua": {
+			"slash": 1
+		},
+		"packages/services/i18n/src/windows/locale.ahk": {
+			"slash": 2
+		},
+		"packages/services/metrics/catalog/common/db/queries.sql": {
+			"slash": 2
+		},
+		"packages/services/metrics/catalog/common/keystats_tokens.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/schema/studio_ngrams.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
+			"slash": 2
+		},
+		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"slash": 1
+		},
+		"packages/services/updater/catalog/common/asset_signing.json": {
+			"slash": 1
+		},
+		"packages/services/updater/catalog/common/channel_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/updater/catalog/common/channels.json": {
+			"slash": 1
+		},
+		"packages/services/updater/catalog/common/defaults.json": {
+			"slash": 1
+		},
+		"packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json": {
+			"slash": 2
+		},
+		"packages/services/updater/src/linux/engine/asset_signature.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/src/linux/engine/manager.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/src/linux/engine/version.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
+			"slash": 1
+		},
+		"packages/services/updater/src/windows/engine/core.ahk": {
+			"slash": 1
+		},
+		"pyproject.toml": {
+			"slash": 4
+		},
+		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
+			"slash": 2
+		},
+		"static/ergopti/linux/xkb_generation/keylayout_to_xkb.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_generation/tests/run_all_tests.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_generation/tests/test_composer_corpus.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_generation/tests/test_ergopti_golden.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/desktop_activation.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/install.sh": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/tests/e2e_distro.sh": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/tests/run_all_tests.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/tests/test_activation_and_drift.py": {
+			"hop": 1
+		},
+		"static/ergopti/linux/xkb_installation/tests/test_generated_layouts_consistency.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/tests/test_wayland_live_replace.py": {
+			"slash": 1
+		},
+		"static/ergopti/linux/xkb_installation/user_layout_installer.py": {
+			"slash": 1
+		},
+		"static/ergopti_plus/_shared/apps/data/app_cloner/families.json": {
+			"slash": 1
+		},
+		"static/ergopti_plus/_shared/apps/data/encryptor/format.json": {
+			"slash": 1
+		},
+		"static/ergopti_plus/_shared/apps/engine/secure_apps.lua": {
+			"slash": 1
+		},
+		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
+			"slash": 5
+		},
+		"static/ergopti_plus/_shared/core/fs/engine/ports.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/reload/gate.lua": {
@@ -1097,21 +1223,6 @@
 		"static/ergopti_plus/_shared/ui/version_order.js": {
 			"slash": 1
 		},
-		"packages/services/updater/catalog/common/asset_signing.json": {
-			"slash": 1
-		},
-		"packages/services/updater/catalog/common/channel_vectors.json": {
-			"slash": 1
-		},
-		"packages/services/updater/catalog/common/channels.json": {
-			"slash": 1
-		},
-		"packages/services/updater/catalog/common/defaults.json": {
-			"slash": 1
-		},
-		"packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json": {
-			"slash": 2
-		},
 		"static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml": {
 			"slash": 1
 		},
@@ -1126,21 +1237,6 @@
 		},
 		"static/ergopti_plus/extensions/ergopti-demo/shortcuts/menu.lua": {
 			"slash": 1
-		},
-		"packages/services/ai/src/linux/engine/api/backend_brands.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/linux/engine/bridge.lua": {
-			"slash": 2
-		},
-		"packages/services/ai/src/linux/engine/ollama/managed_ollama_proxy.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/linux/engine/prediction/display_budget.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
-			"slash": 2
 		},
 		"static/ergopti_plus/linux/ai/ui/menu/llm.lua": {
 			"slash": 1
@@ -1585,55 +1681,7 @@
 		"static/ergopti_plus/linux/tray/adapters/menu.lua": {
 			"slash": 1
 		},
-		"packages/services/updater/src/linux/engine/asset_signature.lua": {
-			"slash": 1
-		},
-		"packages/services/updater/src/linux/engine/manager.lua": {
-			"slash": 1
-		},
-		"packages/services/updater/src/linux/engine/version.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/linux/updater/ui/changelog/bridge.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/adapters/managed_ollama_daemon.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/adapters/suspended_image_owner.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/api/network_env.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/bridge.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ensure-mlx-deps.sh": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ensure-mtplx-deps.sh": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_proxy_relay.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_runtime.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
-			"slash": 3
-		},
-		"packages/services/ai/src/macos/engine/ollama/server_command.lua": {
-			"slash": 2
-		},
-		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/ai/ui/menu/models/manager.lua": {
@@ -1677,9 +1725,6 @@
 		},
 		"static/ergopti_plus/macos/core/fs/engine/paths.lua": {
 			"slash": 5
-		},
-		"packages/services/i18n/src/macos/i18n.lua": {
-			"slash": 1
 		},
 		"static/ergopti_plus/macos/core/lifecycle/engine/dev_source.lua": {
 			"slash": 2
@@ -2168,42 +2213,6 @@
 			"hop": 1,
 			"slash": 8
 		},
-		"packages/services/ai/src/windows/catalogue.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/api/common.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/defaults.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
-			"slash": 2
-		},
-		"packages/services/ai/src/windows/engine/ollama/ollama-runtime-launch.ps1": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/ollama/ollama_managed_files.ps1": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/settings/scope_reset.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/graph.ahk": {
-			"slash": 2
-		},
-		"packages/services/ai/src/windows/graph_off.ahk": {
-			"slash": 2
-		},
-		"packages/services/ai/src/windows/off_variant.ahk": {
-			"slash": 1
-		},
 		"static/ergopti_plus/windows/ai/ui/model_browser/init.ahk": {
 			"slash": 2
 		},
@@ -2221,9 +2230,6 @@
 		},
 		"static/ergopti_plus/windows/core/fs/adapters/file_system.ahk": {
 			"slash": 1
-		},
-		"packages/services/i18n/src/windows/locale.ahk": {
-			"slash": 2
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/boot.ahk": {
 			"slash": 2
@@ -2753,12 +2759,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/tray/adapters/menu.ahk": {
-			"slash": 1
-		},
-		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
-			"slash": 1
-		},
-		"packages/services/updater/src/windows/engine/core.ahk": {
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": {
@@ -3354,7 +3354,7 @@
 			"slash": 1
 		},
 		"tools/codegen/codegen-bootstrap-retry.cjs": {
-			"slash": 4
+			"slash": 2
 		},
 		"tools/codegen/codegen-brightness-actions.cjs": {
 			"slash": 1
@@ -3502,7 +3502,7 @@
 		},
 		"tools/codegen/codegen-managed-python-release.cjs": {
 			"hop": 1,
-			"slash": 6
+			"slash": 4
 		},
 		"tools/codegen/codegen-menu-row-order.cjs": {
 			"piecewise": 1,
@@ -3537,9 +3537,6 @@
 		},
 		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
 			"slash": 3
-		},
-		"tools/codegen/codegen-proxy-precedence.cjs": {
-			"slash": 2
 		},
 		"tools/codegen/codegen-registry-constants.cjs": {
 			"hop": 1,
@@ -4463,9 +4460,6 @@
 		"tools/test/browser/user-workflows-window.playwright.cjs": {
 			"hop": 1
 		},
-		"tools/test/ci-full-default.cjs": {
-			"slash": 114
-		},
 		"tools/test/ci-linux-qualified-run.cjs": {
 			"slash": 2
 		},
@@ -4540,9 +4534,6 @@
 		"tools/test/fixtures/macos-guardian-receipt.cjs": {
 			"slash": 1
 		},
-		"tools/test/fixtures/macos-stage-contract.json": {
-			"slash": 3
-		},
 		"tools/test/fixtures/macos-stage-source.cjs": {
 			"slash": 1
 		},
@@ -4615,9 +4606,6 @@
 		},
 		"tools/test/lib/ahk-local-same-as-global.cjs": {
 			"slash": 3
-		},
-		"tools/test/lib/app-cloner-worker-completion-probe.py": {
-			"slash": 1
 		},
 		"tools/test/lib/app-dirs.cjs": {
 			"hop": 1,
@@ -5160,8 +5148,7 @@
 			"slash": 1
 		},
 		"tools/test/test-ahk-module-matrix.cjs": {
-			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-ahk-native-settle-bound.cjs": {
 			"hop": 1,
@@ -5245,8 +5232,7 @@
 			"slash": 5
 		},
 		"tools/test/test-app-cloner-log-isolation.cjs": {
-			"hop": 2,
-			"piecewise": 1
+			"hop": 2
 		},
 		"tools/test/test-app-cloner-managed-python.cjs": {
 			"hop": 1,
@@ -5457,8 +5443,7 @@
 			"hop": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"hop": 1,
-			"slash": 50
+			"hop": 1
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"hop": 1,
@@ -5622,7 +5607,7 @@
 			"slash": 7
 		},
 		"tools/test/test-field-report-redact.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/test/test-field-report-row.cjs": {
 			"slash": 1
@@ -6579,13 +6564,11 @@
 			"slash": 8
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
-			"hop": 10,
-			"slash": 17
+			"hop": 10
 		},
 		"tools/test/test-macos-swift-launcher-ci.cjs": {
-			"hop": 1,
-			"piecewise": 4,
-			"slash": 37
+			"piecewise": 1,
+			"slash": 2
 		},
 		"tools/test/test-macos-swiftpm-cache-scope.cjs": {
 			"hop": 1,
@@ -6620,8 +6603,7 @@
 			"hop": 1
 		},
 		"tools/test/test-managed-ollama-handoff.cjs": {
-			"hop": 1,
-			"slash": 3
+			"hop": 1
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
 			"hop": 1,
@@ -7115,9 +7097,7 @@
 			"slash": 7
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
-			"hop": 2,
-			"piecewise": 1,
-			"slash": 27
+			"slash": 2
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
 			"hop": 1,

@@ -15,10 +15,11 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-full-default.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const framework = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/windows/tests/test_framework.ahk'),
+	path.join(ROOT, `${repoPaths.rel('ergoptia.windows')}/tests/test_framework.ahk`),
 	'utf8'
 );
 const table = framework.match(/^global TEST_MODULE_GROUPS := \[\r?\n([\s\S]*?)^\]/m);
@@ -74,7 +75,7 @@ function categoryOf(relative) {
 	const found = matchers.find((entry) => entry.regex.test(relative.toLowerCase()));
 	return found ? found.name : null;
 }
-const TESTS = path.join(ROOT, 'static/ergopti_plus/windows/tests');
+const TESTS = path.join(ROOT, `${repoPaths.rel('ergoptia.windows')}/tests`);
 const registering = [];
 for (const top of ['unit', 'meta'])
 	(function walk(directory) {

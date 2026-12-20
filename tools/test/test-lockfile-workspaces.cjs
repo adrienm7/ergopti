@@ -22,7 +22,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 /**
  * Turns one workspaces glob into a regular expression over POSIX folder paths.
- * @param {string} glob A workspaces pattern such as packages/** or apps/*.
+ * @param {string} glob A workspaces pattern such as `<root>/**` or `<root>/*`.
  * @returns {RegExp} The matcher.
  */
 function globToRegExp(glob) {
@@ -71,31 +71,34 @@ function lockProblems(declared, lock) {
 	return problems;
 }
 
-// Self-tests: the globs select what npm selects, a missing or stale entry is named.
-const PATTERNS = ['apps/*', '!apps/video', 'packages/**', '!packages/x/web', '!packages/x/web/**'];
+// Self-tests over synthetic roots: the globs select what npm selects, a missing or
+// stale entry is named.
+const PATTERNS = ['alpha/*', '!alpha/video', 'beta/**', '!beta/x/web', '!beta/x/web/**'];
 assert.deepEqual(
 	workspaceFolders(PATTERNS, [
-		'apps/site',
-		'apps/video',
-		'apps/site/inner',
-		'packages/x/catalog',
-		'packages/x/web',
-		'packages/x/web/sub',
+		'alpha/site',
+		'alpha/video',
+		'alpha/site/inner',
+		'beta/x/catalog',
+		'beta/x/web',
+		'beta/x/web/sub',
 		'tools'
 	]),
-	['apps/site', 'packages/x/catalog']
+	['alpha/site', 'beta/x/catalog']
 );
 const GOOD_LOCK = {
 	packages: {
-		'node_modules/@s/site': { resolved: 'apps/site', link: true },
-		'apps/site': { name: '@s/site' }
+		'node_modules/@s/site': { resolved: 'alpha/site', link: true },
+		'alpha/site': { name: '@s/site' }
 	}
 };
-assert.deepEqual(lockProblems(['apps/site'], GOOD_LOCK), []);
-assert.deepEqual(lockProblems(['apps/site', 'packages/x/catalog'], GOOD_LOCK), [
-	'packages/x/catalog: a declared workspace missing from package-lock.json'
+assert.deepEqual(lockProblems(['alpha/site'], GOOD_LOCK), []);
+assert.deepEqual(lockProblems(['alpha/site', 'beta/x/catalog'], GOOD_LOCK), [
+	'beta/x/catalog: a declared workspace missing from package-lock.json'
 ]);
-assert.deepEqual(lockProblems([], GOOD_LOCK), ['apps/site: a locked workspace no longer declared']);
+assert.deepEqual(lockProblems([], GOOD_LOCK), [
+	'alpha/site: a locked workspace no longer declared'
+]);
 
 // The real tree.
 const root = repoPaths.REPO_ROOT;

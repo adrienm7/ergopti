@@ -167,4 +167,4 @@ Test("meta uia-poll: unchanged focus/input context is not re-probed",
 	_UPB_UnchangedInputsAreNotReprobed)
 
 ; The poll never creates the UIA worker inline (uia-spawn-quiet): a structural
-; fact pinned by tools/test/test-keyboard-hook-guard-contract.cjs.
+; fact pinned by the JS keyboard hook guard source contract.

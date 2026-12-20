@@ -682,7 +682,7 @@ _KHGT_SmallSegmentIsNotTheCulprit() {
 }
 
 ; Every window event procedure counting itself is a structural fact of the
-; driver, pinned by tools/test/test-keyboard-hook-guard-contract.cjs.
+; driver, pinned by the JS keyboard hook guard source contract.
 
 Test("keyboard hook guard: a sliver of a segment is not the culprit, window events are counted (stall-attribution-2026-12-17)",
 	_KHGT_SmallSegmentIsNotTheCulprit)

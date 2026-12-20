@@ -251,6 +251,7 @@ try {
 				fs,
 				path,
 				crypto: require('node:crypto'),
+				repoPaths: require('../lib/repo-paths.cjs'),
 				__dirname
 			})
 		)
