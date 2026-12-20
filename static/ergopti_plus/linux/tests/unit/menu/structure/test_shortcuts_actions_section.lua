@@ -23,11 +23,12 @@ local function is_separator(row)
 	return type(row) == "table" and (row.separator == true or row.title == "-")
 end
 
---- A tray context with the Shortcuts category on, so no row is greyed.
+--- A tray context with the Shortcuts category on or off.
+--- @param enabled boolean|nil What the Shortcuts switch reads; on by default.
 --- @return table
-local function shortcuts_on()
+local function shortcuts_on(enabled)
 	local function noop() end
-	local on = function() return true end
+	local on = function() return enabled ~= false end
 	return {
 		_version = "9.9.9",
 		on_quit = noop,
@@ -73,6 +74,20 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			"« Anti-veille » opens its keep-awake rows")
 		helpers.assert_eq(rows[7].menu[1].title, i18n.decorate_section(i18n.get("menu.keep_awake.header_presets")),
 			"the keep-awake submenu keeps its contents")
+	end)
+
+	-- Maintainer, 2026-12-20: the anti-sleep mode does not depend on the
+	-- Shortcuts switch, so its row declares independent_of_category and stays
+	-- live while every other row of the menu is greyed.
+	helpers.it("keeps « Anti-veille » live while Shortcuts is off (menu-category-independent)", function()
+		local i18n = require("core.i18n.engine.i18n")
+		local items = helpers.load_module("menu.ui.builder.builder").build(shortcuts_on(false))
+		local rows = submenu_titled(items, i18n.get("menu.shortcuts.title"))
+		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
+		helpers.assert_eq(rows[7].title, i18n.get("menu.keep_awake.title"), "« Anti-veille » keeps its plain title")
+		helpers.assert_true(rows[7].disabled ~= true, "« Anti-veille » is not greyed")
+		helpers.assert_true(type(rows[7].menu) == "table" and #rows[7].menu > 0, "« Anti-veille » still opens")
+		helpers.assert_true(rows[6].disabled == true, "the workflows row follows the Shortcuts switch")
 	end)
 
 	helpers.it("leaves Configuration without « Anti-veille »", function()

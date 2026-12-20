@@ -781,6 +781,12 @@ auto-click (off by default), persisted through the single defaults source
   `shortcuts_menu/user_workflows_editor`, which the move kept, so no binding
   needed a migration. `test_shortcuts_actions_section.lua` (Linux), the
   `menu-actions-section` cases (macOS tray, Windows settings) pin it.
+  The group stays live while Shortcuts is off (maintainer, 2026-12-20: it
+  never depended on that switch): it declares `independent_of_category`,
+  the data exemption from the category-off rule both renderers honour, and
+  the `menu-category-independent` cases on the three OS hold it. Action: a
+  row whose feature does not follow its menu's switch declares that field,
+  never a driver special case; `test-menu-category-off-rule.cjs` pins the list.
 
 - Library: a button image is added by drawing a rectangle on screen (the
   interactive capture flow) or by importing a PNG; a shared window lists the

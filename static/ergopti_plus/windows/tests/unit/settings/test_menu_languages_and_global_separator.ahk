@@ -159,6 +159,25 @@ _MLG_ShortcutsActionsSection() {
 Test("menu layout: Shortcuts opens with the actions section (menu-actions-section)",
 	_MLG_ShortcutsActionsSection)
 
+; « Anti-veille » does not depend on the Shortcuts switch (maintainer,
+; 2026-12-20): its manifest row declares independent_of_category, so the
+; category-off rule leaves it live while every other row of the menu greys.
+_MLG_KeepAwakeIgnoresShortcutsSwitch() {
+	Row := ""
+	for _, Entry in _MM_GetManifestRoot()["shortcuts_menu"] {
+		if Entry.Get("id", "") == "keep_awake"
+			Row := Entry
+	}
+	Assert(Row is Map, "shortcuts_menu must declare the keep_awake group")
+	AssertTrue(Row.Get("independent_of_category", false) == true,
+		"the keep_awake group must declare independent_of_category")
+	AssertEqual("live", _MR_OffRuleRole(Row), "the category-off rule must leave « Anti-veille » live")
+	AssertEqual("plain", _MR_OffRuleRole(Map("type", "group", "id", "probe", "i18n", "x")),
+		"an undeclared group still follows its category's switch")
+}
+Test("menu layout: « Anti-veille » stays live while Shortcuts is off (menu-category-independent)",
+	_MLG_KeepAwakeIgnoresShortcutsSwitch)
+
 ; Runs Body under one shipped locale, then restores the translation cache.
 _MLG_WithLocale(Code, Body) {
 	global _SharedDir, _I18nCache, _I18nCacheLoaded

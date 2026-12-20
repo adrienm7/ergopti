@@ -419,6 +419,7 @@ _MR_EnableRowReadsOff(Item, ManifestKey, StateGetters) {
 ; naming its own reason is. The shared Lua renderer classifies identically.
 _MR_OffRuleRole(Item) {
 	if Item.Has("submenu_off_reason_key") || _MR_Get(Item, "readable_when_off", false)
+		|| _MR_Get(Item, "independent_of_category", false)
 		return "live"
 	if Item.Has("disabled_when") && !Item.Has("disabled_reason_key") && _MR_IsForAhk(Item)
 		return "unreasoned"

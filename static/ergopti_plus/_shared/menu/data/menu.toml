@@ -59,6 +59,9 @@
 # live: it must only READ data, so the user can consult the past. The parent row
 # in the main menu is never greyed for it. Both renderers apply this once, in
 # their build; no driver restates it. test-menu-category-off-rule.cjs holds it.
+# A `group` or `command` declaring `independent_of_category = true` also stays
+# live: its feature does not depend on the category's switch (the anti-sleep
+# submenu under Shortcuts, maintainer 2026-12-20).
 
 [menu]
 # Shared child records drive the Dynamic family order, separators and native
@@ -1491,11 +1494,14 @@ i18n = "menu.shortcuts.user_workflows"
 # picks the preset and switches its parts. Its rows are runtime data (the
 # user's presets), so each driver's group builder fills keep_awake_menu from
 # the shared presets store (_shared/shortcuts/engine/keep_awake/presets.lua).
-# Every driver has the mode, so the group is declared for all three.
+# Every driver has the mode, so the group is declared for all three. It does
+# not depend on the Shortcuts switch, so it stays live while Shortcuts is off
+# (maintainer, 2026-12-20: it was always live in Configuration).
 [[menu.shortcuts_menu]]
 type = "group"
 id = "keep_awake"
 i18n = "menu.keep_awake.title"
+independent_of_category = true
 
 [[menu.shortcuts_menu]]
 type = "---"
