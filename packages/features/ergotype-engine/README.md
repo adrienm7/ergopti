@@ -51,8 +51,9 @@ npm test --workspace @ergopti/ergotype-engine
 ```
 
 `tests/common/unit/` tests the session, the statistics and the drills on
-synthetic data with Node only, on every platform. `tools/test/test-ergotype.cjs`
-replays the engine on the real library, corpus and keyviz.
+synthetic data with Node only, on every platform. The Ergotype app's
+integration test (`test-ergotype.cjs`) replays the engine on the real
+library, corpus and keyviz.
 
 ## How to add…
 

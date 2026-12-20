@@ -1089,6 +1089,15 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.open_typing_trainer",
+		"labels": {
+			"fr": "⌨️ Entraînement à la frappe (Ergotype)",
+			"en": "⌨️ Typing practice (Ergotype)"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.open_layer_editor",
 		"labels": { "fr": "🧭 Couche de navigation", "en": "🧭 Navigation layer" },
 		"platforms": { "windows": true, "macos": true, "linux": true },

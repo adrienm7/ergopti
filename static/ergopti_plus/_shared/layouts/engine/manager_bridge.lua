@@ -507,6 +507,36 @@ function M.handle_studio(deps, action, payload)
 	return true
 end
 
+-- The refusal of a corpus text read a window may not make.
+local CORPUS_TEXT_REFUSAL = "Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number."
+
+--- Answers studio_corpus_text {request, path, sha256, bytes, refresh}: reads a
+--- built-in corpus's text through deps.read_corpus_text and pushes
+--- studioCorpusText {request, ok, data (base64) | code, detail}. The Studio
+--- window's controller and the typing trainer's host both answer it here, so
+--- the page receives one shape.
+--- @param deps table { read_corpus_text(payload, on_done), push(function_name, payload), log(level, message, ...) }
+--- @param payload table The message; request is the page's request number.
+--- @return boolean handled
+function M.handle_corpus_text(deps, payload)
+	local request = payload.request
+	if type(deps.read_corpus_text) ~= "function"
+		or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
+		deps.log("warn", CORPUS_TEXT_REFUSAL)
+		return false
+	end
+	deps.read_corpus_text({ path = payload.path, sha256 = payload.sha256, bytes = payload.bytes,
+		refresh = payload.refresh }, function(ok, bytes_or_code, detail)
+		if ok then
+			deps.push("studioCorpusText", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
+		else
+			deps.push("studioCorpusText", { request = request, ok = false, code = tostring(bytes_or_code),
+				detail = detail ~= nil and tostring(detail) or nil })
+		end
+	end)
+	return true
+end
+
 --- Creates the controller of one page.
 --- deps.registry: { refresh(on_done), snapshot(), install(id, on_done),
 ---   uninstall(id, on_done), select(id, on_done) }; on_done(ok, detail_or_code, detail).
@@ -744,22 +774,11 @@ function M.new(deps)
 			return true
 		end
 		if action == "studio_corpus_text" then
-			local request = payload.request
-			if not editor_window or type(deps.read_corpus_text) ~= "function"
-				or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
-				deps.log("warn", "Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.")
+			if not editor_window then
+				deps.log("warn", CORPUS_TEXT_REFUSAL)
 				return false
 			end
-			deps.read_corpus_text({ path = payload.path, sha256 = payload.sha256, bytes = payload.bytes,
-				refresh = payload.refresh }, function(ok, bytes_or_code, detail)
-				if ok then
-					deps.push("studioCorpusText", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
-				else
-					deps.push("studioCorpusText", { request = request, ok = false, code = tostring(bytes_or_code),
-						detail = detail ~= nil and tostring(detail) or nil })
-				end
-			end)
-			return true
+			return M.handle_corpus_text(deps, payload)
 		end
 		if action == "open_link" then
 			if not editor_window or type(payload.url) ~= "string" or not payload.url:match("^https://[^%s]+$") then

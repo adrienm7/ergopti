@@ -313,6 +313,16 @@ rows = []
 checked_when = ["layout_enabled"]
 boot_deferred = true
 
+# The typing trainer, a product of its own next to the Lab (maintainer,
+# 2026-12-20), after the layout menu so that Studio stays right before it: it
+# opens the trainer's page in the app's window, offline, on the layout the app
+# uses. Its open_typing_trainer action binds it to a shortcut.
+[[menu.top_level]]
+type = "command"
+id = "typing_trainer"
+i18n = "menu.typing_trainer.title"
+boot_deferred = true
+
 [[menu.top_level]]
 type = "group"
 id = "hotstrings"

@@ -1166,6 +1166,9 @@ platform = "all"
 [sg_actions.open_layout_manager]
 platform = "all"
 
+[sg_actions.open_typing_trainer]
+platform = "all"
+
 [sg_actions.open_layer_editor]
 platform = "all"
 
@@ -2162,6 +2165,7 @@ items = [
     "open_paths_editor",
     "open_hotstrings_settings",
     "open_layout_manager",
+    "open_typing_trainer",
     "open_layer_editor",
     "open_model_browser",
     "open_changelog",

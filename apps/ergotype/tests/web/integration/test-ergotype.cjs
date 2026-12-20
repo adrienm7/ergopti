@@ -1,4 +1,4 @@
-// tools/test/test-ergotype.cjs
+// apps/ergotype/tests/web/integration/test-ergotype.cjs
 
 /**
  * ==============================================================================
@@ -37,9 +37,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { pathToFileURL } = require('node:url');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { repoPaths, REPO_ROOT, shared } = require('../repo.cjs');
 
 const UI = shared('ui');
 const PAGE_DIR = path.join(UI, 'ergotype');
@@ -53,6 +51,7 @@ const SCRIPTS = [
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/info_popover.js',
+	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/corpus_files.js',
 	'../metrics_wpm.js',
 	'../layout_try/typing.js',
@@ -60,7 +59,9 @@ const SCRIPTS = [
 	'drills.js',
 	'session.js',
 	'stats.js',
-	'board.js'
+	'board.js',
+	'../_generated/keyviz_bundle.js',
+	'page.js'
 ];
 const WORDS_CORPUS = 'corpus_fr_books_words.js';
 
@@ -416,34 +417,32 @@ for (const id of SAMPLE_LAYOUTS) {
 // ======= 5/ Board ===========
 // ============================
 
-const keyvizReady = import(pathToFileURL(path.join(UI, 'keyviz', 'web', 'index.js')).href).then(
-	(keyviz) => {
-		for (const id of SAMPLE_LAYOUTS) {
-			const model = BOARD.keyvizModel(layout(id));
-			const view = keyviz.buildViewModel(model, keyviz.getGeometry('iso'), {
-				keys: BOARD.marks(
-					{ code: 'KeyD', level: 'shift_altgr' },
-					new Set(keyviz.getGeometry('iso').keys.map((key) => key.id))
-				)
-			});
-			const d = view.keys.find((key) => key.id === 'KeyD');
-			assert.ok(d.classes.includes(BOARD.NEXT_CLASS), `${id}: the next key is marked`);
-			for (const modifier of ['ShiftLeft', 'ShiftRight', 'AltRight'])
-				assert.ok(
-					view.keys.find((key) => key.id === modifier).classes.includes('keyviz-pressed'),
-					`${id}: ${modifier} is held`
-				);
-			assert.ok(!view.keys.find((key) => key.id === 'KeyF').classes.includes(BOARD.NEXT_CLASS));
-		}
-		const model = BOARD.keyvizModel(layout('ergopti'));
-		same(model.keys.KeyD.base, { kind: 'text', text: 'e' });
-		same(model.keys.KeyD.shift, { kind: 'text', text: 'E' });
-		assert.ok(Object.keys(model.deadKeys).length > 3, 'Ergopti dead keys are drawn');
-		for (const state of Object.keys(model.deadKeys))
-			keyviz.buildViewModel(model, keyviz.getGeometry('iso'), { deadKey: state });
-		same(BOARD.marks(null, new Set()), {});
+const keyvizReady = import('@ergopti/keyviz').then((keyviz) => {
+	for (const id of SAMPLE_LAYOUTS) {
+		const model = BOARD.keyvizModel(layout(id));
+		const view = keyviz.buildViewModel(model, keyviz.getGeometry('iso'), {
+			keys: BOARD.marks(
+				{ code: 'KeyD', level: 'shift_altgr' },
+				new Set(keyviz.getGeometry('iso').keys.map((key) => key.id))
+			)
+		});
+		const d = view.keys.find((key) => key.id === 'KeyD');
+		assert.ok(d.classes.includes(BOARD.NEXT_CLASS), `${id}: the next key is marked`);
+		for (const modifier of ['ShiftLeft', 'ShiftRight', 'AltRight'])
+			assert.ok(
+				view.keys.find((key) => key.id === modifier).classes.includes('keyviz-pressed'),
+				`${id}: ${modifier} is held`
+			);
+		assert.ok(!view.keys.find((key) => key.id === 'KeyF').classes.includes(BOARD.NEXT_CLASS));
 	}
-);
+	const model = BOARD.keyvizModel(layout('ergopti'));
+	same(model.keys.KeyD.base, { kind: 'text', text: 'e' });
+	same(model.keys.KeyD.shift, { kind: 'text', text: 'E' });
+	assert.ok(Object.keys(model.deadKeys).length > 3, 'Ergopti dead keys are drawn');
+	for (const state of Object.keys(model.deadKeys))
+		keyviz.buildViewModel(model, keyviz.getGeometry('iso'), { deadKey: state });
+	same(BOARD.marks(null, new Set()), {});
+});
 
 // ============================
 // ======= 6/ Wiring ==========
@@ -465,16 +464,11 @@ for (const script of SCRIPTS)
 const lazy = [
 	...fs.readFileSync(path.join(PAGE_DIR, 'page.js'), 'utf8').matchAll(/'(\.\.\/[\w/.-]+\.js)'/g)
 ].map((match) => match[1]);
-assert.ok(lazy.length >= 7, 'the page names the scripts it loads on demand');
+assert.ok(lazy.length >= 6, 'the page names the scripts it loads on demand');
 for (const script of lazy)
 	assert.ok(fs.existsSync(path.join(PAGE_DIR, script)), `${script} is served on demand`);
-const importMap = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
-const keyvizEntry = importMap.imports['@ergopti/keyviz'];
-assert.ok(
-	fs.existsSync(path.join(PAGE_DIR, keyvizEntry)),
-	'the import map names the mounted keyviz entry'
-);
-assert.ok(html.includes('<script type="module" src="page.js"></script>'), 'the page module');
+assert.ok(!/type="module"|importmap/.test(html), 'no module: the app hosts inline classic scripts');
+assert.ok(html.includes('href="../keyviz.css"'), 'the keyviz stylesheet of its mount');
 
 const page = fs.readFileSync(path.join(PAGE_DIR, 'page.js'), 'utf8');
 const locales = fs.readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'));

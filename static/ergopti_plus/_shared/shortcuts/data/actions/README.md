@@ -405,6 +405,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_paths_editor` | 📂 Paths editor | yes | yes | yes |
 | `open_hotstrings_settings` | ⚙ Hotstring delays and colors | yes | yes | yes |
 | `open_layout_manager` | ⌨ Keyboard layouts | yes | yes | yes |
+| `open_typing_trainer` | ⌨️ Typing practice (Ergotype) | yes | yes | yes |
 | `open_layer_editor` | 🧭 Navigation layer | yes | yes | yes |
 | `open_model_browser` | 🤖 Model catalogue | yes | yes | yes |
 | `open_changelog` | 📜 Releases | yes | yes | yes |

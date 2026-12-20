@@ -309,6 +309,12 @@
 			"boot_deferred": true
 		},
 		{
+			"type": "command",
+			"id": "typing_trainer",
+			"i18n": "menu.typing_trainer.title",
+			"boot_deferred": true
+		},
+		{
 			"type": "group",
 			"id": "hotstrings",
 			"i18n": "menu.hotstrings.title",

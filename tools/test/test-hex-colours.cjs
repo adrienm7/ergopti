@@ -89,11 +89,15 @@ assert.ok(
 	!files.some((file) => /(^|\/)tests?\//.test(file)),
 	'test fixtures are not part of the census'
 );
-// 10. The Lab's keyviz mount keeps the package's own palette and is left out;
+// 10. The Lab's keyviz copies keep the package's own palette and are left out;
 //     the trainer page that loads it is still scanned.
 assert.ok(
-	!files.some((file) => file.startsWith(`${hex.DRIVERS_REL}/_shared/ui/keyviz/`)),
+	!files.includes(`${hex.DRIVERS_REL}/_shared/ui/keyviz.css`),
 	'the keyviz mount is not part of the census'
+);
+assert.ok(
+	!files.includes(require('../codegen/codegen-keyviz-bundle.cjs').OUTPUT_REL),
+	'the generated keyviz bundle is not part of the census'
 );
 assert.ok(
 	files.includes(`${hex.DRIVERS_REL}/_shared/ui/ergotype/style.css`),
