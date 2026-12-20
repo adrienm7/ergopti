@@ -469,12 +469,13 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 	helpers.it("(menu-actions-section) shortcuts: the actions section follows the first group", function()
 		-- Maintainer, 2026-12-20: right after the switch, the restore and the
 		-- clear, « — Actions et automatisations — » holds the workflows editor
-		-- and « Anti-veille » (moved from Configuration), then a separator.
+		-- « Anti-veille » (moved from Configuration) and « Caps Word », then a
+		-- separator.
 		local rows = top_submenu("menu.shortcuts.title")
 		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
 		local i18n = require("core.i18n.engine.i18n")
 		local drawn = {}
-		for index = 1, 8 do drawn[index] = rows[index] and rows[index].title or "nil" end
+		for index = 1, 9 do drawn[index] = rows[index] and rows[index].title or "nil" end
 		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
 			i18n.get("menu.shortcuts.enable"),
 			i18n.get("common.restore_recommended"),
@@ -483,6 +484,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			"— " .. i18n.get("menu.shortcuts.header_actions") .. " —",
 			i18n.get("menu.shortcuts.user_workflows"),
 			i18n.get("menu.keep_awake.title"),
+			i18n.get("menu.caps_word.title"),
 			"-",
 		}, " | "))
 		helpers.assert_true(rows[5].disabled == true, "the section title is inert")
@@ -490,6 +492,8 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			"« Anti-veille » opens its keep-awake rows")
 		helpers.assert_eq(rows[7].menu[1].title, "— " .. i18n.get("menu.keep_awake.header_presets") .. " —",
 			"the keep-awake submenu keeps its contents")
+		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
+			"« Caps Word » opens its auto-off settings")
 		for _, row in ipairs(top_submenu("menu.configuration.title") or {}) do
 			helpers.assert_true(row.title ~= i18n.get("menu.keep_awake.title"), "no Anti-veille row in Configuration")
 		end

@@ -139,16 +139,17 @@ Test("menu layout: the Configuration rows rewrite first, then open windows (menu
 
 ; The Shortcuts submenu opens with its switch, restore and clear, then the
 ; « — Actions et automatisations — » section (maintainer, 2026-12-20): the
-; workflows editor and « Anti-veille », moved from Configuration, before a
-; separator. The keep_awake group is built by the same keep-awake builder.
+; workflows editor, « Anti-veille » (moved from Configuration) and « Caps Word »,
+; before a separator. The keep_awake group is built by the same keep-awake builder.
 _MLG_ShortcutsActionsSection() {
 	Expected := "shortcuts_toggle, scope_restore, scope_clear, ---, "
-		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, ---, "
+		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, caps_word_auto_off, ---, "
 	Order := _MLG_Order("shortcuts_menu")
 	AssertEqual(Expected, SubStr(Order, 1, StrLen(Expected)),
 		"shortcuts_menu must open with its first group, then the actions section")
 	AssertEqual(0, InStr(Order, "user_workflows_editor", , , 2), "the workflows editor is declared once")
 	AssertEqual(0, InStr(Order, "keep_awake", , , 2), "« Anti-veille » is declared once")
+	AssertEqual(0, InStr(Order, "caps_word_auto_off", , , 2), "« Caps Word » is declared once")
 	AssertTrue(t("menu.shortcuts.header_actions") != "menu.shortcuts.header_actions",
 		"the section title must be translated")
 	Body := _DriverFuncBody("_BuildShortcutsSubmenu")

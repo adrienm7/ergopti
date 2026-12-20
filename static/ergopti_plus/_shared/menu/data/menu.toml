@@ -1503,6 +1503,15 @@ id = "keep_awake"
 i18n = "menu.keep_awake.title"
 independent_of_category = true
 
+# « Caps Word »: what ends CapsWord on its own, the same submenu on the three
+# drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
+# désactivation automatique » among the modifier groups until 2026-12-20, when
+# the maintainer moved it here with the other settings of actions.
+[[menu.shortcuts_menu]]
+type = "group"
+id = "caps_word_auto_off"
+i18n = "menu.caps_word.title"
+
 [[menu.shortcuts_menu]]
 type = "---"
 
@@ -1640,12 +1649,6 @@ i18n = "menu.shortcuts.key_combinations"
 checked_when = ["key_combinations_enabled"]
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
-# « CapsWord : désactivation automatique »: what ends CapsWord on its own, the
-# same submenu on the three drivers. Its rows are caps_word_auto_off_group.
-[[menu.shortcuts_menu]]
-type = "group"
-id = "caps_word_auto_off"
-i18n = "menu.caps_word.auto_off"
 # « Raccourcis de gestion du script »: the script chords, a group whose title
 # is ticked while its first-row switch is on. Its rows are
 # script_control_group, the same on the three drivers.

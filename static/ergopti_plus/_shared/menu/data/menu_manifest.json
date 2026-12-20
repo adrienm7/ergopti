@@ -1674,6 +1674,11 @@
 			"independent_of_category": true
 		},
 		{
+			"type": "group",
+			"id": "caps_word_auto_off",
+			"i18n": "menu.caps_word.title"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -1748,11 +1753,6 @@
 				"linux"
 			],
 			"reason_key": "platform_reason.remap_engine_is_per_driver"
-		},
-		{
-			"type": "group",
-			"id": "caps_word_auto_off",
-			"i18n": "menu.caps_word.auto_off"
 		},
 		{
 			"type": "group",

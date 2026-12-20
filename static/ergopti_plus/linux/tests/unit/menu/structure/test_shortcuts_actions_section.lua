@@ -6,8 +6,9 @@
 --- Builds the real tray and checks the section the maintainer placed at the
 --- top of the Shortcuts menu on 2026-12-20: right after the switch, the
 --- restore and the clear, a « — Actions et automatisations — » title, the
---- workflows editor and the « Anti-veille » submenu with its keep-awake rows,
---- then a separator. Configuration no longer holds « Anti-veille ».
+--- workflows editor, the « Anti-veille » submenu with its keep-awake rows and
+--- the « Caps Word » submenu, then a separator. Configuration no longer holds
+--- « Anti-veille ».
 ---
 --- ROOT CAUSE ENCODED:
 --- The workflows editor sat alone in the middle of Shortcuts and the
@@ -55,7 +56,7 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 		local rows = submenu_titled(items, i18n.get("menu.shortcuts.title"))
 		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
 		local drawn = {}
-		for index = 1, 8 do
+		for index = 1, 9 do
 			local row = rows[index]
 			drawn[index] = is_separator(row) and "-" or tostring(row and row.title)
 		end
@@ -67,6 +68,7 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			i18n.decorate_section(i18n.get("menu.shortcuts.header_actions")),
 			i18n.get("menu.shortcuts.user_workflows"),
 			i18n.get("menu.keep_awake.title"),
+			i18n.get("menu.caps_word.title"),
 			"-",
 		}, " | "), "the actions section follows the first group")
 		helpers.assert_true(rows[5].disabled == true, "the section title is inert")
@@ -74,6 +76,8 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			"« Anti-veille » opens its keep-awake rows")
 		helpers.assert_eq(rows[7].menu[1].title, i18n.decorate_section(i18n.get("menu.keep_awake.header_presets")),
 			"the keep-awake submenu keeps its contents")
+		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
+			"« Caps Word » opens its auto-off settings")
 	end)
 
 	-- Maintainer, 2026-12-20: the anti-sleep mode does not depend on the

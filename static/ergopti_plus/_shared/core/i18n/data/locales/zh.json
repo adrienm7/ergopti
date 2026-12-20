@@ -6141,6 +6141,7 @@
 	"healthcheck.file_fallback.notice_missing": "诊断窗口需要 {2}，但此系统中没有。报告已保存到 {1}，并在浏览器中打开。",
 	"healthcheck.file_fallback.unopened": "诊断窗口无法打开。报告已保存到 {1}，请在浏览器中打开此文件。",
 	"menu.caps_word.auto_off": "CapsWord：自动关闭",
+	"menu.caps_word.title": "Caps Word",
 	"menu.caps_word.idle_timeout": "停顿后关闭",
 	"menu.caps_word.idle_timeout_never": "从不（无限）",
 	"menu.caps_word.idle_timeout_unit": "秒",

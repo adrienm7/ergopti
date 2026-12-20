@@ -6141,6 +6141,7 @@
 	"healthcheck.file_fallback.notice_missing": "A janela de diagnóstico precisa de {2}, que este sistema não fornece. O relatório está guardado em {1} e abre-se no seu navegador.",
 	"healthcheck.file_fallback.unopened": "A janela de diagnóstico não pôde abrir. O relatório está guardado em {1}: abra este ficheiro no seu navegador.",
 	"menu.caps_word.auto_off": "CapsWord: desativação automática",
+	"menu.caps_word.title": "Caps Word",
 	"menu.caps_word.idle_timeout": "Desativar após uma pausa",
 	"menu.caps_word.idle_timeout_never": "Nunca (infinito)",
 	"menu.caps_word.idle_timeout_unit": "s",
