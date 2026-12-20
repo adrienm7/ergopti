@@ -31,9 +31,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const REDACT = path.join(ROOT, 'tools/dev/field-report-redact.py');
+const REDACT = path.join(ROOT, `${repoPaths.rel('tools')}/dev/field-report-redact.py`);
 const LOGIN = 'canarylogin';
 const DOMAIN = 'corp-canary.example';
 const HOST = 'CANARY-HOST-7';
@@ -178,7 +179,10 @@ check('a home folder counts only as a whole path: /root is not the /Root of Root
 				encoding: 'utf8',
 				env: canaryEnv('/root')
 			});
-		fs.writeFileSync(path.join(repo, 'header.tsx'), '// apps/video/src/common/Root.tsx\n');
+		fs.writeFileSync(
+			path.join(repo, 'header.tsx'),
+			`// ${repoPaths.rel('video')}/src/common/Root.tsx\n`
+		);
 		git('add', 'header.tsx');
 		const header = gate();
 		assert.equal(header.status, 0, header.stderr);
@@ -360,12 +364,18 @@ check('the pre-commit gate ignores a PDF name object that spells a one-segment h
 });
 
 check('every collector redacts its folder before `git add`, the hook runs the gate', () => {
-	const shared = fs.readFileSync(path.join(ROOT, 'tools/dev/field-report-git.sh'), 'utf8');
+	const shared = fs.readFileSync(
+		path.join(ROOT, `${repoPaths.rel('tools')}/dev/field-report-git.sh`),
+		'utf8'
+	);
 	const commit = shared.slice(shared.indexOf('field_report_commit() {'));
 	assert(commit.indexOf('field-report-redact.py') !== -1, 'the macOS and Linux commit redacts');
 	assert(commit.indexOf('field-report-redact.py') < commit.indexOf('git add'), 'before git add');
 	for (const collector of ['collect-macos-field-report.sh', 'collect-linux-field-report.sh']) {
-		const text = fs.readFileSync(path.join(ROOT, 'tools/dev', collector), 'utf8');
+		const text = fs.readFileSync(
+			path.join(ROOT, `${repoPaths.rel('tools')}/dev`, collector),
+			'utf8'
+		);
 		assert.match(text, /field_report_commit "\$\{subject\}"/, collector);
 		assert.doesNotMatch(
 			text,
@@ -374,7 +384,7 @@ check('every collector redacts its folder before `git add`, the hook runs the ga
 		);
 	}
 	const windows = fs.readFileSync(
-		path.join(ROOT, 'tools/dev/collect-windows-field-report.ps1'),
+		path.join(ROOT, `${repoPaths.rel('tools')}/dev/collect-windows-field-report.ps1`),
 		'utf8'
 	);
 	const redact = windows.indexOf("'field-report-redact.py'");

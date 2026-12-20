@@ -21,6 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const Verdict = require('./push-verdict.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-push-verdict-'));
 let checks = 0;
@@ -165,7 +166,7 @@ try {
 // and commit-tree, so the range exists in a one-commit CI checkout and the
 // working tree is left alone.
 {
-	const ROOT = path.resolve(__dirname, '..', '..');
+	const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 	const index = path.join(os.tmpdir(), `push-verdict-index-${process.pid}`);
 	const rootGit = (args, options = {}) =>
 		execFileSync('git', args, {
@@ -195,10 +196,14 @@ try {
 	}
 	const range = `--range=HEAD..${fixture}`;
 	const plan = (gates) =>
-		spawnSync(process.execPath, ['tools/test/verify-change.cjs', '--plan', range, gates], {
-			cwd: ROOT,
-			encoding: 'utf8'
-		});
+		spawnSync(
+			process.execPath,
+			[`${repoPaths.rel('tools.test')}/verify-change.cjs`, '--plan', range, gates],
+			{
+				cwd: ROOT,
+				encoding: 'utf8'
+			}
+		);
 	const refused = plan('--only-gates=nope');
 	assert.equal(refused.status, 2, refused.stdout + refused.stderr);
 	assert.match(refused.stderr, /does not select: nope/);

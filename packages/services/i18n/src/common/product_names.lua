@@ -8,7 +8,7 @@
 --- {@layout_plus}, {@lab}... Every catalogue a Lua driver reads goes through
 --- fill_catalogue() once at load, so a lookup returns the current names. The
 --- names come from manifest/products.json through the generated identifiers
---- (tools/codegen/codegen-identifiers.cjs). Windows has the same rule in
+--- (the identifiers codegen, codegen-identifiers.cjs). Windows has the same rule in
 --- I18nFillProductNames (windows/core/i18n/engine/locale.ahk), the web pages in
 --- _shared/ui/i18n.js, the launcher in LauncherLocalization.swift.
 --- ==============================================================================

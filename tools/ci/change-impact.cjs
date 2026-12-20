@@ -14,8 +14,8 @@
  *    paths manifest and change-features; the tools a lane runs are the closure
  *    of what its workflow names (scripts, npm scripts, their relative requires
  *    and the data files they read).
- * 2. Safety rails: shared infrastructure (workflows, manifest/, tools/ci,
- *    tools/lib, the lockfile, toolchain pins) and every unclassified path run
+ * 2. Safety rails: shared infrastructure (workflows, the manifests, the CI and
+ *    library tools, the lockfile, toolchain pins) and every unclassified path run
  *    the full matrix. main, publishing runs and manual runs never narrow.
  * 3. A dev push counts each lane's changes from the newest dev push whose
  *    verdict for that lane was green, so a red lane runs again until a push
@@ -42,7 +42,7 @@ const { manifest, rel, expand } = require('#paths');
 const Features = require('../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const LANE_TITLES = Object.freeze({ windows: 'Windows', macos: 'macOS', linux: 'Linux' });
 const APP = Features.APP_ROOT;
@@ -339,8 +339,8 @@ function toolsNamedBy(text, from, tools) {
 		const clean = path.posix.normalize(candidate).replace(/[.,;:)/]+$/, '');
 		for (const suffix of ['', '.cjs', '.js', '.mjs', '.json', '/index.cjs', '/index.js'])
 			if (tools.files.has(clean + suffix)) return found.add(clean + suffix);
-		// A folder named as a whole (tools/test/fixtures/x) brings the files
-		// under it; a top folder (tools/test) is prose, not a read.
+		// A folder named as a whole (a fixtures folder of the tests) brings the
+		// files under it; a top folder (the test tools) is prose, not a read.
 		if (clean.split('/').length >= 3)
 			for (const file of tools.folders.get(clean) || []) found.add(file);
 	};
@@ -1263,7 +1263,9 @@ if (require.main === module) {
 			const plan = planImpact(files, repositoryPorts(files));
 			process.stdout.write(JSON.stringify({ ...plan, files: undefined }, null, 2) + '\n');
 		} else {
-			throw new Error('Usage: node tools/ci/change-impact.cjs ci | nightly | plan <base>');
+			throw new Error(
+				`Usage: node ${path.relative(REPO_ROOT, __filename)} ci | nightly | plan <base>`
+			);
 		}
 	} catch (error) {
 		console.error(error.message);

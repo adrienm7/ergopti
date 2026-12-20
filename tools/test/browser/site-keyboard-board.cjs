@@ -25,7 +25,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ERGOPTI_FILE = 'layouts/registry/ergopti/ergopti.keylayout';
 // The longest walk the arrows may need from one key to another on an ISO board.
@@ -34,7 +34,7 @@ const MAX_ARROW_STEPS = 40;
 /** The Ergopti model the presentation drawing shows. */
 async function ergoptiModel() {
 	const { parseKeylayout } = await import('@ergopti/keyviz');
-	const text = fs.readFileSync(path.join(__dirname, '../../../static', ERGOPTI_FILE), 'utf8');
+	const text = fs.readFileSync(repoPaths.abs('site_static', ERGOPTI_FILE), 'utf8');
 	return parseKeylayout(text, { convention: 'iso' });
 }
 

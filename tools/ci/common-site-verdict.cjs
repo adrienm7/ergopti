@@ -62,7 +62,9 @@ if (require.main === module) {
 	try {
 		const [file, ...rest] = process.argv.slice(2);
 		if (!file || rest.length > 0)
-			throw new Error('Usage: node tools/ci/common-site-verdict.cjs <publication-plan.json>');
+			throw new Error(
+				`Usage: node ${require('node:path').relative(require('../lib/repo-paths.cjs').REPO_ROOT, __filename)} <publication-plan.json>`
+			);
 		console.log(verdict(PublicationPlan.read(file), process.env));
 	} catch (error) {
 		console.error(error.message);

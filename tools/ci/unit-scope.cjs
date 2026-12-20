@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Features = require('../test/lib/change-features.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const APP = Features.APP_ROOT;
 const FULL = 'full';
 const SCOPED = 'scoped';
@@ -284,7 +284,7 @@ if (require.main === module) {
 			process.stdout.write('run=' + decision.run + '\nfiles=' + decision.files + '\n');
 		} else
 			throw new Error(
-				'Usage: node tools/ci/unit-scope.cjs rows <lane> | row <lane> <row> <list-file>'
+				`Usage: node ${path.relative(REPO_ROOT, __filename)} rows <lane> | row <lane> <row> <list-file>`
 			);
 	} catch (error) {
 		console.error(error.message);

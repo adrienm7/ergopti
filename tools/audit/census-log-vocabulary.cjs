@@ -35,9 +35,16 @@ const VOCABULARY = 'static/ergopti_plus/_shared/core/logger/data/vocabulary.json
 const OUTPUT = 'docs/audits/2026-10-24-log-vocabulary-census.json';
 const DRIVERS = ['windows', 'macos', 'linux', '_shared'];
 
+// A module package's source is counted in the driver tree it is mounted into.
+const MOUNT_OF = new Map(
+	require('../build/build-module-mounts.cjs')
+		.mountFiles()
+		.map(({ source, mount }) => [source, mount])
+);
+
 /** The driver tree a repository path belongs to. */
 function driverOf(file) {
-	const segment = file.split('/')[2];
+	const segment = (MOUNT_OF.get(file) || file).split('/')[2];
 	if (!DRIVERS.includes(segment)) throw new Error(`${file}: outside the four driver trees`);
 	return segment;
 }

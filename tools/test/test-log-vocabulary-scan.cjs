@@ -111,6 +111,20 @@ for (const f of vocabulary.evidence_record_formatters) {
 	assert.ok(fields && fields.length > 0, `${f.file}: ${f.function} declares no evidence field`);
 }
 
+// A module package the driver reads through a mount is scanned at its tracked
+// source: the mounted copy is a generated output, and the services move once
+// took the AI and updater log literals out of the scan.
+{
+	const { allOutputs } = require('../build/generators.cjs');
+	const mounts = require('../build/build-module-mounts.cjs').mountFiles();
+	const { hits } = Scan.scanTree(ROOT, { generated: new Set(allOutputs()) });
+	const scannedFiles = new Set(hits.map((h) => h.file));
+	const ai = mounts.find((m) => /\/windows\/ai\/engine\/bridge\.ahk$/.test(m.mount));
+	assert.ok(ai, 'the Windows AI bridge is a mounted file');
+	assert.ok(scannedFiles.has(ai.source), `${ai.source} (mounted at ${ai.mount}) must be scanned`);
+	assert.ok(!scannedFiles.has(ai.mount), 'the mounted copy itself is not scanned twice');
+}
+
 console.log(
 	'[OK] log vocabulary scanner: every reason, phase, tag and evidence-field shape pinned.'
 );

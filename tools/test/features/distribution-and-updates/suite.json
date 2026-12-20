@@ -747,6 +747,15 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-release-aliases.cjs"],
 			"repro": "npm run test:linux-release-aliases"
+		},
+		{
+			"id": "js-field-test-shortcut-name",
+			"ordinal": 820,
+			"name": "the macOS field run's Shortcuts shortcut is named after the app, derived from the product names, never typed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-field-test-shortcut-name.cjs"],
+			"repro": "npm run test:field-test-shortcut-name",
+			"requires": ["python3"]
 		}
 	]
 }
