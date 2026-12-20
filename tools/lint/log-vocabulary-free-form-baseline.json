@@ -1,31 +1,31 @@
 {
 	"_comment": "Free-form reason and phase literals per driver source file: prose or runtime-built values that cannot join a closed enum. Counts may only go down; lower them with node tools/test/test-logger-scalars-single-source.cjs --shrink.",
+	"phase": {
+		"static/ergopti_plus/windows/metrics/engine/journal/prefetch.ahk": 2,
+		"static/ergopti_plus/windows/settings/engine/migration/transition.ahk": 1
+	},
 	"reason": {
+		"packages/services/ai/src/macos/adapters/python_interpreter.lua": 3,
+		"packages/services/ai/src/macos/engine/api/remote.lua": 1,
+		"packages/services/ai/src/windows/engine/agent/action.ahk": 2,
+		"packages/services/ai/src/windows/engine/agent/agent.ahk": 4,
+		"packages/services/ai/src/windows/engine/bridge.ahk": 1,
+		"packages/services/ai/src/windows/engine/prediction/prompt_action.ahk": 8,
+		"packages/services/ai/src/windows/engine/prediction/vision.ahk": 4,
+		"packages/services/ai/src/windows/engine/prediction/vision_action.ahk": 3,
+		"packages/services/updater/src/windows/engine/core.ahk": 2,
 		"static/ergopti_plus/macos/core/fs/adapters/file_system.lua": 2,
-		"static/ergopti_plus/macos/ai/adapters/python_interpreter.lua": 3,
 		"static/ergopti_plus/macos/core/logger/engine/logger.lua": 1,
 		"static/ergopti_plus/macos/core/timing/engine/paced_job.lua": 1,
 		"static/ergopti_plus/macos/init.lua": 1,
-		"static/ergopti_plus/macos/ai/engine/api/remote.lua": 1,
-		"static/ergopti_plus/macos/shortcuts/engine/script_control.lua": 2,
 		"static/ergopti_plus/macos/keyboard/engine/runtime/generator.lua": 2,
-		"static/ergopti_plus/windows/diagnostics/engine/reports/snapshot.ahk": 1,
-		"static/ergopti_plus/windows/platform/input/hook_dispatcher.ahk": 1,
+		"static/ergopti_plus/macos/shortcuts/engine/script_control.lua": 2,
+		"static/ergopti_plus/windows/ai/ui/menu/api_entries.ahk": 12,
 		"static/ergopti_plus/windows/core/lifecycle/engine/lifecycle.ahk": 1,
-		"static/ergopti_plus/windows/ai/engine/bridge.ahk": 1,
-		"static/ergopti_plus/windows/metrics/engine/reader/rebuild.ahk": 1,
-		"static/ergopti_plus/windows/ai/engine/agent/agent.ahk": 4,
-		"static/ergopti_plus/windows/ai/engine/agent/action.ahk": 2,
-		"static/ergopti_plus/windows/ai/engine/prediction/prompt_action.ahk": 8,
-		"static/ergopti_plus/windows/ai/engine/prediction/vision.ahk": 4,
-		"static/ergopti_plus/windows/ai/engine/prediction/vision_action.ahk": 3,
-		"static/ergopti_plus/windows/updater/engine/core.ahk": 2,
+		"static/ergopti_plus/windows/diagnostics/engine/reports/snapshot.ahk": 1,
 		"static/ergopti_plus/windows/keyboard/engine/keys/constants.ahk": 2,
-		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": 3,
-		"static/ergopti_plus/windows/ai/ui/menu/api_entries.ahk": 12
-	},
-	"phase": {
-		"static/ergopti_plus/windows/settings/engine/migration/transition.ahk": 1,
-		"static/ergopti_plus/windows/metrics/engine/journal/prefetch.ahk": 2
+		"static/ergopti_plus/windows/metrics/engine/reader/rebuild.ahk": 1,
+		"static/ergopti_plus/windows/platform/input/hook_dispatcher.ahk": 1,
+		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": 3
 	}
 }

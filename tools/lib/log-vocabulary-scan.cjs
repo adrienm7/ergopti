@@ -215,13 +215,27 @@ function formatterFields(text, name) {
 	return fields;
 }
 
-/** Tracked driver source files, relative to the repository root. */
+/**
+ * Tracked driver source files, relative to the repository root. A module
+ * package the driver reads through a mount is scanned at its tracked source:
+ * the mounted copy is untracked, so without it the package's log literals
+ * would leave the scan when they moved out of the driver tree.
+ */
 function sourceFiles(root, generated) {
-	return execFileSync('git', ['ls-files', '-z', 'static/ergopti_plus'], { cwd: root })
+	const driver = 'static/ergopti_plus';
+	const source = (f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f);
+	const scanned = (f) => source(f) && !generated.has(f);
+	const tracked = execFileSync('git', ['ls-files', '-z', driver], { cwd: root })
 		.toString('utf8')
 		.split('\0')
-		.filter((f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f) && !generated.has(f))
-		.sort();
+		.filter(scanned);
+	const mounted = require('../build/build-module-mounts.cjs')
+		.mountFiles(undefined, root)
+		.filter(
+			({ mount, source: file }) => mount.startsWith(`${driver}/`) && source(mount) && scanned(file)
+		)
+		.map(({ source: file }) => file);
+	return [...new Set([...tracked, ...mounted])].sort();
 }
 
 /**
