@@ -19,8 +19,15 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const APP_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'apps', 'App Cloner.app');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const APP_ROOT = path.join(
+	ROOT,
+	`${repoPaths.rel('site_static')}`,
+	'ergopti_plus',
+	'macos',
+	'apps',
+	'App Cloner.app'
+);
 const LAUNCHER_PATH = path.join(APP_ROOT, 'Contents', 'MacOS', 'AppCloner');
 const CLONE_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'clone_app.sh');
 const BUILDER_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'ShortcutBuilder.applescript');

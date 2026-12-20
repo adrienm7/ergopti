@@ -262,6 +262,7 @@
 		"{tools.build}/windows_bundle_manifest.json",
 		"{tools.build}/macos-bundle-manifest.json",
 		"{tools.test}/fixtures/badge-root-predecessor/**",
+		"{tools.test}/fixtures/macos-stage-contract.json",
 		".gitignore",
 		".husky/pre-commit",
 		"{tools.lint}/hex-literal-baseline.json",

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2588,
-		"total": 15289,
-		"app": 14638,
+		"files": 2586,
+		"total": 15263,
+		"app": 14612,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -5720,9 +5720,6 @@
 		"tools/test/lib/app-cloner-identity-probe.py": {
 			"reverse_dns": 2
 		},
-		"tools/test/lib/app-cloner-worker-completion-probe.py": {
-			"app": 1
-		},
 		"tools/test/lib/app-dirs.cjs": {
 			"app": 1
 		},
@@ -6079,9 +6076,6 @@
 		"tools/test/test-ahk-loop-capture.cjs": {
 			"app": 1
 		},
-		"tools/test/test-ahk-module-matrix.cjs": {
-			"app": 2
-		},
 		"tools/test/test-ahk-native-settle-bound.cjs": {
 			"app": 1
 		},
@@ -6276,7 +6270,7 @@
 			"app": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 30
+			"app": 28
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"app": 1
@@ -7021,10 +7015,10 @@
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-macos-swift-launcher-ci.cjs": {
-			"app": 31,
+			"app": 22,
 			"reverse_dns": 1
 		},
 		"tools/test/test-macos-swiftpm-cache-scope.cjs": {
@@ -7399,7 +7393,7 @@
 			"app": 6
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
-			"app": 73
+			"app": 62
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
 			"app": 6

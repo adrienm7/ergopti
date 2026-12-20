@@ -64,15 +64,29 @@ const macRole = require('./fixtures/macos-stage-source.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_BOX = '.github/workflows/ci-macos.yml';
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const PIPELINE = pipeline.text();
 const PACKAGE = fs.readFileSync(
-	path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'launcher', 'Package.swift'),
+	path.join(
+		ROOT,
+		`${repoPaths.rel('site_static')}`,
+		'ergopti_plus',
+		'macos',
+		'launcher',
+		'Package.swift'
+	),
 	'utf8'
 );
-const SWIFT_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'launcher');
+const SWIFT_ROOT = path.join(
+	ROOT,
+	`${repoPaths.rel('site_static')}`,
+	'ergopti_plus',
+	'macos',
+	'launcher'
+);
 // The default logs folder that holds launcher.log (app_dirs.toml).
 const MACOS_LOGS_FOLDER = appDirs.segments('logs.macos', 'macos').join('/');
 const MAIN_SWIFT = fs.readFileSync(
@@ -176,7 +190,7 @@ const launcherJob = withoutFullLineComments(
 const launcherStepNames = pipeline.steps(launcherJob).map((candidate) => candidate.name);
 check(
 	!/\bswift test\b/.test(swiftJob),
-	'the package job builds, packages and signs; the launcher XCTest belongs to its E2E cell'
+	`the package job builds, ${repoPaths.rel('packages')} and signs; the launcher XCTest belongs to its E2E cell`
 );
 check(
 	!/^\s+continue-on-error:\s*true\s*$/m.test(swiftJob),
@@ -249,7 +263,7 @@ const plistLintLine =
 	launcherJob.split(/\r?\n/).find((line) => /\brun:\s*plutil\s+-lint\b/.test(line)) || '';
 check(
 	plistLintLine.includes(
-		'static/ergopti_plus/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist'
+		`${repoPaths.rel('ergoptia.macos')}/launcher/fr.ergopti.ergoptia.remap-guardian.plist`
 	),
 	'the launcher cell must plutil-lint the exact bundled guardian LaunchAgent'
 );
@@ -276,7 +290,7 @@ function releaseBuildInvocation(step) {
 const releaseBuildStep = pipeline.step(swiftJob, 'Build release launcher');
 const buildLine = releaseBuildInvocation(releaseBuildStep);
 check(
-	buildLine.includes('--package-path static/ergopti_plus/macos/launcher'),
+	buildLine.includes(`--package-path ${repoPaths.rel('ergoptia.macos')}/launcher`),
 	'the Swift build step must compile the packaged launcher directory'
 );
 check(
@@ -293,8 +307,7 @@ check(
 );
 check(!buildLine.includes('|| true'), 'the Swift build step must not swallow compilation failure');
 
-const literalBuild =
-	'swift build -c release --product ErgoptiPlus --package-path static/ergopti_plus/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci"';
+const literalBuild = `swift build -c release --product ErgoptiPlus --package-path ${repoPaths.rel('ergoptia.macos')}/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci"`;
 const literalCapture = ' 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"';
 const inlineBuildFixture = [
 	'      - name: Build release launcher',
@@ -347,12 +360,12 @@ check(
 	'the Swift test step must use a pseudo-terminal so the last completed XCTest is visible'
 );
 check(
-	testStep.includes('--package-path static/ergopti_plus/macos/launcher'),
+	testStep.includes(`--package-path ${repoPaths.rel('ergoptia.macos')}/launcher`),
 	'the Swift test step must execute the packaged launcher test target'
 );
 check(
 	testStep.includes(
-		`swift test --package-path static/ergopti_plus/macos/launcher ${SWIFT_SCRATCH} `
+		`swift test --package-path ${repoPaths.rel('ergoptia.macos')}/launcher ${SWIFT_SCRATCH} `
 	),
 	`the Swift test step must build in the tests' own scratch path, ${SWIFT_SCRATCH}`
 );
@@ -430,7 +443,7 @@ const ownedPolicyStep = pipeline.step(
 );
 check(
 	pipeline.stepField(ownedPolicyStep, 'run') ===
-		'node tools/test/test-owned-program-xctest-notice.cjs' &&
+		`node ${repoPaths.rel('tools.test')}/test-owned-program-xctest-notice.cjs` &&
 		pipeline.stepField(ownedPolicyStep, 'if') === macRole.condition('launcher-native') &&
 		pipeline.stepField(ownedPolicyStep, 'continue-on-error') === null &&
 		launcherStepNames.indexOf('Run owned program XCTest notice constructed-policy controls') >
@@ -551,64 +564,70 @@ function isManualLeaseSilenceQualification(rel, jobId, condition) {
 const LEASE_SILENCE_MANUAL_SCOPE_CASES = [
 	[
 		'exact_manual_macos_lease',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release }}",
 		true
 	],
 	[
 		'windows_lane_refuses',
-		'.github/workflows/ci-windows.yml',
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release }}",
 		false
 	],
 	[
 		'path_alias_refuses',
-		'./.github/workflows/ci-macos.yml',
+		`./${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release }}",
 		false
 	],
 	[
 		'archive_is_separate_contract',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'item36-native',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release }}",
 		false
 	],
 	[
 		'job_suffix_refuses',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native-extra',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release }}",
 		false
 	],
 	[
 		'missing_condition_refuses',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		null,
 		false
 	],
-	['always_refuses', '.github/workflows/ci-macos.yml', 'lease-silence-native', 'always()', false],
+	[
+		'always_refuses',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		'lease-silence-native',
+		'always()',
+		false
+	],
 	[
 		'release_predicate_refuses',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'workflow_dispatch' && inputs.release }}",
 		false
 	],
 	[
 		'push_predicate_refuses',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'push' && !inputs.release }}",
 		false
 	],
 	[
 		'changed_literal_refuses',
-		'.github/workflows/ci-macos.yml',
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'lease-silence-native',
 		"${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() }}",
 		false
@@ -647,8 +666,8 @@ check(
 
 const BOX_FILES = {
 	macos: MACOS_BOX,
-	windows: '.github/workflows/ci-windows.yml',
-	linux: '.github/workflows/ci-linux.yml'
+	windows: `${repoPaths.rel('github.workflows')}/ci-windows.yml`,
+	linux: `${repoPaths.rel('github.workflows')}/ci-linux.yml`
 };
 const ALLOWED_JOB_IFS = {
 	'windows-ok': 'always()',
@@ -712,7 +731,7 @@ function rootCallersMatch(callers) {
 	return (
 		JSON.stringify(callers.map((call) => [call.id, call.uses]).sort()) ===
 		JSON.stringify(
-			Object.entries({ core: '.github/workflows/ci-common.yml', ...BOX_FILES })
+			Object.entries({ core: `${repoPaths.rel('github.workflows')}/ci-common.yml`, ...BOX_FILES })
 				.map(([id, rel]) => [id, `./${rel}`])
 				.sort()
 		)
@@ -721,7 +740,7 @@ function rootCallersMatch(callers) {
 
 // Release requires all four lanes and the root's canonical publication plan.
 // ci.yml calls Release (ci-release.yml) apart from the four lanes.
-const RELEASE_REL = '.github/workflows/ci-release.yml';
+const RELEASE_REL = `${repoPaths.rel('github.workflows')}/ci-release.yml`;
 const publicationCalls = pipeline.calls().filter((call) => call.id === 'publication');
 check(
 	JSON.stringify(publicationCalls) ===
@@ -735,10 +754,12 @@ check(
 );
 for (const mutated of [
 	callers.filter((call) => call.id !== 'core'),
-	[...callers, { id: 'extra', uses: './.github/workflows/ci-common.yml' }],
+	[...callers, { id: 'extra', uses: `./${repoPaths.rel('github.workflows')}/ci-common.yml` }],
 	callers.map((call) => (call.id === 'core' ? { ...call, id: 'unknown' } : call)),
 	callers.map((call) =>
-		call.id === 'core' ? { ...call, uses: './.github/workflows/ci-linux.yml' } : call
+		call.id === 'core'
+			? { ...call, uses: `./${repoPaths.rel('github.workflows')}/ci-linux.yml` }
+			: call
 	)
 ]) {
 	check(
@@ -887,7 +908,7 @@ check(
 );
 check(
 	pipeline.stepField(profileStep, 'run') ===
-		'python3 tools/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"',
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"`,
 	'(symlinked-config-dir) the scenario profile must come from macos_launch_gate.py, the one scenario list'
 );
 // The private Sparkle key reaches one step: the one that signs. Anywhere else,
@@ -898,7 +919,10 @@ const MACOS_BUILD_CALL = withoutFullLineComments(
 	pipeline.step(packageJob, 'Build, sign and upload the application')
 );
 const MACOS_BUILD_ACTION = withoutFullLineComments(
-	fs.readFileSync(path.join(ROOT, '.github', 'actions', 'build-macos', 'action.yml'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, `${repoPaths.rel('github')}`, 'actions', 'build-macos', 'action.yml'),
+		'utf8'
+	)
 );
 /** Counts the reads of one secret in the workflow and of its input in the action. */
 function secretReads(secret) {
@@ -965,7 +989,9 @@ check(
 	'(symlinked-config-dir) the launch verdict step must run macos_launch_gate.py on the installed app for every scenario of its lot'
 );
 check(
-	!fs.existsSync(path.join(ROOT, '.github', 'workflows', 'macos-launch-gate.yml')),
+	!fs.existsSync(
+		path.join(ROOT, `${repoPaths.rel('github')}`, 'workflows', 'macos-launch-gate.yml')
+	),
 	'macos-launch-gate.yml was inlined as the launch job; a second copy of the gate must not come back'
 );
 
@@ -998,15 +1024,15 @@ check(
 			'        if: ' + macRole.condition('item36-native', '${{ !cancelled() }}'),
 			'        shell: bash',
 			'          set -euo pipefail',
-			'          node tools/test/test-macos-swift-launcher-ci.cjs',
+			`          node ${repoPaths.rel('tools.test')}/test-macos-swift-launcher-ci.cjs`,
 			'          transcript="$evidence/sdk-permission-xctest.log"',
 			'          source_receipt="$evidence/sdk-permission-source.json"',
-			'          node tools/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"',
-			'          script -q /dev/null swift test --package-path static/ergopti_plus/macos/launcher \\',
+			`          node ${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"`,
+			`          script -q /dev/null swift test --package-path ${repoPaths.rel('ergoptia.macos')}/launcher \\`,
 			'            --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \\',
 			'            --filter \'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata\' 2>&1 | tee "$transcript"',
 			'          sdk_statuses=("${PIPESTATUS[@]}")',
-			'          node tools/diagnostics/sdk_permission_xctest_evidence.cjs judge "$transcript" "${sdk_statuses[0]}" "${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"',
+			`          node ${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs judge "$transcript" "\${sdk_statuses[0]}" "\${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"`,
 			'        timeout-minutes: 3'
 		];
 		if (required.some((line) => step.split('\n').filter((actual) => actual === line).length !== 1))
@@ -1106,10 +1132,8 @@ check(
 	assert.equal(sdk.evaluate(valid, 0, 1).complete, false);
 	for (const invalid of ['-1', '256', '00', 'SIGTERM'])
 		assert.throws(() => sdk.evaluate(valid, invalid, 0));
-	const testRelative =
-		'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift';
-	const workerRelative =
-		'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift';
+	const testRelative = `${repoPaths.rel('ergoptia.macos')}/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift`;
+	const workerRelative = `${repoPaths.rel('ergoptia.macos')}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift`;
 	const test = fs.readFileSync(path.join(ROOT, testRelative), 'utf8');
 	const worker = fs.readFileSync(path.join(ROOT, workerRelative), 'utf8');
 	sdk.validateNativeSources(test, worker);
@@ -1160,15 +1184,18 @@ check(
 		const paths = [
 			testRelative,
 			workerRelative,
-			'.github/workflows/ci-macos.yml',
-			'tools/test/test-macos-swift-launcher-ci.cjs',
-			'tools/test/test-macos-dev-qualification-deferral.cjs',
-			'tools/diagnostics/sdk_permission_xctest_evidence.cjs',
+			`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+			`${repoPaths.rel('tools.test')}/test-macos-swift-launcher-ci.cjs`,
+			`${repoPaths.rel('tools.test')}/test-macos-dev-qualification-deferral.cjs`,
+			`${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs`,
 			...[
 				'ReleaseArchiveStagingTests',
 				'SparkleArchiveUpdateAcceptanceTests',
 				'HomebrewArchiveAcceptanceTests'
-			].map((suite) => `static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`)
+			].map(
+				(suite) =>
+					`${repoPaths.rel('ergoptia.macos')}/launcher/Tests/ErgoptiPlusTests/${suite}.swift`
+			)
 		];
 		for (const relative of paths) {
 			const destination = path.join(temporary, relative);

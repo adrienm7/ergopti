@@ -28,7 +28,7 @@
  * 5. With --expect-app NAME (the product rename drill), every filled catalogue
  *    names the application NAME in its tray header and never its former name.
  *
- * USAGE: node tools/test/test-i18n-product-placeholders.cjs [--self-test | --expect-app NAME]
+ * USAGE: node test-i18n-product-placeholders.cjs [--self-test | --expect-app NAME]
  * ==============================================================================
  */
 
@@ -175,29 +175,35 @@ const PATH_ONLY = {
 	'{APP.windows}/updater/ui/changelog/init.ahk':
 		'hands the folder to the page, whose i18n.js fills',
 	'{APP.windows}/updater/ui/update_check.ahk': 'hands the folder to the page, whose i18n.js fills',
-	'tools/build/add-linux-legacy-update-probes.sh': 'copies the folder into a package',
-	'tools/build/build-linux-appimage.sh': 'copies the folder into a package',
-	'tools/build/build-linux-driver.sh': 'copies the folder into a package',
-	'tools/build/gen-metrics-category-aliases.cjs': 'reads keys, not texts',
-	'tools/build/generators.cjs': 'declares the folder as a generator input',
-	'tools/codegen/codegen-linux-menu-icons.cjs': 'reads the flags, not texts',
-	'tools/diagnostics/macos_metrics_apps_page.py': 'hands the folder to the page',
-	'tools/lib/menu-native-startup-binding.cjs':
+	[`${repoPaths.rel('tools.build')}/add-linux-legacy-update-probes.sh`]:
+		'copies the folder into a package',
+	[`${repoPaths.rel('tools.build')}/build-linux-appimage.sh`]: 'copies the folder into a package',
+	[`${repoPaths.rel('tools.build')}/build-linux-driver.sh`]: 'copies the folder into a package',
+	[`${repoPaths.rel('tools.build')}/gen-metrics-category-aliases.cjs`]: 'reads keys, not texts',
+	[`${repoPaths.rel('tools.build')}/generators.cjs`]: 'declares the folder as a generator input',
+	[`${repoPaths.rel('tools.codegen')}/codegen-linux-menu-icons.cjs`]: 'reads the flags, not texts',
+	[`${repoPaths.rel('tools')}/diagnostics/macos_metrics_apps_page.py`]:
+		'hands the folder to the page',
+	[`${repoPaths.rel('tools.lib')}/menu-native-startup-binding.cjs`]:
 		'checks the generator source; codegen-startup-tray fills',
-	'tools/lib/paths.py': 'resolves the folder',
-	'tools/lint/audit-gui-titles.cjs': 'checks keys, not shown texts',
-	'tools/lint/audit-translations.cjs': 'compares the catalogues, placeholders included',
-	'tools/locale/check_locales.py': 'compares the catalogues, placeholders included',
-	'tools/locale/inject-locales.cjs': 'writes catalogue entries',
-	'tools/locale/translate_radio_labels.ps1': 'writes catalogue entries',
-	'tools/locale/translate_welcome_keys.ps1': 'writes catalogue entries',
-	'tools/locale/update_locales_onboarding.ps1': 'writes catalogue entries',
-	'tools/locale/update_onboarding_style.ps1': 'writes catalogue entries'
+	[`${repoPaths.rel('tools.lib')}/paths.py`]: 'resolves the folder',
+	[`${repoPaths.rel('tools.lint')}/audit-gui-titles.cjs`]: 'checks keys, not shown texts',
+	[`${repoPaths.rel('tools.lint')}/audit-translations.cjs`]:
+		'compares the catalogues, placeholders included',
+	[`${repoPaths.rel('tools')}/locale/check_locales.py`]:
+		'compares the catalogues, placeholders included',
+	[`${repoPaths.rel('tools')}/locale/inject-locales.cjs`]: 'writes catalogue entries',
+	[`${repoPaths.rel('tools')}/locale/translate_radio_labels.ps1`]: 'writes catalogue entries',
+	[`${repoPaths.rel('tools')}/locale/translate_welcome_keys.ps1`]: 'writes catalogue entries',
+	[`${repoPaths.rel('tools')}/locale/update_locales_onboarding.ps1`]: 'writes catalogue entries',
+	[`${repoPaths.rel('tools')}/locale/update_onboarding_style.ps1`]: 'writes catalogue entries'
 };
 
 // Where the shipped and build sources live; tests, history and generated
 // outputs are not readers.
-const READER_SCOPE = new RegExp(`^(?:${esc(APP_ROOT)}/|src/|tools/|packages/)`);
+const READER_SCOPE = new RegExp(
+	`^(?:${esc(APP_ROOT)}/|src/|${repoPaths.rel('tools')}/|${repoPaths.rel('packages')}/)`
+);
 const NOT_READER =
 	/(?:^|\/)(?:[Tt]ests?|_generated|old)\/|^tools\/(?:test|audit)\/|\.(?:md|json|tsv|msg|txt)$|^tools\/lint\/.*baseline/;
 // The folder is spelled literally, or derived from its manifest id i18n as

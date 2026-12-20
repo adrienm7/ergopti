@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	verify,
 	verifyWindowsStartup,
@@ -149,7 +150,7 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(planners.length, 1);
 	assert.equal(
 		pipeline.stepField(planners[0].body, 'run'),
-		'node tools/ci/macos-stage-roles.cjs plan ' + stage
+		`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan ` + stage
 	);
 	assert.equal(pipeline.stepField(planners[0].body, 'if'), null);
 	assert.equal(pipeline.stepField(planners[0].body, 'continue-on-error'), null);
@@ -158,7 +159,7 @@ function macRoleBody(body, role, expectedCount) {
 	assert.ok(
 		pipeline
 			.stepField(admission, 'run')
-			.startsWith('node tools/ci/macos-stage-roles.cjs admit ' + stage + ' ')
+			.startsWith(`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit ` + stage + ' ')
 	);
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
@@ -167,7 +168,7 @@ function macRoleBody(body, role, expectedCount) {
 	assert.ok(
 		pipeline
 			.stepField(record, 'run')
-			.startsWith('node tools/ci/macos-stage-roles.cjs record ' + stage + ' ')
+			.startsWith(`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record ` + stage + ' ')
 	);
 	const rows = MacRoles.plan(role === 'cold-bootstrap-native' ? 'testbuild' : 'e2e', {
 		source_sha: 'a'.repeat(40),
@@ -318,7 +319,7 @@ function coldBootstrapRecord() {
 			'_shared/core/text/data/identifiers.sh',
 			'macos/uv.lock',
 			'macos/pyproject.toml'
-		].map((relative) => [relative, hash('static/ergopti_plus/' + relative)])
+		].map((relative) => [relative, hash(`${repoPaths.rel('ergoptia')}/` + relative)])
 	);
 	return {
 		schema_version: 1,
@@ -349,11 +350,11 @@ function coldBootstrapRecord() {
 			},
 			sources,
 			diagnostics: {
-				'tools/diagnostics/macos_cold_bootstrap.lua': hash(
-					'tools/diagnostics/macos_cold_bootstrap.lua'
+				[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`]: hash(
+					`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`
 				),
-				'tools/diagnostics/macos_cold_bootstrap.py': hash(
-					'tools/diagnostics/macos_cold_bootstrap.py'
+				[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`]: hash(
+					`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`
 				)
 			},
 			fingerprint: sources['macos/pyproject.toml'] + ':' + sources['macos/uv.lock'],
@@ -819,7 +820,10 @@ function checkCore(
 ) {
 	assert.deepEqual(pipeline.needsOf(caller), ['validate', 'prepare-common']);
 	assert.equal(pipeline.field(caller, 'if'), null);
-	assert.equal(pipeline.field(caller, 'uses'), './.github/workflows/ci-common.yml');
+	assert.equal(
+		pipeline.field(caller, 'uses'),
+		`./${repoPaths.rel('github.workflows')}/ci-common.yml`
+	);
 	assert.match(caller, /^      common_plan: \$\{\{ needs\.prepare-common\.outputs\.plan \}\}$/m);
 	assert.deepEqual(pipeline.needsOf(body), []);
 	assert.equal(pipeline.field(body, 'if'), null);
@@ -840,7 +844,7 @@ function checkCore(
 	);
 	assert.deepEqual(
 		pipeline.runOf(pipeline.step(prepare, 'Plan every canonical feature and additional suite')),
-		['set -euo pipefail', 'node tools/ci/js-feature-matrix.cjs plan']
+		['set -euo pipefail', `node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`]
 	);
 	const inventory = loadInventory(path.resolve(__dirname, '../..'));
 	for (const ref of ['refs/heads/main', 'refs/heads/dev']) {
@@ -877,9 +881,12 @@ function checkCore(
 	assert.equal(pipeline.stepField(admission, 'id'), 'common-lot');
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
-	assert.deepEqual(pipeline.runOf(admission), ['node tools/ci/js-feature-matrix.cjs select unit']);
+	assert.deepEqual(pipeline.runOf(admission), [
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select unit`
+	]);
 	assert.ok(
-		body.indexOf(admission) < body.indexOf(pipeline.step(body, 'Install native validation tools'))
+		body.indexOf(admission) <
+			body.indexOf(pipeline.step(body, `Install native validation ${repoPaths.rel('tools')}`))
 	);
 	const hotstrings = pipeline.step(body, 'Check hotstring TOML files are sorted and formatted');
 	assert.equal(pipeline.stepField(hotstrings, 'id'), 'hotstrings-format');
@@ -889,7 +896,7 @@ function checkCore(
 	);
 	assert.equal(pipeline.stepField(hotstrings, 'continue-on-error'), null);
 	assert.deepEqual(pipeline.runOf(hotstrings), [
-		'python tools/format_toml.py --hotstrings --all --check'
+		`python ${repoPaths.rel('tools')}/format_toml.py --hotstrings --all --check`
 	]);
 	assert.ok(
 		body.indexOf(hotstrings) < body.indexOf(pipeline.step(body, 'Run shared validation suite'))
@@ -929,7 +936,7 @@ function checkCore(
 	assert.equal(pipeline.stepField(integrationAdmission, 'id'), 'common-lot');
 	assert.equal(pipeline.stepField(integrationAdmission, 'if'), null);
 	assert.deepEqual(pipeline.runOf(integrationAdmission), [
-		'node tools/ci/js-feature-matrix.cjs select integration'
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select integration`
 	]);
 	const integrationRun = pipeline.step(integration, 'Run shared integration suite');
 	assert.equal(pipeline.stepField(integrationRun, 'if'), null);
@@ -949,7 +956,10 @@ function checkCore(
 	// that skip only against the persisted plan (common-site-verdict.cjs).
 	assert.equal(pipeline.field(browser, 'if'), 'inputs.site');
 	for (const [name, command] of [
-		['Install shared UI browsers', 'node tools/ci/install-playwright.cjs chromium webkit'],
+		[
+			'Install shared UI browsers',
+			`node ${repoPaths.rel('tools.ci')}/install-playwright.cjs chromium webkit`
+		],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
 		['Test shared layout optimizer page', 'npm run test:browser:layout-optimizer']
@@ -966,11 +976,17 @@ const core = pipeline.job('shared-validation');
 const corePrepare = pipeline.job('prepare-common');
 const coreBrowser = pipeline.job('common-e2e');
 const coreIntegration = pipeline.job('common-integration');
-assert.equal(pipeline.locate('shared-validation').file, '.github/workflows/ci-common.yml');
+assert.equal(
+	pipeline.locate('shared-validation').file,
+	`${repoPaths.rel('github.workflows')}/ci-common.yml`
+);
 checkCore(coreCaller, core, corePrepare, coreBrowser);
 for (const [from, to] of [
 	['needs: [validate, prepare-common]', 'needs: [macos]'],
-	['./.github/workflows/ci-common.yml', './.github/workflows/foreign.yml']
+	[
+		`./${repoPaths.rel('github.workflows')}/ci-common.yml`,
+		`./${repoPaths.rel('github.workflows')}/foreign.yml`
+	]
 ]) {
 	const changed = coreCaller.replace(from, to);
 	assert.notEqual(changed, coreCaller, from + ' must mutate the actual Common caller');
@@ -1005,11 +1021,14 @@ for (const [from, to] of [
 	['COMMON_LOT: ${{ matrix.lot }}', 'COMMON_LOT: foreign'],
 	['COMMON_PLAN: ${{ inputs.common_plan }}', 'COMMON_PLAN: {}'],
 	['id: common-lot', 'id: common-lot\n        if: false'],
-	['node tools/ci/js-feature-matrix.cjs select', 'node tools/ci/js-feature-matrix.cjs plan'],
+	[
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select`,
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`
+	],
 	['id: hotstrings-format', 'id: foreign-format'],
 	[
-		'python tools/format_toml.py --hotstrings --all --check',
-		'python tools/format_toml.py --hotstrings --all'
+		`python ${repoPaths.rel('tools')}/format_toml.py --hotstrings --all --check`,
+		`python ${repoPaths.rel('tools')}/format_toml.py --hotstrings --all`
 	],
 	[
 		'hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;',
@@ -1026,7 +1045,10 @@ for (const [from, to] of [
 }
 for (const [from, to] of [
 	['plan: ${{ steps.plan.outputs.plan }}', 'plan: ${{ steps.plan.outputs.matrix }}'],
-	['node tools/ci/js-feature-matrix.cjs plan', 'node tools/ci/js-feature-matrix.cjs select']
+	[
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`,
+		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select`
+	]
 ]) {
 	const changed = corePrepare.replace(from, to);
 	assert.notEqual(changed, corePrepare, 'one actual Common producer mutation');
@@ -1039,7 +1061,10 @@ for (const [from, to] of [
 		'run: npm run test:browser:changelog-install',
 		'continue-on-error: true\n        run: npm run test:browser:changelog-install'
 	],
-	['node tools/ci/install-playwright.cjs chromium webkit', 'npx playwright install chromium'],
+	[
+		`node ${repoPaths.rel('tools.ci')}/install-playwright.cjs chromium webkit`,
+		'npx playwright install chromium'
+	],
 	[
 		'run: npm run test:browser:hotstring-editor',
 		"if: matrix.suite == 'never'\n        run: npm run test:browser:hotstring-editor"
@@ -1055,7 +1080,9 @@ for (const [job, platform] of [
 	['windows-ok', 'windows']
 ]) {
 	assert.ok(
-		pipeline.job(job).includes(`node tools/test/desktop-ci-evidence.cjs verify ${platform}`)
+		pipeline
+			.job(job)
+			.includes(`node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs verify ${platform}`)
 	);
 }
 /** Requires actual native Ollama inputs and receiving before Brew can fail. */
@@ -1069,7 +1096,10 @@ function checkManagedOllamaNative(body, buildBody) {
 	const producer = macRoleBody(buildBody, 'managed-ollama-build', 4);
 	assert.throws(() => Mac.selected(body, 'managed-ollama-build'), /Missing Mac role/);
 	const call = pipeline.step(producer, 'Build the clean native source asset');
-	assert.equal(pipeline.stepField(call, 'uses'), './.github/actions/build-managed-ollama');
+	assert.equal(
+		pipeline.stepField(call, 'uses'),
+		`./${repoPaths.rel('github')}/actions/build-managed-ollama`
+	);
 	assert.equal(pipeline.stepField(call, 'if'), Mac.condition('managed-ollama-build'));
 	assert.equal(pipeline.stepField(call, 'id'), 'ollama-native-producer');
 	assert.match(call, /^          architecture: \$\{\{ env\.MACOS_STAGE_ARCHITECTURE \}\}$/m);
@@ -1150,9 +1180,9 @@ function checkManagedOllamaNative(body, buildBody) {
 	assert.match(admission, /^          GITHUB_TOKEN: \$\{\{ github\.token \}\}$/m);
 	assert.doesNotMatch(role, /tools\/build\/build-macos-managed-ollama\.py/);
 	for (const command of [
-		'tools/build/build-macos-managed-ollama.py',
-		'tools/test/macos_managed_ollama_catalogue_test.py --native',
-		'tools/build/stage-macos-managed-ollama-catalogue.py'
+		`${repoPaths.rel('tools.build')}/build-macos-managed-ollama.py`,
+		`${repoPaths.rel('tools.test')}/macos_managed_ollama_catalogue_test.py --native`,
+		`${repoPaths.rel('tools.build')}/stage-macos-managed-ollama-catalogue.py`
 	])
 		assert.ok(build.includes(command));
 	assert.match(build, /--release "\$ERGOPTI_RELEASE" --release-tag "\$ERGOPTI_RELEASE_TAG"/);
@@ -1286,7 +1316,7 @@ function checkWindowsAdmission(body) {
 	const admission = pipeline.step(body, 'Test native compiled startup admission');
 	assert.equal(
 		pipeline.stepField(admission, 'run'),
-		'node tools/test/test-desktop-ci-evidence.cjs'
+		`node ${repoPaths.rel('tools.test')}/test-desktop-ci-evidence.cjs`
 	);
 	assert.equal(pipeline.stepField(admission, 'shell'), 'pwsh');
 	assert.equal(pipeline.stepField(admission, 'if'), "matrix.module == 'meta'");
@@ -1342,8 +1372,8 @@ for (const [from, to] of [
 		'-StartupEvidence "$env:RUNNER_TEMP/foreign.json"'
 	],
 	[
-		'timeout-minutes: 10\n        run: |\n          ./tools/test/run-compiled-save-upgrade.ps1',
-		'timeout-minutes: 10\n        continue-on-error: true\n        run: |\n          ./tools/test/run-compiled-save-upgrade.ps1'
+		`timeout-minutes: 10\n        run: |\n          ./${repoPaths.rel('tools.test')}/run-compiled-save-upgrade.ps1`,
+		`timeout-minutes: 10\n        continue-on-error: true\n        run: |\n          ./${repoPaths.rel('tools.test')}/run-compiled-save-upgrade.ps1`
 	],
 	[
 		'name: Qualify compiled prior-release upgrade and installed full save\n        shell: pwsh',
@@ -1578,7 +1608,10 @@ for (const [from, to] of [
 }
 
 for (const [from, to] of [
-	['node tools/test/test-ahk-fresh-clone-startup.cjs', 'echo skipped source boot'],
+	[
+		`node ${repoPaths.rel('tools.test')}/test-ahk-fresh-clone-startup.cjs`,
+		'echo skipped source boot'
+	],
 	['$env:ERGOPTI_AHK_EXE = $ahk', '$env:UNUSED_AHK_EXE = $ahk'],
 	["if: matrix.lot == 'Fresh clone bootstrap'", 'if: false'],
 	["if: matrix.lot == 'Fresh clone bootstrap'", "if: matrix.lot == 'Nonexistent'"],
@@ -1591,12 +1624,15 @@ for (const [from, to] of [
 	assert.throws(() => checkFreshSourceBoot(integrationBoot.replaceAll(from, to)), from);
 for (const replacement of [
 	'run: echo skipped native probes',
-	'if: false\n        run: node tools/test/test-desktop-ci-evidence.cjs',
-	'continue-on-error: true\n        run: node tools/test/test-desktop-ci-evidence.cjs'
+	`if: false\n        run: node ${repoPaths.rel('tools.test')}/test-desktop-ci-evidence.cjs`,
+	`continue-on-error: true\n        run: node ${repoPaths.rel('tools.test')}/test-desktop-ci-evidence.cjs`
 ])
 	assert.throws(() =>
 		checkWindowsAdmission(
-			launch.replace('run: node tools/test/test-desktop-ci-evidence.cjs', replacement)
+			launch.replace(
+				`run: node ${repoPaths.rel('tools.test')}/test-desktop-ci-evidence.cjs`,
+				replacement
+			)
 		)
 	);
 assert.match(launch, /name: assets-windows/);
@@ -2536,7 +2572,8 @@ rejectCold((records) => {
 	delete records[0].receipt.sources['macos/ai/adapters/python_interpreter.lua'];
 });
 rejectCold((records) => {
-	records[0].receipt.diagnostics['tools/diagnostics/macos_cold_bootstrap.lua'] = '0'.repeat(64);
+	records[0].receipt.diagnostics[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`] =
+		'0'.repeat(64);
 });
 rejectCold((records) => {
 	records[0].receipt.official_hammerspoon.sha256 = '0'.repeat(64);
@@ -2688,10 +2725,13 @@ for (const [from, to] of [
 	],
 	["ERGOPTI_RELEASE: 'false'", "ERGOPTI_RELEASE: 'true'"],
 	[
-		'bash tools/build/build_macos_app.sh',
-		'bash tools/build/build_macos_app.sh --native-helper-only'
+		`bash ${repoPaths.rel('tools.build')}/build_macos_app.sh`,
+		`bash ${repoPaths.rel('tools.build')}/build_macos_app.sh --native-helper-only`
 	],
-	['python3 tools/diagnostics/macos_cold_bootstrap.py', 'echo skipped cold receiving'],
+	[
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`,
+		'echo skipped cold receiving'
+	],
 	['record-cold-macos', 'record-macos'],
 	['if-no-files-found: error', 'if-no-files-found: warn'],
 	['if: ' + Mac.condition('cold-bootstrap-native', 'always()'), 'if: success()'],
@@ -2776,11 +2816,11 @@ for (const [from, to] of [
 		"Receive actual isolated cold native MLX bootstrap on macOS 26\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && ("
 	],
 	[
-		'          ERGOPTI_RELEASE: \'false\'\n          HAMMERSPOON_VERSION: \'1.1.1\'\n          GH_OWNER: ${{ github.repository_owner }}\n          GH_REPO: ${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c \'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())\')"\n          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26',
-		'          ERGOPTI_RELEASE: \'true\'\n          HAMMERSPOON_VERSION: \'1.1.1\'\n          GH_OWNER: ${{ github.repository_owner }}\n          GH_REPO: ${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c \'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())\')"\n          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26'
+		`          ERGOPTI_RELEASE: 'false'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`,
+		`          ERGOPTI_RELEASE: 'true'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`
 	],
 	[
-		'          node tools/test/desktop-ci-evidence.cjs record-cold-macos \\\n            "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \\\n            "$RUNNER_TEMP/native-cold-bootstrap/cold-bootstrap-evidence.json"\n\n      - name: Retain native cold bootstrap evidence of macOS 26',
+		`          node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs record-cold-macos \\\n            "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \\\n            "$RUNNER_TEMP/native-cold-bootstrap/cold-bootstrap-evidence.json"\n\n      - name: Retain native cold bootstrap evidence of macOS 26`,
 		'\n      - name: Retain native cold bootstrap evidence of macOS 26'
 	],
 	[
@@ -2954,7 +2994,10 @@ console.log(
 
 // Surface actual SDK compiler/test refusal before fetching and building Go.
 {
-	const body = Mac.body(pipeline.file('.github/workflows/ci-macos.yml'), 'managed-ollama-native');
+	const body = Mac.body(
+		pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`),
+		'managed-ollama-native'
+	);
 	const compile = pipeline.step(body, 'Build the actual launcher native transport roles');
 	const listener = pipeline.step(
 		body,
@@ -2985,10 +3028,12 @@ console.log(
 // resolved it. The launcher build resolves first through a bounded retry: three
 // attempts at most, each failure reported, and the lot red after the third.
 {
-	const body = Mac.body(pipeline.file('.github/workflows/ci-macos.yml'), 'managed-ollama-native');
+	const body = Mac.body(
+		pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`),
+		'managed-ollama-native'
+	);
 	const compile = pipeline.step(body, 'Build the actual launcher native transport roles');
-	const resolve =
-		'bash tools/ci/swiftpm-resolve.sh static/ergopti_plus/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"';
+	const resolve = `bash ${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"`;
 	assert.ok(compile.includes(resolve), 'the launcher build resolves through the bounded retry');
 	assert.ok(
 		compile.indexOf(resolve) < compile.indexOf('swift build -c release'),
@@ -2999,7 +3044,7 @@ console.log(
 		/swiftpm-resolve\.sh[^\n]*\|\|/,
 		'a failed resolve is never swallowed'
 	);
-	const script = path.join(pipeline.ROOT, 'tools/ci/swiftpm-resolve.sh');
+	const script = path.join(pipeline.ROOT, `${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh`);
 	const source = fs.readFileSync(script, 'utf8');
 	assert.match(source, /^MAX_ATTEMPTS=3$/m, 'the retry is bounded to three attempts');
 	const owned = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-swiftpm-resolve-'));
@@ -3102,9 +3147,8 @@ console.log(
 // builds into the shared scratch path on a push resolves through the bounded
 // retry first; the manual item 36 diagnostic keeps its frozen nine steps.
 {
-	const workflow = pipeline.file('.github/workflows/ci-macos.yml');
-	const resolve =
-		'run: bash tools/ci/swiftpm-resolve.sh static/ergopti_plus/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"';
+	const workflow = pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
+	const resolve = `run: bash ${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$RUNNER_TEMP/swift-launcher-ci"`;
 	const swift =
 		/\bswift (?:test|build)\b[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
 	// The package job runs no role matrix, so its whole job body is the lot.

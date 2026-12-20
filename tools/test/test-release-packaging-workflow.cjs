@@ -44,10 +44,10 @@ const Mac = require('./fixtures/macos-stage-source.cjs');
 // The macOS launch job installs, launches and records every scenario of its lot in one step.
 const LOT_STEP = 'Install, launch and judge every scenario of the lot';
 
-const root = path.resolve(__dirname, '..', '..');
-const WINDOWS_BOX = '.github/workflows/ci-windows.yml';
-const LINUX_BOX = '.github/workflows/ci-linux.yml';
-const MACOS_BOX = '.github/workflows/ci-macos.yml';
+const root = require('../lib/repo-paths.cjs').REPO_ROOT;
+const WINDOWS_BOX = `${repoPaths.rel('github.workflows')}/ci-windows.yml`;
+const LINUX_BOX = `${repoPaths.rel('github.workflows')}/ci-linux.yml`;
+const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const windowsToolchainContractPath = path.join(
 	root,
 	repoPaths.rel('updater'),
@@ -103,7 +103,7 @@ function releaseStep(name, rel) {
 // test-ahk would ship test leftovers inside the signed exe; the smoke there
 // would also run under the Defender configuration the test job alters.
 for (const name of [
-	'Build static asset bundle',
+	`Build ${repoPaths.rel('site_static')} asset bundle`,
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
 	'Download the authenticated compiler toolchain',
 	'Compile Ergoptia.ahk',
@@ -142,7 +142,7 @@ for (const [id, prior] of [
 const buildAdmission = pipeline.step(packageWindows, 'Admit genuine preceding scheduler results');
 if (
 	pipeline.runOf(buildAdmission)?.join('\n') !==
-		'node tools/ci/ci-stage-status.cjs admit-build windows' ||
+		`node ${repoPaths.rel('tools.ci')}/ci-stage-status.cjs admit-build windows` ||
 	!buildAdmission.includes('          NEEDS: ${{ toJSON(needs) }}') ||
 	pipeline.stepField(buildAdmission, 'if') !== null ||
 	pipeline.stepField(buildAdmission, 'continue-on-error') !== null
@@ -176,7 +176,7 @@ for (const token of ['run_all.ahk', 'run_e2e.ahk', 'MpPreference']) {
 // step of the job can be skipped is pinned pipeline-wide by
 // tools/test/test-ci-pipeline-wiring.cjs.
 const WINDOWS_ORDER = [
-	'Build static asset bundle',
+	`Build ${repoPaths.rel('site_static')} asset bundle`,
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
 	'Compile Ergoptia.ahk',
 	'Sign and verify Ergoptia.exe',
@@ -214,10 +214,10 @@ if (windowsOrder.some((at, index) => at < 0 || (index > 0 && at <= windowsOrder[
 		alias !== null &&
 		!(
 			alias.includes(
-				'cp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+				`cp ${repoPaths.rel('ergoptia.windows')}/Ergoptia.exe ${repoPaths.rel('ergoptia.windows')}/ErgoptiPlus.exe`
 			) &&
 			alias.includes(
-				'cmp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+				`cmp ${repoPaths.rel('ergoptia.windows')}/Ergoptia.exe ${repoPaths.rel('ergoptia.windows')}/ErgoptiPlus.exe`
 			)
 		)
 	)
@@ -227,12 +227,15 @@ if (windowsOrder.some((at, index) => at < 0 || (index > 0 && at <= windowsOrder[
 	if (
 		detached !== null &&
 		!detached.includes(
-			'release-sign static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+			`release-sign ${repoPaths.rel('ergoptia.windows')}/Ergoptia.exe ${repoPaths.rel('ergoptia.windows')}/ErgoptiPlus.exe`
 		)
 	)
 		errors.push('the ErgoptiPlus.exe alias needs a detached signature of its own name');
 	for (const file of ['ErgoptiPlus.exe', 'ErgoptiPlus.exe.sig', 'Ergoptia.exe', 'Ergoptia.exe.sig'])
-		if (windowsUpload !== null && !windowsUpload.includes(`static/ergopti_plus/windows/${file}\n`))
+		if (
+			windowsUpload !== null &&
+			!windowsUpload.includes(`${repoPaths.rel('ergoptia.windows')}/${file}\n`)
+		)
 			errors.push(`assets-windows must carry ${file}`);
 	// The preflight lives in the shared publication action, its assets
 	// required per OS of the release.
@@ -365,7 +368,7 @@ function windowsSmokeWaitProblems(script, timeoutMinutes) {
 	// to another constant, or the windows of another process read.
 	for (const [opener, required, what] of [
 		[
-			'public static bool HasDialog(int processId)',
+			`public ${repoPaths.rel('site_static')} bool HasDialog(int processId)`,
 			[
 				'foreach (var window in TopLevelWindows(processId))',
 				'if (ClassOf(window) == DialogClass) return true;'
@@ -373,7 +376,7 @@ function windowsSmokeWaitProblems(script, timeoutMinutes) {
 			'compare each window of the process to DialogClass'
 		],
 		[
-			'private static List<IntPtr> TopLevelWindows(int processId)',
+			`private ${repoPaths.rel('site_static')} List<IntPtr> TopLevelWindows(int processId)`,
 			[
 				'GetWindowThreadProcessId(window, out owner);',
 				'if (owner == (uint)processId) found.Add(window);'
@@ -740,7 +743,7 @@ if (windowsSmokeStep !== null) {
 		const TOML = require('smol-toml');
 		const catalogPath = path.join(
 			root,
-			'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml'
+			`${repoPaths.rel('ergoptia.shared')}/core/fs/data/paths/app_dirs.toml`
 		);
 		const catalog = TOML.parse(fs.readFileSync(catalogPath, 'utf8'));
 		const expected = {
@@ -894,7 +897,13 @@ try {
 			`${WINDOWS_BOX} must not set GITHUB_ACTIONS: the AHK runtime-contract test enforces the pinned runtime only when GitHub's own value ("true") reaches it`
 		);
 	}
-	const testsDir = path.join(root, 'static', 'ergopti_plus', 'windows', 'tests');
+	const testsDir = path.join(
+		root,
+		`${repoPaths.rel('site_static')}`,
+		'ergopti_plus',
+		'windows',
+		'tests'
+	);
 	const runtimeTest = fs.readFileSync(
 		path.join(testsDir, 'unit', 'core', 'lifecycle', 'engine', 'test_runtime_contract_version.ahk'),
 		'utf8'
@@ -1129,7 +1138,10 @@ if (windowsSigningStep !== null) {
 		const windowsYml = fs.readFileSync(path.join(root, WINDOWS_BOX), 'utf8');
 		const packageJob = windowsYml.slice(windowsYml.indexOf('\n  package-windows:\n'));
 		const packageHead = packageJob.slice(0, packageJob.indexOf('\n    steps:\n') + 1);
-		const callerYml = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+		const callerYml = fs.readFileSync(
+			path.join(root, `${repoPaths.rel('github.workflows')}/ci.yml`),
+			'utf8'
+		);
 		const callerJob = callerYml.slice(callerYml.indexOf('\n  windows:\n'));
 		const callerHead = callerJob.slice(0, callerJob.indexOf('\n    with:\n') + 1);
 		for (const [label, head] of [
@@ -1165,7 +1177,7 @@ const linuxMetadataStep = releaseStep('Log the package metadata', LINUX_BOX);
 if (linuxMetadataStep !== null) {
 	for (const token of ['dpkg-deb --info', 'rpm -qip', 'rpm -qlp']) {
 		if (!linuxMetadataStep.includes(token)) {
-			errors.push(`the Linux packages must log their metadata: ${token}`);
+			errors.push(`the Linux ${repoPaths.rel('packages')} must log their metadata: ${token}`);
 		}
 	}
 	if (/\|\s*head(?:\s|$)/.test(linuxMetadataStep)) {
@@ -1179,8 +1191,8 @@ const macosSmokeStep = releaseStep(
 );
 if (macosSmokeStep !== null) {
 	for (const token of [
-		'node tools/build/macos-release-archives.cjs --ci-install',
-		'python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app'
+		`node ${repoPaths.rel('tools.build')}/macos-release-archives.cjs --ci-install`,
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos-release-launch.py /Applications/Ergoptia.app`
 	]) {
 		if (!macosSmokeStep.includes(token)) {
 			errors.push(`the macOS smoke test must exercise the extracted package: ${token}`);
@@ -1314,7 +1326,7 @@ function nativeSparkleFixtureProblems(steps, fixture) {
 }
 const nativeSparkleFixturePath = path.join(
 	root,
-	'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift'
+	`${repoPaths.rel('ergoptia.macos')}/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift`
 );
 const nativeSparkleFixture = fs.readFileSync(nativeSparkleFixturePath, 'utf8');
 const nativeSparkleSteps = pipeline
@@ -1477,7 +1489,8 @@ const macosBuildCall = releaseStep('Build, sign and upload the application', MAC
 if (
 	macosBuildCall === null ||
 	pipeline.stepField(macosBuildCall, 'if') !== Mac.condition('package-macos') ||
-	pipeline.stepField(macosBuildCall, 'uses') !== './.github/actions/build-macos' ||
+	pipeline.stepField(macosBuildCall, 'uses') !==
+		`./${repoPaths.rel('github')}/actions/build-macos` ||
 	pipeline.stepField(macosBuildCall, 'continue-on-error') !== null
 )
 	errors.push('package-macos must run the build-macos action exactly after its stage admission');
@@ -1833,12 +1846,12 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			saved_profile: { sha256: '9'.repeat(64), preserved_records: 5, schema_version: 20 },
 			extracted_assets: [
 				{
-					path: 'static/ergopti_plus/_shared/core/config_schema/migrations.toml',
+					path: `${repoPaths.rel('ergoptia.shared')}/core/config_schema/migrations.toml`,
 					bytes: 74264,
 					sha256: '37a89fb1add8e022aee1440147687017c6280023313945c0c9affc3b07f09402'
 				},
 				{
-					path: 'static/ergopti_plus/_shared/data/locales/en.json',
+					path: `${repoPaths.rel('ergoptia.shared')}/data/locales/en.json`,
 					bytes: 299858,
 					sha256: '86baa730998670f61b51712f2ded7f03983697f3452b9e64ea60f597a0028af7'
 				}
@@ -2014,7 +2027,8 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		const build = step(packageJob, BUILD_CALL);
 		if (
 			ownerPipeline.stepField(build, 'if') !== Mac.condition('package-macos') ||
-			ownerPipeline.stepField(build, 'uses') !== './.github/actions/build-macos' ||
+			ownerPipeline.stepField(build, 'uses') !==
+				`./${repoPaths.rel('github')}/actions/build-macos` ||
 			ownerPipeline.stepField(source, 'if') !== null ||
 			ownerPipeline.stepField(source, 'continue-on-error') !== null ||
 			!script(packageJob, 'Record signed CI archive source')
@@ -2070,7 +2084,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			problems.push('installed_evidence');
 		return problems;
 	}
-	const workflow = ownerPipeline.file('.github/workflows/ci-macos.yml');
+	const workflow = ownerPipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
 	assert.deepEqual(ciArchiveWorkflowProblems(workflow), []);
 	const faults = [
 		[
@@ -2432,7 +2446,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		.runOf(pipeline.step(job, 'Sign declared archives with Sparkle EdDSA key'))
 		.join('\n');
 	if (
-		!signer.includes('node tools/build/macos-release-publication.cjs sign') ||
+		!signer.includes(`node ${repoPaths.rel('tools.build')}/macos-release-publication.cjs sign`) ||
 		!signer.includes('build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key')
 	)
 		errors.push(
@@ -2449,7 +2463,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		errors.push('the exact signing receipt and declared fragments must reach release preflight');
 	const cask = pipeline.step(pipeline.job('release'), 'Publish Homebrew cask');
 	if (
-		!cask.includes('node tools/build/macos-release-publication.cjs download') ||
+		!cask.includes(`node ${repoPaths.rel('tools.build')}/macos-release-publication.cjs download`) ||
 		!cask.includes('"$tap" "$archive"')
 	)
 		errors.push('the cask must receive the actual admitted published archive name and hash');
@@ -2499,7 +2513,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	}
 	try {
 		const helperSource = fs.readFileSync(
-			path.join(root, 'tools/lib/owned-descriptor-read.cjs'),
+			path.join(root, `${repoPaths.rel('tools.lib')}/owned-descriptor-read.cjs`),
 			'utf8'
 		);
 		const payload = path.join(privateRoot, 'payload');
@@ -2517,7 +2531,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			Object.create(null)
 		];
 		for (const name of ['macos-release-archives.cjs', 'macos-release-publication.cjs']) {
-			const filename = path.join(root, 'tools/build', name);
+			const filename = path.join(root, `${repoPaths.rel('tools.build')}`, name);
 			const source = fs.readFileSync(filename, 'utf8');
 			function fault(primary, closure, readRefused, closeRefused, validation = false) {
 				let opens = 0;
@@ -2621,10 +2635,10 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const os = require('node:os');
 	const { Module, createRequire } = require('node:module');
 	const privateRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-cleanup-'));
-	const filename = path.join(root, 'tools/build/macos-release-archives.cjs');
+	const filename = path.join(root, `${repoPaths.rel('tools.build')}/macos-release-archives.cjs`);
 	const source = fs.readFileSync(filename, 'utf8');
 	const helperSource = fs.readFileSync(
-		path.join(root, 'tools/lib/owned-descriptor-read.cjs'),
+		path.join(root, `${repoPaths.rel('tools.lib')}/owned-descriptor-read.cjs`),
 		'utf8'
 	);
 	const resolve = createRequire(filename);
@@ -2733,9 +2747,15 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		);
 		// ...and one without a required build output of the payload manifest.
 		const payload = require('../build/macos-bundle-payload.cjs');
-		for (const entry of payload.loadManifest(path.resolve(__dirname, '..', '..')).external) {
+		for (const entry of payload.loadManifest(require('../lib/repo-paths.cjs').REPO_ROOT).external) {
 			if (entry.condition !== undefined) continue;
-			const output = path.join(app, 'Contents', 'Resources', 'static', ...entry.target.split('/'));
+			const output = path.join(
+				app,
+				'Contents',
+				'Resources',
+				`${repoPaths.rel('site_static')}`,
+				...entry.target.split('/')
+			);
 			fs.mkdirSync(path.dirname(output), { recursive: true });
 			fs.writeFileSync(output, 'Independent build output.');
 		}

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2315,
-		"total": 11350,
-		"slash": 9700,
-		"hop": 1002,
-		"piecewise": 609,
+		"files": 2312,
+		"total": 11090,
+		"slash": 9449,
+		"hop": 998,
+		"piecewise": 604,
 		"backslash": 39
 	},
 	"files": {
@@ -4463,9 +4463,6 @@
 		"tools/test/browser/user-workflows-window.playwright.cjs": {
 			"hop": 1
 		},
-		"tools/test/ci-full-default.cjs": {
-			"slash": 114
-		},
 		"tools/test/ci-linux-qualified-run.cjs": {
 			"slash": 2
 		},
@@ -4540,9 +4537,6 @@
 		"tools/test/fixtures/macos-guardian-receipt.cjs": {
 			"slash": 1
 		},
-		"tools/test/fixtures/macos-stage-contract.json": {
-			"slash": 3
-		},
 		"tools/test/fixtures/macos-stage-source.cjs": {
 			"slash": 1
 		},
@@ -4615,9 +4609,6 @@
 		},
 		"tools/test/lib/ahk-local-same-as-global.cjs": {
 			"slash": 3
-		},
-		"tools/test/lib/app-cloner-worker-completion-probe.py": {
-			"slash": 1
 		},
 		"tools/test/lib/app-dirs.cjs": {
 			"hop": 1,
@@ -5160,8 +5151,7 @@
 			"slash": 1
 		},
 		"tools/test/test-ahk-module-matrix.cjs": {
-			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-ahk-native-settle-bound.cjs": {
 			"hop": 1,
@@ -5245,8 +5235,7 @@
 			"slash": 5
 		},
 		"tools/test/test-app-cloner-log-isolation.cjs": {
-			"hop": 2,
-			"piecewise": 1
+			"hop": 2
 		},
 		"tools/test/test-app-cloner-managed-python.cjs": {
 			"hop": 1,
@@ -5457,8 +5446,7 @@
 			"hop": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"hop": 1,
-			"slash": 50
+			"hop": 1
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"hop": 1,
@@ -5622,7 +5610,7 @@
 			"slash": 7
 		},
 		"tools/test/test-field-report-redact.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/test/test-field-report-row.cjs": {
 			"slash": 1
@@ -6579,13 +6567,11 @@
 			"slash": 8
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
-			"hop": 10,
-			"slash": 17
+			"hop": 10
 		},
 		"tools/test/test-macos-swift-launcher-ci.cjs": {
-			"hop": 1,
-			"piecewise": 4,
-			"slash": 37
+			"piecewise": 1,
+			"slash": 2
 		},
 		"tools/test/test-macos-swiftpm-cache-scope.cjs": {
 			"hop": 1,
@@ -6620,8 +6606,7 @@
 			"hop": 1
 		},
 		"tools/test/test-managed-ollama-handoff.cjs": {
-			"hop": 1,
-			"slash": 3
+			"hop": 1
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
 			"hop": 1,
@@ -7115,9 +7100,7 @@
 			"slash": 7
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
-			"hop": 2,
-			"piecewise": 1,
-			"slash": 27
+			"slash": 2
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
 			"hop": 1,

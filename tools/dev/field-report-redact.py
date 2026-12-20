@@ -295,7 +295,7 @@ def replacements(ident):
     for home in sorted(ident["homes"], key=len, reverse=True):
         for spelling in _spellings(home):
             # A home only where a path starts and its last name ends: root's
-            # /root otherwise matches the /Root of apps/video/src/common/Root.tsx.
+            # /root otherwise matches the /Root of the video app's Root.tsx component.
             pattern = HOME_BEFORE + re.escape(spelling) + HOME_AFTER
             pairs.append((re.compile(pattern, re.IGNORECASE), PLACEHOLDER_HOME))
     tokens = [(v, "<user>") for v in ident["logins"]]
