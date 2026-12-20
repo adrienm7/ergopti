@@ -22,6 +22,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { fillCatalogue } = require('../lib/products.cjs');
 const { spawnSync } = require('child_process');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const live = require('./windows-live-checks.cjs');
@@ -169,10 +170,13 @@ const driverCount = (session) => session.processes().length;
  * @returns {Object<string, string>}
  */
 function englishLocale() {
-	return JSON.parse(
-		fs.readFileSync(
-			path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
-			'utf8'
+	// The drivers show the catalogue with its product placeholders filled.
+	return fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(
+				path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
+				'utf8'
+			)
 		)
 	);
 }
@@ -1022,12 +1026,7 @@ const CHECKS = [
 			const { session, pid: first } = await bootEnglish(context, 'pairsave');
 			// Since c0a80da57f a pair row joins its pair and its action through
 			// common.label_value ("{1}: {2}" in English), not a hardcoded " : ".
-			const locale = JSON.parse(
-				fs.readFileSync(
-					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
-					'utf8'
-				)
-			);
+			const locale = englishLocale();
 			const pair = `${locale['key_name.escape']} + ${locale['key_name.tab']}`;
 			const head = locale['common.label_value'].split('{2}')[0].replace('{1}', pair);
 			const row = [`^${escapeRegExp(head)}`, locale['key_name.escape']];
@@ -1191,12 +1190,7 @@ const CHECKS = [
 		async run(context) {
 			const { session } = await bootEnglish(context, 'titles');
 			const seen = fields(await session.run('window_titles'));
-			const locale = JSON.parse(
-				fs.readFileSync(
-					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
-					'utf8'
-				)
-			);
+			const locale = englishLocale();
 			const expected = {
 				unused: `ErgoptiPlus — ${locale['dialog.unused_keys.title']}`,
 				api: `ErgoptiPlus — ${locale['menu.llm.api_dialog_title']}`
@@ -1462,12 +1456,7 @@ const CHECKS = [
 			const rows = await session.run('rows', ['Autocorrection delay', 'Delays and colours']);
 			// Since c0a80da57f a row joins its label and value through
 			// common.label_value ("{1}: {2}" in English), not a hardcoded " : ".
-			const locale = JSON.parse(
-				fs.readFileSync(
-					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
-					'utf8'
-				)
-			);
+			const locale = englishLocale();
 			const shown = locale['common.label_value']
 				.replace('{1}', 'Autocorrection delay')
 				.replace('{2}', '500 ms (default)');
