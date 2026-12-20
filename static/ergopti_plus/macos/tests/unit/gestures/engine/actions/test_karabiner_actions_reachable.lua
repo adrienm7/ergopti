@@ -163,6 +163,14 @@ helpers.describe("Karabiner catalogue actions: keystroke family", function()
 	helpers.it("cmd_delete_fwd deletes to the line end", function()
 		assert_keystroke("cmd_delete_fwd", "cmd", "forwarddelete")
 	end)
+	helpers.it("opt_delete_fwd deletes the next word with Option", function()
+		assert_keystroke("opt_delete_fwd", "alt", "forwarddelete")
+	end)
+	-- Ctrl+K: the delete to the line end of macOS text fields, terminals and
+	-- Electron editors, which the maintainer asked for (2026-12-20).
+	helpers.it("delete_line_end posts Ctrl+K", function()
+		assert_keystroke("delete_line_end", "ctrl", "k")
+	end)
 	-- cmd_shift_tab is not in this family any more: a posted Cmd+Shift+Tab
 	-- switched nothing (the switcher follows the real Command release), so it
 	-- activates the least recent application from Lua. test_app_switch_direct.lua
