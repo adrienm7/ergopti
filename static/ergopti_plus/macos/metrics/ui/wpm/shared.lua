@@ -55,7 +55,9 @@ function M.canon()
 end
 
 -- The dictionary's [ledger], read once for both Lua drivers (WPMModel.colour_group).
-local ledger = require("metrics.engine.wpm.ledger").get
+local function ledger()
+	return require("metrics.engine.wpm.ledger").get(require("core.fs.adapters.file_system").read, Paths.shared)
+end
 
 --- A hotstring group's colour: its TOML _meta.color plus any user override.
 --- A dictionary source takes its category's colour (WPMModel.colour_group).

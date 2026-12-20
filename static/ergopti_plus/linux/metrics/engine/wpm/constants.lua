@@ -44,7 +44,9 @@ end
 --- The dictionary's [ledger], or nil when it cannot be read: read once for both
 --- Lua drivers (Model.colour_group).
 --- @return table|nil
-M.ledger = Ledger.get
+function M.ledger()
+	return Ledger.get(require("core.fs.adapters.file_system").read, Paths.shared)
+end
 
 --- Clears the cached canon and ledger. Tests only.
 function M._reset()
