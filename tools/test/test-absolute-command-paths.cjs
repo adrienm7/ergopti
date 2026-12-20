@@ -440,6 +440,11 @@ const WINDOWS_EXTERNALS = new Set([
 ]);
 
 const errors = [];
+const MOUNT_SOURCES = new Map(
+	require('../build/build-module-mounts.cjs')
+		.mountFiles()
+		.map((entry) => [entry.mount, entry.source])
+);
 const allowlist = JSON.parse(fs.readFileSync(ALLOWLIST_PATH, 'utf8'));
 const allowUsed = new Set();
 // Files whose conversion is a later pass: a shipped shell script whose tests
@@ -478,7 +483,10 @@ function report(file, line, word, why) {
 		pendingSeen.get(file).add(`${line}:${word}`);
 		return;
 	}
-	const message = `${file}:${line}: ${why}: ${JSON.stringify(word)}`;
+	// A module mount is a generated copy: the fix goes to its package source,
+	// or the mount generator puts the bare name back.
+	const mount = MOUNT_SOURCES.get(file);
+	const message = `${file}:${line}: ${why}: ${JSON.stringify(word)}${mount ? ` (a module mount: edit ${mount})` : ''}`;
 	if (!errors.includes(message)) errors.push(message);
 }
 
