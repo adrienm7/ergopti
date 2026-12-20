@@ -1,5 +1,5 @@
 {
-	"_comment": "The film's French captions, one per scene of the film (catalog/common/timeline.json), each describing what the scene shows. tools/codegen/codegen-video-captions.cjs writes them into the site's WebVTT files and transcript; a product name is written {@app}, never typed.",
+	"_comment": "The film's French captions, one per scene of the film's timeline, each describing what the scene shows. The captions generator (codegen-video-captions) writes them into the site's WebVTT files and transcript; a product name is written {@app}, never typed.",
 	"captions": {
 		"hook": "{@app} : taper moins, écrire plus.",
 		"three-os": "Sur tous les systèmes : la même hotstring se déclenche sous Windows, puis macOS, puis Linux.",

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Video Data Step Gate
  * DESCRIPTION:
- * Runs the promotional video's data step (apps/video prepare.mjs), which reads
+ * Runs the promotional video's data step (the video app's prepare.mjs), which reads
  * the site's build-time loaders and the driver files, and checks what it hands
  * the scenes: the application's current display name and route from
  * manifest/products.json, the figures, and a best-of list. The step needs only

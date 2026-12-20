@@ -44,6 +44,7 @@ const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cj
 const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
+const products = require('../lib/products.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -260,7 +261,7 @@ const GENERATORS = [
 		outputs: [
 			'{site_media}/film/captions.en.vtt',
 			'{site_media}/film/captions.fr.vtt',
-			'{site.routes}/ergoptia/film-captions.json'
+			`{site.routes}/${products.name('app', 'route')}/film-captions.json`
 		]
 	},
 	{

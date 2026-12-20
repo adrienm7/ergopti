@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Promotional Film Captions Generator
  * DESCRIPTION:
- * Projects the film's captions (apps/video catalog/languages/<lang>/
- * captions.json, one per scene) onto the film's own timeline
- * (catalog/common/timeline.json): the WebVTT files the site's player loads
- * (WCAG 1.2.2) and the transcript the page shows beside it (WCAG 1.2.1). The
+ * Projects the film's captions (the video app's caption catalog of each
+ * language, one caption per scene) onto the film's own timeline: the WebVTT
+ * files the site's player loads (WCAG 1.2.2) and the transcript the page
+ * shows beside it (WCAG 1.2.1). The
  * timing is the Promo composition's: the film scenes in order, each starting
  * one transition before the previous one ends.
  *
@@ -36,9 +36,10 @@ const LANGUAGES = Object.freeze([
 
 /** The site folder of the film's same-origin files (poster, captions). */
 const FILM_FOLDER = path.posix.join(repoPaths.rel('site_media'), 'film');
+/** The page's transcript, in the application's route folder. */
 const TRANSCRIPT_REL = path.posix.join(
 	repoPaths.rel('site.routes'),
-	'ergoptia',
+	products.name('app', 'route'),
 	'film-captions.json'
 );
 
