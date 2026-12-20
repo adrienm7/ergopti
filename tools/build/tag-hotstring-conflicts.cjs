@@ -43,10 +43,11 @@ const { parse } = require('smol-toml');
 const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const catalogue = require('../lib/hotstring-catalogue.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
-const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
+const CATALOGUE = catalogue.COMMON_DIR;
 const REGISTRY = path.join(ROOT, 'src', 'shared', 'layouts', 'registry');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
 const SOURCES = path.join(ROOT, 'tools', 'data', 'wordlists', 'sources.json');
@@ -218,7 +219,7 @@ function catalogueFiles() {
 		}
 	}
 	for (const id of packs.order ?? []) {
-		const folder = path.join(CATALOGUE, id);
+		const folder = catalogue.packDir(id);
 		for (const name of fs.readdirSync(folder).sort()) {
 			if (name.endsWith('.toml'))
 				files.push({ file: path.join(folder, name), language: packs[id].locale });

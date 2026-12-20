@@ -48,6 +48,8 @@
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/features/hotstrings-web",
+		"hotstrings": "{packages}/features/hotstrings",
+		"hotstrings.catalog": "{hotstrings}/catalog",
 		"keyviz": "{packages}/layout/keyviz",
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
@@ -168,20 +170,31 @@
 			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
 			"from": ["{metrics}/_generated/web/metrics_general_category_aliases.js"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine",
+			"from": ["{hotstrings}/src/common", "{hotstrings}/_generated/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/hotstrings",
+			"from": ["{hotstrings}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/data",
+			"from": ["{hotstrings.catalog}/common", "{hotstrings}/src/windows/data"]
+		},
+		{
+			"to": "{ergoptia.hotstrings_catalogue}/french",
+			"from": ["{hotstrings.catalog}/languages/french"]
+		},
+		{
+			"to": "{ergoptia.hotstrings_catalogue}/english",
+			"from": ["{hotstrings.catalog}/languages/english"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
-		{
-			"task": "Add or change a French hotstring",
-			"path": "{ergoptia.hotstrings_catalogue}/french"
-		},
-		{
-			"task": "Add or change an English hotstring",
-			"path": "{ergoptia.hotstrings_catalogue}/english"
-		},
-		{ "task": "Change a magic-key rule", "path": "{ergoptia.hotstrings_catalogue}/magickey.toml" },
 		{ "task": "Change the tray menu", "path": "{ergoptia.shared}/menu/data/menu.toml" },
 		{
 			"task": "Add a feature setting or change its default",

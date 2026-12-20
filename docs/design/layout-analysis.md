@@ -1939,7 +1939,7 @@ the personal files it loaded (Windows `ReadPersonalToml` and
 resolved priority (`priority.lua` cascade), its enabled end characters (the
 magic key's slot written ★, the stream's marker) and its cascade bound. A
 template, an action or a private entry types no fixed text and is left out.
-The Lua drivers share the read (`_shared/hotstrings/engine/studio_hotstrings.lua`,
+The Lua drivers share the read (`packages/features/hotstrings/src/common/studio_hotstrings.lua`,
 its contract `_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua`);
 an unreadable personal file refuses the whole read (`hotstrings_unreadable`).
 

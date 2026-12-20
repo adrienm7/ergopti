@@ -146,14 +146,14 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-personal-file-descriptors.cjs',
 		outputs: [
-			'{ergoptia}/_shared/hotstrings/engine/catalogue/personal_files.lua',
+			'{hotstrings}/_generated/engine/catalogue/personal_files.lua',
 			'{ergoptia}/windows/_generated/personal_file_descriptors.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-personal-info-defaults.cjs',
 		outputs: [
-			'{ergoptia}/_shared/hotstrings/engine/personal_info/defaults.lua',
+			'{hotstrings}/_generated/engine/personal_info/defaults.lua',
 			'{ergoptia}/windows/_generated/personal_info_defaults.ahk'
 		]
 	},

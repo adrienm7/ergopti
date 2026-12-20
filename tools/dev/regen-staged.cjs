@@ -38,6 +38,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE_ROOTS = [
 	'static/ergopti_plus/_shared/',
 	`${repoPaths.rel('corpus')}/`,
+	// A package file feeds its module mount and the generators that read it.
+	`${repoPaths.rel('packages')}/`,
 	`${repoPaths.rel('site_img', 'logo')}/`,
 	'tools/codegen/',
 	'tools/build/',

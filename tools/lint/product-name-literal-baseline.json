@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3161,
-		"total": 26283,
-		"app": 25374,
+		"files": 3158,
+		"total": 26272,
+		"app": 25363,
 		"lab": 566,
 		"reverse_dns": 343
 	},
@@ -103,7 +103,7 @@
 			"app": 46
 		},
 		".husky/pre-commit": {
-			"app": 3
+			"app": 1
 		},
 		".luacheckrc": {
 			"app": 2
@@ -338,6 +338,63 @@
 		"package.json": {
 			"app": 5
 		},
+		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
+			"app": 1
+		},
+		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
+			"app": 2
+		},
+		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
+			"app": 3
+		},
+		"packages/analysis/analyzer/catalog/common/layout_library.json": {
+			"app": 10
+		},
+		"packages/analysis/analyzer/catalog/common/sources.json": {
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/common/analysis_engine.js": {
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
+			"app": 5
+		},
+		"packages/analysis/analyzer/src/web/analysis_panel.css": {
+			"app": 1
+		},
+		"packages/analysis/analyzer/src/web/analysis_panel.js": {
+			"app": 5,
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/web/comparer_page.js": {
+			"app": 6,
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/web/corpus_files.js": {
+			"app": 2
+		},
+		"packages/analysis/analyzer/src/web/fingering_editor.js": {
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/web/info_popover.js": {
+			"lab": 1
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
+			"app": 3
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
+			"app": 2
+		},
+		"packages/analysis/analyzer/src/web/undo_offer.js": {
+			"lab": 1
+		},
+		"packages/analysis/optimizer/src/web/optimizer_page.js": {
+			"app": 5,
+			"lab": 1
+		},
+		"packages/analysis/optimizer/src/web/style.css": {
+			"app": 1
+		},
 		"packages/features/hotstrings-web/README.md": {
 			"app": 1
 		},
@@ -358,6 +415,25 @@
 		},
 		"packages/features/hotstrings-web/tests/web/unit/vectors.test.ts": {
 			"app": 6
+		},
+		"packages/features/hotstrings/src/common/extensions.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/common/matcher/init.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/common/studio_hotstrings.lua": {
+			"app": 1,
+			"lab": 2
+		},
+		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/family_samples.json": {
+			"app": 17
 		},
 		"src/shared/layouts/registry/README.md": {
 			"app": 3
@@ -1099,28 +1175,6 @@
 		"static/ergopti_plus/_shared/dictionary/data/dictionaries/sources.json": {
 			"app": 2
 		},
-		"static/ergopti_plus/_shared/hotstrings/engine/extensions.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/matcher/init.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/studio_hotstrings.lua": {
-			"app": 1,
-			"lab": 2
-		},
-		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
-			"app": 2
-		},
-		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
-			"app": 3
-		},
-		"packages/analysis/analyzer/catalog/common/layout_library.json": {
-			"app": 10
-		},
-		"packages/analysis/analyzer/catalog/common/sources.json": {
-			"lab": 1
-		},
 		"static/ergopti_plus/_shared/layouts/data/defaults.json": {
 			"app": 2,
 			"lab": 1
@@ -1392,15 +1446,6 @@
 		"static/ergopti_plus/_shared/tests/corpus/healthcheck/report_vectors.json": {
 			"app": 7
 		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/common_autocorrection_entries.json": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/distance_reduction_entries.json": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/family_samples.json": {
-			"app": 17
-		},
 		"static/ergopti_plus/_shared/tests/corpus/layer_editor/edited_layers.toml": {
 			"app": 1
 		},
@@ -1568,44 +1613,6 @@
 		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
 			"app": 1
 		},
-		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
-			"app": 1
-		},
-		"packages/analysis/analyzer/src/common/analysis_engine.js": {
-			"lab": 1
-		},
-		"packages/analysis/analyzer/src/web/analysis_panel.css": {
-			"app": 1
-		},
-		"packages/analysis/analyzer/src/web/analysis_panel.js": {
-			"app": 5,
-			"lab": 1
-		},
-		"packages/analysis/analyzer/src/web/comparer_page.js": {
-			"app": 6,
-			"lab": 1
-		},
-		"packages/analysis/analyzer/src/web/corpus_files.js": {
-			"app": 2
-		},
-		"packages/analysis/analyzer/src/web/fingering_editor.js": {
-			"lab": 1
-		},
-		"packages/analysis/analyzer/src/web/info_popover.js": {
-			"lab": 1
-		},
-		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
-			"app": 3
-		},
-		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
-			"app": 5
-		},
-		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
-			"app": 2
-		},
-		"packages/analysis/analyzer/src/web/undo_offer.js": {
-			"lab": 1
-		},
 		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
 			"app": 1
 		},
@@ -1637,13 +1644,6 @@
 		},
 		"static/ergopti_plus/_shared/ui/layout_editor_window/style.css": {
 			"lab": 2
-		},
-		"packages/analysis/optimizer/src/web/optimizer_page.js": {
-			"app": 5,
-			"lab": 1
-		},
-		"packages/analysis/optimizer/src/web/style.css": {
-			"app": 1
 		},
 		"static/ergopti_plus/_shared/ui/layout_try/style.css": {
 			"lab": 1
@@ -6539,10 +6539,10 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-personal-file-descriptors.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-personal-info-defaults.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-platform-parity.cjs": {
 			"app": 2
@@ -8106,9 +8106,6 @@
 		},
 		"tools/test/test-file-watchers-constants-single-source.cjs": {
 			"app": 2
-		},
-		"tools/test/test-format-toml-importable.cjs": {
-			"app": 4
 		},
 		"tools/test/test-french-punctuation.cjs": {
 			"app": 1

@@ -1,0 +1,22 @@
+{
+	"schema": 1,
+	"name": "hotstrings",
+	"kind": "package",
+	"description": "The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays.",
+	"entry": "src/common/matcher/init.lua",
+	"test": "npm run test:linux",
+	"platforms": {
+		"windows": "The Windows driver runs its own AutoHotkey engine, which stays in the app and replays this module's vectors.",
+		"macos": true,
+		"linux": true,
+		"web": "The browser runs @ergopti/hotstrings-web, which replays this module's vectors."
+	},
+	"where": [
+		{ "task": "Change how a typed trigger is matched", "path": "src/common/matcher/init.lua" },
+		{ "task": "Change a hotstring template placeholder", "path": "src/common/template" },
+		{
+			"task": "Add a case every hotstring engine must replay",
+			"path": "tests/common/unit/vectors.json"
+		}
+	]
+}
