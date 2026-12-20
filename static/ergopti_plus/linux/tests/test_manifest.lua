@@ -573,6 +573,7 @@ return {
 	"tests.meta.harness.test_runner_integrity",
 	"tests.unit.hotstrings.engine.catalogue.test_shared_extensions_scanner",
 	"tests.unit.core.i18n.test_shared_hotstring_languages",
+	"tests.unit.core.i18n.test_product_names",
 	"tests.unit.hotstrings.engine.engine.test_shared_hotstring_engine",
 	"tests.unit.hotstrings.engine.engine.test_cascade",
 	"tests.unit.hotstrings.engine.engine.test_final_result",
