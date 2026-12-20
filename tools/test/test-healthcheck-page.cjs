@@ -23,7 +23,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue, fillText } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -313,7 +313,7 @@ function init(page, detailed) {
 	init(page, true);
 	if (page.elements['btn-copy'].disabled) fail('Copy stays disabled after the init message');
 	const preview = page.elements['preview-text'].textContent;
-	if (!preview.includes('# ErgoptiPlus')) fail('the preview is not the Markdown report');
+	if (!preview.includes(fillText('# {@app}'))) fail('the preview is not the Markdown report');
 	if (preview.includes('/home/jdoe') || preview.includes('abcdef123456'))
 		fail('the preview is not redacted');
 	if (preview.includes(`~/.local/state/${XDG_FOLDER}/logs`))

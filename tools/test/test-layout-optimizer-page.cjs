@@ -55,6 +55,8 @@ const SCRIPTS = [
 	'../page_locale.js',
 	// The theme the site's visitor chose (theme_choice.js), before the first paint.
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	// Keeps the native context menu closed outside text fields (test-host-context-menu).
 	'../host_bridge.js',

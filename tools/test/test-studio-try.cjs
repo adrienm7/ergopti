@@ -48,6 +48,8 @@ const SCRIPTS = [
 	'../a11y_prefs.js',
 	'../page_locale.js',
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',

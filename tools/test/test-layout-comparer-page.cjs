@@ -45,7 +45,6 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
 
 const PAGE_DIR = shared('ui', 'layout_analysis');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
@@ -56,6 +55,8 @@ const SCRIPTS = [
 	'../page_locale.js',
 	// The theme the site's visitor chose (theme_choice.js), before the first paint.
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../host_bridge.js',
 	// The shared key legend formatter (dead keys as their bare accent).
@@ -541,14 +542,20 @@ check(
 );
 
 // The app's Studio window mounts the Comparer in a tab: it loads every script
-// of the Comparer's page (but i18n.js: its host seeds the strings;
+// of the Comparer's page (but i18n.js and the identifiers it fills product
+// names from: its host seeds the strings, names already filled;
 // theme_choice.js: no site frames it, it follows the system; and
 // a11y_prefs.js: the website's settings do not reach the app), the
 // Comparer's own last, and its stylesheet.
 const windowPage = fs.readFileSync(shared('ui', 'layout_editor_window', 'index.html'), 'utf8');
 const inWindow = (src) => (src.startsWith('../') ? src : `../layout_analysis/${src}`);
 const comparerAt = windowScripts.indexOf('../layout_analysis/comparer_page.js');
-const NOT_IN_WINDOW = ['../i18n.js', '../theme_choice.js', '../a11y_prefs.js'];
+const NOT_IN_WINDOW = [
+	'../_generated/identifiers.js',
+	'../i18n.js',
+	'../theme_choice.js',
+	'../a11y_prefs.js'
+];
 for (const src of SCRIPTS.filter((s) => !NOT_IN_WINDOW.includes(s))) {
 	const at = windowScripts.indexOf(inWindow(src));
 	check(at >= 0, `layout_editor_window/index.html: no ${inWindow(src)} for the Comparer tab`);
