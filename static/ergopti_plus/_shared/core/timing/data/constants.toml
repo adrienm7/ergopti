@@ -1786,6 +1786,12 @@ hook_restart_attempts = 5
 # budget. HS: diagnostics/adapters/runtime_capture_port.lua.
 capture_acquire_retry_ms = 1000
 capture_acquire_attempts = 15
+# macOS: when the capture refuses the runtime's custody, its diagnostic lists
+# the runtime tree with /bin/ls; each listing is retired past this deadline,
+# and at most this many offending nodes are logged with their total.
+# HS: keyboard/adapters/runtime/custody_diagnostic.lua.
+runtime_custody_listing_timeout_ms = 10000
+runtime_custody_max_logged_nodes = 40
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

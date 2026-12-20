@@ -25,14 +25,15 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "runtime_custody"
 
 --- The most offending nodes one diagnostic logs.
-M.MAX_LINES = 40
+M.MAX_LINES = Timings.count("adapters", "runtime_custody_max_logged_nodes")
 
 --- Seconds each listing may take before it is retired.
-M.TIMEOUT_S = 10
+M.TIMEOUT_S = Timings.sec("adapters", "runtime_custody_listing_timeout_ms")
 
 local LS = "/bin/ls"
 
