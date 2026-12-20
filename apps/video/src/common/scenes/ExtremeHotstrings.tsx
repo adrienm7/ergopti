@@ -1,7 +1,7 @@
 // apps/video/src/common/scenes/ExtremeHotstrings.tsx
 //
-// The site's best-of abbreviations (apps/site/src/web/routes/utilisation/magic_sample.toml),
-// longest output per key first, then a sentence typed with them while a
+// The site's best-of abbreviations (the ★ replacements its hotstrings section
+// shows), longest output per key first, then a sentence typed with them while a
 // counter compares keys struck with characters written.
 
 import React, { useMemo } from 'react';

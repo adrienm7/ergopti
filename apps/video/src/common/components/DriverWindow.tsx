@@ -152,8 +152,8 @@ function whenPainted(win: Window): Promise<void> {
 	});
 }
 
-/** URL prefix under which the app's public/ mirrors static/. */
-const STATIC_BASE = staticFile('demo').replace(/\/demo$/, '');
+/** The URL of a file of the app's public/, which mirrors the site's static tree. */
+const asset = (file: string): string => staticFile(file);
 
 type Props = {
 	id: string;
@@ -192,7 +192,7 @@ export const DriverWindow: React.FC<Props> = ({
 		forceDarkScheme(win);
 		freezeMotion(win);
 		freezeClock(win);
-		hostDriverWindow(win, id, { base: STATIC_BASE, locale: 'en', animate: false })
+		hostDriverWindow(win, id, { asset, locale: 'en', animate: false })
 			// Let the injected data lay out, the fonts settle and the window
 			// finish its own computations before any capture.
 			.then(() => win.document.fonts.ready)
@@ -240,7 +240,7 @@ export const DriverWindow: React.FC<Props> = ({
 			>
 				<IFrame
 					ref={ref}
-					src={driverWindowSrc(id, STATIC_BASE)}
+					src={driverWindowSrc(id, asset)}
 					onLoad={onLoad}
 					style={{ width, height, border: 0, display: 'block', background: '#1e1e1e' }}
 				/>
