@@ -567,6 +567,64 @@ async function exerciseStackedInk(page) {
 	assert.deepEqual(problems, [], 'Every stacked pair keeps its gap, inside its key');
 }
 
+/**
+ * The part of each key its dead outputs hatch (maintainer, 2026-12-20), from
+ * the dead flags its name says: in the keycap view the lower half for a dead
+ * base, the upper half for a dead Shift, the whole face for both; in a view of
+ * one layer the whole face of a key dead in it. Ergopti and Bépo.
+ */
+async function exerciseDeadHatch(page) {
+	const board = '#keyboard_presentation';
+	const layer = page.locator('#keyboard-layer-presentation');
+	const layout = page.locator('#layout-selection');
+	const problems = [];
+	const parts = new Map();
+	for (const id of ['ergopti', 'bepo']) {
+		await layout.selectOption(id);
+		await layer.selectOption('Visuel');
+		await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+		const shiftWord = (await layer.locator('option[value="Shift"]').textContent()).trim();
+		for (const value of ['Visuel', 'Primary', 'Shift']) {
+			await layer.selectOption(value);
+			await expectLayer(page, 'presentation', value, `The ${id} ${value} view`);
+			const keys = await page.locator(`${board} .keyviz-key`).evaluateAll((nodes) =>
+				nodes.map((node) => ({
+					id: node.dataset.keyId,
+					name: node.querySelector('.keyviz-button').getAttribute('aria-label'),
+					part: /keyviz-dead-(whole|upper|lower)/.exec(node.getAttribute('class'))?.[1] ?? null,
+					drawn: node.querySelector('.keyviz-dead-hatch') !== null
+				}))
+			);
+			for (const key of keys) {
+				const segments = key.name.split(', ').filter((segment) => segment.includes('touche morte'));
+				const base = segments.some((segment) => segment.startsWith('touche morte'));
+				const shift = segments.some((segment) => segment.startsWith(`${shiftWord} touche morte`));
+				const expected =
+					value !== 'Visuel'
+						? segments.length
+							? 'whole'
+							: null
+						: base && shift
+							? 'whole'
+							: base
+								? 'lower'
+								: shift
+									? 'upper'
+									: null;
+				if (key.part !== expected || key.drawn !== (expected !== null))
+					problems.push(`${id} ${value} ${key.id} « ${key.name} »: ${key.part} for ${expected}`);
+				if (expected)
+					parts.set(`${value} ${expected}`, (parts.get(`${value} ${expected}`) ?? 0) + 1);
+			}
+		}
+	}
+	await layout.selectOption('ergopti');
+	await layer.selectOption('Visuel');
+	assert.deepEqual(problems, [], 'Each key hatches the part its dead outputs sit on');
+	assert.ok(parts.get('Visuel lower') > 0, `Half-hatched keys: ${JSON.stringify([...parts])}`);
+	assert.ok(parts.get('Primary whole') > 0, `Wholly hatched keys: ${JSON.stringify([...parts])}`);
+}
+
 /** A page can turn a board's downloads off: the home row figure has none. */
 async function exerciseBoardWithoutDownloads(page) {
 	const board = '#keyboard_rangee_milieu';
@@ -670,6 +728,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
 	await exerciseStackedInk(page);
+	await exerciseDeadHatch(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
 	await exerciseDeadKeyAcrossVersions(page);

@@ -30,8 +30,8 @@ modules, and the Unicode character names to the page that mounts it.
   olive, green, the default teal) are darkened as little as reaches it, in their hue, their edges kept.
 - **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr
   bottom right, Shift + AltGr top right), two layers typing the same character show it once, empty keys are outlined,
-  dead keys carry a corner mark, rotated keys keep upright legends, and every legend takes a size from one type scale
-  in key units, shrunk until it fits. A legend under the board explains the places and the colours.
+  dead keys are hatched where their dead output sits, rotated keys keep upright legends, and every legend takes a size
+  from one type scale in key units, shrunk until it fits. A legend under the board explains the places and the colours.
 - **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and its
   Unicode name (from a `characterName` function the page gives: the package carries no character table).
 - **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn.
@@ -78,7 +78,6 @@ const keyboard = mountKeyviz(element, {
 	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
 	exports: true,
 	look: 'classic', // or 'contrast', the default
-	deadMark: 'corner', // one of DEAD_MARKS: 'banner', 'rim', 'glow', 'dogear', 'engraved'… (see render.js)
 	colorLegend: 'fingers',
 	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
 });

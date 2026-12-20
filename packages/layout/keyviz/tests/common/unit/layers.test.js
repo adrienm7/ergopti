@@ -196,7 +196,7 @@ test('empty keys and dead keys are told apart', () => {
 	const view = buildViewModel(AZERTY, ISO, { remap: { KeyE: null } });
 	assert.ok(keyOf(view, 'KeyE').classes.includes('keyviz-blank'));
 	const svg = renderSvg(view);
-	assert.match(svg, /data-key-id="BracketLeft"[^]*?class="keyviz-dead-mark"/);
+	assert.match(svg, /data-key-id="BracketLeft"[^]*?class="keyviz-dead-hatch"/);
 	const legend = renderKeyLegend(view, { colors: 'fingers' });
 	assert.match(legend, /Dead key: click it/);
 	assert.match(legend, /Key that types nothing/);

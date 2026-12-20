@@ -12,7 +12,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
 	CLASSIC_TYPE_SCALE,
-	DEAD_MARKS,
 	DRAWING,
 	LOOKS,
 	TYPE_SCALE,
@@ -32,9 +31,9 @@ const ISO = getGeometry('iso');
 
 /** The markup of one key's group. */
 function keyMarkup(svg, id) {
-	const start = svg.indexOf(`data-key-id="${id}"`);
+	const start = svg.lastIndexOf('<g ', svg.indexOf(`data-key-id="${id}"`));
 	assert.ok(start > 0, `key ${id} is drawn`);
-	const end = svg.indexOf('<g class="keyviz-key', start);
+	const end = svg.indexOf('<g class="keyviz-key', start + 1);
 	return svg.slice(start, end === -1 ? undefined : end);
 }
 
@@ -239,60 +238,90 @@ test('the classic look draws flat keys with the first site corners and line boxe
 	);
 });
 
-test('a dead key is marked by its corner, a banner with the words or a dashed rim, and named as one', () => {
-	const view = buildViewModel(AZERTY, ISO, {
-		slots: ['base', 'shift'],
-		keycap: true,
-		look: 'classic'
-	});
-	const dead = view.keys.find((key) => key.deadState);
-	assert.ok(dead, 'the fixture has a dead key');
-	assert.match(dead.name, /dead key/, 'screen readers hear « dead key »');
-	const marked = (deadMark) => keyMarkup(renderSvg(view, { look: 'classic', deadMark }), dead.id);
-	assert.match(marked(undefined), /class="keyviz-dead-mark"/, 'the corner by default');
-	const banner = marked('banner');
-	assert.doesNotMatch(banner, /keyviz-dead-mark/);
-	assert.match(banner, /<rect class="keyviz-dead-banner"/);
-	const words = /<text class="keyviz-dead-banner-text"[^>]*font-size="([^"]+)"[^>]*>([^<]*)</.exec(
-		banner
-	);
-	assert.equal(words[2], 'dead key', 'the banner says the words of the labels');
-	assert.ok(Number(words[1]) <= 0.11 * DRAWING.unit);
-	const rim = marked('rim');
-	assert.match(rim, /<rect class="keyviz-dead-rim"[^>]*\/><title>dead key<\/title>/);
-	assert.throws(() => renderSvg(view, { deadMark: 'flag' }), /unknown dead-key mark/);
+/** The AZERTY fixture with the ^ key's base and Shift outputs set dead or plain. */
+function withDead({ base, shift }) {
+	const row = AZERTY.keys.BracketLeft;
+	const plain = { kind: 'text', text: '$' };
+	return {
+		...AZERTY,
+		keys: {
+			...AZERTY.keys,
+			BracketLeft: {
+				...row,
+				base: base ? row.base : plain,
+				shift: shift ? row.shift : { kind: 'text', text: '£' }
+			}
+		}
+	};
+}
+
+/** Which part of a key is hatched, from its markup: the key's class and its drawing agree. */
+function hatchOf(markup) {
+	const part =
+		/keyviz-dead-(whole|upper|lower)/.exec(markup.slice(0, markup.indexOf('>')))?.[1] ?? null;
+	assert.equal(/class="keyviz-dead-hatch"/.test(markup), part !== null, 'hatched iff marked so');
+	return part;
+}
+
+test('a dead output hatches its half of a stacked key, both halves the whole face', () => {
+	for (const look of LOOKS)
+		for (const [dead, part] of [
+			[{ base: true, shift: true }, 'whole'],
+			[{ base: true, shift: false }, 'lower'],
+			[{ base: false, shift: true }, 'upper'],
+			[{ base: false, shift: false }, null]
+		]) {
+			const view = buildViewModel(withDead(dead), ISO, {
+				slots: ['base', 'shift'],
+				keycap: true,
+				look
+			});
+			const svg = renderSvg(view, { look });
+			const markup = keyMarkup(svg, 'BracketLeft');
+			assert.equal(hatchOf(markup), part, `${look}, ${JSON.stringify(dead)}`);
+			if (part === 'upper' || part === 'lower') {
+				// The hatching fades into the face at the split, inside the key's rounded outline.
+				assert.match(markup, /<clipPath id="[^"]+"><rect class="keyviz-dead-clip"[^>]*rx=/);
+				assert.match(markup, /<g mask="url\(#[^)]+-hatch-mask\)"><path class="keyviz-dead-hatch"/);
+				assert.equal(
+					/class="keyviz-dead-live"/.test(markup),
+					look === 'classic',
+					'the classic look keeps the live half in its face'
+				);
+			}
+			for (const [, ref] of markup.matchAll(/url\(#([^)]+)\)/g))
+				assert.match(markup, new RegExp(`id="${ref}"`), `#${ref} is defined in the key`);
+			assert.equal(hatchOf(keyMarkup(svg, 'KeyQ')), null, 'a plain key is not hatched');
+		}
 });
 
-test('every dead-key mark of the gallery is its own drawing, on dead keys only, its references inside the key', () => {
-	const view = buildViewModel(AZERTY, ISO, {
-		slots: ['base', 'shift'],
-		keycap: true,
-		look: 'classic'
-	});
-	const dead = view.keys.find((key) => key.deadState);
-	const plain = view.keys.find((key) => !key.deadState && key.legends.length);
-	assert.equal(DEAD_MARKS[0], 'corner', 'the corner stays the default');
-	assert.ok(DEAD_MARKS.length >= 13, 'the gallery has at least ten new marks');
-	const drawings = new Set();
-	for (const deadMark of DEAD_MARKS) {
-		const svg = renderSvg(view, { look: 'classic', deadMark });
-		assert.match(svg, new RegExp(`class="keyviz [^"]*keyviz-mark-${deadMark}`));
-		const markup = keyMarkup(svg, dead.id);
-		const cap = markup.indexOf('class="keyviz-cap"');
-		const legends = markup.indexOf('class="keyviz-legends"');
-		const drawn = markup.slice(markup.indexOf('/>', cap) + 2, legends);
-		assert.ok(drawn.length > 0, `${deadMark}: a mark over the cap`);
-		drawings.add(drawn.replace(/id="[^"]+"|url\(#[^)]+\)/g, ''));
-		for (const [, ref] of markup.matchAll(/url\(#([^)]+)\)/g))
-			assert.match(markup, new RegExp(`id="${ref}"`), `${deadMark}: #${ref} is defined in the key`);
-		assert.match(markup, /aria-label="[^"]*dead key/, `${deadMark}: named a dead key`);
-		assert.doesNotMatch(
-			keyMarkup(svg, plain.id),
-			/keyviz-dead-|<title>/,
-			`${deadMark}: a plain key carries no mark`
-		);
+test('a dead key is named so with its layer, whichever half is hatched', () => {
+	const name = (dead) =>
+		buildViewModel(withDead(dead), ISO, {
+			slots: ['base', 'shift'],
+			keycap: true,
+			look: 'classic'
+		}).keys.find((key) => key.id === 'BracketLeft').name;
+	assert.equal(name({ base: false, shift: true }), '$, Shift dead key ¨');
+	assert.equal(name({ base: true, shift: false }), 'dead key ^, Shift £');
+	assert.equal(name({ base: true, shift: true }), 'dead key ^, Shift dead key ¨');
+});
+
+test('a view of one layer hatches the whole face of a key dead in it', () => {
+	for (const look of LOOKS) {
+		const shown = (dead, single) =>
+			hatchOf(
+				keyMarkup(
+					renderSvg(buildViewModel(withDead(dead), ISO, { single, look }), { look }),
+					'BracketLeft'
+				)
+			);
+		const base = 'base';
+		const shift = 'shift';
+		assert.equal(shown({ base: true, shift: false }, base), 'whole', `${look}: base alone, dead`);
+		assert.equal(shown({ base: false, shift: true }, base), null, `${look}: base alone, plain`);
+		assert.equal(shown({ base: false, shift: true }, shift), 'whole', `${look}: Shift alone, dead`);
 	}
-	assert.equal(drawings.size, DEAD_MARKS.length, 'no two marks draw the same thing');
 });
 
 test('a stacked mark is drawn large, its ink centred in its slot, the pair apart and inside the key', () => {

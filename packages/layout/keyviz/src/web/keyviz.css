@@ -209,10 +209,14 @@
 	cursor: pointer;
 }
 
-/* A dead key opens what it gives: a corner of the dead-key colour marks it. */
-.keyviz-dead-mark {
-	fill: var(--keyviz-dead);
+/* A dead output hatches the part of the key its legend sits on. */
+.keyviz-dead-hatch {
+	fill: none;
 	pointer-events: none;
+	stroke: var(--keyviz-dead);
+	stroke-linecap: square;
+	/* Fainter, the dark theme's light lines would bring its light type under 7:1. */
+	stroke-opacity: 0.15;
 }
 
 .keyviz-root .keyviz-pressed .keyviz-cap,
@@ -683,8 +687,8 @@
 	);
 }
 
-/* Black and dead keys keep the first site's grey edge. */
-.keyviz-root[data-look='classic'] :is(.keyviz-function, .keyviz-dead) .keyviz-shadow {
+/* Black and wholly dead keys keep the first site's grey edge. */
+.keyviz-root[data-look='classic'] :is(.keyviz-function, .keyviz-dead-whole) .keyviz-shadow {
 	fill: hsla(0, 0%, 80%, 70%);
 }
 
@@ -708,231 +712,46 @@
 	stroke: hsla(0, 0%, 100%, 35%);
 }
 
-/* A dead key: nearly clear. */
-.keyviz-root[data-look='classic'] .keyviz-dead {
+/* A wholly dead key: a white edge, as the first site's. */
+.keyviz-root[data-look='classic'] .keyviz-dead-whole {
 	--keyviz-classic-saturation: 0%;
 	--keyviz-classic-lightness: 100%;
-	--keyviz-classic-opacity: 5%;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead .keyviz-cap {
-	fill: hsla(0, 0%, 100%, 5%);
-}
-
-/* The other dead-key marks (DEAD_MARKS): a band along the key's foot with
-   the words « dead key », or a dashed inner rim. */
-.keyviz-dead-banner {
-	fill: var(--keyviz-dead);
-	pointer-events: none;
-}
-
-.keyviz-dead-banner-text {
-	fill: var(--keyviz-dead-bg);
-	font-family: var(--keyviz-font);
-	font-weight: 600;
-	pointer-events: none;
-}
-
-.keyviz-dead-rim {
-	fill: none;
-	pointer-events: none;
-	stroke: var(--keyviz-dead);
-	stroke-dasharray: 3 2;
-	stroke-width: 1.5px;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-banner {
-	fill: rgba(0, 0, 0, 0.72);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-banner-text {
-	fill: var(--keyviz-classic-text);
-	font-weight: 400;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-rim {
-	stroke: hsla(0, 0%, 100%, 0.7);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-mark {
-	fill: hsla(0, 0%, 100%, 0.45);
 }
 
 /*
- * The dead-key gallery of 2026-12-20 (DEAD_MARKS): one to keep, the others to
- * remove. Every tint is the key's face at the opacity its finger's keys have,
- * or white under 20 %, so the white legends keep the 7:1 the faces were
- * measured for.
+ * A dead output hatches its part of the key (maintainer, 2026-12-20): the half
+ * its legend sits on (Shift above, the base below) or the whole face. The
+ * hatching is the key's face at its keys' opacity over the clear board, and the
+ * rest of a half-hatched key keeps its face, so the white legends hold the
+ * 7:1 of the faces; a wholly hatched key keeps the first site's grey edge.
  */
-:is(
-	.keyviz-dead-bevel,
-	.keyviz-dead-glow,
-	.keyviz-dead-half,
-	.keyviz-dead-seam,
-	.keyviz-dead-base,
-	.keyviz-dead-fold-cut,
-	.keyviz-dead-fold,
-	.keyviz-dead-fold-shadow,
-	.keyviz-dead-line,
-	.keyviz-dead-texture,
-	.keyviz-dead-dots,
-	.keyviz-dead-chevron,
-	.keyviz-dead-shine,
-	.keyviz-dead-frost,
-	.keyviz-dead-dot,
-	.keyviz-dead-pulse
-) {
-	fill: none;
-	pointer-events: none;
-	stroke: var(--keyviz-dead);
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-:is(.keyviz-dead-half, .keyviz-dead-fold, .keyviz-dead-dots, .keyviz-dead-dot) {
-	fill: var(--keyviz-dead);
-	stroke: none;
-}
-
-:is(.keyviz-dead-fold-cut, .keyviz-dead-fold-shadow) {
-	fill: var(--keyviz-bg, transparent);
-	stroke: none;
-}
-
-.keyviz-dead-pulse {
-	opacity: 0;
-}
-
 .keyviz-root[data-look='classic'] .keyviz-key {
-	/* The key's face, for the gallery's tints: the colour its finger's keys have,
-	   declared on the key, where its finger sets the hue. */
 	--keyviz-classic-dead-face: hsla(
 		var(--keyviz-classic-hue),
 		var(--keyviz-classic-face-saturation),
 		var(--keyviz-classic-face-lightness),
 		35%
 	);
-	--keyviz-classic-dead-light: hsl(var(--keyviz-classic-hue) 100% 82%);
 }
 
-.keyviz-root[data-look='classic'] .keyviz-mark-engraved .keyviz-dead .keyviz-cap {
-	fill: rgba(0, 0, 0, 0.3);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-glow {
-	opacity: 0.85;
-	stroke: hsl(
-		var(--keyviz-classic-hue) var(--keyviz-classic-face-saturation)
-			var(--keyviz-classic-face-lightness)
-	);
-}
-
-.keyviz-root[data-look='classic']
-	:is(.keyviz-mark-split, .keyviz-mark-lower, .keyviz-mark-hatched, .keyviz-mark-dots)
-	.keyviz-dead
-	.keyviz-cap {
+.keyviz-root[data-look='classic'] .keyviz-dead-hatched .keyviz-cap {
 	fill: transparent;
 }
 
-.keyviz-root[data-look='classic'] .keyviz-dead-half {
+.keyviz-root[data-look='classic'] .keyviz-dead-live {
 	fill: var(--keyviz-classic-dead-face);
+	pointer-events: none;
 }
 
-.keyviz-root[data-look='classic'] .keyviz-dead-seam {
-	stroke: var(--keyviz-classic-dead-light);
-	stroke-opacity: 0.5;
-	stroke-width: 1px;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-base {
-	/* Brighter dots, under a legend's ink, would take its 7:1 away. */
-	stroke: hsla(0, 0%, 100%, 0.17);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-fold-cut {
-	fill: var(--keyviz-classic-backdrop);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-fold-shadow {
-	fill: rgba(0, 0, 0, 0.55);
-	filter: blur(1.5px);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-fold {
-	fill: hsl(
-		var(--keyviz-classic-hue) var(--keyviz-classic-face-saturation)
-			calc(var(--keyviz-classic-face-lightness) - 12%)
-	);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-line {
-	stroke: var(--keyviz-classic-dead-light);
-	stroke-opacity: 0.85;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-mark-double .keyviz-dead .keyviz-shadow {
-	fill: var(--keyviz-classic-dead-light);
-	fill-opacity: 0.55;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-texture {
+.keyviz-root[data-look='classic'] .keyviz-dead-hatch {
 	stroke: var(--keyviz-classic-dead-face);
+	stroke-opacity: 1;
 }
 
-.keyviz-root[data-look='classic'] .keyviz-dead-dots {
-	fill: var(--keyviz-classic-dead-face);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-chevron {
-	stroke: var(--keyviz-classic-text);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-mark-frosted .keyviz-dead .keyviz-cap {
-	fill: hsla(0, 0%, 100%, 4%);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-shine {
-	stroke: hsla(0, 0%, 100%, 0.55);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-frost {
-	stroke: hsla(0, 0%, 100%, 0.3);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-dot {
-	fill: var(--keyviz-classic-dead-light);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-pulse {
-	stroke: var(--keyviz-classic-dead-light);
-}
-
-.keyviz-key:hover .keyviz-dead-pulse,
-.keyviz-button:focus-visible .keyviz-dead-pulse {
-	opacity: 0.9;
-}
-
-/* Over the light face a hovered key takes, the ring in the hue's dark tone. */
-.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-dead-pulse {
-	stroke: hsl(var(--keyviz-classic-hue) 100% 30%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.keyviz-key:hover .keyviz-dead-pulse,
-	.keyviz-button:focus-visible .keyviz-dead-pulse {
-		animation: keyviz-dead-breathe 1.6s ease-in-out infinite;
-	}
-}
-
-@keyframes keyviz-dead-breathe {
-	0%,
-	100% {
-		opacity: 0.25;
-	}
-
-	50% {
-		opacity: 0.95;
-	}
+.keyviz-root[data-look='classic']
+	:is(.keyviz-key:hover, .keyviz-magnified, .keyviz-pressed)
+	.keyviz-dead-live {
+	fill: transparent;
 }
 
 .keyviz-root[data-look='classic'] .keyviz-legends {
