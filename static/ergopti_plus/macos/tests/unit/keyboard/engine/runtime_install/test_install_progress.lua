@@ -159,6 +159,16 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		install(cancelled)
 		helpers.assert_eq(trail(cancel_events), { "step:install", "cancelled:install" })
 		helpers.assert_eq(note_trail(cancel_events), { "admin_password:running" }, "a closed prompt notes nothing more")
+		-- Field report 2026-12-20: a launcher refused before the prompt showed the password typed and the old runtime
+		-- retired, although no prompt was shown.
+		local refused, refused_events = installer(function()
+			return 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_tree_refused-protection-acl-allow-entry\n"
+		end, { daemon_present = true })
+		install(refused)
+		helpers.assert_eq(trail(refused_events), { "step:install", "failed:install" })
+		helpers.assert_eq(refused_events[#refused_events].reason, "install_launcher_location")
+		helpers.assert_eq(refused_events[#refused_events].detail, "launcher_tree_refused-protection-acl-allow-entry")
+		helpers.assert_eq(note_trail(refused_events), { "admin_password:running" }, "a refusal before the prompt notes no password")
 		local no_launcher, none = installer(function() error("never runs") end,
 			{ launcher = function() return nil, "unsigned" end })
 		helpers.assert_eq(install(no_launcher).reason, "install_launcher_unavailable")
