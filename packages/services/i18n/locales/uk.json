@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Службу власного драйвера завантажено",
 	"field_check.step.artifact_receipt": "Завантаження середовища перевірено",
 	"field_check.step.install_launcher": "Запускач може встановити середовище",
+	"field_check.step.launcher_probe": "Ідентичність запускача (розташування, підпис, папки)",
 	"field_check.step.driver_state": "Драйвер віртуальної клавіатури",
 	"field_check.step.driver_verdict": "Сумісність драйвера віртуальної клавіатури",
 	"field_check.step.stock_app": "Застосунок Karabiner-Elements встановлено",

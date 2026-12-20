@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Servicio del controlador propio cargado",
 	"field_check.step.artifact_receipt": "Descarga del runtime verificada",
 	"field_check.step.install_launcher": "El lanzador puede instalar el runtime",
+	"field_check.step.launcher_probe": "Identidad del lanzador (ubicación, firma, carpetas)",
 	"field_check.step.driver_state": "Controlador de teclado virtual",
 	"field_check.step.driver_verdict": "Compatibilidad del controlador de teclado virtual",
 	"field_check.step.stock_app": "Aplicación Karabiner-Elements instalada",

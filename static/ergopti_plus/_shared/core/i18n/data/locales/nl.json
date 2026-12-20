@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Service van eigen stuurprogramma geladen",
 	"field_check.step.artifact_receipt": "Runtime-download gecontroleerd",
 	"field_check.step.install_launcher": "Starter kan de runtime installeren",
+	"field_check.step.launcher_probe": "Identiteit van de starter (locatie, handtekening, mappen)",
 	"field_check.step.driver_state": "Virtueel toetsenbordstuurprogramma",
 	"field_check.step.driver_verdict": "Compatibiliteit van het virtuele toetsenbordstuurprogramma",
 	"field_check.step.stock_app": "Karabiner-Elements-app geïnstalleerd",

@@ -89,6 +89,25 @@ local function entry_of(line)
 	return { mode = mode, links = tonumber(links), owner = owner, name = name or rest }
 end
 
+--- Every entry of an `ls -lde` listing with its ACL rules, in order; the
+--- launcher identity diagnostic reads the bundle's anchors with it.
+--- @param text string|nil The listing.
+--- @return table entries { mode, links, owner, name, acl = { rules } }
+function M.parse_listing(text)
+	local entries = {}
+	for line in (text or ""):gmatch("[^\n]+") do
+		local rule = line:match("^%s+%d+:%s*(.+)$")
+		if rule and #entries > 0 then
+			local acl = entries[#entries].acl
+			acl[#acl + 1] = rule
+		else
+			local entry = entry_of(line)
+			if entry then entry.acl = {}; entries[#entries + 1] = entry end
+		end
+	end
+	return entries
+end
+
 --- Turns the two listings into the lines the log shows.
 --- @param anchors_out string `ls -lde` of the anchor folders.
 --- @param tree_out string `ls -leRA` of the runtime folder (may be empty).

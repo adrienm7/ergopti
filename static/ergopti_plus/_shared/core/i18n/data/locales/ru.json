@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Служба собственного драйвера загружена",
 	"field_check.step.artifact_receipt": "Загрузка среды проверена",
 	"field_check.step.install_launcher": "Загрузчик может установить среду",
+	"field_check.step.launcher_probe": "Идентичность загрузчика (расположение, подпись, папки)",
 	"field_check.step.driver_state": "Драйвер виртуальной клавиатуры",
 	"field_check.step.driver_verdict": "Совместимость драйвера виртуальной клавиатуры",
 	"field_check.step.stock_app": "Приложение Karabiner-Elements установлено",

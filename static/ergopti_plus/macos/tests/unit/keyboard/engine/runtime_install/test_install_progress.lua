@@ -90,6 +90,7 @@ local function installer(answer, overrides)
 			return true
 		end,
 		fetch_driver = function(callback) callback(true) end,
+		diagnose_launcher = function() end,
 		exec = function(executable, _, _, callback)
 			if executable == LAUNCHER then return callback(answer()) end
 			callback(0, "", "")

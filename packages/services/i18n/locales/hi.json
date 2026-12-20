@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "अपने ड्राइवर की सेवा लोड",
 	"field_check.step.artifact_receipt": "रनटाइम डाउनलोड सत्यापित",
 	"field_check.step.install_launcher": "लॉन्चर रनटाइम इंस्टॉल कर सकता है",
+	"field_check.step.launcher_probe": "लॉन्चर की पहचान (स्थान, हस्ताक्षर, फ़ोल्डर)",
 	"field_check.step.driver_state": "वर्चुअल कीबोर्ड ड्राइवर",
 	"field_check.step.driver_verdict": "वर्चुअल कीबोर्ड ड्राइवर संगतता",
 	"field_check.step.stock_app": "Karabiner-Elements ऐप इंस्टॉल है",
