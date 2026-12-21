@@ -12,10 +12,13 @@
 --- FEATURES & RATIONALE:
 --- 1. Exact commands under COMMAND_ROOT: check/<channel> (select the
 ---    channel, then check, and let Sparkle offer what it finds),
----    install/<channel>/<tag> (the same check, but the user already chose
----    that release: Sparkle installs it with no second prompt, and offers any
----    other release it finds instead) and channel/<channel> (select it for
----    the next check).
+---    install/<channel>/<tag>/<token> (the same check, but the user already
+---    chose that release: Sparkle installs it with no second prompt, and
+---    offers any other release it finds instead) and channel/<channel>
+---    (select it for the next check).
+---    Any process may open the scheme, so the install carries this launch's
+---    consent token, which the launcher gave only this process
+---    (CONSENT_TOKEN_ENVIRONMENT); without it the launcher lets Sparkle ask.
 ---    The launcher accepts only channel ids of the shared registry and release
 ---    tags; this adapter refuses anything else.
 --- 2. Visible failure: a refused check surfaces a dialog (or a notification
@@ -37,6 +40,9 @@ local CHANNEL_ID_PATTERN = "^[a-z][a-z0-9_]*$"
 -- Mirrors UpdaterCommandRouter.isReleaseTag: "v", a digit, then only URL-safe
 -- release characters, so the tag travels as one exact path component.
 local RELEASE_TAG_PATTERN = "^v%d[%w%.%-]*$"
+-- Set by the launcher for this process only (launcherChildEnvironment);
+-- core/lifecycle/engine/launcher_environment.lua keeps it from helpers.
+local CONSENT_TOKEN_ENVIRONMENT = "ERGOPTI_UPDATE_CONSENT_TOKEN"
 
 --- Whether a value is a release tag the launcher's install command accepts.
 --- @param tag any
@@ -45,6 +51,16 @@ local function is_release_tag(tag)
 	-- [adapters] release_tag_characters, the bound the launcher applies too.
 	local max_length = require("core.timing.engine.timings").count("adapters", "release_tag_characters")
 	return type(tag) == "string" and #tag <= max_length and tag:match(RELEASE_TAG_PATTERN) ~= nil
+end
+
+--- Returns the launcher's update consent token, or nil when it is absent or malformed.
+--- @return string|nil token
+local function consent_token()
+	-- [adapters] update_consent_token_characters, the length the launcher draws.
+	local length = require("core.timing.engine.timings").count("adapters", "update_consent_token_characters")
+	local token = os.getenv(CONSENT_TOKEN_ENVIRONMENT)
+	if type(token) ~= "string" or #token ~= length or token:match("^[0-9a-f]+$") == nil then return nil end
+	return token
 end
 
 --- Builds one exact command URL, or nil for a value that is no channel id.
@@ -118,7 +134,12 @@ function M.request_install(channel, tag)
 	if url and not is_release_tag(tag) then
 		url, reason = nil, "the tag is not a release tag"
 	end
-	if url then sent, reason = open_command(url .. "/" .. tag) end
+	local token = url and consent_token()
+	if url and not token then
+		url, reason = nil, "the launcher gave no update consent token"
+	end
+	-- The token is a credential: it travels in the URL only, never in a log line.
+	if url then sent, reason = open_command(url .. "/" .. tag .. "/" .. token) end
 	if sent then
 		Logger.success(LOG, "Native Sparkle install of %s requested.", tag)
 		return true
