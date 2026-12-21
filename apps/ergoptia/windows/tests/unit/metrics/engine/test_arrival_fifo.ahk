@@ -24,7 +24,7 @@ _KLF_WithState(Body) {
 	Owners := [Keystats, KLHook, KLWatch, KLPasswordCache, MetricsFocusCache, MetricsFilters]
 	Fields := [["initialized", "_shutting_down", "lifecycle_generation", "buffer_events", "buffer_text",
 		"synth_owners", "synth_active", "synth_type", "synth_private", "health_privacy_hits", "scalar_fragment", "scalar_history", "scalar_epoch",
-		"_retry_snapshots", "row_activity_tick", "next_event_id", "rich_chunks", "last_time",
+		"_retry_snapshots", "row_activity_tick", "row_opened_at", "next_event_id", "rich_chunks", "last_time",
 		"session_clicks", "session_scrolls", "mouse_distance"],
 		["last_tick", "last_vk", "last_sc", "last_hint_lifecycle", "capture_queue", "capture_owner", "capture_generation", "capture_stopping", "control_char_echo", "context_transition", "context_stop", "context_observations", "context_observation_head"],
 		["is_session_active", "session_started_at", "session_generation", "last_authorized_tick", "is_idle", "idle_started_at", "idle_generation",
@@ -51,6 +51,7 @@ _KLF_WithState(Body) {
 		Keystats.buffer_text := ""
 		Keystats._retry_snapshots := []
 		Keystats.row_activity_tick := 0
+		Keystats.row_opened_at := ""
 		Keystats.synth_owners := []
 		Keystats.synth_active := 0
 		Keystats.synth_type := "none"
@@ -715,9 +716,10 @@ _KCE_Run(Mode) {
 	Hook := InputHook("V L0 I1") ; genuine identity; never started by protocol tests
 	if Mode == "char-only" {
 		KL_Hook_OnChar(Hook, "`n", _KLF_Allow, 1000)
-		AssertEqual(1, Keystats.buffer_events.Length)
-		AssertEqual("`n", Keystats.buffer_events[1][1])
-		AssertEqual("`n", Keystats.buffer_text)
+		Row := _KLF_Recorded()
+		AssertEqual(1, Row.Events.Length)
+		AssertEqual("`n", Row.Events[1][1])
+		AssertEqual("`n", Row.Text)
 		return
 	}
 	Vk := Mode == "reenter-tab" ? 0x09 : 0x0D
