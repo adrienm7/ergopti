@@ -1553,7 +1553,7 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
-#Include ../keyboard/engine/keys/copilot_chord.ahk
+#Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
 #Include unit/keyboard/engine/tap_hold/test_key_history.ahk
 #Include unit/keyboard/engine/tap_hold/test_owned_press.ahk

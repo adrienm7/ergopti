@@ -1021,7 +1021,7 @@ altgr_fake_lctrl_window_ms = 20
 # milliseconds of the press, and no finger lets a key go that fast. A Copilot
 # press shorter than this is such a keyboard: its hold cannot be read, only its
 # tap works, and the driver logs it once. AHK only:
-# keyboard/engine/keys/copilot_chord.ahk CopilotReportRelease. Linux does not
+# keyboard/engine/keys/copilot/copilot_chord.ahk CopilotReportRelease. Linux does not
 # read the Copilot key (its menu says why) and macOS has none.
 copilot_instant_release_ms = 15
 
