@@ -13,6 +13,9 @@ if native_cpath and native_cpath ~= "" then package.cpath = native_cpath end
 local available, uv = pcall(require, "luv")
 if not available then io.stderr:write("ENVIRONMENT: native lua-luv is required\n"); os.exit(2) end
 require("core.lifecycle.engine.compat.utf8").install()
+-- This process owns the trusted command resolver (no test helpers here): the
+-- private API entries writer names mkdir through it.
+require("tests.support.core.system_commands_init")
 -- API keys live in the desktop secret service: give this process the in-memory
 -- one the unit runner uses, never the developer's keyring or a missing tool.
 require("tests.support.secret_service_fake").isolate()
