@@ -89,6 +89,16 @@
 			"reason": "linux-installer"
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/detect_installation_method.sh",
+			"count": 2,
+			"reason": "linux-installer"
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/install.sh",
+			"count": 59,
+			"reason": "linux-installer"
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
 			"count": 1,
 			"reason": "linux-load-time-command"
