@@ -297,13 +297,42 @@ _SMB_ShortcutGroupCounts() {
 Test("shortcut groups: key combinations and script shortcuts count what they set (shortcut-group-counts)",
 	_SMB_ShortcutGroupCounts)
 
+; « ↳ Symboles encadrant la sélection (n) » (maintainer, 2026-12-21): the title
+; counts the symbols that wrap now, the catalogue symbols switched on plus the
+; ones the user added, so switching one off or adding one moves the count.
+_SMB_WrapFrameCountsEnabledSymbols() {
+	global _WS_BUILTIN_GROUPS, _WS_Disabled, _WS_Custom
+	SavedDisabled := _WS_Disabled, SavedCustom := _WS_Custom
+	try {
+		_WS_Disabled := Map(), _WS_Custom := []
+		Expected := 0
+		for _, Group in _WS_BUILTIN_GROUPS
+			for _, Pair in Group["pairs"]
+				Expected += WrapSymbols_IsEnabled(Pair["left"]) ? 1 : 0
+		Assert(Expected > 0, "the catalogue enables some symbols by default")
+		Title := (N) => t("menu.shortcuts.wrap_symbols_title") . " (" . FmtCount(N) . ")"
+		AssertEqual(Title(Expected), _SC_WrapSymbolRows()[1]["label"], "the default symbols are counted")
+		First := _WS_BUILTIN_GROUPS[1]["pairs"][1]["left"]
+		Assert(WrapSymbols_IsEnabled(First), "the probe symbol is on by default")
+		_WS_Disabled := Map(First, true)
+		AssertEqual(Title(Expected - 1), _SC_WrapSymbolRows()[1]["label"], "a symbol switched off leaves the count")
+		_WS_Custom := [Map("left", "§", "right", "§")]
+		AssertEqual(Title(Expected), _SC_WrapSymbolRows()[1]["label"], "a user-added symbol is counted")
+	} finally {
+		_WS_Disabled := SavedDisabled, _WS_Custom := SavedCustom
+	}
+}
+Test("shortcut wrap frame: the title counts the enabled and user-added symbols (wrap-symbol-count)",
+	_SMB_WrapFrameCountsEnabledSymbols)
+
 _SMB_WrapFrameUsesCurrentDeclaration() {
 	Root := _MR_GetManifestRoot()
 	Original := Root["shortcut_wrap_frame"]
 	try {
 		Current := _SC_WrapSymbolRows()
 		AssertEqual(1, Current.Length)
-		AssertEqual(t("menu.shortcuts.wrap_symbols_title"), Current[1]["label"])
+		AssertEqual(t("menu.shortcuts.wrap_symbols_title") . " (" . FmtCount(WrapSymbols_EnabledCount()) . ")",
+			Current[1]["label"])
 		Assert(Current[1]["items"] is Array && Current[1]["items"].Length > 0,
 			"the actual canonical wrap catalogue and controls remain reachable")
 		Root.Delete("shortcut_wrap_frame")

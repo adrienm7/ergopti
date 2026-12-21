@@ -143,6 +143,23 @@ local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
 	end, allow_empty and "symbol-or-empty" or "symbol") == true
 end
 
+--- How many symbols wrap a selection now: the catalogue symbols switched on
+--- plus every user-added custom pair (a custom pair has no off state), the
+--- rows the wrap-symbol submenu ticks. « Symboles encadrants (n) » shows it.
+--- @param sc table The shortcuts manager.
+--- @return integer
+local function wrap_symbol_count(sc)
+	local WrapPair = require("keyboard.engine.wrap_pair")
+	local choices = type(sc.get_wrap_choices) == "function" and sc.get_wrap_choices() or nil
+	-- The same states the rows tick: with no choices, the catalogue defaults.
+	local states = choices and choices.states or {}
+	local count = 0
+	for _, pair in ipairs(sc.get_wrap_pair_list()) do
+		if WrapPair.is_enabled(pair, states) then count = count + 1 end
+	end
+	return count + #(choices and choices.custom or {})
+end
+
 --- The rows of the wrap-symbol submenu.
 --- @param ctx table Menu context (paused, on_menu_changed).
 --- @param sc table The shortcuts manager.
@@ -772,7 +789,10 @@ local function _build_shortcuts(ctx)
 	-- 2026-08-06 while this driver had been drawing it all along; it is a shared
 	-- `list` row now, in the same position on all three drivers.
 	providers["wrap_symbols_menu"] = function()
-		return ManifestMenu.template_rows("shortcut_wrap_frame", {}, {}, {
+		return ManifestMenu.template_rows("shortcut_wrap_frame", {}, {
+			shortcut_count_present = function() return true end,
+			shortcut_wrap_total = function() return wrap_symbol_count(sc) end,
+		}, {
 			shortcut_wrap_symbols_linux = function() return wrap_items end,
 		})
 	end

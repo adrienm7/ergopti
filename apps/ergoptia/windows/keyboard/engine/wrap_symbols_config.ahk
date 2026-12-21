@@ -340,6 +340,23 @@ WrapSymbols_IsEnabled(OpenChar) {
 		return _WS_StateEnabled(_WS_Disabled, OpenChar)
 }
 
+; How many symbols wrap a selection now: the catalogue symbols switched on plus
+; every user-added custom pair (a custom pair has no off state). It is the
+; count « ↳ Symboles encadrant la sélection (n) » shows, so it ticks exactly
+; what the wrap-symbol submenu ticks.
+; @return Integer
+WrapSymbols_EnabledCount() {
+	global _WS_BUILTIN_GROUPS, _WS_Custom
+	Count := 0
+	for _, Group in _WS_BUILTIN_GROUPS {
+		for _, Pair in Group["pairs"] {
+			if WrapSymbols_IsEnabled(Pair["left"])
+				Count += 1
+		}
+	}
+	return Count + _WS_Custom.Length
+}
+
 ; The menu title of a catalogue group: its translated name, then sample symbols
 ; generated from its own pairs (whole pairs in catalogue order, each delimiter
 ; trimmed, a symmetric pair shown once, up to _WS_GROUP_SAMPLE_SYMBOLS).

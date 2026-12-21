@@ -422,7 +422,8 @@ helpers.describe("Linux Shortcuts wrap group", function()
 					if row.title == i18n.get("shortcuts.label_wrap_text") then at = index end
 				end
 				helpers.assert_true(at ~= nil, "the wrap toggle is drawn with its label")
-				helpers.assert_eq(submenu[at + 1].title, i18n.get("menu.shortcuts.wrap_symbols"),
+				helpers.assert_eq(submenu[at + 1].title:sub(1, #i18n.get("menu.shortcuts.wrap_symbols") + 2),
+					i18n.get("menu.shortcuts.wrap_symbols") .. " (",
 					"the wrapping symbols follow the toggle with no separator between them")
 				helpers.assert_true(not i18n.get("shortcuts.label_wrap_text"):find("AltGr", 1, true))
 			end)

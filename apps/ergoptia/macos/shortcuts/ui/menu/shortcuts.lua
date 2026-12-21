@@ -279,6 +279,25 @@ end
 --- through the live getter, so a change applies on resume.
 --- @param shortcuts table The shortcuts module (for set_wrap_pairs_getter).
 --- @return table hs.menubar submenu items list.
+--- How many symbols wrap a selection now: the catalogue symbols switched on
+--- plus every user-added custom pair (a custom pair has no off state), the
+--- rows the wrap-symbol submenu ticks. « Symboles encadrants (n) » shows it.
+--- @param state table The menu state (wrap_symbol_states, custom_wrap_symbols).
+--- @return integer
+local function wrap_symbol_count(state)
+	local sym_states = type(state.wrap_symbol_states) == "table" and state.wrap_symbol_states or {}
+	local count = 0
+	for _, group in ipairs(text_acts.WRAP_GROUPS or {}) do
+		for _, pair in ipairs(group.pairs or {}) do
+			if WrapPair.is_enabled(pair, sym_states) then count = count + 1 end
+		end
+	end
+	for _, cs in ipairs(type(state.custom_wrap_symbols) == "table" and state.custom_wrap_symbols or {}) do
+		if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then count = count + 1 end
+	end
+	return count
+end
+
 local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	local sym_states   = type(state.wrap_symbol_states)  == "table" and state.wrap_symbol_states  or {}
 	local custom_syms  = type(state.custom_wrap_symbols) == "table" and state.custom_wrap_symbols or {}
@@ -948,6 +967,8 @@ function M.build(ctx)
 			for _, row in ipairs(top_items) do rows[#rows + 1] = row end
 			local frame = ManifestMenu.template_rows("shortcut_wrap_frame", {}, {
 				shortcut_wrap_hs_ready = function() return state.shortcuts == true end,
+				shortcut_count_present = function() return true end,
+				shortcut_wrap_total = function() return wrap_symbol_count(state) end,
 			}, { shortcut_wrap_symbols_hs = function()
 				return build_wrap_symbols_submenu(ctx, state, shortcuts)
 			end })

@@ -41,6 +41,7 @@ M.I18N_PLACEHOLDER_FORMATS = {
 	["menu.shortcuts.key_combinations"] = "Key combinations",
 	["menu.shortcuts.script_shortcuts"] = "Script management shortcuts",
 	["menu.shortcuts.personal"] = "Personal shortcuts",
+	["menu.shortcuts.wrap_symbols"] = "Wrapping symbols",
 }
 
 --- The shared timing registry, built from the real file on first use. A fixture that virtualises

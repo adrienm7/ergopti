@@ -32,7 +32,7 @@ helpers.describe("Shortcuts wrap-symbol groups are populated", function()
 
 		local wrap
 		for _, entry in ipairs(row.menu) do
-			if entry.title == "menu.shortcuts.wrap_symbols" then wrap = entry end
+			if type(entry.title) == "string" and entry.title:find("Wrapping symbols (", 1, true) == 1 then wrap = entry end
 		end
 		helpers.assert_true(wrap ~= nil and type(wrap.menu) == "table", "the wrap-symbols row must render")
 
@@ -45,6 +45,51 @@ helpers.describe("Shortcuts wrap-symbol groups are populated", function()
 			end
 		end
 		helpers.assert_true(groups > 0, "the manifest's wrap-symbol groups must render, or this test measures nothing")
+	end)
+
+	-- « Symboles encadrants (n) » (maintainer, 2026-12-21): the title counts the
+	-- symbols that wrap now, the catalogue pairs switched on plus the ones added.
+	helpers.it("counts the enabled and user-added wrap symbols in its title (wrap-symbol-count)", function()
+		local shortcuts = helpers.load_with_stubs("shortcuts.ui.menu.shortcuts")
+		local ManifestMenu = require("menu.engine.manifest_menu")
+		local WrapPair = require("keyboard.engine.wrap_pair")
+		local groups = require("shortcuts.engine.actions.text").WRAP_GROUPS
+		local function title(state)
+			state.shortcuts = true
+			local item = shortcuts.build({
+				state      = state,
+				save_prefs = function() return true end,
+				updateMenu = function() end,
+				shortcuts  = {
+					list_shortcuts        = function() return {} end,
+					is_enabled            = function() return true end,
+					set_wrap_pairs_getter = function() end,
+				},
+			})
+			for _, entry in ipairs(ManifestMenu.render_rows({ item }, "top_level")[1].menu) do
+				if type(entry.title) == "string" and entry.title:find("Wrapping symbols (", 1, true) == 1 then
+					return entry.title
+				end
+			end
+			error("the wrap-symbols row did not render", 0)
+		end
+		local enabled, first = 0, nil
+		for _, group in ipairs(groups) do
+			for _, pair in ipairs(group.pairs) do
+				if WrapPair.is_enabled(pair, {}) then
+					enabled = enabled + 1
+					first = first or pair
+				end
+			end
+		end
+		helpers.assert_true(first ~= nil, "the catalogue enables a pair by default")
+		helpers.assert_eq(title({}), "Wrapping symbols (" .. enabled .. ")")
+		local states = {}
+		WrapPair.set_enabled(states, first, false)
+		helpers.assert_eq(title({ wrap_symbol_states = states }), "Wrapping symbols (" .. (enabled - 1) .. ")",
+			"a pair switched off leaves the count")
+		helpers.assert_eq(title({ wrap_symbol_states = states, custom_wrap_symbols = { { left = "§", right = "§" } } }),
+			"Wrapping symbols (" .. enabled .. ")", "a user-added symbol is counted")
 	end)
 end)
 
@@ -64,8 +109,9 @@ local function with_wrap_controls(options, callback)
 		"tap_hold.ui.menu_tap_keys", "menu.engine.manifest_reader",
 	}, function()
 		local renderer = helpers.load_with_stubs("menu.engine.manifest_menu")
-		-- Keys read as themselves, except the label-value join, the French template.
-		local translations = { ["common.label_value"] = "{1} : {2}" }
+		-- Keys read as themselves, except the label-value join, the French
+		-- template, and the wrap row, whose count policy refuses a key caption.
+		local translations = { ["common.label_value"] = "{1} : {2}", ["menu.shortcuts.wrap_symbols"] = "Wrapping symbols" }
 		package.loaded["core.i18n.engine.i18n"].get = function(key) return translations[key] or key end
 		local calls = { saves = 0, updates = 0, prompts = 0 }
 		local responses = options.responses or {}
@@ -100,7 +146,7 @@ local function with_wrap_controls(options, callback)
 		local function build()
 			local item = menu.build(ctx)
 			for _, row in ipairs(item.submenu) do
-				if row.title == "menu.shortcuts.wrap_symbols" then return row end
+				if type(row.title) == "string" and row.title:find("Wrapping symbols (", 1, true) == 1 then return row end
 			end
 			error("actual wrap-symbol provider did not render", 0)
 		end
@@ -671,6 +717,15 @@ local function shortcut_nested_row(rows, label)
 	end
 end
 
+-- « Symboles encadrants (n) »: the wrap row is its caption, then the count.
+local function shortcut_counted_row(rows, label)
+	for _, row in ipairs(rows or {}) do
+		if type(row.title) == "string" and row.title:sub(1, #label + 2) == label .. " (" then return row end
+		local found = shortcut_counted_row(row.menu, label)
+		if found then return found end
+	end
+end
+
 helpers.describe("complete declared Shortcut presentation", function()
 	for _, language in ipairs({ "en", "fr" }) do
 		helpers.it("keeps the original wrap and ChatGPT URL editor hierarchy in " .. language, function()
@@ -679,7 +734,7 @@ helpers.describe("complete declared Shortcut presentation", function()
 				local raw = assert(file:read("*a")); assert(file:close())
 				local hand = assert(require("core.fs.adapters.json_codec").decode(raw))[language]
 				local actual = assert(f.build())
-				local wrap = assert(shortcut_nested_row(actual.menu, hand.lua_wrap))
+				local wrap = assert(shortcut_counted_row(actual.menu, hand.lua_wrap))
 				helpers.assert_true(type(wrap.menu) == "table" and #wrap.menu > 0)
 				helpers.assert_nil(wrap.disabled)
 				local editor = assert(shortcut_nested_row(actual.menu, hand.mac_url))
@@ -735,14 +790,14 @@ helpers.describe("complete declared Shortcut presentation", function()
 			local original = root.shortcut_wrap_frame
 			local ok, detail = xpcall(function()
 				local initial = assert(f.build())
-				helpers.assert_not_nil(shortcut_nested_row(initial.menu, "Wrapping symbols"))
+				helpers.assert_not_nil(shortcut_counted_row(initial.menu, "Wrapping symbols"))
 				local wires = f.effects.catalogue_wires
 				root.shortcut_wrap_frame = nil
 				local withdrawn = assert(f.build())
-				helpers.assert_nil(shortcut_nested_row(withdrawn.menu, "Wrapping symbols"))
+				helpers.assert_nil(shortcut_counted_row(withdrawn.menu, "Wrapping symbols"))
 				helpers.assert_eq(f.effects.catalogue_wires, wires)
 				root.shortcut_wrap_frame = original
-				helpers.assert_not_nil(shortcut_nested_row(assert(f.build()).menu, "Wrapping symbols"))
+				helpers.assert_not_nil(shortcut_counted_row(assert(f.build()).menu, "Wrapping symbols"))
 				helpers.assert_eq(f.effects.catalogue_wires, wires + 1)
 				helpers.assert_eq(f.effects.saves + f.effects.updates + f.effects.prompts, 0)
 			end, debug.traceback)
@@ -775,7 +830,7 @@ helpers.describe("complete declared Shortcut presentation", function()
 		with_shortcut_presentation("en", function(f)
 			f.ctx.paused = "native pause claim"
 			local actual = assert(f.build())
-			local wrap = assert(shortcut_nested_row(actual.menu, "Wrapping symbols"))
+			local wrap = assert(shortcut_counted_row(actual.menu, "Wrapping symbols"))
 			helpers.assert_true(wrap.disabled ~= true and wrap.disabled ~= f.ctx.paused)
 			local editor = assert(shortcut_nested_row(actual.menu, "   ↳ Edit ChatGPT URL…"))
 			helpers.assert_true(editor.disabled ~= true)

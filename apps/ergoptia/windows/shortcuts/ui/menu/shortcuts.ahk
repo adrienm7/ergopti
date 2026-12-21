@@ -335,7 +335,11 @@ _ExtMenuItemCount(MenuObj) {
 ; shared `list` row now; the tree behind it is still this driver's native Menu,
 ; handed over through the renderer's `submenu` field.
 _SC_WrapSymbolRows() {
-	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(),
+	; « ↳ Symboles encadrant la sélection (n) »: the frame's count policy reads
+	; the symbols that wrap now, user-added ones included.
+	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(
+		"shortcut_wrap_total", () => WrapSymbols_EnabledCount(),
+		"shortcut_count_present", () => true),
 		Map("shortcut_wrap_symbols_ahk", _WS_BuildSymbolRows))
 	return Rows is Array ? Rows : []
 }

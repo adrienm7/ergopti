@@ -5083,6 +5083,22 @@
 			"type": "group",
 			"id": "shortcut_wrap_symbols_ahk",
 			"i18n": "menu.shortcuts.wrap_symbols_title",
+			"caption_count_policy": {
+				"value_getter": "shortcut_wrap_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			},
 			"platforms": [
 				"ahk"
 			],
@@ -5092,6 +5108,22 @@
 			"type": "group",
 			"id": "shortcut_wrap_symbols_hs",
 			"i18n": "menu.shortcuts.wrap_symbols",
+			"caption_count_policy": {
+				"value_getter": "shortcut_wrap_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			},
 			"disabled_when": [
 				"shortcut_wrap_hs_ready"
 			],
@@ -5104,6 +5136,22 @@
 			"type": "group",
 			"id": "shortcut_wrap_symbols_linux",
 			"i18n": "menu.shortcuts.wrap_symbols",
+			"caption_count_policy": {
+				"value_getter": "shortcut_wrap_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			},
 			"platforms": [
 				"linux"
 			],
