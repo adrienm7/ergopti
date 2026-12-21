@@ -954,6 +954,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-copilot.cjs"],
 			"repro": "npm run test:action-catalogue-copilot"
+		},
+		{
+			"id": "shortcut-sequences-corpus",
+			"ordinal": 842,
+			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
+			"repro": "npm run test:shortcut-sequences-corpus"
 		}
 	]
 }

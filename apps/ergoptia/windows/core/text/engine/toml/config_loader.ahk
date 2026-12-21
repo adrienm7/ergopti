@@ -388,6 +388,10 @@ TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := "") {
 	; personal_shortcuts.ahk owns these names and registers them after this read.
 	if SectionPath == ConfigKey.SHORTCUTS . "." . ConfigLeaf.PERSONAL
 		return PersonalShortcutSavedNameKind(Key)
+	; The sequence runtime (shortcuts/engine/sequences/runtime.ahk) owns every
+	; trigger and group name; it reports an invalid one itself, by its trigger.
+	if SectionPath == ConfigKey.SHORTCUTS_SEQUENCES || SectionPath == ConfigKey.SHORTCUTS_SEQUENCE_GROUPS
+		return ""
 	Node := Features
 	; A bare root key sits in the tree root itself, so it is a leaf there.
 	Parts := SectionPath == "" ? [] : TomlConfigSectionParts(SectionPath)
