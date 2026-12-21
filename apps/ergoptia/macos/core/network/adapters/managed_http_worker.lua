@@ -23,6 +23,10 @@
 --- 4. One request, one process: redirects are not followed (the worker hands
 ---    a 3xx back as an answer), the request asks for identity coding (the
 ---    worker refuses a decoded body it cannot present as raw bytes).
+--- 5. An offline Mac is no fault: a failure whose receipt the managed-network
+---    contract classifies as a missing network (kind "offline") is logged at
+---    INFO, so the errors file keeps real failures only (maintainer report
+---    2026-12-18). Every other failure stays a WARNING with its worker stages.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
@@ -107,14 +111,36 @@ local function discard(path)
 	end
 end
 
+--- Whether a failed transfer's receipt proves the network missing.
+--- @param classify function classify(receipt) -> managed-network report.
+--- @param receipt any
+--- @return boolean offline
+--- @return string|nil cause
+local function offline_receipt(classify, receipt)
+	if type(receipt) ~= "table" or next(receipt) == nil then return false, nil end
+	local ok, report = pcall(classify, receipt)
+	if not ok then
+		Logger.error(LOG, "The managed HTTP failure receipt could not be classified: %s.", tostring(report))
+		return false, nil
+	end
+	if type(report) == "table" and report.kind == "offline" then return true, tostring(report.cause) end
+	return false, nil
+end
+
 --- Creates one transport.
---- @param options table { timeout_sec = integer }: the request's budget and
----   idle bound, in whole seconds.
+--- @param options table { timeout_sec = integer, classify = function }: the
+---   request's budget and idle bound, in whole seconds, and the
+---   managed-network contract's classify(receipt) that picks the level a
+---   failure is logged at.
 --- @return table client { get(url, headers, callback(result)) -> boolean }
 function M.new(options)
 	local seconds = type(options) == "table" and options.timeout_sec or nil
 	if math.type(seconds) ~= "integer" or seconds <= 0 then
 		error("the managed HTTP worker transport needs a whole number of seconds", 2)
+	end
+	local classify = options.classify
+	if type(classify) ~= "function" then
+		error("the managed HTTP worker transport needs the managed-network receipt classifier", 2)
 	end
 	local client = {}
 
@@ -156,9 +182,15 @@ function M.new(options)
 					error = "the worker output could not be read: " .. tostring(read_error),
 				}
 				if result.status == 0 then
-					local trail = M.stage_trail(stderr)
-					Logger.warn(LOG, "The managed HTTP request failed: %s (worker stages: %s).", tostring(result.error),
-						trail or "none reported")
+					local trail = M.stage_trail(stderr) or "none reported"
+					local offline, cause = offline_receipt(classify, result.failure_receipt)
+					if offline then
+						Logger.info(LOG, "The managed HTTP request found no network (cause %s): %s (worker stages: %s).",
+							cause, tostring(result.error), trail)
+					else
+						Logger.warn(LOG, "The managed HTTP request failed: %s (worker stages: %s).", tostring(result.error),
+							trail)
+					end
 				end
 				local ok, callback_error = xpcall(callback, debug.traceback, result)
 				if not ok then Logger.error(LOG, "The managed HTTP callback raised: %s", tostring(callback_error)) end

@@ -43,6 +43,24 @@ local M = {}
 
 local LOG = "layout_registry"
 
+-- The canonical managed-network contract: an unanswered registry request's
+-- worker receipt names its cause, so an offline Mac is no fault in the log.
+local network_contract = require("core.network.engine.failure").canonical_loader(
+	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
+
+--- The managed-network report of one native receipt, or nil without one.
+--- @param receipt any
+--- @return table|nil report
+local function network_report(receipt)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
+	if not ok then
+		Logger.error(LOG, "A registry failure receipt could not be classified: %s.", tostring(report))
+		return nil
+	end
+	return report
+end
+
 -- Folder macOS reads the current user's keyboard layouts from.
 local USER_LAYOUTS_DIR = "~/Library/Keyboard Layouts"
 
@@ -155,6 +173,14 @@ end
 --- @return table
 local function default_deps(settings)
 	local client = HttpClient.new({ timeout_ms = settings.timeout_ms })
+	-- The index and the layout files go through the launcher's worker, as the
+	-- update check does: hs.http gives no native receipt of a failed transfer
+	-- (maintainer report 2026-12-18). It follows no redirect; the raw registry
+	-- URLs answer directly.
+	local worker = require("core.network.adapters.managed_http_worker").new({
+		timeout_sec = settings.timeout_ms // 1000,
+		classify = function(receipt) return network_contract().classify(receipt, {}) end,
+	})
 	local InputSources = require("layouts.engine.input_sources")
 	local Install = require("layouts.engine.registry.install")
 	return {
@@ -174,9 +200,19 @@ local function default_deps(settings)
 		end,
 		transport = {
 			get = function(url, headers, _timeout_ms, callback)
-				client.get(url, headers, function(result)
-					callback(result.status, result.body, result.error, result.headers)
+				local settled = false
+				local function settle(...)
+					if settled then return end
+					settled = true
+					callback(...)
+				end
+				local ok, sent = pcall(worker.get, url, headers, function(result)
+					settle(result.status, result.body, result.error, result.headers or {},
+						result.status == 0 and network_report(result.failure_receipt) or nil)
 				end)
+				if not ok or sent ~= true then
+					settle(0, nil, "the registry request was refused: " .. tostring(ok and "not dispatched" or sent), {}, nil)
+				end
 			end,
 			sha256 = function(text, callback)
 				local digest = Crypto.sha256_bytes(text)
@@ -262,6 +298,9 @@ local function default_deps(settings)
 		},
 	}
 end
+
+-- Test seam: the production collaborators, with their native transport.
+M._default_deps = default_deps
 
 -- The entries shared with Linux; this module keeps its own install and select flows.
 local _entries = RegistryEntries.install(M, {

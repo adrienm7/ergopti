@@ -1,0 +1,5 @@
+{
+	"_comment": "The deprecation register (engineering platform item 11; policy in docs/tooling/deprecation-policy.md). A public surface of a module is removed only after it has warned for at least one major version: each entry names the module, what is deprecated, the version that started warning and the major version from which it may go. tools/lib/deprecations.cjs checks the register and tools/test/test-deprecations.cjs runs it.",
+	"schema": 1,
+	"deprecations": []
+}

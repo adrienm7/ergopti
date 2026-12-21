@@ -30,6 +30,9 @@ and makes stale details harder to notice.
 - [Maintainer decisions](maintainer-decisions.md) — settled product and
   engineering choices (labels, policies, scope, update and CI layout) that
   should not be raised again; read before proposing a change of behaviour.
+- [Competitors and references](competitors.md) — the products and sites we
+  compare with (Circut and its Little Big Details page first), what we took
+  from them and the links to come back to.
 - [Rejected proposals](rejected_proposals.md) — measured ideas that should not
   be raised again without changed evidence.
 
