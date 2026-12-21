@@ -187,7 +187,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+					"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 				}
 			],
 			"macos": [
@@ -242,7 +242,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+					"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 				}
 			],
 			"macos": [
@@ -289,7 +289,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+					"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 				}
 			],
 			"macos": [
@@ -336,7 +336,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-					"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+					"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 				}
 			],
 			"macos": [
