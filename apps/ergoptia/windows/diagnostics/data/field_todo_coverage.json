@@ -757,7 +757,7 @@
 		},
 		{
 			"id": "exe_details",
-			"title": "Exe details of a CI-built Ergoptia.exe",
+			"title": "File details of a CI-built executable",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},
@@ -858,7 +858,7 @@
 		},
 		{
 			"id": "toast_names_ergoptia",
-			"title": "Notifications say Ergoptia",
+			"title": "Notifications name the application",
 			"checks": [],
 			"not_testable": "The notification header and icon are drawn by Windows and read by a person; the AppUserModelID registration is unit-tested."
 		},
