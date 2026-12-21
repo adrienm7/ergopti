@@ -78,6 +78,60 @@ _MLG_LanguageRowCarriesItsFlag() {
 Test("menu layout: each hotstring language row carries its locale's flag (menu-languages-flag)",
 	_MLG_LanguageRowCarriesItsFlag)
 
+; A language's category is checked by the family rule of the neutral ones: its
+; gate open with every section off reads « (0) » unchecked, never checked by its
+; gate alone, as the English pack did after a restore (hotstrings-restore-ticks).
+_MLG_LanguageCategoryFollowsTheFamilyRule() {
+	global SubMenus, _FmtCountCache, _I18nFlagExistsCache, _V1CatToV2CatMap, Features, CategoryEnabled
+	SavedMenus := IsSet(SubMenus) ? SubMenus : unset
+	SavedCounts := IsSet(_FmtCountCache) ? _FmtCountCache : unset
+	SavedFlags := IsSet(_I18nFlagExistsCache) ? _I18nFlagExistsCache : unset
+	SavedMap := IsSet(_V1CatToV2CatMap) ? _V1CatToV2CatMap : unset
+	SavedRoot := Features.Has("hotstrings") ? Features["hotstrings"] : unset
+	SavedGates := CategoryEnabled.Clone()
+	Category := HotstringsLanguageCategories()[1]["categories"][1]
+	try {
+		SubMenus := Map(Category["v1"], Menu()), _FmtCountCache := Map(), _I18nFlagExistsCache := Map()
+		_V1CatToV2CatMap := Map(Category["v1"], Category["v2"])
+		Features["hotstrings"] := Map(Category["v2"], Map("first", Map("enabled", false)))
+		CategoryEnabled["Hotstrings"] := true, CategoryEnabled[Category["v1"]] := true
+		Wanted := GetCategoryTitle(Category["v1"]) . " (" . FmtCount(0) . ")"
+		Found := _MLG_FindRow(_HS_LanguageRows(), Wanted)
+		AssertTrue(Found is Map, "the language draws its category row " . Wanted)
+		AssertEqual(false, Found["checked"], "an open category with no active hotstring is unchecked")
+	} finally {
+		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
+		_FmtCountCache := IsSet(SavedCounts) ? SavedCounts : unset
+		_I18nFlagExistsCache := IsSet(SavedFlags) ? SavedFlags : unset
+		_V1CatToV2CatMap := IsSet(SavedMap) ? SavedMap : unset
+		if IsSet(SavedRoot)
+			Features["hotstrings"] := SavedRoot
+		else
+			Features.Delete("hotstrings")
+		CategoryEnabled := SavedGates
+	}
+}
+Test("menu layout: a language category is checked by the family rule (hotstrings-restore-ticks)",
+	_MLG_LanguageCategoryFollowsTheFamilyRule)
+
+; The first row labelled ``Label`` in a provider's nested row data, or 0.
+_MLG_FindRow(Rows, Label) {
+	for Row in Rows {
+		if !(Row is Map)
+			continue
+		if Row.Get("label", "") == Label
+			return Row
+		for _, Value in Row {
+			if Value is Array {
+				Found := _MLG_FindRow(Value, Label)
+				if Found is Map
+					return Found
+			}
+		}
+	}
+	return 0
+}
+
 ; The rows one manifest menu draws on Windows, ids, separators and section
 ; headers (which carry no id), joined in order; a feature row has no id and is
 ; named by its config path, as menu item references name it. A row split per

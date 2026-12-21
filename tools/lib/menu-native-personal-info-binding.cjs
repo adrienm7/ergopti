@@ -304,7 +304,10 @@ const LINUX_BODY = `
 				-- description key and has no translation of its own, so it would have
 				-- rendered as the raw string.
 				label   = string.format("%s (%d)", i18n_safe("category.dynamic_hotstrings"), count),
-				checked = on,
+				-- Never « checked (0) », as every other category: its switch on with
+				-- every family off drew « Hotstrings dynamiques (0) » ticked. The rule
+				-- of menu.engine.labels family_checked (dynamic-family-check).
+				checked = on == true and count > 0,
 				submenu = rendered,
 			}
 			return rows`;

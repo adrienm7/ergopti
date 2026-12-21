@@ -749,6 +749,7 @@ module.exports = {
 	expandSelectors,
 	loadFeatures,
 	loadSources,
+	parseManifest,
 	readLuaTable,
 	renderTable,
 	stripComments

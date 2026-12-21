@@ -278,6 +278,29 @@ helpers.describe("dynamic bulk menu: pause ownership", function()
 	end)
 end)
 
+helpers.describe("dynamic category tick (dynamic-family-check)", function()
+	-- After « Restaurer les valeurs conseillées » the dynamic switch is on and
+	-- every family off (their manifest rows recommend off): the row read
+	-- « Hotstrings dynamiques (0) » ticked here, unticked on Windows and macOS.
+	helpers.it("dynamic-family-check: an open switch with no active family is not ticked", function()
+		local dyn = fake_dyn(true, false)
+		dyn.active_count = function() return 0 end
+		local category = assert(row_for(hotstrings_menu(fake_config(true, true), dyn), "category.dynamic_hotstrings"))
+		helpers.assert_true(category.title:match("%(0%)$") ~= nil, category.title)
+		helpers.assert_eq(category.checked, false, "never « checked (0) »")
+	end)
+
+	helpers.it("dynamic-family-check: one active family ticks the row, a closed switch does not", function()
+		local partial = fake_dyn(true, false)
+		partial.active_count = function() return 3 end
+		local on = assert(row_for(hotstrings_menu(fake_config(true, true), partial), "category.dynamic_hotstrings"))
+		helpers.assert_eq(on.checked, true, "a family is active, as a partly ticked category")
+		local off = assert(row_for(hotstrings_menu(fake_config(true, true), fake_dyn(false, true)),
+			"category.dynamic_hotstrings"))
+		helpers.assert_eq(off.checked, false, "the switch is off")
+	end)
+end)
+
 
 --- Records the existing keyboard-released dialog owner and restores all wrappers.
 local function with_bulk_error_receipts(body)

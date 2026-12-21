@@ -751,13 +751,6 @@ _HS_CategoryRowsDynamic() {
 	; sub-tree has no separate gate, so it follows the master directly).
 	DynTotal := _HS_GatedCount(IsGated, DynEnabled)
 	DynTitle := GetCategoryTitle("DynamicHotstrings") . " (" . FmtCount(DynTotal) . ")"
-	DynAllEnabled := true
-	DynCount := 0
-	for _, DCfg2 in MasterGateDesiredFeatures(Features)["hotstrings"]["dynamic"] {
-		DynCount++
-		if (IsObject(DCfg2) and DCfg2.Has("enabled") and !DCfg2["enabled"])
-			DynAllEnabled := false
-	}
 	; This function became a `list` provider when the five category blocks moved
 	; onto the manifest, and half of it did not follow. It returned an EMPTY array
 	; — so the dynamic-hotstrings row was missing from the menu entirely — and it
@@ -766,9 +759,15 @@ _HS_CategoryRowsDynamic() {
 	; MenuRenderer_Build into the deferred tray build's catch, which meant the
 	; WHOLE tray vanished, leaving only the submenus that add themselves. Latent
 	; until a configuration satisfied the condition guarding it.
+	;
+	; Checked by the rule of every other category (HS_FamilyChecked): while one
+	; of its hotstrings is active, never « checked (0) ». It was checked only
+	; while every family was on, so « Hotstrings dynamiques (3) » with the dates
+	; alone read unchecked beside a partly ticked « Autocorrection » that read
+	; checked; macOS and Linux draw the shared rule (dynamic-family-check).
 	Rows.Push(Map(
 		"label",   DynTitle,
-		"checked", (DynAllEnabled and DynCount > 0) ? true : false,
+		"checked", HS_FamilyChecked(IsGated, DynTotal),
 		"submenu", DynMenu))
 	return Rows
 }

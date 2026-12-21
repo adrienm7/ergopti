@@ -1548,7 +1548,7 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 					['for _, Pack in HotstringsLanguageCategories() {'],
 					[bound + ' := _HS_LanguageSwitchRow(Pack)', 1],
 					[
-						'Categories.Push(Map("label", GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")", "checked", IsCategoryGated(V1Cat) ? true : false, "submenu", SubMenus[V1Cat]))',
+						'Categories.Push(Map("label", GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")", "checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total), "submenu", SubMenus[V1Cat]))',
 						2
 					],
 					[
