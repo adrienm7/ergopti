@@ -4259,7 +4259,7 @@ local function main()
 	end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
-	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.
+	-- them (apps/ergoptia/docs/design/dictionary-autocorrect.md). A refusal leaves it off.
 	event_loop.defer(function()
 		local started, failure = pcall(function()
 			local Layer = require("dictionary.engine.dictionary_layer")

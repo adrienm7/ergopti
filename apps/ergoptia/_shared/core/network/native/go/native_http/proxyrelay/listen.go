@@ -17,7 +17,7 @@ type ListenLine struct {
 
 // Listen serves the relay beside a client its owner starts, for the macOS
 // managed daemon whose owner must start the daemon image itself
-// (docs/design/proxy-auth-relay.md, "macOS managed daemon"). It prints one
+// (apps/ergoptia/docs/design/proxy-auth-relay.md, "macOS managed daemon"). It prints one
 // ListenLine on stdout, the owner's private pipe, then serves until stdin
 // reaches EOF: the owner holds the other end, so the relay ends with it, even
 // when the owner is killed outright. The token goes to stdout only; it is

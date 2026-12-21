@@ -2850,7 +2850,7 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
-# The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
+# The offline dictionary layer (apps/ergoptia/docs/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
@@ -4002,7 +4002,7 @@ caption_format = "numbered"
 platforms = ["ahk"]
 unavailable = "hide"
 
-# A listed game's chat detection on screen (phase 2, docs/design/game-chat-mode.md)
+# A listed game's chat detection on screen (phase 2, apps/ergoptia/docs/design/game-chat-mode.md)
 # on Windows, after its chat keys: why its looks stopped, then the capture of
 # its open chat box (greyed until its window was seen in front) or, once it has
 # a reference, the row that removes it. macOS and Linux draw the same rows from

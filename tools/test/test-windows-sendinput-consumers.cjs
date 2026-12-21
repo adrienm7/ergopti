@@ -5,7 +5,7 @@
  * MODULE: Windows SendInput Consumers Gate
  * DESCRIPTION:
  * Every SendInput makes AutoHotkey reinstall its keyboard hook in front of the
- * native owner's. docs/design/windows-input-hooks.md decides, site by site, why
+ * native owner's. apps/ergoptia/docs/design/windows-input-hooks.md decides, site by site, why
  * the driver can live with that. This gate pins the sites to that decision, and
  * pins the two facts which make hook order harmless: the native owner never
  * cycles (its routes are parked) and it reasserts itself after a burst.
@@ -24,7 +24,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
-const DESIGN = path.join(ROOT, 'docs', 'design', 'windows-input-hooks.md');
+const DESIGN = path.join(ROOT, 'apps', 'ergoptia', 'docs', 'design', 'windows-input-hooks.md');
 const EXCLUDED = new Set(['tests', 'build']);
 const SITE = /(^|[^_A-Za-z"\\])SendInput\(/;
 

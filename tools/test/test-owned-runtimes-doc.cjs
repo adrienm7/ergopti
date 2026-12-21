@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtimes Document Drift Tests
  * DESCRIPTION:
- * Keeps the tables of docs/design/owned-runtimes.md equal to what
+ * Keeps the tables of apps/ergoptia/docs/design/owned-runtimes.md equal to what
  * tools/codegen/codegen-owned-runtimes.cjs renders from
  * _shared/core/network/data/owned_runtimes.json, so the document never shows a decision the
  * registry does not hold.
@@ -50,7 +50,7 @@ check('the committed document matches the registry', () => {
 	assert.equal(
 		current === next,
 		true,
-		'docs/design/owned-runtimes.md is stale: run node tools/codegen/codegen-owned-runtimes.cjs'
+		'apps/ergoptia/docs/design/owned-runtimes.md is stale: run node tools/codegen/codegen-owned-runtimes.cjs'
 	);
 });
 

@@ -1,4 +1,4 @@
-<!-- docs/design/live-tray-registrations.md -->
+<!-- apps/ergoptia/docs/design/live-tray-registrations.md -->
 
 # Live tray commands that change registrations
 

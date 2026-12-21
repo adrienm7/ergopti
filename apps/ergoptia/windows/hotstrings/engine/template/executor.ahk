@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Template Operation Executor (Windows)
 ; DESCRIPTION:
 ; Executes the ordered operation list the shared renderer returns for a
-; hotstring output template (docs/design/hotstring-templates.md, "The operation
+; hotstring output template (packages/features/hotstrings/docs/hotstring-templates.md, "The operation
 ; executor contract"): erases the trigger, then performs text, key, cursor,
 ; paste, notify, beep, open, workflow and wait in order.
 ;

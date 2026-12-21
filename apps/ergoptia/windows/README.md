@@ -36,7 +36,7 @@ the clone root, or `npm run dev:windows`) asks a running ErgoptiPlus to close,
 then runs this `Ergoptia.ahk` with AutoHotkey v2 x64 and the same `vendor\`
 helpers, AI runtimes and `%LOCALAPPDATA%\Ergoptia\paths.toml` as the exe. A saved
 driver `.ahk` reloads it (`core/lifecycle/engine/dev_source.ahk`), as does the tray's Reload; the
-updater stays off. See `docs/design/developer-mode.md`.
+updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 
 ## Layout
 

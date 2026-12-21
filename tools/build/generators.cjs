@@ -600,7 +600,7 @@ const GENERATORS = [
 	{
 		// Splices the tables between the document's GENERATED markers; the prose stays.
 		script: 'codegen/codegen-owned-runtimes.cjs',
-		outputs: ['{docs}/design/owned-runtimes.md']
+		outputs: ['{ergoptia.docs}/design/owned-runtimes.md']
 	},
 	{
 		script: 'codegen/codegen-keystats-roi-case.cjs',
@@ -645,7 +645,7 @@ const GENERATORS = [
 		// manifest change shipped them stale: the parity table broke the Linux
 		// parity check on dev (2026-11-23).
 		script: 'codegen/codegen-feature-requirements.cjs',
-		outputs: ['{docs}/design/feature-requirements.md']
+		outputs: ['{ergoptia.docs}/design/feature-requirements.md']
 	},
 	{
 		script: 'codegen/codegen-platform-parity.cjs',

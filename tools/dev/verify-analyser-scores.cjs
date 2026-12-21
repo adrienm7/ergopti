@@ -64,7 +64,7 @@
  * 10. Every tool that prints sub-scores is compared metric by metric too.
  * 11. Exit status: 0 when every comparison ran, 1 when a download, a run or a
  *    parse failed. The gaps are reported, not judged: the fidelity of each
- *    analyser is recorded in docs/design/analyser-scores.md.
+ *    analyser is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
  *
  * Usage:
  *   node tools/dev/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]

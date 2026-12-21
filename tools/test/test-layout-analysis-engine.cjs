@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * _shared/ui/layout_analysis/analysis_engine.js measures a layout on n-gram
  * counts for the site's /studio page and the app's Ergopti Studio. This gate
- * holds it to the definitions of docs/design/layout-analysis.md.
+ * holds it to the definitions of packages/analysis/analyzer/docs/layout-analysis.md.
  *
  * WHAT IS CHECKED:
  * 1. Metrics: every reference vector of

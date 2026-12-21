@@ -2,7 +2,7 @@
 
 # Building and testing the proxy sign-in relay on Windows
 
-The design is [proxy-auth-relay.md](../design/proxy-auth-relay.md). This page says
+The design is [proxy-auth-relay.md](../../apps/ergoptia/docs/design/proxy-auth-relay.md). This page says
 how to build the Windows binary and how to prove it without a company network.
 
 ## Go toolchain

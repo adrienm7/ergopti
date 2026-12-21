@@ -1311,7 +1311,7 @@ function checkRequiredCharacters(model) {
 /**
  * Rejects a similar mark gap the optimizer could not compare with: the %
  * of the best existing layout's mark under which an existing layout does
- * the job of the optimized one (docs/design/layout-optimizer.md, « Existing
+ * the job of the optimized one (packages/analysis/optimizer/docs/layout-optimizer.md, « Existing
  * layouts »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a gap that is not a finite number ≥ 0.
@@ -1325,7 +1325,7 @@ function checkSimilarMarkGap(model) {
 /**
  * Rejects a change penalty the optimizer could not offer: each preset a
  * finite weight ≥ 0 within the slider's largest weight, the free preset 0,
- * the default one of the presets, the default limit an integer ≥ 0 (docs/design/layout-optimizer.md).
+ * the default one of the presets, the default limit an integer ≥ 0 (packages/analysis/optimizer/docs/layout-optimizer.md).
  * @param {object} penalty - score_weights.json change_penalty.
  * @throws {Error} On a broken penalty.
  */
@@ -1354,7 +1354,7 @@ function checkChangePenalty(penalty) {
  * Rejects thumb keys the engine could not measure: each a physical key, each
  * rest key one of them, and on every keyboard that has one (a board, or a
  * JIS keyboard's extra fingers) pressed by a thumb. A thumb-letter layout
- * types its thumbs there (docs/design/layout-analysis.md, « Thumb keys »).
+ * types its thumbs there (packages/analysis/analyzer/docs/layout-analysis.md, « Thumb keys »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a broken thumb key.
  */
@@ -1387,7 +1387,7 @@ function checkThumbKeys(model) {
 
 /**
  * Rejects board-only keys (board_only_keys: the keys of a board that have no
- * KeyboardEvent code, docs/design/layout-analysis.md « ErgoDox keys ») that
+ * KeyboardEvent code, packages/analysis/analyzer/docs/layout-analysis.md « ErgoDox keys ») that
  * could be mistaken for a physical key or measured nowhere: none is a code of
  * the drivers' registry (physical_keys.json) or of a row-staggered keyboard,
  * each is on a board, and each one a thumb presses is a thumb key or an idle

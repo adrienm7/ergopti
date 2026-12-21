@@ -230,7 +230,7 @@ Calls to a function the graph lacks are not load errors (`#Warn VarUnset` is
 off), so a variant needs a static check of its references
 (`test-ahk-ai-runtime-boundary.cjs`). Measure a cut with
 `tools/dev/bench-ahk-parse.cjs`; the plan is
-`docs/design/windows-ai-parse-split.md`. Since 2026-12-13 a source run with
+`apps/ergoptia/docs/design/windows-ai-parse-split.md`. Since 2026-12-13 a source run with
 the AI and the agent off loads `ai/graph_off.ahk` through the ignored
 `_generated/ai_off/` forwarder that `ai/off_variant.ahk` writes once its menu
 snapshot exists; a symbol the rest of the driver reads from the runtime needs

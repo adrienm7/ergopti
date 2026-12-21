@@ -1,4 +1,4 @@
-<!-- docs/design/screen-vision.md -->
+<!-- apps/ergoptia/docs/design/screen-vision.md -->
 
 # Screen vision service (capture, image matching, text recognition)
 

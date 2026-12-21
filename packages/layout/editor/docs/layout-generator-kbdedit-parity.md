@@ -1,4 +1,4 @@
-<!-- docs/design/layout-generator-kbdedit-parity.md -->
+<!-- packages/layout/editor/docs/layout-generator-kbdedit-parity.md -->
 
 # Layout editor: KbdEdit parity target
 

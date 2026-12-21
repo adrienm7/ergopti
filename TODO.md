@@ -263,8 +263,8 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 
 ## Ergopti Studio
 
-Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](docs/design/layout-analysis.md),
-[analyser-scores.md](docs/design/analyser-scores.md), [layout-optimizer.md](docs/design/layout-optimizer.md); the
+Design: [layout-editor.md](packages/layout/editor/docs/layout-editor.md), [layout-analysis.md](packages/analysis/analyzer/docs/layout-analysis.md),
+[analyser-scores.md](packages/analysis/analyzer/docs/analyser-scores.md), [layout-optimizer.md](packages/analysis/optimizer/docs/layout-optimizer.md); the
 analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
@@ -308,7 +308,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: 2026-12-13: measured by
       `tools/dev/bench-ahk-parse.cjs` (`/validate` without one include group, interleaved), the AI runtime (83 files,
       1.8 MB, now behind `ai/graph.ahk`) costs 300 ms quiet, a fifth of the parse; `modules/`, `ui/`, `hotstrings/` and
-      `vendor/` 220-280 ms each. Design in `docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
+      `vendor/` 220-280 ms each. Design in `apps/ergoptia/docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
       keyboard path (synchronous Tab criterion and bridge calls); the chosen cut is an include variant without the AI
       runtime when the AI is off (`#Include *i` of a generated folder; environment variables do not expand in
       `#Include`). The catalogue now loads before the graph (`ai/catalogue.ahk`); the graph alone is 1.15 MB of code

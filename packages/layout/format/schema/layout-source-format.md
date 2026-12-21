@@ -243,7 +243,7 @@ to declarations. A layout with levels beyond Shift and AltGr (the Neo family's
 Mod3 and Mod4) is written with these records alone: each modifier a held
 custom modifier on its keys (Caps Lock and the ISO key left of Enter, the key
 right of left Shift and AltGr), each level a layer it requires
-(`docs/design/layout-analysis.md`, « Layout file formats »). The macOS `.keylayout`
+(`packages/analysis/analyzer/docs/layout-analysis.md`, « Layout file formats »). The macOS `.keylayout`
 leaves them out, XKB takes one on its fifth level and the drivers' emulation
 holds them on all four keys, Caps Lock and AltGr included (macOS: all but Caps
 Lock), each target listing the rest by path. The built-in modifiers are `shift`, `control`, `alt`, `meta`,
@@ -413,12 +413,12 @@ transition passes, as the host read it before), not the exports' strict one.
 AltGr. Each target maps it to its closest native level; decided by the coordinator on 2026-11-11, to review by the
 maintainer:
 
-| Target                | Kana becomes                                                                                                           | Cannot                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| macOS `.keylayout`    | The Option level (`anyOption`), where Ergopti's macOS layout puts it; KbdEdit's own export uses Command.               | Keep Option shortcuts free: both Option keys select the level, as for any macOS layout with Option text.   |
-| Linux XKB             | The AltGr level (`ISO_Level3_Shift`); the fifth level when Alt takes AltGr and Kana's key can hold it.                 | Have a separate Kana level beside AltGr on Right Alt.                                                      |
-| Windows KLC           | The Kana bit (shift states 8 and 9) when `windows.kana_key` has a plain scan code, else the AltGr columns.             | Move Kana to Right Alt (an E0 key): the keyboard DLL generator (`docs/design/layout-windows-dll.md`) does. |
-| Emulation and preview | A native layer: no driver reports Kana, so the engines know the id and never select it; the preview types it with Alt. | Emulate a Kana level the target left out.                                                                  |
+| Target                | Kana becomes                                                                                                           | Cannot                                                                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| macOS `.keylayout`    | The Option level (`anyOption`), where Ergopti's macOS layout puts it; KbdEdit's own export uses Command.               | Keep Option shortcuts free: both Option keys select the level, as for any macOS layout with Option text.                      |
+| Linux XKB             | The AltGr level (`ISO_Level3_Shift`); the fifth level when Alt takes AltGr and Kana's key can hold it.                 | Have a separate Kana level beside AltGr on Right Alt.                                                                         |
+| Windows KLC           | The Kana bit (shift states 8 and 9) when `windows.kana_key` has a plain scan code, else the AltGr columns.             | Move Kana to Right Alt (an E0 key): the keyboard DLL generator (`packages/layout/generator/docs/layout-windows-dll.md`) does. |
+| Emulation and preview | A native layer: no driver reports Kana, so the engines know the id and never select it; the preview types it with Alt. | Emulate a Kana level the target left out.                                                                                     |
 
 No collision with Ergopti's own Option on macOS: Ergopti's macOS layout (`packages/layout/layouts/catalog/common/ergopti/ergopti.keylayout`)
 already types this level with Option (keyMaps `anyOption caps?` and `anyOption anyShift caps?`), and ErgoptiPlus's

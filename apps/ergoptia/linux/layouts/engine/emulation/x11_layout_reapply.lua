@@ -7,7 +7,7 @@
 --- the installer's apply-x11) in the X server when the desktop puts its own
 --- layouts back. GNOME Shell and Plasma under X11 do so when a keyboard appears,
 --- and GNOME on an input-sources setting change (W4 of
---- docs/design/layout-option-emulation.md, tests/hardware/run_x11_reapply_live.sh).
+--- packages/layout/editor/docs/layout-option-emulation.md, tests/hardware/run_x11_reapply_live.sh).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Off the input path: layouts/adapters/x11_keymap_watch_worker.lua reports keymap

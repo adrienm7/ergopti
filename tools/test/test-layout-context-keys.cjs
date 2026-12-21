@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Repeat and Magic Keys Gate
  * DESCRIPTION:
- * A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md)
+ * A layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md)
  * in the Studio's analysis engine (_shared/ui/layout_analysis/analysis_engine.js).
  *
  * WHAT IS CHECKED:

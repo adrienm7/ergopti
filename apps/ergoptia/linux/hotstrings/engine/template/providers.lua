@@ -6,7 +6,7 @@
 --- Resolves the provider variables of a hotstring output template (clipboard,
 --- selection, url, title, app, user, host, locale, lang, battery,
 --- clipboard_history, pi, file) before the shared renderer runs, under one
---- deadline, as the contract of docs/design/hotstring-templates.md asks.
+--- deadline, as the contract of packages/features/hotstrings/docs/hotstring-templates.md asks.
 --- Every value is UTF-8 text; a source the system cannot give is a reason, never
 --- a guess.
 ---

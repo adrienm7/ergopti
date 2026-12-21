@@ -96,7 +96,7 @@ var LayoutSource = (function () {
 		'windows',
 		'magic'
 	];
-	// A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
+	// A layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md):
 	// how far back a repeat key reaches, the longest context of a magic rule and
 	// the longest text a rule or a fallback types.
 	// The values of @ergopti/analyzer catalog/common/analysis_model.json « context_keys »,

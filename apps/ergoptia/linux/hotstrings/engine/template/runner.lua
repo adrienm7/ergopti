@@ -11,7 +11,7 @@
 --- template/counters.lua).
 ---
 --- FEATURES & RATIONALE:
---- 1. Order of events (docs/design/hotstring-templates.md): no destination
+--- 1. Order of events (packages/features/hotstrings/docs/hotstring-templates.md): no destination
 ---    (a secure or password field, or an unknown one) refuses before any
 ---    provider is called; a refusal of the prefetch or of the render leaves the
 ---    trigger as typed, logs ONE warning with the reason and the variable name

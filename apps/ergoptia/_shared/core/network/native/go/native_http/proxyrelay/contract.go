@@ -1,5 +1,5 @@
 // Package proxyrelay is Ergopti's loopback relay for corporate proxies that
-// demand an NTLM or Negotiate sign-in (docs/design/proxy-auth-relay.md). It
+// demand an NTLM or Negotiate sign-in (apps/ergoptia/docs/design/proxy-auth-relay.md). It
 // answers the upstream 407 with the logged-in user's OS credentials and tunnels
 // CONNECT without TLS interception. It never stores or asks for a password.
 package proxyrelay

@@ -1,9 +1,9 @@
-<!-- docs/design/layout-editor.md -->
+<!-- packages/layout/editor/docs/layout-editor.md -->
 
 # Unified layout editor
 
 The layout editor of the « Layout generator from an Ergopti TOML source » project (`TODO.md`). One page edits every
-layer of the [Ergopti layout source](../../packages/layout/format/schema/layout-source-format.md) and runs unchanged on the website and inside
+layer of the [Ergopti layout source](../../format/schema/layout-source-format.md) and runs unchanged on the website and inside
 ErgoptiPlus. It follows the maintainer decision « One layout editor for every layer »
 (`docs/memory/maintainer-decisions.md`): it is built on the existing models, never as a parallel editor.
 
@@ -154,7 +154,7 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 
 **Installing from Windows.** No Node, no NSIS, no clang on the user's PC. The page writes the four DLL images itself
 (`_generated/kbd_dll_writer.js`, the repository tool's compiler-free writer, proven equal to the clang images in
-[layout-windows-dll.md](layout-windows-dll.md#what-is-proven-and-how)). On a host whose `initData` platform is
+[layout-windows-dll.md](../../generator/docs/layout-windows-dll.md#what-is-proven-and-how)). On a host whose `initData` platform is
 `windows`, `composer_save` adds `dll_name` and `dlls: {x86, wow64, x64, arm64}`, each the image in base64
 (`LayoutSourceIO.installPayload`). The host checks each image before anything is elevated: decoded size at most
 1 MiB, an `MZ` header, and `dll_name` matching `^[a-z][a-z0-9]{0,7}$` (the model's DLL name rule) and equal to the source's `exports.windows.dll_name`.
@@ -202,7 +202,7 @@ MOVEFILE_DELAY_UNTIL_REBOOT)` removes it at the next start.
    - `result.json` as above.
 
 `tools/kbd-dll.cjs build … --writer pe` remains the developer's route to the same images plus a signed-or-not
-NSIS installer for distribution ([layout-windows-dll.md](layout-windows-dll.md#signing-maintainer)).
+NSIS installer for distribution ([layout-windows-dll.md](../../generator/docs/layout-windows-dll.md#signing-maintainer)).
 
 **Tests to add (AHK).**
 
@@ -218,7 +218,7 @@ NSIS installer for distribution ([layout-windows-dll.md](layout-windows-dll.md#s
   `DllCall`s and registry writes injected), each step in the NSIS script's order.
 - The staged images: the base64 of `installPayload(doc, "windows")` decodes to the bytes
   `test-layout-editor-model.cjs` proves equal to the tool's.
-- A manual check on a PC: install, type, uninstall, as in [layout-windows-dll.md](layout-windows-dll.md).
+- A manual check on a PC: install, type, uninstall, as in [layout-windows-dll.md](../../generator/docs/layout-windows-dll.md).
 
 ## Ergopti Studio: « My typing »
 
@@ -236,7 +236,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
   AI completions and other synthetic sources subtracted; the contract's `final_field` (`final`) holds the same
   families and a total with every source counted, the text the user wanted
   (`_shared/metrics/engine/view/studio_ngrams.lua`, `KLR_BuildStudioNgramsJson`). The Comparer's text modes choose
-  which one each layout types ([layout-analysis.md](layout-analysis.md), « Text modes »). The abbreviation a
+  which one each layout types ([layout-analysis.md](../../../analysis/analyzer/docs/layout-analysis.md), « Text modes »). The abbreviation a
   hotstring erased stays counted in the final text: the store keeps per-source counts, not the erasures.
 - Fail fast: an absent store answers `keystats_absent`, a refused or partial read `keystats_unreadable`; the page
   shows the translated reason and keeps no partial data.
@@ -287,20 +287,20 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   `packages/analysis/analyzer/_generated/corpus_<id>.js` (an id of `[a-z0-9_]`, so it names no other file; bounded by
   `studio.max_corpus_bytes`), runs it in the page as a classic script and answers `studioCorpus`, or refuses with
   `studio_corpus_unavailable`. The comparer uses it in place of a corpus script tag once worker R's corpus loader
-  asks the host (docs/design/layout-analysis.md).
+  asks the host (packages/analysis/analyzer/docs/layout-analysis.md).
 - The user's hotstrings: `LAYOUT_ANALYSIS_HOST.loadHotstrings()` posts `studio_hotstrings {request, sections}` with
   the generated catalogue's section ids, defined only when initData offers `studio_hotstrings`; the host answers
   `studioHotstrings {request, ok, hotstrings}` (the enabled ids among those sent, the personal hotstrings, end
   characters and cascade bound) or `{ok: false, code}` (`hotstrings_request_invalid`, `hotstrings_unreadable`).
   Windows `LayoutEditorWindow_StudioHotstrings`, macOS and Linux `hotstrings/engine/catalogue/studio_ports.lua`
-  over `packages/features/hotstrings/src/common/studio_hotstrings.lua` (docs/design/layout-analysis.md).
+  over `packages/features/hotstrings/src/common/studio_hotstrings.lua` (packages/analysis/analyzer/docs/layout-analysis.md).
 - A built-in corpus's text: `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` posts `studio_corpus_text {request, path,
 sha256, bytes, refresh}`, defined only when initData offers `studio_corpus_text`; the host reads the text from its
   cache folder or downloads it from the repository's static folder, and answers `studioCorpusText {request, ok,
 data}` (base64) or `{ok: false, code: corpus_text_unavailable, detail}`. The page checks the size and SHA-256 the
   codegen pinned and asks once more with `refresh` before it refuses. Windows `LayoutEditorWindow_StudioCorpusText`,
   macOS and Linux `_shared/layouts/engine/composer/studio_corpus_text.lua` through the layout registry
-  (docs/design/layout-analysis.md, « Built-in texts in the app »).
+  (packages/analysis/analyzer/docs/layout-analysis.md, « Built-in texts in the app »).
 - Fingering profile: the comparer's « Doigté » profile is `store.loadProfile()` / `store.saveProfile(profile)`
   (`studio_profile_load`, `studio_profile_save` with `text` or `reset`). Each user has one profile, kept in
   `layout_sources/studio_profile.json` as the JSON text the page sent, separately from the layouts; `null` (reset)

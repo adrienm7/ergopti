@@ -1,4 +1,4 @@
-<!-- docs/design/ai-prediction-latency.md -->
+<!-- packages/services/ai/docs/ai-prediction-latency.md -->
 
 # AI prediction latency and multi-token prediction (MTPLX)
 
@@ -7,7 +7,7 @@ shipped by [MTPLX](https://pypi.org/project/mtplx/), make ErgoptiPlus's
 while-typing prediction meaningfully faster? Where does the time go today,
 and what should change whatever the backend?
 
-The measuring tool is [tools/bench/ai-keystroke](../../tools/bench/ai-keystroke/README.md).
+The measuring tool is [tools/bench/ai-keystroke](../../../../tools/bench/ai-keystroke/README.md).
 Its suite runs on the maintainer's Mac and produces the numbers this
 verdict depends on. **No Apple Silicon measurement exists yet.** Every
 statement below says whether it comes from the code (with a file), from a

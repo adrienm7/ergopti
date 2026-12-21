@@ -1,4 +1,4 @@
-<!-- docs/design/layout-composer.md -->
+<!-- packages/layout/editor/docs/layout-composer.md -->
 
 # Per-layer layout composer
 
@@ -109,7 +109,7 @@ nothing, as in the shared vectors.
 `composition.json` may carry `rows: { "order": "native" | "digits" | "symbols", "edges": bool }`
 (the values of `layout.direct_access_digits` and `layout.number_row_reorder_edges`).
 `compose` applies them after the four layers and the overrides, by the rule Windows
-applies with hotkeys (`docs/design/layout-option-emulation.md`, section 1): the base
+applies with hotkeys (`packages/layout/editor/docs/layout-option-emulation.md`, section 1): the base
 and Shift cells of the ten digit keys (and of `Backquote`, `Minus`, `Equal` with
 `edges`) trade places, a dead cell with its state machine; AltGr and the shortcut
 maps are untouched; the Caps cell of a swapped key is derived again. A choice the
@@ -153,7 +153,7 @@ record entry built from the file (size, SHA-256, keycode convention, name), so
 the picker, the verified local copy, the uninstall and the selection work on it
 like on a registry layout. The composer's own page (« Compose a layout… » in the
 layout manager window, `layout_composer/composer_page.js`) was retired on
-2026-11-14: the unified layout editor (`docs/design/layout-editor.md`) builds a
+2026-11-14: the unified layout editor (`packages/layout/editor/docs/layout-editor.md`) builds a
 source from any layer of any layout and installs it through the same host,
 with `composer_open` (answered by `composerData`) and `composer_save` carrying
 `source`, its compiled `.keylayout` and, on Linux, the source compiled straight

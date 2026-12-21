@@ -1,4 +1,4 @@
-<!-- docs/design/layout-option-emulation.md -->
+<!-- packages/layout/editor/docs/layout-option-emulation.md -->
 
 # Layout options on macOS and Linux, live, through one generated `.keylayout`
 
@@ -18,7 +18,7 @@ menu options and later per-key edits, and that produces **one custom
 `.keylayout`**, the single source on every OS. Windows emulates it (the
 emulation already reads a `.keylayout`), macOS installs it as the input source,
 Linux converts it to XKB. No second format, no pre-generated variants: the
-per-layer composer of `docs/design/layout-composer.md` is the base.
+per-layer composer of `packages/layout/editor/docs/layout-composer.md` is the base.
 
 Legend used below: **Verified here** means run on this Linux host (libxkbcommon
 1.6.0, xkbcomp 1.4.6, setxkbmap 1.3.4, Xvfb) while writing this note.
@@ -378,7 +378,7 @@ To verify on a real desktop (no GNOME or KDE is available on this host):
 | W4  | On GNOME or KDE under X11, does the settings daemon re-apply the layout on device hotplug or layout switch and drop the xkbcomp-loaded keymap? Then the daemon must re-apply or X11 on those desktops falls back to the system install. |
 
 Answers from the container proofs of 2026-11-11
-([receipts](../audits/linux-container-proofs/2026-11-10-layouts/README.md)):
+([receipts](../../../../docs/audits/linux-container-proofs/2026-11-10-layouts/README.md)):
 
 - W1 to W3 on GNOME Shell 46: yes, once the shell has read the slots. The shell
   reads `~/.config/xkb/rules/evdev.xml` only when it starts, so a slot

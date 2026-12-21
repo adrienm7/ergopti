@@ -1,4 +1,4 @@
-<!-- docs/design/value-validation-inventory.md -->
+<!-- apps/ergoptia/docs/design/value-validation-inventory.md -->
 
 # User-entered value inventory and validation contract
 

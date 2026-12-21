@@ -215,7 +215,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
       again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
-      docs/design/layout-windows-dll.md « Windows check », step 6.
+      packages/layout/generator/docs/layout-windows-dll.md « Windows check », step 6.
 - [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
       row order applies; with Ergo-L emulated from Studio (« Émuler »), the same rows apply on top of it. A
@@ -424,7 +424,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       installed, the window switches to it and back (the first key after a focus change may still be emulated). Run
       `test_game_keys.ahk` and the `_RemapHeldEmit` serialization meta-test there (never run in the cloud).
 - [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout**
-      ([design](docs/design/magic-and-repeat-keys.md)): with a layout that has a repeat and a magic key emulated, each
+      ([design](packages/layout/format/docs/magic-and-repeat-keys.md)): with a layout that has a repeat and a magic key emulated, each
       types its rule from the hotstring buffer (`HSE_Buffer`; the AutoHotkey cases were written from source, never
       run); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 
@@ -697,7 +697,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
       `tools\dev\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
       an `.ahk` reloads once; `npm run dev:windows` from Git Bash and cmd; double-click `ErgoptiPlus.ahk` with and
-      without the exe (expected lines in `docs/design/developer-mode.md`).
+      without the exe (expected lines in `apps/ergoptia/docs/design/developer-mode.md`).
 - [ ] <!-- field-point: corporate_network --> Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model
       pull behind a PAC (and with the PAC unreachable, d20d328751; behind `PROXY dead:3128; DIRECT` it goes direct
       after the 1 s probe), the Windows security warning for the native CA case, Kerberos, TLS inspection and
@@ -712,7 +712,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       ([flow review](docs/audits/platform-parity/2026-11-04-flows/report.md)); the account-context and PnP scenarios
       of each module coverage register ([18-scope review](docs/audits/platform-parity/2026-11-04-deep/report.md)).
 - [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
-      `docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
+      `apps/ergoptia/docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
       boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
       the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
 - [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended

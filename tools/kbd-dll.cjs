@@ -14,7 +14,7 @@
  * images with the compiler-free PE writer (pe-writer.cjs) instead of clang,
  * lld-link and llvm-rc, for a machine without that toolchain; the installer
  * still needs makensis. `model <input> <out.json>` writes the model only. See
- * docs/design/layout-windows-dll.md.
+ * packages/layout/generator/docs/layout-windows-dll.md.
  * ==============================================================================
  */
 

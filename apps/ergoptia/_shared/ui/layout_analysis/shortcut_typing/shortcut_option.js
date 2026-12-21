@@ -10,7 +10,7 @@
  * with them (shortcut_typing.js, off the page's thread), the tables each
  * layout types (the magic key on that layout's character), the presses each
  * layout saves, and the option's markup and report.
- * docs/design/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
+ * packages/analysis/analyzer/docs/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
  *
  * FEATURES & RATIONALE:
  * 1. One logic for three pages: the refusals, the hotstrings read and the

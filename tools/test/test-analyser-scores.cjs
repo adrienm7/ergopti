@@ -9,7 +9,7 @@
  * reference vectors of
  * _shared/tests/corpus/layout_analysis/analyser_vectors.json: values printed
  * by the analyser's own code on the same input, published by its author, or
- * computed by hand from the formula of docs/design/analyser-scores.md.
+ * computed by hand from the formula of packages/analysis/analyzer/docs/analyser-scores.md.
  *
  * WHAT IS CHECKED:
  * 1. Vectors: each scorer gives its reference value and parts within the

@@ -5,7 +5,7 @@
  * MODULE: Repeat and Magic Keys Browser Cases
  * DESCRIPTION:
  * A layout's own repeat and magic keys in the editor's key panel
- * (docs/design/magic-and-repeat-keys.md, editor-context-keys): the kind
+ * (packages/layout/format/docs/magic-and-repeat-keys.md, editor-context-keys): the kind
  * choice places a repeat key (last character or skip-repeat) and a magic key
  * on a key, the magic key's table of rules is edited with the keyboard alone,
  * a Kawalyzer « Clever Keys » file fills it and lists the rules it leaves out

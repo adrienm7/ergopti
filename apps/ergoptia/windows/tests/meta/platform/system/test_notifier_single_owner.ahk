@@ -10,7 +10,7 @@
 ; ROOT CAUSE ENCODED:
 ; The notifications parity report (2026-11-12) found direct TrayTip calls
 ; titled "ErgoptiPlus" (the program file name, never a label per
-; docs/design/studio-glossary.md), some outside a try, so a refused balloon
+; apps/lab/docs/studio-glossary.md), some outside a try, so a refused balloon
 ; interrupted the action that raised it, and none of them reached the
 ; notifier's failure log, its silent-by-default sound option or the suite's
 ; display sink. Scanning code only (strings and comments masked) keeps prose

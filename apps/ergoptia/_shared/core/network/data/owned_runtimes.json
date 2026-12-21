@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Decided policy for every third-party program or runtime the three drivers depend on. docs/design/owned-runtimes.md renders its tables from these rows (tools/codegen/codegen-owned-runtimes.cjs) and tools/test/test-owned-runtimes-inventory.cjs fails when a program a driver starts is in no row's \"programs\".",
+	"description": "Decided policy for every third-party program or runtime the three drivers depend on. apps/ergoptia/docs/design/owned-runtimes.md renders its tables from these rows (tools/codegen/codegen-owned-runtimes.cjs) and tools/test/test-owned-runtimes-inventory.cjs fails when a program a driver starts is in no row's \"programs\".",
 	"decided_on": "2026-10-31",
 	"decision_classes": {
 		"PIN": {

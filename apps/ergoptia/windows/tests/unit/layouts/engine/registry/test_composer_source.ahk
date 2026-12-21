@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Layout Editor Windows Host Tests
 ; DESCRIPTION:
-; The Windows host of the unified layout editor (docs/design/layout-editor.md
+; The Windows host of the unified layout editor (packages/layout/editor/docs/layout-editor.md
 ; « Windows host »): the editor window's actions and initData flags, the
 ; composer's source form of composer_save (store, stage, elevate, switch) and
 ; composer_emulate, and the menu row. The elevated helper runs against the fake

@@ -555,7 +555,7 @@ withheld).
 ## The Windows driver runs without its AI runtime while the AI is off (2026-12-13)
 
 Decided by the maintainer on 2026-12-13, from the parse split note
-(`docs/design/windows-ai-parse-split.md`):
+(`apps/ergoptia/docs/design/windows-ai-parse-split.md`):
 
 - While the AI is off, the Windows driver loads a variant of its include graph
   without the AI runtime (about 280 ms of parse per start). Turning the AI on
@@ -660,7 +660,7 @@ corpus changes again.
 
 Asked by the maintainer on 2026-12-06: a deterministic, offline dictionary
 layer under the hotstrings and the AI, on the three OS. The choices are the
-agent's, to review by the maintainer (`docs/design/dictionary-autocorrect.md`):
+agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-autocorrect.md`):
 
 - Sources: Lexique 4.10 for French, 12dicts 2of12inf ranked by OpenSubtitles
   2018 for English, both shipped as CC-BY-SA-4.0 adapted files. The Hunspell
@@ -734,7 +734,7 @@ Decided by the maintainer on 2026-11-26, built the same day:
   ends it) and the collision priority tiers (individual > section > file > source
   tier, `priority.json`), as `matcher/init.lua` does, in
   `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`
-  (`docs/design/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
+  (`packages/analysis/analyzer/docs/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
   The user's own end characters and the cascade bound come from the host's
   `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a
   Web Worker, on the page where none can start. Count the analysed layout's
@@ -820,7 +820,7 @@ Shift+Enter) or Escape, passed through, and any focus change return to game
 mode; AltGr + `layout.game_chat_resync_key` forces game mode back. The chat keys
 are a sibling map of `game_keys_apps` (W3C codes of the physical-key registry,
 QWERTY names), so the released per-game « physical »/« letters » values keep
-their meaning. Design: [docs/design/game-chat-mode.md](../design/game-chat-mode.md);
+their meaning. Design: [apps/ergoptia/docs/design/game-chat-mode.md](../../apps/ergoptia/docs/design/game-chat-mode.md);
 machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
 `windows/layouts/engine/keylayout/game_chat.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
@@ -959,7 +959,7 @@ auto-click (off by default), persisted through the single defaults source
   shows them as a radio group, the active one remembered; Ctrl+M runs it. A
   management window creates, duplicates, renames, deletes, exports and imports
   presets (one JSON file with its images, portable between OSes).
-- Screen vision is one service per driver (`docs/design/screen-vision.md`):
+- Screen vision is one service per driver (`apps/ergoptia/docs/design/screen-vision.md`):
   capture, image matching and OCR behind one interface that the auto-clicker,
   the Ctrl+O capture and the user workflows share.
 
@@ -1143,7 +1143,7 @@ The first three were decided by the agent to proceed and stay as built
 until the maintainer confirms or changes them; the last two wait on third
 parties (a licence, a source) and need no work until one appears.
 
-- **ErgoDox keys** (2026-11-19 to 2026-11-25; `docs/design/layout-analysis.md`,
+- **ErgoDox keys** (2026-11-19 to 2026-11-25; `packages/analysis/analyzer/docs/layout-analysis.md`,
   « ErgoDox keys »). The keys with no KeyboardEvent code take analysis-only
   board codes (`board_only_keys`), never F13–F24, Tab or CapsLock. A letter on
   an ErgoDox Shift key reads as QMK's mod-tap (`LSFT_T`): tapped it types on
@@ -1288,7 +1288,7 @@ points on Don Quichotte, QWERTY 181.16), so the ratio cost(QWERTY) / cost
 would read thousands and has no value at a cost of 0, which the optimizer
 can pass. A QWERTY cost at or below 0 (a toy text, rewards alone) is refused
 as `mark_reference_cost`, never read with a stand-in
-(docs/design/layout-analysis.md, « Mark »). Do not bring back a theoretical
+(packages/analysis/analyzer/docs/layout-analysis.md, « Mark »). Do not bring back a theoretical
 zero or a library-relative mark.
 
 The same day: `pinky_ring` weighs 0.14 (Oxeylyzer's ratio of its pinky–ring
@@ -1331,7 +1331,7 @@ chosen first, so a run moves what pays until the reader asks otherwise. The
 other values stay as the agent built them on 2026-11-19 (`score_weights.json`
 `change_penalty`: presets « few changes » 3, « balanced » 1, « free » 0, the
 slider up to 5, a limit of 6 when switched on, a letter and its capital one
-unit); `docs/design/layout-optimizer.md`, « Change penalty », measures them.
+unit); `packages/analysis/optimizer/docs/layout-optimizer.md`, « Change penalty », measures them.
 
 ## Agent decisions of 2026-11-14 to 2026-11-17 validated as they are (2026-11-21 to 2026-11-22)
 
@@ -1343,7 +1343,7 @@ Validated by the maintainer in the 2026-11-21 to 2026-11-22 review (TODO
 - one `sticky_altgr` covers AltGr and Kana (Windows sends the layout's own
   AltGr key, Kana on a Kana-style layout); the shipped AltGr key keeps its Tab
   tap; the compilers keep AltGr in a KLC when Kana's key is Right Alt;
-- the value limits of `docs/design/value-validation-inventory.md`
+- the value limits of `apps/ergoptia/docs/design/value-validation-inventory.md`
   (« Migration status »): LLM temperature 0 to 1.3, context length 80 to
   4000, CapsWord idle timeout at most 3600 s, URLs at most 2048 characters,
   the updater interval on its snap-to-preset rule,
@@ -1464,7 +1464,7 @@ Decided by the maintainer on 2026-11-22:
 - **The Optimiser's « existing layout » similarity shows the weighted share
   first**: the share of the characters on the same key, finger and row,
   weighted by their occurrences, with the unweighted share beside it
-  (docs/design/layout-optimizer.md, « Existing layouts »).
+  (packages/analysis/optimizer/docs/layout-optimizer.md, « Existing layouts »).
 - **The text replacements of the former « Essayer » page are listed on
   `/ergopti-plus/hotstrings`**, read from the same catalogues; the Studio's
   « Essayer » tab keeps typing the layout only. Another change implements the
@@ -1529,7 +1529,7 @@ the earlier choice of no cache for the Linux parse.
 ## Linux runs the synchronous metrics writer on one sqlite3 child (2026-11-21)
 
 The maintainer chose the persistent child of
-`docs/design/linux-sqlite-persistent-child.md`:
+`apps/ergoptia/docs/design/linux-sqlite-persistent-child.md`:
 `linux/metrics/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
 and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 `open_db` gets `{ persistent_child = true }`, which only the daemon passes
@@ -1999,7 +1999,7 @@ was implemented by an agent and stays as it is.
   field changed after its Ctrl+C restores the saved clipboard; one
   `sticky_altgr` covers AltGr and Kana and the shipped AltGr key keeps its Tab
   tap; the value limits of the
-  [inventory](../design/value-validation-inventory.md) (LLM temperature 0 to
+  [inventory](../../apps/ergoptia/docs/design/value-validation-inventory.md) (LLM temperature 0 to
   1.3, context length 80 to 4000, CapsWord idle timeout at most 3600 s, URLs
   at most 2048 characters, the updater interval's snap-to-preset rule,
   `tap_holds.sticky_timeout_ms` up to 2147483647 ms, each family's row
@@ -2369,7 +2369,7 @@ convention, so the reader and the board agree on one place per character,
 and the drivers' registry keeps only keys a driver can bind. Do not move the
 ErgoDox codes back to QMK's places or name these keys after F13–F24, Tab or
 CapsLock; a new board's extra keys take board-only codes too
-(`docs/design/layout-analysis.md`, « ErgoDox keys »).
+(`packages/analysis/analyzer/docs/layout-analysis.md`, « ErgoDox keys »).
 
 ## The Optimiser's small gap is 0.56 % of the mark (2026-11-24)
 
@@ -2380,7 +2380,7 @@ mark leads the best existing one by at most `similar_mark_gap` (0.56 %,
 the former 2 points (confirmed on 2026-11-19) on Don Quichotte with the
 default settings: 2 points are 1.104 marks there, 0.56 % of Ergopti+'s
 195.93 (0.57 % on Swann, 0.55 % on Nemolivier;
-docs/design/layout-optimizer.md, « Existing layouts »). The similarity display
+packages/analysis/optimizer/docs/layout-optimizer.md, « Existing layouts »). The similarity display
 stays as built (maintainer, 2026-11-21).
 
 ## Thumb keys: rest, travel, letter pairs and thumb SFBs (2026-11-19)
@@ -3015,7 +3015,7 @@ temperature; it is simply counted.
 ## Linux installed trees load a precompiled bytecode package (2026-11-11)
 
 Decided by the maintainer on 2026-11-11, following
-`docs/design/linux-bytecode-package.md`: the installer and the updater compile
+`apps/ergoptia/docs/design/linux-bytecode-package.md`: the installer and the updater compile
 an installed tree with the target's own luajit into `<root>/.bytecode/` (a
 bundle and a manifest naming `jit.version`, the architecture, the GC64 flag,
 the physical root and each chunk's source SHA-256). Bytecode is trusted only
@@ -3494,7 +3494,7 @@ PIN/SYS/OPT/DELETE/NA, status done/follow_up); where a proposal named two ways,
 the first is decided and the second kept as `alternative`. WebView2 stays the
 Evergreen system runtime (2026-10-27). Edit the JSON, then run
 `node tools/codegen/codegen-owned-runtimes.cjs`; never hand-edit the generated
-tables of `docs/design/owned-runtimes.md`. Do not re-raise per-row choices.
+tables of `apps/ergoptia/docs/design/owned-runtimes.md`. Do not re-raise per-row choices.
 
 ## One shared config template for the three drivers (2026-10-31, PAR-73)
 
@@ -3566,11 +3566,11 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
   Ergopti rows with the OS layout, which has no `.keylayout` source on macOS or
   Linux; an Ergopti bundle source types digits on both levels, so its rows stay
   greyed on macOS. The number-row options work everywhere by rebuilding the one
-  generated `.keylayout` (`docs/design/layout-option-emulation.md`).
+  generated `.keylayout` (`packages/layout/editor/docs/layout-option-emulation.md`).
 - **Forced number-row output is not owed by a hook (item 107).** macOS and Linux
   apply the number-row ordering and edge keys by rebuilding the layout, so the
   Linux hook's input+XI2+writer join is deliberately unreachable
-  (`docs/design/linux-number-row-runtime.md`).
+  (`apps/ergoptia/docs/design/linux-number-row-runtime.md`).
 
 ## Earlier decisions (moved from TODO, 2026-10-31)
 
@@ -4092,7 +4092,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
   « Text typed » chooses the keys typed, the final text (after hotstrings and
   AI), or the final text with « + » layouts on the keys typed, ranked as
   « <name>+ »; only « My typing » (keystats payload schema 2, `final`) has two
-  texts, a built-in corpus has one (docs/design/layout-analysis.md).
+  texts, a built-in corpus has one (packages/analysis/analyzer/docs/layout-analysis.md).
 - **Personal info.** `pattern_max_length` is retired on the three OS
   (2026-11-16): Windows registers the single-letter combos only and resolves
   longer ones at fire time, as macOS and Linux do; a config that still holds the
@@ -4260,7 +4260,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **Repeat and magic keys in the Studio's analysis: build it as designed, the
   analysis first** (choice 1 of the pending item). A layout's own repeat,
   skip-repeat and magic keys (output-context rules of at most two characters,
-  `docs/design/magic-and-repeat-keys.md`) are analysed as context-dependent
+  `packages/layout/format/docs/magic-and-repeat-keys.md`) are analysed as context-dependent
   ways of typing, then emulated by the three drivers from one shared data
   source; they stay apart from Ergopti+'s ★, a hotstring trigger. Action:
   `contextOutput` and `_shared/tests/corpus/layouts/magic_vectors.json` define
@@ -4283,7 +4283,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   literals that mirror them followed. `test-app-windows-accessibility-ratchet`
   and `test-site-accessibility-ratchet` refuse a stylesheet that drops the
   rule or sets the token below `MINIMUM_PX` of `tools/test/lib/target-size.cjs`.
-- **Magic and repeat keys:** build them as designed in `docs/design/magic-and-repeat-keys.md`, the Studio analysis
+- **Magic and repeat keys:** build them as designed in `packages/layout/format/docs/magic-and-repeat-keys.md`, the Studio analysis
   first, then the emulation by the three drivers.
 - **Recent log lines in the bug report:** keep the closed policy; each new failure shape gets a recognised code,
   no raw log line in the report, the clipboard or the link.
@@ -4298,7 +4298,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   A score names the fidelity of the tables it read
   (`LAYOUT_ANALYSER_SCORES.fidelity`), and « Autres analyseurs » shows it
   under each analyser's name; the codegen refuses a single value. A new
-  scorer or rerun states both values in `docs/design/analyser-scores.md`.
+  scorer or rerun states both values in `packages/analysis/analyzer/docs/analyser-scores.md`.
 
 ## A Linux key never waits for the accessibility focus (2026-11-25)
 

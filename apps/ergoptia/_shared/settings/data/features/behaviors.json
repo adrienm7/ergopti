@@ -29,21 +29,21 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "e598b1c6cadbad7415b6c00cf3056ddd89e3327e927f507925152e5881bdde29"
+			"sha256": "fbcea92ee5b807bf1d983df95a600f5938302fafbc68ec4c6c480051d0b441a7"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "2da5f595b18623bafc93fe4b9f3e7ee7eb69831f7d5851062475d9cb8b199023"
+			"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "e598b1c6cadbad7415b6c00cf3056ddd89e3327e927f507925152e5881bdde29"
+			"sha256": "fbcea92ee5b807bf1d983df95a600f5938302fafbc68ec4c6c480051d0b441a7"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "ff6bf36821fa5ebfa827cfceeb6113e7cdfe3da49832b2b041cbf74cc560264d"
+			"sha256": "3283ab9760d90f4c88831ec59cd044f6142cc3deef127849bfea4c9e8017d809"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -71,14 +71,14 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+			"sha256": "b1722c22c6810823852c65e2d6da527e1310a99b44d206fc72a60f3d3e0e5153"
 		},
 		{
 			"id": "macos-dead-native",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "2da5f595b18623bafc93fe4b9f3e7ee7eb69831f7d5851062475d9cb8b199023"
+			"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
 		},
 		{
 			"id": "linux-dead-capture",
@@ -99,7 +99,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+			"sha256": "b1722c22c6810823852c65e2d6da527e1310a99b44d206fc72a60f3d3e0e5153"
 		},
 		{
 			"id": "macos-layout-emulation",

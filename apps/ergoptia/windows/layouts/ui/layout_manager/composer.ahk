@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Layout Composer Host (Windows)
 ; DESCRIPTION:
-; The Windows half of the per-layer layout composer (docs/design/layout-composer.md),
+; The Windows half of the per-layer layout composer (packages/layout/editor/docs/layout-composer.md),
 ; hosted in the layout manager window: it sends the shared composer page the
 ; layouts it can compose from and the user's stored composition, and turns what
 ; the page saves into an installed layout of the reserved id `composed`, which
@@ -22,7 +22,7 @@
 ;    install leaves the composition editable, never a layout without its source.
 ; 4. Every collaborator is injectable, so tests replay an open, a save and a
 ;    removal without a window, a reload or the real configuration folder.
-; 5. The layout editor's source form (docs/design/layout-editor.md « Windows
+; 5. The layout editor's source form (packages/layout/editor/docs/layout-editor.md « Windows
 ;    host »): composer_save with `source` stores the source, its .keylayout and
 ;    its emulation table in layout_composer\, stages the four DLL images the page
 ;    wrote and registers them through the elevated kbd_register.ahk (one UAC

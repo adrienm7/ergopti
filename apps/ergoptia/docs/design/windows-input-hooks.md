@@ -1,4 +1,4 @@
-<!-- docs/design/windows-input-hooks.md -->
+<!-- apps/ergoptia/docs/design/windows-input-hooks.md -->
 
 # Windows input hooks: items 49 (hook order) and 50 (SendEvent against SendInput)
 
@@ -6,7 +6,7 @@ Status on 2026-10-23. Two Debug menu rows measure these questions on the real
 machine. The native DLL (`ergopti_nav_owner.dll`) and its manifest are
 regenerated through the official builder, pinned to Visual Studio Build Tools 2019
 (MSVC 14.29.30133, SDK 10.0.19041.0), which reproduces a tracked DLL byte for byte
-([windows-native-dll](../tooling/windows-native-dll.md)). See "Native hook-order
+([windows-native-dll](../../../../docs/tooling/windows-native-dll.md)). See "Native hook-order
 reassertion" below.
 
 ## The two checks

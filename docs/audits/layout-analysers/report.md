@@ -7,7 +7,7 @@ Ergopti+ ». It reviews the public layout analysers and generators, compares
 their metrics, corpora and interfaces, and derives the metrics, the default
 weights and the layout library of the shared engine
 (`static/ergopti_plus/_shared/ui/layout_analysis/`, specified in
-[docs/design/layout-analysis.md](../../design/layout-analysis.md)).
+[packages/analysis/analyzer/docs/layout-analysis.md](../../../packages/analysis/analyzer/docs/layout-analysis.md)).
 
 ## Method and limits
 
@@ -289,7 +289,7 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
   cost. xlamorlette/optimiseur-clavier only optimises the left/right split.
 - **Not found:** « Pinelyzer », playground.colemak.com. a200 was found later
   (ClemenPine's final variant in https://github.com/Waterdragen/akl-ws,
-  GPL-3.0) and is reproduced (docs/design/analyser-scores.md).
+  GPL-3.0) and is reproduced (packages/analysis/analyzer/docs/analyser-scores.md).
 
 ### Found by the search of 2026-11-19
 
@@ -353,7 +353,7 @@ a recommendation in section 10.
 ### Fidelity of the reproductions shown in the Studio
 
 The Studio shows each analyser's own score beside Ergopti's
-(docs/design/analyser-scores.md, `analyser_scores.js`). Each was checked
+(packages/analysis/analyzer/docs/analyser-scores.md, `analyser_scores.js`). Each was checked
 against the real tool, run locally on our texts (`node
 tools/dev/verify-analyser-scores.cjs`, maintainer tool; the texts are the
 shippable ones of `static/corpus`: _Alice_, _Sherlock Holmes_, 20 English
@@ -389,12 +389,12 @@ package computes none, so the Ergo-L check covers both. Not reproduced:
 keycraft (Go, its score scales each metric against its own layout set: no Go
 toolchain here), shirolyzer (undocumented score), LayerBench (ZMK keymap
 simulation, two numbers), Keysolve 2 and trialyzer (no score of their own,
-section 8 and docs/design/analyser-scores.md « Not covered »).
+section 8 and packages/analysis/analyzer/docs/analyser-scores.md « Not covered »).
 
 ## 10. What the Ergopti engine takes and adds
 
 Every metric is defined exactly in
-[docs/design/layout-analysis.md](../../design/layout-analysis.md); the choices
+[packages/analysis/analyzer/docs/layout-analysis.md](../../../packages/analysis/analyzer/docs/layout-analysis.md); the choices
 below are where the tools disagree.
 
 1. **Exact keystrokes from n-gram tables** (from Ergo-L/Kalamine): each
@@ -463,7 +463,7 @@ since 2026-11-19 (`sfb_distance` with the finger factors, `pinky_ring`,
 `floors` in `score_weights.json`, the Comparer's « Difference to … » view),
 each with a default weight or floor of 0, so no score moved; item 6 waits for
 skipgram tables (measured in
-[analyser-scores.md](../../design/analyser-scores.md#taken-into-the-ergopti-score)).
+[analyser-scores.md](../../../packages/analysis/analyzer/docs/analyser-scores.md#taken-into-the-ergopti-score)).
 Moving weight onto them is left to the maintainer (section 11, TODO).
 
 1. **Distance-weighted same-finger cost** (genkey's finger speed, Oxeylyzer's
@@ -626,7 +626,7 @@ ergol-v1.0.2; bépo 1.1rc2's KLC and XKB). BEO and Morgenstern have no official
 source that could be found and stay letter blocks (Morgenstern's fuller block
 since 2026-11-22, below).
 
-On 2026-11-20 the engine took a layout's own levels (docs/design/layout-analysis.md,
+On 2026-11-20 the engine took a layout's own levels (packages/analysis/analyzer/docs/layout-analysis.md,
 « Levels ») and the codegen dead-key rules that enter another state, and
 `tools/build/import-xkb-layouts.cjs` re-encoded the Neo family (Neo 2, Bone and
 its ß-in-the-home-row variant, KOY, AdNW, Noted, Mine) and Optimot from the same
@@ -830,7 +830,7 @@ KeyboardEvent code take analysis-only codes (`board_only_keys`: outer and
 inner columns, the row below the letters, seven thumb keys), which never
 enter `physical_keys.json`, the drivers' registry; a letter on a Shift key is
 the character it types when tapped (QMK's mod-tap, `LeftOuterBottom` and
-`RightOuterBottom`), Shift staying there (`docs/design/layout-analysis.md`,
+`RightOuterBottom`), Shift staying there (`packages/analysis/analyzer/docs/layout-analysis.md`,
 « ErgoDox keys »). The same files were read again from the same commits and
 pages; 73 came in, credited as their collections' earlier layouts:
 
@@ -892,7 +892,7 @@ The same day KLA's four standard-board files came in (791 layouts, decided by
 the agent, to review by the maintainer): Tab, Enter and the right Control are
 optional keys of the row-staggered boards, on the board of a layout typing on
 one of them only, and Caps Lock a typing key for a layout holding no level
-there (docs/design/layout-analysis.md, « Optional keys »). TypeMatrix (q on
+there (packages/analysis/analyzer/docs/layout-analysis.md, « Optional keys »). TypeMatrix (q on
 Tab, a on Caps Lock: QWERTY drawn for the TypeMatrix's middle column, −171.9
 on Don Quichotte), BvoFRak 1.0 FR (ANSI) (its ISO copy's q on Tab instead of
 the key left of Z), the full Arensito (à on Enter) and AOEYK (\ on the right

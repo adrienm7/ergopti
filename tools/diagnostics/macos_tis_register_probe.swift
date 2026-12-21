@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS TIS Register Probe
  * DESCRIPTION:
- * A one-file probe for the macOS questions of docs/design/layout-option-emulation.md:
+ * A one-file probe for the macOS questions of packages/layout/editor/docs/layout-option-emulation.md:
  * can a keyboard layout written while the system runs be registered, enabled and
  * SELECTED without a logout, and by which route. Every line says why its step ended.
  *

@@ -375,9 +375,10 @@ EOF_ROUTE_PLAN
 
 # Runs "$@" (the stock Ollama daemon) under Ergopti's local sign-in relay when
 # the relay HTTPS_PROXY names answers 407 with NTLM or Negotiate
-# (docs/design/proxy-auth-relay.md); the daemon cannot answer that sign-in
-# itself. Only a plain http relay without credentials is probed: userinfo is
-# Basic, which the daemon sends, and socks or https relays are not signed in.
+# (apps/ergoptia/docs/design/proxy-auth-relay.md); the daemon cannot answer
+# that sign-in itself. Only a plain http relay without credentials is probed:
+# userinfo is Basic, which the daemon sends, and socks or https relays are not
+# signed in.
 # The relay is the one bundled beside the admitted launcher; the probe signs in
 # once, so "required" proves the user's Kerberos ticket before the daemon
 # depends on it. The probe line is read as core/network/engine/proxy_auth_relay_core.lua reads it

@@ -1,10 +1,10 @@
-<!-- docs/design/layout-optimizer.md -->
+<!-- packages/analysis/optimizer/docs/layout-optimizer.md -->
 
 # Layout optimizer
 
 The « Optimiser » tab of Ergopti Lab generates a keyboard layout for a
 corpus: it searches key arrangements and keeps the one the layout analysis
-engine ([layout-analysis.md](layout-analysis.md)) scores best. The optimizer
+engine ([layout-analysis.md](../../analyzer/docs/layout-analysis.md)) scores best. The optimizer
 measures nothing itself: the score of an arrangement is always
 `LAYOUT_ANALYSIS.analyse(layout, tables, options).score.total`, with the
 Comparer's score settings (weights, ideal finger load, shortcut table,
@@ -61,7 +61,7 @@ the move set and each unit-tested:
 
 **Thumb keys** (decided by the agent on 2026-11-19, to review by the
 maintainer). The analysis model's thumb keys
-([layout-analysis.md](layout-analysis.md#model)) are places only when
+([layout-analysis.md](../../analyzer/docs/layout-analysis.md#model)) are places only when
 `thumbKeys` names a keyboard that has them (a split board, JIS); the empty
 ones join as holes, so a letter may move there, but for a mod-tap thumb key
 (`mod_tap_thumb_keys`: the ErgoDox's AltGr key, 2026-11-25), a place only
@@ -147,7 +147,7 @@ gate pins its annealing checks to `method: 'annealing'`).
 ### Survey
 
 What published optimizers use (sources read in 2026-11; the analysers'
-report, [docs/audits/layout-analysers/report.md](../audits/layout-analysers/report.md),
+report, [docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md),
 lists them):
 
 | Optimizer                            | Method                                                                                                                                                                             | Parameters                                                                                                                                                                                                                                                     |
@@ -302,7 +302,7 @@ it gains its speed from:
   layouts per second per worker (×3). A swap of a frequent letter still
   walks about 15 % of the trigrams, which bounds the gain.
   A layout that offers a choice of ways (several ways for a character,
-  [layout-analysis.md](layout-analysis.md#ways-of-typing)) is planned from
+  [layout-analysis.md](../../analyzer/docs/layout-analysis.md#ways-of-typing)) is planned from
   the current plan (`planTyping`'s previous): only the choices whose
   context — the trigram around an occurrence, and the tokens before and
   after it, through the skipgram tallies — holds a token whose ways changed
@@ -315,7 +315,7 @@ it gains its speed from:
   whole-stream walk of 6a3858f2a6): Ergo-L 16.7 → 23.0, Ergopti 22.7 →
   35.1, bépo 8.7 → 15.1, AZERTY 110 → 116 trials per second, with the
   same results. The trial's layout is then compiled in part
-  (`compileCoreFrom`, [layout-analysis.md](layout-analysis.md#performance)):
+  (`compileCoreFrom`, [layout-analysis.md](../../analyzer/docs/layout-analysis.md#performance)):
   only the ways the swapped cells or dead-key rules reach, to the same lists
   as a whole compile; the layouts the search scores share one dead-key table
   when its layer stays put, so the engine sees at once that no rule changed.
@@ -324,7 +324,7 @@ it gains its speed from:
   Ergopti 39.6 → 46.3, Ergo-L 26.3 → 32.4, AZERTY 107 → 134 trials per
   second, with the same results. The plan from the current plan then
   moved to ids and typed arrays (`planContext`,
-  [layout-analysis.md](layout-analysis.md#performance)): a trial writes
+  [layout-analysis.md](../../analyzer/docs/layout-analysis.md#performance)): a trial writes
   its plan into the buffers of the plan before the current one and
   allocates almost nothing; the layout-level metrics stopped copying
   (simplicity's accent rule is carried over from the current compile, and
@@ -544,7 +544,7 @@ corpus and its analysis options (the Comparer's score settings, keyboard,
 format, fingering), a few layouts per 40 ms slice
 (`LAYOUT_OPTIMIZER_RUNNER.scoreLibrary`), and measures how alike each one is
 to the optimized layout (`LAYOUT_ANALYSIS.layoutSimilarity`,
-[layout-analysis.md](layout-analysis.md#api)). The library is never scored
+[layout-analysis.md](../../analyzer/docs/layout-analysis.md#api)). The library is never scored
 in one go on the page: it takes about 2 s in Node, and a layout with many
 dead keys (bépo) about 0.3 s on its own.
 
@@ -562,7 +562,7 @@ and the best-scoring existing layout (every complete layout before an
 incomplete one, as the Comparer ranks), each with its gap: the optimized
 layout's mark minus its own, and `percent`, that gap in % of the best
 existing layout's mark (`LAYOUT_ANALYSIS.markPercent`; the mark is an index
-on QWERTY, [layout-analysis.md](layout-analysis.md#mark)). One base for
+on QWERTY, [layout-analysis.md](../../analyzer/docs/layout-analysis.md#mark)). One base for
 every gap keeps their signs and order; QWERTY is in the library and
 complete, so the best existing mark is at least 100. Every entry carries its
 `mark` and `reference` (QWERTY's total); entries on two QWERTY totals are

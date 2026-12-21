@@ -39,7 +39,7 @@ apps/ergoptia/_shared/menu/data/menu_manifest.json
 apps/ergoptia/_shared/ui/value_check.js
 apps/ergoptia/macos/ai/engine/managed-python-downloads.json
 apps/ergoptia/docs/architecture.md
-docs/design/owned-runtimes.md
+apps/ergoptia/docs/design/owned-runtimes.md
 # Owned by codegen-commit-scopes.cjs, which writes the commit scope list.
 .commitlintrc.json
 .vscode/settings.json
@@ -107,7 +107,7 @@ docs/tooling/repo-paths.md
 .github/workflows/probe-macos-tis-cache.yml
 .github/workflows/rename-drill.yml
 # Owned by codegen-feature-requirements.cjs since it joined the generator registry.
-docs/design/feature-requirements.md
+apps/ergoptia/docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
 docs/platform-parity-table.md
 docs/feature-inventory.md

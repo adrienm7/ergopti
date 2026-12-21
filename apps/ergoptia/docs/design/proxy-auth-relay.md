@@ -1,4 +1,4 @@
-<!-- docs/design/proxy-auth-relay.md -->
+<!-- apps/ergoptia/docs/design/proxy-auth-relay.md -->
 
 # Local authenticating relay for NTLM and Negotiate proxies
 
@@ -140,7 +140,7 @@ names the closed reason; only the pull is refused, with that reason's message.
   answers `windows_login`, and on `required` starts the daemon under `run`, the
   listener admitted only as the child of that exact relay from the admitted image.
   The receipt is the runtime's (`proxy_relay`); the live evidence is in
-  [proxy-relay-testing.md](../tooling/proxy-relay-testing.md).
+  [proxy-relay-testing.md](../../../../docs/tooling/proxy-relay-testing.md).
 
 ## macOS managed daemon
 

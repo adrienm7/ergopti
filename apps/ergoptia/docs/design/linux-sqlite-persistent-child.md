@@ -1,4 +1,4 @@
-<!-- docs/design/linux-sqlite-persistent-child.md -->
+<!-- apps/ergoptia/docs/design/linux-sqlite-persistent-child.md -->
 
 # Linux: a persistent sqlite3 child for the metrics store (proposal, maintainer decision)
 

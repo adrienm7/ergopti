@@ -1,4 +1,4 @@
-<!-- docs/design/driver-control-pending-record.md -->
+<!-- apps/ergoptia/docs/design/driver-control-pending-record.md -->
 
 # Driver control: the pending record (item 142, Linux successor)
 
