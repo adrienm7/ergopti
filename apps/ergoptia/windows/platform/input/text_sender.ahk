@@ -154,7 +154,7 @@ global _AHK_InputHookFactory := (Options) => InputHook(Options)
 /**
  * Sends Keys as one batch: Send in AutoHotkey's Input mode, the Win32 call that
  * queues the whole string before any of it reaches a window, so a physical key
- * cannot land inside it. The driver's default mode stays Event (Ergoptia.ahk):
+ * cannot land inside it. The driver's default mode stays Event (entry script):
  * the gestures hold buttons with Click, and the Input mode would lift the mouse
  * hook around them. So the mode changes for this send only, and the thread
  * gets its own back even when the send throws. Every batch send of the driver
