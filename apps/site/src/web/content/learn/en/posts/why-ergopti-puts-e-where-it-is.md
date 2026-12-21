@@ -17,6 +17,9 @@ related:
   - post:how-ergopti-scores-a-layout
   - article:how-to-choose-a-keyboard-layout
   - article:what-is-keyboard-layout-optimisation
+  - post:how-the-ergopti-layout-was-built
+  - post:ergopti-known-compromises-in-key-placement
+  - post:how-ergopti-began
 keywords:
   - ergopti layout design
   - where to put e on a keyboard layout
@@ -100,9 +103,11 @@ the rest of the story.
 
 The fullest explanation is on the Ergopti site's "Autocritiques"
 (self-criticism) page. The author starts by admitting the choice looks odd:
-E is so frequent that the site's letter-frequency keyboard had to use a
-logarithmic scale, or E would have drowned out every other key. Then the page
-gives three reasons.
+E shows up in almost every text (except in the novel _La Disparition_, which
+manages never to use it). E is so frequent that the site's letter-frequency
+keyboard had to use a logarithmic scale, or E would have drowned out every
+other key and no colour scale could compare them. Then the page gives three
+reasons.
 
 ### 1. Fewer same-finger bigrams
 
@@ -149,8 +154,8 @@ The same page lists "E on the middle finger, not the index" among the layout's
 **known flaws** in distance. In theory, it says, the index is stronger and
 should be the ideal place for E. But since the index handles six keys, the
 author judges that E on the middle finger is "not so bad in practice". The
-page frames the whole layout as a set of compromises: you cannot maximise
-every criterion at once.
+other placements the page lists as compromises are gathered in
+[Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 To see the load on each finger, the analyser reports the left index's share of
 presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
@@ -160,33 +165,17 @@ shares mean.
 
 ## Why the vowels are on the left
 
-E's place only makes sense with the vowel split. The "Genèse" (origins) page
-describes how the layout was built in three steps:
-
-1. **Split the keys between the hands** to get as much
-   [alternation](term:alternation) as possible. Vowels are mostly preceded and
-   followed by consonants, so putting all vowels on one side gives a lot of
-   hand changes at once. The page notes this idea is not new: Dvorak, BÉPO and
-   Optimot all do it.
-2. **Put the most used letters on the home row**, and the others on the rows
-   that are easiest to reach.
-3. **Move letters to cut SFBs and scissors** while getting as many rolls as
-   possible. The author calls rolls the priority from the very start.
-
-Why the left side for vowels? On most standard keyboards the right hand has
-more keys: its pinky reaches three columns, while the left pinky has one.
-Consonants far outnumber vowels, even counting French accented vowels, so they
-went to the side with more room.
-
-The page also names the cost. Common shortcuts such as Ctrl+C and Ctrl+V use
-consonants that are normally on the left. With consonants moved right, those
-shortcuts leave the left hand. The page says Ergopti answers this by putting
-copies of these shortcuts on the accented vowels.
+E's place only makes sense with the vowel split. Ergopti puts all vowels on
+the left hand, for [alternation](term:alternation), and the consonants on the
+right, where standard keyboards have more keys. The three design steps behind
+that split, and its cost for shortcuts such as Ctrl+C, are told in
+[How the Ergopti layout was built](post:how-the-ergopti-layout-was-built).
 
 ## What the archived layout files show
 
-Ergopti began in early 2022 as **Optim7**, a set of variants of
-[Optimot](https://optimot.fr), as the origins page recounts. The repository
+Ergopti began as **Optim7**, a set of variants of
+[Optimot](https://optimot.fr) (see [How Ergopti began](post:how-ergopti-began)).
+The repository
 keeps many Optim7 layout files in `docs/history/layouts/`. Their names and
 contents add a few facts:
 
@@ -199,9 +188,9 @@ contents add a few facts:
 - Version 1's name records another early choice: "TSRN en SNTR", the right
   home row taken from BÉPO and Optimot's order to Ergopti's.
 
-So the record shows that E on the index **was tried** and then dropped. The
-origins page explains the SNTR choice: NT is the most frequent
-consonant–consonant pair, and SNTR lets it, and NTR, be typed as rolls.
+So the record shows that E on the index **was tried** and then dropped. Why
+the right home row became SNTR is told in
+[How Ergopti began](post:how-ergopti-began).
 
 ## What the record does not say
 
