@@ -53,79 +53,92 @@
  * ==============================================================================
  */
 
-import { DEFAULT_LABELS, getGeometry, mountKeyviz } from '@ergopti/keyviz';
+// A classic script, not a module: the macOS and Linux app windows inline every
+// script of a page without a base URL, where a module cannot run. keyviz comes
+// from its generated classic bundle (KEYVIZ), the same on every host.
+(function () {
+	'use strict';
 
-// ============================
-// ======= 1/ Constants =======
-// ============================
+	const { DEFAULT_LABELS, getGeometry, mountKeyviz } = window.KEYVIZ;
+	// This script's folder, for the scripts it loads on demand; none in a host
+	// that inlines its pages (it has no base URL), where they are refused.
+	const PAGE_BASE =
+		document.currentScript && document.currentScript.src
+			? new URL('.', document.currentScript.src).href
+			: null;
 
-const PREFIX = 'typing_trainer.';
-// The layout trained when the address names none (maintainer, 2026-12-20).
-const DEFAULT_LAYOUT = 'ergopti';
-// The library's origins, in the order the list groups them (as « Essayer »).
-const ORIGINS = ['registry', 'reference', 'library'];
-const EDITOR_PREFIX = 'editor:';
-const IMPORT_PREFIX = 'import:';
-// The word and bigram frequencies of each language: a built-in corpus of the
-// corpus module (written French usage, Google Books 1-grams).
-const LANGUAGE_CORPORA = Object.freeze({ fr: 'fr_books_words' });
-const DEFAULT_LANGUAGE = 'fr';
-// A whole text is a public-domain literary text of the corpus with its file.
-const TEXT_KIND = 'literature';
-const TEXT_LICENCE = 'Public domain';
-const DEFAULT_DRILL = 'words_100';
-const WORD_COUNT = 25;
-const PASSAGE_LENGTH = 300;
-// The board each library geometry is drawn on (the rows are keyed like ISO).
-const BOARDS = Object.freeze({ '': 'iso', iso: 'iso', ansi: 'ansi' });
-const LIVE_STATS_MS = 500;
-const STORAGE_KEY = 'ergopti.typing_trainer.v1';
-// Where the keyboard goes; below the text by default (maintainer, 2026-12-20).
-const KEYBOARD_POSITIONS = Object.freeze(['below', 'above', 'hidden']);
-const DEFAULT_KEYBOARD_POSITION = KEYBOARD_POSITIONS[0];
-// Key sounds, off by default; each theme is synthesized (playSound).
-const SOUND_THEMES = Object.freeze(['off', 'typewriter', 'mechanical', 'soft']);
-const DEFAULT_SOUND = SOUND_THEMES[0];
-const SOUND_VOLUME = 0.25;
-// How long a pressed key stays lit on the board after its release.
-const HIT_HOLD_MS = 120;
-// A wrong key is said at most this often, so a burst of errors is one sentence.
-const ANNOUNCE_GAP_MS = 700;
-// The equivalence checkboxes, by engine setting (TYPING_TRAINER_SESSION.EQUIVALENCES).
-const EQUIVALENCE_FIELDS = Object.freeze({
-	ignoreCase: 'tr-ignore-case',
-	ignoreAccents: 'tr-ignore-accents',
-	nbspAsSpace: 'tr-nbsp',
-	apostrophes: 'tr-apostrophes'
-});
-const COUNT_UP_MS = 600;
-// Scripts loaded only when needed, so the first paint waits for none of them:
-// the readers of an imported file or of the editor's layouts, and the reader
-// of a corpus text. Fetched while the page is idle, awaited where used.
-const IMPORT_SCRIPTS = Object.freeze([
-	'../layout_analysis/analysis_engine.js',
-	'../layout_composer/_generated/composer_data.js',
-	'../layout_composer/composer_model.js',
-	'../layout_editor/toml_prelude.js',
-	'../vendor/smol-toml.js',
-	'../layout_analysis/layout_formats.js'
-]);
-const TEXT_SCRIPTS = Object.freeze(['../layout_analysis/shortcut_typing/shortcut_typing.js']);
-const CONFETTI_MS = 1600;
-const CONFETTI_PIECES = 120;
-const MODIFIER_CODES = new Set([
-	'ShiftLeft',
-	'ShiftRight',
-	'ControlLeft',
-	'ControlRight',
-	'AltLeft',
-	'AltRight',
-	'MetaLeft',
-	'MetaRight',
-	'CapsLock'
-]);
+	// ============================
+	// ======= 1/ Constants =======
+	// ============================
 
-const MARKUP = `<header class="tr-header">
+	const PREFIX = 'typing_trainer.';
+	// The layout trained when the address names none (maintainer, 2026-12-20).
+	const DEFAULT_LAYOUT = 'ergopti';
+	// The library's origins, in the order the list groups them (as « Essayer »).
+	const ORIGINS = ['registry', 'reference', 'library'];
+	const EDITOR_PREFIX = 'editor:';
+	const IMPORT_PREFIX = 'import:';
+	// The word and bigram frequencies of each language: a built-in corpus of the
+	// corpus module (written French usage, Google Books 1-grams).
+	const LANGUAGE_CORPORA = Object.freeze({ fr: 'fr_books_words' });
+	const DEFAULT_LANGUAGE = 'fr';
+	// A whole text is a public-domain literary text of the corpus with its file.
+	const TEXT_KIND = 'literature';
+	const TEXT_LICENCE = 'Public domain';
+	const DEFAULT_DRILL = 'words_100';
+	const WORD_COUNT = 25;
+	const PASSAGE_LENGTH = 300;
+	// The board each library geometry is drawn on (the rows are keyed like ISO).
+	const BOARDS = Object.freeze({ '': 'iso', iso: 'iso', ansi: 'ansi' });
+	const LIVE_STATS_MS = 500;
+	const STORAGE_KEY = 'ergopti.typing_trainer.v1';
+	// Where the keyboard goes; below the text by default (maintainer, 2026-12-20).
+	const KEYBOARD_POSITIONS = Object.freeze(['below', 'above', 'hidden']);
+	const DEFAULT_KEYBOARD_POSITION = KEYBOARD_POSITIONS[0];
+	// Key sounds, off by default; each theme is synthesized (playSound).
+	const SOUND_THEMES = Object.freeze(['off', 'typewriter', 'mechanical', 'soft']);
+	const DEFAULT_SOUND = SOUND_THEMES[0];
+	const SOUND_VOLUME = 0.25;
+	// How long a pressed key stays lit on the board after its release.
+	const HIT_HOLD_MS = 120;
+	// A wrong key is said at most this often, so a burst of errors is one sentence.
+	const ANNOUNCE_GAP_MS = 700;
+	// The equivalence checkboxes, by engine setting (TYPING_TRAINER_SESSION.EQUIVALENCES).
+	const EQUIVALENCE_FIELDS = Object.freeze({
+		ignoreCase: 'tr-ignore-case',
+		ignoreAccents: 'tr-ignore-accents',
+		nbspAsSpace: 'tr-nbsp',
+		apostrophes: 'tr-apostrophes'
+	});
+	const COUNT_UP_MS = 600;
+	// Scripts loaded only when needed, so the first paint waits for none of them:
+	// the readers of an imported file or of the editor's layouts, and the reader
+	// of a corpus text. Fetched while the page is idle, awaited where used.
+	const IMPORT_SCRIPTS = Object.freeze([
+		'../layout_analysis/analysis_engine.js',
+		'../layout_composer/_generated/composer_data.js',
+		'../layout_composer/composer_model.js',
+		'../layout_editor/toml_prelude.js',
+		'../vendor/smol-toml.js',
+		'../layout_analysis/layout_formats.js'
+	]);
+	// The bridge of the app's window (host_bridge.js names every bridge).
+	const BRIDGE = 'ergotype_bridge';
+	const CONFETTI_MS = 1600;
+	const CONFETTI_PIECES = 120;
+	const MODIFIER_CODES = new Set([
+		'ShiftLeft',
+		'ShiftRight',
+		'ControlLeft',
+		'ControlRight',
+		'AltLeft',
+		'AltRight',
+		'MetaLeft',
+		'MetaRight',
+		'CapsLock'
+	]);
+
+	const MARKUP = `<header class="tr-header">
 	<h1 data-i18n="typing_trainer.title"></h1>
 	<p class="tr-lead" data-i18n="typing_trainer.intro"></p>
 </header>
@@ -206,1048 +219,1160 @@ const MARKUP = `<header class="tr-header">
 </figure>
 <canvas class="tr-confetti" aria-hidden="true" hidden></canvas>`;
 
-// ============================
-// ======= 2/ Helpers =========
-// ============================
+	// ============================
+	// ======= 2/ Helpers =========
+	// ============================
 
-const KEYS = window.TYPING_TRAINER_KEYS;
-const DRILLS = window.TYPING_TRAINER_DRILLS;
-const SESSION = window.TYPING_TRAINER_SESSION;
-const STATS = window.TYPING_TRAINER_STATS;
-const BOARD = window.TYPING_TRAINER_BOARD;
-const TYPIST = window.LAYOUT_TRY_TYPING;
-const WPM = window.METRICS_WPM;
-const FILES = window.LAYOUT_ANALYSIS_FILES;
-const DATA = window.LAYOUT_ANALYSIS_DATA;
+	const KEYS = window.TYPING_TRAINER_KEYS;
+	const DRILLS = window.TYPING_TRAINER_DRILLS;
+	const SESSION = window.TYPING_TRAINER_SESSION;
+	const STATS = window.TYPING_TRAINER_STATS;
+	const BOARD = window.TYPING_TRAINER_BOARD;
+	const TYPIST = window.LAYOUT_TRY_TYPING;
+	const WPM = window.METRICS_WPM;
+	const FILES = window.LAYOUT_ANALYSIS_FILES;
+	const DATA = window.LAYOUT_ANALYSIS_DATA;
 
-const scripts = new Map();
-/** Loads one classic script of the shared tree, once, relative to this page. */
-function loadScript(src) {
-	if (!scripts.has(src))
-		scripts.set(
-			src,
-			new Promise((resolve, reject) => {
-				const node = document.createElement('script');
-				node.src = new URL(src, import.meta.url).href;
-				node.onload = resolve;
-				node.onerror = () => reject(new Error(`typing trainer: ${src} did not load`));
-				document.head.append(node);
-			})
-		);
-	return scripts.get(src);
-}
-
-/** Loads scripts in order (each may use the previous ones). */
-function loadScripts(list) {
-	return list.reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
-}
-
-const t = (key, values) => window.LAYOUT_ANALYSIS_INFO.t(key, values);
-
-/** The visitor's last choices, or none (a private window keeps none). */
-function readPrefs() {
-	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
-		return raw === null ? {} : JSON.parse(raw);
-	} catch {
-		return {};
-	}
-}
-
-function writePrefs(prefs) {
-	try {
-		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-	} catch {
-		// Blocked storage: the choices hold for this page only.
-	}
-}
-
-/** Whether the visitor asked for less motion (read each time: it can change). */
-function calm() {
-	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/**
- * The key sounds: one AudioContext, made on the first key (a page may not
- * start audio before a gesture); each theme is a few milliseconds of shaped
- * noise or tone, so no audio file is loaded.
- */
-const SOUND = (function () {
-	let context = null;
-	let noise = null;
-
-	function ready() {
-		if (!context) {
-			const Context = window.AudioContext || window.webkitAudioContext;
-			if (!Context) return null;
-			context = new Context();
-			noise = context.createBuffer(1, Math.ceil(context.sampleRate * 0.05), context.sampleRate);
-			const data = noise.getChannelData(0);
-			for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-		}
-		if (context.state === 'suspended') context.resume();
-		return context;
+	const scripts = new Map();
+	/** Loads one classic script of the shared tree, once, relative to this page. */
+	function loadScript(src) {
+		if (!scripts.has(src))
+			scripts.set(
+				src,
+				new Promise((resolve, reject) => {
+					const node = document.createElement('script');
+					if (!PAGE_BASE) {
+						reject(new Error(`typing trainer: no address to load ${src} from`));
+						return;
+					}
+					node.src = new URL(src, PAGE_BASE).href;
+					node.onload = resolve;
+					node.onerror = () => reject(new Error(`typing trainer: ${src} did not load`));
+					document.head.append(node);
+				})
+			);
+		return scripts.get(src);
 	}
 
-	function envelope(audio, peak, length) {
-		const gain = audio.createGain();
-		gain.gain.setValueAtTime(peak * SOUND_VOLUME, audio.currentTime);
-		gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + length);
-		gain.connect(audio.destination);
-		return gain;
+	/** Loads scripts in order (each may use the previous ones). */
+	function loadScripts(list) {
+		return list.reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
 	}
 
-	function burst(audio, type, frequency, length, peak) {
-		const source = audio.createBufferSource();
-		source.buffer = noise;
-		const filter = audio.createBiquadFilter();
-		filter.type = type;
-		filter.frequency.value = frequency;
-		source.connect(filter).connect(envelope(audio, peak, length));
-		source.start();
-		source.stop(audio.currentTime + length);
-	}
+	const t = (key, values) => window.LAYOUT_ANALYSIS_INFO.t(key, values);
 
-	function tone(audio, wave, frequency, length, peak) {
-		const oscillator = audio.createOscillator();
-		oscillator.type = wave;
-		oscillator.frequency.value = frequency;
-		oscillator.connect(envelope(audio, peak, length));
-		oscillator.start();
-		oscillator.stop(audio.currentTime + length);
-	}
-
-	/**
-	 * Plays a key or a wrong key in a theme.
-	 * @param {string} theme - One of SOUND_THEMES other than off.
-	 * @param {boolean} wrong - A wrong key.
-	 */
-	function play(theme, wrong) {
-		const audio = ready();
-		if (!audio) return;
-		if (wrong) {
-			tone(audio, 'square', 160, 0.12, 0.35);
-			return;
-		}
-		if (theme === 'typewriter') {
-			burst(audio, 'bandpass', 2200, 0.03, 0.9);
-			tone(audio, 'sine', 120, 0.06, 0.6);
-		} else if (theme === 'mechanical') burst(audio, 'highpass', 3000, 0.018, 1);
-		else if (theme === 'soft') tone(audio, 'sine', 660, 0.02, 0.4);
-		else throw new Error(`typing trainer: no sound theme ${theme}`);
-	}
-
-	return Object.freeze({ play });
-})();
-
-/** A character as the page names it: Space has a word, others stand as they are. */
-function charName(char) {
-	return char === ' ' ? t(`${PREFIX}space`) : char;
-}
-
-/** The keyviz words from the shared catalogue's keyviz.* keys. */
-function keyvizLabels() {
-	const strings = window._i18n_strings || {};
-	const family = (prefix) =>
-		Object.fromEntries(
-			Object.keys(strings)
-				.filter((key) => key.startsWith(prefix))
-				.map((key) => [key.slice(prefix.length), strings[key]])
-		);
-	const labels = {
-		layers: family('keyviz.layer.'),
-		legends: family('keyviz.legend.'),
-		hands: family('keyviz.hand.'),
-		fingers: family('keyviz.finger.')
-	};
-	for (const [name, value] of Object.entries(DEFAULT_LABELS)) {
-		if (typeof value !== 'string') continue;
-		const snake =
-			name === 'finger' ? 'finger_label' : name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-		const key = `keyviz.${snake}`;
-		if (typeof strings[key] === 'string') labels[name] = strings[key];
-	}
-	return labels;
-}
-
-// ============================
-// ======= 3/ Mount ===========
-// ============================
-
-/**
- * Mounts the trainer.
- * @param {HTMLElement} root - The element the page fills.
- */
-function mount(root) {
-	if (!root || root.dataset.mounted) throw new Error('typing trainer: mount needs one fresh root');
-	root.dataset.mounted = 'true';
-	root.innerHTML = MARKUP;
-	const $ = (id) => root.querySelector('#' + id);
-	const library = DATA.layouts;
-	const byId = new Map(library.map((layout) => [layout.id, layout]));
-	if (!byId.has(DEFAULT_LAYOUT))
-		throw new Error(`typing trainer: the library has no ${DEFAULT_LAYOUT} layout`);
-	const texts = DATA.corpora.filter(
-		(corpus) =>
-			corpus.kind === TEXT_KIND && corpus.licence === TEXT_LICENCE && corpus.text && corpus.language
-	);
-	for (const [language, id] of Object.entries(LANGUAGE_CORPORA))
-		if (!DATA.corpora.some((corpus) => corpus.id === id && corpus.language === language))
-			throw new Error(`typing trainer: no ${language} corpus ${id}`);
-
-	const params = new URLSearchParams(location.search);
-	const prefs = readPrefs();
-	const asked = params.get('layout');
-	const state = {
-		layoutId:
-			asked && byId.has(asked)
-				? asked
-				: prefs.layout && byId.has(prefs.layout)
-					? prefs.layout
-					: DEFAULT_LAYOUT,
-		drill: DRILLS.DRILLS.includes(prefs.drill) ? prefs.drill : DEFAULT_DRILL,
-		finger: prefs.finger || null,
-		language: Object.hasOwn(LANGUAGE_CORPORA, prefs.language) ? prefs.language : DEFAULT_LANGUAGE,
-		textId: prefs.text || null,
-		mode: SESSION.MODES.includes(prefs.mode) ? prefs.mode : SESSION.DEFAULT_MODE,
-		native: prefs.native === true,
-		equivalences: SESSION.equivalences(
-			Object.fromEntries(
-				Object.keys(SESSION.EQUIVALENCES)
-					.filter((name) => typeof (prefs.equivalences || {})[name] === 'boolean')
-					.map((name) => [name, prefs.equivalences[name]])
-			)
-		),
-		keyboard: KEYBOARD_POSITIONS.includes(prefs.keyboard)
-			? prefs.keyboard
-			: DEFAULT_KEYBOARD_POSITION,
-		sound: SOUND_THEMES.includes(prefs.sound) ? prefs.sound : DEFAULT_SOUND,
-		errorSound: prefs.errorSound === true,
-		hideStats: prefs.hideStats === true,
-		// The key just pressed, lit on the board until shortly after its release.
-		hit: null,
-		hitTimer: null,
-		// The board redraw waiting for the next frame (scheduleBoard).
-		boardPending: false,
-		boardStroke: null,
-		announcedAt: -Infinity,
-		editor: [],
-		imported: [],
-		layout: null,
-		strokes: null,
-		input: null,
-		session: null,
-		board: null,
-		ticking: null,
-		// Right Alt held: the AltGr level on a system layout without AltGr.
-		altRight: false,
-		// Each new exercise gets its own number, so a late load is dropped.
-		generation: 0
-	};
-
-	const field = $('tr-input');
-	const select = $('tr-layout');
-
-	function savePrefs() {
-		writePrefs({
-			layout: state.layoutId.startsWith(IMPORT_PREFIX) ? undefined : state.layoutId,
-			drill: state.drill,
-			finger: state.finger,
-			language: state.language,
-			text: state.textId,
-			mode: state.mode,
-			native: state.native,
-			equivalences: state.equivalences,
-			keyboard: state.keyboard,
-			sound: state.sound,
-			errorSound: state.errorSound,
-			hideStats: state.hideStats
-		});
-	}
-
-	/** Every layout the list offers, by id. */
-	function findLayout(id) {
-		if (id.startsWith(EDITOR_PREFIX))
-			return state.editor.find((layout) => layout.trainId === id) || null;
-		if (id.startsWith(IMPORT_PREFIX))
-			return state.imported.find((layout) => layout.trainId === id) || null;
-		return byId.get(id) || null;
-	}
-
-	// ----- Strings and lists -----
-
-	function option(value, label) {
-		const node = document.createElement('option');
-		node.value = value;
-		node.textContent = label;
-		return node;
-	}
-
-	function fillLayouts() {
-		const group = (label, layouts) => {
-			const node = document.createElement('optgroup');
-			node.label = label;
-			for (const layout of layouts) node.append(option(layout.trainId || layout.id, layout.name));
-			return node;
-		};
-		const groups = [];
-		if (state.editor.length) groups.push(group(t(`${PREFIX}origin_editor`), state.editor));
-		if (state.imported.length) groups.push(group(t(`${PREFIX}origin_imported`), state.imported));
-		for (const origin of ORIGINS) {
-			const members = library
-				.filter((layout) => layout.origin === origin)
-				.sort((a, b) => a.name.localeCompare(b.name));
-			const label =
-				origin === 'library'
-					? t(`${PREFIX}origin_library`)
-					: t(`layout_analysis.filter.origin_${origin}`);
-			if (members.length) groups.push(group(label, members));
-		}
-		const unknown = library.find((layout) => !ORIGINS.includes(layout.origin));
-		if (unknown)
-			throw new Error(`typing trainer: ${unknown.id} has the unknown origin ${unknown.origin}`);
-		select.replaceChildren(...groups);
-		select.value = state.layoutId;
-	}
-
-	function fillChoices() {
-		$('tr-drill').replaceChildren(
-			...DRILLS.DRILLS.map((drill) => option(drill, t(`${PREFIX}drill.${drill}`)))
-		);
-		$('tr-drill').value = state.drill;
-		$('tr-language').replaceChildren(
-			...Object.keys(LANGUAGE_CORPORA).map((id) => option(id, t(`${PREFIX}language.${id}`)))
-		);
-		$('tr-language').value = state.language;
-		$('tr-mode').replaceChildren(
-			...SESSION.MODES.map((mode) => option(mode, t(`${PREFIX}mode.${mode}`)))
-		);
-		$('tr-mode').value = state.mode;
-		const ofLanguage = texts.filter((corpus) => corpus.language === state.language);
-		$('tr-text-source').replaceChildren(
-			...ofLanguage.map((corpus) => option(corpus.id, corpus.title))
-		);
-		if (!ofLanguage.some((corpus) => corpus.id === state.textId))
-			state.textId = ofLanguage.length ? ofLanguage[0].id : null;
-		if (state.textId) $('tr-text-source').value = state.textId;
-		$('tr-native').checked = state.native;
-		for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
-			$(id).checked = state.equivalences[name];
-		$('tr-keyboard-position').replaceChildren(
-			...KEYBOARD_POSITIONS.map((place) => option(place, t(`${PREFIX}keyboard_position.${place}`)))
-		);
-		$('tr-keyboard-position').value = state.keyboard;
-		$('tr-sound').replaceChildren(
-			...SOUND_THEMES.map((theme) => option(theme, t(`${PREFIX}sound.${theme}`)))
-		);
-		$('tr-sound').value = state.sound;
-		$('tr-error-sound').checked = state.errorSound;
-		$('tr-hide-stats').checked = state.hideStats;
-		root.dataset.keyboard = state.keyboard;
-		root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
-		fillFingers();
-		$('tr-finger-field').hidden = state.drill !== DRILLS.FINGER_DRILL;
-		$('tr-text-field').hidden = state.drill !== DRILLS.TEXT_DRILL;
-	}
-
-	/** The fingers of the layout's fingering, the thumbs left out (they only press Space). */
-	function fillFingers() {
-		if (!state.layout) return;
-		const fingering = fingeringOf(state.layout);
-		const used = new Set(Object.values(fingering));
-		const fingers = DATA.model.fingers.filter(
-			(finger) => used.has(finger) && !finger.endsWith('t')
-		);
-		$('tr-finger').replaceChildren(
-			...fingers.map((finger) => option(finger, t(`${PREFIX}finger.${finger}`)))
-		);
-		if (!fingers.includes(state.finger)) state.finger = fingers.includes('li') ? 'li' : fingers[0];
-		$('tr-finger').value = state.finger;
-	}
-
-	function applyStrings() {
-		for (const node of root.querySelectorAll('[data-i18n]'))
-			node.textContent = t(node.dataset.i18n);
-		document.title = t(`${PREFIX}title`);
-		fillLayouts();
-		fillChoices();
-		if (state.board) {
-			$('tr-board-title').textContent = t(`${PREFIX}board_title`, { name: state.layout.name });
-			state.board.update({ options: { labels: keyvizLabels() } });
-		}
-		drawStats();
-		drawText();
-	}
-
-	// ----- Layout -----
-
-	function fingeringOf(layout) {
-		const fingering = DATA.model.fingerings[layout.fingering];
-		if (!fingering) throw new Error(`typing trainer: no fingering ${layout.fingering}`);
-		return fingering;
-	}
-
-	function boardOf(layout) {
-		const id = BOARDS[layout.geometry || ''];
-		if (!id)
-			throw new Error(`typing trainer: ${layout.id} has the unknown board ${layout.geometry}`);
-		return getGeometry(id);
-	}
-
-	/** Trains with another layout. */
-	function choose(id) {
-		const layout = findLayout(id);
-		if (!layout) throw new Error(`typing trainer: no layout ${id}`);
-		state.layoutId = id;
-		state.layout = layout;
-		state.strokes = KEYS.strokeIndex(layout, TYPIST);
-		state.input = KEYS.emulatedInput(layout, TYPIST);
-		select.value = id;
-		fillFingers();
-		const geometry = boardOf(layout);
-		const config = {
-			model: BOARD.keyvizModel(layout),
-			geometry,
-			options: { name: layout.name, keys: {}, labels: keyvizLabels() }
-		};
-		if (state.board) state.board.update(config);
-		else
-			state.board = mountKeyviz($('tr-board'), {
-				...config,
-				magnifier: false,
-				legend: false,
-				table: false,
-				colorLegend: 'fingers'
-			});
-		$('tr-board-title').textContent = t(`${PREFIX}board_title`, { name: layout.name });
-		savePrefs();
-		newExercise();
-	}
-
-	// ----- Exercise -----
-
-	function showError(message) {
-		const node = $('tr-error');
-		node.hidden = !message;
-		node.textContent = message || '';
-	}
-
-	function failure(error) {
-		if (error && (error.code === 'no_typable_word' || error.code === 'no_typable_passage'))
-			return t(`${PREFIX}error.${error.code}`);
-		if (error && /^corpus_/.test(error.code || '')) return t(`${PREFIX}error.corpus_unavailable`);
-		throw error;
-	}
-
-	/** The languages of the drill and their tables (one language weighs all for now). */
-	async function languages() {
-		const mix = [{ id: state.language, weight: 1 }];
-		return Promise.all(
-			mix.map(async (entry) => {
-				const corpus = DATA.corpora.find((item) => item.id === LANGUAGE_CORPORA[entry.id]);
-				const tables = await FILES.builtinTables(corpus);
-				const ranked = (table) => Object.entries(table || {}).sort((a, b) => b[1] - a[1]);
-				return {
-					id: entry.id,
-					weight: entry.weight,
-					words: ranked(tables.words),
-					bigrams: ranked(tables.bigrams),
-					chars: ranked(tables.chars)
-				};
-			})
-		);
-	}
-
-	/** Writes a new text for the drill and starts it. */
-	async function newExercise() {
-		const generation = ++state.generation;
-		stopTicking();
-		state.session = null;
-		state.input.reset();
-		$('tr-results').replaceChildren();
-		$('tr-results').removeAttribute('aria-labelledby');
-		$('tr-source').hidden = true;
-		setReady(false);
-		const allowed = DRILLS.allowedKeys(state.drill, {
-			geometry: DATA.geometry,
-			fingering: fingeringOf(state.layout),
-			finger: state.finger
-		});
-		const typable = KEYS.typableBy(state.strokes, allowed || undefined, (char) =>
-			SESSION.accepted(char, state.equivalences)
-		);
-		let text;
+	/** The visitor's last choices, or none (a private window keeps none). */
+	function readPrefs() {
 		try {
-			if (state.drill === DRILLS.TEXT_DRILL) {
-				const corpus = texts.find((item) => item.id === state.textId);
-				if (!corpus) throw Object.assign(new Error('no text'), { code: 'corpus_has_no_text' });
-				await loadScripts(TEXT_SCRIPTS);
-				const source = await FILES.builtinText(corpus);
-				text = DRILLS.passage(source, { typable, random: Math.random, length: PASSAGE_LENGTH });
-				const node = $('tr-source');
-				node.hidden = false;
-				node.textContent = t(`${PREFIX}text_source`, {
-					title: corpus.title,
-					source: corpus.source,
-					licence: corpus.licence
-				});
-			} else
-				text = DRILLS.words({
-					drill: state.drill,
-					languages: await languages(),
-					typable,
-					random: Math.random,
-					count: WORD_COUNT
-				});
-		} catch (error) {
-			if (generation !== state.generation) return;
-			showError(failure(error));
+			const raw = window.localStorage.getItem(STORAGE_KEY);
+			return raw === null ? {} : JSON.parse(raw);
+		} catch {
+			return {};
+		}
+	}
+
+	function writePrefs(prefs) {
+		try {
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+		} catch {
+			// Blocked storage: the choices hold for this page only.
+		}
+	}
+
+	/** Whether the visitor asked for less motion (read each time: it can change). */
+	function calm() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	/**
+	 * The key sounds: one AudioContext, made on the first key (a page may not
+	 * start audio before a gesture); each theme is a few milliseconds of shaped
+	 * noise or tone, so no audio file is loaded.
+	 */
+	const SOUND = (function () {
+		let context = null;
+		let noise = null;
+
+		function ready() {
+			if (!context) {
+				const Context = window.AudioContext || window.webkitAudioContext;
+				if (!Context) return null;
+				context = new Context();
+				noise = context.createBuffer(1, Math.ceil(context.sampleRate * 0.05), context.sampleRate);
+				const data = noise.getChannelData(0);
+				for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+			}
+			if (context.state === 'suspended') context.resume();
+			return context;
+		}
+
+		function envelope(audio, peak, length) {
+			const gain = audio.createGain();
+			gain.gain.setValueAtTime(peak * SOUND_VOLUME, audio.currentTime);
+			gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + length);
+			gain.connect(audio.destination);
+			return gain;
+		}
+
+		function burst(audio, type, frequency, length, peak) {
+			const source = audio.createBufferSource();
+			source.buffer = noise;
+			const filter = audio.createBiquadFilter();
+			filter.type = type;
+			filter.frequency.value = frequency;
+			source.connect(filter).connect(envelope(audio, peak, length));
+			source.start();
+			source.stop(audio.currentTime + length);
+		}
+
+		function tone(audio, wave, frequency, length, peak) {
+			const oscillator = audio.createOscillator();
+			oscillator.type = wave;
+			oscillator.frequency.value = frequency;
+			oscillator.connect(envelope(audio, peak, length));
+			oscillator.start();
+			oscillator.stop(audio.currentTime + length);
+		}
+
+		/**
+		 * Plays a key or a wrong key in a theme.
+		 * @param {string} theme - One of SOUND_THEMES other than off.
+		 * @param {boolean} wrong - A wrong key.
+		 */
+		function play(theme, wrong) {
+			const audio = ready();
+			if (!audio) return;
+			if (wrong) {
+				tone(audio, 'square', 160, 0.12, 0.35);
+				return;
+			}
+			if (theme === 'typewriter') {
+				burst(audio, 'bandpass', 2200, 0.03, 0.9);
+				tone(audio, 'sine', 120, 0.06, 0.6);
+			} else if (theme === 'mechanical') burst(audio, 'highpass', 3000, 0.018, 1);
+			else if (theme === 'soft') tone(audio, 'sine', 660, 0.02, 0.4);
+			else throw new Error(`typing trainer: no sound theme ${theme}`);
+		}
+
+		return Object.freeze({ play });
+	})();
+
+	/** A character as the page names it: Space has a word, others stand as they are. */
+	function charName(char) {
+		return char === ' ' ? t(`${PREFIX}space`) : char;
+	}
+
+	/** The keyviz words from the shared catalogue's keyviz.* keys. */
+	function keyvizLabels() {
+		const strings = window._i18n_strings || {};
+		const family = (prefix) =>
+			Object.fromEntries(
+				Object.keys(strings)
+					.filter((key) => key.startsWith(prefix))
+					.map((key) => [key.slice(prefix.length), strings[key]])
+			);
+		const labels = {
+			layers: family('keyviz.layer.'),
+			legends: family('keyviz.legend.'),
+			hands: family('keyviz.hand.'),
+			fingers: family('keyviz.finger.')
+		};
+		for (const [name, value] of Object.entries(DEFAULT_LABELS)) {
+			if (typeof value !== 'string') continue;
+			const snake =
+				name === 'finger' ? 'finger_label' : name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+			const key = `keyviz.${snake}`;
+			if (typeof strings[key] === 'string') labels[name] = strings[key];
+		}
+		return labels;
+	}
+
+	// ============================
+	// ======= 3/ Mount ===========
+	// ============================
+
+	/**
+	 * Mounts the trainer.
+	 * @param {HTMLElement} root - The element the page fills.
+	 */
+	function mount(root) {
+		if (!root || root.dataset.mounted)
+			throw new Error('typing trainer: mount needs one fresh root');
+		root.dataset.mounted = 'true';
+		root.innerHTML = MARKUP;
+		const $ = (id) => root.querySelector('#' + id);
+		const library = DATA.layouts;
+		const byId = new Map(library.map((layout) => [layout.id, layout]));
+		if (!byId.has(DEFAULT_LAYOUT))
+			throw new Error(`typing trainer: the library has no ${DEFAULT_LAYOUT} layout`);
+		const texts = DATA.corpora.filter(
+			(corpus) =>
+				corpus.kind === TEXT_KIND &&
+				corpus.licence === TEXT_LICENCE &&
+				corpus.text &&
+				corpus.language
+		);
+		for (const [language, id] of Object.entries(LANGUAGE_CORPORA))
+			if (!DATA.corpora.some((corpus) => corpus.id === id && corpus.language === language))
+				throw new Error(`typing trainer: no ${language} corpus ${id}`);
+
+		const params = new URLSearchParams(location.search);
+		const prefs = readPrefs();
+		const asked = params.get('layout');
+		const state = {
+			layoutId:
+				asked && byId.has(asked)
+					? asked
+					: prefs.layout && byId.has(prefs.layout)
+						? prefs.layout
+						: DEFAULT_LAYOUT,
+			drill: DRILLS.DRILLS.includes(prefs.drill) ? prefs.drill : DEFAULT_DRILL,
+			finger: prefs.finger || null,
+			language: Object.hasOwn(LANGUAGE_CORPORA, prefs.language) ? prefs.language : DEFAULT_LANGUAGE,
+			textId: prefs.text || null,
+			mode: SESSION.MODES.includes(prefs.mode) ? prefs.mode : SESSION.DEFAULT_MODE,
+			native: prefs.native === true,
+			equivalences: SESSION.equivalences(
+				Object.fromEntries(
+					Object.keys(SESSION.EQUIVALENCES)
+						.filter((name) => typeof (prefs.equivalences || {})[name] === 'boolean')
+						.map((name) => [name, prefs.equivalences[name]])
+				)
+			),
+			keyboard: KEYBOARD_POSITIONS.includes(prefs.keyboard)
+				? prefs.keyboard
+				: DEFAULT_KEYBOARD_POSITION,
+			sound: SOUND_THEMES.includes(prefs.sound) ? prefs.sound : DEFAULT_SOUND,
+			errorSound: prefs.errorSound === true,
+			hideStats: prefs.hideStats === true,
+			// The key just pressed, lit on the board until shortly after its release.
+			hit: null,
+			hitTimer: null,
+			// The board redraw waiting for the next frame (scheduleBoard).
+			boardPending: false,
+			boardStroke: null,
+			announcedAt: -Infinity,
+			editor: [],
+			imported: [],
+			layout: null,
+			strokes: null,
+			input: null,
+			session: null,
+			board: null,
+			ticking: null,
+			// Right Alt held: the AltGr level on a system layout without AltGr.
+			altRight: false,
+			// Each new exercise gets its own number, so a late load is dropped.
+			generation: 0
+		};
+
+		const field = $('tr-input');
+		const select = $('tr-layout');
+
+		function savePrefs() {
+			writePrefs({
+				layout: state.layoutId.startsWith(IMPORT_PREFIX) ? undefined : state.layoutId,
+				drill: state.drill,
+				finger: state.finger,
+				language: state.language,
+				text: state.textId,
+				mode: state.mode,
+				native: state.native,
+				equivalences: state.equivalences,
+				keyboard: state.keyboard,
+				sound: state.sound,
+				errorSound: state.errorSound,
+				hideStats: state.hideStats
+			});
+		}
+
+		/** Every layout the list offers, by id. */
+		function findLayout(id) {
+			if (id.startsWith(EDITOR_PREFIX))
+				return state.editor.find((layout) => layout.trainId === id) || null;
+			if (id.startsWith(IMPORT_PREFIX))
+				return state.imported.find((layout) => layout.trainId === id) || null;
+			return byId.get(id) || null;
+		}
+
+		// ----- Strings and lists -----
+
+		function option(value, label) {
+			const node = document.createElement('option');
+			node.value = value;
+			node.textContent = label;
+			return node;
+		}
+
+		function fillLayouts() {
+			const group = (label, layouts) => {
+				const node = document.createElement('optgroup');
+				node.label = label;
+				for (const layout of layouts) node.append(option(layout.trainId || layout.id, layout.name));
+				return node;
+			};
+			const groups = [];
+			if (state.editor.length) groups.push(group(t(`${PREFIX}origin_editor`), state.editor));
+			if (state.imported.length) groups.push(group(t(`${PREFIX}origin_imported`), state.imported));
+			for (const origin of ORIGINS) {
+				const members = library
+					.filter((layout) => layout.origin === origin)
+					.sort((a, b) => a.name.localeCompare(b.name));
+				const label =
+					origin === 'library'
+						? t(`${PREFIX}origin_library`)
+						: t(`layout_analysis.filter.origin_${origin}`);
+				if (members.length) groups.push(group(label, members));
+			}
+			const unknown = library.find((layout) => !ORIGINS.includes(layout.origin));
+			if (unknown)
+				throw new Error(`typing trainer: ${unknown.id} has the unknown origin ${unknown.origin}`);
+			select.replaceChildren(...groups);
+			select.value = state.layoutId;
+		}
+
+		function fillChoices() {
+			$('tr-drill').replaceChildren(
+				...DRILLS.DRILLS.map((drill) => option(drill, t(`${PREFIX}drill.${drill}`)))
+			);
+			$('tr-drill').value = state.drill;
+			$('tr-language').replaceChildren(
+				...Object.keys(LANGUAGE_CORPORA).map((id) => option(id, t(`${PREFIX}language.${id}`)))
+			);
+			$('tr-language').value = state.language;
+			$('tr-mode').replaceChildren(
+				...SESSION.MODES.map((mode) => option(mode, t(`${PREFIX}mode.${mode}`)))
+			);
+			$('tr-mode').value = state.mode;
+			const ofLanguage = texts.filter((corpus) => corpus.language === state.language);
+			$('tr-text-source').replaceChildren(
+				...ofLanguage.map((corpus) => option(corpus.id, corpus.title))
+			);
+			if (!ofLanguage.some((corpus) => corpus.id === state.textId))
+				state.textId = ofLanguage.length ? ofLanguage[0].id : null;
+			if (state.textId) $('tr-text-source').value = state.textId;
+			$('tr-native').checked = state.native;
+			for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
+				$(id).checked = state.equivalences[name];
+			$('tr-keyboard-position').replaceChildren(
+				...KEYBOARD_POSITIONS.map((place) =>
+					option(place, t(`${PREFIX}keyboard_position.${place}`))
+				)
+			);
+			$('tr-keyboard-position').value = state.keyboard;
+			$('tr-sound').replaceChildren(
+				...SOUND_THEMES.map((theme) => option(theme, t(`${PREFIX}sound.${theme}`)))
+			);
+			$('tr-sound').value = state.sound;
+			$('tr-error-sound').checked = state.errorSound;
+			$('tr-hide-stats').checked = state.hideStats;
+			root.dataset.keyboard = state.keyboard;
+			root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
+			fillFingers();
+			$('tr-finger-field').hidden = state.drill !== DRILLS.FINGER_DRILL;
+			$('tr-text-field').hidden = state.drill !== DRILLS.TEXT_DRILL;
+		}
+
+		/** The fingers of the layout's fingering, the thumbs left out (they only press Space). */
+		function fillFingers() {
+			if (!state.layout) return;
+			const fingering = fingeringOf(state.layout);
+			const used = new Set(Object.values(fingering));
+			const fingers = DATA.model.fingers.filter(
+				(finger) => used.has(finger) && !finger.endsWith('t')
+			);
+			$('tr-finger').replaceChildren(
+				...fingers.map((finger) => option(finger, t(`${PREFIX}finger.${finger}`)))
+			);
+			if (!fingers.includes(state.finger))
+				state.finger = fingers.includes('li') ? 'li' : fingers[0];
+			$('tr-finger').value = state.finger;
+		}
+
+		function applyStrings() {
+			for (const node of root.querySelectorAll('[data-i18n]'))
+				node.textContent = t(node.dataset.i18n);
+			document.title = t(`${PREFIX}title`);
+			fillLayouts();
+			fillChoices();
+			if (state.board) {
+				$('tr-board-title').textContent = t(`${PREFIX}board_title`, { name: state.layout.name });
+				state.board.update({ options: { labels: keyvizLabels() } });
+			}
+			drawStats();
 			drawText();
-			return;
 		}
-		if (generation !== state.generation) return;
-		showError(null);
-		start(text);
-	}
 
-	function start(text) {
-		stopTicking();
-		state.input.reset();
-		state.session = SESSION.create(text, { mode: state.mode, equivalences: state.equivalences });
-		$('tr-results').replaceChildren();
-		$('tr-results').removeAttribute('aria-labelledby');
-		drawText();
-		if (!calm())
-			$('tr-text').animate(
-				[
-					{ opacity: 0, transform: 'translateY(6px)' },
-					{ opacity: 1, transform: 'none' }
-				],
-				{ duration: 220, easing: 'ease-out' }
-			);
-		drawStats();
-		setReady(true);
-	}
+		// ----- Layout -----
 
-	function setReady(ready) {
-		field.disabled = !ready;
-		field.dataset.trainState = ready ? 'ready' : 'loading';
-		// The focus never moves by itself on load: the visitor clicks the text or tabs to it.
-		field.setAttribute('aria-busy', String(!ready));
-	}
-
-	function stopTicking() {
-		if (state.ticking) clearInterval(state.ticking);
-		state.ticking = null;
-	}
-
-	// ----- Drawing -----
-
-	/** The next stroke to press: the second one once a dead key waits. */
-	function nextStroke(expected) {
-		if (expected === null) return null;
-		const typed = SESSION.accepted(expected, state.equivalences).find((char) =>
-			state.strokes.has(char)
-		);
-		if (typed === undefined) return null;
-		const strokes = state.strokes.get(typed);
-		const waiting = !state.native && state.input.pending() !== null;
-		return waiting && strokes.length > 1 ? strokes[1] : strokes[0];
-	}
-
-	function drawText() {
-		const node = $('tr-text');
-		const [done, wrong, current] = node.children;
-		if (node.lastChild === current) node.append(document.createTextNode(''));
-		const rest = node.lastChild;
-		const snap = state.session ? state.session.snapshot() : null;
-		if (!snap) {
-			for (const part of [done, wrong, current, rest]) part.textContent = '';
-			$('tr-next').textContent = '';
-			return;
+		function fingeringOf(layout) {
+			const fingering = DATA.model.fingerings[layout.fingering];
+			if (!fingering) throw new Error(`typing trainer: no fingering ${layout.fingering}`);
+			return fingering;
 		}
-		const chars = Array.from(snap.text);
-		done.textContent = chars.slice(0, snap.done).join('');
-		wrong.textContent = snap.wrong;
-		current.textContent = snap.expected === null ? '' : snap.expected;
-		current.classList.toggle('tr-space', snap.expected === ' ');
-		rest.textContent = chars.slice(snap.done + 1).join('');
-		drawNext(snap);
-	}
 
-	function drawNext(snap) {
-		const stroke = snap.finished || snap.wrong ? null : nextStroke(snap.expected);
-		scheduleBoard(stroke);
-		const next = $('tr-next');
-		if (snap.finished) next.textContent = t(`${PREFIX}finished`);
-		else if (snap.wrong) next.textContent = t(`${PREFIX}erase_first`);
-		else {
-			// A key the fingering does not place (none of the library's) is named without a finger.
-			const finger = stroke ? fingeringOf(state.layout)[stroke.code] : undefined;
-			next.textContent = finger
-				? t(`${PREFIX}next`, {
-						char: charName(snap.expected),
-						finger: t(`${PREFIX}finger.${finger}`),
-						level: t(`${PREFIX}level.${stroke.level}`)
-					})
-				: t(`${PREFIX}next_unknown`, { char: charName(snap.expected) });
+		function boardOf(layout) {
+			const id = BOARDS[layout.geometry || ''];
+			if (!id)
+				throw new Error(`typing trainer: ${layout.id} has the unknown board ${layout.geometry}`);
+			return getGeometry(id);
 		}
-	}
 
-	/**
-	 * Redraws the board's marks after the text has painted: the typed
-	 * character never waits for the keyboard drawing, and a burst of keys is
-	 * one redraw (the latest stroke).
-	 */
-	function scheduleBoard(stroke) {
-		state.boardStroke = stroke;
-		if (state.boardPending || !state.board) return;
-		state.boardPending = true;
-		requestAnimationFrame(() =>
-			setTimeout(() => {
-				state.boardPending = false;
-				state.board.update({
-					options: { keys: BOARD.marks(state.boardStroke, boardIds(), state.hit) }
+		/** Trains with another layout. */
+		function choose(id) {
+			const layout = findLayout(id);
+			if (!layout) throw new Error(`typing trainer: no layout ${id}`);
+			state.layoutId = id;
+			state.layout = layout;
+			state.strokes = KEYS.strokeIndex(layout, TYPIST);
+			state.input = KEYS.emulatedInput(layout, TYPIST);
+			select.value = id;
+			fillFingers();
+			const geometry = boardOf(layout);
+			const config = {
+				model: BOARD.keyvizModel(layout),
+				geometry,
+				options: { name: layout.name, keys: {}, labels: keyvizLabels() }
+			};
+			if (state.board) state.board.update(config);
+			else
+				state.board = mountKeyviz($('tr-board'), {
+					...config,
+					magnifier: false,
+					legend: false,
+					table: false,
+					colorLegend: 'fingers'
 				});
-			}, 0)
-		);
-	}
-
-	function boardIds() {
-		return new Set(boardOf(state.layout).keys.map((key) => key.id));
-	}
-
-	function drawStats() {
-		const list = $('tr-stats');
-		const snap = state.session ? state.session.snapshot() : null;
-		const measure = snap ? STATS.measure(snap, performance.now(), WPM) : null;
-		const items = [
-			['wpm', measure ? Math.round(measure.wpm) : 0],
-			['raw', measure ? Math.round(measure.raw) : 0],
-			['accuracy', `${measure ? Math.round(measure.accuracy) : 100} %`],
-			['errors', measure ? measure.errors : 0],
-			['time', `${measure ? (measure.elapsedMs / 1000).toFixed(1) : '0.0'} s`]
-		];
-		list.replaceChildren(
-			...items.map(([id, value]) => {
-				const item = document.createElement('div');
-				item.className = 'tr-stat';
-				const term = document.createElement('dt');
-				term.textContent = t(`${PREFIX}stat.${id}`);
-				const data = document.createElement('dd');
-				data.textContent = String(value);
-				item.append(term, data);
-				return item;
-			})
-		);
-	}
-
-	function drawResults() {
-		const snap = state.session.snapshot();
-		const measure = STATS.measure(snap, performance.now(), WPM);
-		const node = $('tr-results');
-		const title = document.createElement('h3');
-		title.id = 'tr-results-title';
-		title.textContent = t(`${PREFIX}results_title`);
-		const summary = document.createElement('p');
-		summary.className = 'tr-summary';
-		const values = {
-			wpm: Math.round(measure.wpm),
-			raw: Math.round(measure.raw),
-			accuracy: Math.round(measure.accuracy),
-			time: Math.round(measure.elapsedMs / 1000)
-		};
-		summary.textContent = t(`${PREFIX}result`, values);
-		node.replaceChildren(title, summary);
-		node.setAttribute('aria-labelledby', title.id);
-		if (measure.errors === 0) {
-			const perfect = document.createElement('p');
-			perfect.className = 'tr-perfect';
-			perfect.textContent = t(`${PREFIX}result_perfect`);
-			node.append(perfect);
-			celebrate();
+			$('tr-board-title').textContent = t(`${PREFIX}board_title`, { name: layout.name });
+			savePrefs();
+			newExercise();
 		}
-		countUp(summary, values);
-		if (measure.errorsByKey.length) {
-			const table = document.createElement('table');
-			table.className = 'tr-errors';
-			const caption = document.createElement('caption');
-			caption.textContent = t(`${PREFIX}errors_caption`);
-			const head = document.createElement('tr');
-			for (const key of ['errors_char', 'errors_count']) {
-				const cell = document.createElement('th');
-				cell.scope = 'col';
-				cell.textContent = t(`${PREFIX}${key}`);
-				head.append(cell);
-			}
-			table.append(caption, head);
-			for (const entry of measure.errorsByKey) {
-				const row = document.createElement('tr');
-				const char = document.createElement('td');
-				char.textContent = charName(entry.char);
-				const count = document.createElement('td');
-				count.textContent = String(entry.count);
-				row.append(char, count);
-				table.append(row);
-			}
-			node.append(table);
-		}
-	}
 
-	/**
-	 * Counts the result line's numbers up to their values; the status line
-	 * already holds the final sentence, so a screen reader hears it once.
-	 */
-	function countUp(line, values) {
-		if (calm()) return;
-		const final = line.textContent;
-		const startAt = performance.now();
-		const frame = (now) => {
-			const share = Math.min(1, (now - startAt) / COUNT_UP_MS);
-			if (share >= 1 || !line.isConnected) {
-				line.textContent = final;
-				return;
-			}
-			const eased = 1 - (1 - share) ** 3;
-			const shown = Object.fromEntries(
-				Object.entries(values).map(([name, value]) => [name, Math.round(value * eased)])
+		// ----- Exercise -----
+
+		function showError(message) {
+			const node = $('tr-error');
+			node.hidden = !message;
+			node.textContent = message || '';
+		}
+
+		function failure(error) {
+			if (error && (error.code === 'no_typable_word' || error.code === 'no_typable_passage'))
+				return t(`${PREFIX}error.${error.code}`);
+			if (error && /^corpus_/.test(error.code || '')) return t(`${PREFIX}error.corpus_unavailable`);
+			throw error;
+		}
+
+		/** The languages of the drill and their tables (one language weighs all for now). */
+		async function languages() {
+			const mix = [{ id: state.language, weight: 1 }];
+			return Promise.all(
+				mix.map(async (entry) => {
+					const corpus = DATA.corpora.find((item) => item.id === LANGUAGE_CORPORA[entry.id]);
+					const tables = await FILES.builtinTables(corpus);
+					const ranked = (table) => Object.entries(table || {}).sort((a, b) => b[1] - a[1]);
+					return {
+						id: entry.id,
+						weight: entry.weight,
+						words: ranked(tables.words),
+						bigrams: ranked(tables.bigrams),
+						chars: ranked(tables.chars)
+					};
+				})
 			);
-			line.textContent = t(`${PREFIX}result`, shown);
-			requestAnimationFrame(frame);
-		};
-		requestAnimationFrame(frame);
-	}
-
-	/** Confetti on a canvas over the page, for a text typed without error. */
-	function celebrate() {
-		if (calm()) return;
-		const canvas = root.querySelector('.tr-confetti');
-		const context = canvas.getContext('2d');
-		if (!context) return;
-		const ratio = window.devicePixelRatio || 1;
-		canvas.width = innerWidth * ratio;
-		canvas.height = innerHeight * ratio;
-		canvas.hidden = false;
-		const style = getComputedStyle(root);
-		const colours = [
-			'--theme-accent',
-			'--theme-good-text',
-			'--theme-chart-cat-3',
-			'--theme-chart-cat-5'
-		]
-			.map((name) => style.getPropertyValue(name).trim())
-			.filter(Boolean);
-		const pieces = Array.from({ length: CONFETTI_PIECES }, () => ({
-			x: innerWidth / 2,
-			y: innerHeight / 3,
-			vx: (Math.random() - 0.5) * 12,
-			vy: -Math.random() * 10 - 4,
-			size: 4 + Math.random() * 5,
-			turn: Math.random() * Math.PI,
-			colour: colours[Math.floor(Math.random() * colours.length)]
-		}));
-		const startAt = performance.now();
-		const frame = (now) => {
-			const age = now - startAt;
-			context.setTransform(ratio, 0, 0, ratio, 0, 0);
-			context.clearRect(0, 0, innerWidth, innerHeight);
-			if (age > CONFETTI_MS) {
-				canvas.hidden = true;
-				return;
-			}
-			context.globalAlpha = 1 - age / CONFETTI_MS;
-			for (const piece of pieces) {
-				piece.vy += 0.35;
-				piece.x += piece.vx;
-				piece.y += piece.vy;
-				piece.turn += 0.2;
-				context.fillStyle = piece.colour;
-				context.save();
-				context.translate(piece.x, piece.y);
-				context.rotate(piece.turn);
-				context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
-				context.restore();
-			}
-			requestAnimationFrame(frame);
-		};
-		requestAnimationFrame(frame);
-	}
-
-	/** Marks a wrong key: a short shake of the next character, and its sentence. */
-	function flash(expected) {
-		const node = $('tr-text');
-		node.classList.remove('tr-flash');
-		// Reading the layout restarts the colour animation when the class comes back.
-		void node.offsetWidth;
-		node.classList.add('tr-flash');
-		if (!calm())
-			node
-				.querySelector('mark')
-				.animate(
-					[
-						{ transform: 'translateX(0)' },
-						{ transform: 'translateX(-3px)' },
-						{ transform: 'translateX(3px)' },
-						{ transform: 'translateX(0)' }
-					],
-					{ duration: 160, easing: 'ease-in-out' }
-				);
-		const now = performance.now();
-		if (now - state.announcedAt >= ANNOUNCE_GAP_MS) {
-			state.announcedAt = now;
-			$('tr-announce').textContent = t(`${PREFIX}announce.error`, { char: charName(expected) });
 		}
-	}
 
-	/** Lights the key just pressed on the board, right or wrong, and sounds it. */
-	function hit(code, right) {
-		clearTimeout(state.hitTimer);
-		state.hit = code ? { code, right } : null;
-		if (state.sound !== 'off' && (right || !state.errorSound)) SOUND.play(state.sound, false);
-		if (!right && state.errorSound) SOUND.play(state.sound === 'off' ? 'soft' : state.sound, true);
-	}
-
-	/** Puts the pressed key out shortly after its release. */
-	function release() {
-		clearTimeout(state.hitTimer);
-		state.hitTimer = setTimeout(() => {
-			state.hit = null;
-			if (state.session) drawNext(state.session.snapshot());
-		}, HIT_HOLD_MS);
-	}
-
-	// ----- Typing -----
-
-	function typeChars(text, code) {
-		for (const char of text) {
-			if (!state.session || state.session.snapshot().finished) return;
-			const result = state.session.type(char, performance.now());
-			const wrong = !result.accepted || (state.mode === 'insert' && state.session.snapshot().wrong);
-			hit(code, !wrong);
-			if (wrong) flash(result.expected);
-			if (!state.ticking) state.ticking = setInterval(drawStats, LIVE_STATS_MS);
-			if (result.finished) {
-				stopTicking();
+		/** Writes a new text for the drill and starts it. */
+		async function newExercise() {
+			const generation = ++state.generation;
+			stopTicking();
+			state.session = null;
+			state.input.reset();
+			$('tr-results').replaceChildren();
+			$('tr-results').removeAttribute('aria-labelledby');
+			$('tr-source').hidden = true;
+			setReady(false);
+			const allowed = DRILLS.allowedKeys(state.drill, {
+				geometry: DATA.geometry,
+				fingering: fingeringOf(state.layout),
+				finger: state.finger
+			});
+			const typable = KEYS.typableBy(state.strokes, allowed || undefined, (char) =>
+				SESSION.accepted(char, state.equivalences)
+			);
+			let text;
+			try {
+				if (state.drill === DRILLS.TEXT_DRILL) {
+					const corpus = texts.find((item) => item.id === state.textId);
+					if (!corpus) throw Object.assign(new Error('no text'), { code: 'corpus_has_no_text' });
+					const source = await FILES.builtinText(corpus);
+					text = DRILLS.passage(source, { typable, random: Math.random, length: PASSAGE_LENGTH });
+					const node = $('tr-source');
+					node.hidden = false;
+					node.textContent = t(`${PREFIX}text_source`, {
+						title: corpus.title,
+						source: corpus.source,
+						licence: corpus.licence
+					});
+				} else
+					text = DRILLS.words({
+						drill: state.drill,
+						languages: await languages(),
+						typable,
+						random: Math.random,
+						count: WORD_COUNT
+					});
+			} catch (error) {
+				if (generation !== state.generation) return;
+				showError(failure(error));
 				drawText();
-				drawStats();
-				drawResults();
 				return;
 			}
+			if (generation !== state.generation) return;
+			showError(null);
+			start(text);
 		}
-		drawText();
-		drawStats();
-	}
 
-	function erase() {
-		if (state.session && state.session.erase()) {
+		function start(text) {
+			stopTicking();
+			state.input.reset();
+			state.session = SESSION.create(text, { mode: state.mode, equivalences: state.equivalences });
+			$('tr-results').replaceChildren();
+			$('tr-results').removeAttribute('aria-labelledby');
+			drawText();
+			if (!calm())
+				$('tr-text').animate(
+					[
+						{ opacity: 0, transform: 'translateY(6px)' },
+						{ opacity: 1, transform: 'none' }
+					],
+					{ duration: 220, easing: 'ease-out' }
+				);
+			drawStats();
+			setReady(true);
+		}
+
+		function setReady(ready) {
+			field.disabled = !ready;
+			field.dataset.trainState = ready ? 'ready' : 'loading';
+			// The focus never moves by itself on load: the visitor clicks the text or tabs to it.
+			field.setAttribute('aria-busy', String(!ready));
+		}
+
+		function stopTicking() {
+			if (state.ticking) clearInterval(state.ticking);
+			state.ticking = null;
+		}
+
+		// ----- Drawing -----
+
+		/** The next stroke to press: the second one once a dead key waits. */
+		function nextStroke(expected) {
+			if (expected === null) return null;
+			const typed = SESSION.accepted(expected, state.equivalences).find((char) =>
+				state.strokes.has(char)
+			);
+			if (typed === undefined) return null;
+			const strokes = state.strokes.get(typed);
+			const waiting = !state.native && state.input.pending() !== null;
+			return waiting && strokes.length > 1 ? strokes[1] : strokes[0];
+		}
+
+		function drawText() {
+			const node = $('tr-text');
+			const [done, wrong, current] = node.children;
+			if (node.lastChild === current) node.append(document.createTextNode(''));
+			const rest = node.lastChild;
+			const snap = state.session ? state.session.snapshot() : null;
+			if (!snap) {
+				for (const part of [done, wrong, current, rest]) part.textContent = '';
+				$('tr-next').textContent = '';
+				return;
+			}
+			const chars = Array.from(snap.text);
+			done.textContent = chars.slice(0, snap.done).join('');
+			wrong.textContent = snap.wrong;
+			current.textContent = snap.expected === null ? '' : snap.expected;
+			current.classList.toggle('tr-space', snap.expected === ' ');
+			rest.textContent = chars.slice(snap.done + 1).join('');
+			drawNext(snap);
+		}
+
+		function drawNext(snap) {
+			const stroke = snap.finished || snap.wrong ? null : nextStroke(snap.expected);
+			scheduleBoard(stroke);
+			const next = $('tr-next');
+			if (snap.finished) next.textContent = t(`${PREFIX}finished`);
+			else if (snap.wrong) next.textContent = t(`${PREFIX}erase_first`);
+			else {
+				// A key the fingering does not place (none of the library's) is named without a finger.
+				const finger = stroke ? fingeringOf(state.layout)[stroke.code] : undefined;
+				next.textContent = finger
+					? t(`${PREFIX}next`, {
+							char: charName(snap.expected),
+							finger: t(`${PREFIX}finger.${finger}`),
+							level: t(`${PREFIX}level.${stroke.level}`)
+						})
+					: t(`${PREFIX}next_unknown`, { char: charName(snap.expected) });
+			}
+		}
+
+		/**
+		 * Redraws the board's marks after the text has painted: the typed
+		 * character never waits for the keyboard drawing, and a burst of keys is
+		 * one redraw (the latest stroke).
+		 */
+		function scheduleBoard(stroke) {
+			state.boardStroke = stroke;
+			if (state.boardPending || !state.board) return;
+			state.boardPending = true;
+			requestAnimationFrame(() =>
+				setTimeout(() => {
+					state.boardPending = false;
+					state.board.update({
+						options: { keys: BOARD.marks(state.boardStroke, boardIds(), state.hit) }
+					});
+				}, 0)
+			);
+		}
+
+		function boardIds() {
+			return new Set(boardOf(state.layout).keys.map((key) => key.id));
+		}
+
+		function drawStats() {
+			const list = $('tr-stats');
+			const snap = state.session ? state.session.snapshot() : null;
+			const measure = snap ? STATS.measure(snap, performance.now(), WPM) : null;
+			const items = [
+				['wpm', measure ? Math.round(measure.wpm) : 0],
+				['raw', measure ? Math.round(measure.raw) : 0],
+				['accuracy', `${measure ? Math.round(measure.accuracy) : 100} %`],
+				['errors', measure ? measure.errors : 0],
+				['time', `${measure ? (measure.elapsedMs / 1000).toFixed(1) : '0.0'} s`]
+			];
+			list.replaceChildren(
+				...items.map(([id, value]) => {
+					const item = document.createElement('div');
+					item.className = 'tr-stat';
+					const term = document.createElement('dt');
+					term.textContent = t(`${PREFIX}stat.${id}`);
+					const data = document.createElement('dd');
+					data.textContent = String(value);
+					item.append(term, data);
+					return item;
+				})
+			);
+		}
+
+		function drawResults() {
+			const snap = state.session.snapshot();
+			const measure = STATS.measure(snap, performance.now(), WPM);
+			const node = $('tr-results');
+			const title = document.createElement('h3');
+			title.id = 'tr-results-title';
+			title.textContent = t(`${PREFIX}results_title`);
+			const summary = document.createElement('p');
+			summary.className = 'tr-summary';
+			const values = {
+				wpm: Math.round(measure.wpm),
+				raw: Math.round(measure.raw),
+				accuracy: Math.round(measure.accuracy),
+				time: Math.round(measure.elapsedMs / 1000)
+			};
+			summary.textContent = t(`${PREFIX}result`, values);
+			node.replaceChildren(title, summary);
+			node.setAttribute('aria-labelledby', title.id);
+			if (measure.errors === 0) {
+				const perfect = document.createElement('p');
+				perfect.className = 'tr-perfect';
+				perfect.textContent = t(`${PREFIX}result_perfect`);
+				node.append(perfect);
+				celebrate();
+			}
+			countUp(summary, values);
+			if (measure.errorsByKey.length) {
+				const table = document.createElement('table');
+				table.className = 'tr-errors';
+				const caption = document.createElement('caption');
+				caption.textContent = t(`${PREFIX}errors_caption`);
+				const head = document.createElement('tr');
+				for (const key of ['errors_char', 'errors_count']) {
+					const cell = document.createElement('th');
+					cell.scope = 'col';
+					cell.textContent = t(`${PREFIX}${key}`);
+					head.append(cell);
+				}
+				table.append(caption, head);
+				for (const entry of measure.errorsByKey) {
+					const row = document.createElement('tr');
+					const char = document.createElement('td');
+					char.textContent = charName(entry.char);
+					const count = document.createElement('td');
+					count.textContent = String(entry.count);
+					row.append(char, count);
+					table.append(row);
+				}
+				node.append(table);
+			}
+		}
+
+		/**
+		 * Counts the result line's numbers up to their values; the status line
+		 * already holds the final sentence, so a screen reader hears it once.
+		 */
+		function countUp(line, values) {
+			if (calm()) return;
+			const final = line.textContent;
+			const startAt = performance.now();
+			const frame = (now) => {
+				const share = Math.min(1, (now - startAt) / COUNT_UP_MS);
+				if (share >= 1 || !line.isConnected) {
+					line.textContent = final;
+					return;
+				}
+				const eased = 1 - (1 - share) ** 3;
+				const shown = Object.fromEntries(
+					Object.entries(values).map(([name, value]) => [name, Math.round(value * eased)])
+				);
+				line.textContent = t(`${PREFIX}result`, shown);
+				requestAnimationFrame(frame);
+			};
+			requestAnimationFrame(frame);
+		}
+
+		/** Confetti on a canvas over the page, for a text typed without error. */
+		function celebrate() {
+			if (calm()) return;
+			const canvas = root.querySelector('.tr-confetti');
+			const context = canvas.getContext('2d');
+			if (!context) return;
+			const ratio = window.devicePixelRatio || 1;
+			canvas.width = innerWidth * ratio;
+			canvas.height = innerHeight * ratio;
+			canvas.hidden = false;
+			const style = getComputedStyle(root);
+			const colours = [
+				'--theme-accent',
+				'--theme-good-text',
+				'--theme-chart-cat-3',
+				'--theme-chart-cat-5'
+			]
+				.map((name) => style.getPropertyValue(name).trim())
+				.filter(Boolean);
+			const pieces = Array.from({ length: CONFETTI_PIECES }, () => ({
+				x: innerWidth / 2,
+				y: innerHeight / 3,
+				vx: (Math.random() - 0.5) * 12,
+				vy: -Math.random() * 10 - 4,
+				size: 4 + Math.random() * 5,
+				turn: Math.random() * Math.PI,
+				colour: colours[Math.floor(Math.random() * colours.length)]
+			}));
+			const startAt = performance.now();
+			const frame = (now) => {
+				const age = now - startAt;
+				context.setTransform(ratio, 0, 0, ratio, 0, 0);
+				context.clearRect(0, 0, innerWidth, innerHeight);
+				if (age > CONFETTI_MS) {
+					canvas.hidden = true;
+					return;
+				}
+				context.globalAlpha = 1 - age / CONFETTI_MS;
+				for (const piece of pieces) {
+					piece.vy += 0.35;
+					piece.x += piece.vx;
+					piece.y += piece.vy;
+					piece.turn += 0.2;
+					context.fillStyle = piece.colour;
+					context.save();
+					context.translate(piece.x, piece.y);
+					context.rotate(piece.turn);
+					context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+					context.restore();
+				}
+				requestAnimationFrame(frame);
+			};
+			requestAnimationFrame(frame);
+		}
+
+		/** Marks a wrong key: a short shake of the next character, and its sentence. */
+		function flash(expected) {
+			const node = $('tr-text');
+			node.classList.remove('tr-flash');
+			// Reading the layout restarts the colour animation when the class comes back.
+			void node.offsetWidth;
+			node.classList.add('tr-flash');
+			if (!calm())
+				node
+					.querySelector('mark')
+					.animate(
+						[
+							{ transform: 'translateX(0)' },
+							{ transform: 'translateX(-3px)' },
+							{ transform: 'translateX(3px)' },
+							{ transform: 'translateX(0)' }
+						],
+						{ duration: 160, easing: 'ease-in-out' }
+					);
+			const now = performance.now();
+			if (now - state.announcedAt >= ANNOUNCE_GAP_MS) {
+				state.announcedAt = now;
+				$('tr-announce').textContent = t(`${PREFIX}announce.error`, { char: charName(expected) });
+			}
+		}
+
+		/** Lights the key just pressed on the board, right or wrong, and sounds it. */
+		function hit(code, right) {
+			clearTimeout(state.hitTimer);
+			state.hit = code ? { code, right } : null;
+			if (state.sound !== 'off' && (right || !state.errorSound)) SOUND.play(state.sound, false);
+			if (!right && state.errorSound)
+				SOUND.play(state.sound === 'off' ? 'soft' : state.sound, true);
+		}
+
+		/** Puts the pressed key out shortly after its release. */
+		function release() {
+			clearTimeout(state.hitTimer);
+			state.hitTimer = setTimeout(() => {
+				state.hit = null;
+				if (state.session) drawNext(state.session.snapshot());
+			}, HIT_HOLD_MS);
+		}
+
+		// ----- Typing -----
+
+		function typeChars(text, code) {
+			for (const char of text) {
+				if (!state.session || state.session.snapshot().finished) return;
+				const result = state.session.type(char, performance.now());
+				const wrong =
+					!result.accepted || (state.mode === 'insert' && state.session.snapshot().wrong);
+				hit(code, !wrong);
+				if (wrong) flash(result.expected);
+				if (!state.ticking) state.ticking = setInterval(drawStats, LIVE_STATS_MS);
+				if (result.finished) {
+					stopTicking();
+					drawText();
+					drawStats();
+					drawResults();
+					return;
+				}
+			}
 			drawText();
 			drawStats();
 		}
-	}
 
-	field.addEventListener('keydown', (event) => {
-		if (event.isComposing || !state.session) return;
-		const finished = state.session.snapshot().finished;
-		if (event.code === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) return;
-		if ((event.ctrlKey && !event.altKey) || event.metaKey) return;
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			start(state.session.snapshot().text);
-			return;
-		}
-		if (event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter') {
-			event.preventDefault();
-			if (finished) newExercise();
-			return;
-		}
-		if (event.code === 'AltRight') state.altRight = true;
-		if (MODIFIER_CODES.has(event.code)) {
-			// Right Alt opens no browser menu while it is AltGr here.
-			if (event.code === 'AltRight' || event.code === 'AltLeft') event.preventDefault();
-			return;
-		}
-		if (state.native) {
-			if (event.code === 'Backspace') {
-				event.preventDefault();
-				erase();
+		function erase() {
+			if (state.session && state.session.erase()) {
+				drawText();
+				drawStats();
 			}
-			// The system's own text arrives as beforeinput.
-			return;
 		}
-		event.preventDefault();
-		if (finished) return;
-		const result = state.input.press({
-			code: event.code,
-			shift: event.shiftKey,
-			altgr: state.altRight || event.altKey || event.getModifierState('AltGraph'),
-			caps: event.getModifierState('CapsLock')
+
+		field.addEventListener('keydown', (event) => {
+			if (event.isComposing || !state.session) return;
+			const finished = state.session.snapshot().finished;
+			if (event.code === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) return;
+			if ((event.ctrlKey && !event.altKey) || event.metaKey) return;
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				start(state.session.snapshot().text);
+				return;
+			}
+			if (event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter') {
+				event.preventDefault();
+				if (finished) newExercise();
+				return;
+			}
+			if (event.code === 'AltRight') state.altRight = true;
+			if (MODIFIER_CODES.has(event.code)) {
+				// Right Alt opens no browser menu while it is AltGr here.
+				if (event.code === 'AltRight' || event.code === 'AltLeft') event.preventDefault();
+				return;
+			}
+			if (state.native) {
+				if (event.code === 'Backspace') {
+					event.preventDefault();
+					erase();
+				}
+				// The system's own text arrives as beforeinput.
+				return;
+			}
+			event.preventDefault();
+			if (finished) return;
+			const result = state.input.press({
+				code: event.code,
+				shift: event.shiftKey,
+				altgr: state.altRight || event.altKey || event.getModifierState('AltGraph'),
+				caps: event.getModifierState('CapsLock')
+			});
+			if (result.kind === 'erase') erase();
+			else if (result.kind === 'text') typeChars(result.text, event.code);
+			else if (result.kind === 'wait') drawText();
 		});
-		if (result.kind === 'erase') erase();
-		else if (result.kind === 'text') typeChars(result.text, event.code);
-		else if (result.kind === 'wait') drawText();
-	});
-	field.addEventListener('keyup', (event) => {
-		if (event.code === 'AltRight') state.altRight = false;
-		if (state.hit && state.hit.code === event.code) release();
-	});
-	field.addEventListener('blur', () => {
-		state.altRight = false;
-	});
-	// The system's text (« my system already uses this layout »); nothing stays in the field.
-	// The physical key of the system's text, for the board to light it up.
-	let lastCode = null;
-	field.addEventListener('keydown', (event) => {
-		lastCode = event.code;
-	});
-	field.addEventListener('beforeinput', (event) => {
-		if (event.inputType === 'insertCompositionText') return;
-		event.preventDefault();
-		if (state.native && event.inputType === 'insertText' && event.data)
-			typeChars(event.data, lastCode);
-	});
-	field.addEventListener('compositionend', (event) => {
-		field.value = '';
-		if (state.native && event.data) typeChars(event.data, lastCode);
-	});
+		field.addEventListener('keyup', (event) => {
+			if (event.code === 'AltRight') state.altRight = false;
+			if (state.hit && state.hit.code === event.code) release();
+		});
+		field.addEventListener('blur', () => {
+			state.altRight = false;
+		});
+		// The system's text (« my system already uses this layout »); nothing stays in the field.
+		// The physical key of the system's text, for the board to light it up.
+		let lastCode = null;
+		field.addEventListener('keydown', (event) => {
+			lastCode = event.code;
+		});
+		field.addEventListener('beforeinput', (event) => {
+			if (event.inputType === 'insertCompositionText') return;
+			event.preventDefault();
+			if (state.native && event.inputType === 'insertText' && event.data)
+				typeChars(event.data, lastCode);
+		});
+		field.addEventListener('compositionend', (event) => {
+			field.value = '';
+			if (state.native && event.data) typeChars(event.data, lastCode);
+		});
 
-	// ----- Settings -----
+		// ----- Settings -----
 
-	select.addEventListener('change', () => choose(select.value));
-	$('tr-drill').addEventListener('change', () => {
-		state.drill = $('tr-drill').value;
-		fillChoices();
-		savePrefs();
-		newExercise();
-	});
-	$('tr-finger').addEventListener('change', () => {
-		state.finger = $('tr-finger').value;
-		savePrefs();
-		newExercise();
-	});
-	$('tr-text-source').addEventListener('change', () => {
-		state.textId = $('tr-text-source').value;
-		savePrefs();
-		newExercise();
-	});
-	$('tr-language').addEventListener('change', () => {
-		state.language = $('tr-language').value;
-		fillChoices();
-		savePrefs();
-		newExercise();
-	});
-	$('tr-mode').addEventListener('change', () => {
-		state.mode = $('tr-mode').value;
-		savePrefs();
-		if (state.session) start(state.session.snapshot().text);
-	});
-	$('tr-native').addEventListener('change', () => {
-		state.native = $('tr-native').checked;
-		savePrefs();
-		if (state.session) start(state.session.snapshot().text);
-	});
-	for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
-		$(id).addEventListener('change', () => {
-			state.equivalences = SESSION.equivalences({ ...state.equivalences, [name]: $(id).checked });
+		select.addEventListener('change', () => choose(select.value));
+		$('tr-drill').addEventListener('change', () => {
+			state.drill = $('tr-drill').value;
+			fillChoices();
 			savePrefs();
 			newExercise();
 		});
-	$('tr-keyboard-position').addEventListener('change', () => {
-		state.keyboard = $('tr-keyboard-position').value;
-		root.dataset.keyboard = state.keyboard;
-		savePrefs();
-	});
-	$('tr-sound').addEventListener('change', () => {
-		state.sound = $('tr-sound').value;
-		savePrefs();
-		// The choice is heard at once (the change is the gesture audio needs).
-		if (state.sound !== 'off') SOUND.play(state.sound, false);
-	});
-	$('tr-error-sound').addEventListener('change', () => {
-		state.errorSound = $('tr-error-sound').checked;
-		savePrefs();
-	});
-	$('tr-hide-stats').addEventListener('change', () => {
-		state.hideStats = $('tr-hide-stats').checked;
-		root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
-		savePrefs();
-	});
-	$('tr-restart').addEventListener('click', () => {
-		if (state.session) start(state.session.snapshot().text);
-		field.focus();
-	});
-	$('tr-new').addEventListener('click', () => {
-		newExercise();
-		field.focus();
-	});
+		$('tr-finger').addEventListener('change', () => {
+			state.finger = $('tr-finger').value;
+			savePrefs();
+			newExercise();
+		});
+		$('tr-text-source').addEventListener('change', () => {
+			state.textId = $('tr-text-source').value;
+			savePrefs();
+			newExercise();
+		});
+		$('tr-language').addEventListener('change', () => {
+			state.language = $('tr-language').value;
+			fillChoices();
+			savePrefs();
+			newExercise();
+		});
+		$('tr-mode').addEventListener('change', () => {
+			state.mode = $('tr-mode').value;
+			savePrefs();
+			if (state.session) start(state.session.snapshot().text);
+		});
+		$('tr-native').addEventListener('change', () => {
+			state.native = $('tr-native').checked;
+			savePrefs();
+			if (state.session) start(state.session.snapshot().text);
+		});
+		for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
+			$(id).addEventListener('change', () => {
+				state.equivalences = SESSION.equivalences({ ...state.equivalences, [name]: $(id).checked });
+				savePrefs();
+				newExercise();
+			});
+		$('tr-keyboard-position').addEventListener('change', () => {
+			state.keyboard = $('tr-keyboard-position').value;
+			root.dataset.keyboard = state.keyboard;
+			savePrefs();
+		});
+		$('tr-sound').addEventListener('change', () => {
+			state.sound = $('tr-sound').value;
+			savePrefs();
+			// The choice is heard at once (the change is the gesture audio needs).
+			if (state.sound !== 'off') SOUND.play(state.sound, false);
+		});
+		$('tr-error-sound').addEventListener('change', () => {
+			state.errorSound = $('tr-error-sound').checked;
+			savePrefs();
+		});
+		$('tr-hide-stats').addEventListener('change', () => {
+			state.hideStats = $('tr-hide-stats').checked;
+			root.dataset.stats = state.hideStats ? 'hidden' : 'shown';
+			savePrefs();
+		});
+		$('tr-restart').addEventListener('click', () => {
+			if (state.session) start(state.session.snapshot().text);
+			field.focus();
+		});
+		$('tr-new').addEventListener('click', () => {
+			newExercise();
+			field.focus();
+		});
 
-	// ----- Imports and the editor's layouts -----
+		// ----- Imports and the editor's layouts -----
 
-	function readerTools() {
-		return {
-			parseToml: window.exports && window.exports.parse,
-			scancodes: DATA.scancodes,
-			composer: window.LayoutComposer,
-			// A top-level const of composer_data.js: a page global, not a window property.
-			// eslint-disable-next-line no-undef
-			table: LAYOUT_COMPOSER_DATA,
-			analysis: window.LAYOUT_ANALYSIS
+		function readerTools() {
+			return {
+				parseToml: window.exports && window.exports.parse,
+				scancodes: DATA.scancodes,
+				composer: window.LayoutComposer,
+				// A top-level const of composer_data.js: a page global, not a window property.
+				// eslint-disable-next-line no-undef
+				table: LAYOUT_COMPOSER_DATA,
+				analysis: window.LAYOUT_ANALYSIS
+			};
+		}
+
+		// The readers come while the page is idle; the formats they read narrow the picker.
+		// A host that inlines the page loads nothing later: there the import is off, said why.
+		if (!PAGE_BASE) {
+			const picker = $('tr-import-file');
+			picker.disabled = true;
+			picker.closest('label').setAttribute('aria-disabled', 'true');
+			picker.closest('label').title = t(`${PREFIX}import_unavailable`);
+		}
+		const readers = new Promise((resolve) =>
+			(window.requestIdleCallback || setTimeout)(() =>
+				resolve(PAGE_BASE ? loadScripts(IMPORT_SCRIPTS) : Promise.reject(new Error('inlined')))
+			)
+		).then(() => {
+			$('tr-import-file').accept = window.LAYOUT_FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(
+				','
+			);
+		});
+		$('tr-import-file').addEventListener('change', async () => {
+			const file = $('tr-import-file').files[0];
+			$('tr-import-file').value = '';
+			if (!file) return;
+			let layout;
+			try {
+				await readers;
+				const FORMATS = window.LAYOUT_FORMATS;
+				const bytes = new Uint8Array(await file.arrayBuffer());
+				const result = FORMATS.readBytes(file.name, bytes, readerTools());
+				layout = window.LAYOUT_ANALYSIS.layoutFromRows(
+					Object.assign({}, result.layout, { origin: 'user', source: file.name })
+				);
+			} catch (error) {
+				if (!window.LAYOUT_FORMATS) throw error;
+				const refusal = window.LAYOUT_FORMATS.refusalMessage(error);
+				showError(t(refusal.key, refusal.values));
+				return;
+			}
+			layout.trainId = `${IMPORT_PREFIX}${state.imported.length + 1}`;
+			state.imported.push(layout);
+			fillLayouts();
+			choose(layout.trainId);
+		});
+
+		// A host without the readers (an inlined app window) lists no editor layouts.
+		readers.catch(() => {});
+		FILES.onEditorLayouts(async (layouts) => {
+			const list = Array.isArray(layouts) ? layouts : [];
+			if (list.length && !PAGE_BASE) return;
+			if (list.length) await readers;
+			state.editor = list.map((entry) => {
+				const layout = window.LAYOUT_ANALYSIS.layoutFromRows(entry);
+				layout.trainId = `${EDITOR_PREFIX}${layout.id}`;
+				return layout;
+			});
+			const kept = findLayout(state.layoutId);
+			fillLayouts();
+			if (!kept && state.layout) choose(DEFAULT_LAYOUT);
+		});
+
+		// ----- Start -----
+
+		state.layout = findLayout(state.layoutId);
+		applyStrings();
+		document.addEventListener('i18n:applied', applyStrings);
+		if (!hosted()) {
+			choose(state.layoutId);
+			return { choose };
+		}
+		// In the app's window the host sends the layout in use and the corpus
+		// loaders (initData) once it hears ready; the first text waits for them.
+		const post = makeHostBridge(BRIDGE);
+		listenToHost(post, (data) => {
+			const wanted = typeof data.layout === 'string' ? data.layout : '';
+			choose(byId.has(wanted) ? wanted : state.layoutId);
+		});
+		post('ready');
+		return { choose };
+	}
+
+	/** Whether an app window hosts the page (a host bridge is there). */
+	function hosted() {
+		return Boolean(
+			(window.chrome && window.chrome.webview) ||
+				(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[BRIDGE])
+		);
+	}
+
+	/**
+	 * The app's side of the corpora: the host reads a built-in corpus's tables
+	 * and runs them in the page, and downloads a text once into its cache (the
+	 * messages and answers of the Lab's Studio window, which the hosts already
+	 * serve). corpus_files.js prefers these loaders when they are set.
+	 * @param {function(object|string): void} post - The page's bridge.
+	 * @param {function(object): void} onInit - Called once with the host's data.
+	 */
+	function listenToHost(post, onInit) {
+		let next = 0;
+		const waiting = new Map();
+		const request = (action, extra) =>
+			new Promise((resolve, reject) => {
+				const id = ++next;
+				waiting.set(id, { resolve, reject });
+				post(Object.assign({ action, request: id }, extra));
+			});
+		const settle = (answer) => {
+			const entry = answer && waiting.get(answer.request);
+			if (!entry) return;
+			waiting.delete(answer.request);
+			if (answer.ok) entry.resolve(answer);
+			else
+				entry.reject(
+					Object.assign(new Error(answer.code || 'host refused'), {
+						code: 'corpus_text_unavailable'
+					})
+				);
+		};
+		window.studioCorpus = settle;
+		window.studioCorpusText = settle;
+		let started = false;
+		window.initData = (data) => {
+			const host = (window.LAYOUT_ANALYSIS_HOST = window.LAYOUT_ANALYSIS_HOST || {});
+			host.loadCorpus = (id) =>
+				request('studio_corpus', { id: String(id) }).then(() => {
+					if (!window.LAYOUT_ANALYSIS_CORPORA || !window.LAYOUT_ANALYSIS_CORPORA[id])
+						throw new Error(`typing trainer: the host ran no tables for the corpus ${id}`);
+				});
+			if (data && data.corpus_text === true)
+				host.loadCorpusText = async (corpus) => {
+					const answer = await request('studio_corpus_text', {
+						path: corpus.text.path,
+						sha256: corpus.text.sha256,
+						bytes: corpus.text.bytes
+					});
+					const binary = atob(answer.data);
+					const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+					// The host's cache is checked against the corpus register's pin.
+					if (bytes.length !== corpus.text.bytes || !crypto.subtle)
+						throw Object.assign(new Error('corpus text size'), { code: 'corpus_text_unavailable' });
+					const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+					const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+					if (hex !== corpus.text.sha256)
+						throw Object.assign(new Error('corpus text digest'), {
+							code: 'corpus_text_unavailable'
+						});
+					return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+				};
+			if (started) return;
+			started = true;
+			onInit(data || {});
 		};
 	}
 
-	// The readers come while the page is idle; the formats they read narrow the picker.
-	const readers = new Promise((resolve) =>
-		(window.requestIdleCallback || setTimeout)(() => resolve(loadScripts(IMPORT_SCRIPTS)))
-	).then(() => {
-		$('tr-import-file').accept = window.LAYOUT_FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(',');
-	});
-	$('tr-import-file').addEventListener('change', async () => {
-		const file = $('tr-import-file').files[0];
-		$('tr-import-file').value = '';
-		if (!file) return;
-		let layout;
-		try {
-			await readers;
-			const FORMATS = window.LAYOUT_FORMATS;
-			const bytes = new Uint8Array(await file.arrayBuffer());
-			const result = FORMATS.readBytes(file.name, bytes, readerTools());
-			layout = window.LAYOUT_ANALYSIS.layoutFromRows(
-				Object.assign({}, result.layout, { origin: 'user', source: file.name })
-			);
-		} catch (error) {
-			if (!window.LAYOUT_FORMATS) throw error;
-			const refusal = window.LAYOUT_FORMATS.refusalMessage(error);
-			showError(t(refusal.key, refusal.values));
-			return;
-		}
-		layout.trainId = `${IMPORT_PREFIX}${state.imported.length + 1}`;
-		state.imported.push(layout);
-		fillLayouts();
-		choose(layout.trainId);
-	});
-
-	FILES.onEditorLayouts(async (layouts) => {
-		const list = Array.isArray(layouts) ? layouts : [];
-		if (list.length) await readers;
-		state.editor = list.map((entry) => {
-			const layout = window.LAYOUT_ANALYSIS.layoutFromRows(entry);
-			layout.trainId = `${EDITOR_PREFIX}${layout.id}`;
-			return layout;
-		});
-		const kept = findLayout(state.layoutId);
-		fillLayouts();
-		if (!kept && state.layout) choose(DEFAULT_LAYOUT);
-	});
-
-	// ----- Start -----
-
-	state.layout = findLayout(state.layoutId);
-	applyStrings();
-	document.addEventListener('i18n:applied', applyStrings);
-	choose(state.layoutId);
-	return { choose };
-}
-
-const params = new URLSearchParams(location.search);
-const lang = params.get('lang');
-if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
-mount(document.getElementById('typing-trainer'));
+	const params = new URLSearchParams(location.search);
+	const lang = params.get('lang');
+	if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
+	// The scripts are deferred: the document is parsed when this runs.
+	mount(document.getElementById('typing-trainer'));
+})();

@@ -142,6 +142,7 @@ _MI_TopLevelBuilders() {
 		"keyboard_layout", _MI_StageLayout,
 		MenuCommand.KEYBOARD_CORE_STATUS, _MI_StageKeyboardCoreStatus,
 		MenuCommand.ERGOPTI_STUDIO, _MI_StageErgoptiStudio,
+		MenuCommand.TYPING_TRAINER, _MI_StageTypingTrainer,
 		"hotstrings",      _MI_StageHotstrings,
 		"llm",             _MI_StageLlm,
 		"agent",           _MI_StageAgent,
@@ -307,6 +308,20 @@ _MI_StageErgoptiStudio() {
 		Map(MenuCommand.ERGOPTI_STUDIO, LayoutEditorWindow_Open))
 	if !(Row is Map) || !Row.Has("action")
 		throw Error("The declared Ergopti Studio row was refused before native construction.")
+	TrayMenuStage_AddAction(Row["label"], Row["action"])
+	if Row.Get("disabled", false)
+		TrayMenuStage_Disable(Row["label"])
+}
+
+; ── Typing trainer — one top-level command opening the trainer's window
+; (layouts/ui/typing_trainer_window.ahk). Like the Studio row, a click made
+; before input readiness waits in the startup admission, and it stays live
+; while paused (EDD-1).
+_MI_StageTypingTrainer() {
+	Row := MenuRenderer_CommandRow("top_level", MenuCommand.TYPING_TRAINER,
+		Map(MenuCommand.TYPING_TRAINER, TypingTrainer_Open))
+	if !(Row is Map) || !Row.Has("action")
+		throw Error("The declared typing trainer row was refused before native construction.")
 	TrayMenuStage_AddAction(Row["label"], Row["action"])
 	if Row.Get("disabled", false)
 		TrayMenuStage_Disable(Row["label"])

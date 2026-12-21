@@ -39,6 +39,7 @@ local PAGES = {
 		window = "editor_window", close = "close_editor" },
 	hotstrings_config_window = { module = "hotstrings.ui.hotstrings_config_window", open = "open" },
 	layout_manager           = { module = "layouts.ui.layout_manager", open = "open" },
+	typing_trainer           = { module = "layouts.ui.ergotype", open = "open" },
 	-- Ergopti Studio opened on the source's navigation layer (open_layer_editor).
 	studio_nav               = { module = "layouts.ui.layout_manager", window = "editor_window", close = "close_editor" },
 	model_browser            = { module = "ai.ui.model_browser" },

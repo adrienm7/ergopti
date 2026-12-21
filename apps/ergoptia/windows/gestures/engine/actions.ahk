@@ -146,6 +146,9 @@ global GESTURE_ACTIONS := Map(
 		"open_layout_manager", {
 				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.LAYOUT_MANAGER),
 		},
+		"open_typing_trainer", {
+				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.TYPING_TRAINER),
+		},
 		"open_layer_editor", {
 				Fn: (*) => GestureToggleOrFocusUI("studio_nav"),
 		},
@@ -1102,6 +1105,12 @@ _GestureToggleUIPage(which) {
 								Hwnd: () => WebViewHost._Instances.Has("layout_editor_window")
 										? _GestureGuiHwnd(WebViewHost._Instances["layout_editor_window"].Gui) : 0,
 								Open: () => LayoutEditorWindow_OpenOnNav(),
+						}
+				case MenuCommand.TYPING_TRAINER:
+						return {
+								Hwnd: () => WebViewHost._Instances.Has(TYPING_TRAINER_APP_ID)
+										? _GestureGuiHwnd(WebViewHost._Instances[TYPING_TRAINER_APP_ID].Gui) : 0,
+								Open: () => TypingTrainer_Open(),
 						}
 				case "model_browser":
 						return {

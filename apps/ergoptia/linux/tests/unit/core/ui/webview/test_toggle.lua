@@ -90,6 +90,7 @@ helpers.describe("window actions reach the toggle (Linux)", function()
 		open_model_browser = "model_browser",
 		open_changelog = "changelog",
 		open_healthcheck = "healthcheck",
+		open_typing_trainer = "ergotype",
 	}
 
 	helpers.it("each catalogue window action toggles its own page", function()

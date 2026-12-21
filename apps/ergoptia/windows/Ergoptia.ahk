@@ -1391,6 +1391,7 @@ BootProfile_Mark("Metrics/keystats started")
 #Include settings/ui/paths_editor/init.ahk
 #Include layouts/ui/layout_manager/init.ahk
 #Include layouts/ui/layout_manager/editor_window.ahk
+#Include layouts/ui/typing_trainer_window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk

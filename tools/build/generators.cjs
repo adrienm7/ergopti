@@ -711,6 +711,12 @@ const GENERATORS = [
 		outputs: ['{docs}/WHERE.md']
 	},
 	{
+		// @ergopti/keyviz as one classic script for the pages the app hosts inline.
+		script: 'codegen/codegen-keyviz-bundle.cjs',
+		precommitInputs: ['{keyviz}/src/', '{tools}/codegen/codegen-keyviz-bundle.cjs'],
+		outputs: ['{ergoptia}/_shared/ui/_generated/keyviz_bundle.js']
+	},
+	{
 		// The product and domain terms block of the glossary.
 		script: 'codegen/codegen-glossary.cjs',
 		precommitInputs: ['manifest/', '{tools}/codegen/codegen-glossary.cjs'],

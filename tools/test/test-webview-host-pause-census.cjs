@@ -38,6 +38,8 @@ const PAUSE_POLICY = Object.freeze({
 	'windows/layouts/ui/layout_manager/editor_window.ahk': { configuration: true },
 	// Picks the emulated layout, a setting chosen while paused as from the tray.
 	'windows/layouts/ui/emulation_picker.ahk': { configuration: true },
+	// The typing trainer types in its own page, not through the driver.
+	'windows/layouts/ui/typing_trainer_window.ahk': { configuration: true },
 	// Removes the unused keys of config.toml (LTP-10).
 	'windows/settings/ui/cleanup.ahk': { configuration: true },
 	// Edits the user's workflows, as the menu would while paused (EDD-1).
