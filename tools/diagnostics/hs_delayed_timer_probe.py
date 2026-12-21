@@ -13,6 +13,8 @@ import plistlib
 import re
 import subprocess
 
+import macos_engine
+
 CONTRACT = json.loads(Path(__file__).with_name("hs_delayed_timer_contract.json").read_text())
 APPLE_SCRIPT_KEY = "HSAppleScriptEnabledKey"
 SCRIPTING_TIMEOUT_SECONDS = 10
@@ -28,7 +30,7 @@ CHECK_COUNT = (
 
 def executable_path(app):
     """Return the exact installed native executable the launcher owns."""
-    return app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+    return macos_engine.engine_executable(app)
 
 
 # The installed runtime every native qualification must observe.

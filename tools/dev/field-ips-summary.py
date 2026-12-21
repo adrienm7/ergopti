@@ -3,7 +3,7 @@
 
 The macOS collector (tools/dev/collect-macos-field-report.sh) runs this over
 ~/Library/Logs/DiagnosticReports. For each report of an owned process
-(ErgoptiPlus and its launcher roles, Hammerspoon, Ollama, Python, Karabiner)
+(ErgoptiPlus and its launcher roles, the embedded engine, Ollama, Python, Karabiner)
 modified since the run started, it prints what names the cause and nothing
 else: the process name and role, its parent and responsible process, its
 code signing identifier, team, flags and validation category, the report
@@ -28,10 +28,18 @@ with open(IDENTIFIERS, encoding="utf-8") as identifiers_file:
     APP = json.load(identifiers_file)["app"]
 
 OWNED_PROCESSES = re.compile(
-    r"^(" + re.escape(APP["name"]) + r"|hammerspoon|ollama|python|karabiner)", re.IGNORECASE
+    r"^("
+    + "|".join(re.escape(APP[key]) for key in ("name", "engine_executable"))
+    # The builds before the engine's rename, for the day their reports stay recent.
+    + r"|hammerspoon|ollama|python|karabiner)",
+    re.IGNORECASE,
 )
 # The images whose frames are the app's own code.
-OWNED_IMAGES = re.compile(r"^(" + re.escape(APP["name"]) + r"|Hammerspoon|LuaSkin|lua)$")
+OWNED_IMAGES = re.compile(
+    r"^("
+    + "|".join(re.escape(APP[key]) for key in ("name", "engine_executable"))
+    + r"|Hammerspoon|LuaSkin|lua)$"
+)
 OWNED_IMAGE_PATH = "/" + APP["bundle"] + "/"
 SAFE_VALUE = re.compile(r"^[A-Za-z0-9 _.:+\-()\[\]<>,=#$]{1,160}$")
 MAX_FRAMES = 12

@@ -343,7 +343,10 @@ end
 -- app's or that it runs (its own launcher roles, Hammerspoon, the owned Ollama
 -- and Python runtimes, Karabiner), by the lowercase start of the report name.
 local CRASH_WINDOW_SECONDS = 24 * 3600
+local ENGINE_PROCESS = require("core.text.engine.identifiers").app.engine_executable:lower()
 local OWNED_CRASH_PROCESSES = {
+	-- The embedded engine first: its executable's name can start with the launcher's.
+	{ "^" .. ENGINE_PROCESS, ENGINE_PROCESS },
 	-- The launcher executable is Ergoptia since the rename; reports of the builds
 	-- before it keep their former name for the day they stay recent.
 	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },

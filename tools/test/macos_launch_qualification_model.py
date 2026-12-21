@@ -16,6 +16,7 @@ data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 source = Path(data["source"]).read_text(encoding="utf-8")
 sys.path.insert(0, str(Path(data["source"]).parent))
 import macos_app_relocation as _relocation  # noqa: E402
+import macos_engine  # noqa: E402
 
 tree = ast.parse(source)
 names = {
@@ -61,6 +62,7 @@ scope.update(
     BOOTSTRAP_CONTRACT="inert",
     BOOTSTRAP_QUALIFICATION="inert",
     HS_DOMAIN="inert",
+    macos_engine=macos_engine,
     bounded_refusal=str,
     HELPER_RESOLVED=re.compile(r"^helper (.+)$"),
     HELPER_REFUSED="refused helper",

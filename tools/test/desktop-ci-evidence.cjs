@@ -21,6 +21,7 @@ const qualification = require('../ci/dev-release-qualification.cjs');
 const macRoles = require('../ci/macos-stage-roles.cjs');
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
+const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 
 /** Mac launch/verdict jobs remain dependency-free; only Windows loads TOML. */
 function verifyUpgrade(...args) {
@@ -71,8 +72,7 @@ function verifyNativeTimer(summary) {
 			Object.keys(timerContract.remaining_limits).length +
 			Object.keys(timerContract.deliveries).length,
 		preference_restored: true,
-		executable:
-			'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
+		executable: INSTALLED_ENGINE
 	}))
 		assert.equal(summary[key], expected, `Incomplete native delayed-timer evidence: ${key}`);
 	assert.match(summary.nonce, /^[0-9a-f]{32}$/, 'Invalid native timer nonce');
@@ -111,10 +111,7 @@ function verifyNativeKarabiner(summary) {
 			summary.manipulator_count >= variants * karabinerContract.minimum_manipulators,
 		'Missing native Karabiner condition measurements'
 	);
-	assert.equal(
-		summary.executable,
-		'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
-	);
+	assert.equal(summary.executable, INSTALLED_ENGINE);
 }
 
 /** Admits only readiness bound to the launched process, build and package bytes. */
