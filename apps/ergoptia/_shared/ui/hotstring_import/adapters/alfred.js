@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/alfred.js
+// _shared/ui/hotstring_import/adapters/alfred.js
 
 /**
  * ==============================================================================

@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/raycast.js
+// _shared/ui/hotstring_import/adapters/raycast.js
 
 /**
  * ==============================================================================

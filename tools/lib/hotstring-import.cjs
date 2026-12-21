@@ -12,7 +12,7 @@
  * FEATURES & RATIONALE:
  * 1. One script list: SCRIPTS is the order the editor's index.html declares;
  *    tools/test/test-hotstring-import.cjs fails when the page and this list
- *    disagree, or when a reader under formats/ is missing from either.
+ *    disagree, or when a reader under adapters/ is missing from either.
  * 2. The context gets only what a page has (TextDecoder, TextEncoder): a
  *    reader that reached for a Node module would fail here before it failed
  *    in a WebView.
@@ -27,7 +27,7 @@ const vm = require('vm');
 const { shared } = require('./paths.cjs');
 
 const UI = shared('ui');
-const FORMATS_DIR = path.join(UI, 'hotstring_import', 'formats');
+const FORMATS_DIR = path.join(UI, 'hotstring_import', 'adapters');
 
 /** The readers, in file-name order (the page declares them in that order). */
 function formatScripts() {
@@ -35,7 +35,7 @@ function formatScripts() {
 		.readdirSync(FORMATS_DIR)
 		.filter((name) => name.endsWith('.js'))
 		.sort()
-		.map((name) => `hotstring_import/formats/${name}`);
+		.map((name) => `hotstring_import/adapters/${name}`);
 }
 
 /** Every script the import needs, relative to _shared/ui, in page order. */

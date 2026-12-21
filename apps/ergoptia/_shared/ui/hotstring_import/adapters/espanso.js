@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/espanso.js
+// _shared/ui/hotstring_import/adapters/espanso.js
 
 /**
  * ==============================================================================

@@ -1606,7 +1606,8 @@ function checkPrivacyTriggerControls() {
 
 checkPrivacyTriggerControls();
 
-// The personal editor command is shared even while the native input master is off.
+// The personal editor command is shared even while the native input master is off,
+// and so is the import from another app, which opens the same editor on its dialog.
 {
 	const assert = require('node:assert/strict');
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
@@ -1615,6 +1616,12 @@ checkPrivacyTriggerControls();
 			type: 'command',
 			id: 'personal_hotstring_open_editor',
 			i18n: 'menu.hotstrings.open_editor',
+			disabled_when: ['personal_hotstring_editor_ready']
+		},
+		{
+			type: 'command',
+			id: 'personal_hotstring_import',
+			i18n: 'menu.hotstrings.import',
 			disabled_when: ['personal_hotstring_editor_ready']
 		}
 	]);
@@ -1759,10 +1766,22 @@ checkPrivacyTriggerControls();
 			tokens,
 			'EditorRow := _HS_PersonalEditorRow((*) => OpenPersonalEditor())'
 		);
+		const importCapture = uniqueStatement(
+			tokens,
+			'ImportRow := _HS_PersonalImportRow((*) => OpenPersonalEditorImport())'
+		);
 		const controls = uniqueStatement(tokens, 'Controls := MenuRenderer_TemplateRows(');
 		const content = uniqueStatement(tokens, 'PersonalRows := MenuRenderer_TemplateRows(');
 		const render = uniqueStatement(tokens, '_HS_CategoryMenu("Personal", "", PersonalRows,');
-		if (!(capture >= 0 && capture < controls && controls < content && content < render))
+		if (
+			!(
+				capture >= 0 &&
+				capture < importCapture &&
+				importCapture < controls &&
+				controls < content &&
+				content < render
+			)
+		)
 			return false;
 		const controlArgs = callArguments(tokens, controls + 3);
 		const contentArgs = callArguments(tokens, content + 3);
@@ -1778,7 +1797,7 @@ checkPrivacyTriggerControls();
 			providerBinding(
 				controlArgs[3],
 				'personal_editor',
-				'(*) => EditorRow is Map ? [EditorRow] : []'
+				'(*) => _HS_PersonalEditorRows(EditorRow, ImportRow)'
 			) &&
 			providerBinding(contentArgs[3], 'personal_controls', '(*) => Controls')
 		);
@@ -1817,8 +1836,9 @@ checkPrivacyTriggerControls();
 	);
 	const personalStatements = [
 		'EditorRow := _HS_PersonalEditorRow((*) => OpenPersonalEditor())',
+		'ImportRow := _HS_PersonalImportRow((*) => OpenPersonalEditorImport())',
 		'Controls := MenuRenderer_TemplateRows("hotstring_personal_controls_frame",',
-		'"personal_editor", (*) => EditorRow is Map ? [EditorRow] : []',
+		'"personal_editor", (*) => _HS_PersonalEditorRows(EditorRow, ImportRow),',
 		'PersonalRows := MenuRenderer_TemplateRows("hotstring_personal_content_frame",',
 		'"personal_controls", (*) => Controls,',
 		'_HS_CategoryMenu("Personal", "", PersonalRows,'

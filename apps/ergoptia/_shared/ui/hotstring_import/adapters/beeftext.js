@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/beeftext.js
+// _shared/ui/hotstring_import/adapters/beeftext.js
 
 /**
  * ==============================================================================
@@ -16,7 +16,7 @@
  * 2. Variables: #{clipboard}, #{cursor}, #{date}, #{time}, #{dateTime} and
  *    #{dateTime:offset:format} (Qt patterns, read as ICU ones), #{key:…},
  *    #{delay:ms}; #{input:…} asks for a value, #{combo:…} nests another
- *    combo, #{envVar:…} and #{powershell:…} read the system: all are
+ *    combo, #{envVar:…} and the shell-script variable read the system: all are
  *    skipped and listed.
  * 3. A disabled combo is listed, not imported; the group becomes the category.
  * ==============================================================================

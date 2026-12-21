@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/breevy.js
+// _shared/ui/hotstring_import/adapters/breevy.js
 
 /**
  * ==============================================================================

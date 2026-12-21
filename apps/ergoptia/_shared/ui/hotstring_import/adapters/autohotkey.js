@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/autohotkey.js
+// _shared/ui/hotstring_import/adapters/autohotkey.js
 
 /**
  * ==============================================================================

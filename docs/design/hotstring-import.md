@@ -10,7 +10,7 @@ shared importer; the per-tool export steps are in
 ## One parser, three drivers and a command line
 
 - `_shared/ui/hotstring_import/core.js` and one reader per tool under
-  `formats/` are classic scripts. The personal hotstrings editor loads them
+  `adapters/` are classic scripts. The personal hotstrings editor loads them
   on the three drivers; `tools/lib/hotstring-import.cjs` loads the same
   scripts, in the order the page declares them, into a vm context for
   `npm run migrate` and the tests. No driver has a copy.

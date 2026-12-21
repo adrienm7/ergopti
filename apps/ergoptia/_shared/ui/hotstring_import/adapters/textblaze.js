@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/textblaze.js
+// _shared/ui/hotstring_import/adapters/textblaze.js
 
 /**
  * ==============================================================================

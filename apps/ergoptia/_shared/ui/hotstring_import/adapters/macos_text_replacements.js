@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/macos_text_replacements.js
+// _shared/ui/hotstring_import/adapters/macos_text_replacements.js
 
 /**
  * ==============================================================================

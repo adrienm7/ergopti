@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/csv.js
+// _shared/ui/hotstring_import/adapters/csv.js
 
 /**
  * ==============================================================================
