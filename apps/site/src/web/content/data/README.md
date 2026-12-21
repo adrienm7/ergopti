@@ -69,6 +69,9 @@ with `complete: false` and the reasons, for a page that then hides the dates.
   `we_differ`), product names as `{@...}` placeholders.
 - `layout_metrics_selection.json`: the layouts and corpora the metrics cover.
 
+Each file names its JSON Schema in `catalog/schema/` (`$schema`), so an
+editor such as VS Code flags a missing source, a malformed date or a null
+without note as it is typed.
 `tools/test/test-site-content-catalog.cjs` checks the catalogue's shape and
 sources; `tools/test/test-site-content.cjs` checks the extractors and the
 generators.

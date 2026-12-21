@@ -1,4 +1,5 @@
 {
+	"$schema": "./schema/layouts_facts.schema.json",
 	"_description": "Sourced descriptive facts about keyboard layouts (authors, licences, versions, OS availability), for the website's layout comparison. No metric is typed here: _generated/layout_metrics.json computes them with the analyzer; « metrics_layout » names the analyzer library id of the same layout, or null when the comparison does not measure it. Each fact is {value, source_url, retrieved[, note]}, null with a note when unconfirmed. English only; tools/test/test-site-content-catalog.cjs checks the shape.",
 	"schema_version": 1,
 	"retrieved": "2026-12-21",
