@@ -45,7 +45,7 @@ global TRAY_MENU_STYLE_APP_MODE_ALLOW_DARK := 1
 
 ; DWM window attributes and the corner preference of a menu.
 global TRAY_MENU_STYLE_DWMWA_WINDOW_CORNER_PREFERENCE := 33
-global TRAY_MENU_STYLE_DWMWA_BORDER_COLOR := 34
+global TRAY_MENU_STYLE_DWMWA_BORDER_ATTRIBUTE := 34
 global TRAY_MENU_STYLE_DWMWCP_ROUNDSMALL := 3
 
 ; The menu border, as COLORREF (0x00BBGGRR): the Windows 11 flyout stroke over
@@ -293,7 +293,7 @@ _TrayMenuStyle_OnPopupStart(HWinEventHook, Event, Hwnd, IdObject, IdChild, IdEve
 ; @returns {Boolean} Whether both attributes were applied.
 TrayMenuStyle_StylePopup(Hwnd) {
 	global _TrayMenuStyle, TRAY_MENU_STYLE_POPUP_CLASS, TRAY_MENU_STYLE_DWMWA_WINDOW_CORNER_PREFERENCE
-	global TRAY_MENU_STYLE_DWMWA_BORDER_COLOR, TRAY_MENU_STYLE_DWMWCP_ROUNDSMALL
+	global TRAY_MENU_STYLE_DWMWA_BORDER_ATTRIBUTE, TRAY_MENU_STYLE_DWMWCP_ROUNDSMALL
 	global TRAY_MENU_STYLE_BORDER_LIGHT, TRAY_MENU_STYLE_BORDER_DARK
 	Class := Buffer(64, 0)
 	if !DllCall("GetClassNameW", "ptr", Hwnd, "ptr", Class, "int", Class.Size // 2, "int")
@@ -303,7 +303,7 @@ TrayMenuStyle_StylePopup(Hwnd) {
 	Result := _TrayMenuStyle_SetAttribute(Hwnd, TRAY_MENU_STYLE_DWMWA_WINDOW_CORNER_PREFERENCE,
 		TRAY_MENU_STYLE_DWMWCP_ROUNDSMALL)
 	if (Result == 0)
-		Result := _TrayMenuStyle_SetAttribute(Hwnd, TRAY_MENU_STYLE_DWMWA_BORDER_COLOR,
+		Result := _TrayMenuStyle_SetAttribute(Hwnd, TRAY_MENU_STYLE_DWMWA_BORDER_ATTRIBUTE,
 			_TrayMenuStyle.Dark ? TRAY_MENU_STYLE_BORDER_DARK : TRAY_MENU_STYLE_BORDER_LIGHT)
 	_TrayMenuStyle.LastResult := Result
 	if (Result != 0) {

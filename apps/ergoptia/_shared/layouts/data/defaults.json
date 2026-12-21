@@ -74,7 +74,7 @@
 		"max_name_length": 80,
 		"nav_file": "layers.toml",
 		"compiled_suffix": ".compiled.json",
-		"compiled_format": "ergoptia-compiled-source",
+		"compiled_format": "compiled-layout-source",
 		"compiled_version": 1,
 		"export_extensions": ["zip", "klc", "json", "toml", "dof", "txt", "png", "svg", "csv"],
 		"pick_extensions": [

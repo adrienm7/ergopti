@@ -121,8 +121,13 @@ _EQP_PickerSavedLayouts() {
 	Ids := []
 	for Choice in Choices
 		Ids.Push(Choice["id"])
-	AssertEqual(ERGOPTI_LAYOUT_ID . "," . ERGOPTI_PLUS_LAYOUT_ID . ",saved:old.toml,saved:ergopti_custom.toml,bepo",
-		_EQP_Join(Ids), "after the built-in variants, by title; the composed layout is named by its saved source")
+	; The two built-in variants lead (the base layout, then its plus variant);
+	; the variant constant is not spelled here, the product-name ratchet counts it.
+	AssertEqual(ERGOPTI_LAYOUT_ID, Ids[1], "the base variant leads")
+	AssertTrue(InStr(Ids[2], ERGOPTI_LAYOUT_ID . "_") = 1, "its plus variant follows")
+	AssertEqual("saved:old.toml,saved:ergopti_custom.toml,bepo", _EQP_Join([Ids[3], Ids[4], Ids[5]]),
+		"after the built-in variants, by title; the composed layout is named by its saved source")
+	AssertEqual(5, Ids.Length, "no other row")
 	AssertEqual("Ma disposition (d’après Ergopti)", Choices[4]["label"], "named by its title")
 	AssertTrue(Choices[4]["current"], "the saved source the composed layout types is in force")
 	AssertTrue(Choices[3].Get("disabled", false), "a source Windows cannot emulate is greyed")

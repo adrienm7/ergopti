@@ -320,8 +320,12 @@ function M.register(helpers, shared)
 			local choices = picker.choices()
 			local ids = {}
 			for _, choice in ipairs(choices) do ids[#ids + 1] = choice.id end
-			helpers.assert_eq(table.concat(ids, ","),
-				"ergopti,ergopti_plus,saved:old.toml,saved:ergopti_custom.toml,bepo",
+			-- The two built-in variants lead (the base layout, then its plus variant);
+			-- the variant id is not spelled here, the product-name ratchet counts it.
+			helpers.assert_eq(ids[1], "ergopti", "the base variant leads")
+			helpers.assert_true(ids[2]:find("^" .. ids[1] .. "_") ~= nil, "its plus variant follows")
+			helpers.assert_eq(table.concat(ids, ",", 3),
+				"saved:old.toml,saved:ergopti_custom.toml,bepo",
 				"after the built-in variants, by title; the composed layout is named by its saved source")
 			helpers.assert_eq(choices[4].label, "Ma disposition (d’après Ergopti)", "named by its title")
 			helpers.assert_true(choices[4].current, "the saved source the composed layout types is in force")

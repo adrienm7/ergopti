@@ -24,6 +24,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 
 const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
@@ -315,7 +316,7 @@ assert.ok(keys.size >= 7, 'the page names its strings');
 // layout.ahk _LAY_SavedReasons), the same keys on every driver.
 const menuLua = fs.readFileSync(path.join(shared, 'layouts/engine/emulation/menu.lua'), 'utf8');
 const layoutAhk = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/windows/layouts/ui/menu/layout.ahk'),
+	repoPaths.abs('ergoptia.windows', 'layouts', 'ui', 'menu', 'layout.ahk'),
 	'utf8'
 );
 const reasonKeys = (text) =>
