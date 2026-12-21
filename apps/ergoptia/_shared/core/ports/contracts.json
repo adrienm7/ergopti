@@ -620,6 +620,8 @@
 			"layout-refresh-pending",
 			"layout_manager.reason_add_source_linux",
 			"layout_manager.reason_add_source_windows",
+			"layout_manager.reason_system_install_linux",
+			"layout_manager.reason_system_install_linux_sandbox",
 			"layout_manager.reason_system_install_macos",
 			"layout_manager.reason_system_install_windows",
 			"legacy-removal-raised",
