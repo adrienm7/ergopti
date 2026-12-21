@@ -1221,18 +1221,23 @@ Test("remote layout stage: native worker sharing preserves the creation pin (lay
 	_LCT_RemoteStageSharing)
 
 ; Maintainer report 2026-12-18: an offline PC logged a WARNING for the catalogue
-; refresh although nothing had failed; the page already names it.
+; refresh although nothing had failed; the page already names it. Only the
+; request's managed-network report proves the network missing, never status 0.
 _LCT_OfflineRefreshIsInfo() {
 	global _LayoutCatalogueLast, _LOGGER_REPEAT_ENABLED, LAYOUT_CATALOGUE_ERROR_OFFLINE, LAYOUT_CATALOGUE_ERROR_HTTP
 	SavedLast := _LayoutCatalogueLast, PreviousRepeat := _LOGGER_REPEAT_ENABLED
 	_LOGGER_REPEAT_ENABLED := false
-	for Case in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "level", "[INFO]"),
-			Map("code", LAYOUT_CATALOGUE_ERROR_HTTP, "level", "[WARNING]")] {
+	for Case in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "offline", "level", "[INFO]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "", "level", "[WARNING]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "error", "level", "[WARNING]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_HTTP, "kind", "", "level", "[WARNING]")] {
 		Captured := [], Done := 0
+		Failure := Map("code", Case["code"], "detail", "fixture")
+		if (Case["kind"] != "")
+			Failure["kind"] := Case["kind"]
 		LoggerSetTestSink((Line) => Captured.Push(Line))
 		try {
-			_LayoutCatalogueFinishRefresh(Map("source", "bundled", "error",
-				Map("code", Case["code"], "detail", "fixture")), (*) => Done += 1)
+			_LayoutCatalogueFinishRefresh(Map("source", "bundled", "error", Failure), (*) => Done += 1)
 		} finally {
 			LoggerClearTestSink()
 			_LayoutCatalogueLast := SavedLast
@@ -1242,11 +1247,11 @@ _LCT_OfflineRefreshIsInfo() {
 		for Line in Captured
 			if InStr(Line, "The layout catalogue shows the", true) {
 				Found := true
-				AssertTrue(InStr(Line, Case["level"], true) > 0, Case["code"] . " is logged at " . Case["level"] . ": " . Line)
+				AssertTrue(InStr(Line, Case["level"], true) > 0, Case["code"] . "/" . Case["kind"] . " is logged at " . Case["level"] . ": " . Line)
 			}
 		AssertTrue(Found, "the outcome is logged")
 	}
 	_LOGGER_REPEAT_ENABLED := PreviousRepeat
 }
-Test("layout catalogue: an offline refresh is logged at INFO, an HTTP failure warns (offline-layout-catalogue)",
+Test("layout catalogue: a refresh proven offline is logged at INFO, any other failure warns (offline-layout-catalogue)",
 	_LCT_OfflineRefreshIsInfo)

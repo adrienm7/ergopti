@@ -500,6 +500,11 @@ _LayoutRegistryPoll(Job, Req, Polls) {
 		return
 	}
 	Status := Req.Status
+	; An unanswered managed request stays readable on the download owner: the
+	; catalogue classifies its native receipt, so an offline PC is told from a
+	; fault by the report's kind, not by status 0 (maintainer report 2026-12-18)
+	if (Status == 0 && IsObject(Job.OutputOwner) && Job.Transport.Get("managed", false))
+		Job.OutputOwner.UnansweredRequest := Req
 	_LayoutRegistrySettle(Job, Status, (Status == 0) ? "" : Req.GetResponseHeader("ETag"),
 		(Status == 0) ? "no HTTP response for " . Job.Url . " (network, proxy or timeout)" : "")
 }
