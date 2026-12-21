@@ -10,7 +10,8 @@
  * layout holds the same facts as rows of four levels and dead-key tables, so
  * this module writes that model from the rows. keyviz itself is not changed
  * and draws it as it draws any layout. Also the per-key options that mark
- * the next key to type and the modifiers it needs.
+ * the next key to type and the modifiers it needs, and the layer the board
+ * shows for it.
  *
  * FEATURES & RATIONALE:
  * 1. Levels map to keyviz layers one to one: base, Shift, AltGr (option),
@@ -19,6 +20,11 @@
  * 2. A dead key's outputs follow its rules for each character typed; a rule
  *    entering another dead key is a dead cell, so the board can chain them.
  * 3. Pure: no DOM; the page mounts keyviz. Fail fast on an undeclared dead key.
+ * 4. The board reads as the site's (keyviz's classic look, maintainer
+ *    2026-12-21): keycaps (a letter shows its capital, a different Shift
+ *    output stacked over the base), the layout's name on the space bar; a
+ *    character on AltGr shows that layer alone, and a waiting dead key its
+ *    outputs, so the next key is always drawn with what it types.
  * ==============================================================================
  */
 
@@ -56,6 +62,11 @@ var TYPING_TRAINER_BOARD = (function () {
 	const NEXT_CLASS = 'tr-next-key';
 	// A key just pressed: right or wrong, for the board to light it up.
 	const HIT_CLASSES = Object.freeze({ right: 'tr-key-right', wrong: 'tr-key-wrong' });
+
+	// The keycap view of the base and Shift layers (keyviz's keycap slots).
+	const KEYCAP_SLOTS = Object.freeze(['base', 'shift']);
+	// The key that carries the layout's name.
+	const SPACE_ID = 'Space';
 
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
@@ -156,5 +167,31 @@ var TYPING_TRAINER_BOARD = (function () {
 		return out;
 	}
 
-	return Object.freeze({ LAYERS, NEXT_CLASS, HIT_CLASSES, keyvizModel, marks });
+	/**
+	 * The keyviz options of the board for the next stroke: the layer its
+	 * key types on (keycaps for the base and Shift, the AltGr layers alone),
+	 * the dead key that waits, the marks and the layout's name on the space bar.
+	 * Every layer option is set, so an update replaces the previous one.
+	 * @param {{stroke: {code: string, level: string}|null, pending: string|null,
+	 *   name: string, ids: Set<string>, hit?: {code: string, right: boolean}|null}} next
+	 * @returns {object} keyviz options: slots, keycap, single, deadKey, keys.
+	 */
+	function drawing(next) {
+		const { stroke, pending, name, ids, hit } = next;
+		if (typeof name !== 'string' || name === '')
+			throw new Error('typing trainer: a board needs its name');
+		const keys = marks(stroke, ids, hit || null);
+		if (ids.has(SPACE_ID)) keys[SPACE_ID] = { ...(keys[SPACE_ID] || {}), caption: name };
+		const entry = stroke ? LAYERS.find((layer) => layer.level === stroke.level) : LAYERS[0];
+		const alone = entry.layer === 'option' || entry.layer === 'shift_option';
+		return {
+			slots: alone ? undefined : [...KEYCAP_SLOTS],
+			keycap: !alone,
+			single: alone ? entry.layer : undefined,
+			deadKey: typeof pending === 'string' ? pending : null,
+			keys
+		};
+	}
+
+	return Object.freeze({ LAYERS, NEXT_CLASS, HIT_CLASSES, keyvizModel, marks, drawing });
 })();

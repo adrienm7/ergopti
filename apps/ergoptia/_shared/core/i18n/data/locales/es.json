@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Idioma",
 	"typing_trainer.mode_label": "Errores",
 	"typing_trainer.native_label": "Mi sistema ya usa esta distribución",
+	"typing_trainer.native_driver": "La aplicación escribe con esta distribución: el entrenador lee el texto que escribe, hotstrings incluidas.",
 	"typing_trainer.typing_title": "Texto para escribir",
 	"typing_trainer.input_label": "Escribe el texto",
 	"typing_trainer.help": "Escribe el carácter resaltado. Esc reinicia el texto, Intro inicia uno nuevo al terminar, Tab sale del campo.",

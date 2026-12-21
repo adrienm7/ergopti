@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Język",
 	"typing_trainer.mode_label": "Błędy",
 	"typing_trainer.native_label": "Mój system już używa tego układu",
+	"typing_trainer.native_driver": "Aplikacja pisze w tym układzie: trener odczytuje wpisywany przez nią tekst, łącznie z hotstringami.",
 	"typing_trainer.typing_title": "Tekst do przepisania",
 	"typing_trainer.input_label": "Wpisz tekst",
 	"typing_trainer.help": "Wpisz podświetlony znak. Esc zaczyna tekst od nowa, Enter po zakończeniu uruchamia nowy, Tab opuszcza pole.",

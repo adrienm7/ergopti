@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Мова",
 	"typing_trainer.mode_label": "Помилки",
 	"typing_trainer.native_label": "Моя система вже використовує цю розкладку",
+	"typing_trainer.native_driver": "Застосунок друкує цією розкладкою: тренажер читає текст, який він набирає, разом із хотстрінгами.",
 	"typing_trainer.typing_title": "Текст для набору",
 	"typing_trainer.input_label": "Введіть текст",
 	"typing_trainer.help": "Введіть виділений символ. Esc починає текст заново, Enter після завершення запускає новий, Tab залишає поле.",

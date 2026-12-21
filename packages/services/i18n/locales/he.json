@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "שפה",
 	"typing_trainer.mode_label": "שגיאות",
 	"typing_trainer.native_label": "המערכת שלי כבר משתמשת בפריסה זו",
+	"typing_trainer.native_driver": "האפליקציה מקלידה בפריסה זו: המאמן קורא את הטקסט שהיא מקלידה, כולל קיצורי טקסט.",
 	"typing_trainer.typing_title": "טקסט להקלדה",
 	"typing_trainer.input_label": "הקלידו את הטקסט",
 	"typing_trainer.help": "הקלידו את התו המודגש. Esc מתחיל את הטקסט מחדש, Enter מתחיל טקסט חדש בסיומו, Tab יוצא מהשדה.",

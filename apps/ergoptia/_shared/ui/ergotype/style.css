@@ -114,6 +114,9 @@ body:has(> main.typing-trainer) {
 	gap: var(--tr-space-3);
 }
 
+/* One row of fields whose controls share a line, the labels above them: the
+   import button stands beside the layout list, its own field without a label
+   above, so every control of a line has the same foot whatever wraps. */
 .tr-group {
 	align-items: end;
 	border: 0;
@@ -171,7 +174,7 @@ body:has(> main.typing-trainer) {
 }
 
 .tr-field-wide {
-	flex: 1 1 18em;
+	flex: 1 1 14em;
 }
 
 /* Every pointer target keeps theme.css's 44 px minimum (WCAG 2.5.5). */
@@ -451,6 +454,13 @@ body:has(> main.typing-trainer) {
 	min-height: max(253px, min(355px, calc((100vw - 32px) / 2.84)));
 }
 
+/* The classic look's keys are translucent over the site's blue: the board
+   takes that backdrop in light and dark themes alike, the colour keyviz
+   computes the keys' rims over, so the white type keeps its 7:1. */
+.typing-trainer .keyviz-root[data-look='classic'] .keyviz-board {
+	background-color: var(--keyviz-classic-backdrop);
+}
+
 /* The next key: the accent fills its cap, above the finger colours. */
 .typing-trainer .keyviz-root .tr-next-key .keyviz-cap {
 	fill: var(--theme-accent);
@@ -461,6 +471,17 @@ body:has(> main.typing-trainer) {
 .typing-trainer .keyviz-root .tr-next-key text {
 	fill: var(--theme-bg);
 	font-weight: 700;
+}
+
+/* On the classic look's board, blue in either theme: the dark theme's light
+   accent under black type, as the white held modifiers are not. */
+.typing-trainer .keyviz-root[data-look='classic'] .tr-next-key .keyviz-cap {
+	fill: var(--theme-hue-9ccaff);
+	stroke: var(--keyviz-classic-text);
+}
+
+.typing-trainer .keyviz-root[data-look='classic'] .tr-next-key text {
+	fill: var(--keyviz-classic-function);
 }
 
 /* The key just pressed: green when it was right, red when it was wrong. */

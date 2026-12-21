@@ -7,16 +7,23 @@
  * Drives the typing trainer ({lab.ui}/ergotype, maintainer 2026-12-20) in
  * Chromium from a loopback server:
  * 1. It renders ready in French, Ergopti selected by default, a text to type
- *    and the keyboard drawn by keyviz with the next key marked.
+ *    and the keyboard drawn by keyviz in the site's classic look (keyviz's
+ *    contrast look under high contrast) with the next key marked.
  * 2. Pressing the physical keys of the expected characters (emulation: the
  *    keys' codes through Ergopti, Shift and AltGr held as needed) advances
  *    the text; a wrong key does not, flashes and counts one error.
  * 3. Finishing the text shows the result in a status line; Enter starts a
  *    new text; Tab leaves the field (WCAG 2.1.2).
- * 4. « My system already uses this layout » takes the system's own text.
- * 5. ?layout=bepo trains bépo.
- * 6. In the app's window the host's layout is trained and the corpus tables
- *    come through the host (a stand-in WebView host).
+ * 4. The exercise settings stand on one line, or two clean lines when narrow.
+ *    The field holds the keyboard on open, after a new text and when the
+ *    window comes back, unless a control is in use.
+ * 5. « My system already uses this layout » takes the system's own text.
+ * 6. ?layout=bepo trains bépo.
+ * 7. In the app's window the host's layout is trained and the corpus tables
+ *    come through the host (a stand-in WebView host); the page reads the
+ *    driver's text, so a hotstring's or the repeat key's Backspace and text
+ *    give the expected character with no error, and a driver's text without
+ *    a physical key is typed as it is.
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
@@ -138,6 +145,38 @@ async function typeChar(page, char) {
 	}
 }
 
+/**
+ * The exercise settings (layout, import, drill, language) stand in clean
+ * lines: the controls of a line share their top and foot, as their labels do.
+ */
+async function settingsAligned(page, what, lines) {
+	const fields = await page.evaluate(() =>
+		[...document.querySelectorAll('.tr-settings > fieldset > .tr-field')]
+			.filter((field) => !field.hidden)
+			.map((field) => {
+				const control = field.querySelector('select, .tr-file').getBoundingClientRect();
+				const label = field.querySelector('label:not(.tr-file)');
+				return {
+					top: Math.round(control.top),
+					bottom: Math.round(control.bottom),
+					label: label ? Math.round(label.getBoundingClientRect().top) : null
+				};
+			})
+	);
+	assert.equal(fields.length, 4, 'layout, import, drill and language');
+	const rows = new Map();
+	for (const field of fields) rows.set(field.bottom, [...(rows.get(field.bottom) || []), field]);
+	assert.equal(rows.size, lines, `${what}: ${JSON.stringify(fields)}`);
+	for (const row of rows.values()) {
+		assert.equal(new Set(row.map((field) => field.top)).size, 1, `${what}: the controls align`);
+		const labels = new Set(row.map((field) => field.label).filter((top) => top !== null));
+		assert.ok(labels.size <= 1, `${what}: the labels align`);
+	}
+}
+
+/** The id of the element that holds the keyboard. */
+const activeId = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
+
 const stat = (page, index) => page.locator('#tr-stats .tr-stat dd').nth(index).textContent();
 
 async function ergopti(browser, origin) {
@@ -149,10 +188,31 @@ async function ergopti(browser, origin) {
 		'the 100 most frequent words by default'
 	);
 	assert.equal(await page.locator('label[for="tr-input"]').count(), 1, 'the field has a label');
+	assert.equal(await activeId(page), 'tr-input', 'the field takes the keyboard on open');
+	await settingsAligned(page, 'one line at 1200 px', 1);
+	await page.setViewportSize({ width: 560, height: 1000 });
+	await settingsAligned(page, 'two lines at 560 px', 2);
+	await page.setViewportSize({ width: 1200, height: 1000 });
 	await page.locator('#tr-board .keyviz-board svg').waitFor();
 	// The board's marks are redrawn after the text paints: wait for them.
 	await page.locator('#tr-board .tr-next-key').waitFor();
 	assert.equal(await page.locator('#tr-board .tr-next-key').count(), 1, 'the next key is marked');
+	// The site's keyboard: keyviz's classic look, keycaps, the layout's name on Space.
+	const look = () => page.getAttribute('#tr-board .keyviz-root', 'data-look');
+	assert.equal(await look(), 'classic', "the keyboard has the site's classic look");
+	assert.match(
+		await page.locator('#tr-board [data-key-id="Space"]').textContent(),
+		/Ergopti/,
+		'the space bar names the layout'
+	);
+	await page.evaluate(() => (document.documentElement.dataset.a11yContrast = 'high'));
+	await page.waitForFunction(
+		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'contrast'
+	);
+	await page.evaluate(() => delete document.documentElement.dataset.a11yContrast);
+	await page.waitForFunction(
+		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'classic'
+	);
 	await page.focus('#tr-input');
 
 	// Ergopti types e on the physical D key, whatever the system layout.
@@ -175,17 +235,19 @@ async function ergopti(browser, origin) {
 	assert.ok(stageTop < boardTop, 'the text is above the keyboard');
 
 	// A wrong key: the physical key of a character that is not expected.
+	// It is held while the board is read: the board lights a key until shortly after its release.
 	const wrongChar = [...'zwxkjq'].find((char) => char !== after.current);
-	await typeChar(page, wrongChar);
+	const [wrongStroke] = await strokesOf(page, wrongChar);
+	assert.equal(wrongStroke.level, 'base', `« ${wrongChar} » is a key without a modifier`);
+	await page.keyboard.down(wrongStroke.code);
+	await page.locator('#tr-board .tr-key-wrong').waitFor();
 	assert.deepEqual(await progress(page), after, 'a wrong key does not advance the text');
 	assert.equal(await stat(page, 3), '1', 'the error counts');
-	assert.ok(await page.locator('#tr-text.tr-flash').count(), 'the wrong key flashes');
-	assert.match(await page.textContent('#tr-announce'), /Mauvaise touche/, 'the wrong key is said');
-	await page.locator('#tr-board .tr-key-wrong').waitFor();
-	assert.ok(
-		await page.locator('#tr-board .tr-key-wrong').count(),
-		'the board lights the wrong key'
+	await page.locator('#tr-text.tr-flash').waitFor();
+	await page.waitForFunction(() =>
+		/Mauvaise touche/.test(document.getElementById('tr-announce').textContent)
 	);
+	await page.keyboard.up(wrongStroke.code);
 
 	// The rest of the text, then the result.
 	for (let state = await progress(page); state.current !== ''; state = await progress(page))
@@ -203,6 +265,33 @@ async function ergopti(browser, origin) {
 		finished
 	);
 	assert.equal(await page.textContent('#tr-results'), '', 'Enter starts a new text');
+
+	assert.equal(await activeId(page), 'tr-input', 'the new text keeps the keyboard in the field');
+
+	// A driver's text without a physical key (a Windows packet) is typed as it is.
+	const packet = await progress(page);
+	assert.equal(
+		(await driverTypes(page, [packet.current])).done,
+		packet.current,
+		'text without a key is taken as typed'
+	);
+	assert.equal(await page.isDisabled('#tr-native'), false, 'outside the app the toggle is free');
+
+	// « New text »: the field takes the keyboard back once the text is ready.
+	await page.click('#tr-new');
+	await page.locator('#tr-input[data-train-state="ready"]:not(:disabled)').waitFor({
+		state: 'attached'
+	});
+	await page.waitForFunction(() => document.activeElement.id === 'tr-input');
+	// The window back in front gives the field the keyboard, not a control in use.
+	await page.evaluate(() => {
+		document.activeElement.blur();
+		window.dispatchEvent(new FocusEvent('focus'));
+	});
+	assert.equal(await activeId(page), 'tr-input', 'the window coming back focuses the field');
+	await page.focus('#tr-drill');
+	await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+	assert.equal(await activeId(page), 'tr-drill', 'a control in use keeps the keyboard');
 
 	// Tab leaves the field.
 	await page.focus('#tr-input');
@@ -282,8 +371,58 @@ async function hosted(browser, origin) {
 		'the corpus tables come through the host'
 	);
 	assert.notEqual((await progress(page)).current, '', 'a text is ready to type');
+
+	// The driver types the trained layout: the page reads its text, said and locked.
+	assert.equal(await page.isChecked('#tr-native'), true, 'the system text is read');
+	assert.equal(await page.isDisabled('#tr-native'), true, 'while the driver types the layout');
+	assert.equal(await page.isVisible('#tr-native-note'), false, 'its reason sits in the options');
+	await page.click('.tr-more summary');
+	assert.match(await page.textContent('#tr-native-note'), /hotstrings/, 'the reason is said');
+	// The repeat key or a hotstring as the drivers deliver it: a character the
+	// text does not hold, the driver's Backspace at once, then the right text.
+	const before = await progress(page);
+	const after = await driverTypes(page, ['★', '⌫', before.current]);
+	assert.equal(after.done, before.current, 'the replacement types the expected character');
+	assert.equal(await stat(page, 3), '0', 'a replacement is no error');
+	await page.waitForTimeout(150);
+	assert.equal(
+		await page.locator('#tr-text.tr-flash').count(),
+		0,
+		'a replaced character never flashes'
+	);
+	// A wrong character the driver does not replace stays an error.
+	const wrong = await driverTypes(page, ['★']);
+	assert.equal(wrong.done, before.current, 'the wrong character does not advance');
+	await page.locator('#tr-text.tr-flash').waitFor();
+	assert.equal(await stat(page, 3), '1', 'it counts once nothing replaces it');
 	assert.deepEqual(errors, [], errors.join('\n'));
 	await context.close();
+}
+
+/**
+ * Delivers, in one task as a driver does, text without a physical key (a
+ * Windows packet: no code) and Backspaces (« ⌫ »); returns the progress.
+ */
+async function driverTypes(page, events) {
+	await page.evaluate((list) => {
+		const field = document.getElementById('tr-input');
+		for (const what of list) {
+			const key = what === '⌫' ? 'Backspace' : what;
+			const code = what === '⌫' ? 'Backspace' : '';
+			const down = new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true });
+			if (field.dispatchEvent(down) && what !== '⌫')
+				field.dispatchEvent(
+					new InputEvent('beforeinput', {
+						inputType: 'insertText',
+						data: what,
+						bubbles: true,
+						cancelable: true
+					})
+				);
+			field.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true }));
+		}
+	}, events);
+	return progress(page);
 }
 
 (async () => {

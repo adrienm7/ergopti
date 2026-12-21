@@ -23,6 +23,8 @@
 ;    read a corpus through one owner; any other action is refused and logged.
 ; 4. The window opens while paused (RunsWhilePaused): a pause stops the
 ;    driver's typing, and the trainer types in its own page (EDD-1).
+; 5. Typing starts at once: the ready page takes the keyboard again while its
+;    window is active, so the field the page focuses receives the keys.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -123,8 +125,22 @@ _TypingTrainer_Push(Host, Name, Payload) {
 
 ; Both native navigation and the page's own ready reach WebViewHost, which
 ; calls this once per page; a failure reaches the global error owner.
-_TypingTrainer_OnReady(Host) {
+; WebViewHost moved the keyboard into the controller when the window opened,
+; before the page existed; the page focuses its typing field once its text is
+; ready, so the ready page takes the keyboard again, while its window is the
+; active one only: never from a window the user went to during the load.
+; IsActive is the test seam of that check (Host) => Boolean.
+_TypingTrainer_OnReady(Host, IsActive := 0) {
 	_TypingTrainer_Push(Host, "initData", TypingTrainer_InitData(LayoutManager_ActiveId()))
+	if !IsObject(IsActive)
+		IsActive := _TypingTrainer_WindowActive
+	if IsActive.Call(Host)
+		WebView_TakeFocus(Host.Controller)
+}
+
+; Whether the trainer's own window is the active one.
+_TypingTrainer_WindowActive(Host) {
+	return IsObject(Host.Gui) && WinActive("ahk_id " . Host.Gui.Hwnd) != 0
 }
 
 _TypingTrainer_OnMessage(Host, Payload) {

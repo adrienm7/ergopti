@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "언어",
 	"typing_trainer.mode_label": "오류",
 	"typing_trainer.native_label": "시스템에서 이미 이 배열을 사용함",
+	"typing_trainer.native_driver": "앱이 이 자판으로 입력합니다. 트레이너는 핫스트링을 포함해 입력된 텍스트를 그대로 읽습니다.",
 	"typing_trainer.typing_title": "입력할 텍스트",
 	"typing_trainer.input_label": "텍스트 입력",
 	"typing_trainer.help": "강조 표시된 문자를 입력하세요. Esc는 텍스트를 다시 시작하고, 끝난 뒤 Enter는 새 텍스트를 시작하며, Tab은 입력란을 벗어납니다.",

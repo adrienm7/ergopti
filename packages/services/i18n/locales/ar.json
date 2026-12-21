@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "اللغة",
 	"typing_trainer.mode_label": "الأخطاء",
 	"typing_trainer.native_label": "نظامي يستخدم هذا التخطيط بالفعل",
+	"typing_trainer.native_driver": "يكتب التطبيق بهذا التخطيط: يقرأ المدرب النص الذي يكتبه، بما في ذلك الاختصارات النصية.",
 	"typing_trainer.typing_title": "النص المطلوب كتابته",
 	"typing_trainer.input_label": "اكتب النص",
 	"typing_trainer.help": "اكتب الحرف المميّز. يعيد Esc بدء النص، ويبدأ Enter نصًا جديدًا بعد انتهائه، ويغادر Tab الحقل.",

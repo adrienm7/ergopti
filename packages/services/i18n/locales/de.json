@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Sprache",
 	"typing_trainer.mode_label": "Fehler",
 	"typing_trainer.native_label": "Mein System nutzt diese Belegung bereits",
+	"typing_trainer.native_driver": "Die App tippt dieses Layout: Der Trainer liest den getippten Text, Hotstrings inbegriffen.",
 	"typing_trainer.typing_title": "Zu tippender Text",
 	"typing_trainer.input_label": "Text eingeben",
 	"typing_trainer.help": "Tippen Sie das hervorgehobene Zeichen. Esc beginnt den Text neu, Eingabe startet nach dem Ende einen neuen, Tab verlässt das Feld.",

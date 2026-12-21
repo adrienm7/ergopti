@@ -10,6 +10,9 @@ Screenshots of Ergopti Lab's « S'entraîner » page
 scale 2 from a loopback server of the static tree, the corpus folder served
 at `corpus/` as the site publishes it.
 
+The keyboard in these screenshots predates the site's classic look, which
+the page draws since 21 December 2026 (keyviz's classic look, keycaps).
+
 | File                               | What it shows                                                                                                        |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `01-default-ergopti-100-words.png` | First load: Ergopti, the 100 most frequent French words, the next key marked on the keyboard                         |

@@ -26,13 +26,46 @@ _TTW_InitData() {
 	Scripts := []
 	Host := {}
 	Host.DefineProp("Eval", {Call: (Self, Js) => Scripts.Push(Js)})
-	_TypingTrainer_OnReady(Host)
+	Host.Controller := _TTW_FocusController()
+	_TypingTrainer_OnReady(Host, (H) => false)
 	AssertEqual(1, Scripts.Length, "one script answers the ready")
 	AssertEqual("if(window.initData)window.initData("
 		. _LayMgrWeb_Json(TypingTrainer_InitData(LayoutManager_ActiveId())) . ")", Scripts[1])
 }
 Test("Typing trainer window: the page receives the layout in use on ready (typing-trainer-init)",
 	_TTW_InitData)
+
+; A controller that counts the keyboard focus it is given.
+_TTW_FocusController() {
+	Controller := {Moves: []}
+	Controller.DefineProp("MoveFocus", {Call: (Self, Reason) => Self.Moves.Push(Reason)})
+	return Controller
+}
+
+; Typing starts at once: the ready page of the active window takes the keyboard
+; (a programmatic MoveFocus), so the field the page focuses receives the keys;
+; a window the user left during the load keeps it where the user went.
+_TTW_ReadyTakesFocus() {
+	global WEBVIEW_MOVE_FOCUS_PROGRAMMATIC
+	Host := {}
+	Host.DefineProp("Eval", {Call: (Self, Js) => true})
+	Host.Controller := _TTW_FocusController()
+	Asked := []
+	_TypingTrainer_OnReady(Host, (H) => (Asked.Push(H), true))
+	AssertEqual(1, Asked.Length, "the ready asks whether its window is active")
+	AssertTrue(Asked[1] == Host, "about its own window")
+	AssertEqual(1, Host.Controller.Moves.Length, "the active window's page takes the keyboard")
+	AssertEqual(WEBVIEW_MOVE_FOCUS_PROGRAMMATIC, Host.Controller.Moves[1])
+	Host.Controller := _TTW_FocusController()
+	_TypingTrainer_OnReady(Host, (H) => false)
+	AssertEqual(0, Host.Controller.Moves.Length, "an inactive window leaves the keyboard alone")
+	; Without its own check, an unshown host reads as inactive.
+	Host.Gui := 0
+	_TypingTrainer_OnReady(Host)
+	AssertEqual(0, Host.Controller.Moves.Length, "a host without its window takes nothing")
+}
+Test("Typing trainer window: the ready page of the active window takes the keyboard (typing-trainer-focus)",
+	_TTW_ReadyTakesFocus)
 
 ; A built-in corpus's tables run in the page through the Studio's handler.
 _TTW_CorpusRoutes() {

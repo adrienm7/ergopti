@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "भाषा",
 	"typing_trainer.mode_label": "त्रुटियाँ",
 	"typing_trainer.native_label": "मेरा सिस्टम पहले से यह लेआउट उपयोग करता है",
+	"typing_trainer.native_driver": "ऐप इसी लेआउट से टाइप करता है: ट्रेनर उसके टाइप किए गए पाठ को पढ़ता है, हॉटस्ट्रिंग सहित।",
 	"typing_trainer.typing_title": "टाइप करने के लिए पाठ",
 	"typing_trainer.input_label": "पाठ टाइप करें",
 	"typing_trainer.help": "हाइलाइट किया गया वर्ण टाइप करें। Esc पाठ को फिर से शुरू करता है, पूरा होने पर Enter नया पाठ शुरू करता है, Tab फ़ील्ड से बाहर ले जाता है।",

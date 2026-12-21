@@ -11,8 +11,9 @@ The engine of Ergotype, the typing trainer (its name lives in
 physical strokes of each character, writes the exercises (rows, hands,
 fingers, bigrams, the most frequent words, passages of a text) from the
 corpus module's frequencies, keeps a typing session (strict mode, where a
-wrong key is refused, or insert mode, where it must be erased) and measures
-it. It is glue over existing modules and leaves to them:
+wrong key is refused, or insert mode, where it must be erased; a driver's
+hotstring or repeat key replacing text within `REPLACE_MS` is no error) and
+measures it. It is glue over existing modules and leaves to them:
 
 - reading a key press through a layout: the Lab's « Essayer » typist
   (`layout_try/typing.js`), passed in by the caller;
@@ -30,9 +31,9 @@ The browser loads the five classic scripts of `src/common/engine/`, each
 defining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,
 `typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,
 `allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`
-(session.js: `MODES`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)
-and `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`). The Lab tree
-serves them through the mount of `manifest/paths.json`.
+(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)
+and `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).
+The Lab tree serves them through the mount of `manifest/paths.json`.
 
 The Node entry is `src/common/index.js`: `load()` reads the same scripts into
 one context and returns `{keys, drills, session, stats, board}`.
