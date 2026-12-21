@@ -4,10 +4,7 @@
 	"default_category_key": "import.default_category",
 	"advice": {
 		"description": "The thresholds of the import advice (_shared/ui/hotstring_import/advice.js): a trigger is a common word when the shipped dictionaries of these languages rate it at least common_word_min_zipf10 (zipf10, see _shared/dictionary/data/constants.toml); an instant trigger is flagged when it starts such a word from prefix_min_letters letters on, or when it is shorter than short_instant_trigger_letters.",
-		"languages": [
-			"fr",
-			"en"
-		],
+		"languages": ["fr", "en"],
 		"common_word_min_zipf10": 40,
 		"prefix_min_letters": 2,
 		"short_instant_trigger_letters": 3
@@ -17,10 +14,7 @@
 			"id": "alfred",
 			"name": "Alfred",
 			"kind": "hotstrings",
-			"extensions": [
-				"alfredsnippets",
-				"json"
-			],
+			"extensions": ["alfredsnippets", "json"],
 			"locations": {
 				"macos": [
 					{
@@ -40,72 +34,46 @@
 			"id": "raycast",
 			"name": "Raycast",
 			"kind": "hotstrings",
-			"extensions": [
-				"json"
-			],
+			"extensions": ["json"],
 			"locations": {}
 		},
 		{
 			"id": "textexpander",
 			"name": "TextExpander",
 			"kind": "hotstrings",
-			"extensions": [
-				"textexpander",
-				"xml",
-				"csv",
-				"plist"
-			],
+			"extensions": ["textexpander", "xml", "csv", "plist"],
 			"locations": {}
 		},
 		{
 			"id": "atext",
 			"name": "aText",
 			"kind": "hotstrings",
-			"extensions": [
-				"csv",
-				"txt"
-			],
+			"extensions": ["csv", "txt"],
 			"locations": {}
 		},
 		{
 			"id": "espanso",
 			"name": "Espanso",
 			"kind": "hotstrings",
-			"extensions": [
-				"yml",
-				"yaml"
-			],
+			"extensions": ["yml", "yaml"],
 			"locations": {
 				"macos": [
 					{
 						"base": "HOME",
-						"segments": [
-							"Library",
-							"Application Support",
-							"espanso",
-							"match"
-						]
+						"segments": ["Library", "Application Support", "espanso", "match"]
 					}
 				],
 				"windows": [
 					{
 						"base": "APPDATA",
-						"segments": [
-							"espanso",
-							"match"
-						]
+						"segments": ["espanso", "match"]
 					}
 				],
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"espanso",
-							"match"
-						]
+						"fallback": [".config"],
+						"segments": ["espanso", "match"]
 					}
 				]
 			}
@@ -114,49 +82,33 @@
 			"id": "textblaze",
 			"name": "Text Blaze",
 			"kind": "hotstrings",
-			"extensions": [
-				"json",
-				"csv"
-			],
+			"extensions": ["json", "csv"],
 			"locations": {}
 		},
 		{
 			"id": "typinator",
 			"name": "Typinator",
 			"kind": "hotstrings",
-			"extensions": [
-				"txt",
-				"csv",
-				"tsv"
-			],
+			"extensions": ["txt", "csv", "tsv"],
 			"locations": {}
 		},
 		{
 			"id": "phraseexpress",
 			"name": "PhraseExpress",
 			"kind": "hotstrings",
-			"extensions": [
-				"csv",
-				"tsv",
-				"txt"
-			],
+			"extensions": ["csv", "tsv", "txt"],
 			"locations": {}
 		},
 		{
 			"id": "beeftext",
 			"name": "Beeftext",
 			"kind": "hotstrings",
-			"extensions": [
-				"json"
-			],
+			"extensions": ["json"],
 			"locations": {
 				"windows": [
 					{
 						"base": "APPDATA",
-						"segments": [
-							"beeftext",
-							"comboList.json"
-						]
+						"segments": ["beeftext", "comboList.json"]
 					}
 				]
 			}
@@ -165,65 +117,42 @@
 			"id": "rockettypist",
 			"name": "Rocket Typist",
 			"kind": "hotstrings",
-			"extensions": [
-				"rtfolder",
-				"rockettypist",
-				"plist"
-			],
+			"extensions": ["rtfolder", "rockettypist", "plist"],
 			"locations": {}
 		},
 		{
 			"id": "breevy",
 			"name": "Breevy",
 			"kind": "hotstrings",
-			"extensions": [
-				"bvy",
-				"xml"
-			],
+			"extensions": ["bvy", "xml"],
 			"locations": {}
 		},
 		{
 			"id": "circut",
 			"name": "Circut",
 			"kind": "hotstrings",
-			"extensions": [
-				"circutprofile",
-				"circut",
-				"json"
-			],
+			"extensions": ["circutprofile", "circut", "json"],
 			"locations": {}
 		},
 		{
 			"id": "autohotkey",
 			"name": "AutoHotkey",
 			"kind": "hotstrings",
-			"extensions": [
-				"ahk",
-				"ah2",
-				"txt"
-			],
+			"extensions": ["ahk", "ah2", "txt"],
 			"locations": {}
 		},
 		{
 			"id": "macos_text_replacements",
 			"name": "macOS Text Replacements",
 			"kind": "hotstrings",
-			"extensions": [
-				"plist"
-			],
+			"extensions": ["plist"],
 			"locations": {}
 		},
 		{
 			"id": "autocorrect",
 			"name": "AutoCorrect (Office, LibreOffice)",
 			"kind": "hotstrings",
-			"extensions": [
-				"dat",
-				"xml",
-				"txt",
-				"tsv",
-				"csv"
-			],
+			"extensions": ["dat", "xml", "txt", "tsv", "csv"],
 			"locations": {
 				"macos": [
 					{
@@ -242,28 +171,14 @@
 				"windows": [
 					{
 						"base": "APPDATA",
-						"segments": [
-							"LibreOffice",
-							"4",
-							"user",
-							"autocorr",
-							"acor_*"
-						]
+						"segments": ["LibreOffice", "4", "user", "autocorr", "acor_*"]
 					}
 				],
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"libreoffice",
-							"4",
-							"user",
-							"autocorr",
-							"acor_*"
-						]
+						"fallback": [".config"],
+						"segments": ["libreoffice", "4", "user", "autocorr", "acor_*"]
 					}
 				]
 			}
@@ -272,21 +187,13 @@
 			"id": "autokey",
 			"name": "AutoKey",
 			"kind": "hotstrings",
-			"extensions": [
-				"json",
-				"txt"
-			],
+			"extensions": ["json", "txt"],
 			"locations": {
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"autokey",
-							"data"
-						]
+						"fallback": [".config"],
+						"segments": ["autokey", "data"]
 					}
 				]
 			}
@@ -295,29 +202,19 @@
 			"id": "csv",
 			"name": "CSV / TSV",
 			"kind": "hotstrings",
-			"extensions": [
-				"csv",
-				"tsv",
-				"txt"
-			],
+			"extensions": ["csv", "tsv", "txt"],
 			"locations": {}
 		},
 		{
 			"id": "karabiner",
 			"name": "Karabiner-Elements",
 			"kind": "shortcuts",
-			"extensions": [
-				"json"
-			],
+			"extensions": ["json"],
 			"locations": {
 				"macos": [
 					{
 						"base": "HOME",
-						"segments": [
-							".config",
-							"karabiner",
-							"karabiner.json"
-						]
+						"segments": [".config", "karabiner", "karabiner.json"]
 					}
 				]
 			}
@@ -326,28 +223,19 @@
 			"id": "kanata",
 			"name": "Kanata",
 			"kind": "shortcuts",
-			"extensions": [
-				"kbd"
-			],
+			"extensions": ["kbd"],
 			"locations": {
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"kanata"
-						]
+						"fallback": [".config"],
+						"segments": ["kanata"]
 					}
 				],
 				"macos": [
 					{
 						"base": "HOME",
-						"segments": [
-							".config",
-							"kanata"
-						]
+						"segments": [".config", "kanata"]
 					}
 				]
 			}
@@ -356,19 +244,13 @@
 			"id": "kmonad",
 			"name": "KMonad",
 			"kind": "shortcuts",
-			"extensions": [
-				"kbd"
-			],
+			"extensions": ["kbd"],
 			"locations": {
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"kmonad"
-						]
+						"fallback": [".config"],
+						"segments": ["kmonad"]
 					}
 				]
 			}
@@ -377,29 +259,20 @@
 			"id": "keyd",
 			"name": "keyd",
 			"kind": "shortcuts",
-			"extensions": [
-				"conf"
-			],
+			"extensions": ["conf"],
 			"locations": {}
 		},
 		{
 			"id": "xremap",
 			"name": "xremap",
 			"kind": "shortcuts",
-			"extensions": [
-				"yml",
-				"yaml"
-			],
+			"extensions": ["yml", "yaml"],
 			"locations": {
 				"linux": [
 					{
 						"base": "XDG_CONFIG_HOME",
-						"fallback": [
-							".config"
-						],
-						"segments": [
-							"xremap"
-						]
+						"fallback": [".config"],
+						"segments": ["xremap"]
 					}
 				]
 			}
@@ -408,29 +281,19 @@
 			"id": "autohotkey_remaps",
 			"name": "AutoHotkey remaps and hotkeys",
 			"kind": "shortcuts",
-			"extensions": [
-				"ahk",
-				"ah2"
-			],
+			"extensions": ["ahk", "ah2"],
 			"locations": {}
 		},
 		{
 			"id": "powertoys",
 			"name": "PowerToys Keyboard Manager",
 			"kind": "shortcuts",
-			"extensions": [
-				"json"
-			],
+			"extensions": ["json"],
 			"locations": {
 				"windows": [
 					{
 						"base": "LOCALAPPDATA",
-						"segments": [
-							"Microsoft",
-							"PowerToys",
-							"Keyboard Manager",
-							"default.json"
-						]
+						"segments": ["Microsoft", "PowerToys", "Keyboard Manager", "default.json"]
 					}
 				]
 			}
@@ -439,18 +302,14 @@
 			"id": "qmk",
 			"name": "QMK",
 			"kind": "shortcuts",
-			"extensions": [
-				"c"
-			],
+			"extensions": ["c"],
 			"locations": {}
 		},
 		{
 			"id": "zmk",
 			"name": "ZMK",
 			"kind": "shortcuts",
-			"extensions": [
-				"keymap"
-			],
+			"extensions": ["keymap"],
 			"locations": {}
 		}
 	]
