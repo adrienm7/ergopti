@@ -43,6 +43,12 @@ var HotstringImportWizard = (function () {
 	const DATA_KEY = 'importRow';
 
 	let sources = [];
+	// The user's answers to the advice, kept across redraws: a trigger to use
+	// instead of the source's, and the rows left out of the import, each by its
+	// source, place and original trigger.
+	const renamed = new Map();
+	const excluded = new Set();
+	const rowKey = (source, item) => `${source}\u0000${item.where}\u0000${item.trigger}`;
 	let planned = null;
 	let lastImport = null;
 	let built = false;
@@ -353,6 +359,15 @@ var HotstringImportWizard = (function () {
 			.map(({ source, format }) =>
 				format ? HOTSTRING_IMPORT.parse(source, format) : HOTSTRING_IMPORT.parse(source)
 			);
+		for (const result of results) {
+			if (!result.format) continue;
+			result.items = result.items.filter((item) => !excluded.has(rowKey(result.source, item)));
+			for (const item of result.items) {
+				const key = rowKey(result.source, item);
+				item.key = key;
+				if (renamed.has(key)) item.trigger = renamed.get(key);
+			}
+		}
 		const previous = planned;
 		planned = HOTSTRING_IMPORT.plan(results, HotstringEditorPort.data(), {
 			defaultCategory: defaultCategory()
@@ -378,6 +393,7 @@ var HotstringImportWizard = (function () {
 		const container = document.getElementById('import-groups');
 		const hotstringSources = sources.filter((entry) => !entry.remap);
 		container.replaceChildren(
+			...[drawAdvice()].filter(Boolean),
 			...planned.groups.map((group, index) =>
 				drawGroup(group, sources.indexOf(hotstringSources[index]))
 			),
@@ -498,6 +514,78 @@ var HotstringImportWizard = (function () {
 				])
 			);
 		return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+	}
+
+	/** The imported rows of a plan that carry a trigger. */
+	function rowsWith(trigger) {
+		return planned.groups.flatMap((group) =>
+			group.rows.filter((row) => row.item.trigger === trigger)
+		);
+	}
+
+	/**
+	 * The advice on the plan, each with the action that follows it: use the
+	 * suggested trigger, or import only one of several triggers of one text.
+	 * @returns {?HTMLElement} The panel, or null without advice.
+	 */
+	function drawAdvice() {
+		const advice = HOTSTRING_IMPORT.advise(planned, HotstringEditorPort.data());
+		if (!advice.length) return null;
+		const items = advice.map((entry) => {
+			const values = {
+				trigger: entry.triggers[0],
+				triggers: entry.triggers.join(' », « '),
+				word: entry.word || '',
+				suggestion: entry.suggestion || ''
+			};
+			let action = null;
+			if (entry.suggestion)
+				action = el('button', {
+					type: 'button',
+					className: 'btn btn-sm btn-s',
+					text: t('import.advice.use_suggestion', values),
+					on: {
+						click: () => {
+							for (const row of rowsWith(entry.triggers[0]))
+								renamed.set(row.item.key, entry.suggestion);
+							refresh();
+							announce(t('import.advice.applied'));
+						}
+					}
+				});
+			else {
+				// Keep the trigger the user already has, else the first one imported.
+				const imported = new Set(entry.triggers.filter((trigger) => rowsWith(trigger).length));
+				const keep = entry.triggers.find((trigger) => !imported.has(trigger)) || entry.triggers[0];
+				action = el('button', {
+					type: 'button',
+					className: 'btn btn-sm btn-s',
+					text: t('import.advice.keep_one', { trigger: keep }),
+					on: {
+						click: () => {
+							for (const trigger of entry.triggers)
+								if (trigger !== keep)
+									for (const row of rowsWith(trigger)) excluded.add(row.item.key);
+							refresh();
+							announce(t('import.advice.applied'));
+						}
+					}
+				});
+			}
+			return el('li', {}, [
+				el('span', { text: t('import.advice.' + entry.code, values) + ' ' }),
+				action
+			]);
+		});
+		return el(
+			'section',
+			{ className: 'import-group import-advice', 'aria-labelledby': 'import-advice-title' },
+			[
+				el('h3', { id: 'import-advice-title', text: t('import.advice.title') }),
+				el('p', { text: t('import.advice.hint') }),
+				el('ul', {}, items)
+			]
+		);
 	}
 
 	/** A remap file: what Ergoptia's tap-hold can reproduce, and why not the rest. */
@@ -672,6 +760,8 @@ var HotstringImportWizard = (function () {
 		const { summary } = applied;
 		sources = [];
 		planned = null;
+		renamed.clear();
+		excluded.clear();
 		document.getElementById('import-groups').replaceChildren();
 		document.getElementById('import-undo').hidden = false;
 		const confirm = document.getElementById('import-confirm');

@@ -131,6 +131,15 @@ var HOTSTRING_IMPORT = (function () {
 		OPTION_IGNORED: 'option_ignored'
 	});
 
+	// What the advice says (advice.js); each has an import.advice.* locale key.
+	const ADVICE = Object.freeze({
+		SAME_TEXT: 'same_text',
+		NEAR_DUPLICATE: 'near_duplicate',
+		COMMON_WORD: 'common_word',
+		PREFIX_OF_WORD: 'prefix_of_word',
+		SHORT_INSTANT: 'short_instant'
+	});
+
 	const STATUS = Object.freeze({ NEW: 'new', DUPLICATE: 'duplicate', CONFLICT: 'conflict' });
 	const RESOLUTION = Object.freeze({ KEEP: 'keep', REPLACE: 'replace', RENAME: 'rename' });
 	const DEFAULT_RESOLUTION = Object.freeze({
@@ -168,6 +177,36 @@ var HOTSTRING_IMPORT = (function () {
 	}
 
 	const syntaxes = new Map();
+	let advisor = null;
+
+	/**
+	 * Registers the advice reader (advice.js), once.
+	 * @param {function(Object, Object, Set<string>, Object): Array<Object>} fn - (plan, model, words, settings).
+	 */
+	function registerAdvisor(fn) {
+		if (advisor) throw new Error('hotstring import: the advisor is registered twice');
+		advisor = fn;
+	}
+
+	/* global HOTSTRING_IMPORT_WORDS */
+	let wordSet = null;
+
+	/**
+	 * The advice on a plan: duplicates to clean up and triggers that would fire
+	 * at the wrong time, each with a better trigger to consider.
+	 * @param {Object} planned - plan() result.
+	 * @param {Object} data - The editor model.
+	 * @returns {Array<Object>} { code, triggers, word?, suggestion?, output? }.
+	 */
+	function advise(planned, data) {
+		if (!advisor) throw new Error('hotstring import: the page must load advice.js');
+		const table = dependency(
+			() => (typeof HOTSTRING_IMPORT_WORDS !== 'undefined' ? HOTSTRING_IMPORT_WORDS : undefined),
+			'HOTSTRING_IMPORT_WORDS'
+		);
+		if (!wordSet) wordSet = new Set(table.words);
+		return advisor(planned, data, wordSet, table.settings);
+	}
 
 	/**
 	 * Registers a placeholder syntax several tools share (adapters/_*.js), such
@@ -1436,6 +1475,9 @@ var HOTSTRING_IMPORT = (function () {
 		RESOLUTION,
 		registerFormat,
 		registerSyntax,
+		registerAdvisor,
+		advise,
+		ADVICE,
 		catalogueEntry,
 		get formats() {
 			return formats.slice();

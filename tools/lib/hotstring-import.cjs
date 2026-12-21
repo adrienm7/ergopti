@@ -57,6 +57,8 @@ function scripts() {
 		'_generated/hotstring_import_sources.js',
 		'hotstring_import/core.js',
 		...formatScripts(),
+		'_generated/hotstring_import_words.js',
+		'hotstring_import/advice.js',
 		'_generated/remap_import_catalog.js',
 		'remap_import/core.js',
 		...remapScripts()

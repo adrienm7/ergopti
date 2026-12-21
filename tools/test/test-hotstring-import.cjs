@@ -330,6 +330,66 @@ assert.ok(
 );
 checks++;
 
+// Advice: duplicates to clean up and triggers that fire at the wrong time,
+// each with the magic-key trigger to consider instead.
+{
+	const instant = (trigger, output) => ({ trigger, output, auto: true });
+	const word = (trigger, output) => ({ trigger, output, auto: false });
+	const result = fakeResult([]);
+	result.items = [
+		word('the', 'THE'),
+		instant('pourq', 'pourquoi'),
+		instant('q', 'quick'),
+		word('hi1', 'Hello.'),
+		word('hi2', 'hello'),
+		word('cf2', 'coffee'),
+		word('ok★', 'fine')
+	].map((row) => ({
+		trigger: row.trigger,
+		output: row.output,
+		template: false,
+		flags: {
+			is_word: !row.auto,
+			auto_expand: row.auto,
+			is_case_sensitive: false,
+			final_result: false
+		},
+		category: [],
+		label: '',
+		where: '',
+		lookalikes: []
+	}));
+	const advice = Import.advise(
+		Import.plan([result], model, { defaultCategory: 'Imported' }),
+		model
+	);
+	const byCode = (code) => plain(advice.filter((entry) => entry.code === code));
+	same(byCode('common_word'), [
+		{ code: 'common_word', triggers: ['the'], word: 'the', suggestion: 'the★' }
+	]);
+	same(
+		byCode('prefix_of_word').map((entry) => entry.triggers),
+		[['pourq']]
+	);
+	same(
+		byCode('short_instant').map((entry) => entry.triggers),
+		[['q']]
+	);
+	same(byCode('same_text'), [{ code: 'same_text', triggers: ['cf', 'cf2'], output: 'coffee' }]);
+	same(
+		byCode('near_duplicate').map((entry) => entry.triggers.sort()),
+		[['hi1', 'hi2']]
+	);
+	assert.ok(
+		!advice.some((entry) => entry.triggers.includes('ok★')),
+		'a magic-key trigger needs no advice'
+	);
+	assert.ok(
+		!advice.some((entry) => entry.triggers.includes('hi1') && entry.code === 'common_word')
+	);
+}
+checks++;
+
 // ====================================
 // ======= 4/ Round trip ==============
 // ====================================
