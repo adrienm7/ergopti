@@ -952,7 +952,7 @@
 		},
 		{
 			"id": "site-hotstring-overlays",
-			"ordinal": 843,
+			"ordinal": 855,
 			"name": "the site's plus-variant « Virgule » and « Suffixes (À) » layers are read from the Ergopti extension's hotstring files on the keys of its .keylayout, refuse drift, and are named in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
