@@ -1168,6 +1168,56 @@ class StateTests(unittest.TestCase):
                         self.skipTest(f"symbolic links unavailable here: {error}")
                 self.assertIn("config_dir", state)
 
+    def seed_repository(self, folder, roots):
+        """Commit an older release's personal files under each app root and tag it."""
+        repo = Path(folder) / "repo"
+        repo.mkdir()
+        for root in roots:
+            shortcuts = repo / root / gate.OLD_PERSONAL_SHORTCUTS
+            shortcuts.parent.mkdir(parents=True)
+            shortcuts.write_text(
+                "local TEMPLATE = [[\n-- starter\n]]\nreturn TEMPLATE\n", encoding="utf-8"
+            )
+            info = repo / root / gate.OLD_PERSONAL_INFO
+            info.parent.mkdir(parents=True)
+            info.write_text('name = "seed"\n', encoding="utf-8")
+        git = [
+            "git",
+            "-C",
+            str(repo),
+            "-c",
+            "user.name=seed",
+            "-c",
+            "user.email=seed@example.invalid",
+        ]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "add", "."], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "seed"], check=True)
+        subprocess.run([*git, "tag", "ci-seed/test"], check=True)
+        return repo
+
+    def test_personal_files_are_read_at_the_seed_tags_own_paths(self):
+        # The seed tag predates the move of the app root: reading it at
+        # today's apps/ergoptia path failed every launch row (50873559516).
+        with tempfile.TemporaryDirectory() as folder:
+            repo = self.seed_repository(folder, ["static/ergopti_plus"])
+            config_dir = Path(folder) / "config"
+            with contextlib.chdir(repo):
+                gate.seed_personal_files(config_dir, "ci-seed/test")
+            self.assertEqual(
+                (config_dir / "hammerspoon/personal_shortcuts.lua").read_text(encoding="utf-8"),
+                "-- starter\n",
+            )
+            self.assertEqual(
+                (config_dir / "personal_info.toml").read_text(encoding="utf-8"), 'name = "seed"\n'
+            )
+
+    def test_a_seed_tag_with_two_app_roots_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = self.seed_repository(folder, ["static/ergopti_plus", "apps/ergoptia"])
+            with contextlib.chdir(repo), self.assertRaisesRegex(ValueError, "2 file"):
+                gate.seed_personal_files(Path(folder) / "config", "ci-seed/test")
+
     def test_relocation_scenarios_keep_the_clean_user_state(self):
         with tempfile.TemporaryDirectory() as folder:
             home = Path(folder)

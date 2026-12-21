@@ -130,8 +130,12 @@ STARTUP_TIMEOUT_SECONDS = 90
 ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
 HS_DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
-OLD_PERSONAL_SHORTCUTS = "apps/ergoptia/macos/lib/personal_shortcuts.lua"
-OLD_PERSONAL_INFO = "apps/ergoptia/shared/config_schema/examples/personal_info.example.toml"
+# The personal files an older release shipped, by their path under its app
+# root. The seed tag predates the move of that root (static/ergopti_plus became
+# apps/ergoptia), so the full path is read from the tag's own tree, never
+# spelled in today's layout.
+OLD_PERSONAL_SHORTCUTS = "macos/lib/personal_shortcuts.lua"
+OLD_PERSONAL_INFO = "shared/config_schema/examples/personal_info.example.toml"
 # Values an older release stored under its unprefixed preference keys.
 LEGACY_SETTINGS = (
     ("i18n_locale", "-string", "fr"),
@@ -231,6 +235,28 @@ def git_show(revision, path):
     ).stdout
 
 
+def seed_path(revision, app_path):
+    """Return the one path of the revision's tree that is app_path under its app root.
+
+    Raises ValueError when the revision holds no such file or more than one.
+    """
+    names = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", revision],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    matches = [name for name in names if name.endswith("/" + app_path)]
+    if len(matches) != 1:
+        raise ValueError(f"{revision} holds {len(matches)} file(s) at */{app_path}: {matches}")
+    return matches[0]
+
+
+def git_show_seed(revision, app_path):
+    """Return one personal file as the release of the revision shipped it, at its own path."""
+    return git_show(revision, seed_path(revision, app_path))
+
+
 def extract_lua_template(source):
     """Extract the long-string starter an older release wrote for the user."""
     start = source.index("local TEMPLATE = [[\n") + len("local TEMPLATE = [[\n")
@@ -258,10 +284,11 @@ def seed_personal_files(config_dir, seed_tag):
     driver.mkdir(parents=True, exist_ok=True)
     if seed_tag:
         (driver / "personal_shortcuts.lua").write_text(
-            extract_lua_template(git_show(seed_tag, OLD_PERSONAL_SHORTCUTS)), encoding="utf-8"
+            extract_lua_template(git_show_seed(seed_tag, OLD_PERSONAL_SHORTCUTS)),
+            encoding="utf-8",
         )
         (config_dir / "personal_info.toml").write_text(
-            git_show(seed_tag, OLD_PERSONAL_INFO), encoding="utf-8"
+            git_show_seed(seed_tag, OLD_PERSONAL_INFO), encoding="utf-8"
         )
     (config_dir / "wrap_symbols.toml").write_text("", encoding="utf-8")
 
