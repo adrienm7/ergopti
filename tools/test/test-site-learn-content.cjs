@@ -21,7 +21,9 @@
  *    (`term:`, `article:`, `post:`, `page:`), `{{data:…}}` key and
  *    `::demo{name="…"}` line name something that exists.
  * 5. An article's second-level headings are questions ending with `?`.
- * 6. The checker itself refuses each broken fixture and accepts a valid one.
+ * 6. No page types a date; a post names the repository files and phrases
+ *    (`history`) the build dates it from, and each phrase is in its file.
+ * 7. The checker itself refuses each broken fixture and accepts a valid one.
  * ==============================================================================
  */
 
@@ -61,6 +63,9 @@ const REQUIRED = [
 ];
 const REQUIRED_TERM = ['term', 'category'];
 const SUMMARY_MAX = 320;
+// Typed dates: a post's date is computed at build from the Git history of its
+// `history` entries and the changelog, so no page may spell one.
+const DATE_KEYS = ['published', 'date', 'date_published', 'datePublished', 'updated', 'modified'];
 const DESCRIPTION_MIN = 50;
 const DESCRIPTION_MAX = 160;
 // The page title of an article or a post (a term's page adds the glossary's name).
@@ -181,6 +186,39 @@ function checkFile(file, known) {
 		if (data.demo !== undefined && !known.demos.has(data.demo))
 			problems.push(`unknown demo ${data.demo}`);
 	}
+	for (const key of DATE_KEYS) {
+		if (data[key] !== undefined)
+			problems.push(`${key} is a typed date; dates come from the Git history at build`);
+	}
+	if (type === 'post') {
+		if (!Array.isArray(data.history) || data.history.length === 0)
+			problems.push('a post needs a history list');
+		else {
+			data.history.forEach((entry, index) => {
+				const text =
+					entry && typeof entry.path === 'string' ? known.readRepoFile(entry.path) : null;
+				if (text === null) problems.push(`history ${index + 1} names no repository file`);
+				else if (
+					!entry ||
+					typeof entry.text !== 'string' ||
+					!entry.text ||
+					!text.includes(entry.text)
+				) {
+					problems.push(`history ${index + 1} text is not in ${entry.path}`);
+				}
+			});
+		}
+		if (data.changelog !== undefined) {
+			if (
+				!Array.isArray(data.changelog) ||
+				!data.changelog.every((v) => /^\d+\.\d+(?:\.\d+)?$/.test(String(v)))
+			) {
+				problems.push('changelog is not a list of versions');
+			}
+		}
+	} else if (data.history !== undefined || data.changelog !== undefined) {
+		problems.push('only a post has a history or a changelog list');
+	}
 	for (const term of data.related_terms ?? []) {
 		if (!linkable(known, 'glossary', term)) problems.push(`related term ${term} does not exist`);
 	}
@@ -244,6 +282,22 @@ function collect() {
 	return files;
 }
 
+/**
+ * Reads a repository file by its repository-relative path.
+ * @param {string} rel The path.
+ * @returns {string|null} Its text, or null when it is not a file of the repository.
+ */
+function readRepoFile(rel) {
+	const full = path.resolve(repoPaths.REPO_ROOT, rel);
+	if (
+		!full.startsWith(repoPaths.REPO_ROOT + path.sep) ||
+		!fs.existsSync(full) ||
+		!fs.statSync(full).isFile()
+	)
+		return null;
+	return fs.readFileSync(full, 'utf8');
+}
+
 /** The planned slugs of planned.json as sets, per content folder. */
 function plannedSets(planned) {
 	return Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set(planned[kind] ?? [])]));
@@ -263,13 +317,14 @@ function knownFor(files, locale, today) {
 	const demos = new Set(Object.keys(readJson('demos.json')).filter((key) => !key.startsWith('$')));
 	const dataKeys = new Set(Object.keys(readJson('data-keys.json').keys));
 	const planned = readJson('planned.json');
-	return { slugs, planned: plannedSets(planned), pages, demos, dataKeys, today };
+	return { slugs, planned: plannedSets(planned), pages, demos, dataKeys, today, readRepoFile };
 }
 
 /** The checker refuses each broken fixture and accepts a valid one. */
 function selfTest(today) {
 	const known = {
 		planned: plannedSets({ glossary: ['scissor'] }),
+		readRepoFile: (rel) => (rel === 'docs/a.md' ? 'The topic starts here.' : null),
 		slugs: {
 			articles: new Set(['what-is-x']),
 			glossary: new Set(['roll', 'sfb']),
@@ -384,6 +439,41 @@ function selfTest(today) {
 			.replace('related: ["article:what-is-x"]\n', '')}\n---\n## ${heading}\n`
 	});
 	assert.deepEqual(checkFile(article('What is X?'), known), []);
+	refuses(`${valid}\npublished: 2026-01-02`, 'x\n', 'published is a typed date');
+	refuses(
+		`${valid}\nhistory:\n  - path: docs/a.md\n    text: topic`,
+		'x\n',
+		'only a post has a history'
+	);
+	const post = (extra) => ({
+		kind: 'posts',
+		locale: 'en',
+		name: 'a-post.md',
+		text: `---\n${valid
+			.replace('type: term', 'type: post')
+			.replace('slug: sfb', 'slug: a-post')
+			.replace('demo: sfb-highlighter\n', '')
+			.replace('related: ["article:what-is-x"]\n', '')}${extra}\n---\nBody.\n`
+	});
+	const history = (file, text) => `\nhistory:\n  - path: ${file}\n    text: ${text}`;
+	assert.deepEqual(
+		checkFile(post(`${history('docs/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),
+		[]
+	);
+	const postRefuses = (extra, expected) => {
+		const problems = checkFile(post(extra), known);
+		assert.ok(
+			problems.some((p) => p.includes(expected)),
+			`expected "${expected}" in ${JSON.stringify(problems)}`
+		);
+	};
+	postRefuses('', 'a post needs a history list');
+	postRefuses(history('docs/nope.md', 'topic'), 'names no repository file');
+	postRefuses(history('docs/a.md', 'absent phrase'), 'text is not in docs/a.md');
+	postRefuses(
+		`${history('docs/a.md', 'topic')}\nchangelog: [two]`,
+		'changelog is not a list of versions'
+	);
 	assert.ok(checkFile(article('About X'), known).some((p) => p.includes('is not a question')));
 }
 

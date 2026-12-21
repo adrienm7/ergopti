@@ -27,6 +27,9 @@ keywords:
 pages:
   - ergopti
   - lab-compare
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    text: 'Genèse et inspirations'
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte

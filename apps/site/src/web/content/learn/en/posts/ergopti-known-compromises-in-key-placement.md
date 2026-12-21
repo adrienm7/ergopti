@@ -25,6 +25,13 @@ keywords:
 pages:
   - ergopti
   - ergopti-benchmarks
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'L’importance des compromis'
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Alternance des mains non maximale'
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Manque de logique pour certains placements'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
