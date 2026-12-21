@@ -2276,13 +2276,23 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	assert.equal((buildScript.match(/^REPO_ROOT=.*$/gm) ?? []).length, 1);
+	assert.equal((buildScript.match(/^BUILD_SCRIPT_DIR=.*$/gm) ?? []).length, 1);
 	assert.equal((buildScript.match(/^main "\$@"$/gm) ?? []).length, 1);
+	// bash -s reads the replay from stdin, where BASH_SOURCE is unset: every
+	// line that locates the script by it is rewritten to the copied repository.
+	// Before bash 5.3 the unset read was hidden by `cd ""` succeeding.
 	const replay = buildScript
 		.replace(/^REPO_ROOT=.*$/m, 'REPO_ROOT="$1"')
+		.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR="$REPO_ROOT/tools/build"')
 		.replace(
 			/^main "\$@"$/m,
 			'APP_PATH="$2"\nmkdir -p "$APP_PATH/Contents"\nplutil() { :; }\ngenerate_info_plist'
 		);
+	assert.doesNotMatch(
+		replay,
+		/BASH_SOURCE/,
+		'the stdin replay must not locate itself by BASH_SOURCE'
+	);
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-build-feed-'));
 	const repository = path.join(temporary, 'repository');
 	const defaultsRelative = repoPaths.rel('updater', 'data/defaults.json');
