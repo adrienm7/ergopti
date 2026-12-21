@@ -259,6 +259,23 @@ sandbox_env() {
         "$@"
 }
 
+# The interpreter the harness was given, as an absolute path. e2e_distro.sh
+# exports PYTHON for hosts whose `python3` is below the installer's floor
+# (openSUSE Leap 15.6 ships 3.6 under that name), so no scenario may take
+# `python3` from PATH itself: the installer would refuse it.
+harness_python() {
+    local python
+    if ! python=$(command -v "${PYTHON:-python3}"); then
+        printf 'no interpreter %s on PATH\n' "${PYTHON:-python3}" >&2
+        return 1
+    fi
+    if ! "$python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'; then
+        printf 'the harness interpreter %s is below the installer floor\n' "$python" >&2
+        return 1
+    fi
+    printf '%s\n' "$python"
+}
+
 run_non_interactive_legacy_install() {
     local sandbox="$TMP_ROOT/legacy-install"
     local local_linux="$sandbox/local tree/linux"
@@ -369,7 +386,7 @@ run_offline_split_install() {
     local sandbox="$TMP_ROOT/offline-split"
     local local_linux="$sandbox/local tree/linux"
     local python
-    python=$(command -v python3)
+    python=$(harness_python)
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions"
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
@@ -593,16 +610,8 @@ EOF
     grep -q 'requiert Python >= 3.8' "$output"
     grep -q 'PYTHON=python3.11' "$output"
     # The override names another interpreter and the same run then succeeds.
-    # `python3` is not that interpreter everywhere: openSUSE Leap 15.6 ships
-    # 3.6 under that name, which is the very version the guard above refuses,
-    # so honour the interpreter the harness was given -- e2e_distro.sh exports
-    # it as PYTHON precisely for hosts whose default is below the floor.
     local above_floor
-    above_floor=$(command -v "${PYTHON:-python3}")
-    if ! "$above_floor" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'; then
-        printf 'the override interpreter %s is itself below the floor\n' "$above_floor" >&2
-        return 1
-    fi
+    above_floor=$(harness_python)
     if ! sandbox_env "$sandbox" PATH="$old_bin:$FAKE_BIN:$PATH" PYTHON="$above_floor" \
         bash "$INSTALLER_DIR/install.sh" --diagnose > "$sandbox/override.log" 2>&1; then
         cat "$sandbox/override.log" >&2
@@ -868,7 +877,26 @@ EOF
     ! grep -q 'Désinstallation terminée' "$sandbox/noop-output.log"
 }
 
+# A `python3` below the floor first on PATH, as on openSUSE Leap 15.6: the
+# harness must use the PYTHON it was given, and refuse when it has none.
+run_harness_python_ignores_old_path_python() {
+    local old_bin="$TMP_ROOT/harness-old-python"
+    mkdir -p "$old_bin"
+    printf '#!/bin/sh\nexit 1\n' > "$old_bin/python3"
+    chmod +x "$old_bin/python3"
+    local given
+    given=$(harness_python)
+    test "$(PATH="$old_bin:$PATH" PYTHON="$given" harness_python)" = "$given"
+    if (PATH="$old_bin:$PATH"; unset PYTHON; harness_python) > /dev/null 2>&1; then
+        printf 'a python3 below the floor was taken from PATH\n' >&2
+        return 1
+    fi
+    # Every scenario goes through harness_python, never PATH's python3.
+    ! grep -n 'command -v python[3]' "${BASH_SOURCE[0]}"
+}
+
 run_help
+run_harness_python_ignores_old_path_python
 run_debian_detector
 run_non_interactive_install
 run_non_interactive_legacy_install
