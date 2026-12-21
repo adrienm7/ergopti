@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/typinator.js
+// _shared/ui/hotstring_import/adapters/typinator.js
 
 /**
  * ==============================================================================

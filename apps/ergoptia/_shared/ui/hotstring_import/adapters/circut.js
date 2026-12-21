@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/circut.js
+// _shared/ui/hotstring_import/adapters/circut.js
 
 /**
  * ==============================================================================

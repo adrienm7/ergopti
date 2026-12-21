@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/textexpander.js
+// _shared/ui/hotstring_import/adapters/textexpander.js
 
 /**
  * ==============================================================================

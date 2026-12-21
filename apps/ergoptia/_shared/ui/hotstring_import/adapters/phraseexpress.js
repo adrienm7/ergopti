@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/phraseexpress.js
+// _shared/ui/hotstring_import/adapters/phraseexpress.js
 
 /**
  * ==============================================================================

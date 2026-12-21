@@ -7,7 +7,7 @@
  * The « Importer depuis une autre application… » dialog of the personal
  * hotstrings editor, the same page on Windows, macOS and Linux. The user drops
  * or picks several exports at once (files or whole folders) or pastes one; the
- * shared library (core.js and formats/) recognizes each, the dialog previews
+ * shared library (core.js and adapters/) recognizes each, the dialog previews
  * every source as one group before anything is written, and the import goes
  * through the editor's own save, so the three drivers write it the same way.
  *

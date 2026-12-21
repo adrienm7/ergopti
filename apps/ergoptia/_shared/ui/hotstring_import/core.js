@@ -11,7 +11,7 @@
  * it under Node, so there is one copy of every reader, never one per driver.
  *
  * FEATURES & RATIONALE:
- * 1. Registry: each source format registers a reader (formats/*.js) with a
+ * 1. Registry: each source format registers a reader (adapters/*.js) with a
  *    detector and a parser; the catalogue of the tools themselves (names,
  *    extensions, default export folders) is data in
  *    _shared/hotstrings/data/import_sources.json.
@@ -170,7 +170,7 @@ var HOTSTRING_IMPORT = (function () {
 	const syntaxes = new Map();
 
 	/**
-	 * Registers a placeholder syntax several tools share (formats/_*.js), such
+	 * Registers a placeholder syntax several tools share (adapters/_*.js), such
 	 * as TextExpander's % macros, read by aText and Breevy too.
 	 * @param {string} id - The syntax id.
 	 * @param {function(string, Object): Object} translator - (body, ctx) -> translate() result.

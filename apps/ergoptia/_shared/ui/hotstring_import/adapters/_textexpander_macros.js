@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/_textexpander_macros.js
+// _shared/ui/hotstring_import/adapters/_textexpander_macros.js
 
 /**
  * ==============================================================================

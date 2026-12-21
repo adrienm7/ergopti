@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/formats/autocorrect.js
+// _shared/ui/hotstring_import/adapters/autocorrect.js
 
 /**
  * ==============================================================================
