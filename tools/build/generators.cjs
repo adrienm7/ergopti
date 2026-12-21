@@ -337,6 +337,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-menu-capabilities.cjs',
+		outputs: ['{ergoptia}/_shared/menu/engine/_generated/capability_names.lua']
+	},
+	{
 		script: 'codegen/codegen-file-system-ports.cjs',
 		outputs: ['{ergoptia}/windows/_generated/file_system_ports.ahk']
 	},

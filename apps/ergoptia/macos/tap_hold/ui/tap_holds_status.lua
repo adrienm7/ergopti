@@ -184,7 +184,8 @@ end
 --- boot, by the menu that owns the remap facade.
 --- @param karabiner table|nil Remap facade; nil when it failed to load.
 function M.register_capability(karabiner)
-	require("menu.engine.capabilities").register("remap_runtime", LOG, function()
+	local name = require("menu.engine._generated.capability_names").REMAP_RUNTIME
+	require("menu.engine.capabilities").register(name, LOG, function()
 		return M.remap_runtime_available(karabiner)
 	end)
 end
