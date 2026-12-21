@@ -125,14 +125,18 @@ end
 -- ==================================
 -- ==================================
 
+--- Whether a root row's title is an hs.styledtext (a shortcut hint row).
+--- @param title any
+--- @return boolean styled
+local function is_styled(title)
+	return type(title) == "userdata" or (type(title) == "table" and type(title.getString) == "function")
+end
+
 --- The text of one root row's title, nil when it has none.
 --- @param title any A string or an hs.styledtext.
 --- @return string|nil text
 local function title_text(title)
-	if type(title) == "userdata" then
-		-- A styled title (a shortcut hint row) is redrawn in the reading face
-		-- last, so its text is measured in the face the rows take, not in the
-		-- font it carries at this point.
+	if is_styled(title) then
 		local ok, text = pcall(function() return title:getString() end)
 		title = ok and text or nil
 	end
@@ -141,13 +145,17 @@ end
 
 --- Width of one root row's title in the menu font, nil for a separator, an
 --- empty title (an image row) or a title that cannot be measured.
+--- A styled title (a shortcut hint row) is measured as drawn: it already
+--- carries the face the rows take and the tab stop that sets its width, which
+--- its bare text measured with the default stops would miss.
 --- @param title any A string or an hs.styledtext.
 --- @return number|nil width
 local function title_width(title)
-	title = title_text(title)
-	if not (type(title) == "string" and title ~= "-" and title ~= "") then return nil end
+	local text = title_text(title)
+	if not (type(text) == "string" and text ~= "-" and text ~= "") then return nil end
+	local measured = is_styled(title) and title or text
 	local font = row_font or M.menu_font()
-	local ok, size = pcall(hs.drawing.getTextDrawingSize, title, { font = font.name, size = font.size })
+	local ok, size = pcall(hs.drawing.getTextDrawingSize, measured, { font = font.name, size = font.size })
 	return ok and type(size) == "table" and type(size.w) == "number" and size.w or nil
 end
 
@@ -211,6 +219,8 @@ end
 --- @param drawn_titles table|nil Row -> the title the menu finally draws for it
 ---   when it differs from row.title (a shortcut hint row), so the image spans
 ---   the real title column.
+--- @return number|false column The image's width, which is the title column
+---   the shortcut hints end on, false when no badge was published.
 function M.prepend_to(items, ctx, on_click, drawn_titles)
 	-- Only a published pill is measured; until then the owner knows no build.
 	BadgeMeasure.note_build(nil)
@@ -342,6 +352,7 @@ function M.prepend_to(items, ctx, on_click, drawn_titles)
 		return false
 	end
 	BadgeMeasure.note_build(build)
+	return canvas_w
 end
 
 return M

@@ -1038,7 +1038,7 @@ function M.generate(ctx, menu_mods, actions)
 	-- Canonical completed-row composition then owns badge/boundary/body order.
 	-- The pill measures the rows as drawn: the hints come after the badge (the
 	-- compositions admit string titles only), so it measures their preview.
-	local ok_preview, drawn_titles = pcall(ShortcutHint.preview, rendered, ctx.script_control)
+	local ok_preview, drawn_titles = pcall(ShortcutHint.preview, rendered, ctx.script_control, reading_font)
 	if not ok_preview then
 		Logger.error(LOG, string.format("Error previewing the tray shortcut hints: %s.", tostring(drawn_titles)))
 		drawn_titles = nil
@@ -1053,8 +1053,11 @@ function M.generate(ctx, menu_mods, actions)
 		Logger.error(LOG, string.format("Error building canvas badge: %s.", tostring(badge_err)))
 	end
 
-	-- After the root compositions above, which admit string titles only.
-	ShortcutHint.decorate(rendered, ctx.script_control)
+	-- After the root compositions above, which admit string titles only. The
+	-- hints end on the pill's image, the title column, when it was published:
+	-- a badge that did not raise returns that width (badge_err holds it then).
+	ShortcutHint.decorate(rendered, ctx.script_control, { font = reading_font,
+		column = ok_badge and type(badge_err) == "number" and badge_err or nil })
 
 	-- Last: every title, a hint row's styled one included, takes the face.
 	if reading_font ~= nil then
