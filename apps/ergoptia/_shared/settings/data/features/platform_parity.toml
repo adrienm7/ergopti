@@ -46,7 +46,7 @@
 #   OS's real parity gaps: the rows of kind not_yet and the unowned ledger).
 #   An OS without an entry carries no badge.
 [platform_status.linux]
-status = "alpha"
+status = "beta"
 
 
 
