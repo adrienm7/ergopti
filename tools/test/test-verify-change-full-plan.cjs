@@ -157,7 +157,7 @@ const failures = [];
 for (const file of [
 	'TODO.md',
 	'tools/test/test-layouts-registry.cjs',
-	'static/ergopti/linux/xkb_generation/tests/test_keystroke_vectors.py'
+	'packages/layout/generator/src/linux/xkb_generation/tests/test_keystroke_vectors.py'
 ]) {
 	assert(
 		selectGates([file]).has('format'),

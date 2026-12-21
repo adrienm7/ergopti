@@ -82,6 +82,8 @@ return {
 		["corpus.common"] = "packages/analysis/corpus/catalog/common",
 		["corpus.languages"] = "packages/analysis/corpus/catalog/languages",
 		["ergopti.linux"] = "static/ergopti/linux",
+		["ergopti.linux.xkb_generation"] = "packages/layout/generator/src/linux/xkb_generation",
+		["ergopti.linux.xkb_installation"] = "apps/ergoptia/linux/layouts/adapters/xkb_installation",
 		["layouts.windows_installers"] = "packages/layout/layouts/catalog/platforms/windows",
 		["layouts.macos_bundles"] = "packages/layout/layouts/catalog/platforms/macos/bundles",
 		["layouts.macos_archive"] = "packages/layout/layouts/catalog/platforms/macos/archive",

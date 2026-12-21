@@ -311,8 +311,8 @@ function linuxFiles(root) {
 		'utf8'
 	);
 	for (const [array, folder] of [
-		['XKB_HELPERS_DATA_FILES', 'static/ergopti/linux/xkb_generation/data'],
-		['XKB_HELPERS_INSTALLER_FILES', 'static/ergopti/linux/xkb_installation']
+		['XKB_HELPERS_DATA_FILES', 'packages/layout/generator/src/linux/xkb_generation/data'],
+		['XKB_HELPERS_INSTALLER_FILES', 'apps/ergoptia/linux/layouts/adapters/xkb_installation']
 	]) {
 		const declared = new RegExp(`${array}=\\(([^)]*)\\)`).exec(helpers);
 		if (!declared) throw new Error(`xkb_helpers.sh declares no ${array}`);

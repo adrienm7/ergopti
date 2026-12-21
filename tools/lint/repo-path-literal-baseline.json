@@ -765,6 +765,31 @@
 		"apps/ergoptia/linux/install/xkb_helpers.sh": {
 			"slash": 2
 		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/desktop_activation.py": {
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh": {
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh": {
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py": {
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_activation_and_drift.py": {
+			"hop": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_generated_layouts_consistency.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_wayland_live_replace.py": {
+			"slash": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/user_layout_installer.py": {
+			"slash": 1
+		},
 		"apps/ergoptia/linux/layouts/engine/emulation/x11_layout_reapply.lua": {
 			"slash": 1
 		},
@@ -2444,6 +2469,25 @@
 		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
 			"slash": 3
 		},
+		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/run_all_tests.py": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_composer_corpus.py": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_ergopti_golden.py": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
+			"hop": 1,
+			"slash": 1
+		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1
 		},
@@ -2710,50 +2754,6 @@
 		},
 		"pyproject.toml": {
 			"slash": 4
-		},
-		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/keylayout_to_xkb.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/run_all_tests.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_composer_corpus.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_ergopti_golden.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/desktop_activation.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/install.sh": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/e2e_distro.sh": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/run_all_tests.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_activation_and_drift.py": {
-			"hop": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_generated_layouts_consistency.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_wayland_live_replace.py": {
-			"slash": 1
-		},
-		"static/ergopti/linux/xkb_installation/user_layout_installer.py": {
-			"slash": 1
 		},
 		"stryker.config.mjs": {
 			"slash": 2

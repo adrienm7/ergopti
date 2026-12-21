@@ -33,7 +33,16 @@ const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PROBE = path.join(__dirname, 'fixtures', 'keylayout-xkb-convert.lua');
-const DATA = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
+const DATA = path.join(
+	ROOT,
+	'packages',
+	'layout',
+	'generator',
+	'src',
+	'linux',
+	'xkb_generation',
+	'data'
+);
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const CASES = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'layouts', 'row_options_vectors.json'), 'utf8')

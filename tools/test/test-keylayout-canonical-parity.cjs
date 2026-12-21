@@ -30,7 +30,15 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
-const GENERATION = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation');
+const GENERATION = path.join(
+	ROOT,
+	'packages',
+	'layout',
+	'generator',
+	'src',
+	'linux',
+	'xkb_generation'
+);
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const KEYCODES = path.join(SHARED, 'layouts', 'data', 'mac_keycodes.json');
 

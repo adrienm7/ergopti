@@ -374,7 +374,7 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   `layout-source-klc.cjs`), the shared Lua export adapter in fengari (the tool runs it with Lua 5.4 through
   `tools/lib/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
   (`_generated/klc_generator.js`, from `codegen-layout-editor-klc-js.cjs`). The site host (`standalone.js`) loads the
-  VM, the Lua sources, the XKB data (`static/ergopti/linux/xkb_generation/data/`) and the generator on the first
+  VM, the Lua sources, the XKB data (`packages/layout/generator/src/linux/xkb_generation/data/`) and the generator on the first
   click only. The `.klc` needs the Windows metadata (language tag, LCID, DLL name) set in « Windows options ». The
   ErgoptiPlus layout editor window (`layout_editor_window/`) offers the same downloads offline on the three OS: it
   loads the VM, the generator and `_generated/export_assets.js` (the Lua sources of `LayoutLuaRunner.MODULES` and

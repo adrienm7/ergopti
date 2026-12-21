@@ -7,7 +7,7 @@
  * A registry layout reaches Linux as its macOS .keylayout only; the XKB files
  * are produced on the user's machine, in Lua, by layouts/engine/registry/registry.lua
  * (layouts/keylayout.lua and layouts/xkb_converter.lua) from the data files of
- * static/ergopti/linux/xkb_generation/data. This guard pins the places that must
+ * packages/layout/generator/src/linux/xkb_generation/data. This guard pins the places that must
  * agree for that to work in an installed package:
  *   1. the Linux build stages the conversion data into linux/xkb_generation/
  *      through install/xkb_helpers.sh, and its integrity check requires EVERY

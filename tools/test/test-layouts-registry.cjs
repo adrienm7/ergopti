@@ -291,7 +291,7 @@ check('a .keylayout-only change selects the registry and XKB conversion gates', 
 		assert.ok(gates.has('xkb-python'), `editing ${entry.file} would not re-run its XKB conversion`);
 	}
 	for (const file of [
-		'static/ergopti/linux/xkb_generation/keylayout_to_xkb.py',
+		'packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py',
 		'apps/ergoptia/_shared/layouts/data/mac_keycodes.json'
 	]) {
 		assert.ok(selectGates([file]).has('xkb-python'), `${file} does not select the XKB Python gate`);

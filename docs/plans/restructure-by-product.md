@@ -193,7 +193,7 @@ Published clients read three repository paths over
   window of the app; until 2026-12-16 `static/` as `corpus_text_folder`,
   moved without a mirror by the maintainer's decision, so older apps lose
   the typed corpus texts);
-- `static/install.sh` and `static/ergopti/linux/xkb_installation/install.sh`,
+- `static/install.sh` and `apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh`,
   pasted by users from the site's Linux instructions.
 
 Moving these folders breaks every installed app. The plan: the drivers read

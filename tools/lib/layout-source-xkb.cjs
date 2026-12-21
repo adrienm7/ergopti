@@ -48,7 +48,16 @@ function runLua(step, input, label) {
 
 /** The converter assets the XKB export reads, from their owners. */
 function xkbAssets() {
-	const data = path.join(REPO_ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
+	const data = path.join(
+		REPO_ROOT,
+		'packages',
+		'layout',
+		'generator',
+		'src',
+		'linux',
+		'xkb_generation',
+		'data'
+	);
 	return {
 		keycodes: JSON.parse(fs.readFileSync(shared('layouts', 'data', 'mac_keycodes.json'), 'utf8')),
 		keysyms: JSON.parse(fs.readFileSync(path.join(data, 'key_sym.json'), 'utf8')),

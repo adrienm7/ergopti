@@ -25,8 +25,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PYTHON = process.env.PYTHON || 'python';
 const SUITES = [
-	'static/ergopti/linux/xkb_generation/tests/run_all_tests.py',
-	'static/ergopti/linux/xkb_installation/tests/run_all_tests.py'
+	'packages/layout/generator/src/linux/xkb_generation/tests/run_all_tests.py',
+	'apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py'
 ];
 
 let failed = 0;

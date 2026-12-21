@@ -178,7 +178,7 @@ sends (bounds, schema, name, map set) and never trust it.
   layout, macOS may read a rewritten file only after the input source is
   toggled or the user logs in again.
 - **Linux.** The file goes through the converter the registry layouts use
-  (`static/ergopti/linux/xkb_generation`, `linux/layouts/engine/registry/registry.lua`,
+  (`packages/layout/generator/src/linux/xkb_generation`, `linux/layouts/engine/registry/registry.lua`,
   `install_local`, with a one-layout index written next to the copy). XKB has
   one level for every chord modifier (Level5 of `ERGOPTI_SEVEN_LEVEL`), which
   the converter fills from the keyMap the Command modifier selects, here the

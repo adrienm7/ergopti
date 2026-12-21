@@ -34,7 +34,16 @@ const klcCodegen = require('../codegen/codegen-layout-editor-klc-js.cjs');
 const assetsCodegen = require('../codegen/codegen-layout-editor-export-assets-js.cjs');
 
 const UI = shared('ui');
-const XKB_DATA = path.join(REPO_ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
+const XKB_DATA = path.join(
+	REPO_ROOT,
+	'packages',
+	'layout',
+	'generator',
+	'src',
+	'linux',
+	'xkb_generation',
+	'data'
+);
 // The scripts the site loads on demand, after the page's own.
 const ON_DEMAND = ['vendor/fengari-web.js', 'layout_editor/_generated/klc_generator.js'];
 

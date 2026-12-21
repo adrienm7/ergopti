@@ -34,7 +34,7 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER_DIR=$(dirname "$SCRIPT_DIR")
 LINUX_DIR=$(dirname "$INSTALLER_DIR")
-REPO_ROOT=$(cd -- "$LINUX_DIR/../../.." && pwd)
+REPO_ROOT=$(cd -- "$LINUX_DIR/../../../../../../../static/ergopti" && pwd)
 
 VERSION="v2_2_1"
 LEGACY_VARIANT="Ergopti_v2_2_1"
