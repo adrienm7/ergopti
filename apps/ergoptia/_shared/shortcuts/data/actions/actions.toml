@@ -936,6 +936,18 @@ emit_ahk_key = "n"
 emit_ahk_mods = ["super"]
 emit_linux = "super+v"
 
+# The Copilot key's own keystrokes: its firmware sends LWin, LShift and F23
+# (Windows memory: project-copilot-key-is-a-firmware-chord), and
+# Windows opens what its « Copilot key » setting names (Copilot, Search or a
+# chosen app). On a Windows without Copilot the chord does nothing, as the
+# key would. macOS and Linux have no Copilot.
+[sg_actions.copilot]
+platform = "ahk"
+reason_hs = "platform_reason.action_copilot_is_windows"
+reason_linux = "platform_reason.action_copilot_is_windows"
+emit_ahk_key = "F23"
+emit_ahk_mods = ["super", "shift"]
+
 # --- System actions (D5) ---
 # Each runs one native command, asynchronously, never on the keyboard hook:
 # macOS gestures/engine/system_actions.lua, Linux
@@ -2084,6 +2096,7 @@ items = [
     "##system",
     "lock_screen",
     "notification_center",
+    "copilot",
     "spotlight",
     "show_desktop",
     "sleep_displays",

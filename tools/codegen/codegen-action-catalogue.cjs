@@ -888,6 +888,7 @@ function generateShared(source) {
 }
 
 module.exports = {
+	CATALOGUE,
 	generate,
 	generateShared,
 	generateReadme,

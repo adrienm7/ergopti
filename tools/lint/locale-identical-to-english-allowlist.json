@@ -2444,6 +2444,10 @@
 			"reason": "keyboard-key-name",
 			"locales": "*"
 		},
+		"sg_actions.copilot": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
 		"sg_actions.delete": {
 			"reason": "keyboard-key-name",
 			"locales": ["cs", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]

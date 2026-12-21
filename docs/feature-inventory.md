@@ -281,7 +281,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `layers.actions.spotlight`: macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.
 - [ ] `layers.modifiers.fn`: macOS only: Fn is a modifier only on a Mac. A PC keyboard handles Fn inside the keyboard itself, so Windows and Linux never receive it and cannot send it.
 
-## macos — 30 actions not declared
+## macos — 31 actions not declared
 
 - [ ] `sg_actions.app_switcher`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `system_app_switcher`.
 - [ ] `sg_actions.app_window_previous`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `win_app_next`.
@@ -302,6 +302,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `sg_actions.desktop_close`: Not on macOS: Spaces are added and removed in Mission Control, which macOS lets no other application drive.
 - [ ] `sg_actions.task_view`: Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there. Equivalent actions: `mission_control`.
 - [ ] `sg_actions.screen_record`: This system records the screen from its own capture tool (the macOS Screenshot toolbar, the GNOME or KDE screenshot tool), which the equivalent action opens. Equivalent actions: `screen_capture`.
+- [ ] `sg_actions.copilot`: Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead.
 - [ ] `sg_actions.clear_notifications`: This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. Equivalent actions: `notification_center`.
 - [ ] `sg_actions.unblock_file_selection`: Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. Equivalent actions: `remove_quarantine_selection`.
 - [ ] `sg_actions.take_note`: macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file.
@@ -314,7 +315,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `sg_actions.open_list_vars`: Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 - [ ] `sg_actions.open_key_history`: Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 
-## linux — 53 actions not declared
+## linux — 54 actions not declared
 
 - [ ] `sg_actions.lookup`: macOS only: Look Up opens the system dictionary panel on the word under the pointer. Windows and Linux have no system dictionary panel.
 - [ ] `sg_actions.system_app_switcher`: macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action. Equivalent actions: `app_switcher`.
@@ -332,6 +333,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `sg_actions.desktop_close`: Not on Linux: the number of desktops belongs to each desktop's own settings (GNOME adds and removes them by itself, KDE and Xfce keep a set count), and Wayland gives no application a request to change it.
 - [ ] `sg_actions.task_view`: Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.
 - [ ] `sg_actions.screen_record`: This system records the screen from its own capture tool (the macOS Screenshot toolbar, the GNOME or KDE screenshot tool), which the equivalent action opens. Equivalent actions: `screen_capture`.
+- [ ] `sg_actions.copilot`: Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead.
 - [ ] `sg_actions.run_apple_shortcut`: macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. Equivalent actions: `run_command`, `run_program`.
 - [ ] `sg_actions.remove_quarantine_selection`: Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file.
 - [ ] `sg_actions.unblock_file_selection`: Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file.

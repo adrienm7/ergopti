@@ -214,8 +214,8 @@
 				]
 			},
 			"keyboard/engine/keys/copilot_chord.ahk": {
-				"reason": "The Copilot key's Win and Shift are released behind the menu mask in one text sender SendInput, so no key lands between them, and its native tap is replayed the same way.",
-				"sites": ["CopilotSwallowChord", "CopilotReplayChord"]
+				"reason": "The Copilot key's Win and Shift are released behind the menu mask in one text sender SendInput, so no key lands between them.",
+				"sites": ["CopilotSwallowChord"]
 			},
 			"keyboard/engine/layers/nav_layer_helpers.ahk": {
 				"reason": "A navigation layer action sends its key payload through the text sender's SendInput.",

@@ -164,4 +164,34 @@ _GEA_NoHandWrittenDuplicates() {
 Test("gesture emit: no action is both generated and hand-written", _GEA_NoHandWrittenDuplicates)
 
 
+
+
+
+; =====================================
+; =====================================
+; ======= 4/ The Copilot action =======
+; =====================================
+; =====================================
+
+; The « Copilot » action presses what the Copilot key's firmware sends (LWin,
+; LShift, F23), so Windows opens what its Copilot key setting names. It runs
+; through the registered emitter, as a gesture, a shortcut or a tap-hold does.
+_GEA_CopilotActionPressesTheKeysChord() {
+	global GESTURE_ACTIONS
+	Listed := false
+	for _, Item in GestureActionCatalogueData().SgItems {
+		if (Item.Kind == "action" and Item.Id == "copilot")
+			Listed := true
+	}
+	AssertTrue(Listed, "the Windows picker lists the Copilot action")
+	AssertTrue(GESTURE_ACTIONS.Has("copilot"), "the Copilot action is registered")
+	Action := GESTURE_ACTIONS["copilot"]
+	AssertEqual("F23", Action.Key, "the action presses F23")
+	AssertEqual("Win, Shift", _GEA_Join(Action.Mods), "under Win and Shift, in the firmware's order")
+	AssertEqual("#+{F23}", _TextSenderKeystroke(Action.Mods, "F23"), "the text sender presses LWin+LShift+F23")
+}
+Test("gesture emit: the Copilot action presses the Copilot key's chord (copilot-action)",
+	_GEA_CopilotActionPressesTheKeysChord)
+
+
 #Include test_paste_admission.ahk
