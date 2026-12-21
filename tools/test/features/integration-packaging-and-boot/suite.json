@@ -237,6 +237,14 @@
 			"args": ["tools/test/test-macos-background-bundles.cjs"],
 			"repro": "node tools/test/test-macos-background-bundles.cjs",
 			"requires": ["python3"]
+		},
+		{
+			"id": "windows-app-identity",
+			"ordinal": 837,
+			"name": "the Windows entry sets the application's AppUserModelID before any window and registers its name and icon before any notification",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-app-identity.cjs"],
+			"repro": "node tools/test/test-windows-app-identity.cjs"
 		}
 	]
 }

@@ -479,6 +479,21 @@ script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 job that runs the AHK suites or writes the bundle; a Windows source run builds
 it once).
 
+### project-notifications-take-the-registered-app-identity
+
+Windows names a TrayTip notification, the notification settings list and the
+taskbar group after the process's explicit AppUserModelID, and shows a name
+and icon for it only when the ID is registered (a Start menu shortcut carrying
+it, or `HKCU\Software\Classes\AppUserModelId\<ID>` with `DisplayName` and
+`IconUri`); without one it falls back to the executable's file description,
+so a source run read « AutoHotkey 64-bit » (field report 2026-12-21). Action:
+`platform/system/app_identity.ahk` sets the ID at the top of the entry and the
+boot registers it beside the tray icon; a new process that shows UI runs that
+entry, and the exe's file description stays the product name alone
+(`tools/ci/windows-exe-version-info.cjs`). Pinned by
+`tools/test/test-windows-app-identity.cjs`; the header itself is a real
+Windows check.
+
 ### project-system-programs-start-by-absolute-path
 
 `Run`, `RunWait`, ShellExecute and `CreateProcess` resolve a bare `notepad.exe`

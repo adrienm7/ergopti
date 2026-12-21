@@ -31,6 +31,15 @@ if _DriverIsDetachedWorker {
 
 BootProfile_Stamp("Auto-execute entered")
 
+; Every process of this entry is Ergoptia to Windows before it shows a window
+; or a notification: without the explicit ID a notification is named after the
+; interpreter, « AutoHotkey 64-bit » (platform/system/app_identity.ahk).
+; core/lifecycle/engine/boot.ahk logs a refusal once the logger runs.
+global _AppIdentityProcessError := ""
+try AppIdentity_SetProcess(AppIdentity_Id())
+catch as _AppIdentityErr
+	_AppIdentityProcessError := _AppIdentityErr.Message
+
 SetWorkingDir(A_ScriptDir) ; Set the working directory where the script is located
 
 ; The real-process startup smoke runs this exact entry point under a uniquely
@@ -438,6 +447,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include ../_shared/shortcuts/data/star_slot.ahk
 #Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
+#Include platform/system/app_identity.ahk
 #Include platform/system/accessibility.ahk
 #Include shortcuts/engine/text_target.ahk
 #Include platform/system/vision/screen_vision.ahk
