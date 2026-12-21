@@ -1,0 +1,173 @@
+<!-- tools/site-seo/README.md -->
+
+# Site SEO tooling
+
+These tools handle SEO and answer-engine optimisation for ergopti.fr, and they work with any
+framework. The audit behind them is
+[docs/site-redesign/seo-audit.md](../../docs/site-redesign/seo-audit.md), and the writing rules are in
+[content-guide.md](../../docs/site-redesign/content-guide.md).
+
+The tooling has three parts:
+
+1. **Builders** that pages call while they render. They are ESM modules with no dependencies:
+   `lib/head.js`, `lib/jsonld.js` and `lib/config.js`.
+2. **One post-build step**, `cli.js generate`. It reads the prerendered output and writes the
+   share images, `sitemap.xml`, `sitemap-images.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`,
+   the IndexNow key file and the release feeds. It can also add the meta CSP.
+3. **One post-build gate**, `cli.js gate`. It fails the build when a page breaks a rule.
+
+`seo.config.json` is the single source for the origin, the locales, the verification tokens,
+the crawler policy, the share-image style, the gate thresholds and the CSP. Change a value
+there, never in a page.
+
+## 1. In a page (SvelteKit example)
+
+```svelte
+<script>
+	import seoConfig from '../../../../tools/site-seo/seo.config.json';
+	import { validateConfig } from '../../../../tools/site-seo/lib/config.js';
+	import { headTags } from '../../../../tools/site-seo/lib/head.js';
+	import * as ld from '../../../../tools/site-seo/lib/jsonld.js';
+
+	const config = validateConfig(seoConfig);
+	const head = headTags(config, {
+		path: '/layout', // the page's own path, without the base
+		title: 'Ergonomic keyboard layout for French and English — Ergopti',
+		description: 'Ergopti puts the most frequent French and English letters …',
+		translations: ['en', 'fr'], // the locales this page exists in, its own included
+		modified: '2026-12-01', // the content's real last change: becomes lastmod
+		jsonld: [
+			ld.softwareApplication(config, {
+				name: 'Ergopti',
+				description: '…',
+				path: '/layout',
+				category: 'UtilitiesApplication',
+				operatingSystem: 'Windows, macOS, Linux'
+			}),
+			ld.breadcrumbList(config, [
+				{ name: 'Home', path: '/' },
+				{ name: 'Layout', path: '/layout' }
+			])
+		]
+	});
+</script>
+
+<svelte:head>{@html head}</svelte:head>
+```
+
+`headTags` writes these tags:
+
+- the title, the description and a self canonical in the page's own language;
+- `robots`;
+- the reciprocal hreflang set with `x-default`;
+- the Open Graph tags, including `og:url` and `og:locale` with its alternates;
+- `twitter:card`;
+- the verification metas;
+- a link to `llms.txt`;
+- one JSON-LD `@graph`.
+
+If a page does not set `image`, `og:image` is `/og/<slug>.png`, and the generate step renders
+that image from the page's title and description. `headTagList` returns the same tags as data.
+
+Remove the current `og:*` tags from `app.html`: each page now emits its own.
+
+Builders in `jsonld.js`:
+
+| Builder               | Output                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `organization`        | the Organization node (stable `@id`)                                                        |
+| `person`              | the Person node (stable `@id`)                                                              |
+| `website`             | the WebSite node (stable `@id`)                                                             |
+| `webPage`             | a WebPage node                                                                              |
+| `softwareApplication` | a SoftwareApplication node; set `type: 'WebApplication'` for the Lab                        |
+| `softwareSourceCode`  | a SoftwareSourceCode node                                                                   |
+| `breadcrumbList`      | a BreadcrumbList node                                                                       |
+| `faqPage`             | a FAQPage node; its questions must be visible on the page                                   |
+| `howTo`               | a HowTo node; its steps are the visible `<ol>`                                              |
+| `dataset`             | a Dataset node; the description needs 50 characters or more                                 |
+| `definedTermSet`      | the glossary; each term's `url` is `/glossary#<id>`, and its aliases become `alternateName` |
+| `graph`               | wraps the nodes in one JSON-LD document                                                     |
+| `serializeJsonLd`     | serialises a document for a `<script>` tag                                                  |
+| `validateJsonLd`      | the same validator the gate uses                                                            |
+
+## 2. After the build
+
+```sh
+npm run build
+node tools/site-seo/cli.js generate build            # production (ergopti.fr/)
+node tools/site-seo/cli.js generate build --base=/dev # the dev build (ergopti.fr/dev/)
+node tools/site-seo/cli.js gate build
+```
+
+Optional flags of `generate`:
+
+- `--releases=releases.json` takes a snapshot of `GET /repos/adrienm7/ergopti/releases` and
+  writes `changelog.xml` (RSS) and `changelog.atom`. Drafts and prereleases are left out.
+- `--csp` adds a `<meta http-equiv="Content-Security-Policy">` to every page, with a SHA-256
+  hash for each inline script.
+  - A meta policy cannot carry `frame-ancestors` or reporting, so the config refuses them.
+  - A page with an inline `on…=` handler stops the step.
+  - Test the pages in a browser before you turn it on. Use the browser console to find any
+    blocked source and add it to `seo.config.json` → `csp`.
+
+`generate` must run before the build is hashed and tested. The deploy publishes exactly the
+bytes CI tested.
+
+The gate reads only the build output, and every finding names the page, the rule and the
+fix:
+
+- **Head tags:**
+  - title (10–65 characters) and description (50–165), each unique across the site;
+  - canonical, which must be the page's own URL, and `og:url`;
+  - `og:title`, `og:description` and `twitter:card`;
+  - `og:image`, which must be present in the build;
+  - `<html lang>`.
+- **JSON-LD:** it must parse, have a valid `@context` and the required properties, and every
+  FAQ question must be visible on the page.
+- **Headings:** exactly one `<h1>`, and no skipped level.
+- **Images:** every `<img>` has an `alt` (empty when decorative) and either `width` and
+  `height` or an `aspect-ratio` (this is what keeps CLS at 0).
+- **Links:** no broken internal link or `#anchor`, and no indexable page without an inbound
+  link (orphan).
+- **hreflang:** the set includes the page itself and `x-default`, and every version links back
+  in its own language.
+- **Generated files:** `sitemap.xml`, `sitemap-images.xml`, `robots.txt` and `llms.txt` must
+  equal what the generators would write now.
+- **Budget, per page:** requests, third-party requests, transferred weight (gzip, as GitHub
+  Pages serves it) and HTML size. The limits are in `seo.config.json` → `gate.budget`.
+
+A page is indexable unless it sets `noindex`, redirects with `meta refresh` (the
+`LegacyRedirect` pages), has a canonical that points elsewhere, or sits on a path listed in
+`gate.excluded_paths`. An entry that ends with `/` excludes everything below it; that is how
+the app web views under `/ergopti_plus/` are kept out. Only indexable pages go into the
+sitemaps and `llms.txt`.
+
+On the current build (2026-12-21) the gate reports 120 findings on 20 indexable pages:
+
+- No canonical, no matching `og:url` and no `twitter:card` on any page.
+- JSON-LD on only 2 pages.
+- The first heading is an `<h2>` on every page.
+- The header logo `<img>` has no dimensions.
+- `/ergoptia/presentation` links to `./`, which is `/ergoptia/`, a 404 on GitHub Pages.
+- The `/ergoptia` description is 236 characters.
+
+## 3. In the deploy workflow (production only)
+
+The deploy job already checks out the old `gh-pages` tree before overwriting it. Keep its
+sitemap and ping IndexNow once the push has succeeded:
+
+```sh
+# before the old tree is cleared (DEPLOY_DIR=.)
+if [[ -f "$GHP/sitemap.xml" ]]; then PREVIOUS="$RUNNER_TEMP/previous-sitemap.xml"; cp "$GHP/sitemap.xml" "$PREVIOUS"; else PREVIOUS=none; fi
+# after `git push origin gh-pages`, main only
+node "$GITHUB_WORKSPACE/tools/site-seo/cli.js" indexnow --current="$SITE/sitemap.xml" --previous="$PREVIOUS"
+```
+
+The step submits only new URLs and URLs whose `lastmod` changed. Any answer other than 200 or
+202 turns the job red. The key file `/<key>.txt` is published by `generate`; the key is public
+by design.
+
+## Verification tokens
+
+Put the Google Search Console, Bing Webmaster Tools and Yandex tokens in `verification`. Until
+then they are `null` and no verification meta is written. The DNS method needs no token.
