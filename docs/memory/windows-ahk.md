@@ -1566,6 +1566,34 @@ through `KS_WaitReleased`, which polls the system state only for a key
 `_TH_SyntheticHeldKeys` entry). A press the driver suppresses never reaches
 Windows, so a remapper's key on a suppressing variant still cannot be timed.
 
+### project-copilot-key-is-a-firmware-chord
+
+The Copilot key has no scan code of its own. Its firmware sends LWin
+(SC15B), LShift (SC02A), then F23 (SC06E), about 1 ms apart, so the
+low-level hook (the lowest level a user-mode program reads, AutoHotkey's
+included) only ever sees those three keys; no AutoHotkey version gives it
+another identity. Most keyboards hold F23 until the key is let go, then
+release F23, LShift and LWin; some (reported on Dell laptops) send the
+whole chord, releases included, at the press. Windows' « Customize Copilot
+key » setting picks the app it opens, not what it sends; Microsoft's later
+setting can make it Right Ctrl or the Menu key instead. Linux reads it the
+same way: since kernel 6.14 atkbd maps scancode 0x6e to KEY_F23, after
+leftmeta and leftshift. Sources (2026-12-21): github.com/dwedit/NoCopilotKey,
+github.com/estereotipau/copilot-key-fix (`$*SC06E up`),
+github.com/A-4-Atom/CopilotKeyRemap (`KeyWait("F23")`), Microsoft Learn
+« Copilot key state » (press-and-hold states), Microsoft support
+« Understand updates to the Copilot key », lemmy.world/comment/22014010
+(the Dell case), the keyd guide. The AutoHotkey forum threads (t=134667,
+t=133239, t=139806) answer 403 to automated clients and were not read.
+Action: `keys/copilot.ahk` binds `*SC06E` only while LWin and LShift are
+physically down, releases both logically behind the menu mask before the
+action (`CopilotSwallowChord`), reads the hold from F23's release, and
+logs a press under `tap_hold.copilot_instant_release_ms` once as a
+WARNING: on such keyboards only the tap works. The Linux engine resolves
+single evdev keys, so it has no Copilot row yet, only its reason row. To
+see what a key sends, the Debug menu's « Historique des touches » opens
+AutoHotkey's KeyHistory (vk, sc, up/down, elapsed).
+
 ### project-ahk-hotkey-variant-precedence
 
 When several `HotIf` variants of one hotkey are eligible, AutoHotkey v2 fires the
