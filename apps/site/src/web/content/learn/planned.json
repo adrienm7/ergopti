@@ -2,5 +2,28 @@
 	"$comment": "Slugs planned but not written yet. A link to one is valid; the renderer shows its text without a link until the file exists. Remove a slug when its file lands.",
 	"articles": [],
 	"glossary": [],
-	"posts": []
+	"posts": [
+		"sfb-versus-effort",
+		"what-french-needs-from-a-layout",
+		"dead-keys-1dfh-and-direct-accents",
+		"the-afnor-2019-azerty-standard",
+		"dvorak-claims-and-the-fable-of-the-keys",
+		"same-finger-skipgrams-after-sfb",
+		"scissors-four-definitions",
+		"redirects-and-bad-redirects-sturdy",
+		"rolls-or-alternation",
+		"why-colemak-dh-moved-d-and-h",
+		"row-stagger-canary-apt-angle-mod",
+		"generated-or-hand-made-layouts",
+		"column-composition",
+		"corpora-decide-layouts",
+		"reading-a-layout-readme-critically",
+		"finger-strength-weights",
+		"magic-keys-adaptive-keys-and-combos",
+		"thumbs-that-type-letters",
+		"symbol-layers-for-programmers",
+		"keeping-shortcuts-on-the-left",
+		"engram-measured-preferences",
+		"testing-a-layout-analyser"
+	]
 }
