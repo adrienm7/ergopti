@@ -51,7 +51,7 @@ _HotstringRegistryScope(Restore := 0) {
 	; Install detached indexes before genuine native publications can mutate
 	; buckets. Saving references alone would not preserve the host's maps.
 	HSE_MAX_BUFFER_LEN := 256
-	HSE_WORD_TERMINATORS := " `t`r`n.,;:?!" . Chr(0x27) . Chr(0x2019)
+	HSE_WORD_TERMINATORS := " `t`r`n.,;:?!"
 	HSE_RebuildInProgress := false
 	HSE_CONSUMED_DELIMITERS := ""
 	HSE_PRIORITY_COMMON := 10

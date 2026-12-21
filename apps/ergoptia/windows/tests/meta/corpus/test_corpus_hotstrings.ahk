@@ -446,8 +446,24 @@ Test("hotstring corpus  --  every collision vector resolves to the expected winn
 ; 3. Assert the final keystroke produces a match (or not) per expected.matched.
 ; 4. For matched vectors: assert the erase of the driver's own injection plan
 ;    (+1 if terminator_consumed) equals expected.backspace_count.
+; 5. The word delimiters are the shipped ones, as in a new installation, whatever
+;    set an earlier test or the engine's starting constant left.
 
 _CorpusHS_EveryVectorReplayedThroughEngine() {
+	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	SavedWords := HSE_WORD_TERMINATORS
+	SavedConsumed := HSE_CONSUMED_DELIMITERS
+	HSE_WORD_TERMINATORS := HSE_TerminatorDefaultWordDelimiters()
+	HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
+	try _CorpusHS_ReplayEveryVector()
+	finally {
+		HSE_WORD_TERMINATORS := SavedWords
+		HSE_CONSUMED_DELIMITERS := SavedConsumed
+		HSE_TestReset()
+	}
+}
+
+_CorpusHS_ReplayEveryVector() {
 	Corpus := _CorpusHS_Parse()
 	Failures := 0
 	Total    := 0
