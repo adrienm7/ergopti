@@ -270,7 +270,11 @@ refused(
 	assert.throws(() => competitors.staleFacts(loaded, 'today'), /invalid reference date/u);
 }
 
-// 4. README sections.
+// 4. README sections. Every platform of the schema has a display name.
+assert.deepEqual(
+	Object.keys(competitors.PLATFORM_NAMES).sort(),
+	[...schema.$defs.platform.enum].sort()
+);
 {
 	const [beta, alpha] = run([OWNER, REFERENCE]);
 	const byId = competitors.products([alpha, beta]);

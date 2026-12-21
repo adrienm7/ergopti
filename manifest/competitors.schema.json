@@ -73,7 +73,8 @@
 			"description": "Whether the product has the feature."
 		},
 		"platform": {
-			"enum": ["windows", "macos", "linux", "web", "ios", "android", "firmware"]
+			"enum": ["windows", "macos", "linux", "web", "ios", "android", "firmware", "service"],
+			"description": "Where the product runs; service is a hosted bot or service with no app to install."
 		},
 		"product": {
 			"type": "object",
