@@ -61,6 +61,25 @@ local NativePath = require("core.fs.engine.native_path")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "layout_registry"
+
+-- The canonical managed-network contract: an unanswered registry request's
+-- curl receipt names its cause, so an offline PC is no fault in the log.
+local network_contract = require("core.network.engine.failure").canonical_loader(
+	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
+
+--- The managed-network report of a failed request, or nil without a receipt.
+--- @param result table The curl adapter's result.
+--- @return table|nil report
+local function network_report(result)
+	local receipt = result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil
+	if not receipt or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
+	if not ok then
+		Logger.error(LOG, "A registry failure receipt could not be classified: %s.", tostring(report))
+		return nil
+	end
+	return report
+end
 local REQUEST_OWNER = "layout_registry"
 
 
@@ -540,6 +559,8 @@ local function default_deps(settings)
 					owner = REQUEST_OWNER,
 					https_only = true,
 					follow_redirects = true,
+					-- The catalogue names a missing network from the report below
+					failure_log_level = "info",
 				}
 				if is_index and ensure_dir(local_dir) then options.etag_save = etag_capture end
 				HttpClient.get(url, headers, options, function(result)
@@ -551,7 +572,7 @@ local function default_deps(settings)
 						end
 						FileSystem.delete(etag_capture)
 					end
-					callback(result.status, result.body, result.error, response_headers)
+					callback(result.status, result.body, result.error, response_headers, network_report(result))
 				end)
 			end,
 			sha256 = file_sha256(local_dir, settings.timeout_ms),
@@ -645,6 +666,9 @@ function M.install_python(confirm, on_done)
 	assert(type(confirm) == "function" and type(on_done) == "function", "install_python needs a consent and a callback")
 	managed_python(confirm)(on_done)
 end
+
+-- Test seam: the production collaborators, with their native transport.
+M._default_deps = default_deps
 
 -- The entries shared with macOS; this module keeps its own install and select flows.
 local _entries = RegistryEntries.install(M, {

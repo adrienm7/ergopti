@@ -26,6 +26,9 @@ a task list.
   (developer mode, shortcuts model, Windows input hooks, owned runtimes, the
   proxy relay), and `packages/<group>/<package>/docs/` for a package (the
   layout analysis, editor, optimizer and hotstring templates).
+- [`howto/`](howto/README.md): short contributor recipes (add a language or a
+  layout, publish a package, debug a Windows keyboard stall), checked against
+  the tree.
 - [`tooling/`](tooling/): repository-wide maintainer how-tos (RTK, CI and
   releases, update signing, SignPath application, repository paths, field
   report coverage). The Windows driver's how-tos (live checks, diagnostics,

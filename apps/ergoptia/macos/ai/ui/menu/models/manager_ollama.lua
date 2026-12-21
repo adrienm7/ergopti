@@ -1800,9 +1800,15 @@ function M.new(deps, presets, ram_getter)
 					last_line = string.format("OLLAMA_PULL_ERROR %s after %s", managed_error, tostring(managed_stage))
 				end
 				local pull_cause = last_line ~= "" and last_line:sub(1, 300) or "no output"
+				-- An offline Mac is no fault (maintainer report 2026-12-18): INFO and a
+				-- calm notice, as the update check does for the same report kind
+				local offline = type(network_report) == "table" and network_report.kind == "offline"
 				if requires_upgrade then
 					Logger.warn(LOG, "The Ollama pull of %s was refused: the installed Ollama is too old (code %s): %s.",
 						tostring(target_model), tostring(code), pull_cause)
+				elseif offline then
+					Logger.info(LOG, "The Ollama pull of %s found no network (cause %s, code %s): %s.",
+						tostring(target_model), tostring(network_report.cause), tostring(code), pull_cause)
 				else
 					Logger.error(LOG, "The Ollama pull of %s failed (code %s): %s.", tostring(target_model),
 						tostring(code), pull_cause)
@@ -1819,7 +1825,7 @@ function M.new(deps, presets, ram_getter)
 
 				if network_report then
 					pcall(notifications.notify, i18n.get("ollama.fail_title"),
-						i18n.get(network_report.message_key), "error")
+						i18n.get(network_report.message_key), offline and "info" or "error")
 					complete_progress_ui(owner, false, target_model)
 				elseif requires_upgrade then
 					pcall(notifications.notify, i18n.get("ollama.upgrade_required_title"),
