@@ -1,6 +1,6 @@
 ---
 name: i18n
-description: Add or change localized user-facing text across every locale. Use for UI labels, dialogs, menus, tooltips, onboarding, or messages.
+description: Add or change user-facing text in all 21 locales through the i18n package (en.json first, backfill, generated driver mount, translation gates). Use for UI labels, dialogs, menus, tooltips, onboarding, WebView pages or messages, a missing or unused locale key, or "ajoute une traduction", "texte de l'interface", "traduis", "add a UI string", "translate".
 ---
 
 # User-facing text

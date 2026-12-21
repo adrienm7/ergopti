@@ -1,6 +1,6 @@
 ---
 name: meta-test
-description: Write resilient AHK tests that inspect driver source. Use when a test scans source instead of calling behavior directly.
+description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behaviour, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
 ---
 
 # Writing source-scanning meta-tests

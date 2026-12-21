@@ -1,6 +1,6 @@
 ---
 name: hammerspoon-driver
-description: Apply the macOS driver's Hammerspoon and Lua invariants (hs.task GC pins, local-before-closure, async callback errors, hs.fs.dir, controlled quit, absolute command paths). Use when writing, editing, or reviewing Lua under apps/ergoptia/macos, or for "corrige le driver macOS", "bug Hammerspoon", "fix the macOS driver".
+description: Apply the macOS driver's Hammerspoon and Lua invariants (hs.task GC pins, local-before-closure, async callback errors, hs.fs.dir, the purity ledger, controlled quit, absolute command paths). Use when writing, editing, or reviewing Lua under apps/ergoptia/macos, or for "corrige le driver macOS", "bug Hammerspoon", "fix the macOS driver".
 ---
 
 # Hammerspoon driver foot-guns

@@ -1,6 +1,6 @@
 ---
 name: false-green-tests
-description: Find tests that cannot fail (tautologies, vacuous absence checks, unregistered tests, stubs that answer for the code, pcall-only asserts) and apply the false-green ratchet. Use for test audits, a suspicious green suite, find-false-greens failures, or "ce test ne peut pas échouer", "audit des tests", "faux vert".
+description: Find tests that cannot fail (tautologies, vacuous absence checks, unregistered tests, stubs that answer for the code, pcall-only asserts) and apply the false-green ratchet. Use for test audits, a suspicious green suite, find-false-greens failures, or "ce test ne peut pas échouer", "audit des tests", "faux vert", "is this test real".
 ---
 
 # Tests that cannot fail
