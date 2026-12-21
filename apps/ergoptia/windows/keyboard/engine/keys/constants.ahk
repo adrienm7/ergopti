@@ -1887,8 +1887,15 @@ _TapHoldTapEmittedKey(KeyId) {
 ; is deliberately separate so special native wrappers (CapsLock, etc.) can run
 ; their complete output atomically inside TapHoldDispatchTap().
 _TapHoldInvokeConfiguredAction(KeyId) {
-	global GESTURE_ACTIONS, TapHold
-	ActionId := TapHoldTapAction(TapHold, KeyId)
+	global TapHold
+	TapHoldInvokeAction(KeyId, TapHoldTapAction(TapHold, KeyId))
+}
+
+; Runs one catalogue action as the tap of KeyId: the configured tap, or a tap
+; dance's slot (tap_hold/engine/tap_dance.ahk). "" is the key's native tap,
+; which its own hotkey types.
+TapHoldInvokeAction(KeyId, ActionId) {
+	global GESTURE_ACTIONS
 	if (ActionId == "") {
 		try LoggerDebug("TapHoldDispatch", "No tap action configured for '{1}' (native pass-through).", KeyId)
 		return

@@ -949,9 +949,21 @@ _TapHoldHoldModifierIsMacOnly(ModifierValue) {
 
 /** Returns the per-key fields consumed by the tap-hold loader and preset owner. */
 TapHoldFieldKinds() {
-	return Map("enabled", "boolean", ConfigLeaf.TIME_ACTIVATION_SECONDS, "number",
+	Kinds := Map("enabled", "boolean", ConfigLeaf.TIME_ACTIVATION_SECONDS, "number",
 		"tap_action", "string", "hold_modifier", "string", "hold_layer", "string")
+	for _, Field in TapDanceTapFields()
+		Kinds[Field] := "string"
+	for _, Field in TapDanceHoldFields()
+		Kinds[Field] := "string"
+	return Kinds
 }
+
+; The [tap_hold.keys.<id>] tap-dance fields of counts 2, 3 and 4, as
+; _shared/tap_hold/data/shared_file.toml [tap_dance] names them
+; (tools/test/test-tap-dance-fields-single-source.cjs pins both lists). A tap
+; field takes what tap_action takes; a hold field a hold-picker id or an action.
+TapDanceTapFields() => ["double_tap_action", "triple_tap_action", "quadruple_tap_action"]
+TapDanceHoldFields() => ["hold_after_tap", "hold_after_double_tap", "hold_after_triple_tap"]
 
 ; The per-key delays the shared defaults used to ship, in seconds, by key id
 ; (``[tap_hold.retired_delays]``). They are not defaults: they identify the delay
