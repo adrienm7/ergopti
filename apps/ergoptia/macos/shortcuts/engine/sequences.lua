@@ -119,15 +119,22 @@ end
 --- Builds the session from the current configuration.
 local function build(deps)
 	local I18n = require("core.i18n.engine.i18n")
-	local lone = Manifest.default_for(require("settings.engine.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS)
+	local Keys = require("settings.engine.keys")
+	local decoded = read_config()
+	-- The lone-tap window is read from config.toml, never asked of the keyboard
+	-- module: the shortcuts start before that module is initialized at boot.
+	local stored = type(decoded[Keys.KEY.TAP_HOLDS]) == "table" and decoded[Keys.KEY.TAP_HOLDS][Keys.LEAF.LONE_MODIFIER_TAP_MAX_MS] or nil
+	local lone = require("tap_hold.engine.lone_tap").validate(
+		stored ~= nil and stored or Manifest.default_for(Keys.KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS))
 	return (require("shortcuts.engine.sequences.driver").session({
 		driver = DRIVER,
 		tag = LOG,
 		logger = Logger,
-		decoded = read_config(),
+		decoded = decoded,
 		slots = require("shortcuts.engine.sequences.driver").assigned_slots(),
 		manifest_default = Manifest.default_for,
-		modifier_tap_max_ms = deps.lone_tap_max_ms() or lone,
+		-- A strict tap-hold (0) still lets a modifier tap alone for the hold delay.
+		modifier_tap_max_ms = lone > 0 and lone or Timings.ms("tap_hold", "default_activation_ms"),
 		now = function() return math.floor(hs.timer.absoluteTime() / 1000000) end,
 		schedule = function(fn, delay_ms) hs.timer.doAfter(delay_ms / 1000, fn) end,
 		execute = function(action, binding_id)
@@ -159,12 +166,12 @@ end
 --- The one session of this adapter, built from the configuration.
 local Owner = require("shortcuts.engine.sequences.driver").owner({
 	tag = LOG, logger = Logger, build = build,
-	required = { "execute", "press", "notify", "app", "active", "action_label", "lone_tap_max_ms" },
+	required = { "execute", "press", "notify", "app", "active", "action_label" },
 })
 
 --- Starts the adapter; a second start is refused.
 --- @param deps table { execute(action, binding_id), press(key, modifiers), notify(title, message),
----   app() -> string|nil, active() -> boolean, action_label(action) -> string, lone_tap_max_ms() -> number|nil }.
+---   app() -> string|nil, active() -> boolean, action_label(action) -> string }.
 M.start = Owner.start
 
 --- Rebuilds the session after a configuration change.
