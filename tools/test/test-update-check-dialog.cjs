@@ -424,6 +424,52 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 	expect(el.logged.hidden, 'offline names a log file');
 	expect(el['btn-update'].hidden, 'offline offers an update');
 	expect(el.others.hidden, 'offline lists other channels it never read');
+	expect(el.health.hidden, 'a failure without the check record claims a last success');
+
+	// A failed check says when one last succeeded and flags a week of failures
+	// (the shared schedule's check_health, Circut-inspired)
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: true
+	});
+	expect(!el.health.hidden, 'a week of failed checks is not shown');
+	expect(/\bstale\b/.test(el.health.className), 'a week of failed checks is not flagged');
+	expect(
+		el.health.textContent.includes(en['update_check.stale_failures']) &&
+			el.health.textContent.startsWith(en['update_check.last_success'].split('{date}')[0]),
+		`the health line reads "${el.health.textContent}"`
+	);
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		stale: true
+	});
+	expect(
+		el.health.textContent.startsWith(en['update_check.never_succeeded']),
+		`a check that never succeeded reads "${el.health.textContent}"`
+	);
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: false
+	});
+	expect(!/\bstale\b/.test(el.health.className), 'a recent success is flagged');
+	expect(
+		!el.health.textContent.includes(en['update_check.stale_failures']),
+		'a recent success names a firewall'
+	);
 
 	// An unavailable service says to try later, without Report or log
 	receive({

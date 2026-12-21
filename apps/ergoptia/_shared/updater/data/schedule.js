@@ -109,6 +109,8 @@ function validateTiming(timing) {
 	}
 	if (!isCount(timing.reevaluate_sec) || timing.reevaluate_sec === 0)
 		throw new Error('reevaluate_sec must be positive');
+	if (!isCount(timing.stale_success_sec) || timing.stale_success_sec === 0)
+		throw new Error('stale_success_sec must be positive');
 	return true;
 }
 
@@ -270,6 +272,34 @@ function delayUntil(dueAt, now, timing) {
 	return Math.max(0, Math.min(dueAt - now, timing.reevaluate_sec));
 }
 
+// ==========================================
+// ==========================================
+// ======= 5/ Health ========================
+// ==========================================
+// ==========================================
+
+/**
+ * Whether update checks have kept failing long enough to tell the user: the
+ * last check failed and none succeeded for stale_success_sec past the check
+ * interval, or ever. The interval is added so a monthly schedule is not called
+ * stale after one missed check; with automatic checks off (interval 0) a week
+ * without a successful manual check is enough.
+ * @param {Object} state - Sanitized record.
+ * @param {number} now - Wall clock (epoch seconds).
+ * @param {number} interval - Automatic check interval in seconds (0 = never).
+ * @param {Object} timing - defaults.json timing.
+ * @return {{stale: boolean, lastSuccessAt: (number|undefined)}}
+ */
+function checkHealth(state, now, interval, timing) {
+	const lastSuccessAt = state.last_success_at;
+	const health = { stale: false, lastSuccessAt };
+	if (!state.failures) return health;
+	if (lastSuccessAt === undefined) health.stale = true;
+	else if (now >= lastSuccessAt)
+		health.stale = now - lastSuccessAt >= timing.stale_success_sec + interval;
+	return health;
+}
+
 export {
 	validateTiming,
 	snapInterval,
@@ -277,5 +307,6 @@ export {
 	recordCheck,
 	jitterSeconds,
 	nextDue,
-	delayUntil
+	delayUntil,
+	checkHealth
 };

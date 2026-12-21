@@ -96,6 +96,17 @@ p {
 	overflow-wrap: anywhere;
 }
 
+.health {
+	color: var(--muted);
+	font-size: 0.9rem;
+	margin-block-end: 0.6rem;
+	overflow-wrap: anywhere;
+}
+
+.health.stale {
+	color: var(--fail);
+}
+
 .others {
 	border-top: 0.0625rem solid var(--border);
 	list-style: none;

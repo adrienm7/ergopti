@@ -176,3 +176,24 @@ _TOUC_VersionsWindow(Request, Shown, Lines) {
 }
 Test("offline update check: the Versions window logs an offline PC at INFO (offline-versions-window)",
 	() => _TOUC_Case(_TOUC_VersionsWindow))
+
+; Circut-inspired: a failed check says when one last succeeded, and after a
+; week of failures what may block them, instead of only the failure.
+_TOUC_Health(Request, Shown, Lines) {
+	global _UpdaterCheckState, UPDATER_CHECK_INTERVAL
+	SavedRecord := _UpdaterCheckState
+	Now := _Updater_EpochNow()
+	try {
+		_UpdaterCheckState := Map("seed", "ab12", "last_check_at", Now,
+			"last_success_at", Now - 9 * 86400 - UPDATER_CHECK_INTERVAL, "failures", 12)
+		_Updater_OneClickUpdateCallback("", "1.0.0", Request, 0, true)
+		Answer := Shown[Shown.Length]
+		AssertEqual(true, Answer["stale"], "nine days of failures past the interval are flagged")
+		AssertEqual(Now - 9 * 86400 - UPDATER_CHECK_INTERVAL, Answer["last_success_at"], "the last success is named")
+		Sent := JsonParse(_UpdateCheck_StateJson(Answer))
+		AssertTrue(Sent.Has("stale") && Sent["stale"], "the page receives the flag")
+		AssertEqual(Answer["last_success_at"], Sent["last_success_at"], "the page receives the time")
+	} finally _UpdaterCheckState := SavedRecord
+}
+Test("offline update check: a failed check names its last success and a week of failures (update-check-health)",
+	() => _TOUC_Case(_TOUC_Health))
