@@ -682,7 +682,7 @@
 		},
 		{
 			"id": "js-doctor",
-			"ordinal": 846,
+			"ordinal": 847,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
@@ -690,7 +690,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 859,
+			"ordinal": 860,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 861,
+			"ordinal": 862,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -706,7 +706,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 862,
+			"ordinal": 863,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -715,7 +715,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 863,
+			"ordinal": 864,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],

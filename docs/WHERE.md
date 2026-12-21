@@ -198,6 +198,12 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 - Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
 - Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)
 
+### tap-hold
+
+The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate. (package, `@ergopti/tap-hold`)
+
+- The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
+
 ### updater
 
 Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares. (package, `@ergopti/updater`)
