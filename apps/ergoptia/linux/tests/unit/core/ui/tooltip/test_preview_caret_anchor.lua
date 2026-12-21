@@ -13,7 +13,23 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local AtspiFocus = require("platform.focus.atspi_focus")
+
+-- The two modules these cases pin, loaded fresh for each case: another test
+-- may leave a double of either in package.loaded, and the watcher must publish
+-- into the very module the preview reads.
+local FRESH = { "platform.focus.atspi_focus", "platform.focus.atspi_focus_watch", "core.ui.ui.tooltip.preview" }
+local AtspiFocus = nil
+
+--- Runs one case over freshly loaded owners, restoring the previous ones.
+--- @param body function
+local function fresh(body)
+	local saved = {}
+	for _, name in ipairs(FRESH) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
+	AtspiFocus = require("platform.focus.atspi_focus")
+	local ok, err = pcall(body)
+	for _, name in ipairs(FRESH) do package.loaded[name] = saved[name] end
+	if not ok then error(err, 0) end
+end
 
 --- A watcher fed through a scripted private transport.
 --- @return table state
@@ -54,7 +70,7 @@ local function watch_fixture()
 end
 
 helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
-	helpers.it("binds the worker's caret rectangle to the focused field", function()
+	helpers.it("binds the worker's caret rectangle to the focused field", function() fresh(function()
 		local state = watch_fixture()
 		state.message("caret", { x = 400, y = 300, w = 0, h = 18 })
 		helpers.assert_true(state.watch.pump())
@@ -67,17 +83,17 @@ helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
 		state.watch.pump()
 		helpers.assert_nil(AtspiFocus.cached_caret(), "another field's focus drops the previous caret")
 		state.watch.stop()
-	end)
+	end) end)
 
-	helpers.it("refuses a malformed caret frame", function()
+	helpers.it("refuses a malformed caret frame", function() fresh(function()
 		local state = watch_fixture()
 		state.message("caret", { x = 400, y = 300, w = 0, h = 0 })
 		state.watch.pump()
 		helpers.assert_nil(AtspiFocus.cached_caret(), "a zero-height caret is never published")
 		state.watch.stop()
-	end)
+	end) end)
 
-	helpers.it("reads the caret from the character after it, else the one before", function()
+	helpers.it("reads the caret from the character after it, else the one before", function() fresh(function()
 		local boxes = { after = { x = 0, y = 0, w = 0, h = 0 }, before = { x = 390, y = 302, w = 9, h = 18 } }
 		local handles = { focus = {}, backend = { caret_boxes = function() return boxes.after, boxes.before end } }
 		local rect = AtspiFocus._native_watch_caret_rect(handles)
@@ -87,21 +103,16 @@ helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
 		helpers.assert_eq(rect.x, 120, "the next character's left edge is the caret")
 		helpers.assert_nil(AtspiFocus._native_watch_caret_rect({ focus = {}, backend = {} }),
 			"a backend without caret geometry answers nothing")
-	end)
+	end) end)
 end)
 
 helpers.describe("preview caret rung (caret-tooltip)", function()
-	--- Runs resolve_anchor over a controlled display server and caret.
-	--- @param x11 boolean
-	--- @param caret table|nil
-	--- @return table|nil anchor
-	local function anchor_with(x11, caret)
+	--- One resolve_anchor over freshly loaded owners.
+	local function anchor_with_fresh(x11, caret)
 		local saved_display = package.loaded["core.ui.engine.display_server"]
 		local saved_cached = AtspiFocus.cached_caret
-		local saved_preview = package.loaded["core.ui.ui.tooltip.preview"]
 		package.loaded["core.ui.engine.display_server"] = { is_x11 = function() return x11 end,
 			is_wayland = function() return not x11 end }
-		package.loaded["core.ui.ui.tooltip.preview"] = nil
 		AtspiFocus.cached_caret = function() return caret end
 		local ok, result = pcall(function()
 			local preview = require("core.ui.ui.tooltip.preview")
@@ -110,8 +121,17 @@ helpers.describe("preview caret rung (caret-tooltip)", function()
 		end)
 		AtspiFocus.cached_caret = saved_cached
 		package.loaded["core.ui.engine.display_server"] = saved_display
-		package.loaded["core.ui.ui.tooltip.preview"] = saved_preview
 		if not ok then error(result, 0) end
+		return result
+	end
+
+	--- Runs resolve_anchor over a controlled display server and caret.
+	--- @param x11 boolean
+	--- @param caret table|nil
+	--- @return table|nil anchor
+	local function anchor_with(x11, caret)
+		local result = nil
+		fresh(function() result = anchor_with_fresh(x11, caret) end)
 		return result
 	end
 
