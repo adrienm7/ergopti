@@ -54,6 +54,48 @@ helpers.describe("Ollama pull failure logging", function()
 		end)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac got an ERROR line and an
+	-- error notice for a model pull although nothing had failed. The pull's
+	-- network report now picks the surface from its kind.
+	for _, case in ipairs({
+		{ kind = "offline", cause = "unreachable", level = "info" },
+		{ kind = "error", cause = "certificate", level = "error" },
+	}) do
+		helpers.it("offline-model-download: a " .. case.cause .. " pull is announced at " .. case.level, function()
+			local real = require("ai.engine.api.opaque_network_admission")
+			local port = setmetatable({
+				new = function()
+					return { push = function() end, finish = function() return { synthetic = true } end }
+				end,
+				report = function()
+					return { cause = case.cause, kind = case.kind, message_key = "network.failure." .. case.cause }
+				end,
+			}, { __index = real })
+			with_fixture({ network_admission = port }, function(f)
+				helpers.assert_true(f.manager.pull_model("granite4:350m-h", "granite4:350m-h",
+					function() return true end, function() return true end,
+					{ is_current = function() return true end }))
+				f.pulls[1].on_done(1, "Error: pull model manifest: dial tcp: lookup registry.ollama.ai: no such host\n", "")
+				local record = f.notification_records[#f.notification_records]
+				helpers.assert_not_nil(record, "the failure is announced")
+				helpers.assert_eq(record[2], "network.failure." .. case.cause, "the notice names the cause")
+				helpers.assert_eq(record[3], case.level)
+				local logged_error = false
+				for _, line in ipairs(f.error_records) do
+					if line:find("The Ollama pull of", 1, true) then logged_error = true end
+				end
+				helpers.assert_eq(logged_error, case.level == "error", "only a fault is an ERROR")
+				if case.level == "info" then
+					local calm = false
+					for _, line in ipairs(f.info_records) do
+						if line:find("found no network", 1, true) then calm = true end
+					end
+					helpers.assert_true(calm, "an offline Mac is logged at INFO")
+				end
+			end)
+		end)
+	end
+
 	-- OLL-14: a pull that filled the disk showed the generic download failure.
 	helpers.it("a pull that fills the disk names the full disk (ollama-pull-disk-full)", function()
 		with_fixture({}, function(f)
