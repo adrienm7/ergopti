@@ -276,6 +276,24 @@ for (const corpus of metrics.corpora) {
 	});
 	assert.equal(table.keys[`analysis.${result.layout}.mark.${corpus.id}`].value, result.mark);
 	assert.equal(table.keys['counts.hotstrings'].value, model.counts.hotstrings);
+	assert.deepEqual(
+		table.keys[`analysis.${result.layout}.finger_load_li.${corpus.id}`].value,
+		result.finger_shares.li
+	);
+	const top = table.keys[`examples.top_letters.${corpus.id}`].value.split(',');
+	const letterShare = (letter) =>
+		Object.entries(table.keys)
+			.filter(([key]) => key.startsWith(`corpus.${corpus.id}.char_share.`))
+			.filter(([key]) => key.split('.').pop().toLowerCase() === letter)
+			.reduce((sum, [, entry]) => sum + entry.value, 0);
+	assert.ok(
+		top.every((letter, i) => i === 0 || letterShare(top[i - 1]) >= letterShare(letter)),
+		`${corpus.id}: top letters in order of frequency`
+	);
+	assert.ok(
+		table.keys[`corpus.${corpus.id}.bigram_share_with.${top[0]}`].value > letterShare(top[0]),
+		`${corpus.id}: a letter is in more bigrams than its share of characters`
+	);
 	const shares = Object.entries(table.keys).filter(([key]) =>
 		key.startsWith(`corpus.${corpus.id}.char_share.`)
 	);

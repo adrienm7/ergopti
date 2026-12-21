@@ -43,13 +43,17 @@ The no-drift gate regenerates them and fails on any difference.
   with the Comparer's defaults: `metrics` (`id`, `name`, `info`, `unit`,
   `better`, `digits`), `layouts` (credits and licence) and `corpora`, each
   with its licence and `results` (`layout`, `mark` where QWERTY reads 100,
-  `incomplete`, `metrics`).
+  `incomplete`, `finger_shares`, `metrics`).
 
 - `data_keys.json`, from `tools/codegen/codegen-site-data-keys.cjs`: the flat
   table behind the `{{data:<key>}}` placeholders of the written content,
   `keys` (`{value, unit}`) and the file each key family is read from
-  (`sources`): `analysis.<layout>.<metric>.<corpus>` (and `.mark.`),
-  `corpus.<corpus>.char_share.<char>`, `analysis.weights.<metric>`,
+  (`sources`): `analysis.<layout>.<metric>.<corpus>` (also `.mark.` and
+  `.finger_load_<finger>.`), `corpus.<corpus>.char_share.<char>`,
+  `corpus.<corpus>.bigram_share_with.<letter>` (% of bigram occurrences),
+  `examples.top_letters.<corpus>`, `analysis.weights.<metric>`,
+  `analysis.grades.<metric>.<grade>`, `analysis.model.<parameter>`,
+  `layout.<id>.version`, `tap_hold.<app slug>.default_delay_ms`,
   `hotstrings.<app slug>.count` and `counts.<path>`.
 
 ## Built at site build (`_history/`, ignored)

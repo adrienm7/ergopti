@@ -50,6 +50,9 @@ const SCHEMA_VERSION = 1;
 /** The digits of the overall mark, an index where QWERTY reads 100. */
 const MARK_DIGITS = 1;
 
+/** The digits of a finger's share of the presses, in percent. */
+const FINGER_SHARE_DIGITS = 2;
+
 /**
  * Reads a repository text file.
  * @param {string} rel Its path.
@@ -145,6 +148,13 @@ function buildDataset() {
 					layout: layoutId,
 					mark: round(result.score.mark, MARK_DIGITS),
 					incomplete: result.incomplete,
+					// Each finger's share of the non-thumb presses, in % (analyzer finger ids).
+					finger_shares: Object.fromEntries(
+						Object.entries(result.fingerShares).map(([finger, share]) => [
+							finger,
+							round(share, FINGER_SHARE_DIGITS)
+						])
+					),
 					metrics: Object.fromEntries(
 						metricIds.map((metric) => [
 							metric,
