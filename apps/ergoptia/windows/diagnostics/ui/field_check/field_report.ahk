@@ -340,13 +340,13 @@ FieldReport_Aggregate(Summary, Details, Spec, TitleFn) {
 		throw Error("Field report: the accepted file lists no steps.")
 	Steps := [], Unfinished := []
 	for Index, Id in Accepted["steps"] {
-		File := Format("{1:02d}_{2}.json", Index, Id)
-		Result := _FieldReport_ReadRunFile(Dir, File, false)
+		StepFile := Format("{1:02d}_{2}.json", Index, Id)
+		Result := _FieldReport_ReadRunFile(Dir, StepFile, false)
 		if !IsObject(Result) {
 			Unfinished.Push(Id)
 			continue
 		}
-		Steps.Push(Map("file", File, "title", _FieldReport_TitleOr(TitleFn, Id),
+		Steps.Push(Map("file", StepFile, "title", _FieldReport_TitleOr(TitleFn, Id),
 			"points", Summary["points"].Get(Id, []), "details", Details.Get(Id, []), "result", Result))
 	}
 	NotRun := []
