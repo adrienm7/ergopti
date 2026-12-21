@@ -402,6 +402,25 @@ function rowsOf(results) {
 }
 
 /**
+ * The baseline a hosted run's report sets: the rows of each target it walked,
+ * and the previous rows of each target it could not reach, which it did not
+ * measure. Dropping those would make them new problems on the first run that
+ * reaches the target again.
+ * @param {Object} walked A run's report.json: { target: { problems } | { unreached } }.
+ * @param {string[]} previous The reader's committed baseline rows.
+ * @returns {string[]}
+ */
+function baselineFromReport(walked, previous) {
+	const problems = {};
+	const unreached = new Set();
+	for (const [target, entry] of Object.entries(walked))
+		if (entry.problems) problems[target] = entry.problems;
+		else if (entry.unreached) unreached.add(target);
+	const kept = previous.filter((row) => unreached.has(row.split(' | ')[0]));
+	return [...rowsOf(problems), ...kept].sort();
+}
+
+/**
  * Compares a reader's rows with its baseline.
  * @returns {{added: string[], gone: string[]}}
  */
@@ -429,14 +448,12 @@ async function main(args = process.argv.slice(2)) {
 	const readerName = flag('reader');
 	assert.ok(readerName, '--reader=nvda|voiceover|orca|dry is required');
 	// A reader's run on a hosted runner seeds its baseline: the rows of its
-	// report, which a new row had to show on two walks to enter.
+	// report, which a new row had to show on two walks to enter, and the
+	// committed rows of the targets it did not reach.
 	if (flag('baseline-from')) {
 		const walked = JSON.parse(fs.readFileSync(path.resolve(flag('baseline-from')), 'utf8'));
-		const problems = {};
-		for (const [target, entry] of Object.entries(walked))
-			if (entry.problems) problems[target] = entry.problems;
 		const baseline = readBaseline();
-		baseline[readerName] = rowsOf(problems);
+		baseline[readerName] = baselineFromReport(walked, baseline[readerName] || []);
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
 		console.log(
 			`screen-reader (${readerName}): baseline seeded with ${baseline[readerName].length} row(s).`
@@ -675,7 +692,7 @@ async function main(args = process.argv.slice(2)) {
 	);
 }
 
-module.exports = { CALIBRATION_TEXTS, compare, liveCalibration, rowsOf };
+module.exports = { CALIBRATION_TEXTS, baselineFromReport, compare, liveCalibration, rowsOf };
 
 if (require.main === module)
 	main().catch((error) => {

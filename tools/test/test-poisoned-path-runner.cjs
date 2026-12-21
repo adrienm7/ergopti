@@ -18,6 +18,8 @@
  * 5. both runners install the guard before any module loads;
  * 6. the guard names the native function each wrapper hands its calls to, so
  *    a test that requires native process I/O sees through the guard.
+ * 7. no Lua test reads io.popen or os.execute itself for a C function: the
+ *    guard makes both Lua, so each such check goes through native().
  * ==============================================================================
  */
 
@@ -163,6 +165,31 @@ for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 	);
 }
 
+// Both drivers' tests: a direct getinfo of io.popen or os.execute sees the
+// guard's Lua wrapper and fails every run, as native-fixture-sqlite-exit did.
+const directNative = /debug\.getinfo\(\s*(io\.popen|os\.execute)\s*,/;
+const directReads = [];
+const walk = (folder) => {
+	for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+		const file = path.join(folder, entry.name);
+		if (entry.isDirectory()) walk(file);
+		else if (entry.name.endsWith('.lua'))
+			fs.readFileSync(file, 'utf8')
+				.split('\n')
+				.forEach((line, index) => {
+					if (directNative.test(line))
+						directReads.push(`${path.relative(repoPaths.REPO_ROOT, file)}:${index + 1}`);
+				});
+	}
+};
+for (const id of ['ergoptia.macos', 'ergoptia.linux', 'ergoptia.shared'])
+	walk(repoPaths.abs(id, 'tests'));
+assert.deepEqual(
+	directReads,
+	[],
+	'read the native process opener through runner_poisoned_path.native(), never directly'
+);
+
 console.log(
-	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it, natives named)'
+	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it, natives named, no direct native reads)'
 );

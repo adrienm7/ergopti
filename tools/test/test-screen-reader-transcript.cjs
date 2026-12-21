@@ -222,6 +222,23 @@ function fakeReader() {
 		checks++;
 	}
 
+	// A baseline seeded from a hosted report keeps the rows of a target that run
+	// could not reach: window/layout_manager, unreached while its fixture was
+	// stale, would otherwise come back as new problems once reached again.
+	{
+		const { baselineFromReport } = require('./screen-reader/run.cjs');
+		const rows = baselineFromReport(
+			{
+				'calibration/live': { measurable: true },
+				'window/a': { problems: { headings: ['fresh'], landmarks: [] } },
+				'window/b': { unreached: 'locator.waitFor: Timeout 30000ms exceeded.' }
+			},
+			['window/a | headings | stale', 'window/b | headings | kept', 'window/c | live | gone']
+		);
+		assert.deepEqual(rows, ['window/a | headings | fresh', 'window/b | headings | kept']);
+		checks++;
+	}
+
 	console.log(`test-screen-reader-transcript: ${checks} checks passed.`);
 })().catch((error) => {
 	console.error(error);
