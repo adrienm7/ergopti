@@ -410,7 +410,6 @@ local function ffi_ports(ffi)
 		and ffi.offsetof("struct ergopti_commands_statx", "mode") == 28, "unexpected statx record layout")
 	local AT_FDCWD, STATX_TYPE_MODE_UID = -100, 11 -- STATX_TYPE | STATX_MODE | STATX_UID
 	local S_IFREG, S_IFDIR = 32768, 16384
-	local LINK_MAX = 4096
 	return {
 		realpath = function(path)
 			local resolved = ffi.C.ergopti_commands_realpath(path, nil)
@@ -420,9 +419,9 @@ local function ffi_ports(ffi)
 			return text
 		end,
 		readlink = function(path)
-			local buffer = ffi.new("char[?]", LINK_MAX)
-			local length = tonumber(ffi.C.ergopti_commands_readlink(path, buffer, LINK_MAX))
-			if length <= 0 or length >= LINK_MAX then return nil end
+			local buffer = ffi.new("char[?]", NativePath.LINUX_PATH_MAX)
+			local length = tonumber(ffi.C.ergopti_commands_readlink(path, buffer, NativePath.LINUX_PATH_MAX))
+			if length <= 0 or length >= NativePath.LINUX_PATH_MAX then return nil end
 			return ffi.string(buffer, length)
 		end,
 		stat = function(path)
