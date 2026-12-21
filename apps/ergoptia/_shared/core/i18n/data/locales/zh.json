@@ -7547,6 +7547,8 @@
 	"keyviz.layer.caps_shift_option": "大写锁定 + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "导航层",
+	"keyviz.layer.comma": "逗号",
+	"keyviz.layer.suffixes_a": "后缀 (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "大写锁定",

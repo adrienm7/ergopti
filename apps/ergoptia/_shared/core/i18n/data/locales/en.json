@@ -7547,6 +7547,8 @@
 	"keyviz.layer.caps_shift_option": "Caps Lock + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "Navigation layer",
+	"keyviz.layer.comma": "Comma",
+	"keyviz.layer.suffixes_a": "À suffixes",
 	"keyviz.legend.escape": "Escape",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Caps Lock",

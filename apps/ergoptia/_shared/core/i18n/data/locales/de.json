@@ -7547,6 +7547,8 @@
 	"keyviz.layer.caps_shift_option": "Feststelltaste + Shift + AltGr",
 	"keyviz.layer.command": "Strg",
 	"keyviz.layer.layer": "Navigationsebene",
+	"keyviz.layer.comma": "Komma",
+	"keyviz.layer.suffixes_a": "Suffixe (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Feststelltaste",

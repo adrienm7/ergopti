@@ -7547,6 +7547,8 @@
 	"keyviz.layer.caps_shift_option": "Verr. Maj. + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "Couche de navigation",
+	"keyviz.layer.comma": "Virgule",
+	"keyviz.layer.suffixes_a": "Suffixes (À)",
 	"keyviz.legend.escape": "Échap",
 	"keyviz.legend.tab": "Tabulation",
 	"keyviz.legend.caps_lock": "Verrouillage des majuscules",

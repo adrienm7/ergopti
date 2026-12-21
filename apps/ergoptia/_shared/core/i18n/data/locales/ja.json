@@ -7547,6 +7547,8 @@
 	"keyviz.layer.caps_shift_option": "Caps Lock + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "ナビゲーションレイヤー",
+	"keyviz.layer.comma": "カンマ",
+	"keyviz.layer.suffixes_a": "サフィックス (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Caps Lock",
