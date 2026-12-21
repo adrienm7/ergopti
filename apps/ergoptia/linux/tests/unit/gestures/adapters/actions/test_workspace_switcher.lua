@@ -116,7 +116,7 @@ local WMCTRL_THREE = "0  - DG: 1920x1080  VP: 0,0  WA: 0,0 1920x1080  One\n"
 local function x11(listing, extra)
 	local session = {
 		kind = "x11", desktop = "xfce", tools = { wmctrl = true },
-		answers = { ["wmctrl -d"] = listing },
+		answers = { ["/usr/bin/wmctrl -d"] = listing },
 	}
 	for key, value in pairs(extra or {}) do session[key] = value end
 	return session
@@ -136,9 +136,9 @@ helpers.describe("workspace switcher: X11 through wmctrl", function()
 	helpers.it("wraps from the last workspace to the first, and the plain step stays", function()
 		in_session(x11(WMCTRL_THREE), function(Switcher, commands, pressed, press)
 			helpers.assert_eq(Switcher.switch("next", false, press), "stayed")
-			helpers.assert_eq(switches(commands, "wmctrl -s"), {}, "the plain step must not wrap")
+			helpers.assert_eq(switches(commands, "/usr/bin/wmctrl -s"), {}, "the plain step must not wrap")
 			helpers.assert_eq(Switcher.switch("next", true, press), "switched")
-			helpers.assert_eq(switches(commands, "wmctrl -s"), { "timeout 1 wmctrl -s '0' >/dev/null 2>&1" })
+			helpers.assert_eq(switches(commands, "/usr/bin/wmctrl -s"), { "/usr/bin/timeout 1 /usr/bin/wmctrl -s '0' >/dev/null 2>&1" })
 			helpers.assert_eq(pressed, {}, "a switched workspace presses nothing on top")
 		end)
 	end)
@@ -149,9 +149,9 @@ helpers.describe("workspace switcher: X11 through wmctrl", function()
 			helpers.assert_eq(Switcher.switch("prev", false, press), "stayed")
 			helpers.assert_eq(Switcher.switch("prev", true, press), "switched")
 			helpers.assert_eq(Switcher.switch("next", false, press), "switched")
-			helpers.assert_eq(switches(commands, "wmctrl -s"), {
-				"timeout 1 wmctrl -s '2' >/dev/null 2>&1",
-				"timeout 1 wmctrl -s '1' >/dev/null 2>&1",
+			helpers.assert_eq(switches(commands, "/usr/bin/wmctrl -s"), {
+				"/usr/bin/timeout 1 /usr/bin/wmctrl -s '2' >/dev/null 2>&1",
+				"/usr/bin/timeout 1 /usr/bin/wmctrl -s '1' >/dev/null 2>&1",
 			})
 		end)
 	end)
@@ -178,7 +178,7 @@ helpers.describe("workspace switcher: X11 through wmctrl", function()
 	helpers.it("does not emit a second switch when native execution moved before failing", function()
 		local active = 2
 		in_session(x11(WMCTRL_THREE, { refuse_switch = true, on_switch = function(cmd)
-			if cmd:find("wmctrl -s", 1, true) then active = 1 end
+			if cmd:find("/usr/bin/wmctrl -s", 1, true) then active = 1 end
 		end }), function(Switcher, _, pressed, press)
 			local result = Switcher.switch("prev", false, function(combo)
 				press(combo)
@@ -240,7 +240,7 @@ helpers.describe("workspace switcher: Wayland compositors", function()
 			helpers.assert_eq(Switcher.switch("next", false, press), "stayed")
 			helpers.assert_eq(Switcher.switch("next", true, press), "switched")
 			helpers.assert_eq(switches(commands, "setCurrentDesktop"),
-				{ "timeout 1 qdbus6 org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop '1' >/dev/null 2>&1" })
+				{ "/usr/bin/timeout 1 qdbus6 org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop '1' >/dev/null 2>&1" })
 			helpers.assert_eq(pressed, {})
 		end)
 	end)
@@ -283,8 +283,8 @@ helpers.describe("workspace switcher: Wayland compositors", function()
 			helpers.assert_eq(Switcher.switch("next", true, press), "switched")
 			helpers.assert_eq(Switcher.switch("prev", false, press), "switched")
 			helpers.assert_eq(switches(commands, "swaymsg --"), {
-				"timeout 1 swaymsg -- 'workspace \"1:web\"' >/dev/null 2>&1",
-				"timeout 1 swaymsg -- 'workspace \"1:web\"' >/dev/null 2>&1",
+				"/usr/bin/timeout 1 /usr/bin/swaymsg -- 'workspace \"1:web\"' >/dev/null 2>&1",
+				"/usr/bin/timeout 1 /usr/bin/swaymsg -- 'workspace \"1:web\"' >/dev/null 2>&1",
 			}, "both land on the other workspace of eDP-1, never on HDMI-A-1's")
 		end)
 	end)
@@ -300,7 +300,7 @@ helpers.describe("workspace switcher: Wayland compositors", function()
 		}, function(Switcher, commands, _, press)
 			helpers.assert_eq(Switcher.switch("next", false, press), "switched")
 			helpers.assert_eq(switches(commands, "swaymsg --"),
-				{ [[timeout 1 swaymsg -- 'workspace "2 \"a\\b\""' >/dev/null 2>&1]] })
+				{ [[/usr/bin/timeout 1 /usr/bin/swaymsg -- 'workspace "2 \"a\\b\""' >/dev/null 2>&1]] })
 		end)
 	end)
 
@@ -317,7 +317,7 @@ helpers.describe("workspace switcher: Wayland compositors", function()
 			helpers.assert_eq(Switcher.switch("prev", false, press), "stayed")
 			helpers.assert_eq(Switcher.switch("prev", true, press), "switched")
 			helpers.assert_eq(switches(commands, "dispatch workspace"),
-				{ "timeout 1 hyprctl dispatch workspace '5' >/dev/null 2>&1" },
+				{ "/usr/bin/timeout 1 /usr/bin/hyprctl dispatch workspace '5' >/dev/null 2>&1" },
 				"the special workspace (-98) and another monitor's are not in the row")
 		end)
 	end)

@@ -45,7 +45,7 @@ helpers.describe("xkb_rmlvo: GNOME input sources", function()
 
 	helpers.it("refuses a name that could not be a layout", function()
 		local R = helpers.load_module("layouts.engine.xkb_rmlvo")
-		helpers.assert_nil(R.parse_gnome("[('xkb', 'fr; rm -rf ~')]", nil),
+		helpers.assert_nil(R.parse_gnome("[('xkb', 'fr; /usr/bin/rm -rf ~')]", nil),
 			"names reach a shell command; anything outside XKB's alphabet is refused")
 	end)
 
@@ -170,9 +170,9 @@ helpers.describe("xkb_rmlvo: compile command", function()
 	helpers.it("names only what the descriptor carries", function()
 		local R = helpers.load_module("layouts.engine.xkb_rmlvo")
 		helpers.assert_eq(R.compile_command({ layout = "fr", variant = "ergopti", options = "" }),
-			"xkbcli compile-keymap --layout fr --variant ergopti 2>/dev/null")
+			"/usr/bin/xkbcli compile-keymap --layout fr --variant ergopti 2>/dev/null")
 		helpers.assert_eq(R.compile_command({ layout = "us", variant = "", options = "caps:escape" }),
-			"xkbcli compile-keymap --layout us --options caps:escape 2>/dev/null")
+			"/usr/bin/xkbcli compile-keymap --layout us --options caps:escape 2>/dev/null")
 	end)
 
 end)

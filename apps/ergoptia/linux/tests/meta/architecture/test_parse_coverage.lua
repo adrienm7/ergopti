@@ -109,7 +109,7 @@ local function production_files()
 	local is_windows = package.config:sub(1, 1) == "\\"
 	local command = is_windows
 		and ('dir /b /s "' .. root:gsub("/", "\\") .. '\\*.lua"')
-		or ('find "' .. root .. '" -type f -name "*.lua"')
+		or ('/usr/bin/find "' .. root .. '" -type f -name "*.lua"')
 	local pipe = io.popen(command, "r")
 	if not pipe then return files end
 	for line in pipe:lines() do keep(line) end

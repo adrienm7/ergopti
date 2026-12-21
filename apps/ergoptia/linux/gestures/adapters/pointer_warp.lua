@@ -28,6 +28,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.pointer_warp"
 
@@ -160,7 +161,7 @@ end
 --- The move command for a target.
 --- @return string
 function M.move_command(x, y)
-	return string.format("xdotool mousemove %d %d", x, y)
+	return string.format(SystemCommands.path("xdotool") .. " mousemove %d %d", x, y)
 end
 
 --- center_mouse: the centre of the monitor under the pointer.

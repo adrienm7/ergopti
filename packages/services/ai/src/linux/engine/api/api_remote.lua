@@ -55,6 +55,7 @@ local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local UrlTemplate = require("ai.engine.api.url_template")
 local TokenExchange = require("ai.engine.api.token_exchange")
 local AccessTokens = require("ai.engine.api.access_tokens")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.api.api_remote"
 
@@ -623,7 +624,7 @@ local function save_thinking_refused()
 	local path = thinking_refused_path()
 	local dir = require("core.fs.engine.native_path").dirname(path)
 	local Shell = require("core.process.adapters.shell_runner")
-	if dir and not Shell.run("mkdir -p " .. Shell.quote(dir) .. " 2>/dev/null") then return false end
+	if dir and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(dir) .. " 2>/dev/null") then return false end
 	local text = Json.encode(_thinking_refused)
 	local temp = path .. ".tmp"
 	-- An existing staging entry has no retained owner; exclusive creation

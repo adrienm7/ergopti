@@ -35,6 +35,7 @@ local Timings = require("core.timing.engine.timings")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 local Utils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.system.vision.tesseract_ocr"
 
@@ -193,7 +194,7 @@ end
 --- @param callback function (names|nil, reason)
 function M.load_languages(callback)
 	if _installed then callback(_installed); return end
-	local handle, reason = ShellRunner.run_async("tesseract", { "--list-langs" },
+	local handle, reason = ShellRunner.run_async(SystemCommands.path("tesseract"), { "--list-langs" },
 		{ timeout_ms = Timings.ms("screen_vision", "ocr_timeout_ms") }, function(result)
 			if not result.ok then
 				Logger.warn(LOG, "tesseract --list-langs failed: %s.", tostring(result.error))
@@ -228,7 +229,7 @@ function M.recognize_file(path, options, callback, on_settled)
 			return
 		end
 		Logger.start(LOG, "Recognising text (%s layout, %s).", options.layout, languages)
-		local handle, refusal = ShellRunner.run_async("tesseract",
+		local handle, refusal = ShellRunner.run_async(SystemCommands.path("tesseract"),
 			{ path, "stdout", "-l", languages, "--psm", psm, "tsv" },
 			{ timeout_ms = Timings.ms("screen_vision", "ocr_timeout_ms"),
 				max_output_bytes = Timings.count("limits", "ocr_output_bytes") }, function(result)

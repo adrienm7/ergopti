@@ -68,7 +68,7 @@ helpers.describe("Observed background commands (background-child-lds-001)", func
 		local runner, errors = fresh_runner()
 		local uv = require("luv")
 		local started = uv.hrtime()
-		helpers.assert_true(runner.run("sleep 1; exit 3", "sleep_displays"))
+		helpers.assert_true(runner.run("/bin/sleep 1; exit 3", "sleep_displays"))
 		helpers.assert_true(uv.hrtime() - started < 5e8, "the daemon must not wait for the command")
 		helpers.assert_eq(runner.pending_count(), 1)
 		settle(runner)

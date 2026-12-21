@@ -46,6 +46,7 @@ local OutputTransaction = require("hotstrings.engine.output_transaction")
 local ModifierBroker = require("platform.input.modifier_broker")
 local broker_for_channel = ModifierBroker.for_channel
 local NumberPolicy = require("core.text.engine.number_policy")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.injector"
 
@@ -199,7 +200,7 @@ local function sleep_ms(ms)
 	-- Last resort, and the only spawn left anywhere on this path: a runtime with
 	-- neither FFI nor luv, which is the developer's plain Lua and not the daemon.
 	-- Fractional seconds are GNU coreutils syntax.
-	pcall(os.execute, string.format("sleep %.3f", ms / 1000))
+	pcall(os.execute, string.format("%s %.3f", SystemCommands.path("sleep"), ms / 1000))
 end
 
 --- Test seam: forces the nanosleep probe to a known state.

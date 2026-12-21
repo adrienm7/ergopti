@@ -38,6 +38,7 @@ local Logger      = require("core.logger.engine.shim")
 local Redact      = require("diagnostics.engine.reports.redact")
 local ReportRunner = require("diagnostics.engine.healthcheck.report")
 local ReportPage  = require("diagnostics.engine.healthcheck.report_page")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "diagnostics.engine.healthcheck.report"
 local EEXIST = 17 -- Linux exclusive-create collision receipt.
@@ -66,11 +67,11 @@ local DEFAULT_EFFECTS = {
 	copy = function(text) return require("clipboard.adapters.clipboard").write(text) == true end,
 	make_dir = function(dir)
 		local Shell = require("core.process.adapters.shell_runner")
-		return Shell.run("mkdir -p " .. Shell.quote(dir))
+		return Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(dir))
 	end,
 	save = function(dir, name, text)
 		local Shell = require("core.process.adapters.shell_runner")
-		if not Shell.run("mkdir -p " .. Shell.quote(dir)) then return nil, "cannot create " .. dir end
+		if not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(dir)) then return nil, "cannot create " .. dir end
 		local stem, extension = name:match("^(.*)(%.[^.]+)$")
 		stem, extension = stem or name, extension or ""
 		local files = require("core.fs.adapters.file_system")

@@ -265,7 +265,7 @@ helpers.describe("action picker items (Linux)", function()
 		local by_id = {}
 		for _, item in ipairs(items) do if item.type == "action" then by_id[item.id] = item end end
 		helpers.assert_eq(by_id.left_click_toggle.disabled, true,
-			"xdotool cannot hold a button under Wayland, so the row is greyed")
+			"/usr/bin/xdotool cannot hold a button under Wayland, so the row is greyed")
 		helpers.assert_eq(by_id.left_click_toggle.hint,
 			require("core.i18n.engine.i18n").get("dialog.action_picker.requires_x11"))
 		helpers.assert_eq(by_id.open_url.disabled, true, "no xdg-open on PATH, nothing to open a URL with")
@@ -501,7 +501,7 @@ helpers.describe("Cursor-window native picker admission", function()
 			Shell.has_command = function() return true end
 			Shell.run = function(command)
 				probes = probes + 1
-				helpers.assert_eq(command, "timeout --foreground 1 sh -c ':' >/dev/null 2>&1")
+				helpers.assert_eq(command, "/usr/bin/timeout --foreground 1 /bin/sh -c ':' >/dev/null 2>&1")
 				if receipt == "throw" then error("controlled native capability refusal") end
 				if receipt == "supported" then return true, "" end
 				if receipt == "refused" then return false, "" end

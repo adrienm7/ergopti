@@ -188,7 +188,7 @@ exit 24
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) else assert(uv.fs_rmdir(root)) end
+	if Shell then assert(Shell.run("/usr/bin/rm -rf -- " .. Shell.quote(root))) else assert(uv.fs_rmdir(root)) end
 	if not okay then error(detail, 0) end
 end
 
@@ -249,7 +249,7 @@ local function with_source_startup(body)
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
-		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
+		assert(Shell.run("/usr/bin/mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(driver .. "/../_shared/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
@@ -271,7 +271,7 @@ local function with_source_startup(body)
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) end
+	if Shell then assert(Shell.run("/usr/bin/rm -rf -- " .. Shell.quote(root))) end
 	if not okay then error(detail, 0) end
 end
 
@@ -300,7 +300,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 	end)
 	helpers.it("(login-source-run) reports an entry whose launcher is gone and rewrites it on enable", function()
 		with_source_startup(function(menu, launcher, desktop, write)
-			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
+			assert(require("core.process.adapters.shell_runner").run("/usr/bin/mkdir -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nName=Ergopti\n'
 				.. 'Exec=/bin/bash "/moved/clone/apps/ergoptia/linux/install/ergopti-hotstrings" --tray\n'
@@ -329,7 +329,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 	end)
 	helpers.it("(login-source-run) keeps a live foreign entry as another command", function()
 		with_source_startup(function(menu, _, desktop, write)
-			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
+			assert(require("core.process.adapters.shell_runner").run("/usr/bin/mkdir -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nExec=/bin/bash "/bin/sh" --tray\n'
 				.. 'X-Ergopti-Startup=true\n')
@@ -365,7 +365,7 @@ local function with_appimage_startup(body)
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
 		helpers.load_module("updater.engine.installer")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
-		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
+		assert(Shell.run("/usr/bin/mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(image:match("^(.*)/[^/]+$")) .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
@@ -387,7 +387,7 @@ local function with_appimage_startup(body)
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) end
+	if Shell then assert(Shell.run("/usr/bin/rm -rf -- " .. Shell.quote(root))) end
 	if not okay then error(detail, 0) end
 end
 

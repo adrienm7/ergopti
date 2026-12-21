@@ -61,6 +61,7 @@ local PrivateSqlite = nil
 -- over with the same number and two independent caps would disagree the day
 -- either is tuned.
 local SESSION_DURATIONS_CAP = require("metrics.engine.aggregator.helpers").SESSION_DURATIONS_CAP
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.engine.journal.sqlite_writer"
 
@@ -755,7 +756,7 @@ local function _open_db(db_path, opts)
 	-- the shell and mkdir it spares were a process on every start.
 	local dir = NativePath.dirname(db_path) or "."
 	if not FileSystem.exists(dir) then
-		os.execute(string.format("mkdir -p %s 2>/dev/null", TextUtils.shell_quote(dir)))
+		os.execute(string.format("%s -p %s 2>/dev/null", SystemCommands.path("mkdir"), TextUtils.shell_quote(dir)))
 	end
 
 	-- Typed records stay private even when the selected parent is shared.

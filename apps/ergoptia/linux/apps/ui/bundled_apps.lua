@@ -28,6 +28,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local TextUtils = require("core.text.engine.utils_core")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "apps.ui.bundled_apps"
 
@@ -74,7 +75,7 @@ local DEFAULT_DEPS = {
 	end,
 	write_file = function(path, text)
 		local folder = NativePath.dirname(path)
-		local status = os.execute("mkdir -p " .. quote(folder))
+		local status = os.execute(SystemCommands.path("mkdir") .. " -p " .. quote(folder))
 		if not (status == true or status == 0) then return false end
 		local file = io.open(path, "wb")
 		if not file then return false end

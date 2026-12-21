@@ -46,6 +46,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local FileSelection = require("core.fs.engine.file_selection")
 local Timings = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.engine.system_actions"
 local EEXIST = 17 -- Linux exclusive-create collision receipt.
@@ -189,7 +190,7 @@ end
 function M.command_for(action_name, action_label, confirm)
 	local command = M.COMMANDS[action_name]
 	if not command then error("system_actions: no command for '" .. tostring(action_name) .. "'", 2) end
-	if M.SERIALIZED[action_name] then command = "flock " .. SERIAL_LOCK .. " sh -c " .. quote(command) end
+	if M.SERIALIZED[action_name] then command = SystemCommands.path("flock") .. " " .. SERIAL_LOCK .. " /bin/sh -c " .. quote(command) end
 	local target = M.TARGETS[action_name]
 	local read_target = target and (target .. " && ") or ""
 	if not confirm then return "{ " .. read_target .. command .. "; }" end

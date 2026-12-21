@@ -85,14 +85,14 @@ local function with_snapshot(saved, body, targets, owner, unowned)
 		shell._set_runner(function(command)
 			assert(not command:find("\0", 1, true), "the real guard must run before the transport seam")
 			if command == "command -v " .. shell.quote("xclip") .. " >/dev/null 2>&1" then return true end
-			local clipboard = "timeout 1 xclip -selection clipboard -o 2>/dev/null"
-			local primary = "timeout 1 xclip -selection primary -o 2>/dev/null"
-			local uri = "timeout 1 xclip -selection clipboard -t text/uri-list -o 2>/dev/null"
-			if command == "timeout 1 xclip -selection clipboard -t TARGETS -o 2>/dev/null" then
+			local clipboard = "/usr/bin/timeout 1 /usr/bin/xclip -selection clipboard -o 2>/dev/null"
+			local primary = "/usr/bin/timeout 1 /usr/bin/xclip -selection primary -o 2>/dev/null"
+			local uri = "/usr/bin/timeout 1 /usr/bin/xclip -selection clipboard -t text/uri-list -o 2>/dev/null"
+			if command == "/usr/bin/timeout 1 /usr/bin/xclip -selection clipboard -t TARGETS -o 2>/dev/null" then
 				s.listings = s.listings + 1
 				return { ok = true, output = s.targets }
 			end
-			local target = command:match("^timeout 1 xclip %-selection clipboard %-t '([^']+)' %-o 2>/dev/null$")
+			local target = command:match("^/usr/bin/timeout 1 /usr/bin/xclip %-selection clipboard %-t '([^']+)' %-o 2>/dev/null$")
 			if target then
 				s.target_reads[#s.target_reads + 1] = target
 				local bytes = target == "UTF8_STRING" and s.value or s.target_bytes[target]
@@ -106,7 +106,7 @@ local function with_snapshot(saved, body, targets, owner, unowned)
 			end
 			-- Decode the real generated command independently; no writer/guard mock.
 			local header, rest = command:match("^([^\n]*)\n(.*)$")
-			local count, token = (header or ""):match("^head %-c (%d+) <<'([%w_]+)' | timeout 1 xclip %-selection clipboard %-in$")
+			local count, token = (header or ""):match("^/usr/bin/head %-c (%d+) <<'([%w_]+)' | /usr/bin/timeout 1 /usr/bin/xclip %-selection clipboard %-in$")
 			assert(count and token and rest, "unexpected private transport command")
 			local suffix = "\n" .. token .. "\n"
 			assert(rest:sub(-#suffix) == suffix)

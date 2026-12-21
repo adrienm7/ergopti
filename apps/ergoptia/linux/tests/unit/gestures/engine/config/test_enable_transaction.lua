@@ -89,6 +89,7 @@ helpers.describe("gestures: enabling after disabled boot", function()
 		os.remove(path)
 		assert(shell.run("mkfifo -- " .. shell.quote(path)))
 		local code = string.format([[package.path = %q
+require("tests.support.core.system_commands_init")
 local paths = require("core.fs.engine.paths")
 local original = paths.shared
 paths.shared = function(name) if name == "shortcuts/data/actions/modifier_chords.json" then return %q end; return original(name) end
@@ -119,6 +120,7 @@ assert(type(manager.get_action_names()) == "table")
 		os.remove(path)
 		assert(shell.run("mkfifo -- " .. shell.quote(path)))
 		local code = string.format([[package.path = %q
+require("tests.support.core.system_commands_init")
 local manager = require("gestures.engine.manager")
 manager.init({ enabled = false, persist = true, config_path = %q })
 assert(manager.is_enabled() == false)
@@ -148,6 +150,7 @@ assert(manager.is_enabled() == false)
 		os.remove(path)
 		assert(shell.run("mkfifo -- " .. shell.quote(path)))
 		local code = string.format([[package.path = %q
+require("tests.support.core.system_commands_init")
 local manager = require("gestures.engine.manager")
 require("settings.engine.paths").config = function() return %q end
 local calls = 0

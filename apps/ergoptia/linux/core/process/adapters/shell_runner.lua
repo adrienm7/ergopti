@@ -47,6 +47,7 @@ local RuntimeLog = require("diagnostics.engine.runtime_log")
 local Perf = require("core.logger.engine.perf_counters")
 local PhaseStats = require("metrics.engine.perf.phase_stats")
 local NumberPolicy = require("core.text.engine.number_policy")
+local SystemCommands = require("core.process.engine.system_commands")
 local OwnedProcess = nil
 local ok_luv, luv = pcall(require, "luv")
 if not ok_luv then luv = nil end
@@ -251,17 +252,20 @@ function M.exec_checked(cmd, options)
 		-- admits the trailer, even when LuaJIT drops the outer shell's exit code.
 		-- An owner with a selected runtime directory can stage its receipt there,
 		-- independently of a different TMPDIR that may be unavailable.
+		-- Each program of the frame by its trusted path, never the PATH one.
+		local function tool(name) return SystemCommands.path(name) end
 		local wrapper = table.concat({
-			output_dir and 'output=$(mktemp -p "$2") || exit 125' or "output=$(mktemp) || exit 125",
-			"trap 'rm -f -- \"$output\"' EXIT HUP INT TERM",
-			"sh -c \"$1\" >\"$output\"",
+			output_dir and 'output=$(' .. tool("mktemp") .. ' -p "$2") || exit 125'
+				or "output=$(" .. tool("mktemp") .. ") || exit 125",
+			"trap '" .. tool("rm") .. " -f -- \"$output\"' EXIT HUP INT TERM",
+			"/bin/sh -c \"$1\" >\"$output\"",
 			"status=$?",
-			"byte_count=$(wc -c <\"$output\") || exit 125",
+			"byte_count=$(" .. tool("wc") .. " -c <\"$output\") || exit 125",
 			"printf '%s %s\\n' \"$status\" \"$byte_count\"",
-			"cat -- \"$output\" || exit 125",
+			tool("cat") .. " -- \"$output\" || exit 125",
 			"printf '%s' " .. M.quote(CHECKED_CAPTURE_TRAILER),
 		}, "\n")
-		local framed_command = "sh -c " .. M.quote(wrapper)
+		local framed_command = "/bin/sh -c " .. M.quote(wrapper)
 			.. " ergopti-exec-checked " .. M.quote(cmd)
 		if output_dir then framed_command = framed_command .. " " .. M.quote(output_dir) end
 		-- libc/Lua may prefix a popen error with the entire composed command,
@@ -431,7 +435,8 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its byte-exact heredoc attached.
 function M.with_exact_stdin(cmd, input, token_base)
-	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN)
+	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN,
+		SystemCommands.path("head") .. " -c")
 end
 
 --- Runs a command with EXACTLY the bytes of `input` on its standard input.

@@ -3,6 +3,8 @@
 local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = assert(self_path:match("^(.*)/tests/fixtures/core/[^/]+$"))
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;" .. driver_root .. "/../_shared/?.lua;" .. driver_root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Errors = require("diagnostics.engine.adapter_errors")
 local uv = require("luv")
 local Owned = require("core.process.adapters.owned_process")

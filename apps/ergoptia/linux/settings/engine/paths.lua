@@ -41,6 +41,7 @@ local M = {}
 
 local AppDirs = require("core.fs.engine.app_dirs")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local CONFIG_DIR_STORAGE_KEY = "paths.config_dir"
 -- Bootstrap storage key of the LogsDirPath override, from the shared registry.
@@ -159,7 +160,7 @@ end
 --- @return boolean prepared
 local function make_directory(target)
 	local Shell = require("core.process.adapters.shell_runner")
-	local called, ready = pcall(Shell.run, "mkdir -p -- " .. Shell.quote(target) .. " 2>/dev/null")
+	local called, ready = pcall(Shell.run, SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(target) .. " 2>/dev/null")
 	return called and ready == true
 end
 

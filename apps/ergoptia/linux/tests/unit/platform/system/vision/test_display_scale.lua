@@ -44,16 +44,16 @@ helpers.describe("display scale reader (Linux)", function()
 		helpers.assert_eq(scale, 1.5, "Qt's factor")
 		helpers.assert_eq(source, "QT_SCALE_FACTOR", "its source")
 		scale = DisplayScale.read(ports({ GDK_SCALE = "0", QT_SCALE_FACTOR = "1.25;1.5" },
-			{ ["xrdb"] = "Xft.dpi:\t120\n" }))
+			{ ["/usr/bin/xrdb"] = "Xft.dpi:\t120\n" }))
 		helpers.assert_eq(scale, 1.25, "a zero or a per-screen list is no answer, the next source is read")
 	end)
 
 	helpers.it("display scale: gsettings gives GNOME's integer scale, 0 and 1 defer to the Xft.dpi resource", function()
-		local tools = { ["gsettings"] = "uint32 2\n", ["xrdb"] = "Xft.dpi:\t96\n" }
+		local tools = { ["/usr/bin/gsettings"] = "uint32 2\n", ["/usr/bin/xrdb"] = "Xft.dpi:\t96\n" }
 		local scale, source = DisplayScale.read(ports({}, tools))
 		helpers.assert_eq(scale, 2, "scaling-factor 2")
 		helpers.assert_eq(source, "gsettings", "its source")
-		tools.gsettings = "uint32 0\n"
+		tools["/usr/bin/gsettings"] = "uint32 0\n"
 		scale, source = DisplayScale.read(ports({}, tools))
 		helpers.assert_eq(scale, 1, "automatic defers to Xft.dpi")
 		helpers.assert_eq(source, "Xft.dpi", "its source")
@@ -61,21 +61,21 @@ helpers.describe("display scale reader (Linux)", function()
 
 	helpers.it("display scale: Xft.dpi over 96 gives the fractional scales", function()
 		for dpi, expected in pairs({ [96] = 1, [120] = 1.25, [144] = 1.5, [168] = 1.75, [192] = 2, [240] = 2.5, [288] = 3 }) do
-			local scale = DisplayScale.read(ports({}, { ["xrdb"] = "Xft.antialias:\t1\nXft.dpi:\t" .. dpi .. "\n" }))
+			local scale = DisplayScale.read(ports({}, { ["/usr/bin/xrdb"] = "Xft.antialias:\t1\nXft.dpi:\t" .. dpi .. "\n" }))
 			helpers.assert_eq(scale, expected, "dpi " .. dpi)
 		end
 	end)
 
 	helpers.it("display scale: xrdb without Xft.dpi is the X default, no source at all is unknown", function()
-		local scale, source = DisplayScale.read(ports({}, { ["xrdb"] = "" }))
+		local scale, source = DisplayScale.read(ports({}, { ["/usr/bin/xrdb"] = "" }))
 		helpers.assert_eq(scale, 1, "96 dpi is the X default")
 		helpers.assert_eq(source, "xrdb", "its source")
 		scale, source = DisplayScale.read(ports({}, {}))
 		helpers.assert_nil(scale, "nothing answered")
 		helpers.assert_eq(source, "unknown", "it says so")
-		scale = DisplayScale.read(ports({}, { ["gsettings"] = "uint32 1\n", ["xrdb"] = false }))
+		scale = DisplayScale.read(ports({}, { ["/usr/bin/gsettings"] = "uint32 1\n", ["/usr/bin/xrdb"] = false }))
 		helpers.assert_eq(scale, 1, "gsettings that answered 1 stands without xrdb")
-		scale = DisplayScale.read(ports({}, { ["gsettings"] = "uint32 0\n", ["xrdb"] = false }))
+		scale = DisplayScale.read(ports({}, { ["/usr/bin/gsettings"] = "uint32 0\n", ["/usr/bin/xrdb"] = false }))
 		helpers.assert_nil(scale, "automatic without xrdb stays unknown")
 	end)
 

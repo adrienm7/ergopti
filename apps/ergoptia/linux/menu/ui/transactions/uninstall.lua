@@ -22,6 +22,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local Paths = require("core.fs.engine.paths")
 local Installation = require("core.lifecycle.engine.installation")
 local Logger = require("core.logger.engine.shim")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "menu.ui.transactions.uninstall"
 
@@ -160,7 +161,7 @@ function M.run(opts)
 		.. " --gui " .. quote(WindowTitles.compose(opts.title)) .. " " .. quote(opts.failure)
 		.. " " .. quote(opts.missing_program)
 	if erase then command = command .. erase_arguments(locations, i18n.get("dialog.uninstall.erase_incomplete")) end
-	if run("systemctl --user show-environment >/dev/null 2>&1") then
+	if run(SystemCommands.path("systemctl") .. " --user show-environment >/dev/null 2>&1") then
 		local launcher = "systemd-run --user --collect --quiet --service-type=exec --unit="
 			.. quote("ergopti-uninstall-" .. pid .. "-" .. started)
 		for _, key in ipairs({ "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS" }) do

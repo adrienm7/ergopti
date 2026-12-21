@@ -373,7 +373,7 @@ h.describe("native caption consumer inventory", function()
 		-- Match the runner's supported LuaJIT-only profile: find is available even
 		-- when the optional LuaFileSystem extension is not installed. The checked
 		-- shell owner preserves command failure instead of accepting an empty walk.
-		local listed, paths, list_error = Shell.exec_checked("find " .. Shell.quote(root)
+		local listed, paths, list_error = Shell.exec_checked("/usr/bin/find " .. Shell.quote(root)
 			.. " -type d -name tests -prune -o -type f -name '*.lua' -print0")
 		h.assert_true(listed, "production caption discovery must succeed: " .. tostring(list_error))
 		h.assert_true(#paths > 0, "production caption discovery must find real Lua source")
@@ -403,7 +403,7 @@ end)
 --- @param application_root string|nil Real XDG data root for the application chooser.
 --- @return string receipt
 local function picker_exit_receipt(status, output, application_root)
-	local created, directory = Shell.exec_checked("mktemp -d")
+	local created, directory = Shell.exec_checked("/usr/bin/mktemp -d")
 	assert(created)
 	directory = directory:gsub("[\r\n]+$", "")
 	local executable, worker = directory .. "/dialog", directory .. "/worker.lua"
@@ -413,8 +413,9 @@ local function picker_exit_receipt(status, output, application_root)
 	end
 	local ok, receipt = xpcall(function()
 		write(executable, "#!/bin/sh\nprintf '%s' " .. Shell.quote(output) .. "\nexit " .. status .. "\n")
-		assert(Shell.run("chmod u+x " .. Shell.quote(executable)))
+		assert(Shell.run("/usr/bin/chmod u+x " .. Shell.quote(executable)))
 		write(worker, "package.path = " .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "local shell = require('core.process.adapters.shell_runner')\n"
 			-- The private executable stands in for the owned dialog host.
 			.. "package.loaded['core.ui.ui.native_dialog'] = { command = function() return shell.quote(" .. string.format("%q", executable) .. ") end }\n"
@@ -434,7 +435,7 @@ local function picker_exit_receipt(status, output, application_root)
 		return result
 	end, debug.traceback)
 	os.remove(executable); os.remove(worker)
-	local removed = Shell.run("rmdir " .. Shell.quote(directory))
+	local removed = Shell.run("/usr/bin/rmdir " .. Shell.quote(directory))
 	assert(removed, "private picker fixture must retire")
 	assert(ok, receipt)
 	return receipt
@@ -452,15 +453,15 @@ h.describe("native configuration picker exit receipts", function()
 			{ "embedded line feed", "/config\nuration" },
 		}) do
 			h.it("picker-native-path-bytes: " .. backend .. " preserves a real folder's " .. case[1], function()
-				local created, directory = Shell.exec_checked("mktemp -d")
+				local created, directory = Shell.exec_checked("/usr/bin/mktemp -d")
 				assert(created)
 				directory = directory:gsub("[\r\n]+$", "")
 				local selected = directory .. case[2]
 				local ok, receipt = xpcall(function()
-					assert(Shell.run("mkdir -- " .. Shell.quote(selected)))
+					assert(Shell.run("/usr/bin/mkdir -- " .. Shell.quote(selected)))
 					return picker_exit_receipt(0, selected .. "\n")
 				end, debug.traceback)
-				assert(Shell.run("rmdir -- " .. Shell.quote(selected) .. " " .. Shell.quote(directory)))
+				assert(Shell.run("/usr/bin/rmdir -- " .. Shell.quote(selected) .. " " .. Shell.quote(directory)))
 				if not ok then error(receipt, 0) end
 				h.assert_eq(receipt, "accepted|" .. selected .. "|modal:1",
 					"only the CLI's final LF is framing; filename bytes must survive")
@@ -480,14 +481,14 @@ end)
 h.describe("native application picker record admission", function()
 	do local backend = "owned dialog"
 		h.it("picker-native-record: " .. backend .. " never replaces a selected desktop file with its first line", function()
-			local created, directory = Shell.exec_checked("mktemp -d")
+			local created, directory = Shell.exec_checked("/usr/bin/mktemp -d")
 			assert(created)
 			directory = directory:gsub("[\r\n]+$", "")
 			local applications = directory .. "/applications"
 			local prefix = applications .. "/owned.desktop"
 			local selected = prefix .. "\nother.desktop"
 			local ok, receipt = xpcall(function()
-				assert(Shell.run("mkdir -- " .. Shell.quote(applications)))
+				assert(Shell.run("/usr/bin/mkdir -- " .. Shell.quote(applications)))
 				for _, filename in ipairs({ prefix, selected }) do
 					local file = assert(io.open(filename, "wb"))
 					assert(file:write("[Desktop Entry]\nType=Application\nName=Owned\nExec=true\n"))
@@ -496,7 +497,7 @@ h.describe("native application picker record admission", function()
 				return picker_exit_receipt(0, selected .. "\n", directory)
 			end, debug.traceback)
 			os.remove(prefix); os.remove(selected)
-			assert(Shell.run("rmdir -- " .. Shell.quote(applications) .. " " .. Shell.quote(directory)))
+			assert(Shell.run("/usr/bin/rmdir -- " .. Shell.quote(applications) .. " " .. Shell.quote(directory)))
 			if not ok then error(receipt, 0) end
 			-- The second modal is the error dialog that says nothing was bound (PCK-09).
 			h.assert_eq(receipt, "refused|modal:2",
