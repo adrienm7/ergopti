@@ -547,6 +547,46 @@ function M.set_hold(key_id, kind, id)
 	return in_force
 end
 
+--- Sets one tap-dance slot of a key (a field of shared_file.toml [tap_dance]):
+--- a tap action for a tap slot; a hold-picker id (modifier combination or
+--- layer) or a tap action for a hold slot. "" removes the slot, so the key no
+--- longer waits for that count.
+--- @param key_id string
+--- @param field string One of the loader's tap_dance_fields().all.
+--- @param value string
+--- @param guard function|nil Original deferred editor, strict true required.
+--- @return boolean
+function M.set_dance_slot(key_id, field, value, guard)
+	if not valid_key(key_id, "set_dance_slot") then return false end
+	local Loader = require("tap_hold.engine.loader")
+	local fields = Loader.tap_dance_fields()
+	local is_hold = false
+	for _, hold_field in pairs(fields.holds) do if hold_field == field then is_hold = true end end
+	local known = is_hold
+	for _, tap_field in pairs(fields.taps) do if tap_field == field then known = true end end
+	if not known or type(value) ~= "string" then
+		Logger.error(LOG, "set_dance_slot: '%s' is not a tap-dance slot — nothing written.", tostring(field))
+		return false
+	end
+	local stored, kind = value, "action"
+	if value ~= "" and is_hold then
+		-- The manager's canonical_hold knows the shipped hold picker.
+		for _, hold_kind in ipairs({ "modifier", "layer" }) do
+			local canonical = kind == "action" and _canonical_hold(hold_kind, value) or nil
+			if canonical and canonical ~= "" then stored, kind = canonical, hold_kind end
+		end
+	end
+	if value ~= "" and kind == "action" and value ~= "none" and not _is_tap_action(stored) then
+		Logger.error(LOG, "set_dance_slot: '%s' is not an action here — nothing written.", tostring(value))
+		return false
+	end
+	return commit(key_id .. " " .. field .. " = " .. (stored == "" and "<none>" or stored), function(document, shapes)
+		local entry = key_entry(document, key_id, shapes)
+		entry[field] = stored ~= "" and stored or nil
+		entry.enabled = nil
+	end, guard)
+end
+
 --- Makes a key itself again: its own key on a tap, no hold.
 --- @param key_id string
 --- @return boolean

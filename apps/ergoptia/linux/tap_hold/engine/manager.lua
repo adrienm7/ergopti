@@ -671,6 +671,8 @@ local function _build(loaded, boot)
 	local engine = original_engine_constructor({
 		keys = runtime_keys,
 		roll_keys = loaded.roll_keys,
+		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
+		tap_dance_fields = loaded.tap_dance_fields,
 		nav_layer = nav_layer,
 		tap_min_ms = Timings.ms("tap_hold", "tap_min_duration_ms"),
 		-- config.toml's [tap_holds] lone_modifier_tap_max_ms, or the manifest's default.
