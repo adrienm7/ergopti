@@ -909,6 +909,22 @@
 			"cmd": "node",
 			"args": ["apps/ergotype/tests/web/integration/test-ergotype.cjs"],
 			"repro": "npm run test:ergotype"
+		},
+		{
+			"id": "site-seo-builders",
+			"ordinal": 842,
+			"name": "the site SEO builders emit self canonicals, reciprocal hreflang, valid JSON-LD, every crawler in robots.txt and refuse invalid input",
+			"cmd": "node",
+			"args": ["tools/test/test-site-seo-builders.cjs"],
+			"repro": "node tools/test/test-site-seo-builders.cjs"
+		},
+		{
+			"id": "site-seo-gate",
+			"ordinal": 843,
+			"name": "the site SEO gate passes a generated site and reports each broken rule (links, orphans, JSON-LD, outline, alt, hreflang, sitemaps, llms.txt, budget)",
+			"cmd": "node",
+			"args": ["tools/test/test-site-seo-gate.cjs"],
+			"repro": "node tools/test/test-site-seo-gate.cjs"
 		}
 	]
 }
