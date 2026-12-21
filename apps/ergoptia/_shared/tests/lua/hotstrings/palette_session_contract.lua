@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Palette Session Contract
 --- DESCRIPTION:
 --- Holds the macOS and Linux hosts of the hotstring palette to one page
---- contract (_shared/hotstrings/engine/palette/session.lua): the catalogue on
+--- contract (_shared/hotstrings/engine/catalogue/palette_session.lua): the catalogue on
 --- ready, an action admitted only for an offered id and the session's token,
 --- one action at a time, a pause bounded in minutes, a new hotstring refused
 --- with its notice, the history kept only when well formed, and the « Share »
@@ -28,7 +28,7 @@ end
 --- @param overrides table|nil Ports to replace.
 --- @return table session, table calls
 local function session(overrides)
-	local Session = require("hotstrings.engine.palette.session")
+	local Session = require("hotstrings.engine.catalogue.palette_session")
 	local calls = {}
 	local function record(name, result)
 		return function(...)
@@ -65,7 +65,7 @@ end
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
 --- @param vectors_path string Path of share_vectors.json.
 function M.register(helpers, vectors_path)
-	local Session = require("hotstrings.engine.palette.session")
+	local Session = require("hotstrings.engine.catalogue.palette_session")
 
 	helpers.describe("hotstring palette session (shared contract)", function()
 		helpers.it("sends the catalogue, the history and the opening filter on ready", function()
@@ -171,7 +171,7 @@ function M.register(helpers, vectors_path)
 		end)
 
 		helpers.it("lists each hotstring once, masks a private output and leaves out what types no text", function()
-			local Catalogue = require("hotstrings.engine.palette.catalogue")
+			local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 			local asked = 0
 			local entries, records = Catalogue.build({
 				{ trigger = "brb", output = "be right back", group = "personal", section = "main", personal = true },

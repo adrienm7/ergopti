@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/palette/session.lua
+--- _shared/hotstrings/engine/catalogue/palette_session.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Palette Session (Shared)
