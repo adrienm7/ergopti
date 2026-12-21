@@ -115,7 +115,16 @@ local function _extension_shortcut_rows()
 					-- with `title`/`fn`), and that is a published surface. This row —
 					-- the pack's own entry — is ours, so it is provider data.
 					local external_rows = _as_provider_row_list(collected)
-					if external_rows then rows[#rows + 1] = { label = pack.name or id, items = external_rows } end
+					if external_rows then
+						-- « <extension> (n) »: the admitted entries of its menu,
+						-- separators and greyed rows aside (maintainer, 2026-12-21,
+						-- as every Shortcuts submenu counts), never the raw items.
+						local entries = 0
+						for _, row in ipairs(external_rows) do
+							if row.separator ~= true and row.disabled ~= true then entries = entries + 1 end
+						end
+						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
+					end
 				end
 			end
 		end
@@ -206,9 +215,9 @@ local function wrap_symbol_rows(ctx, sc)
 	if not rows then return {} end
 
 	for _, group in ipairs(type(sc.get_wrap_groups) == "function" and sc.get_wrap_groups() or {}) do
-		local all_on = true
+		local all_on, on = true, 0
 		for _, pair in ipairs(group.pairs) do
-			if not WrapPair.is_enabled(pair, states) then all_on = false end
+			if WrapPair.is_enabled(pair, states) then on = on + 1 else all_on = false end
 		end
 		local items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
 			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(group.pairs, true) end,
@@ -230,8 +239,11 @@ local function wrap_symbol_rows(ctx, sc)
 			}
 		end
 		rows[#rows + 1] = {
-			-- The group's name, then sample symbols generated from its own pairs.
-			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title"), group.pairs),
+			-- The group's name with the count of its symbols switched on
+			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
+			-- sample symbols generated from its own pairs.
+			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title")
+				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
 		}

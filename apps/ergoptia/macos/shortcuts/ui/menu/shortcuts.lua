@@ -38,6 +38,7 @@ local LOG           = "menu_shortcuts"
 -- The label of each script chord slot (this driver's AltGr is the right
 -- Option key), the same one the tray shows beside Suspend, Reload and Quit.
 local ScriptChordLabels = require("menu.ui.script_chord_labels")
+local Labels = require("menu.engine.labels")
 local SHORTCUT_TOGGLE_CLAIM = "feature_toggle"
 local shortcut_toggle_debt = nil
 local shortcut_row_debt = {}
@@ -355,9 +356,9 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	-- at once. Order, grouping and labels all come from the shared catalogue.
 	for _, group in ipairs(text_acts.WRAP_GROUPS or {}) do
 		local group_pairs = group.pairs or {}
-		local group_all_on = true
+		local group_all_on, group_on = true, 0
 		for _, pair in ipairs(group_pairs) do
-			if not WrapPair.is_enabled(pair, sym_states) then group_all_on = false end
+			if WrapPair.is_enabled(pair, sym_states) then group_on = group_on + 1 else group_all_on = false end
 		end
 
 		local group_items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
@@ -399,10 +400,13 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			}
 		end
 
-		-- The group's name, then sample symbols generated from its own pairs.
-		local group_title = WrapPair.group_label((type(group.i18n) == "string" and group.i18n ~= "")
+		-- The group's name with the count of its symbols switched on (maintainer,
+		-- 2026-12-21, as every Shortcuts submenu counts), then sample symbols
+		-- generated from its own pairs.
+		local group_name = (type(group.i18n) == "string" and group.i18n ~= "")
 				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title"), group_pairs)
+				or i18n.get("menu.shortcuts.wrap_symbols_title")
+		local group_title = WrapPair.group_label(group_name .. " (" .. Labels.fmt_count(group_on) .. ")", group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
@@ -827,6 +831,18 @@ function M.build(ctx)
 	-- `list` since 2026-08-07: the separator, the header and one row per
 	-- extension are the renderer's now, and only the submenu each extension
 	-- declares for itself stays this driver's.
+	--- How many entries an extension's admitted menu rows hold, separators and
+	--- greyed rows aside, as Windows and Linux count them.
+	--- @param rows table|nil The admitted rows of one extension.
+	--- @return number count
+	local function extension_entry_count(rows)
+		local count = 0
+		for _, row in ipairs(type(rows) == "table" and rows or {}) do
+			if row.separator ~= true and row.disabled ~= true then count = count + 1 end
+		end
+		return count
+	end
+
 	local function extension_shortcut_rows()
 		local items = {}
 		local ext_menu_items = {}
@@ -875,7 +891,14 @@ function M.build(ctx)
 			for _, row in ipairs(boundary_rows) do items[#items + 1] = row end
 			local external_rows = MenuUtils.rows_from_menu(ext_menu_items)
 			if not external_rows then return {} end
-			for _, row in ipairs(external_rows) do items[#items + 1] = row end
+			for _, row in ipairs(external_rows) do
+				-- « <extension> (n) »: the admitted entries of its menu, separators
+				-- and greyed rows aside (maintainer, 2026-12-21, as every Shortcuts
+				-- submenu counts).
+				-- It reads the rows the admission produced, never the raw items.
+				row.label = row.label .. " (" .. Labels.fmt_count(extension_entry_count(row.items)) .. ")"
+				items[#items + 1] = row
+			end
 		end
 		return items
 	end

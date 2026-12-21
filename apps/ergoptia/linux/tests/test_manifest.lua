@@ -255,6 +255,7 @@ return {
 	"tests.unit.shortcuts.caps_word.test_auto_off_policy",
 	"tests.unit.shortcuts.caps_word.test_auto_off",
 	"tests.unit.menu.shortcuts.test_caps_word_auto_off_menu",
+	"tests.unit.menu.shortcuts.test_extension_and_wrap_family_counts",
 	"tests.unit.layouts.adapters.test_keyboard_layout_sources",
 	"tests.unit.layouts.adapters.test_keyboard_layout_active_group",
 	"tests.unit.layouts.adapters.test_input_source_switch",
