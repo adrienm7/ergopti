@@ -388,6 +388,11 @@ const WINDOWS_APPS = {
 		// The WebViewHost base sizes the window from the manifest entry.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"emulation_picker"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},
+	hotstring_palette: {
+		file: 'hotstrings/ui/hotstring_palette.ahk',
+		// The WebViewHost base sizes the window from the manifest entry.
+		checks: () => [/WebViewHost\.TryOpen\(\s*"hotstring_palette"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
+	},
 	keep_awake_library: {
 		file: 'shortcuts/engine/keep_awake_library_window.ahk',
 		// Opened through WebViewHost.TryOpen under its manifest id; the base
@@ -421,8 +426,6 @@ const WINDOWS_APPS = {
 
 // Same contract as MACOS_EXCLUSIONS: a reason, or a check.
 const WINDOWS_EXCLUSIONS = {
-	hotstring_palette:
-		'the shared page and session land before their Windows host, which removes this line',
 	permission_dialog:
 		'no Windows host — it walks through a macOS privacy grant (System Settings > ' +
 		'Privacy & Security), which Windows does not have',

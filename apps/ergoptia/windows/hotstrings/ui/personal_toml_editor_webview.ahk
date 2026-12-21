@@ -66,6 +66,9 @@ global _HsEdWeb_OpeningSource := false
 ; the tray's « Importer depuis une autre application… » (the page then opens
 ; its import dialog). The payload consumes it, so a later opening is "menu".
 global _HsEdWeb_OpenMode := "menu"
+; The hotstring palette's New (filled) or Edit (by trigger) for the next
+; opening, as the JSON the page's openIntent reads; "" when none.
+global _HsEdWeb_PendingIntentJs := ""
 
 
 
@@ -566,7 +569,7 @@ _HsEdWeb_Close(ExpectedWindow := unset) {
 ; and emits per-entry priority ONLY when set (absent == inherit), then attaches
 ; the seven UI prefs.
 _HsEdWeb_InitDataJs() {
-	global _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_Gui
+	global _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_PendingIntentJs
 	SessionEpoch := _HsEdWeb_SessionEpoch
 	Window := IsSet(_HsEdWeb_Gui) ? _HsEdWeb_Gui : 0
 	OpeningSource := Map()
@@ -640,13 +643,38 @@ _HsEdWeb_InitDataJs() {
 		. ",default_section:" . defSecJs
 		. ",default_priority:" . defPrioJs
 		. ",open_mode:" . _HsEdWeb_JsStr(_HsEdWeb_TakeOpenMode())
+		. ",intent:" . (_HsEdWeb_PendingIntentJs == "" ? "null" : _HsEdWeb_PendingIntentJs)
 		. ",platform:" . _HsEdWeb_JsStr("windows")
 		. ",actions:" . _HsEdWeb_ChoicesJs(GestureHotstringActionChoices())
 		. ",workflows:" . _HsEdWeb_ChoicesJs(_HsEdWeb_WorkflowChoices())
 		; The tools the import dialog names first: existence checks only.
 		. ",import_detected:" . ImportDetection_PayloadJson()
 		. "})"
+	; One palette request opens one form, never every later opening's.
+	_HsEdWeb_PendingIntentJs := ""
 	return js
+}
+
+/**
+ * Opens the personal editor on the hotstring palette's request: a new hotstring
+ * filled with its trigger and text, or an existing one by its trigger. An open
+ * editor keeps its document and opens the form there.
+ * @param {String} IntentJs The request as JSON: {"kind","trigger","output"?}.
+ * @returns {Boolean} Whether the editor is open.
+ */
+HsEdWeb_OpenWithIntent(IntentJs) {
+	global _HsEdWeb_Gui, _HsEdWeb_PendingIntentJs
+	if !(IntentJs is String) || IntentJs == ""
+		throw ValueError("The editor request of the palette is empty.")
+	if (_HsEdWeb_Gui != 0) {
+		_HsEdWeb_Eval("if(window.openIntent)window.openIntent(" . IntentJs . ")")
+		return OpenPersonalEditor()
+	}
+	_HsEdWeb_PendingIntentJs := IntentJs
+	Opened := OpenPersonalEditor()
+	if !Opened
+		_HsEdWeb_PendingIntentJs := ""
+	return Opened
 }
 
 ; The workflows an entry may run; none when the store refused its file, which
