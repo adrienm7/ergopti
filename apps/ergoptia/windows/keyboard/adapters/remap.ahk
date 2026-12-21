@@ -33,9 +33,12 @@
 
 #Include ../engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
+#Include ../../tap_hold/engine/tap_dance.ahk
 ; The second key of a key combination, before every other hotkey of a
 ; tap-hold key: the earliest-created eligible variant fires.
 #Include ../engine/keys/combination_keys.ahk
+; A key with a tap-dance slot, before its own key file and the roll block.
+#Include ../../tap_hold/engine/tap_dance_keys.ahk
 #Include ../../tap_hold/engine/roll_keys.ahk
 #Include ../engine/one_shot_shift.ahk
 #Include ../engine/keys/capslock.ahk
