@@ -660,7 +660,8 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 		right_shift: 'ShiftRight',
 		enter: 'Enter',
 		backspace: 'Backspace',
-		delete: 'Delete'
+		delete: 'Delete',
+		context_menu: 'ContextMenu'
 	};
 	const seen = new Set();
 	for (const [, id, raw] of (block || '').matchAll(/(\w+)\s*=\s*(\d+)/g)) {

@@ -89,13 +89,13 @@ CopilotChordReleasePayload(IsLogicallyDownFn) {
 ; @returns {Boolean} False when the release could not be sent: the press then
 ;          runs nothing, and the error is logged.
 CopilotSwallowChord(SendFn := 0, RetractFn := 0, IsLogicallyDownFn := 0) {
-	global COPILOT_CHORD_TAP_HOLD_KEYS
+	global COPILOT_CHORD_TAP_HOLD_KEYS, _TapHoldModifierIsHeld
 	if !IsObject(SendFn)
 		SendFn := (Payload) => _TextSenderSendInput(Payload, "Copilot chord release")
 	if !IsObject(RetractFn)
 		RetractFn := TapHoldRetractOwnedModifier
 	if !IsObject(IsLogicallyDownFn)
-		IsLogicallyDownFn := (Name) => GetKeyState(Name)
+		IsLogicallyDownFn := _TapHoldModifierIsHeld
 	for _, KeyId in COPILOT_CHORD_TAP_HOLD_KEYS
 		RetractFn.Call(KeyId)
 	Payload := CopilotChordReleasePayload(IsLogicallyDownFn)
