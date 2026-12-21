@@ -1,4 +1,5 @@
 {
+	"$schema": "./schema/positioning.schema.json",
 	"_description": "A short, honest positioning note per competitor of the comparison datasets (dataset + id): what it does better, and how the project differs. Product names are {@...} placeholders of manifest/products.json, filled by the reader (tools/lib/products.cjs fillText). No figure is typed here: the site quotes counts from _generated/site_content.json and metrics from _generated/layout_metrics.json. English only; tools/test/test-site-content-catalog.cjs checks every id exists.",
 	"schema_version": 1,
 	"notes": [

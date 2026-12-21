@@ -19,7 +19,8 @@
  *    typed, and the project's side quotes no figure (the generated files do).
  * 4. Metrics link: each layout's metrics_layout is null or a layout of the
  *    metrics selection.
- * 5. The checker itself refuses planted faults (a fact without source, a null
+ * 5. Schemas: each file names its JSON Schema, whose top-level keys it holds.
+ * 6. The checker itself refuses planted faults (a fact without source, a null
  *    without note), so it can fail.
  * ==============================================================================
  */
@@ -152,8 +153,31 @@ for (const [name, key] of Object.entries(DATASETS)) {
 			assert.ok(keys.has(`${name}.${id}`), `positioning: no note for ${name}.${id}`);
 }
 
+// =============================
+// ======= 4/ Schemas =======
+// =============================
+
+// Each file names its JSON Schema, so an editor flags a mistake as it is typed;
+// this gate stays the enforcer and names the faulty field.
+for (const name of [...Object.keys(DATASETS), 'positioning', 'layout_metrics_selection']) {
+	const data = JSON.parse(fs.readFileSync(path.join(CATALOG, `${name}.json`), 'utf8'));
+	assert.equal(data.$schema, `./schema/${name}.schema.json`, `${name}: $schema`);
+	const schema = JSON.parse(
+		fs.readFileSync(path.join(CATALOG, 'schema', `${name}.schema.json`), 'utf8')
+	);
+	assert.equal(
+		schema.$schema,
+		'https://json-schema.org/draft/2020-12/schema',
+		`${name}: schema dialect`
+	);
+	for (const key of schema.required)
+		assert.ok(Object.hasOwn(data, key), `${name}: the schema requires « ${key} »`);
+	for (const key of Object.keys(data))
+		assert.ok(Object.hasOwn(schema.properties, key), `${name}: « ${key} » is not in its schema`);
+}
+
 // ================================
-// ======= 4/ Metrics link =======
+// ======= 5/ Metrics link =======
 // ================================
 
 {

@@ -1,4 +1,5 @@
 {
+	"$schema": "./schema/typing_trainers.schema.json",
 	"_description": "Sourced facts about typing trainers, for the website's comparison with the project's own trainer. Each fact is {value, source_url, retrieved[, note]}: the value read on source_url on the retrieved date, or null with a note when no page read confirmed it. « excluded » lists the trainers left out and why. English only; tools/test/test-site-content-catalog.cjs checks the shape.",
 	"schema_version": 1,
 	"retrieved": "2026-12-21",
