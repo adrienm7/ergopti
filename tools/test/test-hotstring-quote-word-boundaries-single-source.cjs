@@ -16,6 +16,10 @@
  * analyser (shortcut_typing.js) port the rule, and had kept the older one. This
  * gate holds the four copies to one set of non-ASCII characters; the shared
  * hotstring corpus (vectors.json, word_boundary_after_*) pins the behaviour.
+ *
+ * It also holds the word terminators the Windows engine starts with to the ones
+ * the shared catalogue ships enabled. boot.ahk replaces them, but the unit suite
+ * never runs it: with both apostrophes listed, it tested a set no user has.
  * ==============================================================================
  */
 
@@ -86,6 +90,42 @@ assert.deepEqual(
 	windows,
 	'the layout analyser quote word boundaries are the Windows ones'
 );
+
+/** The characters the catalogue enables by default, without the magic key. */
+function shippedTerminators() {
+	// The spec is CommonJS inside an ESM package: load it as its codegen does.
+	const source = read('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+	const spec = { exports: {} };
+	new Function('module', 'exports', source)(spec, spec.exports);
+	const { TERMINATOR_DEFS } = spec.exports;
+	return TERMINATOR_DEFS.filter(
+		(entry) => entry.default_enabled === true && entry.key !== 'star'
+	).flatMap((entry) => entry.chars);
+}
+
+/** The characters of every plain word-terminator literal in one AutoHotkey file. */
+function windowsTerminators(...parts) {
+	const line = /^(?:global |\t)HSE_WORD_TERMINATORS := "([^"]+)"$/m.exec(read(...parts));
+	assert.ok(line, `${parts[parts.length - 1]} spells HSE_WORD_TERMINATORS as one literal`);
+	const escapes = { '`t': '\t', '`r': '\r', '`n': '\n' };
+	return [...line[1].replace(/`[trn]/g, (escape) => escapes[escape])];
+}
+
+const shipped = shippedTerminators().sort();
+assert.ok(
+	shipped.includes(' ') && shipped.length > 5,
+	'the catalogue enables the basic terminators'
+);
+for (const file of [
+	['windows', 'hotstrings', 'engine', 'matcher', 'engine_main.ahk'],
+	['windows', 'tests', 'support', 'hotstrings', 'registry_scope.ahk']
+])
+	assert.deepEqual(
+		windowsTerminators(...file).sort(),
+		shipped,
+		`${file[file.length - 1]} starts from the word terminators the catalogue ships enabled`
+	);
+
 console.log(
 	`[OK] ${shared.length} quote word boundaries agree on Windows, macOS, Linux, the web engine and the analyser: ` +
 		shared.map((code) => `U+${code.toString(16).toUpperCase().padStart(4, '0')}`).join(', ')

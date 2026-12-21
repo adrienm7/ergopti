@@ -897,6 +897,20 @@
 			}
 		},
 		{
+			"id": "word_boundary_blocked_after_typographic_apostrophe",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): The typographic apostrophe ships disabled among the word delimiters, so it is a word character: l’the does not fire until the user enables it.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "l’the",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
 			"id": "word_boundary_blocked_after_digit",
 			"description": "Research 2026-12-21 (edge-cases.md): A digit is a word character: 2the does not fire a word-start trigger.",
 			"trigger": "the",
