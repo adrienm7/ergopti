@@ -5857,8 +5857,8 @@
 			"app": 1
 		},
 		"tools/test/screen-reader/baseline.json": {
-			"app": 103,
-			"lab": 3
+			"app": 105,
+			"lab": 4
 		},
 		"tools/test/screen-reader/phrases.cjs": {
 			"app": 1
