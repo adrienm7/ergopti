@@ -690,7 +690,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 876,
+			"ordinal": 879,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 878,
+			"ordinal": 881,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -706,7 +706,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 879,
+			"ordinal": 882,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -715,7 +715,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 880,
+			"ordinal": 883,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],

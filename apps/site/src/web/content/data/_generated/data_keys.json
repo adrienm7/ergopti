@@ -43471,15 +43471,15 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 880,
+			"value": 883,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1068,
+			"value": 1069,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2425,
+			"value": 2426,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {

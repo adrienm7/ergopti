@@ -430,6 +430,8 @@
 		"test:update-check-dialog": "node ./tools/test/test-update-check-dialog.cjs",
 		"test:config-cleanup-page": "node ./tools/test/test-config-cleanup-page.cjs",
 		"test:emulation-picker-page": "node ./tools/test/test-emulation-picker-page.cjs",
+		"test:hotstring-editor-palette-intent": "node ./tools/test/test-hotstring-editor-palette-intent.cjs",
+		"test:hotstring-palette-page": "node ./tools/test/test-hotstring-palette-page.cjs",
 		"test:hotstring-palette-search": "node ./tools/test/test-hotstring-palette-search.cjs",
 		"test:js-suite-failure-diagnostics": "node ./tools/test/test-js-suite-failure-diagnostics.cjs",
 		"test:js-feature-inventory": "node ./tools/test/test-js-feature-inventory.cjs",

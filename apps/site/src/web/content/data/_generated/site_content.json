@@ -33391,10 +33391,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 880,
+			"js_checks": 883,
 			"windows_ahk_files": 2066,
-			"macos_lua_files": 2425,
-			"linux_lua_files": 1068,
+			"macos_lua_files": 2426,
+			"linux_lua_files": 1069,
 			"shared_lua_files": 2
 		}
 	},
