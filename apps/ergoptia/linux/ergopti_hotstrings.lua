@@ -1519,7 +1519,7 @@ local function main()
 	})
 	-- Every Reload trigger restarts with this live pause (perform_reload).
 	privacy_owners.script_actions = script_actions
-	-- « pause 15 » in the palette and the tray's « Pause for » rows end this pause.
+	-- « pause 15 » in the hotstring palette ends its pause through this owner.
 	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
 	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)

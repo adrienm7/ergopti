@@ -1945,7 +1945,7 @@ local function _manifest_hotstring_rows(ctx, config)
 		-- The quick search over the hotstrings: a search window, so it opens while
 		-- paused, as the editor does (EDD-1).
 		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
-			return require("hotstrings.ui.hotstring_palette.bridge").open()
+			return require("hotstrings.ui.hotstring_palette").open()
 		end,
 	}
 	hs_ctx.state_getters = {}

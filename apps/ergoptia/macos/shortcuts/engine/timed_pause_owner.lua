@@ -4,7 +4,7 @@
 --- MODULE: Timed Pause Owner (macOS)
 --- DESCRIPTION:
 --- The one timed pause of the macOS driver: « pause 15 » in the hotstring
---- palette and the menu's « Pause for » rows. It binds the shared timed pause
+--- palette. It binds the shared timed pause
 --- (_shared/shortcuts/engine/timed_pause.lua) to the driver's transactional
 --- pause (shortcuts/engine/script_control.lua), which settles once the remapper
 --- acknowledged it, and to the shared timer scheduler. The menu's pause

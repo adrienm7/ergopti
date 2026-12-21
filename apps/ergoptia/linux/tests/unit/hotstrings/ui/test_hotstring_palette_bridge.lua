@@ -57,12 +57,12 @@ local function with_fakes(case)
 	package.loaded["shortcuts.engine.timed_pause_owner"] = {
 		start = function(minutes) fakes.paused = minutes; return true end,
 	}
-	package.loaded["hotstrings.ui.hotstring_palette.bridge"] = nil
-	local Bridge = require("hotstrings.ui.hotstring_palette.bridge")
+	package.loaded["hotstrings.ui.hotstring_palette"] = nil
+	local Bridge = require("hotstrings.ui.hotstring_palette")
 	fakes.context = { epoch = 7, close_owned_window = function() fakes.closed = fakes.closed + 1; return true end }
 	local ok, detail = xpcall(function() case(Bridge, fakes) end, debug.traceback)
 	Bridge._reset()
-	package.loaded["hotstrings.ui.hotstring_palette.bridge"] = nil
+	package.loaded["hotstrings.ui.hotstring_palette"] = nil
 	for _, name in ipairs(DOUBLES) do package.loaded[name] = saved[name] end
 	if not ok then error(detail, 0) end
 end

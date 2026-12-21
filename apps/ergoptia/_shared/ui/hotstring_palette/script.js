@@ -214,10 +214,13 @@
 		post({ action: 'cancel', session: state ? state.session : '', history: history });
 	}
 
-	/** The actions offered for one result, in the order → lists them. */
-	function actionsFor() {
-		return ['insert', 'copy', 'edit', 'share'];
-	}
+	// The actions → offers for one result, in its order, with their labels.
+	var ACTIONS = [
+		{ action: 'insert', key: 'hotstring_palette.action.insert' },
+		{ action: 'copy', key: 'hotstring_palette.action.copy' },
+		{ action: 'edit', key: 'hotstring_palette.action.edit' },
+		{ action: 'share', key: 'hotstring_palette.action.share' }
+	];
 
 	/** Opens the actions of the active result and moves the focus there. */
 	function openActions() {
@@ -228,12 +231,12 @@
 		el('actions-title').textContent = fill('hotstring_palette.actions_label', entry.trigger);
 		var list = el('action-list');
 		list.textContent = '';
-		actionsFor().forEach(function (action, index) {
+		ACTIONS.forEach(function (offer, index) {
 			var item = document.createElement('li');
 			item.setAttribute('role', 'menuitem');
 			item.tabIndex = index === 0 ? 0 : -1;
-			item.dataset.action = action;
-			item.textContent = t('hotstring_palette.action.' + action);
+			item.dataset.action = offer.action;
+			item.textContent = t(offer.key);
 			list.appendChild(item);
 		});
 		el('actions').hidden = false;
