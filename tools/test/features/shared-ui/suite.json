@@ -911,8 +911,24 @@
 			"repro": "npm run test:ergotype"
 		},
 		{
+			"id": "js-i18n-missing",
+			"ordinal": 845,
+			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-missing.cjs"],
+			"repro": "npm run test:i18n-missing"
+		},
+		{
+			"id": "site-learn-content",
+			"ordinal": 846,
+			"name": "every Learn article, glossary term and post has a parsed front-matter with its slug, a plain summary, an https source with an access date and a review date, its links, demo hooks and data keys resolve, its article headings are questions, and the checker refuses each broken fixture",
+			"cmd": "node",
+			"args": ["tools/test/test-site-learn-content.cjs"],
+			"repro": "npm run test:site-learn-content"
+		},
+		{
 			"id": "js-hotstring-palette-search",
-			"ordinal": 842,
+			"ordinal": 852,
 			"name": "hotstring palette search (accent folding, trigger word, exact trigger first, #category pills, pause command, history)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-search.cjs"],
@@ -920,7 +936,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-page",
-			"ordinal": 843,
+			"ordinal": 853,
 			"name": "hotstring palette page (personal first, exact trigger first, Enter, actions, modifier digits and keycaps, history, category pills, pause, concealed clipboard, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-page.cjs"],
@@ -928,7 +944,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-palette-intent",
-			"ordinal": 844,
+			"ordinal": 854,
 			"name": "the personal editor opens the palette's New prefilled in the default section and its Edit on the hotstring's trigger",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
@@ -936,7 +952,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-limits-single-source",
-			"ordinal": 845,
+			"ordinal": 855,
 			"name": "the hotstring palette's history size, pause bounds and private mask are the page's on the Lua hosts and Windows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],
