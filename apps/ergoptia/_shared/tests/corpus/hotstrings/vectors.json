@@ -715,6 +715,38 @@
 				"replacement": " =>",
 				"backspace_count": 3
 			}
+		},
+		{
+			"id": "word_boundary_after_curly_opening_quote",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): A curly opening quote opens a word on every OS (Windows HOTSTRINGS_QUOTE_WORD_BOUNDARIES, Lua HOTSTRING_QUOTE_WORD_BOUNDARIES). macOS and Linux refused it before 2026-12-21.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "“the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_curly_closing_quote",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): The curly closing quote is in the same set: it opens a word too.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "”the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
 		}
 	],
 	"collision_vectors": [
