@@ -559,6 +559,12 @@ function M.clipboard(opts)
 
 	function fake.is_available() return opts.available ~= false end
 	function fake.read() return fake.contents end
+	-- opts.concealed models a password manager's item (x-kde-passwordManagerHint).
+	function fake.read_for_preview()
+		if opts.concealed == true then return { concealed = true } end
+		if fake.contents == "" then return {} end
+		return { text = fake.contents }
+	end
 	function fake.read_checked()
 		if opts.available == false then return false, "", "clipboard unavailable" end
 		return true, fake.contents, nil
