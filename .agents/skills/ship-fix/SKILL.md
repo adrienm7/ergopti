@@ -1,6 +1,6 @@
 ---
 name: ship-fix
-description: Fix a bug from root cause through regression proof and local commit. Use for error reports and requested corrections.
+description: Fix a bug from root cause through a regression test that fails before the fix, the check of the other two operating systems, proportional gates and one local commit. Use for error reports, crash logs and requested corrections, or for "corrige ce bug", "ça ne marche plus", "fix this", "it crashes".
 ---
 
 # Shipping a fix

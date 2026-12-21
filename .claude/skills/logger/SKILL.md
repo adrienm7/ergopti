@@ -1,6 +1,6 @@
 ---
 name: logger
-description: Apply the shared logging contract and lifecycle pairing. Use when adding, changing, or reviewing log statements in any driver.
+description: Apply the shared logging contract (eight variants, start/success and trace/done pairing, evidence records, throttling, English text). Use when adding, changing or reviewing log statements in any driver, for a logger-pairing failure, or for "ajoute des logs", "le log ne dit rien", "add logging", "unpaired START".
 ---
 
 # Logging

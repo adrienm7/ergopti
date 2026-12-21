@@ -1,6 +1,6 @@
 ---
 name: linux-driver
-description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver and tap-hold engine invariants. Use when writing, editing, or reviewing Lua under apps/ergoptia/linux, or for "corrige le driver Linux", "bug Linux", "fix the Linux daemon".
+description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver and tap-hold engine invariants. Use when writing, editing, or reviewing Lua under apps/ergoptia/linux, or for "corrige le driver Linux", "bug Linux", "fix the Linux daemon", "tap-hold on Linux".
 ---
 
 # Linux driver foot-guns
