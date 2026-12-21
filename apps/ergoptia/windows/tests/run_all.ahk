@@ -403,6 +403,7 @@ InstallHotstringHooks()
 #Include ../core/events/timer_scheduler.ahk
 #Include ../core/fs/adapters/file_system.ahk
 #Include ../platform/focus/window_info.ahk
+#Include ../core/ui/engine/caret_geometry.ahk
 #Include ../core/process/adapters/uia_worker.ahk
 #Include ../tray/adapters/menu.ahk
 #Include ../platform/input/text_sender.ahk
@@ -1939,6 +1940,7 @@ _LogBootProgress("keystats modules + tests included")
 ; Tooltip layout corpus -- validates _TooltipClampToScreen against shared
 ; cross-driver vectors.
 #Include meta/corpus/test_corpus_tooltip_layout.ahk
+#Include meta/corpus/test_corpus_tooltip_caret.ahk
 ; TOML coercion corpus
 #Include meta/corpus/test_corpus_toml_batch_write.ahk
 #Include meta/corpus/test_corpus_updater_redirect.ahk
