@@ -974,6 +974,35 @@
 				"packages/features/tap-hold/tests/web/unit/engine.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/tap-hold"
+		},
+		{
+			"id": "keyboard-web-corpora",
+			"ordinal": 846,
+			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
+			"repro": "node tools/test/test-keyboard-web-corpora.cjs"
+		},
+		{
+			"id": "keyboard-web-generated",
+			"ordinal": 847,
+			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keyboard-web-generated.cjs"],
+			"repro": "node tools/test/test-keyboard-web-generated.cjs"
+		},
+		{
+			"id": "keyboard-web-unit",
+			"ordinal": 848,
+			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/features/keyboard-web/tests/web/unit/caps_word.test.js",
+				"packages/features/keyboard-web/tests/web/unit/nav_layer.test.js",
+				"packages/features/keyboard-web/tests/web/unit/repeat_key.test.js"
+			],
+			"repro": "npm test --workspace @ergopti/keyboard-web"
 		}
 	]
 }
