@@ -425,6 +425,7 @@ _MI_StageQuit() => 0
 ; The keyboard core runs in this child: its status row stages nothing.
 _MI_StageKeyboardCoreStatus() => 0
 _MI_StageErgoptiStudio() => 0
+_MI_StageTypingTrainer() => 0
 _MI_StageDebug() => 0
 _MI_StageMetrics() {
  global _LMPC_State
@@ -551,6 +552,16 @@ _LMPC_ReceiveRootComposition() {
 	try {
 		Script := Directory "\projection.ahk", Receipt := Directory "\results.tap"
 		Body := _LMPC_ProjectionScript(A_ScriptDir "\test_framework.ahk", Receipt)
+		; Every top-level builder the real root names needs its stub here: an
+		; unstubbed one leaves an unset name that stops the child before it reports.
+		Builders := _DriverFuncBody("_MI_TopLevelBuilders")
+		Position := 1, Stubs := 0
+		while RegExMatch(Builders, "_MI_Stage\w+", &Builder, Position) {
+			AssertTrue(RegExMatch(Body, "m)^\Q" . Builder[0] . "\E\(") > 0,
+				"the isolated child must stub the top-level builder " . Builder[0])
+			Position := Builder.Pos + Builder.Len, Stubs += 1
+		}
+		AssertTrue(Stubs > 0, "the real top-level builder table must name its stage builders")
 		AssertTrue(FSWriteCreateDurable(Script, Body))
 		Task := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut", Script], Completed, , , 65536)
 		Quiesced := false
