@@ -206,6 +206,8 @@ KL_Enc_IsEnabled() {
 ; Whether a usable key can be derived on this machine. The menu refuses to tick
 ; the box when this is false.
 KL_Enc_IsAvailable() {
+		if (KL_VAULT_State != "" && KL_VAULT_State != "absent")
+				return KL_VAULT_State == "unlocked"
 		return _KL_Enc_EnsureKey() != ""
 }
 
@@ -222,6 +224,10 @@ KL_Enc_Encrypt(deviceId, eventId, plaintext) {
 		if (Type(plaintext) != "String" || StrLen(plaintext) = 0)
 				return plaintext
 
+		; Once a metrics vault exists (vault.ahk), only version 2 is written; a
+		; vault locked on this device refuses rather than falling back to v1.
+		if (KL_VAULT_State != "" && KL_VAULT_State != "absent")
+				return _KL_Enc_EncryptV2(deviceId, eventId, plaintext)
 		key := _KL_Enc_EnsureKey()
 		if (key = "")
 				return ""   ; caller must drop the row, never store the plaintext
@@ -245,6 +251,8 @@ KL_Enc_Encrypt(deviceId, eventId, plaintext) {
 ; Decrypts one stored value. A value that is not an envelope is returned
 ; unchanged, so databases written before the feature still read.
 KL_Enc_Decrypt(value) {
+		if (KL_Vault_IsEnvelope(value))
+				return _KL_Enc_DecryptV2(value)
 		if (!KL_Enc_IsEncrypted(value))
 				return value
 
@@ -285,4 +293,44 @@ KL_Enc_SetMachineIdOverride(id) {
 		KL_ENC_MachineIdOverrideActive := true
 		KL_ENC_KeyBuffer := ""
 		KL_ENC_DerivationFailed := false
+}
+
+; Seals one value as a version 2 envelope under the vault's folder key.
+; @return {String} The envelope, or "" (the caller drops the row).
+_KL_Enc_EncryptV2(deviceId, eventId, plaintext) {
+		if (KL_VAULT_State != "unlocked") {
+				LoggerError("Keystats", "The metrics vault is locked on this device ({1}) - refusing to store typed text.",
+						KL_VAULT_LockedReason)
+				return ""
+		}
+		ivHex := _KL_Enc_IvHex(deviceId, eventId)
+		if (ivHex = "") {
+				LoggerError("Keystats", "At-rest encryption: cannot derive an IV - refusing to store plaintext.")
+				return ""
+		}
+		data := _KL_Enc_Utf8Buffer(plaintext)
+		cipher := CryptoAesCbc(KL_VAULT_FolderKey, _KL_Enc_HexToBuffer(ivHex), data.Ptr, data.UsedSize, true)
+		if (cipher = "")
+				return ""
+		cipher.Size := cipher.UsedSize
+		return KL_Vault_Wrap(KL_VAULT_FolderId, ivHex, CryptoBase64Encode(cipher), KL_VAULT_MacKeyBuf)
+}
+
+; Opens one version 2 envelope; "" when its MAC fails or its key is not here.
+_KL_Enc_DecryptV2(value) {
+		fields := KL_Vault_Unwrap(value, KL_Vault_MacKeyFor, &reason)
+		if !(fields is Map) {
+				if (reason == "mac-mismatch" || reason == "malformed")
+						LoggerError("Keystats", "A vault value failed its integrity check ({1}) - refused.", reason)
+				else
+						LoggerWarn("Keystats", "A vault value cannot be read here: its key is not unlocked on this device.")
+				return ""
+		}
+		cipher := CryptoBase64Decode(fields["ciphertext_b64"])
+		if (cipher.Size = 0)
+				return ""
+		plain := CryptoAesCbc(KL_VAULT_FolderKey, _KL_Enc_HexToBuffer(fields["iv_hex"]), cipher.Ptr, cipher.Size, false)
+		if (plain = "")
+				return ""
+		return StrGet(plain.Ptr, -plain.UsedSize, "UTF-8")
 }

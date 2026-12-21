@@ -1000,6 +1000,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 
 
+#Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
 #Include privacy/text_migration.ahk
 #Include journal/sql.ahk
@@ -1098,6 +1099,10 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
+    ; The metrics vault's file sits at the folder's root, shared by every
+    ; device that syncs it; this device's key stays in the local app folder.
+    KL_Vault_Init(metrics_dir, AppFoldersRoot() . KL_VAULT_DEVICE_FILE_NAME)
+    KL_Vault_Load()
     state_loaded := KL_LoadState()
 	; A prepared rotation must finish before an old offset is read against the
 	; deleted journal. Admission also keeps new producers behind this recovery.
