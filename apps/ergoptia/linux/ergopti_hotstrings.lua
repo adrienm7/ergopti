@@ -1487,6 +1487,8 @@ local function main()
 		-- The tray greys every feature row while paused and its title row
 		-- resumes; without a rebuild here the menu kept showing the old state.
 		on_pause_change = function(paused)
+			-- A pause or resume by hand ends a running timed pause's claim on it.
+			require("shortcuts.engine.timed_pause_owner").changed(paused == true)
 			if privacy_owners.end_wrap_selection then privacy_owners.end_wrap_selection() end
 			if paused then keystats.cancel_hold_intervals() end
 			keystats.discard_roi()
@@ -1526,6 +1528,8 @@ local function main()
 	})
 	-- Every Reload trigger restarts with this live pause (perform_reload).
 	privacy_owners.script_actions = script_actions
+	-- « pause 15 » in the palette and the tray's « Pause for » rows end this pause.
+	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
 	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
 	if not pause_restored then
