@@ -369,13 +369,13 @@ M.features = {
 		path = "hotstrings.english_magickey.abbreviations", id = "abbreviations", section = "hotstrings.english_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.english_magickey.abbreviations", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
-		path = "hotstrings.dynamic.date", id = "date", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false }, family = "feature",
+		path = "hotstrings.dynamic.date", id = "date", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",
 	},
 	{
-		path = "hotstrings.dynamic.date_fr", id = "date_fr", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date_fr", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false }, family = "feature",
+		path = "hotstrings.dynamic.date_fr", id = "date_fr", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date_fr", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",
 	},
 	{
-		path = "hotstrings.dynamic.date_long_fr", id = "date_long_fr", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date_long_fr", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false }, family = "feature",
+		path = "hotstrings.dynamic.date_long_fr", id = "date_long_fr", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date_long_fr", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",
 	},
 	{
 		path = "hotstrings.dynamic.iban_prefixes", id = "iban_prefixes", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.iban_prefixes", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false }, family = "feature",
