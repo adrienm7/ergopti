@@ -911,8 +911,24 @@
 			"repro": "npm run test:ergotype"
 		},
 		{
+			"id": "js-i18n-missing",
+			"ordinal": 845,
+			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-missing.cjs"],
+			"repro": "npm run test:i18n-missing"
+		},
+		{
+			"id": "site-learn-content",
+			"ordinal": 846,
+			"name": "every Learn article, glossary term and post has a parsed front-matter with its slug, a plain summary, an https source with an access date and a review date, its links, demo hooks and data keys resolve, its article headings are questions, and the checker refuses each broken fixture",
+			"cmd": "node",
+			"args": ["tools/test/test-site-learn-content.cjs"],
+			"repro": "npm run test:site-learn-content"
+		},
+		{
 			"id": "hotstring-trigger-conflicts",
-			"ordinal": 842,
+			"ordinal": 852,
 			"name": "the personal hotstring editor says whether a trigger is free, taken or shadowed by an entry that fires first (\",d\" at once hides \",date\"), lists the entries that can never fire and proposes short free triggers",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
@@ -920,7 +936,7 @@
 		},
 		{
 			"id": "hotstring-import",
-			"ordinal": 843,
+			"ordinal": 853,
 			"name": "the personal hotstring editor reads Espanso, TextExpander, Alfred, Raycast, Text Blaze, macOS, AutoHotkey and CSV libraries: folders become sections, variables are translated only to an exact equivalent the template validator accepts, scripts are skipped, unreadable lines are warnings",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import.cjs"],

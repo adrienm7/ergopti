@@ -1,0 +1,7 @@
+# .github/CODEOWNERS
+#
+# One maintainer reviews every path. GitHub reads the last matching rule, so
+# the catch-all comes first and a narrower rule may follow it once a second
+# reviewer joins. Checked by tools/test/test-contributor-templates.cjs.
+
+* @adrienm7
