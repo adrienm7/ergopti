@@ -224,7 +224,8 @@ const GENERATORS = [
 		script: 'codegen/codegen-hotstring-import-sources.cjs',
 		outputs: [
 			'{ergoptia}/_shared/ui/_generated/hotstring_import_sources.js',
-			'{ergoptia}/_shared/ui/_generated/remap_import_catalog.js'
+			'{ergoptia}/_shared/ui/_generated/remap_import_catalog.js',
+			'{ergoptia}/_shared/ui/_generated/hotstring_import_words.js'
 		]
 	},
 	{

@@ -2,6 +2,13 @@
 	"description": "The text expanders and remappers Ergoptia imports from: the one list the import wizard, the npm run migrate command line and the how-to pages read. Each row names its reader (_shared/ui/hotstring_import/adapters/<id>.js, or the remap readers for kind shortcuts), the file extensions it recognizes, the folders the tool keeps its data in on each OS (searched by auto-detection; empty when the tool only exports on demand) and its how-to page (docs/guides/import/<id>.md). A location is a base (an environment variable, HOME for the home folder), the fallback below HOME when that variable is unset (XDG), and path segments; a segment ending in * matches any name.",
 	"version": 1,
 	"default_category_key": "import.default_category",
+	"advice": {
+		"description": "The thresholds of the import advice (_shared/ui/hotstring_import/advice.js): a trigger is a common word when the shipped dictionaries of these languages rate it at least common_word_min_zipf10 (zipf10, see _shared/dictionary/data/constants.toml); an instant trigger is flagged when it starts such a word from prefix_min_letters letters on, or when it is shorter than short_instant_trigger_letters.",
+		"languages": ["fr", "en"],
+		"common_word_min_zipf10": 40,
+		"prefix_min_letters": 2,
+		"short_instant_trigger_letters": 3
+	},
 	"sources": [
 		{
 			"id": "alfred",
