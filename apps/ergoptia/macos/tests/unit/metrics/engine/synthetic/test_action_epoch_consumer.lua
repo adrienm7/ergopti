@@ -262,7 +262,6 @@ package.loaded["core.fs.adapters.file_system"] = {
 				wpm_min_duration_ms = 2000,
 				idle_check_interval_ms = 1000,
 				maintenance_interval_ms = 1000,
-				auto_flush_idle_ms = 120000,
 			}
 			return values[key] or 1000
 		end,
@@ -435,7 +434,6 @@ local function load_fixture()
 				wpm_min_duration_ms = 2000,
 				idle_check_interval_ms = 1000,
 				maintenance_interval_ms = 1000,
-				auto_flush_idle_ms = 120000,
 			}
 			return values[key] or 1000
 		end,
