@@ -667,6 +667,8 @@ const GENERATORS = [
 			'{site}/content/data/',
 			'{analyzer}/_generated/',
 			'{analyzer}/src/common/analysis_engine.js',
+			'{layouts.registry}/index.json',
+			'{ergoptia.shared}/core/timing/data/constants.toml',
 			'{tools}/codegen/codegen-site-data-keys.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']

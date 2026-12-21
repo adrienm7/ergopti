@@ -17,7 +17,10 @@
  *    weights and character counts from the analyzer and its corpus tables,
  *    so no value is computed twice in two ways.
  * 2. Stable names: analysis.<layout>.<metric>.<corpus>,
- *    corpus.<corpus>.char_share.<char>, analysis.weights.<metric>,
+ *    corpus.<corpus>.char_share.<char> and .bigram_share_with.<letter>,
+ *    examples.top_letters.<corpus>, analysis.weights.<metric>,
+ *    analysis.grades.<metric>.<grade>, analysis.model.<parameter>,
+ *    layout.<id>.version, tap_hold.<app slug>.default_delay_ms,
  *    hotstrings.<app slug>.count and counts.<path>, agreed with the Learn
  *    content.
  * 3. Fail fast: a key produced twice or a value that is not a finite number
@@ -35,6 +38,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
+const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -45,8 +49,14 @@ const GENERATED = 'content/data/_generated';
 /** The table this generator writes. */
 const OUTPUT = repoPaths.rel('site', `${GENERATED}/data_keys.json`);
 
-/** The digits of a character share, in percent. */
+/** The digits of a character or bigram share, in percent. */
 const SHARE_DIGITS = 3;
+
+/** How many letters examples.top_letters lists, most frequent first. */
+const TOP_LETTERS = 10;
+
+/** The finger names of the analyzer's finger ids, both hands sharing one. */
+const FINGER_NAMES = Object.freeze({ p: 'pinky', r: 'ring', m: 'middle', i: 'index', t: 'thumb' });
 
 /**
  * Reads a generated site file.
@@ -63,7 +73,8 @@ function readGenerated(name) {
 /**
  * Loads the analyzer with the n-gram tables of some corpora.
  * @param {string[]} corpusIds The corpora.
- * @returns {{engine: object, tables: Record<string, object>}} The engine and the tables.
+ * @returns {{engine: object, data: object, tables: Record<string, object>}} The engine, its
+ *   data and the tables.
  */
 function loadAnalyzer(corpusIds) {
 	const sandbox = {};
@@ -77,6 +88,7 @@ function loadAnalyzer(corpusIds) {
 		vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), sandbox, { filename: rel });
 	return {
 		engine: vm.runInContext('LAYOUT_ANALYSIS', sandbox),
+		data: vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox),
 		tables: vm.runInContext('LAYOUT_ANALYSIS_CORPORA', sandbox)
 	};
 }
@@ -114,6 +126,14 @@ function buildKeys() {
 				'analysis.<layout>.<metric>.<corpus>'
 			);
 			// A metric the layout cannot measure (an empty share) has no figure to quote.
+			for (const [finger, share] of Object.entries(result.finger_shares))
+				put(
+					`analysis.${result.layout}.finger_load_${finger}.${corpus.id}`,
+					share,
+					'%',
+					metricsSource,
+					'analysis.<layout>.<metric>.<corpus>'
+				);
 			for (const [metric, value] of Object.entries(result.metrics))
 				if (typeof value === 'number' && Number.isFinite(value))
 					put(
@@ -125,19 +145,53 @@ function buildKeys() {
 					);
 		}
 	const corpusIds = metrics.corpora.map((corpus) => corpus.id);
-	const { engine, tables } = loadAnalyzer(corpusIds);
+	const { engine, data, tables } = loadAnalyzer(corpusIds);
+	const share = (count, total) =>
+		Math.round((count / total) * 100 * 10 ** SHARE_DIGITS) / 10 ** SHARE_DIGITS;
 	const analyzerSource = repoPaths.rel('analyzer', '_generated');
 	for (const id of corpusIds) {
-		const chars = tables[id].chars;
+		const source = `${analyzerSource}/corpus_${id}.js`;
+		const { chars, bigrams } = tables[id];
 		const total = Object.values(chars).reduce((sum, count) => sum + count, 0);
 		for (const char of Object.keys(chars).sort())
 			put(
 				`corpus.${id}.char_share.${char}`,
-				Math.round((chars[char] / total) * 100 * 10 ** SHARE_DIGITS) / 10 ** SHARE_DIGITS,
+				share(chars[char], total),
 				'%',
-				`${analyzerSource}/corpus_${id}.js`,
+				source,
 				`corpus.${id}`
 			);
+		// Letters folded to lower case, ranked by occurrences (ties by code point).
+		const letters = new Map();
+		for (const [char, count] of Object.entries(chars)) {
+			const lower = char.toLowerCase();
+			if (/^\p{Ll}$/u.test(lower)) letters.set(lower, (letters.get(lower) || 0) + count);
+		}
+		const ranked = [...letters].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+		put(
+			`examples.top_letters.${id}`,
+			ranked
+				.slice(0, TOP_LETTERS)
+				.map(([letter]) => letter)
+				.join(','),
+			null,
+			source,
+			`examples.top_letters.${id}`
+		);
+		// The share of bigram occurrences holding a lower-case letter, either case typed.
+		const bigramTotal = Object.values(bigrams).reduce((sum, count) => sum + count, 0);
+		for (const [letter] of ranked) {
+			let holding = 0;
+			for (const [bigram, count] of Object.entries(bigrams))
+				if ([...bigram].some((char) => char.toLowerCase() === letter)) holding += count;
+			put(
+				`corpus.${id}.bigram_share_with.${letter}`,
+				share(holding, bigramTotal),
+				'%',
+				source,
+				`corpus.${id}`
+			);
+		}
 	}
 	for (const [metric, weight] of Object.entries(engine.defaultWeights()))
 		put(
@@ -147,6 +201,43 @@ function buildKeys() {
 			`${analyzerSource}/analysis_data.js`,
 			'analysis.weights'
 		);
+	const dataSource = `${analyzerSource}/analysis_data.js`;
+	for (const [metric, grades] of Object.entries(engine.defaultGrades()))
+		if (grades && typeof grades === 'object')
+			for (const [grade, factor] of Object.entries(grades))
+				if (typeof factor === 'number')
+					put(`analysis.grades.${metric}.${grade}`, factor, null, dataSource, 'analysis.grades');
+	const factors = data.model.same_finger_factor;
+	for (const [finger, factor] of Object.entries(factors))
+		put(`analysis.model.same_finger_factor.${finger}`, factor, null, dataSource, 'analysis.model');
+	for (const [letter, name] of Object.entries(FINGER_NAMES)) {
+		const [left, right] = [factors[`l${letter}`], factors[`r${letter}`]];
+		if (left !== right)
+			throw new Error(
+				`same_finger_factor of the ${name}s differs between hands: ${left}, ${right}`
+			);
+		put(`analysis.model.same_finger_factor.${name}`, left, null, dataSource, 'analysis.model');
+	}
+	put(
+		'analysis.model.sfs_distance_share',
+		engine.SFS_DISTANCE_SHARE,
+		null,
+		repoPaths.rel('analyzer', 'src/common/analysis_engine.js'),
+		'analysis.model.sfs_distance_share'
+	);
+	put('analysis.model.coverage_cap', data.model.coverage_cap, null, dataSource, 'analysis.model');
+	const registryRel = repoPaths.rel('layouts.registry', 'index.json');
+	for (const layout of JSON.parse(fs.readFileSync(path.join(ROOT, registryRel), 'utf8')).layouts)
+		put(`layout.${layout.id}.version`, layout.version, null, registryRel, 'layout');
+	const timingRel = repoPaths.rel('ergoptia.shared', 'core/timing/data/constants.toml');
+	const timing = toml.parse(fs.readFileSync(path.join(ROOT, timingRel), 'utf8'));
+	put(
+		`tap_hold.${products.name('app', 'slug')}.default_delay_ms`,
+		timing.tap_hold.default_activation_ms,
+		'ms',
+		timingRel,
+		'tap_hold'
+	);
 	const contentSource = repoPaths.rel('site', `${GENERATED}/site_content.json`);
 	put(
 		`hotstrings.${products.name('app', 'slug')}.count`,
