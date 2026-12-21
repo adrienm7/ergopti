@@ -1,0 +1,423 @@
+{
+	"description": "Cross-driver corpus of the tap-dance decision machine (_shared/tap_hold/engine/tap_dance.lua, its AutoHotkey port windows/tap_hold/engine/tap_dance.ahk). A dance lists the counts past the single tap that have a tap (`taps`) and the counts that have a hold (`holds`, 1 being the key's ordinary hold), its term in ms and its interrupt policy (`hold` or `tap`: what another key struck while the dance key is down on a count with a hold does). Each step is [op, at_ms, out, options]: op is down, up, other_down, tick or cancel; out is the decisions the step returns, space-separated, each kind:count (tap, hold, release); options may give `deadline`, the machine's deadline after the step (\"none\" for none). `is_dance` is whether the shape deserves a machine at all.",
+	"version": "1.0.0",
+	"cases": [
+		{
+			"id": "single_tap_and_hold_is_no_dance",
+			"dance": {
+				"taps": [],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": false,
+			"steps": []
+		},
+		{
+			"id": "double_tap_slot_single_tap_fires_after_the_gap",
+			"dance": {
+				"taps": [2],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, "", { "deadline": "none" }],
+				["up", 50, "", { "deadline": 251 }],
+				["tick", 250, ""],
+				["tick", 251, "tap:1", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "double_tap_is_the_last_count_and_fires_at_its_key_down",
+			"dance": {
+				"taps": [2],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, ""],
+				["down", 100, "tap:2", { "deadline": "none" }],
+				["up", 150, ""],
+				["down", 300, "", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "double_tap_waits_while_a_triple_tap_exists",
+			"dance": {
+				"taps": [2, 3],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, "", { "deadline": 321 }],
+				["tick", 321, "tap:2"]
+			]
+		},
+		{
+			"id": "triple_tap_fires_after_the_gap_when_a_quadruple_exists",
+			"dance": {
+				"taps": [2, 3, 4],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, ""],
+				["down", 160, ""],
+				["up", 200, "", { "deadline": 401 }],
+				["tick", 401, "tap:3"]
+			]
+		},
+		{
+			"id": "quadruple_tap_fires_at_its_key_down",
+			"dance": {
+				"taps": [2, 3, 4],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, ""],
+				["down", 160, ""],
+				["up", 200, ""],
+				["down", 240, "tap:4"],
+				["up", 280, "", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "triple_slot_counts_an_undefined_double_tap",
+			"dance": {
+				"taps": [3],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, "", { "deadline": 321 }],
+				["tick", 321, "tap:2"]
+			]
+		},
+		{
+			"id": "hold_past_the_term_is_the_hold",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, "", { "deadline": 201 }],
+				["tick", 200, ""],
+				["tick", 201, "hold:1", { "deadline": "none" }],
+				["up", 500, "release:1"]
+			]
+		},
+		{
+			"id": "a_press_of_exactly_the_term_is_still_a_tap",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["tick", 200, ""],
+				["up", 200, "", { "deadline": 401 }],
+				["tick", 400, ""],
+				["tick", 401, "tap:1"]
+			]
+		},
+		{
+			"id": "tap_then_hold",
+			"dance": {
+				"taps": [2],
+				"holds": [2],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, ""],
+				["down", 100, "", { "deadline": 301 }],
+				["tick", 301, "hold:2"],
+				["up", 400, "release:2"]
+			]
+		},
+		{
+			"id": "tap_then_hold_key_tapped_twice_is_the_double_tap",
+			"dance": {
+				"taps": [2],
+				"holds": [2],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, ""],
+				["down", 100, ""],
+				["up", 150, "tap:2", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "two_taps_then_hold",
+			"dance": {
+				"taps": [],
+				"holds": [1, 3],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, ""],
+				["down", 160, "", { "deadline": 361 }],
+				["tick", 361, "hold:3"],
+				["up", 600, "release:3"]
+			]
+		},
+		{
+			"id": "three_taps_then_hold",
+			"dance": {
+				"taps": [2],
+				"holds": [4],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, ""],
+				["down", 160, ""],
+				["up", 200, ""],
+				["down", 240, ""],
+				["tick", 441, "hold:4"],
+				["up", 500, "release:4"]
+			]
+		},
+		{
+			"id": "a_key_struck_in_the_gap_fires_the_taps_before_it",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, ""],
+				["other_down", 80, "tap:1", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "two_taps_then_a_key_fires_the_double_tap_before_it",
+			"dance": {
+				"taps": [2, 3],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "tap"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["up", 120, ""],
+				["other_down", 150, "tap:2"]
+			]
+		},
+		{
+			"id": "a_key_struck_under_a_count_without_hold_fires_its_tap",
+			"dance": {
+				"taps": [2],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["other_down", 30, "tap:1"],
+				["up", 60, "", { "deadline": "none" }],
+				["down", 100, ""]
+			]
+		},
+		{
+			"id": "hold_policy_takes_the_hold_before_the_key_struck_under_it",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["other_down", 30, "hold:1"],
+				["up", 100, "release:1"]
+			]
+		},
+		{
+			"id": "a_long_press_without_hold_still_counts_a_tap",
+			"dance": {
+				"taps": [2],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, "", { "deadline": "none" }],
+				["tick", 900, ""],
+				["up", 900, ""],
+				["down", 1000, "tap:2"]
+			]
+		},
+		{
+			"id": "tap_policy_key_struck_under_it_types_the_tap_first",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "tap"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["other_down", 30, "tap:1", { "deadline": "none" }],
+				["up", 60, ""],
+				["down", 100, ""]
+			]
+		},
+		{
+			"id": "tap_policy_hold_comes_from_the_term",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "tap"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, "", { "deadline": 201 }],
+				["tick", 201, "hold:1"],
+				["other_down", 250, ""],
+				["up", 300, "release:1"]
+			]
+		},
+		{
+			"id": "tap_policy_tap_then_hold_rolled_into_a_letter",
+			"dance": {
+				"taps": [2],
+				"holds": [1, 2],
+				"term_ms": 200,
+				"interrupt": "tap"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, ""],
+				["down", 80, ""],
+				["other_down", 100, "tap:2"],
+				["up", 120, ""]
+			]
+		},
+		{
+			"id": "autorepeat_of_the_key_is_ignored",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["down", 30, ""],
+				["up", 50, "", { "deadline": 251 }],
+				["tick", 251, "tap:1"]
+			]
+		},
+		{
+			"id": "the_gap_ends_and_the_next_press_starts_a_new_dance",
+			"dance": {
+				"taps": [2],
+				"holds": [],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, ""],
+				["tick", 251, "tap:1"],
+				["down", 300, ""],
+				["up", 340, ""],
+				["down", 380, "tap:2"]
+			]
+		},
+		{
+			"id": "cancel_releases_a_hold",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["tick", 201, "hold:1"],
+				["cancel", 250, "release:1", { "deadline": "none" }],
+				["up", 300, ""]
+			]
+		},
+		{
+			"id": "cancel_in_the_gap_drops_the_pending_tap",
+			"dance": {
+				"taps": [2],
+				"holds": [1],
+				"term_ms": 200,
+				"interrupt": "hold"
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 50, "", { "deadline": 251 }],
+				["cancel", 60, "", { "deadline": "none" }],
+				["tick", 300, ""]
+			]
+		}
+	]
+}
