@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings sin comprobación de campos de contraseña: la accesibilidad de macOS no indica qué campo de esta aplicación tiene el foco; los hotstrings se siguen expandiendo, salvo en gestores de contraseñas y ventanas privadas, y las estadísticas y la IA siguen desactivadas aquí",
 	"menu.llm.unavailable": "IA no disponible",
 	"menu.category_off_reason": "Categoría desactivada: marca la primera fila de este menú para usarlo",
+	"menu.capability.remap_runtime_unavailable": "No disponible: el motor de reasignación de {@app} no funciona en este ordenador",
 	"menu.shortcuts.unavailable": "(atajos no disponibles)",
 	"menu.gestures.unavailable": "(gestos no disponibles)",
 	"menu.metrics.session_stats": "Estadísticas de la sesión",

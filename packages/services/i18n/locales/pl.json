@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstringi bez sprawdzania pól haseł: dostępność macOS nie podaje, które pole tej aplikacji ma fokus; hotstringi nadal się rozwijają, z wyjątkiem menedżerów haseł i okien prywatnych, a statystyki i AI pozostają tu wyłączone",
 	"menu.llm.unavailable": "SI niedostępna",
 	"menu.category_off_reason": "Kategoria wyłączona: zaznacz pierwszy wiersz tego menu, aby z niego korzystać",
+	"menu.capability.remap_runtime_unavailable": "Niedostępne: silnik przemapowania {@app} nie działa na tym komputerze",
 	"menu.shortcuts.unavailable": "(skróty niedostępne)",
 	"menu.gestures.unavailable": "(gesty niedostępne)",
 	"menu.metrics.session_stats": "Statystyki sesji",

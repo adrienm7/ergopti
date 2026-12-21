@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings uden kontrol af adgangskodefelter: macOS’ tilgængelighed oplyser ikke, hvilket felt i denne app der har fokus; hotstrings udvides stadig, undtagen i adgangskodeadministratorer og private vinduer, mens statistik og AI forbliver slået fra her",
 	"menu.llm.unavailable": "AI utilgængelig",
 	"menu.category_off_reason": "Kategori slået fra: markér den første række i denne menu for at bruge den",
+	"menu.capability.remap_runtime_unavailable": "Utilgængelig: {@app}s tastaturomlægningsmotor kører ikke på denne computer",
 	"menu.shortcuts.unavailable": "(genveje utilgængelige)",
 	"menu.gestures.unavailable": "(bevægelser utilgængelige)",
 	"menu.metrics.session_stats": "Sessionsstatistik",

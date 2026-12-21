@@ -222,6 +222,11 @@ function M.run(options)
 			return { probe = function() return nil, "controlled session" end }
 		elseif name == "core.timing.engine.timings" or name == "platform.input.hook_supervisor" then
 			return require(name)
+		elseif name == "tap_hold.ui.remap_capability" then
+			-- The idle loop's greying follow-up: nothing registers it in this
+			-- sequence, so its poll answers no change (its own cases:
+			-- tests/unit/keyboard/tap_hold/test_capability.lua).
+			return require(name)
 		elseif name == "core.lifecycle.engine.driver_control" then
 			-- The local reload control starts once the daemon is ready.
 			return { start = function(control_options)

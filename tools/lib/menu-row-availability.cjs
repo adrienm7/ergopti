@@ -245,11 +245,101 @@ function validateCategoryOffRule(menu) {
 	}
 }
 
+/** The drivers a capability or a row can name. */
+const CAPABILITY_PLATFORMS = ['ahk', 'hs', 'linux'];
+
+/**
+ * Validates one list of capability names a row declares.
+ * @param {*} names The declared value.
+ * @param {object} capabilities The declared capabilities by name.
+ * @param {string} where Error prefix.
+ * @param {string} field The field name.
+ * @returns {string[]} The names.
+ */
+function capabilityNames(names, capabilities, where, field) {
+	if (!Array.isArray(names) || names.length === 0)
+		throw new Error(`${where}: ${field} is a nonempty list of capability names`);
+	if (new Set(names).size !== names.length)
+		throw new Error(`${where}: ${field} names a capability twice`);
+	for (const name of names) {
+		if (typeof name !== 'string' || !Object.hasOwn(capabilities, name))
+			throw new Error(
+				`${where}: ${field} names "${name}", which [menu.capabilities] does not declare`
+			);
+	}
+	return names;
+}
+
+/**
+ * Refuses a capability declaration the renderers cannot honour. A capability
+ * names its reason and the drivers that probe it; a feature requires it on its
+ * enable row (one `toggle` per menu), and only a command row restricted to the
+ * capability's drivers can declare that it fixes it.
+ * @param {object} menu The parsed [menu] tables.
+ */
+function validateCapabilityRule(menu) {
+	const capabilities = menu.capabilities ?? {};
+	if (typeof capabilities !== 'object' || Array.isArray(capabilities))
+		throw new Error('menu.capabilities is a table of capabilities by name');
+	for (const [name, declaration] of Object.entries(capabilities)) {
+		const where = `menu.capabilities.${name}`;
+		if (!/^[a-z][a-z0-9_]*$/.test(name))
+			throw new Error(`${where}: a capability name is snake_case`);
+		const fields = Object.keys(declaration ?? {})
+			.sort()
+			.join(',');
+		if (fields !== 'platforms,reason_key')
+			throw new Error(`${where}: a capability declares exactly reason_key and platforms`);
+		if (typeof declaration.reason_key !== 'string' || declaration.reason_key === '')
+			throw new Error(`${where}: reason_key must name a locale key`);
+		const platforms = declaration.platforms;
+		if (
+			!Array.isArray(platforms) ||
+			platforms.length === 0 ||
+			new Set(platforms).size !== platforms.length ||
+			platforms.some((platform) => !CAPABILITY_PLATFORMS.includes(platform))
+		)
+			throw new Error(
+				`${where}: platforms is a nonempty list of ${CAPABILITY_PLATFORMS.join(', ')}`
+			);
+	}
+	const required = new Set();
+	for (const [key, rows] of Object.entries(menu)) {
+		if (!Array.isArray(rows)) continue;
+		let gates = 0;
+		for (const row of rows) {
+			if (!row || typeof row !== 'object') continue;
+			const where = `menu.${key} row "${row.id || row.path || row.i18n || row.type}"`;
+			if (row.requires !== undefined) {
+				if (row.type !== 'toggle')
+					throw new Error(`${where}: requires is declared on a menu's toggle row`);
+				for (const name of capabilityNames(row.requires, capabilities, where, 'requires'))
+					required.add(name);
+				gates++;
+			}
+			if (row.fixes !== undefined) {
+				if (row.type !== 'command')
+					throw new Error(`${where}: only a command row fixes a capability`);
+				for (const name of capabilityNames(row.fixes, capabilities, where, 'fixes')) {
+					const own = row.platforms ?? CAPABILITY_PLATFORMS;
+					if (own.some((platform) => !capabilities[name].platforms.includes(platform)))
+						throw new Error(`${where}: a row fixing "${name}" is drawn only where it is probed`);
+				}
+			}
+		}
+		if (gates > 1) throw new Error(`menu.${key}: a menu declares its requirements once`);
+	}
+	for (const name of Object.keys(capabilities)) {
+		if (!required.has(name)) throw new Error(`menu.capabilities.${name}: no feature requires it`);
+	}
+}
+
 /** Validates actual canonical menu tables without projecting or writing them. */
 function validateMenuAvailability(menu) {
 	// Before any other check: a retired row type names itself, not a symptom.
 	validateNoRetiredRows(menu);
 	validateCategoryOffRule(menu);
+	validateCapabilityRule(menu);
 	for (const [key, rows] of Object.entries(menu)) {
 		if (!Array.isArray(rows)) continue;
 		for (const row of rows) {

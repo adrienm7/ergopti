@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstringy bez kontroly polí hesel: zpřístupnění macOS neuvádí, které pole této aplikace má fokus; hotstringy se dál rozvíjejí, kromě správců hesel a anonymních oken, a statistiky a AI tu zůstávají vypnuté",
 	"menu.llm.unavailable": "AI není dostupná",
 	"menu.category_off_reason": "Kategorie vypnuta: pro použití zaškrtněte první řádek této nabídky",
+	"menu.capability.remap_runtime_unavailable": "Nedostupné: přemapovací jádro {@app} na tomto počítači neběží",
 	"menu.shortcuts.unavailable": "(zkratky nejsou dostupné)",
 	"menu.gestures.unavailable": "(gesta nejsou dostupná)",
 	"menu.metrics.session_stats": "Statistiky relace",

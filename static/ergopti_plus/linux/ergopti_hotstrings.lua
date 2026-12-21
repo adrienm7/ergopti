@@ -1334,6 +1334,9 @@ local function main()
 	require("tap_hold.engine.writer").migrate_file(
 		require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME))
 	local TapHold = require("tap_hold.engine.manager")
+	-- Every feature the menu marks `requires = ["remap_runtime"]` greys while the
+	-- capture cannot remap (tap_hold/ui/remap_capability.lua).
+	require("tap_hold.ui.remap_capability").register(keyboard_hook)
 	-- When the buffer forgets the current word: after a pause and on a click.
 	-- Required here for the same upvalue budget as TapHold.
 	local WordReset = require("hotstrings.engine.word_reset")
@@ -4305,6 +4308,8 @@ local function main()
 					return
 				end
 			end
+			-- A capture that stops or comes back greys or restores the remap features.
+			require("tap_hold.ui.remap_capability").poll(rebuild_tray_menu)
 			-- The tray keeps running while a restart waits, so Quit still answers.
 			if tray_menu then
 				local owner = tray_menu
