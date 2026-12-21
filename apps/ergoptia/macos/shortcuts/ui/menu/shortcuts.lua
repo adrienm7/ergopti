@@ -1052,6 +1052,15 @@ function M.build(ctx)
 		end
 		return count
 	end
+	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
+	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
+	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and Linux.
+	sc_ctx.state_getters["keep_awake_total"] = function()
+		return #require("shortcuts.engine.actions.auto_click").preset_rows()
+	end
+	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
+		return require("keyboard.ui.menu_caps_word").enabled_count()
+	end
 
 	-- Each stage is a named phase, as the keyboard layout row's are: one rebuild
 	-- after a layout switch spent 341.9 ms here against 30 to 47 ms in every

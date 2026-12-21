@@ -49,6 +49,31 @@ local function submenu_titled(items, title)
 	return nil
 end
 
+--- Splits a counted title « caption (n) » (caption_count_policy).
+--- @param title string
+--- @return string|nil caption
+--- @return number|nil count
+local function split_count(title)
+	local caption, count = tostring(title):match("^(.-) %(([%d ]+)%)$")
+	return caption, count and tonumber((count:gsub(" ", ""))) or nil
+end
+
+--- What « Caps Word » ticks: the delimiters and pointer kinds that end it.
+--- @return number
+local function caps_word_ticked()
+	local AutoOff = require("shortcuts.engine.caps_word_auto_off")
+	local Policy = require("keyboard.engine.caps_word_auto_off")
+	local settings, on, count = AutoOff.settings(), {}, 0
+	for _, key in ipairs(settings.terminators) do on[key] = true end
+	for _, row in ipairs(Policy.terminator_rows()) do
+		if not row.separator and on[row.key] then count = count + 1 end
+	end
+	for _, entry in ipairs(AutoOff.pointer_kind_rows()) do
+		if entry.available and settings.pointer[entry.kind] == true then count = count + 1 end
+	end
+	return count
+end
+
 helpers.describe("Shortcuts: the actions section (menu-actions-section)", function()
 	helpers.it("opens the menu after its first group, with the workflows and Anti-veille", function()
 		local i18n = require("core.i18n.engine.i18n")
@@ -60,6 +85,22 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			local row = rows[index]
 			drawn[index] = is_separator(row) and "-" or tostring(row and row.title)
 		end
+		-- « Anti-veille » counts its presets and « Caps Word » the rows its
+		-- submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
+		local keep_awake_caption, presets = split_count(drawn[7])
+		local caps_word_caption, ticked = split_count(drawn[8])
+		helpers.assert_eq(presets, #require("shortcuts.engine.actions.auto_click").preset_rows(),
+			"« Anti-veille » counts its presets: " .. drawn[7])
+		helpers.assert_eq(ticked, caps_word_ticked(), "« Caps Word » counts its ticked rows: " .. drawn[8])
+		helpers.assert_true(ticked > 0, "the default delimiters end CapsWord")
+		helpers.assert_eq(#rows[8].menu > 0 and (function()
+			local checked = 0
+			for _, row in ipairs(rows[8].menu) do
+				if row.checked == true and type(row.menu) ~= "table" then checked = checked + 1 end
+			end
+			return checked
+		end)(), ticked, "the count is what the submenu ticks")
+		drawn[7], drawn[8] = keep_awake_caption, caps_word_caption
 		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
 			i18n.get("menu.shortcuts.enable"),
 			i18n.get("common.restore_recommended"),
@@ -88,7 +129,8 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 		local items = helpers.load_module("menu.ui.builder.builder").build(shortcuts_on(false))
 		local rows = submenu_titled(items, i18n.get("menu.shortcuts.title"))
 		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
-		helpers.assert_eq(rows[7].title, i18n.get("menu.keep_awake.title"), "« Anti-veille » keeps its plain title")
+		helpers.assert_eq(split_count(rows[7].title), i18n.get("menu.keep_awake.title"),
+			"« Anti-veille » keeps its plain counted title")
 		helpers.assert_true(rows[7].disabled ~= true, "« Anti-veille » is not greyed")
 		helpers.assert_true(type(rows[7].menu) == "table" and #rows[7].menu > 0, "« Anti-veille » still opens")
 		helpers.assert_true(rows[6].disabled == true, "the workflows row follows the Shortcuts switch")

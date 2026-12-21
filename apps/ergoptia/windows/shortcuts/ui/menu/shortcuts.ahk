@@ -83,8 +83,9 @@ _SC_PersonalShortcutsSubmenu() {
 }
 
 ; The state getters of the Shortcuts submenu: its switch, the ticks of the
-; key-combinations and script-control group titles, and the counts the three
-; submenus of that group show in parentheses (caption_count_policy).
+; key-combinations and script-control group titles, and the counts its
+; submenus show in parentheses (caption_count_policy): the three of that group,
+; « Anti-veille » (its presets) and « CapsWord » (its ticked rows).
 _SC_Getters() {
 	return Map(
 		"shortcuts_enabled", () => IsCategoryGated("Shortcuts"),
@@ -93,6 +94,8 @@ _SC_Getters() {
 		"key_combinations_total", () => KeyCombinationAssignedCount(),
 		"script_control_total", () => ScriptShortcutAssignedCount(),
 		"personal_shortcuts_total", () => PersonalShortcutEnabledCount(),
+		"keep_awake_total", () => AutoClickPresetRows().Length,
+		"caps_word_auto_off_total", () => _SC_CapsWordAutoOffCount(),
 		"shortcut_count_present", () => true)
 }
 
@@ -135,6 +138,20 @@ _SC_CapsWordAutoOffSubmenu() {
 		"caps_word_terminators", () => _SC_CapsWordTerminatorRows(),
 		"caps_word_pointer_kinds", () => _SC_CapsWordPointerRows())
 	return MenuRenderer_Build("caps_word_auto_off_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
+}
+
+; How many rows of « CapsWord : désactivation automatique » are ticked: the
+; delimiters and pointer kinds that end CapsWord now, counted in its title. It
+; reads the submenu's own rows, so the count and the ticks cannot disagree.
+_SC_CapsWordAutoOffCount() {
+	Count := 0
+	for Rows in [_SC_CapsWordTerminatorRows(), _SC_CapsWordPointerRows()] {
+		for Row in Rows {
+			if (Row is Map) && Row.Get("checked", false)
+				Count += 1
+		}
+	}
+	return Count
 }
 
 ; One checkbox per pointer kind the manifest declares for Windows, in its
