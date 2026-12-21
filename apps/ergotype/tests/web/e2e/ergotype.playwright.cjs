@@ -7,7 +7,8 @@
  * Drives the typing trainer ({lab.ui}/ergotype, maintainer 2026-12-20) in
  * Chromium from a loopback server:
  * 1. It renders ready in French, Ergopti selected by default, a text to type
- *    and the keyboard drawn by keyviz with the next key marked.
+ *    and the keyboard drawn by keyviz in the site's classic look (keyviz's
+ *    contrast look under high contrast) with the next key marked.
  * 2. Pressing the physical keys of the expected characters (emulation: the
  *    keys' codes through Ergopti, Shift and AltGr held as needed) advances
  *    the text; a wrong key does not, flashes and counts one error.
@@ -159,6 +160,22 @@ async function ergopti(browser, origin) {
 	// The board's marks are redrawn after the text paints: wait for them.
 	await page.locator('#tr-board .tr-next-key').waitFor();
 	assert.equal(await page.locator('#tr-board .tr-next-key').count(), 1, 'the next key is marked');
+	// The site's keyboard: keyviz's classic look, keycaps, the layout's name on Space.
+	const look = () => page.getAttribute('#tr-board .keyviz-root', 'data-look');
+	assert.equal(await look(), 'classic', "the keyboard has the site's classic look");
+	assert.match(
+		await page.locator('#tr-board [data-key-id="Space"]').textContent(),
+		/Ergopti/,
+		'the space bar names the layout'
+	);
+	await page.evaluate(() => (document.documentElement.dataset.a11yContrast = 'high'));
+	await page.waitForFunction(
+		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'contrast'
+	);
+	await page.evaluate(() => delete document.documentElement.dataset.a11yContrast);
+	await page.waitForFunction(
+		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'classic'
+	);
 	await page.focus('#tr-input');
 
 	// Ergopti types e on the physical D key, whatever the system layout.
@@ -181,17 +198,19 @@ async function ergopti(browser, origin) {
 	assert.ok(stageTop < boardTop, 'the text is above the keyboard');
 
 	// A wrong key: the physical key of a character that is not expected.
+	// It is held while the board is read: the board lights a key until shortly after its release.
 	const wrongChar = [...'zwxkjq'].find((char) => char !== after.current);
-	await typeChar(page, wrongChar);
+	const [wrongStroke] = await strokesOf(page, wrongChar);
+	assert.equal(wrongStroke.level, 'base', `« ${wrongChar} » is a key without a modifier`);
+	await page.keyboard.down(wrongStroke.code);
+	await page.locator('#tr-board .tr-key-wrong').waitFor();
 	assert.deepEqual(await progress(page), after, 'a wrong key does not advance the text');
 	assert.equal(await stat(page, 3), '1', 'the error counts');
-	assert.ok(await page.locator('#tr-text.tr-flash').count(), 'the wrong key flashes');
-	assert.match(await page.textContent('#tr-announce'), /Mauvaise touche/, 'the wrong key is said');
-	await page.locator('#tr-board .tr-key-wrong').waitFor();
-	assert.ok(
-		await page.locator('#tr-board .tr-key-wrong').count(),
-		'the board lights the wrong key'
+	await page.locator('#tr-text.tr-flash').waitFor();
+	await page.waitForFunction(() =>
+		/Mauvaise touche/.test(document.getElementById('tr-announce').textContent)
 	);
+	await page.keyboard.up(wrongStroke.code);
 
 	// The rest of the text, then the result.
 	for (let state = await progress(page); state.current !== ''; state = await progress(page))

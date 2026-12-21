@@ -9,9 +9,10 @@
  * The visitor picks a layout (Ergopti by default, any layout of the library,
  * a layout open in the Lab's editor, or a file imported in the formats the
  * Comparer reads), a drill and a language, and types the generated text; the
- * layout's keyboard, drawn by @ergopti/keyviz, marks the next key and its
- * modifiers, and the finger that types it is named. The site, the Lab and
- * the app's window open this one page.
+ * layout's keyboard, drawn by @ergopti/keyviz in the site's classic look,
+ * marks the next key and its modifiers and shows the layer it types on, and
+ * the finger that types it is named. The site, the Lab and the app's window
+ * open this one page.
  *
  * FEATURES & RATIONALE:
  * 1. Emulation by default: keys are read where they are (KeyboardEvent
@@ -92,6 +93,10 @@
 	const PASSAGE_LENGTH = 300;
 	// The board each library geometry is drawn on (the rows are keyed like ISO).
 	const BOARDS = Object.freeze({ '': 'iso', iso: 'iso', ansi: 'ansi' });
+	// The keyboard looks as on the site: keyviz's classic look (Ergopti's first
+	// site), or keyviz's contrast look under the accessibility menu's high
+	// contrast (maintainer, 2026-12-21).
+	const BOARD_LOOKS = Object.freeze({ default: 'classic', highContrast: 'contrast' });
 	const LIVE_STATS_MS = 500;
 	const STORAGE_KEY = 'ergopti.typing_trainer.v1';
 	// Where the keyboard goes; below the text by default (maintainer, 2026-12-20).
@@ -610,6 +615,21 @@
 
 		// ----- Layout -----
 
+		/** The site's look, unless the accessibility menu asked for high contrast. */
+		function boardLook() {
+			return document.documentElement.dataset.a11yContrast === 'high'
+				? BOARD_LOOKS.highContrast
+				: BOARD_LOOKS.default;
+		}
+
+		// The accessibility menu changes the root's data-a11y-contrast at once.
+		new MutationObserver(() => {
+			if (state.board) state.board.update({ look: boardLook() });
+		}).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-a11y-contrast']
+		});
+
 		function fingeringOf(layout) {
 			const fingering = DATA.model.fingerings[layout.fingering];
 			if (!fingering) throw new Error(`typing trainer: no fingering ${layout.fingering}`);
@@ -634,10 +654,12 @@
 			select.value = id;
 			fillFingers();
 			const geometry = boardOf(layout);
+			state.boardStroke = null;
 			const config = {
 				model: BOARD.keyvizModel(layout),
 				geometry,
-				options: { name: layout.name, keys: {}, labels: keyvizLabels() }
+				look: boardLook(),
+				options: { name: layout.name, labels: keyvizLabels(), ...boardDrawing() }
 			};
 			if (state.board) state.board.update(config);
 			else
@@ -848,15 +870,24 @@
 			requestAnimationFrame(() =>
 				setTimeout(() => {
 					state.boardPending = false;
-					state.board.update({
-						options: { keys: BOARD.marks(state.boardStroke, boardIds(), state.hit) }
-					});
+					state.board.update({ options: boardDrawing() });
 				}, 0)
 			);
 		}
 
 		function boardIds() {
 			return new Set(boardOf(state.layout).keys.map((key) => key.id));
+		}
+
+		/** The board's layer, dead key and marks for the next stroke. */
+		function boardDrawing() {
+			return BOARD.drawing({
+				stroke: state.boardStroke,
+				pending: state.native || !state.input ? null : state.input.pending(),
+				name: state.layout.name,
+				ids: boardIds(),
+				hit: state.hit
+			});
 		}
 
 		function drawStats() {

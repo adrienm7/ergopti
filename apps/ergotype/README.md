@@ -21,9 +21,16 @@ screenshots in [docs/screenshots/](docs/screenshots/README.md).
 ## Public API
 
 The entry is `src/web/index.html`, which loads the Lab's shared scripts, the
-engine's scripts and `page.js` (an ES module importing `@ergopti/keyviz`
-through the page's import map). The Lab tree serves it from the mount of
-`manifest/paths.json`; edit the files here, never the mount.
+engine's scripts, keyviz's generated classic bundle (`KEYVIZ`) and `page.js`,
+all classic scripts, since the macOS and Linux windows inline them. The Lab
+tree serves it from the mount of `manifest/paths.json`; edit the files here,
+never the mount.
+
+The keyboard is the site's: keyviz in its classic look (keyviz's contrast
+look under the accessibility menu's high contrast), keycaps with the
+layout's name on the space bar, the next key marked; an AltGr character
+shows its layer alone and a waiting dead key its outputs (the engine's
+`board.js` writes those options).
 
 ## Data
 

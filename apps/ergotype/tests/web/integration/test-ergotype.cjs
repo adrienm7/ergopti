@@ -23,8 +23,9 @@
  *    100 and 1000 word drills draw from the N most frequent words; the
  *    language mix follows its weights; a passage keeps typable sentences.
  * 4. Statistics: words per minute, raw speed, accuracy and errors per key.
- * 5. Board: the keyviz model of a library layout is drawn by keyviz, and the
- *    next stroke marks its key and modifiers.
+ * 5. Board: the keyviz model of a library layout is drawn by keyviz, the
+ *    next stroke marks its key and modifiers, and the classic drawing shows
+ *    keycaps, the layout's name on Space and an AltGr layer alone.
  * 6. Wiring: the page loads its scripts in order and keyviz through its
  *    import map, every typing_trainer.* key it shows exists in the 21 locales
  *    with English's placeholders, and the site lists and frames the tab.
@@ -442,6 +443,32 @@ const keyvizReady = import('@ergopti/keyviz').then((keyviz) => {
 	for (const state of Object.keys(model.deadKeys))
 		keyviz.buildViewModel(model, keyviz.getGeometry('iso'), { deadKey: state });
 	same(BOARD.marks(null, new Set()), {});
+	// The trainer's drawing reads as the site's: classic keycaps, the AltGr layer alone.
+	const iso = keyviz.getGeometry('iso');
+	const isoIds = new Set(iso.keys.map((key) => key.id));
+	const drawn = (stroke) =>
+		keyviz.buildViewModel(model, iso, {
+			look: 'classic',
+			...BOARD.drawing({ stroke, pending: null, name: 'Ergopti', ids: isoIds })
+		});
+	const keycaps = drawn({ code: 'KeyD', level: 'base' });
+	assert.ok(
+		keycaps.keys
+			.find((key) => key.id === 'Space')
+			.legends.some((entry) => entry.text === 'Ergopti'),
+		'the space bar names the layout'
+	);
+	const option = drawn({ code: 'KeyD', level: 'altgr' });
+	same(
+		option.slots.map((slot) => slot.slot),
+		['single'],
+		'an AltGr stroke shows its layer alone'
+	);
+	assert.equal(
+		option.keys.find((key) => key.id === 'KeyD').legends[0].value,
+		layout('ergopti').rows.KeyD[2],
+		'the AltGr layer draws what AltGr types'
+	);
 });
 
 // ============================

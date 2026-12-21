@@ -130,3 +130,37 @@ test('the board lights the key just pressed and keeps the next one', () => {
 	const same = board.marks({ code: 'KeyD', level: 'base' }, ids, { code: 'KeyD', right: true });
 	assert.deepEqual([...same.KeyD.classes], [board.HIT_CLASSES.right, board.NEXT_CLASS]);
 });
+
+test('the board shows keycaps, the AltGr layer of an AltGr key and a waiting dead key', () => {
+	const ids = new Set(['KeyD', 'ShiftLeft', 'ShiftRight', 'AltRight', 'Space']);
+	const keycaps = board.drawing({
+		stroke: { code: 'KeyD', level: 'shift' },
+		pending: null,
+		name: 'Ergopti',
+		ids
+	});
+	assert.deepEqual([...keycaps.slots], ['base', 'shift']);
+	assert.equal(keycaps.keycap, true);
+	assert.equal(keycaps.single, undefined);
+	assert.equal(keycaps.deadKey, null);
+	assert.equal(keycaps.keys.Space.caption, 'Ergopti', 'the space bar names the layout');
+	assert.deepEqual([...keycaps.keys.KeyD.classes], [board.NEXT_CLASS]);
+	for (const [level, layer] of [
+		['altgr', 'option'],
+		['shift_altgr', 'shift_option']
+	]) {
+		const alone = board.drawing({
+			stroke: { code: 'KeyD', level },
+			pending: 'circumflex',
+			name: 'Ergopti',
+			ids
+		});
+		assert.equal(alone.single, layer, `${level} shows its layer alone`);
+		assert.equal(alone.slots, undefined);
+		assert.equal(alone.keycap, false);
+		assert.equal(alone.deadKey, 'circumflex', 'the waiting dead key shows its outputs');
+	}
+	const idle = board.drawing({ stroke: null, pending: null, name: 'Ergopti', ids });
+	assert.deepEqual([...idle.slots], ['base', 'shift'], 'no stroke: the keycaps');
+	assert.throws(() => board.drawing({ stroke: null, pending: null, name: '', ids }), /its name/);
+});
