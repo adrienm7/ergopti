@@ -960,6 +960,46 @@
 		"analysis.ergopti.modifier_usage.fr_wikipedia_1m": {
 			"description": "ergopti `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.bepo.altgr_usage.fr_wikipedia_1m": {
+			"description": "bepo `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.sfb.fr_wikipedia_1m": {
+			"description": "bepo `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.compact_fit.fr_wikipedia_1m": {
+			"description": "bepo `compact_fit` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.altgr_usage.fr_wikipedia_1m": {
+			"description": "optimot `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.sfb.fr_wikipedia_1m": {
+			"description": "optimot `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.compact_fit.fr_wikipedia_1m": {
+			"description": "optimot `compact_fit` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.altgr_usage.fr_wikipedia_1m": {
+			"description": "ergol `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.sfb.fr_wikipedia_1m": {
+			"description": "ergol `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.compact_fit.fr_wikipedia_1m": {
+			"description": "ergol `compact_fit` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.compact_fit.fr_wikipedia_1m": {
+			"description": "ergopti `compact_fit` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
