@@ -327,6 +327,9 @@ jobs:
       - name: Hotstring import dialog
         run: npm run test:browser:hotstring-import
 
+      - name: Test the shared hotstring editor trigger insight
+        run: npm run test:browser:hotstrings-trigger-insight
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 
