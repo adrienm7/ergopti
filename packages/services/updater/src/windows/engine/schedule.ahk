@@ -274,3 +274,30 @@ UpdateSchedule_NextDue(Now, StartedAt, Interval, State) {
 UpdateSchedule_DelayUntil(DueAt, Now) {
 	return Max(0, Min(DueAt - Now, UpdateSchedule_Timing()["reevaluate_sec"]))
 }
+
+
+
+; =====================================
+; ===== 1.5) Health ===================
+; =====================================
+
+; Whether update checks have kept failing long enough to tell the user: the
+; last check failed and none succeeded for stale_success_sec past the check
+; interval, or ever. The interval is added so a monthly schedule is not called
+; stale after one missed check; with automatic checks off (Interval 0) a week
+; without a successful manual check is enough.
+; @param State {Map} Sanitized record.
+; @param Now {Integer} Wall clock (epoch seconds).
+; @param Interval {Integer} Automatic check interval in seconds (0 = never).
+; @returns {Object} { Stale: Boolean, LastSuccessAt: Integer or "" when none }
+UpdateSchedule_CheckHealth(State, Now, Interval) {
+	LastSuccessAt := State.Get("last_success_at", "")
+	Health := { Stale: false, LastSuccessAt: LastSuccessAt }
+	if State.Get("failures", 0) == 0
+		return Health
+	if LastSuccessAt == ""
+		Health.Stale := true
+	else if Now >= LastSuccessAt
+		Health.Stale := Now - LastSuccessAt >= UpdateSchedule_Timing()["stale_success_sec"] + Interval
+	return Health
+}

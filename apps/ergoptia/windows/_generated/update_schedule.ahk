@@ -33,6 +33,7 @@ UpdateScheduleData() {
 		"jitter_max_sec", 3600,
 		"failure_backoff_sec", [300, 900, 3600],
 		"reevaluate_sec", 300,
+		"stale_success_sec", 604800,
 		"state_storage_key", "updater.check_state")
 }
 

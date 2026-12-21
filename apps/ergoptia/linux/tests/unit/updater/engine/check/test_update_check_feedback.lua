@@ -36,9 +36,15 @@ local function release(tag, published_at, with_bundle)
 end
 
 --- Runs one manual check over a scripted list and returns the callback's arguments.
-local function check(list, channel, current, fetch_error, reason)
+--- @param health table|nil { record, now }: the stored check record and the clock.
+local function check(list, channel, current, fetch_error, reason, health)
 	local M = helpers.load_module("updater.engine.manager")
 	local real_fetch, real_version, real_feed = M._fetch_releases, M.current_version, M._fetch_feed
+	local real_load, real_now = M._load_check_state, M._now
+	if health then
+		M._load_check_state = function() return health.record end
+		M._now = function() return health.now end
+	end
 	-- The public feed is the check's second source when the API gave no list; this fixture has none.
 	M._fetch_feed = function(callback) callback(nil, "feed unavailable in this fixture"); return true end
 	M._fetch_releases = function(_, callback)
@@ -50,6 +56,7 @@ local function check(list, channel, current, fetch_error, reason)
 	local told = nil
 	local ok, err = pcall(M.check_for_updates, channel, function(...) told = { ... } end)
 	M._fetch_releases, M.current_version, M._fetch_feed = real_fetch, real_version, real_feed
+	M._load_check_state, M._now = real_load, real_now
 	M.clear_cached_release()
 	if not ok then error(err, 0) end
 	helpers.assert_not_nil(told, "the check answers")
@@ -156,6 +163,24 @@ helpers.describe("updater: a manual check answers the update-check window (Linux
 		local unclassified = check(nil, "dev", "0.0.0-dev.140", "empty body", nil)[4]
 		helpers.assert_eq(unclassified.reason_key, "update_check.error_unexpected",
 			"a failure without a reason is not shown as a connection failure")
+	end)
+
+	-- Circut-inspired: a failed check says when one last succeeded, and after
+	-- a week of failures what may block them, instead of only « offline ».
+	helpers.it("tells when a check last succeeded and flags a week of failures", function()
+		local now = 1700000000
+		local stale = check(nil, "dev", "0.0.0-dev.140", "Could not resolve host", "no_connection", {
+			now = now,
+			record = { seed = "ab12", last_check_at = now, last_success_at = now - 9 * 86400, failures = 12 },
+		})
+		local recent = check(nil, "dev", "0.0.0-dev.140", "Could not resolve host", "no_connection", {
+			now = now,
+			record = { seed = "ab12", last_check_at = now, last_success_at = now - 3600, failures = 1 },
+		})
+		helpers.assert_eq(stale[4].last_success_at, now - 9 * 86400, "the last success is named")
+		helpers.assert_eq(stale[4].stale, true, "nine days without a success past a daily interval is flagged")
+		helpers.assert_eq(recent[4].last_success_at, now - 3600)
+		helpers.assert_eq(recent[4].stale, false, "an hour-old success is not flagged")
 	end)
 
 	helpers.it("tags every transport failure with a reason the window knows", function()

@@ -52,7 +52,8 @@
 		"jitter_percent": 10,
 		"jitter_max_sec": 3600,
 		"failure_backoff_sec": [300, 900, 3600],
-		"reevaluate_sec": 300
+		"reevaluate_sec": 300,
+		"stale_success_sec": 604800
 	},
 	"check_state": {
 		"storage_key": "updater.check_state",
