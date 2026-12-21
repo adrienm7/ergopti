@@ -25,7 +25,8 @@
  *    re-exports of a public entry to the doc comment of each function.
  * 6. The site facts are positive counts and the layout version matches the
  *    registry.
- * 7. The SEO helpers: canonical URLs end with a slash, the origin comes from
+ * 7. The SEO helpers: canonical URLs match the static pages (no trailing
+ *    slash but on the root), the origin comes from
  *    the CNAME file, JSON-LD cannot close its script element, and the
  *    sitemap lists each page once.
  * ==============================================================================
@@ -307,9 +308,9 @@ async function main() {
 	);
 	assert.match(origin, /^https:\/\/[a-z0-9.-]+$/, 'seo: the CNAME gives an https origin');
 	assert.equal(
-		seo.canonicalUrl('https://x.fr', '/ergopti'),
-		'https://x.fr/ergopti/',
-		'seo: directory URL'
+		seo.canonicalUrl('https://x.fr', '/ergopti/'),
+		'https://x.fr/ergopti',
+		'seo: a page URL has no trailing slash'
 	);
 	assert.equal(
 		seo.canonicalUrl('https://x.fr', '/sitemap.xml'),

@@ -24,13 +24,14 @@
  * The absolute URL of a site path.
  * @param {string} origin The site's origin, such as `https://ergopti.fr`.
  * @param {string} path A path starting with `/`.
- * @returns {string} The canonical URL, a directory path ending with `/`.
+ * @returns {string} The canonical URL: no trailing slash but on the root,
+ *   since the static adapter writes `page.html` and the host serves it at
+ *   `/page` (SvelteKit's default `trailingSlash: 'never'`).
  * @throws {Error} When the path is not absolute.
  */
 export function canonicalUrl(origin, path) {
 	if (!path.startsWith('/')) throw new Error(`seo: path ${path} is not absolute`);
-	const clean =
-		path === '/' || /\.[a-z0-9]+$/i.test(path) || path.endsWith('/') ? path : `${path}/`;
+	const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
 	return `${origin.replace(/\/$/, '')}${clean}`;
 }
 
