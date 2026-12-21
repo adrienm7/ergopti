@@ -136,6 +136,86 @@
 		"tap_hold.ergoptia.default_activation_ms": {
 			"description": "Ergoptia's default tap-hold delay in ms, from apps/ergoptia/_shared/core/timing/data/constants.toml [tap_hold] default_activation_ms (corpus-independent)",
 			"status": "pending"
+		},
+		"analysis.qwerty.mark.en_wikipedia_1m": {
+			"description": "qwerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.fr_wikipedia_1m": {
+			"description": "qwerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.en_wikipedia_1m": {
+			"description": "azerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.fr_wikipedia_1m": {
+			"description": "azerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.en_wikipedia_1m": {
+			"description": "dvorak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.fr_wikipedia_1m": {
+			"description": "dvorak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.en_wikipedia_1m": {
+			"description": "colemak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.fr_wikipedia_1m": {
+			"description": "colemak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.en_wikipedia_1m": {
+			"description": "colemak_dh `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.fr_wikipedia_1m": {
+			"description": "colemak_dh `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.en_wikipedia_1m": {
+			"description": "workman `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.fr_wikipedia_1m": {
+			"description": "workman `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.en_wikipedia_1m": {
+			"description": "bepo `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.fr_wikipedia_1m": {
+			"description": "bepo `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.en_wikipedia_1m": {
+			"description": "ergol `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.fr_wikipedia_1m": {
+			"description": "ergol `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.en_wikipedia_1m": {
+			"description": "optimot `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.fr_wikipedia_1m": {
+			"description": "optimot `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.en_wikipedia_1m": {
+			"description": "ergopti `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.fr_wikipedia_1m": {
+			"description": "ergopti `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
