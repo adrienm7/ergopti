@@ -957,7 +957,7 @@
 		},
 		{
 			"id": "shortcut-sequences-corpus",
-			"ordinal": 842,
+			"ordinal": 852,
 			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
@@ -965,7 +965,7 @@
 		},
 		{
 			"id": "shortcut-sequences-recorder",
-			"ordinal": 843,
+			"ordinal": 853,
 			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],
