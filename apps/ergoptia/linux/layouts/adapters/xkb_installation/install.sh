@@ -290,6 +290,22 @@ xkbcomp_package() {
     esac
 }
 
+# True when /usr or / is mounted read-only (an immutable distribution), read
+# from /proc/mounts itself: no text tool is needed for four fields.
+usr_mounted_read_only() {
+    local _device mount_point _type options _rest
+    while read -r _device mount_point _type options _rest; do
+        case "$mount_point" in
+            /usr|/) ;;
+            *) continue ;;
+        esac
+        case ",$options," in
+            *,ro,*) return 0 ;;
+        esac
+    done < /proc/mounts
+    return 1
+}
+
 # ---------------------------------------------------------------------------
 # Host checks
 # ---------------------------------------------------------------------------
@@ -305,8 +321,7 @@ check_host() {
                 "Déclarez la disposition dans votre configuration Guix à partir des fichiers .xkb et xkb_types.txt du dépôt."
             ;;
     esac
-    if [ -r /proc/mounts ] \
-            && awk '$2 == "/usr" || $2 == "/" { print $4 }' /proc/mounts | grep -Eq '(^|,)ro(,|$)'; then
+    if [ -r /proc/mounts ] && usr_mounted_read_only; then
         warn "/usr semble monté en lecture seule (distribution immuable ?) : l'installation échouera probablement."
     fi
 }
@@ -636,7 +651,7 @@ cleanup() {
     # failed installation.
     set +e
     trap - ERR
-    tput cnorm >/dev/null 2>&1 || true
+    { command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true
     if [ -n "${TEMP_DIR:-}" ] && [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR" 2>/dev/null || true
     fi
@@ -1057,7 +1072,7 @@ printf "${LOG_INDENT}Méthode d'installation : ${BOLD}$INSTALLER_METHOD${NO_COLO
 if [ "$WANT_ACTIVATE_ONLY" != true ]; then
     printf "${LOG_INDENT}Le script va maintenant demander les droits administrateur pour copier les fichiers.\n"
     printf "\n🚀 Exécution de l'installeur...\n"
-    tput cnorm >/dev/null 2>&1 || true
+    { command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true
     if ! as_root "$PYTHON_BIN" -B "$INSTALLER_FULL_PATH" "${INSTALLER_ARGS[@]}"; then
         fail "L'installation des fichiers a échoué (voir les messages ci-dessus)." \
             "Relancez ce script avec --diagnose et joignez sa sortie au rapport de bug." 4

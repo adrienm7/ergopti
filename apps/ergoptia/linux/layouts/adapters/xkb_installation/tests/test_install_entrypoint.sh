@@ -17,6 +17,9 @@
 # nobody can read.
 set -Eeuo pipefail
 
+# The scenarios compare installed files byte for byte.
+command -v cmp >/dev/null 2>&1 || { echo "cmp (diffutils) is required" >&2; exit 1; }
+
 TEST_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER_DIR=$(dirname "$TEST_DIR")
 # The checkout root holds the generated paths manifest, which names the
@@ -180,7 +183,7 @@ run_debian_detector() {
     # added there later cannot re-open the leak without a stub.
     local probes probe
     probes=$(grep -oE 'probe_version [a-z0-9-]+' \
-        "$INSTALLER_DIR/detect_installation_method.sh" | awk '{ print $2 }' | sort -u)
+        "$INSTALLER_DIR/detect_installation_method.sh" | sed 's/^probe_version //' | sort -u)
     # A renamed helper would produce an empty list and silently restore the
     # leak this stubbing exists to close.
     if ! grep -qx 'xkbcli' <<< "$probes"; then

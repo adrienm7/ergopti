@@ -95,7 +95,7 @@
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/install.sh",
-			"count": 59,
+			"count": 57,
 			"reason": "linux-installer"
 		},
 		{

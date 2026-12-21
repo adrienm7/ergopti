@@ -200,8 +200,10 @@ run_as_user() {
     shift
     if have runuser; then
         runuser -u "$USER_NAME" -- env HOME="$USER_HOME" PYTHON="$PYTHON_BIN" "${assignments[@]}" "$@"
-    else
+    elif have su; then
         su "$USER_NAME" -c "$(printf '%q ' env HOME="$USER_HOME" PYTHON="$PYTHON_BIN" "${assignments[@]}" "$@")"
+    else
+        die "neither runuser nor su can run a step as $USER_NAME"
     fi
 }
 
