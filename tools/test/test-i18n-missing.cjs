@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Missing Translations Report Gate
  * DESCRIPTION:
- * `npm run i18n:missing` (tools/locale/i18n-missing.cjs) is the translators'
+ * `npm run i18n:missing` (i18n-missing.cjs) is the translators'
  * work list, so each of its categories must find what it names: a key the
  * locale lacks, an empty value, a value still equal to English that the
  * allowlist does not cover. The planted catalogues prove each one; the real catalogue must report every
@@ -18,8 +18,9 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const report = require('../locale/i18n-missing.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const english = {
 	'_meta.name': 'English',
 	'a.absent': 'Absent',
@@ -62,7 +63,7 @@ const left = Object.values(real).reduce(
 );
 const strict = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/locale/i18n-missing.cjs'), '--strict'],
+	[repoPaths.abs('tools', 'locale', 'i18n-missing.cjs'), '--strict'],
 	{
 		encoding: 'utf8'
 	}
@@ -70,7 +71,7 @@ const strict = spawnSync(
 assert.equal(strict.status, left > 0 ? 1 : 0, strict.stderr);
 const unknown = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/locale/i18n-missing.cjs'), '--locale', 'xx'],
+	[repoPaths.abs('tools', 'locale', 'i18n-missing.cjs'), '--locale', 'xx'],
 	{
 		encoding: 'utf8'
 	}

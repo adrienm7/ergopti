@@ -5,7 +5,7 @@
  * MODULE: Locale Key Scaffold
  * DESCRIPTION:
  * `npm run new:locale-key -- <key> --en "<English>" --fr "<French>"` adds a
- * key to the 21 catalogues of packages/services/i18n/locales/: its English
+ * key to the 21 catalogues of {i18n.package}/locales/: its English
  * text in en.json, its French text in fr.json, the English text as the
  * pending value of the other locales, which the identical-to-English
  * allowlist lists one by one under « pending-translation » until

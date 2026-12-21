@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Deprecated npm Script Warning
  * DESCRIPTION:
- * A deprecated root npm script runs `node ./tools/dev/deprecated-script.cjs
+ * A deprecated root npm script runs `node <this file>
  * <id> && <its command>`: this prints the entry of manifest/deprecations.json
  * (what replaces the script, from which version it goes) on stderr, then
  * lets the command run, so a caller sees the warning for a whole major
@@ -16,8 +16,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const id = process.argv[2];
 const register = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'manifest', 'deprecations.json'), 'utf8')

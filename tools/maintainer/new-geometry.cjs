@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * `npm run new:geometry -- <id> "<name>" --from <geometry id>` adds a keyboard
  * geometry to @ergopti/keyviz: its file under
- * packages/layout/keyviz/src/common/geometries/, starting as a copy of the
+ * {keyviz}/src/common/geometries/, starting as a copy of the
  * keys of the geometry it comes from, its line in the catalogue (index.js),
  * its id in the catalogue test's expected list and a test of its own.
  *
@@ -22,6 +22,7 @@
 
 'use strict';
 
+const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const lib = require('./scaffold-lib.cjs');
 
@@ -102,6 +103,7 @@ function plan(texts, { id, name, from }) {
 	const catalogueTest = texts[CATALOGUE_TEST_REL];
 	const expectedEnd = catalogueTest.indexOf('\n];', catalogueTest.indexOf('const EXPECTED = ['));
 	if (expectedEnd === -1) throw new Error(`${CATALOGUE_TEST_REL}: the EXPECTED list was not found`);
+	const entry = path.posix.relative(path.posix.dirname(testRel), `${KEYVIZ}/src/common/index.js`);
 	const ownTest = [
 		`// ${testRel}`,
 		'',
@@ -111,7 +113,7 @@ function plan(texts, { id, name, from }) {
 		'',
 		"import { test } from 'node:test';",
 		"import assert from 'node:assert/strict';",
-		"import { geometryProblems, getGeometry } from '../../../src/common/index.js';",
+		`import { geometryProblems, getGeometry } from '${entry}';`,
 		'',
 		`test('${id} is shipped and valid', () => {`,
 		`\tconst geometry = getGeometry('${id}');`,

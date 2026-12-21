@@ -7,14 +7,14 @@
  * `npm run new:hotstring -- <language>/<file> <section> <trigger> <output>
  * [--word] [--auto-expand] [--case-sensitive] [--final-result]` adds one rule
  * to a section of a language pack of the hotstrings catalog
- * (packages/features/hotstrings/catalog/languages/<language>/<file>.toml) and
+ * ({hotstrings.catalog}/languages/<language>/<file>.toml) and
  * its regression sentence to
- * packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json,
+ * {hotstrings}/tests/common/unit/catalogue_regression_vectors.json,
  * which test-hotstring-catalogue-regressions.cjs types through the engine.
  *
  * FEATURES & RATIONALE:
  * 1. The rule goes at the end of its section; the pre-commit hook sorts the
- *    section (tools/format_toml.py --hotstrings), as for a rule typed by hand.
+ *    section (format_toml.py --hotstrings), as for a rule typed by hand.
  * 2. A rule has no locale key of its own: its section's label already exists
  *    in every locale (menu.hotstrings.<language>_<file>.<section>), so the
  *    scaffold refuses an unknown section instead of inventing a label.

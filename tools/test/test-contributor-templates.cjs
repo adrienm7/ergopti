@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Contributor Templates Gate
  * DESCRIPTION:
- * Holds the two contributor files GitHub reads silently: .github/CODEOWNERS
- * and .github/pull_request_template.md. GitHub ignores a CODEOWNERS line it
+ * Holds the two contributor files GitHub reads silently: CODEOWNERS
+ * and pull_request_template.md. GitHub ignores a CODEOWNERS line it
  * cannot parse and a second CODEOWNERS file shadows the first, so a broken
  * rule only shows as pull requests that request no reviewer.
  *
@@ -27,14 +27,19 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CODEOWNERS_LOCATIONS = ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS'];
+const ROOT = repoPaths.REPO_ROOT;
+const CODEOWNERS_LOCATIONS = [
+	repoPaths.rel('github', 'CODEOWNERS'),
+	'CODEOWNERS',
+	repoPaths.rel('docs', 'CODEOWNERS')
+];
 const CODEOWNERS_REL = CODEOWNERS_LOCATIONS[0];
-const PR_TEMPLATE_REL = '.github/pull_request_template.md';
+const PR_TEMPLATE_REL = repoPaths.rel('github', 'pull_request_template.md');
 const PR_SECTIONS = Object.freeze(['Summary', 'Modules', 'Platforms', 'Tests', 'Checklist']);
 const PLATFORMS = Object.freeze(['Windows', 'macOS', 'Linux']);
-const VERIFY_COMMAND = 'node ./tools/test/verify-change.cjs --range=origin/dev..HEAD';
+const VERIFY_COMMAND = `node ./${repoPaths.rel('tools.test', 'verify-change.cjs')} --range=origin/dev..HEAD`;
 // A user (`@name`) or a team (`@org/team`); GitHub refuses e-mail owners for
 // public forks' reviews, so the gate keeps to handles.
 const OWNER = /^@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9._-]+)?$/;
@@ -116,10 +121,7 @@ if (JSON.stringify(present) !== JSON.stringify([CODEOWNERS_REL]))
 		`exactly one CODEOWNERS, at ${CODEOWNERS_REL} (found ${present.join(', ') || 'none'})`
 	);
 const defaults = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'updater', 'data', 'defaults.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('updater', 'data', 'defaults.json'), 'utf8')
 );
 const owner = defaults.github.owner;
 if (typeof owner !== 'string' || owner === '')
