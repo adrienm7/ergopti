@@ -14,7 +14,10 @@ end
 --- before any potentially blocking traversal. The private pipe contains only
 --- role, native identity and monotonic lifecycle receipts, never accessible text.
 --- A selection request ("S<n>", sent only when a replacement fires in a browser)
---- adds the focused field's selected length, a count read from offsets.
+--- adds the focused field's selected length, a count read from offsets. A caret
+--- move in the focused field ("object:text-caret-moved") sends its caret
+--- rectangle, geometry read from character extents: the tooltip follows the
+--- caret from these events instead of asking AT-SPI on each render.
 --- ==============================================================================
 
 local M = {}
@@ -150,19 +153,22 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local sequence, request, dirty, failed = 0, 0, true, false
 	local control = ffi.C.open(control_path, 2048 + 524288)
 	assert(control >= 0, "private focus request pipe could not be opened")
-	local control_source, idle_source = nil, nil
-	local control_callback, idle_callback = nil, nil
+	local control_source, idle_source, caret_source = nil, nil, nil
+	local control_callback, idle_callback, caret_callback = nil, nil, nil
 	local loop, listener, timer = nil, nil, nil
 	local event_callback, timer_callback = nil, nil
 	local events = { "object:state-changed:focused", "window:activate", "window:deactivate",
-		"object:property-change:accessible-name" }
+		"object:property-change:accessible-name", "object:text-caret-moved" }
 	local registered = {}
 
 	local accessibility = nil
-	local function emit(kind, snapshot)
+	local function emit(kind, snapshot, caret)
 		sequence = sequence + 1
 		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms() }
 		if kind == "ready" then message.accessibility = accessibility end
+		if caret then
+			message.x, message.y, message.w, message.h = caret.x, caret.y, caret.w, caret.h
+		end
 		if snapshot then
 			message.role = snapshot.role
 			message.active_scope = snapshot.active_scope == true
@@ -235,6 +241,14 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			assert(idle_source ~= 0, "native focus refresh scheduling failed")
 		end
 	end
+	-- A caret move is read from an idle callback, off the event callback: the
+	-- extents calls may deliver further callbacks synchronously, as GetState does.
+	local function schedule_caret()
+		if caret_source == nil then
+			caret_source = glib.g_idle_add(caret_callback, nil)
+			assert(caret_source ~= 0, "native caret refresh scheduling failed")
+		end
+	end
 	local ok, error_message = pcall(function()
 		emit("unknown")
 		-- Before the listener starts: an application that registers on the
@@ -255,10 +269,25 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			if not accepted then abort() end
 			return 0
 		end)
+		caret_callback = ffi.cast("int (*)(void *)", function()
+			caret_source = nil
+			local accepted = pcall(function()
+				if publishing or not handles then return end
+				local caret = Focus._native_watch_caret_rect(handles)
+				if caret then emit("caret", nil, caret) end
+			end)
+			if not accepted then abort() end
+			return 0
+		end)
 		event_callback = ffi.cast("void (*)(void *, void *)", function(event)
 			local accepted = pcall(function()
 				local native = ffi.cast("ErgoptiAtspiEventPrefix *", event)
 				local kind = native.type ~= nil and ffi.string(native.type) or ""
+				-- A caret move changes no focus: only the focused field's own is read.
+				if kind == "object:text-caret-moved" then
+					if handles and handles.focus == native.source then schedule_caret() end
+					return
+				end
 				-- Names of child controls or background windows do not change the
 				-- active frame policy. Compare native objects, never label text.
 				if kind == "object:property-change:accessible-name"
@@ -325,6 +354,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	if timer then glib.g_source_remove(timer) end
 	if control_source then glib.g_source_remove(control_source) end
 	if idle_source then glib.g_source_remove(idle_source) end
+	if caret_source then glib.g_source_remove(caret_source) end
 	if listener ~= nil then
 		for _, event_type in ipairs(registered) do
 			local error_slot = ffi.new("void *[1]")
@@ -338,6 +368,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	if timer_callback then timer_callback:free() end
 	if control_callback then control_callback:free() end
 	if idle_callback then idle_callback:free() end
+	if caret_callback then caret_callback:free() end
 	Focus._release_native_watch_focus(handles)
 	atspi.atspi_exit()
 	assert(ffi.C.close(control) == 0, "private focus request pipe did not close")
