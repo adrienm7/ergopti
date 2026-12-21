@@ -428,7 +428,22 @@ const PROGRAMS = {
 	magick: optionalTool('ImageMagick 7, probed by the screen vision import test', TEST),
 	// Declared runtime dependencies (packages and install.sh).
 	xclip: declaredByDeb('xclip', 'clipboard on X11', DRIVER_HOST),
-	'notify-send': declaredByInstaller('notify-send', 'desktop notifications'),
+	// The notify-send guard's own test asks the resolver double for the name; the
+	// guard answers it with its sentinel, so no host notify-send is ever needed.
+	'notify-send': why(
+		'desktop notifications; declared dependency: install.sh _check_or_install; the notify-send guard test asks the resolver double, which answers its sentinel',
+		DRIVER_TEST,
+		{
+			proofs: [
+				{ file: INSTALLER, token: '_check_or_install notify-send\\b', scopes: DRIVER },
+				{
+					file: `${LINUX_DIR}/tests/meta/harness/test_notify_send_guard.lua`,
+					token: 'the resolver answers the sentinel',
+					scopes: TEST
+				}
+			]
+		}
+	),
 	sqlite3: why(
 		'declared dependency: install.sh _check_or_install sqlite3, and every driver and test launch probes it first; the Ubuntu jobs install it',
 		ALL,
