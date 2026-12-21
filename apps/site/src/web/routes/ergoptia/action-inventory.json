@@ -1268,6 +1268,12 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.hotstring_palette",
+		"labels": { "fr": "🔎 Rechercher un hotstring", "en": "🔎 Search hotstrings" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.take_note",
 		"labels": { "fr": "📝 Prendre une note", "en": "📝 Take a note" },
 		"platforms": { "windows": true, "macos": false, "linux": true },

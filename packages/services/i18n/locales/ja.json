@@ -4335,6 +4335,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord（単語の終わりまで大文字）",
 	"sg_actions.center_mouse": "🖱 マウスを画面の中央へ移動",
 	"sg_actions.clear_clipboard": "📋 クリップボードを消去",
+	"sg_actions.hotstring_palette": "🔎 hotstringを検索",
 	"sg_actions.clear_notifications": "🔕 通知を消去",
 	"sg_actions.close_window": "◱ × ウィンドウを閉じる",
 	"sg_actions.copy": "⎘ コピー",

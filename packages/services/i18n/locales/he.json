@@ -4335,6 +4335,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (אותיות רישיות עד סוף המילה)",
 	"sg_actions.center_mouse": "🖱 מרכז את העכבר במסך",
 	"sg_actions.clear_clipboard": "📋 נקה את הלוח",
+	"sg_actions.hotstring_palette": "🔎 חיפוש hotstrings",
 	"sg_actions.clear_notifications": "🔕 נקה התראות",
 	"sg_actions.close_window": "◱ × סגור חלון",
 	"sg_actions.copy": "⎘ העתק",

@@ -1021,7 +1021,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-limits-single-source",
-			"ordinal": 845,
+			"ordinal": 865,
 			"name": "the hotstring palette's history size, pause bounds and private mask are the page's on the Lua hosts and Windows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],

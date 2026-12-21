@@ -4335,6 +4335,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (capitals to the end of the word)",
 	"sg_actions.center_mouse": "🖱 Center the mouse on the screen",
 	"sg_actions.clear_clipboard": "📋 Clear the clipboard",
+	"sg_actions.hotstring_palette": "🔎 Search hotstrings",
 	"sg_actions.clear_notifications": "🔕 Clear notifications",
 	"sg_actions.close_window": "◱ × Close window",
 	"sg_actions.copy": "⎘ Copy",

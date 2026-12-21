@@ -4335,6 +4335,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (أحرف كبيرة حتى نهاية الكلمة)",
 	"sg_actions.center_mouse": "🖱 توسيط الفأرة على الشاشة",
 	"sg_actions.clear_clipboard": "📋 مسح الحافظة",
+	"sg_actions.hotstring_palette": "🔎 البحث في hotstrings",
 	"sg_actions.clear_notifications": "🔕 مسح الإشعارات",
 	"sg_actions.close_window": "◱ × إغلاق النافذة",
 	"sg_actions.copy": "⎘ نسخ",
