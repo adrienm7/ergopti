@@ -695,6 +695,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
 			"repro": "npm run test:howto-recipes"
+		},
+		{
+			"id": "js-shared-config",
+			"ordinal": 849,
+			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
+			"cmd": "node",
+			"args": ["tools/test/test-shared-config.cjs"],
+			"repro": "npm run test:shared-config"
 		}
 	]
 }
