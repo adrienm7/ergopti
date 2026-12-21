@@ -108,7 +108,8 @@ driver without the service stops such a step with `screen_service_missing`.
 
 ### Security notes
 
-- A shell step runs `/bin/sh -l -c` (macOS, Linux) or `cmd.exe /d /s /c`
+- A shell step runs `/bin/sh -c` (macOS, Linux; never a login shell, so no
+  profile or alias applies) or `cmd.exe /d /s /c`
   (Windows) with the user's rights, exactly like a `run_command` binding.
 - Its command never takes placeholders: OCR or clipboard text would otherwise
   become shell syntax. The variables reach it as environment variables.

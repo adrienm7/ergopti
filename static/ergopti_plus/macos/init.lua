@@ -2665,10 +2665,24 @@ end
 Boot.stage("Boot complete (post-init deferrals scheduled)")
 
 
+--- Schedules one post-boot deferral through the owning scheduler. A raw
+--- hs.timer.doAfter whose handle nobody keeps is finalized by Hammerspoon's
+--- garbage collector before it fires: the callback silently never runs (field
+--- report 2026-12-20: the probe cleanup never logged a line in three builds).
+--- @param label string What the deferral does, for the refusal log.
+--- @param delay_sec number Delay in seconds, read from the timings.
+--- @param callback function Zero-arity work.
+local function schedule_boot_deferral(label, delay_sec, callback)
+	local _, armed = TimerScheduler.after(delay_sec, callback)
+	if armed ~= true then
+		Logger.error(LOG, "The post-boot %s could not be scheduled.", label)
+	end
+end
+
 -- Warm up macOS WebKit in the background so the first dashboard open is
 -- not penalised by the framework load (~1-2 s).  Deferred so it never
 -- blocks the boot critical path.
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "webkit_warmup_delay_ms"), function()
+schedule_boot_deferral("WebKit warm-up", require("core.timing.engine.timings").sec("ui", "webkit_warmup_delay_ms"), function()
 	pcall(function() require("core.ui.ui.builder").warmup_webkit() end)
 end)
 
@@ -2676,7 +2690,7 @@ end)
 -- Windows loader does at startup: the warning behind what « Nettoyer
 -- config.toml » offers. Off the boot critical path; a failure is logged with
 -- its traceback, never lost in the timer's dispatch.
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "unused_keys_warning_delay_ms"), function()
+schedule_boot_deferral("unused configuration check", require("core.timing.engine.timings").sec("ui", "unused_keys_warning_delay_ms"), function()
 	local listed, list_err = xpcall(function()
 		require("settings.ui.menu.unused_keys_cleanup").warn_unused(config_paths.get("ConfigTomlPath"))
 	end, debug.traceback)
@@ -2695,7 +2709,7 @@ PendingLayoutActivation.init(PendingLayoutActivation.production_deps())
 -- the enabled-list edit takes one change at a time, so the resume follows it.
 local ProbeLeftovers = require("layouts.engine.probe_leftovers")
 ProbeLeftovers.init(ProbeLeftovers.production_deps())
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
+schedule_boot_deferral("keyboard layout checks", require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
 	local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback)
 	if not reported then
 		Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err))

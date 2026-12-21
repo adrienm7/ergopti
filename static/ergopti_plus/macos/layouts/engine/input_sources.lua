@@ -781,6 +781,9 @@ import subprocess, sys, plistlib, re, os, signal, time
 
 DOMAIN        = "com.apple.HIToolbox"
 KEY           = "AppleEnabledInputSources"
+# By its absolute path: a defaults that a user's PATH puts first must never
+# read or rewrite the enabled list (field report 2026-12-20).
+DEFAULTS      = "/usr/bin/defaults"
 MODE          = sys.argv[1]
 TARGET        = sys.argv[2]
 CHILD_TIMEOUT = float(sys.argv[3])
@@ -851,7 +854,7 @@ else:
     print("ARG_ERR:unknown mode " + MODE); sys.exit(2)
 
 try:
-    raw = run_child(["defaults", "export", DOMAIN, "-"], capture_stdout=True)
+    raw = run_child([DEFAULTS, "export", DOMAIN, "-"], capture_stdout=True)
     prefs = plistlib.loads(raw)
 except Exception as e:
     print("READ_ERR:" + str(e)); sys.exit(1)
@@ -895,7 +898,7 @@ with tempfile.NamedTemporaryFile(suffix=".plist", delete=False) as f:
     tmp = f.name
 
 try:
-    run_child(["defaults", "import", DOMAIN, tmp])
+    run_child([DEFAULTS, "import", DOMAIN, tmp])
 finally:
     os.unlink(tmp)
 

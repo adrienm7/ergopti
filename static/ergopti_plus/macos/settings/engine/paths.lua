@@ -378,7 +378,7 @@ local function ensure_dir(path)
 	-- Only fall back to the subprocess when the filesystem API is unavailable or
 	-- refused the create; the shell path stays correct but is no longer the norm.
 	if not made then
-		pcall(hs.execute, "mkdir -p " .. text_utils.shell_quote(path))
+		pcall(hs.execute, "/bin/mkdir -p " .. text_utils.shell_quote(path))
 	end
 
 	-- Memoise only a directory that now genuinely exists. A refused create is

@@ -54,6 +54,7 @@ local ports = {
 	["tests.support.command_lines"] = {},
 	["tests.stubs.hs"] = {},
 	["tests.lua.core.runner_home"] = { isolate = function() end },
+	["tests.lua.core.runner_poisoned_path"] = { install = function() return true end },
 	["luv"] = actual_require("luv"),
 	["tests.lua.core.runner_discovery"] = discovery,
 	-- The --files selection is production code, like argument parsing.

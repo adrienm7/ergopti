@@ -145,6 +145,15 @@ function M.receive(script, options)
 	local pid_path = os.tmpname()
 	local file = assert(io.open(pid_path, "w"))
 	assert(file:write("910\n")); assert(file:close())
+	-- Production names every program by its absolute path, so the fakes above
+	-- are swapped in by rewriting those paths in this copy of the script, never
+	-- through PATH (decision-absolute-command-paths).
+	for _, swap in ipairs({
+		{ "/usr/bin/xargs /bin/kill", "xargs kill" }, { "/bin/ps ", "ps " }, { "/usr/sbin/lsof ", "lsof " },
+		{ "/usr/bin/curl ", "curl " }, { "/bin/sleep ", "sleep " }, { "/bin/kill ", "kill " },
+	}) do
+		script = script:gsub(swap[1]:gsub("%p", "%%%0"), (swap[2]:gsub("%%", "%%%%")))
+	end
 	local command = prelude .. "\nMLX_PID_FILE=" .. M.quote(pid_path) .. ";\n" .. script
 	local ok, result, output = xpcall(function()
 		local pipe = assert(io.popen("/bin/bash -c " .. M.quote(command) .. " 2>&1"))

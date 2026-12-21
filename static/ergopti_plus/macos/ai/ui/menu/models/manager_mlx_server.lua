@@ -1268,24 +1268,24 @@ function M.install(ctx)
 				-- previous mlx_lm.server. The PGID file is still written by the
 				-- launcher (kept for future debugging) but ignored on shutdown.
 				"if [ -f \"$MLX_PGID_FILE\" ]; then " ..
-				"OLD_PGID=$(cat \"$MLX_PGID_FILE\" 2>/dev/null | tr -d '[:space:]'); " ..
+				"OLD_PGID=$(/bin/cat \"$MLX_PGID_FILE\" 2>/dev/null | /usr/bin/tr -d '[:space:]'); " ..
 				"echo \"[MLX] Skipping PGID-kill of $OLD_PGID — PID-based kill is safer on macOS.\"; " ..
-				"rm -f \"$MLX_PGID_FILE\"; " ..
+				"/bin/rm -f \"$MLX_PGID_FILE\"; " ..
 				"fi; " ..
 				-- Step 1: kill by PID (the recorded mlx_lm.server pid). Targeted
 				-- and safe — no risk of hitting an unrelated process via PGID
 				-- recycling.
 				"if [ -f \"$MLX_PID_FILE\" ]; then " ..
-				"OLD_PID=$(cat \"$MLX_PID_FILE\" 2>/dev/null | tr -d '[:space:]'); " ..
+				"OLD_PID=$(/bin/cat \"$MLX_PID_FILE\" 2>/dev/null | /usr/bin/tr -d '[:space:]'); " ..
 				"if [ -n \"$OLD_PID\" ] && kill -0 \"$OLD_PID\" 2>/dev/null; then " ..
 				-- macOS aggressively recycles PIDs after a Hammerspoon reload, so the
 				-- PID we wrote at launch may now belong to ANY process — including
 				-- Hammerspoon itself. Verify the process is still a python interpreter
 				-- running mlx_lm before issuing kill -9; otherwise we risk taking
 				-- down the menubar app on every model switch.
-				"OLD_COMM=$(ps -o ucomm= -p \"$OLD_PID\" 2>/dev/null | tr -d '[:space:]'); " ..
-				"OLD_ARGS=$(ps -o args= -p \"$OLD_PID\" 2>/dev/null); " ..
-				"if echo \"$OLD_COMM\" | grep -qi python && echo \"$OLD_ARGS\" | grep -q mlx_lm; then " ..
+				"OLD_COMM=$(/bin/ps -o ucomm= -p \"$OLD_PID\" 2>/dev/null | /usr/bin/tr -d '[:space:]'); " ..
+				"OLD_ARGS=$(/bin/ps -o args= -p \"$OLD_PID\" 2>/dev/null); " ..
+				"if echo \"$OLD_COMM\" | /usr/bin/grep -qi python && echo \"$OLD_ARGS\" | /usr/bin/grep -q mlx_lm; then " ..
 				"echo \"[MLX] Killing previous server PID $OLD_PID (verified python+mlx_lm)…\"; " ..
 				"kill -9 \"$OLD_PID\" 2>/dev/null || true; " ..
 				"else " ..
@@ -1294,7 +1294,7 @@ function M.install(ctx)
 				"else " ..
 				"echo \"[MLX] PID file stale (PID $OLD_PID not running).\"; " ..
 				"fi; " ..
-				"rm -f \"$MLX_PID_FILE\"; " ..
+				"/bin/rm -f \"$MLX_PID_FILE\"; " ..
 				"fi; " ..
 				-- Step 2: argv fallback — filter on COMM (executable basename), not on the
 				-- full argv. A bare pgrep -f 'python.*mlx_lm' also matches THIS bash wrapper:
@@ -1302,11 +1302,11 @@ function M.install(ctx)
 				-- the substring 'python… -m mlx_lm', so the regex hits it. Killing that PID
 				-- is suicide on the Hammerspoon-watched task. Using $2 (comm) instead skips
 				-- bash cleanly: only processes whose executable starts with python qualify.
-				"PGREP_PIDS=$(ps -axo pid=,ucomm=,args= | awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}' || true); " ..
+				"PGREP_PIDS=$(/bin/ps -axo pid=,ucomm=,args= | /usr/bin/awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}' || true); " ..
 				"if [ -n \"$PGREP_PIDS\" ]; then " ..
 				"echo \"[MLX] mlx_lm process(es) still alive (PIDs: $PGREP_PIDS) — killing…\"; " ..
-				"echo \"$PGREP_PIDS\" | xargs kill -9 2>/dev/null || true; " ..
-				"sleep 1; " ..
+				"echo \"$PGREP_PIDS\" | /usr/bin/xargs /bin/kill -9 2>/dev/null || true; " ..
+				"/bin/sleep 1; " ..
 				"fi; " ..
 				-- Step 3: lsof retry loop — port 8080 must be free before we start.
 				-- The initial sleep gives the kernel time to finish releasing the socket
@@ -1315,22 +1315,22 @@ function M.install(ctx)
 				-- the brief window between kill -9 and the zombie re-binding, allowing
 				-- both processes to co-exist. 3 s is long enough for the zombie to
 				-- re-bind while short enough to not frustrate the user.
-				"sleep 3; " ..
+				"/bin/sleep 3; " ..
 				"LSOF_ATTEMPTS=0; " ..
 				"while true; do " ..
-				"STALE_PIDS=$(lsof -ti TCP:" .. target_port .. " 2>/dev/null || true); " ..
+				"STALE_PIDS=$(/usr/sbin/lsof -ti TCP:" .. target_port .. " 2>/dev/null || true); " ..
 				"if [ -z \"$STALE_PIDS\" ]; then " ..
 				"echo \"[MLX] Port " .. target_port .. " free — starting server.\"; " ..
 				"break; " ..
 				"fi; " ..
 				"LSOF_ATTEMPTS=$((LSOF_ATTEMPTS + 1)); " ..
 				"echo \"[MLX] Port " .. target_port .. " still occupied attempt $LSOF_ATTEMPTS (PIDs: $STALE_PIDS) — killing…\"; " ..
-				"echo \"$STALE_PIDS\" | xargs kill -9 2>/dev/null || true; " ..
+				"echo \"$STALE_PIDS\" | /usr/bin/xargs /bin/kill -9 2>/dev/null || true; " ..
 				"if [ \"$LSOF_ATTEMPTS\" -ge 10 ]; then " ..
 				"echo \"[MLX] ❌ Port " .. target_port .. " still occupied after 10 attempts — giving up.\"; " ..
 				"exit 1; " ..
 				"fi; " ..
-				"sleep 0.5; " ..
+				"/bin/sleep 0.5; " ..
 				"done; " ..
 				-- Launch Python in background, capture PID, write PID file, then attach
 				-- the output loop to the background process via wait + fd redirect.
@@ -1338,16 +1338,16 @@ function M.install(ctx)
 				-- process without /proc (Linux-only). The FIFO is created once per start,
 				-- the Python server writes into it (via exec redirect), and the while-read
 				-- loop drains it for as long as the server lives.
-				"MLX_FIFO=$(mktemp -u /tmp/mlx_out.XXXXXX); " ..
-				"mkfifo \"$MLX_FIFO\"; " ..
+				"MLX_FIFO=$(/usr/bin/mktemp -u /tmp/mlx_out.XXXXXX); " ..
+				"/usr/bin/mkfifo \"$MLX_FIFO\"; " ..
 				-- hs.task owns this bash wrapper, not the background Python process.
 				-- Latch an early signal before the child PID exists, then replace the
 				-- latch with a reaping handler as soon as $! is captured. This closes
 				-- the stop-before-bind race: task completion cannot outrun a child that
 				-- would otherwise survive the wrapper and bind the port later.
 				"MLX_PID=''; MLX_PGID=''; MLX_STOP_PENDING=0; MLX_CLEANED=0; " ..
-				"OWN_PGID=$(ps -o pgid= -p $$ 2>/dev/null | tr -d '[:space:]'); " ..
-				"PARENT_PGID=$(ps -o pgid= -p $PPID 2>/dev/null | tr -d '[:space:]'); " ..
+				"OWN_PGID=$(/bin/ps -o pgid= -p $$ 2>/dev/null | /usr/bin/tr -d '[:space:]'); " ..
+				"PARENT_PGID=$(/bin/ps -o pgid= -p $PPID 2>/dev/null | /usr/bin/tr -d '[:space:]'); " ..
 				"cleanup_mlx_child() { " ..
 				"if [ \"$MLX_CLEANED\" -eq 1 ]; then return 0; fi; " ..
 				"MLX_CLEANED=1; trap '' TERM INT HUP; " ..
@@ -1356,10 +1356,10 @@ function M.install(ctx)
 				"if [ -n \"$MLX_PGID\" ] && [ \"$MLX_PGID\" != \"$OWN_PGID\" ] && [ \"$MLX_PGID\" != \"$PARENT_PGID\" ]; then KILL_TARGET=\"-$MLX_PGID\"; fi; " ..
 				"kill -TERM -- \"$KILL_TARGET\" 2>/dev/null || true; " ..
 				"STOP_ATTEMPTS=0; " ..
-				"while kill -0 -- \"$KILL_TARGET\" 2>/dev/null && [ \"$STOP_ATTEMPTS\" -lt 20 ]; do STOP_ATTEMPTS=$((STOP_ATTEMPTS + 1)); sleep 0.1; done; " ..
+				"while kill -0 -- \"$KILL_TARGET\" 2>/dev/null && [ \"$STOP_ATTEMPTS\" -lt 20 ]; do STOP_ATTEMPTS=$((STOP_ATTEMPTS + 1)); /bin/sleep 0.1; done; " ..
 				"if kill -0 -- \"$KILL_TARGET\" 2>/dev/null; then kill -KILL -- \"$KILL_TARGET\" 2>/dev/null || true; fi; " ..
 				"wait \"$MLX_PID\" 2>/dev/null || true; " ..
-				"fi; rm -f \"$MLX_FIFO\"; }; " ..
+				"fi; /bin/rm -f \"$MLX_FIFO\"; }; " ..
 				"trap 'MLX_STOP_PENDING=1' TERM INT HUP; " ..
 				-- set -m (job control) makes bash assign a fresh PGID to every
 				-- backgrounded job — the macOS-compatible replacement for Linux setsid.
@@ -1376,9 +1376,9 @@ function M.install(ctx)
 				-- directly as --model, mlx_lm treats it as a local path and
 				-- bypasses huggingface_hub entirely.
 				"REPO_ID=\"" .. repo .. "\"; " ..
-				"CACHE_NAME=\"models--$(echo \"$REPO_ID\" | sed 's|/|--|g')\"; " ..
+				"CACHE_NAME=\"models--$(echo \"$REPO_ID\" | /usr/bin/sed 's|/|--|g')\"; " ..
 				"CACHE_ROOT=\"$HOME/.cache/huggingface/hub/$CACHE_NAME\"; " ..
-				"SNAPSHOT_DIR=$(ls -dt \"$CACHE_ROOT/snapshots/\"*/ 2>/dev/null | head -1); " ..
+				"SNAPSHOT_DIR=$(/bin/ls -dt \"$CACHE_ROOT/snapshots/\"*/ 2>/dev/null | /usr/bin/head -1); " ..
 				"if [ -n \"$SNAPSHOT_DIR\" ] && [ -d \"$SNAPSHOT_DIR\" ]; then " ..
 				"MODEL_ARG=\"${SNAPSHOT_DIR%/}\"; " ..
 				"echo \"[MLX] Using local snapshot path: $MODEL_ARG\"; " ..
@@ -1400,8 +1400,8 @@ function M.install(ctx)
 				-- the specified revision" and every inference returns 404 with
 				-- that error body. Synthesize refs/main from the snapshot dir
 				-- name (which IS the commit hash) so the resolver succeeds.
-				"REVISION=$(basename \"$MODEL_ARG\"); " ..
-				"mkdir -p \"$CACHE_ROOT/refs\"; " ..
+				"REVISION=$(/usr/bin/basename \"$MODEL_ARG\"); " ..
+				"/bin/mkdir -p \"$CACHE_ROOT/refs\"; " ..
 				"if [ ! -f \"$CACHE_ROOT/refs/main\" ]; then " ..
 				"echo \"$REVISION\" > \"$CACHE_ROOT/refs/main\"; " ..
 				"echo \"[MLX] Wrote refs/main = $REVISION (was missing — required by HF offline mode).\"; " ..
@@ -1428,7 +1428,7 @@ function M.install(ctx)
 				"trap 'cleanup_mlx_child; exit 15' TERM INT HUP; " ..
 				"if [ \"$MLX_STOP_PENDING\" -eq 1 ]; then cleanup_mlx_child; exit 15; fi; " ..
 				"set +m; " ..
-				"MLX_PGID=$(ps -o pgid= -p $MLX_PID 2>/dev/null | tr -d ' ' || echo ''); " ..
+				"MLX_PGID=$(/bin/ps -o pgid= -p $MLX_PID 2>/dev/null | /usr/bin/tr -d ' ' || echo ''); " ..
 				"echo \"[MLX] Server started with PID $MLX_PID PGID $MLX_PGID.\"; " ..
 				"echo \"$MLX_PID\" > \"$MLX_PID_FILE\"; " ..
 				-- Persist the PGID only if `set -m` actually isolated python into its
@@ -1440,15 +1440,15 @@ function M.install(ctx)
 				"echo \"[MLX] Persisted PGID $MLX_PGID (isolated from Hammerspoon group $PARENT_PGID).\"; " ..
 				"else " ..
 				"echo \"[MLX] ⚠️  set -m did not isolate python (MLX_PGID=$MLX_PGID, own=$OWN_PGID, parent=$PARENT_PGID) — NOT persisting PGID. Will rely on PID-only kill on next switch.\"; " ..
-				"rm -f \"$MLX_PGID_FILE\"; " ..
+				"/bin/rm -f \"$MLX_PGID_FILE\"; " ..
 				"fi; " ..
 				"while IFS= read -r LINE; do " ..
-				"OUT=\"$(date +%H:%M:%S) [MLX-SERVER] $LINE\"; " ..
+				"OUT=\"$(/bin/date +%H:%M:%S) [MLX-SERVER] $LINE\"; " ..
 				"printf '%s\\n' \"$OUT\"; " ..
 				"printf '%s\\n' \"$OUT\" >> " .. unified_log_file .. "; " ..
 				"done < \"$MLX_FIFO\"; " ..
 				"wait \"$MLX_PID\"; MLX_STATUS=$?; " ..
-				"rm -f \"$MLX_FIFO\"; " ..
+				"/bin/rm -f \"$MLX_FIFO\"; " ..
 				"exit \"$MLX_STATUS\""
 
 			local server_last_line = ""
