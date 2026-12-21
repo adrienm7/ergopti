@@ -1840,11 +1840,44 @@ window.initData = function (d) {
 	document.getElementById('app').style.display = 'flex';
 	render();
 
+	if (openIntent(d.intent)) return;
 	if (openMode === 'shortcut' && defaultSec) {
 		const si = D.sections.findIndex((s) => s.name === defaultSec);
 		if (si >= 0) setTimeout(() => showAddEntry(si), ADD_ENTRY_DELAY_MS);
 	}
 };
+
+/**
+ * Carries out what the hotstring palette asked when it opened the editor: a new
+ * hotstring filled with its trigger and text, in the default section or the
+ * first one, or an existing hotstring opened for editing by its trigger.
+ * @param {{kind: string, trigger: string, output?: string}|undefined} intent
+ * @return {boolean} Whether an intent was carried out.
+ */
+function openIntent(intent) {
+	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
+	if (intent.kind === 'edit') {
+		for (let si = 0; si < D.sections.length; si += 1) {
+			const ei = D.sections[si].entries.findIndex((entry) => entry.trigger === intent.trigger);
+			if (ei >= 0) {
+				setTimeout(() => showEditEntry(si, ei), ADD_ENTRY_DELAY_MS);
+				return true;
+			}
+		}
+		return false;
+	}
+	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
+	const found = D.sections.findIndex((s) => s.name === defaultSec);
+	const si = found >= 0 ? found : 0;
+	setTimeout(() => {
+		showAddEntry(si);
+		setTrigContent(document.getElementById('e-trig'), intent.trigger);
+		setEditorContent(document.getElementById('e-out'), intent.output, false);
+		updateHints();
+		checkPh();
+	}, ADD_ENTRY_DELAY_MS);
+	return true;
+}
 
 // A host preference change must not replace the user's unsaved document.
 window.updatePreferences = function (d) {
