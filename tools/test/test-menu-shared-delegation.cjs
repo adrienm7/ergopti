@@ -224,6 +224,59 @@ assert.deepStrictEqual(
 		'menu.engine.personal_files.unavailable'
 	]
 );
+// A shared command builder: the driver calls its build, its WIRING names the ids.
+const builder = `local M = {}
+local COMMAND = require("settings.engine.keys").COMMAND
+M.WIRING = {
+ { id = COMMAND.METRICS_TOGGLE, group = "collection", port = "toggle" },
+ { id = "encryption", group = "encryption", port = "toggle" },
+}
+function M.build(ports)
+ local commands = {}
+ for _, wire in ipairs(M.WIRING) do commands[wire.id] = ports[wire.group][wire.port] end
+ return commands
+end
+return M`;
+const wired = (native, shared = builder) => handlers(resolve([native], shared));
+for (const active of [
+	'ctx.commands = require("metrics.engine.view.menu_commands").build(ports)',
+	'local Commands = require("metrics.engine.view.menu_commands")\nctx.commands = Commands.build(ports)'
+])
+	assert.deepStrictEqual(
+		[...wired(active)].sort(),
+		['encryption', 'metrics_toggle'],
+		'a real build call credits every id the builder wires'
+	);
+for (const inactive of [
+	'local Commands = require("metrics.engine.view.menu_commands")',
+	'-- ctx.commands = require("metrics.engine.view.menu_commands").build(ports)',
+	'local prose = [[require("metrics.engine.view.menu_commands").build(ports)]]',
+	'ctx.commands = require("metrics.engine.view.menu_commands").other(ports)',
+	'local Commands = require("metrics.engine.view.menu_commands")\nOther.build(ports)',
+	'ctx.commands = require("metrics.engine.view.unowned").build(ports)'
+])
+	assert.equal(wired(inactive).size, 0, 'imports, prose and unrelated calls credit no wired id');
+const call = 'ctx.commands = require("metrics.engine.view.menu_commands").build(ports)';
+for (const [broken, why] of [
+	[
+		builder.replace('for _, wire in ipairs(M.WIRING)', 'for _, wire in ipairs({})'),
+		'a build that ignores WIRING'
+	],
+	[
+		builder.replace(
+			'local COMMAND = require("settings.engine.keys").COMMAND',
+			'local COMMAND = {}'
+		),
+		'an unbound COMMAND'
+	],
+	[
+		builder.replace('COMMAND.METRICS_TOGGLE', 'COMMAND.NOT_A_COMMAND'),
+		'an id the generated table lacks'
+	],
+	[builder.replace('M.WIRING = {', 'M.OTHER = {'), 'a module with no WIRING']
+])
+	assert.equal(wired(call, broken).size, 0, `${why} wires nothing`);
+
 console.log(
-	'[OK] shared menu delegation: real entry/child/control routes and independent dormant-call mutations'
+	'[OK] shared menu delegation: real entry/child/control routes and independent dormant-call mutations, shared command builder wiring'
 );

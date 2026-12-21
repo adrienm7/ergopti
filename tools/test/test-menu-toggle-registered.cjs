@@ -34,6 +34,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
+const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
 const { commandConstantId } = require('../lib/menu-command-constant.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -65,18 +66,35 @@ const DRIVERS = [
  * @returns {string}
  */
 function driverSource(driver) {
-	const parts = [];
+	const parts = [],
+		natives = [];
 	(function walk(dir) {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 			const full = path.join(dir, entry.name);
 			if (entry.isDirectory()) {
 				if (!['tests', 'vendor', 'node_modules', '_generated'].includes(entry.name)) walk(full);
 			} else if (full.endsWith(driver.ext)) {
-				parts.push(stripComments(fs.readFileSync(full, 'utf8'), driver.ext));
+				const src = fs.readFileSync(full, 'utf8');
+				parts.push(stripComments(src, driver.ext));
+				natives.push({ rel: full, src });
 			}
 		}
 	})(path.join(SP, driver.dir));
-	return parts.join('\n');
+	return { text: parts.join('\n'), natives };
+}
+
+/**
+ * The command ids a driver registers through a shared builder it calls, such as
+ * the metrics submenu's: the ids are wired in _shared, not in the driver folder.
+ * @param {{rel: string, src: string}[]} natives The driver's production files.
+ * @returns {Set<string>}
+ */
+function delegatedRegistrations(natives) {
+	return new Set(
+		delegatedMenuSources(natives, path.join(SP, '_shared')).flatMap((source) => [
+			...source.handlers
+		])
+	);
 }
 
 /**
@@ -190,8 +208,9 @@ for (const key of FEATURE_MENUS) {
 
 let registrations = 0;
 for (const driver of DRIVERS) {
-	const source = driverSource(driver);
+	const { text: source, natives } = driverSource(driver);
 	const tokens = scriptTokens(source, driver.ext);
+	const delegated = delegatedRegistrations(natives);
 	if (source.length < 100000) {
 		errors.push(`${driver.dir}: production source unreadable (${source.length} bytes)`);
 		continue;
@@ -201,7 +220,7 @@ for (const driver of DRIVERS) {
 		for (const row of rows) {
 			if (!row || row.type !== 'toggle' || !visible(row, driver.platform)) continue;
 			const command = row.command || row.id;
-			if (registers(tokens, driver.ext, command)) {
+			if (registers(tokens, driver.ext, command) || delegated.has(command)) {
 				registrations += 1;
 			} else {
 				errors.push(

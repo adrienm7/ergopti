@@ -8,6 +8,10 @@ const path = require('path');
 const { scriptTokens, stripComments } = require('./script-source.cjs');
 
 const MODULES = new Set(['menu.engine.personal_files', 'menu.engine.programmable_hotstrings']);
+// Shared command builders: a driver hands its ports to the module's `build`, and
+// the module's WIRING table names the command id each port answers. The ids live
+// in the shared module, so a scan of the driver's own folder alone finds none.
+const COMMAND_BUILDERS = new Set(['metrics.engine.view.menu_commands']);
 const values = (source) => scriptTokens(source, '.lua');
 const same = (tokens, index, expected) =>
 	expected.every(
@@ -107,12 +111,120 @@ function handlerKeys(source) {
 	return keys;
 }
 
+/** Index just past the bracket that closes the one opened at `open`, or -1. */
+function closing(tokens, open) {
+	let depth = 0;
+	for (let i = open; i < tokens.length; i += 1) {
+		if (tokens[i].kind !== 'symbol') continue;
+		if (['(', '[', '{'].includes(tokens[i].value)) depth += 1;
+		if ([')', ']', '}'].includes(tokens[i].value) && --depth === 0) return i + 1;
+	}
+	return -1;
+}
+
 /**
- * Resolves exact shared menu methods from production native sources.
+ * The command ids a shared builder wires, read from its WIRING table. A module
+ * that does not bind COMMAND to the generated keys, has no `build` reading
+ * M.WIRING, or names an id the generated table lacks wires nothing.
+ * @param {string} shared Builder module source.
+ * @returns {{src: string, handlers: Set<string>}|undefined}
+ */
+function wiredCommands(shared) {
+	const { commandConstantId } = require('./menu-command-constant.cjs');
+	const tokens = values(shared),
+		at = (i, kind, value) => tokens[i]?.kind === kind && tokens[i].value === value;
+	const binds = tokens.some(
+		(token, i) =>
+			at(i, 'identifier', 'local') &&
+			at(i + 1, 'identifier', 'COMMAND') &&
+			at(i + 2, 'symbol', '=') &&
+			at(i + 3, 'identifier', 'require') &&
+			at(i + 5, 'string', 'settings.engine.keys') &&
+			at(i + 7, 'symbol', '.') &&
+			at(i + 8, 'identifier', 'COMMAND') &&
+			tokens[i + 9]?.value !== '.'
+	);
+	const build = methods(shared).get('build');
+	const readsWiring =
+		build !== undefined &&
+		values(build).some(
+			(token, i, body) =>
+				token.kind === 'identifier' &&
+				token.value === 'M' &&
+				body[i + 1]?.value === '.' &&
+				body[i + 2]?.value === 'WIRING'
+		);
+	const start = tokens.findIndex(
+		(token, i) =>
+			at(i, 'identifier', 'M') &&
+			at(i + 1, 'symbol', '.') &&
+			at(i + 2, 'identifier', 'WIRING') &&
+			at(i + 3, 'symbol', '=') &&
+			at(i + 4, 'symbol', '{') &&
+			!['.', ':'].includes(tokens[i - 1]?.value)
+	);
+	if (!binds || !readsWiring || start < 0) return undefined;
+	const end = closing(tokens, start + 4);
+	if (end < 0) return undefined;
+	const handlers = new Set();
+	for (let i = start + 5; i < end; i += 1) {
+		if (!at(i, 'identifier', 'id') || !at(i + 1, 'symbol', '=') || tokens[i - 1]?.value === '.')
+			continue;
+		const id =
+			tokens[i + 2]?.kind === 'string'
+				? tokens[i + 2].value
+				: at(i + 2, 'identifier', 'COMMAND') && at(i + 3, 'symbol', '.')
+					? commandConstantId('.lua', 'COMMAND', tokens[i + 4]?.value)
+					: undefined;
+		if (id === undefined) return undefined;
+		handlers.add(id);
+	}
+	const src = stripComments(shared.slice(tokens[start].start, tokens[end - 1].end), '.lua');
+	return { src, handlers };
+}
+
+/**
+ * True when native source really calls `build` on the builder module: through
+ * `require("module").build(...)` or a local bound to that require.
+ * @param {object[]} tokens Native Lua tokens.
+ * @param {string} module Builder module name.
+ * @param {string} source Native source, for alias calls.
+ * @returns {boolean}
+ */
+function callsBuilder(tokens, module, source) {
+	return tokens.some((token, i) => {
+		if (
+			token.value !== 'require' ||
+			token.kind !== 'identifier' ||
+			tokens[i + 1]?.value !== '(' ||
+			tokens[i + 2]?.kind !== 'string' ||
+			tokens[i + 2].value !== module ||
+			tokens[i + 3]?.value !== ')' ||
+			['.', ':', 'function'].includes(tokens[i - 1]?.value)
+		)
+			return false;
+		if (
+			tokens[i + 4]?.value === '.' &&
+			tokens[i + 5]?.kind === 'identifier' &&
+			tokens[i + 5].value === 'build' &&
+			tokens[i + 6]?.value === '('
+		)
+			return true;
+		return (
+			tokens[i - 1]?.value === '=' &&
+			tokens[i - 2]?.kind === 'identifier' &&
+			calls(source, tokens[i - 2].value).has('build')
+		);
+	});
+}
+
+/**
+ * Resolves exact shared menu methods from production native sources, and the
+ * WIRING table of each shared command builder whose `build` a native file calls.
  * @param {Array<{rel: string, src: string}>} sources Native production files.
  * @param {string} sharedRoot Shared Lua root.
  * @param {Function} readFile Optional independent fixture reader.
- * @returns {Array<{rel: string, src: string, handlers: Set<string>}>} Reached methods.
+ * @returns {Array<{rel: string, src: string, handlers: Set<string>}>} Reached methods and wirings.
  */
 function delegatedMenuSources(
 	sources,
@@ -124,6 +236,16 @@ function delegatedMenuSources(
 	for (const native of sources) {
 		if (!native.rel.endsWith('.lua')) continue;
 		const tokens = values(native.src);
+		for (const module of COMMAND_BUILDERS) {
+			const rel = `${module}.WIRING`;
+			if (seen.has(rel) || !callsBuilder(tokens, module, native.src)) continue;
+			const wired = wiredCommands(
+				readFile(path.join(sharedRoot, module.replaceAll('.', '/') + '.lua'))
+			);
+			if (wired === undefined) continue;
+			seen.add(rel);
+			result.push({ rel, ...wired });
+		}
 		for (let i = 0; i + 6 < tokens.length; i += 1) {
 			if (
 				tokens[i].kind !== 'identifier' ||
