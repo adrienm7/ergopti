@@ -346,6 +346,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-input.cjs"],
 			"repro": "npm run test:wrap-symbol-input"
+		},
+		{
+			"id": "hotstrings-restore-recommended-ticks",
+			"ordinal": 837,
+			"name": "a hotstrings restore turns every recommended row and category gate on, and only all-off categories read unticked",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstrings-restore-recommended-ticks.cjs"],
+			"repro": "npm run test:hotstrings-restore-recommended-ticks"
 		}
 	]
 }

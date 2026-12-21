@@ -616,6 +616,7 @@
 		"test:menu-category-off-rule": "node ./tools/test/test-menu-category-off-rule.cjs",
 		"test:shortcuts-wrap-group": "node ./tools/test/test-shortcuts-wrap-group.cjs",
 		"test:restore-recommended-no-confirm": "node ./tools/test/test-restore-recommended-no-confirm.cjs",
+		"test:hotstrings-restore-recommended-ticks": "node ./tools/test/test-hotstrings-restore-recommended-ticks.cjs",
 		"test:approved-menu-labels": "node ./tools/test/test-approved-menu-labels.cjs",
 		"test:tap-hold-hold-options-parity": "node ./tools/test/test-tap-hold-hold-options-parity.cjs",
 		"test:tap-hold-key-catalog-single-source": "node ./tools/test/test-tap-hold-key-catalog-single-source.cjs",
