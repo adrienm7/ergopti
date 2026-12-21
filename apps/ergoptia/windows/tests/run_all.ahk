@@ -2690,6 +2690,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_tray_suspend_checkmark_survives_rebuild.ahk
 #Include meta/menu/test_paused_handlers_never_silent.ahk
 #Include meta/menu/test_hotstring_menu_has_no_section_order.ahk
+#Include meta/menu/test_personal_row_family_check.ahk
 #Include meta/platform/focus/uia/test_clamp_every_probe_site.ahk
 #Include meta/platform/focus/uia/test_poll_segment_bounded.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_reset_all_republishes.ahk
