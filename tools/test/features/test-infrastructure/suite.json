@@ -671,6 +671,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-site-verdict.cjs"],
 			"repro": "npm run test:common-site-verdict"
+		},
+		{
+			"id": "js-contributor-templates",
+			"ordinal": 842,
+			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
+			"cmd": "node",
+			"args": ["tools/test/test-contributor-templates.cjs"],
+			"repro": "npm run test:contributor-templates"
 		}
 	]
 }
