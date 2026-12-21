@@ -35,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { KEY } = require('../lib/_generated/config_keys.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { parseManifest, readLuaTable } = require('../lib/feature-requirements.cjs');
 
@@ -59,11 +60,11 @@ const TYPING_PATH = repoPaths.abs(
 	'shortcut_typing.js'
 );
 
-const CAPS_WORD_SECTION = 'shortcuts.caps_word';
+const CAPS_WORD_SECTION = KEY.SHORTCUTS_CAPS_WORD;
 const POINTER_SECTION = 'shortcuts.caps_word.pointer';
 const IDLE_KEY = `${CAPS_WORD_SECTION}.idle_timeout_seconds`;
-const TRIGGER_CHAR_KEY = 'hotstrings.trigger_char';
-const REPEAT_KEY = 'hotstrings.repeat_key_enabled';
+const TRIGGER_CHAR_KEY = KEY.HOTSTRINGS_TRIGGER_CHAR;
+const REPEAT_KEY = KEY.HOTSTRINGS_REPEAT_KEY_ENABLED;
 // The analyzer's names of the two rules, and the names this package exports.
 const REUSED_RULES = [
 	{ from: 'isWordChar', as: 'isHotstringWordChar' },
