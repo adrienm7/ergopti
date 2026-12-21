@@ -828,6 +828,34 @@
 		"analysis.ergopti.altgr_usage.fr_wikipedia_1m": {
 			"description": "ergopti `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.shortcut_left.en_wikipedia_1m": {
+			"description": "QWERTY `shortcut_left` (%) from analyse(), default shortcut table (corpus-independent in practice; keyed by corpus for the naming rule), ISO.",
+			"status": "pending"
+		},
+		"analysis.colemak.shortcut_left.en_wikipedia_1m": {
+			"description": "Colemak `shortcut_left` (%), ISO.",
+			"status": "pending"
+		},
+		"analysis.dvorak.shortcut_left.en_wikipedia_1m": {
+			"description": "Dvorak `shortcut_left` (%), ISO.",
+			"status": "pending"
+		},
+		"analysis.halmak.shortcut_left.en_wikipedia_1m": {
+			"description": "Halmak (library id halmak) `shortcut_left` (%), ISO.",
+			"status": "pending"
+		},
+		"analysis.ergol.shortcut_left.fr_wikipedia_1m": {
+			"description": "Ergo-L `shortcut_left` (%), ISO.",
+			"status": "pending"
+		},
+		"analysis.ergopti.shortcut_left.fr_wikipedia_1m": {
+			"description": "Ergopti `shortcut_left` (%), ISO (its Ctrl/Command layer, if the library layout defines one, wins over the base letters).",
+			"status": "pending"
+		},
+		"analysis.weights.shortcut_left": {
+			"description": "Default weight of `shortcut_left`, score_weights.json weights.shortcut_left (configuration).",
+			"status": "pending"
 		}
 	}
 }
