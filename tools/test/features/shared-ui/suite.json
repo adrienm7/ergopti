@@ -909,6 +909,14 @@
 			"cmd": "node",
 			"args": ["apps/ergotype/tests/web/integration/test-ergotype.cjs"],
 			"repro": "npm run test:ergotype"
+		},
+		{
+			"id": "layouts-web-emulation",
+			"ordinal": 842,
+			"name": "the browser's keylayout emulation types every shared keystroke and [layout] option vector as the drivers do, its legends are what a key types from rest, and every registry layout compiles",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/layout/layouts/tests/web/unit/keylayout_emulation.test.js"],
+			"repro": "npm test --workspace @ergopti/layouts"
 		}
 	]
 }
