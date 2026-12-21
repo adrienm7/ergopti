@@ -528,6 +528,86 @@
 		"analysis.ergopti.lsb.fr_wikipedia_1m": {
 			"description": "ergopti `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.q_u": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'qu' or 'uq', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.q_u": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'q' and 'u' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.o_u": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ou' or 'uo', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.o_u": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'o' and 'u' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.a_i": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ai' or 'ia', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.a_i": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'a' and 'i' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.i_e": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ie' or 'ei', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.i_e": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'i' and 'e' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.e_u": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'eu' or 'ue', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.e_u": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'e' and 'u' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_bigram_share.e_é": {
+			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'eé' or 'ée', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.pair_skipgram_share.e_é": {
+			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'e' and 'é' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_bigram_share.r_l": {
+			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'rl' or 'lr', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_skipgram_share.r_l": {
+			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'r' and 'l' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_bigram_share.h_l": {
+			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'hl' or 'lh', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_skipgram_share.h_l": {
+			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'h' and 'l' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_bigram_share.n_l": {
+			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'nl' or 'ln', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_skipgram_share.n_l": {
+			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'n' and 'l' in either order (any middle character), from its trigram table.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_bigram_share.r_n": {
+			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'rn' or 'nr', from its bigram table (both orders summed). Used for column composition.",
+			"status": "pending"
+		},
+		"corpus.en_wikipedia_1m.pair_skipgram_share.r_n": {
+			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'r' and 'n' in either order (any middle character), from its trigram table.",
+			"status": "pending"
 		}
 	}
 }
