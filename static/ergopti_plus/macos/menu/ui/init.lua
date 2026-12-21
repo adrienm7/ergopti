@@ -2076,6 +2076,27 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- so any hs.hotkey.bind defined in the user file finds the rest of the
 	-- driver fully wired. Errors are caught inside the module so a broken
 	-- user file logs to the console without preventing boot.
+	-- The named parts the file registers (Windows' RegisterPersonalFeature):
+	-- each one's switch is state.personal_shortcuts, saved under
+	-- [shortcuts.personal]; a registration or a toggle redraws the menu. The
+	-- menu owns the registry, so a new start of it takes the registry over.
+	require("shortcuts.engine.personal_features").init({
+		owner = "macos.menu",
+		saved = function() return state.personal_shortcuts or {} end,
+		persist = function(name, enabled)
+			local switches = state.personal_shortcuts or {}
+			local previous = switches[name]
+			switches[name] = enabled
+			state.personal_shortcuts = switches
+			if save_prefs() == true then return true end
+			switches[name] = previous
+			Logger.error(LOG, "Personal part '%s' could not be saved — its switch is unchanged.", name)
+			return false
+		end,
+		category_on = function() return state.shortcuts == true end,
+		default_for = Manifest.default_for,
+		on_changed = function() if type(updateMenu) == "function" then updateMenu() end end,
+	})
 	pcall(function()
 		local ok, ps = pcall(require, "shortcuts.engine.personal_shortcuts")
 		if ok and type(ps.load) == "function" then ps.load() end

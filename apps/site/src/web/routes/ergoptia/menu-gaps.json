@@ -453,34 +453,6 @@
 		}
 	},
 	{
-		"path": "shortcuts_menu.personal_shortcuts",
-		"visibility": "hide",
-		"labels": { "fr": "personal_shortcuts", "en": "personal_shortcuts" },
-		"platforms": { "windows": true, "macos": false, "linux": false },
-		"reasons": {
-			"macos": {
-				"en": "The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.",
-				"fr": "Les familles d'accords qu'un pilote lie appartiennent à sa plateforme : Windows regroupe ses combinaisons AltGr et CapsLock et tient un fichier de raccourcis personnels, macOS regroupe ses raccourcis Ctrl et Cmd. Chaque pilote ne liste que la famille qu'il lie."
-			},
-			"linux": {
-				"en": "The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.",
-				"fr": "Les familles d'accords qu'un pilote lie appartiennent à sa plateforme : Windows regroupe ses combinaisons AltGr et CapsLock et tient un fichier de raccourcis personnels, macOS regroupe ses raccourcis Ctrl et Cmd. Chaque pilote ne liste que la famille qu'il lie."
-			}
-		}
-	},
-	{
-		"path": "shortcuts_menu.edit_shortcuts",
-		"visibility": "hide",
-		"labels": { "fr": "  ↳ Éditer les raccourcis personnels", "en": "  ↳ Edit personal shortcuts" },
-		"platforms": { "windows": true, "macos": true, "linux": false },
-		"reasons": {
-			"linux": {
-				"en": "Not on Linux: this row opens the personal shortcuts script. On macOS (Lua) and Windows (AutoHotkey) it is a file the driver runs; on Linux, shortcuts are bound to actions in this menu's keyboard slots and kept in config.toml, so there is no script to edit.",
-				"fr": "Pas sous Linux : cette ligne ouvre le script de raccourcis personnels. Sous macOS (Lua) et Windows (AutoHotkey), c'est un fichier que le pilote exécute ; sous Linux, les raccourcis sont associés à des actions dans les emplacements clavier de ce menu et stockés dans config.toml, il n'y a donc aucun script à éditer."
-			}
-		}
-	},
-	{
 		"path": "selection_caps_word_control.selection_caps_word",
 		"visibility": "hide",
 		"labels": {
@@ -1482,22 +1454,6 @@
 		"path": "llm_profile_windows_frame.llm_profile_app_overrides",
 		"visibility": "hide",
 		"labels": { "fr": "🪟 Profils par application", "en": "🪟 Per-app profile overrides" },
-		"platforms": { "windows": true, "macos": false, "linux": false },
-		"reasons": {
-			"macos": {
-				"en": "Each driver builds this part of the menu from its own parent, frame and child rows, because the native menu toolkits differ (AutoHotkey menus, Hammerspoon menubar tables, the Linux tray). The other drivers carry the same controls under rows of their own: this is a menu-structure difference, not a missing control.",
-				"fr": "Chaque pilote construit cette partie du menu à partir de ses propres lignes parent, cadre et enfants, car les boîtes à outils de menus natives diffèrent (menus AutoHotkey, tables de barre de menus Hammerspoon, zone de notification Linux). Les autres pilotes portent les mêmes commandes sous des lignes qui leur sont propres : c’est une différence de structure de menu, pas une commande manquante."
-			},
-			"linux": {
-				"en": "Each driver builds this part of the menu from its own parent, frame and child rows, because the native menu toolkits differ (AutoHotkey menus, Hammerspoon menubar tables, the Linux tray). The other drivers carry the same controls under rows of their own: this is a menu-structure difference, not a missing control.",
-				"fr": "Chaque pilote construit cette partie du menu à partir de ses propres lignes parent, cadre et enfants, car les boîtes à outils de menus natives diffèrent (menus AutoHotkey, tables de barre de menus Hammerspoon, zone de notification Linux). Les autres pilotes portent les mêmes commandes sous des lignes qui leur sont propres : c’est une différence de structure de menu, pas une commande manquante."
-			}
-		}
-	},
-	{
-		"path": "personal_shortcuts_frame.personal_shortcuts_registered",
-		"visibility": "hide",
-		"labels": { "fr": "Raccourcis personnels", "en": "Personal shortcuts" },
 		"platforms": { "windows": true, "macos": false, "linux": false },
 		"reasons": {
 			"macos": {

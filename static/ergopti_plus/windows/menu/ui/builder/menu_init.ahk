@@ -20,24 +20,18 @@
 
 
 
-; Collect runtime-registered personal shortcut DATA without a native destination.
-; Literal zero means absent registry; a present empty child Array remains valid.
-; The central declared frame receiver owns separator and group rendering. Reads from the
-; ``_PersonalShortcutsRegistry`` global populated by RegisterPersonalFeature
-; so no Features v1 Map access is required.
+; The rows of « — Raccourcis personnels — »: one switch per part the user's
+; personal_shortcuts.ahk registered with RegisterPersonalFeature, saved under
+; [shortcuts.personal], or one greyed hint row when it registered none
+; (maintainer, 2026-12-20; the same rows on macOS and Linux). Reads the
+; ``_PersonalShortcutsRegistry`` global the entry script creates.
 _PersonalShortcutRows() {
 	global _PersonalShortcutsRegistry
-	if !_PersonalShortcutsRegistry.Has("__Order") {
-		return 0
-	}
-	Names := _PersonalShortcutsRegistry["__Order"]
-	if (Names.Length == 0) {
-		return 0
-	}
-
-	; One nested row per registered personal shortcut, drawn by the renderer.
+	if !IsSet(_PersonalShortcutsRegistry) || !(_PersonalShortcutsRegistry is Map)
+			|| !(_PersonalShortcutsRegistry.Get("__Order", 0) is Array)
+		throw Error("Personal shortcut inventory is unavailable.")
 	PersonalRows := []
-	for _, Name in Names {
+	for _, Name in _PersonalShortcutsRegistry["__Order"] {
 		; Label comes straight from the registry (the description, or the name
 		; itself when none); the v2 path keys the lowercased name under
 		; [shortcuts.personal]. Names are already lowercased at registration.
@@ -48,7 +42,9 @@ _PersonalShortcutRows() {
 			PersonalRows.Push(Row)
 		}
 	}
-	return PersonalRows
+	if PersonalRows.Length > 0
+		return PersonalRows
+	return MenuRenderer_StatusRows("shortcuts_menu", "personal_shortcuts", "none_registered")
 }
 
 

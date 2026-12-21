@@ -883,6 +883,19 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
+		-- « — Raccourcis personnels — »: one switch per part the personal file
+		-- registered (shortcuts/engine/personal_features.lua), or one greyed
+		-- hint row when it registered none.
+		["personal_shortcuts"] = function()
+			local Personal = require("shortcuts.engine.personal_features")
+			local rows = {}
+			for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+				rows[#rows + 1] = { label = part.label, checked = part.checked,
+					action = function() return Personal.toggle(part.name) end }
+			end
+			if #rows > 0 then return rows end
+			return ManifestMenu.status_rows("shortcuts_menu", "personal_shortcuts", "none_registered")
+		end,
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.

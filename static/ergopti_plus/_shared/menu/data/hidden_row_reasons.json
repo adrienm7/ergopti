@@ -31,7 +31,6 @@
 	"llm_debounce_never_row": "platform_reason.menu_control_rows_are_laid_out_per_driver",
 	"llm_profile_lua_app_overrides": "platform_reason.menu_control_rows_are_laid_out_per_driver",
 	"llm_profile_windows_frame": "platform_reason.menu_container_rows_are_built_per_driver",
-	"personal_shortcuts_frame": "platform_reason.menu_container_rows_are_built_per_driver",
 	"hotstrings_delays_frame": "platform_reason.menu_container_rows_are_built_per_driver",
 	"agent_system1_frame": "platform_reason.menu_container_rows_are_built_per_driver",
 	"agent_system2_frame": "platform_reason.menu_container_rows_are_built_per_driver",
