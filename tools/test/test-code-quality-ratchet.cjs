@@ -7,8 +7,8 @@
  * Holds every JavaScript, TypeScript and Lua file of the repository to the
  * structural rules of skill quality-bar: short files and functions, low
  * complexity, no duplicated block, no import cycle and no export that no other
- * file names. tools/lib/code-quality.cjs defines each kind and its threshold;
- * the per-file counts sit in tools/lint/code-quality-baseline.json and may
+ * file names. {tools.lib}/quality/code.cjs defines each kind and its threshold;
+ * the per-file counts sit in {tools.lint}/code-quality-baseline.json and may
  * only go down, and a new file starts at zero.
  *
  * FEATURES & RATIONALE:
@@ -22,7 +22,7 @@
  * 3. Exempt: generated outputs, vendored code, the archived old/ tree,
  *    minified bundles and the Claude skill mirror.
  *
- * USAGE: node tools/test/test-code-quality-ratchet.cjs [--shrink|--report|--self-test]
+ * USAGE: node {tools.test}/test-code-quality-ratchet.cjs [--shrink|--report|--self-test]
  * ==============================================================================
  */
 
@@ -35,7 +35,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
-const cq = require('../lib/code-quality.cjs');
+const cq = require('../lib/quality/code.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
 const CACHE_FILE = path.join(
@@ -44,10 +44,16 @@ const CACHE_FILE = path.join(
 	'.cache',
 	'ergopti-code-quality.json'
 );
-const SCANNER_KEY = crypto
-	.createHash('sha1')
-	.update(fs.readFileSync(require.resolve('../lib/code-quality.cjs')))
-	.update(require('@babel/parser/package.json').version)
+const SELF_REL = path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename));
+// Every module of the scanner, and the parser's version, key the cache.
+const SCANNER_DIR = path.join(__dirname, '..', 'lib', 'quality');
+const SCANNER_KEY = fs
+	.readdirSync(SCANNER_DIR)
+	.sort()
+	.reduce(
+		(hash, name) => hash.update(name).update(fs.readFileSync(path.join(SCANNER_DIR, name))),
+		crypto.createHash('sha1').update(require('@babel/parser/package.json').version)
+	)
 	.digest('hex');
 
 const EXEMPT = {
@@ -147,7 +153,8 @@ if (require.main === module) {
 		name: 'code quality',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Per file departures from the structural rules of skill quality-bar (tools/lib/code-quality.cjs defines each kind and its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.',
+			'Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run ' +
+			`node ${SELF_REL} --shrink and commit this file with it.`,
 		riseHint:
 			'split the long file or function, lower its branching, share the duplicated block, break the cycle or drop the unused export',
 		...EXEMPT,
