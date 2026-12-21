@@ -1282,6 +1282,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
 			"repro": "npm run test:user-facing-runtime-names"
+		},
+		{
+			"id": "js-0568",
+			"always": true,
+			"ordinal": 842,
+			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
+			"cmd": "node",
+			"args": ["tools/test/test-competitors.cjs"],
+			"repro": "npm run test:competitors"
 		}
 	]
 }

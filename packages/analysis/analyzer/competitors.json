@@ -1,0 +1,66 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "analyzer",
+	"competitors": [
+		{
+			"id": "genkey",
+			"product": {
+				"name": "Genkey",
+				"url": "https://semilin.github.io/genkey/",
+				"version": "genkey v1.2.1 (git tag)",
+				"version_source": "https://github.com/semilin/genkey/tags",
+				"vendor": "semilin",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-or-later",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "generate",
+					"support": "yes",
+					"fact": "Analysis, generation, custom weights and heatmap output; used to create Semimak.",
+					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				},
+				{
+					"key": "maintained",
+					"support": "no",
+					"fact": "No longer actively developed; the author points to Oxeylyzer.",
+					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keyboard-layout-analyzer",
+			"product": {
+				"name": "Keyboard Layout Analyzer",
+				"url": "https://patorjk.com/keyboard-layout-analyzer/",
+				"version": "web, no version",
+				"vendor": "patorjk",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "layout-comparison",
+					"support": "yes",
+					"fact": "Compares layouts such as QWERTY, Dvorak, Colemak, AZERTY, Workman and Neo 2.",
+					"source": "https://patorjk.com/keyboard-layout-analyzer/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}
