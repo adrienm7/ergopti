@@ -62,7 +62,7 @@ function feed(run, events) {
 
 for (const mode of session.MODES)
 	test(`${mode}: the repeat key's Backspace and letter give the text without an error`, () => {
-		// Ergopti+: e, l, then ★ repeats the l; the driver erases the ★ and types l.
+		// In the plus layer: e, l, then ★ repeats the l; the driver erases the ★ and types l.
 		const snap = feed(session.create('elle', { mode }), [
 			['e', 0],
 			['l', 150],
@@ -222,14 +222,14 @@ test('the board shows keycaps, the AltGr layer of an AltGr key and a waiting dea
 	const keycaps = board.drawing({
 		stroke: { code: 'KeyD', level: 'shift' },
 		pending: null,
-		name: 'Ergopti',
+		name: 'Sample layout',
 		ids
 	});
 	assert.deepEqual([...keycaps.slots], ['base', 'shift']);
 	assert.equal(keycaps.keycap, true);
 	assert.equal(keycaps.single, undefined);
 	assert.equal(keycaps.deadKey, null);
-	assert.equal(keycaps.keys.Space.caption, 'Ergopti', 'the space bar names the layout');
+	assert.equal(keycaps.keys.Space.caption, 'Sample layout', 'the space bar names the layout');
 	assert.deepEqual([...keycaps.keys.KeyD.classes], [board.NEXT_CLASS]);
 	for (const [level, layer] of [
 		['altgr', 'option'],
@@ -238,7 +238,7 @@ test('the board shows keycaps, the AltGr layer of an AltGr key and a waiting dea
 		const alone = board.drawing({
 			stroke: { code: 'KeyD', level },
 			pending: 'circumflex',
-			name: 'Ergopti',
+			name: 'Sample layout',
 			ids
 		});
 		assert.equal(alone.single, layer, `${level} shows its layer alone`);
@@ -246,7 +246,7 @@ test('the board shows keycaps, the AltGr layer of an AltGr key and a waiting dea
 		assert.equal(alone.keycap, false);
 		assert.equal(alone.deadKey, 'circumflex', 'the waiting dead key shows its outputs');
 	}
-	const idle = board.drawing({ stroke: null, pending: null, name: 'Ergopti', ids });
+	const idle = board.drawing({ stroke: null, pending: null, name: 'Sample layout', ids });
 	assert.deepEqual([...idle.slots], ['base', 'shift'], 'no stroke: the keycaps');
 	assert.throws(() => board.drawing({ stroke: null, pending: null, name: '', ids }), /its name/);
 });
