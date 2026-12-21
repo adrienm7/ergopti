@@ -9,6 +9,7 @@ import { renderStill, selectComposition } from '@remotion/renderer';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoPaths } from './repo-paths.mjs';
+import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
 const OUT_DIR = join(VIDEO_ROOT, 'out/stills');
@@ -21,7 +22,8 @@ const only = args.filter((a) => !a.startsWith('--'));
 mkdirSync(OUT_DIR, { recursive: true });
 const serveUrl = await bundle({
 	entryPoint: join(VIDEO_ROOT, 'src/common/index.ts'),
-	publicDir: join(VIDEO_ROOT, 'public')
+	publicDir: join(VIDEO_ROOT, 'public'),
+	webpackOverride: keyvizWebpack
 });
 // The bundle is a copy of the project in the temp folder; never leave it behind.
 try {

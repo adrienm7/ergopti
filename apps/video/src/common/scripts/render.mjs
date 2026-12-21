@@ -16,6 +16,7 @@ import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { products, repoPaths } from './repo-paths.mjs';
+import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const { releaseAsset } = await import(
 	pathToFileURL(repoPaths.abs('site.lib', 'releaseMedia.js')).href
@@ -46,7 +47,8 @@ rmSync(film, { force: true });
 
 const serveUrl = await bundle({
 	entryPoint: join(VIDEO_ROOT, 'src/common/index.ts'),
-	publicDir: join(VIDEO_ROOT, 'public')
+	publicDir: join(VIDEO_ROOT, 'public'),
+	webpackOverride: keyvizWebpack
 });
 // The bundle is a copy of the project in the temp folder; never leave it behind.
 try {

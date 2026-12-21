@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } fro
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { repoPaths } from './repo-paths.mjs';
+import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
 const OUT_DIR = repoPaths.abs('site_media', 'ergopti_plus');
@@ -58,7 +59,8 @@ mkdirSync(OUT_DIR, { recursive: true });
 mkdirSync(WORK_DIR, { recursive: true });
 const serveUrl = await bundle({
 	entryPoint: join(VIDEO_ROOT, 'src/common/index.ts'),
-	publicDir: join(VIDEO_ROOT, 'public')
+	publicDir: join(VIDEO_ROOT, 'public'),
+	webpackOverride: keyvizWebpack
 });
 // The bundle is a copy of the project in the temp folder; never leave it behind.
 try {

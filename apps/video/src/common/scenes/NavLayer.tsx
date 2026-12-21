@@ -1,72 +1,26 @@
 // apps/video/src/common/scenes/NavLayer.tsx
 //
 // The navigation layer on a keyboard with no legends (the layer works on
-// physical positions, whatever the layout): the recommended bindings from
+// physical positions, whatever the layout), drawn by keyviz: the recommended bindings from
 // _shared/layouts/data/layers.recommended.toml light up group by group while Space
 // is held, as one example of where the layer can live.
 
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Caption } from '../components/Caption';
-import { Keycap } from '../components/Keycap';
+import { KeyvizBoard, type BoardKey } from '../components/KeyvizBoard';
 import { Sfx } from '../components/Sound';
 import { NAV_LAYER } from '../lib/data';
 import { pop, progress } from '../lib/motion';
+import { getGeometry } from '@ergopti/keyviz';
 
-/** Physical rows of an ISO-like board, by KeyboardEvent.code. */
-const ROWS: Array<{ indent: number; codes: string[] }> = [
-	{
-		indent: 0,
-		codes: [
-			'KeyQ',
-			'KeyW',
-			'KeyE',
-			'KeyR',
-			'KeyT',
-			'KeyY',
-			'KeyU',
-			'KeyI',
-			'KeyO',
-			'KeyP',
-			'BracketLeft'
-		]
-	},
-	{
-		indent: 0.5,
-		codes: [
-			'CapsLock',
-			'KeyA',
-			'KeyS',
-			'KeyD',
-			'KeyF',
-			'KeyG',
-			'KeyH',
-			'KeyJ',
-			'KeyK',
-			'KeyL',
-			'Semicolon',
-			'Quote'
-		]
-	},
-	{
-		indent: 0.25,
-		codes: [
-			'IntlBackslash',
-			'KeyZ',
-			'KeyX',
-			'KeyC',
-			'KeyV',
-			'KeyB',
-			'KeyN',
-			'KeyM',
-			'Comma',
-			'Period',
-			'Slash'
-		]
-	}
-];
-const KEY = 104;
-const GAP = 12;
+/**
+ * The keys drawn: the ISO board's three letter rows and the space bar, the
+ * rows' Tab, Enter and Shift keys left out (keyviz's ISO geometry).
+ */
+const DRAWN =
+	/^(?:Key[A-Z]|Bracket(?:Left|Right)|Semicolon|Quote|Backslash|IntlBackslash|Comma|Period|Slash|CapsLock|Space)$/;
+const BOARD_WIDTH = 1500;
 /** Groups lit in turn, by the actions they hold. */
 const GROUPS: Array<{ name: string; actions: string[]; at: number }> = [
 	{ name: 'Arrows', actions: ['arrow_up', 'arrow_down', 'arrow_left', 'arrow_right'], at: 40 },
@@ -113,7 +67,18 @@ export const NavLayer: React.FC = () => {
 	const byCode = new Map(NAV_LAYER.map((b) => [b.code, b]));
 	const active = GROUPS.reduce((g, group, i) => (frame >= group.at ? i : g), -1);
 	const boardIn = Math.min(1, pop(frame, fps, 6));
-	const boardLeft = (1920 - 12 * (KEY + GAP)) / 2;
+	const keys: Record<string, BoardKey> = {};
+	for (const key of getGeometry('iso').keys) {
+		if (!key.code || !DRAWN.test(key.code)) continue;
+		if (key.code === 'Space') {
+			keys[key.id] = { caption: 'Space · held', lit: 0.9, pressed: true };
+			continue;
+		}
+		const binding = byCode.get(key.code);
+		const group = binding ? GROUPS.findIndex((g) => g.actions.includes(binding.action)) : -1;
+		const lit = group >= 0 && group === active ? progress(frame, GROUPS[group].at, 10) : 0;
+		keys[key.id] = { text: binding ? glyph(binding.label) : undefined, lit };
+	}
 	return (
 		<AbsoluteFill>
 			<div style={{ position: 'absolute', left: 120, top: 80, width: 1600 }}>
@@ -125,60 +90,19 @@ export const NavLayer: React.FC = () => {
 					size={58}
 				/>
 			</div>
-			<div
+			<KeyvizBoard
+				name="Navigation layer"
+				geometry="iso"
+				keys={keys}
+				width={BOARD_WIDTH}
 				style={{
 					position: 'absolute',
-					left: boardLeft,
-					top: 400,
+					left: (1920 - BOARD_WIDTH) / 2,
+					top: 360,
 					opacity: boardIn,
 					transform: `translateY(${(1 - boardIn) * 40}px)`
 				}}
-			>
-				{ROWS.map((row, r) => (
-					<div
-						key={r}
-						style={{
-							display: 'flex',
-							gap: GAP,
-							marginBottom: GAP,
-							marginLeft: row.indent * (KEY + GAP)
-						}}
-					>
-						{row.codes.map((code) => {
-							const binding = byCode.get(code);
-							const group = binding
-								? GROUPS.findIndex((g) => g.actions.includes(binding.action))
-								: -1;
-							const lit =
-								group >= 0 && group === active ? progress(frame, GROUPS[group].at, 10) : 0;
-							return (
-								<Keycap
-									key={code}
-									label={
-										<span style={{ fontSize: binding ? 30 : 18, opacity: binding ? 1 : 0.3 }}>
-											{binding ? glyph(binding.label) : ''}
-										</span>
-									}
-									width={KEY}
-									height={KEY}
-									lit={lit}
-									press={lit > 0 && lit < 1 ? 0.4 : 0}
-								/>
-							);
-						})}
-					</div>
-				))}
-				<div style={{ marginLeft: 3 * (KEY + GAP), marginTop: 6 }}>
-					<Keycap
-						label="Space · held"
-						width={6 * (KEY + GAP) - GAP}
-						height={KEY}
-						fontSize={28}
-						press={1}
-						lit={0.9}
-					/>
-				</div>
-			</div>
+			/>
 			<div
 				style={{
 					position: 'absolute',
