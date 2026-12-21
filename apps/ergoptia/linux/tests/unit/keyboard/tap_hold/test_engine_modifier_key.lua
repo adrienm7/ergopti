@@ -258,6 +258,7 @@ helpers.describe("tap-hold engine: a tap with no hold", function()
 	local WINDOWS_RULE = {
 		escape = "down", enter = "down", backspace = "down", delete = "down", space = "down",
 		win = "down", caps_lock = "down", tab = "down", left_alt = "down", right_ctrl = "down",
+		context_menu = "down",
 		left_shift = "own", left_ctrl = "own", right_shift = "own", alt_gr = "own",
 	}
 

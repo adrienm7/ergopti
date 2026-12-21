@@ -130,6 +130,47 @@ helpers.describe("Linux Tap-Holds menu", function()
 		if not ok then error(err, 0) end
 	end)
 
+	-- Field report of 2026-12-15 on v1.1.5: « on Right Ctrl I get the hold
+	-- choices but not the tap; on AltGr I can set holds but not Shift ». The
+	-- checks above read CapsLock and Left Shift only: every key of both hands,
+	-- the right hand's included, opens its tap and its hold picker, and each
+	-- hold offers every modifier the engine holds, Shift included
+	-- (right-hand-rows-complete).
+	helpers.it("offers every key a tap and every holdable modifier, right hand included (right-hand-rows-complete)", function()
+		local calls, picked = {}, {}
+		local section, Manager = build(calls, picked)
+		local ok, err = pcall(function()
+			local i18n = require("core.i18n.engine.i18n")
+			local KeyNames = require("platform.input.keycodes.key_names")
+			local modifiers = {}
+			for name in pairs(require("tap_hold.engine.engine").MODIFIER_CODES) do modifiers[#modifiers + 1] = name end
+			helpers.assert_true(#modifiers >= 5, "the engine holds the shared modifiers")
+			local tap_prefix = string.format(i18n.get("tap_hold.picker.tap"), ""):sub(1, 4)
+			local hold_prefix = string.format(i18n.get("tap_hold.picker.hold"), ""):sub(1, 4)
+			local checked = 0
+			for _, entry in ipairs(Manager.key_catalog()) do
+				local row = find(key_rows(section), KeyNames.label(entry.key, "linux", i18n.get) .. "  :")
+				helpers.assert_not_nil(row, entry.key .. " has its row")
+				local tap = find(row.menu, tap_prefix)
+				local hold = find(row.menu, hold_prefix)
+				helpers.assert_type(tap and tap.fn, "function", entry.key .. " opens its tap picker")
+				helpers.assert_type(hold and hold.fn, "function", entry.key .. " opens its hold picker")
+				picked.opts = nil
+				helpers.assert_eq(hold.fn(), true, entry.key .. ": the hold picker opens")
+				local offered = {}
+				for _, item in ipairs(picked.opts.items) do offered[item.id] = true end
+				for _, modifier in ipairs(modifiers) do
+					helpers.assert_true(offered[modifier], entry.key .. "'s hold offers " .. modifier)
+				end
+				checked = checked + 1
+			end
+			helpers.assert_eq(checked, #Manager.key_catalog(), "every key was checked")
+			helpers.assert_eq(#calls, 0, "opening the pickers writes nothing")
+		end)
+		restore(Manager)
+		if not ok then error(err, 0) end
+	end)
+
 	for _, receipt in ipairs({ "unoffered", "false", "nil", "throw" }) do
 		helpers.it("keeps the hold picker open on a refused pick: " .. receipt .. " (tap-hold-hold-action-picker)", function()
 			local calls, picked = {}, {}
@@ -307,9 +348,14 @@ helpers.describe("Linux Tap-Holds menu", function()
 				"a separator follows the last left-hand key")
 			helpers.assert_eq(key_index("key_name.alt_gr"), right + 1, "AltGr is the first right-hand key")
 			helpers.assert_true(key_index("key_name.enter") > right, "Enter is a right-hand key")
-			-- The right hand ends with why the Copilot key is no tap-hold key
-			-- (copilot-key-reason): it sends Meta+Shift+F23, three keys of their own.
-			local hint = index_of(i18n.get("menu.tapholds.copilot_key_hint"))
+			-- The Menu key follows Right Ctrl, its place on the keyboard
+			-- (copilot-key-row), and the right hand ends with why the Copilot key
+			-- is no key here (copilot-key-reason): it arrives as Super, Shift and
+			-- F23, and this engine resolves one evdev key per tap-hold.
+			helpers.assert_eq(key_index("key_name.context_menu"), key_index("key_name.right_ctrl") + 1,
+				"the Menu key follows Right Ctrl")
+			helpers.assert_nil(key_index("key_name.copilot"), "the Copilot key has no row on Linux")
+			local hint = index_of(i18n.get("menu.tapholds.copilot_key_linux_reason"))
 			helpers.assert_not_nil(hint, "the Copilot key reason is listed")
 			helpers.assert_true(hint > key_index("key_name.delete"), "after the last right-hand key")
 		end)

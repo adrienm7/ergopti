@@ -40,7 +40,8 @@
 ;     ↳ ---
 ;     ↳ — Main droite — Tap / Hold —   [manifest header]
 ;     ↳ AltGr  :  Tab / AltGr
-;     ↳ …
+;     ↳ Ctrl droite, then Copilot and Menu (their place on the keyboard), …
+;       ↳ (Copilot only) why a keyboard that releases the key at once only taps
 ;
 ; Which key goes under which hand is the shared key catalogue's
 ; ([tap_hold.catalog], read by TapHoldKeyDefs); the headers and the separator
@@ -263,19 +264,19 @@ _TH_KeyRows(Hand) {
 			Map())
 		if !(KeyRows is Array)
 			continue
+		; The Copilot key's submenu ends with why its hold may not be read: some
+		; keyboards release the key at once (tap_hold_copilot_key_tail).
+		if (KeyId == "copilot") {
+			Tail := MenuRenderer_TemplateRows("tap_hold_copilot_key_tail", Map(), Map(), Map())
+			if !(Tail is Array)
+				throw Error("The Copilot key's tail rows are not declared.")
+			for _, Row in Tail
+				KeyRows.Push(Row)
+		}
 		Rows.Push(Map(
 			"label",   ParentLabel,
 			"checked", IsConfigured,
 			"items",   KeyRows))
-	}
-	; The right hand ends with why the Copilot key is no tap-hold key: it sends
-	; Win+Shift+F23, three keys of their own (tap_hold_copilot_rows).
-	if (Hand == "right") {
-		Hint := MenuRenderer_TemplateRows("tap_hold_copilot_rows", Map(), Map(), Map())
-		if !(Hint is Array)
-			throw Error("The Copilot key reason rows are not declared.")
-		for _, Row in Hint
-			Rows.Push(Row)
 	}
 	return Rows
 }

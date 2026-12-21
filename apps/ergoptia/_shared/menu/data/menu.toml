@@ -1743,16 +1743,28 @@ id = "extensions_shortcuts"
 # persists it as [mod_combos] enabled in tap_hold.toml, Windows as
 # [category_enabled] key_combinations; absent, it is on.
 # Complete per-key menus reuse the head and expose the existing native timing owner.
-# The Copilot key of recent PC keyboards is no key of its own: it sends
-# Win+Shift+F23, three keys the Win and Left Shift tap-holds already own, and
-# keyboards differ on whether it can be held at all. It cannot be a tap-hold
-# source, so the right-hand key list ends with the reason, where a tester
-# looked for it. macOS has no Copilot key.
+# The Copilot key of recent PC keyboards has no scan code of its own: its
+# firmware sends Left Win, Left Shift, then F23 (SC06E), and most keyboards
+# hold F23 down until the key is let go, so Windows reads its tap and its hold
+# (keyboard/engine/keys/copilot.ahk swallows the Win+Shift it comes with). Some
+# keyboards send the whole chord, release included, at once: no hold can be
+# read there, which the Copilot key's own submenu says under its rows.
+[[menu.tap_hold_copilot_key_tail]]
+type = "label"
+id = "tap_hold_copilot_key_release_hint"
+i18n = "menu.tapholds.copilot_key_release_hint"
+platforms = ["ahk"]
+unavailable = "hide"
+
+# The Linux tap-hold engine resolves one evdev key per tap-hold, and the
+# Copilot key arrives as three (Super, Shift, F23), which the engine has
+# already passed on before F23 tells them apart: the right-hand key list ends
+# with that reason, where a tester looked for the key. macOS has no Copilot key.
 [[menu.tap_hold_copilot_rows]]
 type = "label"
-id = "tap_hold_copilot_key_hint"
-i18n = "menu.tapholds.copilot_key_hint"
-platforms = ["ahk", "linux"]
+id = "tap_hold_copilot_key_linux_reason"
+i18n = "menu.tapholds.copilot_key_linux_reason"
+platforms = ["linux"]
 unavailable = "hide"
 
 [[menu.tap_hold_karabiner_off_rows]]

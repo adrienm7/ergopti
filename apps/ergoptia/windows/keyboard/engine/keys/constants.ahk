@@ -307,7 +307,9 @@ global _TH_TapHoldVkToKeyId := Map(
 	0xA1, "right_shift",
 	0x0D, "enter",
 	0x08, "backspace",
-	0x2E, "delete"
+	0x2E, "delete",
+	0x86, "copilot",
+	0x5D, "context_menu"
 )
 global _TH_TapHoldScToKeyId := Map(
 	0x001, "escape",
@@ -325,7 +327,11 @@ global _TH_TapHoldScToKeyId := Map(
 	0x00E, "backspace",
 	0x153, "delete",
 	0x11D, "right_ctrl",
-	0x036, "right_shift"
+	0x036, "right_shift",
+	; The Copilot key's own scan code is F23's: its Win and Shift are the
+	; chord it comes with (copilot.ahk), never the key.
+	0x06E, "copilot",
+	0x15D, "context_menu"
 )
 
 

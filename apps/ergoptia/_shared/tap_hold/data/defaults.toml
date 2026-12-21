@@ -242,6 +242,16 @@ hold_modifier = "alt"
 # KEY_ORDER and a macOS fallback whose `action = true`, meant as `fn = true`,
 # put Fn under the right hand. tools/test/test-tap-hold-key-catalog-single-source.cjs
 # holds each column to its engine and each tray to this table.
+#
+# The Copilot key and the Menu key follow Right Ctrl, the place they take on
+# the keyboard (a Copilot key often replaces Right Ctrl or Menu). The Copilot
+# key has no scan code of its own: its firmware sends Left Win, Left Shift and
+# F23, and only the Windows driver reads that chord as one key
+# (keyboard/engine/keys/copilot.ahk); the Linux engine resolves one evdev key
+# per tap-hold, so its menu says why the key is missing there, and macOS has no
+# Copilot key. A Mac keyboard has no Menu key either. `combinations = false`
+# keeps a key out of « Combinaisons de touches »: no pair hotkey exists for it
+# on any driver, so a pair would be offered and never fire.
 [tap_hold.catalog]
 keys = [
 	{ id = "escape", hand = "left", ahk = "escape", hs = "escape", linux = "escape" },
@@ -259,6 +269,8 @@ keys = [
 	{ id = "right_command", hand = "right", hs = "right_command" },
 	{ id = "right_option", hand = "right", hs = "right_option" },
 	{ id = "right_ctrl", hand = "right", ahk = "right_ctrl", linux = "right_ctrl" },
+	{ id = "copilot", hand = "right", ahk = "copilot", combinations = false },
+	{ id = "context_menu", hand = "right", ahk = "context_menu", linux = "context_menu", combinations = false },
 	{ id = "right_shift", hand = "right", ahk = "right_shift", hs = "right_shift", linux = "right_shift" },
 	{ id = "enter", hand = "right", ahk = "enter", hs = "return_or_enter", linux = "enter" },
 	{ id = "backspace", hand = "right", ahk = "backspace", hs = "delete_or_backspace", linux = "backspace" },

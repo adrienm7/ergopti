@@ -46,7 +46,7 @@
 
 ; Ordered list of physical keys exposed in the tap-hold tray submenu.
 ; Each entry: Map("id" => v2_key_id, "i18n" => label_i18n_key,
-;                 "hand" => "left"|"right").
+;                 "hand" => "left"|"right", "combinations" => Boolean).
 ;
 ; Built from the shared key catalogue, the ``ahk`` column of [tap_hold.catalog]
 ; in _shared/tap_hold/data/defaults.toml, in catalogue order. It was a hardcoded
@@ -86,7 +86,18 @@ _TH_BuildKeyDefs() {
 		}
 		if !Entry.Has("ahk")
 			continue
-		Out.Push(Map("id", Entry["ahk"], "i18n", KeyNameI18n(Entry["id"]), "hand", Hand))
+		; `combinations = false` keeps the key out of « Combinaisons de touches »
+		; (the Copilot and Menu keys arm no pair hotkey); any other value is a
+		; broken catalogue, as the shared Lua reader refuses it.
+		Pairs := true
+		if Entry.Has("combinations") {
+			if !(Entry["combinations"] is Integer) || Entry["combinations"] != false {
+				try LoggerError("TapHoldWriter", "[tap_hold.catalog] key '{1}' sets combinations to something other than false — left out.", Entry["id"])
+				continue
+			}
+			Pairs := false
+		}
+		Out.Push(Map("id", Entry["ahk"], "i18n", KeyNameI18n(Entry["id"]), "hand", Hand, "combinations", Pairs))
 	}
 	return Out
 }

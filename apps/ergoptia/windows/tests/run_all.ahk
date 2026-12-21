@@ -702,6 +702,7 @@ InstallSendNoOps()
 #Include unit/settings/engine/scope/test_tap_hold_scope.ahk
 #Include unit/settings/engine/scope/test_restore_recommended_no_confirm.ahk
 #Include unit/keyboard/engine/tap_hold/test_hand_sections.ahk
+#Include unit/keyboard/engine/tap_hold/test_copilot_chord.ahk
 #Include unit/settings/engine/persistence/test_io_feature_section_resolution.ahk
 #Include unit/hotstrings/engine/catalogue/test_full.ahk
 #Include unit/hotstrings/engine/catalogue/test_handler.ahk
@@ -1552,6 +1553,7 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
+#Include ../keyboard/engine/keys/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
 #Include unit/keyboard/engine/tap_hold/test_key_history.ahk
 #Include unit/keyboard/engine/tap_hold/test_owned_press.ahk

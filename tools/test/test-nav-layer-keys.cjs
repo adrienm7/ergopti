@@ -64,7 +64,13 @@ else
 		linuxEvdev[id] = Number(n);
 
 const catalog = DEFAULTS.tap_hold.catalog.keys;
-const ahkIds = catalog.filter((e) => e.ahk).map((e) => e.ahk);
+// The Copilot key has no registry key: its firmware sends Win, Shift and F23,
+// so the layout editor cannot draw it and nav_layer_save.ahk maps no code for it.
+const NO_REGISTRY_KEY = new Set(['copilot']);
+const ahkIds = catalog.filter((e) => e.ahk && !NO_REGISTRY_KEY.has(e.ahk)).map((e) => e.ahk);
+for (const id of NO_REGISTRY_KEY)
+	if (!catalog.some((e) => e.ahk === id))
+		fail(`the catalogue no longer lists the Windows key ${id}; drop it from NO_REGISTRY_KEY`);
 if (ahkIds.length < MIN_TAP_HOLD_KEYS)
 	fail(`only ${ahkIds.length} Windows tap-hold keys in the catalogue`);
 if (JSON.stringify(Object.keys(windowsCodes).sort()) !== JSON.stringify([...ahkIds].sort()))
@@ -72,7 +78,7 @@ if (JSON.stringify(Object.keys(windowsCodes).sort()) !== JSON.stringify([...ahkI
 		`the Windows table maps the tap-hold keys ${JSON.stringify(Object.keys(windowsCodes).sort())}, the catalogue lists ${JSON.stringify([...ahkIds].sort())}`
 	);
 for (const entry of catalog) {
-	if (!entry.ahk) continue;
+	if (!entry.ahk || NO_REGISTRY_KEY.has(entry.ahk)) continue;
 	const code = windowsCodes[entry.ahk];
 	if (!REGISTRY.keys[code]) {
 		fail(`the Windows tap-hold key ${entry.ahk} maps to ${code}, not a registry key`);

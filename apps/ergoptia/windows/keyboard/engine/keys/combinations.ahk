@@ -95,11 +95,25 @@ KeyCombinationPairId(First, Second) {
 	return First . KEY_COMBINATION_PAIR_SEPARATOR . Second
 }
 
+; The tap-hold keys a pair is made of, in catalogue order: every key but those
+; the catalogue keeps out (`combinations = false`, the Copilot and Menu keys),
+; for which no pair hotkey exists in combination_keys.ahk.
+; @param Hand {String} "left" or "right" for one hand's keys, "" for both.
+; @returns {Array} Key definitions (TapHoldKeyDefs entries).
+KeyCombinationKeyDefs(Hand := "") {
+	Defs := []
+	for _, KeyDef in TapHoldKeyDefs() {
+		if KeyDef.Get("combinations", true) && (Hand == "" || KeyDef["hand"] == Hand)
+			Defs.Push(KeyDef)
+	}
+	return Defs
+}
+
 ; The tap-hold key ids a pair is made of, in catalogue order.
 ; @returns {Array}
 KeyCombinationKeyIds() {
 	Ids := []
-	for _, KeyDef in TapHoldKeyDefs()
+	for _, KeyDef in KeyCombinationKeyDefs()
 		Ids.Push(KeyDef["id"])
 	return Ids
 }
@@ -957,10 +971,10 @@ KeyCombinationRows(Hand) {
 	if (Hand != "left" && Hand != "right")
 		throw ValueError("A key combination list is one hand's.", -1, Hand)
 	Rows := []
-	for _, First in TapHoldKeyDefsOfHand(Hand) {
+	for _, First in KeyCombinationKeyDefs(Hand) {
 		Items := []
 		AnySet := false
-		for _, Second in TapHoldKeyDefs() {
+		for _, Second in KeyCombinationKeyDefs() {
 			if (Second["id"] == First["id"])
 				continue
 			Pair := _KeyCombinationPairRow(First, Second)

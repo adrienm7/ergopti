@@ -1016,6 +1016,15 @@ title_status_watch_ms = 1000
 # _TH_MarkAltGrFakeLCtrl. macOS and Linux have no fake LCtrl.
 altgr_fake_lctrl_window_ms = 20
 
+# The Copilot key sends Win, Shift and F23. Most keyboards hold F23 until the
+# key is let go; some send the whole chord, releases included, within a few
+# milliseconds of the press, and no finger lets a key go that fast. A Copilot
+# press shorter than this is such a keyboard: its hold cannot be read, only its
+# tap works, and the driver logs it once. AHK only:
+# keyboard/engine/keys/copilot_chord.ahk CopilotReportRelease. Linux does not
+# read the Copilot key (its menu says why) and macOS has none.
+copilot_instant_release_ms = 15
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Hotstring expansion delay: complex keystrokes (PAR-7)
