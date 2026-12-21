@@ -476,6 +476,13 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		local i18n = require("core.i18n.engine.i18n")
 		local drawn = {}
 		for index = 1, 9 do drawn[index] = rows[index] and rows[index].title or "nil" end
+		-- « Anti-veille » and « Caps Word » count their entries in their title
+		-- (maintainer, 2026-12-21): the count is read here, then set aside.
+		for _, index in ipairs({ 7, 8 }) do
+			local caption, count = drawn[index]:match("^(.-) %(([%d ]+)%)$")
+			helpers.assert_true(caption ~= nil, "row " .. index .. " carries its count: " .. drawn[index])
+			drawn[index] = caption
+		end
 		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
 			i18n.get("menu.shortcuts.enable"),
 			i18n.get("common.restore_recommended"),
@@ -495,7 +502,8 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
 			"« Caps Word » opens its auto-off settings")
 		for _, row in ipairs(top_submenu("menu.configuration.title") or {}) do
-			helpers.assert_true(row.title ~= i18n.get("menu.keep_awake.title"), "no Anti-veille row in Configuration")
+			helpers.assert_true(tostring(row.title):find(i18n.get("menu.keep_awake.title"), 1, true) ~= 1,
+				"no Anti-veille row in Configuration")
 		end
 	end)
 

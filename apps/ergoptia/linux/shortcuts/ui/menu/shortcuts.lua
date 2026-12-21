@@ -916,6 +916,25 @@ local function _build_shortcuts(ctx)
 		end
 		return count
 	end
+	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
+	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
+	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
+	sc_ctx.state_getters["keep_awake_total"] = function()
+		return #require("shortcuts.engine.actions.auto_click").preset_rows()
+	end
+	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
+		local AutoOff = require("shortcuts.engine.caps_word_auto_off")
+		local Policy = require("keyboard.engine.caps_word_auto_off")
+		local settings, on, count = AutoOff.settings(), {}, 0
+		for _, key in ipairs(settings.terminators) do on[key] = true end
+		for _, row in ipairs(Policy.terminator_rows()) do
+			if not row.separator and on[row.key] then count = count + 1 end
+		end
+		for _, entry in ipairs(AutoOff.pointer_kind_rows()) do
+			if entry.available and settings.pointer[entry.kind] == true then count = count + 1 end
+		end
+		return count
+	end
 	-- The manifest's `feature` row for wrap-on-type, drawn where the manifest
 	-- hangs it (just above the wrap-symbol picker). Its label is the feature's
 	-- own description key, as on Windows.
