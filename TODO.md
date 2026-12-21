@@ -213,6 +213,15 @@ land it; otherwise redo the item from this description.
     « Hotstrings dynamiques » reads ticked after a restore.
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet. The Windows log
     lines `Deferred submenu '<list>' probe:` name the slowest parts.
+- **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
+  - macOS launcher error dialogs (Swift `fail()`, `EmbeddedFatalReport`) still say Hammerspoon or ErgoptiPlus.
+    They need a Swift rebuild.
+  - The macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the
+    permission lists.
+  - The macOS console title and About credits still name Hammerspoon.
+  - The login shortcut's description is « Ergopti login startup ».
+  - The site's Compare and Platforms pages still name AutoHotkey and Hammerspoon. The maintainer decides
+    whether they stay.
 - **Metrics vault, ledger parity, backup:** deferred, see the section below.
 
 ## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
