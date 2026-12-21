@@ -19,11 +19,13 @@ local HARNESS_RESOLVER = package.loaded["core.process.engine.system_commands"]
 --- Loads the resolver over an in-memory file system.
 --- @param tree table path → { type, uid, mode, target }
 --- @param path_env string|nil PATH value.
---- @return table SystemCommands, table errors
-local function load(tree, path_env)
-	local errors = {}
+--- @param mountinfo string|nil What /proc/self/mountinfo holds; unreadable when nil.
+--- @return table SystemCommands, table errors, function stats, table infos
+local function load(tree, path_env, mountinfo)
+	local errors, infos = {}, {}
 	package.loaded["core.logger.engine.shim"] = setmetatable({
 		error = function(_, message, ...) errors[#errors + 1] = string.format(message, ...) end,
+		info = function(_, message, ...) infos[#infos + 1] = string.format(message, ...) end,
 	}, { __index = function() return function() end end })
 	-- The real module, by its file: the harness preloads a double under its name.
 	local SystemCommands = assert(loadfile(helpers.driver_root and (helpers.driver_root() .. "/core/process/engine/system_commands.lua")
@@ -46,9 +48,34 @@ local function load(tree, path_env)
 			return node and { type = node.type, uid = node.uid, mode = node.mode } or nil
 		end,
 		getenv = function(name) if name == "PATH" then return path_env end end,
+		read_file = function(path) if path == "/proc/self/mountinfo" then return mountinfo end end,
 	})
-	return SystemCommands, errors, function() return stats end
+	return SystemCommands, errors, function() return stats end, infos
 end
+
+--- A Flatpak sandbox: the application and runtime binaries, owned by the
+--- overflow user the sandbox maps host root to, on read-only mounts.
+local function flatpak_tree()
+	return {
+		["/.flatpak-info"] = { type = FILE, uid = 1000, mode = 420 },
+		["/app/bin/ergopti-helper"] = { type = FILE, uid = 65534, mode = 493 },
+		["/usr/bin/xdotool"] = { type = FILE, uid = 65534, mode = 493 },
+		["/usr/bin/grep"] = { type = FILE, uid = 65534, mode = 511 },
+		["/usr/bin/find"] = { type = FILE, target = "/var/data/find" },
+		["/var/data/find"] = { type = FILE, uid = 1000, mode = 493 },
+		["/home/u/.local/bin/ls"] = { type = FILE, uid = 1000, mode = 493 },
+	}
+end
+
+-- The sandbox's mount table: the runtime and application read-only, the
+-- user's data and one extension folder writable.
+local FLATPAK_MOUNTS = table.concat({
+	"1 0 0:1 / / rw,nosuid - tmpfs tmpfs rw",
+	"2 1 0:2 / /usr ro,nosuid,nodev - overlay overlay ro",
+	"3 1 0:3 / /app ro,nosuid,nodev - overlay overlay ro",
+	"4 1 0:4 / /var rw,nosuid - ext4 /dev/sda1 rw",
+	"5 1 0:5 / /app/extra rw - ext4 /dev/sda1 rw",
+}, "\n") .. "\n"
 
 --- A root-owned folder and executable at /usr/bin.
 local function system_tree()
@@ -129,6 +156,54 @@ helpers.describe("trusted system command resolver (linux-system-commands)", func
 		helpers.assert_contains(tostring(helpers.assert_throws(function() SystemCommands.init({}) end)), "called twice")
 		SystemCommands._reset()
 		helpers.assert_contains(tostring(helpers.assert_throws(function() SystemCommands.resolve("ls") end)), "before init()")
+	end)
+end)
+
+helpers.describe("trusted system command resolver inside a Flatpak sandbox (linux-system-commands-flatpak)", function()
+	helpers.it("logs the root-owned rule outside a sandbox", function()
+		local SystemCommands, _, _, infos = load(system_tree())
+		helpers.assert_eq(SystemCommands.rule(), SystemCommands.RULE_ROOT_OWNED)
+		helpers.assert_contains(infos[1], "root-owned system folders")
+	end)
+
+	helpers.it("admits /app/bin and /usr/bin programs on read-only mounts whatever their owner", function()
+		local SystemCommands, _, _, infos = load(flatpak_tree(), "/home/u/.local/bin", FLATPAK_MOUNTS)
+		helpers.assert_eq(SystemCommands.rule(), SystemCommands.RULE_FLATPAK)
+		helpers.assert_contains(infos[1], "Flatpak read-only mounts")
+		helpers.assert_eq(SystemCommands.path("ergopti-helper"), "/app/bin/ergopti-helper")
+		helpers.assert_eq(SystemCommands.path("xdotool"), "/usr/bin/xdotool")
+		helpers.assert_eq(SystemCommands.has("ls"), false, "a user PATH entry is never read")
+	end)
+
+	helpers.it("refuses a group- or other-writable program and a link out of /app and /usr", function()
+		local SystemCommands = load(flatpak_tree(), nil, FLATPAK_MOUNTS)
+		local path, reason = SystemCommands.resolve("grep")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "group/other-writable")
+		path, reason = SystemCommands.resolve("find")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "outside /app and /usr")
+	end)
+
+	helpers.it("refuses a program on a writable mount, the innermost mount deciding", function()
+		local tree = flatpak_tree()
+		tree["/app/bin/tool"] = { type = FILE, target = "/app/extra/tool" }
+		tree["/app/extra/tool"] = { type = FILE, uid = 65534, mode = 493 }
+		local SystemCommands = load(tree, nil, FLATPAK_MOUNTS)
+		local path, reason = SystemCommands.resolve("tool")
+		helpers.assert_eq(path, nil, "the writable /app/extra mount sits on the read-only /app")
+		helpers.assert_contains(reason, "writable mount")
+		local SystemCommandsRw = load(flatpak_tree(), nil, (FLATPAK_MOUNTS:gsub("/usr ro,", "/usr rw,")))
+		path, reason = SystemCommandsRw.resolve("xdotool")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "writable mount")
+	end)
+
+	helpers.it("refuses every program when the mount table cannot be read", function()
+		local SystemCommands = load(flatpak_tree())
+		local path, reason = SystemCommands.resolve("xdotool")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "cannot vouch")
 	end)
 end)
 
