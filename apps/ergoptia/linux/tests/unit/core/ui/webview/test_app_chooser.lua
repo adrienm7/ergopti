@@ -220,6 +220,7 @@ helpers.describe("application chooser follows the actual XDG resolution owner", 
 		local name = "ergopti-choice-witness.desktop"
 		write(system .. "/applications/" .. name, "[Desktop Entry]\nType=Application\nName=Witness\nExec=/bin/true\n")
 		write(worker, "package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "package.loaded['core.ui.ui.native_dialog']={command=function()return 'dialog' end}\n"
 			.. "local chooser=require('apps.ui.chooser'); local resolver=require('apps.ui.desktop_application_resolution'); local notices=0\n"
@@ -362,6 +363,7 @@ helpers.describe("application lookup owns its bounded native worker", function()
 		assert(Shell.run("mkfifo " .. Shell.quote(fifo)))
 		local f = assert(io.open(worker, "wb"))
 		assert(f:write("package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "local path,status=require('apps.ui.desktop_application_resolution').resolve(" .. string.format("%q", id) .. ")\n"
 			.. "io.write(tostring(path),'|',status)\n")); assert(f:close())

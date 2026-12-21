@@ -7,7 +7,7 @@
 ; Left Shift, then F23, and the low-level hook sees only those three keys. The
 ; driver reads F23 as the key while Win and Shift are physically down, and
 ; takes back the Win and Shift the press left logically down before its tap or
-; hold runs (keyboard/engine/keys/copilot_chord.ahk).
+; hold runs (keyboard/engine/keys/copilot/copilot_chord.ahk).
 ;
 ; ROOT CAUSE ENCODED: the Tap-Holds menu said the key « cannot be a tap-hold »,
 ; and the driver left it to Windows. Remapping it naively (a hotkey on

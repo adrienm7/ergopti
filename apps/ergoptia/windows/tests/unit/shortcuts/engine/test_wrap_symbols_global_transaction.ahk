@@ -596,9 +596,11 @@ _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 			"actual native owner acknowledges every labelled row")
 		AssertEqual(Rows.Length, DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
 			"actual Win32 item count retains every row including the two separators")
+		; The renderer doubles each « & » so Win32 draws it instead of underlining
+		; the next letter (« Signes  @ # $ & ° »): the native text holds « && ».
 		for Index, Expected in Corpus["catalogue_groups"]
-			AssertEqual(WrapSymbols_GroupLabel(t(Expected["i18n"]), _WS_BUILTIN_GROUPS[Index]["pairs"]),
-				_WSGT20260813_ControlLabelAt(Rendered, Index + 3),
+			AssertEqual(StrReplace(WrapSymbols_GroupLabel(t(Expected["i18n"]), _WS_BUILTIN_GROUPS[Index]["pairs"]),
+				"&", "&&"), _WSGT20260813_ControlLabelAt(Rendered, Index + 3),
 				"every actual native catalogue group keeps its independent caption and position")
 		AssertTrue(TrayMenuIsSeparatorAt(Rendered, Groups + 4), "the native custom separator remains in position")
 		AssertEqual(Rows[1]["label"], _WSGT20260813_ControlLabelAt(Rendered, 0))
@@ -669,20 +671,27 @@ Test("wrap symbols: actual declared callbacks retain native admission refusal an
 
 _WSGT20260813_ControlMissingOwnership(Path) {
 	Corpus := _WSGT20260813_WrapControlsCorpus()
+	; A section may open with a row that names no command (the custom
+	; separator, the custom section title before the add row): its type is
+	; broken, and the section's first command loses its native owner.
 	for Section in Corpus["sections"] {
 		Definition := _MR_GetMenuDef(Section["section"])
-		if Definition[1]["type"] == "---" {
+		if !Definition[1].Has("id") {
 			OriginalType := Definition[1]["type"]
 			try {
 				Definition[1]["type"] := "unowned_fixed_control"
 				AssertEqual(0, _WS_BuildSymbolRows().Length, "a broken declared section cannot return a partial picker")
 			} finally Definition[1]["type"] := OriginalType
-		} else {
-			OriginalId := Definition[1]["id"]
+		}
+		for Entry in Definition {
+			if !Entry.Has("id")
+				continue
+			OriginalId := Entry["id"]
 			try {
-				Definition[1]["id"] := "unowned_wrap_command"
+				Entry["id"] := "unowned_wrap_command"
 				AssertEqual(0, _WS_BuildSymbolRows().Length, "a missing native command refuses the complete picker")
-			} finally Definition[1]["id"] := OriginalId
+			} finally Entry["id"] := OriginalId
+			break
 		}
 	}
 }
@@ -1405,18 +1414,16 @@ _WSSA_Case(Kind) {
 		_TestPrint("# wrap-scalar kind=" . Kind . " result=" . Result . " parsed=" . Parsed
 			. " same-projection=" . SameProjection . " reloaded=" . Reloaded . " latched=" . _WS_LoadFailed
 			. " before-bytes=" . Before.Size . " after-bytes=" . After.Size)
-		if Kind != "control" {
-			AssertFalse(Result, "public wrap mutations must refuse a scalar their canonical reader cannot represent")
-			AssertTrue(SameProjection, "a refused scalar must not publish a replacement live owner")
-			AssertEqual(Before.Size, After.Size)
-			AssertEqual(Before.Size, DllCall("ntdll\RtlCompareMemory", "Ptr", Before,
-				"Ptr", After, "UPtr", Before.Size, "UPtr"), "the original complete durable source must remain exact")
-		} else {
-			AssertTrue(Result, "a non-NUL escaped control remains a representable one-unit symbol")
-			AssertTrue(Parsed)
-			AssertTrue(_WSIC_HasPair(Disk["custom"], Left, Right))
-			AssertTrue(_WSIC_HasPair(_WS_Custom, Left, Right))
-		}
+		; A NUL cannot be represented, and since the one-character rule
+		; (wrap-symbol-grapheme, 2026-12-20) every C0 or C1 control is refused
+		; too, as on macOS and Linux: no symbol is drawn for it in the menu.
+		AssertFalse(Result, "public wrap mutations must refuse a NUL or another control character")
+		AssertTrue(SameProjection, "a refused scalar must not publish a replacement live owner")
+		AssertTrue(Parsed)
+		AssertFalse(_WSIC_HasPair(Disk["custom"], Left, Right), "the refused pair never reaches the file")
+		AssertEqual(Before.Size, After.Size)
+		AssertEqual(Before.Size, DllCall("ntdll\RtlCompareMemory", "Ptr", Before,
+			"Ptr", After, "UPtr", Before.Size, "UPtr"), "the original complete durable source must remain exact")
 		AssertTrue(Reloaded)
 		AssertFalse(_WS_LoadFailed, "the actual acknowledged/refused native file must remain reloadable")
 		AssertTrue(_WSIC_HasPair(_WS_Custom, "a", "b"))

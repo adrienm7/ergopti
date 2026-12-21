@@ -5,6 +5,17 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
+
+Decided by the maintainer on 2026-12-21. The embedded Hammerspoon.app is renamed
+after the app, with a migration of the users' TCC grants (the Mac re-grant check
+is `embedded_runtime_rename_regrant`). The site's Compare and Platforms pages keep
+naming AutoHotkey and Hammerspoon: they compare platforms, while every app text
+reads Ergoptia. Sparkle installs after « Mettre à jour » through a consent token
+the launcher verifies (a nonce), proved in macOS CI, never a new URL verb. The
+AZERTY `.keylayout` the site's keyboards need is generated in the repository, not
+vendored. Action: do not reopen the site naming; build the other three as decided.
+
 ## The date hotstrings are recommended on (2026-12-21)
 
 Decided by the maintainer on 2026-12-21, after a Windows report that

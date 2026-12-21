@@ -81,6 +81,11 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; re-derived the hardware intent from GetKeyState — the bit the same function
 	; writes — which made the CapsLock LED self-latching.
 	"shortcuts/engine/capsword.ahk", true,
+	; _WorkflowEditorCreation — a pending-request slot, not injected state. It
+	; starts 0 at its declaration, the action picker's « New workflow… » fills it
+	; and the next save that adds a workflow empties it; a newer request replaces
+	; it by design, so there is no init for a guard to wait on.
+	"shortcuts/engine/workflows/editor_host.ahk", true,
 	; _ComposerCheckBusy — a re-entrancy flag, not injected state. It starts false
 	; at its declaration, ComposerCheck_Run sets it for the one running check and
 	; that check's terminal step clears it; there is no init for a guard to wait on.

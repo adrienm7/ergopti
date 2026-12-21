@@ -1,4 +1,4 @@
-﻿; keyboard/engine/keys/copilot_chord.ahk
+﻿; keyboard/engine/keys/copilot/copilot_chord.ahk
 
 ; ==============================================================================
 ; MODULE: Tap-Holds — The Copilot Key's Chord

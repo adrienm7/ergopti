@@ -703,6 +703,7 @@
 			"not_a_word",
 			"not_a_word_end",
 			"not_allowed",
+			"not_compiled",
 			"not_deployed",
 			"not_finite",
 			"not_found",

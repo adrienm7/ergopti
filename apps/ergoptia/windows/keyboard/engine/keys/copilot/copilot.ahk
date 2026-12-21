@@ -1,4 +1,4 @@
-﻿; keyboard/engine/keys/copilot.ahk
+﻿; keyboard/engine/keys/copilot/copilot.ahk
 ; Requires: TextSender
 
 ; ==============================================================================

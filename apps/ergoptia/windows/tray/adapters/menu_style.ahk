@@ -295,9 +295,9 @@ TrayMenuStyle_StylePopup(Hwnd) {
 	global _TrayMenuStyle, TRAY_MENU_STYLE_POPUP_CLASS, TRAY_MENU_STYLE_DWMWA_WINDOW_CORNER_PREFERENCE
 	global TRAY_MENU_STYLE_DWMWA_BORDER_ATTRIBUTE, TRAY_MENU_STYLE_DWMWCP_ROUNDSMALL
 	global TRAY_MENU_STYLE_BORDER_LIGHT, TRAY_MENU_STYLE_BORDER_DARK
-	Class := Buffer(64, 0)
-	if !DllCall("GetClassNameW", "ptr", Hwnd, "ptr", Class, "int", Class.Size // 2, "int")
-		|| (StrGet(Class, "UTF-16") != TRAY_MENU_STYLE_POPUP_CLASS)
+	ClassName := Buffer(64, 0)
+	if !DllCall("GetClassNameW", "ptr", Hwnd, "ptr", ClassName, "int", ClassName.Size // 2, "int")
+		|| (StrGet(ClassName, "UTF-16") != TRAY_MENU_STYLE_POPUP_CLASS)
 		return false
 	_TrayMenuStyle.Seen += 1
 	Result := _TrayMenuStyle_SetAttribute(Hwnd, TRAY_MENU_STYLE_DWMWA_WINDOW_CORNER_PREFERENCE,

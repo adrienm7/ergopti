@@ -1633,7 +1633,7 @@ github.com/A-4-Atom/CopilotKeyRemap (`KeyWait("F23")`), Microsoft Learn
 « Understand updates to the Copilot key », lemmy.world/comment/22014010
 (the Dell case), the keyd guide. The AutoHotkey forum threads (t=134667,
 t=133239, t=139806) answer 403 to automated clients and were not read.
-Action: `keys/copilot.ahk` binds `*SC06E` only while LWin and LShift are
+Action: `keys/copilot/copilot.ahk` binds `*SC06E` only while LWin and LShift are
 physically down, releases both logically behind the menu mask before the
 action (`CopilotSwallowChord`), reads the hold from F23's release, and
 logs a press under `tap_hold.copilot_instant_release_ms` once as a

@@ -428,11 +428,13 @@ _GSS_InfoOpensTheWindowsReason() {
 			AssertTrue(Item.Get("type", "") != "label", "the Gestures menu shows no explanation row")
 	AssertContains(_DriverFuncBody("BuildGesturesMenu"), "_GES_MenuCommands(",
 		"the Gestures menu registers its commands from one table")
+	; _DriverFuncBody reads each MenuCommand constant as the quoted id it stands
+	; for, so the pins below name the ids the setup rows register.
 	Commands := _DriverFuncBody("_GES_MenuCommands")
 	AssertContains(Commands, "MenuStartupUiCommand((*) => GestureShowRecommendedInfo(AutoConfigure, ManualTutorial, "
 		. "ChoiceQuestion_AskAmong),", "the Infos row opens the explanation dialog with the setup rows' commands")
-	AssertContains(Commands, "MenuCommand.AUTO_CONFIGURE, AutoConfigure,", "the dialog's button is the row's command")
-	AssertContains(Commands, "MenuCommand.MANUAL_TUTORIAL, ManualTutorial,", "the dialog's button is the row's command")
+	AssertContains(Commands, '"auto_configure", AutoConfigure,', "the dialog's button is the row's command")
+	AssertContains(Commands, '"manual_tutorial", ManualTutorial,', "the dialog's button is the row's command")
 	Asked := []
 	Ran := []
 	_GSS_WithState((State) => (GestureSystemRefresh(_GSS_FullReader()),

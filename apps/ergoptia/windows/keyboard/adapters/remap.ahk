@@ -52,8 +52,8 @@
 #Include ../engine/keys/escape.ahk
 #Include ../engine/keys/delete.ahk
 #Include ../engine/keys/win.ahk
-#Include ../engine/keys/copilot_chord.ahk
-#Include ../engine/keys/copilot.ahk
+#Include ../engine/keys/copilot/copilot_chord.ahk
+#Include ../engine/keys/copilot/copilot.ahk
 #Include ../engine/keys/context_menu.ahk
 ; The navigation layer is data: layers_loader reads layers.toml, nav_layer_table
 ; turns it into hotkeys, and nav_layer registers them at its include position.

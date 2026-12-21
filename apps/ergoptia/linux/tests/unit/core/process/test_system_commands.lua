@@ -27,21 +27,31 @@ local function load(tree, path_env, mountinfo)
 		error = function(_, message, ...) errors[#errors + 1] = string.format(message, ...) end,
 		info = function(_, message, ...) infos[#infos + 1] = string.format(message, ...) end,
 	}, { __index = function() return function() end end })
-	-- The real module, by its file: the harness preloads a double under its name.
-	local SystemCommands = assert(loadfile(helpers.driver_root and (helpers.driver_root() .. "/core/process/engine/system_commands.lua")
-		or "core/process/engine/system_commands.lua"))()
+	-- The real module, by the file its name resolves to: the harness preloads a
+	-- double under that name, so require would return the double.
+	local SystemCommands = assert(loadfile(assert(helpers.driver_module_path("core.process.engine.system_commands"))))()
 	SystemCommands._reset()
 	local stats = 0
 	SystemCommands.init({
 		realpath = function(path)
 			local seen = 0
 			while tree[path] and tree[path].target do
-				path = tree[path].target
+				local target = tree[path].target
+				if target:sub(1, 1) ~= "/" then
+					-- A relative link reads from its own folder: fold "." and "..".
+					local parts = {}
+					for part in (path:match("^(.*)/[^/]*$") .. "/" .. target):gmatch("[^/]+") do
+						if part == ".." then parts[#parts] = nil elseif part ~= "." then parts[#parts + 1] = part end
+					end
+					target = "/" .. table.concat(parts, "/")
+				end
+				path = target
 				seen = seen + 1
 				if seen > 8 then return nil end
 			end
 			return tree[path] and path or nil
 		end,
+		readlink = function(path) return tree[path] and tree[path].target end,
 		stat = function(path)
 			stats = stats + 1
 			local node = tree[path]
@@ -184,6 +194,37 @@ helpers.describe("trusted system command resolver (linux-system-commands)", func
 		helpers.assert_eq(SystemCommands.path("xclip"), "/nix/store/def-xclip/bin/xclip")
 	end)
 
+	--- Alpine: busybox applets are links in /bin; Debian's alternatives rename too.
+	local function busybox_tree()
+		local tree = system_tree()
+		tree["/"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/bin"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/bin/busybox"] = { type = FILE, uid = 0, mode = 493 }
+		tree["/bin/mktemp"] = { type = FILE, target = "/bin/busybox" }
+		tree["/bin/rm"] = { type = FILE, target = "../bin/./busybox" }
+		tree["/etc/alternatives/awk"] = { type = FILE, target = "/usr/bin/mawk" }
+		tree["/usr/bin/awk"] = { type = FILE, target = "/etc/alternatives/awk" }
+		tree["/usr/bin/mawk"] = { type = FILE, uid = 0, mode = 493 }
+		return tree
+	end
+
+	helpers.it("starts a multi-call applet by its trusted link, which names the applet", function()
+		local SystemCommands = load(busybox_tree())
+		-- /bin/busybox started under its own name runs no mktemp at all.
+		helpers.assert_eq(SystemCommands.path("mktemp"), "/bin/mktemp")
+		helpers.assert_eq(SystemCommands.path("rm"), "/bin/rm", "a relative link folds to the same file")
+		helpers.assert_eq(SystemCommands.path("awk"), "/usr/bin/mawk",
+			"a chain through another folder keeps the resolved file, which names its own program")
+		-- The applet's link alone sits in a folder a user can write: refused,
+		-- never the bare multi-call file, which would run no head.
+		local tree = busybox_tree()
+		tree["/usr/bin/head"] = { type = FILE, target = "/bin/busybox" }
+		tree["/usr/bin"].mode = 511
+		local path, reason = load(tree).resolve("head")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "names its applet through a link")
+	end)
+
 	helpers.it("looks each name up once", function()
 		local SystemCommands, _, stats = load(system_tree())
 		SystemCommands.path("xdotool")
@@ -246,6 +287,27 @@ helpers.describe("trusted system command resolver inside a Flatpak sandbox (linu
 		local path, reason = SystemCommands.resolve("xdotool")
 		helpers.assert_eq(path, nil)
 		helpers.assert_contains(reason, "cannot vouch")
+	end)
+end)
+
+helpers.describe("system_commands: production ports without luv", function()
+	-- luv is optional on Linux and the daemon names programs before it parses
+	-- --help: without luv the ports read the host through LuaJIT's FFI, and
+	-- must answer what luv answers.
+	helpers.it("reads the host through the FFI exactly as through luv", function()
+		local module_file = helpers.driver_root() .. "/core/process/engine/system_commands.lua"
+		local with_luv = assert(loadfile(module_file))().production_deps()
+		local loaded, preload = package.loaded["luv"], package.preload["luv"]
+		package.loaded["luv"] = nil
+		package.preload["luv"] = function() error("this case runs without luv") end
+		local ok, without_luv = pcall(function() return assert(loadfile(module_file))().production_deps() end)
+		package.loaded["luv"], package.preload["luv"] = loaded, preload
+		helpers.assert_true(ok, tostring(without_luv))
+		helpers.assert_true(with_luv.stat ~= without_luv.stat, "the luv-less ports are the FFI's own")
+		for _, path in ipairs({ "/", "/usr/bin", "/bin/sh", "/proc/self/exe", "/no/such/ergopti-path" }) do
+			helpers.assert_eq(without_luv.realpath(path), with_luv.realpath(path), "realpath of " .. path)
+			helpers.assert_eq(without_luv.stat(path), with_luv.stat(path), "stat of " .. path)
+		end
 	end)
 end)
 
