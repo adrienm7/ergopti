@@ -120,6 +120,11 @@ by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkl
 once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
 `offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
 
+- [ ] **Sparkle installs after « Mettre à jour » without « Installer / Plus tard » (maintainer decision,
+      2026-12-21).** Every Sparkle check starts from a URL command, and the router refuses an `install` command on
+      purpose (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Build the
+      consent token the launcher verifies (a nonce Lua gets from the launcher), not a new URL verb, and prove it in
+      macOS CI.
 - [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
       `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
       `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
@@ -155,8 +160,11 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
     They need a Swift rebuild.
   - The macOS console title and About credits still name Hammerspoon.
   - The login shortcut's description is « Ergopti login startup ».
-  - The embedded Hammerspoon.app name and the site's Compare and Platforms pages wait for a maintainer decision
-    (below).
+  - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
+        macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
+        Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
+        re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
+  - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
 - **Shortcut menu follow-ups (from `feat-personal-shortcuts-submenu`):**
   - The personal shortcuts template (`windows/menu/ui/builder/actions.ahk`) shows
     `RegisterPersonalFeature("lock_screen", true, …)`. That reads as « on by default », but every personal
@@ -235,6 +243,10 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
       them back to the layer select as overlays.
+- [ ] **Generate our own AZERTY `.keylayout` (maintainer decision, 2026-12-21).** The AZERTY home row of
+      `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page gives
+      (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Generate one in the repository (no vendored
+      third-party file) and read the letters from it.
 - [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
@@ -727,23 +739,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
 [maintainer decisions](docs/memory/maintainer-decisions.md). Coverage and mutation gates are no longer tracked here
 (the maintainer handles them separately, 2026-12-01).
 
-- [ ] **Sparkle's « Installer / Plus tard » after « Mettre à jour » (2026-12-18).** Every Sparkle check starts from a
-      URL command, and the router refuses an `install` command on purpose (`UpdaterCommandRouterTests`): another
-      process could otherwise install without the user. Skipping that offer needs a consent token the launcher can
-      verify (for example a nonce Lua gets from the launcher), not a new URL verb. Decide whether to build it.
-      Meanwhile: the offer stays (decided by the agent on 2026-12-18).
-- [ ] **The embedded Hammerspoon.app name (2026-12-21).** The macOS embedded bundle and binary are still named
-      Hammerspoon.app in Activity Monitor and in the permission lists. Renaming it changes the TCC identity users have
-      granted. Decide whether to rename it. Meanwhile: the name stays.
-- [ ] **AutoHotkey and Hammerspoon on the site (2026-12-21).** The site's Compare and Platforms pages still name
-      them. Decide whether they stay there. Meanwhile: they stay; every app text reads Ergoptia.
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **The AZERTY home row of the site (2026-12-17).** `distance_doigts_touches.svelte` is drawn by keyviz from the
-      eight letters the page gives (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Choose the source to
-      vendor (the AZERTY of xkeyboard-config converted, or another, and its licence); the code then reads the
-      letters from it. Meanwhile: the eight letters stay in the page.
 - [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
       standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
       view stays.

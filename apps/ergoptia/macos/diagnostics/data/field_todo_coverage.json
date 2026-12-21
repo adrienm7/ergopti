@@ -1419,6 +1419,12 @@
 			"title": "Diagnostics answered without their window",
 			"checks": [],
 			"not_testable": "Needs hs.webview to refuse the window on a real Mac, which no field run step can force; the fallback is unit-tested (test_windowless_delivery)."
+		},
+		{
+			"id": "embedded_runtime_rename_regrant",
+			"title": "Embedded runtime renamed after the app, grants carried over",
+			"checks": [],
+			"not_testable": "Needs the renaming build installed over a Mac with its grants given, and a person reading the privacy lists and Activity Monitor."
 		}
 	]
 }
