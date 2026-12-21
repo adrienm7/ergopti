@@ -22,14 +22,49 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
    (fixed, 2.1 % after); the commit left a stale index (fixed). Left: the `pwsh` run (PowerShell 7 is not installed
    on the PC), and the boot cost (3,010 ms at start, 3,895 ms after the reload, budget 2,500 ms) measured on an idle
    PC before reading it as a regression: this one ran beside a terminal, an editor and 3.3 GB of free RAM.
-3. The Windows items of « Remaining code work » and « Touches de jeu » in TODO.md: the split event
-   (`{vkXXscYYY}`, physical scan code with the Ergopti letter's VK) read by a probe window (`WM_INPUT` MakeCode
-   and VKey, `WM_KEYDOWN` lParam, `WM_CHAR`, DirectInput8) and the held keys in a scan-code game.
+3. The game keys below (`game_keys_split_event`, `game_keys_held`): the split event read by a probe window and the
+   held keys in a scan-code game.
 4. The checks below and the [standing checks](docs/tooling/windows-maintainer-checks.md#standing-checks) 1 to 15
    (`node tools/maintainer/windows-live-checks.cjs` runs the automatable ones). On 2026-11-23 its 41 checks pass:
    five had stale expectations (the « 🌐 Layouts and emulation » menu, the magic key that follows the OS layout
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
    `backspace-restore-rules` and TIM-01 in `reload-command` are new.
+
+### After pulling dev on 2026-12-21
+
+- [ ] <!-- field-point: tray_menu_style --> **Tray menu style (`feat-windows-menu-style`, d4babc89):** on Windows 11, the
+      tray menu and every submenu have small rounded corners and a thin border, with the default reading font as well;
+      with Windows in dark mode the menu and its owner-drawn rows are dark, and switching Windows to light mode (no
+      restart) turns them light at the next open. On Windows 10 the corners stay square and the log says why.
+- [ ] <!-- field-point: log_export_after_flush --> **Log export after a flush (9c92b30a):** Débogage › « Exporter les
+      logs (zip) » clicked just as the tray menu closes, also right after an ERROR line: the zip is written and selected,
+      and the log has no « today's log could not be flushed before it is read ».
+- [ ] <!-- field-point: field_report_aggregate --> **One aggregated field report (b4b9992f, 44a1b46e):** Débogage ›
+      « Lancer le field report (tous les tests) »: at the end the window names `report.json` and shows each failed
+      step's reason; « Afficher dans l'Explorateur » opens the results folder with `report.json` selected; « Copier le
+      rapport » copies the whole text (`report.txt`). Send that `report.json`: it decides the startup-time and network
+      (PAC, proxy, download) failures of the maintainer's run.
+- [ ] <!-- field-point: toast_names_ergoptia --> **Notifications say Ergoptia (93fad06a):** from a source run and from
+      the exe, a driver notification (for example « Ergoptia démarrera à l'ouverture de session. ») has the header
+      « Ergoptia » with the Ergoptia logo, never « AutoHotkey 64-bit »; no window or toast names AutoHotkey.
+- [ ] <!-- field-point: copilot_key --> **Copilot key (e62b6108, fd1d9e08, c0f7ff1d):** its Tap-Holds row is right
+      after « Ctrl droite »; give it a tap and a hold: a tap runs the tap, a hold runs the hold, Start never opens and
+      neither Win nor Shift stays down; a keyboard that releases the key at once logs it once and the submenu says
+      only its tap works. Bind the « Copilot » action to a shortcut or gesture: it opens what Windows' Copilot key
+      setting names. Right-hand tap-holds offer a tap on « Ctrl droite » and AltGr's hold offers Maj (clem3109's
+      report).
+- [ ] <!-- field-point: personal_shortcuts_submenu --> **Personal shortcuts submenu and counts (0dcb4e58, d1942188,
+      25085058):** in Raccourcis, « Raccourcis personnels › » is a submenu in the group of « Combinaisons de touches › »
+      and « Raccourcis de gestion du script › », with no separator, and « ↳ Éditer le fichier… » is the row just
+      under it. Raccourcis Alt, Ctrl, Ctrl+Maj and Win, « Raccourcis personnels », « ↳ Symboles encadrant la
+      sélection », « Combinaisons de touches » and « Raccourcis de gestion du script » show in parentheses the count
+      their submenu ticks; switch one entry and reopen: the count follows.
+- [ ] <!-- field-point: custom_layout_resave --> **The Lab's custom layout in the emulation picker (d2b9c734):** a
+      layout saved before this change is greyed (« saved without its compiled form »): open it in the Lab and save it
+      again, then « Disposition à émuler » lists it under its title after the built-in rows; choose it: it types.
+- [ ] <!-- field-point: deferred_submenu_probe --> **Slow AI and layout submenus (2026-12-21):** open the IA and
+      Disposition submenus after a reload, then export the logs: send the `Deferred submenu '<list>' probe:` lines,
+      which name the slowest parts of a `Menu.deferred_build` over its budget (no cause is known yet).
 
 ### Live tray commands (2026-12-09)
 
@@ -134,6 +169,8 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « KLR cache saved » in prefetch.log within an hour of the previous one (Débogage › « Niveau de log » à DEBUG). Every remaining
       stall line names a culprit such as `KL.NetWifi`, `KL.IngestTick` or `KL.Sensors`, or « no [HotPath] segment
       explains it » with its window event count: send the errors log, then wrap a selection to check it still works.
+      Stalls 15 s apart naming `KL.NetWifi` point at the Wi-Fi poll (`WlanOpenHandle` on the hook's thread): say so in
+      TODO.md's hook-stall item, which then moves that poll.
 - [ ] <!-- field-point: ergopti_plus_star_key --> **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.
@@ -374,6 +411,22 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       `collision` in the log.
 - [ ] <!-- field-point: sticky_run_command_pickers --> Sticky keys, `run_command` in a console, `open_path` through both pickers, the vision backend list, and a real
       vLLM on port 8000.
+- [ ] <!-- field-point: game_keys_split_event --> **Game keys, the split event** (unproven, `GameKeys_TryHold` with
+      `physical`): with the emulation over AZERTY, a probe window logging `WM_INPUT` MakeCode and VKey, the
+      `WM_KEYDOWN` lParam scan code, `WM_CHAR` and a DirectInput8 device reads the physical scan code, the Ergopti
+      letter's VK and the Ergopti character for one `{vkXXscYYY}` event. If a game or an API sees the VK and the scan
+      code disagree, the fallback is the installed Ergopti layout per game window (`GameKeys_PassThrough`, already
+      wired when it is installed): name the titles that need it.
+- [ ] <!-- field-point: game_keys_held --> **Game keys held** ([decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)):
+      in a scan-code game (DirectInput or raw input) over AZERTY with the emulation, WASD-like movement holds and stops
+      on release, Shift+key (sprint) holds too, binding a key records it, a pause releases a held key, chat types
+      Ergopti, ★ and typographic signs still type; in a game listed with « physical » and the Ergopti system layout
+      installed, the window switches to it and back (the first key after a focus change may still be emulated). Run
+      `test_game_keys.ahk` and the `_RemapHeldEmit` serialization meta-test there (never run in the cloud).
+- [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout**
+      ([design](docs/design/magic-and-repeat-keys.md)): with a layout that has a repeat and a magic key emulated, each
+      types its rule from the hotstring buffer (`HSE_Buffer`; the AutoHotkey cases were written from source, never
+      run); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 
 ### AI
 
@@ -658,13 +711,58 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       paste into a new foreground window, real key emission) and a DPAPI blob of another Windows account
       ([flow review](docs/audits/platform-parity/2026-11-04-flows/report.md)); the account-context and PnP scenarios
       of each module coverage register ([18-scope review](docs/audits/platform-parity/2026-11-04-deep/report.md)).
+- [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
+      `docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
+      boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
+      the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
+- [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended
+      with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
+      reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that
+      offset is sent with the log.
+- [ ] <!-- field-point: release_quiet_pc --> **[RELEASE] Before publishing, on a quiet PC with no resident driver:**
+      the whole AHK suite, `npm run test:ahk-tray-rows-read-as-text`, every live check including
+      `quit-over-a-log-flush`, the JS, macOS and Linux suites, and a Windows field report with a driver.
+- [ ] <!-- field-point: feed_only_update_install --> **[RELEASE] Feed-only update install:** once
+      `public_key_spki_base64` is provisioned, step 4 of [update-signing](docs/tooling/update-signing.md): the Versions
+      window's feed-only list installs the channel's newest release, the log says the signature verified, an older row
+      is refused; then set enforcement to `required` (TODO-tests-linux.md has the Linux half).
+- [ ] <!-- field-point: real_scene_clips --> **Re-record the film's Real scene clips (maintainer decision, 2026-12-20)**
+      after any visible change of the Notepad tooltip, the prediction or the hotstring expansion: `npm run
+      capture:screen` in `apps/video` with the installed driver; a release film otherwise keeps the older UI
+      (`apps/video/catalog/common/real/`).
+- [ ] <!-- field-point: studio_speed_bounds --> **Studio speed bounds on a quiet PC:** with no other agent running,
+      run `node tools/test/test-layout-analysis-engine.cjs` and `node tools/test/test-analyser-scores.cjs` three times
+      each; if the lowest `MEASURED (bound input):` ratio of either exceeds half its bound (`SPEED_WALKS_BOUND` 65,
+      `SCORES_WALKS_BOUND` 2570, set on 2026-12-13 at twice the highest ratio while this PC stayed above 40 % load), set
+      the bound to twice it and record the figure beside it.
 
 Account and tester actions (maintainer, from the PC):
 
 - [ ] <!-- field-point: signpath_application --> SignPath application ([answers](docs/tooling/signpath-foundation-application.md)), then its variables and
-      secrets (132).
+      secrets (132): after acceptance, the secrets `SIGNPATH_API_TOKEN` and `WINDOWS_SIGNER_SUBJECT` and the variables
+      `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG`; approve the first stable
+      request, then delete `.github/ci/stable_windows_signing_exception.json` alone in a commit. The relay exe and the
+      vendor binaries stay unsigned (a second SignPath request).
 - [ ] <!-- field-point: update_signing_key --> Update-signing key ([five steps](docs/tooling/update-signing.md)), one release with `off`, then `required`
-      (PAR-30, fe5a1c2340).
+      (PAR-30, fe5a1c2340): the key pair, the `UPDATE_SIGNING_KEY` secret and the public key are in place
+      (2026-11-24); cut one `off` release, check both `.sig` files, then set `enforcement` to `required` alone in a
+      commit.
+- [ ] <!-- field-point: layout_dll_signing --> **[RELEASE] Sign the generated layout DLLs** once SignPath or the
+      release PFX is on: the four DLLs, the uninstaller, `<dll>-setup.exe` and the editor's generic installer
+      (`ergopti-layout-setup.exe`, `_generated/kbd_setup_stub.js`), SHA-256 with an RFC 3161 timestamp
+      (`layout-windows-dll.md` « Signing »); `tools/kbd-dll.cjs` reports `signed: false` until then, and the job wiring
+      becomes a TODO.md code item once the signer exists.
+- [ ] <!-- field-point: msvc_native_rebuild --> **Rebuild the native binaries in the official MSVC environment**
+      ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md), finding 5): the native binaries and manifests,
+      rebuilt by the maintainer (the PAC source fingerprint covers the builder scripts).
+- [ ] <!-- field-point: provider_flags_live_key --> **Provider flags with a live key:** SambaNova's
+      `enable_thinking: false` (off is its default, its docs show only `true`) and the Chutes Qwen `enable_thinking`
+      field are inferred; with a key, a request with each flag is accepted (a refusal is dropped and remembered either
+      way, so only the log tells).
+- [ ] <!-- field-point: plain_language_ja_zh --> **Japanese and Chinese plain language, a native speaker's read:** the
+      Studio catalogue is measured in units calibrated on the English (`npm run test:studio-plain-language`,
+      [eighteenth pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time));
+      a native speaker reads the Japanese and Chinese catalogue as a whole and says whether it reads naturally.
 - [ ] <!-- field-point: virustotal_submissions --> VirusTotal lookup, Microsoft Defender and vendor submissions
       ([pack](docs/tooling/windows-exe-false-positive-submission-pack.md)).
 - [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](docs/tooling/windows-exe-flagged-by-proxy.md));
