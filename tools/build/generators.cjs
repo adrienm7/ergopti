@@ -265,6 +265,13 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-ledger-rows.cjs',
+		outputs: [
+			'{metrics}/_generated/journal/row_format_data.lua',
+			'{ergoptia}/windows/_generated/ledger_rows.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',
