@@ -3831,7 +3831,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Hold 1 + tap 2 — ",
 	"menu.shortcuts.enable": "Enable shortcuts",
 	"menu.shortcuts.personal": "Personal shortcuts",
-	"menu.shortcuts.edit_personal_file": "Edit the file…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Edit the file…",
 	"menu.shortcuts.personal_empty": "No personal shortcuts: add one by registering it in the file",
 	"menu.shortcuts.right_opt_back": "Right Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Right Opt + Esc → %s",

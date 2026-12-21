@@ -669,18 +669,23 @@ local function _build_shortcuts(ctx)
 	-- the hotstring catalogue (in its order, with its separators and labels) and
 	-- one per declared pointer kind. Each change is published, then cached, and
 	-- applies to the CapsWord running now from its next event.
-	-- « — Raccourcis personnels — »: one switch per part the personal file
-	-- registered (shortcuts/engine/personal_features.lua), or one greyed hint
-	-- row when it registered none.
-	providers["personal_shortcuts"] = function()
-		local Personal = require("shortcuts.engine.personal_features")
-		local rows = {}
-		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-			rows[#rows + 1] = { label = part.label, checked = part.checked,
-				action = function() return Personal.toggle(part.name) end }
-		end
-		if #rows > 0 then return rows end
-		return ManifestMenu.status_rows("shortcuts_menu", "personal_shortcuts", "none_registered")
+	-- « Raccourcis personnels », declared by personal_shortcuts_group: one
+	-- switch per part the personal file registered
+	-- (shortcuts/engine/personal_features.lua), or one greyed hint row when it
+	-- registered none. « ↳ Éditer le fichier… » is its child row here.
+	group_builders["personal_shortcuts"] = function()
+		return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
+			["personal_shortcut_parts"] = function()
+				local Personal = require("shortcuts.engine.personal_features")
+				local rows = {}
+				for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+					rows[#rows + 1] = { label = part.label, checked = part.checked,
+						action = function() return Personal.toggle(part.name) end }
+				end
+				if #rows > 0 then return rows end
+				return ManifestMenu.status_rows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+			end,
+		})
 	end
 
 	-- « Anti-veille », in the « Actions et automatisations » section since

@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "1 누른 채 + 2 탭 — ",
 	"menu.shortcuts.enable": "단축키 활성화",
 	"menu.shortcuts.personal": "개인 단축키",
-	"menu.shortcuts.edit_personal_file": "파일 편집…",
+	"menu.shortcuts.edit_personal_file": "  ↳ 파일 편집…",
 	"menu.shortcuts.personal_empty": "개인 단축키 없음: 파일에 등록하여 추가합니다",
 	"menu.shortcuts.right_opt_back": "우측 Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "우측 Opt + Esc → %s",

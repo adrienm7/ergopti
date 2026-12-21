@@ -1685,29 +1685,23 @@ id = "script_control"
 i18n = "menu.shortcuts.script_shortcuts"
 checked_when = ["script_control_enabled"]
 
-# « — Raccourcis personnels — » (maintainer, 2026-12-20): the parts the
-# user's personal file registers, one switch each, then « Éditer le
-# fichier… ». The file stays free code on the three drivers
+# « Raccourcis personnels » (maintainer, 2026-12-20; a submenu since
+# 2026-12-21): the parts the user's personal file registers, one switch each,
+# in the same group as the two submenus above so the Shortcuts menu stays
+# short. The file stays free code on the three drivers
 # (personal_shortcuts.ahk on Windows, personal_shortcuts.lua elsewhere); it
 # registers named parts with RegisterPersonalFeature on Windows and the shared
 # shortcuts/engine/personal_features.lua on macOS and Linux, and each switch is
-# saved under [shortcuts.personal]. The list's rows are runtime data (the
-# user's own parts), with one greyed hint row when the file registers none.
+# saved under [shortcuts.personal]. Its rows are personal_shortcuts_group.
 [[menu.shortcuts_menu]]
-type = "---"
-
-[[menu.shortcuts_menu]]
-type = "section_header"
+type = "group"
+id = "personal_shortcuts"
 i18n = "menu.shortcuts.personal"
 
-[[menu.shortcuts_menu]]
-type = "list"
-id = "personal_shortcuts"
-# The greyed hint each driver shows when its personal file registers no part.
-status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
-
-# Opens the personal file in the system's editor, creating it from its
-# template when it does not exist yet.
+# « ↳ Éditer le fichier… », the child row of the submenu above (its label
+# carries the same « ↳ » as « ↳ Symboles encadrant la sélection »). It opens
+# the personal file in the system's editor, creating it from its template when
+# it does not exist yet, and stays reachable whether or not a part exists.
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
@@ -2140,6 +2134,15 @@ type = "list"
 id = "key_combination_slots"
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+
+# The « Raccourcis personnels » submenu: one switch per part the personal file
+# registered, in registration order, or one greyed hint row when it registered
+# none. The rows are runtime data (the user's own parts).
+[[menu.personal_shortcuts_group]]
+type = "list"
+id = "personal_shortcut_parts"
+# The greyed hint each driver shows when its personal file registers no part.
+status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
 
 # « Raccourcis de gestion du script », the maintainer's first group of every
 # submenu (2026-09-30): the switch of the chords, the restore of their preset,

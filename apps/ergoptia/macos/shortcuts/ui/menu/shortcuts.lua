@@ -865,6 +865,24 @@ function M.build(ctx)
 			return require("tap_hold.ui.menu_tap_holds").build_key_combinations(ctx)
 		end,
 		[require("settings.engine.keys").LEAF.SCRIPT_CONTROL] = script_control_group,
+		-- « Raccourcis personnels », declared by personal_shortcuts_group: one
+		-- switch per part the personal file registered
+		-- (shortcuts/engine/personal_features.lua), or the greyed hint when it
+		-- registered none. « ↳ Éditer le fichier… » is its child row here.
+		["personal_shortcuts"] = function()
+			return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
+				["personal_shortcut_parts"] = function()
+					local Personal = require("shortcuts.engine.personal_features")
+					local rows = {}
+					for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+						rows[#rows + 1] = { label = part.label, checked = part.checked,
+							action = function() return Personal.toggle(part.name) end }
+					end
+					if #rows > 0 then return rows end
+					return ManifestMenu.status_rows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+				end,
+			})
+		end,
 		-- « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 		["caps_word_auto_off"] = function() return require("keyboard.ui.menu_caps_word").build(ctx) end,
 		-- « Anti-veille », in the « Actions et automatisations » section since
@@ -883,19 +901,6 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
-		-- « — Raccourcis personnels — »: one switch per part the personal file
-		-- registered (shortcuts/engine/personal_features.lua), or one greyed
-		-- hint row when it registered none.
-		["personal_shortcuts"] = function()
-			local Personal = require("shortcuts.engine.personal_features")
-			local rows = {}
-			for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-				rows[#rows + 1] = { label = part.label, checked = part.checked,
-					action = function() return Personal.toggle(part.name) end }
-			end
-			if #rows > 0 then return rows end
-			return ManifestMenu.status_rows("shortcuts_menu", "personal_shortcuts", "none_registered")
-		end,
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.

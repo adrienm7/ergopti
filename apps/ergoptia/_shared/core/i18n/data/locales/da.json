@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Hold 1 nede + tryk 2 — ",
 	"menu.shortcuts.enable": "Aktivér genveje",
 	"menu.shortcuts.personal": "Personlige genveje",
-	"menu.shortcuts.edit_personal_file": "Rediger filen…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Rediger filen…",
 	"menu.shortcuts.personal_empty": "Ingen personlige genveje: en genvej tilføjes ved at registrere den i filen",
 	"menu.shortcuts.right_opt_back": "Højre Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Højre Opt + Esc → %s",

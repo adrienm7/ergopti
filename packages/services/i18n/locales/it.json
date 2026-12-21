@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Tieni 1 + premi 2 — ",
 	"menu.shortcuts.enable": "Abilita le scorciatoie",
 	"menu.shortcuts.personal": "Scorciatoie personali",
-	"menu.shortcuts.edit_personal_file": "Modifica il file…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Modifica il file…",
 	"menu.shortcuts.personal_empty": "Nessuna scorciatoia personale: se ne aggiunge una registrandola nel file",
 	"menu.shortcuts.right_opt_back": "Opt destro + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Opt destro + Esc → %s",

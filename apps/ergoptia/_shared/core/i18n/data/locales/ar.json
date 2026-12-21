@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "اضغط مطولًا 1 + انقر 2 — ",
 	"menu.shortcuts.enable": "تفعيل الاختصارات",
 	"menu.shortcuts.personal": "اختصارات شخصية",
-	"menu.shortcuts.edit_personal_file": "تحرير الملف…",
+	"menu.shortcuts.edit_personal_file": "  ↳ تحرير الملف…",
 	"menu.shortcuts.personal_empty": "لا توجد اختصارات شخصية: يُضاف اختصار بتسجيله في الملف",
 	"menu.shortcuts.right_opt_back": "Right Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Right Opt + Esc → %s",

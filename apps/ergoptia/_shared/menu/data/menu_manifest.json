@@ -1778,23 +1778,9 @@
 			]
 		},
 		{
-			"type": "---"
-		},
-		{
-			"type": "section_header",
-			"i18n": "menu.shortcuts.personal"
-		},
-		{
-			"type": "list",
+			"type": "group",
 			"id": "personal_shortcuts",
-			"status_rows": {
-				"none_registered": [
-					{
-						"type": "label",
-						"i18n": "menu.shortcuts.personal_empty"
-					}
-				]
-			}
+			"i18n": "menu.shortcuts.personal"
 		},
 		{
 			"type": "command",
@@ -2358,6 +2344,20 @@
 				"linux"
 			],
 			"reason_key": "platform_reason.remap_engine_is_per_driver"
+		}
+	],
+	"personal_shortcuts_group": [
+		{
+			"type": "list",
+			"id": "personal_shortcut_parts",
+			"status_rows": {
+				"none_registered": [
+					{
+						"type": "label",
+						"i18n": "menu.shortcuts.personal_empty"
+					}
+				]
+			}
 		}
 	],
 	"script_control_group": [

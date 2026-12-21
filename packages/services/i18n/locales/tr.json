@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "1'i basılı tut + 2'ye dokun — ",
 	"menu.shortcuts.enable": "Kısayolları etkinleştir",
 	"menu.shortcuts.personal": "Kişisel kısayollar",
-	"menu.shortcuts.edit_personal_file": "Dosyayı düzenle…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Dosyayı düzenle…",
 	"menu.shortcuts.personal_empty": "Kişisel kısayol yok: dosyaya kaydederek bir tane ekleyin",
 	"menu.shortcuts.right_opt_back": "Sağ Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Sağ Opt + Esc → %s",

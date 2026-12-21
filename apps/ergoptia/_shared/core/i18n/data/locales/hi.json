@@ -3721,7 +3721,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "1 दबाए रखें + 2 टैप करें — ",
 	"menu.shortcuts.enable": "शॉर्टकट सक्षम करें",
 	"menu.shortcuts.personal": "व्यक्तिगत शॉर्टकट",
-	"menu.shortcuts.edit_personal_file": "फ़ाइल संपादित करें…",
+	"menu.shortcuts.edit_personal_file": "  ↳ फ़ाइल संपादित करें…",
 	"menu.shortcuts.personal_empty": "कोई व्यक्तिगत शॉर्टकट नहीं: फ़ाइल में पंजीकृत करके एक जोड़ें",
 	"menu.shortcuts.right_opt_back": "दायां Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "दायां Opt + Esc → %s",

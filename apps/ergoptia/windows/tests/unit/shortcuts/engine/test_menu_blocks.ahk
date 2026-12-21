@@ -174,6 +174,77 @@ _SMB_PersonalShortcutRows() {
 Test("personal shortcuts: one switch per registered part, or the greyed hint (personal-shortcuts-section)",
 	_SMB_PersonalShortcutRows)
 
+; « Raccourcis personnels » became a submenu on 2026-12-21 (maintainer): the
+; inline section with its title mixed the parts with « Éditer le fichier… ». The
+; submenu row now follows « Combinaisons de touches » and « Raccourcis de gestion
+; du script » in one group, with no separator, and « ↳ Éditer le fichier… » is
+; its child row just under it, prefixed like « ↳ Symboles encadrant la
+; sélection ». The submenu holds the part switches only, ticked from their
+; saved switch.
+_SMB_PersonalShortcutsSubmenu() {
+	global _PersonalShortcutsRegistry, Features, CategoryEnabled
+	Root := _MR_GetManifestRoot()
+	Rows := Root["shortcuts_menu"]
+	At := 0
+	for Index, Row in Rows {
+		AssertFalse(Row.Get("type", "") == "section_header" && Row.Get("i18n", "") == "menu.shortcuts.personal",
+			"the « — Raccourcis personnels — » section title is gone")
+		if Row.Get("id", "") == "script_control"
+			At := Index
+	}
+	AssertTrue(At > 1 && At + 2 <= Rows.Length, "shortcuts_menu declares the script-control group")
+	AssertEqual("key_combinations", Rows[At - 1].Get("id", ""), "the three submenus share one group")
+	AssertEqual("group", Rows[At + 1]["type"], "« Raccourcis personnels » is a submenu row")
+	AssertEqual("personal_shortcuts", Rows[At + 1]["id"])
+	AssertEqual("menu.shortcuts.personal", Rows[At + 1]["i18n"])
+	AssertEqual("command", Rows[At + 2]["type"], "the file editor follows the submenu row")
+	AssertEqual("edit_shortcuts", Rows[At + 2]["id"])
+	Wrap := t("menu.shortcuts.wrap_symbols_title"), Edit := t("menu.shortcuts.edit_personal_file")
+	AssertTrue(InStr(Edit, "↳") > 0, "the file editor is drawn as a child row")
+	AssertEqual(SubStr(Wrap, 1, InStr(Wrap, "↳")), SubStr(Edit, 1, InStr(Edit, "↳")),
+		"the child prefix is the one of « ↳ Symboles encadrant la sélection »")
+	Group := Root["personal_shortcuts_group"]
+	AssertEqual(1, Group.Length, "the submenu holds the part switches only")
+	AssertEqual("personal_shortcut_parts", Group[1]["id"])
+	Builders := _SC_GroupBuilders()
+	Assert(Builders.Has("personal_shortcuts"), "the Shortcuts menu builds the personal submenu")
+
+	SavedRegistry := IsSet(_PersonalShortcutsRegistry) ? _PersonalShortcutsRegistry : unset
+	SavedFeatures := Features, SavedCategories := CategoryEnabled
+	State := MasterGateState(), SavedState := State.Clone()
+	Built := ""
+	try {
+		State["initialized"] := false
+		CategoryEnabled := Map("Shortcuts", true)
+		Features := Map("shortcuts", Map("personal", Map()))
+		_PersonalShortcutsRegistry := Map("__Order", [])
+		Built := Builders["personal_shortcuts"]()
+		Assert(Built is Menu, "the submenu is built without any part")
+		AssertEqual(1, TrayMenuItemCount(Built), "the empty submenu shows the one hint")
+		AssertEqual(t("menu.shortcuts.personal_empty"), _CTC_LabelAt(Built, 0))
+		_CTC_ReleaseMenu(Built), Built := ""
+		Features := Map("shortcuts", Map("personal", Map("lock_screen", true)))
+		RegisterPersonalFeature("lock_screen", false, "Lock the workstation")
+		RegisterPersonalFeature("music")
+		Built := Builders["personal_shortcuts"]()
+		AssertEqual(2, TrayMenuItemCount(Built), "one switch per part, nothing else")
+		AssertEqual("Lock the workstation", _CTC_LabelAt(Built, 0))
+		AssertEqual("music", _CTC_LabelAt(Built, 1))
+		AssertTrue(_CTC_IsChecked(Built, 0), "a part saved on is drawn ticked")
+		AssertFalse(_CTC_IsChecked(Built, 1), "a part never switched on is drawn off")
+	} finally {
+		if Built is Menu
+			_CTC_ReleaseMenu(Built)
+		_PersonalShortcutsRegistry := IsSet(SavedRegistry) ? SavedRegistry : unset
+		Features := SavedFeatures, CategoryEnabled := SavedCategories
+		State.Clear()
+		for Key, Value in SavedState
+			State[Key] := Value
+	}
+}
+Test("personal shortcuts: a submenu beside the script shortcuts, its file editor a child row (personal-shortcuts-submenu)",
+	_SMB_PersonalShortcutsSubmenu)
+
 _SMB_WrapFrameUsesCurrentDeclaration() {
 	Root := _MR_GetManifestRoot()
 	Original := Root["shortcut_wrap_frame"]
