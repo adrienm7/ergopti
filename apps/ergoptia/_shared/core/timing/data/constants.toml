@@ -1636,6 +1636,17 @@ repeat_streak_capacity = 64
 # AHK: logger.ahk LOGGER_FLUSH_INTERVAL_MS.
 flush_interval_ms = 500
 
+# A read of today's log (export, open) that meets a flush another thread owns
+# runs again after this delay, from its own timer thread: the owner is a
+# thread the read interrupted, and it can only finish once the read returns.
+# AHK: logger.ahk LoggerReadAfterFlush. Lua drivers: their sinks write
+# synchronously on one thread, so no read meets a flush in progress.
+flush_for_read_retry_ms = 50
+
+# The attempts such a read makes before it is refused (the first included).
+# AHK: logger.ahk LoggerReadAfterFlush.
+flush_for_read_attempts = 20
+
 # macOS native transport only: the Windows and Linux sinks write synchronously,
 # so nothing there waits for an acknowledgement.
 # Wait before the first resend of an unacknowledged batch; each later resend

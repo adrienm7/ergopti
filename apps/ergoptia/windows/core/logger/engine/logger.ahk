@@ -934,6 +934,48 @@ LoggerFlushForRead(FlushFn := 0) {
 	return LoggerFlushSettled() && !_LoggerHasPendingDebt()
 }
 
+; Runs a read of the log files once they hold every queued line. A flush still
+; owned by another thread belongs to a thread this one interrupted: AutoHotkey
+; threads stack, so that owner resumes only once this thread returns, and no
+; wait here can see it finish. « Export the logs » clicked as the menu closed
+; interrupted the watchdog's ERROR flush and refused (maintainer's log,
+; 2026-12-21 15:32:42). The read therefore runs again from a new timer thread,
+; after the owner, within [logger] flush_for_read_attempts; a sink that
+; refused, or an owner that never finishes, still refuses it.
+; @param Read {Func} Runs once the files are current; its result is returned.
+; @param Refuse {Func} Runs when the files cannot be made current.
+; @param Ports {Map|Integer} Tests only: "flush" (LoggerFlushForRead's FlushFn),
+;   "settled" (→ Boolean, LoggerFlushSettled's answer), "schedule" (Fn,
+;   DelayMs: runs Fn once, later), and "attempts" and "retry_ms" for a child
+;   process that loads no timing registry.
+; @param Attempt {Integer} This attempt's number, 1 for the caller's.
+; @returns {Any} Read's or Refuse's result, or true when the read was scheduled again.
+LoggerReadAfterFlush(Read, Refuse, Ports := 0, Attempt := 1) {
+	if !HasMethod(Read, "Call") || !HasMethod(Refuse, "Call")
+		throw TypeError("A log read needs its read and refusal callbacks.", -1)
+	Ports := (Ports is Map) ? Ports : Map()
+	if LoggerFlushForRead(Ports.Get("flush", 0))
+		return Read.Call()
+	Settled := Ports.Has("settled") ? Ports["settled"].Call() : LoggerFlushSettled()
+	Attempts := Settled ? Attempt
+		: Ports.Has("attempts") ? Ports["attempts"] : TimingsGet("logger", "flush_for_read_attempts")
+	; No line here: one queued now would be the next read's debt, and the
+	; caller's refusal says why it gave up.
+	if Settled || (Attempt >= Attempts)
+		return Refuse.Call()
+	DelayMs := Ports.Has("retry_ms") ? Ports["retry_ms"] : TimingsGet("logger", "flush_for_read_retry_ms")
+	LoggerDebug("Logger", "A log read waits for the flush an interrupted thread owns: attempt {1} of {2} in {3} ms.",
+		Attempt + 1, Attempts, DelayMs)
+	Next := LoggerReadAfterFlush.Bind(Read, Refuse, Ports, Attempt + 1)
+	(Ports.Has("schedule") ? Ports["schedule"] : _LoggerScheduleOnce).Call(Next, DelayMs)
+	return true
+}
+
+; Runs Fn once, DelayMs from now, in its own timer thread.
+_LoggerScheduleOnce(Fn, DelayMs) {
+	SetTimer(Fn, -DelayMs)
+}
+
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
 ; ends by itself. A sink that refused holds no owner and is a real refusal.
 ; @param Refusal {Map|Integer} The evidence LoggerPrepareShutdown returned.

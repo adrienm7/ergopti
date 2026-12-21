@@ -60,6 +60,18 @@ start or the tick's own report (the error window it opens) was the two false
 stalls after the 2026-12-12 17:01 reload. With no slow segment, the culprit is
 `LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag).
 
+### project-ahk-log-read-behind-an-interrupted-flush
+
+A flush writes outside Critical, so any thread can interrupt it, and AutoHotkey
+threads stack: the interrupted owner resumes only once the interrupting thread
+returns. A menu click that reads today's log (export, open) and finds
+`_LOGGER_FLUSH_ACTIVE` can therefore never see it end; refusing made « Export
+the logs » fail when the click interrupted the watchdog's ERROR flush
+(2026-12-21). Action: read the logs through `LoggerReadAfterFlush`, which
+reschedules the read on a timer within `[logger] flush_for_read_attempts`; a
+synchronous reader that cannot be rescheduled (the day-log attachment) still
+refuses.
+
 ### project-no-system-wide-winevent-floods
 
 Every out-of-context WinEvent a system-wide hook receives is delivered to the

@@ -275,7 +275,7 @@ TestShortcuts_GetKnownFolderDownloads_WriterCreates() {
 	AssertEqual("D:\Downloads", GetKnownFolderDownloads(_Call))
 	AssertEqual(0x8000, Flags[1], "a writer creates a missing configured Downloads folder (KF_FLAG_CREATE)")
 	AssertEqual(0x4000, Flags[2], "a reader resolves an offline folder without creating it (KF_FLAG_DONT_VERIFY)")
-	Export := _DriverFuncBody("LogExport_Command")
+	Export := _DriverFuncBody("_LogExport_Archive")
 	Assert(Export != "", "the log export owner must exist")
 	AssertContains(Export, "GetKnownFolderDownloads(, true)")
 	Maintenance := _DriverFuncBody("KL_RunMetricsMaintenance")
