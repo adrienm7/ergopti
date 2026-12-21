@@ -8,10 +8,10 @@ cleanup is checked against. Each number is produced by a committed gate, not by
 hand, so it can be reproduced at any commit:
 
 - Stylesheets: `node tools/test/test-css-quality-ratchet.cjs --report`
-  (definitions in `tools/lib/css-quality.cjs`, baseline
+  (definitions in `tools/lib/quality/css.cjs`, baseline
   `tools/lint/css-quality-baseline.json`).
 - JavaScript, TypeScript and Lua: `node tools/test/test-code-quality-ratchet.cjs --report`
-  (definitions in `tools/lib/code-quality.cjs`, baseline
+  (definitions in `tools/lib/quality/code.cjs`, baseline
   `tools/lint/code-quality-baseline.json`).
 
 Both gates are always-run ratchets (`"always": true` in
@@ -67,7 +67,7 @@ copies; they are measured once, at their package source.
 Every tracked `.js`, `.cjs`, `.mjs` and `.ts` file (parsed by
 `@babel/parser`) and every `.lua` file (tokenized), tests and tooling
 included, except generated outputs, vendored code, `old/` and minified
-bundles. Thresholds are named once in `LIMITS` of `tools/lib/code-quality.cjs`.
+bundles. Thresholds are named once in `tools/lib/quality/limits.cjs`.
 
 | Kind             | Counted when                                                                                                          |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
