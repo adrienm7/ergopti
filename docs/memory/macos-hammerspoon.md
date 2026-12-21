@@ -984,10 +984,18 @@ The embedded engine's folder and executable are `identifiers.json`
 Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
 (compiled into the owned remap runtime, a separately signed release asset whose
 source is pinned in `core_sdk/sdk_source.py`) and
-`installed_physical_source.mm`. Action: rename the engine only together with a
-rebuilt and republished runtime; the `engine_bundle` kind of
-`identifier-literal-baseline.json` lists every typed copy left. Keep the bundle
-identifier: TCC grants, preferences and the stale-entry reset key on it.
+`installed_physical_source.mm`, which ships inside the app. The app updates by
+itself, the installed runtime only on the user's administrator install, and a
+runtime that does not know the running app's folder refuses its capture
+(`remap_runtime_installed_peer.hpp` `acquire`), so every tap-hold stops. From
+16.3.0-ergoptia.11 the runtime admits exactly two folders, `ErgoptiaEngine.app`
+and `Hammerspoon.app`; an earlier one admits only the second. Action: rename
+the engine only in or after the commit that pins runtime .11 or later, keep both
+folders while an app of either side can run, and let
+`test-macos-engine-folder-native-copies.cjs` hold the two native copies; the
+`engine_bundle` kind of `identifier-literal-baseline.json` lists every other
+typed copy. Keep the bundle identifier: TCC grants, preferences and the
+stale-entry reset key on it.
 
 ### project-hs-input-source-single-owner
 

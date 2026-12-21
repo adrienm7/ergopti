@@ -120,8 +120,8 @@ ROWS = (
     (
         "src/share/OwnedRuntimeMaintenanceLineage.hpp",
         None,
-        "ad88a6a1ebc3518592e5a31320279686d434f8ea006ef290371e47690bcf55a0",
-        7391,
+        "43196cd17d7844339ba2cab7a5faf7ba4ed6ce0b09fb8c96ad3ec887fa0a2527",
+        8050,
     ),
     (
         "src/share/OwnedRuntimeMaintenanceNativeSocket.hpp",
