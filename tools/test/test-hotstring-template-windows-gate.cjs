@@ -32,6 +32,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
@@ -162,6 +163,8 @@ function runPage(platform, { output, templateChecked, body }) {
 	});
 	page.window = page;
 	page._i18n_strings = en;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(page);
 	vm.runInContext(source.slice(0, markerAt), page, { filename: 'hotstring_editor/script.js' });
 	vm.runInContext(
 		`

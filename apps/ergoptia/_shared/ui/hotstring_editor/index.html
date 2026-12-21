@@ -62,6 +62,15 @@
 					onclick="clearSearch()"
 					style="display: none"
 				></button>
+				<!-- Shown only while some rows can never fire (trigger_insight.js). -->
+				<button
+					id="conflicts-filter"
+					class="btn btn-sm btn-s conflicts-filter"
+					type="button"
+					aria-pressed="false"
+					hidden
+				></button>
+				<p id="list-count" class="list-count" role="status"></p>
 			</search>
 			<div id="content">
 				<!-- The sections in their order, which the user changes. -->
@@ -214,6 +223,20 @@
 						<button class="magic-btn" id="magic-btn" onclick="insertMagicKey()"></button>
 					</div>
 					<output class="field-error-msg" id="trig-err" for="e-trig"></output>
+					<!-- Free, taken or shadowed, said as the trigger is typed. -->
+					<p id="trig-verdict" class="trig-verdict" role="status"></p>
+					<p
+						id="trig-suggestions-label"
+						class="hint"
+						data-i18n="editor.hotstrings.suggestions_label"
+						hidden
+					></p>
+					<ul
+						id="trig-suggestions"
+						class="trig-suggestions"
+						aria-labelledby="trig-suggestions-label"
+						hidden
+					></ul>
 				</div>
 				<div class="fg">
 					<label id="e-out-label" data-i18n="editor.hotstrings.replacement_label"></label>
@@ -512,6 +535,9 @@
 		<script src="../hotstring_import/wizard/preview.js"></script>
 		<script src="../hotstring_import/wizard/finish.js"></script>
 		<script src="../hotstring_import/wizard.js"></script>
-		<script src="script.js?v=5"></script>
+		<script src="../_generated/terminators.js"></script>
+		<script src="../hotstring_trigger_conflicts.js"></script>
+		<script src="trigger_insight.js?v=1"></script>
+		<script src="script.js?v=6"></script>
 	</body>
 </html>

@@ -1082,6 +1082,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lab-strings.cjs"],
 			"repro": "npm run test:lab-strings"
+		},
+		{
+			"id": "hotstring-trigger-conflicts",
+			"ordinal": 909,
+			"name": "the personal hotstring editor says whether a trigger is free, taken or shadowed by an entry that fires first (\",d\" at once hides \",date\"), lists the entries that can never fire and proposes short free triggers",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
+			"repro": "npm run test:hotstring-trigger-conflicts"
 		}
 	]
 }

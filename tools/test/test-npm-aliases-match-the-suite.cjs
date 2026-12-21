@@ -112,6 +112,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit use the import dialog with the keyboard; the same
 	// browser lane runs it as its own step.
 	repoPaths.rel('tools.test', 'browser', 'hotstring-import-dialog.playwright.cjs'),
+	// Real Chromium and WebKit check the editor's trigger verdicts, suggestions
+	// and conflicts filter in their own step of Core / js.
+	'tools/test/browser/hotstring-editor-trigger-insight.playwright.cjs',
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;
