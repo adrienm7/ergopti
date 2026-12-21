@@ -88,3 +88,14 @@ need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
   migration under `catalog/common/db/migrations/`.
 - A dashboard helper script: add it under `src/web/` and declare its
   single-file mount in manifest/paths.json `mounts`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[WhatPulse](https://whatpulse.org/)**, compared with WhatPulse 7.0.2 on 2026-12-21 (Windows, macOS, Linux; proprietary, free plan; Premium tier (price not stated)).
+
+<!-- competitors:end -->

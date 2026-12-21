@@ -64,3 +64,20 @@ system.
   driver code.
 - A remote provider: add it to `catalog/common/api_providers.json`, then run
   `npm run gen` and `npm run test:llm-provider-retirements`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[LanguageTool](https://languagetool.org/)**, compared with LanguageTool 6.6 (offline package) on 2026-12-21 (Windows, macOS, web; open-source, Free plan; Premium paid (price not shown); Teams available).
+- **[Grammarly](https://www.grammarly.com/)**, compared with current release, no version stated on 2026-12-21 (Windows, macOS, iOS, Android; proprietary, Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales).
+  - Deliberate difference: Grammarly sends text to its cloud; Ergoptia's AI runs locally by default.
+- **[Apple Intelligence Writing Tools](https://www.apple.com/apple-intelligence/)**, compared with Built into macOS 27 on 2026-12-21 (macOS, iOS; proprietary, No price stated; some server features have daily usage limits).
+- **[Ollama](https://ollama.com/)**, compared with Ollama v0.40.25 on 2026-12-21 (macOS, Windows, Linux; open-source, free).
+  - Deliberate difference: Ergoptia manages an Ollama runtime itself rather than competing with it.
+- **[LM Studio](https://lmstudio.ai/)**, compared with LM Studio 0.4.32 on 2026-12-21 (macOS, Windows, Linux; proprietary, free under its terms of use).
+
+<!-- competitors:end -->

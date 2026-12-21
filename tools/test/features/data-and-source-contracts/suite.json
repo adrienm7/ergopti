@@ -1290,6 +1290,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-new-scaffolds.cjs"],
 			"repro": "npm run test:new-scaffolds"
+		},
+		{
+			"id": "js-0568",
+			"always": true,
+			"ordinal": 848,
+			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
+			"cmd": "node",
+			"args": ["tools/test/test-competitors.cjs"],
+			"repro": "npm run test:competitors"
 		}
 	]
 }
