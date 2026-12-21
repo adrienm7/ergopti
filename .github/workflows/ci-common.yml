@@ -330,6 +330,9 @@ jobs:
       - name: Test the shared hotstring editor trigger insight
         run: npm run test:browser:hotstrings-trigger-insight
 
+      - name: Test the shared hotstring editor test zone and list keyboard
+        run: npm run test:browser:hotstrings-test-zone
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 

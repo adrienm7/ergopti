@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const ui = path.join(__dirname, '../../apps/ergoptia/_shared/ui');
 const source = fs.readFileSync(path.join(ui, 'hotstring_editor/script.js'), 'utf8');
@@ -32,6 +33,8 @@ const context = vm.createContext({
 	clearTimeout() {}
 });
 context.window = context;
+// The scripts the page loads before script.js, as the page loads them.
+loadCompanions(context);
 vm.runInContext(source.slice(0, marker), context);
 
 // The template engine of the page, over the registry it is generated from.
