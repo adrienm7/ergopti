@@ -264,7 +264,9 @@ function checkReadingPreferences() {
 function checkTargetMinimum() {
 	const theme = fs.readFileSync(path.join(UI, 'theme.css'), 'utf8');
 	assert.deepEqual(targetSize.stylesheetTargetProblems(theme, '--theme-target-min'), []);
-	const bare = theme.replace(/--theme-target-min: 44px;/, '--theme-target-min: 24px;');
+	const minimum = `${targetSize.MINIMUM_PX / targetSize.ROOT_FONT_PX}rem`;
+	assert.ok(theme.includes(`--theme-target-min: ${minimum};`), `theme.css sets ${minimum}`);
+	const bare = theme.replace(`--theme-target-min: ${minimum};`, '--theme-target-min: 1.5rem;');
 	assert.notDeepEqual(
 		targetSize.stylesheetTargetProblems(bare, '--theme-target-min'),
 		[],
