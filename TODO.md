@@ -147,6 +147,96 @@ once the user chose Install, with no ready-to-install prompt. Windows and Linux 
       needs a consent token the launcher can verify (for example a nonce Lua gets from the launcher), not a new URL
       verb. Decided by the agent on 2026-12-18, to review by the maintainer.
 
+## Requests of 2026-12-21 (cloud session, Windows 11 field tests; resume here)
+
+The maintainer's requests of 2026-12-21 and their state. Each branch starts from integration commit 92ce9eaa6f. The
+cloud session lands finished branches on `dev`. When a branch named here exists on `origin`, rebase it on `dev` and
+land it; otherwise redo the item from this description.
+
+- **Release:** « fix tous les rouges de la CI et publie une release sur main ». Steps:
+  1. Push the integration (92ce9eaa6f: CI fixes, restructure-app, Linux resolver, Ergotype, keyviz everywhere) to
+     `dev`.
+  2. Fix every red of the `dev` CI.
+  3. Fast-forward `main` to `dev` (`ci-release.yml` publishes only when every lane is green).
+- **Ergotype** (landed in the integration): focus in the typing field on open, keyviz keyboard, aligned options row,
+  Ergopti+ hotstrings and ★ accepted.
+- **Every keyboard display uses keyviz**, the Lab included (landed). The gate is
+  `tools/test/test-keyboards-use-keyviz.cjs`.
+- **Lab custom layout** (`ergopti_custom.toml`) missing from « Disposition à émuler ». Branch
+  `fix-custom-layout-emulation`.
+- **Copilot key.**
+  - Branch `feat-copilot-key-remap`.
+  - Its Tap-Holds row goes right after « Ctrl droite ».
+  - AHK remaps it at a low level. The key sends LWin+LShift+F23, with F23 at scan code 0x06E.
+  - Report by clem3109: the right-hand tap-holds need a tap action on Ctrl droite, and AltGr hold needs Maj.
+- **Personal shortcuts.** Branch `feat-personal-shortcuts-submenu`.
+  - « Raccourcis personnels › » becomes a submenu in the same group as « Combinaisons de touches › » and
+    « Raccourcis de gestion du script › », with no separator.
+  - « ↳ Éditer le fichier… » becomes a child row under it.
+  - Counts of enabled items in parentheses on:
+    - Raccourcis Alt, Ctrl, Ctrl+Maj and Win;
+    - Raccourcis personnels;
+    - ↳ Symboles encadrant la sélection;
+    - Combinaisons de touches;
+    - Raccourcis de gestion du script.
+- **Gestures menu.** Branch `fix-gesture-sync-label`, done, not landed.
+  - « Synchronisation des gestes système » (no « du »), in 21 locales.
+  - « Réglages des gestes système… ».
+  - An info dialog « Ergoptia — Informations sur les gestes Windows » with paragraphs and bullets. Its buttons are
+    automatic setup (registry) and the manual tutorial.
+- **Hotstrings « Restaurer les valeurs conseillées »** leaves Autocorrection and Hotstrings dynamiques unticked.
+  Branch `fix-hotstrings-restore-recommended`.
+- **Metrics label** « Ignorer des applications… ». Branch `fix-metrics-ignore-apps-label`, done, not landed.
+- **Hide AutoHotkey and Hammerspoon** from every user-visible text (toasts, windows): everything reads Ergoptia.
+  Branch `fix-hide-runtime-names`.
+- **Field report.** Branch `feat-field-report-aggregate`.
+  - One aggregated file per run (`report.json` plus a readable version).
+  - « Copier le rapport » copies everything; « Afficher dans l'Explorateur » selects that file.
+  - The window shows each failed step's reason.
+  - His run failed step 1 (startup time) and step 2 (network: PAC, proxy, download). Diagnose these from the new
+    report.
+- **macOS menu shortcut hints** (« AltGr + Entrée »…) right-aligned like Windows, not a few spaces after the label.
+  Branch `fix-macos-menu-shortcut-align`.
+- **Windows tray menu style.** Branch `feat-windows-menu-style`; the maintainer chose the native polish.
+  - Win11 rounded corners (DWM ROUNDSMALL on `#32768`) and a thin border.
+  - Dark mode that follows Windows (uxtheme 135/136), and dark owner-draw rows.
+  - Windows 10 keeps square corners, with the reason logged.
+  - The menu is square even with the default reading font: find the real cause.
+- **Menu builds, hook stall, log export** (his error log of 15:32 Paris). Branch `fix-menu-stall-logexport`.
+  - Slow `Menu.deferred_build`: hotstrings 160 ms, llm 84 ms, layout 58 ms, locales.
+  - A keyboard hook stall of 553-653 ms blamed on native menu navigation.
+  - `[LogExport] today's log could not be flushed before it is read`.
+- **Metrics vault, ledger parity, backup:** deferred, see the section below.
+
+## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
+
+Research of 2026-12-21. Nothing is implemented. The maintainer chose all three items and deferred them.
+
+- **Ledger row parity first.** The typing ledger (`by_device/<id>/data.sql`) is written differently on each OS.
+  The maintainer requires total parity, and says it should already hold.
+  - Windows writes a row every 200 ms (`hook_flush_period_ms`): about 400 bytes a keystroke, 10 GB a year at
+    100k keys a day.
+  - macOS cuts rows on Enter, Tab, Esc or navigation, but writes about 95 bytes of meta per key. `r` and `d` repeat
+    the char and the delay, and false booleans are written.
+  - Linux cuts rows on the 5 s tick.
+  - The fix: define one segmentation rule and one compact meta schema in `packages/services/metrics`, used by all
+    three drivers. Readers keep reading old rows as an explicit format version.
+  - Add a cross-driver parity test and a bytes-per-keystroke bound.
+  - Update the sizes in `keystats_spec.md`; its "5-10 MB/month, Git-friendly" claim is obsolete.
+- **Always-on encryption vault** (option « Coffre + code »), replacing `features.metrics.encrypt`. Today's key is
+  derived from the machine id, so it does not protect a stolen disk and is lost on a reinstall.
+  - Keys: one random folder key wrapped by a recovery code shown once, plus a random key per device. Both are held
+    in the OS secure store: DPAPI, Keychain, secret-tool.
+  - Envelope: a v2 envelope with a key id and an HMAC.
+  - Menu: « Afficher un nouveau code de secours… », « Transférer mes statistiques vers un nouvel ordinateur… »
+    (compressed, then encrypted) and « Importer… ».
+  - Word candidates and hotstring history are encrypted too, and still collected.
+  - Migration: a v1 or plaintext → v2 migration. macOS must also rewrite its `data.sql`.
+  - macOS needs native AES in the launcher, in place of one `openssl` process per value with the key in argv.
+  - Effort: about 5 to 8 weeks.
+- **Backup:** « Garder une copie de mes statistiques dans… », pointing at a synced folder (OneDrive, iCloud,
+  Dropbox). Today, metrics are excluded from every backup.
+
 ## Open since the 2026-11-17 pass
 
 - [ ] **Re-record the Real scene clips after a visible UI change (maintainer decision, 2026-12-20).** The promotional
