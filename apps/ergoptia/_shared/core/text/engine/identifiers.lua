@@ -64,6 +64,7 @@ return {
 		launcher_quit_request = "fr.ergopti.ergoptia.quit-request",
 		former_identity_notice_setting = "former_identity_notice",
 		former_bundle_rename_failure_setting = "former_bundle_rename_failure",
+		engine_rename_notice_setting = "engine_rename_notice",
 	},
 	macos_former = {
 		bundle = "ErgoptiPlus.app",

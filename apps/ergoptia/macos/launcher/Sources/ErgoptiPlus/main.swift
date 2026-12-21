@@ -828,6 +828,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// The former identity's preferences move once, before the runtime reads them.
 		FormerIdentityMigration.migratePreferencesOnce()
 		FormerIdentityMigration.retireInterimGuardianOnce()
+		// An update that renamed the embedded engine explains its permissions once.
+		EmbeddedEngineRename.recordAndNotify()
 		// Tell the embedded Hammerspoon where to read its Lua config from, before
 		// anything (Sparkle included) can fail: only the lock holder writes it.
 		seedHammerspoonConfig()

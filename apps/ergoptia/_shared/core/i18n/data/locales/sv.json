@@ -4652,6 +4652,7 @@
 	"startup.accessibility_required": "{@app} behöver behörigheten Hjälpmedel för att läsa tangentbordet. Öppna {@app} igen: det öppnar Systeminställningar > Integritet och säkerhet > Hjälpmedel och visar steg för steg hur du lägger till {@app} med knappen + och slår på det.",
 	"startup.curl_missing": "Windows curl-program ({1}) saknas eller kan inte läsas. Förfrågningar till lokal AI nekas tills det är tillbaka: reparera eller uppdatera Windows; {@app} ersätter det aldrig.",
 	"startup.former_identity_regrant": "Appen heter nu {@app}. macOS behandlar den som en ny app och frågar därför igen om Hjälpmedel och Indataövervakning, samt Skärminspelning eller inloggningsobjektet om du använde dem. Tillåt {@app} i Systeminställningar > Integritet och säkerhet; posterna med det gamla namnet kan tas bort.",
+	"startup.engine_renamed_regrant": "Motorn i {@app} har ett nytt namn i den här versionen. Om macOS fortfarande visar den med det gamla namnet eller ber om Hjälpmedel eller Indataövervakning igen, tillåt {@app} i Systeminställningar > Integritet och säkerhet; en post som ligger kvar med det gamla namnet kan tas bort.",
 	"startup.former_bundle_rename_failed": "{1} kunde inte byta namn till {2} ({3}). Avsluta appen, byt namn på den till {2} i Finder och öppna den igen.",
 	"startup.curl_title": "Windows-programmet curl",
 	"startup.folder_migration_failed": "Mappen {1} kunde inte flyttas till {2} ({3}). Dina inställningar och data finns kvar i den gamla mappen och inget har raderats. Stäng programmen som använder mappen och starta sedan programmet igen.",
