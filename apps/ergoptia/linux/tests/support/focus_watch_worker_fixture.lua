@@ -21,7 +21,7 @@ function M.new(source)
 		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
 		source = file:read("*a"); file:close()
 	end
-	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot%).-)\n\tlocal handles = nil'), "worker emit body missing")
+	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret%).-)\n\tlocal handles = nil'), "worker emit body missing")
 	local publish = assert(source:match('(\tlocal handles = nil.-)\n\tlocal function abort'), "worker publisher body missing")
 	local schedule = assert(source:match('(\tlocal function schedule%(%).-)\n\tlocal ok, error_message'), "worker scheduler body missing")
 	local event = assert(source:match('(\t\tevent_callback = ffi%.cast.-)\n\t\tlistener = atspi%.atspi_event_listener_new'), "worker event body missing")
@@ -79,7 +79,7 @@ function M.new(source)
 	}
 	setmetatable(env, { __index = _G })
 	local chunk = "local sequence,request,dirty=0,0,false\nlocal descriptor,control=1,2\n"
-		.. "local idle_source,idle_callback,event_callback,control_callback\n" .. emit .. "\n" .. publish
+		.. "local idle_source,idle_callback,event_callback,control_callback,caret_source,caret_callback\n" .. emit .. "\n" .. publish
 		.. "\nlocal function abort() state.failed=true end\n" .. schedule .. "\n" .. event .. "\n" .. control
 		.. "\nreturn {seed=function(value)handles=value end,publish=publish,focus=event_callback,control=control_callback,emit=emit}\n"
 	local compiled, reason
@@ -94,6 +94,7 @@ function M.new(source)
 		api.focus({ type = "object:state-changed:focused", source = fields[name] })
 	end
 	function state.child_name() api.focus({ type = "object:property-change:accessible-name", source = fields.B }) end
+	function state.caret_moved(name) api.focus({ type = "object:text-caret-moved", source = fields[name] }) end
 	function state.request(number) state.input = "R" .. number .. "\n"; api.control() end
 	function state.request_selection(number) state.input = "S" .. number .. "\n"; api.control() end
 	function state.ready() api.emit("ready"); api.publish() end

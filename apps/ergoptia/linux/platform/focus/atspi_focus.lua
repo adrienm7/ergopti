@@ -24,6 +24,8 @@ local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "platform.focus.atspi_focus"
 local STATE_ACTIVE = 1
 local STATE_FOCUSED = 12
+-- AtspiCoordType: coordinates relative to the screen.
+local ATSPI_COORD_TYPE_SCREEN = 0
 local MAX_DEPTH = 64
 local MAX_NODES = 4096
 
@@ -32,6 +34,8 @@ local _native_backend = nil
 local _native_attempted = false
 local _command_runner_for_test = nil
 local _last_snapshot = nil
+-- The resident worker's latest caret rectangle, with the identity of its field.
+local _last_caret = nil
 
 
 
@@ -77,6 +81,8 @@ local function load_native_backend()
 		int atspi_text_get_caret_offset(void *object, void **error);
 		ErgoptiAtspiSelectionRange *atspi_text_get_selection(void *object, int index, void **error);
 		char *atspi_text_get_text(void *object, int start_offset, int end_offset, void **error);
+		typedef struct { int x; int y; int width; int height; } ErgoptiAtspiRect;
+		ErgoptiAtspiRect *atspi_text_get_character_extents(void *object, int offset, int coord_type, void **error);
 		void g_error_free(void *error);
 	]])
 	if not ok_cdef then return nil end
@@ -218,6 +224,31 @@ local function load_native_backend()
 		end)
 		gobject.g_object_unref(text_object)
 		return called and length or nil
+	end
+	-- Geometry only, never text: the boxes of the characters after and before
+	-- the caret, in screen coordinates (ATSPI_COORD_TYPE_SCREEN).
+	function backend.caret_boxes(node)
+		local text_object = atspi.atspi_accessible_get_text_iface(node)
+		if text_object == nil then return nil end
+		local called, after, before = pcall(function()
+			local slot = ffi.new("void *[1]")
+			local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
+			if release_error(slot) or offset == nil or offset < 0 then return nil end
+			local function box(at)
+				if at < 0 then return nil end
+				local native = atspi.atspi_text_get_character_extents(text_object, at, ATSPI_COORD_TYPE_SCREEN, slot)
+				local failed = release_error(slot)
+				if native == nil then return nil end
+				local rect = { x = tonumber(native.x), y = tonumber(native.y), w = tonumber(native.width), h = tonumber(native.height) }
+				glib.g_free(native)
+				if failed then return nil end
+				return rect
+			end
+			return box(offset), box(offset - 1)
+		end)
+		gobject.g_object_unref(text_object)
+		if not called then return nil end
+		return after, before
 	end
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")
@@ -512,6 +543,20 @@ function M._native_watch_selection_length(handles)
 	return length
 end
 
+--- The caret rectangle of the retained focused field, from geometry only: the
+--- left edge of the character after the caret, or the right edge of the one
+--- before it at the end of the text (_shared/core/ui/engine/tooltip/caret.lua).
+--- @param handles table|nil Worker-owned native references.
+--- @return table|nil rect { x, y, w = 0, h } in screen pixels.
+function M._native_watch_caret_rect(handles)
+	if not handles or not handles.focus or type(handles.backend) ~= "table"
+		or type(handles.backend.caret_boxes) ~= "function" then return nil end
+	local after, before = handles.backend.caret_boxes(handles.focus)
+	local rect = require("core.ui.engine.tooltip.caret").rect_from_boxes(after, before, nil)
+	if not rect then return nil end
+	return { x = rect.x, y = rect.y, w = 0, h = rect.h }
+end
+
 --- Releases every GObject owned by the resident worker's exact focus receipt.
 --- @param handles table|nil Worker-owned native references.
 function M._release_native_watch_focus(handles)
@@ -737,6 +782,24 @@ end
 function M._publish_resident_snapshot(snapshot)
 	_last_snapshot = snapshot and copy_snapshot({ role = snapshot.role, active_scope = true,
 		native_bus_name = snapshot.bus, native_object_path = snapshot.path, attributes = {} }) or nil
+end
+
+--- Shares the resident worker's latest caret rectangle of the focused field.
+--- It is kept with the identity of the field it was read in, so a caret of a
+--- field that lost the focus is never returned for another one.
+--- @param caret table|nil { x, y, w, h, bus, path }, or nil to clear it.
+function M._publish_resident_caret(caret)
+	_last_caret = caret and { x = caret.x, y = caret.y, w = caret.w, h = caret.h,
+		bus = caret.bus, path = caret.path } or nil
+end
+
+--- The caret rectangle of the field that holds the focus now, from RAM only.
+--- @return table|nil rect { x, y, w, h } in screen pixels.
+function M.cached_caret()
+	local caret, snapshot = _last_caret, _last_snapshot
+	if not caret or not snapshot or snapshot.native_bus_name ~= caret.bus
+		or snapshot.native_object_path ~= caret.path then return nil end
+	return { x = caret.x, y = caret.y, w = caret.w, h = caret.h }
 end
 
 --- Installs an ownership-compatible tree backend for tests.
