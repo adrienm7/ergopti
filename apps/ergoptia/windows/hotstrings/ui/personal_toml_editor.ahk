@@ -95,3 +95,11 @@ OpenPersonalEditor(DefaultSection := "") {
 		return true
 	return WebView_RefuseUnavailable("personal hotstrings editor", FailureReason)
 }
+
+; Open the editor on its « Importer depuis une autre application… » dialog.
+; @returns {Boolean} False when WebView2 refused the opening.
+OpenPersonalEditorImport() {
+	if _HsEdWeb_OpenImport(&FailureReason)
+		return true
+	return WebView_RefuseUnavailable("personal hotstrings editor", FailureReason)
+}

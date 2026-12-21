@@ -1,0 +1,7 @@
+trigger;output;category
+btw;by the way;General
+'+tel;'+33 1 23 45 67 89;Contact
+"multi";"line one
+line two";General
+lonely
+"q,uote";"say ""hi""";Misc/Fun

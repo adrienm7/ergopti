@@ -2997,6 +2997,15 @@ id = "personal_hotstring_open_editor"
 i18n = "menu.hotstrings.open_editor"
 disabled_when = ["personal_hotstring_editor_ready"]
 
+# The import of another text expander's snippets: the same editor, opened on its
+# import dialog (_shared/ui/hotstring_import/wizard.js). npm run migrate is the
+# same import without the application.
+[[menu.personal_hotstring_commands]]
+type = "command"
+id = "personal_hotstring_import"
+i18n = "menu.hotstrings.import"
+disabled_when = ["personal_hotstring_editor_ready"]
+
 [[menu.word_expanders_menu]]
 type = "command"
 id = "word_expanders_enable_all"

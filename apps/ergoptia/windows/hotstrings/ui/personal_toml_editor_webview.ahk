@@ -62,6 +62,10 @@ global _HsEdWeb_NavSub     := unset
 global _HsEdWeb_ResetDone  := false
 global _HsEdWeb_SessionEpoch := 0
 global _HsEdWeb_OpeningSource := false
+; The mode the next init payload opens the page in: "menu", or "import" for
+; the tray's « Importer depuis une autre application… » (the page then opens
+; its import dialog). The payload consumes it, so a later opening is "menu".
+global _HsEdWeb_OpenMode := "menu"
 
 
 
@@ -371,6 +375,32 @@ _HsEdWeb_InitSourceSettled(OpeningSource, Succeeded) {
 ; the convenience ExecuteScript() is ExecuteScriptAsync().await(), and that nested
 ; await loop can wedge the AHK thread. The shared observer consumes completion
 ; without waiting for the result.
+; Returns the pending opening mode and resets it to "menu".
+_HsEdWeb_TakeOpenMode() {
+	global _HsEdWeb_OpenMode
+	Mode := _HsEdWeb_OpenMode
+	_HsEdWeb_OpenMode := "menu"
+	return Mode
+}
+
+; Opens the editor on its import dialog: a window already open gets the
+; dialog at once, a new one through its init payload.
+; @returns {Boolean} False when WebView2 refused the opening.
+_HsEdWeb_OpenImport(&FailureReason := "") {
+	global _HsEdWeb_Gui, _HsEdWeb_OpenMode
+	if (_HsEdWeb_Gui != 0) {
+		if !_HsEdWeb_TryOpen("", &FailureReason)
+			return false
+		_HsEdWeb_Eval("HotstringImportWizard.open()")
+		return true
+	}
+	_HsEdWeb_OpenMode := "import"
+	if _HsEdWeb_TryOpen("", &FailureReason)
+		return true
+	_HsEdWeb_OpenMode := "menu"
+	return false
+}
+
 _HsEdWeb_Eval(Js) {
 	global _HsEdWeb_WebView
 	if !IsSet(_HsEdWeb_WebView)
@@ -609,7 +639,7 @@ _HsEdWeb_InitDataJs() {
 		. ",auto_close:" . autoClose
 		. ",default_section:" . defSecJs
 		. ",default_priority:" . defPrioJs
-		. ",open_mode:" . _HsEdWeb_JsStr("menu")
+		. ",open_mode:" . _HsEdWeb_JsStr(_HsEdWeb_TakeOpenMode())
 		. ",platform:" . _HsEdWeb_JsStr("windows")
 		. ",actions:" . _HsEdWeb_ChoicesJs(GestureHotstringActionChoices())
 		. ",workflows:" . _HsEdWeb_ChoicesJs(_HsEdWeb_WorkflowChoices())

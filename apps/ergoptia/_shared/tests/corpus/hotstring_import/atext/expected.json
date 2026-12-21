@@ -1,0 +1,38 @@
+[
+	{
+		"source": "aText.csv",
+		"format": "atext",
+		"items": [
+			{
+				"trigger": "btw",
+				"output": "by the way",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["aText"],
+				"lookalikes": [],
+				"where": "aText.csv:1"
+			},
+			{
+				"trigger": "sy",
+				"output": "see you {{}soon{}}",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["aText"],
+				"lookalikes": [],
+				"where": "aText.csv:2"
+			}
+		],
+		"skipped": [],
+		"warnings": []
+	}
+]

@@ -593,6 +593,12 @@ function M.open(open_mode)
 		ui_builder.force_focus(_webview, false, {
 			is_current = function() return owner_is_current(owner) end,
 		})
+		-- An open window keeps its page; the tray's import row opens the
+		-- page's import dialog in it.
+		if _pending_mode == "import" then
+			_pending_mode = "menu"
+			return submit_data(owner, _webview, "HotstringImportWizard.open", {})
+		end
 		return owner_is_current(owner)
 	end
 	if (_webview or _usercontent) and M.close() ~= true then

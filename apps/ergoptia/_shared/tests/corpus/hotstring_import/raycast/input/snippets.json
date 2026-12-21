@@ -1,0 +1,13 @@
+[
+	{ "name": "Email", "text": "ada@example.org", "keyword": "@@" },
+	{
+		"name": "Meeting",
+		"text": "Meeting on {date format=\"EEEE d MMMM\" offset=\"+7d\"} at {time}",
+		"keyword": "!meet"
+	},
+	{ "name": "Shout", "text": "{clipboard | uppercase}!{cursor}", "keyword": "!shout" },
+	{ "name": "Ask", "text": "Hello {argument name=\"who\"}", "keyword": "!ask" },
+	{ "name": "Older", "text": "{clipboard offset=1}", "keyword": "!old" },
+	{ "name": "No keyword", "text": "only from the list" },
+	{ "name": "Bad" }
+]

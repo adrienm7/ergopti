@@ -3190,6 +3190,14 @@
 			"disabled_when": [
 				"personal_hotstring_editor_ready"
 			]
+		},
+		{
+			"type": "command",
+			"id": "personal_hotstring_import",
+			"i18n": "menu.hotstrings.import",
+			"disabled_when": [
+				"personal_hotstring_editor_ready"
+			]
 		}
 	],
 	"word_expanders_menu": [

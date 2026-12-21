@@ -1,0 +1,598 @@
+// _shared/ui/hotstring_import/wizard.js
+
+/**
+ * ==============================================================================
+ * MODULE: Hotstring Import Wizard
+ * DESCRIPTION:
+ * The « Importer depuis une autre application… » dialog of the personal
+ * hotstrings editor, the same page on Windows, macOS and Linux. The user drops
+ * or picks several exports at once (files or whole folders) or pastes one; the
+ * shared library (core.js and formats/) recognizes each, the dialog previews
+ * every source as one group before anything is written, and the import goes
+ * through the editor's own save, so the three drivers write it the same way.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Preview per source: each row says new, already there, or in conflict
+ *    (with the hotstring the user has, or with another row of this import),
+ *    with keep, replace and rename for a conflict, the category it goes to
+ *    (an existing one of the same name is reused), the look-alike
+ *    translations to check, the snippets not imported and why, and the lines
+ *    that could not be read.
+ * 2. A format is detected and can be changed: a TextExpander CSV is a plain
+ *    CSV until the user says where it comes from.
+ * 3. An unrecognized file gets a structure report (keys, element names,
+ *    counts, never a value) the user can copy and send.
+ * 4. Undo: the whole import is taken back in one step, while the window is
+ *    open, without touching a row the user edited since.
+ * 5. Keyboard and screen readers: a labelled dialog that keeps the focus
+ *    (the editor's openModal), native buttons, inputs and tables with
+ *    headers, and every change announced in a status line.
+ *
+ * The editor exposes HotstringEditorPort (data, replace, openModal,
+ * closeModal, t, platform); nothing here reaches into its internals.
+ * ==============================================================================
+ */
+
+/* global HOTSTRING_IMPORT, HotstringEditorPort */
+// eslint-disable-next-line no-unused-vars
+var HotstringImportWizard = (function () {
+	'use strict';
+
+	const MODAL_ID = 'import-modal';
+	const OUTPUT_PREVIEW_CHARS = 80;
+	const DATA_KEY = 'importRow';
+
+	let sources = [];
+	let planned = null;
+	let lastImport = null;
+	let built = false;
+
+	const t = (key, values) => {
+		let text = HotstringEditorPort.t(key);
+		// Every key exists in all 21 locales (test-i18n gates); a missing one is a bug.
+		if (typeof text !== 'string') throw new Error(`hotstring import: missing locale key ${key}`);
+		for (const [name, value] of Object.entries(values || {}))
+			text = text.split(`{${name}}`).join(String(value));
+		return text;
+	};
+
+	/**
+	 * Builds an element.
+	 * @param {string} tag - The tag.
+	 * @param {Object} [attributes] - Attributes; `text` sets the text, `on` the listeners.
+	 * @param {Array<Node|string>} [children] - The children.
+	 * @returns {HTMLElement} The element.
+	 */
+	function el(tag, attributes, children) {
+		const node = document.createElement(tag);
+		for (const [name, value] of Object.entries(attributes || {})) {
+			if (value === null || value === undefined || value === false) continue;
+			if (name === 'text') node.textContent = value;
+			else if (name === 'on')
+				for (const [type, fn] of Object.entries(value)) node.addEventListener(type, fn);
+			else if (name === 'className') node.className = value;
+			else node.setAttribute(name, value === true ? '' : value);
+		}
+		for (const child of children || []) if (child !== null) node.append(child);
+		return node;
+	}
+
+	function announce(message) {
+		document.getElementById('import-status').textContent = message;
+	}
+
+	// ====================================
+	// ====================================
+	// ======= 1/ Dialog ==================
+	// ====================================
+	// ====================================
+
+	function build() {
+		if (built) return;
+		built = true;
+		const fileInput = el('input', {
+			type: 'file',
+			id: 'import-files',
+			multiple: true,
+			hidden: true,
+			on: { change: onPicked }
+		});
+		const folderInput = el('input', {
+			type: 'file',
+			id: 'import-folder',
+			multiple: true,
+			webkitdirectory: true,
+			hidden: true,
+			on: { change: onPicked }
+		});
+		const drop = el(
+			'div',
+			{
+				id: 'import-drop',
+				className: 'import-drop',
+				on: { dragover: onDragOver, dragleave: onDragLeave, drop: onDrop }
+			},
+			[
+				el('p', { text: t('import.drop') }),
+				el('div', { className: 'import-actions' }, [
+					el('button', {
+						type: 'button',
+						className: 'btn btn-s',
+						text: t('import.choose_files'),
+						on: { click: () => fileInput.click() }
+					}),
+					el('button', {
+						type: 'button',
+						className: 'btn btn-s',
+						text: t('import.choose_folder'),
+						on: { click: () => folderInput.click() }
+					})
+				]),
+				fileInput,
+				folderInput
+			]
+		);
+		const paste = el('details', { className: 'import-paste' }, [
+			el('summary', { text: t('import.paste_label') }),
+			el('label', {
+				for: 'import-paste-text',
+				className: 'theme-sr-only',
+				text: t('import.paste_label')
+			}),
+			el('textarea', { id: 'import-paste-text', rows: '6', spellcheck: 'false' }),
+			el('button', {
+				type: 'button',
+				className: 'btn btn-s',
+				text: t('import.paste_read'),
+				on: { click: onPasted }
+			})
+		]);
+		const category = el('div', { className: 'fg' }, [
+			el('label', { for: 'import-category', text: t('import.default_category_label') }),
+			el('input', {
+				id: 'import-category',
+				type: 'text',
+				value: t('import.default_category'),
+				on: { change: refresh }
+			})
+		]);
+		const modal = el('div', { className: 'overlay', id: MODAL_ID }, [
+			el(
+				'section',
+				{
+					className: 'modal import-modal',
+					role: 'dialog',
+					'aria-modal': 'true',
+					'aria-labelledby': 'import-title'
+				},
+				[
+					el('h2', { id: 'import-title', text: t('import.title') }),
+					el('p', { className: 'import-intro', text: t('import.intro') }),
+					drop,
+					paste,
+					whereToFind(),
+					category,
+					el('div', { id: 'import-groups' }),
+					el('p', { id: 'import-status', className: 'import-status', role: 'status' }),
+					el('footer', { className: 'modal-foot' }, [
+						el('button', {
+							type: 'button',
+							id: 'import-undo',
+							className: 'btn btn-s',
+							hidden: true,
+							text: t('import.undo'),
+							on: { click: onUndo }
+						}),
+						el('button', {
+							type: 'button',
+							className: 'btn btn-s',
+							text: HotstringEditorPort.t('common.close'),
+							on: { click: close }
+						}),
+						el('button', {
+							type: 'button',
+							id: 'import-confirm',
+							className: 'btn btn-p',
+							disabled: true,
+							text: t('import.nothing'),
+							on: { click: onConfirm }
+						})
+					])
+				]
+			)
+		]);
+		document.body.append(modal);
+	}
+
+	/** The default data folders of the tools on this OS, from the catalogue. */
+	function whereToFind() {
+		const platform = HotstringEditorPort.platform();
+		const items = HOTSTRING_IMPORT.formats.map((format) => {
+			const row = HOTSTRING_IMPORT.catalogueEntry(format.id);
+			const locations = (row.locations || {})[platform] || [];
+			const shown = locations.map((location) =>
+				[location.base === 'HOME' ? '~' : `%${location.base}%`.replace(/^%(XDG_\w+)%$/, '$$$1')]
+					.concat(location.segments)
+					.join('/')
+			);
+			return el('li', {
+				text: shown.length
+					? t('import.where_folder', { tool: row.name, path: shown.join(', ') })
+					: t('import.where_export', { tool: row.name })
+			});
+		});
+		return el('details', { className: 'import-where' }, [
+			el('summary', { text: t('import.where_title') }),
+			el('ul', {}, items)
+		]);
+	}
+
+	function open() {
+		build();
+		HotstringEditorPort.openModal(MODAL_ID);
+		announce('');
+	}
+
+	function close() {
+		HotstringEditorPort.closeModal(MODAL_ID);
+	}
+
+	// ====================================
+	// ====================================
+	// ======= 2/ Reading sources =========
+	// ====================================
+	// ====================================
+
+	function onDragOver(event) {
+		event.preventDefault();
+		event.dataTransfer.dropEffect = 'copy';
+		event.currentTarget.classList.add('over');
+	}
+
+	function onDragLeave(event) {
+		event.currentTarget.classList.remove('over');
+	}
+
+	/** Reads every dropped file and folder (each folder is one source). */
+	async function onDrop(event) {
+		event.preventDefault();
+		event.currentTarget.classList.remove('over');
+		const items = [...(event.dataTransfer.items || [])].map((item) =>
+			item.webkitGetAsEntry ? item.webkitGetAsEntry() : null
+		);
+		if (items.length && items.every(Boolean)) {
+			for (const entry of items) await addSource(entry.name, await readEntry(entry, ''));
+		} else {
+			for (const file of event.dataTransfer.files)
+				await addSource(file.name, [await readFile(file, file.name)]);
+		}
+		refresh();
+	}
+
+	/** A file input change: a folder pick is one source, picked files one each. */
+	async function onPicked(event) {
+		const files = [...event.target.files];
+		if (event.target.id === 'import-folder' && files.length) {
+			const root = files[0].webkitRelativePath.split('/')[0];
+			const entries = [];
+			for (const file of files)
+				entries.push(await readFile(file, file.webkitRelativePath.split('/').slice(1).join('/')));
+			await addSource(root, entries);
+		} else for (const file of files) await addSource(file.name, [await readFile(file, file.name)]);
+		event.target.value = '';
+		refresh();
+	}
+
+	async function onPasted() {
+		const area = document.getElementById('import-paste-text');
+		if (!area.value.trim()) return;
+		await addSource(t('import.pasted_name'), [
+			{ path: 'pasted.txt', bytes: new TextEncoder().encode(area.value) }
+		]);
+		area.value = '';
+		refresh();
+	}
+
+	async function readFile(file, relative) {
+		return { path: relative, bytes: new Uint8Array(await file.arrayBuffer()) };
+	}
+
+	/**
+	 * Reads a dropped entry into source entries, paths relative to the
+	 * dropped folder (a dropped file is its own name).
+	 * @param {FileSystemEntry} entry - The entry.
+	 * @param {string} relative - Its path below the dropped folder ('' for the root).
+	 * @returns {Promise<Array<{path: string, bytes: Uint8Array}>>} Its files.
+	 */
+	async function readEntry(entry, relative) {
+		if (entry.isFile) {
+			const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+			return [await readFile(file, relative || entry.name)];
+		}
+		const reader = entry.createReader();
+		const children = [];
+		for (;;) {
+			const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+			if (!batch.length) break;
+			children.push(...batch);
+		}
+		const result = [];
+		for (const child of children.sort((a, b) => (a.name < b.name ? -1 : 1)))
+			result.push(...(await readEntry(child, relative ? `${relative}/${child.name}` : child.name)));
+		return result;
+	}
+
+	async function addSource(name, entries) {
+		try {
+			const source = HOTSTRING_IMPORT.makeSource(name, entries);
+			const detected = HOTSTRING_IMPORT.detect(source);
+			sources.push({ source, format: detected.length ? detected[0].id : null });
+		} catch (_) {
+			announce(t('import.read_error', { name }));
+		}
+	}
+
+	// ====================================
+	// ====================================
+	// ======= 3/ Preview =================
+	// ====================================
+	// ====================================
+
+	/** Reparses every source with its format and redraws the preview. */
+	function refresh() {
+		const results = sources.map(({ source, format }) =>
+			format ? HOTSTRING_IMPORT.parse(source, format) : HOTSTRING_IMPORT.parse(source)
+		);
+		const previous = planned;
+		planned = HOTSTRING_IMPORT.plan(results, HotstringEditorPort.data(), {
+			defaultCategory: defaultCategory()
+		});
+		// A resolution the user chose survives a redraw of the same rows.
+		if (previous)
+			planned.groups.forEach((group, groupIndex) =>
+				group.rows.forEach((row, rowIndex) => {
+					const before = previous.groups[groupIndex] && previous.groups[groupIndex].rows[rowIndex];
+					if (before && before.item.trigger === row.item.trigger && row.status === before.status)
+						row.resolution = before.resolution;
+				})
+			);
+		draw();
+	}
+
+	function defaultCategory() {
+		const value = document.getElementById('import-category').value.trim();
+		return value || t('import.default_category');
+	}
+
+	function draw() {
+		const container = document.getElementById('import-groups');
+		container.replaceChildren(...planned.groups.map((group, index) => drawGroup(group, index)));
+		const count = planned.groups.reduce(
+			(total, group) =>
+				total +
+				group.rows.filter((row) => row.status === 'new' || row.resolution !== 'keep').length,
+			0
+		);
+		const confirm = document.getElementById('import-confirm');
+		confirm.disabled = count === 0;
+		confirm.textContent = count ? t('import.confirm', { count }) : t('import.nothing');
+	}
+
+	function drawGroup(group, index) {
+		const sourceIndex = index;
+		const formatSelect = el(
+			'select',
+			{
+				id: `import-format-${index}`,
+				on: {
+					change: (event) => {
+						sources[sourceIndex].format = event.target.value || null;
+						refresh();
+					}
+				}
+			},
+			[el('option', { value: '', text: t('import.format_unknown') })].concat(
+				HOTSTRING_IMPORT.formats.map((format) =>
+					el('option', {
+						value: format.id,
+						selected: format.id === group.format,
+						text: HOTSTRING_IMPORT.catalogueEntry(format.id).name
+					})
+				)
+			)
+		);
+		const counts = { new: 0, duplicate: 0, conflict: 0 };
+		group.rows.forEach((row) => counts[row.status]++);
+		const header = el('header', { className: 'import-group-head' }, [
+			el('h3', { text: group.source }),
+			el('label', { for: `import-format-${index}`, text: t('import.format_label') }),
+			formatSelect,
+			el('button', {
+				type: 'button',
+				className: 'btn btn-sm btn-s',
+				text: t('import.remove_source'),
+				'aria-label': `${t('import.remove_source')} ${group.source}`,
+				on: {
+					click: () => {
+						sources.splice(sourceIndex, 1);
+						refresh();
+					}
+				}
+			})
+		]);
+		const parts = [header];
+		if (!group.format) {
+			const report = JSON.stringify(group.diagnostic, null, 2);
+			parts.push(
+				el('p', { text: t('import.diagnostic_hint') }),
+				el(
+					'pre',
+					{ className: 'import-report', tabindex: '0', 'aria-label': t('import.diagnostic_title') },
+					[report]
+				),
+				el('button', {
+					type: 'button',
+					className: 'btn btn-sm btn-s',
+					text: t('import.copy_report'),
+					on: {
+						click: () =>
+							navigator.clipboard.writeText(report).then(() => announce(t('import.copied')))
+					}
+				})
+			);
+			return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+		}
+		parts.push(
+			el('p', {
+				text: t('import.group_counts', {
+					new: counts.new,
+					duplicate: counts.duplicate,
+					conflict: counts.conflict,
+					skipped: group.skipped.length
+				})
+			})
+		);
+		if (group.rows.length) parts.push(rowsTable(group, index));
+		if (group.skipped.length)
+			parts.push(
+				el('details', {}, [
+					el('summary', { text: `${t('import.skipped_title')} (${group.skipped.length})` }),
+					el(
+						'ul',
+						{},
+						group.skipped.map((skipped) =>
+							el('li', {
+								text: `${skipped.label || skipped.where} — ${t('import.skip.' + skipped.code)}${skipped.detail ? ' (' + skipped.detail + ')' : ''}`
+							})
+						)
+					)
+				])
+			);
+		if (group.warnings.length)
+			parts.push(
+				el('details', {}, [
+					el('summary', { text: `${t('import.warnings_title')} (${group.warnings.length})` }),
+					el(
+						'ul',
+						{},
+						group.warnings.map((warning) =>
+							el('li', { text: `${warning.where} — ${t('import.warn.' + warning.code)}` })
+						)
+					)
+				])
+			);
+		return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+	}
+
+	function rowsTable(group, groupIndex) {
+		const head = el(
+			'tr',
+			{},
+			['status', 'trigger', 'output', 'category', 'resolution'].map((column) =>
+				el('th', { scope: 'col', text: t('import.col.' + column) })
+			)
+		);
+		const body = group.rows.map((row, rowIndex) => {
+			// A plain output shows its braces as typed, not as their {{} escapes.
+			const shown = row.item.template
+				? row.item.output
+				: row.item.output.replace(/\{([{}])\}/g, '$1');
+			const output =
+				shown.length > OUTPUT_PREVIEW_CHARS ? shown.slice(0, OUTPUT_PREVIEW_CHARS) + '…' : shown;
+			const checks = row.item.lookalikes.map((code) =>
+				el('li', { text: t('import.lookalike.' + code) })
+			);
+			const category = row.category.existing
+				? (
+						HotstringEditorPort.data().sections.find(
+							(section) => section.name === row.category.existing
+						) || {}
+					).description || row.category.existing
+				: t('import.category_new', { name: row.category.name });
+			let resolution = el('span', { text: '—' });
+			if (row.status !== 'new') {
+				const id = `import-resolution-${groupIndex}-${rowIndex}`;
+				resolution = el(
+					'select',
+					{
+						id,
+						'aria-label': `${t('import.col.resolution')} ${row.item.trigger}`,
+						on: {
+							change: (event) => {
+								row.resolution = event.target.value;
+								draw();
+							}
+						}
+					},
+					['keep', 'replace', 'rename'].map((value) =>
+						el('option', {
+							value,
+							selected: row.resolution === value,
+							text: t('import.resolution.' + value)
+						})
+					)
+				);
+			}
+			const status =
+				t('import.status.' + row.status) +
+				(row.against === 'import' ? ` (${t('import.against_import')})` : '');
+			return el(
+				'tr',
+				{
+					className: `import-row ${row.status}`,
+					['data-' + DATA_KEY]: `${groupIndex}:${rowIndex}`
+				},
+				[
+					el('td', { text: status }),
+					el('th', { scope: 'row' }, [el('code', { text: row.item.trigger })]),
+					el('td', {}, [
+						el('code', { text: output }),
+						checks.length ? el('ul', { className: 'import-checks' }, checks) : null
+					]),
+					el('td', { text: category }),
+					el('td', {}, [resolution])
+				]
+			);
+		});
+		return el(
+			'div',
+			{ className: 'import-table-wrap', tabindex: '0', role: 'region', 'aria-label': group.source },
+			[el('table', { className: 'import-table' }, [el('thead', {}, [head]), el('tbody', {}, body)])]
+		);
+	}
+
+	// ====================================
+	// ====================================
+	// ======= 4/ Import and undo =========
+	// ====================================
+	// ====================================
+
+	function onConfirm() {
+		if (!planned) return;
+		const applied = HOTSTRING_IMPORT.apply(planned, HotstringEditorPort.data());
+		HotstringEditorPort.replace(applied.data);
+		lastImport = applied;
+		const { summary } = applied;
+		sources = [];
+		planned = null;
+		document.getElementById('import-groups').replaceChildren();
+		document.getElementById('import-undo').hidden = false;
+		const confirm = document.getElementById('import-confirm');
+		confirm.disabled = true;
+		confirm.textContent = t('import.nothing');
+		announce(t('import.done', summary));
+	}
+
+	function onUndo() {
+		if (!lastImport) return;
+		const reverted = HOTSTRING_IMPORT.revert(HotstringEditorPort.data(), lastImport.changes);
+		HotstringEditorPort.replace(reverted.data);
+		lastImport = null;
+		document.getElementById('import-undo').hidden = true;
+		announce(
+			reverted.edited ? t('import.undone_edited', { count: reverted.edited }) : t('import.undone')
+		);
+	}
+
+	return Object.freeze({ open, close });
+})();

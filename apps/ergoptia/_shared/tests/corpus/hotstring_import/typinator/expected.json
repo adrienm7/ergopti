@@ -1,0 +1,71 @@
+[
+	{
+		"source": "Mail.txt",
+		"format": "typinator",
+		"items": [
+			{
+				"trigger": "sig",
+				"output": "Regards,{Enter}Ada",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "Mail.txt:1"
+			},
+			{
+				"trigger": "clp",
+				"output": "Quote: {clipboard}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "Mail.txt:2"
+			},
+			{
+				"trigger": "dt",
+				"output": "{date:DD}.{date:MM}.{date:YYYY}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "Mail.txt:3"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": "ask",
+				"where": "Mail.txt:4",
+				"detail": "{{?Name}}"
+			},
+			{
+				"code": "script",
+				"label": "sc",
+				"where": "Mail.txt:5",
+				"detail": "{/AppleScript tell app \"Finder\"}"
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_line",
+				"where": "Mail.txt:6",
+				"detail": null
+			}
+		]
+	}
+]

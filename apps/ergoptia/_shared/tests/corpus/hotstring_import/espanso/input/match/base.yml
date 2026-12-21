@@ -1,0 +1,44 @@
+# A hand-made Espanso match file for the import tests.
+global_vars:
+  - name: today
+    type: date
+    params:
+      format: "%d/%m/%Y"
+
+matches:
+  - trigger: ":btw"
+    replace: "by the way"
+  - triggers: [":hi", ":hello"]
+    replace: "Hello $|$, how are you?"
+    word: true
+  - trigger: ":date"
+    replace: "{{today}}"
+  - trigger: ":tomorrow"
+    replace: "{{t}}"
+    vars:
+      - name: t
+        type: date
+        params:
+          format: "%A %e %B"
+          offset: 86400
+  - trigger: ":paste"
+    replace: "Quote: {{clip}}"
+    propagate_case: true
+    vars:
+      - name: clip
+        type: clipboard
+  - trigger: ":ip"
+    replace: "{{out}}"
+    vars:
+      - name: out
+        type: shell
+        params:
+          cmd: "curl ifconfig.me"
+  - regex: ":hi(?P<person>.*)\\."
+    replace: "Hi {{person}}!"
+  - trigger: ":form"
+    form: "Hey [[name]]"
+  - trigger: ":braces"
+    replace: "a {literal} brace"
+  - trigger: ":html"
+    html: "<p>Visit <a href=\"https://example.org\">our site</a></p>"

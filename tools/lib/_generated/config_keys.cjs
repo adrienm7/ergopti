@@ -575,6 +575,7 @@ module.exports = Object.freeze({
 		PERSONAL_FILE_PRIORITY: "personal_file_priority",
 		PERSONAL_FILE_TOOLTIP: "personal_file_tooltip",
 		PERSONAL_FILE_UNAVAILABLE: "personal_file_unavailable",
+		PERSONAL_HOTSTRING_IMPORT: "personal_hotstring_import",
 		PERSONAL_HOTSTRING_OPEN_EDITOR: "personal_hotstring_open_editor",
 		PERSONAL_INFO_EDITOR_OPEN: "personal_info_editor_open",
 		PERSONAL_SECTION_TOGGLE: "personal_section_toggle",

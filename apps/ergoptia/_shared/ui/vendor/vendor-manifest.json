@@ -42,6 +42,20 @@
 			"version": "0.1.4",
 			"source": "https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js",
 			"sha256": "fbea0ee4b2e38840f96b03eb7ee162ae391127df26fccd000a2b8756535c8186"
+		},
+		{
+			"file": "js-yaml.min.js",
+			"package": "js-yaml",
+			"version": "4.1.0",
+			"source": "https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js",
+			"sha256": "45dc3dd03dc07a06705a2c2989b8c7f709013f04bd5386e3279d4e447f07ebd7"
+		},
+		{
+			"file": "fflate.umd.js",
+			"package": "fflate",
+			"version": "0.8.2",
+			"source": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js",
+			"sha256": "c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf"
 		}
 	]
 }

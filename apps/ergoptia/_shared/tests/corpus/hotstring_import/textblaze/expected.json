@@ -1,0 +1,51 @@
+[
+	{
+		"source": "export.json",
+		"format": "textblaze",
+		"items": [
+			{
+				"trigger": "/hi",
+				"output": "Hello,{key:enter}{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Support"],
+				"lookalikes": [],
+				"where": "export.json#1"
+			},
+			{
+				"trigger": "/due",
+				"output": "Due {datetime:+3d,dddd\\, MMMM DD}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Support"],
+				"lookalikes": ["date_token_approximated"],
+				"where": "export.json#2"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": "/ask",
+				"where": "export.json#3",
+				"detail": "{formtext: name=n}"
+			},
+			{
+				"code": "script",
+				"label": "/calc",
+				"where": "export.json#4",
+				"detail": "{=1+1}"
+			}
+		],
+		"warnings": []
+	}
+]

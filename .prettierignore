@@ -125,6 +125,10 @@ packages/layout/layouts/catalog/common/index.json
 **/vendor/
 # Third-party layout files kept as their projects publish them (their README)
 tools/test/fixtures/layout-formats/third-party/
+# Import fixtures kept as each source tool writes its export (a broken file
+# included): expected.json pins their line numbers
+apps/ergoptia/_shared/tests/corpus/hotstring_import/*/input/
+apps/ergoptia/_shared/tests/corpus/remap_import/*/input/
 
 # Promo video: public/ is a hard-link mirror of static/ (formatting it would
 # rewrite the originals through the links) and out/ holds renders.

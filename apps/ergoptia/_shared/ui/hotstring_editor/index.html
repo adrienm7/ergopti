@@ -9,6 +9,7 @@
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
 		<link rel="stylesheet" href="style.css?v=12" />
+		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
@@ -22,6 +23,13 @@
 			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
+				<button
+					id="import-btn"
+					class="btn btn-sm btn-s"
+					type="button"
+					onclick="HotstringImportWizard.open()"
+					data-i18n="import.button"
+				></button>
 				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
@@ -404,9 +412,34 @@
 			</section>
 		</div>
 
+		<!-- The import readers load in the order of tools/lib/hotstring-import.cjs,
+		     which runs the same scripts for npm run migrate (test-hotstring-import). -->
+		<script src="../vendor/js-yaml.min.js"></script>
+		<script src="../vendor/fflate.umd.js"></script>
 		<script src="../_generated/hotstring_template_registry.js"></script>
 		<script src="../hotstring_template.js"></script>
 		<script src="../hotstring_template_picker.js"></script>
+		<script src="../_generated/hotstring_import_sources.js"></script>
+		<script src="../hotstring_import/core.js"></script>
+		<script src="../hotstring_import/formats/_textexpander_macros.js"></script>
+		<script src="../hotstring_import/formats/alfred.js"></script>
+		<script src="../hotstring_import/formats/atext.js"></script>
+		<script src="../hotstring_import/formats/autocorrect.js"></script>
+		<script src="../hotstring_import/formats/autohotkey.js"></script>
+		<script src="../hotstring_import/formats/autokey.js"></script>
+		<script src="../hotstring_import/formats/beeftext.js"></script>
+		<script src="../hotstring_import/formats/breevy.js"></script>
+		<script src="../hotstring_import/formats/circut.js"></script>
+		<script src="../hotstring_import/formats/csv.js"></script>
+		<script src="../hotstring_import/formats/espanso.js"></script>
+		<script src="../hotstring_import/formats/macos_text_replacements.js"></script>
+		<script src="../hotstring_import/formats/phraseexpress.js"></script>
+		<script src="../hotstring_import/formats/raycast.js"></script>
+		<script src="../hotstring_import/formats/rockettypist.js"></script>
+		<script src="../hotstring_import/formats/textblaze.js"></script>
+		<script src="../hotstring_import/formats/textexpander.js"></script>
+		<script src="../hotstring_import/formats/typinator.js"></script>
+		<script src="../hotstring_import/wizard.js"></script>
 		<script src="script.js?v=5"></script>
 	</body>
 </html>
