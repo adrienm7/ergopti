@@ -502,6 +502,12 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 				path.join(TOOLS, 'test/run-linux-lua.cjs'),
 				path.join(tools, 'test/run-linux-lua.cjs')
 			);
+			// The Lua runners read the pending files of the absolute command path
+			// gate before poisoning production commands.
+			fs.copyFileSync(
+				path.join(TOOLS, 'test/absolute-command-paths-allowlist.json'),
+				path.join(tools, 'test/absolute-command-paths-allowlist.json')
+			);
 			fs.symlinkSync(path.join(TOOLS, 'control'), path.join(tools, 'control'));
 			const home = path.join(checkout, 'home');
 			fs.mkdirSync(home);

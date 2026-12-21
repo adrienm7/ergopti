@@ -74,7 +74,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("spawns a payload-free task under the caller's own deadline", function()
 		with_aux(function(Aux, world)
 			local result
-			helpers.assert_eq(Aux.run_private("/bin/sh", { "-l", "-c", "true" }, "run_command",
+			helpers.assert_eq(Aux.run_private("/bin/sh", { "-c", "true" }, "run_command",
 				function(value) result = value end, "gestures", 7, 100), true)
 			local task = world.spawned[1]
 			helpers.assert_eq(task.private, true)
@@ -89,7 +89,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("stops a child whose output passes the bound and reports the overflow", function()
 		with_aux(function(Aux, world)
 			local result
-			Aux.run_private("/bin/sh", { "-l", "-c", "yes" }, "run_command", function(value) result = value end,
+			Aux.run_private("/bin/sh", { "-c", "yes" }, "run_command", function(value) result = value end,
 				"gestures", 7, 10)
 			local task = world.spawned[1]
 			helpers.assert_eq(task.on_chunk(nil, "12345", ""), true)
@@ -103,7 +103,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("reports the deadline as false", function()
 		with_aux(function(Aux, world)
 			local result = "unset"
-			Aux.run_private("/bin/sh", { "-l", "-c", "sleep 99" }, "run_command", function(value) result = value end,
+			Aux.run_private("/bin/sh", { "-c", "sleep 99" }, "run_command", function(value) result = value end,
 				"gestures", 7, 10)
 			world.timers[#world.timers].fn()
 			helpers.assert_eq(result, false)

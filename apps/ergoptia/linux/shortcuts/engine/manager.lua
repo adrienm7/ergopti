@@ -1012,6 +1012,62 @@ function M.set_wrap_on_type_enabled(enabled)
 	return true
 end
 
+-- The switches of the user's personal parts ([shortcuts.personal], one
+-- boolean per name the personal file registers: personal_features.lua).
+local PERSONAL_KEY = ConfigKeys.LEAF.PERSONAL
+local PERSONAL_SECTION = CONFIG_SECTION .. "." .. PERSONAL_KEY
+local _personal = {}
+
+--- Validates a decoded [shortcuts.personal] table: names to booleans.
+--- @param value any
+--- @return table|nil switches A detached copy, nil when malformed.
+local function personal_switches_of(value)
+	if value == nil then return {} end
+	if type(value) ~= "table" then return nil end
+	local switches = {}
+	for name, enabled in pairs(value) do
+		if type(name) ~= "string" or type(enabled) ~= "boolean" then return nil end
+		switches[name] = enabled
+	end
+	return switches
+end
+
+--- The saved switches of the personal parts, as a detached copy.
+--- @return table switches name -> boolean
+function M.personal_switches()
+	local copy = {}
+	for name, enabled in pairs(_personal) do copy[name] = enabled end
+	return copy
+end
+
+--- Persists and applies one personal part's switch.
+--- @param name string A normalized personal_features name.
+--- @param enabled boolean
+--- @return boolean True when the switch was committed.
+function M.set_personal_switch(name, enabled)
+	if _configuration_owner ~= nil then return false end
+	if type(name) ~= "string" or type(enabled) ~= "boolean" then
+		Logger.error(LOG, "A personal switch needs a name and a boolean — nothing changed.")
+		return false
+	end
+	if _persist then
+		if not TomlWriter or not _config_path then
+			Logger.error(LOG, "Personal switch '%s' cannot be persisted — nothing changed.", name)
+			return false
+		end
+		local ok, err = TomlWriter.batch_write(_config_path, {
+			{ section = PERSONAL_SECTION, key = name, value = enabled },
+		})
+		if not ok then
+			Logger.error(LOG, "Could not persist personal switch '%s': %s.", name, tostring(err))
+			return false
+		end
+	end
+	_personal[name] = enabled
+	Logger.info(LOG, "Personal part '%s' %s.", name, enabled and "enabled" or "disabled")
+	return true
+end
+
 -- =========================================
 -- =========================================
 -- ======= 5/ Init =========================
@@ -1034,6 +1090,12 @@ function M.mark_config_reads(config, mark)
 	if configured_enabled(config) ~= nil then mark(CONFIG_SECTION, "enabled") end
 	if type(config[CONFIG_SECTION]) == "table" and config[CONFIG_SECTION][WRAP_ON_TYPE_KEY] ~= nil then
 		mark(CONFIG_SECTION, WRAP_ON_TYPE_KEY)
+	end
+	-- Every saved personal switch is the personal file's, registered or not
+	-- yet: Windows leaves an unregistered one untouched too.
+	local personal = type(config[CONFIG_SECTION]) == "table" and config[CONFIG_SECTION][PERSONAL_KEY] or nil
+	if type(personal) == "table" then
+		for name in pairs(personal) do mark(CONFIG_SECTION, PERSONAL_KEY, name) end
 	end
 end
 
@@ -1097,6 +1159,7 @@ function M.init(opts)
 
 	local enabled = DEFAULT_ENABLED
 	local wrap_on_type = DEFAULT_WRAP_ON_TYPE
+	local personal = {}
 	collision_initialized = false
 	if _persist then
 		local content, status
@@ -1129,12 +1192,20 @@ function M.init(opts)
 					Logger.error(LOG, "Wrap-on-type state is invalid — failing closed.")
 					wrap_on_type = false
 				end
+				local switches = personal_switches_of(section[PERSONAL_KEY])
+				if switches then
+					personal = switches
+				else
+					-- Off is each part's default, so an empty table fails closed.
+					Logger.error(LOG, "Personal switches are invalid — every personal part stays off.")
+				end
 			end
 		end
 	end
 	if type(opts.enabled) == "boolean" then enabled = opts.enabled end
 	_enabled = enabled
 	_wrap_on_type = wrap_on_type
+	_personal = personal
 	collision_generation = collision_generation + 1
 	refresh_wrap_pairs()
 	Logger.info(LOG, "Shortcuts manager initialised (enabled=%s, wrap_on_type=%s).",
@@ -1177,7 +1248,9 @@ function M.configuration_candidate(document)
 	if enabled == nil then enabled = Manifest.default_for(ENABLED_PATH) end
 	if wrap == nil then wrap = Manifest.default_for(CONFIG_SECTION .. "." .. WRAP_ON_TYPE_KEY) end
 	assert(type(enabled) == "boolean" and type(wrap) == "boolean", "shortcut switches must be boolean")
-	return { enabled = enabled, wrap = wrap, caps_word_active = false }
+	local personal = personal_switches_of(section[PERSONAL_KEY])
+	assert(personal ~= nil, "personal switches must be booleans")
+	return { enabled = enabled, wrap = wrap, caps_word_active = false, personal = personal }
 end
 
 --- Captures the exact manager state without touching clipboard or input devices.
@@ -1185,7 +1258,8 @@ end
 --- @return table|nil state
 function M.configuration_snapshot(owner)
 	if _configuration_owner ~= owner then return nil end
-	return { enabled = _enabled, wrap = _wrap_on_type, caps_word_active = _caps_word_active }
+	return { enabled = _enabled, wrap = _wrap_on_type, caps_word_active = _caps_word_active,
+		personal = M.personal_switches() }
 end
 
 --- Applies a validated runtime state without invoking independent setters.
@@ -1200,8 +1274,10 @@ function M.apply_configuration(owner, state)
 	for _, key in ipairs({ "enabled", "wrap", "caps_word_active" }) do
 		if type(state[key]) ~= "boolean" then return false end
 	end
+	local personal = personal_switches_of(state.personal)
+	if personal == nil then return false end
 	collision_generation = collision_generation + 1
-	_enabled, _wrap_on_type = state.enabled, state.wrap
+	_enabled, _wrap_on_type, _personal = state.enabled, state.wrap, personal
 	if not state.caps_word_active then end_caps_word("shortcut configuration applied") end
 	-- A restore or a reload may have changed the wrap-symbol choices too.
 	refresh_wrap_pairs()

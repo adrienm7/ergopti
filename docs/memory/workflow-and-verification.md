@@ -205,6 +205,16 @@ State every time told to the maintainer in Paris time (Europe/Paris, with the
 CET/CEST offset applied), never in UTC. Tools, CI and schedulers report UTC;
 convert before writing it, for example with `TZ=Europe/Paris date`.
 
+### feedback-maintainer-commands-absolute
+
+Every command an agent asks the maintainer to run names its programs by
+absolute path (`/bin/ls ~/Library/Keyboard\ Layouts`, `/usr/bin/defaults read
+com.apple.HIToolbox`, `/usr/bin/plutil -p`, `/usr/bin/swiftc`, a
+`%SystemRoot%\System32` path on Windows). The maintainer aliases common
+commands (an eza-style `ls`) and their PATH can hold replacements, so a bare
+name shows a different program's output or options. This follows
+`decision-absolute-command-paths` in `maintainer-decisions.md`.
+
 ## Verification
 
 ### feedback-regression-tests

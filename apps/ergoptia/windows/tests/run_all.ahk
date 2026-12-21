@@ -1824,8 +1824,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/catalogue/test_bulk_checkboxes.ahk
 ; Regression: Shortcuts submenu block separator and screenshot key label.
 #Include unit/shortcuts/engine/test_menu_blocks.ahk
-#Include unit/shortcuts/engine/test_personal_data_frame.ahk
-#Include unit/shortcuts/engine/test_personal_data_native_port.ahk
 #Include unit/shortcuts/engine/test_extension_results.ahk
 #Include unit/shortcuts/engine/test_menu_groups_unique.ahk
 #Include unit/shortcuts/engine/test_keyboard_slot_group_scope.ahk

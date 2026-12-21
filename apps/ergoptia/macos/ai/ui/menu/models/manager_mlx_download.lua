@@ -1327,7 +1327,7 @@ function M.install(ctx)
 			f:write("_ergopti_import_out=$(\"$PYTHON_BIN\" -c 'import huggingface_hub, truststore' 2>&1) || { "
 				.. "_ergopti_import_status=$?; "
 				.. "echo \"[MLX] ❌ huggingface_hub/truststore manquants (import status $_ergopti_import_status) — relancez ensure-mlx-deps.sh\"; "
-				.. "printf '%s\\n' \"$_ergopti_import_out\" | tail -n " .. LAUNCHER_TAIL_LINES .. "; "
+				.. "printf '%s\\n' \"$_ergopti_import_out\" | /usr/bin/tail -n " .. LAUNCHER_TAIL_LINES .. "; "
 				.. "exit " .. LAUNCHER_IMPORTS_FAILED_EXIT .. "; }\n")
 			f:write("export HF_HUB_ENABLE_HF_TRANSFER=0\n")
 			f:write("HUB_DIR=\"$HOME/.cache/huggingface/hub\"\n")
@@ -1342,11 +1342,11 @@ function M.install(ctx)
 			f:write("fi\n")
 			f:write("if [ \"$HAS_WEIGHTS\" = '0' ] && [ -d \"$HUB_DIR/" .. safe_repo_bash .. "\" ]; then\n")
 			f:write("  echo 'Cache incomplet détecté, nettoyage...'\n")
-			f:write("  rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
+			f:write("  /bin/rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
 			f:write("fi\n")
 			f:write("echo 'Démarrage du téléchargement de " .. clean_repo .. "...'\n")
 			-- nohup shields SIGHUP; Python's os.setpgrp() escapes NSTask process-group kill
-			f:write("nohup \"$PYTHON_BIN\" -u " .. py_path .. " >> " .. _log_path .. " 2>&1 &\n")
+			f:write("/usr/bin/nohup \"$PYTHON_BIN\" -u " .. py_path .. " >> " .. _log_path .. " 2>&1 &\n")
 			f:write("echo \"__DLPID__:$!\"\n")
 			-- Redirect stdout/stderr to /dev/null before exit so Python does not inherit the
 			-- NSTask pipe fd — prevents the "readDataOfLength: Resource temporarily unavailable" warning

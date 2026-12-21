@@ -425,9 +425,6 @@ does not replay are not macOS rows:
   the Windows tray drawn before the full menu loads (the generated
   `startup_tray_projection.ahk`); the macOS menu bar has no such pre-load tray;
 - `linux_*` and `agent_linux_disabled_apps` are Linux rows;
-- `personal_shortcuts_frame` declares its rows for Windows only
-  (`platform_rows.hs` is empty): macOS lists the same shortcuts under rows of its
-  own, a menu-structure difference recorded in the feature inventory;
 - `llm_complete_presentation_owners` describes manifest ownership and is read by
   the JS menu gate, not by a driver.
 

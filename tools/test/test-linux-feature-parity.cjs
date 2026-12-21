@@ -463,9 +463,13 @@ for (const file of [
 
 // Hidden platform-specific commands must be inventoried as well as grey rows.
 const hiddenMenu = structuredClone(inventoryMenu);
-const editShortcuts = hiddenMenu.shortcuts_menu.find((item) => item.id === 'edit_shortcuts');
-assert.ok(editShortcuts && !editShortcuts.platforms.includes('linux'));
-editShortcuts.platforms.push('linux');
+// The macOS permissions assistant is hidden elsewhere; « Éditer le fichier… »
+// served here until it reached Linux on 2026-12-20.
+const hiddenCommand = hiddenMenu.configuration_menu.find(
+	(item) => item.id === 'permissions_assistant'
+);
+assert.ok(hiddenCommand && !hiddenCommand.platforms.includes('linux'));
+hiddenCommand.platforms.push('linux');
 const hiddenMenuInventory = inventory.render(
 	inventoryModel,
 	inventoryLocales,

@@ -169,7 +169,7 @@ assert.equal(
 	assert.deepEqual(
 		strayUnderFormer(tracked, repoPaths.manifest).map(({ file }) => file),
 		[],
-		'move these files with their folder (tools/maintainer/move-folder.cjs)'
+		'move these files with their folder through the folder mover'
 	);
 }
 

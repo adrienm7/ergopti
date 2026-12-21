@@ -222,7 +222,7 @@ helpers.describe("run_command runs the user's line hidden or in Terminal (macOS)
 			helpers.assert_eq(world.User.run_command({ command = SECRET, mode = "hidden", output = "copy" }, "gestures", 500), true)
 			local run = world.runs[1]
 			helpers.assert_eq(run.executable, "/bin/sh")
-			helpers.assert_eq(run.args, { "-l", "-c", SECRET })
+			helpers.assert_eq(run.args, { "-c", SECRET })
 			helpers.assert_eq(run.deadline, require("core.timing.engine.timings").sec("gestures", "run_command_timeout_ms"))
 			helpers.assert_eq(run.max_bytes, require("core.timing.engine.timings").count("limits", "user_action_output_bytes"))
 			helpers.assert_eq(run.parent, "gestures")
@@ -291,7 +291,7 @@ helpers.describe("run_command runs the user's line hidden or in Terminal (macOS)
 			world.User.run_command({ command = SECRET, mode = "terminal", output = "none" }, "gestures", 500)
 			local run = world.runs[1]
 			helpers.assert_eq(run.executable, "/usr/bin/osascript")
-			helpers.assert_eq(run.args[#run.args], "/bin/sh -l -c '" .. SECRET:gsub("'", "'\\''") .. "'")
+			helpers.assert_eq(run.args[#run.args], "/bin/sh -c '" .. SECRET:gsub("'", "'\\''") .. "'")
 			for index = 1, #run.args - 1 do
 				helpers.assert_true(not run.args[index]:find("s3cr3t", 1, true), "the script source quotes the command")
 			end

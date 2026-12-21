@@ -173,7 +173,7 @@ class FakePopen:
         self.pid = 1000 + self.index
         self.returncode = None
         EVENTS.append(["spawn", self.index, bool(start_new_session), list(args)])
-        if args[:2] == ["defaults", "import"]:
+        if args[:2] == ["/usr/bin/defaults", "import"]:
             with builtins.open(args[3], "rb") as imported:
                 EVENTS.append(["import_payload", imported.read().decode("ascii")])
         if MODE == "race" and self.index == 1:
@@ -259,11 +259,12 @@ function commandContract(payload) {
 		write = children[1][3];
 	return (
 		Array.isArray(read) &&
-		JSON.stringify(read) === JSON.stringify(['defaults', 'export', 'com.apple.HIToolbox', '-']) &&
+		JSON.stringify(read) ===
+			JSON.stringify(['/usr/bin/defaults', 'export', 'com.apple.HIToolbox', '-']) &&
 		Array.isArray(write) &&
 		write.length === 4 &&
 		JSON.stringify(write.slice(0, 3)) ===
-			JSON.stringify(['defaults', 'import', 'com.apple.HIToolbox']) &&
+			JSON.stringify(['/usr/bin/defaults', 'import', 'com.apple.HIToolbox']) &&
 		typeof write[3] === 'string' &&
 		write[3].endsWith('.plist') &&
 		JSON.stringify(eventsOf(payload, 'import_payload').map((event) => event[1])) ===
@@ -404,7 +405,7 @@ print(json.dumps(observed))
 		commandContract(budget),
 		JSON.stringify(budget)
 	);
-	const importCommand = '    run_child(["defaults", "import", DOMAIN, tmp])';
+	const importCommand = '    run_child([DEFAULTS, "import", DOMAIN, tmp])';
 	test(
 		'mutation guard rejects a missing preference import',
 		!commandContract(
@@ -438,8 +439,8 @@ print(json.dumps(observed))
 				python,
 				replaceExactly(
 					supervisor,
-					'run_child(["defaults", "export", DOMAIN, "-"], capture_stdout=True)',
-					'run_child(["defaults", "export", "foreign.domain", "-"], capture_stdout=True)'
+					'run_child([DEFAULTS, "export", DOMAIN, "-"], capture_stdout=True)',
+					'run_child([DEFAULTS, "export", "foreign.domain", "-"], capture_stdout=True)'
 				),
 				fixtureDir,
 				'budget'

@@ -169,7 +169,7 @@ function M.open_gui()
 		return true
 	end
 
-	local command = "open -a " .. text_utils.shell_quote("Karabiner-Elements") .. " 2>/dev/null"
+	local command = "/usr/bin/open -a " .. text_utils.shell_quote("Karabiner-Elements") .. " 2>/dev/null"
 	local ok_execute, _, opened = pcall(hs.execute, command)
 	if ok_execute and opened == true then
 		Logger.success(LOG, "Karabiner-Elements open request accepted through Launch Services.")

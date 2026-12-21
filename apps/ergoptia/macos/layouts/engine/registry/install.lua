@@ -98,7 +98,7 @@ local function list_bundles(dir)
 	if package.config:sub(1, 1) == "\\" then
 		cmd = string.format('cmd /c dir /b /a:d "%s"', dir:gsub("/", "\\"))
 	else
-		cmd = string.format("ls -1 %s 2>/dev/null", text_utils.shell_quote(dir))
+		cmd = string.format("/bin/ls -1 %s 2>/dev/null", text_utils.shell_quote(dir))
 	end
 	local p = io.popen(cmd)
 	if not p then return out, false end
@@ -284,7 +284,7 @@ local function keylayout_index(dir)
 	-- Narrow test doubles and hosts without native enumeration still get fresh
 	-- results, never a memo keyed only to the outer directory.
 	local cmd = string.format(
-		"find %s -maxdepth 4 -path '*.bundle/Contents/Resources/*.keylayout' 2>/dev/null",
+		"/usr/bin/find %s -maxdepth 4 -path '*.bundle/Contents/Resources/*.keylayout' 2>/dev/null",
 		text_utils.shell_quote(dir))
 	local p = io.popen(cmd)
 	if not p then

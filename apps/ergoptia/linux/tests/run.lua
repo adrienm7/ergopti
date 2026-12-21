@@ -60,6 +60,10 @@ end
 -- real HOME is replaced by a scratch directory for this process (see
 -- _shared/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
+-- Production spawns run with poisoned fakes first on PATH: a command that
+-- names a program without its absolute path fails the run
+-- (_shared/tests/lua/core/runner_poisoned_path.lua).
+require("tests.lua.core.runner_poisoned_path").install(drivers_root)
 -- Nor the developer's keyring: the API key store gets an in-memory secret
 -- service on every load (tests/support/secret_service_fake.lua).
 require("tests.support.secret_service_fake").isolate()

@@ -283,10 +283,6 @@ technical = "macOS greys this reason under the Hotstrings switch while AXFocused
 kind = "menu_layout"
 technical = "macOS embeds the URL editor below its Ctrl+G shortcut and Windows keeps a GPT shortcut setting; only Linux shows it as a separate row."
 
-[reasons."platform_reason.no_personal_shortcuts_file_on_linux"]
-kind = "os_concept"
-technical = "macOS (Lua) and Windows (AutoHotkey) run a personal shortcuts script; the Linux daemon binds shortcuts to actions in config.toml slots and has no script to edit."
-
 [reasons."platform_reason.only_linux_lacks_metric_sources"]
 kind = "os_api"
 technical = "Under Wayland a client gets no global cursor position, and the current desktop only from sway, Hyprland or KDE Plasma; Windows and macOS measure both on every session."

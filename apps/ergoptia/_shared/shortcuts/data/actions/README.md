@@ -131,10 +131,11 @@ A section is listed only when the picker offers its action enabled.
 run in `windows/shortcuts/engine/user_actions.ahk`, which owns the Windows path spelling
 (`windows_path_vectors` of the same corpus); `run_apple_shortcut` declares `hs`.
 
-- `run_command` runs `/bin/sh -l -c <command>`: a login shell's environment
-  (`/etc/profile` and `~/.profile`; on macOS `/etc/profile` runs
-  `path_helper`). A `PATH` set only in `~/.zprofile`, `~/.zshrc` or
-  `~/.bashrc` is not read: export it in `~/.profile` or use absolute paths.
+- `run_command` runs `/bin/sh -c <command>`, never a login or interactive
+  shell: no profile (`/etc/profile`, `~/.profile`, `~/.zprofile`, `~/.zshrc`,
+  `~/.bashrc`) is read, so the driver's own environment applies and a
+  user's aliases cannot change what runs. Name each program by its absolute
+  path (maintainer decision of 2026-12-20).
   Hidden, it is stopped after `[gestures] run_command_timeout_ms` or once
   its output passes `[limits] user_action_output_bytes`; a non-zero exit is
   logged with its code and notified with the first stderr line; its stdout

@@ -1668,30 +1668,33 @@ id = "script_control"
 i18n = "menu.shortcuts.script_shortcuts"
 checked_when = ["script_control_enabled"]
 
+# « — Raccourcis personnels — » (maintainer, 2026-12-20): the parts the
+# user's personal file registers, one switch each, then « Éditer le
+# fichier… ». The file stays free code on the three drivers
+# (personal_shortcuts.ahk on Windows, personal_shortcuts.lua elsewhere); it
+# registers named parts with RegisterPersonalFeature on Windows and the shared
+# shortcuts/engine/personal_features.lua on macOS and Linux, and each switch is
+# saved under [shortcuts.personal]. The list's rows are runtime data (the
+# user's own parts), with one greyed hint row when the file registers none.
+[[menu.shortcuts_menu]]
+type = "---"
+
+[[menu.shortcuts_menu]]
+type = "section_header"
+i18n = "menu.shortcuts.personal"
+
 [[menu.shortcuts_menu]]
 type = "list"
 id = "personal_shortcuts"
-# AHK-only (mirrors wrap_symbols_menu above): the Windows driver maintains a
-# structured personal_shortcuts.ahk registry it can walk to list each
-# individually-registered shortcut. macOS's personal_shortcuts.lua is an
-# arbitrary dofile()-loaded script (hs.hotkey.bind calls are not
-# introspectable), so there is no equivalent registry to render here — the
-# macOS "edit_shortcuts" action below already covers "open the file to edit".
-platforms = ["ahk"]
-reason_key = "platform_reason.chord_families_are_each_platforms"
-# `command` since 2026-08-08, not `action`: the handler's whole body was one row
-# with a static label and a click, which is exactly what a declaration carries.
+# The greyed hint each driver shows when its personal file registers no part.
+status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
+
+# Opens the personal file in the system's editor, creating it from its
+# template when it does not exist yet.
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
-# "Open the personal shortcuts file." macOS has one — shortcuts/engine/personal_shortcuts.lua,
-# resolved through config_paths PersonalShortcutsLuaPath — and Windows has
-# personal_shortcuts.ahk. Linux has no personal shortcuts file at all: its
-# shortcuts module is toggles and selection transforms, with nothing on disk
-# for the user to edit.
-platforms = ["ahk", "hs"]
-reason_key = "platform_reason.no_personal_shortcuts_file_on_linux"
-i18n = "menu.global.edit_shortcuts"
+i18n = "menu.shortcuts.edit_personal_file"
 
 # `list` since 2026-08-07: one row per installed extension that ships a shortcuts
 # menu, behind its own separator and header. All three drivers walked the same
@@ -4163,20 +4166,6 @@ type = "check"
 id = "llm_profile_auto_detect"
 i18n = "menu.profiles.auto_detect"
 checked_when = ["llm_profile_auto_detect_checked"]
-
-# Windows alone owns an ordered runtime registry of personal shortcut switches.
-# The other drivers keep their existing personal-file and general shortcut controls.
-[[menu.personal_shortcuts_frame]]
-type = "---"
-platforms = ["ahk"]
-unavailable = "hide"
-
-[[menu.personal_shortcuts_frame]]
-type = "group"
-id = "personal_shortcuts_registered"
-i18n = "menu.shortcuts.personal"
-platforms = ["ahk"]
-unavailable = "hide"
 
 # Parameter providers retain their native state and mutation owners; these frames
 # own the fixed parent captions, child order and presentation boundaries.

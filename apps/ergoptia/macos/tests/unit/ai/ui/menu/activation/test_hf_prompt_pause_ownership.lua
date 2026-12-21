@@ -150,6 +150,7 @@ local function with_fixture(options, callback)
 		end
 
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+		package.loaded["ai.adapters.python_interpreter"] = helpers.healthy_python_resolver()
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 		package.loaded["core.ui.engine.notifications"] = {
 			notify = function()
@@ -505,8 +506,13 @@ helpers.describe("HuggingFace prompt/webview/task exact requirement ownership", 
 			fixture.validate(secret)
 			local task = fixture.tasks[1]
 			helpers.assert_not_nil(task, "the login task is constructed")
-			helpers.assert_eq(task.executable, "/bin/bash")
-			helpers.assert_true(#task.args >= 2, "bash receives its script as arguments")
+			-- The resolved interpreter by its absolute path, never a shell that
+			-- extends PATH and runs whichever python3 it finds there.
+			helpers.assert_eq(task.executable, helpers.HEALTHY_PYTHON)
+			helpers.assert_eq(task.args[1], "-u")
+			helpers.assert_eq(task.args[2], "-c")
+			helpers.assert_true(task.args[3]:find("'/usr/bin/git', 'credential-osxkeychain'", 1, true) ~= nil,
+				"git is named by its absolute path")
 			for index, argument in ipairs(task.args) do
 				helpers.assert_nil(argument:find("SENTINEL", 1, true),
 					"argument " .. index .. " carries no credential byte")

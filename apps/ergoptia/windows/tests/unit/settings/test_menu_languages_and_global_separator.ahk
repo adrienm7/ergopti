@@ -152,9 +152,9 @@ _MLG_ShortcutsActionsSection() {
 	AssertEqual(0, InStr(Order, "caps_word_auto_off", , , 2), "« Caps Word » is declared once")
 	AssertTrue(t("menu.shortcuts.header_actions") != "menu.shortcuts.header_actions",
 		"the section title must be translated")
-	Body := _DriverFuncBody("_BuildShortcutsSubmenu")
-	Assert(Body != "", "the Shortcuts builder must exist before checking its groups")
-	AssertTrue(RegExMatch(Body, '"keep_awake",\s+\(\) => _MI_BuildKeepAwakeMenu\(\)') > 0,
+	Builders := _SC_GroupBuilders()
+	Assert(Builders.Has("keep_awake"), "the Shortcuts menu must declare a builder for « Anti-veille »")
+	AssertTrue(Builders["keep_awake"] == _MI_BuildKeepAwakeMenu,
 		"the Shortcuts menu must build « Anti-veille » with the keep-awake builder")
 }
 Test("menu layout: Shortcuts opens with the actions section (menu-actions-section)",

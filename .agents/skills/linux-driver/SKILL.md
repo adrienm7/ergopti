@@ -19,6 +19,18 @@ Verify before you trust anything here, and rewrite it when you find it wrong.
 
 ## What still holds
 
+### No login shell; absolute command paths wait for a resolver
+
+A user's aliases and PATH must never change what the daemon runs
+(`decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`).
+Never run `sh`/`bash` with `-l` or `-i`; user actions and workflow steps run
+`/bin/sh -c`. `/usr/bin/<tool>` literals are not yet safe here: NixOS has no
+`/usr/bin` or `/bin` tools and its wrapper adds `/nix/store` folders to PATH,
+so the Linux Lua sources and shell scripts are `pending` in
+`tools/test/absolute-command-paths-allowlist.json` until one resolver over
+root-owned system folders and the Nix store lands. Never add a new bare
+name to a pending file: the gate counts them.
+
 ### CI runs LuaJIT and exercises both event backends
 
 `npm run test:linux` probes `luajit`, then `lua5.4`, then `lua`. Develop against

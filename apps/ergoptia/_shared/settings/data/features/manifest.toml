@@ -295,10 +295,10 @@ description_key = "menu.shortcuts.keyboard"
 platforms = ["ahk"]
 reason_key = "platform_reason.shortcut_settings_are_stored_per_driver"
 
+# One switch per part the personal file registers, on the three drivers since
+# 2026-12-20 (Windows' RegisterPersonalFeature, shortcuts/engine/personal_features.lua).
 [sections.shortcuts.personal]
 description_key = "menu.shortcuts.personal"
-platforms = ["ahk"]
-reason_key = "platform_reason.personal_shortcut_switches_are_windows"
 
 [sections.shortcuts.script_control]
 description_key = "menu.shortcuts.script_control"

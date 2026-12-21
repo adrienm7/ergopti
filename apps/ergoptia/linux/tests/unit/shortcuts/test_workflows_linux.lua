@@ -113,8 +113,10 @@ helpers.describe("workflows on Linux (workflows-linux)", function()
 		local Workflows, world = fixture()
 		helpers.assert_eq(Workflows.run({ id = "wf_1" }), true)
 		helpers.assert_eq(world.sent[1], "ctrl+a")
-		helpers.assert_eq(world.runs[1].program, "env")
-		helpers.assert_eq(table.concat(world.runs[1].args, "|"), "ERGOPTI_VAR_n=x y|/bin/sh|-l|-c|echo \"$ERGOPTI_VAR_n\"")
+		-- Absolute programs and no login shell: a profile or PATH entry of the
+		-- user's must not change what the step runs (maintainer decision 2026-12-20).
+		helpers.assert_eq(world.runs[1].program, "/usr/bin/env")
+		helpers.assert_eq(table.concat(world.runs[1].args, "|"), "ERGOPTI_VAR_n=x y|/bin/sh|-c|echo \"$ERGOPTI_VAR_n\"")
 		helpers.assert_eq(world.typed[1], "hello!")
 		helpers.assert_eq(CONFIG["/tmp/ergopti-workflows-test/workflow_approvals.json"], nil, "no prompt, no approval")
 		Workflows.stop()

@@ -34,6 +34,15 @@ implements, you must either:
 Never leave two hand-maintained copies with no test between them. That is how
 "fixed on Windows, still broken on macOS" ships.
 
+### Commands are named by absolute paths on every OS
+
+A user's alias or PATH must never change what any driver runs: every
+external command names its program by an absolute path (`/bin/rm` on macOS,
+a `%SystemRoot%\System32` path on Windows, `/usr/bin/...` on Linux once its
+NixOS-safe resolver exists) and none runs through a login or interactive
+shell. A fix on one OS checks the other two; `tools/test/test-absolute-command-paths.cjs`
+scans all three.
+
 ## The enforcement suites
 
 All of these run inside `npm run test:js` — you do not invoke them individually

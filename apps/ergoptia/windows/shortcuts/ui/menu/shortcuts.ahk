@@ -26,10 +26,6 @@
 ; script control, extensions, edit action) that cannot be described in JSON.
 _BuildShortcutsSubmenu(TargetMenu := unset) {
 	DynHandlers := Map()
-	DeclaredFrames := Map("personal_shortcuts", Map(
-		"manifest_key", "personal_shortcuts_frame",
-		"children_id", "personal_shortcuts_registered",
-		"provider", _PersonalShortcutRows))
 
 	; The keyboard slots are a list, not a group: their rows are the user's own
 	; assignments, so the manifest can name the section but not enumerate it. The
@@ -45,6 +41,8 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 		; `type = "list"` now, so the renderer draws the separator, the header and
 		; one row per extension from this data.
 		"extensions_shortcuts",       () => _SC_ExtensionRows(),
+		; « — Raccourcis personnels — »: one switch per registered part.
+		"personal_shortcuts",         () => _PersonalShortcutRows(),
 	)
 
 	; `command` rows: a static label, a click, and the renderer builds the row.
@@ -52,20 +50,29 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	Commands := _SC_ScopeCommands()
 	Getters := _SC_Getters()
 
+	GroupBuilders := _SC_GroupBuilders()
+
+	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,
+		IsSet(TargetMenu) ? TargetMenu : unset)
+}
+
+/**
+ * The builders of the Shortcuts groups whose submenu is not a plain manifest
+ * render, keyed by group id; named so a test can check the wiring by calling it.
+ * @returns {Map} group id to a zero-argument builder returning a Menu.
+ */
+_SC_GroupBuilders() {
 	; The key-combination group is built at its own first open: its two pair lists
 	; and their render were 62 ms of every Shortcuts build (startup smoke on the
 	; maintainer's configuration, 2026-12-16), for a submenu few opens reach.
-	GroupBuilders := Map(
+	return Map(
 		"key_combinations",   () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target),
 			"key_combinations_group"),
 		"caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(),
 		; « Anti-veille », in the « Actions et automatisations » section since
 		; 2026-12-20 (maintainer), built unchanged by shortcuts/engine/auto_click.ahk.
-		"keep_awake",         () => _MI_BuildKeepAwakeMenu(),
+		"keep_awake",         _MI_BuildKeepAwakeMenu,
 		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
-
-	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,
-		IsSet(TargetMenu) ? TargetMenu : unset, , DeclaredFrames)
 }
 
 ; The checked_when getters of the Shortcuts submenu: its switch and the ticks

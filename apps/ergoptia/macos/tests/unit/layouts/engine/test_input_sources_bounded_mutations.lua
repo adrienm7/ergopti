@@ -809,7 +809,7 @@ helpers.describe("input-source enable: the preference is not the live state (com
 		local script = source:match("local ENABLED_LIST_SCRIPT = %[%[(.-)%]%]")
 		helpers.assert_not_nil(script, "the editor script is found")
 		helpers.assert_true(script:find("launchctl", 1, true) == nil, "the editor restarts no agent")
-		helpers.assert_true(script:find('run_child(["defaults", "import", DOMAIN, tmp])', 1, true) ~= nil)
+		helpers.assert_true(script:find('run_child([DEFAULTS, "import", DOMAIN, tmp])', 1, true) ~= nil)
 		helpers.assert_true(script:find('os.unlink(tmp)\n\nprint("OK")', 1, true) ~= nil,
 			"OK follows the import directly")
 	end)
