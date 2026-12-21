@@ -50,6 +50,7 @@ enum Identifiers {
 		static let launcherQuitRequest = "fr.ergopti.ergoptia.quit-request"
 		static let formerIdentityNoticeSetting = "former_identity_notice"
 		static let formerBundleRenameFailureSetting = "former_bundle_rename_failure"
+		static let engineRenameNoticeSetting = "engine_rename_notice"
 	}
 	enum MacosFormer {
 		static let bundle = "ErgoptiPlus.app"

@@ -1601,6 +1601,10 @@ do
 	elseif notice_result == true then permissions_assistant_forced = true end
 	local told, told_result = xpcall(Notice.run_rename_failure, debug.traceback, Notice.production_deps())
 	if not told then Logger.error(LOG, "The rename failure notice failed: %s", tostring(told_result)) end
+	-- An update that renamed the embedded engine opens the assistant the same way.
+	local engine_noticed, engine_result = xpcall(Notice.run_engine_rename, debug.traceback, Notice.production_deps())
+	if not engine_noticed then Logger.error(LOG, "The renamed engine's permission notice failed: %s", tostring(engine_result))
+	elseif engine_result == true then permissions_assistant_forced = true end
 end
 -- stage_once: when the wait below grants trust, this function runs again from
 -- inside this very stage, which must resume rather than open twice.
