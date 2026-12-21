@@ -1839,6 +1839,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/shortcuts/engine/test_wrap_symbols_catalogue.ahk
 #Include unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk
 #Include unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk
+#Include unit/shortcuts/engine/test_wrap_symbols_default_off.ahk
+#Include unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk
 ; ── Cross-driver corpus consumers ──
 #Include support/settings/toml_corpus_values.ahk
 #Include meta/corpus/test_corpus_hotstrings.ahk

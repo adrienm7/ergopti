@@ -1,5 +1,5 @@
 {
-	"_comment": "Independent handwritten fixed wrap-control expectations. Shared caption/order ownership; native mutation and dynamic pair payload ownership. All three drivers draw these controls (Linux since 2026-11-06).",
+	"_comment": "Independent handwritten fixed wrap-control expectations. Shared caption/order ownership; native mutation and dynamic pair payload ownership. All three drivers draw these controls (Linux since 2026-11-06). The separator and the custom section title are drawn whether or not the user added a symbol: the title opens the add controls, each driver inserts the custom rows right after it, and the add row follows them with no separator.",
 	"sections": [
 		{
 			"section": "wrap_symbols_global_controls",
@@ -63,7 +63,8 @@
 			"section": "wrap_symbols_add_controls",
 			"rows": [
 				{
-					"separator": true
+					"section_header": true,
+					"i18n": "menu.shortcuts.wrap_symbols_custom_header"
 				},
 				{
 					"id": "wrap_symbols_add_custom",
@@ -76,44 +77,45 @@
 	"hidden_platform": "linux",
 	"catalogue_groups": [
 		{
-			"i18n": "menu.shortcuts.wrap_group_brackets",
+			"i18n": "menu.shortcuts.wrap_group_delimiters",
 			"lefts": ["(", "[", "{", "<"]
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_quotes",
-			"lefts": ["\"", "'", "`", "‘", "“", "„", "« "]
+			"lefts": ["\"", "'", "« ", "„", "‚", "“", "‘", "‹", "「", "『"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_angle",
-			"lefts": ["〈", "❬", "❰", "❲", "❴", "⟦", "⟪"]
+			"i18n": "menu.shortcuts.wrap_group_formatting",
+			"lefts": ["*", "_", "~", "`"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_cjk",
-			"lefts": ["「", "【", "〖", "《", "〘", "〚"]
+			"i18n": "menu.shortcuts.wrap_group_dashes",
+			"lefts": ["-", "−", "–", "—", "‒", "―", "‑", "‐"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_braces",
-			"lefts": ["⎴", "⏞"]
+			"i18n": "menu.shortcuts.wrap_group_decorative",
+			"lefts": ["〈", "❬", "❰", "❲", "❴", "⟦", "⟪", "【", "〖", "《", "〘", "〚", "⎴", "⏞"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_markdown",
-			"lefts": ["*", "_", "~", "|", "/", "\\"]
+			"i18n": "menu.shortcuts.wrap_group_punctuation",
+			"lefts": ["!", "?", ".", ",", ";", ":"]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_other",
-			"lefts": ["@", "#", "%", "$", "&", "!", "?", "+", "=", ";", ":"]
+			"i18n": "menu.shortcuts.wrap_group_operators",
+			"lefts": ["|", "/", "\\", "+", "=", "^", "%"]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_signs",
+			"lefts": ["@", "#", "$", "&", "°"]
 		}
 	],
-	"custom_labels": [
-		"a … b : menu.shortcuts.wrap_symbols_custom_label",
-		"c : menu.shortcuts.wrap_symbols_custom_label"
-	],
+	"custom_labels": ["a … b", "c"],
 	"counts": {
-		"with_two_custom": 16,
-		"without_custom": 13,
+		"with_two_custom": 17,
+		"without_custom": 15,
 		"group_controls": 3,
-		"raw_without_catalogue_or_custom": 6,
-		"rendered_without_catalogue_or_custom": 5
+		"raw_without_catalogue_or_custom": 7,
+		"rendered_without_catalogue_or_custom": 6
 	},
 	"custom_child_label": "button.delete",
 	"locales": [

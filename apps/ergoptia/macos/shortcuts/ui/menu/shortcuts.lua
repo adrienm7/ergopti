@@ -32,8 +32,8 @@ local KeyboardSlots = require("layouts.ui.menu.keyboard_slots")
 local ActionPicker  = require("shortcuts.ui.action_picker")
 local TapKeysMenu   = require("tap_hold.ui.menu_tap_keys")
 local TextUtils = require("core.text.engine.utils_core")
-local utf8_lib      = (type(utf8) == "table" and type(utf8.len) == "function")
-	and utf8 or require("core.lifecycle.engine.compat.utf8")
+local WrapPair      = require("keyboard.engine.wrap_pair")
+local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
 local LOG           = "menu_shortcuts"
 -- The label of each script chord slot (this driver's AltGr is the right
 -- Option key), the same one the tray shows beside Suspend, Reload and Quit.
@@ -102,16 +102,6 @@ local function pretty_key(id, state)
 		table.insert(mods, lbl or (p:sub(1, 1):upper() .. p:sub(2)))
 	end
 	return (#mods > 0 and table.concat(mods, " + ") .. " + " or "") .. key:upper()
-end
-
---- Returns a candidate only when it is one exact Unicode scalar.
---- @param value any User-provided symbol candidate.
---- @return string|nil scalar
-local function exact_unicode_scalar(value)
-	if type(value) ~= "string" or value == "" then return nil end
-	local ok, length = pcall(utf8_lib.len, value)
-	if not ok or length ~= 1 then return nil end
-	return value
 end
 
 --- Reads one shortcut's current preference without trusting the menu snapshot.
@@ -285,13 +275,13 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	local sub = ManifestMenu.template_rows("wrap_symbols_global_controls", {
 		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function()
 			return mutate_wrap(function(candidate)
-				for _, pair in ipairs(_BUILTIN_SYMBOLS) do candidate.wrap_symbol_states[pair.left] = true end
+				for _, pair in ipairs(_BUILTIN_SYMBOLS) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, true) end
 				return true
 			end)
 		end,
 		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function()
 			return mutate_wrap(function(candidate)
-				for _, pair in ipairs(_BUILTIN_SYMBOLS) do candidate.wrap_symbol_states[pair.left] = false end
+				for _, pair in ipairs(_BUILTIN_SYMBOLS) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, false) end
 				return true
 			end)
 		end,
@@ -310,56 +300,54 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	-- at once. Order, grouping and labels all come from the shared catalogue.
 	for _, group in ipairs(text_acts.WRAP_GROUPS or {}) do
 		local group_pairs = group.pairs or {}
-		local group_lefts = {}
 		local group_all_on = true
 		for _, pair in ipairs(group_pairs) do
-			group_lefts[#group_lefts + 1] = pair.left
-			if sym_states[pair.left] == false then group_all_on = false end
+			if not WrapPair.is_enabled(pair, sym_states) then group_all_on = false end
 		end
 
 		local group_items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
-			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = (function(lefts)
+			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = (function(members)
 				return function()
 					return mutate_wrap(function(candidate)
-						for _, k in ipairs(lefts) do candidate.wrap_symbol_states[k] = true end
+						for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, true) end
 						return true
 					end)
 				end
-			end)(group_lefts),
-			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = (function(lefts)
+			end)(group_pairs),
+			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = (function(members)
 				return function()
 					return mutate_wrap(function(candidate)
-						for _, k in ipairs(lefts) do candidate.wrap_symbol_states[k] = false end
+						for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, false) end
 						return true
 					end)
 				end
-			end)(group_lefts),
+			end)(group_pairs),
 		}, getters)
 		if not group_items then return {} end
 
 		-- One toggle per opening symbol in the group
 		for _, pair in ipairs(group_pairs) do
-			local enabled = (sym_states[pair.left] ~= false)
-			local lbl = (pair.left == pair.right)
-					and pair.left
-					or  (pair.left .. " … " .. pair.right)
+			local enabled = WrapPair.is_enabled(pair, sym_states)
+			local lbl = WrapPair.label(pair)
 			group_items[#group_items + 1] = {
 				label    = lbl,
 				checked  = enabled or nil,
-				action       = (function(k)
+				action       = (function(member)
 					return function()
 						return mutate_wrap(function(candidate)
-							candidate.wrap_symbol_states[k] = not (candidate.wrap_symbol_states[k] ~= false)
+							local states = candidate.wrap_symbol_states
+							WrapPair.set_enabled(states, member, not WrapPair.is_enabled(member, states))
 							return true
 						end)
 					end
-				end)(pair.left),
+				end)(pair),
 			}
 		end
 
-		local group_title = (type(group.i18n) == "string" and group.i18n ~= "")
+		-- The group's name, then sample symbols generated from its own pairs.
+		local group_title = WrapPair.group_label((type(group.i18n) == "string" and group.i18n ~= "")
 				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title")
+				or i18n.get("menu.shortcuts.wrap_symbols_title"), group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
@@ -370,28 +358,29 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		}
 	end
 
-	-- Custom symbols — individual entries with a delete submenu
-	if #custom_syms > 0 then
-		local custom_separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
-		if not custom_separator then return {} end
-		for _, row in ipairs(custom_separator) do sub[#sub + 1] = row end
-		for idx, cs in ipairs(custom_syms) do
-			if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then
-				local right   = (type(cs.right) == "string" and cs.right ~= "") and cs.right or cs.left
-				local cs_lbl  = (cs.left == right) and cs.left or (cs.left .. " … " .. right)
-				cs_lbl = LabelValue.compose(i18n.get, cs_lbl, i18n.get("menu.shortcuts.wrap_symbols_custom_label"))
-				local del_sub = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
-					[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
-						return mutate_wrap(function(candidate)
-							if i > #candidate.custom_wrap_symbols then return false end
-							table.remove(candidate.custom_wrap_symbols, i)
-							return true
-						end)
-					end end)(idx),
-				}, getters)
-				if not del_sub then return {} end
-				sub[#sub + 1] = { label = cs_lbl, items = del_sub }
-			end
+	-- Custom symbols: the section is always drawn, a separator then its title
+	-- (the first add control), each custom symbol as just itself with its
+	-- delete submenu, then the add row directly under them.
+	local custom_separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
+	if not custom_separator then return {} end
+	for _, row in ipairs(custom_separator) do sub[#sub + 1] = row end
+	local custom_rows = {}
+	for idx, cs in ipairs(custom_syms) do
+		if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then
+			local right   = (type(cs.right) == "string" and cs.right ~= "") and cs.right or cs.left
+			local cs_lbl  = (cs.left == right) and cs.left or (cs.left .. " … " .. right)
+			local del_sub = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
+				[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
+					return mutate_wrap(function(candidate)
+						if i > #candidate.custom_wrap_symbols then return false end
+						table.remove(candidate.custom_wrap_symbols, i)
+						return true
+					end)
+				end end)(idx),
+			}, getters)
+			if not del_sub then return {} end
+			-- A custom pair always wraps: its mark is the same as Windows's.
+			custom_rows[#custom_rows + 1] = { label = cs_lbl, checked = true, items = del_sub }
 		end
 	end
 
@@ -402,14 +391,19 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 				-- 1. Ask for opening symbol
 				local left_char
 				while true do
-					local ok_p, btn, raw = pcall(dialog.text_prompt,
+					-- OK stays disabled until the field holds one character; the
+					-- answer is checked again so two never reach the add path.
+					local ok_p, btn, raw = pcall(dialog.symbol_prompt,
 						i18n.get("dialog.shortcuts.wrap_symbol_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_prompt"),
-						"", i18n.get("button.ok"), i18n.get("button.cancel")
+						false, i18n.get("button.ok"), i18n.get("button.cancel")
 					)
-					if not ok_p or btn ~= i18n.get("button.ok") or type(raw) ~= "string" then return end
-					local scalar = exact_unicode_scalar(raw)
-					if scalar then left_char = scalar; break end
+					if not ok_p then
+						Logger.error(LOG, "The wrap symbol prompt failed: %s.", tostring(btn))
+						return
+					end
+					if btn ~= i18n.get("button.ok") or type(raw) ~= "string" then return end
+					if WrapSymbolInput.accepts(raw, false) then left_char = raw; break end
 					dialog.block_alert(
 						i18n.get("dialog.shortcuts.wrap_symbol_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_invalid"),
@@ -419,15 +413,18 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 				-- 2. Ask for closing symbol (optional — empty = symmetric)
 				local right_char
 				while true do
-					local ok_r, btn_r, raw_r = pcall(dialog.text_prompt,
+					local ok_r, btn_r, raw_r = pcall(dialog.symbol_prompt,
 						i18n.get("dialog.shortcuts.wrap_symbol_close_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_close_prompt"),
-						"", i18n.get("button.ok"), i18n.get("button.cancel")
+						true, i18n.get("button.ok"), i18n.get("button.cancel")
 					)
-					if not ok_r or btn_r ~= i18n.get("button.ok") then return end
+					if not ok_r then
+						Logger.error(LOG, "The closing wrap symbol prompt failed: %s.", tostring(btn_r))
+						return
+					end
+					if btn_r ~= i18n.get("button.ok") or type(raw_r) ~= "string" then return end
 					if raw_r == "" then right_char = left_char; break end
-					local scalar = exact_unicode_scalar(raw_r)
-					if scalar then right_char = scalar; break end
+					if WrapSymbolInput.accepts(raw_r, false) then right_char = raw_r; break end
 					dialog.block_alert(
 						i18n.get("dialog.shortcuts.wrap_symbol_close_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_invalid"),
@@ -440,8 +437,11 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			end)
 		end,
 	}, getters)
-	if not add_controls then return {} end
-	for _, row in ipairs(add_controls) do sub[#sub + 1] = row end
+	if not add_controls or #add_controls < 2 then return {} end
+	-- The section title first, the custom rows under it, then the add row.
+	sub[#sub + 1] = add_controls[1]
+	for _, row in ipairs(custom_rows) do sub[#sub + 1] = row end
+	for index = 2, #add_controls do sub[#sub + 1] = add_controls[index] end
 
 	return sub
 end

@@ -224,8 +224,12 @@ local function load_wrap_pairs()
 			if type(pair) == "table"
 					and type(pair.left) == "string" and pair.left ~= ""
 					and type(pair.right) == "string" and pair.right ~= "" then
-				ordered[#ordered + 1] = { left = pair.left, right = pair.right }
-				listed.pairs[#listed.pairs + 1] = { left = pair.left, right = pair.right }
+				-- The catalogue declares the default once per group (default_enabled).
+				local default, codepoint = WrapPair.group_default(group), pair.show_codepoint == true
+				ordered[#ordered + 1] = { left = pair.left, right = pair.right,
+					enabled_by_default = default, show_codepoint = codepoint }
+				listed.pairs[#listed.pairs + 1] = { left = pair.left, right = pair.right,
+					enabled_by_default = default, show_codepoint = codepoint }
 				-- Every trigger form of each end, so the bare typed guillemet reaches
 				-- the catalogue's spaced pair; the output keeps its delimiters.
 				WrapPair.register(lookup, pair)
@@ -245,11 +249,15 @@ end
 --- catalogue order.
 local WRAP_PAIRS, WRAP_PAIR_LIST, WRAP_GROUPS = load_wrap_pairs()
 
+-- The pairs that wrap before any choice is read: the catalogue's defaults, so a
+-- pair shipped switched off (a dash, a full stop) never wraps from this table.
+local DEFAULT_WRAP_PAIRS = WrapSettings.active_pairs(WRAP_PAIR_LIST, { states = {}, custom = {} })
+
 -- The pairs that wrap now: the catalogue filtered by the user's choices, plus
 -- the pairs the user added (modules/shortcuts/wrap_symbol_settings). Read at
 -- init, at each applied configuration and after each menu change, never on a
 -- keystroke.
-local _active_wrap_pairs = WRAP_PAIRS
+local _active_wrap_pairs = DEFAULT_WRAP_PAIRS
 
 --- Checks whether a character is a wrap-pair trigger.
 --- @param ch string Single character.
@@ -273,7 +281,10 @@ function M.get_wrap_groups()
 	local groups = {}
 	for index, group in ipairs(WRAP_GROUPS) do
 		local copy = { i18n = group.i18n, pairs = {} }
-		for position, pair in ipairs(group.pairs) do copy.pairs[position] = { left = pair.left, right = pair.right } end
+		for position, pair in ipairs(group.pairs) do
+			copy.pairs[position] = { left = pair.left, right = pair.right,
+				enabled_by_default = pair.enabled_by_default, show_codepoint = pair.show_codepoint }
+		end
 		groups[index] = copy
 	end
 	return groups
@@ -284,7 +295,8 @@ end
 function M.get_wrap_pair_list()
 	local list = {}
 	for index, pair in ipairs(WRAP_PAIR_LIST) do
-		list[index] = { left = pair.left, right = pair.right }
+		list[index] = { left = pair.left, right = pair.right,
+			enabled_by_default = pair.enabled_by_default, show_codepoint = pair.show_codepoint }
 	end
 	return list
 end
@@ -1104,7 +1116,7 @@ end
 --- rather than wrapping with pairs the user may have switched off.
 local function refresh_wrap_pairs()
 	if not _persist or not _config_path then
-		_active_wrap_pairs = WRAP_PAIRS
+		_active_wrap_pairs = DEFAULT_WRAP_PAIRS
 		return
 	end
 	local ok, view = pcall(function() return (WrapSettings.read(_config_path)) end)

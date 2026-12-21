@@ -3577,7 +3577,7 @@ _KeyboardSlotFamilyLabel(Prefix) {
 
 ; The heading or the Add row of one keyboard-slot group: the group's template
 ; filled with its modifiers
-; (« Raccourcis Ctrl + Maj », « [+ Ajouter un raccourci Win + …] »).
+; (« Raccourcis Ctrl + Maj », « ⊕ Ajouter un raccourci Win + … »).
 ; @param GroupInfo {Map} An entry of KEYBOARD_SLOT_GROUPS.
 ; @param Field {String} "group_key" or "add_key".
 ; @returns {String}

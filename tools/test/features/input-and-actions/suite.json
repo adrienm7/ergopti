@@ -938,6 +938,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-word-line-deletion.cjs"],
 			"repro": "node tools/test/test-action-catalogue-word-line-deletion.cjs"
+		},
+		{
+			"id": "wrap-symbol-catalogue-policy",
+			"ordinal": 835,
+			"name": "the wrap catalogue keeps its groups, ASCII coverage, default-off replacements and dash labels",
+			"cmd": "node",
+			"args": ["tools/test/test-wrap-symbol-catalogue-policy.cjs"],
+			"repro": "npm run test:wrap-symbol-catalogue-policy"
 		}
 	]
 }

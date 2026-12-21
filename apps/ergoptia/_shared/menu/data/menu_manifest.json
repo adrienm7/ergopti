@@ -2188,7 +2188,8 @@
 	],
 	"wrap_symbols_add_controls": [
 		{
-			"type": "---"
+			"type": "section_header",
+			"i18n": "menu.shortcuts.wrap_symbols_custom_header"
 		},
 		{
 			"type": "command",

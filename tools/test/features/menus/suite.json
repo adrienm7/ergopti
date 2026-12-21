@@ -330,6 +330,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-capability-gating.cjs"],
 			"repro": "npm run test:menu-capability-gating"
+		},
+		{
+			"id": "wrap-symbol-i18n",
+			"ordinal": 834,
+			"name": "every wrap catalogue group is translated and French wrap text uses the typographic apostrophe",
+			"cmd": "node",
+			"args": ["tools/test/test-wrap-symbol-i18n.cjs"],
+			"repro": "npm run test:wrap-symbol-i18n"
+		},
+		{
+			"id": "wrap-symbol-input",
+			"ordinal": 836,
+			"name": "the macOS wrap-symbol dialog enables OK for exactly one user-perceived character, as the Lua rule does",
+			"cmd": "node",
+			"args": ["tools/test/test-wrap-symbol-input.cjs"],
+			"repro": "npm run test:wrap-symbol-input"
 		}
 	]
 }

@@ -640,10 +640,10 @@ local MAX_RESELECT_CHARS = 5000   -- Safety cap: avoid freezing on huge pastes
 -- intentionally minimal (ASCII brackets + straight quotes) so a transient I/O
 -- failure still leaves basic wrapping usable; the real catalogue is the JSON.
 local FALLBACK_GROUPS = {
-	{ i18n = "menu.shortcuts.wrap_group_brackets", pairs = {
+	{ i18n = "menu.shortcuts.wrap_group_delimiters", default_enabled = true, pairs = {
 		{ left = "(", right = ")" }, { left = "[", right = "]" },
 		{ left = "{", right = "}" }, { left = "<", right = ">" } } },
-	{ i18n = "menu.shortcuts.wrap_group_quotes", pairs = {
+	{ i18n = "menu.shortcuts.wrap_group_quotes", default_enabled = true, pairs = {
 		{ left = '"', right = '"' }, { left = "'", right = "'" } } },
 }
 
@@ -678,7 +678,18 @@ local function normalize_groups(raw)
 	for _, g in ipairs(raw or {}) do
 		if type(g) == "table" then
 			if type(g.pairs) == "table" then
-				out[#out + 1] = { i18n = g.i18n, pairs = g.pairs }
+				-- Each pair carries its group's default: the catalogue declares it once
+				-- per group (default_enabled), the menus and the active table read it per pair.
+				local default, pairs_out = WrapPair.group_default(g), {}
+				for index, pair in ipairs(g.pairs) do
+					if type(pair) == "table" then
+						pairs_out[index] = { left = pair.left, right = pair.right,
+							enabled_by_default = default, show_codepoint = pair.show_codepoint == true }
+					else
+						pairs_out[index] = pair
+					end
+				end
+				out[#out + 1] = { i18n = g.i18n, pairs = pairs_out }
 			elseif type(g[1]) == "table" then
 				-- Bare array of {left,right} pairs (legacy / hand-edited shape).
 				out[#out + 1] = { i18n = nil, pairs = g }
@@ -1968,8 +1979,7 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 		for _, pair in ipairs(group.pairs or {}) do
 			if is_catalogue_pair(pair) then
 				-- The opening symbol is the canonical key for state lookup.
-				local enabled = (type(symbol_states) ~= "table") or (symbol_states[pair.left] ~= false)
-				if enabled then WrapPair.register(result, pair) end
+				if WrapPair.is_enabled(pair, symbol_states) then WrapPair.register(result, pair) end
 			end
 		end
 	end
@@ -1987,6 +1997,10 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 	end
 	return result
 end
+
+-- The pairs that wrap before any choice is read: the catalogue's defaults, so a
+-- pair shipped switched off (a dash, a full stop) never wraps from a fallback.
+M.DEFAULT_WRAP_PAIRS = M.build_active_wrap_pairs(nil, nil)
 
 --- Defers wrap diagnostics so a pasteboard/timer failure never opens and flushes
 --- the file logger from the keyDown eventtap that called wrap_selection.

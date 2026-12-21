@@ -86,13 +86,17 @@ end
 --- @param choices table|nil Values offered in the entry's drop-down list.
 --- @param on_answer function Called once with the entered text, or nil when the
 ---   dialog was cancelled or failed; never called when the dialog did not open.
+--- @param accept string|nil An answer rule of the dialog host (core/ui/ui/dialog_host.lua
+---   ACCEPT_RULES): OK stays disabled until the field satisfies it.
 --- @return boolean opened False when the dialog could not start (logged).
-function M.ask_async(title, prompt, initial, hidden, choices, on_answer)
+function M.ask_async(title, prompt, initial, hidden, choices, on_answer, accept)
 	assert(type(on_answer) == "function", "text_prompt.ask_async: on_answer must be a function")
+	assert(accept == nil or type(accept) == "string", "text_prompt.ask_async: accept must name a rule")
 	local interpreter, host = NativeDialog.argv()
 	local args = { host, "--entry", "--title=" .. WindowTitles.compose(title), "--text=" .. tostring(prompt or ""),
 		"--entry-text=" .. tostring(initial or "") }
 	if hidden then args[#args + 1] = "--hide-text" end
+	if accept then args[#args + 1] = "--accept=" .. accept end
 	args[#args + 1] = "--"
 	for _, choice in ipairs(type(choices) == "table" and choices or {}) do args[#args + 1] = tostring(choice) end
 	local handle, refusal = Shell.run_async(interpreter, args, { timeout_ms = ASYNC_PROMPT_TIMEOUT_MS }, function(result)

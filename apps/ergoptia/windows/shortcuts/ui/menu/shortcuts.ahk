@@ -367,6 +367,9 @@ _WS_BuildSymbolRows() {
 			R := Pair["right"]
 			; Display label: "( … )" for asymmetric, "@" for symmetric
 			Lbl := (L != R) ? (L . " … " . R) : L
+			; The dashes look alike: the catalogue asks for their code point.
+			if WrapSymbols_ShowsCodepoint(L)
+				Lbl .= Format("  U+{:04X}", Ord(L))
 			Enabled := WrapSymbols_IsEnabled(L)
 			; Capture L in the closure so the lambda references the right char
 			GroupRows.Push(Map("label", Lbl, "checked", Enabled,
@@ -375,36 +378,45 @@ _WS_BuildSymbolRows() {
 				GroupAllOn := false
 			}
 		}
-		GroupLabel := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		; The group's name, then sample symbols generated from its own pairs.
+		GroupLabel := WrapSymbols_GroupLabel((Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title"),
+			Group["pairs"])
 		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
 	}
 
 	; ── Custom symbols ───────────────────────────────────────────────────────
-	if (_WS_Custom.Length > 0) {
-		CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
-		if !(CustomSeparator is Array)
+	; The section is always drawn: a separator, its title (the first add
+	; control), each custom symbol as just itself, then the add row directly
+	; under them.
+	CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
+	if !(CustomSeparator is Array)
+		return []
+	for _, Row in CustomSeparator
+		Rows.Push(Row)
+	CustomRows := []
+	for Idx, Pair in _WS_Custom {
+		L := Pair["left"]
+		R := Pair["right"]
+		Lbl := (L != R) ? (L . " … " . R) : L
+		CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
+			MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
+		if !(CustomControls is Array)
 			return []
-		for _, Row in CustomSeparator
-			Rows.Push(Row)
-		for Idx, Pair in _WS_Custom {
-			L := Pair["left"]
-			R := Pair["right"]
-			Lbl := ((L != R) ? (L . " … " . R) : L) . " — " . t("menu.shortcuts.wrap_symbols_custom_label")
-			CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
-				MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
-			if !(CustomControls is Array)
-				return []
-			Rows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
-		}
+		CustomRows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
 	}
 
 	; ── Add custom ───────────────────────────────────────────────────────────
 	AddControls := MenuRenderer_TemplateRows("wrap_symbols_add_controls", Map(
 		MenuCommand.WRAP_SYMBOLS_ADD_CUSTOM, (*) => _WS_MenuAddCustom()), Getters, Map())
-	if !(AddControls is Array)
+	if !(AddControls is Array) || AddControls.Length < 2
 		return []
-	for _, Row in AddControls
+	; The section title first, the custom rows under it, then the add row.
+	Rows.Push(AddControls[1])
+	for _, Row in CustomRows
 		Rows.Push(Row)
+	for Index, Row in AddControls
+		if Index > 1
+			Rows.Push(Row)
 
 	return Rows
 }
@@ -489,35 +501,97 @@ _WS_MenuRemoveCustom(Idx, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 	return _WS_MenuRebuildAfterCommit(Committed, RebuildFn)
 }
 
-; Open a two-step GUI dialog to add a custom wrap-symbol pair.
-_WS_MenuAddCustom() {
+; Open a two-step GUI dialog to add a custom wrap-symbol pair. Each dialog keeps
+; OK disabled until its field is acceptable, and each answer is checked again
+; here, so two characters never reach the add path.
+; @param PromptFn Test seam: (Prompt, Title, AllowEmpty) -> {Result, Value}.
+; @param AddFn Test seam: (LeftChar, RightChar) -> commit status.
+; @param RefuseFn Test seam: (Message, Title) shows the refusal.
+_WS_MenuAddCustom(PromptFn := 0, AddFn := 0, RefuseFn := 0) {
+	PromptFn := PromptFn ? PromptFn : _WS_SymbolPrompt
+	AddFn := AddFn ? AddFn : WrapSymbols_AddCustom
+	RefuseFn := RefuseFn ? RefuseFn : (Message, Title) => Ui_MsgBox(Message, Title, "Icon!")
 	; Step 1 — opening character
-	IB1 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), "w360 h140")
+	IB1 := PromptFn(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), false)
 	if (IB1.Result != "OK") {
 		return
 	}
-	LeftChar := Trim(IB1.Value, " `t")
-	if !WrapSymbols_IsSingleSymbol(LeftChar) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"), "Icon!")
-		return
+	LeftChar := IB1.Value
+	if !WrapSymbols_AcceptsInput(LeftChar, false) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"))
+		return false
 	}
 
 	; Step 2 — closing character (optional — empty means symmetric)
-	IB2 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), "w360 h140")
+	IB2 := PromptFn(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), true)
 	if (IB2.Result != "OK") {
 		return
 	}
-	RightChar := Trim(IB2.Value, " `t")
-	if (RightChar != "" and !WrapSymbols_IsSingleSymbol(RightChar)) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"), "Icon!")
-		return
+	RightChar := IB2.Value
+	if !WrapSymbols_AcceptsInput(RightChar, true) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"))
+		return false
 	}
 	if (RightChar == "") {
 		RightChar := LeftChar
 	}
 
-	Committed := WrapSymbols_AddCustom(LeftChar, RightChar)
+	Committed := AddFn(LeftChar, RightChar)
 	return _WS_MenuRebuildAfterCommit(Committed)
+}
+
+/**
+ * Asks for one wrap symbol and waits for the answer.
+ * @param {String} Prompt Already-translated question.
+ * @param {String} Title Already-translated, brandless caption.
+ * @param {Integer} AllowEmpty True when an empty answer is accepted.
+ * @returns {Object} {Result: "OK" or "Cancel", Value: the text typed}.
+ */
+_WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
+	static Open := false, OpenHwnd := 0
+	if Open {
+		if OpenHwnd && WinExist("ahk_id " . OpenHwnd)
+			WinActivate("ahk_id " . OpenHwnd)
+		return {Result: "Cancel", Value: ""}
+	}
+	Answer := {Result: "Cancel", Value: ""}
+	; The shared factory composes the caption and refuses a topmost window.
+	Box := Gui_Create("-MinimizeBox", Title)
+	Box.SetFont("s10")
+	Box.AddText("w320", Prompt)
+	Field := Box.AddEdit("w320")
+	OkButton := Box.AddButton("w100 Default Disabled", t("button.ok"))
+	CancelButton := Box.AddButton("x+10 w100", t("button.cancel"))
+	; A disabled default button also ignores Enter, so a refused field cannot
+	; close the dialog with OK.
+	Refresh(*) {
+		OkButton.Enabled := WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+	}
+	Accept(*) {
+		if !WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+			return
+		Answer.Result := "OK", Answer.Value := Field.Value
+		Box.Destroy()
+	}
+	Dismiss(*) {
+		Box.Destroy()
+	}
+	Field.OnEvent("Change", Refresh)
+	OkButton.OnEvent("Click", Accept)
+	CancelButton.OnEvent("Click", Dismiss)
+	Box.OnEvent("Close", Dismiss)
+	Box.OnEvent("Escape", Dismiss)
+	Refresh()
+	Open := true
+	try {
+		Box.Show("AutoSize Center")
+		OpenHwnd := Box.Hwnd
+		Field.Focus()
+		WinWaitClose("ahk_id " . OpenHwnd)
+	} finally {
+		Open := false, OpenHwnd := 0
+	}
+	return Answer
 }
 
 ; Bind real inventories at click time, inside the admitted configuration builder.
