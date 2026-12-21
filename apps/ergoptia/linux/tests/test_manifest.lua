@@ -442,6 +442,7 @@ return {
 	"tests.unit.core.logger.test_perf_spans",
 	"tests.unit.metrics.engine.perf.test_hotpath_segments_declared",
 	"tests.unit.hotstrings.ui.test_color_palette",
+	"tests.unit.hotstrings.ui.test_hotstring_palette_session",
 	"tests.unit.metrics.engine.perf.test_phase_stats",
 	"tests.unit.metrics.engine.test_init_spawns_nothing",
 	"tests.unit.platform.focus.atspi.test_x11_focus",

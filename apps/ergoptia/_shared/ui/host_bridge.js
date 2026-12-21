@@ -22,6 +22,7 @@
 //   ergotype_bridge           — _shared/ui/ergotype
 //   error_dialog              — _shared/ui/error_dialog
 //   hsEditor                  — _shared/ui/hotstring_editor
+//   hotstring_palette_bridge  — _shared/ui/hotstring_palette
 //   hotstrings_config_bridge  — _shared/ui/hotstrings_config_window
 //   hsOnboarding              — _shared/ui/onboarding
 //   layout_editor_window_bridge — _shared/ui/layout_editor_window

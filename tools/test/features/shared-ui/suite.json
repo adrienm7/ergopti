@@ -1002,6 +1002,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-search.cjs"],
 			"repro": "npm run test:hotstring-palette-search"
+		},
+		{
+			"id": "js-hotstring-palette-page",
+			"ordinal": 843,
+			"name": "hotstring palette page (personal first, exact trigger first, Enter, actions, modifier digits and keycaps, history, category pills, pause, concealed clipboard, Escape, blur, 21 locales)",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-palette-page.cjs"],
+			"repro": "npm run test:hotstring-palette-page"
+		},
+		{
+			"id": "js-hotstring-editor-palette-intent",
+			"ordinal": 844,
+			"name": "the personal editor opens the palette's New prefilled in the default section and its Edit on the hotstring's trigger",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
+			"repro": "npm run test:hotstring-editor-palette-intent"
 		}
 	]
 }

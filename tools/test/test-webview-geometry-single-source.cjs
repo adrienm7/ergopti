@@ -266,6 +266,8 @@ const MACOS_MODULES = {
 // Apps deliberately not value-checked on macOS, each with the reason. A stale
 // entry (app gone from the manifest) fails, so this cannot quietly rot.
 const MACOS_EXCLUSIONS = {
+	hotstring_palette:
+		'the shared page and session land before their macOS host, which removes this line',
 	token_prompt:
 		'no macOS reader since the custom-model dialog left with the model selector page ' +
 		'(2026-10-27); the Hugging Face login that shares its title sizes its own frame',
@@ -420,6 +422,8 @@ const WINDOWS_APPS = {
 
 // Same contract as MACOS_EXCLUSIONS: a reason, or a check.
 const WINDOWS_EXCLUSIONS = {
+	hotstring_palette:
+		'the shared page and session land before their Windows host, which removes this line',
 	permission_dialog:
 		'no Windows host — it walks through a macOS privacy grant (System Settings > ' +
 		'Privacy & Security), which Windows does not have',
