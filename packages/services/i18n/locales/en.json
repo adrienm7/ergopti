@@ -2613,6 +2613,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Removing the earlier installation",
 	"karabiner.install_progress.note.files_copied": "Copying the engine files",
 	"karabiner.install_progress.note.services_started": "Starting the engine services",
+	"karabiner.install_progress.note.owner_admission": "Checking and starting the installed engine",
 	"karabiner.install_progress.retry": "Retry",
 	"karabiner.install_progress.tray_tip": "{@app} — installing the remapping engine, step {1} of {2}: {3}",
 	"keepawake.started": "☕ Keep-awake active",

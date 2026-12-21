@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Tar bort den tidigare installationen",
 	"karabiner.install_progress.note.files_copied": "Kopierar motorns filer",
 	"karabiner.install_progress.note.services_started": "Startar motorns tjänster",
+	"karabiner.install_progress.note.owner_admission": "Kontrollerar och startar den installerade motorn",
 	"karabiner.install_progress.retry": "Försök igen",
 	"karabiner.install_progress.tray_tip": "{@app} — installerar ommappningsmotorn, steg {1} av {2}: {3}",
 	"keepawake.started": "☕ Vakenhållning aktiv",
