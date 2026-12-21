@@ -32,7 +32,9 @@ M.SERVICES = { gnome = "org.gnome.Shell", kde = "org.kde.KWin" }
 -- cosmic-comp answers its own Wayland protocol, read by its own worker.
 M.REPORTERS = { gnome = "GNOME Shell", kde = "KWin", cosmic = "cosmic-comp" }
 -- Bounds of one reported window's class and title, for every worker: an
--- oversized one is refused, never truncated into a different identity.
+-- oversized one is refused, never truncated into a different identity. The
+-- class bound is pinned to [limits] focus_window_class_bytes: the workers
+-- require this module without the timing registry.
 M.MAX_CLASS_BYTES = 256
 M.MAX_TITLE_BYTES = 2048
 -- Bounds every synchronous bus call the worker makes.

@@ -325,16 +325,20 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-menu-row-order.cjs',
 		outputs: [
-			'{ergoptia}/_shared/menu/engine/row_order_data.lua',
+			'{ergoptia}/_shared/menu/engine/_generated/row_order_data.lua',
 			'{ergoptia}/windows/_generated/menu_row_order.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-menu-section-header.cjs',
 		outputs: [
-			'{ergoptia}/_shared/menu/engine/section_header_data.lua',
+			'{ergoptia}/_shared/menu/engine/_generated/section_header_data.lua',
 			'{ergoptia}/windows/_generated/menu_section_header.ahk'
 		]
+	},
+	{
+		script: 'codegen/codegen-menu-capabilities.cjs',
+		outputs: ['{ergoptia}/_shared/menu/engine/_generated/capability_names.lua']
 	},
 	{
 		script: 'codegen/codegen-file-system-ports.cjs',

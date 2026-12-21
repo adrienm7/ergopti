@@ -52,6 +52,10 @@ docs/design/owned-runtimes.md
 **/_shared/ui/layout_composer/
 **/_shared/ui/layer_editor/
 **/_shared/ui/layout_try/
+**/_shared/ui/ergotype/
+**/_shared/ui/keyviz.css
+**/_shared/ui/metrics_wpm.js
+**/film-captions.json
 **/_shared/ai/adapters/
 **/_shared/ai/data/
 **/_shared/ai/engine/

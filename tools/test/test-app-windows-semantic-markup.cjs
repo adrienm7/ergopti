@@ -40,6 +40,8 @@ const SHARED_LIST = '_shared';
 
 // Pages under _shared/ui/ outside this gate, each with its reason.
 const NOT_COVERED_HERE = Object.freeze({
+	ergotype:
+		'Studio page (the typing trainer the Lab tree mounts); test-studio-semantic-html.cjs and its allowlist cover its markup',
 	layout_analysis: 'Studio page; its semantic pass belongs to the Studio campaign',
 	layout_editor: 'Studio page; its semantic pass belongs to the Studio campaign',
 	layout_editor_window: 'Studio window; its semantic pass belongs to the Studio campaign',

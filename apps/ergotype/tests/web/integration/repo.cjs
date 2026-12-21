@@ -1,4 +1,4 @@
-// apps/ergotype/tests/web/repo.cjs
+// apps/ergotype/tests/web/integration/repo.cjs
 
 /**
  * ==============================================================================

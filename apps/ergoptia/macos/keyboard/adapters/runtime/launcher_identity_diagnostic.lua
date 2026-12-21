@@ -40,7 +40,7 @@ M.TIMEOUT_S = Timings.sec("adapters", "launcher_identity_probe_timeout_ms")
 local CODESIGN = "/usr/bin/codesign"
 local XATTR = "/usr/bin/xattr"
 local LS = "/bin/ls"
-local QUARANTINE = "com.apple.quarantine"
+local QUARANTINE = require("core.text.engine.identifiers").macos_host.quarantine_attribute
 
 local _ran = false
 

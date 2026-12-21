@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { repoPaths, REPO_ROOT, shared } = require('../repo.cjs');
+const { repoPaths, REPO_ROOT, shared } = require('./repo.cjs');
 
 const UI = shared('ui');
 const PAGE_DIR = path.join(UI, 'ergotype');

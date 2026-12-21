@@ -1,4 +1,4 @@
---- _shared/tests/lua/keep_awake_library_host_contract.lua
+--- _shared/tests/lua/shortcuts/keep_awake_library_host_contract.lua
 
 --- ==============================================================================
 --- MODULE: Anti-Sleep Library Window Host Contract

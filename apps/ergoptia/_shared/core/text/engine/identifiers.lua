@@ -74,6 +74,11 @@ return {
 		interim_virtual_hid_label = "fr.ergopti.runtime.vhid",
 		interim_remap_guardian_label = "fr.ergopti.remap-guardian",
 	},
+	macos_host = {
+		dock_bundle_id = "com.apple.dock",
+		quarantine_attribute = "com.apple.quarantine",
+		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
+	},
 	linux_stage = {
 		infix = "ergopti",
 		appimage_update_suffix = "ergopti-update.part",
@@ -101,6 +106,7 @@ return {
 		dbusmenu_interface = "com.canonical.dbusmenu",
 		notification_persistence = "persistence",
 		uinput_udev_rule_file = "99-ergopti-uinput.rules",
+		xkb_system_version = "v2_2_1",
 	},
 	linux_host_environment = {
 		names_env = "ERGOPTI_HOST_ENV_NAMES",

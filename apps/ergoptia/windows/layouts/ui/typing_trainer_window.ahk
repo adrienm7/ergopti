@@ -40,7 +40,7 @@
 ; =====================================
 
 ; The trainer's id in apps.manifest.json, which names its page folder too.
-global TYPING_TRAINER_APP_ID := "ergotype"
+global TYPING_TRAINER_APP_ID := WindowApp.ERGOTYPE
 ; The only actions the page sends besides its ready, which WebViewHost answers.
 global TYPING_TRAINER_WINDOW_ACTIONS := Map("studio_corpus", true, "studio_corpus_text", true)
 

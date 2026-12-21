@@ -42,7 +42,7 @@ let kBundleUpdatableEnvironment = "ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE"
 
 /// The child environment variable naming, once, a copy the relocation left behind that only an administrator can
 /// remove (updater/engine/relocation_leftover.lua shows the notice).
-let kLeftoverCopyEnvironment = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
+let kLeftoverCopyEnvironment = Identifiers.MacosHost.leftoverCopyEnv
 
 /// The first-start move of a bundle this account cannot update to ~/Applications.
 enum UserOwnedLocationRelocation {
@@ -285,7 +285,7 @@ enum UserOwnedLocationRelocation {
 		let staging = folder.appendingPathComponent(".\(Identifiers.App.bundle).relocating-\(UUID().uuidString)").path
 		defer { try? FileManager.default.removeItem(atPath: staging) }
 		if let failure = run("/usr/bin/ditto", [from, staging]) { return "copying the bundle failed: \(failure)" }
-		if let failure = run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staging]) {
+		if let failure = run("/usr/bin/xattr", ["-dr", Identifiers.MacosHost.quarantineAttribute, staging]) {
 			return "clearing the quarantine of the copy failed: \(failure)"
 		}
 		if renamex_np(staging, to, UInt32(RENAME_EXCL)) != 0 {

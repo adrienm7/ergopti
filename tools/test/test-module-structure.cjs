@@ -26,6 +26,8 @@ const structure = require('../lib/module-structure.cjs');
 const PACKAGES = repoPaths.rel('packages');
 // The template's code folder; spelled once, as it is also a former root name.
 const SRC = 'src';
+// A module's own docs folder; spelled once, as the repository root has one too.
+const MODULE_DOCS = 'docs';
 const TOOLS = repoPaths.rel('tools');
 const BASE = [
 	repoPaths.MANIFEST_REL,
@@ -99,7 +101,9 @@ const complete = [
 	'tests/common/unit/rules.cases.json',
 	'tests/macos/integration/run.lua',
 	'tests/linux/e2e/run.sh',
-	'_generated/table.json'
+	'_generated/table.json',
+	`${MODULE_DOCS}/review.md`,
+	`${MODULE_DOCS}/screenshots/01-page.png`
 ].map((f) => `${FEATURE}/${f}`);
 assert.deepEqual(check(complete), []);
 
@@ -142,6 +146,7 @@ refuses(
 	/zz\/tests\/common\/fixtures\/: unknown folder/
 );
 refuses([`${FEATURE}/tests/macos/x.lua`], /zz\/tests\/macos\/x.lua: unknown file/);
+refuses([`${FEATURE}/tests/web/repo.cjs`], /zz\/tests\/web\/repo.cjs: unknown file/);
 refuses([`${FEATURE}/catalog/french/x.toml`], /zz\/catalog\/french\/: unknown folder/);
 refuses([`${FEATURE}/catalog/platforms/ios/x.toml`], /catalog\/platforms\/ios\/: unknown folder/);
 refuses(

@@ -1,4 +1,4 @@
-﻿; tests/unit/layouts/ui/test_typing_trainer_window.ahk
+﻿; tests/unit/layouts/test_typing_trainer_window.ahk
 
 ; ==============================================================================
 ; MODULE: Typing Trainer Window (Windows)

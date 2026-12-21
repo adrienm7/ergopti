@@ -51,8 +51,13 @@ M.SWITCH_TYPES = { check = true, toggle = true, feature = true }
 --- The modes of a switch row.
 M.MODES = { on = true, off = true, toggle = true }
 
---- Longest accepted reference, in bytes.
-M.MAX_REF_BYTES = 256
+--- Longest accepted reference, in bytes ([limits] menu_item_ref_bytes), read
+--- when a reference is parsed: requiring this module must not load the
+--- timing registry, since the tray renderer requires it.
+--- @return integer
+function M.max_ref_bytes()
+	return require("core.timing.engine.timings").count("limits", "menu_item_ref_bytes")
+end
 
 --- Closed refusal codes of a reference that cannot name a runnable row. Each
 --- has the locale key `menu_command.error.<code>`.
@@ -80,7 +85,7 @@ M.REFUSALS = { "hidden", "not_shown", "per_entry", "greyed" }
 --- @return table|nil ref { menu_key, row, mode|nil, value|nil }
 --- @return string|nil code "syntax" when refused.
 function M.parse(text)
-	if type(text) ~= "string" or #text == 0 or #text > M.MAX_REF_BYTES or text:find("%c") then
+	if type(text) ~= "string" or #text == 0 or #text > M.max_ref_bytes() or text:find("%c") then
 		return nil, "syntax"
 	end
 	local menu_key, rest = text:match("^([a-z][a-z0-9_]*)/(.+)$")

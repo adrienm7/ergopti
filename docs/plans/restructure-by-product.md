@@ -754,6 +754,7 @@ needs, and never invents others:
     defaults.toml
   schema/               the format of each catalog file, validated
   locales/              shared UI strings
+  docs/                 the module's own research and screenshots (2026-12-20)
   src/
     common/             pure shared code: no OS call
     windows/  macos/  linux/  web/   each may hold its own locales/

@@ -659,7 +659,7 @@ Action: classify a restriction you add or touch, never with a long reason head.
 Maintainer rule (2026-11-03): every disabled section header of every tray is a
 `section_header` row framed by the one format of
 `_shared/menu/data/section_header.json` (« — Section truc — »), which
-`codegen-menu-section-header.cjs` projects into `menu.section_header_data`
+`codegen-menu-section-header.cjs` projects into `menu.engine._generated.section_header_data`
 (read by `menu.labels.decorate_section`, so macOS and Linux `i18n.section`) and
 the constants `MenuSectionTitle` reads on Windows. A locale value holds the
 title only, in sentence case as its language writes it, never capitals or

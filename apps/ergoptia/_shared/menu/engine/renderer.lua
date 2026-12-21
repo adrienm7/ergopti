@@ -2747,7 +2747,7 @@ end
 --- @return string|nil
 local function fold_header_title(row)
 	if row.disabled ~= true or row.fn ~= nil or row.menu ~= nil or type(row.title) ~= "string" then return nil end
-	local Header = require("menu.engine.section_header_data")
+	local Header = require("menu.engine._generated.section_header_data")
 	local prefix, suffix = Header.prefix, Header.suffix
 	local title = row.title
 	if #title <= #prefix + #suffix or title:sub(1, #prefix) ~= prefix or title:sub(-#suffix) ~= suffix then

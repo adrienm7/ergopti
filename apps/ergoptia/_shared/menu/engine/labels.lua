@@ -14,7 +14,7 @@
 ---    (menu_helpers.ahk) and fmt_grand in macOS (hotstring_counter.lua).
 --- 2. decorate_section: frames a section header title for disabled menu
 ---    header rows. The frame is data, _shared/menu/data/section_header.json,
----    generated into menu.section_header_data here and into the constants
+---    generated into menu.engine._generated.section_header_data here and into the constants
 ---    MenuSectionTitle (windows/menu/engine/helpers.ahk) reads, so one edit
 ---    restyles every header of the three drivers.
 ---
@@ -22,7 +22,7 @@
 --- in step (tools/test/test-section-decoration-parity.cjs).
 --- ==============================================================================
 
-local SectionHeader = require("menu.engine.section_header_data")
+local SectionHeader = require("menu.engine._generated.section_header_data")
 
 local M = {}
 

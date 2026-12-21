@@ -16,6 +16,9 @@ local function load_subject(open_url, alert)
 	local errors = {}
 	local dialogs = {}
 	local notifications = {}
+	-- The release tag bound is a registry read; the logger double below cannot
+	-- report a registry load.
+	helpers.provide_timings()
 	package.loaded["core.logger.engine.logger"] = {
 		start = function() end,
 		success = function() end,

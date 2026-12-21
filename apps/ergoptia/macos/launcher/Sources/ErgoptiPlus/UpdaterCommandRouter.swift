@@ -79,11 +79,12 @@ final class UpdaterCommandRouter {
 	}
 
 	/// Whether a path component is a release tag: "v", a digit, then only
-	/// letters, digits, dots and hyphens, at most 64 characters. Mirrors
+	/// letters, digits, dots and hyphens, at most [adapters] release_tag_characters
+	/// characters (LauncherLimits). Mirrors
 	/// RELEASE_TAG_PATTERN in updater/adapters/update_launcher.lua.
 	nonisolated static func isReleaseTag(_ value: String) -> Bool {
 		let characters = Array(value)
-		guard characters.count >= 2, characters.count <= 64, characters[0] == "v",
+		guard characters.count >= 2, characters.count <= LauncherLimits.releaseTagCharacters, characters[0] == "v",
 			  releaseTagDigits.contains(characters[1]) else { return false }
 		return characters.dropFirst().allSatisfy { releaseTagCharacters.contains($0) }
 	}

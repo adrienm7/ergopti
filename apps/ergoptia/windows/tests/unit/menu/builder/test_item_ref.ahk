@@ -17,6 +17,10 @@
 
 _TMIR_VectorsBody(*) {
 	global _SharedDir
+	global _TimingsCache
+	; The length bound is [limits] menu_item_ref_bytes of the shared registry.
+	if (Type(_TimingsCache) != "Map")
+		TimingsLoadShared()
 	Doc := JsonParse(FileRead(_SharedDir . "\tests\corpus\menu\menu_item_ref_vectors.json", "UTF-8"))
 	AssertTrue(Doc["cases"].Length > 0, "the corpus holds cases")
 	for TestCase in Doc["cases"] {

@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * The run-time key families of the shared pages: the diagnostics window
  * (model.js, checks.js, script.js and its native Windows fallback core.ahk),
- * the layout manager, the metrics charts and the Studio's « Essayer » tab. The diagnostics families read
+ * the layout manager, the metrics charts, the Studio's « Essayer » tab and the
+ * typing trainer (the ergotype page the Lab tree mounts). The diagnostics families read
  * the diagnostics schema the page renders from; the others read the constant
  * tables and loops of the page script itself, since those are the only
  * source of the ids the page appends.
@@ -43,6 +44,13 @@ const CATALOGUE_AHK = ROOT + 'windows/layouts/engine/keylayout/catalogue.ahk';
 const CATALOGUE_LUA = ROOT + '_shared/layouts/engine/composer/catalogue.lua';
 const TRY_PAGE = ROOT + '_shared/ui/layout_try/try_page.js';
 const TRY_TYPING = ROOT + '_shared/ui/layout_try/typing.js';
+// The typing trainer as the app's Lab tree mounts it (manifest/paths.json
+// mounts): its page and the engine scripts that declare the ids it appends.
+const TRAINER = ROOT + '_shared/ui/ergotype/';
+const TRAINER_PAGE = TRAINER + 'page.js';
+const TRAINER_DRILLS = TRAINER + 'drills.js';
+const TRAINER_SESSION = TRAINER + 'session.js';
+const ANALYSIS_DATA = ROOT + '_shared/ui/layout_analysis/_generated/analysis_data.js';
 
 // ==========================================
 // ==========================================
@@ -84,7 +92,9 @@ function allOf(text, pattern, what) {
 }
 
 /**
- * The text of a function's body in a page script.
+ * The text of a function's body in a page script. The body ends at the first
+ * closing brace indented like the declaration, so a function nested in a page's
+ * wrapper stops at its own end, not the wrapper's.
  * @param {string} rel - Repository-relative path.
  * @param {string} name - Function name.
  * @returns {string}
@@ -93,7 +103,9 @@ function functionBody(rel, name) {
 	const text = ctx.read(rel);
 	const start = text.indexOf(`function ${name}(`);
 	if (start < 0) throw new Error(`${rel} defines no ${name}`);
-	const end = text.indexOf('\n}', start);
+	const lineStart = text.lastIndexOf('\n', start) + 1;
+	const indent = /^[\t ]*/.exec(text.slice(lineStart, start))[0];
+	const end = text.indexOf(`\n${indent}}`, start);
 	return text.slice(start, end < 0 ? undefined : end);
 }
 
@@ -440,13 +452,110 @@ module.exports = [
 	},
 	{
 		prefix: 'layout_analysis.filter.origin_',
-		files: [TRY_PAGE],
+		files: [TRY_PAGE, TRAINER_PAGE],
 		source:
-			'the library origins the « Essayer » list groups (ORIGINS), but « library », its own key',
+			'the library origins the « Essayer » list and the typing trainer group (ORIGINS), but « library », its own key',
 		keys: () =>
 			ctx.keysOf(
 				'layout_analysis.filter.origin_',
-				ctx.literal(TRY_PAGE, 'ORIGINS').filter((origin) => origin !== 'library')
+				[...ctx.literal(TRY_PAGE, 'ORIGINS'), ...ctx.literal(TRAINER_PAGE, 'ORIGINS')].filter(
+					(origin) => origin !== 'library'
+				)
 			)
+	},
+	{
+		prefix: 'typing_trainer.drill.',
+		files: [TRAINER_PAGE],
+		source: 'the drills of the typing trainer engine (drills.js DRILLS)',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.drill.',
+				ctx.page([TRAINER_DRILLS], 'TYPING_TRAINER_DRILLS.DRILLS')
+			)
+	},
+	{
+		prefix: 'typing_trainer.language.',
+		files: [TRAINER_PAGE],
+		source: 'the languages of the typing trainer page (LANGUAGE_CORPORA)',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.language.',
+				Object.keys(ctx.literal(TRAINER_PAGE, 'LANGUAGE_CORPORA'))
+			)
+	},
+	{
+		prefix: 'typing_trainer.mode.',
+		files: [TRAINER_PAGE],
+		source: 'the error modes of the typing trainer engine (session.js MODES)',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.mode.',
+				ctx.page([TRAINER_SESSION], 'TYPING_TRAINER_SESSION.MODES')
+			)
+	},
+	{
+		prefix: 'typing_trainer.keyboard_position.',
+		files: [TRAINER_PAGE],
+		source: 'the keyboard positions of the typing trainer page (KEYBOARD_POSITIONS)',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.keyboard_position.',
+				ctx.literal(TRAINER_PAGE, 'KEYBOARD_POSITIONS')
+			)
+	},
+	{
+		prefix: 'typing_trainer.sound.',
+		files: [TRAINER_PAGE],
+		source: 'the sound themes of the typing trainer page (SOUND_THEMES)',
+		keys: () => ctx.keysOf('typing_trainer.sound.', ctx.literal(TRAINER_PAGE, 'SOUND_THEMES'))
+	},
+	{
+		prefix: 'typing_trainer.finger.',
+		files: [TRAINER_PAGE],
+		source:
+			'LAYOUT_ANALYSIS_DATA.model.fingers, which the trainer names in its finger drill and next-key line',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.finger.',
+				ctx.page([ANALYSIS_DATA], 'LAYOUT_ANALYSIS_DATA.model.fingers')
+			)
+	},
+	{
+		prefix: 'typing_trainer.level.',
+		files: [TRAINER_PAGE],
+		source:
+			'the levels of the « Essayer » typist the trainer reads keys through (layout_try/typing.js LEVELS)',
+		keys: () => ctx.keysOf('typing_trainer.level.', ctx.literal(TRY_TYPING, 'LEVELS'))
+	},
+	{
+		prefix: 'typing_trainer.error.',
+		files: [TRAINER_PAGE],
+		source:
+			'the generation error codes failure() names by their own key in the typing trainer page',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.error.',
+				allOf(functionBody(TRAINER_PAGE, 'failure'), /error\.code === '(\w+)'/g, 'error code')
+			)
+	},
+	{
+		prefix: 'typing_trainer.stat.',
+		files: [TRAINER_PAGE],
+		source: 'the statistics drawStats() lists in the typing trainer page',
+		keys: () =>
+			ctx.keysOf(
+				'typing_trainer.stat.',
+				allOf(functionBody(TRAINER_PAGE, 'drawStats'), /^\s*\['(\w+)',/gm, 'statistic')
+			)
+	},
+	{
+		prefix: 'typing_trainer.',
+		files: [TRAINER_PAGE],
+		source: 'the error table headings the typing trainer page loops over',
+		keys: () => {
+			const m = /for \(const key of \[([^\]]*)\]\)/.exec(ctx.read(TRAINER_PAGE));
+			if (!m) throw new Error('the error table heading loop moved');
+			return ctx.keysOf('typing_trainer.', allOf(m[1], /'(\w+)'/g, 'heading'));
+		}
 	}
 ];

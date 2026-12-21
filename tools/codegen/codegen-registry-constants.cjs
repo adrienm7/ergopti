@@ -217,6 +217,13 @@ const marginMs = registry.ui?.[marginKey];
 if (!Number.isSafeInteger(marginMs) || marginMs < 1 || marginMs > MAX_LAUNCHER_MS)
 	fail(`[ui].${marginKey} must be an integer from 1 to ${MAX_LAUNCHER_MS} milliseconds.`);
 
+// The launcher's update command router bounds a release tag as the macOS
+// driver's update launcher does: one registry key, not a Swift copy.
+const tagKey = 'release_tag_characters';
+const tagCharacters = registry.adapters?.[tagKey];
+if (!Number.isSafeInteger(tagCharacters) || tagCharacters < 2)
+	fail(`[adapters].${tagKey} must be an integer of at least 2 characters.`);
+
 const swiftRows = Object.entries(launcher)
 	.map(
 		([key, value]) =>
@@ -257,6 +264,11 @@ ${swiftRows}
 	static let managedProxyProbeTimeout = RegistryDuration(section: "llm", key: "${probeKey}", milliseconds: ${probeMs})
 	static let userQuitDeadline = RegistryDuration(section: "ui", key: "${quitKey}", milliseconds: ${quitMs})
 	static let quitHandshakeMargin = RegistryDuration(section: "ui", key: "${marginKey}", milliseconds: ${marginMs})
+}
+
+/// The registry bounds the launcher applies that are not durations.
+enum LauncherLimits {
+	static let releaseTagCharacters = ${tagCharacters}
 }
 `;
 

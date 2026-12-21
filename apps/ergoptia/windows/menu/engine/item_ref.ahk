@@ -22,7 +22,6 @@
 
 #Requires AutoHotkey v2.0
 
-global MENU_ITEM_REF_MAX_BYTES := 256
 global MENU_ITEM_REF_BINDABLE := Map("command", true, "check", true, "toggle", true, "choice", true, "feature", true)
 global MENU_ITEM_REF_SWITCHES := Map("check", true, "toggle", true, "feature", true)
 ; Reason key of each greyed row of the tray drawn now, by replay identity;
@@ -46,9 +45,8 @@ global _MenuItemRefGreyedReasons := Map()
  * @returns {Map|Boolean} menu_key and row, plus mode or value; false when refused.
  */
 MenuItemRef_Parse(Text, &Code := "") {
-	global MENU_ITEM_REF_MAX_BYTES
 	Code := "syntax"
-	if !(Text is String) || Text == "" || StrPut(Text, "UTF-8") - 1 > MENU_ITEM_REF_MAX_BYTES
+	if !(Text is String) || Text == "" || StrPut(Text, "UTF-8") - 1 > TimingsGet("limits", "menu_item_ref_bytes")
 			|| RegExMatch(Text, "[\x00-\x1F\x7F]")
 		return false
 	if !RegExMatch(Text, "s)^([a-z][a-z0-9_]*)/(.+)$", &Parts)

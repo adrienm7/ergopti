@@ -19,7 +19,7 @@
 
 local M = {}
 
-local CAPABILITY = "remap_runtime"
+local CAPABILITY = require("menu.engine._generated.capability_names").REMAP_RUNTIME
 local OWNER = "tap_hold.ui.remap_capability"
 
 local _hook = nil

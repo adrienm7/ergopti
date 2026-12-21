@@ -46,6 +46,7 @@
 
 local M = {}
 
+local AdapterErrors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.logger")
 local Update = require("keyboard.adapters.runtime.vhid_update")
 
@@ -82,35 +83,35 @@ M.REPAIR_RESULT = {
 	PENDING = "service-repair-pending",
 }
 
---- Stable reasons of a refused install.
+--- Stable reasons of a refused install, the closed ids of vocabulary.json adapter_errors.
 M.REASON = {
-	LAUNCHER = "install_launcher_unavailable",
-	REFUSED = "install_refused",
-	CANCELLED = "install_cancelled",
-	FAILED = "install_failed",
-	CLEANUP_PENDING = "install_cleanup_pending",
-	UNANSWERED = "install_unanswered",
-	ACTIVATE = "install_activation_failed",
+	LAUNCHER = AdapterErrors.INSTALL_LAUNCHER_UNAVAILABLE,
+	REFUSED = AdapterErrors.INSTALL_REFUSED,
+	CANCELLED = AdapterErrors.INSTALL_CANCELLED,
+	FAILED = AdapterErrors.INSTALL_FAILED,
+	CLEANUP_PENDING = AdapterErrors.INSTALL_CLEANUP_PENDING,
+	UNANSWERED = AdapterErrors.INSTALL_UNANSWERED,
+	ACTIVATE = AdapterErrors.INSTALL_ACTIVATION_FAILED,
 	-- pqrs' driver package could not be downloaded, verified or installed.
-	DRIVER = "install_driver_failed",
+	DRIVER = AdapterErrors.INSTALL_DRIVER_FAILED,
 	-- The facade refused to start: the owned runtime is not blocked by a missing install.
-	NOT_OFFERED = "install_not_offered",
+	NOT_OFFERED = AdapterErrors.INSTALL_NOT_OFFERED,
 	-- The repair restarted part of the services and left the rest for a retry.
-	REPAIR_PENDING = "repair_pending",
+	REPAIR_PENDING = AdapterErrors.REPAIR_PENDING,
 	-- A live helper still holds the journal of another install, so nothing was stopped or removed.
-	BUSY = "install_busy",
+	BUSY = AdapterErrors.INSTALL_BUSY,
 	-- The launcher refused to vouch for the helper (OwnedRuntimePublisherRefusal): one reason per thing to fix.
-	LAUNCHER_UNSIGNED = "install_launcher_unsigned",
-	LAUNCHER_SIGNATURE = "install_launcher_signature",
-	LAUNCHER_IDENTITY = "install_launcher_identity",
-	LAUNCHER_CHANGED = "install_launcher_changed",
-	LAUNCHER_LOCATION = "install_launcher_location",
-	LAUNCHER_TRANSLOCATED = "install_launcher_translocated",
+	LAUNCHER_UNSIGNED = AdapterErrors.INSTALL_LAUNCHER_UNSIGNED,
+	LAUNCHER_SIGNATURE = AdapterErrors.INSTALL_LAUNCHER_SIGNATURE,
+	LAUNCHER_IDENTITY = AdapterErrors.INSTALL_LAUNCHER_IDENTITY,
+	LAUNCHER_CHANGED = AdapterErrors.INSTALL_LAUNCHER_CHANGED,
+	LAUNCHER_LOCATION = AdapterErrors.INSTALL_LAUNCHER_LOCATION,
+	LAUNCHER_TRANSLOCATED = AdapterErrors.INSTALL_LAUNCHER_TRANSLOCATED,
 	-- The helper published the runtime, but the readmitted owner still refuses it (field report 2026-12-20:
 	-- « installed » while the capture's proof refused the fresh tree): never a success.
-	NOT_ADMITTED = "install_not_admitted",
+	NOT_ADMITTED = AdapterErrors.INSTALL_NOT_ADMITTED,
 	-- The readmitted owner reached no verdict before its own ready deadline.
-	UNCONFIRMED = "install_unconfirmed",
+	UNCONFIRMED = AdapterErrors.INSTALL_UNCONFIRMED,
 }
 local REASON = M.REASON
 

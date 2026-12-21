@@ -35,7 +35,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { shared } = require('../repo.cjs');
+const { shared } = require('../integration/repo.cjs');
 
 const TYPES = {
 	'.html': 'text/html',

@@ -221,6 +221,18 @@ const SOURCE_PINS = [
 		file: '_shared/ui/metrics_typing/data.js',
 		pattern: /\bconst DISPATCH_DELAY_MS = (\d+);/g
 	},
+	{
+		section: 'limits',
+		key: 'menu_item_ref_bytes',
+		file: '_shared/ui/workflow_model.js',
+		pattern: /\bconst MENU_ITEM_MAX_BYTES = (\d+);/g
+	},
+	{
+		section: 'limits',
+		key: 'focus_window_class_bytes',
+		file: 'linux/platform/focus/compositor_focus.lua',
+		pattern: /^M\.MAX_CLASS_BYTES = (\d+)$/gm
+	},
 	...['metrics_apps/state.js', 'metrics_typing/data.js'].map((page) => ({
 		section: 'keystats',
 		key: 'long_session_threshold_ms',

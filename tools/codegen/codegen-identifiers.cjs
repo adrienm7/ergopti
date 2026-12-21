@@ -55,6 +55,7 @@ const GROUPS = [
 	'bytecode_package',
 	'macos_notifications',
 	'macos_former',
+	'macos_host',
 	'linux_stage',
 	'hotstring_template',
 	'linux_launchers',
@@ -94,8 +95,10 @@ const LUA_ONLY_GROUPS = new Set([
 // Groups the macOS launcher and its Lua runtime share reach Lua and Swift only:
 // the launcher's quit request to its embedded runtime (MLC-002), and the names
 // the builds before the Ergoptia rename (v1.2.0) installed, which the first
-// start renames and the first runtime install retires.
-const MACOS_ONLY_GROUPS = new Set(['macos_notifications', 'macos_former']);
+// start renames and the first runtime install retires, and the macOS host
+// names: the Dock's bundle id, the quarantine attribute both strip or read, and
+// the variable the launcher exports to announce a leftover copy.
+const MACOS_ONLY_GROUPS = new Set(['macos_notifications', 'macos_former', 'macos_host']);
 // The files the Windows build puts in windows/vendor and the AutoHotkey driver
 // runs from there (the layout editor's Lua export host) reach AutoHotkey only;
 // Node tools read this file directly.
@@ -295,7 +298,8 @@ const SWIFT_ENUM = {
 	dev_source: 'DevSource',
 	field_report: 'FieldReport',
 	macos_notifications: 'MacosNotifications',
-	macos_former: 'MacosFormer'
+	macos_former: 'MacosFormer',
+	macos_host: 'MacosHost'
 };
 for (const group of SWIFT_GROUPS)
 	if (!SWIFT_ENUM[group]) fail(`group "${group}" has no Swift enum name.`);

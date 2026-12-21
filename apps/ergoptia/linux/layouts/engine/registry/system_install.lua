@@ -35,6 +35,7 @@
 local M = {}
 
 local RepoPaths = require("core.text.engine.repo_paths")
+local Timings = require("core.timing.engine.timings")
 
 
 
@@ -56,9 +57,10 @@ M.LAYOUTS = {
 }
 
 -- The layout version folder install.sh installs from ({ergopti.linux}/<it>;
--- tests/unit/layouts/engine/registry/test_system_install.lua pins it to the
+-- identifiers.json linux_desktop.xkb_system_version, which
+-- tests/unit/layouts/engine/registry/test_system_install.lua pins to the
 -- newest folder there).
-M.VERSION = "v2_2_1"
+M.VERSION = require("core.text.engine.identifiers").linux_desktop.xkb_system_version
 
 --- Where a source checkout keeps the system installer, relative to the driver
 --- root: back over the driver folder's own depth to the repository root, then
@@ -85,20 +87,14 @@ M.SHELL = "/bin/bash"
 -- The installation kinds whose files root cannot run (updater/engine/installer.lua).
 local SANDBOXED_KINDS = { flatpak = true, appimage = true }
 
--- The reasons the page shows for a greyed « Install for all users ».
-M.REASON_OTHER_LAYOUT = "layout_manager.reason_system_install_linux"
-M.REASON_SANDBOX = "layout_manager.reason_system_install_linux_sandbox"
-
 -- pkexec's own exits: 126 when the authentication dialog was dismissed, 127
 -- when the authorization could not be obtained (refused, no polkit agent).
 local PKEXEC_DISMISSED, PKEXEC_REFUSED = 126, 127
 
--- The password prompt waits for the user and the script compiles the keymap
--- several times: ten minutes, where a stuck child still ends.
-M.INSTALL_TIMEOUT_MS = 600000
-
--- install.sh reports every step; its output is kept for the log.
-M.INSTALL_OUTPUT_BYTES = 262144
+-- [adapters] linux_system_install_timeout_ms and [limits]
+-- system_install_output_bytes bound the installer child.
+M.INSTALL_TIMEOUT_MS = Timings.ms("adapters", "linux_system_install_timeout_ms")
+M.INSTALL_OUTPUT_BYTES = Timings.count("limits", "system_install_output_bytes")
 
 -- The last characters of a child's output a failure detail carries.
 local DETAIL_TAIL = 600
@@ -123,8 +119,12 @@ end
 --- @param install_kind string|nil The installation kind (updater/engine/installer.lua resolve).
 --- @return table { scope, ids?, reason }
 function M.capability(install_kind)
-	if SANDBOXED_KINDS[install_kind] then return { scope = "none", reason = M.REASON_SANDBOX } end
-	return { scope = "listed", ids = M.ids(), reason = M.REASON_OTHER_LAYOUT }
+	-- The reason the page shows for a greyed « Install for all users », as the
+	-- macOS and Windows decisions name theirs.
+	if SANDBOXED_KINDS[install_kind] then
+		return { scope = "none", reason = "layout_manager.reason_system_install_linux_sandbox" }
+	end
+	return { scope = "listed", ids = M.ids(), reason = "layout_manager.reason_system_install_linux" }
 end
 
 --- The system installer shipped with this driver.

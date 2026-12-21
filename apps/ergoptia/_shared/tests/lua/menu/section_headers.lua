@@ -7,7 +7,7 @@
 --- any section header that titles nothing: one followed by a separator, by
 --- another header, or by the end of its menu. A header is recognised as the
 --- renderer draws it: a disabled row framed by the one shared format
---- (menu.section_header_data), so a header framed any other way is not one.
+--- (menu.engine._generated.section_header_data), so a header framed any other way is not one.
 ---
 --- WHY THE PROBES BRING NO SEPARATOR:
 --- A driver row under a header is the content the header titles, so each probe
@@ -22,7 +22,7 @@
 ---       logger = logger_stub })
 --- ==============================================================================
 
-local Format = require("menu.engine.section_header_data")
+local Format = require("menu.engine._generated.section_header_data")
 local Labels = require("menu.engine.labels")
 local Separators = require("tests.lua.menu.separators")
 

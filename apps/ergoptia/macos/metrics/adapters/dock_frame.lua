@@ -31,7 +31,7 @@ local hs = hs
 
 local RunningApplication = require("platform.focus.running_application")
 
-local DOCK_BUNDLE_ID = "com.apple.dock"
+local DOCK_BUNDLE_ID = require("core.text.engine.identifiers").macos_host.dock_bundle_id
 local LIST_ROLE = "AXList"
 
 

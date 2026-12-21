@@ -30,8 +30,10 @@ local DeferredWork = require("core.timing.engine.deferred_work")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 
 local LOG = "ergotype"
-local APP_ID = "ergotype"
-local BRIDGE = "ergotype_bridge"
+-- The page's id in apps.manifest.json, which names its folder under _shared/ui;
+-- the page posts to the bridge named after it.
+local APP_ID = require("core.ui.engine.window_titles").APP.ERGOTYPE
+local BRIDGE = APP_ID .. "_bridge"
 
 -- The open window and its message channel; nil while closed.
 local _webview, _channel = nil, nil

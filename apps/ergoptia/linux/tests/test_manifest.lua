@@ -1047,6 +1047,7 @@ return {
 	"tests.unit.core.ui.editors.test_config_cleanup_session",
 	"tests.unit.metrics.ui.test_flush_bridge",
 	"tests.unit.metrics.ui.test_wpm_readouts",
+	"tests.unit.metrics.ui.test_menu_commands",
 	"tests.unit.core.ui.webview.test_windows_focused_not_topmost",
 	"tests.unit.core.ui.webview.test_toggle",
 	"tests.meta.corpus.test_corpus_llm_parser",

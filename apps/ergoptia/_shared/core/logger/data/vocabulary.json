@@ -37,6 +37,7 @@
 		"bad_type",
 		"bad_url",
 		"below_minimum",
+		"bottom_dock",
 		"buffer_flush_failed",
 		"builtin-unavailable",
 		"busy",
@@ -135,7 +136,25 @@
 		"incomplete-scalar",
 		"inhibited",
 		"initialised",
+		"install_activation_failed",
+		"install_busy",
+		"install_cancelled",
+		"install_cleanup_pending",
+		"install_driver_failed",
+		"install_failed",
+		"install_launcher_changed",
+		"install_launcher_identity",
+		"install_launcher_location",
+		"install_launcher_signature",
+		"install_launcher_translocated",
+		"install_launcher_unavailable",
+		"install_launcher_unsigned",
+		"install_not_admitted",
+		"install_not_offered",
+		"install_refused",
 		"install_root",
+		"install_unanswered",
+		"install_unconfirmed",
 		"interrupted",
 		"invalid",
 		"invalid-category",
@@ -173,6 +192,12 @@
 		"known_word",
 		"launcher_unavailable",
 		"layout-refresh-pending",
+		"layout_manager.reason_add_source_linux",
+		"layout_manager.reason_add_source_windows",
+		"layout_manager.reason_system_install_linux",
+		"layout_manager.reason_system_install_linux_sandbox",
+		"layout_manager.reason_system_install_macos",
+		"layout_manager.reason_system_install_windows",
 		"legacy-removal-raised",
 		"legacy_keeps_destination",
 		"lifecycle",
@@ -321,6 +346,7 @@
 		"release_failed",
 		"remove_failed",
 		"rename_failed",
+		"repair_pending",
 		"resident_generations_observed",
 		"resident_observation_error",
 		"resident_owner_unavailable",
@@ -719,6 +745,78 @@
 			"kind": "reason",
 			"description": "The Shortcuts command line did not start."
 		},
+		"install_activation_failed": {
+			"kind": "reason",
+			"description": "The installed owned runtime could not be activated."
+		},
+		"install_busy": {
+			"kind": "reason",
+			"description": "A live helper still holds the journal of another install, so nothing was stopped or removed."
+		},
+		"install_cancelled": {
+			"kind": "reason",
+			"description": "The user cancelled the owned runtime install."
+		},
+		"install_cleanup_pending": {
+			"kind": "reason",
+			"description": "The owned runtime install published its files but left a service cleanup for a retry."
+		},
+		"install_driver_failed": {
+			"kind": "reason",
+			"description": "The virtual keyboard driver package could not be downloaded, verified or installed."
+		},
+		"install_failed": {
+			"kind": "reason",
+			"description": "The owned runtime install helper failed."
+		},
+		"install_launcher_changed": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: the launcher changed while it ran."
+		},
+		"install_launcher_identity": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: its identity does not match the expected one."
+		},
+		"install_launcher_location": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: it does not run from its expected location."
+		},
+		"install_launcher_signature": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: its signature or requirement could not be verified."
+		},
+		"install_launcher_translocated": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: macOS runs it translocated."
+		},
+		"install_launcher_unavailable": {
+			"kind": "reason",
+			"description": "The owned runtime install found no launcher to run its helper."
+		},
+		"install_launcher_unsigned": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: the launcher is not signed."
+		},
+		"install_not_admitted": {
+			"kind": "reason",
+			"description": "The helper published the owned runtime, but the readmitted owner still refuses it."
+		},
+		"install_not_offered": {
+			"kind": "reason",
+			"description": "The install facade refused to start: the owned runtime is not blocked by a missing install."
+		},
+		"install_refused": {
+			"kind": "reason",
+			"description": "The administrator refused the owned runtime install."
+		},
+		"install_unanswered": {
+			"kind": "reason",
+			"description": "The owned runtime install helper gave no answer before its deadline."
+		},
+		"install_unconfirmed": {
+			"kind": "reason",
+			"description": "The readmitted owner of the owned runtime reached no verdict before its ready deadline."
+		},
 		"ollama_external_runtime_manual": {
 			"kind": "reason",
 			"description": "The Ollama runtime is external and needs manual service management."
@@ -782,6 +880,10 @@
 		"programmable_publication_stale": {
 			"kind": "reason",
 			"description": "A programmable hotstring publication was replaced before its output finished."
+		},
+		"repair_pending": {
+			"kind": "reason",
+			"description": "The owned runtime repair restarted part of the services and left the rest for a retry."
 		},
 		"replacement_key_down": {
 			"kind": "phase",
