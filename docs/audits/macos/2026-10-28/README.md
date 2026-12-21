@@ -2,6 +2,14 @@
 
 # macOS audit handoff and recovery
 
+> The binary archives named below left the working tree on 22 December 2026;
+> their conclusions are in this folder's reports. Their exact bytes stay in Git
+> history. Recover them into the current folder with:
+
+```sh
+git show 6d46dc93:docs/audits/macos/2026-10-28/evidence.tar.gz > evidence.tar.gz
+```
+
 This handoff preserves the work after the execution container is deleted. The user asked to finish the work and bugs already found, stop further research, and record unfinished items as TODOs. It does not claim that finite tests prove the absence of every bug.
 
 **Published code checkpoint:** `b56677ea345e115828e2bf5b5dbfcf5cf5e46c7e` is published on `fix/macos`, with all 35 delivery atoms and 12 normal development merges. The final oracle and Common 529/529 qualification are complete. CI [40765470617](https://github.com/adrienm7/ergopti/actions/runs/40765470617) names that exact source and finished **FAILURE**. The complete terminal census and current-source receipts are recorded in the report and archive. The documentation commit preserves those source-bound results; it does not relabel them as a test of later documentation bytes.

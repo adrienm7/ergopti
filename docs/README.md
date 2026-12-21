@@ -35,8 +35,8 @@ a task list.
   Windows driver's other how-tos (live checks, diagnostics, antivirus false
   positives, proxy relay testing) are in
   [`apps/ergoptia/docs/tooling/`](../apps/ergoptia/docs/tooling/).
-- [`audits/`](audits/): the three 28 October audit handovers, whose evidence
-  archives are the only copy, two data files that a test or a tool reads, and
+- [`audits/`](audits/): the three 28 October audit handovers (their evidence
+  archives are in Git history: `git show 6d46dc93:<path>`), two data files that a test or a tool reads, and
   the [study of the public layout analysers](../packages/analysis/analyzer/docs/layout-analysers/report.md).
 
 Older handovers, prompts and reports were removed on 29 October; they stay in
