@@ -153,11 +153,12 @@ helpers.describe("resident focus worker: causal publication", function()
 	end)
 
 	helpers.it("(focus-role-event) subscribes to the role property event", function()
-		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
-		local source = file:read("*a"); file:close()
-		local events = assert(source:match("local events = (%b{})"), "the worker lists its AT-SPI events")
-		helpers.assert_true(events:find('"object:property-change:accessible-role"', 1, true) ~= nil, events)
-		helpers.assert_true(events:find('"object:state-changed:focused"', 1, true) ~= nil, events)
+		local subscribed = {}
+		for _, event_type in ipairs(require("platform.focus.atspi_focus_watch_worker").EVENT_TYPES) do
+			subscribed[event_type] = true
+		end
+		helpers.assert_true(subscribed["object:property-change:accessible-role"], "a role change is an event")
+		helpers.assert_true(subscribed["object:state-changed:focused"], "a focus change is an event")
 	end)
 
 	helpers.it("(focus-publication) ignores child names and preserves an unchanged ordinary positive", function()

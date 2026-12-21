@@ -23,6 +23,11 @@ end
 
 local M = {}
 
+--- The AT-SPI events the worker listens to. The role event is what tells an
+--- ordinary field that becomes a password field without losing the focus.
+M.EVENT_TYPES = { "object:state-changed:focused", "window:activate", "window:deactivate",
+	"object:property-change:accessible-name", "object:property-change:accessible-role" }
+
 local G_BUS_TYPE_SESSION = 2
 local A11Y_BUS, A11Y_PATH, A11Y_STATUS = "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status"
 
@@ -158,8 +163,6 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local control_callback, idle_callback = nil, nil
 	local loop, listener, timer = nil, nil, nil
 	local event_callback, timer_callback = nil, nil
-	local events = { "object:state-changed:focused", "window:activate", "window:deactivate",
-		"object:property-change:accessible-name", "object:property-change:accessible-role" }
 	local registered = {}
 
 	local accessibility = nil
@@ -280,7 +283,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end)
 		listener = atspi.atspi_event_listener_new(event_callback, nil, nil)
 		assert(listener ~= nil, "AT-SPI listener allocation failed")
-		for _, event_type in ipairs(events) do
+		for _, event_type in ipairs(M.EVENT_TYPES) do
 			local error_slot = ffi.new("void *[1]")
 			local admitted = atspi.atspi_event_listener_register(listener, event_type, error_slot) ~= 0
 			if error_slot[0] ~= nil then glib.g_error_free(error_slot[0]); admitted = false end
