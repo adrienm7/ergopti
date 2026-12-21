@@ -232,7 +232,7 @@ helpers.describe("screen vision service (Linux)", function()
 		helpers.assert_eq(#words, 3, "three words, the empty row left out")
 		helpers.assert_eq(words[1].confidence, 0.915, "confidence on 0 to 1")
 		local ocr = calls[#calls]
-		helpers.assert_eq(ocr.executable, "tesseract", "tesseract runs")
+		helpers.assert_eq(ocr.executable, SystemCommands.path("tesseract"), "tesseract runs by its trusted path")
 		helpers.assert_eq(ocr.args[3], "-l", "languages flag")
 		helpers.assert_eq(ocr.args[4], "fra+eng", "interface language then English")
 		helpers.assert_eq(ocr.args[6], "11", "sparse layout")
