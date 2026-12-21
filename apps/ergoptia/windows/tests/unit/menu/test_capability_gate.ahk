@@ -17,7 +17,8 @@
 ; renderers, from one declaration.
 ; ==============================================================================
 
-_MCG_ENGINE() => "_test_capability_engine"
+; The registry admits snake_case names only, as its Lua twin does.
+_MCG_ENGINE() => "test_capability_engine"
 _MCG_FIX_ID() => "_test_capability_fix"
 
 ; The native rows of a built menu: { label, greyed, checked }, separators left out.
@@ -140,11 +141,16 @@ _MCG_RegistryRefusesASecondProbe() {
 		MenuCapability_Register(_MCG_ENGINE(), "owner.one", () => 1)
 		MenuCapability_Register(_MCG_ENGINE(), "owner.one", () => 0)
 		AssertEqual(0, MenuCapability_Read(_MCG_ENGINE()), "its owner registering again replaces its probe")
-		Refused := false
+		Refused := ""
 		try MenuCapability_Register(_MCG_ENGINE(), "owner.two", () => 1)
-		catch
-			Refused := true
-		Assert(Refused, "two owners cannot answer for one engine")
+		catch Error as Failure
+			Refused := Failure.Message
+		AssertContains(Refused, "is already probed by owner.one", "two owners cannot answer for one engine")
+		Refused := ""
+		try MenuCapability_Register("_" . _MCG_ENGINE(), "owner.one", () => 1)
+		catch ValueError as Failure
+			Refused := Failure.Message
+		AssertEqual("A menu capability name must be snake_case.", Refused, "a name outside snake_case is refused")
 		MenuCapability_ResetForTest()
 		MenuCapability_Register(_MCG_ENGINE(), "owner.one", () => "no")
 		Value := MenuCapability_Read(_MCG_ENGINE(), &Err)
