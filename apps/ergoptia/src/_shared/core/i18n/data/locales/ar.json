@@ -8022,7 +8022,7 @@
 	"menu.tapholds.key_hold_after_tap": "نقرة ثم ضغط مطوّل ← %s",
 	"menu.tapholds.key_hold_after_double_tap": "نقرتان ثم ضغط مطوّل ← %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 نقرات ثم ضغط مطوّل ← %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "ليس على macOS بعد: هناك تكون tap-holds قواعد Karabiner، وKarabiner يتخلى عن النقرة المنتظرة عند المفتاح التالي دون أن يميّز ضغطة ثانية على المفتاح نفسه من مفتاح آخر، لذا يحتاج tap dance هناك إلى قواعد خاصة.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "ليس على macOS: هناك تكون tap-holds قواعد Karabiner. يتخلى Karabiner عن النقرة المنتظرة عند المفتاح التالي. لا يميّز المفتاح نفسه من مفتاح آخر، لذا لا يستطيع عدّ النقرات.",
 	"menu.metrics.vault_show_code": "عرض رمز استرداد جديد…",
 	"menu.metrics.vault_transfer": "نقل إحصاءاتي إلى حاسوب جديد…",
 	"menu.metrics.vault_import": "استيراد…",

@@ -8022,7 +8022,7 @@
 	"menu.tapholds.key_hold_after_tap": "Нажатие, затем удержание → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 нажатия, затем удержание → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 нажатия, затем удержание → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Пока не в macOS: там tap-hold — это правила Karabiner, а Karabiner отбрасывает ожидающее нажатие при следующей клавише, не отличая повторное нажатие той же клавиши от другой клавиши; tap dance там требует собственных правил.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Не в macOS: там tap-hold — это правила Karabiner. Karabiner отбрасывает ожидающее нажатие при следующей клавише. Он не отличает ту же клавишу от другой и поэтому не может считать нажатия.",
 	"menu.metrics.vault_show_code": "Показать новый код восстановления…",
 	"menu.metrics.vault_transfer": "Перенести мою статистику на новый компьютер…",
 	"menu.metrics.vault_import": "Импортировать…",
