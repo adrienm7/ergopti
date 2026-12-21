@@ -965,7 +965,7 @@ prints before blaming the driver for a lost grant.
 
 ### project-macos-accessibility-grant-names-the-app
 
-The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
+The launcher opens the embedded runtime (`Contents/Frameworks/ErgoptiaEngine.app`)
 through Launch Services from inside its own bundle. On a first install
 (2026-11-23) macOS's prompt offered a "Hammerspoon" entry; turning it on did
 not trust the driver, which started only once `Ergoptia.app` itself was
@@ -979,8 +979,8 @@ runtime; the stale-entry reset still targets the runtime's identifier only.
 ### project-macos-engine-folder-is-pinned-in-the-installed-runtime
 
 The embedded engine's folder and executable are `identifiers.json`
-`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
-`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
+`app.engine_bundle` and `app.engine_executable` (`ErgoptiaEngine.app` and
+`ErgoptiaEngine` since 2026-12-21, `Hammerspoon.app` before), read by the launcher, the build scripts and the Lua runtime.
 Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
 (compiled into the owned remap runtime, a separately signed release asset whose
 source is pinned in `core_sdk/sdk_source.py`) and

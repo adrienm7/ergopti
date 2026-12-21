@@ -19,7 +19,7 @@ local Json = require("core.text.engine.json")
 
 local ACCESSIBILITY_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 -- The runtime the process reports, and the app the steps name and quote.
-local RUNTIME_PATH = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
+local RUNTIME_PATH = "/Applications/Ergoptia.app/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
 local BUNDLE_PATH = "/Applications/Ergoptia.app"
 local COPIES = { "/Users/me/ergopti/build/macos/Ergoptia.app" }
 
@@ -331,7 +331,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 	helpers.it("resolves the app to add from the running runtime", function()
 		with_dialog(function(h)
 			helpers.assert_eq(h.permission.grant_app_path(), BUNDLE_PATH,
-				"the launcher bundle, not the Hammerspoon.app nested in it")
+				"the launcher bundle, not the engine nested in it")
 			helpers.assert_eq(h.dialog.app_name(BUNDLE_PATH), "Ergoptia")
 			helpers.assert_eq(require("clipboard.adapters.accessibility_copies").app_path("/Applications/Hammerspoon.app"),
 				"/Applications/Hammerspoon.app", "a runtime that is its own app is named as itself")

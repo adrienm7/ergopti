@@ -14,7 +14,7 @@
 local helpers = require("tests.helpers")
 
 local MODULES = { "clipboard.adapters.accessibility_copies", "core.process.adapters.shell_runner" }
-local OWN = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
+local OWN = "/Applications/Ergoptia.app/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
 
 --- Runs body against a fresh adapter whose shell runner records each spawn.
 --- @param body function Receives the adapter and the recorded spawns.

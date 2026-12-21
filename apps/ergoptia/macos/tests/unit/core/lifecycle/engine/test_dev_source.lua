@@ -20,7 +20,7 @@ local Admission = require("core.lifecycle.engine.reload.instance_admission")
 local CLONE = "/Users/maintainer/ergopti"
 local DRIVER = CLONE .. "/apps/ergoptia/macos"
 local APP = "/Users/maintainer/ergopti/build/macos/Ergoptia.app"
-local RUNTIME = APP .. "/Contents/Frameworks/Hammerspoon.app"
+local RUNTIME = APP .. "/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
 
 --- An environment reader that answers only the developer root.
 local function env(value)

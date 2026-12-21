@@ -2,7 +2,7 @@
 
 Tiny Swift app that wraps a vendored Hammerspoon into `Ergopti.app`. The user
 sees only "Ergopti" in the menubar — Hammerspoon is fully hidden inside
-`Contents/Frameworks/Hammerspoon.app`.
+`Contents/Frameworks/ErgoptiaEngine.app`.
 
 The launcher's job is to:
 
