@@ -14,9 +14,10 @@ _WPMG_Source(Directory, Canon) {
 	Position := InStr(Source, Fixture, true, -1)
 	AssertTrue(Position > 0, "the actual boot component must expose its final fixture boundary")
 	Source := SubStr(Source, 1, Position - 1)
-	; WPMWidget_Px brings the sizing owner every builder and geometry length reads.
+	; WPMWidget_Px brings the sizing owner every builder and geometry length reads;
+	; TimingsLoadShared brings the registry reader the body runs before the canon.
 	for Symbol in ["WPMWidget_ToggleGraphConfig", "WPMWidget_BuildGraph", "WPMWidget_Px", "_ToggleWpmWidgetGraph",
-		"WMHandleOwnedByThisProcess"] {
+		"WMHandleOwnedByThisProcess", "TimingsLoadShared"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "every WPM configuration/window owner must exist")
 		Source .= "#Include " . Owner . "`n"

@@ -15,6 +15,8 @@
  * `metrics\data\wpm_widget\constants.toml` nor the timing registry. The loader
  * returned false on Windows CI and all five modes failed on "the WPM canon must
  * load"; no Linux gate runs AutoHotkey, so only a source contract can see it.
+ * The first repair then called TimingsLoadShared without including its owner,
+ * so every mode failed on an unset name; the parent must name that owner too.
  * ==============================================================================
  */
 
@@ -83,6 +85,10 @@ for (const fixture of listAhk(FIXTURES)) {
 		const timingAt = body.indexOf('TimingsLoadShared(');
 		if (timingAt < 0 || timingAt > loadAt)
 			failures.push(`${relative} must call TimingsLoadShared() before WPMWidget_LoadSharedConst()`);
+		// The child source holds only the owners the parent names; an absent
+		// reader is an unset name, which AutoHotkey reports only at run time.
+		if (!parent.text.includes('"TimingsLoadShared"'))
+			failures.push(`${name} must include the TimingsLoadShared owner in the child of ${relative}`);
 	}
 }
 
