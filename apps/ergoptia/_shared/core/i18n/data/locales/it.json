@@ -3250,6 +3250,7 @@
 	"menu.hotstrings.enable": "Abilita gli hotstring",
 	"menu.hotstrings.enable_all_sections": "Attiva tutte le sezioni",
 	"menu.hotstrings.open_editor": "Apri editor hotstring",
+	"menu.hotstrings.palette": "Cerca hotstring…",
 	"menu.hotstrings.open_file": "Apri file…",
 	"menu.hotstrings.scope_enable_all": "Attiva tutto",
 	"menu.hotstrings.scope_disable_all": "Disattiva tutto",

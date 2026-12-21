@@ -3250,6 +3250,7 @@
 	"menu.hotstrings.enable": "启用热字符串",
 	"menu.hotstrings.enable_all_sections": "启用所有部分",
 	"menu.hotstrings.open_editor": "打开热字符串编辑器",
+	"menu.hotstrings.palette": "搜索hotstring…",
 	"menu.hotstrings.open_file": "打开文件…",
 	"menu.hotstrings.scope_enable_all": "全部启用",
 	"menu.hotstrings.scope_disable_all": "全部禁用",

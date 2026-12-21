@@ -3250,6 +3250,7 @@
 	"menu.hotstrings.enable": "Kısaltmaları etkinleştir",
 	"menu.hotstrings.enable_all_sections": "Tüm bölümleri etkinleştir",
 	"menu.hotstrings.open_editor": "Kısaltma düzenleyicisini aç",
+	"menu.hotstrings.palette": "Hotstring ara…",
 	"menu.hotstrings.open_file": "Dosya aç…",
 	"menu.hotstrings.scope_enable_all": "Tümünü etkinleştir",
 	"menu.hotstrings.scope_disable_all": "Tümünü devre dışı bırak",

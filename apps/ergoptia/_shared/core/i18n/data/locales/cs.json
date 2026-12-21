@@ -3250,6 +3250,7 @@
 	"menu.hotstrings.enable": "Povolit hotstringy",
 	"menu.hotstrings.enable_all_sections": "Povolit všechny sekce",
 	"menu.hotstrings.open_editor": "Otevřít editor hotstring",
+	"menu.hotstrings.palette": "Hledat hotstringy…",
 	"menu.hotstrings.open_file": "Otevřít soubor…",
 	"menu.hotstrings.scope_enable_all": "Zapnout vše",
 	"menu.hotstrings.scope_disable_all": "Vypnout vše",
