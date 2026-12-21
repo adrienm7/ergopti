@@ -23,6 +23,42 @@ local ids = {
 	CONNECTOR_OSASCRIPT_NOT_STARTED = "connector_osascript_not_started",
 	-- reason: The Shortcuts command line did not start.
 	CONNECTOR_SHORTCUTS_NOT_STARTED = "connector_shortcuts_not_started",
+	-- reason: The installed owned runtime could not be activated.
+	INSTALL_ACTIVATION_FAILED = "install_activation_failed",
+	-- reason: A live helper still holds the journal of another install, so nothing was stopped or removed.
+	INSTALL_BUSY = "install_busy",
+	-- reason: The user cancelled the owned runtime install.
+	INSTALL_CANCELLED = "install_cancelled",
+	-- reason: The owned runtime install published its files but left a service cleanup for a retry.
+	INSTALL_CLEANUP_PENDING = "install_cleanup_pending",
+	-- reason: The virtual keyboard driver package could not be downloaded, verified or installed.
+	INSTALL_DRIVER_FAILED = "install_driver_failed",
+	-- reason: The owned runtime install helper failed.
+	INSTALL_FAILED = "install_failed",
+	-- reason: The launcher refused to vouch for the install helper: the launcher changed while it ran.
+	INSTALL_LAUNCHER_CHANGED = "install_launcher_changed",
+	-- reason: The launcher refused to vouch for the install helper: its identity does not match the expected one.
+	INSTALL_LAUNCHER_IDENTITY = "install_launcher_identity",
+	-- reason: The launcher refused to vouch for the install helper: it does not run from its expected location.
+	INSTALL_LAUNCHER_LOCATION = "install_launcher_location",
+	-- reason: The launcher refused to vouch for the install helper: its signature or requirement could not be verified.
+	INSTALL_LAUNCHER_SIGNATURE = "install_launcher_signature",
+	-- reason: The launcher refused to vouch for the install helper: macOS runs it translocated.
+	INSTALL_LAUNCHER_TRANSLOCATED = "install_launcher_translocated",
+	-- reason: The owned runtime install found no launcher to run its helper.
+	INSTALL_LAUNCHER_UNAVAILABLE = "install_launcher_unavailable",
+	-- reason: The launcher refused to vouch for the install helper: the launcher is not signed.
+	INSTALL_LAUNCHER_UNSIGNED = "install_launcher_unsigned",
+	-- reason: The helper published the owned runtime, but the readmitted owner still refuses it.
+	INSTALL_NOT_ADMITTED = "install_not_admitted",
+	-- reason: The install facade refused to start: the owned runtime is not blocked by a missing install.
+	INSTALL_NOT_OFFERED = "install_not_offered",
+	-- reason: The administrator refused the owned runtime install.
+	INSTALL_REFUSED = "install_refused",
+	-- reason: The owned runtime install helper gave no answer before its deadline.
+	INSTALL_UNANSWERED = "install_unanswered",
+	-- reason: The readmitted owner of the owned runtime reached no verdict before its ready deadline.
+	INSTALL_UNCONFIRMED = "install_unconfirmed",
 	-- reason: The Ollama runtime is external and needs manual service management.
 	OLLAMA_EXTERNAL_RUNTIME_MANUAL = "ollama_external_runtime_manual",
 	-- reason: The Ollama server task exited before it published readiness.
@@ -55,6 +91,8 @@ local ids = {
 	PROCESS_STDIN_FEED_FAILED = "process_stdin_feed_failed",
 	-- reason: A programmable hotstring publication was replaced before its output finished.
 	PROGRAMMABLE_PUBLICATION_STALE = "programmable_publication_stale",
+	-- reason: The owned runtime repair restarted part of the services and left the rest for a retry.
+	REPAIR_PENDING = "repair_pending",
 	-- phase: A key press of the replacement text of an output.
 	REPLACEMENT_KEY_DOWN = "replacement_key_down",
 	-- reason: The capture did not finish; the runner's error travels beside the reason.
