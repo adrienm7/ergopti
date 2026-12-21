@@ -227,7 +227,8 @@ end
 ---   aes_decrypt = function(key_hex, iv_hex, base64) -> text or nil,
 ---   store_get = function(name) -> raw|nil, reason|nil: nil, nil when absent,
 ---   store_put = function(name, raw) -> true|nil, reason,
----   read_file = function() -> text|nil: nil when the vault file is absent,
+---   read_file = function() -> text|nil|false, reason: nil when the vault file
+---     is absent, false and a reason when it exists but cannot be read,
 ---   write_file = function(text) -> true|nil, reason: atomic replacement }
 --- @return table keyring
 function M.new(ports)
@@ -295,13 +296,17 @@ function M.new(ports)
 	--- @return string|nil reason Why the vault stays locked.
 	function keyring.load()
 		folder_key, folder_id, mac_key = nil, nil, nil
-		local text = ports.read_file()
+		local text, read_reason = ports.read_file()
 		if text == nil then
 			state, locked_reason = "absent", nil
 			return state
 		end
-		local file, reason = M.parse(text)
 		state = "locked"
+		if text == false then
+			locked_reason = read_reason or "unreadable"
+			return state, locked_reason
+		end
+		local file, reason = M.parse(text)
 		if not file then
 			locked_reason = reason
 			return state, reason
@@ -330,7 +335,9 @@ function M.new(ports)
 	--- @return string|nil code The recovery code to show once, or nil.
 	--- @return string|nil reason
 	function keyring.create()
-		if ports.read_file() ~= nil then return nil, "exists" end
+		local existing, read_reason = ports.read_file()
+		if existing == false then return nil, read_reason or "unreadable" end
+		if existing ~= nil then return nil, "exists" end
 		local key = ports.random(Codec.KEY_BYTES)
 		if type(key) ~= "string" or #key ~= Codec.KEY_BYTES then return nil, "random-failed" end
 		local recovery, code = new_recovery(key)
