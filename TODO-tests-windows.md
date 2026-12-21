@@ -263,7 +263,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       (`SQLite_OpenCopyOnWrite`) and replays only the app-days the tail changed (`KLR_ReplayScopeBegin`), so a
       catch-up of a small tail should take about 35 to 40 s on a 1.1 GB store instead of 94 to 140 s, and the
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
-      (`docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
+      (`apps/ergoptia/docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
       `apps/ergoptia/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
@@ -702,7 +702,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       pull behind a PAC (and with the PAC unreachable, d20d328751; behind `PROXY dead:3128; DIRECT` it goes direct
       after the 1 s probe), the Windows security warning for the native CA case, Kerberos, TLS inspection and
       revocation.
-- [ ] <!-- field-point: native_tls_fixture --> Native Windows TLS fixture (`docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
+- [ ] <!-- field-point: native_tls_fixture --> Native Windows TLS fixture (`apps/ergoptia/docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
       on the Windows security warning, so a person runs the native cases with `--interactive` (10 s to click); local
       runs report them NOT EXECUTED at `ChangeTrust(true)`.
 - [ ] <!-- field-point: native_receiving --> Native receiving: replay refused writes, native timer admission, stale epochs and physical cleanup at the

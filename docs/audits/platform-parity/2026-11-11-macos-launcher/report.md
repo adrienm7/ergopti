@@ -70,7 +70,7 @@ fix and qualify.
 
 `start_at_login.lua` shows the generic « could not change automatic startup »
 dialog while System Settings opens for an `approval` answer, and logs nothing
-for a failed status read. `docs/memory/macos-hammerspoon.md` says ordinary
+for a failed status read. `apps/ergoptia/docs/memory/macos-hammerspoon.md` says ordinary
 Hammerspoon on a checkout is supported, where `instance_admission` admits
 only the developer app (the note looks stale).
 

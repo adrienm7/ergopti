@@ -183,7 +183,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 - The plan and its work packages: the HS-274 delivery plan quoted above, in
   Git at `49c62d77a1` (section 6 records these answers); the open work
   packages are item 31 of `TODO.md`.
-- The realigned invariants: `docs/memory/macos-hammerspoon.md`
+- The realigned invariants: `apps/ergoptia/docs/memory/macos-hammerspoon.md`
   (`project-hs-owned-remap-runtime`, `project-hs-karabiner-exact-lease-isolation`,
   `project-hs-fork-admission-in-both-launch-modes`).
 - The dual-mode description: `static/ergopti_plus/macos/keyboard/engine/README.md`
@@ -217,5 +217,5 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   (Quartz fields and user data cannot tell a remapped key from a physical one)
   and `hs274-hid-device.c` (root does not grant the entitlement an ordinary
   `IOHIDUserDevice` acquisition needs). Their findings stand in the
-  alternatives above and in `docs/memory/macos-hammerspoon.md`; the code is in
+  alternatives above and in `apps/ergoptia/docs/memory/macos-hammerspoon.md`; the code is in
   Git history before that date.

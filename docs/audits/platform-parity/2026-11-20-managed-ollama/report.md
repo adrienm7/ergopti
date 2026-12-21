@@ -43,7 +43,7 @@ Checked and kept:
   extraction (Windows `ollama_managed_acquisition.ps1`, Linux
   `install_files.lua` `extract_command`). macOS installs Ergopti's own build
   of the same tag, pinned by `managed_ollama_runtime.json` and its generated
-  catalogue (`docs/memory/macos-hammerspoon.md`,
+  catalogue (`apps/ergoptia/docs/memory/macos-hammerspoon.md`,
   `project-managed-ollama-catalogue-is-a-release-output`).
 - **Signatures.** macOS verifies the code signature
   (`managed_ollama_runtime.py`, `codesign --verify --strict`) because it

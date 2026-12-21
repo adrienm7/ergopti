@@ -63,7 +63,7 @@ acceptance. No native AHK timer ordering was executed in this environment.
 
 Evidence favoring cancellation:
 
-- `docs/memory/windows-ahk.md:443` says every timer callback doing input/UI/network
+- `apps/ergoptia/docs/memory/windows-ahk.md:443` says every timer callback doing input/UI/network
   work must honor `A_IsSuspended`.
 - `agent_action.ahk:1085` calls pause “tout éteint”; `:1100` says nothing of the AI
   runs when switched off. No explicit accepted-agent exception is documented.

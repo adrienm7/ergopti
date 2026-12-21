@@ -268,4 +268,4 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
   false-positive report.
 - T1 to T4 by the tester, and the VirusTotal lookup by the maintainer.
 - Retire this file when the tester confirms a release passes and the lesson is in
-  `docs/memory/windows-ahk.md` ("no inline P/Invoke PowerShell stages in the compiled script").
+  `apps/ergoptia/docs/memory/windows-ahk.md` ("no inline P/Invoke PowerShell stages in the compiled script").

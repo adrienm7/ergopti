@@ -6,7 +6,10 @@ description: Consult or maintain the routed project memory under docs/memory wit
 # Project memory
 
 `docs/memory/README.md` is the routing index for hard-won knowledge. The actual
-entries live beside it in focused files under `docs/memory/`.
+entries live in focused topic files: cross-cutting topics beside it under
+`docs/memory/`, a module's own topics in that module's `docs/memory/` folder
+(the Windows and macOS driver topics in `apps/ergoptia/docs/memory/`), each
+routed from the index.
 This catalog is shared by every developer, agent and reviewer and replaces
 agent-private memory stores.
 

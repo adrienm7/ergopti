@@ -1,4 +1,4 @@
-<!-- docs/memory/windows-ahk.md -->
+<!-- apps/ergoptia/docs/memory/windows-ahk.md -->
 
 # Windows and AutoHotkey memory
 
@@ -644,7 +644,7 @@ from the same checkout replace the earlier runner through `#SingleInstance
 Force`. Its predecessor can exit0 with an unfinished test plan. Serialize these
 invocations and require a complete manifest before accepting a zero exit, or run
 them under the interpreter's `/force` switch, as
-[the parallel runner](../../apps/ergoptia/docs/tooling/windows-ahk-parallel-tests.md) does.
+[the parallel runner](../tooling/windows-ahk-parallel-tests.md) does.
 
 ### project-ahk-getmenustate-counts-rows-in-the-high-byte
 

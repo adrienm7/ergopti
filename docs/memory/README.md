@@ -13,12 +13,12 @@ and makes stale details harder to notice.
   artifacts.
 - [Shared architecture](shared-architecture.md) — ownership, shared data,
   logging, i18n, menus, and cross-driver invariants.
-- [Windows and AutoHotkey](windows-ahk.md) — AHK v2 syntax, startup, callbacks,
+- [Windows and AutoHotkey](../../apps/ergoptia/docs/memory/windows-ahk.md) — AHK v2 syntax, startup, callbacks,
   suspension, files, menus, WebView2, and the native DLL build.
-- [Windows live checks](windows-live-checks.md) — driving a real, isolated
+- [Windows live checks](../../apps/ergoptia/docs/memory/windows-live-checks.md) — driving a real, isolated
   Windows driver for the maintainer's checks: smoke hooks, tray clicks, timers
   and modal dialogs, real keys, and why a second driver spoils them.
-- [macOS and Hammerspoon](macos-hammerspoon.md) — event taps, lifecycle
+- [macOS and Hammerspoon](../../apps/ergoptia/docs/memory/macos-hammerspoon.md) — event taps, lifecycle
   ownership, timers, tasks, clipboard, Karabiner, test isolation, packaging,
   and AppleEvents.
 - [Text input and configuration](text-input-and-config.md) — hotstrings,
@@ -42,6 +42,11 @@ report) live in the skills under `.agents/skills/`; this index holds the
 knowledge those procedures rely on. Route a "how do I" question to a skill.
 
 ## Maintenance
+
+A topic that concerns one module lives in that module's `docs/memory/`
+folder (the Windows and macOS drivers' topics are in
+`apps/ergoptia/docs/memory/`) and keeps its routing line here, so this index
+stays the one entry point.
 
 Store only non-obvious, durable knowledge that is not already evident in code,
 tests, an ADR, or the repository instructions. Prefer updating an existing

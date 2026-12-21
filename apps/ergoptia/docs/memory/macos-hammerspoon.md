@@ -1,4 +1,4 @@
-<!-- docs/memory/macos-hammerspoon.md -->
+<!-- apps/ergoptia/docs/memory/macos-hammerspoon.md -->
 
 # macOS and Hammerspoon memory
 
@@ -1134,7 +1134,7 @@ only token-scoped Karabiner rules and variables and never owns, quits, unloads
 or restarts Karabiner-Elements' UI, daemon, grabber, console user server or
 VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isolation.lua`
 enforces this; keep it strict until WP6 of the HS-274 plan (item 31 of
-`TODO.md`, [ADR 011](../../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)) lands
+`TODO.md`, [ADR 011](../adr/011-owned-karabiner-runtime.md)) lands
 the owned runtime together with the exact code it must allow. ADR 011 then
 permits two things only: controlling the Ergopti-labelled runtime peers, and
 quitting stock Karabiner through the default-on « close other Karabiner
@@ -1144,7 +1144,7 @@ bug.
 
 ### project-hs-owned-remap-runtime
 
-[ADR 011](../../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)
+[ADR 011](../adr/011-owned-karabiner-runtime.md)
 (maintainer, 2026-09-29) replaces the Karabiner-Elements application with an
 Ergopti-owned background runtime: the unmodified pqrs VirtualHIDDevice plus a
 self-signed headless 3-product fork of Karabiner-Elements 16.3.0 carrying the

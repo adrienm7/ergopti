@@ -87,7 +87,7 @@ checks in the developer app, writes the report under `docs/field-reports/`, comm
 the report is only saved locally). Needs Go, the Xcode Command
 Line Tools and python3 3.11.4 or newer; `swift test` needs full Xcode.app (install once from the App Store). Read a
 red step with its `proves` line in `apps/ergoptia/macos/diagnostics/data/field_run.json` and
-[project-macos-field-run-step-details](docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
+[project-macos-field-run-step-details](apps/ergoptia/docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
 
 Field run, no person needed (read the next report):
 

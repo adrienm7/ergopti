@@ -490,7 +490,10 @@ function reportFolder(paths) {
 				assert(spec.verdicts.includes(step.person), `${step.id} names an undeclared verdict`);
 			// The maintainer reads what each step proves in the declaration, and its
 			// codes and reading notes in the macOS memory's field run entry.
-			const memory = fs.readFileSync(path.join(ROOT, 'docs/memory/macos-hammerspoon.md'), 'utf8');
+			const memory = fs.readFileSync(
+				path.join(ROOT, 'apps/ergoptia/docs/memory/macos-hammerspoon.md'),
+				'utf8'
+			);
 			const stepDetails = memory.slice(
 				memory.indexOf('### project-macos-field-run-step-details'),
 				memory.indexOf('\n## ', memory.indexOf('### project-macos-field-run-step-details'))

@@ -45,7 +45,7 @@ Producer and consumer:
   AI switch-off does the same at line 1104. `_LLM_Agent_Withdraw` increments the
   generation at line 1116 and cancels the automatic typing pause; neither action
   invalidates the bound acceptance callback at its actual side-effect boundary.
-- Explicit contract: `docs/memory/windows-ahk.md:443`, “Every such callback that can
+- Explicit contract: `apps/ergoptia/docs/memory/windows-ahk.md:443`, “Every such callback that can
   type, display UI, record activity, or start network work must explicitly honor
   A_IsSuspended.” Native Suspend does not disarm SetTimer callbacks.
 

@@ -44,7 +44,7 @@ const activePolicyFiles = [
 	'AGENTS.md',
 	'.husky/pre-commit',
 	'.agents/skills/ahk-driver/SKILL.md',
-	'docs/memory/windows-ahk.md',
+	'apps/ergoptia/docs/memory/windows-ahk.md',
 	'docs/ERGOPTI_PLUS.md',
 	'apps/ergoptia/windows/tests/test_framework.ahk'
 ];
