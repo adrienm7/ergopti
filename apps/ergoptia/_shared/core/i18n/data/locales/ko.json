@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys}은(는) 단축키가 아닙니다.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "다른 키…",
-	"shortcut_sequences.leader_unset": "리더 (설정 안 됨)"
+	"shortcut_sequences.leader_unset": "리더 (설정 안 됨)",
+	"menu.tapholds.key_dance_header": "탭 댄스",
+	"menu.tapholds.key_double_tap": "더블 탭 → %s",
+	"menu.tapholds.key_triple_tap": "트리플 탭 → %s",
+	"menu.tapholds.key_quadruple_tap": "4번 탭 → %s",
+	"menu.tapholds.key_hold_after_tap": "탭 후 홀드 → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2번 탭 후 홀드 → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3번 탭 후 홀드 → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "아직 macOS에서는 지원되지 않습니다: macOS의 탭-홀드는 Karabiner 규칙이며, Karabiner는 다음 키 입력 때 대기 중인 탭을 버리면서 같은 키의 두 번째 입력과 다른 키를 구별하지 못하므로 전용 규칙이 필요합니다."
 }

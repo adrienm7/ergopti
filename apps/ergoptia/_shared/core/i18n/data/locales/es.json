@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} no es un atajo.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "más teclas…",
-	"shortcut_sequences.leader_unset": "Líder (sin definir)"
+	"shortcut_sequences.leader_unset": "Líder (sin definir)",
+	"menu.tapholds.key_dance_header": "Toques múltiples",
+	"menu.tapholds.key_double_tap": "Doble toque → %s",
+	"menu.tapholds.key_triple_tap": "Triple toque → %s",
+	"menu.tapholds.key_quadruple_tap": "Cuádruple toque → %s",
+	"menu.tapholds.key_hold_after_tap": "Toque y luego mantener → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 toques y luego mantener → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 toques y luego mantener → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Aún no en macOS: allí los tap-holds son reglas de Karabiner, que descarta un tap en espera en la siguiente pulsación sin distinguir una segunda pulsación de la misma tecla de otra tecla; un tap dance necesita allí reglas propias."
 }

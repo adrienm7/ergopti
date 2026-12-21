@@ -2186,6 +2186,95 @@
 		{
 			"type": "include",
 			"section": "tap_hold_key_delay_tail"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_dance_tail"
+		}
+	],
+	"tap_hold_key_dance_tail": [
+		{
+			"type": "---",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.tapholds.key_dance_header",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_double_tap",
+			"i18n": "menu.tapholds.key_double_tap",
+			"caption_getter": "tap_hold_key_double_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_triple_tap",
+			"i18n": "menu.tapholds.key_triple_tap",
+			"caption_getter": "tap_hold_key_triple_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_quadruple_tap",
+			"i18n": "menu.tapholds.key_quadruple_tap",
+			"caption_getter": "tap_hold_key_quadruple_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_hold_after_tap",
+			"i18n": "menu.tapholds.key_hold_after_tap",
+			"caption_getter": "tap_hold_key_hold_after_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_hold_after_double_tap",
+			"i18n": "menu.tapholds.key_hold_after_double_tap",
+			"caption_getter": "tap_hold_key_hold_after_double_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_key_hold_after_triple_tap",
+			"i18n": "menu.tapholds.key_hold_after_triple_tap",
+			"caption_getter": "tap_hold_key_hold_after_triple_tap_caption",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
 		}
 	],
 	"tap_hold_key_delay_tail": [

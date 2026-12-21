@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} אינו קיצור דרך.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "מקשים נוספים…",
-	"shortcut_sequences.leader_unset": "מוביל (לא הוגדר)"
+	"shortcut_sequences.leader_unset": "מוביל (לא הוגדר)",
+	"menu.tapholds.key_dance_header": "הקשות מרובות",
+	"menu.tapholds.key_double_tap": "הקשה כפולה ← %s",
+	"menu.tapholds.key_triple_tap": "הקשה משולשת ← %s",
+	"menu.tapholds.key_quadruple_tap": "הקשה מרובעת ← %s",
+	"menu.tapholds.key_hold_after_tap": "הקשה ואז החזקה ← %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 הקשות ואז החזקה ← %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 הקשות ואז החזקה ← %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "עדיין לא ב-macOS: שם ה-tap-holds הם כללי Karabiner, ו-Karabiner זונח הקשה ממתינה במקש הבא בלי להבחין בין לחיצה שנייה על אותו מקש למקש אחר; tap dance דורש שם כללים משלו."
 }

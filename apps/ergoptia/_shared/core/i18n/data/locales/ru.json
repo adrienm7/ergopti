@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} — не сочетание клавиш.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "другие клавиши…",
-	"shortcut_sequences.leader_unset": "Лидер (не задан)"
+	"shortcut_sequences.leader_unset": "Лидер (не задан)",
+	"menu.tapholds.key_dance_header": "Многократное нажатие",
+	"menu.tapholds.key_double_tap": "Двойное нажатие → %s",
+	"menu.tapholds.key_triple_tap": "Тройное нажатие → %s",
+	"menu.tapholds.key_quadruple_tap": "Четверное нажатие → %s",
+	"menu.tapholds.key_hold_after_tap": "Нажатие, затем удержание → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 нажатия, затем удержание → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 нажатия, затем удержание → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Пока не в macOS: там tap-hold — это правила Karabiner, а Karabiner отбрасывает ожидающее нажатие при следующей клавише, не отличая повторное нажатие той же клавиши от другой клавиши; tap dance там требует собственных правил."
 }

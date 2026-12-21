@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} ليس اختصارًا.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "مفاتيح أخرى…",
-	"shortcut_sequences.leader_unset": "القائد (غير محدد)"
+	"shortcut_sequences.leader_unset": "القائد (غير محدد)",
+	"menu.tapholds.key_dance_header": "نقرات متعددة",
+	"menu.tapholds.key_double_tap": "نقر مزدوج ← %s",
+	"menu.tapholds.key_triple_tap": "نقر ثلاثي ← %s",
+	"menu.tapholds.key_quadruple_tap": "نقر رباعي ← %s",
+	"menu.tapholds.key_hold_after_tap": "نقرة ثم ضغط مطوّل ← %s",
+	"menu.tapholds.key_hold_after_double_tap": "نقرتان ثم ضغط مطوّل ← %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 نقرات ثم ضغط مطوّل ← %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "ليس على macOS بعد: هناك تكون tap-holds قواعد Karabiner، وKarabiner يتخلى عن النقرة المنتظرة عند المفتاح التالي دون أن يميّز ضغطة ثانية على المفتاح نفسه من مفتاح آخر، لذا يحتاج tap dance هناك إلى قواعد خاصة."
 }

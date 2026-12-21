@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} 不是快捷键。",
 	"shortcut_sequences.hint_line": "{key}：{label}",
 	"shortcut_sequences.group_unnamed": "更多按键…",
-	"shortcut_sequences.leader_unset": "引导键（未设置）"
+	"shortcut_sequences.leader_unset": "引导键（未设置）",
+	"menu.tapholds.key_dance_header": "Tap dance（多次轻击）",
+	"menu.tapholds.key_double_tap": "双击 → %s",
+	"menu.tapholds.key_triple_tap": "三击 → %s",
+	"menu.tapholds.key_quadruple_tap": "四击 → %s",
+	"menu.tapholds.key_hold_after_tap": "轻击后按住 → %s",
+	"menu.tapholds.key_hold_after_double_tap": "轻击 2 次后按住 → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "轻击 3 次后按住 → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS 暂不支持：macOS 上的 tap-hold 是 Karabiner 规则，而 Karabiner 会在下一次按键时丢弃等待中的轻击，无法区分同一键的第二次按下与其他键，因此需要专门的规则。"
 }

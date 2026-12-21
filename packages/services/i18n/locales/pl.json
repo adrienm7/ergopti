@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} nie jest skrótem.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "więcej klawiszy…",
-	"shortcut_sequences.leader_unset": "Wiodący (nie ustawiono)"
+	"shortcut_sequences.leader_unset": "Wiodący (nie ustawiono)",
+	"menu.tapholds.key_dance_header": "Wielokrotne dotknięcie",
+	"menu.tapholds.key_double_tap": "Podwójne dotknięcie → %s",
+	"menu.tapholds.key_triple_tap": "Potrójne dotknięcie → %s",
+	"menu.tapholds.key_quadruple_tap": "Poczwórne dotknięcie → %s",
+	"menu.tapholds.key_hold_after_tap": "Dotknięcie, potem przytrzymanie → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 dotknięcia, potem przytrzymanie → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 dotknięcia, potem przytrzymanie → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Jeszcze nie w macOS: tam tap-holdy to reguły Karabinera, który porzuca oczekujące dotknięcie przy następnym klawiszu, nie odróżniając drugiego naciśnięcia tego samego klawisza od innego klawisza; tap dance wymaga tam własnych reguł."
 }

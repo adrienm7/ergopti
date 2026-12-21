@@ -208,6 +208,50 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
+	--- Opens the shared action picker on one tap-dance slot of a key: a tap
+	--- slot lists what a tap can be, a hold slot what a hold can be and then
+	--- every tap action (run once when the hold starts). The picker's « none »
+	--- row empties the slot, so the key no longer waits for that count.
+	--- @param catalog_entry table The key's entry of the manager's key_catalog().
+	--- @param field string The slot's field (shared_file.toml [tap_dance]).
+	--- @param is_hold boolean Whether the slot is a hold.
+	--- @param current string The slot's value now, "" when empty.
+	--- @return boolean opened
+	local function pick_dance(catalog_entry, field, is_hold, current)
+		local guard, setter = edit_guard("set_dance_slot")
+		if not guard then changed(false); return false end
+		local key_id = catalog_entry.id
+		local ok_picker, Picker = pcall(require, "shortcuts.ui.action_picker.bridge")
+		if not ok_picker or type(Picker.open) ~= "function" then
+			Logger.error(LOG, "Action picker is unavailable for the tap dance of '%s'.", key_id)
+			return false
+		end
+		local items = {}
+		if is_hold then items = HoldOptions.picker_items(options, i18n_safe, "linux") end
+		local actions = {}
+		for _, id in ipairs(th.tap_actions()) do
+			actions[#actions + 1] = { type = "action", id = id, label = _tap_hold_action_label(id, ctx.gestures) }
+		end
+		table.sort(actions, function(left, right) return left.label < right.label end)
+		for _, item in ipairs(actions) do items[#items + 1] = item end
+		if guard() ~= true then changed(false); return false end
+		return Picker.open({
+			presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
+			presentation_suffix = _tap_hold_key_label(catalog_entry),
+			current = current == "" and (is_hold and "none" or "__native__") or current,
+			allow_native = not is_hold,
+			native_label = i18n_safe("tap_hold.tap.none"),
+			items = items,
+		}, function(option)
+			if guard() ~= true then changed(false); return false end
+			local value = (option == "__native__" or option == "none") and "" or option
+			local called, persisted = pcall(setter, key_id, field, value, guard)
+			local accepted = called and persisted == true
+			changed(accepted)
+			return accepted
+		end) == true
+	end
+
 	--- Commits a typed delay once its asynchronous prompt answers: the guard is
 	--- asked again, since the configuration may have moved while the dialog was
 	--- open, and the menu follows the outcome.
@@ -335,13 +379,53 @@ local function _build_tap_holds(ctx)
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local ms = own_delay and math.floor((tonumber(entry.time_activation_seconds) or 0) * 1000 + 0.5) or global_ms
 
+			-- The tap-dance slots: { command, field, is_hold, caption getter }.
+			local dance_rows = {}
+			local dance_fields = th.tap_dance_fields()
+			local Keys = require("settings.engine.keys")
+			for count, suffix in pairs({ [2] = "DOUBLE_TAP", [3] = "TRIPLE_TAP", [4] = "QUADRUPLE_TAP" }) do
+				dance_rows[#dance_rows + 1] = { Keys.COMMAND["TAP_HOLD_KEY_" .. suffix], dance_fields.taps[count], false }
+			end
+			for count, suffix in pairs({ [2] = "HOLD_AFTER_TAP", [3] = "HOLD_AFTER_DOUBLE_TAP", [4] = "HOLD_AFTER_TRIPLE_TAP" }) do
+				dance_rows[#dance_rows + 1] = { Keys.COMMAND["TAP_HOLD_KEY_" .. suffix], dance_fields.holds[count], true }
+			end
+			local commands = {}
+			local getters = {}
+			for _, row in ipairs(dance_rows) do
+				local command, field, is_hold = row[1], row[2], row[3]
+				local value = active and type(entry[field]) == "string" and entry[field] or ""
+				commands[command] = function() return pick_dance(catalog_entry, field, is_hold, value) end
+				getters[command .. "_caption"] = function()
+					if value == "" then return "—" end
+					if is_hold then
+						for _, option in ipairs(options) do
+							if option.kind ~= "none" and option.id == value then
+								return HoldOptions.label(option, i18n_safe, "linux")
+							end
+						end
+					end
+					return _tap_hold_action_label(value, ctx.gestures)
+				end
+			end
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() pick_tap(catalog_entry, tap) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold(catalog_entry, hold) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return ask_delay(key_id, ms, global_ms) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
+				[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP],
+				[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP],
+				[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP],
+				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP],
+				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP],
+				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP],
 			}, {
+				["tap_hold_key_double_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP .. "_caption"],
+				["tap_hold_key_triple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP .. "_caption"],
+				["tap_hold_key_quadruple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP .. "_caption"],
+				["tap_hold_key_hold_after_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP .. "_caption"],
+				["tap_hold_key_hold_after_double_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP .. "_caption"],
+				["tap_hold_key_hold_after_triple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP .. "_caption"],
 				["tap_hold_key_configured"] = function() return configured end,
 				["tap_hold_key_tap_caption"] = function() return tap_label end,
 				["tap_hold_key_hold_caption"] = function() return hold_label end,

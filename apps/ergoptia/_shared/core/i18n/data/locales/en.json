@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} is not a shortcut.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "more keys…",
-	"shortcut_sequences.leader_unset": "Leader (not set)"
+	"shortcut_sequences.leader_unset": "Leader (not set)",
+	"menu.tapholds.key_dance_header": "Tap dance",
+	"menu.tapholds.key_double_tap": "Double tap → %s",
+	"menu.tapholds.key_triple_tap": "Triple tap → %s",
+	"menu.tapholds.key_quadruple_tap": "Quadruple tap → %s",
+	"menu.tapholds.key_hold_after_tap": "Tap then hold → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 taps then hold → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 taps then hold → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there."
 }

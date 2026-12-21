@@ -7653,5 +7653,13 @@
 	"shortcut_sequences.unknown": "{keys} bir kısayol değil.",
 	"shortcut_sequences.hint_line": "{key}: {label}",
 	"shortcut_sequences.group_unnamed": "diğer tuşlar…",
-	"shortcut_sequences.leader_unset": "Lider (ayarlanmadı)"
+	"shortcut_sequences.leader_unset": "Lider (ayarlanmadı)",
+	"menu.tapholds.key_dance_header": "Çoklu dokunuş",
+	"menu.tapholds.key_double_tap": "Çift dokunuş → %s",
+	"menu.tapholds.key_triple_tap": "Üçlü dokunuş → %s",
+	"menu.tapholds.key_quadruple_tap": "Dörtlü dokunuş → %s",
+	"menu.tapholds.key_hold_after_tap": "Dokun, sonra basılı tut → %s",
+	"menu.tapholds.key_hold_after_double_tap": "2 dokunuş, sonra basılı tut → %s",
+	"menu.tapholds.key_hold_after_triple_tap": "3 dokunuş, sonra basılı tut → %s",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS'ta henüz yok: orada tap-hold'lar Karabiner kurallarıdır ve Karabiner bekleyen dokunuşu bir sonraki tuşta, aynı tuşa ikinci basışı başka bir tuştan ayırmadan bırakır; tap dance orada kendi kurallarını gerektirir."
 }
