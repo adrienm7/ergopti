@@ -64,22 +64,9 @@ local LOG = "layout_registry"
 
 -- The canonical managed-network contract: an unanswered registry request's
 -- curl receipt names its cause, so an offline PC is no fault in the log.
-local network_contract = require("core.network.engine.failure").canonical_loader(
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
 	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
-
---- The managed-network report of a failed request, or nil without a receipt.
---- @param result table The curl adapter's result.
---- @return table|nil report
-local function network_report(result)
-	local receipt = result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil
-	if not receipt or next(receipt) == nil then return nil end
-	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
-	if not ok then
-		Logger.error(LOG, "A registry failure receipt could not be classified: %s.", tostring(report))
-		return nil
-	end
-	return report
-end
 local REQUEST_OWNER = "layout_registry"
 
 
@@ -572,7 +559,8 @@ local function default_deps(settings)
 						end
 						FileSystem.delete(etag_capture)
 					end
-					callback(result.status, result.body, result.error, response_headers, network_report(result))
+					callback(result.status, result.body, result.error, response_headers,
+						result.ok ~= true and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
 				end)
 			end,
 			sha256 = file_sha256(local_dir, settings.timeout_ms),

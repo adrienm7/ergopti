@@ -168,4 +168,24 @@ function M.canonical_loader(resolve, read)
 	end
 end
 
+--- The managed-network report of one failed transfer's native receipt. A
+--- transfer without a receipt proves no cause, and a receipt the contract
+--- refuses is logged and proves none either: the caller then keeps its own
+--- error path. The receipt stays private; only its report leaves.
+--- @param contract function A canonical_loader() result.
+--- @param receipt any The transport's failure receipt.
+--- @param logger table The driver's logger.
+--- @param tag string The caller's log tag.
+--- @param owner string Whose receipt it is, as the log names it (« registry »).
+--- @return table|nil report { cause, message_key, kind, evidence, actions }
+function M.report(contract, receipt, logger, tag, owner)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return contract().classify(receipt, {}) end)
+	if not ok then
+		logger.error(tag, "The %s failure receipt could not be classified: %s.", owner, tostring(report))
+		return nil
+	end
+	return report
+end
+
 return M

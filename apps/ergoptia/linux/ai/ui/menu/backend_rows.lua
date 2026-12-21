@@ -40,22 +40,10 @@ local LOG = "ai.ui.menu.backend_rows"
 
 -- The canonical managed-network contract: a failed test's native receipt names
 -- its cause, and an offline PC gets a calm notice instead of an error.
-local network_contract = require("core.network.engine.failure").canonical_loader(
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
 	function(rel) return require("core.fs.engine.paths").shared(rel) end,
 	function(path) return require("core.fs.adapters.file_system").read(path) end)
-
---- The managed-network report of a failed test, or nil without a receipt.
---- @param receipt any The transport's private failure receipt.
---- @return table|nil report { cause, message_key, kind, ... }
-local function network_report(receipt)
-	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
-	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
-	if not ok then
-		Logger.error(LOG, "The API test's failure receipt could not be classified: %s.", tostring(report))
-		return nil
-	end
-	return report
-end
 -- The characters of a test reply shown in the verdict, as on macOS.
 local TEST_REPLY_PREVIEW = 120
 
@@ -179,7 +167,7 @@ local function run_test(remote, dialogs, entry, name, admit, page_current)
 	local dispatched = remote.test(entry, function(ok, detail, elapsed_ms, receipt)
 		if not allowed() or not visible() then return end
 		Logger.info(LOG, "API test of '%s': %s.", name, ok and "answered" or "failed")
-		local report = not ok and network_report(receipt) or nil
+		local report = not ok and NetworkFailure.report(network_contract, receipt, Logger, LOG, "API test") or nil
 		if not allowed() or not visible() then return end
 		report_test(dialogs, name, ok, detail, elapsed_ms, report)
 	end, admit)
