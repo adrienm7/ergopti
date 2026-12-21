@@ -19,7 +19,7 @@ if rawget(_G, "jit") then
 	require("tests.support.core.system_commands_init")
 else
 	require("core.process.engine.system_commands").init({
-		realpath = function() return nil end, stat = function() return nil end,
+		realpath = function() return nil end, readlink = function() return nil end, stat = function() return nil end,
 		getenv = os.getenv, read_file = function() return nil end,
 	})
 end

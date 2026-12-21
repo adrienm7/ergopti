@@ -37,6 +37,13 @@
 ---    /usr/bin, a resolved file inside /app or /usr, on a mount that
 ---    /proc/self/mountinfo reports read-only, executable and not writable by
 ---    its group or others. init() logs which rule admits programs.
+--- 7. A multi-call program picks its applet from the name it was started by:
+---    Alpine's /bin/mktemp is a link to /bin/busybox, which started as
+---    /bin/busybox runs no mktemp at all. When the resolved file's name differs
+---    from the program's and the trusted folder's link points straight at it,
+---    in a root-owned folder, the link is the answer. Any other renaming chain
+---    (Debian's /usr/bin/awk through /etc/alternatives to mawk) keeps the
+---    resolved file, which names its own program.
 --- ==============================================================================
 
 local M = {}
@@ -218,19 +225,17 @@ local function check_flatpak(candidate)
 	return real, nil
 end
 
---- Checks one candidate path.
---- @param candidate string dir .. "/" .. name
---- @return string|nil real Resolved path when trusted.
---- @return string|nil reason Why it was refused, when it exists.
-local function check(candidate)
-	local real = _deps.realpath(candidate)
-	if type(real) ~= "string" then return nil, nil end
-	if not trusted_location(real) then return nil, "resolves outside the trusted folders (" .. real .. ")" end
-	if not real:match("^[%w/._+%-]+$") then return nil, "has an unsafe resolved path (" .. real .. ")" end
+--- Checks one resolved program file.
+--- @param real string Resolved absolute path.
+--- @return boolean admitted
+--- @return string|nil reason Why it was refused.
+local function check_real(real)
+	if not trusted_location(real) then return false, "resolves outside the trusted folders (" .. real .. ")" end
+	if not real:match("^[%w/._+%-]+$") then return false, "has an unsafe resolved path (" .. real .. ")" end
 	local stat = _deps.stat(real)
-	if type(stat) ~= "table" or stat.type ~= "file" then return nil, "is not a regular file" end
-	if not root_guarded(stat) then return nil, "is not root-owned or is group/other-writable" end
-	if not has_bits(stat.mode, ANY_EXECUTE) then return nil, "is not executable" end
+	if type(stat) ~= "table" or stat.type ~= "file" then return false, "is not a regular file" end
+	if not root_guarded(stat) then return false, "is not root-owned or is group/other-writable" end
+	if not has_bits(stat.mode, ANY_EXECUTE) then return false, "is not executable" end
 	-- A program tree is deeper than one folder: any folder of the chain a user
 	-- could write would let that user swap the program.
 	local whole_chain = in_program_tree(real)
@@ -238,20 +243,68 @@ local function check(candidate)
 	while dir ~= nil do
 		local folder = dir == "" and "/" or dir
 		if not root_guarded(_deps.stat(folder)) then
-			return nil, "lies in a folder that is not root-owned or is group/other-writable (" .. folder .. ")"
+			return false, "lies in a folder that is not root-owned or is group/other-writable (" .. folder .. ")"
 		end
 		dir = whole_chain and dir ~= "" and NativePath.dirname(dir) or nil
 	end
-	return real, nil
+	return true, nil
+end
+
+--- Joins a link's target to the link's folder, folding "." and "..".
+--- @param folder string Absolute folder of the link.
+--- @param target string The link's text.
+--- @return string path
+local function join_link(folder, target)
+	local parts = {}
+	local whole = target:sub(1, 1) == "/" and target or (folder .. "/" .. target)
+	for part in whole:gmatch("[^/]+") do
+		if part == ".." then parts[#parts] = nil
+		elseif part ~= "." then parts[#parts + 1] = part end
+	end
+	return "/" .. table.concat(parts, "/")
+end
+
+--- The trusted folder's own link to a multi-call program, when that is what
+--- names the applet (FEATURES 7): the resolved file has another name, and the
+--- link, in a root-owned folder, points straight at it.
+--- @param candidate string dir .. "/" .. name
+--- @param real string The admitted resolved path.
+--- @return string|nil link The link to start, nil when the resolved file is the answer.
+--- @return string|nil reason Why a direct link that a user could change is refused.
+local function multi_call_link(candidate, real)
+	if NativePath.basename(real) == NativePath.basename(candidate) then return nil, nil end
+	local target = _deps.readlink(candidate)
+	if type(target) ~= "string" or target == "" then return nil, nil end
+	local folder = NativePath.dirname(candidate)
+	if join_link(folder, target) ~= real then return nil, nil end
+	if not root_guarded(_deps.stat(folder)) then
+		return nil, "names its applet through a link in a folder that is not root-owned or is group/other-writable ("
+			.. folder .. ")"
+	end
+	return candidate, nil
+end
+
+--- Checks one candidate path.
+--- @param candidate string dir .. "/" .. name
+--- @return string|nil path The program to start when trusted: its resolved file, or the link that names a multi-call applet.
+--- @return string|nil reason Why it was refused, when it exists.
+local function check(candidate)
+	local real = _deps.realpath(candidate)
+	if type(real) ~= "string" then return nil, nil end
+	local admitted, reason = check_real(real)
+	if not admitted then return nil, reason end
+	local link, refusal = multi_call_link(candidate, real)
+	if refusal then return nil, refusal end
+	return link or real, nil
 end
 
 --- Takes the file-system ports once.
---- @param deps table { realpath(path) -> string|nil, stat(path) -> {type, uid, mode}|nil,
----   getenv(name) -> string|nil, read_file(path) -> string|nil }
+--- @param deps table { realpath(path) -> string|nil, readlink(path) -> string|nil,
+---   stat(path) -> {type, uid, mode}|nil, getenv(name) -> string|nil, read_file(path) -> string|nil }
 function M.init(deps)
 	if _deps ~= nil then error("system_commands.init called twice", 2) end
 	if type(deps) ~= "table" then error("system_commands.init: deps must be a table", 2) end
-	for _, field in ipairs({ "realpath", "stat", "getenv", "read_file" }) do
+	for _, field in ipairs({ "realpath", "readlink", "stat", "getenv", "read_file" }) do
 		if type(deps[field]) ~= "function" then error("system_commands.init: " .. field .. " must be a function", 2) end
 	end
 	_deps = deps
@@ -317,11 +370,12 @@ end
 
 --- The native ports over luv, when the runtime has it.
 --- @param luv table
---- @return table ports { realpath, stat }
+--- @return table ports { realpath, readlink, stat }
 local function luv_ports(luv)
-	local fs_realpath, fs_stat = luv.fs_realpath, luv.fs_stat
+	local fs_realpath, fs_readlink, fs_stat = luv.fs_realpath, luv.fs_readlink, luv.fs_stat
 	return {
 		realpath = function(path) return (fs_realpath(path)) end,
+		readlink = function(path) return (fs_readlink(path)) end,
 		stat = function(path)
 			local stat = fs_stat(path)
 			if type(stat) ~= "table" then return nil end
@@ -330,14 +384,15 @@ local function luv_ports(luv)
 	}
 end
 
---- The native ports over LuaJIT's FFI: realpath(3) and statx(2), whose fixed
+--- The native ports over LuaJIT's FFI: realpath(3), readlink(2) and statx(2), whose fixed
 --- 256-byte record is independent of libc's per-architecture struct stat.
 --- @param ffi table
---- @return table|nil ports { realpath, stat }
+--- @return table|nil ports { realpath, readlink, stat }
 --- @return string|nil reason Why the C library cannot serve them.
 local function ffi_ports(ffi)
 	pcall(ffi.cdef, [[
 		char *ergopti_commands_realpath(const char *path, char *resolved) __asm__("realpath");
+		long ergopti_commands_readlink(const char *path, char *buffer, size_t size) __asm__("readlink");
 		void ergopti_commands_free(void *pointer) __asm__("free");
 		int ergopti_commands_statx(int dirfd, const char *path, int flags, unsigned int mask, void *buffer) __asm__("statx");
 		struct ergopti_commands_statx {
@@ -355,6 +410,7 @@ local function ffi_ports(ffi)
 		and ffi.offsetof("struct ergopti_commands_statx", "mode") == 28, "unexpected statx record layout")
 	local AT_FDCWD, STATX_TYPE_MODE_UID = -100, 11 -- STATX_TYPE | STATX_MODE | STATX_UID
 	local S_IFREG, S_IFDIR = 32768, 16384
+	local LINK_MAX = 4096
 	return {
 		realpath = function(path)
 			local resolved = ffi.C.ergopti_commands_realpath(path, nil)
@@ -362,6 +418,12 @@ local function ffi_ports(ffi)
 			local text = ffi.string(resolved)
 			ffi.C.ergopti_commands_free(resolved)
 			return text
+		end,
+		readlink = function(path)
+			local buffer = ffi.new("char[?]", LINK_MAX)
+			local length = tonumber(ffi.C.ergopti_commands_readlink(path, buffer, LINK_MAX))
+			if length <= 0 or length >= LINK_MAX then return nil end
+			return ffi.string(buffer, length)
 		end,
 		stat = function(path)
 			local record = ffi.new("struct ergopti_commands_statx")
@@ -399,6 +461,7 @@ function M.production_deps()
 	end
 	return {
 		realpath = ports.realpath,
+		readlink = ports.readlink,
 		stat = ports.stat,
 		getenv = os.getenv,
 		read_file = function(path)

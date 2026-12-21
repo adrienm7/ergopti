@@ -36,12 +36,22 @@ local function load(tree, path_env, mountinfo)
 		realpath = function(path)
 			local seen = 0
 			while tree[path] and tree[path].target do
-				path = tree[path].target
+				local target = tree[path].target
+				if target:sub(1, 1) ~= "/" then
+					-- A relative link reads from its own folder: fold "." and "..".
+					local parts = {}
+					for part in (path:match("^(.*)/[^/]*$") .. "/" .. target):gmatch("[^/]+") do
+						if part == ".." then parts[#parts] = nil elseif part ~= "." then parts[#parts + 1] = part end
+					end
+					target = "/" .. table.concat(parts, "/")
+				end
+				path = target
 				seen = seen + 1
 				if seen > 8 then return nil end
 			end
 			return tree[path] and path or nil
 		end,
+		readlink = function(path) return tree[path] and tree[path].target end,
 		stat = function(path)
 			stats = stats + 1
 			local node = tree[path]
@@ -182,6 +192,37 @@ helpers.describe("trusted system command resolver (linux-system-commands)", func
 		local SystemCommands = load(tree, "/home/u/bin:/nix/store/def-xclip/bin")
 		helpers.assert_eq(SystemCommands.path("ls"), store .. "/ls")
 		helpers.assert_eq(SystemCommands.path("xclip"), "/nix/store/def-xclip/bin/xclip")
+	end)
+
+	--- Alpine: busybox applets are links in /bin; Debian's alternatives rename too.
+	local function busybox_tree()
+		local tree = system_tree()
+		tree["/"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/bin"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/bin/busybox"] = { type = FILE, uid = 0, mode = 493 }
+		tree["/bin/mktemp"] = { type = FILE, target = "/bin/busybox" }
+		tree["/bin/rm"] = { type = FILE, target = "../bin/./busybox" }
+		tree["/etc/alternatives/awk"] = { type = FILE, target = "/usr/bin/mawk" }
+		tree["/usr/bin/awk"] = { type = FILE, target = "/etc/alternatives/awk" }
+		tree["/usr/bin/mawk"] = { type = FILE, uid = 0, mode = 493 }
+		return tree
+	end
+
+	helpers.it("starts a multi-call applet by its trusted link, which names the applet", function()
+		local SystemCommands = load(busybox_tree())
+		-- /bin/busybox started under its own name runs no mktemp at all.
+		helpers.assert_eq(SystemCommands.path("mktemp"), "/bin/mktemp")
+		helpers.assert_eq(SystemCommands.path("rm"), "/bin/rm", "a relative link folds to the same file")
+		helpers.assert_eq(SystemCommands.path("awk"), "/usr/bin/mawk",
+			"a chain through another folder keeps the resolved file, which names its own program")
+		-- The applet's link alone sits in a folder a user can write: refused,
+		-- never the bare multi-call file, which would run no head.
+		local tree = busybox_tree()
+		tree["/usr/bin/head"] = { type = FILE, target = "/bin/busybox" }
+		tree["/usr/bin"].mode = 511
+		local path, reason = load(tree).resolve("head")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "names its applet through a link")
 	end)
 
 	helpers.it("looks each name up once", function()
