@@ -93,6 +93,11 @@ assert.deepEqual(Object.keys(identity).sort(), Object.values(IDENTITY_DIRECTIVES
 for (const [property, value] of Object.entries(identity))
 	assert.ok(!/autohotkey/i.test(value), `${property} must not be an AutoHotkey default: ${value}`);
 assert.equal(
+	identity.FileDescription,
+	meta.productName,
+	'the file description is the name Task Manager and an unregistered notification show: the product name alone'
+);
+assert.equal(
 	identity.OriginalFilename,
 	'Ergoptia.exe',
 	'the original file name is the shipped asset'
