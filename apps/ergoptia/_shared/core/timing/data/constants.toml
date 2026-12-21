@@ -838,11 +838,8 @@ wpm_idle_reset_ms = 5000
 # HS: keystats/init.lua SYSTEM_LOAD_POLL_INTERVAL_MS.
 system_load_poll_ms = 300000
 
-# Auto-flush trigger: flush buffer when typing has been idle this long.
-# HS: keystats/watchers.lua AUTO_FLUSH_IDLE_MS.
-auto_flush_idle_ms = 120000
-
-# Hook flush period — how often the low-level hook drains its buffer.
+# Hook flush period — how often the low-level hook publishes the typing rows the
+# shared row rule closed (metrics package, catalog/common/ledger_rows.json).
 # AHK: keystats_hook.ahk FLUSH_PERIOD_MS.
 hook_flush_period_ms = 200
 
