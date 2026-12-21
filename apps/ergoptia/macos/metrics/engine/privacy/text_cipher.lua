@@ -240,5 +240,9 @@ M.is_enabled = Cipher.is_enabled
 M.is_available = Cipher.is_available
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
+M.attach_vault = Cipher.attach_vault
+
+--- The AES primitive of this driver, for the metrics vault's keyring.
+M.vault_aes = { encrypt = encrypt_value, decrypt = decrypt_value }
 
 return M
