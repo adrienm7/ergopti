@@ -223,15 +223,21 @@ let _pendingNav = null;
 let _pendingExport = null;
 let _exportAssets = null;
 
-/** Saves one editor file through the host; settles on sourceResult. */
-function hostSave(filename, text) {
+/**
+ * Saves one editor file through the host; settles on sourceResult. A source
+ * carries what the host's emulation needs to type it (compiled), which the
+ * host keeps beside it for the « Layout to emulate » picker.
+ */
+function hostSave(filename, text, mime, compiled) {
 	return new Promise(function (resolve, reject) {
 		if (_pendingSave) {
 			reject({ code: 'save_busy', path: filename });
 			return;
 		}
 		_pendingSave = { resolve: resolve, reject: reject };
-		send('source_save', { filename: filename, text: text });
+		const message = { filename: filename, text: text };
+		if (compiled !== undefined) message.compiled = compiled;
+		send('source_save', message);
 	});
 }
 

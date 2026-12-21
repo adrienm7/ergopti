@@ -200,6 +200,14 @@ local function default_deps(settings)
 		remove_exact = FileSystem.remove_if_unchanged,
 		delete = FileSystem.delete,
 		exists = FileSystem.exists,
+		-- The entry names of a folder (the saved layout sources), nil and no
+		-- error when it does not exist yet, nil and why when it cannot be read.
+		list_names = function(dir)
+			if not FileSystem.exists(dir) then return nil, nil end
+			local names, listed, list_err = require("core.fs.engine.dir").try_entries(dir)
+			if not listed then return nil, list_err or ("cannot list " .. dir) end
+			return names, nil
+		end,
 		prepare_parent = FileSystem.prepare_parent_for_create,
 		local_dir = ConfigPaths.get_config_dir() .. settings.local_folder .. "/",
 		layouts_dir = FileSystem.expand_path(USER_LAYOUTS_DIR) .. "/",

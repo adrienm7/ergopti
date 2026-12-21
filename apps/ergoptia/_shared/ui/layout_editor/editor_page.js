@@ -399,9 +399,12 @@ var LayoutEditorPage = (function () {
 	/**
 	 * Mounts the editor.
 	 * @param {HTMLElement} root - The element the editor fills.
-	 * @param {{saveFile: function(string, string, string): Promise<void>,
+	 * @param {{saveFile: function(string, string, string, object=): Promise<void>,
 	 *   initial?: string|null, onClose?: function}} host - saveFile(filename,
-	 *   text, mime) stores a file; initial is a source text to open; install({source,
+	 *   text, mime, compiled) stores a file, with, for a source saved on a host
+	 *   that emulates, what that host's emulation needs to type it ({keylayout,
+	 *   emulation?}, or {refused: true} when its driver cannot), so the app's
+	 *   « Layout to emulate » picker lists it; initial is a source text to open; install({source,
 	 *   keylayout}) and platform ('macos'|'linux') when the host installs layouts;
 	 *   emulate(payload) the same way when its layout emulation can type the source
 	 *   without installing it;
@@ -1591,8 +1594,8 @@ var LayoutEditorPage = (function () {
 			input.value = '';
 		}
 
-		function save(filename, text, mime) {
-			fromHost(() => host.saveFile(filename, text, mime)).then(
+		function save(filename, text, mime, compiled) {
+			fromHost(() => host.saveFile(filename, text, mime, compiled)).then(
 				() => {
 					if (/\.toml$/.test(filename) && filename !== 'layers.toml') state.dirty = false;
 					notify('ok', tl(host.savedStatus || 'status.saved', { name: filename }));
@@ -1601,9 +1604,33 @@ var LayoutEditorPage = (function () {
 			);
 		}
 
+		/**
+		 * What a host that emulates needs to type the saved source from its
+		 * « Layout to emulate » picker: the .keylayout and emulation table
+		 * compiled for its driver, or refused when its driver cannot take the
+		 * source (the export report's row, as « Emulate without installing »
+		 * reads it). The picker greys a refused source with why, never omits it.
+		 * @returns {{keylayout: string, emulation?: string}|{refused: true}|undefined}
+		 */
+		function compiledForHost() {
+			if (!host.emulate) return undefined;
+			const row = driverRow(LayoutSourceIO.capabilities(doc()));
+			if (!row || row.status === 'unavailable') return { refused: true };
+			// A compiler refusal of a source its report admits is a defect: the save says it.
+			const payload = LayoutSourceIO.installPayload(doc(), host.platform);
+			const compiled = { keylayout: payload.keylayout };
+			if (payload.emulation !== undefined) compiled.emulation = payload.emulation;
+			return compiled;
+		}
+
 		function saveSource() {
 			try {
-				save(`${doc().layout.id}.toml`, LayoutSourceIO.serialize(doc()), 'application/toml');
+				save(
+					`${doc().layout.id}.toml`,
+					LayoutSourceIO.serialize(doc()),
+					'application/toml',
+					compiledForHost()
+				);
 			} catch (error) {
 				notify('error', problemText(error));
 			}

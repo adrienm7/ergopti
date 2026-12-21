@@ -563,6 +563,20 @@ local function default_deps(settings)
 		write = write,
 		delete = FileSystem.delete,
 		exists = FileSystem.exists,
+		-- The entry names of a folder (the saved layout sources), nil and no
+		-- error when it does not exist yet, nil and why when it cannot be read.
+		list_names = function(dir)
+			local entries, message, code = require("core.fs.engine.native_directory").entries(dir)
+			if entries == nil then
+				if code == "ENOENT" then return nil, nil end
+				return nil, tostring(message or code)
+			end
+			local names = {}
+			for _, entry in ipairs(entries) do
+				if entry.kind == "file" then names[#names + 1] = entry.name end
+			end
+			return names, nil
+		end,
 		ensure_dir = ensure_dir,
 		run = ProcessRunner.run,
 		python = managed_python(),

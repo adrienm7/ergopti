@@ -1193,7 +1193,7 @@ helpers.describe("tray indicator: dbusmenu toggle export (tray-radio-export)", f
 			{ id = "ergol", name = "Ergo-L" }, { id = "qwerty_lafayette", name = "Lafayette" } } }
 		local current, recents, opened = "ergol", { "ergol", "bepo", "ergopti" }, 0
 		local function tree()
-			local data = EmulationRows.choice_rows({ t = function(key) return key end,
+			local data = EmulationRows.choice_rows({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 				settings = { id = current ~= "none" and current or nil, recents = recents },
 				snapshot = { index = index },
 				fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),

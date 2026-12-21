@@ -1994,6 +1994,16 @@ check(
 			text: 'b = 2'
 		});
 		window.sourceResult({ ok: true });
+		// (saved-layout-picker) A source carries what the host's emulation needs, so
+		// the « Layout to emulate » picker lists it the next time it opens.
+		host.saveFile('mine.toml', 'b = 3', 'application/toml', { keylayout: '<keyboard/>' });
+		assert.deepEqual(plain(messages[messages.length - 1]), {
+			action: 'source_save',
+			filename: 'mine.toml',
+			text: 'b = 3',
+			compiled: { keylayout: '<keyboard/>' }
+		});
+		window.sourceResult({ ok: true });
 	}
 );
 

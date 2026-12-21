@@ -18,6 +18,9 @@
  * 2. The search ignores case and accents and reads the name and the id, so
  *    « bepo » finds « BÉPO ».
  * 3. The choice in force starts active and says so in its row.
+ * 4. A layout the user saved that this system cannot emulate is listed greyed
+ *    with the host's reason (aria-disabled), reachable by the arrows so it is
+ *    read, but never sent as a choice.
  */
 (function () {
 	'use strict';
@@ -70,12 +73,21 @@
 			row.id = 'choice-' + index;
 			row.setAttribute('role', 'option');
 			row.setAttribute('aria-selected', index === active ? 'true' : 'false');
-			row.className = index === active ? 'active' : '';
+			row.className = (index === active ? 'active' : '') + (choice.disabled ? ' disabled' : '');
 			row.dataset.id = choice.id;
+			if (choice.disabled) row.setAttribute('aria-disabled', 'true');
 			var name = document.createElement('span');
 			name.className = 'name';
 			name.dir = 'auto';
 			name.textContent = choice.label;
+			if (choice.disabled && typeof choice.reason === 'string') {
+				// The name, then why it cannot be emulated, read together.
+				var reason = document.createElement('span');
+				reason.className = 'reason';
+				reason.textContent = choice.reason;
+				name.appendChild(document.createElement('br'));
+				name.appendChild(reason);
+			}
 			row.appendChild(name);
 			if (choice.current) {
 				var mark = document.createElement('span');
@@ -91,7 +103,7 @@
 				owner.setAttribute('aria-activedescendant', 'choice-' + active);
 			else owner.removeAttribute('aria-activedescendant');
 		});
-		el('btn-choose').disabled = busy || !shown.length;
+		el('btn-choose').disabled = busy || !shown.length || shown[active].disabled === true;
 		var status = '';
 		if (state && !shown.length) status = t('emulation_picker.no_match');
 		if (state && state.refused) status = t('menu.layout.emulation_not_saved');
@@ -103,7 +115,7 @@
 	/** Sends the active choice; the host applies it and closes the window. */
 	function choose() {
 		var shown = visible();
-		if (busy || !state || !shown.length) return;
+		if (busy || !state || !shown.length || shown[active].disabled === true) return;
 		busy = true;
 		render();
 		post({ action: 'choose', session: state.session, id: shown[active].id });
@@ -116,7 +128,7 @@
 
 	/**
 	 * Accepts the host's catalogue, or its refusal of a choice, for this page's session.
-	 * @param {object} message - { session, choices: [{ id, label, current }], refused? }
+	 * @param {object} message - { session, choices: [{ id, label, current, disabled?, reason? }], refused? }
 	 */
 	window.receiveEmulationPicker = function (message) {
 		if (!message || typeof message.session !== 'string' || !Array.isArray(message.choices)) return;
