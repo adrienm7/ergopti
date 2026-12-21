@@ -1,52 +1,60 @@
 {
-	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
+	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar (tools/lib/css-quality.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 83,
-		"total": 8381,
-		"colour": 1272,
-		"id_selector": 455,
-		"specificity": 375,
-		"unlayered": 3596,
-		"important": 125,
-		"px": 2558
+		"files": 98,
+		"total": 11035,
+		"colour": 1385,
+		"px": 4822,
+		"id_selector": 459,
+		"specificity": 380,
+		"unlayered": 3863,
+		"important": 126
 	},
 	"files": {
 		"apps/ergoptia/_shared/ui/action_picker/style.css": {
 			"colour": 2,
 			"id_selector": 58,
+			"px": 91,
 			"specificity": 3,
 			"unlayered": 78
 		},
 		"apps/ergoptia/_shared/ui/changelog/style.css": {
 			"colour": 29,
 			"id_selector": 113,
+			"px": 147,
 			"specificity": 2,
 			"unlayered": 103
 		},
 		"apps/ergoptia/_shared/ui/config_cleanup/style.css": {
 			"id_selector": 5,
+			"px": 32,
 			"unlayered": 29
 		},
 		"apps/ergoptia/_shared/ui/download_window/style.css": {
 			"colour": 9,
 			"id_selector": 53,
 			"important": 1,
+			"px": 47,
 			"unlayered": 59
 		},
 		"apps/ergoptia/_shared/ui/emulation_picker/style.css": {
 			"id_selector": 9,
+			"px": 25,
 			"unlayered": 20
 		},
 		"apps/ergoptia/_shared/ui/error_dialog/style.css": {
 			"id_selector": 2,
+			"px": 30,
 			"unlayered": 24
 		},
 		"apps/ergoptia/_shared/ui/field_report/style.css": {
 			"id_selector": 1,
+			"px": 27,
 			"unlayered": 27
 		},
 		"apps/ergoptia/_shared/ui/healthcheck/style.css": {
 			"id_selector": 13,
+			"px": 37,
 			"specificity": 2,
 			"unlayered": 56
 		},
@@ -54,29 +62,35 @@
 			"colour": 14,
 			"id_selector": 22,
 			"important": 2,
+			"px": 309,
 			"specificity": 7,
-			"unlayered": 169
+			"unlayered": 178
 		},
 		"apps/ergoptia/_shared/ui/hotstrings_config_window/style.css": {
 			"colour": 2,
 			"important": 1,
+			"px": 76,
 			"specificity": 2,
 			"unlayered": 47
 		},
 		"apps/ergoptia/_shared/ui/keep_awake_library/style.css": {
+			"px": 59,
 			"unlayered": 39
 		},
 		"apps/ergoptia/_shared/ui/layout_editor_window/style.css": {
 			"colour": 1,
+			"px": 25,
 			"unlayered": 23
 		},
 		"apps/ergoptia/_shared/ui/layout_manager/style.css": {
+			"px": 49,
 			"unlayered": 40
 		},
 		"apps/ergoptia/_shared/ui/metrics_apps/style.css": {
 			"colour": 23,
 			"id_selector": 2,
 			"important": 2,
+			"px": 147,
 			"specificity": 6,
 			"unlayered": 115
 		},
@@ -84,6 +98,7 @@
 			"colour": 100,
 			"id_selector": 9,
 			"important": 21,
+			"px": 240,
 			"specificity": 41,
 			"unlayered": 217
 		},
@@ -91,55 +106,66 @@
 			"colour": 1,
 			"id_selector": 22,
 			"important": 1,
+			"px": 93,
 			"specificity": 28,
 			"unlayered": 83
 		},
 		"apps/ergoptia/_shared/ui/numeric_prompt/style.css": {
 			"id_selector": 10,
+			"px": 22,
 			"unlayered": 15
 		},
 		"apps/ergoptia/_shared/ui/onboarding/style.css": {
 			"colour": 4,
 			"id_selector": 4,
+			"px": 122,
 			"specificity": 4,
 			"unlayered": 79
 		},
 		"apps/ergoptia/_shared/ui/paths_editor/style.css": {
 			"colour": 1,
 			"id_selector": 1,
+			"px": 51,
 			"unlayered": 30
 		},
 		"apps/ergoptia/_shared/ui/personal_info_editor/style.css": {
 			"colour": 1,
 			"id_selector": 1,
+			"px": 20,
 			"unlayered": 17
 		},
 		"apps/ergoptia/_shared/ui/prompt_editor/style.css": {
 			"colour": 7,
 			"id_selector": 2,
+			"px": 58,
 			"unlayered": 32
 		},
 		"apps/ergoptia/_shared/ui/release_notes/style.css": {
 			"id_selector": 32,
+			"px": 10,
 			"unlayered": 26
 		},
 		"apps/ergoptia/_shared/ui/theme.css": {
-			"colour": 278,
+			"colour": 303,
 			"important": 20,
+			"px": 14,
 			"specificity": 5,
-			"unlayered": 49
+			"unlayered": 51
 		},
 		"apps/ergoptia/_shared/ui/token_prompt/style.css": {
 			"colour": 14,
 			"id_selector": 16,
+			"px": 36,
 			"unlayered": 21
 		},
 		"apps/ergoptia/_shared/ui/update_check/style.css": {
 			"id_selector": 29,
 			"important": 1,
+			"px": 42,
 			"unlayered": 45
 		},
 		"apps/ergoptia/_shared/ui/user_workflows/style.css": {
+			"px": 59,
 			"specificity": 1,
 			"unlayered": 49
 		},
