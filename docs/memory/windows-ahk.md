@@ -58,7 +58,15 @@ message loop dispatches; late timers behind a pumping thread are a
 schedule under Critical and restarts when a tick ends: a thread interrupting the
 start or the tick's own report (the error window it opens) was the two false
 stalls after the 2026-12-12 17:01 reload. With no slow segment, the culprit is
-`LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag).
+`LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag),
+bounded to twice the hold: a lifecycle the hold covers less than half of kept
+the pump running (the tray menu's 20 s navigation was named for a 653 ms hold,
+2026-12-21). A popup prepared in `WM_INITMENUPOPUP` holds the native menu's
+loop until it is painted, so a submenu build is a hook stall waiting for a key;
+the renderer calls `MenuRenderer_BetweenRows` (the boot installs
+`KeyboardHookGuard_ServeHook`, a `PeekMessage` of sent messages only) before
+each row. Action: a new long synchronous build path outside the renderer's row
+loops calls the same serve.
 
 ### project-ahk-log-read-behind-an-interrupted-flush
 

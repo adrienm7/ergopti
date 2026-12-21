@@ -1856,3 +1856,5 @@ SetTimer(HotPath_TimerSpan("Layout.Poll", CheckKeyboardLayoutChange), _LAYOUT_PO
 LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)
 ; Windows removes a slow low-level hook in silence: reinstall it while idle.
 KeyboardHookGuard_Start()
+; A submenu built before paint holds the menu's loop: answer the hook between rows.
+MenuRenderer_BetweenRows(KeyboardHookGuard_ServeHook)

@@ -1400,7 +1400,8 @@ LoggerEvidence(Tag, Msg, Args*) {
 
 ; The lifecycles timed for the keyboard hook guard's stall culprit: "open" maps
 ; a tag to its running START { Msg, Start } (one per tag: a nested START of the
-; same tag replaces it), "longest" the longest closed since the last take.
+; same tag replaces it), "closed" those closed since the last take, the
+; longest "kept" of them.
 ; Static ownership: a START can run before this file's initializers.
 _LoggerLifecycles() {
 	static Owner := _LoggerLifecyclesNew()
@@ -1408,7 +1409,9 @@ _LoggerLifecycles() {
 }
 
 _LoggerLifecyclesNew() {
-	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / PerfClockFrequency() }
+	; Kept: the closed lifecycles held between two takes; the shortest is dropped
+	; past it. A property, not a global: a START can run before the globals.
+	return { Open: Map(), Closed: [], Kept: 32, MsPerTick: 1000.0 / PerfClockFrequency() }
 }
 
 ; The performance counter in milliseconds, the timebase of the keyboard hook
@@ -1423,7 +1426,8 @@ _LoggerLifecycleOpen(Tag, Msg) {
 	Owner.Open[Tag] := { Msg: Msg, Start: _LoggerLifecycleNowMs(Owner) }
 }
 
-; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it when longest.
+; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it, dropping the
+; shortest kept one once Owner.Kept are held.
 _LoggerLifecycleClose(Tag) {
 	Owner := _LoggerLifecycles()
 	if !Owner.Open.Has(Tag)
@@ -1431,26 +1435,38 @@ _LoggerLifecycleClose(Tag) {
 	Open := Owner.Open[Tag]
 	Owner.Open.Delete(Tag)
 	Ms := _LoggerLifecycleNowMs(Owner) - Open.Start
-	if !IsObject(Owner.Longest) || (Ms > Owner.Longest.Ms)
-		Owner.Longest := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false }
+	Owner.Closed.Push({ Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false })
+	if (Owner.Closed.Length > Owner.Kept) {
+		Shortest := 1
+		for Index, Kept in Owner.Closed
+			if (Kept.Ms < Owner.Closed[Shortest].Ms)
+				Shortest := Index
+		Owner.Closed.RemoveAt(Shortest)
+	}
 }
 
 /**
  * Hands over the longest lifecycle that overlapped the last WindowMs: closed
  * since the last call, or still open and started within the window (an older
  * open one is a START never closed, not this window's work), and forgets the
- * closed one. The keyboard hook guard names it when no segment was slow.
+ * closed ones. The keyboard hook guard names it when no segment was slow.
  * @param {Number} NowMs The performance counter in milliseconds.
  * @param {Number} WindowMs The interval the caller measured.
+ * @param {Number} MaxMs The longest lifecycle that may be named, 0 for any: one
+ *   much longer than a hold kept the message pump running most of its time
+ *   (the tray menu's navigation, 20303 ms, named for a 653 ms hold).
  * @returns {Object|Integer} { Tag, Msg (the template), Ms, Running }, or 0.
  */
-LoggerTakeLongestLifecycle(NowMs, WindowMs) {
+LoggerTakeLongestLifecycle(NowMs, WindowMs, MaxMs := 0) {
 	Owner := _LoggerLifecycles()
-	Best := Owner.Longest
-	Owner.Longest := 0
+	Best := 0
+	for Closed in Owner.Closed
+		if (!MaxMs || (Closed.Ms <= MaxMs)) && (!IsObject(Best) || (Closed.Ms > Best.Ms))
+			Best := Closed
+	Owner.Closed := []
 	for Tag, Open in Owner.Open {
 		Ms := NowMs - Open.Start
-		if (Ms <= WindowMs) && (!IsObject(Best) || (Ms > Best.Ms))
+		if (Ms <= WindowMs) && (!MaxMs || (Ms <= MaxMs)) && (!IsObject(Best) || (Ms > Best.Ms))
 			Best := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: true }
 	}
 	return Best

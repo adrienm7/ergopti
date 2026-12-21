@@ -1845,6 +1845,12 @@ keyboard_hook_reinstall_idle_ms = 3000
 # period) at the cost of one timer tick and one counter read.
 # AHK: platform/input/keyboard_hook_guard.ahk.
 keyboard_hook_watchdog_interval_ms = 100
+# Windows: the interval at which a long menu build (a submenu built before
+# paint holds the native menu's loop) answers the keyboard hook's pending
+# requests: the menu renderer serves them between its rows at most this often. Far under LowLevelHooksTimeout (300 ms by default), and a
+# serve costs one PeekMessage.
+# AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_serve_interval_ms = 20
 # Windows: LowLevelHooksTimeout when HKCU\Control Panel\Desktop has no such
 # value (the system default the stall watchdog compares with).
 # AHK: platform/input/keyboard_hook_guard.ahk.

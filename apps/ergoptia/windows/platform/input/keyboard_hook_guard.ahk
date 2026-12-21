@@ -92,6 +92,16 @@
 ;    for an 840 ms hold). The window event callbacks dispatched over the gap are
 ;    counted (HotPath_NoteWinEvent): a backlog of them starves the
 ;    message pump's timers, and the count shows it.
+; 17. A popup prepared in WM_INITMENUPOPUP holds the native menu's loop until
+;    it is painted: a hold of 553-653 ms fell inside such a menu, past
+;    LowLevelHooksTimeout, while the Hotstrings submenu was built (maintainer's
+;    log, 2026-12-21 15:32). The menu renderer serves the hook between its rows
+;    (KeyboardHookGuard_ServeHook): only the messages sent to this thread are
+;    delivered, so no posted message, hotkey or timer runs inside a build.
+; 18. A lifecycle is the culprit of a hold only when the hold covers at least
+;    half of it: the menu's own navigation (20303 ms, pumping all along) was
+;    named for that 653 ms hold. A hold the native menu's loop must have
+;    contained is said to have fallen in a popup's preparation.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -119,6 +129,10 @@ global _KeyboardHookGuardModal := { open_ms: 0, ms: 0.0 }
 ; latest pass (0 before the first), "max_ms" the longest stretch without one
 ; since the last take, "callback" the native TIMERPROC (0 until armed).
 global _KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
+; The hook served from inside long work: "last_ms" the performance-counter time
+; of the latest serve, "interval_ms" the running guard's
+; [adapters] keyboard_hook_serve_interval_ms (0 while no guard runs).
+global _KeyboardHookGuardServe := { last_ms: 0.0, interval_ms: 0 }
 
 
 
@@ -138,7 +152,7 @@ global _KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
  * @returns {Boolean} True once running.
  */
 KeyboardHookGuard_Start(Port := 0) {
-	global _KeyboardHookGuard
+	global _KeyboardHookGuard, _KeyboardHookGuardServe
 	if IsSet(_KeyboardHookGuard) && IsObject(_KeyboardHookGuard)
 		throw Error("The keyboard hook guard is already running.", -1)
 	if !(Port is Map)
@@ -153,6 +167,7 @@ KeyboardHookGuard_Start(Port := 0) {
 		"idle_ms", TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms"),
 		"interval_ms", TimingsGet("adapters", "keyboard_hook_reinstall_interval_ms"),
 		"watch_ms", TimingsGet("adapters", "keyboard_hook_watchdog_interval_ms"),
+		"serve_ms", TimingsGet("adapters", "keyboard_hook_serve_interval_ms"),
 		"timeout_ms", KeyboardHookGuard_TimeoutMs(Port["hook_timeout"].Call()),
 		"last_ms", 0, "counters", 0, "reinstall_due", false,
 		"reinstalls", 0, "skips", 0, "stalls", 0, "waits", 0)
@@ -169,6 +184,7 @@ KeyboardHookGuard_Start(Port := 0) {
 		Port["pump_hold"].Call()
 		Port["win_events"].Call()
 		_KeyboardHookGuard := Guard
+		_KeyboardHookGuardServe.interval_ms := Guard["serve_ms"]
 		Port["schedule"].Call(Guard["tick"], Guard["interval_ms"])
 		Port["schedule"].Call(Guard["watch_tick"], Guard["watch_ms"])
 		Guard["last_ms"] := Port["now_ms"].Call()
@@ -200,13 +216,14 @@ KeyboardHookGuard_TimeoutMs(Raw) {
  * @returns {Boolean} Always true (nothing can fail to stop).
  */
 KeyboardHookGuard_Stop() {
-	global _KeyboardHookGuard
+	global _KeyboardHookGuard, _KeyboardHookGuardServe
 	; The lifecycle teardown can run before boot reached this file's top-level
 	; assignment: the global is then unset and no guard runs.
 	if !IsSet(_KeyboardHookGuard) || !IsObject(_KeyboardHookGuard)
 		return true
 	Guard := _KeyboardHookGuard
 	_KeyboardHookGuard := 0
+	_KeyboardHookGuardServe.interval_ms := 0
 	Guard["port"]["schedule"].Call(Guard["tick"], 0)
 	Guard["port"]["schedule"].Call(Guard["watch_tick"], 0)
 	Guard["port"]["pump_arm"].Call(0)
@@ -305,9 +322,10 @@ _KeyboardHookGuardWatch(Guard) {
 	Culprit := Port["culprit"].Call()
 	ModalMs := Port["modal_ms"].Call()
 	HoldMs := Port["pump_hold"].Call()
-	Work := Port["lifecycle"].Call(Now, GapMs)
+	; A lifecycle explains a hold only when the hold covers half of it (point 18).
+	Work := Port["lifecycle"].Call(Now, GapMs, 2 * (HoldMs >= Guard["timeout_ms"] ? HoldMs : GapMs))
 	Evidence := { gap_ms: GapMs, before: Guard["counters"], after: Port["counters"].Call(), memory: Port["memory"],
-		win_events: Port["win_events"].Call() }
+		win_events: Port["win_events"].Call(), modal_ms: ModalMs }
 	if (GapMs >= Guard["interval_ms"]) {
 		try LoggerInfo("KeyboardHookGuard",
 			"The stall watchdog resumed after {1} ms, as long as a system sleep: not judged as a stall.", Round(GapMs))
@@ -402,6 +420,38 @@ KeyboardHookGuard_TakePumpHoldMs(NowMs := unset) {
 	return Taken
 }
 
+/**
+ * Answers the keyboard hook from inside long work that holds the message
+ * loop: a submenu built before paint holds the native menu's loop (point 17). The hook thread waits on the main thread for every #HotIf
+ * criterion; PeekMessage with PM_QS_SENDMESSAGE delivers only the messages sent
+ * to this thread, the hook's requests among them, and removes nothing, so no
+ * posted message, hotkey or timer runs inside the caller. At most one serve per
+ * [adapters] keyboard_hook_serve_interval_ms, and none while no guard runs;
+ * each one is a pass of the pump heartbeat.
+ * @param {Number} NowMs Test seam: the performance counter in milliseconds.
+ * @param {Func} PeekFn Test seam replacing the native peek.
+ * @returns {Boolean} True when this call served the hook.
+ */
+KeyboardHookGuard_ServeHook(NowMs := unset, PeekFn := 0) {
+	global _KeyboardHookGuardServe
+	if !_KeyboardHookGuardServe.interval_ms
+		return false
+	Now := IsSet(NowMs) ? NowMs : _KeyboardHookGuardNowMs()
+	if (Now - _KeyboardHookGuardServe.last_ms < _KeyboardHookGuardServe.interval_ms)
+		return false
+	_KeyboardHookGuardServe.last_ms := Now
+	(HasMethod(PeekFn, "Call") ? PeekFn : _KeyboardHookGuardPeekSent).Call()
+	KeyboardHookGuard_NotePumpBeat(Now)
+	return true
+}
+
+; Delivers the messages other threads sent to this one, and only those.
+_KeyboardHookGuardPeekSent() {
+	; PM_NOREMOVE (0) with PM_QS_SENDMESSAGE (QS_SENDMESSAGE 0x40, shifted 16).
+	static PM_QS_SENDMESSAGE := 0x400000, Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", 0, "UInt", 0, "UInt", 0, "UInt", PM_QS_SENDMESSAGE, "Int")
+}
+
 ; The heartbeat's TIMERPROC (hwnd, message, id, time): fast mode, so it runs
 ; inside the loop that dispatched it, Critical section or menu included.
 _KeyboardHookGuardPumpBeat(Hwnd, Message, Id, Time) {
@@ -452,6 +502,26 @@ _KeyboardHookGuardCulpritText(Culprit, Work, HoldMs := 0) {
 		return Format("no [HotPath] segment explains it: the slowest timed one, {1}, covers less than half of it; the rest is {2}",
 			Segment, Unseen)
 	return "no [HotPath] segment and no logged lifecycle: " . Unseen
+}
+
+/**
+ * Where a hold fell when a native menu was open: the time outside the menu's
+ * loop too short to hold it, the loop held it, and inside that loop only a
+ * popup's preparation runs script code (its submenu built before paint, its
+ * rows converted and measured).
+ * @param {Object|Integer} Evidence The watchdog tick's evidence (gap_ms,
+ *   modal_ms), or 0.
+ * @param {Number} HoldMs The shortest the hold can have been.
+ * @returns {String} A sentence to append to a report, "" when the hold may lie
+ *   outside every menu.
+ */
+_KeyboardHookGuardMenuText(Evidence, HoldMs) {
+	if !IsObject(Evidence) || !Evidence.HasOwnProp("modal_ms") || !Evidence.modal_ms
+		return ""
+	if (Evidence.gap_ms - Evidence.modal_ms >= HoldMs)
+		return ""
+	return Format(" A native menu was open for {1:.0f} ms of the {2:.0f} ms gap and its loop pumps between popups, so the hold fell in a popup's preparation: a submenu built before paint, its rows converted or measured.",
+		Evidence.modal_ms, Evidence.gap_ms)
 }
 
 /**
@@ -512,7 +582,8 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 	Guard["stalls"] += 1
 	MinMs := Max(0, GapMs - Guard["watch_ms"])
 	TimeoutMs := Guard["timeout_ms"]
-	Named := _KeyboardHookGuardCulpritText(Culprit, Work, MinMs) . "." . KeyboardHookGuard_EvidenceText(Evidence)
+	Named := _KeyboardHookGuardCulpritText(Culprit, Work, MinMs) . "." . _KeyboardHookGuardMenuText(Evidence, MinMs)
+		. KeyboardHookGuard_EvidenceText(Evidence)
 	if (InputIdleMs >= GapMs) {
 		try LoggerWarn("HotPath",
 			"Keyboard hook stall: the main thread was held {1}-{2} ms against LowLevelHooksTimeout {3} ms; no input arrived, so no key leaked. Culprit: {4}",
