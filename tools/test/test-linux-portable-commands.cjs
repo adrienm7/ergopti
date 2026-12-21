@@ -87,6 +87,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_DIR = 'apps/ergoptia/linux';
@@ -303,6 +304,17 @@ const HOST_FILES = new Map([
 ]);
 
 /**
+ * The XKB layout installer's own tests (its tests/ folder). The installer's
+ * workflow, linux-layout.yml, runs them: its Ubuntu jobs run the suites
+ * and the shell entrypoint test (host), and its real-install matrix runs
+ * e2e_distro.sh inside each distribution image after that image's prep (test).
+ */
+const XKB_INSTALLER = repoPaths.rel('ergopti.linux.xkb_installation');
+const XKB_INSTALLER_TESTS = `${XKB_INSTALLER}/tests/`;
+const XKB_INSTALLER_DISTRO_TEST = `${XKB_INSTALLER_TESTS}e2e_distro.sh`;
+const LAYOUT_CI = repoPaths.rel('github.workflows', 'linux-layout.yml');
+
+/**
  * Reference of every program Linux code may launch, keyed by program name (the
  * absolute path when it is outside SYSTEM_DIRS). One line each, with its proof.
  */
@@ -331,11 +343,13 @@ const PROGRAMS = {
 	od: coreutils,
 	printf: coreutils,
 	readlink: coreutils,
+	realpath: coreutils,
 	rm: coreutils,
 	rmdir: coreutils,
 	seq: coreutils,
 	sha256sum: coreutils,
 	sleep: coreutils,
+	sort: coreutils,
 	stat: coreutils,
 	tail: coreutils,
 	tee: coreutils,
@@ -354,6 +368,7 @@ const PROGRAMS = {
 		]
 	}),
 	find: inMatrix('findutils', 'findutils'),
+	xargs: inMatrix('findutils', 'findutils'),
 	grep: inMatrix('\\bgrep\\b', 'grep'),
 	sed: inMatrix('\\bsed\\b', 'sed'),
 	sudo: inMatrix('\\bsudo\\b', 'sudo'),
@@ -381,11 +396,16 @@ const PROGRAMS = {
 		}
 	),
 	su: why(
-		'util-linux (BusyBox on Alpine); the first-install lane refuses an image without it',
-		TEST,
+		'util-linux (BusyBox on Alpine); the layout activation and the installer distribution test probe it before running a step as the desktop user, and the first-install lane refuses an image without it',
+		DRIVER_TEST,
 		{
 			probed: true
 		}
+	),
+	runuser: why(
+		'util-linux; runs a step as the desktop user, probed first, su otherwise',
+		DRIVER_TEST,
+		{ probed: true }
 	),
 	// Installed by the CI image preparation of the distribution lanes.
 	git: inPrep('\\bgit\\b', 'git'),
@@ -431,7 +451,16 @@ const PROGRAMS = {
 			probed: TEST
 		}
 	),
-	xkbcli: declaredByInstaller('xkbcli', 'keymap compilation', DRIVER_HOST),
+	xkbcli: why(
+		`keymap compilation; declared dependency: install.sh _check_or_install, and installed in every image of the installer distribution test by ${LAYOUT_CI}`,
+		ALL,
+		{
+			proofs: [
+				{ file: INSTALLER, token: '_check_or_install xkbcli\\b', scopes: DRIVER_HOST },
+				{ file: LAYOUT_CI, token: 'libxkbcommon-tools|xkbcli', scopes: TEST }
+			]
+		}
+	),
 	pkexec: declaredByDeb('pkexec', 'privileged permission setup'),
 	modprobe: declaredByDeb('kmod', 'loads the uinput module'),
 	udevadm: declaredByDeb('udev', 'reloads the uinput rules'),
@@ -479,7 +508,7 @@ const PROGRAMS = {
 		{ proof: { file: DISTRO_PREP, token: ' tar ', scopes: TEST }, probed: true }
 	),
 	localectl: optionalTool('system keyboard layout of systemd-localed'),
-	gsettings: optionalTool('GNOME settings', DRIVER_HOST),
+	gsettings: optionalTool('GNOME settings', ALL),
 	// The desktops the headless layout proofs start
 	// (tests/hardware/core/run_input_sources_live.sh), which exit 2 without them.
 	'gnome-shell': optionalTool('GNOME Shell of the layout switching proof', HOST),
@@ -641,13 +670,35 @@ const PROGRAMS = {
 	dunst: inUbuntuJob('dunst', 'notification daemon'),
 	'dbus-launch': inUbuntuJob('dbus-x11', 'session bus'),
 	'dbus-daemon': inUbuntuJob('\\bdbus\\b', 'session bus'),
-	'dbus-send': inUbuntuJob('\\bdbus\\b', 'bus client'),
+	'dbus-send': why(
+		`bus client; installed on the Ubuntu runner by ${CI_LINUX}, probed by the layout activation before use`,
+		DRIVER_HOST,
+		{ proof: { file: CI_LINUX, token: '\\bdbus\\b', scopes: HOST }, probed: DRIVER }
+	),
 	'dbus-monitor': inUbuntuJob('\\bdbus\\b', 'bus monitor'),
-	'dbus-run-session': inUbuntuJob('\\bdbus\\b', 'session bus wrapper'),
+	'dbus-run-session': why(
+		`session bus wrapper; installed on the Ubuntu runner by ${CI_LINUX}, and the GNOME lane of the installer distribution test refuses to start without it`,
+		['test', 'host'],
+		{ proof: { file: CI_LINUX, token: '\\bdbus\\b', scopes: HOST }, probed: TEST }
+	),
 	xev: inUbuntuJob('x11-utils', 'key event viewer'),
 	xmessage: inUbuntuJob('x11-utils', 'window fixture'),
-	setxkbmap: inUbuntuJob('x11-xkb-utils', 'keymap setter'),
-	xkbcomp: inUbuntuJob('x11-xkb-utils', 'keymap compiler'),
+	setxkbmap: why(
+		`keymap setter; installed on the Ubuntu runner by ${CI_LINUX}, probed by the layout installer before use`,
+		DRIVER_HOST,
+		{ proof: { file: CI_LINUX, token: 'x11-xkb-utils', scopes: HOST }, probed: DRIVER }
+	),
+	xkbcomp: why(
+		`keymap compiler; installed on the Ubuntu runner by ${CI_LINUX} and in every image of the installer distribution test by ${LAYOUT_CI}, probed by the layout installer before use`,
+		ALL,
+		{
+			proofs: [
+				{ file: CI_LINUX, token: 'x11-xkb-utils', scopes: HOST },
+				{ file: LAYOUT_CI, token: '\\bxkbcomp\\b', scopes: TEST }
+			],
+			probed: DRIVER
+		}
+	),
 	strace: inUbuntuJob('strace', 'syscall tracer'),
 	zstd: inUbuntuJob('zstd', 'archive tool'),
 	sway: inUbuntuJob('\\bsway\\b', 'Wayland compositor'),
@@ -690,7 +741,42 @@ const PROGRAMS = {
 		DRIVER_HOST
 	),
 	pgrep: packageManager('finds the daemons of the container desktop proofs', HOST),
-	awk: packageManager('reads the process table in the container desktop proofs', HOST),
+	awk: why(
+		`reads the process table in the container desktop proofs, detected with command -v in every file that runs it, and the keymap blocks of the installer distribution test, whose images ${LAYOUT_CI} prepares with gawk`,
+		['test', 'host'],
+		{ proof: { file: LAYOUT_CI, token: '\\bgawk\\b', scopes: TEST }, probed: HOST }
+	),
+	diff: why(
+		`diffutils; installed in every image of the installer distribution test by ${LAYOUT_CI}`,
+		TEST,
+		{
+			proof: { file: LAYOUT_CI, token: '\\bdiffutils\\b' }
+		}
+	),
+	cmp: why('diffutils; the installer entrypoint test refuses to start without it', HOST, {
+		probed: true
+	}),
+	// The XKB layout installer (layouts/adapters/xkb_installation).
+	doas: packageManager(
+		'privilege tool of the layout installer where sudo is absent, and of its doas distribution lane',
+		DRIVER_TEST
+	),
+	fish: why(
+		'the fish lane of the installer distribution test, which refuses to start without it',
+		TEST,
+		{ probed: true }
+	),
+	fzf: why(
+		'interactive picker of the layout installer; command -v finds it, or the installer installs it locally first',
+		DRIVER,
+		{ probed: true }
+	),
+	tput: optionalTool('restores the terminal cursor after the layout installer menus'),
+	kreadconfig5: optionalTool('reads the Plasma 5 layout list'),
+	kreadconfig6: optionalTool('reads the Plasma 6 layout list'),
+	kwriteconfig5: optionalTool('writes the Plasma 5 layout list'),
+	kwriteconfig6: optionalTool('writes the Plasma 6 layout list'),
+	'ibus-daemon': optionalTool('restarts IBus after a user layout install'),
 	pulseaudio: inUbuntuJob('pulseaudio', 'sound server'),
 	pcmanfm: inUbuntuJob('\\bpcmanfm\\b', 'file manager of the file-manager actions proof'),
 	lua: inUbuntuJob('lua5\\.4', 'Lua interpreter'),
@@ -1419,9 +1505,10 @@ function analyzeShell(text, baseLine, context) {
 /** Collects the function names a shell text defines, so calls to them are not programs. */
 function shellFunctionNames(text, context) {
 	tokenizeShell(text, 1, { commands: [], heredocs: [], context });
-	// A function whose first command is `command -v "$1"` is a probe wrapper.
+	// A function whose first command is `command -v "$1"` is a probe wrapper,
+	// whether its body opens on the next line or on the same one.
 	const wrapper =
-		/^[ \t]*(?:function[ \t]+)?([A-Za-z_][\w-]*)[ \t]*\(\)[ \t]*\{[ \t]*\n(?:[ \t]*#[^\n]*\n)*[ \t]*command -v "\$1"/gm;
+		/^[ \t]*(?:function[ \t]+)?([A-Za-z_][\w-]*)[ \t]*\(\)[ \t]*\{(?:[ \t]*\n(?:[ \t]*#[^\n]*\n)*)?[ \t]*command -v "\$1"/gm;
 	for (const match of text.matchAll(wrapper)) context.probes.add(match[1]);
 }
 
@@ -2147,9 +2234,11 @@ const EXCLUDED_DIRS = ['/vendor/', '/_generated/', '/native/'];
  * machine, with the declared runtime dependencies).
  */
 function scopeOf(rel) {
+	if (rel === XKB_INSTALLER_DISTRO_TEST) return 'test';
 	if (
 		rel.startsWith(`${LINUX_DIR}/tests/hardware/`) ||
 		rel === `${LINUX_DIR}/tests/distro/run_in_docker.sh` ||
+		rel.startsWith(XKB_INSTALLER_TESTS) ||
 		HOST_FILES.has(rel)
 	)
 		return 'host';
@@ -2401,6 +2490,29 @@ function selfTest() {
 	]);
 	if (evaluateSites(probedHost.sites).problems.length !== 0)
 		problems.push('self-test: a probed host launch of a probed tool was refused');
+	// A one-line probe wrapper probes; a one-line function that does not is no probe.
+	const oneLineWrapper = (body) =>
+		evaluateSites(
+			scanSources([
+				{
+					rel: `${LINUX_DIR}/tests/hardware/fixture.sh`,
+					src: `#!/bin/sh\nhave() { ${body}; }\nhave docker && docker info\n`
+				}
+			]).sites
+		).problems.length;
+	if (oneLineWrapper('command -v "$1" >/dev/null 2>&1') !== 0)
+		problems.push('self-test: a one-line command -v wrapper was not taken for a probe');
+	if (oneLineWrapper('echo "$1"') !== 1)
+		problems.push('self-test: a one-line function without command -v was taken for a probe');
+	// The XKB layout installer runs on users' machines; its tests on the CI lanes.
+	const xkb = XKB_INSTALLER;
+	if (
+		scopeOf(`${xkb}/install.sh`) !== 'driver' ||
+		scopeOf(`${xkb}/desktop_activation.py`) !== 'driver' ||
+		scopeOf(XKB_INSTALLER_DISTRO_TEST) !== 'test' ||
+		scopeOf(`${XKB_INSTALLER_TESTS}test_install_entrypoint.sh`) !== 'host'
+	)
+		problems.push('self-test: the XKB layout installer or its tests are judged in the wrong scope');
 	// A fixture path is recognised by its root in a test, refused in the driver.
 	const fixturePath = (rel) =>
 		evaluateSites(
