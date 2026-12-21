@@ -603,6 +603,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-site-tokens.cjs',
+		outputs: ['{site}/lib/design/_generated/tokens.css']
+	},
+	{
 		// Reads the action inventory above, the hotstring catalogue and the
 		// analyzer library, so it runs after their generators.
 		script: 'codegen/codegen-site-content.cjs',
