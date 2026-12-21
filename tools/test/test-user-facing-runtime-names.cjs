@@ -7,13 +7,13 @@
  * Refuses a user-facing text that names the runtime a driver is built on,
  * AutoHotkey or Hammerspoon, outside a reasoned allowlist: every value of the
  * locale catalogues and every literal of the shared menu data. The
- * application is Ergoptia to the user on every OS.
+ * user sees the application's own name on every OS.
  *
  * WHY:
  * Menus, dialogs and reasons said « Hammerspoon console », « relaunch
  * Hammerspoon » or « in front of AutoHotkey », and a notification header read
  * « AutoHotkey 64-bit » (maintainer request, 2026-12-21: « tout mettre sous la
- * forme Ergoptia »). A text keeps a runtime name only where the user needs it
+ * forme <app> »). A text keeps a runtime name only where the user needs it
  * to act: a third-party AutoHotkey program, or a System Settings entry that
  * can read « Hammerspoon ».
  *

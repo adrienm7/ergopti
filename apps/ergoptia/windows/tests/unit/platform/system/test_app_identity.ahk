@@ -92,14 +92,14 @@ _TAI_RegistrationWritesAndReadsBack() {
 	Icon := _TAI_Icon()
 	Key := Root . "\fr.example.app"
 	try {
-		AssertTrue(AppIdentity_Register("fr.example.app", "Ergoptia", Icon, Root), "a new key is written")
-		AssertEqual("Ergoptia", RegRead(Key, "DisplayName"), "the notification header's name")
+		AssertTrue(AppIdentity_Register("fr.example.app", "Example App", Icon, Root), "a new key is written")
+		AssertEqual("Example App", RegRead(Key, "DisplayName"), "the notification header's name")
 		AssertEqual(Icon, RegRead(Key, "IconUri"), "the notification header's icon")
-		AssertFalse(AppIdentity_Register("fr.example.app", "Ergoptia", Icon, Root),
+		AssertFalse(AppIdentity_Register("fr.example.app", "Example App", Icon, Root),
 			"matching values are not written again")
 		RegWrite("AutoHotkey 64-bit", "REG_SZ", Key, "DisplayName")
-		AssertTrue(AppIdentity_Register("fr.example.app", "Ergoptia", Icon, Root), "a stale name is rewritten")
-		AssertEqual("Ergoptia", RegRead(Key, "DisplayName"))
+		AssertTrue(AppIdentity_Register("fr.example.app", "Example App", Icon, Root), "a stale name is rewritten")
+		AssertEqual("Example App", RegRead(Key, "DisplayName"))
 	} finally {
 		try RegDeleteKey(Root)
 	}
@@ -112,10 +112,10 @@ _TAI_RegistrationRefusesBadInput() {
 	Icon := _TAI_Icon()
 	try {
 		AssertThrows(() => AppIdentity_Register("fr.example.app", "", Icon, Root), "no name")
-		AssertThrows(() => AppIdentity_Register("fr.example.app", "Ergoptia", "logo.ico", Root), "a relative icon")
-		AssertThrows(() => AppIdentity_Register("fr.example.app", "Ergoptia", A_Temp . "\missing-" . A_TickCount . ".ico", Root),
+		AssertThrows(() => AppIdentity_Register("fr.example.app", "Example App", "logo.ico", Root), "a relative icon")
+		AssertThrows(() => AppIdentity_Register("fr.example.app", "Example App", A_Temp . "\missing-" . A_TickCount . ".ico", Root),
 			"a missing icon")
-		AssertThrows(() => AppIdentity_Register("bad id", "Ergoptia", Icon, Root), "an invalid ID")
+		AssertThrows(() => AppIdentity_Register("bad id", "Example App", Icon, Root), "an invalid ID")
 		AssertEqual("", RegRead(Root . "\fr.example.app", "DisplayName", ""), "a refusal writes nothing")
 	} finally {
 		try RegDeleteKey(Root)

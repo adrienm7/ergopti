@@ -5,17 +5,17 @@
 ; DESCRIPTION:
 ; Gives every process of the driver the application's AppUserModelID and
 ; registers that ID's display name and icon, so Windows names the driver
-; Ergoptia wherever it attributes a window or a notification to an
-; application: the header of a notification, the notification settings list
-; and the taskbar's grouping.
+; after the application wherever it attributes a window or a notification to
+; one: the header of a notification, the notification settings list and the
+; taskbar's grouping.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Root cause: a TrayTip balloon is shown as a notification of the process
 ;    that raised it. Without an explicit AppUserModelID Windows names it after
 ;    the executable's file description, so a source run's notifications read
 ;    « AutoHotkey 64-bit » with the AutoHotkey icon (field report 2026-12-21,
-;    « Ergoptia démarrera à l'ouverture de session. ») and the compiled exe's
-;    read its whole description.
+;    the start at login notice) and the compiled exe's read its whole
+;    description.
 ; 2. An explicit ID alone is not enough: Windows shows a custom name and icon
 ;    only for an ID it can resolve, through a Start menu shortcut carrying it or
 ;    the per-user key HKCU\Software\Classes\AppUserModelId\<ID> with
