@@ -322,7 +322,10 @@ _WorkflowEditorPorts(Window) {
  */
 ; A binding waiting for the workflow the user creates (the action picker's
 ; « New workflow… »): {Known: Map of the ids at the request, Callback}, or 0.
-global _WorkflowEditorCreation := 0
+_WorkflowEditorCreationSlot() {
+	static Slot := {Pending: 0}
+	return Slot
+}
 
 /**
  * Waits for the next workflow the user creates in the editor, to bind it where
@@ -332,7 +335,8 @@ global _WorkflowEditorCreation := 0
  * @param {WorkflowStore} Store The store whose ids are known now.
  */
 WorkflowEditorWatchCreation(Callback, Store) {
-	global _WorkflowEditorCreation, WORKFLOW_LOG
+	global WORKFLOW_LOG
+	Slot := _WorkflowEditorCreationSlot()
 	if !HasMethod(Callback, "Call")
 		throw TypeError("A creation watch needs its callback.", -1)
 	Known := Map()
@@ -340,9 +344,9 @@ WorkflowEditorWatchCreation(Callback, Store) {
 	if IsObject(Doc)
 		for Workflow in Doc["workflows"]
 			Known[Workflow["id"]] := true
-	if IsObject(_WorkflowEditorCreation)
+	if IsObject(Slot.Pending)
 		LoggerInfo(WORKFLOW_LOG, "A newer « New workflow » request replaces the waiting one.")
-	_WorkflowEditorCreation := {Known: Known, Callback: Callback}
+	Slot.Pending := {Known: Known, Callback: Callback}
 }
 
 /**
@@ -350,14 +354,15 @@ WorkflowEditorWatchCreation(Callback, Store) {
  * @param {Map} Doc The saved document.
  */
 WorkflowEditorSettleCreation(Doc) {
-	global _WorkflowEditorCreation, WORKFLOW_LOG
-	if !IsObject(_WorkflowEditorCreation)
+	global WORKFLOW_LOG
+	Slot := _WorkflowEditorCreationSlot()
+	if !IsObject(Slot.Pending)
 		return
 	for Workflow in Doc["workflows"] {
-		if _WorkflowEditorCreation.Known.Has(Workflow["id"])
+		if Slot.Pending.Known.Has(Workflow["id"])
 			continue
-		Callback := _WorkflowEditorCreation.Callback
-		_WorkflowEditorCreation := 0
+		Callback := Slot.Pending.Callback
+		Slot.Pending := 0
 		LoggerInfo(WORKFLOW_LOG, "The new workflow {1} is bound where it was asked for.", Workflow["id"])
 		Callback.Call(Workflow["id"])
 		return
