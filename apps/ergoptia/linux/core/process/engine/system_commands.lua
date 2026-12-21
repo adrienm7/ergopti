@@ -315,17 +315,91 @@ function M.path(name)
 	return path
 end
 
---- The production ports, over libuv.
---- @return table deps
-function M.production_deps()
-	local luv = require("luv")
+--- The native ports over luv, when the runtime has it.
+--- @param luv table
+--- @return table ports { realpath, stat }
+local function luv_ports(luv)
+	local fs_realpath, fs_stat = luv.fs_realpath, luv.fs_stat
 	return {
-		realpath = function(path) return (luv.fs_realpath(path)) end,
+		realpath = function(path) return (fs_realpath(path)) end,
 		stat = function(path)
-			local stat = luv.fs_stat(path)
+			local stat = fs_stat(path)
 			if type(stat) ~= "table" then return nil end
 			return { type = stat.type, uid = stat.uid, mode = stat.mode }
 		end,
+	}
+end
+
+--- The native ports over LuaJIT's FFI: realpath(3) and statx(2), whose fixed
+--- 256-byte record is independent of libc's per-architecture struct stat.
+--- @param ffi table
+--- @return table|nil ports { realpath, stat }
+--- @return string|nil reason Why the C library cannot serve them.
+local function ffi_ports(ffi)
+	pcall(ffi.cdef, [[
+		char *ergopti_commands_realpath(const char *path, char *resolved) __asm__("realpath");
+		void ergopti_commands_free(void *pointer) __asm__("free");
+		int ergopti_commands_statx(int dirfd, const char *path, int flags, unsigned int mask, void *buffer) __asm__("statx");
+		struct ergopti_commands_statx {
+			uint32_t mask, block_size;
+			uint64_t attributes;
+			uint32_t link_count, uid, gid;
+			uint16_t mode;
+			unsigned char remaining[226];
+		};
+	]])
+	local supported, statx = pcall(function() return ffi.C.ergopti_commands_statx end)
+	if not supported then return nil, "the C library has no statx" end
+	assert(ffi.sizeof("struct ergopti_commands_statx") == 256
+		and ffi.offsetof("struct ergopti_commands_statx", "uid") == 20
+		and ffi.offsetof("struct ergopti_commands_statx", "mode") == 28, "unexpected statx record layout")
+	local AT_FDCWD, STATX_TYPE_MODE_UID = -100, 11 -- STATX_TYPE | STATX_MODE | STATX_UID
+	local S_IFREG, S_IFDIR = 32768, 16384
+	return {
+		realpath = function(path)
+			local resolved = ffi.C.ergopti_commands_realpath(path, nil)
+			if resolved == nil then return nil end
+			local text = ffi.string(resolved)
+			ffi.C.ergopti_commands_free(resolved)
+			return text
+		end,
+		stat = function(path)
+			local record = ffi.new("struct ergopti_commands_statx")
+			if statx(AT_FDCWD, path, 0, STATX_TYPE_MODE_UID, record) ~= 0 then return nil end
+			-- The kernel may answer more fields than asked, never fewer and still succeed.
+			local mask = tonumber(record.mask)
+			if mask % 2 ~= 1 or math.floor(mask / 2) % 2 ~= 1 or math.floor(mask / 8) % 2 ~= 1 then return nil end
+			local mode = tonumber(record.mode)
+			local kind = mode % 65536 - mode % 4096
+			return { type = kind == S_IFREG and "file" or kind == S_IFDIR and "directory" or "other",
+				uid = tonumber(record.uid), mode = mode }
+		end,
+	}
+end
+
+--- The production ports: luv where the runtime has it, otherwise LuaJIT's
+--- FFI. luv is optional on Linux (install.sh installs it only where the
+--- distribution packages it for LuaJIT), and the daemon names programs before
+--- it parses --help, so a runtime without luv must still resolve them. A
+--- runtime with neither stops here.
+--- @return table deps
+function M.production_deps()
+	local ports
+	local has_luv, luv = pcall(require, "luv")
+	if has_luv and type(luv) == "table" then
+		ports = luv_ports(luv)
+	else
+		local has_ffi, ffi = pcall(require, "ffi")
+		if not has_ffi or ffi.os ~= "Linux" then
+			error("system_commands: this runtime has neither luv nor LuaJIT's FFI to inspect programs", 2)
+		end
+		local reason
+		ports, reason = ffi_ports(ffi)
+		if ports == nil then error("system_commands: " .. reason, 2) end
+	end
+	return {
+		realpath = ports.realpath,
+		stat = ports.stat,
 		getenv = os.getenv,
 		read_file = function(path)
 			local file = io.open(path, "rb")

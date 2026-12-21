@@ -249,5 +249,26 @@ helpers.describe("trusted system command resolver inside a Flatpak sandbox (linu
 	end)
 end)
 
+helpers.describe("system_commands: production ports without luv", function()
+	-- luv is optional on Linux and the daemon names programs before it parses
+	-- --help: without luv the ports read the host through LuaJIT's FFI, and
+	-- must answer what luv answers.
+	helpers.it("reads the host through the FFI exactly as through luv", function()
+		local module_file = helpers.driver_root() .. "/core/process/engine/system_commands.lua"
+		local with_luv = assert(loadfile(module_file))().production_deps()
+		local loaded, preload = package.loaded["luv"], package.preload["luv"]
+		package.loaded["luv"] = nil
+		package.preload["luv"] = function() error("this case runs without luv") end
+		local ok, without_luv = pcall(function() return assert(loadfile(module_file))().production_deps() end)
+		package.loaded["luv"], package.preload["luv"] = loaded, preload
+		helpers.assert_true(ok, tostring(without_luv))
+		helpers.assert_true(with_luv.stat ~= without_luv.stat, "the luv-less ports are the FFI's own")
+		for _, path in ipairs({ "/", "/usr/bin", "/bin/sh", "/proc/self/exe", "/no/such/ergopti-path" }) do
+			helpers.assert_eq(without_luv.realpath(path), with_luv.realpath(path), "realpath of " .. path)
+			helpers.assert_eq(without_luv.stat(path), with_luv.stat(path), "stat of " .. path)
+		end
+	end)
+end)
+
 package.loaded["core.logger.engine.shim"] = REAL_LOGGER
 package.loaded["core.process.engine.system_commands"] = HARNESS_RESOLVER
