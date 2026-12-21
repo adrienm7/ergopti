@@ -66,3 +66,8 @@ enum LauncherTimings {
 	static let userQuitDeadline = RegistryDuration(section: "ui", key: "user_quit_deadline_ms", milliseconds: 12000)
 	static let quitHandshakeMargin = RegistryDuration(section: "ui", key: "quit_handshake_margin_ms", milliseconds: 2000)
 }
+
+/// The registry bounds the launcher applies that are not durations.
+enum LauncherLimits {
+	static let releaseTagCharacters = 64
+}

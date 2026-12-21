@@ -1739,6 +1739,12 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+# macOS: the longest release tag an update command carries (« v », a digit,
+# then URL-safe characters), a count of characters, not a duration.
+# HS: updater/adapters/update_launcher.lua. Swift: UpdaterCommandRouter.isReleaseTag
+# (LauncherLimits.releaseTagCharacters, generated).
+release_tag_characters = 64
+
 # Linux: the pkexec run of the XKB system installer. The password prompt waits
 # for the user and the script compiles the keymap several times: ten minutes,
 # where a stuck child still ends. LX: layouts/engine/registry/system_install.lua.
