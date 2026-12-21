@@ -1317,6 +1317,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-code-quality-ratchet.cjs"],
 			"repro": "npm run test:code-quality-ratchet"
+		},
+		{
+			"id": "site-content-generators",
+			"ordinal": 860,
+			"name": "the website content model and layout metrics match their generators, their extractors read README, changelog and API, and the history generator refuses a shallow clone",
+			"cmd": "node",
+			"args": ["tools/test/test-site-content.cjs"],
+			"repro": "npm run test:site-content"
 		}
 	]
 }

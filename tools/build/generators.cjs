@@ -701,6 +701,37 @@ const GENERATORS = [
 		]
 	},
 	{
+		// Reads the action inventory above, the hotstring catalogue and the
+		// analyzer library, so it runs after their generators.
+		script: 'codegen/codegen-site-content.cjs',
+		outputs: ['{site}/content/data/_generated/site_content.json']
+	},
+	{
+		// 2.5 s of analyses: the pre-commit regeneration runs it only when the
+		// engine, its data or the selection is staged.
+		script: 'codegen/codegen-site-layout-metrics.cjs',
+		precommitInputs: [
+			'{site}/content/data/catalog/layout_metrics_selection.json',
+			'{analyzer}/_generated/',
+			'{analyzer}/src/common/analysis_engine.js',
+			'{i18n}/data/locales/en.json',
+			'{tools}/codegen/codegen-site-layout-metrics.cjs'
+		],
+		outputs: ['{site}/content/data/_generated/layout_metrics.json']
+	},
+	{
+		// Flattens the two files above and the analyzer's weights and corpus
+		// tables into the {{data:<key>}} table, so it runs after them.
+		script: 'codegen/codegen-site-data-keys.cjs',
+		precommitInputs: [
+			'{site}/content/data/',
+			'{analyzer}/_generated/',
+			'{analyzer}/src/common/analysis_engine.js',
+			'{tools}/codegen/codegen-site-data-keys.cjs'
+		],
+		outputs: ['{site}/content/data/_generated/data_keys.json']
+	},
+	{
 		// The two manifest projections below were run only by hand, so a
 		// manifest change shipped them stale: the parity table broke the Linux
 		// parity check on dev (2026-11-23).

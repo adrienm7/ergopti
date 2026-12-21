@@ -1,0 +1,76 @@
+<!-- apps/site/src/web/content/data/README.md -->
+
+# Site content
+
+The data the website renders, in plain JSON that any framework reads. Nothing
+here is typed twice: the generated files are projections of the repository,
+and the hand-edited catalogue holds only facts the repository cannot know
+(other products and layouts), each with its source.
+
+## Generated (`_generated/`, tracked, drift-gated)
+
+Never edit these files: run `npm run gen` (or the generator named below).
+The no-drift gate regenerates them and fails on any difference.
+
+- `site_content.json`, from `tools/codegen/codegen-site-content.cjs`
+  (schema 1):
+  - `products`: the current names of `manifest/products.json`.
+  - `packages`, `apps`: every module of the module registry, with `name`,
+    `package_name`, `version`, `description`, `published` and `install`
+    (`npm` is null with a `reason` while the package is private),
+    `platforms` (`{available, reason}` per OS and the web), `entry`, `test`,
+    `readme` (`title`, `summary`, `sections`, `examples`), `changelog`
+    (`version`, `date`, `entries`) and `api` (`style`, `items`: `name`,
+    `kind`, `signature`, `description`, `params`, `returns`, `throws`,
+    `source`, read from the entry's exports and their JSDoc or LuaDoc).
+  - `modules`: every section of the feature manifest with its `platforms`
+    and `settings` (`path`, `family`, `type`, `default`, `recommended`,
+    `enum_values`, English `label`, `platforms`, `requires`).
+  - `actions`: every bindable action with its `kind` (single, axis, layer
+    rows), English `label` and per-OS `{available, reason, equivalents}`.
+  - `hotstrings`: `total`, `marker`, `terminators` and the `families`, each
+    with its sections, counts, languages and the first entries as
+    `examples` (`trigger`, `output`) in the section's language.
+  - `layouts`: the layout registry with `variants`, `layers`, `dead_keys`,
+    `licence`, `author` and `platforms`.
+  - `counts`: hotstrings, actions and settings (also per OS), layouts, UI and
+    hotstring languages, and the test files of each suite.
+  - `gaps`: the label keys without English text and the rows restricted
+    without a reason, listed rather than filled in.
+- `layout_metrics.json`, from `tools/codegen/codegen-site-layout-metrics.cjs`
+  (schema 1): each layout of `catalog/layout_metrics_selection.json` measured
+  on each of its English and French corpora by the analyzer the Comparer runs,
+  with the Comparer's defaults: `metrics` (`id`, `name`, `info`, `unit`,
+  `better`, `digits`), `layouts` (credits and licence) and `corpora`, each
+  with its licence and `results` (`layout`, `mark` where QWERTY reads 100,
+  `incomplete`, `metrics`).
+
+- `data_keys.json`, from `tools/codegen/codegen-site-data-keys.cjs`: the flat
+  table behind the `{{data:<key>}}` placeholders of the written content,
+  `keys` (`{value, unit}`) and the file each key family is read from
+  (`sources`): `analysis.<layout>.<metric>.<corpus>` (and `.mark.`),
+  `corpus.<corpus>.char_share.<char>`, `analysis.weights.<metric>`,
+  `hotstrings.<app slug>.count` and `counts.<path>`.
+
+## Built at site build (`_history/`, ignored)
+
+`site_history.json`, from `tools/codegen/codegen-site-history.cjs`: the
+stable releases from the Git tags and the last-updated date of each module
+and catalogue, in Paris time. It needs the full history and the tags; in a
+shallow clone the generator stops, and `--allow-incomplete` writes the file
+with `complete: false` and the reasons, for a page that then hides the dates.
+
+## Catalogue (`catalog/`, hand-edited)
+
+- `software_alternatives.json`, `typing_trainers.json`,
+  `layouts_facts.json`: each fact is `{value, source_url, retrieved, note?}`,
+  null with a note when no page read confirmed it.
+- `positioning.json`: a short honest note per competitor (`they_do_better`,
+  `we_differ`), product names as `{@...}` placeholders.
+- `layout_metrics_selection.json`: the layouts and corpora the metrics cover.
+
+`tools/test/test-site-content-catalog.cjs` checks the catalogue's shape and
+sources; `tools/test/test-site-content.cjs` checks the extractors and the
+generators.
+
+English only for now: French will come through the `i18n` skill.
