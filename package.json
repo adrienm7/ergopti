@@ -268,6 +268,7 @@
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
 		"test:css-quality-ratchet": "node ./tools/test/test-css-quality-ratchet.cjs",
 		"test:code-quality-ratchet": "node ./tools/test/test-code-quality-ratchet.cjs",
+		"test:css-px-to-rem": "node ./tools/test/test-css-px-to-rem.cjs",
 		"test:i18n-app-name": "node ./tools/test/test-i18n-app-name.cjs",
 		"test:i18n-product-placeholders": "node ./tools/test/test-i18n-product-placeholders.cjs",
 		"test:i18n-no-raw-reasons": "node ./tools/test/test-i18n-no-raw-reasons.cjs",
