@@ -353,7 +353,9 @@ h.describe("native caption consumer inventory", function()
 			["settings.ui.dir_picker"] = 1,
 			["gestures.ui.conflicts"] = 1,
 			["gestures.engine.system_actions"] = 1,
-			["menu.ui.builder.dialogs"] = 3,
+			-- ask_choice's three-way question composes its caption too;
+			-- test_dialog_host (dialog-extra-button) proves it.
+			["menu.ui.builder.dialogs"] = 4,
 			["ai.engine.ollama.local_model_offer"] = 1,
 			-- The enable refusal tests prove the policy-owned native caption and modal receipts.
 			["ai.ui.enable_refusal"] = 1,
