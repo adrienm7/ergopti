@@ -29,6 +29,7 @@ GestureEmitActionsData() {
 		"arrow_up", { Key: "Up", Mods: [] },
 		"backspace", { Key: "BackSpace", Mods: [] },
 		"close_window", { Key: "F4", Mods: ["Alt"] },
+		"copilot", { Key: "F23", Mods: ["Win", "Shift"] },
 		"copy", { Key: "c", Mods: ["Ctrl"] },
 		"ctrl_backspace", { Key: "BackSpace", Mods: ["Ctrl"] },
 		"ctrl_delete", { Key: "Delete", Mods: ["Ctrl"] },

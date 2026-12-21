@@ -155,6 +155,10 @@ technical = "The navigation layer switch is a Karabiner-Elements variable on mac
 kind = "os_concept"
 technical = "Cmd+Delete deletes to the line edge in Cocoa text fields; Windows and Linux text controls have no such key binding."
 
+[reasons."platform_reason.action_copilot_is_windows"]
+kind = "os_concept"
+technical = "Microsoft Copilot and its key exist only on Windows: the key's firmware chord (LWin, LShift, F23) opens what the Windows Copilot key setting names; macOS and Linux have no such target, so the assistant there is bound as an app or a keystroke."
+
 [reasons."platform_reason.layer_spotlight_is_macos"]
 kind = "os_concept"
 technical = "Spotlight is the macOS search; Windows and Linux desktops bind their own search key, bound as a keystroke there."

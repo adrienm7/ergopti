@@ -35,8 +35,8 @@ global NAV_LAYER_SAVE_WRITE_FAILED := "write_failed"
 ; codes, so this is the one table that ties the two vocabularies;
 ; tools/test/test-nav-layer-keys.cjs holds it to the catalogue and, through
 ; the Linux engine's evdev codes, to the registry. The Copilot key is no
-; registry key (its firmware sends Win, Shift and F23), so Ergopti Studio cannot
-; draw it as a layer key and it has no entry here.
+; registry key (its firmware sends Win, Shift and F23), so the layout editor
+; cannot draw it as a layer key and it has no entry here.
 global NAV_LAYER_SAVE_TAP_HOLD_KEY_CODES := Map(
 	"escape", "Escape", "tab", "Tab", "caps_lock", "CapsLock", "left_shift", "ShiftLeft",
 	"left_ctrl", "ControlLeft", "win", "MetaLeft", "left_alt", "AltLeft", "space", "Space",

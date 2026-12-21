@@ -131,12 +131,18 @@ CopilotReportRelease(Result, WarnFn := 0, ThresholdMs := unset) {
 	return true
 }
 
-; Sends the Copilot chord again, for a press whose tap is the key itself: the
-; menu mask stays between Win's press and release, which the F23 is.
-; @param SendFn {Func} Test seam: Payload -> verdict.
+; Sends the Copilot chord again, for a press whose tap is the key itself. The
+; chord is the shared catalogue's « Copilot » action (actions.toml, generated
+; into GestureEmitActionsData), so the key and the action send one keystroke.
+; @param PressFn {Func} Test seam: (Key, Mods) -> verdict; production presses
+;        the key through the text sender (TextPressKey).
 ; @returns {Boolean} The sender's verdict.
-CopilotReplayChord(SendFn := 0) {
-	if !IsObject(SendFn)
-		SendFn := (Payload) => _TextSenderSendInput(Payload, "Copilot key tap")
-	return SendFn.Call("{LWin down}{LShift down}{F23}{LShift up}{LWin up}")
+CopilotReplayChord(PressFn := 0) {
+	if !IsObject(PressFn)
+		PressFn := TextPressKey
+	Rows := GestureEmitActionsData()
+	if !Rows.Has("copilot")
+		throw Error("The action catalogue has no Copilot action to replay the key with.", -1)
+	Row := Rows["copilot"]
+	return PressFn.Call(Row.Key, Row.Mods)
 }

@@ -164,6 +164,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.system" })
 	Items.Push({ Kind: "action", Id: "lock_screen" })
 	Items.Push({ Kind: "action", Id: "notification_center" })
+	Items.Push({ Kind: "action", Id: "copilot" })
 	Items.Push({ Kind: "action", Id: "show_desktop" })
 	Items.Push({ Kind: "action", Id: "sleep_displays" })
 	Items.Push({ Kind: "action", Id: "toggle_dark_mode" })
@@ -274,6 +275,7 @@ GestureActionCatalogueData() {
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
 	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
+	Actions["copilot"] := { Family: "sg", LabelKey: "sg_actions.copilot", Parameter: "", Confirm: false }
 	Actions["copy"] := { Family: "sg", LabelKey: "sg_actions.copy", Parameter: "", Confirm: false }
 	Actions["copy_selected_path"] := { Family: "sg", LabelKey: "sg_actions.copy_selected_path", Parameter: "", Confirm: false }
 	Actions["ctrl_backspace"] := { Family: "sg", LabelKey: "sg_actions.ctrl_backspace", Parameter: "", Confirm: false }

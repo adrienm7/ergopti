@@ -135,10 +135,20 @@ Test("tap-holds: a Copilot key the keyboard releases at once is reported as tap-
 	_COPC_InstantReleaseIsReported)
 
 _COPC_NativeTapReplaysTheChord() {
-	Sent := ""
-	AssertTrue(CopilotReplayChord((Payload) => (Sent := Payload, true)), "the native tap is sent")
-	AssertEqual("{LWin down}{LShift down}{F23}{LShift up}{LWin up}", Sent,
-		"the key itself is the chord again, Win released last around F23")
+	Pressed := []
+	Press(Key, Mods) {
+		Pressed.Push(Key)
+		Pressed.Push(Mods)
+		return true
+	}
+	AssertTrue(CopilotReplayChord(Press), "the native tap is sent")
+	AssertEqual(2, Pressed.Length, "the key is pressed once")
+	AssertEqual("F23", Pressed[1], "the key itself is F23 again")
+	Mods := Pressed[2]
+	AssertEqual(2, Mods.Length, "under exactly two modifiers")
+	AssertEqual("Win", Mods[1], "Win, as the firmware sends it first")
+	AssertEqual("Shift", Mods[2], "then Shift")
+	AssertEqual("#+{F23}", _TextSenderKeystroke(Mods, "F23"), "the text sender presses LWin+LShift+F23")
 }
 Test("tap-holds: the Copilot key's native tap sends its chord again (copilot-key-chord)",
 	_COPC_NativeTapReplaysTheChord)

@@ -65,7 +65,7 @@ else
 
 const catalog = DEFAULTS.tap_hold.catalog.keys;
 // The Copilot key has no registry key: its firmware sends Win, Shift and F23,
-// so Ergopti Studio cannot draw it and nav_layer_save.ahk maps no code for it.
+// so the layout editor cannot draw it and nav_layer_save.ahk maps no code for it.
 const NO_REGISTRY_KEY = new Set(['copilot']);
 const ahkIds = catalog.filter((e) => e.ahk && !NO_REGISTRY_KEY.has(e.ahk)).map((e) => e.ahk);
 for (const id of NO_REGISTRY_KEY)

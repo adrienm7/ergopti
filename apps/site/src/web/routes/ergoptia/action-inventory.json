@@ -826,6 +826,23 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.copilot",
+		"labels": { "fr": "✨ Copilot", "en": "✨ Copilot" },
+		"platforms": { "windows": true, "macos": false, "linux": false },
+		"reasons": {
+			"macos": {
+				"en": "Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead.",
+				"fr": "Windows uniquement : cette action appuie sur la touche Copilot (Win+Maj+F23), qui ouvre ce que Windows lui associe. macOS et Linux n’ont pas Copilot : associer plutôt l’assistant utilisé comme application ou combinaison de touches.",
+				"equivalents": []
+			},
+			"linux": {
+				"en": "Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead.",
+				"fr": "Windows uniquement : cette action appuie sur la touche Copilot (Win+Maj+F23), qui ouvre ce que Windows lui associe. macOS et Linux n’ont pas Copilot : associer plutôt l’assistant utilisé comme application ou combinaison de touches.",
+				"equivalents": []
+			}
+		}
+	},
+	{
 		"path": "sg_actions.show_desktop",
 		"labels": { "fr": "🖥 Afficher le bureau", "en": "🖥 Show desktop" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
