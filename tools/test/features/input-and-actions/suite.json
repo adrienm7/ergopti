@@ -965,7 +965,7 @@
 		},
 		{
 			"id": "tap-hold-web",
-			"ordinal": 845,
+			"ordinal": 846,
 			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -977,7 +977,7 @@
 		},
 		{
 			"id": "keyboard-web-corpora",
-			"ordinal": 846,
+			"ordinal": 847,
 			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
@@ -985,7 +985,7 @@
 		},
 		{
 			"id": "keyboard-web-generated",
-			"ordinal": 848,
+			"ordinal": 849,
 			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-generated.cjs"],
@@ -993,7 +993,7 @@
 		},
 		{
 			"id": "keyboard-web-unit",
-			"ordinal": 850,
+			"ordinal": 851,
 			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [

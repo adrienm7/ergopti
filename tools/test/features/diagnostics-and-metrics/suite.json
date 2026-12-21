@@ -571,6 +571,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
 			"repro": "npm run test:metrics-web-recorder"
+		},
+		{
+			"id": "js-ledger-row-format",
+			"ordinal": 844,
+			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
+			"cmd": "node",
+			"args": ["tools/test/test-ledger-row-format.cjs"],
+			"repro": "node tools/test/test-ledger-row-format.cjs"
 		}
 	]
 }
