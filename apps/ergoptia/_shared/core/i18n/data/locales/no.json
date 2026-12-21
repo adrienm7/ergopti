@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Det virket ikke; se loggen.",
 	"field_report.announce": "Trinn %s av %s, %s: %s",
 	"field_report.folder": "Lagret i: %s",
+	"field_report.report_file": "Full rapport: %s",
+	"field_report.details_all": "Vis alle detaljer (%s)",
 	"field_report.state.pending": "venter",
 	"field_report.state.running": "kjører",
 	"field_report.state.pass": "bestått",

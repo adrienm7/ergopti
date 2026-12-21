@@ -19,13 +19,30 @@
 --- 2. A step a Tests row also runs alone reads as that row's localized
 ---    sentences; a developer field run step has no localized label, so its
 ---    report steps read as their closed codes, as in its evidence line.
---- 3. PURE Lua: the drivers supply the results, the translator and the titles.
+--- 3. PURE Lua: the drivers supply the results, the translator, the titles
+---    and the file ports.
+--- 4. One aggregate per run (maintainer, 2026-12-21: one JSON file per step
+---    meant opening each one to share a run): report.json, built from the
+---    accepted, result and done files the session wrote, and report.txt, the
+---    text the window copies. Each step's report lines are the ones the text
+---    shows under it and the window shows under a step that did not pass.
 --- ==============================================================================
 
 local Report = require("diagnostics.engine.field_check.report")
 local LabelValue = require("core.i18n.engine.label_value")
+local Json = require("core.text.engine.json")
 
 local M = {}
+
+
+
+
+
+-- =============================
+-- =============================
+-- ======= 1/ The Report =======
+-- =============================
+-- =============================
 
 --- Identity of the evidence line.
 M.CHECK_ID = "field_report" -- config-key-literal-ok: the evidence line id, named like the menu row
@@ -149,6 +166,21 @@ local function report_lines(entry, titled, translate)
 	return lines
 end
 
+--- Each step's own report lines, as the text shows them under its heading;
+--- a step without any has none.
+--- @param summary table From M.summary.
+--- @param translate function key → localized text.
+--- @param title_of function step id → localized Tests row title, or nil.
+--- @return table step id → array of lines
+function M.details(summary, translate, title_of)
+	local details = {}
+	for _, entry in ipairs(summary.entries) do
+		local lines = report_lines(entry, title_of(entry.step) ~= nil, translate)
+		if #lines > 0 then details[entry.step] = lines end
+	end
+	return details
+end
+
 --- Renders the summary for the window and the clipboard.
 --- @param summary table From M.summary.
 --- @param translate function key → localized text.
@@ -163,11 +195,11 @@ function M.format_text(summary, translate, title_of)
 	end
 	if #summary.not_run > 0 then table.insert(counts, "➖ " .. #summary.not_run) end
 	local lines = { translate(verdict_key), table.concat(counts, " · ") }
+	local details = M.details(summary, translate, title_of)
 	for _, entry in ipairs(summary.entries) do
-		local title = title_of(entry.step)
 		table.insert(lines, "")
-		table.insert(lines, mark(entry.verdict) .. " " .. heading(title, entry.step, entry.points))
-		for _, line in ipairs(report_lines(entry, title ~= nil, translate)) do table.insert(lines, INDENT .. line) end
+		table.insert(lines, mark(entry.verdict) .. " " .. heading(title_of(entry.step), entry.step, entry.points))
+		for _, line in ipairs(details[entry.step] or {}) do table.insert(lines, INDENT .. line) end
 	end
 	if #summary.not_run > 0 then
 		table.insert(lines, "")
@@ -188,6 +220,111 @@ function M.format_text(summary, translate, title_of)
 	table.insert(lines, (translate("field_check.all.saved_in"):gsub("{1}", function() return summary.dir end)))
 	table.insert(lines, translate("field_check.all.attach"))
 	return table.concat(lines, "\n")
+end
+
+
+
+
+
+-- ================================
+-- ================================
+-- ======= 2/ The Aggregate =======
+-- ================================
+-- ================================
+
+--- The aggregate's files in a run's results folder and its schema: the shared
+--- protocol's report section, which the field run protocol gate
+--- (test-field-run-protocol.cjs) pins these to.
+M.AGGREGATE = { json = "report.json", text = "report.txt", schema = 1 }
+
+--- Builds the run's report.json document from the files its session wrote:
+--- the accepted steps in order, each with its whole result document, title,
+--- field points and report lines; an accepted step without a result file is
+--- unfinished (an interrupted run).
+--- @param opts table {
+---   driver = "macos" or "linux", summary = From M.summary,
+---   details = From M.details, title_of = fn(step id) → title or nil,
+---   files = the protocol's file names (accepted, done), dir = the results folder,
+---   read = fn(path) → text or nil }
+--- @return table document
+--- @error When the accepted or done file is unreadable, or a result file does not parse.
+function M.aggregate(opts)
+	local function load(name, required)
+		local text = opts.read(opts.dir .. "/" .. name)
+		if type(text) ~= "string" then
+			assert(not required, "field report: the run has no readable " .. name)
+			return nil
+		end
+		local ok, value = pcall(Json.decode_lossless, text)
+		assert(ok and type(value) == "table", "field report: " .. name .. " does not parse")
+		return value
+	end
+	local summary = opts.summary
+	local accepted = load(opts.files.accepted, true)
+	local done = load(opts.files.done, true)
+	assert(type(accepted.steps) == "table", "field report: the accepted file lists no steps")
+	local points = {}
+	for _, entry in ipairs(summary.entries) do points[entry.step] = entry.points end
+	for _, item in ipairs(summary.not_run) do points[item.step] = item.points end
+	local steps, unfinished = {}, {}
+	for position, id in ipairs(accepted.steps) do
+		local file = string.format("%02d_%s.json", position, tostring(id))
+		local result = load(file, false)
+		if result then
+			steps[#steps + 1] = { file = file, title = opts.title_of(id) or id,
+				points = Json.array(points[id] or {}), details = Json.array(opts.details[id] or {}), result = result }
+		else
+			unfinished[#unfinished + 1] = id
+		end
+	end
+	local not_run, separate = {}, {}
+	for _, item in ipairs(summary.not_run) do
+		not_run[#not_run + 1] = { step = item.step, title = opts.title_of(item.step) or item.step,
+			reason = item.reason, points = Json.array(item.points) }
+	end
+	for _, item in ipairs(summary.separate) do separate[#separate + 1] = item.row end
+	local cause = type(done.cause) == "table" and done.cause or nil
+	return { schema = M.AGGREGATE.schema, request_id = summary.request_id, driver = opts.driver,
+		verdict = summary.interrupted and "interrupted" or summary.passed and "pass" or "fail",
+		interrupted = summary.interrupted, started_at = accepted.started_at, finished_at = done.finished_at,
+		cause = cause, counts = summary.counts, steps = Json.array(steps), unfinished = Json.array(unfinished),
+		not_run = Json.array(not_run), separate = Json.array(separate), text_file = M.AGGREGATE.text }
+end
+
+--- Writes the run's report.json and report.txt beside its result files.
+--- @param opts table M.aggregate's opts, with text = the localized report and
+---   write = fn(path, text) → true.
+--- @return string path The report.json written.
+--- @error When a file cannot be built or written.
+function M.save_aggregate(opts)
+	local encoded = assert(Json.encode(M.aggregate(opts)), "field report: the aggregate does not encode")
+	local text_path, json_path = opts.dir .. "/" .. M.AGGREGATE.text, opts.dir .. "/" .. M.AGGREGATE.json
+	assert(opts.write(text_path, opts.text .. "\n") == true, "field report: report.txt could not be written")
+	assert(opts.write(json_path, encoded .. "\n") == true, "field report: report.json could not be written")
+	return json_path
+end
+
+--- A host's end of run: each step's report lines for its window, and the
+--- aggregate saved beside the result files through the session's own ports.
+--- A run whose aggregate cannot be saved is still shown; the log says why.
+--- @param opts table { driver, session = { spec = { files }, ports = { read, write } }, summary,
+---   text, dir, translate, title_of, logger, log }
+--- @return table details step id → array of lines (M.details)
+--- @return string|nil path The report.json written, nil when it could not be.
+function M.save_run(opts)
+	local details = M.details(opts.summary, opts.translate, opts.title_of)
+	local ok, path = pcall(function()
+		local session = opts.session
+		return M.save_aggregate({ driver = opts.driver, summary = opts.summary, details = details,
+			title_of = opts.title_of, files = session.spec.files, dir = opts.dir, read = session.ports.read,
+			write = session.ports.write, text = opts.text })
+	end)
+	if not ok then
+		opts.logger.error(opts.log, "The field report aggregate could not be saved: %s", tostring(path))
+		return details, nil
+	end
+	opts.logger.info(opts.log, "Field report aggregate saved: %s.", path)
+	return details, path
 end
 
 return M

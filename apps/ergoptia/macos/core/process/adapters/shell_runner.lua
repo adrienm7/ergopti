@@ -905,6 +905,20 @@ function M.open(target, on_done)
 	return started, handle
 end
 
+--- Shows a file selected in its Finder window (open -R), without blocking.
+--- @param path string Absolute path of the file, passed as an argv entry.
+--- @param on_done function|nil Optional fn(ok) called with true on exit code 0.
+--- @return boolean started True when the subprocess was started.
+--- @return table|nil handle Exact lifecycle handle; nil only before construction.
+function M.reveal(path, on_done)
+	if type(path) ~= "string" or path:sub(1, 1) ~= "/" then
+		Logger.error(LOG, "reveal(): path must be absolute — nothing shown.")
+		invoke_guarded("reveal.reject", on_done, false)
+		return false, nil
+	end
+	return M.run(OPEN_BIN, { "-R", path }, function(ok) invoke_guarded("reveal.done", on_done, ok) end)
+end
+
 --- Runs an AppleScript without blocking, reporting its result to a callback.
 ---
 --- @param script string The AppleScript source.

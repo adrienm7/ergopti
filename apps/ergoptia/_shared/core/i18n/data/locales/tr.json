@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Olmadı; günlüğe bakın.",
 	"field_report.announce": "Adım %s / %s, %s: %s",
 	"field_report.folder": "Kaydedildi: %s",
+	"field_report.report_file": "Tam rapor: %s",
+	"field_report.details_all": "Tüm ayrıntıları göster (%s)",
 	"field_report.state.pending": "bekliyor",
 	"field_report.state.running": "çalışıyor",
 	"field_report.state.pass": "geçti",

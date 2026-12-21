@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Nepodařilo se; viz protokol.",
 	"field_report.announce": "Krok %s z %s, %s: %s",
 	"field_report.folder": "Uloženo v: %s",
+	"field_report.report_file": "Úplná zpráva: %s",
+	"field_report.details_all": "Zobrazit všechny podrobnosti (%s)",
 	"field_report.state.pending": "čeká",
 	"field_report.state.running": "běží",
 	"field_report.state.pass": "prošel",

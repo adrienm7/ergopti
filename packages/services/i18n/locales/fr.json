@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Cela n’a pas marché ; voir le journal.",
 	"field_report.announce": "Étape %s sur %s, %s : %s",
 	"field_report.folder": "Enregistré dans : %s",
+	"field_report.report_file": "Rapport complet : %s",
+	"field_report.details_all": "Afficher tous les détails (%s)",
 	"field_report.state.pending": "en attente",
 	"field_report.state.running": "en cours",
 	"field_report.state.pass": "réussi",

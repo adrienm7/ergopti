@@ -306,6 +306,8 @@
 	"field_report.action_failed": "لم ينجح ذلك؛ راجع السجل.",
 	"field_report.announce": "الخطوة %s من %s، %s: %s",
 	"field_report.folder": "حُفظ في: %s",
+	"field_report.report_file": "التقرير الكامل: %s",
+	"field_report.details_all": "عرض كل التفاصيل (%s)",
 	"field_report.state.pending": "في الانتظار",
 	"field_report.state.running": "قيد التشغيل",
 	"field_report.state.pass": "نجح",

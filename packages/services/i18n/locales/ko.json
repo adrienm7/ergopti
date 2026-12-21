@@ -306,6 +306,8 @@
 	"field_report.action_failed": "실패했습니다. 로그를 확인하세요.",
 	"field_report.announce": "%s/%s단계, %s: %s",
 	"field_report.folder": "저장 위치: %s",
+	"field_report.report_file": "전체 보고서: %s",
+	"field_report.details_all": "모든 세부 정보 보기(%s)",
 	"field_report.state.pending": "대기 중",
 	"field_report.state.running": "실행 중",
 	"field_report.state.pass": "통과",

@@ -90,6 +90,27 @@ h2 {
 	font-weight: 600;
 }
 
+/* A step's own report lines read as plain text under its coloured line. */
+.step-details {
+	color: var(--text);
+	font-weight: normal;
+	margin: 2px 0;
+	padding-inline-start: 18px;
+	word-break: break-word;
+}
+
+.step-more {
+	color: var(--text);
+	font-weight: normal;
+	margin: 0 0 4px;
+	padding-inline-start: 18px;
+}
+
+.step-more summary {
+	color: var(--muted);
+	cursor: pointer;
+}
+
 .verdict {
 	font-weight: 600;
 	margin: 0 0 4px;

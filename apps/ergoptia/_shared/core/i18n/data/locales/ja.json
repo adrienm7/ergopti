@@ -306,6 +306,8 @@
 	"field_report.action_failed": "うまくいきませんでした。ログを確認してください。",
 	"field_report.announce": "ステップ %s/%s、%s：%s",
 	"field_report.folder": "保存先：%s",
+	"field_report.report_file": "完全なレポート：%s",
+	"field_report.details_all": "すべての詳細を表示（%s）",
 	"field_report.state.pending": "待機中",
 	"field_report.state.running": "実行中",
 	"field_report.state.pass": "合格",

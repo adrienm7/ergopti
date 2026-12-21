@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Не вдалося; дивіться журнал.",
 	"field_report.announce": "Крок %s з %s, %s: %s",
 	"field_report.folder": "Збережено в: %s",
+	"field_report.report_file": "Повний звіт: %s",
+	"field_report.details_all": "Показати всі подробиці (%s)",
 	"field_report.state.pending": "очікує",
 	"field_report.state.running": "виконується",
 	"field_report.state.pass": "пройдено",

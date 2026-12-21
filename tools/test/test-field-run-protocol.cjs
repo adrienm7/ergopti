@@ -23,7 +23,10 @@
  * 5. the Linux field run (linux/diagnostics/engine/field_run/field_run.lua) has its steps file and
  *    repeats no protocol key in it: it reads the protocol from this file;
  * 6. every driver that declares a reload step writes the resume document with
- *    each key the declaration lists for it, before it asks for the reload.
+ *    each key the declaration lists for it, before it asks for the reload;
+ * 7. the in-app run's aggregate (report.json, report.txt) is declared once:
+ *    the shared Lua report (macOS, Linux) holds the same names and the
+ *    AutoHotkey one reads them, and both build every key it lists.
  * ==============================================================================
  */
 
@@ -34,6 +37,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const AppDirs = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PROTOCOL = 'apps/ergoptia/_shared/diagnostics/data/field_run_protocol.json';
@@ -279,6 +283,73 @@ check('every reload step writes the declared resume document', () => {
 		assert(reloadAt > body[1].indexOf(publish[0]), `${os} asks for the reload before the resume`);
 	}
 	assert.equal(drivers, 3, 'macOS, Linux and Windows each declare a reload step');
+});
+
+check('the in-app aggregate is declared once and built with every key on each driver', () => {
+	const report = protocol.report;
+	for (const name of [report.json, report.text]) {
+		assert.match(name, /^[a-z_]+\.(json|txt)$/, `${name} is a plain file name`);
+		assert(!Object.values(protocol.files).includes(name), `${name} is a field run file`);
+		assert.doesNotMatch(
+			name,
+			new RegExp(protocol.result_file_pattern),
+			`${name} reads as a result`
+		);
+	}
+	assert.equal(report.schema, 1);
+	for (const list of ['keys', 'optional_keys', 'step_keys', 'not_run_keys'])
+		assert.equal(
+			new Set(report[list]).size,
+			report[list].length,
+			`report.${list} lists a key twice`
+		);
+	assert(report.keys.includes('schema') && report.keys.includes('steps'));
+	for (const key of report.optional_keys)
+		assert(!report.keys.includes(key), `report.${key} is both`);
+	const lua = fs.readFileSync(
+		repoPaths.abs('ergoptia.shared', 'diagnostics/engine/field_check/field_report.lua'),
+		'utf8'
+	);
+	assert.equal(
+		lua.match(/^M\.AGGREGATE = (\{[^\n]*\})$/m)?.[1],
+		`{ json = "${report.json}", text = "${report.text}", schema = ${report.schema} }`,
+		'field_report.lua M.AGGREGATE'
+	);
+	const aggregate = lua.match(/^function M\.aggregate\(opts\)\n([\s\S]*?)^end$/m);
+	assert(aggregate, 'field_report.lua has no M.aggregate');
+	const returned = aggregate[1].match(/\treturn \{([\s\S]*?)\}\n$/);
+	assert(returned, 'M.aggregate returns no document');
+	for (const key of [...report.keys, ...report.optional_keys])
+		assert.match(returned[1], new RegExp(`\\b${key} =`), `the Lua aggregate lacks ${key}`);
+	const stepEntry = aggregate[1].match(/steps\[#steps \+ 1\] = \{([\s\S]*?)\}\n/);
+	const notRunEntry = aggregate[1].match(/not_run\[#not_run \+ 1\] = \{([\s\S]*?)\}\n/);
+	assert(stepEntry && notRunEntry, 'M.aggregate builds no step or not-run entry');
+	for (const key of report.step_keys)
+		assert.match(stepEntry[1], new RegExp(`\\b${key} =`), `a Lua step lacks ${key}`);
+	for (const key of report.not_run_keys)
+		assert.match(notRunEntry[1], new RegExp(`\\b${key} =`), `a Lua not-run step lacks ${key}`);
+	const ahk = fs.readFileSync(
+		repoPaths.abs('ergoptia.windows', 'diagnostics/ui/field_check/field_report.ahk'),
+		'utf8'
+	);
+	const body = ahk.match(/^FieldReport_Aggregate\([^)]*\) \{\n([\s\S]*?)^\}$/m);
+	assert(body, 'field_report.ahk has no FieldReport_Aggregate');
+	const documentMap = body[1].match(/Document := Map\(([\s\S]*?)\)\n\tif /);
+	assert(documentMap, 'FieldReport_Aggregate builds no document');
+	for (const key of report.keys)
+		assert(documentMap[1].includes(`"${key}", `), `the Windows aggregate lacks ${key}`);
+	for (const key of report.optional_keys)
+		assert(body[1].includes(`Document["${key}"] := `), `the Windows aggregate lacks ${key}`);
+	const stepMap = body[1].match(/Steps\.Push\(Map\(([\s\S]*?)\)\)\n/);
+	const notRunMap = body[1].match(/NotRun\.Push\(Map\(([\s\S]*?)\)\)\n/);
+	assert(stepMap && notRunMap, 'FieldReport_Aggregate builds no step or not-run entry');
+	for (const key of report.step_keys)
+		assert(stepMap[1].includes(`"${key}", `), `a Windows step lacks ${key}`);
+	for (const key of report.not_run_keys)
+		assert(notRunMap[1].includes(`"${key}", `), `a Windows not-run step lacks ${key}`);
+	for (const name of [report.json, report.text])
+		assert(!ahk.includes(`"${name}"`), `field_report.ahk spells ${name} itself`);
+	assert.match(ahk, /Spec\["report"\]/, 'field_report.ahk reads the names from the protocol');
 });
 
 console.log(`[OK] field run protocol (${checks} checks).`);

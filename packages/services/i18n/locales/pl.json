@@ -306,6 +306,8 @@
 	"field_report.action_failed": "To się nie udało; zobacz dziennik.",
 	"field_report.announce": "Krok %s z %s, %s: %s",
 	"field_report.folder": "Zapisano w: %s",
+	"field_report.report_file": "Pełny raport: %s",
+	"field_report.details_all": "Pokaż wszystkie szczegóły (%s)",
 	"field_report.state.pending": "oczekuje",
 	"field_report.state.running": "w toku",
 	"field_report.state.pass": "zaliczony",

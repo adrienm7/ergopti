@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Das hat nicht funktioniert; siehe Protokoll.",
 	"field_report.announce": "Schritt %s von %s, %s: %s",
 	"field_report.folder": "Gespeichert in: %s",
+	"field_report.report_file": "Vollständiger Bericht: %s",
+	"field_report.details_all": "Alle Details anzeigen (%s)",
 	"field_report.state.pending": "wartet",
 	"field_report.state.running": "läuft",
 	"field_report.state.pass": "bestanden",

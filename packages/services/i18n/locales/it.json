@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Non ha funzionato; vedi il registro.",
 	"field_report.announce": "Passaggio %s di %s, %s: %s",
 	"field_report.folder": "Salvato in: %s",
+	"field_report.report_file": "Rapporto completo: %s",
+	"field_report.details_all": "Mostra tutti i dettagli (%s)",
 	"field_report.state.pending": "in attesa",
 	"field_report.state.running": "in corso",
 	"field_report.state.pass": "superato",

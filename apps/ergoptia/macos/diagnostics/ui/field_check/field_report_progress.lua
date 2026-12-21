@@ -14,8 +14,9 @@
 --- 1. The run is admitted before the window opens, and its first step may
 ---    start before the page has loaded: every state is kept, and the page's
 ---    ready signal gets the init message with the states so far, then the end.
---- 2. The page names actions only. The folder it opens is the run's own, the
----    text it copies is the report this module holds, and the issue goes
+--- 2. The page names actions only. The folder it opens is the run's own, with
+---    its report.json selected when the aggregate was saved, the text it copies
+---    is the report this module holds (saved as report.txt), and the issue goes
 ---    through the diagnostics runner (diagnostics/ui/healthcheck/report.lua
 ---    report_field_run): the bug form carries the evidence line, the clipboard
 ---    the redacted report.
@@ -78,14 +79,17 @@ function M.step_message(id, state)
 	return { type = "step", id = id, state = state }
 end
 
---- The end of the run: its verdict, its counts and its folder.
+--- The end of the run: its verdict, its counts, its folder, its aggregate's
+--- report.json and each step's report lines.
 --- @param summary table From FieldReport.summary.
+--- @param details table|nil step id → array of lines (FieldReport.details).
+--- @param file string|nil The report.json saved, nil when it could not be.
 --- @return table
-function M.done_message(summary)
+function M.done_message(summary, details, file)
 	local counts = {}
 	for verdict, count in pairs(summary.counts) do counts[verdict] = count end
 	return { type = "done", passed = summary.passed == true, interrupted = summary.interrupted == true,
-		counts = counts, folder = summary.dir }
+		counts = counts, folder = summary.dir, report_file = file, details = details or {} }
 end
 
 --- The outcome of an action.
@@ -111,7 +115,8 @@ end
 ---   open_key = locale key of the open-folder button,
 ---   title_of = fn(step) → localized title or nil,
 ---   cancel = fn() → boolean, the session's cancel_in_app,
----   effects = { open_folder = fn(dir, done(ok)), copy = fn(text) → boolean,
+---   effects = { open_folder = fn(dir, done(ok), file) selecting the run's report.json
+---     when it was saved, copy = fn(text) → boolean,
 ---     issue = fn(line, text, done(ok)), the diagnostics runner's report_field_run },
 ---   confirm_stop = fn(done(stop)) asking whether to stop the running run,
 ---   reopen = fn() → boolean opening the window again for this controller,
@@ -127,8 +132,8 @@ function M.new(opts)
 	assert(type(opts.confirm_stop) == "function" and type(opts.reopen) == "function",
 		"field report window: needs confirm_stop and reopen")
 	local Logger, LOG = opts.logger, opts.log
-	local self = { run = nil, states = {}, done = nil, summary = nil, text = nil, window = nil, ready = false,
-		asking = false }
+	local self = { run = nil, states = {}, done = nil, summary = nil, text = nil, file = nil, window = nil,
+		ready = false, asking = false }
 
 	--- Pushes one message when the page is up; it is replayed at ready otherwise.
 	local function push(message)
@@ -190,12 +195,14 @@ function M.new(opts)
 		push(M.step_message(step_id, verdict))
 	end
 
-	--- The observer's finished, once the summary and its text are built.
+	--- The observer's finished, once the summary, its text and its aggregate are built.
 	--- @param summary table From FieldReport.summary.
-	--- @param text string The complete report.
-	function self.finished(summary, text)
-		self.summary, self.text = summary, text
-		self.done = M.done_message(summary)
+	--- @param text string The complete report, the one saved as report.txt.
+	--- @param details table|nil step id → array of lines (FieldReport.details).
+	--- @param file string|nil The report.json saved, nil when it could not be.
+	function self.finished(summary, text, details, file)
+		self.summary, self.text, self.file = summary, text, file
+		self.done = M.done_message(summary, details, file)
 		push(self.done)
 	end
 
@@ -275,7 +282,7 @@ function M.new(opts)
 	function ACTIONS.open_folder()
 		local dir = self.summary and self.summary.dir
 		assert(type(dir) == "string" and dir ~= "", "the run has no results folder yet")
-		opts.effects.open_folder(dir, function(ok) answer("open_folder", ok) end)
+		opts.effects.open_folder(dir, function(ok) answer("open_folder", ok) end, self.file)
 	end
 
 	function ACTIONS.copy()

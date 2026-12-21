@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Не получилось; см. журнал.",
 	"field_report.announce": "Шаг %s из %s, %s: %s",
 	"field_report.folder": "Сохранено в: %s",
+	"field_report.report_file": "Полный отчёт: %s",
+	"field_report.details_all": "Показать все подробности (%s)",
 	"field_report.state.pending": "ожидает",
 	"field_report.state.running": "выполняется",
 	"field_report.state.pass": "пройден",
