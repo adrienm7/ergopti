@@ -909,6 +909,14 @@
 			"cmd": "node",
 			"args": ["apps/ergotype/tests/web/integration/test-ergotype.cjs"],
 			"repro": "npm run test:ergotype"
+		},
+		{
+			"id": "js-i18n-missing",
+			"ordinal": 845,
+			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-missing.cjs"],
+			"repro": "npm run test:i18n-missing"
 		}
 	]
 }
