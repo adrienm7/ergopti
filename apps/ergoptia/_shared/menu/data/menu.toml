@@ -1970,6 +1970,77 @@ section = "tap_hold_key_head"
 type = "include"
 section = "tap_hold_key_delay_tail"
 
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_dance_tail"
+
+# A tap dance (_shared/tap_hold/engine/tap_dance.lua): the action of two to
+# four quick taps and the hold after one to three taps, each row opening the
+# picker of its slot (a tap takes a tap action, a hold a hold or an action).
+# macOS hides them (hidden_row_reasons.json): its tap-holds are Karabiner rules, and
+# Karabiner cancels a waiting tap at the next key-down without telling the
+# same key from another one, so a dance needs rules of its own there.
+[[menu.tap_hold_key_dance_tail]]
+type = "---"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "section_header"
+i18n = "menu.tapholds.key_dance_header"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_double_tap"
+i18n = "menu.tapholds.key_double_tap"
+caption_getter = "tap_hold_key_double_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_triple_tap"
+i18n = "menu.tapholds.key_triple_tap"
+caption_getter = "tap_hold_key_triple_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_quadruple_tap"
+i18n = "menu.tapholds.key_quadruple_tap"
+caption_getter = "tap_hold_key_quadruple_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_hold_after_tap"
+i18n = "menu.tapholds.key_hold_after_tap"
+caption_getter = "tap_hold_key_hold_after_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_hold_after_double_tap"
+i18n = "menu.tapholds.key_hold_after_double_tap"
+caption_getter = "tap_hold_key_hold_after_double_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "command"
+id = "tap_hold_key_hold_after_triple_tap"
+i18n = "menu.tapholds.key_hold_after_triple_tap"
+caption_getter = "tap_hold_key_hold_after_triple_tap_caption"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+# Native absent-module branches retain disabled status without acquiring an action.
+
 [[menu.tap_hold_key_delay_tail]]
 type = "---"
 
@@ -3861,7 +3932,6 @@ i18n = "tap_hold.picker.hold"
 caption_getter = "tap_hold_key_hold_caption"
 platforms = ["ahk", "hs", "linux"]
 
-# Native absent-module branches retain disabled status without acquiring an action.
 [[menu.linux_hotstrings_absent_rows]]
 type = "label"
 id = "linux_hotstrings_unavailable"

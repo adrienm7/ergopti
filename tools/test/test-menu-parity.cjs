@@ -1661,9 +1661,11 @@ function project(menuKey, platform, visiting = new Set(), rowId, keep = visibleO
 {
 	const assert = require('node:assert/strict');
 	const root = manifest.tap_hold_key_rows;
-	assert.equal(project('tap_hold_key_rows', 'ahk').length, 7);
+	// 7 rows, then a separator, the tap-dance header and its six slots, which
+	// macOS hides (hidden_row_reasons.json tap_hold_key_dance_tail).
+	assert.equal(project('tap_hold_key_rows', 'ahk').length, 15);
 	assert.equal(project('tap_hold_key_rows', 'hs').length, 7);
-	assert.equal(project('tap_hold_key_rows', 'linux').length, 7);
+	assert.equal(project('tap_hold_key_rows', 'linux').length, 15);
 	const original = root.slice();
 	try {
 		root.push({ type: 'include', section: 'tap_hold_key_head' });

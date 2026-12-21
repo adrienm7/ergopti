@@ -33366,6 +33366,54 @@
 					"status": "unavailable",
 					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
 					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_double_tap",
+					"label": "Double tap → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_triple_tap",
+					"label": "Triple tap → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_quadruple_tap",
+					"label": "Quadruple tap → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_tap",
+					"label": "Tap then hold → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_double_tap",
+					"label": "2 taps then hold → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_triple_tap",
+					"label": "3 taps then hold → %s",
+					"status": "unavailable",
+					"reason": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+					"finding": null
 				}
 			]
 		},
@@ -42309,8 +42357,8 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 908,
-			"windows_ahk_files": 2075,
+			"js_checks": 909,
+			"windows_ahk_files": 2076,
 			"macos_lua_files": 2448,
 			"linux_lua_files": 1101,
 			"shared_lua_files": 2
