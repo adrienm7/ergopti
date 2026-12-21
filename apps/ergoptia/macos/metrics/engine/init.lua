@@ -40,6 +40,7 @@ local ContextTracker = require("metrics.engine.context_tracker")
 local KcBridge       = require("metrics.adapters.kc_bridge")
 local AccountingMode = require("metrics.engine.capture.physical_accounting_mode")
 local Timestamp      = require("metrics.engine.journal.timestamp")
+local RowFormat      = require("metrics.engine.journal.row_format")
 local PrivacyContext = require("metrics.engine.privacy.context")
 local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- The WPM formula lives once, in the shared metrics module. This file used to
@@ -86,10 +87,6 @@ local WPM_IDLE_RESET_MS          = Timings.ms("keystats", "wpm_idle_reset_ms")
 local IDLE_CHECK_INTERVAL_SEC    = Timings.sec("keystats", "idle_check_interval_ms")
 -- How often the maintenance timer fires for day-rotation and mouse polling (seconds)
 local MAINTENANCE_INTERVAL_SEC   = Timings.sec("keystats", "maintenance_interval_ms")
-
--- Bound one detached typing row so a mechanically stuck key cannot retain an
--- ever-growing event table until a separator finally arrives.
-local BUFFER_EVENT_CAP = 1024
 
 -- How often the tap watchdog checks that the event tap is still running (seconds).
 -- Deliberately slower than the script-control watchdog: a stalled keystats tap only
@@ -299,13 +296,16 @@ local CoreState = {
 --- @param rich_chunk table|nil Rich-text fragment paired with the event.
 --- @param is_boundary boolean Whether the event terminates the typing run.
 --- @param now number Current monotonic timestamp in milliseconds.
-local function append_buffer_event(entry, rich_chunk, is_boundary, now)
+local function append_buffer_event(entry, rich_chunk, now)
 	if #CoreState.buffer_events == 0 then
 		CoreState.buffer_started_epoch = Timestamp.now_epoch()
 	end
 	table.insert(CoreState.buffer_events, entry)
 	if rich_chunk then table.insert(CoreState.rich_chunks, rich_chunk) end
-	if is_boundary or #CoreState.buffer_events >= BUFFER_EVENT_CAP then
+	-- The shared row rule (metrics.engine.journal.row_format): a boundary
+	-- marker or a full row closes the row. A space or a full stop no longer
+	-- does, as on Windows and Linux: one row a word cost ~300 bytes of SQL.
+	if RowFormat.closes_row(entry[1]) or RowFormat.is_full(#CoreState.buffer_events) then
 		LogManager.flush_buffer()
 		CoreState.last_time = now
 	end
@@ -1055,6 +1055,12 @@ local function handle_key(event_obj)
 
 		local delay = CoreState.last_time > 0 and math.floor(now - CoreState.last_time) or 0
 		CoreState.last_time = now
+		-- The shared row rule: a keystroke after a silence of the idle cut opens
+		-- a new row, before its character touches the buffer or its text.
+		if RowFormat.cuts_before(#CoreState.buffer_events, delay) then
+			LogManager.flush_buffer()
+			CoreState.last_time = now
+		end
 
 		-- The first keystroke after a long idle opens the session
 		SessionMachine.input(CoreState, append_session_log, SESSION_LIMITS, now, true)
@@ -1109,35 +1115,18 @@ local function handle_key(event_obj)
 		end
 		CoreState.typing_last_active = now
 
-		-- Build modifier and metadata record for this event
-		local active_mods = {}
-		for k, v in pairs(flags) do
-			if v and k ~= "capslock" then table.insert(active_mods, k) end
-		end
-		table.sort(active_mods)
-
-		local shift_side = flags.capslock and "capslock"
-			or (flags.shift and _keymap_mod and type(_keymap_mod.get_shift_side) == "function"
-				and _keymap_mod.get_shift_side()
-				or "none")
-
-		local meta = {
+		-- The compact schema of the shared row rule: s and st only on a synthetic
+		-- keystroke. The keycode is a physical credit only while the legacy
+		-- sources own accounting. A managed output keycode is not proof of a
+		-- remapped key (a passthrough Space shares 49 with a remapped Escape), so
+		-- the output is never suppressed by keycode; an admitted producer stream
+		-- owns every physical credit instead (HS-274,
+		-- capture/physical_accounting_mode.lua).
+		local meta = RowFormat.compact_meta({
 			s  = is_synthetic,
 			st = synth_type,
-			c  = flags.capslock or false,
-			ss = shift_side,
-			r  = chars,
-			m  = table.concat(active_mods, ","),
-			d  = delay,
-			dk = false,
-			cp = false,
-			-- The keycode is a physical credit only while the legacy sources own
-			-- accounting. A managed output keycode is not proof of a remapped key (a
-			-- passthrough Space shares 49 with a remapped Escape), so the output is
-			-- never suppressed by keycode; an admitted producer stream owns every
-			-- physical credit instead (HS-274, capture/physical_accounting_mode.lua).
 			kc = AccountingMode.legacy_credits() and keycode or nil,
-		}
+		})
 
 		local ev_entry = nil
 
@@ -1157,22 +1146,22 @@ local function handle_key(event_obj)
 			ev_entry = { "[BS]", delay, meta }
 			local correction = not is_synthetic and deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
-			append_buffer_event(ev_entry, correction, false, now)
+			append_buffer_event(ev_entry, correction, now)
 
 		elseif keycode == 48 then
 			-- Tab: log as bracket marker and flush (cursor navigation — breaks N-gram context)
 			ev_entry = { "[TAB]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 53 then
 			-- Escape: log then flush (cancel/navigation action, breaks N-gram context)
 			ev_entry = { "[ESC]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 57 then
 			-- Capslock toggle: log the state change (does not flush — no context break)
 			ev_entry = { "[CAPS]", delay, meta }
-			append_buffer_event(ev_entry, nil, false, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 36 then
 			-- Enter: use bracket marker for n-gram tracking; keep "\n" only in
@@ -1185,18 +1174,18 @@ local function handle_key(event_obj)
 			append_buffer_event(ev_entry, {
 				type = is_synthetic and synth_type or "text",
 				text = "\n",
-			}, true, now)
+			}, now)
 
 		elseif F_KEY_CODES[keycode] then
 			-- F1–F12: log as bracket marker and flush (context-breaking navigation)
 			ev_entry = { "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif NAV_KEY_CODES[keycode] then
 			-- Arrow keys and extended nav (Delete, Home, End, PageUp, PageDown): log as
 			-- bracket marker and flush — cursor moved, so N-gram context is broken
 			ev_entry = { "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		else
 			-- Normal character — a keylayout may map one physical key to a multi-codepoint
@@ -1218,7 +1207,7 @@ local function handle_key(event_obj)
 					append_buffer_event(sub_entry, {
 						type = is_synthetic and synth_type or "text",
 						text = sub_char,
-					}, sub_char:match("[.?!]") ~= nil or sub_char == " ", now)
+					}, now)
 					-- Track only the first sub-char event for keyup matching
 					if first then
 						ev_entry = sub_entry
@@ -1234,19 +1223,10 @@ local function handle_key(event_obj)
 				append_buffer_event(ev_entry, {
 					type = is_synthetic and synth_type or "text",
 					text = chars,
-				}, chars:match("[.?!]") ~= nil or keycode == 49, now)
+				}, now)
 			end
 		end
 
-		-- Push a live update to the typing metrics UI if its webview is open.
-		-- Using package.loaded is a plain table lookup — no pcall overhead per keystroke.
-		local metrics_typing = package.loaded["metrics.ui.metrics_typing"]
-		if metrics_typing and metrics_typing._wv ~= nil then
-			LogManager.flush_buffer()
-			-- flush_buffer resets CoreState.last_time to 0; re-seed it so the
-			-- next keystroke computes a correct inter-key delay instead of 0.
-			CoreState.last_time = now
-		end
 
 	end)
 
@@ -1595,10 +1575,11 @@ local function build_deferred_synthetic_snapshot(operation)
 	--- @param char string Logical character or backspace marker.
 	local function append_virtual(char)
 		local recorded = M.recorded_char(char, operation.is_private)
+		-- An emitted line break is the [ENTER] marker the physical key records;
+		-- the formatted text keeps the line break itself.
 		table.insert(buffer_events, {
-			recorded, 0,
-			{ s = true, st = operation.source_type, c = false, ss = "none", r = recorded,
-				m = "", d = 0, dk = false, cp = false, kc = nil },
+			RowFormat.canonical_token(recorded), 0,
+			RowFormat.compact_meta({ s = true, st = operation.source_type }),
 		})
 		if char ~= "[BS]" then
 			table.insert(rich_chunks, { type = operation.source_type, text = recorded })
