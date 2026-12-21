@@ -1,0 +1,166 @@
+--- _shared/shortcuts/engine/sequences/grammar.lua
+
+--- ==============================================================================
+--- MODULE: Shortcut Sequence Grammar
+--- DESCRIPTION:
+--- Parses and builds the trigger ids of the double-tap and chord-sequence
+--- shortcuts (ADR 013): double-primary_c, double-shift, seq-primary_k-s,
+--- seq-leader-w-v. The vocabulary is generated from
+--- _shared/shortcuts/data/sequences/sequences.json (sequences_data.lua).
+---
+--- FEATURES & RATIONALE:
+--- 1. Pure and closed: an unknown kind, step or key, a misplaced leader, a bare
+---    key where it would fire while typing, or a sequence longer than the
+---    shared limit is refused with a reason, never guessed.
+--- 2. A step is a neutral slot (slot_roles), a lone modifier role, a key, or
+---    the leader token; the slot grammar stays the one of slot_roles.lua.
+--- 3. The AutoHotkey port (windows/shortcuts/engine/sequences/grammar.ahk) and
+---    the page script (_shared/ui/shortcut_sequences/core.js) replay the same
+---    vectors (_shared/tests/corpus/shortcuts/sequence_vectors.json).
+--- ==============================================================================
+
+local Data = require("shortcuts.engine.sequences.sequences_data")
+local SlotRoles = require("shortcuts.engine.slot_roles")
+
+local M = {}
+
+M.DOUBLE = "double"
+M.SEQUENCE = "sequence"
+M.data = Data
+
+local KEYS, ROLES = {}, {}
+for _, key in ipairs(Data.keys) do KEYS[key] = true end
+for _, role in ipairs(SlotRoles.roles()) do ROLES[role] = true end
+
+--- Splits a string on the one-character separator, keeping empty parts.
+--- @param text string
+--- @return table parts
+local function split(text)
+	local parts, start = {}, 1
+	while true do
+		local at = text:find(Data.separator, start, true)
+		if at == nil then
+			parts[#parts + 1] = text:sub(start)
+			return parts
+		end
+		parts[#parts + 1] = text:sub(start, at - 1)
+		start = at + 1
+	end
+end
+
+--- Classifies one step.
+--- @param step any Candidate step.
+--- @return table|nil parsed { kind = "slot"|"modifier"|"key"|"leader", step = string, roles?, key? }.
+--- @return string|nil reason Why the step is refused.
+function M.parse_step(step)
+	if type(step) ~= "string" or step == "" then return nil, "empty step" end
+	if step == Data.leader_token then return { kind = "leader", step = step } end
+	if ROLES[step] then return { kind = "modifier", step = step, roles = { step } } end
+	if KEYS[step] then return { kind = "key", step = step, key = step } end
+	if step == Data.cancel_key then return nil, "the cancel key is never a step" end
+	local slot, reason = SlotRoles.parse(step)
+	if slot == nil then return nil, "unknown step " .. step .. ": " .. reason end
+	if not KEYS[slot.key] then return nil, "unknown key " .. slot.key end
+	return { kind = "slot", step = step, roles = slot.roles, key = slot.key }
+end
+
+--- Parses a trigger id.
+--- @param trigger any Candidate trigger id.
+--- @return table|nil parsed { kind = "double"|"sequence", steps = { step strings }, parts = { parsed steps } }.
+--- @return string|nil reason
+function M.parse(trigger)
+	if type(trigger) ~= "string" or trigger == "" then return nil, "not a string" end
+	local tokens = split(trigger)
+	local head = table.remove(tokens, 1)
+	local kind
+	if head == Data.double_kind then
+		kind = M.DOUBLE
+	elseif head == Data.sequence_kind then
+		kind = M.SEQUENCE
+	else
+		return nil, "unknown kind " .. tostring(head)
+	end
+	if kind == M.DOUBLE and #tokens ~= 1 then return nil, "a double tap has exactly one step" end
+	if kind == M.SEQUENCE and (#tokens < 2 or #tokens > Data.max_steps) then
+		return nil, "a sequence has 2 to " .. Data.max_steps .. " steps"
+	end
+	local parts = {}
+	for index, token in ipairs(tokens) do
+		local part, reason = M.parse_step(token)
+		if part == nil then return nil, reason end
+		local first = index == 1
+		if part.kind == "leader" and (kind == M.DOUBLE or not first) then
+			return nil, "the leader only starts a sequence"
+		end
+		if part.kind == "key" and first then
+			return nil, "a bare key cannot start a trigger: it would fire while typing"
+		end
+		if part.kind == "modifier" and not first then
+			return nil, "a lone modifier only starts a trigger"
+		end
+		parts[index] = part
+	end
+	return { kind = kind, steps = tokens, parts = parts }
+end
+
+--- Builds a trigger id.
+--- @param kind string "double" or "sequence".
+--- @param steps table Step strings.
+--- @return string|nil trigger
+--- @return string|nil reason
+function M.id(kind, steps)
+	local head = (kind == M.DOUBLE and Data.double_kind) or (kind == M.SEQUENCE and Data.sequence_kind) or nil
+	if head == nil then return nil, "unknown kind " .. tostring(kind) end
+	if type(steps) ~= "table" then return nil, "steps required" end
+	local trigger = head .. Data.separator .. table.concat(steps, Data.separator)
+	local parsed, reason = M.parse(trigger)
+	if parsed == nil then return nil, reason end
+	return trigger
+end
+
+--- Validates the leader setting: "" (no leader) or a slot or lone modifier.
+--- @param leader any The configured leader.
+--- @return string|nil leader The leader step, nil when none is set.
+--- @return string|nil reason Why the value is refused (raised by callers).
+function M.leader(leader)
+	if leader == nil or leader == "" then return nil end
+	local part, reason = M.parse_step(leader)
+	if part == nil then return nil, reason end
+	if part.kind ~= "slot" and part.kind ~= "modifier" then
+		return nil, "the leader is a shortcut or a lone modifier, not " .. part.kind
+	end
+	return leader
+end
+
+--- The concrete steps of a trigger, the leader token replaced.
+--- @param parsed table A parse() result.
+--- @param leader string|nil The validated leader step.
+--- @return table|nil steps
+--- @return string|nil reason "no leader" when the trigger needs one and none is set.
+function M.expand(parsed, leader)
+	local steps = {}
+	for index, step in ipairs(parsed.steps) do
+		if step == Data.leader_token then
+			if leader == nil then return nil, "no leader" end
+			steps[index] = leader
+		else
+			steps[index] = step
+		end
+	end
+	return steps
+end
+
+--- Whether a step is reserved by the operating system on one driver.
+--- @param driver string "windows", "macos" or "linux".
+--- @param step string A step.
+--- @return boolean reserved
+function M.os_reserved(driver, step)
+	local list = Data.os_reserved[driver]
+	assert(list ~= nil, "sequences: unknown driver " .. tostring(driver))
+	for _, reserved in ipairs(list) do
+		if reserved == step then return true end
+	end
+	return false
+end
+
+return M
