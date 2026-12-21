@@ -26,6 +26,9 @@
 
 local M = {}
 
+local Data = require("metrics.engine.privacy.vault_data")
+local ENVELOPE, RECOVERY = Data.envelope, Data.recovery
+
 
 
 
@@ -37,26 +40,24 @@ local M = {}
 -- ============================
 
 --- Envelope prefix of version 2. Version 1 (text_crypto.lua) stays readable.
-M.MARKER = "ergopti-enc-v2"
+M.MARKER = ENVELOPE.marker
 
 --- Field separator. The fields are hex, base64 or the marker: none holds it.
 M.SEPARATOR = ":"
 
 --- Context strings that separate the keys derived from one data key.
-local MAC_CONTEXT = "ergopti-vault-mac-v1"
-local KEY_ID_CONTEXT = "ergopti-vault-key-id-v1"
+local MAC_CONTEXT = ENVELOPE.mac_context
+local KEY_ID_CONTEXT = ENVELOPE.key_id_context
 
 --- Key identifier length, in hex characters (64 bits of a SHA-256).
-local KEY_ID_HEX_LENGTH = 16
+M.KEY_ID_HEX_LENGTH = ENVELOPE.key_id_hex_length
 
---- A data key is 32 raw bytes (AES-256).
-M.KEY_BYTES = 32
-
---- A recovery code carries 20 raw bytes.
-local RECOVERY_BYTES = 20
+--- A data key is 32 raw bytes (AES-256); a recovery code carries 20.
+M.KEY_BYTES = ENVELOPE.key_bytes
+M.RECOVERY_BYTES = RECOVERY.bytes
 
 --- Crockford base32 alphabet, and the letters read as the digit they resemble.
-local ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+local ALPHABET = RECOVERY.alphabet
 local CONFUSABLE = { O = "0", I = "1", L = "1" }
 
 local HMAC_BLOCK = 64
@@ -74,8 +75,16 @@ local HMAC_BLOCK = 64
 --- Lowercase hex of raw bytes.
 --- @param raw string
 --- @return string hex
-local function to_hex(raw)
+function M.to_hex(raw)
 	return (raw:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
+end
+
+--- Raw bytes of a hex text.
+--- @param hex any
+--- @return string|nil raw nil when it is not even-length hex.
+function M.from_hex(hex)
+	if type(hex) ~= "string" or #hex % 2 ~= 0 or hex:find("[^%x]") then return nil end
+	return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
 end
 
 --- XORs every byte of a string with one byte value.
@@ -129,7 +138,7 @@ end
 --- @return string key_id 16 hex characters.
 function M.key_id(data_key, digest)
 	assert(type(data_key) == "string" and #data_key == M.KEY_BYTES, "vault_codec.key_id: a data key is 32 bytes")
-	return to_hex(M.hmac_sha256(data_key, KEY_ID_CONTEXT, digest)):sub(1, KEY_ID_HEX_LENGTH)
+	return M.to_hex(M.hmac_sha256(data_key, KEY_ID_CONTEXT, digest)):sub(1, M.KEY_ID_HEX_LENGTH)
 end
 
 
@@ -149,6 +158,18 @@ function M.is_envelope(value)
 	return type(value) == "string" and value:sub(1, #M.MARKER + 1) == M.MARKER .. M.SEPARATOR
 end
 
+--- The four fields of a whole envelope, or nil when one is missing, cut or of
+--- the wrong length. Nothing is authenticated here.
+--- @param value any
+--- @return string|nil key_id, string iv_hex, string ciphertext_b64, string mac_hex
+function M.fields(value)
+	if type(value) ~= "string" then return nil end
+	local key_id, iv_hex, ciphertext_b64, mac_hex =
+		value:match("^" .. M.MARKER:gsub("%-", "%%-") .. ":(%x+):(%x+):([%w+/]+=*):(%x+)$")
+	if not key_id or #key_id ~= M.KEY_ID_HEX_LENGTH or #iv_hex ~= 32 or #mac_hex ~= 64 then return nil end
+	return key_id, iv_hex, ciphertext_b64, mac_hex
+end
+
 --- Seals the fields of one encrypted value into its envelope.
 --- @param key_id string The data key's identifier.
 --- @param iv_hex string 32 hex characters.
@@ -157,13 +178,13 @@ end
 --- @param digest function sha256 digest port.
 --- @return string envelope
 function M.wrap(key_id, iv_hex, ciphertext_b64, mac_key, digest)
-	assert(type(key_id) == "string" and key_id:match("^%x+$") and #key_id == KEY_ID_HEX_LENGTH,
+	assert(type(key_id) == "string" and key_id:match("^%x+$") and #key_id == M.KEY_ID_HEX_LENGTH,
 		"vault_codec.wrap: invalid key id")
 	assert(type(iv_hex) == "string" and iv_hex:match("^%x+$") and #iv_hex == 32, "vault_codec.wrap: invalid IV")
 	assert(type(ciphertext_b64) == "string" and ciphertext_b64:match("^[%w+/]+=*$"),
 		"vault_codec.wrap: invalid ciphertext")
 	local body = table.concat({ M.MARKER, key_id, iv_hex, ciphertext_b64 }, M.SEPARATOR)
-	return body .. M.SEPARATOR .. to_hex(M.hmac_sha256(mac_key, body, digest))
+	return body .. M.SEPARATOR .. M.to_hex(M.hmac_sha256(mac_key, body, digest))
 end
 
 --- Opens an envelope's fields after checking its MAC.
@@ -174,15 +195,12 @@ end
 --- @return string|nil reason "not-envelope", "malformed", "unknown-key" or "mac-mismatch".
 function M.unwrap(value, mac_key_for, digest)
 	if not M.is_envelope(value) then return nil, "not-envelope" end
-	local key_id, iv_hex, ciphertext_b64, mac_hex =
-		value:match("^" .. M.MARKER:gsub("%-", "%%-") .. ":(%x+):(%x+):([%w+/]+=*):(%x+)$")
-	if not key_id or #key_id ~= KEY_ID_HEX_LENGTH or #iv_hex ~= 32 or #mac_hex ~= 64 then
-		return nil, "malformed"
-	end
+	local key_id, iv_hex, ciphertext_b64, mac_hex = M.fields(value)
+	if not key_id then return nil, "malformed" end
 	local mac_key = mac_key_for(key_id)
 	if type(mac_key) ~= "string" then return nil, "unknown-key" end
 	local body = table.concat({ M.MARKER, key_id, iv_hex, ciphertext_b64 }, M.SEPARATOR)
-	if not same(to_hex(M.hmac_sha256(mac_key, body, digest)), mac_hex:lower()) then return nil, "mac-mismatch" end
+	if not same(M.to_hex(M.hmac_sha256(mac_key, body, digest)), mac_hex:lower()) then return nil, "mac-mismatch" end
 	return { key_id = key_id, iv_hex = iv_hex, ciphertext_b64 = ciphertext_b64 }
 end
 
@@ -235,7 +253,7 @@ end
 
 --- The check group of a recovery secret: 20 bits of its SHA-256.
 local function check_group(secret, digest)
-	return base32(digest("ergopti-recovery-check-v1" .. secret):sub(1, 3)):sub(1, 4)
+	return base32(digest(RECOVERY.check_context .. secret):sub(1, 3)):sub(1, 4)
 end
 
 --- Formats a recovery secret as the code the user writes down.
@@ -243,7 +261,7 @@ end
 --- @param digest function sha256 digest port.
 --- @return string code Nine groups of four characters joined by dashes.
 function M.recovery_code(secret, digest)
-	assert(type(secret) == "string" and #secret == RECOVERY_BYTES, "vault_codec.recovery_code: a secret is 20 bytes")
+	assert(type(secret) == "string" and #secret == M.RECOVERY_BYTES, "vault_codec.recovery_code: a secret is 20 bytes")
 	local text = base32(secret) .. check_group(secret, digest)
 	local groups = {}
 	for index = 1, #text, 4 do groups[#groups + 1] = text:sub(index, index + 3) end
@@ -259,7 +277,7 @@ function M.parse_recovery_code(code, digest)
 	if type(code) ~= "string" then return nil, "malformed" end
 	local text = code:upper():gsub("[%s%-]", ""):gsub("[OIL]", CONFUSABLE)
 	if #text ~= 36 then return nil, "malformed" end
-	local secret = unbase32(text:sub(1, 32), RECOVERY_BYTES)
+	local secret = unbase32(text:sub(1, 32), M.RECOVERY_BYTES)
 	if not secret then return nil, "malformed" end
 	if not same(check_group(secret, digest), text:sub(33, 36)) then return nil, "check-mismatch" end
 	return secret
