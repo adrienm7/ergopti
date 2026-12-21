@@ -897,6 +897,7 @@ _LLM_Deps_State := "ready"
 #Include unit/metrics/engine/journal/test_sql_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
 #Include unit/metrics/engine/journal/test_flush_retry.ahk
+#Include unit/metrics/engine/journal/test_ledger_row_format.ahk
 #Include unit/metrics/engine/journal/test_owner.ahk
 #Include unit/metrics/engine/journal/test_owner_validation.ahk
 #Include unit/metrics/engine/journal/test_scope.ahk

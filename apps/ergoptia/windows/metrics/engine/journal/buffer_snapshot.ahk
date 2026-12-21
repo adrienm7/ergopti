@@ -43,6 +43,7 @@ _KL_DetachBufferSnapshot() {
 		Keystats.session_clicks := 0
 		Keystats.session_scrolls := 0
 		Keystats.mouse_distance := 0
+		Keystats.row_activity_tick := 0
 		return Snapshot
 	} finally Critical(previous_critical)
 }
