@@ -22,6 +22,9 @@ keywords:
 pages:
   - ergopti
   - ergopti-benchmarks
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Quelques <SFB />s restants'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte

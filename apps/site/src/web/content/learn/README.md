@@ -57,6 +57,24 @@ A `term` also has:
 
 A term's `summary` is its one-sentence definition; the body adds the detail.
 
+A `post` also has:
+
+| Key         | Required | Meaning                                                                                      |
+| ----------- | -------- | -------------------------------------------------------------------------------------------- |
+| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told. |
+| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                        |
+
+## Dates
+
+No page types a date of publication (`published`, `date` and the like are
+refused). At build, the site's history generator
+(`tools/codegen/codegen-site-history.cjs`) dates each post by the first commit
+that added each `history` phrase to its file (`git log --follow -S <text> --
+<path>`) and by the release date of each `changelog` version, and takes the
+earliest. Like the rest of that generator, it refuses a shallow clone, whose
+dates would be the graft's. An article's and a term's `dateModified` is its
+`last_reviewed`.
+
 ## Body
 
 - Plain language: short sentences, common words, a term defined the first time

@@ -30,6 +30,9 @@ pages:
   - ergopti
   - ergopti-benchmarks
   - lab-compare
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'la mettre ailleurs permet'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte

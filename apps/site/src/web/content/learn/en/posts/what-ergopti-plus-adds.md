@@ -25,6 +25,9 @@ keywords:
 pages:
   - ergoptia
   - ergoptia-features
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    text: 'Atouts d'
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte

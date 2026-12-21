@@ -25,6 +25,11 @@ keywords:
 pages:
   - ergopti
   - lab-compare
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Non compatible avec les claviers très compacts'
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Manque de caractères'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte

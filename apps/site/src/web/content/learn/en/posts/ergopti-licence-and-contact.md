@@ -19,6 +19,11 @@ keywords:
 pages:
   - ergopti
   - ergopti-installation
+history:
+  - path: apps/site/src/web/routes/ergopti/informations/licence.svelte
+    text: 'Permissions'
+  - path: apps/site/src/web/routes/ergopti/informations/contact.svelte
+    text: 'Contact'
 sources:
   - title: Licence (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/licence.svelte
