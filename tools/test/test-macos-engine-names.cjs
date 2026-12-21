@@ -15,7 +15,8 @@
  * The maintainer asked that nothing the user sees say Hammerspoon
  * (2026-12-21). The build already renamed the engine's Info.plist names, but
  * a permission prompt's usage description or a localized InfoPlist.strings
- * could still name it, and the real bundle is only built on a Mac.
+ * could still name it, and the real bundle is only built on a Mac. The texts
+ * that guide the user to a permission list must name the entry that list shows.
  * ==============================================================================
  */
 
@@ -29,10 +30,29 @@ const path = require('node:path');
 const { engineNameEdits } = require('../build/macos-engine-names.cjs');
 const { bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
 const { app } = require('../lib/identifiers.cjs');
+const { abs } = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const APP = app.display_name;
 const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'build', 'build_macos_app.sh'), 'utf8');
+
+// 0. The texts that send the user to a macOS permission list name the entry it shows, in every language.
+const LOCALES = abs('i18n.package', 'locales');
+for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
+	const texts = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	for (const key of [
+		'shortcuts.screen_recording_required',
+		'shortcuts.screen_recording_reset',
+		'permission_dialog.accessibility.step_toggle'
+	]) {
+		const shown = texts[key].replaceAll('{@app}', APP);
+		assert.ok(
+			shown.includes(app.engine_executable),
+			`${file} ${key} names ${app.engine_executable}`
+		);
+		assert.ok(!shown.includes('Hammerspoon'), `${file} ${key} names the engine's former entry`);
+	}
+}
 
 // 1. The edits: names and usage descriptions, never the licence notice.
 assert.deepEqual(

@@ -123,10 +123,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
-  - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
-        macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
-        Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
-        re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
   - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
     description, « Ergopti login startup »; a new one has the application's name.
   - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).

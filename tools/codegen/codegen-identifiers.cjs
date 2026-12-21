@@ -160,6 +160,11 @@ function fail(message) {
 }
 
 const source = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+// The product name the user reads is declared once, in the products manifest:
+// every report heading and notification title reads it from here.
+if (source.app?.display_name !== undefined)
+	fail(`app.display_name is read from ${products.MANIFEST_REL}, never stored.`);
+if (source.app) source.app.display_name = products.name('app', 'display');
 const seen = new Map();
 for (const group of GROUPS) {
 	const table = source[group];
@@ -180,15 +185,6 @@ for (const group of GROUPS) {
 }
 for (const key of Object.keys(source))
 	if (key !== '_comment' && !GROUPS.includes(key)) fail(`unknown group "${key}".`);
-// The product name the user reads is declared once, in the products manifest:
-// every report heading and notification title reads it from here.
-if (source.app.display_name !== products.name('app', 'display'))
-	fail(
-		`app.display_name ${JSON.stringify(source.app.display_name)} differs from ` +
-			`${products.MANIFEST_REL} products.app.current.display ` +
-			`${JSON.stringify(products.name('app', 'display'))}.`
-	);
-
 // The product names of the user texts, by placeholder name: computed from the
 // products manifest, never stored in identifiers.json. A value is quoted in
 // every language and is a sed replacement, so it may hold no quote, backslash,
@@ -279,6 +275,10 @@ ${productRows((name, value) => `    "${name}": "${value}",`).join('\n')}
 }
 `;
 
+// No page shows the engine's file names, and every page loads this file: the
+// statistics windows have a budget in bytes.
+const PAGELESS_KEYS = ['app.engine_bundle', 'app.engine_executable'];
+
 const js = `${BANNER('//')}
 
 // Application names, bundle ids, service labels and external hosts for the
@@ -286,7 +286,9 @@ const js = `${BANNER('//')}
 // 'https://' + ERGOPTI_IDENTIFIERS.hosts.github + '/...'.
 const ERGOPTI_IDENTIFIERS = Object.freeze({
 ${PROJECTED_GROUPS.map((group) => {
-	const rows = Object.entries(source[group]).map(([key, value]) => `\t\t${key}: '${value}'`);
+	const rows = Object.entries(source[group])
+		.filter(([key]) => !PAGELESS_KEYS.includes(`${group}.${key}`))
+		.map(([key, value]) => `\t\t${key}: '${value}'`);
 	return `\t${group}: Object.freeze({\n${rows.join(',\n')}\n\t})`;
 }).join(',\n')},
 	product_names: Object.freeze({

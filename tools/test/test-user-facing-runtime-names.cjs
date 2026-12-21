@@ -78,13 +78,7 @@ const LAUNCHER_NAMES = new RegExp(
 // Keys whose text must name a runtime, with the reason the user needs the name.
 const ALLOWED = Object.freeze({
 	'input_probe.hook_rehook_no':
-		'names another AutoHotkey program the user runs, whose keyboard hook makes SendInput fall back',
-	'shortcuts.screen_recording_required':
-		'names the System Settings › Screen Recording entry the user must turn on; the embedded engine can be listed as « Hammerspoon »',
-	'shortcuts.screen_recording_reset':
-		'names the System Settings › Screen Recording entry the user must turn on; the embedded engine can be listed as « Hammerspoon »',
-	'permission_dialog.accessibility.step_toggle':
-		'names the System Settings › Accessibility entry the user must leave on; the embedded engine can be listed as « Hammerspoon »'
+		'names another AutoHotkey program the user runs, whose keyboard hook makes SendInput fall back'
 });
 
 /**
