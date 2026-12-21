@@ -1392,7 +1392,7 @@
 		},
 		{
 			"id": "config_folder_dot_config",
-			"title": "Config folder moved to ~/.config/ergoptia",
+			"title": "Config folder moved under ~/.config",
 			"checks": [],
 			"not_testable": "Needs a Mac with the old folder and a compiled launcher; the move happens once at boot, before any field run."
 		},
