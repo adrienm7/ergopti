@@ -75,6 +75,7 @@ return {
 	"tests.unit.settings.test_value_check_vectors",
 	"tests.unit.shortcuts.test_workflow_model",
 	"tests.unit.shortcuts.test_timed_pause",
+	"tests.unit.shortcuts.test_timed_pause_owner",
 	"tests.unit.shortcuts.test_workflows_linux",
 	"tests.unit.hotstrings.engine.test_actions",
 	"tests.unit.hotstrings.engine.template.test_executor",

@@ -15,13 +15,17 @@ local TimedPause = require("shortcuts.engine.timed_pause")
 
 local M = {}
 local LOG = "timed_pause"
-local _pause = nil
+local _pause, _controller = nil, nil
 
---- Binds the timed pause to the daemon's pause controller; one boot owns it.
+--- Binds the timed pause to the daemon's pause controller. Each daemon boot
+--- owns it: a new boot in the same process (a restart, the boot tests) takes it
+--- over and ends the previous boot's timer; one controller binds only once.
 --- @param controller table { is_paused, toggle_pause }
 function M.install(controller)
-	if _pause ~= nil then error("the timed pause is already installed", 2) end
 	if type(controller) ~= "table" then error("the timed pause needs the pause controller", 2) end
+	if controller == _controller then error("the timed pause is already installed for this controller", 2) end
+	if _pause ~= nil then _pause.stop() end
+	_controller = controller
 	local Scheduler = require("core.events.timer_scheduler")
 	_pause = TimedPause.new({
 		is_paused = controller.is_paused,
@@ -57,7 +61,7 @@ end
 --- Test seam: forgets the installed controller.
 function M._reset()
 	if _pause ~= nil then _pause.stop() end
-	_pause = nil
+	_pause, _controller = nil, nil
 end
 
 return M
