@@ -191,13 +191,50 @@ const luaSources = {
 	linux: sources(repoPaths.abs('ergoptia.linux'), '.lua')
 };
 const sharedLua = sources(repoPaths.abs('ergoptia.shared'), '.lua');
+// The Lua probe owners name a capability through the table generated from
+// menu.toml (tools/codegen/codegen-menu-capabilities.cjs), not as a literal.
+const CAPABILITY_NAMES = new Map(
+	[
+		...fs
+			.readFileSync(shared('menu/engine/_generated/capability_names.lua'), 'utf8')
+			.matchAll(/^\t([A-Z][A-Z0-9_]*) = "([a-z][a-z0-9_]*)",$/gm)
+	].map(([, constant, name]) => [name, constant])
+);
+assert.deepEqual(
+	[...CAPABILITY_NAMES.keys()].sort(),
+	Object.keys(capabilities).sort(),
+	'the generated capability names are the declared capabilities'
+);
+/**
+ * True when Lua source names the capability, as a literal or through its
+ * generated constant.
+ * @param {string} text Lua source.
+ * @param {string} name Capability name.
+ * @returns {boolean}
+ */
+function namesCapability(text, name) {
+	const constant = CAPABILITY_NAMES.get(name);
+	return (
+		new RegExp(`"${name}"`).test(text) ||
+		new RegExp(
+			`require\\("menu\\.engine\\._generated\\.capability_names"\\)\\.${constant}\\b`
+		).test(text)
+	);
+}
+assert.ok(
+	namesCapability(
+		`require("menu.engine._generated.capability_names").${CAPABILITY_NAMES.get(CAPABILITY)}`,
+		CAPABILITY
+	) && !namesCapability('require("menu.engine._generated.capability_names").OTHER', CAPABILITY),
+	'a probe is credited only for the generated constant of its own capability'
+);
 for (const [name, declaration] of Object.entries(capabilities)) {
 	for (const platform of ['hs', 'linux']) {
 		const registering = luaSources[platform].filter((file) => {
 			const text = fs.readFileSync(path.join(DRIVERS, file), 'utf8');
 			return (
 				/require\("menu\.engine\.capabilities"\)\.register\(/.test(text) &&
-				new RegExp(`"${name}"`).test(text)
+				namesCapability(text, name)
 			);
 		});
 		if (!declaration.platforms.includes(platform)) {
