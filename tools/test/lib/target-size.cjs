@@ -34,6 +34,8 @@
 const TARGET_SIZE_RULE = 'target-size-enhanced';
 // WCAG 2.5.5: 44 by 44 CSS pixels.
 const MINIMUM_PX = 44;
+/** The browser's default root font size, which one rem resolves to. */
+const ROOT_FONT_PX = 16;
 
 /**
  * Lists the pointer targets of the document below the minimum size, as
@@ -181,7 +183,7 @@ function splitSelectors(list) {
 
 /**
  * What a stylesheet lacks to give every measured control the 44 px minimum:
- * its token set to MINIMUM_PX, one zero-specificity rule over every control
+ * its token set to MINIMUM_PX (in px or rem), one zero-specificity rule over every control
  * selector giving both minimum sides from that token (a text field may leave
  * out the checkbox and the radio button), and the rule that gives those two
  * their label's 44 px instead, as a native mark drawn at 44 px is a giant.
@@ -193,8 +195,11 @@ function stylesheetTargetProblems(css, token) {
 	const problems = [];
 	const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
 	const declared = code.match(new RegExp(`${token}:\\s*([^;]+);`));
-	if (!declared || declared[1].trim() !== `${MINIMUM_PX}px`)
-		problems.push(`${token} is not ${MINIMUM_PX}px`);
+	// The rem spelling is the same 44 px at the default root size (skill
+	// quality-bar: no px), and grows with the reader's text size.
+	const accepted = [`${MINIMUM_PX}px`, `${MINIMUM_PX / ROOT_FONT_PX}rem`];
+	if (!declared || !accepted.includes(declared[1].trim()))
+		problems.push(`${token} is not ${accepted.join(' or ')}`);
 	const sizes = (body) =>
 		body.includes(`min-block-size: var(${token})`) &&
 		body.includes(`min-inline-size: var(${token})`);
@@ -220,6 +225,7 @@ function stylesheetTargetProblems(css, token) {
 module.exports = {
 	TARGET_SIZE_RULE,
 	MINIMUM_PX,
+	ROOT_FONT_PX,
 	targetSizeProblems,
 	controlSelectors,
 	stylesheetTargetProblems
