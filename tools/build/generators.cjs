@@ -353,6 +353,24 @@ const GENERATORS = [
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
+		// The shipped hotstring catalogue as lazy per-family JSON for the browser.
+		script: 'build/gen-hotstrings-web-catalogue.cjs',
+		outputs: [
+			'{hotstrings}/_generated/web/catalogue/autocorrection.json',
+			'{hotstrings}/_generated/web/catalogue/distances_reduction.json',
+			'{hotstrings}/_generated/web/catalogue/english_autocorrection.json',
+			'{hotstrings}/_generated/web/catalogue/english_magickey.json',
+			'{hotstrings}/_generated/web/catalogue/french_autocorrection.json',
+			'{hotstrings}/_generated/web/catalogue/french_distancesreduction.json',
+			'{hotstrings}/_generated/web/catalogue/french_magickey.json',
+			'{hotstrings}/_generated/web/catalogue/index.json',
+			'{hotstrings}/_generated/web/catalogue/labels.json',
+			'{hotstrings}/_generated/web/catalogue/magic_key.json',
+			'{hotstrings}/_generated/web/catalogue/rolls.json',
+			'{hotstrings}/_generated/web/catalogue/sfbs_reduction.json'
+		]
+	},
+	{
 		// The browser typing recorder's [keystats] timings.
 		script: 'build/gen-metrics-web-recorder-timings.cjs',
 		outputs: ['{metrics}/_generated/web/recorder_timings.js']
