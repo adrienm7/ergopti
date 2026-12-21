@@ -355,6 +355,59 @@ _THHS_HoldOpensSharedPicker(TargetPath) {
 Test("tap-holds: a key's hold opens the shared action picker on the hold options (tap-hold-hold-action-picker)",
 	() => _THHS_WithNativeFixture(_THHS_HoldOpensSharedPicker))
 
+; Field report of 2026-12-15 on v1.1.5: « on Right Ctrl I get the hold choices
+; but not the tap; on AltGr I can set holds but not Shift ». The checks above
+; read the left-hand CapsLock only. Every key of BOTH hands opens a tap command
+; and a hold command, and each hold picker offers every modifier of
+; [tap_hold.hold_picker], Shift included: there is no per-key filter
+; (right-hand-rows-complete).
+_THHS_EveryKeyOffersTapAndEveryHold(TargetPath) {
+	Modifiers := _TH_ReadHoldPickerArray("modifiers")
+	Assert(Modifiers.Length >= 5, "the shared hold picker declares its modifiers")
+	HasShift := false
+	for Modifier in Modifiers
+		HasShift := HasShift || Modifier == "shift"
+	AssertTrue(HasShift, "Shift is a holdable modifier")
+	Slots := []
+	Capture(Title, Current, OnConfirm, ShowNative, BindingId, Slot) {
+		Slots.Push(Slot)
+		return true
+	}
+	Checked := 0
+	for Hand in ["left", "right"] {
+		Rows := _TH_KeyRows(Hand)
+		for _, KeyDef in TapHoldKeyDefsOfHand(Hand) {
+			KeyId := KeyDef["id"]
+			Children := 0
+			for Row in Rows {
+				if InStr(Row["label"], t(KeyDef["i18n"]) . "  :") == 1
+					Children := Row["items"]
+			}
+			Assert(Children is Array, "key '" . KeyId . "' has its row")
+			TapLabel := StrReplace(t("tap_hold.picker.tap"), "%s", TapHoldCurrentTapLabel(KeyId))
+			HoldLabel := StrReplace(t("tap_hold.picker.hold"), "%s", TapHoldCurrentHoldLabel(KeyId))
+			Found := Map()
+			for Child in Children {
+				if (Child.Get("label", "") == TapLabel || Child.Get("label", "") == HoldLabel)
+						&& HasMethod(Child.Get("action", 0), "Call") && !_MR_Get(Child, "disabled", false)
+					Found[Child["label"]] := true
+			}
+			AssertTrue(Found.Has(TapLabel), "key '" . KeyId . "' opens its tap picker")
+			AssertTrue(Found.Has(HoldLabel), "key '" . KeyId . "' opens its hold picker")
+			_TH_OpenHoldPicker(KeyId, t(KeyDef["i18n"]), Capture, (*) => 1, (*) => 1)
+			Offered := Map()
+			for Item in Slots[Slots.Length]["items"]
+				Offered[Item.Id] := true
+			for Modifier in Modifiers
+				AssertTrue(Offered.Has(Modifier), "the hold of '" . KeyId . "' offers '" . Modifier . "'")
+			Checked += 1
+		}
+	}
+	AssertEqual(TapHoldKeyDefs().Length, Checked, "every catalogue key was checked")
+}
+Test("tap-holds: every key of both hands offers its tap and every holdable modifier (right-hand-rows-complete)",
+	() => _THHS_WithNativeFixture(_THHS_EveryKeyOffersTapAndEveryHold))
+
 _THHS_KeyHeadRefusesBrokenData() {
 	Definition := _MR_GetMenuDef("tap_hold_key_head")
 	PreviousInclude := Definition[1]["section"]
