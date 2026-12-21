@@ -844,7 +844,14 @@ helpers.describe("Gestures: the Infos row opens the explanation in a dialog", fu
 				helpers.assert_eq(#alerts, 0, "building the menu opens no dialog")
 				info.fn()
 				helpers.assert_eq(#alerts, 1, "one click opens one alert")
-				helpers.assert_eq(alerts[1][1], text("menu.gestures.notify_title"))
+				-- Titled after macOS's own gestures, behind the product name, not the
+				-- « Gestes » notification title; each text is split into paragraphs.
+				helpers.assert_eq(alerts[1][1], require("core.ui.engine.window_titles").compose(
+					text("menu.gestures.info_title_macos")))
+				for _, key in ipairs({ "menu.gestures.recommended_note", "menu.gestures.recommended_reason_macos",
+					"menu.gestures.recommended_reason_macos_two_fingers" }) do
+					helpers.assert_true(text(key):find("\n\n", 1, true) ~= nil, key .. " is split into paragraphs")
+				end
 				-- The two-finger rows are greyed too: the dialog says why (2026-12-19)
 				helpers.assert_eq(alerts[1][2], text("menu.gestures.recommended_note") .. "\n\n"
 					.. text("menu.gestures.recommended_reason_macos") .. "\n\n"

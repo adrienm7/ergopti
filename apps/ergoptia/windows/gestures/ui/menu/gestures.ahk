@@ -75,7 +75,7 @@ _GES_MenuCommands(ScopeOptions) {
  * @returns {String} The native button the user pressed.
  */
 GestureShowRecommendedInfo() {
-	return Ui_MsgBox(GestureRecommendedInfoText(), t("menu.gestures.notify_title"), "Iconi")
+	return Ui_MsgBox(GestureRecommendedInfoText(), t("menu.gestures.info_title_windows"), "Iconi")
 }
 
 /**

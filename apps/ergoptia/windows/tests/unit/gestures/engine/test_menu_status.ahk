@@ -439,7 +439,12 @@ _GSS_InfoOpensTheWindowsReason() {
 	AssertEqual(1, InfoShown.Length, "one native message box opens")
 	AssertEqual(t("menu.gestures.recommended_reason_windows"), InfoShown[1]["text"],
 		"with every slot assigned the dialog holds the Windows reason alone")
-	AssertTrue(InStr(InfoShown[1]["title"], t("menu.gestures.notify_title")), "the dialog is titled Gestures")
+	; Titled after Windows' own gestures, not the « Gestes » notification title
+	; it used to borrow, and laid out in paragraphs and bullets, not one block.
+	AssertEqual(WindowTitle(t("menu.gestures.info_title_windows")), InfoShown[1]["title"],
+		"the dialog is titled Windows gesture information, after the product name")
+	AssertTrue(InStr(InfoShown[1]["text"], "`n`n") && InStr(InfoShown[1]["text"], "`n• "),
+		"the Windows reason is split into paragraphs and lists the two ways to assign the shortcuts")
 	AssertTrue(InStr(InfoShown[1]["options"], "Iconi"), "it is an information dialog")
 	AssertFalse(InStr(InfoShown[1]["text"], t("menu.gestures.recommended_note")),
 		"Windows takes the system assignment over itself: no remove-it-first advice")

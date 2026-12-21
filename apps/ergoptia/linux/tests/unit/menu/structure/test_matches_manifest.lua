@@ -1829,9 +1829,13 @@ helpers.describe("Gestures Infos row opens the explanation in a dialog", functio
 		helpers.assert_true(commands[1]:find("dialog_host.lua' --info", 1, true) ~= nil, "the existing info dialog: " .. commands[1])
 		-- shell_quote closes and reopens the quotes around an apostrophe.
 		local unquoted = commands[1]:gsub("'\\''", "'")
-		for _, expected in ipairs({ note, reason, i18n.get("menu.gestures.notify_title") }) do
+		-- Titled after the Linux gestures, behind the product name, not the
+		-- « Gestes » notification title; the shared note is split into paragraphs.
+		local title = require("core.ui.engine.window_titles").compose(i18n.get("menu.gestures.info_title_linux"))
+		for _, expected in ipairs({ note, reason, "--title='" .. title .. "'" }) do
 			helpers.assert_true(unquoted:find(expected, 1, true) ~= nil, "the dialog shows: " .. expected)
 		end
+		helpers.assert_true(note:find("\n\n", 1, true) ~= nil, "the shared note is split into paragraphs")
 	end)
 end)
 

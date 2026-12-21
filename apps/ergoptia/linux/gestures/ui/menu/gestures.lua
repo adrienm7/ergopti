@@ -104,7 +104,7 @@ local function _build_gestures(ctx)
 	-- The recommended-defaults rule and why Linux recommends no swipe, behind
 	-- the menu's « Infos… » row: several sentences do not fit a menu row.
 	gesture_commands[require("settings.engine.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = function()
-		show_info(i18n_safe("menu.gestures.notify_title"), plain_markup(i18n_safe("menu.gestures.recommended_note")
+		show_info(i18n_safe("menu.gestures.info_title_linux"), plain_markup(i18n_safe("menu.gestures.recommended_note")
 			.. "\n\n" .. i18n_safe("menu.gestures.recommended_reason_linux")))
 		return true
 	end

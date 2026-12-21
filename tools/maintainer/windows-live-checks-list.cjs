@@ -2473,7 +2473,7 @@ const CHECKS = [
 				return fail(
 					`with the gestures on the row reads "${row.path[1]}", disabled: ${row.disabled}`
 				);
-			const title = locale['menu.gestures.notify_title'];
+			const title = locale['menu.gestures.info_title_windows'];
 			const seen = fields(
 				await session.run('click_read_dialog', [escapeRegExp(title), ...row.path])
 			);

@@ -20,6 +20,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local MenuUtils = require("menu.ui.builder.utils")
 local dialog        = require("core.ui.engine.dialog_util")
 local i18n          = require("core.i18n.engine.i18n")
+local WindowTitles  = require("core.ui.engine.window_titles")
 local LabelValue = require("core.i18n.engine.label_value")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local ActionPicker  = require("shortcuts.ui.action_picker")
@@ -522,7 +523,7 @@ function M.build(ctx)
 	--- menu's « Infos… » row: several sentences do not fit a menu row.
 	--- @return boolean shown
 	local function cmd_recommended_info()
-		dialog.block_alert(i18n.get("menu.gestures.notify_title"),
+		dialog.block_alert(WindowTitles.compose(i18n.get("menu.gestures.info_title_macos")),
 			i18n.get("menu.gestures.recommended_note") .. "\n\n"
 				.. i18n.get("menu.gestures.recommended_reason_macos") .. "\n\n"
 				.. i18n.get("menu.gestures.recommended_reason_macos_two_fingers"),
