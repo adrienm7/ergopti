@@ -706,6 +706,39 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	};
 }
 
+/**
+ * The keyviz configuration of an illustration: a few keys of the site's ISO
+ * board printing what a page gives them, for a layout no .keylayout of the
+ * site holds (the AZERTY home row the presentation compares Ergopti's with).
+ * @param {{name: string, keys: Object<string,string>, labels: object}} illustration -
+ *   keys: geometry key id → the text the key shows.
+ * @returns {{model: object, geometry: object, options: object}}
+ * @throws {Error} On no key, a key the board lacks or an empty text.
+ */
+export function illustrationOptions({ name, keys, labels }) {
+	const geometry = GEOMETRIES.iso;
+	const ids = Object.keys(keys);
+	if (ids.length === 0) throw new Error(`The illustration ${name} has no key`);
+	const known = new Set(geometry.keys.map((key) => key.id));
+	const cells = {};
+	for (const id of ids) {
+		if (!known.has(id)) throw new Error(`The illustration ${name} names the unknown key ${id}`);
+		if (typeof keys[id] !== 'string' || keys[id] === '')
+			throw new Error(`The illustration ${name} gives ${id} no text`);
+		cells[id] = { base: { kind: 'text', text: keys[id] } };
+	}
+	const model = {
+		name,
+		convention: 'iso',
+		layers: [{ id: 'base', index: 0, modifiers: [] }],
+		combinations: { base: 'base' },
+		keys: cells,
+		deadKeys: {},
+		unmappedCodes: []
+	};
+	return { model, geometry, options: { name, labels, single: 'base', only: ids } };
+}
+
 // ===============================
 // ======= 4/ Registry ===========
 // ===============================

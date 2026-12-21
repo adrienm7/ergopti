@@ -260,6 +260,20 @@
 			"reason": "The container @ergopti/keyviz mounts the drawing into; its content is replaced by the package."
 		},
 		{
+			"file": "apps/site/src/web/lib/keyboard/KeyvizIllustration.svelte",
+			"element": "div.site-keyboard",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The frame of an illustration's keyboard and the holder of its theme and colour attributes; the drawing inside is a named SVG group of keys with a table view (@ergopti/keyviz)."
+		},
+		{
+			"file": "apps/site/src/web/lib/keyboard/KeyvizIllustration.svelte",
+			"element": "div (none)",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The container @ergopti/keyviz mounts the illustration into; its content is replaced by the package."
+		},
+		{
 			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
 			"element": "span.color-text-gradient",
 			"count": 2,
@@ -1875,34 +1889,6 @@
 			"count": 3,
 			"kind": "layout",
 			"reason": "Margin spacers between the download blocks of the installation steps."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
-			"element": "div (none)",
-			"count": 9,
-			"kind": "styling-hook",
-			"reason": "The legend boxes of the hand-drawn AZERTY keys and the gap between the hands."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
-			"element": "div.keyboard-drawing",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A small drawing of the AZERTY home row, styled in the page; its letters read in order and its legend names it."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
-			"element": "div.keyboard-row",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The one row of the AZERTY home-row drawing, centred by the page; its keys read in order."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
-			"element": "div.keyboard-key",
-			"count": 8,
-			"kind": "layout",
-			"reason": "One key cap of the home-row drawing, coloured by finger (data-finger); its letter is its text."
 		},
 		{
 			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
