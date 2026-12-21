@@ -98,7 +98,8 @@ const PLATFORM_NAMES = Object.freeze({
 	web: 'web',
 	ios: 'iOS',
 	android: 'Android',
-	firmware: 'keyboard firmware'
+	firmware: 'keyboard firmware',
+	service: 'hosted service'
 });
 
 // ---------------------------------------------------------------------------
@@ -391,7 +392,13 @@ function renderReadmeSection(module, byId) {
 	);
 	for (const entry of module.file.competitors) {
 		const p = byId.get(entry.id);
-		const platforms = p.platforms.map((k) => PLATFORM_NAMES[k]).join(', ');
+		const platforms = p.platforms
+			.map((k) => {
+				if (!Object.hasOwn(PLATFORM_NAMES, k))
+					throw new Error(`renderReadmeSection: platform « ${k} » has no display name`);
+				return PLATFORM_NAMES[k];
+			})
+			.join(', ');
 		lines.push(
 			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ${p.licence}, ${p.price}).`
 		);
@@ -491,6 +498,7 @@ module.exports = Object.freeze({
 	STALE_AFTER_DAYS,
 	EXTRA_MODULE_DIRS,
 	INTERNAL_MODULES,
+	PLATFORM_NAMES,
 	validateFile,
 	validateCompetitors,
 	loadCompetitors,
