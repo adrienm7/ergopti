@@ -457,6 +457,16 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				state: {
 					platform: 'windows',
 					shortcut_menu_path: 'shortcuts/menu.ahk',
+					// What the Windows host declares (LayoutManager_Capabilities): the
+					// page refuses a state without it and renders no row.
+					capabilities: {
+						install_system: {
+							scope: 'listed',
+							ids: ['ergopti'],
+							reason: 'layout_manager.reason_system_install_windows'
+						},
+						add_source: { scope: 'none', reason: 'layout_manager.reason_add_source_windows' }
+					},
 					index: {
 						layouts: [
 							layout('ergopti', 'Ergopti', '2.2.2', 'a', 'Ergopti authors'),

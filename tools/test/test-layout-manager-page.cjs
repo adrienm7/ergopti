@@ -415,6 +415,30 @@ console.log('Layout manager page');
 // =======================
 // =======================
 
+// The window fixture the accessibility walks and screen readers open: a state
+// the page refuses leaves it without a row, and every reader run unreached.
+check(
+	'the window fixture sends a state the page renders, with the Windows declarations',
+	async () => {
+		const fixture = require('./browser/app-windows-fixtures.cjs').WINDOWS.find(
+			(window) => window.id === 'layout_manager'
+		);
+		assert.ok(fixture, 'the layout_manager window fixture exists');
+		let sent = null;
+		const sandbox = {
+			window: { initData: (data) => (sent = data) },
+			fetch: async () => ({ json: async () => ({}) })
+		};
+		const host = vm.runInNewContext('(' + fixture.host.toString() + ')', sandbox);
+		await host({ action: 'ready' });
+		assert.ok(sent && sent.state, 'the fixture host answers ready with a state');
+		assert.equal(sent.state.platform, 'windows');
+		assert.deepEqual(JSON.parse(JSON.stringify(sent.state.capabilities)), CAPABILITIES.windows);
+		const { context } = loadPage();
+		assert.ok(context.layoutRows(sent.state).length > 0, 'the page renders the fixture rows');
+	}
+);
+
 check('every status is decided from the host state, per platform', () => {
 	const { context } = loadPage();
 	const rows = context.layoutRows({
