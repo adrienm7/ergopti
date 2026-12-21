@@ -26,6 +26,8 @@ const structure = require('../lib/module-structure.cjs');
 const PACKAGES = repoPaths.rel('packages');
 // The template's code folder; spelled once, as it is also a former root name.
 const SRC = 'src';
+// A module's own docs folder; spelled once, as the repository root has one too.
+const MODULE_DOCS = 'docs';
 const TOOLS = repoPaths.rel('tools');
 const BASE = [
 	repoPaths.MANIFEST_REL,
@@ -100,8 +102,8 @@ const complete = [
 	'tests/macos/integration/run.lua',
 	'tests/linux/e2e/run.sh',
 	'_generated/table.json',
-	'docs/review.md',
-	'docs/screenshots/01-page.png'
+	`${MODULE_DOCS}/review.md`,
+	`${MODULE_DOCS}/screenshots/01-page.png`
 ].map((f) => `${FEATURE}/${f}`);
 assert.deepEqual(check(complete), []);
 
