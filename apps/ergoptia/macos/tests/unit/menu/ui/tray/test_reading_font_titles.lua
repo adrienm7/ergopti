@@ -124,10 +124,15 @@ helpers.describe("macOS tray menu drawn in the reading font (reading-font-menus)
 		local Adapter = helpers.load_with_stubs("tray.adapters.menu_font")
 		local ShortcutHint = require("menu.ui.builder.shortcut_hint")
 		with_styledtext(fake_styledtext(true), function()
-			local rows = { { title = ShortcutHint.title("Reload", "AltGr+R", false), fn = function() end } }
+			local rows = { { title = ShortcutHint.title("Reload", "AltGr+R", false, FACE, 240), fn = function() end } }
 			helpers.assert_eq(Adapter.restyle(rows, FACE), 1)
 			local spans = rows[1].title.spans
-			helpers.assert_eq(rows[1].title:getString(), "Reload    AltGr+R", "the label and its hint stay one title")
+			helpers.assert_eq(rows[1].title:getString(), "Reload\tAltGr+R", "the label and its hint stay one title")
+			for index, span in ipairs(spans) do
+				local stop = span.attributes.paragraphStyle.tabStops[1]
+				helpers.assert_eq(stop.location, 240, "span " .. index .. " keeps the hint's tab stop")
+				helpers.assert_eq(stop.tabStopType, "right", "span " .. index .. " keeps the hint right-aligned")
+			end
 			helpers.assert_eq(spans[1].attributes.font.name, "OpenDyslexic-Regular", "the label takes the face")
 			helpers.assert_eq(spans[2].attributes.font.name, "OpenDyslexic-Regular", "the hint takes the face")
 			helpers.assert_eq(spans[2].attributes.color.name, "secondaryLabelColor", "the hint stays grey")

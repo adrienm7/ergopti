@@ -1007,8 +1007,18 @@ end
 -- ============================
 -- ============================
 
+-- Points per character the text measure double gives: a longer text is wider,
+-- as AppKit measures it, so a width-driven layout (the tray's shortcut hint
+-- tab stop, the header pill) runs in the stub as on a Mac.
+local STUB_POINTS_PER_CHAR = 7
+
 M.drawing = {
 	windowLevels = setmetatable({}, { __index = function() return 0 end }),
+	getTextDrawingSize = function(text, _)
+		local s = tostring(text)
+		local chars = utf8.len(s) or #s
+		return { w = chars * STUB_POINTS_PER_CHAR, h = 17 }
+	end,
 }
 
 local CANVASES = {}
