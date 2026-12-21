@@ -44,8 +44,10 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	const STORAGE_KEY = 'ergopti.layout_analysis.profiles.v2';
 	const STORED_VERSION = 2;
 	const PROFILE_ID = 'custom';
-	// Size of one key unit of the key map, in pixels.
-	const KEY_UNIT_PX = 40;
+	// The Lab's keyviz boards (board/keyviz_board.js).
+	const KEYS = window.LAYOUT_KEYVIZ;
+	// The class of each finger's home key on the map (fingering_editor.css).
+	const HOME_CLASS = 'la-fingering-home';
 	// The board the key map is drawn on when the page names none.
 	const MAP_KEYBOARD = 'iso';
 	const BASES = ['standard', 'angle'];
@@ -209,41 +211,6 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	}
 
 	/**
-	 * The key an arrow, Home or End moves to from key k of a board: the
-	 * nearest key of the same row to the left or right, the nearest by column
-	 * in the row above or below, the row's first or last key; null for any
-	 * other key, or at the board's edge.
-	 * @param {{codes: string[], x: number[], y: number[]}} board - E.keyboard()'s answer.
-	 * @param {number} k
-	 * @param {string} name - A KeyboardEvent key.
-	 * @returns {number|null}
-	 */
-	function neighbour(board, k, name) {
-		const all = board.codes.map((_, j) => j);
-		const sameRow = all.filter((j) => board.y[j] === board.y[k]);
-		const nearest = (list) =>
-			list.reduce((best, j) =>
-				Math.abs(board.x[j] - board.x[k]) < Math.abs(board.x[best] - board.x[k]) ? j : best
-			);
-		if (name === 'Home' || name === 'End') {
-			const row = sameRow.sort((a, b) => board.x[a] - board.x[b]);
-			const end = row[name === 'Home' ? 0 : row.length - 1];
-			return end === k ? null : end;
-		}
-		if (name === 'ArrowLeft' || name === 'ArrowRight') {
-			const side = name === 'ArrowRight' ? 1 : -1;
-			const ahead = sameRow.filter((j) => (board.x[j] - board.x[k]) * side > 0);
-			return ahead.length === 0 ? null : nearest(ahead);
-		}
-		if (name === 'ArrowUp' || name === 'ArrowDown') {
-			const rows = Array.from(new Set(board.y)).sort((a, b) => a - b);
-			const row = rows[rows.indexOf(board.y[k]) + (name === 'ArrowDown' ? 1 : -1)];
-			return row === undefined ? null : nearest(all.filter((j) => board.y[j] === row));
-		}
-		return null;
-	}
-
-	/**
 	 * Draws the editor into a container: base fingering, key map, finger and
 	 * home-key controls for the selected key, reset, export and import.
 	 * @param {HTMLElement} root
@@ -254,9 +221,6 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	function mount(root, options) {
 		const keyboardId = () => (options && options.keyboard ? options.keyboard() : MAP_KEYBOARD);
 		let selected = null;
-		// The one key of the map in the Tab order (a roving tabindex): the arrows
-		// move it across the board, so the map is one Tab stop, not one per key.
-		let roving = null;
 		const head = el('header', 'la-heading');
 		const title = el('h2');
 		head.append(title, INFO.button('fingering'));
@@ -265,12 +229,10 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		const baseText = document.createTextNode('');
 		const baseSelect = el('select');
 		baseLabel.append(baseText, baseSelect);
-		// The keys as one toolbar named by the section's title: one Tab stop,
-		// the arrows walk it.
+		// The keys as one keyviz board (one Tab stop, the arrows walk it), each
+		// key showing its finger, coloured by finger.
 		const map = el('div', 'la-heatmap la-fingering-map');
 		title.id = 'la-fingering-title';
-		map.setAttribute('role', 'toolbar');
-		map.setAttribute('aria-labelledby', title.id);
 		// The board keeps its key size and scrolls inside this focusable box, so
 		// a narrow screen never scrolls the page sideways (WCAG 1.4.10).
 		const mapBox = el('section', 'la-fingering-scroll');
@@ -311,21 +273,6 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		});
 		const profile = () => profiles[keyboardId()] || null;
 
-		/** The key button of a code on the map drawn. */
-		function keyOf(code) {
-			return Array.from(map.children).find((key) => key.dataset.code === code);
-		}
-
-		/** Gives the map's Tab stop to another key and focuses it. */
-		function moveTo(code) {
-			const from = keyOf(roving);
-			if (from) from.tabIndex = -1;
-			roving = code;
-			const to = keyOf(code);
-			to.tabIndex = 0;
-			to.focus();
-		}
-
 		function draw() {
 			title.textContent = t('layout_analysis.fingering.title');
 			help.textContent = t('layout_analysis.fingering.help');
@@ -348,57 +295,39 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			mapBox.setAttribute('aria-label', t('layout_analysis.fingering.title'));
 			const board = E.keyboard(keyboardId(), profile() || undefined);
 			const rows = Array.from(new Set(board.y)).sort((a, b) => a - b);
-			// A redraw replaces the keys: the focused one is focused again after it.
-			const focused = map.contains(document.activeElement)
-				? document.activeElement.dataset.code
-				: null;
-			if (!board.index.has(roving)) roving = board.index.has(selected) ? selected : board.codes[0];
-			map.replaceChildren();
-			let width = 0;
-			let height = 0;
+			const cells = {};
+			const keys = {};
 			board.codes.forEach((code, k) => {
-				const key = el('button', 'la-key la-fingering-key');
-				key.type = 'button';
-				key.dataset.code = code;
-				key.tabIndex = code === roving ? 0 : -1;
 				const finger = DATA.model.fingers[board.finger[k]];
-				key.dataset.finger = finger;
-				key.textContent = finger;
-				key.title = `${code} — ${t(`layout_analysis.finger.${finger}`)}`;
-				// The visible finger code first (WCAG 2.5.3), then its finger in words and
-				// where the key is, which the drawing shows by place.
+				cells[code] = { base: { kind: 'text', text: finger } };
 				const row = board.y[k];
 				const column =
 					board.codes.filter((_, j) => board.y[j] === row && board.x[j] < board.x[k]).length + 1;
-				key.setAttribute(
-					'aria-label',
-					`${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', { row: rows.indexOf(row) + 1, column })}`
-				);
-				if (board.homeOf[board.finger[k]] === k) key.classList.add('la-fingering-home');
-				if (code === selected) key.classList.add('la-selected');
-				key.setAttribute('aria-pressed', String(code === selected));
-				const left = (board.x[k] - 0.5) * KEY_UNIT_PX;
-				const top = (board.y[k] - 1) * KEY_UNIT_PX;
-				key.style.left = `${left}px`;
-				key.style.top = `${top}px`;
-				key.addEventListener('click', () => {
-					selected = code;
-					roving = code;
-					draw();
-				});
-				key.addEventListener('keydown', (event) => {
-					const next = neighbour(board, k, event.key);
-					if (next === null) return;
-					event.preventDefault();
-					moveTo(board.codes[next]);
-				});
-				map.append(key);
-				width = Math.max(width, left + KEY_UNIT_PX);
-				height = Math.max(height, top + KEY_UNIT_PX);
+				keys[code] = {
+					// The visible finger code first (WCAG 2.5.3), then its finger in words
+					// and where the key is, which the drawing shows by place.
+					name: `${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', { row: rows.indexOf(row) + 1, column })}`,
+					pressed: code === selected,
+					classes: board.homeOf[board.finger[k]] === k ? [HOME_CLASS] : []
+				};
 			});
-			map.style.width = `${width}px`;
-			map.style.height = `${height}px`;
-			if (focused) keyOf(board.index.has(focused) ? focused : roving).focus();
+			const { geometry, remap } = KEYS.boardGeometry(board, {
+				fingers: DATA.model.fingers,
+				uniform: true
+			});
+			// A code another key's place stands for is not drawn (boardGeometry).
+			const drawn = KEYS.drawnCodes(geometry);
+			for (const code of Object.keys(keys)) if (!drawn.has(code)) delete keys[code];
+			KEYS.draw(map, {
+				model: KEYS.cellsModel(t('layout_analysis.fingering.title'), cells),
+				geometry,
+				focusKey: drawn.has(selected) ? selected : undefined,
+				options: { name: t('layout_analysis.fingering.title'), single: 'base', remap, keys },
+				onKey: ({ key }) => {
+					selected = key.source;
+					draw();
+				}
+			});
 			keyLine.hidden = !selected;
 			if (selected) {
 				const k = board.index.get(selected);

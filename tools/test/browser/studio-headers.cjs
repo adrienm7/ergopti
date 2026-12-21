@@ -83,12 +83,15 @@ async function checkFingeringKeys(page, lang) {
 	const focusedKey = () =>
 		page.evaluate(() => {
 			const map = document.querySelector('#la-fingering .la-fingering-map');
+			const key = map.contains(document.activeElement)
+				? document.activeElement.closest('[data-key-id]')
+				: null;
 			return {
-				code: map.contains(document.activeElement) ? document.activeElement.dataset.code : null,
-				stops: map.querySelectorAll('.la-fingering-key[tabindex="0"]').length
+				code: key ? key.dataset.keyId : null,
+				stops: map.querySelectorAll('.keyviz-button[tabindex="0"]').length
 			};
 		});
-	const keyQ = page.locator('#la-fingering .la-fingering-key[data-code="KeyQ"]');
+	const keyQ = page.locator('#la-fingering [data-key-id="KeyQ"] > .keyviz-button');
 	await keyQ.waitFor({ state: 'visible' });
 	await keyQ.focus();
 	await page.keyboard.press('Enter');

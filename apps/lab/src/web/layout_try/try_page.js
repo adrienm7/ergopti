@@ -19,8 +19,9 @@
  *    only the keys the layout holds are typed by the emulator. Tab and
  *    Shift+Tab leave the field (WCAG 2.1.2).
  * 2. Heard: a waiting dead key is said in a polite status line, and the
- *    level shown is named in the keyboard's heading; the drawn keyboard is
- *    decorative (aria-hidden), the text area holds the result.
+ *    level shown is named in the keyboard's heading; the keyboard is a
+ *    @ergopti/keyviz board (board/keyviz_board.js) of the level held, its
+ *    keys named by what they type, the text area holds the result.
  * 3. Every visible string is a locale key of layout_try.* (21 locales).
  * 4. Fail fast: a library without the default layout throws; a ?layout= the
  *    library lacks is refused in words, and the page types with Ergopti.
@@ -43,65 +44,10 @@ var LAYOUT_TRY_PAGE = (function () {
 	const DEFAULT_LAYOUT = 'ergopti';
 	// The library's origins, in the order the list groups them.
 	const ORIGINS = ['registry', 'reference', 'library'];
-	// The rows of keys the keyboard draws (an ISO board's typing area).
-	const BOARD_ROWS = [
-		[
-			'Backquote',
-			'Digit1',
-			'Digit2',
-			'Digit3',
-			'Digit4',
-			'Digit5',
-			'Digit6',
-			'Digit7',
-			'Digit8',
-			'Digit9',
-			'Digit0',
-			'Minus',
-			'Equal'
-		],
-		[
-			'KeyQ',
-			'KeyW',
-			'KeyE',
-			'KeyR',
-			'KeyT',
-			'KeyY',
-			'KeyU',
-			'KeyI',
-			'KeyO',
-			'KeyP',
-			'BracketLeft',
-			'BracketRight'
-		],
-		[
-			'KeyA',
-			'KeyS',
-			'KeyD',
-			'KeyF',
-			'KeyG',
-			'KeyH',
-			'KeyJ',
-			'KeyK',
-			'KeyL',
-			'Semicolon',
-			'Quote',
-			'Backslash'
-		],
-		[
-			'IntlBackslash',
-			'KeyZ',
-			'KeyX',
-			'KeyC',
-			'KeyV',
-			'KeyB',
-			'KeyN',
-			'KeyM',
-			'Comma',
-			'Period',
-			'Slash'
-		]
-	];
+	// The board the keyboard is drawn on: the library's rows are keyed like an ISO board.
+	const BOARD = 'iso';
+	// The class of the key last pressed (style.css).
+	const PRESSED_CLASS = 'lt-pressed';
 	// The keys that only change the level shown.
 	const MODIFIER_KEYS = new Set([
 		'ShiftLeft',
@@ -138,7 +84,7 @@ var LAYOUT_TRY_PAGE = (function () {
 <p class="lt-actions"><button id="lt-clear" type="button" data-i18n="layout_try.clear"></button></p>
 <section id="keyboard_emulation" class="lt-keyboard" aria-labelledby="lt-board-title">
 	<h2 id="lt-board-title"></h2>
-	<ol id="lt-board" class="lt-board" aria-hidden="true"></ol>
+	<div id="lt-board" class="lt-board"></div>
 </section>`;
 
 	// ============================
@@ -170,6 +116,10 @@ var LAYOUT_TRY_PAGE = (function () {
 			held: { shift: false, altgr: false, caps: false },
 			pressed: null
 		};
+		// The keyviz model of each layout typed, built once.
+		const models = new Map();
+		const geometry = window.KEYVIZ.getGeometry(BOARD);
+		const boardCodes = new Set(geometry.keys.map((key) => key.id));
 		const select = $('lt-layout');
 		const area = $('input-text');
 
@@ -219,30 +169,22 @@ var LAYOUT_TRY_PAGE = (function () {
 		/** The keyboard of the level held, the last key pressed marked. */
 		function drawBoard() {
 			const level = state.typist.level(state.held);
+			const layout = byId.get(state.layout);
 			$('lt-board-title').textContent = t(`${PREFIX}board_title`, {
-				name: byId.get(state.layout).name,
+				name: layout.name,
 				level: t(`${PREFIX}level.${level}`)
 			});
-			$('lt-board').replaceChildren(
-				...BOARD_ROWS.map((codes) => {
-					const row = document.createElement('li');
-					const keys = document.createElement('ol');
-					keys.className = 'lt-row';
-					for (const code of codes) {
-						const key = document.createElement('li');
-						const cap = document.createElement('kbd');
-						cap.textContent = state.typist.legend(code, level).replace(/\s/g, '␣');
-						key.className = 'lt-key';
-						key.dataset.code = code;
-						if (code === state.pressed) key.classList.add('lt-pressed');
-						if (!state.typist.owns(code)) key.classList.add('lt-absent');
-						key.append(cap);
-						keys.append(key);
-					}
-					row.append(keys);
-					return row;
-				})
-			);
+			if (!models.has(layout.id)) models.set(layout.id, window.LAYOUT_KEYVIZ.model(layout));
+			const shown = window.LAYOUT_KEYVIZ.LAYERS.find((entry) => entry.level === level);
+			if (!shown) throw new Error(`layout try: no keyviz layer for the level ${level}`);
+			const keys = {};
+			if (state.pressed && boardCodes.has(state.pressed))
+				keys[state.pressed] = { classes: [PRESSED_CLASS] };
+			window.LAYOUT_KEYVIZ.draw($('lt-board'), {
+				model: models.get(layout.id),
+				geometry,
+				options: { name: layout.name, single: shown.layer, keys }
+			});
 		}
 
 		/** The waiting dead key, said politely; nothing while none waits. */

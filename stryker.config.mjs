@@ -58,9 +58,6 @@ const config = {
 		// The freshness banner both metrics dashboards load: a pure core plus the
 		// one banner it paints, driven through a page fixture.
 		sharedRel('ui/metrics_freshness.js'),
-		// The one ISO-Enter outline every board draws: pure key geometry, every
-		// branch reachable from a rectangle that is not an L.
-		sharedRel('ui/key_shape.js'),
 		// The chart disclosure plugin both metrics dashboards load: tooltip words,
 		// one disclosure per canvas, and the reading font and spacing.
 		sharedRel('ui/metrics_chart_values.js'),

@@ -730,152 +730,49 @@ body {
 	padding-bottom: 6px;
 }
 
-/* One key unit fills the width available, within readable bounds; below the
-   lower bound the board scrolls sideways instead of shrinking further. */
-.le-board {
-	--le-unit: 46px;
-	height: calc(var(--le-unit) * var(--le-rows));
-	position: relative;
-	width: calc(var(--le-unit) * var(--le-cols));
+/* A keyviz board (layout_analysis/board/keyviz_board.js): its keys fill the
+   width available up to the script's max-width, and shrink to a 42 px pitch
+   (a cap of 37 px, its legend readable) before the board scrolls sideways
+   instead of shrinking further. Each key's state is a class on keyviz's key
+   (editor_page.js board), drawn on its cap. */
+.le-board .keyviz-root {
+	--keyviz-key-min: 42px;
 }
 
-@supports (width: 1cqi) {
-	.le-board {
-		--le-unit: clamp(40px, calc(100cqi / var(--le-cols)), 58px);
-	}
+.le-board .le-mapped {
+	--keyviz-key-bg: var(--le-accent-soft);
 }
 
-/* Under the page as a selector, so the editor's generic button rule
-   (.layout-editor button: 4 px by 10 px padding) does not take 20 px of a
-   40 px key from its legend, which a reader's text spacing then cut. */
-.layout-editor .le-key {
-	align-items: stretch;
-	border-radius: 6px;
-	display: flex;
-	flex-direction: column;
-	height: calc(var(--le-unit) * var(--h) - 4px);
-	justify-content: flex-start;
-	left: calc(var(--le-unit) * var(--x));
-	min-height: 0;
-	overflow: hidden;
-	padding: 2px 4px;
-	position: absolute;
-	top: calc(var(--le-unit) * var(--y));
-	width: calc(var(--le-unit) * var(--w) - 4px);
-}
-
-.le-key.mapped {
-	background: var(--le-accent-soft);
-}
-
-.le-key.platform {
-	border-color: var(--le-accent);
-	border-style: dashed;
-}
-
-/* The shortcut view: an overridden key stands out, the others read « = » muted. */
-.le-key.overridden {
-	background: var(--le-accent-soft);
-	border-color: var(--le-accent);
-}
-
-.le-key.same .le-legend {
-	color: var(--le-sub);
-}
-
-.le-key.pickable {
-	cursor: crosshair;
-}
-
-/* The analysis panel's key colours: --le-heat runs from 0 (blue, costs
-   nothing) to 1 (red, the key that costs the most) on the Studio's one heat
-   scale (theme.css), the gradient's colour at that point under the key. */
-.le-key.le-heat {
-	background: var(--theme-chart-heat-scale) calc(var(--le-heat) * 100%) 0 / 10000% 100% no-repeat;
-	color: var(--theme-chart-heat-ink);
-}
-
-/* On a heat colour every legend takes the heat ink, a dead key's accent too:
-   the accent blue read 1.2:1 to 4:1 on the scale (WCAG 1.4.6). */
-.le-key.le-heat .le-code,
-.le-key.le-heat .le-legend.key-legend-dead {
-	color: inherit;
-}
-
-/*
- * The ISO Enter, an L (editor_page.js keyOutline, key_shape.js): the button is
- * clipped to the L, so a click in its notch reaches the key there, and its SVG
- * path draws the fill and the border the other keys take from the button; the
- * heat colour stays the button's background, clipped to the L.
- */
-.le-key.le-key-l {
-	background: none;
-}
-
-.le-key.le-key-l,
-.layout-editor .le-key.le-key-l:hover,
-.le-key.le-key-l.selected {
-	border-color: transparent;
-	clip-path: polygon(
-		0 0,
-		100% 0,
-		100% 100%,
-		calc(var(--notch-x) * 100%) 100%,
-		calc(var(--notch-x) * 100%) calc(var(--notch-y) * 100%),
-		0 calc(var(--notch-y) * 100%)
-	);
-}
-
-.le-key-shape {
-	height: 100%;
-	inset: 0;
-	overflow: visible;
-	pointer-events: none;
-	position: absolute;
-	width: 100%;
-	z-index: -1;
-}
-
-.le-key-l {
-	isolation: isolate;
-}
-
-.le-key-shape path {
-	stroke-width: 1px;
-	vector-effect: non-scaling-stroke;
-}
-
-.le-key-shape .le-key-body {
-	fill: var(--le-surface);
-	stroke: var(--le-border);
-}
-
-.le-key-l.mapped .le-key-body,
-.le-key-l.overridden .le-key-body {
-	fill: var(--le-accent-soft);
-}
-
-.le-key-l.platform .le-key-body {
+.le-board .le-platform .keyviz-cap {
 	stroke: var(--le-accent);
 	stroke-dasharray: 4 3;
 }
 
-.le-key-l.overridden .le-key-body,
-.le-key-l:hover:not(:disabled) .le-key-body {
-	stroke: var(--le-accent);
+/* The shortcut view: an overridden key stands out, the others read « = » muted. */
+.le-board .le-overridden {
+	--keyviz-key-bg: var(--le-accent-soft);
+	--keyviz-key-border: var(--le-accent);
 }
 
-.le-key-l.selected .le-key-body {
-	stroke: var(--le-accent);
+.le-board .le-same {
+	--keyviz-text: var(--le-sub);
+}
+
+.le-board .le-pickable .keyviz-button {
+	cursor: crosshair;
+}
+
+/* A key the source remaps to another code: a dotted edge. */
+.le-board .le-remapped .keyviz-cap {
+	stroke: var(--le-sub);
+	stroke-dasharray: 2 2;
 	stroke-width: 2px;
 }
 
-.le-key.le-key-l.le-heat {
-	background: var(--theme-chart-heat-scale) calc(var(--le-heat) * 100%) 0 / 10000% 100% no-repeat;
-}
-
-.le-key-l.le-heat .le-key-body {
-	fill: none;
+.le-board .keyviz-key.le-selected .keyviz-cap {
+	stroke: var(--le-accent);
+	stroke-dasharray: none;
+	stroke-width: 3px;
 }
 
 .le-act-as {
@@ -902,62 +799,13 @@ body {
 	margin-bottom: 4px;
 }
 
-.le-key.remapped {
-	outline: 2px dotted var(--le-sub);
-}
-
-.le-key.selected,
 .le-chip.selected {
 	border: 2px solid var(--le-accent);
 }
 
-/*
- * The legend is centred in the key, both ways (maintainer, 2026-11-15): its
- * automatic margins centre it in the space the key-name label leaves below it,
- * which is the whole key on a character key, whose label is empty.
- */
-.le-legend {
-	display: block;
-	flex: none;
-	font-size: calc(var(--le-unit) * 0.38);
-	line-height: 1.15;
-	margin: auto 0;
-	overflow: hidden;
-	text-align: center;
-	white-space: nowrap;
-	width: 100%;
-}
-
-/* A dead key: its bare accent in the accent colour, and a corner mark on the key. */
-.le-legend.key-legend-dead,
+/* A dead key in the magnifier: its bare accent in the accent colour. */
 .le-magnifier-glyph.key-legend-dead {
 	color: var(--le-accent);
-}
-
-.le-key.dead::before {
-	border-color: var(--le-accent) var(--le-accent) transparent transparent;
-	border-style: solid;
-	border-width: 4px;
-	content: '';
-	position: absolute;
-	right: 2px;
-	top: 2px;
-}
-
-/* A label too long even at the smallest size (editor_page.js, fitLegends). */
-.le-legend.cut {
-	text-overflow: ellipsis;
-}
-
-/* A key's name (« Pg préc ») wraps inside its key rather than being cut by
-   an ellipsis: a reader's wider letter spacing (WCAG 1.4.12) must not hide
-   it. The legend below it then fits the height left (fitLegends). */
-.le-code {
-	color: var(--le-sub);
-	flex: none;
-	font-size: max(8px, calc(var(--le-unit) * 0.2));
-	max-width: 100%;
-	overflow-wrap: break-word;
 }
 
 /* The layout as a table, the board's text alternative: it scrolls inside its

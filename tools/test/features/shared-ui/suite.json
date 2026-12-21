@@ -575,14 +575,6 @@
 			"repro": "npm run test:keyboard-walk"
 		},
 		{
-			"id": "key-shape",
-			"ordinal": 690,
-			"name": "the Studio board draws the ISO Enter as one L-shaped path, its lower row from bottom_col, and no other key as an L",
-			"cmd": "node",
-			"args": ["tools/test/test-key-shape.cjs"],
-			"repro": "npm run test:key-shape"
-		},
-		{
 			"id": "heat-scale",
 			"ordinal": 691,
 			"name": "the Studio's heat figures read one blue-to-red scale, readable with its ink on every point in both themes, with key edges and legends",

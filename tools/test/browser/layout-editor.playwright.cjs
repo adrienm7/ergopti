@@ -1051,7 +1051,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${origin}/ui/layout_editor/index.html?lang=en`);
-	await page.waitForSelector('#le-board .le-legend.key-legend-dead');
+	await page.waitForSelector('#le-board .keyviz-legend.keyviz-kind-dead');
 	// (keyboard-format) « Format » replaces the numeric keypad checkbox: each
 	// format hides the blocks it lacks, TKL by default.
 	assert.equal(await page.locator('#le-numpad').count(), 0, 'no numeric keypad checkbox');
@@ -1075,14 +1075,13 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 		'60 %: no arrows'
 	);
 	await page.selectOption('#le-board-format', 'tkl');
-	// (centred-legend) A character key's legend is centred in its key, both ways.
+	// (centred-legend) A character key's legend is centred in its key, both
+	// ways: on the key's top surface keyviz draws its legends on.
 	const offsets = await page.evaluate(() =>
 		['KeyA', 'KeyQ', 'Digit5'].map((code) => {
 			const key = document.querySelector(`#le-board [data-code="${code}"]`);
-			const range = document.createRange();
-			range.selectNodeContents(key.querySelector('.le-legend'));
-			const text = range.getBoundingClientRect();
-			const box = key.getBoundingClientRect();
+			const text = key.querySelector('.keyviz-legend').getBoundingClientRect();
+			const box = key.querySelector('.keyviz-top').getBoundingClientRect();
 			return {
 				code,
 				x: text.left + text.width / 2 - (box.left + box.width / 2),
@@ -1097,7 +1096,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 		);
 	// (dead-key-legend) A dead key is its bare accent with the shared marker
 	// class, on the board and in the magnifier; no dotted circle anywhere.
-	const dead = await page.$$eval('#le-board .le-legend.key-legend-dead', (nodes) =>
+	const dead = await page.$$eval('#le-board .keyviz-legend.keyviz-kind-dead', (nodes) =>
 		nodes.map((node) => node.textContent)
 	);
 	assert.deepEqual(dead.sort(), ['^', '¨'].sort(), "Ergopti's base dead keys as bare accents");
@@ -1105,7 +1104,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 		!(await page.textContent('#le-board')).includes('\u25cc'),
 		'no dotted circle on the board'
 	);
-	await page.hover('#le-board .le-key.dead');
+	await page.hover('#le-board [data-code].keyviz-dead');
 	// The magnifier shows once the character names are loaded.
 	await page.waitForSelector('#le-magnifier-glyph');
 	const glyph = await page.$eval('#le-magnifier-glyph', (node) => ({
@@ -1122,7 +1121,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 		strings['layout_editor.start.copy_name'].replace('{name}', 'Ergopti')
 	);
 	assert.notEqual(
-		await page.textContent('#le-board [data-code="KeyQ"] .le-legend'),
+		await page.textContent('#le-board [data-code="KeyQ"] .keyviz-legends'),
 		'',
 		'the board shows Ergopti'
 	);
@@ -1169,7 +1168,7 @@ async function exerciseStartAnyLayout(page) {
 	await page.click('#le-start-library-go');
 	if (await page.locator('#le-confirm-yes').count()) await page.click('#le-confirm-yes');
 	await page.waitForSelector('#le-start', { state: 'detached' });
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	assert.deepEqual(
 		[await legend('KeyE'), await legend('KeyF'), await legend('KeyD'), await legend('KeyV')],
 		['f', 't', 's', 'd'],
@@ -1198,7 +1197,7 @@ async function exerciseForeignFiles(page) {
 	await page.waitForFunction(() =>
 		/ergol\.json/.test((document.getElementById('le-message') || {}).textContent || '')
 	);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	assert.deepEqual(
 		[await legend('KeyQ'), await legend('KeyW'), await legend('KeyE')],
 		['q', 'c', 'o'],
@@ -1255,35 +1254,38 @@ async function exerciseForeignFiles(page) {
  * @param {import('playwright').Page} page
  */
 async function exerciseFingeringPerKeyboard(page) {
+	// keyviz draws the map: each key a group named by its code, its finger code
+	// its legend, its button the focus stop.
+	const key = (code) => `.la-panel-fingering .la-fingering-map [data-key-id="${code}"]`;
 	const fingerOf = (code) =>
-		page.$eval(
-			`.la-panel-fingering .la-fingering-key[title^="${code} "]`,
-			(node) => node.dataset.finger
-		);
+		page.$eval(key(code), (node) => node.querySelector('.keyviz-legends').textContent.trim());
 	const waitFinger = (code, finger) =>
 		page.waitForFunction(
-			([c, f]) => {
-				const node = document.querySelector(
-					`.la-panel-fingering .la-fingering-key[title^="${c} "]`
-				);
-				return node && node.dataset.finger === f;
+			([selector, f]) => {
+				const node = document.querySelector(selector);
+				const legends = node && node.querySelector('.keyviz-legends');
+				return Boolean(legends) && legends.textContent.trim() === f;
 			},
-			[code, finger]
+			[key(code), finger]
 		);
 	await waitFinger('KeyQ', 'lp');
 	assert.ok(
-		(await page.locator('.la-panel-fingering .la-fingering-key').count()) > 40,
+		(await page.locator('.la-panel-fingering .la-fingering-map svg.keyviz [data-key-id]').count()) >
+			40,
 		'the panel shows the key map'
 	);
-	await page.click('.la-panel-fingering .la-fingering-key[title^="KeyQ "]');
+	await page.click(`${key('KeyQ')} > .keyviz-button`);
 	// (fingering-keys-keyboard) The map is one Tab stop: the chosen key keeps
 	// the focus through the redraw, and the arrows move it across the board.
 	const focusedKey = () =>
 		page.evaluate(() => {
 			const map = document.querySelector('.la-panel-fingering .la-fingering-map');
+			const focused = map.contains(document.activeElement)
+				? document.activeElement.closest('[data-key-id]')
+				: null;
 			return {
-				code: map.contains(document.activeElement) ? document.activeElement.dataset.code : null,
-				stops: map.querySelectorAll('.la-fingering-key[tabindex="0"]').length
+				code: focused ? focused.dataset.keyId : null,
+				stops: map.querySelectorAll('.keyviz-button[tabindex="0"]').length
 			};
 		});
 	assert.deepEqual(
@@ -1300,7 +1302,7 @@ async function exerciseFingeringPerKeyboard(page) {
 	assert.notEqual(rowStart.code, 'KeyS', 'Home: the first key of the row');
 	await page.keyboard.press('Enter');
 	assert.deepEqual(await focusedKey(), rowStart, 'Enter chooses the key and keeps the focus');
-	await page.click('.la-panel-fingering .la-fingering-key[title^="KeyQ "]');
+	await page.click(`${key('KeyQ')} > .keyviz-button`);
 	await page.selectOption('.la-panel-fingering .la-fingering-key-line select', 'lr');
 	await waitFinger('KeyQ', 'lr');
 	const stored = await page.evaluate(() =>
@@ -1496,7 +1498,11 @@ async function exerciseComparerTabs(page) {
 	assert.equal(await page.locator('#la-heats .la-heat-card').count(), Math.min(2, results));
 	assert.equal(
 		await page.locator('#la-heats .la-heat-card').first().locator('table tbody tr').count(),
-		await page.locator('#la-heats .la-heat-card').first().locator('.la-key').count(),
+		await page
+			.locator('#la-heats .la-heat-card')
+			.first()
+			.locator('svg.keyviz [data-key-id]')
+			.count(),
 		'a board has its table'
 	);
 	await page.selectOption('#la-heats-metric', 'sfb');
@@ -2269,8 +2275,11 @@ async function exerciseStudioComparer(page) {
 			.find((row) => [...row.cells].some((cell) => cell.textContent.trim() === 'Ergopti'))
 			.click()
 	);
-	const heat = await page.$$eval('#la-heatmap .la-key', (keys) =>
-		keys.map((key) => ({ text: key.textContent, dead: key.classList.contains('key-legend-dead') }))
+	const heat = await page.$$eval('#la-heatmap svg.keyviz [data-key-id]', (keys) =>
+		keys.map((key) => ({
+			text: key.textContent.trim(),
+			dead: key.classList.contains('keyviz-dead')
+		}))
 	);
 	assert.ok(heat.length > 30, 'the heatmap shows the board');
 	assert.ok(!heat.some((key) => key.text.includes('\u25cc')), 'no dotted circle on the heatmap');
@@ -2293,16 +2302,18 @@ async function exerciseStudioComparer(page) {
 	);
 	await page.selectOption('#la-heat-metric', 'sfb');
 	assert.ok(
-		await page.$$eval('#la-heatmap .la-key', (keys) =>
-			keys.some((key) => /: [\d.,]+\s?% — .+ [\d.,]+\s?%/.test(key.title))
+		await page.$$eval('#la-heatmap [data-key-id] > .keyviz-button', (keys) =>
+			keys.some((key) =>
+				/: [\d.,]+\s?% — .+ [\d.,]+\s?%/.test(key.getAttribute('aria-description'))
+			)
 		),
 		'the Comparer heatmap names SFB partners'
 	);
 	// (comparer-heat-metrics) Every per-key metric of the engine, the presses and
 	// the score; a bad event names its worst groups (the layout analysed with
-	// keyGroups), and every key is an image named by its value and its place,
-	// not a Tab stop: nothing on it is operated, and its number is in the board's
-	// table below (the shared semantic gate refuses a focusable span).
+	// keyGroups), and every key is a keyviz key named by its character and its
+	// place, its value its description (the magnifier on hover and focus), the
+	// board one Tab stop; its number is also in the board's table below.
 	const heatChoices = await page.$$eval('#la-heat-metric option', (options) =>
 		options.map((option) => option.value)
 	);
@@ -2310,27 +2321,28 @@ async function exerciseStudioComparer(page) {
 		assert.ok(heatChoices.includes(id), `the heatmap offers ${id}`);
 	await page.selectOption('#la-heat-metric', 'redirect_bad');
 	assert.ok(
-		await page.$$eval('#la-heatmap .la-key', (keys) =>
-			keys.some((key) => / — .+ [\d.,]+\s?%/.test(key.title))
+		await page.$$eval('#la-heatmap [data-key-id] > .keyviz-button', (keys) =>
+			keys.some((key) => / — .+ [\d.,]+\s?%/.test(key.getAttribute('aria-description')))
 		),
 		'the Comparer heatmap names the worst bad redirects'
 	);
 	assert.ok(
-		await page.$$eval('#la-heatmap .la-key', (keys) =>
-			keys.every(
-				(key) =>
-					key.tabIndex === -1 &&
-					key.getAttribute('role') === 'img' &&
-					key.getAttribute('aria-label').startsWith(key.title + ' (') &&
-					/\d.*\d\)$/.test(key.getAttribute('aria-label'))
-			)
+		await page.$$eval(
+			'#la-heatmap [data-key-id] > .keyviz-button',
+			(keys) =>
+				keys.every(
+					(key) =>
+						key.getAttribute('role') === 'button' &&
+						/\d.*\d\)$/.test(key.getAttribute('aria-label')) &&
+						/[\d.,]+\s?%/.test(key.getAttribute('aria-description'))
+				) && keys.filter((key) => key.tabIndex === 0).length === 1
 		),
-		'every heatmap key is an image named with its value and its place, not a Tab stop'
+		'every heatmap key is named with its place, its value its description, the board one Tab stop'
 	);
 	// (comparer-heat-table) The heatmap's numbers as a table, one row per drawn key.
 	assert.equal(
 		await page.locator('#la-heat-table tbody tr').count(),
-		await page.locator('#la-heatmap .la-key').count(),
+		await page.locator('#la-heatmap svg.keyviz [data-key-id]').count(),
 		'the heatmap has its table'
 	);
 	// (comparer-worst-groups) The board's worst pairs, with their counts and shares.
@@ -2440,13 +2452,13 @@ async function exerciseStudioComparer(page) {
 	// difference, both directions in words, each key's value signed.
 	await page.check('#la-heat-diff');
 	assert.ok(
-		(await page.locator('#la-heatmap .la-key-more, #la-heatmap .la-key-less').count()) > 0,
+		(await page.locator('#la-heatmap svg.keyviz :is(.la-key-more, .la-key-less)').count()) > 0,
 		'keys differ between the two layouts'
 	);
 	assert.equal(await page.locator('#la-heat-legend .la-heat-key').count(), 2, 'more and less');
 	assert.ok(
-		await page.$$eval('#la-heatmap .la-key-more', (keys) =>
-			keys.every((key) => / \+[\d.,]+(\s|%)/.test(key.title))
+		await page.$$eval('#la-heatmap svg.keyviz .la-key-more > .keyviz-button', (keys) =>
+			keys.every((key) => / \+[\d.,]+(\s|%)/.test(key.getAttribute('aria-description')))
 		),
 		'a key with more is signed +'
 	);
@@ -2952,9 +2964,9 @@ async function exerciseLayerSelector(browser, origin) {
 	]);
 	assert.equal(await page.getAttribute('[data-layer="base"]', 'aria-selected'), 'true');
 	// A blank layout names no key by its raw code (« KeyQ », « Digit1 », « MetaLeft »).
-	const codes = await page.$$eval('#le-board .le-key', (keys) =>
+	const codes = await page.$$eval('#le-board svg.keyviz [data-code]', (keys) =>
 		keys
-			.filter((key) => key.querySelector('.le-code').textContent === key.dataset.code)
+			.filter((key) => key.querySelector('.keyviz-legends').textContent === key.dataset.code)
 			.map((key) => key.dataset.code)
 	);
 	assert.deepEqual(codes, [], 'raw key codes shown on the board');
@@ -2968,7 +2980,7 @@ async function exerciseLayerSelector(browser, origin) {
 		await page.click('#le-apply');
 	};
 	await map('KeyQ', '@');
-	const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	assert.equal(await legendOf('KeyQ'), '@');
 	await page.click('[data-layer="base"]');
 	assert.equal(await legendOf('KeyQ'), '', 'the base layer keeps its own key');
@@ -2976,7 +2988,11 @@ async function exerciseLayerSelector(browser, origin) {
 	await page.click('[data-layer="altgr"]');
 	// Another layer shows its own value only, never the base character as a hint.
 	assert.equal(await legendOf('KeyW'), '');
-	assert.equal(await page.textContent('#le-board [data-code="KeyW"] .le-code'), '');
+	assert.equal(
+		await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'),
+		'',
+		'nor its code'
+	);
 	await page.click('[data-layer="altgr"]');
 	assert.equal(await legendOf('KeyQ'), '@');
 	const saved = await downloaded(page, () => page.click('#le-save'));
@@ -3059,12 +3075,15 @@ async function exerciseKeyboardOnly(browser, origin) {
 	const focused = () =>
 		page.evaluate(() => {
 			const node = document.activeElement;
+			// A board key is keyviz's button, inside its key (data-code).
+			const key = node.closest('#le-board [data-code]');
+			if (key) return key.dataset.code;
 			return node.dataset.code || node.dataset.tab || node.dataset.closeTab || node.id;
 		});
 	const stops = (selector) =>
 		page.$$eval(selector, (nodes) => nodes.filter((node) => node.tabIndex >= 0).length);
-	assert.equal(await stops('#le-board .le-key'), 1, 'the board is one Tab stop');
-	await page.focus('#le-board [data-code="KeyA"]');
+	assert.equal(await stops('#le-board .keyviz-button'), 1, 'the board is one Tab stop');
+	await page.focus('#le-board [data-code="KeyA"] > .keyviz-button');
 	for (const [key, code] of [
 		['ArrowRight', 'KeyS'],
 		['ArrowLeft', 'KeyA'],
@@ -3078,20 +3097,20 @@ async function exerciseKeyboardOnly(browser, origin) {
 	}
 	// The key focused last is where Tab enters the board again.
 	assert.equal(
-		await page.getAttribute('#le-board [data-code="KeyA"]', 'tabindex'),
+		await page.getAttribute('#le-board [data-code="KeyA"] > .keyviz-button', 'tabindex'),
 		'0',
 		'the focused key is the Tab stop'
 	);
 	// Enter chooses the key; the render keeps the focus on it.
 	await page.keyboard.press('ArrowUp');
 	await page.keyboard.press('Enter');
-	await page.waitForSelector('#le-board [data-code="KeyQ"].selected');
+	await page.waitForSelector('#le-board [data-code="KeyQ"].le-selected');
 	assert.equal(await focused(), 'KeyQ', 'the chosen key keeps the focus');
 	// A legend to move, typed in the inspector; then the swap with keys only.
 	await page.selectOption('#le-kind', 'text');
 	await page.fill('#le-text', '@');
 	await page.click('#le-apply');
-	await page.focus('#le-board [data-code="KeyQ"]');
+	await page.focus('#le-board [data-code="KeyQ"] > .keyviz-button');
 	for (let step = 0; step < 200 && (await focused()) !== 'le-swap-target'; step++)
 		await page.keyboard.press('Tab');
 	assert.equal(await focused(), 'le-swap-target', 'Tab reaches « Swap with the key »');
@@ -3101,7 +3120,7 @@ async function exerciseKeyboardOnly(browser, origin) {
 	await page.keyboard.press('Tab');
 	assert.equal(await focused(), 'le-swap');
 	await page.keyboard.press('Enter');
-	const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	assert.equal(await legendOf('KeyW'), '@', 'the swap moved the legend to W');
 	assert.equal(await legendOf('KeyQ'), '', 'and took Q’s empty mapping');
 	assert.equal(await focused(), 'le-swap', 'the focus stays on the swap button');
@@ -3176,9 +3195,9 @@ async function exerciseShortcuts(browser, origin) {
 	assert.equal(await page.getAttribute('[data-layer="base"]', 'aria-selected'), 'false');
 	const key = (code) =>
 		page.$eval(`#le-board [data-code="${code}"]`, (node) => ({
-			legend: node.querySelector('.le-legend').textContent,
-			overridden: node.classList.contains('overridden'),
-			same: node.classList.contains('same')
+			legend: node.querySelector('.keyviz-legends').textContent,
+			overridden: node.classList.contains('le-overridden'),
+			same: node.classList.contains('le-same')
 		}));
 	assert.deepEqual(await key('KeyW'), { legend: '=', overridden: false, same: true });
 	assert.equal(await page.locator('#le-shortcut-none').count(), 1);
@@ -3320,7 +3339,7 @@ async function exerciseShortcuts(browser, origin) {
 	assert.equal((await key('KeyE')).legend, 'R');
 	// Back on a layer, the board edits mappings again.
 	await page.click('[data-layer="base"]');
-	assert.equal(await page.textContent('#le-board [data-code="KeyW"] .le-legend'), 'é');
+	assert.equal(await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'), 'é');
 	assert.deepEqual(errors, []);
 	await page.context().close();
 }
@@ -3356,19 +3375,24 @@ async function exerciseLongLabels(browser, origin) {
 	await page.waitForSelector('[data-layer="altgr"].active');
 	await map('KeyQ', LONG);
 	await map('Digit1', '«»«»«»«»');
+	// keyviz fits each legend in its key (a smaller size, then its glyphs
+	// pressed together: textLength), never cutting it, and the key's tooltip
+	// names it whole.
 	const overflowing = () =>
-		page.$$eval('#le-board .le-key', (keys) =>
+		page.$$eval('#le-board svg.keyviz [data-code]', (keys) =>
 			keys
 				.map((key) => {
-					const legend = key.querySelector('.le-legend');
-					const box = key.getBoundingClientRect();
-					const text = legend.getBoundingClientRect();
-					const inside =
-						legend.scrollWidth <= legend.clientWidth ||
-						getComputedStyle(legend).textOverflow === 'ellipsis';
-					const fits = text.left >= box.left - 0.5 && text.right <= box.right + 0.5;
-					const whole = !legend.textContent || key.title.includes(legend.textContent);
-					return inside && fits && whole ? null : key.dataset.code;
+					const cap = key.querySelector('.keyviz-cap').getBoundingClientRect();
+					const title = key.querySelector('.keyviz-button > title').textContent;
+					const bad = [...key.querySelectorAll('.keyviz-legend')].some((legend) => {
+						const text = legend.getBoundingClientRect();
+						return (
+							text.left < cap.left - 0.5 ||
+							text.right > cap.right + 0.5 ||
+							!title.includes(legend.textContent)
+						);
+					});
+					return bad ? key.dataset.code : null;
 				})
 				.filter(Boolean)
 		);
@@ -3382,21 +3406,24 @@ async function exerciseLongLabels(browser, origin) {
 			}
 		}
 	}
-	// The long sentence is cut and named whole by its tooltip; a short one only shrinks.
+	// The long sentence is drawn whole, pressed into its key, and named whole by
+	// its tooltip; a short one keeps its glyphs' own spacing.
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.click('[data-layer="base"]');
-	assert.ok(
-		await page.$eval('#le-board [data-code="KeyA"] .le-legend', (n) => n.classList.contains('cut'))
-	);
-	// The key's own line comes first; once the panel's analysis lands, « Key colours »
-	// adds its cost on a line of its own (applyHeat), so the label is not the title's end.
-	const title = await page.getAttribute('#le-board [data-code="KeyA"]', 'title');
-	assert.ok(title.split('\n')[0].endsWith(LONG), `the tooltip holds the whole label: ${title}`);
-	const ss = await page.$eval('#le-board [data-code="KeyS"] .le-legend', (n) => ({
-		cut: n.classList.contains('cut'),
-		size: parseFloat(getComputedStyle(n).fontSize)
+	const long = await page.$eval('#le-board [data-code="KeyA"] .keyviz-legend', (n) => ({
+		text: n.textContent,
+		pressed: n.hasAttribute('textLength')
 	}));
-	assert.ok(!ss.cut && ss.size >= 9, 'a short label is not cut');
+	assert.deepEqual(long, { text: LONG, pressed: true }, 'the long label is whole, pressed');
+	// The key's own line comes first; once the panel's analysis lands, « Key colours »
+	// adds its cost on a line of its own (paintBoard), so the label is not the title's end.
+	const title = await page.textContent('#le-board [data-code="KeyA"] > .keyviz-button > title');
+	assert.ok(title.split('\n')[0].endsWith(LONG), `the tooltip holds the whole label: ${title}`);
+	assert.equal(
+		await page.textContent('#le-board [data-code="KeyS"] .keyviz-legends'),
+		'ÉÉÉÉ',
+		'a short label is drawn whole'
+	);
 	assert.deepEqual(errors, []);
 	await page.context().close();
 }
@@ -3416,11 +3443,11 @@ async function exerciseSpacingRefit(browser, origin) {
 		viewport: { width: 720, height: 450 }
 	});
 	const crossing = () =>
-		page.$$eval('#le-board .le-key', (keys) =>
+		page.$$eval('#le-board svg.keyviz [data-code]', (keys) =>
 			keys
 				.filter((key) => {
-					const edge = key.getBoundingClientRect().bottom - key.clientTop;
-					return [...key.querySelectorAll('.le-legend, .le-code')].some(
+					const edge = key.querySelector('.keyviz-cap').getBoundingClientRect().bottom;
+					return [...key.querySelectorAll('.keyviz-legend')].some(
 						(part) => part.getBoundingClientRect().bottom > edge + 1
 					);
 				})
@@ -3483,7 +3510,8 @@ async function exerciseWorkspace(browser, origin) {
 		}, saved);
 	const tabNames = (page) =>
 		page.$$eval('#le-layout-tabs .le-layout-tab', (tabs) => tabs.map((tab) => tab.textContent));
-	const legendOf = (page, code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legendOf = (page, code) =>
+		page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	const mapKey = async (page, code, text) => {
 		await page.click(`#le-board [data-code="${code}"]`);
 		await page.selectOption('#le-kind', 'text');
@@ -3803,23 +3831,33 @@ async function exerciseHeatmap(browser, origin) {
 	await page.click('#le-start [data-start="qwerty"]');
 	await page.waitForSelector('#le-start', { state: 'detached' });
 	await page.waitForSelector('#la-panel-heat');
+	// A key's share of the heat scale, read back from its two stops and how far
+	// between them (keyviz_board.js heat: five stops, 0 to 1), or null.
+	const shareOf = `(key) => {
+		if (!key.classList.contains('la-heat')) return null;
+		const from = /heat-(\\d)\\)/.exec(key.style.getPropertyValue('--la-heat-from'))[1];
+		const at = parseFloat(key.style.getPropertyValue('--la-heat-at'));
+		return (Number(from) - 1 + at / 100) / 4;
+	}`;
 	const heatOf = (code) =>
-		page.evaluate((code) => {
-			const key = document.querySelector(`#le-board [data-code="${code}"]`);
-			return key.classList.contains('le-heat')
-				? { heat: Number(key.style.getPropertyValue('--le-heat')), title: key.title }
-				: null;
-		}, code);
+		page.evaluate(
+			({ code, shareOf }) => {
+				const key = document.querySelector(`#le-board [data-code="${code}"]`);
+				const heat = new Function(`return ${shareOf}`)()(key);
+				return heat === null
+					? null
+					: { heat, title: key.querySelector('.keyviz-button > title').textContent };
+			},
+			{ code, shareOf }
+		);
 	const settle = (code, test) =>
 		page.waitForFunction(
-			({ code, test }) => {
+			({ code, test, shareOf }) => {
 				const key = document.querySelector(`#le-board [data-code="${code}"]`);
-				const heat = key.classList.contains('le-heat')
-					? Number(key.style.getPropertyValue('--le-heat'))
-					: null;
+				const heat = new Function(`return ${shareOf}`)()(key);
 				return new Function('heat', `return ${test}`)(heat);
 			},
-			{ code, test },
+			{ code, test, shareOf },
 			{ timeout: 15000 }
 		);
 	// The default is the global score: every key says the points it loses.
@@ -3856,7 +3894,9 @@ async function exerciseHeatmap(browser, origin) {
 	assert.match((await heatOf('KeyE')).title, /points lost/);
 	await page.selectOption('#la-panel-heat', 'sfb');
 	await page.waitForFunction(() =>
-		/worst: e d/.test(document.querySelector('#le-board [data-code="KeyE"]').title)
+		/worst: e d/.test(
+			document.querySelector('#le-board [data-code="KeyE"] > .keyviz-button > title').textContent
+		)
 	);
 	const before = await heatOf('KeyE');
 	assert.ok(before.heat > 0.3, `KeyE is among the worst SFB keys (${before.heat})`);
@@ -3874,7 +3914,7 @@ async function exerciseHeatmap(browser, origin) {
 	await settle('KeyE', `heat !== null && heat < ${before.heat / 2}`);
 	// The colours follow every render and leave with « None ».
 	await page.selectOption('#la-panel-heat', 'off');
-	await page.waitForFunction(() => document.querySelectorAll('#le-board .le-heat').length === 0);
+	await page.waitForFunction(() => document.querySelectorAll('#le-board .la-heat').length === 0);
 	assert.deepEqual(errors, [], 'heatmap: page errors');
 	await page.context().close();
 }
@@ -3907,11 +3947,12 @@ async function exercisePhoneWidth(browser, origin) {
 				levelsInside: inside('#le-layerbar [data-level]'),
 				toolTabsInside: inside('#le-tools [data-tool]'),
 				boardScrolls: (() => {
-					const scroller = document.querySelector('.le-board-scroll');
+					// keyviz's board scrolls on its own below its keys' least size.
+					const scroller = document.querySelector('#le-board .keyviz-board');
 					return scroller.scrollWidth > scroller.clientWidth;
 				})(),
 				smallestKey: Math.min(
-					...[...document.querySelectorAll('#le-board .le-key')].map(
+					...[...document.querySelectorAll('#le-board svg.keyviz [data-code]')].map(
 						(key) => key.getBoundingClientRect().width
 					)
 				),
@@ -3938,7 +3979,7 @@ async function exercisePhoneWidth(browser, origin) {
 		await page.click('#le-board [data-code="ArrowRight"]');
 		assert.equal(
 			await page.textContent('#le-inspector h2'),
-			await page.getAttribute('#le-board [data-code="ArrowRight"]', 'title')
+			await page.textContent('#le-board [data-code="ArrowRight"] > .keyviz-button > title')
 		);
 		assert.equal(
 			await page.evaluate(() => document.documentElement.scrollWidth),
@@ -4048,7 +4089,7 @@ async function exerciseComparerLink(browser, origin) {
 		await page.selectOption('#le-kind', 'text');
 		await page.fill('#le-text', 'æ');
 		await page.click('#le-apply');
-		assert.equal(await page.textContent('#le-board [data-code="KeyA"] .le-legend'), 'æ');
+		assert.equal(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), 'æ');
 
 		// A tap-hold delay or a virtual key outside its shared value schema
 		// declaration is refused with the text naming the range, and nothing is
@@ -4101,7 +4142,7 @@ async function exerciseComparerLink(browser, origin) {
 		await page.click('#le-name-results [data-point="U+00E9"]');
 		assert.equal(await page.inputValue('#le-text'), 'é');
 		await page.click('#le-apply');
-		assert.equal(await page.textContent('#le-board [data-code="KeyW"] .le-legend'), 'é');
+		assert.equal(await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'), 'é');
 		// A rendered page keeps the palette open with its last answer.
 		assert.equal(await page.locator('#le-name-results [data-point="U+00E9"]').count(), 1);
 		// Dropping a result on another key maps that key to the character (the two are
@@ -4110,8 +4151,11 @@ async function exerciseComparerLink(browser, origin) {
 		await page.dispatchEvent('#le-name-results [data-point="U+00C9"]', 'dragstart', {
 			dataTransfer: transfer
 		});
-		await page.dispatchEvent('#le-board [data-code="KeyE"]', 'drop', { dataTransfer: transfer });
-		assert.equal(await page.textContent('#le-board [data-code="KeyE"] .le-legend'), 'É');
+		// The key's button takes the drop: its legends let the pointer through.
+		await page.dispatchEvent('#le-board [data-code="KeyE"] > .keyviz-button', 'drop', {
+			dataTransfer: transfer
+		});
+		assert.equal(await page.textContent('#le-board [data-code="KeyE"] .keyviz-legends'), 'É');
 		// Hovering a key magnifies its legend; Copy puts it on the clipboard.
 		await page.hover('#le-board [data-code="KeyE"]');
 		assert.equal(await page.textContent('#le-magnifier-glyph'), 'É');
@@ -4193,7 +4237,7 @@ async function exerciseComparerLink(browser, origin) {
 
 		// Undo reverts the last edit.
 		await page.click('#le-undo');
-		assert.equal(await page.textContent('#le-board [data-code="BracketLeft"] .le-legend'), '');
+		assert.equal(await page.textContent('#le-board [data-code="BracketLeft"] .keyviz-legends'), '');
 
 		// A .keylayout imports verbatim, exports unchanged, then converts to editable layers.
 		await tool(page, 'details');
@@ -4212,7 +4256,7 @@ async function exerciseComparerLink(browser, origin) {
 		await page.click('#le-convert');
 		await page.click('#le-confirm-yes');
 		await page.waitForSelector('#le-lost');
-		assert.notEqual(await page.textContent('#le-board [data-code="KeyA"] .le-legend'), '');
+		assert.notEqual(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), '');
 		// The converted source compiles both variants through the shared compiler.
 		// The macOS drop-down chooses the download: one .keylayout, or the bundle as one ZIP.
 		const compiled = await downloaded(page, () => exportAs(page, 'macos_ansi'));
@@ -4279,7 +4323,7 @@ async function exerciseComparerLink(browser, origin) {
 		await page.click('#le-undo');
 
 		// Drag and drop swaps two keys; copy and paste repeats one.
-		const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+		const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 		const [a, s] = [await legendOf('KeyA'), await legendOf('KeyS')];
 		await page.dragAndDrop('#le-board [data-code="KeyA"]', '#le-board [data-code="KeyS"]');
 		assert.deepEqual([await legendOf('KeyA'), await legendOf('KeyS')], [s, a]);
@@ -4298,7 +4342,9 @@ async function exerciseComparerLink(browser, origin) {
 		for (const code of ['IntlYen', 'IntlRo', 'NonConvert', 'Convert', 'KanaMode'])
 			assert.equal(await drawn(code), 1, `JIS draws ${code}`);
 		assert.equal(await drawn('IntlBackslash'), 0, 'JIS has no ISO key left of Z');
-		const henkan = await page.getAttribute('#le-board [data-code="Convert"]', 'title');
+		const henkan = await page.textContent(
+			'#le-board [data-code="Convert"] > .keyviz-button > title'
+		);
 		assert.ok(henkan && henkan !== 'Convert', `Henkan has a translated name: ${henkan}`);
 		// The keypad comma is a keypad key: drawn on the full-size format.
 		const shownFormat = await page.inputValue('#le-board-format');

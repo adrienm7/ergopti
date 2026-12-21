@@ -44,7 +44,7 @@ async function exerciseComparerLevels(browser, origin) {
 		`${origin}/ui/layout_analysis/index.html?lang=en&layouts=${NEO},qwerty&details=${NEO}`
 	);
 	await comparerReady(page);
-	await page.waitForSelector('#la-heatmap .la-key');
+	await page.waitForSelector('#la-heatmap svg.keyviz [data-key-id]');
 	const options = await page.$$eval('#la-heat-level option', (list) =>
 		list.map((option) => [option.value, option.textContent])
 	);
@@ -62,7 +62,9 @@ async function exerciseComparerLevels(browser, origin) {
 		'the level choice has a visible label'
 	);
 	const shown = () =>
-		page.$$eval('#la-heatmap .la-key', (keys) => keys.map((key) => key.textContent));
+		page.$$eval('#la-heatmap svg.keyviz [data-key-id]', (keys) =>
+			keys.map((key) => key.textContent.trim())
+		);
 	const base = await shown();
 	for (const ch of MOD4_CHARACTERS) assert.ok(!base.includes(ch), `${ch} is not on the base level`);
 	// Keyboard-operable: the choice is a select reached and changed from the keyboard.
@@ -72,12 +74,13 @@ async function exerciseComparerLevels(browser, origin) {
 	const mod4 = await shown();
 	for (const ch of MOD4_CHARACTERS) assert.ok(mod4.includes(ch), `the Mod4 board shows ${ch}`);
 	assert.ok(mod4.includes(''), 'a key with nothing on Mod4 is empty');
-	const names = await page.$$eval('#la-heatmap .la-key', (keys) =>
-		keys.map((key) => key.getAttribute('aria-label'))
+	// The name says the key and where it is; its description lists every level.
+	const descriptions = await page.$$eval('#la-heatmap [data-key-id] > .keyviz-button', (keys) =>
+		keys.map((key) => key.getAttribute('aria-description'))
 	);
 	assert.ok(
-		names.some((name) => /Mod4 ¡/.test(name) && /Base /.test(name)),
-		'a key names what it types on every level'
+		descriptions.some((text) => /Mod4 ¡/.test(text) && /Base /.test(text)),
+		'a key describes what it types on every level'
 	);
 	// The heatmaps tab offers the same choice for its boards.
 	await page.click('#la-tab-heatmaps');
@@ -87,7 +90,9 @@ async function exerciseComparerLevels(browser, origin) {
 			(box) => box.dataset.level === 'mod4'
 		)
 	);
-	const grid = await page.$$eval('#la-heats .la-key', (keys) => keys.map((key) => key.textContent));
+	const grid = await page.$$eval('#la-heats svg.keyviz [data-key-id]', (keys) =>
+		keys.map((key) => key.textContent.trim())
+	);
 	for (const ch of MOD4_CHARACTERS)
 		assert.ok(grid.includes(ch), `a side-by-side board shows ${ch}`);
 	assert.deepEqual(errors, [], 'comparer levels: page errors');

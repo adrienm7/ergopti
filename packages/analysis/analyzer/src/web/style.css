@@ -870,32 +870,30 @@ body:has(> main.layout-analysis) {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
 }
 
-/* The board scales with the page (positions in %, width from the script);
-   its legends shrink with it through the container query unit. */
+/* A keyviz board (board/keyviz_board.js) that scales with the page: its
+   SVG fills the box, at most HEAT_UNIT_PX a key (the script's max-width). */
 .la-heatmap {
-	container-type: inline-size;
 	margin: 8px 0 4px;
-	position: relative;
 	width: 100%;
 }
 
-.la-heatmap .la-key {
-	align-items: center;
-	/* The scale's colour at --la-share: the gradient drawn 100 times the
-	   cell's width, its point at that share under the cell. */
-	background: var(--la-heat-scale) var(--la-share) 0 / 10000% 100% no-repeat;
-	border: 2px solid var(--la-surface);
-	border-radius: 6px;
-	/* The edge inside the surface gap: a key worth zero, as light as the
-	   surface, still shows its shape (theme.css « Chart look »). */
-	box-shadow: inset 0 0 0 1px var(--la-heat-edge);
-	color: var(--la-heat-fill-ink);
-	cursor: default;
-	display: flex;
-	font-size: clamp(9px, 2.6cqw, 15px);
-	font-weight: 600;
-	justify-content: center;
-	position: absolute;
+/* A figure's keys shrink with its card down to the 24 px targets of WCAG
+   2.5.8 before the board scrolls; its table holds every value. */
+.la-heatmap .keyviz-root {
+	--keyviz-key-min: 24px;
+}
+
+/* A key against another layout (a key on the heat scale is board/keyviz_board.css's):
+   the ramp's edge, so a key worth zero still shows its shape, and the text ink. */
+.la-heatmap .keyviz-key:is(.la-key-more, .la-key-less, .la-key-same) {
+	--keyviz-dead-bg: var(--keyviz-key-bg);
+	--keyviz-key-top: transparent;
+	--keyviz-key-hover: transparent;
+	--keyviz-key-border: var(--la-heat-edge);
+	--keyviz-text: var(--la-heat-ink);
+	--keyviz-text-secondary: var(--la-heat-ink);
+	--keyviz-text-option: var(--la-heat-ink);
+	--keyviz-dead: var(--la-heat-ink);
 }
 
 /* A line of the scale's ends, its drawn ramp between them, and its note. */
@@ -914,19 +912,16 @@ body:has(> main.layout-analysis) {
 
 /* Against another layout: orange where this one puts more, blue where less,
    mixed into the neutral surface so the midpoint is grey, never a hue. */
-.la-heatmap .la-key-more {
-	background: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
-	color: var(--la-heat-ink);
+.la-heatmap .keyviz-key.la-key-more {
+	--keyviz-key-bg: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
 }
 
-.la-heatmap .la-key-less {
-	background: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
-	color: var(--la-heat-ink);
+.la-heatmap .keyviz-key.la-key-less {
+	--keyviz-key-bg: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
 }
 
-.la-heatmap .la-key-same {
-	background: var(--la-surface-2);
-	color: var(--la-heat-ink);
+.la-heatmap .keyviz-key.la-key-same {
+	--keyviz-key-bg: var(--la-surface-2);
 }
 
 .la-heat-controls {
@@ -1270,17 +1265,6 @@ body:has(> main.layout-analysis) {
 	fill: currentColor;
 	font-size: 11px;
 	text-anchor: middle;
-}
-
-/* A dead key shows its bare accent with a corner mark, as on the editor's board. */
-.la-heatmap .la-key.key-legend-dead::before {
-	border-color: currentColor currentColor transparent transparent;
-	border-style: solid;
-	border-width: 4px;
-	content: '';
-	position: absolute;
-	right: 3px;
-	top: 3px;
 }
 
 /* A list of weights or values: a grid of fields, unmarked. */

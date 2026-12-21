@@ -32,6 +32,15 @@ const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
 const EDITOR_CSS = fs.readFileSync(shared('ui', 'layout_editor', 'style.css'), 'utf8');
 const COMPARER = fs.readFileSync(shared('ui', 'layout_analysis', 'comparer_page.js'), 'utf8');
+const KEYVIZ_BOARD = fs.readFileSync(
+	shared('ui', 'layout_analysis', 'board', 'keyviz_board.js'),
+	'utf8'
+);
+const KEYVIZ_BOARD_CSS = fs.readFileSync(
+	shared('ui', 'layout_analysis', 'board', 'keyviz_board.css'),
+	'utf8'
+);
+const EDITOR = fs.readFileSync(shared('ui', 'layout_editor', 'editor_page.js'), 'utf8');
 const TEXT_CONTRAST = 7;
 const NON_TEXT_CONTRAST = 3;
 // Adjacent stops of a continuous scale: told apart at a glance (the categorical
@@ -148,11 +157,26 @@ for (const [edge, surface] of edges)
 // 5/ Every count figure reads the one scale, with the heat ink.
 assert.equal(token(STUDIO_CSS, 'la-heat-scale'), 'var(--theme-chart-heat-scale)');
 assert.equal(token(STUDIO_CSS, 'la-heat-fill-ink'), 'var(--theme-chart-heat-ink)');
-for (const selector of [
-	'.la-heatmap .la-key',
-	'.la-matrix .la-cell-count',
-	'.la-heat-table .la-cell-count'
-]) {
+// A heat key, on the Comparer's maps and the editor's board alike, is a
+// keyviz key mixed in sRGB between two adjacent stops of the one scale
+// (keyviz_board.js heat), the same colour as the gradient, in the heat ink.
+const heatKey = block(KEYVIZ_BOARD_CSS, '.keyviz-root .keyviz-key.la-heat');
+assert.match(
+	heatKey,
+	/--keyviz-key-bg: color-mix\(in srgb, var\(--la-heat-to\) var\(--la-heat-at\), var\(--la-heat-from\)\);/,
+	'a heat key mixes two stops of the scale'
+);
+assert.match(
+	heatKey,
+	/--keyviz-text: var\(--theme-chart-heat-ink\);/,
+	'a heat key prints in the heat ink'
+);
+assert.match(
+	KEYVIZ_BOARD,
+	/'--la-heat-from': `var\(--theme-chart-heat-\$\{from \+ 1\}\)`,\s*'--la-heat-to': `var\(--theme-chart-heat-\$\{from \+ 2\}\)`/,
+	'heat() picks two adjacent stops of the theme scale'
+);
+for (const selector of ['.la-matrix .la-cell-count', '.la-heat-table .la-cell-count']) {
 	const rule = block(STUDIO_CSS, selector);
 	assert.match(
 		rule,
@@ -167,14 +191,10 @@ assert.match(
 	'the legend draws the scale'
 );
 assert.ok(!/la-heat-(low|high)/.test(STUDIO_CSS), 'no second heat ramp in the Comparer');
-const editorHeat = block(EDITOR_CSS, '.le-key.le-heat');
-assert.match(
-	editorHeat,
-	/var\(--theme-chart-heat-scale\) calc\(var\(--le-heat\) \* 100%\)/,
-	'the editor keys read the scale'
-);
-assert.match(editorHeat, /color: var\(--theme-chart-heat-ink\);/);
+// The editor's board takes its heat colours from the same adapter.
+assert.match(EDITOR, /KEYS\.heat\(/, 'the editor keys read the scale through keyviz_board.js');
 assert.ok(!/hsl\(calc\(/.test(EDITOR_CSS), 'no second heat formula in the editor');
+assert.ok(!/--le-heat\b/.test(EDITOR_CSS), 'no heat colour of the editor its own');
 // The legend from 0 to the largest value, beside each heat figure.
 assert.match(
 	COMPARER,

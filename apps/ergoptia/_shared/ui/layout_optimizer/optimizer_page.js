@@ -84,6 +84,8 @@
 	const O = window.LAYOUT_OPTIMIZER;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
+	// The Lab's keyboards: keyviz, through the Studio's adapter.
+	const KEYS = window.LAYOUT_KEYVIZ;
 	// The Comparer's score settings, the one source of every Studio score.
 	const SCORE_SETTINGS = window.LAYOUT_ANALYSIS_SCORE_SETTINGS;
 	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
@@ -133,11 +135,12 @@
 	const ACCURACIES = { full: 1, fast: 0.99 };
 	// Workers at most, and the threads left to the page.
 	const MAX_WORKERS = 8;
-	// Size of one key unit of a drawn board, in pixels, at most and at least.
-	// A key is its unit less a 3 px gap: 47 px draws the 44 px target of
-	// WCAG 2.5.5 wherever the board has the room.
+	// Size of one key unit of a drawn board, in pixels, at most: 47 px draws
+	// the 44 px target of WCAG 2.5.5 wherever the board has the room (keyviz
+	// shrinks it with the page down to style.css's --keyviz-key-min).
 	const KEY_UNIT_MAX = 47;
-	const KEY_UNIT_MIN = 20;
+	// The classes of a board's marks (style.css).
+	const CHANGED_CLASS = 'lo-changed';
 	// The library layouts most alike to the optimized one the result lists.
 	const LIBRARY_CLOSEST = 5;
 	// The best layout's metrics are measured again at most this often (ms).
@@ -286,7 +289,7 @@
 	</div>
 	<section id="lo-panel-pins" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-pins">
 		<p class="lo-muted" data-i18n="layout_optimizer.pins.help"></p>
-		<div class="lo-board-box"><div id="lo-pin-board" class="lo-board" role="toolbar" aria-labelledby="lo-tab-pins"></div></div>
+		<div class="lo-board-box"><div id="lo-pin-board" class="lo-board"></div></div>
 	</section>
 	<section id="lo-panel-shortcuts" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-shortcuts" hidden>
 		<p class="lo-muted" data-i18n="layout_optimizer.qwerty.help"></p>
@@ -298,7 +301,7 @@
 			<label for="lo-shortcut-mode-shortcut" data-i18n="layout_optimizer.qwerty.mode_shortcut"></label>
 		</fieldset>
 		<div class="lo-buttons" id="lo-qwerty-presets"></div>
-		<div class="lo-board-box"><div id="lo-qwerty-board" class="lo-board" role="toolbar" aria-labelledby="lo-tab-shortcuts"></div></div>
+		<div class="lo-board-box"><div id="lo-qwerty-board" class="lo-board"></div></div>
 		<p class="lo-muted lo-note" data-i18n="layout_optimizer.qwerty.scored"></p>
 	</section>
 	<section id="lo-panel-zones" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-zones" hidden>
@@ -309,7 +312,7 @@
 			<button type="button" id="lo-zone-clear" data-i18n="layout_optimizer.zones.clear"></button>
 			<button type="button" id="lo-zones-clear" data-i18n="layout_optimizer.zones.clear_all"></button>
 		</div>
-		<div class="lo-board-box"><div id="lo-zone-board" class="lo-board" role="toolbar" aria-labelledby="lo-tab-zones"></div></div>
+		<div class="lo-board-box"><div id="lo-zone-board" class="lo-board"></div></div>
 		<p id="lo-zones-summary" class="lo-muted" role="status"></p>
 	</section>
 </section>
@@ -1315,7 +1318,9 @@
 		}
 
 		/**
-		 * Draws a layout's base level on the chosen keyboard.
+		 * Draws a layout's base level on the chosen keyboard, a keyviz board.
+		 * With onKey its keys are toggles, pressed where marked: the board is
+		 * one Tab stop, the arrows, Home and End move across it (keyviz).
 		 * @param {HTMLElement} box - The board element.
 		 * @param {object} layout - Library shape.
 		 * @param {{marked?: function(string): boolean, onKey?: function(string): void,
@@ -1323,110 +1328,47 @@
 		 */
 		function drawBoard(box, layout, how) {
 			const opts = how || {};
-			// A click redraws the board: the focus comes back to the same key.
-			const active = box.contains(document.activeElement)
-				? document.activeElement.dataset.code
-				: null;
-			box.replaceChildren();
-			const drawn = [];
 			// The layout's own board: its Tab or Enter key, Caps Lock when it types there.
 			const board = E.layoutKeyboard(layout, $('lo-keyboard').value);
 			const modifiers = new Set(E.heldCodesOf(layout));
-			const minX = Math.min(...board.x) - 0.5;
-			const maxX = Math.max(...board.x) + 0.5;
-			const maxY = Math.max(...board.y);
-			const width = box.parentElement.clientWidth || KEY_UNIT_MAX * (maxX - minX);
-			const unit = Math.max(
-				KEY_UNIT_MIN,
-				Math.min(KEY_UNIT_MAX, Math.floor(width / (maxX - minX)))
-			);
-			box.style.width = `${(maxX - minX) * unit}px`;
-			box.style.height = `${maxY * unit}px`;
-			box.style.fontSize = `${Math.round(unit * 0.38)}px`;
-			const where = keyPlaces(board, modifiers);
-			board.codes.forEach((code, k) => {
-				if (modifiers.has(code)) return;
-				const text = opts.label ? opts.label(code) : legend(layout, code);
-				const key = el(opts.onKey ? 'button' : 'span', 'lo-key', text);
-				key.dataset.code = code;
-				const row = layout.rows[code];
-				if (row && row[0] && typeof row[0] === 'object')
-					key.classList.add(KEY_LEGEND.DEAD_KEY_CLASS);
-				const wide = code === 'Space' ? 6 : 1;
-				key.style.left = `${(board.x[k] - wide / 2 - minX) * unit}px`;
-				key.style.top = `${(board.y[k] - 1) * unit}px`;
-				key.style.width = `${wide * unit - 3}px`;
-				key.style.height = `${unit - 3}px`;
-				if (opts.marked && opts.marked(code)) key.classList.add('lo-marked');
-				if (opts.changed && opts.changed(code)) key.classList.add('lo-changed');
-				if (opts.onKey) {
-					key.type = 'button';
-					key.setAttribute('aria-pressed', opts.marked && opts.marked(code) ? 'true' : 'false');
-					// The visible character first (WCAG 2.5.3), then where the key is.
-					key.setAttribute('aria-label', text ? `${text}, ${where.get(code)}` : where.get(code));
-					key.addEventListener('click', () => opts.onKey(code));
-				}
-				box.append(key);
-				drawn.push({ key, code, x: board.x[k], y: board.y[k] });
+			const { geometry, remap } = KEYS.boardGeometry(board, {
+				skip: modifiers,
+				fingers: DATA.model.fingers
 			});
-			if (opts.onKey) roveBoard(box, drawn, active);
-		}
-
-		// The keys of each board of buttons, in reading order (rows from the
-		// top, keys from the left), for its arrow keys.
-		const boardKeys = new Map();
-
-		/**
-		 * Makes a board of key buttons one tab stop (a toolbar with a roving
-		 * tabindex): the arrows move along a row and to the nearest key of the
-		 * row above or below, Home and End to the row's ends, Ctrl+Home and
-		 * Ctrl+End to the board's.
-		 * @param {HTMLElement} box - The board, role="toolbar".
-		 * @param {{key: HTMLElement, code: string, x: number, y: number}[]} drawn - Its keys.
-		 * @param {?string} active - The code of the key that had the focus.
-		 */
-		function roveBoard(box, drawn, active) {
-			const ys = Array.from(new Set(drawn.map((item) => item.y))).sort((a, b) => a - b);
-			const rows = ys.map((y) => drawn.filter((item) => item.y === y).sort((a, b) => a.x - b.x));
-			if (!boardKeys.has(box)) box.addEventListener('keydown', (event) => moveOnBoard(box, event));
-			boardKeys.set(box, rows);
-			const flat = rows.flat();
-			const current = flat.find((item) => item.code === (active || box.dataset.current)) || flat[0];
-			for (const item of flat) item.key.tabIndex = item === current ? 0 : -1;
-			if (!current) return;
-			box.dataset.current = current.code;
-			if (active) current.key.focus();
-		}
-
-		function moveOnBoard(box, event) {
-			const rows = boardKeys.get(box);
-			const r = rows.findIndex((row) => row.some((item) => item.code === box.dataset.current));
-			if (r < 0) return;
-			const c = rows[r].findIndex((item) => item.code === box.dataset.current);
-			const flat = rows.flat();
-			const at = flat.indexOf(rows[r][c]);
-			const nearest = (row) =>
-				row.reduce((best, item) =>
-					Math.abs(item.x - rows[r][c].x) < Math.abs(best.x - rows[r][c].x) ? item : best
-				);
-			const ctrl = event.ctrlKey || event.metaKey;
-			const moves = {
-				ArrowLeft: flat[at - 1],
-				ArrowRight: flat[at + 1],
-				ArrowUp: r > 0 ? nearest(rows[r - 1]) : null,
-				ArrowDown: r < rows.length - 1 ? nearest(rows[r + 1]) : null,
-				Home: ctrl ? flat[0] : rows[r][0],
-				End: ctrl ? flat[flat.length - 1] : rows[r][rows[r].length - 1]
-			};
-			if (!Object.hasOwn(moves, event.key) || event.altKey) return;
-			// At an edge the focus stays put, and the page does not scroll.
-			event.preventDefault();
-			const target = moves[event.key];
-			if (!target) return;
-			rows[r][c].key.tabIndex = -1;
-			target.key.tabIndex = 0;
-			box.dataset.current = target.code;
-			target.key.focus();
+			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * KEY_UNIT_MAX}px`;
+			const where = keyPlaces(board, modifiers);
+			const cells = {};
+			const keys = {};
+			// A code another key's place stands for is not drawn (boardGeometry).
+			const drawn = KEYS.drawnCodes(geometry);
+			for (const code of board.codes) {
+				if (modifiers.has(code) || !drawn.has(code)) continue;
+				const cell = (layout.rows[code] || [])[0];
+				const text = opts.label ? opts.label(code) : legend(layout, code);
+				if (!opts.label && cell && typeof cell === 'object')
+					cells[code] = {
+						base: {
+							kind: 'dead',
+							state: cell.dead,
+							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
+						}
+					};
+				else if (text) cells[code] = { base: { kind: 'text', text } };
+				const custom = {
+					// The visible character first (WCAG 2.5.3), then where the key is.
+					name: text ? `${text}, ${where.get(code)}` : where.get(code)
+				};
+				if (opts.changed && opts.changed(code)) custom.classes = [CHANGED_CLASS];
+				if (opts.onKey) custom.pressed = Boolean(opts.marked && opts.marked(code));
+				keys[code] = custom;
+			}
+			KEYS.draw(box, {
+				model: KEYS.cellsModel(layout.name, cells, KEYS.model(layout).deadKeys),
+				geometry,
+				// A board of toggles: pressing a dead key pins it, it does not enter it.
+				...(opts.onKey ? { layerKeys: false, onKey: ({ key }) => opts.onKey(key.source) } : {}),
+				options: { name: layout.name, single: 'base', remap, keys }
+			});
 		}
 
 		function drawPinBoards() {

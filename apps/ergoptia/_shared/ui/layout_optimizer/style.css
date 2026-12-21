@@ -691,37 +691,21 @@ body:has(> main.layout-optimizer) {
 
 .lo-board {
 	margin: var(--lo-space-2) 0;
-	position: relative;
 }
 
-.layout-optimizer .lo-key {
-	align-items: center;
-	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: 6px;
-	color: var(--theme-text);
-	display: flex;
-	font-size: inherit;
-	font-weight: 600;
-	justify-content: center;
-	min-height: 0;
-	padding: 0;
-	position: absolute;
+/* A keyviz board (layout_analysis/board/keyviz_board.js): its keys shrink
+   with the page down to the 24 px targets of WCAG 2.5.8 before it scrolls; a
+   pinned key is keyviz's pressed toggle (aria-pressed). */
+.lo-board .keyviz-root {
+	--keyviz-key-min: 24px;
 }
 
-/* White text sits on the fill accent, the one made for it (theme.css). */
-.layout-optimizer .lo-key.lo-marked {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
-}
-
-/* A dashed border as well as its colour, so the mark is not colour alone. */
-.layout-optimizer .lo-key.lo-changed {
-	background: var(--lo-accent-soft);
-	border-color: var(--lo-accent);
-	border-style: dashed;
-	box-shadow: inset 0 0 0 1px var(--lo-accent);
+/* A dashed edge as well as its colour, so the mark is not colour alone. */
+.lo-board .lo-changed .keyviz-cap {
+	fill: var(--lo-accent-soft);
+	stroke: var(--lo-accent);
+	stroke-dasharray: 4 3;
+	stroke-width: 2px;
 }
 
 /* The boards as a table, their text alternative: it scrolls inside its own
@@ -779,16 +763,6 @@ body:has(> main.layout-optimizer) {
 	position: absolute;
 	white-space: nowrap;
 	width: 1px;
-}
-
-.lo-key.key-legend-dead::before {
-	border-color: currentColor currentColor transparent transparent;
-	border-style: solid;
-	border-width: 4px;
-	content: '';
-	position: absolute;
-	right: 3px;
-	top: 3px;
 }
 
 /* ============================== */

@@ -521,7 +521,7 @@ async function exerciseEditorOptimizerHelp(browser, origin) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${origin}/ui/layout_editor/index.html?lang=en`);
-	await page.waitForSelector('#le-board .le-key');
+	await page.waitForSelector('#le-board svg.keyviz [data-code]');
 	const tools = await page.$$eval('.le-tool-tabs [role="tab"]', (tabs) =>
 		tabs.map((tab) => tab.id)
 	);

@@ -352,13 +352,6 @@
 		},
 		{
 			"file": "apps/ergoptia/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "span.la-key",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A positioned key cap of the heat board, a named image (role img, its value and place in its name); no element is a key cap."
-		},
-		{
-			"file": "apps/ergoptia/_shared/ui/layout_analysis/comparer_page.js",
 			"element": "span.la-heat-key",
 			"count": 2,
 			"kind": "layout",
@@ -452,22 +445,8 @@
 			"file": "apps/ergoptia/_shared/ui/layout_editor/editor_page.js",
 			"element": "div.le-board",
 			"count": 1,
-			"kind": "aria-widget",
-			"reason": "The drawn keyboard: a named group (role=group) of key buttons positioned in key units by CSS variables, walked with the arrow keys; no element is a two-dimensional set of positioned controls."
-		},
-		{
-			"file": "apps/ergoptia/_shared/ui/layout_editor/editor_page.js",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The legend of a positioned key cap (.le-legend), centred and shrunk to fit inside the key button by fitLegends; plain text inside a button, no element carries it."
-		},
-		{
-			"file": "apps/ergoptia/_shared/ui/layout_editor/editor_page.js",
-			"element": "span.le-code",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The printed name (Tab, Shift) on a positioned key cap, laid out under its legend inside the key button; plain text inside a button."
+			"kind": "mount",
+			"reason": "The element keyviz fills with the edited layout's keyboard (its own named SVG group of key buttons, walked with the arrow keys); kept across renders so a focused key keeps the focus."
 		},
 		{
 			"file": "apps/ergoptia/_shared/ui/layout_editor/editor_page.js",
@@ -741,6 +720,13 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "The Ergopti+ shortcuts field (shortcut_option.js markup and the magic key note): its checkbox paragraph, its help, source, report and note paragraphs and the sections, top triggers and savings disclosures; a p cannot hold a p, a details or a list."
+		},
+		{
+			"file": "apps/ergoptia/_shared/ui/layout_try/try_page.js",
+			"element": "div.lt-board",
+			"count": 1,
+			"kind": "mount",
+			"reason": "The element keyviz fills with the layout's keyboard (its own accessible board and controls)."
 		},
 		{
 			"file": "apps/ergoptia/_shared/ui/ergotype/page.js",

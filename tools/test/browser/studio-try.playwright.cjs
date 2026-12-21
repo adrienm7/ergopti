@@ -95,8 +95,17 @@ async function ergopti(browser, origin) {
 		/AltGr/,
 		'the keyboard shows the AltGr level'
 	);
+	assert.equal(
+		await page.getAttribute('#lt-board [data-key-id="KeyA"] .keyviz-button', 'aria-label'),
+		'<',
+		'the keyviz board draws the AltGr level of the key'
+	);
 	await page.keyboard.press('KeyA');
 	await page.keyboard.up('AltRight');
+	assert.ok(
+		await page.locator('#lt-board svg.keyviz [data-key-id="KeyA"].lt-pressed').count(),
+		'the key last pressed is marked on the keyviz board'
+	);
 	assert.equal(await value(page), 'èyoaO<', 'AltGr reaches the third level');
 	// A dead key waits, says so, then gives its rule.
 	await page.keyboard.press('Backslash');

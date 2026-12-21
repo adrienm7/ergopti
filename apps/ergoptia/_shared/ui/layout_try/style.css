@@ -132,58 +132,8 @@ body:has(> main.layout-try) {
 	padding: var(--lt-space-4);
 }
 
-.lt-board,
-.lt-row {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.lt-board {
-	display: flex;
-	flex-direction: column;
-	gap: var(--lt-space-1);
-}
-
-.lt-row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--lt-space-1);
-}
-
-/* Each row starts a little further right, as on a staggered keyboard. */
-.lt-board > li:nth-child(2) .lt-row {
-	padding-left: 1.2em;
-}
-
-.lt-board > li:nth-child(3) .lt-row {
-	padding-left: 1.6em;
-}
-
-.lt-board > li:nth-child(4) .lt-row {
-	padding-left: 0.6em;
-}
-
-.lt-key kbd {
-	align-items: center;
-	background: var(--theme-surface-2);
-	border: 1px solid var(--theme-separator);
-	border-radius: 6px;
-	display: flex;
-	font:
-		1.1em/1 system-ui,
-		sans-serif;
-	height: 2.4em;
-	justify-content: center;
-	min-width: 2.4em;
-	padding: 0 var(--lt-space-1);
-}
-
-.lt-key.lt-absent kbd {
-	opacity: 0.4;
-}
-
-.lt-key.lt-pressed kbd {
-	border-color: var(--theme-accent);
-	box-shadow: 0 0 0 2px var(--theme-accent);
+/* The key last pressed (keyviz board, try_page.js). */
+.lt-board .lt-pressed .keyviz-cap {
+	stroke: var(--theme-accent);
+	stroke-width: 3px;
 }

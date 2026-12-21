@@ -112,8 +112,6 @@ var LayoutEditorPage = (function () {
 	const PREVIEW_PLATFORM = 'macos';
 	// Exact sticker sizes the print accepts, in millimetres (keycaps are about 18 mm).
 	const STICKER_MIN_MM = 8;
-	// The smallest font a key label shrinks to before it is cut with an ellipsis.
-	const LEGEND_MIN_PX = 9;
 	// The levels of another layout a layer can be filled from (the composer's levels).
 	const FILL_LEVELS = ['base', 'shift', 'altgr', 'shift_altgr', 'command'];
 	const STICKER_MAX_MM = 30;
@@ -229,31 +227,9 @@ var LayoutEditorPage = (function () {
 		return node;
 	}
 
-	// The board's gap between keys and corner radius in key units: style.css
-	// draws a key 4px short of its units and rounds it by 6px, on a unit of
-	// about 50px (40 to 58px, .le-board).
-	const BOARD_DRAWING = Object.freeze({ gap: 0.08, radius: 0.12 });
+	// The widest a board key unit is drawn, in pixels (style.css's 40 px is the least).
+	const BOARD_UNIT_MAX_PX = 58;
 	const SVG_NS = 'http://www.w3.org/2000/svg';
-
-	/**
-	 * The outline of an L-shaped key (the ISO Enter): one SVG path over the
-	 * whole button, which style.css fills and strokes as the key's state says.
-	 * @param {{d: string, width: number, height: number}} shape - From KEY_SHAPE.lPath.
-	 * @returns {SVGSVGElement}
-	 */
-	function keyOutline(shape) {
-		const svg = document.createElementNS(SVG_NS, 'svg');
-		svg.setAttribute('class', 'le-key-shape');
-		svg.setAttribute('viewBox', `0 0 ${shape.width} ${shape.height}`);
-		svg.setAttribute('preserveAspectRatio', 'none');
-		svg.setAttribute('aria-hidden', 'true');
-		svg.setAttribute('focusable', 'false');
-		const path = document.createElementNS(SVG_NS, 'path');
-		path.setAttribute('class', 'le-key-body');
-		path.setAttribute('d', shape.d);
-		svg.append(path);
-		return svg;
-	}
 
 	// The tab strip's icons (style.css .le-tab-icon), stroked on a 16 px grid:
 	// two stacked sheets for « Duplicate », a cross for « Close », a plus for « + ».
@@ -3026,54 +3002,137 @@ var LayoutEditorPage = (function () {
 			event.preventDefault();
 		}
 
-		/**
-		 * The arrow keys, Home and End on a focused key move the focus over the
-		 * board as it is drawn (Enter or Space then chooses the key): left and
-		 * right along the key's row, up and down to the nearest row above or
-		 * below, to the key closest under the key's centre; Home and End to the
-		 * ends of the row. The board is one Tab stop, so this is how a keyboard
-		 * reaches every key.
-		 * @param {KeyboardEvent} event - A keydown on a board key.
-		 * @param {string} code - The focused key.
-		 * @param {Map<string, {x: number, y: number, w: number, h: number}>} places - Each drawn key's box, in key units.
-		 */
-		function boardKeys(event, code, places) {
-			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-			const from = places.get(code);
-			if (!from) return;
-			// The row a key is in: the middle of its top unit (a two-row key is in its top row).
-			const row = from.y + 0.5;
-			const centre = from.x + from.w / 2;
-			const inRow = [...places].filter(([, p]) => p.y <= row && row < p.y + p.h);
-			const middle = (p) => p.x + p.w / 2;
-			let candidates = [];
-			if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-				const sign = event.key === 'ArrowRight' ? 1 : -1;
-				candidates = inRow
-					.filter(([, p]) => sign * (middle(p) - centre) > 0)
-					.sort(([, a], [, b]) => sign * (middle(a) - middle(b)));
-			} else if (event.key === 'Home' || event.key === 'End') {
-				candidates = inRow.sort(([, a], [, b]) => (event.key === 'Home' ? a.x - b.x : b.x - a.x));
-			} else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-				const up = event.key === 'ArrowUp';
-				const gap = (p) => (up ? from.y - (p.y + p.h) : p.y - (from.y + from.h));
-				// How far the centre is from a key's span, 0 when the key is under it.
-				const aside = (p) => Math.max(0, p.x - centre, centre - (p.x + p.w));
-				candidates = [...places]
-					.filter(([, p]) => gap(p) > -0.01)
-					.sort(([, a], [, b]) => gap(a) - gap(b) || aside(a) - aside(b));
-				if (candidates.length) {
-					const nearest = gap(candidates[0][1]);
-					candidates = candidates
-						.filter(([, p]) => gap(p) - nearest < 0.01)
-						.sort(([, a], [, b]) => aside(a) - aside(b) || middle(a) - middle(b));
-				}
-			} else return;
+		/** What a dead key types alone, or '' when it types nothing alone. */
+		function deadTerminator(id) {
+			const dead = (doc().dead_keys || []).find((entry) => entry.id === id);
+			return dead && dead.terminator ? dead.terminator : '';
+		}
+
+		/** A board key chosen (a click, Enter or Space): the key edited, or the key to act as. */
+		function chooseKey(code) {
+			// « Pick on the board »: this key is the one to act as.
+			const picking = state.pickingShortcutKey;
+			if (picking) {
+				state.pickingShortcutKey = null;
+				if (code !== picking)
+					return apply(
+						(d) => LayoutEditorModel.setShortcutKey(d, picking, code),
+						step('edit_history.step.shortcut', { key: keyName(picking) })
+					);
+				return render();
+			}
+			state.selected = code;
+			render();
+		}
+
+		/** KbdEdit's drop: a key dragged onto another swaps the two, Ctrl (or Alt) copies. */
+		function moveKey(from, to, keep) {
+			if (!editableLayer()) return;
+			apply(
+				(d) =>
+					LayoutEditorModel.transferMapping(d, state.layer, from, to, state.platform || null, keep),
+				(d) =>
+					step('edit_history.step.move_keys', {
+						keys: moveName(state.layer, [from, to], keep)(d)
+					}),
+				moveName(state.layer, [from, to], keep)
+			);
+		}
+
+		/** A character dragged from the palette or the name search, dropped on a key: the key types it. */
+		function dropCharacter(code, char) {
+			if (!editableLayer()) return;
+			apply(
+				(d) =>
+					LayoutEditorModel.setMapping(
+						d,
+						state.layer,
+						code,
+						{ text: char },
+						state.platform || null
+					),
+				step('edit_history.step.change_key', { key: keyName(code) })
+			);
+		}
+
+		// The board's keyviz container: one element kept across renders (as the
+		// side slot), so keyviz updates its board in place and a focused key keeps
+		// the focus; its listeners are added once. boardDrawn holds the last
+		// drawing's configuration and each key's options before its heat colour.
+		const boardBox = el('div', { class: 'le-board', id: 'le-board' });
+		let boardDrawn = null;
+		/** The board key an event happened on, or null. */
+		const boardCode = (event) => {
+			const key = event.target.closest && event.target.closest('[data-code]');
+			return key && boardBox.contains(key) ? key.dataset.code : null;
+		};
+		boardBox.addEventListener('keydown', (event) => {
+			const code = boardCode(event);
+			if (code) clipboardKey(event, code);
+		});
+		// The character magnifier shows the key hovered or focused.
+		const magnifyKey = (event) => {
+			const code = boardCode(event);
+			const shown = code && boardDrawn && boardDrawn.magnified.get(code);
+			if (shown) magnify(shown.text, shown.dead);
+		};
+		boardBox.addEventListener('focusin', (event) => {
+			const code = boardCode(event);
+			if (code) state.boardFocus = code;
+			magnifyKey(event);
+		});
+		const acceptCharacter = (event) => {
+			if (boardCode(event) && event.dataTransfer.types.includes(CHAR_DRAG_TYPE))
+				event.preventDefault();
+		};
+		const dropOnKey = (event) => {
+			const code = boardCode(event);
+			const char = event.dataTransfer.getData(CHAR_DRAG_TYPE);
+			if (!code || !char) return;
 			event.preventDefault();
-			const next = candidates.find(([other]) => other !== code);
-			if (!next) return;
-			const button = root.querySelector(`#le-board .le-key[data-code="${CSS.escape(next[0])}"]`);
-			if (button) button.focus();
+			dropCharacter(code, char);
+		};
+		/**
+		 * The pointer's part of each key, on keyviz's key buttons (drawn anew by
+		 * each update): hovering one magnifies its character as focusing it does,
+		 * and a character dragged from the palette drops on it.
+		 */
+		function wireBoardKeys() {
+			for (const button of boardBox.querySelectorAll('svg.keyviz .keyviz-button')) {
+				button.onpointerover = magnifyKey;
+				button.ondragover = acceptCharacter;
+				button.ondrop = dropOnKey;
+			}
+		}
+
+		/**
+		 * Draws the board as last built (board()) with the analysis panel's key
+		 * colours on the Studio's one heat scale, from blue (costs nothing) to red
+		 * (the key that costs the most of this layout), and what each costs in its
+		 * name and tooltip, never by colour alone; the shortcut view shows no colours.
+		 */
+		function paintBoard() {
+			if (!boardDrawn) return;
+			const { KEYS, options, config } = boardDrawn;
+			const heat = state.shortcutView ? null : state.heat;
+			const keys = {};
+			for (const [code, custom] of Object.entries(options)) {
+				const value = heat ? heat.values[code] : undefined;
+				if (value === undefined) {
+					keys[code] = custom;
+					continue;
+				}
+				const colour = KEYS.heat(heat.max > 0 ? value / heat.max : 0);
+				keys[code] = {
+					...custom,
+					classes: [...custom.classes, ...colour.classes],
+					style: colour.style,
+					name: `${custom.name}. ${heat.titles[code]}`,
+					tooltip: `${custom.tooltip}\n${heat.titles[code]}`
+				};
+			}
+			KEYS.draw(boardBox, { ...config, options: { ...config.options, keys } });
+			wireBoardKeys();
 		}
 
 		/** The board drawn: the one chosen, else the keyboard the source is for. */
@@ -3081,44 +3140,52 @@ var LayoutEditorPage = (function () {
 			return state.board || doc().physical.keyboard || 'iso';
 		}
 
+		/** The Lab's keyboards (layout_analysis/board/keyviz_board.js), read when drawn. */
+		function keyboards() {
+			const keys = window.LAYOUT_KEYVIZ;
+			if (!keys) throw new Error('layout editor: keyviz_board.js is not loaded');
+			return keys;
+		}
+
+		/**
+		 * Draws the board: a keyviz board of the chosen keyboard, each key the
+		 * shown layer's output (or its shortcut overrides), classed by what the
+		 * editor knows of it. A click chooses the key (or, while picking, the key
+		 * to act as); a key dragged onto another moves its mapping there (Ctrl or
+		 * Alt copies it); a character dragged from the palette maps the key to
+		 * it; Ctrl/Cmd+C and V copy and paste a focused key's mapping. keyviz
+		 * makes it one Tab stop that the arrows, Home and End walk.
+		 */
 		function board() {
+			const KEYS = keyboards();
 			const form = boardForm();
 			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
 			const keys = data.keys.filter(
 				(k) => k.kind === 'key' && k.geometry && k.geometry[form] && !hidden.has(k.code)
 			);
-			const width = Math.max(...keys.map((k) => k.geometry[form].col + k.geometry[form].width));
-			// A format without the function row starts at the number row.
-			const top = Math.min(...keys.map((k) => k.geometry[form].row));
-			const height =
-				Math.max(...keys.map((k) => k.geometry[form].row + (k.geometry[form].height || 1))) - top;
-			const container = el('div', {
-				class: 'le-board',
-				id: 'le-board',
-				// The stylesheet sizes one key unit to the width available (style.css, Board).
-				style: `--le-cols:${width};--le-rows:${height}`,
-				// The keys as one toolbar named by the layout; one Tab stop, the
-				// arrows walk it (boardKeys).
-				role: 'toolbar',
-				'aria-label': doc().layout.name
-			});
-			const remap = doc().remap || {};
-			const places = new Map(
-				keys.map((k) => {
-					const g = k.geometry[form];
-					return [k.code, { x: g.col, y: g.row, w: g.width, h: g.height || 1 }];
+			const remapped = doc().remap || {};
+			const { geometry, remap } = KEYS.placesGeometry(
+				`le_${form.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`,
+				keys.map((key) => {
+					const g = key.geometry[form];
+					const place = { code: key.code, x: g.col, y: g.row, w: g.width, h: g.height || 1 };
+					// The ISO Enter's lower row (bottom_col, bottom_width): keyviz draws its L.
+					if (typeof g.bottom_col === 'number')
+						place.bottom = { x: g.bottom_col, w: g.bottom_width };
+					return place;
 				})
 			);
-			// The key the Tab key enters the board on: the last one focused, else
-			// the selected one, else the first.
-			const entry = [state.boardFocus, state.selected].find((code) => places.has(code));
-			const roving = entry || keys[0].code;
+			// One key unit fills the width available, up to BOARD_UNIT_MAX_PX.
+			boardBox.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * BOARD_UNIT_MAX_PX}px`;
 			const positions = boardPositions(keys, form);
+			const cells = {};
+			const options = {};
+			const magnified = new Map();
 			for (const key of keys) {
-				const g = key.geometry[form];
 				const overrides = state.shortcutView ? keyShortcuts(key.code) : [];
 				const actsAs = state.shortcutView ? shortcutKeyOf(key.code) : null;
 				const found = state.shortcutView ? null : currentMapping(key.code);
+				const dead = !state.shortcutView && isDeadKey(found && found.mapping);
 				// In the shortcut view a key shows its overrides, or « = » for « same as the base key ».
 				const label = state.shortcutView
 					? actsAs
@@ -3133,135 +3200,65 @@ var LayoutEditorPage = (function () {
 					: found
 						? legend(found.mapping, doc())
 						: '';
-				const classes = ['le-key'];
-				if (found) classes.push(found.scope === 'all' ? 'mapped' : 'platform');
-				if (!state.shortcutView && isDeadKey(found && found.mapping)) classes.push('dead');
-				if (state.shortcutView) classes.push(overrides.length || actsAs ? 'overridden' : 'same');
-				if (state.pickingShortcutKey && key.code !== state.pickingShortcutKey)
-					classes.push('pickable');
-				if (key.code === state.selected) classes.push('selected');
-				if (Object.prototype.hasOwnProperty.call(remap, key.code)) classes.push('remapped');
-				// The ISO Enter is drawn as its L (key_shape.js), not as a tall rectangle.
-				const shape = KEY_SHAPE.isTwoRowL(g) ? KEY_SHAPE.lPath(g, BOARD_DRAWING) : null;
-				if (shape) classes.push('le-key-l');
+				// Only a key with a printed name (Tab, Shift, Esc) shows it when it has no
+				// output: a character key shows the selected layer's value alone.
 				const codeText = key.character || keyName(key.code) === key.code ? '' : keyName(key.code);
-				const accessibleName = keyAccessibleName(
+				// A dead key shows its bare accent, hatched (keyviz); one typing nothing
+				// alone shows its name as text.
+				const terminator = dead ? deadTerminator(found.mapping.dead_key) : '';
+				if (terminator)
+					cells[key.code] = {
+						base: { kind: 'dead', state: found.mapping.dead_key, terminator }
+					};
+				else if (label) cells[key.code] = { base: { kind: 'text', text: label } };
+				const classes = [];
+				if (found) classes.push(found.scope === 'all' ? 'le-mapped' : 'le-platform');
+				if (state.shortcutView)
+					classes.push(overrides.length || actsAs ? 'le-overridden' : 'le-same');
+				if (state.pickingShortcutKey && key.code !== state.pickingShortcutKey)
+					classes.push('le-pickable');
+				if (key.code === state.selected) classes.push('le-selected');
+				if (Object.prototype.hasOwnProperty.call(remapped, key.code)) classes.push('le-remapped');
+				const name = keyAccessibleName(
 					key,
 					[label, codeText].filter(Boolean).join(' '),
 					positions.get(key.code),
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
-				container.append(
-					el(
-						'button',
-						{
-							type: 'button',
-							class: classes.join(' '),
-							'data-code': key.code,
-							// The full label, which a long one only shows here once fitted.
-							title: state.shortcutView
-								? shortcutTitle(key.code, actsAs, overrides)
-								: label
-									? `${keyName(key.code)}: ${label}`
-									: keyName(key.code),
-							'aria-label': accessibleName,
-							'data-label': accessibleName,
-							style:
-								`--x:${g.col};--y:${g.row - top};--w:${g.width};--h:${g.height || 1}` +
-								(shape
-									? `;--notch-x:${shape.notchX / shape.width};--notch-y:${shape.notchY / shape.height}`
-									: ''),
-							draggable: editableLayer() ? 'true' : null,
-							onclick: () => {
-								// « Pick on the board »: this click chooses the key to act as.
-								const picking = state.pickingShortcutKey;
-								if (picking) {
-									state.pickingShortcutKey = null;
-									if (key.code !== picking)
-										return apply(
-											(d) => LayoutEditorModel.setShortcutKey(d, picking, key.code),
-											step('edit_history.step.shortcut', { key: keyName(picking) })
-										);
-									return render();
-								}
-								state.selected = key.code;
-								render();
-							},
-							tabindex: key.code === roving ? '0' : '-1',
-							onkeydown: (event) => {
-								clipboardKey(event, key.code);
-								if (!event.defaultPrevented) boardKeys(event, key.code, places);
-							},
-							onfocusin: () => {
-								state.boardFocus = key.code;
-								for (const other of container.querySelectorAll('.le-key[data-code]'))
-									other.tabIndex = other.dataset.code === key.code ? 0 : -1;
-							},
-							...magnifyOn(
-								magnifiedText(found && found.mapping),
-								!state.shortcutView && isDeadKey(found && found.mapping)
-							),
-							ondragstart: (event) => event.dataTransfer.setData('text/plain', key.code),
-							ondragover: (event) => event.preventDefault(),
-							// KbdEdit's drop: a plain drop swaps the two keys, Ctrl (or Alt) copies.
-							ondrop: (event) => {
-								event.preventDefault();
-								if (!editableLayer()) return;
-								// A character dragged from the palette or the name search maps the key to it.
-								const char = event.dataTransfer.getData(CHAR_DRAG_TYPE);
-								if (char)
-									return apply(
-										(d) =>
-											LayoutEditorModel.setMapping(
-												d,
-												state.layer,
-												key.code,
-												{ text: char },
-												state.platform || null
-											),
-										step('edit_history.step.change_key', { key: keyName(key.code) })
-									);
-								const from = event.dataTransfer.getData('text/plain');
-								if (!from) return;
-								const keep = event.ctrlKey || event.altKey;
-								apply(
-									(d) =>
-										LayoutEditorModel.transferMapping(
-											d,
-											state.layer,
-											from,
-											key.code,
-											state.platform || null,
-											keep
-										),
-									(d) =>
-										step('edit_history.step.move_keys', {
-											keys: moveName(state.layer, [from, key.code], keep)(d)
-										}),
-									moveName(state.layer, [from, key.code], keep)
-								);
-							}
-						},
-						[
-							shape ? keyOutline(shape) : null,
-							el('span', {
-								class:
-									!state.shortcutView && isDeadKey(found && found.mapping)
-										? `le-legend ${KEY_LEGEND.DEAD_KEY_CLASS}`
-										: 'le-legend',
-								text: label
-							}),
-							// Unrendered between flex items, the space keeps the two texts two
-							// words in the visible text the accessible name starts with.
-							' ',
-							// Only a key with a printed name (Tab, Shift, Esc) shows it: a character
-							// key shows the selected layer's value alone, never the base character
-							// or its raw code; the tooltip still names it.
-							el('span', { class: 'le-code', text: codeText })
-						]
-					)
-				);
+				options[key.code] = {
+					classes,
+					name,
+					// The full label, which a long one only shows here once fitted.
+					tooltip: state.shortcutView
+						? shortcutTitle(key.code, actsAs, overrides)
+						: label
+							? `${keyName(key.code)}: ${label}`
+							: keyName(key.code),
+					...(label || dead ? {} : codeText ? { caption: codeText } : {})
+				};
+				magnified.set(key.code, { text: magnifiedText(found && found.mapping), dead });
 			}
+			// The key the Tab key enters the board on: the last one focused, else
+			// the selected one, else the first.
+			const entry = [state.boardFocus, state.selected].find((code) =>
+				keys.some((key) => key.code === code)
+			);
+			boardDrawn = {
+				KEYS,
+				magnified,
+				options,
+				config: {
+					model: KEYS.cellsModel(doc().layout.name, cells, {}),
+					geometry,
+					// The editor chooses keys: a dead key or a modifier is edited, not entered.
+					layerKeys: false,
+					focusKey: entry || null,
+					onKey: ({ key }) => chooseKey(key.source),
+					onMove: editableLayer() ? ({ from, to, copy }) => moveKey(from, to, copy) : undefined,
+					options: { name: doc().layout.name, single: 'base', remap }
+				}
+			};
+			paintBoard();
 			const media = data.keys.filter((k) => k.kind === 'key' && !k.geometry);
 			const mediaRow = el(
 				'p',
@@ -3280,18 +3277,14 @@ var LayoutEditorPage = (function () {
 				)
 			);
 			return el('section', { class: 'le-board-wrap' }, [
-				el('div', { class: 'le-board-scroll' }, container),
+				el('div', { class: 'le-board-scroll' }, boardBox),
 				mediaRow,
 				// The drawing as a PNG or SVG image (board_image.js), heat colours included.
 				typeof window.LAYOUT_BOARD_IMAGE === 'object'
 					? window.LAYOUT_BOARD_IMAGE.buttons({
 							id: 'le-board-image',
-							board: () => root.querySelector('#le-board'),
-							options: () => ({
-								title: doc().layout.name,
-								legend: '.le-legend, .le-code',
-								words: [doc().layout.name]
-							})
+							keyboard: () => KEYS.controllerOf(boardBox),
+							options: () => ({ words: [doc().layout.name] })
 						})
 					: null,
 				boardTable(keys, form, positions)
@@ -5747,6 +5740,15 @@ var LayoutEditorPage = (function () {
 			if (!node || node === root || !root.contains(node) || ERGOPTI_EDIT_HISTORY.inTextField(node))
 				return null;
 			if (node.id) return { node, selector: `#${CSS.escape(node.id)}` };
+			// A board key is keyviz's button inside its key, which keyviz draws
+			// again: found by its key in the nearest named box (#le-board).
+			const key = node.classList.contains('keyviz-button') && node.closest('[data-key-id]');
+			const box = key && key.parentElement.closest('[id]');
+			if (key && box)
+				return {
+					node,
+					selector: `#${CSS.escape(box.id)} [data-key-id="${CSS.escape(key.dataset.keyId)}"] > .keyviz-button`
+				};
 			const hook = FOCUS_HOOKS.find((name) => node.hasAttribute(name));
 			return {
 				node,
@@ -5800,9 +5802,6 @@ var LayoutEditorPage = (function () {
 			];
 			// A section a state hides is null: it must not reach the page as text.
 			root.replaceChildren(...parts.filter(Boolean));
-			fitLegends();
-			observeKeyNames();
-			applyHeat();
 			placeScoreChip();
 			root.dispatchEvent(new CustomEvent('layout-editor:rendered', { detail: { doc: doc() } }));
 			if (analysisPanel) analysisPanel.update(doc(), lineage());
@@ -5897,122 +5896,10 @@ var LayoutEditorPage = (function () {
 			host.optimize(entry);
 		}
 
-		/**
-		 * The height a legend may take in its key: the key's content box less the
-		 * key-name label above it. A reader's wider line spacing (WCAG 1.4.12, the
-		 * site's « wide » spacing) makes both lines taller than the key, whose
-		 * bottom edge then cut the legend.
-		 * @param {HTMLElement} legend
-		 * @returns {number} Pixels, 0 when the key is not laid out.
-		 */
-		function legendRoom(legend) {
-			const key = legend.parentElement;
-			const style = getComputedStyle(key);
-			const code = key.querySelector('.le-code');
-			return Math.max(
-				0,
-				key.clientHeight -
-					parseFloat(style.paddingTop) -
-					parseFloat(style.paddingBottom) -
-					(code ? code.offsetHeight : 0)
-			);
-		}
-
-		/**
-		 * Fits every key label inside its key: the font shrinks in proportion to the
-		 * overflow, in width and in height, down to LEGEND_MIN_PX, then a label
-		 * still too long is cut with an ellipsis (the key's title holds it whole).
-		 * A board not laid out yet (a hidden frame) is measured at the next resize,
-		 * and keeps the sizes it was last fitted to: resetting them there left the
-		 * legends unfitted once the frame showed again, a key name below its legend
-		 * then crossing the key's bottom edge. One frame later, a key name that
-		 * still crosses its key's edge refits the board once: under the site's
-		 * 200 % text (a zoomed body) Chromium measured the size a legend had before
-		 * its reset on every other fit, so that fit shrank nothing.
-		 */
-		function fitLegends() {
-			if (!fitLegendsOnce()) return;
-			requestAnimationFrame(() => {
-				if (keyNameCrosses()) fitLegendsOnce();
-			});
-		}
-
-		/**
-		 * Whether a key name of the drawn board ends below its key's content box.
-		 * @returns {boolean}
-		 */
-		function keyNameCrosses() {
-			return [...root.querySelectorAll('#le-board .le-key > .le-code')].some((code) => {
-				const key = code.parentElement;
-				const bottom = key.clientHeight - parseFloat(getComputedStyle(key).paddingBottom);
-				return code.offsetTop + code.offsetHeight > bottom + 1;
-			});
-		}
-
-		/**
-		 * One fit of every legend (fitLegends).
-		 * @returns {boolean} False when the board is not laid out, so nothing was fitted.
-		 */
-		function fitLegendsOnce() {
-			const drawn = root.querySelector('#le-board');
-			if (!drawn || drawn.clientWidth === 0) return false;
-			const legends = [...root.querySelectorAll('#le-board .le-legend')];
-			legends.forEach((node) => {
-				node.style.fontSize = '';
-				node.classList.remove('cut');
-			});
-			const sizes = legends.map((node) => [
-				node.clientWidth,
-				node.scrollWidth,
-				legendRoom(node),
-				node.offsetHeight
-			]);
-			legends.forEach((node, index) => {
-				const [room, needed, roomHeight, neededHeight] = sizes[index];
-				if (room === 0) return;
-				const ratio = Math.min(
-					1,
-					room / needed,
-					roomHeight > 0 && neededHeight > 0 ? roomHeight / neededHeight : 1
-				);
-				if (ratio >= 1) return;
-				const size = parseFloat(getComputedStyle(node).fontSize);
-				node.style.fontSize = `${Math.max(LEGEND_MIN_PX, Math.floor(size * ratio))}px`;
-			});
-			legends.forEach((node) => {
-				if (node.scrollWidth > node.clientWidth) node.classList.add('cut');
-			});
-			return true;
-		}
-
-		/**
-		 * Colours each key of the board from green (costs nothing) to red (costs
-		 * the most of this layout) and adds what it costs to its tooltip; the
-		 * shortcut view shows no colours. Runs after each render and each analysis.
-		 */
-		function applyHeat() {
-			const heat = state.shortcutView ? null : state.heat;
-			for (const node of root.querySelectorAll('#le-board .le-key[data-code]')) {
-				if (node.dataset.title === undefined) node.dataset.title = node.title;
-				const value = heat ? heat.values[node.dataset.code] : undefined;
-				node.classList.toggle('le-heat', value !== undefined);
-				if (value === undefined) {
-					node.style.removeProperty('--le-heat');
-					node.title = node.dataset.title;
-					node.setAttribute('aria-label', node.dataset.label);
-					continue;
-				}
-				node.style.setProperty('--le-heat', String(heat.max > 0 ? value / heat.max : 0));
-				node.title = `${node.dataset.title}\n${heat.titles[node.dataset.code]}`;
-				// The colour's value in words too, never by colour alone.
-				node.setAttribute('aria-label', `${node.dataset.label}. ${heat.titles[node.dataset.code]}`);
-			}
-		}
-
-		// The board's key unit follows the editor's width: refit the labels when it
-		// changes. The refit runs on the next frame, never inside the observer: it
-		// writes layout, which raised « ResizeObserver loop completed with
-		// undelivered notifications ».
+		// The score chip sits by the board, whose width follows the editor's:
+		// placed again when it changes, on the next frame, never inside the
+		// observer: it writes layout, which raised « ResizeObserver loop
+		// completed with undelivered notifications ».
 		if (typeof ResizeObserver === 'function') {
 			let lastWidth = -1;
 			let frame = 0;
@@ -6022,41 +5909,9 @@ var LayoutEditorPage = (function () {
 				frame = requestAnimationFrame(() => {
 					if (width === lastWidth) return;
 					lastWidth = width;
-					fitLegends();
 					placeScoreChip();
 				});
 			}).observe(root);
-		}
-
-		// A reader's text spacing (WCAG 1.4.12: a user style sheet, or the site's
-		// « wide » spacing chosen while the editor is open), a reading choice
-		// written on the root element and a web font that finishes loading all
-		// resize the legends and key names without changing the editor's width,
-		// so the observer above never fires and a legend fitted to the old layout
-		// pushed the key name below it past the key's bottom edge. Each of them
-		// refits on the next frame; the key names are watched by size, which
-		// fitLegends never writes, so the refit cannot loop.
-		let refitFrame = 0;
-		const refitSoon = () => {
-			cancelAnimationFrame(refitFrame);
-			refitFrame = requestAnimationFrame(fitLegends);
-		};
-		const keyNameObserver =
-			typeof ResizeObserver === 'function' ? new ResizeObserver(refitSoon) : null;
-		if (typeof MutationObserver === 'function')
-			new MutationObserver(refitSoon).observe(document.documentElement, {
-				attributes: true,
-				attributeFilter: ['data-a11y-font', 'data-a11y-text', 'data-a11y-spacing']
-			});
-		if (document.fonts && typeof document.fonts.addEventListener === 'function')
-			document.fonts.addEventListener('loadingdone', refitSoon);
-
-		/** Watch the key names of the board just drawn (keyNameObserver). */
-		function observeKeyNames() {
-			if (!keyNameObserver) return;
-			keyNameObserver.disconnect();
-			for (const code of root.querySelectorAll('#le-board .le-key > .le-code'))
-				keyNameObserver.observe(code);
 		}
 
 		// One persistent element for a host's side panel (the analysis of the Studio):
@@ -6177,7 +6032,7 @@ var LayoutEditorPage = (function () {
 			sideSlot.append(analysisPanel.node);
 			analysisPanel.onHeat((heat) => {
 				state.heat = heat;
-				applyHeat();
+				paintBoard();
 			});
 			// A fingering change made in the panel is a step of the shown tab's
 			// history: the document stays, Undo puts the fingering back. The app's

@@ -73,6 +73,9 @@ const SCRIPTS = [
 	'../layout_analysis/info_popover.js',
 	'../layout_analysis/undo_offer.js',
 	'../edit_history.js',
+	// The one keyboard renderer and the Studio's adapter to it.
+	'../_generated/keyviz_bundle.js',
+	'../layout_analysis/board/keyviz_board.js',
 	'../layout_analysis/fingering_editor.js',
 	'../layout_analysis/corpus_files.js',
 	// The Comparer's score settings, the one source of the score (no weights of its own).
