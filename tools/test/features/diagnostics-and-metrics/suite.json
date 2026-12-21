@@ -578,7 +578,7 @@
 			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
 			"cmd": "node",
 			"args": ["tools/test/test-ledger-row-format.cjs"],
-			"repro": "node tools/test/test-ledger-row-format.cjs"
+			"repro": "npm run test:ledger-row-format"
 		},
 		{
 			"id": "js-metrics-vault-codec",
@@ -586,7 +586,7 @@
 			"name": "the metrics vault corpus (envelope version 2, key ids, recovery codes) matches an independent implementation",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
-			"repro": "node tools/test/test-metrics-vault-codec.cjs"
+			"repro": "npm run test:metrics-vault-codec"
 		},
 		{
 			"id": "metrics-formatter-reuse",
