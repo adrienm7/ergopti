@@ -191,6 +191,24 @@
 				"french_magickey.abbreviations_work",
 				"french_magickey.text_expansion_emojis"
 			]
+		},
+		{
+			"id": "proper-nouns-take-their-capitals",
+			"typed": "mon iphone et whatsapp sur ios ",
+			"expected": "mon iPhone et WhatsApp sur iOS ",
+			"sections": ["autocorrection.brands_consumer"]
+		},
+		{
+			"id": "proper-nouns-stay-out-of-longer-words",
+			"typed": "kiosque biosphère ",
+			"expected": "kiosque biosphère ",
+			"sections": ["autocorrection.brands_consumer"]
+		},
+		{
+			"id": "developer-names-take-their-capitals",
+			"typed": "javascript et postgresql ",
+			"expected": "JavaScript et PostgreSQL ",
+			"sections": ["autocorrection.brands_dev"]
 		}
 	]
 }
