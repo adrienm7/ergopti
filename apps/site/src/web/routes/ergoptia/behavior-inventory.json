@@ -87,7 +87,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				},
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
@@ -142,7 +142,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				}
 			],
 			"linux": [
@@ -194,7 +194,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				}
 			],
 			"linux": [
@@ -249,7 +249,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				}
 			],
 			"linux": [
@@ -348,7 +348,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "21ce205a100df090f8fd030d697745517b71bf89eea15d254862951847f74f5e"
+					"sha256": "52a338d389e7b9ddac1dfcd04713332b2dd11ed0bcfca368a3fe4001e214e229"
 				}
 			],
 			"linux": [
