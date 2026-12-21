@@ -74,6 +74,25 @@ schema v22 is warned once as outdated and never read.
 | `time_activation_seconds` | number  | The key's own delay, in seconds. Absent: the global delay.                                                                  |
 | `enabled`                 | boolean | `false` switches the key off on every driver; a driver that rebinds the key removes it.                                     |
 
+The tap-dance fields (every driver; their names are `shared_file.toml`
+`[tap_dance]`, the machine is `_shared/tap_hold/engine/tap_dance.lua`):
+
+| Field                   | Type   | Meaning                                                                                         |
+| ----------------------- | ------ | ----------------------------------------------------------------------------------------------- |
+| `double_tap_action`     | string | The action of two quick taps, what `tap_action` takes. Absent: the single tap, twice.           |
+| `triple_tap_action`     | string | The action of three quick taps.                                                                 |
+| `quadruple_tap_action`  | string | The action of four quick taps.                                                                  |
+| `hold_after_tap`        | string | The hold of a tap then a hold: a hold-picker id (`ctrl+shift`, `nav`) or a tap action run once. |
+| `hold_after_double_tap` | string | The hold after two taps.                                                                        |
+| `hold_after_triple_tap` | string | The hold after three taps.                                                                      |
+
+The key's threshold is the term of every count: a press longer than it is a
+hold, a gap longer than it ends the dance. A key with none of these fields
+never waits for a second tap; one with them waits only while a later count
+has an action. Another key struck in the gap fires the counted taps first;
+struck under the key it takes the hold, except on the typing keys of
+`[tap_hold.rollover]`, where it types the tap.
+
 A hold is one of `hold_modifier`, `hold_layer`, `hold_action`; writing one
 removes the other two. `cmd` and `fn` are macOS modifiers: Windows and Linux
 warn once and hold nothing on a key that holds them, and keep its tap.
