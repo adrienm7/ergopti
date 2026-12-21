@@ -77,6 +77,8 @@ local function owner_is_current(owner)
 end
 local _is_focused      = false
 local _pending_mode    = "menu"
+-- What the hotstring palette asked the next opening to show, or nil.
+local _pending_intent  = nil
 local _file_ready      = false
 local _source_snapshot = nil
 -- Personal source-default priority, read from _shared/hotstrings/data/catalogue/priority.json by
@@ -351,6 +353,8 @@ local function load_js_data(open_mode)
 		default_section  = _prefs.default_section,
 		default_priority = default_priority,
 		open_mode        = open_mode or "menu",
+		-- The hotstring palette's New (filled) or Edit (by trigger), once.
+		intent           = _pending_intent,
 		-- The page asks the host which system it runs on (the template panel's
 		-- availability and shortcut modifiers depend on it).
 		platform         = "macos",
@@ -457,6 +461,7 @@ local function handle_message(msg, owner)
 		local webview = _webview
 		local mode = type(msg.open_mode) == "string" and msg.open_mode or _pending_mode
 		submit_data(owner, webview, "initData", load_js_data(mode))
+		_pending_intent = nil
 		return
 	end
 
@@ -582,14 +587,26 @@ end
 
 --- Opens the Hotstring Editor window.
 --- @param open_mode string|nil The context of opening ("menu" or "shortcut").
-function M.open(open_mode)
+--- @param intent table|nil The hotstring palette's request: { kind = "create",
+---   trigger, output } or { kind = "edit", trigger }.
+function M.open(open_mode, intent)
 	if _owner and (_owner.constructing or _owner.closing) then return false end
 	_pending_mode = type(open_mode) == "string" and open_mode or "menu"
+	if intent ~= nil and (type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
+		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string")) then
+		error("hotstring editor: not a palette intent", 2)
+	end
+	_pending_intent = intent
 
 	-- Early return: Reuse the webview if it is already open to strictly preserve user input and focus
 	-- This completely bypasses any Javascript evaluation or reloading keeping the text intact
 	if _webview and owner_is_current(_owner) then
 		local owner = _owner
+		-- An open editor keeps its document; the palette's request opens its form there.
+		if _pending_intent ~= nil then
+			submit_data(owner, _webview, "openIntent", _pending_intent)
+			_pending_intent = nil
+		end
 		ui_builder.force_focus(_webview, false, {
 			is_current = function() return owner_is_current(owner) end,
 		})
