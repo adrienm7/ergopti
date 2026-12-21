@@ -47,6 +47,17 @@ _PersonalShortcutRows() {
 	return MenuRenderer_StatusRows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
 }
 
+; How many registered personal parts are switched on: the ticked rows of the
+; submenu, counted in its « Raccourcis personnels (n) » title.
+PersonalShortcutEnabledCount() {
+	Count := 0
+	for _, Path in PersonalShortcutScopePaths() {
+		if MenuFeatureRowChecked(Path)
+			Count += 1
+	}
+	return Count
+}
+
 
 ; Post-"ready" population of the 21-locale language submenu — the ~156 ms (Win32
 ; menu-item registration + flag-icon loads) the boot pass skips. Armed once via a

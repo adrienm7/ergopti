@@ -1669,6 +1669,13 @@ platforms = ["ahk", "hs", "linux"]
 [[menu.shortcuts_menu]]
 type = "---"
 
+# Each of the three submenus of this group names in parentheses how many of
+# its entries the user has set (maintainer, 2026-12-21): the assigned pairs,
+# the assigned script chords, the personal parts switched on. The count is
+# the one « Hotstrings (3 459) » shows, with its thousands separator, and
+# reads the same state the submenu's ticks do, so a change shows at the next
+# menu build. Each modifier group of keyboard_slots above counts its
+# assigned shortcuts the same way, in its row's label.
 [[menu.shortcuts_menu]]
 type = "group"
 id = "key_combinations"
@@ -1676,6 +1683,7 @@ i18n = "menu.shortcuts.key_combinations"
 checked_when = ["key_combinations_enabled"]
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+caption_count_policy = { value_getter = "key_combinations_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 # « Raccourcis de gestion du script »: the script chords, a group whose title
 # is ticked while its first-row switch is on. Its rows are
 # script_control_group, the same on the three drivers.
@@ -1684,6 +1692,7 @@ type = "group"
 id = "script_control"
 i18n = "menu.shortcuts.script_shortcuts"
 checked_when = ["script_control_enabled"]
+caption_count_policy = { value_getter = "script_control_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
 # « Raccourcis personnels » (maintainer, 2026-12-20; a submenu since
 # 2026-12-21): the parts the user's personal file registers, one switch each,
@@ -1697,6 +1706,7 @@ checked_when = ["script_control_enabled"]
 type = "group"
 id = "personal_shortcuts"
 i18n = "menu.shortcuts.personal"
+caption_count_policy = { value_getter = "personal_shortcuts_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
 # « ↳ Éditer le fichier… », the child row of the submenu above (its label
 # carries the same « ↳ » as « ↳ Symboles encadrant la sélection »). It opens

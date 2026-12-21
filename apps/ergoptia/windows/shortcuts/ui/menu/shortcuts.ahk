@@ -82,13 +82,18 @@ _SC_PersonalShortcutsSubmenu() {
 		Map("personal_shortcut_parts", () => _PersonalShortcutRows()), Map(), Map())
 }
 
-; The checked_when getters of the Shortcuts submenu: its switch and the ticks
-; of the key-combinations and script-control group titles.
+; The state getters of the Shortcuts submenu: its switch, the ticks of the
+; key-combinations and script-control group titles, and the counts the three
+; submenus of that group show in parentheses (caption_count_policy).
 _SC_Getters() {
 	return Map(
 		"shortcuts_enabled", () => IsCategoryGated("Shortcuts"),
 		"key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),
-		"script_control_enabled", () => ScriptShortcutChordsAreOn())
+		"script_control_enabled", () => ScriptShortcutChordsAreOn(),
+		"key_combinations_total", () => KeyCombinationAssignedCount(),
+		"script_control_total", () => ScriptShortcutAssignedCount(),
+		"personal_shortcuts_total", () => PersonalShortcutEnabledCount(),
+		"shortcut_count_present", () => true)
 }
 
 ; The « Combinaisons de touches » group: its own first-row switch (the

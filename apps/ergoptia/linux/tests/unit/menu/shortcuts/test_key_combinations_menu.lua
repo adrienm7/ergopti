@@ -60,6 +60,23 @@ local function with_menu(body)
 	if not ok then error(err,0) end
 end
 helpers.describe("bounded actual ordered-pair menu",function()
+	helpers.it("counts the pairs with a slot set, as the ticked pair rows (shortcut-group-counts)",function()
+		with_menu(function(state)
+			local ticked=0;state.walk(state.rows,function(row)
+				if row.checked and (row.menu or row.submenu) and tostring(row.label or row.title or ""):find(" + ",1,true) then ticked=ticked+1 end
+			end)
+			local Menu=require("keyboard.ui.menu_key_combinations")
+			local ctx={tap_holds={key_catalog=function() return state.keys end}}
+			helpers.assert_eq(Menu.assigned_count(ctx),ticked,"the count is the ticked pair rows")
+			local Pair=require("shortcuts.engine.key_combinations")
+			local chosen,original=Shared.pair(state.keys[1].id,state.keys[2].id),Pair.get_action
+			Pair.get_action=function(pair) if pair==chosen then return "copy" end return original(pair) end
+			local ok,err=pcall(function() helpers.assert_eq(Menu.assigned_count(ctx),ticked+1,"a pair with a tap set counts") end)
+			Pair.get_action=original
+			if not ok then error(err,0) end
+			helpers.assert_eq(Menu.assigned_count({}),0,"no tap-hold owner sets no pair")
+		end)
+	end)
 	helpers.it("retains every ordered pair and no eager hold-choice subtree",function()
 		with_menu(function(state)
 			local total,pairs=0,0;state.walk(state.rows,function(row)

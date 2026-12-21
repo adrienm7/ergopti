@@ -457,9 +457,10 @@ local function _build_shortcuts(ctx)
 			return rows
 		end
 		for _, group in ipairs(Keyboard.SLOT_GROUPS) do
-			local rows = {}
+			local rows, assigned = {}, 0
 			for _, slot in ipairs(Keyboard.available_slots(group.prefix)) do
 				local bound = Keyboard.get_action(slot) or "none"
+				if bound ~= "none" then assigned = assigned + 1 end
 				local reason
 				if slot == require("shortcuts.engine.star_slot_core").slot("linux").id then
 					local gate = ctx.input_capture_gate
@@ -484,7 +485,12 @@ local function _build_shortcuts(ctx)
 					local scope_rows = group_scope_rows(group.prefix)
 					for index = #scope_rows, 1, -1 do table.insert(rows, 1, scope_rows[index]) end
 				end
-				out[#out + 1] = { label = Keyboard.get_group_label(group), items = rows }
+				-- « Raccourcis Ctrl (n) »: how many of its slots run an action,
+				-- counted as « Hotstrings (3 459) » is (maintainer, 2026-12-21).
+				-- Required here, not at the top: a module-level import of a part
+				-- is folded into the composed tray root, which its gates refuse.
+				local count = require("menu.engine.labels").fmt_count(assigned)
+				out[#out + 1] = { label = Keyboard.get_group_label(group) .. " (" .. count .. ")", items = rows }
 			else
 				skipped[#skipped + 1] = group.prefix
 			end
@@ -867,6 +873,28 @@ local function _build_shortcuts(ctx)
 	sc_ctx.state_getters["script_control_enabled"] = function()
 		local ok_chords, Chords = pcall(require, "shortcuts.engine.script_chords")
 		return ok_chords and Chords.chords_enabled() == true
+	end
+	-- The counts the three submenus of that group show in parentheses
+	-- (caption_count_policy, maintainer 2026-12-21): what each has set.
+	sc_ctx.state_getters["shortcut_count_present"] = function() return true end
+	sc_ctx.state_getters["key_combinations_total"] = function()
+		return require("keyboard.ui.menu_key_combinations").assigned_count(ctx)
+	end
+	sc_ctx.state_getters["script_control_total"] = function()
+		local ok_chords, Chords = pcall(require, "shortcuts.engine.script_chords")
+		if not ok_chords then return 0 end
+		local count = 0
+		for _, slot in ipairs(Chords.slots()) do
+			if (Chords.get_action(slot.id) or "none") ~= "none" then count = count + 1 end
+		end
+		return count
+	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = function()
+		local Personal, count = require("shortcuts.engine.personal_features"), 0
+		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+			if part.checked == true then count = count + 1 end
+		end
+		return count
 	end
 	-- The manifest's `feature` row for wrap-on-type, drawn where the manifest
 	-- hangs it (just above the wrap-symbol picker). Its label is the feature's

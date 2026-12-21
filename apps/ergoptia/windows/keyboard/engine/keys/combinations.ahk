@@ -972,14 +972,42 @@ KeyCombinationRows(Hand) {
 	return Rows
 }
 
+/**
+ * How many pairs of the two lists have a tap, a hold or a chord set: the ticked
+ * pair rows, counted in the « Combinaisons de touches (n) » title.
+ * @returns {Integer}
+ */
+KeyCombinationAssignedCount() {
+	Count := 0
+	for _, Hand in ["left", "right"] {
+		for _, First in TapHoldKeyDefsOfHand(Hand) {
+			for _, Second in TapHoldKeyDefs() {
+				if (Second["id"] != First["id"]) && KeyCombinationPairAssigned(KeyCombinationPairId(First["id"], Second["id"]))
+					Count += 1
+			}
+		}
+	}
+	return Count
+}
+
+/**
+ * Whether one pair has a tap, a hold or a chord set: its row is ticked.
+ * @param {String} PairId A pair id.
+ * @returns {Boolean}
+ */
+KeyCombinationPairAssigned(PairId) {
+	global KEY_COMBINATION_NONE
+	return KeyCombinationTapOf(PairId) != KEY_COMBINATION_NONE
+		|| KeyCombinationHoldOf(PairId) != KEY_COMBINATION_NONE
+		|| KeyCombinationChordOf(PairId) != KEY_COMBINATION_NONE
+}
+
 ; Every pair names its current action before the user opens its picker.
 _KeyCombinationPairRow(First, Second) {
 	global KEY_COMBINATION_NONE
 	PairId := KeyCombinationPairId(First["id"], Second["id"])
 	PairLabel := t(First["i18n"]) . " + " . t(Second["i18n"])
-	IsAssigned := KeyCombinationTapOf(PairId) != KEY_COMBINATION_NONE
-		|| KeyCombinationHoldOf(PairId) != KEY_COMBINATION_NONE
-		|| KeyCombinationChordOf(PairId) != KEY_COMBINATION_NONE
+	IsAssigned := KeyCombinationPairAssigned(PairId)
 	TapLabel := KeyCombinationTapOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationTapLabel(PairId)
 	HoldLabel := KeyCombinationHoldOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationHoldLabel(PairId)
 	ChordLabel := KeyCombinationChordOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationChordLabel(PairId)

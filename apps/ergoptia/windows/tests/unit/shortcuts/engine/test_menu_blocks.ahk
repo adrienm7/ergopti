@@ -232,6 +232,10 @@ _SMB_PersonalShortcutsSubmenu() {
 		AssertEqual("music", _CTC_LabelAt(Built, 1))
 		AssertTrue(_CTC_IsChecked(Built, 0), "a part saved on is drawn ticked")
 		AssertFalse(_CTC_IsChecked(Built, 1), "a part never switched on is drawn off")
+		; « Raccourcis personnels (1) »: the title counts the parts switched on.
+		AssertTrue(_MR_ReadTranslatedCountCaption(Rows[At + 1], _SC_Getters(), &Caption),
+			"the personal title reads its count")
+		AssertEqual(t("menu.shortcuts.personal") . " (1)", Caption)
 	} finally {
 		if Built is Menu
 			_CTC_ReleaseMenu(Built)
@@ -244,6 +248,54 @@ _SMB_PersonalShortcutsSubmenu() {
 }
 Test("personal shortcuts: a submenu beside the script shortcuts, its file editor a child row (personal-shortcuts-submenu)",
 	_SMB_PersonalShortcutsSubmenu)
+
+; « Combinaisons de touches (n) » and « Raccourcis de gestion du script (n) »
+; (maintainer, 2026-12-21): each title counts what its submenu has set, the
+; pairs with a tap, hold or chord and the chords that run an action, with the
+; thousands separator « Hotstrings (3 459) » shows.
+_SMB_ShortcutGroupCounts() {
+	global ScriptShortcutAssignments, SCRIPT_SHORTCUT_SLOTS, GESTURE_ACTIONS
+	Rows := _MR_GetManifestRoot()["shortcuts_menu"]
+	Declared := Map()
+	for _, Row in Rows
+		if Row.Get("type", "") == "group"
+			Declared[Row["id"]] := Row
+	for _, Id in ["key_combinations", "script_control", "personal_shortcuts"]
+		Assert(Declared.Has(Id) && Declared[Id].Has("caption_count_policy"), Id . " declares its count")
+	Getters := _SC_Getters()
+	Ticked := 0
+	for _, Hand in ["left", "right"]
+		for _, Key in KeyCombinationRows(Hand)
+			for _, Pair in Key["items"]
+				Ticked += Pair["checked"] ? 1 : 0
+	AssertEqual(Ticked, Getters["key_combinations_total"].Call(), "the count is the ticked pair rows")
+	AssertTrue(_MR_ReadTranslatedCountCaption(Declared["key_combinations"], Getters, &Caption),
+		"the key-combination title reads its count")
+	AssertEqual(t("menu.shortcuts.key_combinations") . " (" . FmtCount(Ticked) . ")", Caption)
+
+	Had := IsSet(ScriptShortcutAssignments), Saved := Had ? ScriptShortcutAssignments : 0
+	try {
+		Action := ""
+		for Id in GESTURE_ACTIONS {
+			if Id != "none" {
+				Action := Id
+				break
+			}
+		}
+		AssertTrue(Action != "" && SCRIPT_SHORTCUT_SLOTS.Length >= 2, "the probe needs an action and two chords")
+		ScriptShortcutAssignments := Map(SCRIPT_SHORTCUT_SLOTS[1], Action, SCRIPT_SHORTCUT_SLOTS[2], "none")
+		AssertTrue(_MR_ReadTranslatedCountCaption(Declared["script_control"], Getters, &Caption),
+			"the script-shortcut title reads its count")
+		AssertEqual(t("menu.shortcuts.script_shortcuts") . " (1)", Caption, "a chord set to none is not counted")
+	} finally {
+		if Had
+			ScriptShortcutAssignments := Saved
+		else
+			ScriptShortcutAssignments := unset
+	}
+}
+Test("shortcut groups: key combinations and script shortcuts count what they set (shortcut-group-counts)",
+	_SMB_ShortcutGroupCounts)
 
 _SMB_WrapFrameUsesCurrentDeclaration() {
 	Root := _MR_GetManifestRoot()

@@ -536,7 +536,7 @@ helpers.describe("Linux script chords in the Shortcuts scope", function()
 					for _, item in ipairs(menu) do
 						if item.title == i18n.get("menu.shortcuts.title") then
 							for _, row in ipairs(item.menu or {}) do
-								if row.title == i18n.get("menu.shortcuts.script_shortcuts") then return row end
+								if type(row.title) == "string" and row.title:find(i18n.get("menu.shortcuts.script_shortcuts") .. " (", 1, true) == 1 then return row end
 							end
 						end
 					end

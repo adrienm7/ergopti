@@ -46,7 +46,9 @@ end
 --- @return table|nil
 local function find(rows, title)
 	for _, entry in ipairs(rows) do
-		if entry.title == title then return entry end
+		-- A modifier group's title ends with its count: « Raccourcis Ctrl (n) ».
+		if entry.title == title or (type(entry.title) == "string"
+			and entry.title:sub(1, #title + 2) == title .. " (") then return entry end
 	end
 	return nil
 end

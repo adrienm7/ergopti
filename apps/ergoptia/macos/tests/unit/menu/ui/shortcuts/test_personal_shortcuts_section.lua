@@ -24,10 +24,10 @@ local function personal_group()
 	local shortcuts = helpers.load_with_stubs("shortcuts.ui.menu.shortcuts")
 	local ManifestMenu = require("menu.engine.manifest_menu")
 	local item = shortcuts.build({
-		state            = { shortcuts = true, script_control_shortcuts = {} },
-		-- An empty chord inventory: enough for the script-control submenu row.
+		state            = { shortcuts = true, script_control_shortcuts = { reload = "reload_script", quit = "none" } },
+		-- Two chords, one set and one set to none, then a third with no action.
 		script_control   = {
-			script_chord_slots  = function() return {} end,
+			script_chord_slots  = function() return { { id = "reload" }, { id = "quit" }, { id = "pause" } } end,
 			script_chord_holder = function() return nil end,
 		},
 		save_prefs       = function() return true end,
@@ -45,8 +45,9 @@ local function personal_group()
 		helpers.assert_true(not (type(row.title) == "string" and row.title:find("menu.shortcuts.personal", 1, true)
 			and row.title:find("—", 1, true)), "the « — Raccourcis personnels — » section title is gone")
 	end
+	local title = require("core.i18n.engine.i18n").get("menu.shortcuts.personal") .. " ("
 	for index, row in ipairs(rows) do
-		if row.title == "menu.shortcuts.personal" then
+		if type(row.title) == "string" and row.title:sub(1, #title) == title then
 			helpers.assert_true(index > 1, "the personal row follows the script shortcuts")
 			return { rows[index - 1], row, rows[index + 1] }
 		end
@@ -76,8 +77,11 @@ helpers.describe("Shortcuts: the personal submenu on macOS (personal-shortcuts-s
 	helpers.it("follows the script shortcuts, its file editor a child row under it", function()
 		with_registry(function()
 			local group = personal_group()
-			helpers.assert_eq(group[1].title, "menu.shortcuts.script_shortcuts",
-				"« Raccourcis de gestion du script » precedes it, with no separator")
+			-- Each submenu counts what it has set (maintainer, 2026-12-21): one
+			-- chord set, none to none, and no part switched on.
+			helpers.assert_eq(group[1].title, "Script management shortcuts (1)",
+				"« Raccourcis de gestion du script (n) » precedes it, with no separator")
+			helpers.assert_eq(group[2].title, "Personal shortcuts (0)", "« Raccourcis personnels (0) » with no part")
 			helpers.assert_type(group[2].menu, "table", "« Raccourcis personnels » opens a submenu")
 			helpers.assert_eq(group[3].title, "menu.shortcuts.edit_personal_file",
 				"the file editor follows the submenu row")
@@ -105,7 +109,9 @@ helpers.describe("Shortcuts: the personal submenu on macOS (personal-shortcuts-s
 			helpers.assert_true(sub[1].checked ~= true, "a new part starts off")
 			sub[1].fn()
 			helpers.assert_eq(saved.open_console, true, "the click saved the part's switch")
-			helpers.assert_true(personal_group()[2].menu[1].checked == true, "the rebuilt row is ticked")
+			local rebuilt = personal_group()
+			helpers.assert_true(rebuilt[2].menu[1].checked == true, "the rebuilt row is ticked")
+			helpers.assert_eq(rebuilt[2].title, "Personal shortcuts (1)", "the title counts the part switched on")
 		end)
 	end)
 end)

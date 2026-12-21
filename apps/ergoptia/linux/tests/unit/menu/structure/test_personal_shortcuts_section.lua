@@ -45,8 +45,9 @@ local function personal_group()
 		helpers.assert_true(row.title ~= i18n.decorate_section(i18n.get("menu.shortcuts.personal")),
 			"the « — Raccourcis personnels — » section title is gone")
 	end
+	local title = i18n.get("menu.shortcuts.personal") .. " ("
 	for index, row in ipairs(rows) do
-		if row.title == i18n.get("menu.shortcuts.personal") then
+		if type(row.title) == "string" and row.title:sub(1, #title) == title then
 			helpers.assert_true(index > 2, "the personal row follows two rows")
 			return { rows[index - 2], rows[index - 1], row, rows[index + 1] }, i18n
 		end
@@ -76,10 +77,18 @@ helpers.describe("Shortcuts: the personal submenu (personal-shortcuts-submenu)",
 	helpers.it("sits with the two shortcut submenus, its file editor a child row under it", function()
 		with_registry(function()
 			local group, i18n = personal_group()
-			helpers.assert_eq(group[1].title, i18n.get("menu.shortcuts.key_combinations"),
-				"« Combinaisons de touches » opens the group")
-			helpers.assert_eq(group[2].title, i18n.get("menu.shortcuts.script_shortcuts"),
-				"« Raccourcis de gestion du script » precedes it, with no separator")
+			-- Each submenu of the group counts what it has set (maintainer, 2026-12-21).
+			local combinations = require("keyboard.ui.menu_key_combinations").assigned_count(shortcuts_on())
+			helpers.assert_eq(group[1].title, i18n.get("menu.shortcuts.key_combinations")
+				.. " (" .. tostring(combinations) .. ")", "« Combinaisons de touches (n) » opens the group")
+			local Chords, chords = require("shortcuts.engine.script_chords"), 0
+			for _, slot in ipairs(Chords.slots()) do
+				if (Chords.get_action(slot.id) or "none") ~= "none" then chords = chords + 1 end
+			end
+			helpers.assert_eq(group[2].title, i18n.get("menu.shortcuts.script_shortcuts") .. " (" .. tostring(chords) .. ")",
+				"« Raccourcis de gestion du script (n) » precedes it, with no separator")
+			helpers.assert_eq(group[3].title, i18n.get("menu.shortcuts.personal") .. " (0)",
+				"« Raccourcis personnels (0) » with no part")
 			helpers.assert_type(group[3].menu, "table", "« Raccourcis personnels » opens a submenu")
 			local edit = i18n.get("menu.shortcuts.edit_personal_file")
 			local wrap = i18n.get("menu.shortcuts.wrap_symbols_title")
@@ -113,7 +122,10 @@ helpers.describe("Shortcuts: the personal submenu (personal-shortcuts-submenu)",
 			helpers.assert_true(sub[1].checked ~= true, "a new part starts off")
 			sub[1].fn()
 			helpers.assert_eq(saved.lock_screen, true, "the click saved the part's switch")
-			helpers.assert_true(personal_group()[3].menu[1].checked == true, "the rebuilt row is ticked")
+			local rebuilt, i18n = personal_group()
+			helpers.assert_true(rebuilt[3].menu[1].checked == true, "the rebuilt row is ticked")
+			helpers.assert_eq(rebuilt[3].title, i18n.get("menu.shortcuts.personal") .. " (1)",
+				"the title counts the part switched on")
 		end)
 	end)
 end)

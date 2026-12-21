@@ -236,6 +236,42 @@ local _BUILTIN_SYMBOLS = (function()
 	return out
 end)()
 
+--- How many pairs of « Combinaisons de touches » have a tap, a hold or a
+--- chord set: the ticked pair rows of tap_hold/ui/menu_tap_holds.lua, read
+--- through the same remap facade, counted in the group's title. Under symmetry
+--- a reverse-order pair shows the chord of the order that owns it.
+--- @param karabiner table|nil The remap facade; absent, nothing is set.
+--- @return integer
+local function key_combination_count(karabiner)
+	if type(karabiner) ~= "table" then return 0 end
+	local function set(getter, id)
+		if type(getter) ~= "function" then return false end
+		local ok, value = pcall(getter, id)
+		return ok and type(value) == "string" and value ~= "none"
+	end
+	local by_keys, listed = {}, {}
+	for _, combo_def in ipairs(karabiner.MOD_COMBOS or {}) do
+		local keys = not combo_def.menu_hidden and type(combo_def.from) == "table" and combo_def.from.simultaneous
+		if type(keys) == "table" and keys[1] and keys[2] then
+			by_keys[tostring(keys[1].key_code) .. "\0" .. tostring(keys[2].key_code)] = combo_def
+			listed[#listed + 1] = { combo = combo_def, first = keys[1].key_code, second = keys[2].key_code }
+		end
+	end
+	local symmetric = type(karabiner.get_combo_symmetric) == "function" and karabiner.get_combo_symmetric() == true
+	local non_canonical = karabiner.NON_CANONICAL_COMBOS or {}
+	local count = 0
+	for _, entry in ipairs(listed) do
+		local cid, chord_id = entry.combo.id, entry.combo.id
+		local owner = symmetric and non_canonical[cid] and by_keys[tostring(entry.second) .. "\0" .. tostring(entry.first)]
+		if owner then chord_id = owner.id end
+		if set(karabiner.get_combo_tap_action, cid) or set(karabiner.get_combo_hold_action, cid)
+			or set(karabiner.get_combo_combo_action, chord_id) then
+			count = count + 1
+		end
+	end
+	return count
+end
+
 --- Builds the "Symboles encadrant la sélection" submenu and wires the live getter.
 --- @param ctx table Menu context.
 --- @param state table Mutable state table (uses state.wrap_symbol_states, state.custom_wrap_symbols).
@@ -974,6 +1010,26 @@ function M.build(ctx)
 		local karabiner = ctx.karabiner
 		return type(karabiner) == "table" and type(karabiner.get_key_combinations_enabled) == "function"
 			and karabiner.get_key_combinations_enabled() == true
+	end
+	-- The counts the three submenus of that group show in parentheses
+	-- (caption_count_policy, maintainer 2026-12-21): what each has set.
+	sc_ctx.state_getters["shortcut_count_present"] = function() return true end
+	sc_ctx.state_getters["key_combinations_total"] = function() return key_combination_count(ctx.karabiner) end
+	sc_ctx.state_getters["script_control_total"] = function()
+		local script_control, count = ctx.script_control, 0
+		if type(script_control) ~= "table" or type(script_control.script_chord_slots) ~= "function" then return 0 end
+		local actions = type(state.script_control_shortcuts) == "table" and state.script_control_shortcuts or {}
+		for _, slot in ipairs(script_control.script_chord_slots()) do
+			if (actions[slot.id] or "none") ~= "none" then count = count + 1 end
+		end
+		return count
+	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = function()
+		local Personal, count = require("shortcuts.engine.personal_features"), 0
+		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+			if part.checked == true then count = count + 1 end
+		end
+		return count
 	end
 
 	-- Each stage is a named phase, as the keyboard layout row's are: one rebuild

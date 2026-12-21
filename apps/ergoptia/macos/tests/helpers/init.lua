@@ -36,6 +36,11 @@ M.I18N_PLACEHOLDER_FORMATS = {
 	["menu.shortcuts.ctrl_shift_add"] = "menu.shortcuts.ctrl_shift_add {1}",
 	["menu.shortcuts.cmd_add"] = "menu.shortcuts.cmd_add {1}",
 	["menu.shortcuts.cmd_shift_add"] = "menu.shortcuts.cmd_shift_add {1}",
+	-- A group counted in its title (caption_count_policy) refuses an untranslated
+	-- title, so the Shortcuts groups that count their entries carry their English.
+	["menu.shortcuts.key_combinations"] = "Key combinations",
+	["menu.shortcuts.script_shortcuts"] = "Script management shortcuts",
+	["menu.shortcuts.personal"] = "Personal shortcuts",
 }
 
 --- The shared timing registry, built from the real file on first use. A fixture that virtualises

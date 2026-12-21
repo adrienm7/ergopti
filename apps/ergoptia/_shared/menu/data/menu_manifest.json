@@ -1767,7 +1767,23 @@
 				"hs",
 				"linux"
 			],
-			"reason_key": "platform_reason.remap_engine_is_per_driver"
+			"reason_key": "platform_reason.remap_engine_is_per_driver",
+			"caption_count_policy": {
+				"value_getter": "key_combinations_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "group",
@@ -1775,12 +1791,44 @@
 			"i18n": "menu.shortcuts.script_shortcuts",
 			"checked_when": [
 				"script_control_enabled"
-			]
+			],
+			"caption_count_policy": {
+				"value_getter": "script_control_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "group",
 			"id": "personal_shortcuts",
-			"i18n": "menu.shortcuts.personal"
+			"i18n": "menu.shortcuts.personal",
+			"caption_count_policy": {
+				"value_getter": "personal_shortcuts_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "command",
