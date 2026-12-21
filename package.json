@@ -354,6 +354,7 @@
 		"test:ergopti-plus-languages": "node ./tools/test/test-ergopti-plus-languages.cjs",
 		"test:site-languages": "node ./tools/test/test-site-languages.cjs",
 		"test:site-video-captions": "node ./tools/test/test-site-video-captions.cjs",
+		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
 		"test:site-directory-redirect": "node ./tools/test/test-site-directory-redirect.cjs",
 		"test:site-former-routes": "node ./tools/test/test-site-former-routes.cjs",
 		"test:prompt-editor-bridge": "node ./tools/test/test-prompt-editor-bridge.cjs",
@@ -1049,7 +1050,8 @@
 		"prettier-plugin-svelte": "^3.4.0",
 		"smol-toml": "^1.3.0",
 		"svelte": "^5.57.1",
-		"vite": "^8.3.8"
+		"vite": "^8.3.8",
+		"yaml": "^2.9.1"
 	},
 	"overrides": {
 		"@stryker-mutator/core": {
