@@ -1,0 +1,428 @@
+--- _shared/shortcuts/engine/sequences/engine.lua
+
+--- ==============================================================================
+--- MODULE: Shortcut Sequence Engine
+--- DESCRIPTION:
+--- Decides the double-tap and chord-sequence shortcuts (ADR 013) for a timed
+--- stream of the steps a driver hooks: which key presses are let through,
+--- swallowed, replayed or fire an action, when a sequence waits for its next
+--- step, and what it can still become (the which-key hints).
+---
+--- FEATURES & RATIONALE:
+--- 1. Pure and tick-driven, like the tap-hold engine: times come in, nothing
+---    is read from a clock or the OS, so the shared corpus
+---    (_shared/tests/corpus/shortcuts/sequence_vectors.json) decides the same on
+---    every driver; the AutoHotkey port and the page script replay it too.
+--- 2. No cost for ordinary keys: a driver hooks only the steps first_steps()
+---    names (an OS hotkey on Windows and macOS); a driver that sees every key
+---    asks is_hooked() first, one table lookup, and calls nothing else.
+--- 3. Conflicts are found when the bindings are loaded (check()): a repeated
+---    trigger, a sequence that is the prefix of another, a double tap on a
+---    chord that starts a sequence, a step an assigned keyboard slot already
+---    takes. The later binding is dropped and reported; a chord the OS
+---    reserves is only reported. Scopes that cannot meet never conflict.
+--- 4. The double tap is counted by the shared multi-tap counter
+---    (keyboard/engine/multi_tap.lua), the one the tap dance uses too.
+--- ==============================================================================
+
+local Grammar = require("shortcuts.engine.sequences.grammar")
+local MultiTap = require("keyboard.engine.multi_tap")
+
+local M = {}
+M.__index = M
+
+local Data = Grammar.data
+
+--- The problems check() reports. Refusals drop the binding; warnings keep it.
+M.REFUSALS = {
+	invalid = true, no_leader = true, duplicate = true, prefix = true,
+	double_vs_sequence = true, slot_taken = true, invalid_scope = true,
+}
+M.WARNINGS = { os_reserved = true }
+
+local UNKNOWN, SCOPES = {}, {}
+for _, value in ipairs(Data.unknown_continuation) do UNKNOWN[value] = true end
+for _, value in ipairs(Data.scope_modes) do SCOPES[value] = true end
+
+--- Raises unless the value is a positive whole number of milliseconds.
+local function require_ms(name, value)
+	if type(value) ~= "number" or value < 1 or value ~= math.floor(value) then
+		error("sequences: " .. name .. " must be a positive whole number of milliseconds, got " .. tostring(value), 3)
+	end
+end
+
+--- Normalizes a scope: nil is global; only/except need at least one app.
+--- @param scope table|nil { mode = string, apps = { string } }.
+--- @return table|nil scope { mode, apps = set } or nil when invalid.
+local function normalize_scope(scope)
+	if scope == nil then return { mode = "all", apps = {} } end
+	if type(scope) ~= "table" or not SCOPES[scope.mode] then return nil end
+	local apps, count = {}, 0
+	for _, app in ipairs(scope.apps or {}) do
+		if type(app) ~= "string" or app == "" then return nil end
+		apps[app:lower()] = true
+		count = count + 1
+	end
+	if scope.mode == "all" then return { mode = "all", apps = {} } end
+	if count == 0 then return nil end
+	return { mode = scope.mode, apps = apps }
+end
+
+--- Whether a binding applies in an application.
+--- @param scope table A normalized scope.
+--- @param app string|nil The lowercased application id, nil when unknown.
+local function in_scope(scope, app)
+	if scope.mode == "all" then return true end
+	local listed = app ~= nil and scope.apps[app] == true
+	if scope.mode == "only" then return listed end
+	return not listed
+end
+
+--- Whether two normalized scopes can apply in the same application.
+local function scopes_meet(a, b)
+	if a.mode == "all" or b.mode == "all" then return true end
+	if a.mode == "except" and b.mode == "except" then return true end
+	if a.mode == "only" and b.mode == "only" then
+		for app in pairs(a.apps) do
+			if b.apps[app] then return true end
+		end
+		return false
+	end
+	local only, except = a, b
+	if a.mode == "except" then only, except = b, a end
+	for app in pairs(only.apps) do
+		if not except.apps[app] then return true end
+	end
+	return false
+end
+
+--- Joins steps into a key for comparisons.
+local function joined(steps, last)
+	return table.concat(steps, Data.separator, 1, last or #steps)
+end
+
+--- Checks a binding list: the accepted bindings and every problem.
+--- @param bindings table Array of { trigger, action, swallow?, scope? }.
+--- @param opts table { leader?, slots? = { slot ids already assigned }, driver? }.
+--- @return table accepted Array of normalized bindings, in input order.
+--- @return table problems Array of { trigger, kind, other? }.
+function M.check(bindings, opts)
+	assert(type(bindings) == "table", "sequences: bindings array required")
+	opts = opts or {}
+	local leader, leader_reason = Grammar.leader(opts.leader)
+	if leader_reason ~= nil then error("sequences: invalid leader " .. tostring(opts.leader) .. ": " .. leader_reason, 2) end
+	local slots = {}
+	for _, slot in ipairs(opts.slots or {}) do slots[slot] = true end
+	local accepted, problems = {}, {}
+	local function report(trigger, kind, other)
+		problems[#problems + 1] = { trigger = trigger, kind = kind, other = other }
+	end
+	for _, binding in ipairs(bindings) do
+		local trigger = binding.trigger
+		local parsed = Grammar.parse(trigger)
+		local scope = normalize_scope(binding.scope)
+		local steps = parsed and Grammar.expand(parsed, leader)
+		if parsed == nil or type(binding.action) ~= "string" or binding.action == "" then
+			report(trigger, "invalid")
+		elseif scope == nil then
+			report(trigger, "invalid_scope")
+		elseif steps == nil then
+			report(trigger, "no_leader")
+		elseif slots[steps[1]] then
+			report(trigger, "slot_taken", steps[1])
+		else
+			local clash
+			for _, other in ipairs(accepted) do
+				if scopes_meet(scope, other.scope) then
+					local a, b = steps, other.steps
+					if parsed.kind == other.kind and joined(a) == joined(b) then
+						clash = { "duplicate", other.trigger }
+					elseif parsed.kind ~= other.kind and a[1] == b[1] then
+						clash = { "double_vs_sequence", other.trigger }
+					elseif parsed.kind == Grammar.SEQUENCE and other.kind == Grammar.SEQUENCE then
+						local shorter = math.min(#a, #b)
+						if #a ~= #b and joined(a, shorter) == joined(b, shorter) then
+							clash = { "prefix", other.trigger }
+						end
+					end
+				end
+				if clash then break end
+			end
+			if clash then
+				report(trigger, clash[1], clash[2])
+			else
+				if opts.driver ~= nil and Grammar.os_reserved(opts.driver, steps[1]) then
+					report(trigger, "os_reserved", steps[1])
+				end
+				accepted[#accepted + 1] = {
+					trigger = trigger, action = binding.action, kind = parsed.kind,
+					steps = steps, display = parsed.steps,
+					swallow = binding.swallow == true, scope = scope,
+				}
+			end
+		end
+	end
+	return accepted, problems
+end
+
+--- Creates an engine.
+--- @param opts table { bindings, leader?, slots?, driver?, double_window_ms, step_timeout_ms, unknown = "pass"|"report" }.
+--- @return table engine
+function M.new(opts)
+	assert(type(opts) == "table", "sequences: options table required")
+	require_ms("double_window_ms", opts.double_window_ms)
+	require_ms("step_timeout_ms", opts.step_timeout_ms)
+	if not UNKNOWN[opts.unknown] then error("sequences: unknown continuation must be pass or report, got " .. tostring(opts.unknown), 2) end
+	local accepted, problems = M.check(opts.bindings or {}, opts)
+	local self = setmetatable({
+		step_timeout_ms = opts.step_timeout_ms,
+		unknown = opts.unknown,
+		problems_list = problems,
+		doubles = {},
+		root = { children = {}, display = {} },
+		first = {},
+		counter = MultiTap.new({ window_ms = opts.double_window_ms, max_count = 2 }),
+		deferred = nil,
+		node = nil,
+		path = nil,
+		deadline = nil,
+	}, M)
+	for _, binding in ipairs(accepted) do
+		local first = binding.steps[1]
+		if binding.kind == Grammar.DOUBLE then
+			local list = self.doubles[first] or {}
+			list[#list + 1] = binding
+			self.doubles[first] = list
+			self.first[first] = self.first[first] or { step = first, double = true, sequence = false, swallow = false }
+			self.first[first].swallow = self.first[first].swallow or binding.swallow
+		else
+			local node = self.root
+			for index, step in ipairs(binding.steps) do
+				local child = node.children[step]
+				if child == nil then
+					local display = {}
+					for i = 1, index do display[i] = binding.display[i] end
+					child = { children = {}, display = display, leaves = {} }
+					node.children[step] = child
+				end
+				child.leaves[#child.leaves + 1] = binding
+				node = child
+			end
+			node.bindings = node.bindings or {}
+			node.bindings[#node.bindings + 1] = binding
+			self.first[first] = self.first[first] or { step = first, double = false, sequence = true, swallow = true }
+		end
+	end
+	return self
+end
+
+--- The problems found when the bindings were loaded.
+function M:problems() return self.problems_list end
+
+--- The steps the driver must hook, sorted by step.
+--- @return table Array of { step, double, sequence, swallow }.
+function M:first_steps()
+	local list = {}
+	for _, entry in pairs(self.first) do list[#list + 1] = { step = entry.step, double = entry.double, sequence = entry.sequence, swallow = entry.swallow } end
+	table.sort(list, function(a, b) return a.step < b.step end)
+	return list
+end
+
+--- Whether a step needs the engine at all: false is the ordinary-key fast path.
+--- @param step string
+function M:is_hooked(step)
+	return self.node ~= nil or self.deferred ~= nil or self.first[step] ~= nil
+end
+
+--- Whether a sequence waits for its next step.
+function M:waiting() return self.node ~= nil end
+
+--- The earliest moment tick() has something to do, nil when idle.
+function M:next_deadline()
+	local deferred = self.deferred and self.deferred.deadline
+	if self.deadline and deferred then return math.min(self.deadline, deferred) end
+	return self.deadline or deferred
+end
+
+--- Resolves the application of a context once.
+local function app_of(ctx)
+	if ctx == nil then return nil end
+	if ctx.resolved_app == nil then
+		local app = ctx.app
+		if type(app) == "function" then app = app() end
+		ctx.resolved_app = type(app) == "string" and app:lower() or false
+	end
+	return ctx.resolved_app or nil
+end
+
+--- The first binding of a list that applies in the context.
+local function pick(list, ctx)
+	if list == nil then return nil end
+	for _, binding in ipairs(list) do
+		if in_scope(binding.scope, app_of(ctx)) then return binding end
+	end
+	return nil
+end
+
+--- Whether a trie node leads to a binding that applies in the context.
+local function live(node, ctx)
+	return node ~= nil and pick(node.leaves, ctx) ~= nil
+end
+
+--- What a waiting sequence can become in the context, sorted by step.
+--- @param ctx table|nil { app }.
+--- @return table Array of { step, action?, prefix? } (prefix: the trigger id of a group).
+function M:hints(ctx)
+	local list = {}
+	if self.node == nil then return list end
+	for step, child in pairs(self.node.children) do
+		if live(child, ctx) then
+			local done = pick(child.bindings, ctx)
+			if done ~= nil and next(child.children) == nil then
+				list[#list + 1] = { step = step, action = done.action, trigger = done.trigger }
+			else
+				list[#list + 1] = { step = step, prefix = Data.sequence_kind .. Data.separator .. joined(child.display) }
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a.step < b.step end)
+	return list
+end
+
+--- The steps typed so far in a waiting sequence, as displayed (leader kept).
+function M:path_display()
+	return self.node and self.node.display or {}
+end
+
+--- Ends a waiting sequence.
+function M:reset_sequence()
+	self.node, self.deadline = nil, nil
+end
+
+--- Drops a deferred first press, returning the step to replay.
+local function flush_deferred(self)
+	local deferred = self.deferred
+	self.deferred = nil
+	return deferred and deferred.step or nil
+end
+
+--- Another key, which the engine does not hook, went down.
+--- @return table decision { replay? }: a swallowed first press to send before that key.
+function M:interrupt()
+	self.counter:interrupt()
+	return { replay = flush_deferred(self) }
+end
+
+--- Cancels everything (Escape, the feature switched off, a reload).
+--- @return table decision { cancelled = "escape", consume = true }.
+function M:cancel()
+	self.counter:reset()
+	self.deferred = nil
+	local was_waiting = self.node ~= nil
+	self:reset_sequence()
+	return { cancelled = "escape", consume = was_waiting }
+end
+
+--- Advances time: a sequence past its step timeout ends, a swallowed first
+--- press past the double-tap window is replayed.
+--- @param now_ms number
+--- @return table|nil decision { cancelled = "timeout" } and/or { replay = step }, nil when nothing expired.
+function M:tick(now_ms)
+	local decision
+	if self.deadline ~= nil and now_ms > self.deadline then
+		self:reset_sequence()
+		decision = { cancelled = "timeout" }
+	end
+	if self.deferred ~= nil and now_ms > self.deferred.deadline then
+		decision = decision or {}
+		decision.replay = flush_deferred(self)
+	end
+	return decision
+end
+
+--- Decides one press of a hooked step (or of any key while a sequence waits).
+--- @param step string The step pressed (a slot, a lone modifier tap, a key, or the cancel key).
+--- @param now_ms number The press's time.
+--- @param ctx table|nil { app = string|function, is_repeat = boolean }.
+--- @return table decision { consume?, fire?, replay?, waiting?, cancelled?, unknown? }.
+function M:press(step, now_ms, ctx)
+	local expired = self:tick(now_ms)
+	local decision = { replay = expired and expired.replay or nil }
+	local is_repeat = ctx ~= nil and ctx.is_repeat == true
+
+	if self.node ~= nil then
+		if is_repeat then
+			decision.consume = true
+			return decision
+		end
+		if step == Data.cancel_key then
+			self:reset_sequence()
+			decision.consume, decision.cancelled = true, "escape"
+			return decision
+		end
+		local child = self.node.children[step]
+		if live(child, ctx) then
+			local done = pick(child.bindings, ctx)
+			decision.consume = true
+			if done ~= nil and next(child.children) == nil then
+				self:reset_sequence()
+				decision.fire = done
+			else
+				self.node, self.deadline = child, now_ms + self.step_timeout_ms
+				decision.waiting = true
+			end
+			return decision
+		end
+		local path = {}
+		for index, shown in ipairs(self.node.display) do path[index] = shown end
+		path[#path + 1] = step
+		self:reset_sequence()
+		decision.cancelled = "unknown"
+		decision.unknown = path
+		decision.consume = self.unknown == "report"
+		return decision
+	end
+
+	if is_repeat then
+		self.counter:repeat_seen(step)
+		local held = self.deferred ~= nil and self.deferred.step == step
+		if held then decision.replay = flush_deferred(self) end
+		decision.consume = self.first[step] ~= nil and self.first[step].sequence == true
+		return decision
+	end
+
+	local double = pick(self.doubles[step], ctx)
+	if double ~= nil then
+		if self.deferred ~= nil and self.deferred.step ~= step then
+			decision.replay = flush_deferred(self)
+			self.counter:interrupt()
+		end
+		local count = self.counter:tap(step, now_ms)
+		if count == 2 then
+			self.counter:reset()
+			self.deferred = nil
+			decision.consume, decision.fire = true, double
+			return decision
+		end
+		if double.swallow then
+			self.deferred = { step = step, deadline = now_ms + self.counter.window_ms }
+			decision.consume = true
+		end
+		return decision
+	end
+
+	local child = self.root.children[step]
+	if live(child, ctx) then
+		if self.deferred ~= nil then decision.replay = flush_deferred(self) end
+		self.counter:interrupt()
+		self.node, self.deadline = child, now_ms + self.step_timeout_ms
+		decision.consume, decision.waiting = true, true
+		return decision
+	end
+
+	if self.deferred ~= nil then decision.replay = flush_deferred(self) end
+	self.counter:interrupt()
+	return decision
+end
+
+return M
