@@ -7,7 +7,7 @@ satisfies it.
 
 > **A port is a contract for the drivers that need the capability, not a
 > checklist every driver must complete** — see
-> [ADR-008](../../docs/adr/008-ports-are-contracts-not-a-checklist.md). An
+> [ADR-008](../../../docs/adr/008-ports-are-contracts-not-a-checklist.md). An
 > absent adapter is a legitimate statement that the driver does not do that
 > thing; an adapter that exists must be reachable, which
 > `test-adapter-reachability.cjs` holds at zero for all three drivers.
@@ -179,5 +179,5 @@ adapters expose these methods under their own naming convention:
 - [AppLauncher.spec.js](./AppLauncher.spec.js)
 - [Crypto.spec.js](./Crypto.spec.js)
 - [GraphicsRenderer.spec.js](./GraphicsRenderer.spec.js)
-- [Tooltip engine spec](../tooltip/SPEC.md)
+- [Tooltip engine spec](../ui/data/tooltip/SPEC.md)
 - [Config schema](../../settings/data/config_schema/SCHEMA.md)
