@@ -126,15 +126,11 @@
 			"status": "pending"
 		},
 		"tap_hold.ergoptia.default_delay_ms": {
-			"description": "Generated value `tap_hold.ergoptia.default_delay_ms`; see the article that uses it.",
+			"description": "Ergoptia's default tap-hold threshold in ms, read from the timing constants (`[tap_hold] default_activation_ms`).",
 			"status": "pending"
 		},
 		"examples.top_letters.fr_wikipedia_1m": {
 			"description": "The five most frequent letters (case folded, accents kept as distinct letters) of the fr_wikipedia_1m built-in corpus, as a short list such as 'e, a, s, i, n', from the engine's ngramsFromText chars table; used in glossary/character-frequency.md",
-			"status": "pending"
-		},
-		"tap_hold.ergoptia.default_activation_ms": {
-			"description": "Ergoptia's default tap-hold delay in ms, from apps/ergoptia/_shared/core/timing/data/constants.toml [tap_hold] default_activation_ms (corpus-independent)",
 			"status": "pending"
 		},
 		"analysis.qwerty.mark.en_wikipedia_1m": {
