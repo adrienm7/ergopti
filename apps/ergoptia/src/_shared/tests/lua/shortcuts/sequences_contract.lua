@@ -135,10 +135,10 @@ return function(helpers, modules, fixture)
 		end
 
 		helpers.it("(sequences) fails fast on invalid timings and settings", function()
-			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 0, step_timeout_ms = 1500, unknown = "pass" }))
-			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_timeout_ms = 1.5, unknown = "pass" }))
-			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_timeout_ms = 1500, unknown = "beep" }))
-			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_timeout_ms = 1500, unknown = "pass", leader = "s" }))
+			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 0, step_wait_ms = 1500, unknown = "pass" }))
+			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_wait_ms = 1.5, unknown = "pass" }))
+			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_wait_ms = 1500, unknown = "beep" }))
+			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_wait_ms = 1500, unknown = "pass", leader = "s" }))
 		end)
 
 		helpers.it("(sequences) an ordinary key never needs the engine", function()

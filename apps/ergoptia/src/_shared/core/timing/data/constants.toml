@@ -1005,6 +1005,35 @@ text_automation_notice_after_ms = 5000
 
 
 # ──────────────────────────────────────────────────────────────────────
+# Double-tap and chord-sequence shortcuts (ADR 013)
+# ──────────────────────────────────────────────────────────────────────
+
+# The values of the shortcuts.sequence_settings rows when the user has set
+# none (the manifest rows carry the same defaults, pinned by the shortcut
+# sequences corpus gate). Each driver builds the shared sequence engine, or
+# its AHK port, from them: the shared sequence configuration reader on macOS
+# and Linux, the sequence runtime on Windows.
+[shortcut_sequences]
+
+# The longest gap between the two presses of a double tap. Shorter than the
+# key-repeat delay would be too tight to hit; longer turns two deliberate
+# copies a moment apart into an action.
+double_tap_window_ms = 300
+
+# How long a waiting sequence waits for each next step (QMK's per-key leader
+# timing): long enough to read the which-key list.
+next_key_timeout_ms = 1500
+
+# How long a sequence waits before it lists its continuations.
+hint_delay_ms = 400
+
+# How often Windows looks whether a held first chord's key is up again: a
+# registrar hotkey reports the press, never the release, and a press that
+# follows no release is an auto-repeat, not the second tap of a double tap.
+# Polled only while such a key is held, by the Windows sequence runtime.
+release_poll_ms = 30
+
+# ──────────────────────────────────────────────────────────────────────
 # Tap-hold / key repeat (AHK)
 # ──────────────────────────────────────────────────────────────────────
 

@@ -3303,6 +3303,95 @@ description_key = "menu.shortcuts.keyboard.super_space"
 
 
 
+# ==============================================
+# ===== 3.5.7b shortcuts.sequence_settings =====
+# ==============================================
+
+# The double-tap and chord-sequence shortcuts (ADR 013): the bindings are the
+# free [shortcuts.sequences] table (trigger id -> action id or inline table),
+# these rows say how they are decided. The timings' values when absent are the
+# timing registry's [shortcut_sequences] entries, pinned equal by the
+# shortcut sequences corpus gate.
+[sections.shortcuts.sequence_settings]
+description_key = "menu.shortcuts.sequences"
+platforms = ["ahk", "hs", "linux"]
+
+# How quickly the second press of a double tap must follow the first.
+[[features.shortcuts.sequence_settings]]
+id = "double_tap_window_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 300
+recommended = 300
+family = "setting"
+type = "number"
+preset_values = [200, 300, 400, 500]
+description_key = "menu.shortcuts.sequences.double_tap_window"
+
+# How long a waiting sequence waits for each of its next steps.
+[[features.shortcuts.sequence_settings]]
+id = "next_key_timeout_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 1500
+recommended = 1500
+family = "setting"
+type = "number"
+preset_values = [1000, 1500, 2000, 3000, 5000]
+description_key = "menu.shortcuts.sequences.step_timeout"
+
+# The leader key of the leader sequences (seq-leader-...): a neutral slot
+# (alt_space) or a lone modifier role (shift); "" is no leader, and a leader
+# sequence then reports no_leader instead of firing.
+[[features.shortcuts.sequence_settings]]
+id = "leader"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = ""
+recommended = ""
+family = "setting"
+type = "string"
+description_key = "menu.shortcuts.sequences.leader"
+
+# What a waiting sequence does with a step it does not know: let it through
+# to the application (pass), or swallow it and say so (report, VS Code's way).
+[[features.shortcuts.sequence_settings]]
+id = "unknown_continuation"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "pass"
+recommended = "pass"
+family = "setting"
+type = "enum"
+enum_values = ["pass", "report"]
+description_key = "menu.shortcuts.sequences.unknown_continuation"
+
+# Whether a waiting sequence lists its possible continuations (which-key).
+[[features.shortcuts.sequence_settings]]
+id = "show_hints"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.shortcuts.sequences.show_hints"
+
+# How long a sequence waits before it lists its continuations, so a quick
+# sequence never flashes the list.
+[[features.shortcuts.sequence_settings]]
+id = "hint_delay_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 400
+recommended = 400
+family = "setting"
+type = "number"
+preset_values = [0, 200, 400, 800]
+description_key = "menu.shortcuts.sequences.hint_delay"
+
+
+
 # ====================================
 # ===== 3.5.8 shortcuts.tap_keys =====
 # ====================================

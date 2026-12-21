@@ -610,6 +610,27 @@ function requireValue(schema, key, value) {
 						"label_key": "value_check.special.no_time_limit"
 					}
 				]
+			},
+			"shortcuts.sequence_settings.double_tap_window_ms": {
+				"file": "config.toml",
+				"type": "integer",
+				"unit": "ms",
+				"min": 50,
+				"max": 2000
+			},
+			"shortcuts.sequence_settings.next_key_timeout_ms": {
+				"file": "config.toml",
+				"type": "integer",
+				"unit": "ms",
+				"min": 100,
+				"max": 60000
+			},
+			"shortcuts.sequence_settings.hint_delay_ms": {
+				"file": "config.toml",
+				"type": "integer",
+				"unit": "ms",
+				"min": 0,
+				"max": 10000
 			}
 		}
 	};
@@ -646,7 +667,10 @@ function requireValue(schema, key, value) {
 		"LAYERS_REPEAT_COUNT": "layers.repeat_count",
 		"LAYOUT_SOURCE_TAP_HOLDS_THRESHOLD_MS": "layout_source.tap_holds.threshold_ms",
 		"LAYOUT_SOURCE_KEYS_VIRTUAL_KEY": "layout_source.keys.virtual_key",
-		"TAP_HOLDS_STICKY_TIMEOUT_MS": "tap_holds.sticky_timeout_ms"
+		"TAP_HOLDS_STICKY_TIMEOUT_MS": "tap_holds.sticky_timeout_ms",
+		"SHORTCUTS_SEQUENCE_SETTINGS_DOUBLE_TAP_WINDOW_MS": "shortcuts.sequence_settings.double_tap_window_ms",
+		"SHORTCUTS_SEQUENCE_SETTINGS_NEXT_KEY_TIMEOUT_MS": "shortcuts.sequence_settings.next_key_timeout_ms",
+		"SHORTCUTS_SEQUENCE_SETTINGS_HINT_DELAY_MS": "shortcuts.sequence_settings.hint_delay_ms"
 	};
 
 	window.ErgoptiValueCheck = Object.freeze({ REASONS, TYPES, INHERIT, entryFor, checkValue, parseEntry, messageParts, formatNumber, renderMessage, requireValue, SCHEMA, KEY });

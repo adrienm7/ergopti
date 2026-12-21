@@ -1524,6 +1524,13 @@ BootProfile_Mark("LAYOUT: Ergopti layout registered")
 ; which RemappedList only knows from here. Before StarSlotStart: a Win slot on
 ; a remapped key joins the physical broker, which acquires its keys once.
 KeyboardShortcutsBindAll()
+; The double-tap and chord-sequence shortcuts (ADR 013), after the keyboard
+; slots: a first step an assigned slot takes is refused, never bound twice. A
+; configuration they cannot read is logged and leaves them unbound.
+#Include shortcuts/engine/sequences/runtime.ahk
+try ShortcutSequencesStart(_IniCache)
+catch as SequenceFailure
+	LoggerError("Shortcuts", "Shortcut sequences not started: {1}", SequenceFailure.Message)
 ; [shortcuts.caps_word], read before the first activation arms its listeners.
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")

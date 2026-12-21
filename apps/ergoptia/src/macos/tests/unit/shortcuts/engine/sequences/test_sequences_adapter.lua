@@ -1,0 +1,244 @@
+--- tests/unit/shortcuts/engine/sequences/test_sequences_adapter.lua
+
+--- ==============================================================================
+--- MODULE: Double-tap and chord-sequence adapter (macOS)
+--- DESCRIPTION:
+--- Drives shortcuts/engine/sequences.lua as the keymap event taps do: a keyDown
+--- with its keycode and flags, a flagsChanged edge for a modifier, over a real
+--- config.toml in a temporary file. The action runs on a zero-delay timer, a
+--- swallowed chord is replayed as a keystroke, a sequence's steps never reach
+--- the application and an ordinary key is never claimed.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+local held = {}
+local config_path = nil
+local saved_hs = {}
+
+--- The English catalogue, the one the texts are checked in.
+local EN = require("core.text.engine.json").decode(assert(io.open(
+	helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb")):read("*a"))
+
+local function replace(name, value)
+	if held[name] == nil then held[name] = package.loaded[name] or false end
+	package.loaded[name] = value
+end
+
+local function restore()
+	local Sequences = package.loaded["shortcuts.engine.sequences"]
+	if Sequences then Sequences.stop() end
+	package.loaded["shortcuts.engine.sequences"] = nil
+	for name, value in pairs(held) do package.loaded[name] = value ~= false and value or nil end
+	held = {}
+	for key, value in pairs(saved_hs) do hs.timer[key] = value end
+	saved_hs = {}
+	if config_path then os.remove(config_path) config_path = nil end
+end
+
+-- keycode -> what hs.keycodes.map names it under the test layout.
+local MAP = { [8] = "c", [40] = "k", [1] = "s", [9] = "v", [7] = "x", [53] = "escape" }
+local KEY_C, KEY_K, KEY_S, KEY_V, KEY_X = 8, 40, 1, 9, 7
+
+--- Starts the adapter over a config.toml body, with a recording world.
+local function fixture(body, world)
+	restore()
+	world = world or {}
+	local seen = { executed = {}, pressed = {}, notices = {}, shown = {}, queue = {}, now = 1000 }
+	config_path = os.tmpname()
+	local file = assert(io.open(config_path, "wb"))
+	file:write(body)
+	file:close()
+	replace("settings.engine.paths", { get = function() return config_path end })
+	replace("core.i18n.engine.i18n", { get = function(name) return EN[name] or name end })
+	replace("core.ui.ui.tooltip", {
+		show = function(text) seen.shown[#seen.shown + 1] = text return true end,
+		capture_cleanup = function() return function() seen.hidden = (seen.hidden or 0) + 1 end end,
+	})
+	replace("shortcuts.engine.keyboard_shortcuts", { get_assignments = function() return world.slots or {} end })
+	replace("keyboard.engine", { get_tap_action = function(id) return (world.tap_actions or {})[id] or "none" end })
+	saved_hs.doAfter, saved_hs.absoluteTime = hs.timer.doAfter, hs.timer.absoluteTime
+	hs.timer.doAfter = function(delay, fn) seen.queue[#seen.queue + 1] = { at = seen.now + delay * 1000, fn = fn } end
+	hs.timer.absoluteTime = function() return seen.now * 1000000 end
+	local Sequences = require("shortcuts.engine.sequences")
+	Sequences.start({
+		execute = function(action, binding) seen.executed[#seen.executed + 1] = action .. "@" .. binding end,
+		press = function(key, modifiers) seen.pressed[#seen.pressed + 1] = table.concat(modifiers, "+") .. "+" .. key end,
+		notify = function(title, message) seen.notices[#seen.notices + 1] = title .. "|" .. message end,
+		app = function() return world.app end,
+		active = function() return world.active ~= false end,
+		action_label = function(action) return "<" .. action .. ">" end,
+		lone_tap_max_ms = function() return 500 end,
+	})
+	--- Runs every timer due by `to`, in order.
+	function seen.advance(to)
+		seen.now = to
+		local ran = true
+		while ran do
+			ran = false
+			for index, item in ipairs(seen.queue) do
+				if item.at <= to then
+					table.remove(seen.queue, index)
+					item.fn()
+					ran = true
+					break
+				end
+			end
+		end
+	end
+	return Sequences, seen
+end
+
+--- A keyDown of the test layout.
+local function down(Sequences, keycode, flags, is_repeat)
+	local saved = hs.keycodes.map
+	hs.keycodes.map = MAP
+	local consumed = Sequences.on_key_down(keycode, flags or {}, is_repeat)
+	hs.keycodes.map = saved
+	return consumed
+end
+
+helpers.describe("shortcut sequences: macOS adapter", function()
+	helpers.it("(sequences-macos) names a chord by its neutral slot and replays it as a keystroke", function()
+		local Sequences = fixture("")
+		helpers.assert_eq(Sequences.step_of(8, { cmd = true }, "c"), "primary_c")
+		helpers.assert_eq(Sequences.step_of(8, { ctrl = true }, "c"), "secondary_c")
+		helpers.assert_eq(Sequences.step_of(8, { cmd = true, alt = true }, "c"), "primary_alt_c")
+		helpers.assert_eq(Sequences.step_of(49, { cmd = true }, "space"), "primary_space")
+		helpers.assert_eq(Sequences.step_of(1, {}, "s"), "s")
+		helpers.assert_eq(Sequences.step_of(53, {}, "escape"), "escape")
+		helpers.assert_eq(Sequences.replay_of("primary_shift_c"), { modifiers = { "cmd", "shift" }, key = "c" })
+		helpers.assert_eq(Sequences.replay_of("primary_alt_enter"), { modifiers = { "cmd", "alt" }, key = "return" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) Cmd+K then S runs the action and swallows both", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
+		helpers.assert_true(down(Sequences, KEY_K, { cmd = true }))
+		seen.advance(1200)
+		helpers.assert_true(down(Sequences, KEY_S))
+		helpers.assert_eq(seen.executed, {}, "never inside the event tap")
+		seen.advance(1201)
+		helpers.assert_eq(seen.executed, { "select_line@sequence__seq-primary_k-s" })
+		helpers.assert_true(not down(Sequences, KEY_S), "an ordinary S is typed")
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) the which-key tooltip shows after its delay and goes", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
+		down(Sequences, KEY_K, { cmd = true })
+		seen.advance(1400)
+		helpers.assert_eq(#seen.shown, 1)
+		helpers.assert_true(seen.shown[1]:find("<select_line>", 1, true) ~= nil, seen.shown[1])
+		down(Sequences, KEY_S)
+		helpers.assert_eq(seen.hidden, 1)
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) Escape cancels a waiting sequence", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
+		down(Sequences, KEY_K, { cmd = true })
+		helpers.assert_true(down(Sequences, 53))
+		helpers.assert_true(not down(Sequences, KEY_S))
+		seen.advance(3000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) Cmd+C twice runs the action and keeps the first copy", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = "select_line"\n')
+		helpers.assert_true(not down(Sequences, KEY_C, { cmd = true }), "the first press copies")
+		seen.advance(1200)
+		helpers.assert_true(down(Sequences, KEY_C, { cmd = true }))
+		seen.advance(1201)
+		helpers.assert_eq(seen.executed, { "select_line@sequence__double-primary_c" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a held Cmd+C that auto-repeats is no double tap", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = "select_line"\n')
+		down(Sequences, KEY_C, { cmd = true })
+		seen.advance(1100)
+		helpers.assert_true(not down(Sequences, KEY_C, { cmd = true }, true))
+		seen.advance(1150)
+		helpers.assert_true(not down(Sequences, KEY_C, { cmd = true }))
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a swallowed Cmd+C alone is replayed", function()
+		local Sequences, seen = fixture(
+			'[shortcuts.sequences]\n"double-primary_c" = { action = "select_line", swallow = true }\n')
+		helpers.assert_true(down(Sequences, KEY_C, { cmd = true }))
+		seen.advance(1400)
+		helpers.assert_eq(seen.pressed, { "cmd+c" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) typing between the two presses is no double tap", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = "select_line"\n')
+		down(Sequences, KEY_C, { cmd = true })
+		helpers.assert_true(not down(Sequences, KEY_X))
+		helpers.assert_true(not down(Sequences, KEY_C, { cmd = true }))
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) Shift tapped alone twice runs its action", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_flags_changed(56, { shift = true })
+			seen.advance(at + 60)
+			Sequences.on_flags_changed(56, {})
+		end
+		seen.advance(1300)
+		helpers.assert_eq(seen.executed, { "select_line@sequence__double-shift" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a capital typed under Shift is no Shift tap", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_flags_changed(56, { shift = true })
+			down(Sequences, KEY_S, { shift = true })
+			seen.advance(at + 60)
+			Sequences.on_flags_changed(56, {})
+		end
+		seen.advance(1500)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a Shift whose tap-hold types something is no Shift tap", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n',
+			{ tap_actions = { left_shift = "escape" } })
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_flags_changed(56, { shift = true })
+			seen.advance(at + 60)
+			Sequences.on_flags_changed(56, {})
+		end
+		seen.advance(1500)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a sequence excluded from an application lets its chord through", function()
+		local Sequences = fixture(
+			'[shortcuts.sequences]\n"seq-primary_k-s" = { action = "select_line", scope = "except", apps = ["com.apple.Terminal"] }\n',
+			{ app = "com.apple.Terminal" })
+		helpers.assert_true(not down(Sequences, KEY_K, { cmd = true }))
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) an ordinary key while nothing waits is never claimed", function()
+		local Sequences = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
+		helpers.assert_true(not down(Sequences, KEY_V, { cmd = true }))
+		helpers.assert_true(not down(Sequences, KEY_S))
+		restore()
+	end)
+end)

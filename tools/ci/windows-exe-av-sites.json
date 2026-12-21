@@ -145,6 +145,18 @@
 			"layouts/ui/menu/layout.ahk": {
 				"reason": "The number-row menu row shows the case the CapsLock toggle gives.",
 				"sites": ["_LAY_NumberRowRuntime"]
+			},
+			"shortcuts/engine/sequences/runtime.ahk": {
+				"reason": "A waiting shortcut sequence reads the modifiers held under its next key to name that key's chord, and a held first chord is polled until it is released so its auto-repeat is never a second tap.",
+				"sites": [
+					"_ShortcutSequencesHeldModifiers",
+					"_ShortcutSequencesHeldModifiers #2",
+					"_ShortcutSequencesHeldModifiers #3",
+					"_ShortcutSequencesHeldModifiers #4",
+					"_ShortcutSequencesHeldModifiers #5",
+					"_ShortcutSequencesOnCaptureDown",
+					"_ShortcutSequencesWatchRelease"
+				]
 			}
 		},
 		"send_input_api": {

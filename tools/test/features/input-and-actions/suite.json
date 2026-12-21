@@ -1100,6 +1100,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-terminal-copy-never-interrupts.cjs"],
 			"repro": "node tools/test/test-terminal-copy-never-interrupts.cjs"
+		},
+		{
+			"id": "shortcut-sequences-corpus",
+			"ordinal": 930,
+			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
+			"repro": "npm run test:shortcut-sequences-corpus"
 		}
 	]
 }
