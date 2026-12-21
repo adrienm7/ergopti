@@ -3150,13 +3150,13 @@ var KEYVIZ = (function(exports) {
 	* Whether a layer state can be drawn for a layout.
 	* @param {object} model - From parseKeylayout.
 	* @param {{layer: string, deadKey: string|null}} state
-	* @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
 	* @returns {boolean}
 	*/
 	function layerStateAvailable(model, state, overlays = {}) {
 		if (state.deadKey !== null && !Object.hasOwn(model.deadKeys, state.deadKey)) return false;
 		if (VIEWS.includes(state.layer)) return true;
-		if (state.layer === "layer") return state.deadKey === null && Object.hasOwn(overlays, "layer");
+		if (state.layer === "layer" || Object.hasOwn(overlays, state.layer)) return state.deadKey === null && Object.hasOwn(overlays, state.layer);
 		return Object.hasOwn(model.combinations, state.layer);
 	}
 	/**
@@ -3165,7 +3165,7 @@ var KEYVIZ = (function(exports) {
 	* @param {{layer: string, deadKey: string|null}} state - The current state.
 	* @param {{modifier?: string, deadKey?: string, escape?: boolean, select?: object}} action -
 	*   A modifier key clicked, a dead key clicked, Escape, or a state picked.
-	* @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
 	* @returns {{layer: string, deadKey: string|null}}
 	* @throws {Error} On an unknown action or modifier.
 	*/
@@ -3203,7 +3203,7 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The buildViewModel options that draw a layer state.
 	* @param {{layer: string, deadKey: string|null}} state
-	* @param {{layer?: object|null}} [overlays] - Overlay layers by layer id.
+	* @param {Object<string, object|null>} [overlays] - Overlay layers by layer id.
 	* @returns {object} single, slots, deadKey and overlay options (unset ones undefined).
 	*/
 	function layerStateOptions(state, overlays = {}) {
@@ -3214,7 +3214,7 @@ var KEYVIZ = (function(exports) {
 			deadKey: state.deadKey,
 			layerState: state
 		};
-		if (state.layer === "layer") options.overlay = overlays.layer ?? void 0;
+		if (state.layer === "layer" || Object.hasOwn(overlays, state.layer)) options.overlay = overlays[state.layer] ?? void 0;
 		else if (state.layer === "base") options.single = "base";
 		else if (state.layer !== "all") options.single = state.layer;
 		else if (state.deadKey !== null) options.slots = ["base", "shift"];
@@ -3251,7 +3251,7 @@ var KEYVIZ = (function(exports) {
 	* reaches directly.
 	* @param {object} model - From parseKeylayout.
 	* @param {object} labels - Merged labels (mergeLabels).
-	* @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
 	* @param {(terminator: string) => string} deadLegend - The legend of a dead key.
 	* @returns {Array<{id: string, label: string, state: object}>}
 	*/
@@ -3288,11 +3288,11 @@ var KEYVIZ = (function(exports) {
 				}
 			});
 		}
-		if (Object.hasOwn(overlays ?? {}, "layer")) choices.push({
-			id: "layer",
-			label: overlays.layer?.name ?? labels.layers.layer,
+		for (const [id, overlay] of Object.entries(overlays ?? {})) choices.push({
+			id,
+			label: overlay?.name ?? labels.layers[id] ?? id,
 			state: {
-				layer: "layer",
+				layer: id,
 				deadKey: null
 			}
 		});
@@ -4921,7 +4921,7 @@ var KEYVIZ = (function(exports) {
 			if (next.deadKey !== null && next.deadKey !== previous.deadKey) return format(labels.deadKeyOpen, { key: deadKeyText(state.model.deadKeys[next.deadKey].terminator) });
 			if (next.deadKey === null && previous.deadKey !== null) return labels.deadKeyClosed;
 			if (next.layer === "all") return labels.deadKeyClosed;
-			const layer = next.layer === "layer" ? overlays().layer?.name ?? labels.layers.layer : labels.layers[next.layer] ?? next.layer;
+			const layer = Object.hasOwn(overlays(), next.layer) ? overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer : labels.layers[next.layer] ?? next.layer;
 			return format(labels.layerShown, { layer });
 		}
 		/** Moves the board to a layer state, or asks the page that owns it to. */
