@@ -763,6 +763,11 @@ const GENERATORS = [
 		script: 'codegen/gen-architecture-diagram.cjs',
 		note: 'runs last: it describes the tree the others have just finished writing',
 		outputs: ['{ergoptia}/docs/architecture.md']
+	},
+	{
+		script: 'codegen/gen-architecture-svg.cjs',
+		note: 'the module dependency graph, from the module.json registry and the imports',
+		outputs: ['{docs}/architecture.svg']
 	}
 ];
 

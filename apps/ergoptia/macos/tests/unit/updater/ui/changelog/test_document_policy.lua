@@ -122,7 +122,9 @@ helpers.describe("changelog: document policy and terminal fetch", function()
 	helpers.it("a transport that raises still ends the fetch (changelog-document-policy)", function()
 		with_changelog(function(window, state, post)
 			hs.json.decode = json.decode
-			hs.http.doAsyncRequest = function() error("synthetic NSURLSession refusal") end
+			package.loaded["core.network.adapters.managed_http_worker"].new = function()
+				return { get = function() error("synthetic worker refusal") end }
+			end
 			helpers.assert_true(window.open({ channel = "main" }))
 			post("ready")
 			post({ action = "fetch", channel = "main" })

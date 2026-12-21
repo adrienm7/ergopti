@@ -923,6 +923,24 @@ local function failure_detail(result)
 	return tostring(type(result) == "table" and result.error or "transport failed")
 end
 
+local network_contract = require("core.network.engine.failure").canonical_loader(
+	function(rel) return Paths.shared(rel) end,
+	function(path) return require("core.fs.adapters.file_system").read(path) end)
+
+--- The managed-network report of a failed transfer's native receipt, or nil
+--- without one. The receipt stays private; only the log reads the report.
+--- @param receipt any
+--- @return table|nil report { cause, message_key, kind, ... }
+function M._network_report(receipt)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
+	if not ok then
+		Logger.error(LOG, "A remote failure receipt could not be classified: %s.", tostring(report))
+		return nil
+	end
+	return report
+end
+
 --- Retains actual transport evidence privately for the current caller.
 --- Application refusals and successful malformed replies create no evidence.
 --- @param result any The native transport result.
@@ -984,7 +1002,9 @@ local function post_json(scope, epoch, url, headers, payload, fail, on_answer, a
 		end
 		if authorized and not authorized() then return end
 		on_answer(root)
-	end, { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized })
+	end, { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
+		-- fail() names a missing network from the receipt, so curl logs no ERROR for it
+		failure_log_level = "info" })
 	if dispatched ~= true then fail("HTTP transport unavailable") end
 end
 
@@ -1072,7 +1092,9 @@ local function send_chat(scope, epoch, done, authorized, fail, refuse, deliver, 
 	local request, reason = M.build_request(entry, messages, opts)
 	if not request then return refuse(reason) end
 	Logger.debug(LOG, "chat() → %s (model=%s)", M.redact_url(request.url), request.model)
-	local options = { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized }
+	local options = { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
+		-- fail() names a missing network from the receipt, so curl logs no ERROR for it
+		failure_log_level = "info" }
 	local retried = false
 	local function on_result(result)
 		if epoch ~= scope.epoch then return end
@@ -1127,7 +1149,14 @@ function M.chat(entry, model, messages, opts, on_chunk, on_done)
 		return false
 	end
 	local function fail(detail, receipt)
-		Logger.warn(LOG, "Remote request failed: %s.", require("ai.engine.settings.error_log").describe(detail))
+		local description = require("ai.engine.settings.error_log").describe(detail)
+		local report = M._network_report(receipt)
+		-- An offline PC is no fault (maintainer report 2026-12-18): INFO keeps the errors file for real ones
+		if report and report.kind == "offline" then
+			Logger.info(LOG, "Remote request found no network (cause %s): %s.", tostring(report.cause), description)
+		else
+			Logger.warn(LOG, "Remote request failed: %s.", description)
+		end
 		if receipt == nil then done("", detail) else done("", detail, receipt) end
 	end
 	local started = Monotonic.now_ms()

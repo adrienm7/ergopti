@@ -708,6 +708,48 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 		end)
 	end
 
+	-- Maintainer report 2026-12-18: an offline Mac logged WARNING « Background
+	-- check failed » at every scheduled check, so the errors file filled with
+	-- a fault that was none. The background check now reads the worker's receipt.
+	for _, case in ipairs({
+		{ terminal = "offline", offline = true },
+		{ terminal = "connect", offline = true },
+		{ terminal = "certificate", offline = false },
+	}) do
+		helpers.it("offline-update-check: a background " .. case.terminal .. " failure logs at "
+			.. (case.offline and "INFO" or "WARNING"), function()
+			local previous = package.loaded["core.logger.engine.logger"]
+			local stub = helpers.make_logger_stub()
+			local lines = { info = {}, warn = {} }
+			stub.info = function(_, message, ...) lines.info[#lines.info + 1] = string.format(message, ...) end
+			stub.warn = function(_, message, ...) lines.warn[#lines.warn + 1] = string.format(message, ...) end
+			package.loaded["core.logger.engine.logger"] = stub
+			local ok, err = pcall(function()
+				local terminal = '{"version":1,"success":false,"reason":"' .. case.terminal .. '"}'
+				local ctx = build({ now = T0, record = { seed = SEED }, responses = {
+					Protocol.result(74, string.pack(">I4", #terminal + 1) .. string.char(Protocol.TAG_TERMINAL) .. terminal),
+					{ ok = false, status = 0, headers = {}, error = "native " .. case.terminal .. " (exit 74)" },
+				} })
+				helpers.assert_true(ctx.owner.start())
+				ctx.clock.now = ctx.clock.now + ctx.timing.boot_check_delay_sec
+				fire(ctx)
+				helpers.assert_eq(ctx.requests[2].url, FEED_URL, "the feed is still read")
+				helpers.assert_eq(ctx.values[ctx.state_key].failures, 1, "the failure is still counted")
+			end)
+			package.loaded["core.logger.engine.logger"] = previous
+			if not ok then error(err, 0) end
+			local warned, calm = false, false
+			for _, line in ipairs(lines.warn) do
+				if line:find("Background check failed", 1, true) then warned = true end
+			end
+			for _, line in ipairs(lines.info) do
+				if line:find("Background check: offline", 1, true) then calm = true end
+			end
+			helpers.assert_eq(warned, not case.offline, "only a fault is a WARNING")
+			helpers.assert_eq(calm, case.offline, "an offline Mac is logged at INFO")
+		end)
+	end
+
 	helpers.it("upd-13: the rate limit still wins over a native cause of the feed", function()
 		local ctx = build({ now = T0, record = { seed = SEED }, defer = true })
 		local answers = check_now(ctx, "dev")
@@ -721,7 +763,7 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 	helpers.it("upd-13: the production session checks through the launcher worker", function()
 		local AutoCheck = load_module()
 		local old_new, old_config = AutoCheck.new, AutoCheck.load_config
-		local worker, worker_opts, seen = { get = function() end }, nil, nil
+		local workers, worker_opts, seen = {}, {}, nil
 		local ok, err = pcall(function()
 			helpers.with_stub_scope({ "core.events.wake_watcher", "core.network.adapters.http_client",
 				"core.network.adapters.managed_http_worker", "core.fs.adapters.storage", "core.events.timer_scheduler" }, function()
@@ -730,7 +772,11 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 				} end }
 				package.loaded["core.network.adapters.http_client"] = { new = function() return {} end }
 				package.loaded["core.network.adapters.managed_http_worker"] = {
-					new = function(opts) worker_opts = opts; return worker end,
+					new = function(opts)
+						worker_opts[#worker_opts + 1] = opts
+						workers[#workers + 1] = { get = function() end }
+						return workers[#workers]
+					end,
 				}
 				package.loaded["core.fs.adapters.storage"] = {}
 				package.loaded["core.events.timer_scheduler"] = {}
@@ -744,8 +790,13 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 		end)
 		AutoCheck.new, AutoCheck.load_config = old_new, old_config
 		if not ok then error(err, 0) end
-		helpers.assert_true(seen.manual_http == worker, "the manual check goes through the launcher worker")
-		helpers.assert_eq(worker_opts, { timeout_sec = 7 }, "the worker gets the configured timeout")
+		helpers.assert_eq(#workers, 2, "each check kind owns its own worker transport")
+		helpers.assert_true(seen.http == workers[1], "the background check goes through the launcher worker")
+		helpers.assert_true(seen.manual_http == workers[2], "the manual check goes through the launcher worker")
+		for _, opts in ipairs(worker_opts) do
+			helpers.assert_eq(opts.timeout_sec, 7, "the worker gets the configured timeout")
+			helpers.assert_eq(type(opts.classify), "function", "the worker classifies its failure receipts")
+		end
 		helpers.assert_eq(type(seen.failure_contract.classify), "function", "the managed-network contract is passed")
 	end)
 

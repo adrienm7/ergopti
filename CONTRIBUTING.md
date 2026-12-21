@@ -45,6 +45,9 @@ hotstrings generator** anymore — see
 > **Note for Windows users:** Do not add inline comments (`#`) when copy-pasting commands in `cmd.exe` as it can cause `npm` to crash.
 
 ```bash
+# 0. Install the pinned toolchain (mise.toml: Node, Python, Lua, LuaJIT)
+mise install
+
 # 1. Install JS dependencies (also sets up Husky hooks)
 npm install
 
@@ -54,6 +57,10 @@ uv sync
 # 3. Start the dev server (the website)
 npm run dev
 ```
+
+`npm run doctor` then lists whatever this host still lacks for the gates (the
+pinned versions, a working `python3` rather than the Microsoft Store stub,
+`pwsh`, symlink rights, the Git hooks), each with its fix.
 
 ---
 
@@ -216,3 +223,20 @@ workspace (the root `workspaces` declare `apps/*` and `packages/**`), and run
 `npm run gen` so `docs/WHERE.md` and the
 commit scopes pick the module up. The structure gate refuses any folder the
 template does not name.
+
+The features inside a module have scaffolds too; each writes its files, its
+test and its translations in place, and refuses an existing or malformed
+entry before writing anything:
+
+```sh
+npm run new:locale-key -- menu.section.label --en "English text" --fr "Texte français"
+npm run new:hotstring -- french/magickey abbreviations_everyday "tqt★" "t’inquiète" --word --auto-expand
+npm run new:geometry -- split_3x5_2 "Split 3×5+2" --from split_3x6_3
+npm run new:action -- my_action --group edition --en "My action" --fr "Mon action" --ahk ctrl+shift+k --hs cmd+shift+k --linux ctrl+shift+k
+```
+
+A new locale key carries its English and French texts; the other locales
+start from the English text, listed one by one as pending translation, and
+`npm run i18n:missing` shows them to translators. `new:action` scaffolds a
+keystroke action, which needs no driver code; an action that runs code is
+written in each driver by hand.

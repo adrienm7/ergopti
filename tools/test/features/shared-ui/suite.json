@@ -911,8 +911,24 @@
 			"repro": "npm run test:ergotype"
 		},
 		{
+			"id": "js-i18n-missing",
+			"ordinal": 845,
+			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-missing.cjs"],
+			"repro": "npm run test:i18n-missing"
+		},
+		{
+			"id": "site-learn-content",
+			"ordinal": 846,
+			"name": "every Learn article, glossary term and post has a parsed front-matter with its slug, a plain summary, an https source with an access date and a review date, its links, demo hooks and data keys resolve, its article headings are questions, and the checker refuses each broken fixture",
+			"cmd": "node",
+			"args": ["tools/test/test-site-learn-content.cjs"],
+			"repro": "npm run test:site-learn-content"
+		},
+		{
 			"id": "tray-paused-icon-shape",
-			"ordinal": 842,
+			"ordinal": 852,
 			"name": "the paused tray logo differs from the running one by its outline, not only its colour",
 			"cmd": "node",
 			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],

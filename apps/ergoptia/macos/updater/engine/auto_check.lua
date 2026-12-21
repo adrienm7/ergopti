@@ -41,7 +41,10 @@
 ---    (core/network/adapters/managed_http_worker.lua), whose closed failure
 ---    reasons give a native receipt: the window names a proxy, offline or
 ---    certificate cause the managed-network contract classified from it, as on
----    Windows and Linux (UPD-13). The background check only logs its failure.
+---    Windows and Linux (UPD-13). The background check runs through its own
+---    worker transport and only logs its failure: at INFO when that receipt
+---    proves the Mac offline, since a missing network is no fault (maintainer
+---    report 2026-12-18), at WARNING otherwise.
 --- ==============================================================================
 
 local M = {}
@@ -69,7 +72,6 @@ local LOG = "updater.auto_check"
 M.STATE_KEY = "update_check_interval_seconds"
 
 local USER_AGENT = "ErgoptiPlus-Updater-macOS/1.0"
-local MS_PER_SEC = 1000
 
 
 
@@ -229,9 +231,9 @@ end
 ---   config table|nil load_config() result (tests pass one).
 ---   timer table { after(sec, fn) -> handle, committed; cancel(handle) -> boolean }
 ---   storage table { get(key, default), read_exact(key) -> ok, value, set(key, value) -> boolean }
----   http table Background transport { get(url, headers, callback(result)) -> boolean }.
----   manual_http table Distinct manual transport with the same contract; a
+---   http table Background transport { get(url, headers, callback(result)) -> boolean }; a
 ---     failed transfer's result carries failure_receipt, its native receipt.
+---   manual_http table Distinct manual transport with the same contract.
 ---   failure_contract table The managed-network contract
 ---     (core.network.engine.failure) that classifies that receipt.
 ---   now function(): number Wall clock in epoch seconds.
@@ -611,7 +613,8 @@ function M.new(opts)
 				Logger.info(LOG, "Discarded a completed check for the previous channel '%s'.", channel)
 				return
 			end
-			local body, reason, detail = read_response(result, request_copy, request_sequence >= published_sequence)
+			local body, reason, detail, evidence = read_response(result, request_copy,
+				request_sequence >= published_sequence)
 			if not body and reason == "no_connection" then
 				Logger.info(LOG, "Background check: the GitHub API gave no list (%s); reading the Atom feed.", detail)
 				read_feed(opts.http, detail, function(feed_body, feed_detail)
@@ -622,7 +625,13 @@ function M.new(opts)
 						return
 					end
 					if not feed_body then
-						Logger.warn(LOG, "Background check failed: %s.", feed_detail)
+						-- The API attempt's evidence names the cause, as for a manual check
+						local _, state = CheckResult.classify_failure("no_connection", check_evidence(evidence))
+						if state == "offline" then
+							Logger.info(LOG, "Background check: offline, GitHub unreachable (%s).", feed_detail)
+						else
+							Logger.warn(LOG, "Background check failed: %s.", feed_detail)
+						end
 						complete(false, nil, request_sequence)
 						return
 					end
@@ -934,6 +943,11 @@ function M.start_session(opts)
 		pending_session_cleanup = nil
 	end
 	local config = M.load_config()
+	local contract = M.failure_contract()
+	local function classify(receipt) return contract.classify(receipt, {}) end
+	-- Both checks go through the launcher's worker, whose receipt names an
+	-- offline Mac; each kind keeps its own transport
+	local Worker = require("core.network.adapters.managed_http_worker")
 	local owner = M.new({
 		state = opts.state,
 		save = opts.save,
@@ -943,9 +957,9 @@ function M.start_session(opts)
 		config = config,
 		timer = require("core.events.timer_scheduler"),
 		storage = require("core.fs.adapters.storage"),
-		http = require("core.network.adapters.http_client").new({ timeout_ms = config.timeout_sec * MS_PER_SEC }),
-		manual_http = require("core.network.adapters.managed_http_worker").new({ timeout_sec = config.timeout_sec }),
-		failure_contract = M.failure_contract(),
+		http = Worker.new({ timeout_sec = config.timeout_sec, classify = classify }),
+		manual_http = Worker.new({ timeout_sec = config.timeout_sec, classify = classify }),
+		failure_contract = contract,
 		now = os.time,
 	})
 	local watcher = require("core.events.wake_watcher").new(owner.on_wake)
