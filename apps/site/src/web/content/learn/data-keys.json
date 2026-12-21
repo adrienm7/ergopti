@@ -488,6 +488,46 @@
 		"analysis.ergopti.alternation.fr_wikipedia_1m": {
 			"description": "ergopti `alternation` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.lsb.en_wikipedia_1m": {
+			"description": "qwerty `lsb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.lsb.en_wikipedia_1m": {
+			"description": "colemak `lsb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.lsb.en_wikipedia_1m": {
+			"description": "colemak_dh `lsb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.sfb.en_wikipedia_1m": {
+			"description": "colemak_dh `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.lsb.en_wikipedia_1m": {
+			"description": "workman `lsb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.sfb.en_wikipedia_1m": {
+			"description": "workman `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.lsb.fr_wikipedia_1m": {
+			"description": "azerty `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.lsb.fr_wikipedia_1m": {
+			"description": "colemak_dh `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.lsb.fr_wikipedia_1m": {
+			"description": "bepo `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.lsb.fr_wikipedia_1m": {
+			"description": "ergopti `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
