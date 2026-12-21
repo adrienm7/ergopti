@@ -84,7 +84,7 @@ FieldRun_LoadProtocol(Path) {
 	if !(Spec is Map) || Spec.Get("schema", 0) != 1
 		throw Error("The field run protocol has an unsupported shape.")
 	for Key in ["files", "max_request_bytes", "request_id_pattern", "step_id_pattern", "code_pattern",
-			"verdicts", "reasons", "step_kinds", "folder", "steps_file", "all_steps", "in_app_prefix"]
+			"verdicts", "reasons", "step_kinds", "folder", "steps_file", "all_steps", "in_app_prefix", "report"]
 		if !Spec.Has(Key)
 			throw Error("The field run protocol lacks " . Key . ".")
 	for Kind in ["ready", "request", "refused", "running", "results", "accepted", "done", "resume"]
@@ -833,8 +833,20 @@ class FieldRunSession {
  * @param {Integer} Pid - The writer, which names the staged copy.
  */
 _FieldRun_Publish(Target, Document, Pid) {
+	FieldRun_PublishText(Target, FieldRun_Json(Document) . "`n", Pid)
+}
+
+/**
+ * Replaces one file of a run's folder whole: a staged copy, then one rename,
+ * so a reader never sees half of it (the field run's documents, and the field
+ * report's aggregate, diagnostics/ui/field_check/field_report.ahk).
+ * @param {String} Target
+ * @param {String} Content
+ * @param {Integer} Pid - The writer, which names the staged copy.
+ */
+FieldRun_PublishText(Target, Content, Pid) {
 	Stage := Target . ".tmp-" . Pid
-	if !FSWriteDurable(Stage, FieldRun_Json(Document) . "`n")
+	if !FSWriteDurable(Stage, Content)
 		throw Error("The field run file could not be staged: " . Target)
 	if !FSAtomicMoveReplace(Stage, Target, &NativeError) {
 		FSDelete(Stage)

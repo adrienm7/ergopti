@@ -9,9 +9,11 @@
 ---    field run has its Tests row title;
 --- 3. a click hands the daemon's field run session its steps in-process and
 ---    opens the field report window, which receives each step's state, then
----    the summary; its buttons copy the report, open the folder and create the
----    issue; Stop cancels the run, Close and the close box ask first
----    (field report 2026-12-09); every step reads as its own title;
+---    the summary with each step's report lines and the run's report.json, saved
+---    with report.txt (the copied text) beside the result files; its buttons copy
+---    the report, open the folder and create the issue; Stop cancels the run,
+---    Close and the close box ask first (field report 2026-12-09); every step
+---    reads as its own title;
 --- 4. without a window the run stops and its report opens in the one-click
 ---    dialog; a busy session and a daemon with no session only say so;
 --- 5. a run the previous daemon died under is told at the next start.
@@ -35,9 +37,20 @@ helpers.describe("field report: the Linux row", function()
 	end)
 end)
 
---- A session double that records the observer and lets the test settle the run.
+--- A session double that records the observer and lets the test settle the run;
+--- its folder holds the files a real session writes for the run, in memory.
 local function fake_session(answer)
-	local session = { observer = nil, cancelled = 0 }
+	local dir = "/run/fr/results/app-1/"
+	local files = {
+		[dir .. "accepted.json"] = '{"schema":1,"started_at":"x","steps":["field_network","field_composer"]}',
+		[dir .. "01_field_network.json"] = '{"schema":1,"step":"field_network","verdict":"pass","codes":[]}',
+		[dir .. "02_field_composer.json"] = '{"schema":1,"step":"field_composer","verdict":"fail","codes":["probe_fail"]}',
+		[dir .. "done.json"] = '{"schema":1,"interrupted":false,"finished_at":"y"}',
+	}
+	local session = { observer = nil, cancelled = 0, files = files,
+		spec = { files = { accepted = "accepted.json", done = "done.json" } },
+		ports = { read = function(path) return files[path] end,
+			write = function(path, text) files[path] = text; return true end } }
 	function session:submit_in_app(observer)
 		if answer then return nil, answer end
 		self.observer = observer
@@ -147,6 +160,8 @@ helpers.describe("field report: the Linux window", function()
 			helpers.assert_eq(done.passed, false)
 			helpers.assert_eq(done.counts, { pass = 1, fail = 1 })
 			helpers.assert_eq(done.folder, "/run/fr/results/app-1")
+			helpers.assert_eq(done.report_file, "/run/fr/results/app-1/report.json", "the window names the aggregate")
+			helpers.assert_eq(done.details.field_composer, { "probe_fail" }, "and says why a step failed")
 			helpers.assert_true(not Ui.is_running())
 			helpers.assert_eq(#world.dialogs, 0, "the window replaces the dialog")
 		end)
@@ -161,6 +176,11 @@ helpers.describe("field report: the Linux window", function()
 			helpers.assert_eq(answer, { type = "action", action = "copy", ok = true })
 			helpers.assert_contains(world.copies[1], "✅ [field_report.step_title.field_network] — field_network, pac_real")
 			helpers.assert_contains(world.copies[1], "saved /run/fr/results/app-1")
+			helpers.assert_eq(session.files["/run/fr/results/app-1/report.txt"], world.copies[1] .. "\n",
+				"the copied text is the one saved as report.txt")
+			local aggregate = require("core.text.engine.json").decode(session.files["/run/fr/results/app-1/report.json"])
+			helpers.assert_eq(aggregate.driver, "linux")
+			helpers.assert_eq(aggregate.steps[2].result.codes, { "probe_fail" }, "beside every result document")
 			helpers.assert_eq(Ui.on_message({ action = "open_folder" }), nil, "the opener answers later")
 			helpers.assert_eq(world.opened, { "/run/fr/results/app-1" }, "only the run's own folder")
 			helpers.assert_eq(received(world)[#received(world)], { type = "action", action = "open_folder", ok = true })
