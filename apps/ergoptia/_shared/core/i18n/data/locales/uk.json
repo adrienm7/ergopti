@@ -7959,7 +7959,7 @@
 	"menu.tapholds.key_hold_after_tap": "Натискання, потім утримання → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 натискання, потім утримання → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 натискання, потім утримання → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Поки не в macOS: там tap-hold — це правила Karabiner, а Karabiner відкидає натискання, що очікує, на наступній клавіші, не відрізняючи повторне натискання тієї ж клавіші від іншої; tap dance там потребує власних правил.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Не в macOS: там tap-hold — це правила Karabiner. Karabiner відкидає натискання, що очікує, на наступній клавіші. Він не відрізняє ту саму клавішу від іншої, тому не може рахувати натискання.",
 	"menu.metrics.vault_show_code": "Показати новий код відновлення…",
 	"menu.metrics.vault_transfer": "Перенести мою статистику на новий комп’ютер…",
 	"menu.metrics.vault_import": "Імпортувати…",

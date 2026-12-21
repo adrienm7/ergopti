@@ -7959,7 +7959,7 @@
 	"menu.tapholds.key_hold_after_tap": "Tryk, derefter hold → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 tryk, derefter hold → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 tryk, derefter hold → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Endnu ikke på macOS: der er tap-holds Karabiner-regler, og Karabiner dropper et ventende tryk ved næste tast uden at skelne et andet tryk på samme tast fra en anden tast; en tap dance kræver egne regler der.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Ikke på macOS: der er tap-holds Karabiner-regler. Karabiner dropper et ventende tryk ved næste tast. Det skelner ikke den samme tast fra en anden tast og kan derfor ikke tælle tryk.",
 	"menu.metrics.vault_show_code": "Vis en ny gendannelseskode…",
 	"menu.metrics.vault_transfer": "Overfør min statistik til en ny computer…",
 	"menu.metrics.vault_import": "Importér…",

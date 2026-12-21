@@ -7959,7 +7959,7 @@
 	"menu.tapholds.key_hold_after_tap": "탭 후 홀드 → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2번 탭 후 홀드 → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3번 탭 후 홀드 → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "아직 macOS에서는 지원되지 않습니다: macOS의 탭-홀드는 Karabiner 규칙이며, Karabiner는 다음 키 입력 때 대기 중인 탭을 버리면서 같은 키의 두 번째 입력과 다른 키를 구별하지 못하므로 전용 규칙이 필요합니다.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS에서는 사용할 수 없습니다: macOS의 탭-홀드는 Karabiner 규칙입니다. Karabiner는 다음 키에서 대기 중인 탭을 버립니다. 같은 키와 다른 키를 구별하지 못하므로 탭 횟수를 셀 수 없습니다.",
 	"menu.metrics.vault_show_code": "새 복구 코드 표시…",
 	"menu.metrics.vault_transfer": "내 통계를 새 컴퓨터로 옮기기…",
 	"menu.metrics.vault_import": "가져오기…",

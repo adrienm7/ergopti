@@ -7959,7 +7959,7 @@
 	"menu.tapholds.key_hold_after_tap": "Toque y luego mantener → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 toques y luego mantener → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 toques y luego mantener → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Aún no en macOS: allí los tap-holds son reglas de Karabiner, que descarta un tap en espera en la siguiente pulsación sin distinguir una segunda pulsación de la misma tecla de otra tecla; un tap dance necesita allí reglas propias.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "No en macOS: allí los tap-holds son reglas de Karabiner. Karabiner descarta un toque en espera en la siguiente pulsación. No distingue la misma tecla pulsada de nuevo de otra tecla, así que no puede contar toques.",
 	"menu.metrics.vault_show_code": "Mostrar un nuevo código de recuperación…",
 	"menu.metrics.vault_transfer": "Transferir mis estadísticas a un nuevo ordenador…",
 	"menu.metrics.vault_import": "Importar…",

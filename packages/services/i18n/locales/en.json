@@ -7959,7 +7959,7 @@
 	"menu.tapholds.key_hold_after_tap": "Tap then hold → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 taps then hold → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 taps then hold → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
 	"menu.metrics.vault_show_code": "Show a new recovery code…",
 	"menu.metrics.vault_transfer": "Transfer my statistics to a new computer…",
 	"menu.metrics.vault_import": "Import…",
