@@ -211,6 +211,7 @@ graph TD
         WINDOWS_log_export_files["LogExportFiles.ahk"]
         WINDOWS_menu["Menu.ahk"]
         WINDOWS_menu_font["MenuFont.ahk"]
+        WINDOWS_menu_style["MenuStyle.ahk"]
         WINDOWS_mouse_control["MouseControl.ahk"]
         WINDOWS_native_folder_picker["NativeFolderPicker.ahk"]
         WINDOWS_native_number["NativeNumber.ahk"]

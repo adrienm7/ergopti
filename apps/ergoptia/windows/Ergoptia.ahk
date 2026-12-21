@@ -573,7 +573,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include diagnostics/engine/reports/crash_reporter.ahk
 #Include core/text/engine/json.ahk
 ; After the reading preferences (updater/ui/changelog/init.ahk) and the JSON reader,
-; before the boot calls TrayMenuFont_Init.
+; before the boot calls TrayMenuFont_Init. It includes tray/adapters/menu_style.ahk.
 #Include tray/adapters/menu_font.ahk
 #Include settings/engine/program_parameter.ahk
 #Include core/process/adapters/program_providers.ahk
@@ -866,7 +866,9 @@ LoggerInit()
 ErrorDialog_Init(_IniCache)
 ; The windows' font and spacing, read before any window can open
 ReadingPrefs_Init(_IniCache)
-; The tray menu draws in that font too, before the tray is first shown
+; The native menus take the Windows 11 corners and the system's dark mode
+; before the tray is first shown, and the tray menu draws in that font too
+TrayMenuStyle_Init()
 TrayMenuFont_Init()
 ManagedNetworkFailureWindows_Init()
 ProxyOverride_Init(_IniCache)
