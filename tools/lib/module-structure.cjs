@@ -32,8 +32,20 @@
 const repoPaths = require('./repo-paths.cjs');
 const { APPS_DIR, PACKAGE_GROUPS, PLATFORMS, MODULE_FILE } = require('./modules.cjs');
 
-/** The folders a module root may hold. */
-const ROOT_DIRS = Object.freeze(['_generated', 'catalog', 'locales', 'schema', 'src', 'tests']);
+/**
+ * The folders a module root may hold. docs/ keeps a module's own research and
+ * screenshots beside it (maintainer, 2026-12-20: docs and tests live next to
+ * their module).
+ */
+const ROOT_DIRS = Object.freeze([
+	'_generated',
+	'catalog',
+	'docs',
+	'locales',
+	'schema',
+	'src',
+	'tests'
+]);
 
 /** The files a module root may hold. */
 const ROOT_FILES = Object.freeze(['CHANGELOG.md', 'README.md', MODULE_FILE, 'package.json']);
