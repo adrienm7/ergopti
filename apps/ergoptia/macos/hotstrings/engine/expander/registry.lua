@@ -1037,6 +1037,29 @@ end
 -- =============================
 -- =============================
 
+--- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- catalogue/palette_catalogue.lua): the enabled groups' mappings, each with
+--- what it types. A key output lists its typed text and keeps its keys to press.
+--- @return table Array of { trigger, output, group, section, is_private, personal, kind, repl }.
+function M.palette_mappings()
+	if not require_state("palette_mappings") then return {} end
+	-- Read at call time: the expander's init requires this module.
+	local personal_group = require("hotstrings.engine.expander").PERSONAL_GROUP_NAME
+	local list = {}
+	for _, m in ipairs(_state.mappings) do
+		local kind = "text"
+		if m.action ~= nil or m.workflow ~= nil then kind = "action"
+		elseif m.template ~= nil then kind = "template"
+		elseif m.plain_repl ~= nil and m.plain_repl ~= m.repl then kind = "keys" end
+		list[#list + 1] = {
+			trigger = m.trigger, output = kind == "keys" and m.plain_repl or m.repl, repl = m.repl,
+			group = m.group, section = m.section, is_private = m.is_private == true,
+			personal = m.group == personal_group or m.personal_source ~= nil, kind = kind,
+		}
+	end
+	return list
+end
+
 --- Lists the shipped hotstrings the developer field run may type to prove a
 --- real expansion: enabled, from a bundled file, expanded by a terminator, a
 --- plain lowercase ASCII trigger no other file registers, and a replacement

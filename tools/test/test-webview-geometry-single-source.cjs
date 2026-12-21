@@ -241,6 +241,7 @@ for (const [name, source] of [
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
+	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
@@ -266,8 +267,6 @@ const MACOS_MODULES = {
 // Apps deliberately not value-checked on macOS, each with the reason. A stale
 // entry (app gone from the manifest) fails, so this cannot quietly rot.
 const MACOS_EXCLUSIONS = {
-	hotstring_palette:
-		'the shared page and session land before their macOS host, which removes this line',
 	token_prompt:
 		'no macOS reader since the custom-model dialog left with the model selector page ' +
 		'(2026-10-27); the Hugging Face login that shares its title sizes its own frame',
