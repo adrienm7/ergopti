@@ -56,7 +56,12 @@ local function fixture(body, world)
 		capture_cleanup = function() return function() seen.hidden = (seen.hidden or 0) + 1 end end,
 	})
 	replace("shortcuts.engine.keyboard_shortcuts", { get_assignments = function() return world.slots or {} end })
-	replace("keyboard.engine", { get_tap_action = function(id) return (world.tap_actions or {})[id] or "none" end })
+	-- The shortcuts start before the keyboard module is initialized at boot:
+	-- asking it for the lone-tap window there logged an ERROR (hs-e2e boot).
+	replace("keyboard.engine", {
+		get_tap_action = function(id) return (world.tap_actions or {})[id] or "none" end,
+		get_lone_modifier_tap_max_ms = function() error("asked the keyboard module before its init") end,
+	})
 	saved_hs.doAfter, saved_hs.absoluteTime = hs.timer.doAfter, hs.timer.absoluteTime
 	hs.timer.doAfter = function(delay, fn) seen.queue[#seen.queue + 1] = { at = seen.now + delay * 1000, fn = fn } end
 	hs.timer.absoluteTime = function() return seen.now * 1000000 end
@@ -68,7 +73,6 @@ local function fixture(body, world)
 		app = function() return world.app end,
 		active = function() return world.active ~= false end,
 		action_label = function(action) return "<" .. action .. ">" end,
-		lone_tap_max_ms = function() return 500 end,
 	})
 	--- Runs every timer due by `to`, in order.
 	function seen.advance(to)
@@ -99,6 +103,19 @@ local function down(Sequences, keycode, flags, is_repeat)
 end
 
 helpers.describe("shortcut sequences: macOS adapter", function()
+	helpers.it("(sequences-macos) reads the lone-tap window from config.toml, not from the keyboard module", function()
+		local Sequences, seen = fixture('[tap_holds]\nlone_modifier_tap_max_ms = 100\n[shortcuts.sequences]\n"double-shift" = "select_line"\n')
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_flags_changed(56, { shift = true })
+			seen.advance(at + 150)
+			Sequences.on_flags_changed(56, {})
+		end
+		seen.advance(1500)
+		helpers.assert_eq(seen.executed, {}, "a 150 ms press is past a 100 ms lone-tap window")
+		restore()
+	end)
+
 	helpers.it("(sequences-macos) names a chord by its neutral slot and replays it as a keystroke", function()
 		local Sequences = fixture("")
 		helpers.assert_eq(Sequences.step_of(8, { cmd = true }, "c"), "primary_c")
