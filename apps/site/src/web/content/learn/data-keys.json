@@ -908,6 +908,58 @@
 		"analysis.ergopti.distance.en_wikipedia_1m": {
 			"description": "ergopti `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.apostrophe": {
+			"description": "Share (%) of fr_wikipedia_1m characters that are apostrophes, straight ' (U+0027) and typographic ’ (U+2019) summed, unigram table. Lead may prefer two keys char_share.' and char_share.’ per the char-spelling convention.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.q_followed_by_u_share": {
+			"description": "Share (%) of occurrences of q (case-folded) in fr_wikipedia_1m that are immediately followed by u, from the bigram table (count(qu)/count(q)).",
+			"status": "pending"
+		},
+		"analysis.azerty.modifier_usage.fr_wikipedia_1m": {
+			"description": "azerty `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty_afnor.dead_key_usage.fr_wikipedia_1m": {
+			"description": "azerty_afnor `dead_key_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty_afnor.modifier_usage.fr_wikipedia_1m": {
+			"description": "azerty_afnor `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.dead_key_usage.fr_wikipedia_1m": {
+			"description": "bepo `dead_key_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.modifier_usage.fr_wikipedia_1m": {
+			"description": "bepo `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.dead_key_usage.fr_wikipedia_1m": {
+			"description": "optimot `dead_key_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.modifier_usage.fr_wikipedia_1m": {
+			"description": "optimot `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.dead_key_usage.fr_wikipedia_1m": {
+			"description": "ergol `dead_key_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.modifier_usage.fr_wikipedia_1m": {
+			"description": "ergol `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.dead_key_usage.fr_wikipedia_1m": {
+			"description": "ergopti `dead_key_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.modifier_usage.fr_wikipedia_1m": {
+			"description": "ergopti `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
