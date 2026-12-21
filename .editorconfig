@@ -4,7 +4,7 @@
 # matching what the formatters and gates enforce: UTF-8, LF, a final newline
 # and tabs (.prettierrc useTabs), with spaces where the language's formatter
 # wants them (YAML, Python's ruff). AutoHotkey keeps its UTF-8 BOM. Checked by
-# tools/test/test-shared-config.cjs.
+# test-shared-config.cjs.
 
 root = true
 

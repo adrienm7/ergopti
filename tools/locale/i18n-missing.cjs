@@ -5,7 +5,7 @@
  * MODULE: Missing Translations Report
  * DESCRIPTION:
  * `npm run i18n:missing` prints the translator's work list of the shared
- * catalogue (packages/services/i18n/locales/): per locale, the keys en.json
+ * catalogue (the locales/ of the i18n package): per locale, the keys en.json
  * has and the locale lacks, the empty values, the values still equal to the
  * English source that the allowlist does not cover. Placeholder drift is not
  * reported: test-locale-catalogue-complete.cjs records why that rule was
@@ -31,9 +31,9 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const LOCALES_REL = path.posix.join(repoPaths.rel('i18n.package'), 'locales');
-const ALLOWLIST_REL = 'tools/lint/locale-identical-to-english-allowlist.json';
+const ALLOWLIST_REL = repoPaths.rel('tools.lint', 'locale-identical-to-english-allowlist.json');
 const REFERENCE = 'en';
 const META_PREFIX = '_meta.';
 const CATEGORIES = Object.freeze(['absent', 'empty', 'untranslated']);
