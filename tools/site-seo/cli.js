@@ -10,6 +10,7 @@
  * USAGE:
  *   node tools/site-seo/cli.js generate <out> [--base=/dev] [--releases=file.json] [--csp]
  *   node tools/site-seo/cli.js gate <out> [--base=/dev]
+ *   node tools/site-seo/cli.js budget <out> [--base=/dev]
  *   node tools/site-seo/cli.js indexnow --current=<sitemap.xml> --previous=<sitemap.xml>|none [--dry-run]
  * ==============================================================================
  */
@@ -17,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig } from './lib/config.js';
+import { runBrowserBudget } from './lib/browser-budget.js';
 import { runGate } from './lib/gate.js';
 import { generate } from './lib/generate.js';
 import { changedUrls, submitIndexNow } from './lib/indexnow.js';
@@ -69,6 +71,24 @@ async function main() {
 			findings.length
 				? `site-seo gate: ${findings.length} finding(s) over ${site.pages.length} pages (${indexable} indexable).`
 				: `site-seo gate: OK, ${site.pages.length} pages (${indexable} indexable).`
+		);
+		return findings.length ? 1 : 0;
+	}
+	if (command === 'budget') {
+		const root = path.resolve(positional[0] ?? 'build');
+		const base = baseOf(flags);
+		const site = readSite(config, root, { base });
+		const { findings, notes } = await runBrowserBudget(config, site, root, {
+			base,
+			log: console.log
+		});
+		for (const note of notes) console.log(`  TARGET ${note.page} [${note.rule}] ${note.message}`);
+		for (const finding of findings)
+			console.log(`  FAIL ${finding.page} [${finding.rule}] ${finding.message}`);
+		console.log(
+			findings.length
+				? `site-seo budget: ${findings.length} finding(s); ${notes.length} target(s) missed.`
+				: `site-seo budget: OK; ${notes.length} target(s) missed.`
 		);
 		return findings.length ? 1 : 0;
 	}
