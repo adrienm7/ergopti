@@ -206,6 +206,13 @@ land it; otherwise redo the item from this description.
   - Slow `Menu.deferred_build`: hotstrings 160 ms, llm 84 ms, layout 58 ms, locales.
   - A keyboard hook stall of 553-653 ms blamed on native menu navigation.
   - `[LogExport] today's log could not be flushed before it is read`.
+- **Follow-ups found on 2026-12-21:**
+  - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
+  - Windows « Personnels » hotstrings row still ticks by "every section on", not by the family rule.
+  - Decision needed: recommend the three date families (`date`, `date_fr`, `date_long_fr`) on, so that
+    « Hotstrings dynamiques » reads ticked after a restore.
+  - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet. The Windows log
+    lines `Deferred submenu '<list>' probe:` name the slowest parts.
 - **Metrics vault, ledger parity, backup:** deferred, see the section below.
 
 ## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
