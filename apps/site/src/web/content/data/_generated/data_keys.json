@@ -43471,7 +43471,7 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 872,
+			"value": 873,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -43562,7 +43562,15 @@
 			"value": "2.2.2",
 			"unit": null
 		},
-		"tap_hold.ergoptia.default_delay_ms": {
+		"platforms.ergoptia.linux.badge": {
+			"value": "alpha",
+			"unit": null
+		},
+		"platforms.ergoptia.linux.gaps.count": {
+			"value": 3,
+			"unit": null
+		},
+		"tap_hold.ergoptia.default_activation_ms": {
 			"value": 200,
 			"unit": "ms"
 		}
@@ -43596,6 +43604,7 @@
 		"examples.top_letters.fr_wikipedia_1m": "packages/analysis/analyzer/_generated/corpus_fr_wikipedia_1m.js",
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
+		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
 		"tap_hold": "apps/ergoptia/_shared/core/timing/data/constants.toml"
 	}
 }

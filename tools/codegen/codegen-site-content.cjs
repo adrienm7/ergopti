@@ -45,6 +45,7 @@ const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { withSectionReasons } = require('./codegen-feature-inventory.cjs');
 const extract = require('../lib/site-content.cjs');
+const platformParity = require('./codegen-platform-parity.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 
@@ -374,8 +375,59 @@ function layoutLibrary() {
 	return library;
 }
 
+// =================================
+// ======= 7/ Platform status =======
+// =================================
+
+/**
+ * The release status of the app on each OS (the badge beside an OS still short
+ * of the others) and that OS's real parity gaps the badge links to.
+ * @param {Record<string, string>} en The English catalogue.
+ * @returns {Record<string, {status: string|null, gaps: object[]}>} By OS.
+ * @throws {Error} On a status for an unknown OS or a gap without its English reason.
+ */
+function platformStatus(en) {
+	const { table, parity } = platformParity.build();
+	const declared = parity.platform_status || {};
+	for (const os of Object.keys(declared))
+		if (!Object.hasOwn(OS, os))
+			throw new Error(`platform_parity.toml: platform_status.${os} is no OS`);
+	const out = {};
+	for (const os of Object.keys(OS)) {
+		const status = declared[os] ? declared[os].status : null;
+		if (status !== null && (typeof status !== 'string' || !status))
+			throw new Error(`platform_parity.toml: platform_status.${os}.status must be a text`);
+		// A real gap: possible on that OS but not delivered (kind not_yet), or
+		// declared supported while no code of that driver reads it (unowned).
+		const gaps = table
+			.filter((row) => {
+				const cell = row.cells[os];
+				const kind = cell.reason_key ? parity.reasons[cell.reason_key]?.kind : null;
+				return (
+					(cell.status !== 'supported' && kind === 'not_yet') ||
+					Boolean(parity.unowned?.[os]?.[row.path])
+				);
+			})
+			.map((row) => {
+				const reasonKey = row.cells[os].reason_key;
+				if (reasonKey && typeof en[reasonKey] !== 'string')
+					throw new Error(`${row.path}: no English text for ${reasonKey}`);
+				return {
+					kind: row.kind,
+					path: row.path,
+					label: typeof en[row.label_key] === 'string' ? en[row.label_key] : null,
+					status: row.cells[os].status,
+					reason: reasonKey ? en[reasonKey] : null,
+					finding: parity.unowned?.[os]?.[row.path]?.finding || null
+				};
+			});
+		out[os] = { status, gaps };
+	}
+	return out;
+}
+
 // ==========================
-// ======= 7/ Counts =======
+// ======= 8/ Counts =======
 // ==========================
 
 /**
@@ -425,7 +477,7 @@ function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
 }
 
 // ==========================
-// ======= 8/ Output =======
+// ======= 9/ Output =======
 // ==========================
 
 /**
@@ -457,6 +509,7 @@ function buildModel() {
 		actions: actionRows,
 		hotstrings: hotstringSummary,
 		layouts: layoutRows,
+		platforms: platformStatus(en),
 		counts: counts({ modules, actionRows, hotstringSummary, layoutRows }),
 		gaps: {
 			missing_english_labels: [...new Set(missingLabels)].sort(),

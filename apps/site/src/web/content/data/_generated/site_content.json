@@ -33280,6 +33280,71 @@
 			"keys": 49
 		}
 	],
+	"platforms": {
+		"windows": {
+			"status": null,
+			"gaps": [
+				{
+					"kind": "menu",
+					"path": "debug_tests_menu.ai_runtime_benchmark",
+					"label": "Benchmark the AI runtimes",
+					"status": "unavailable",
+					"reason": "Only on a Mac with Apple silicon: the benchmark compares MTPLX, MLX and Ollama, which run together only there.",
+					"finding": null
+				}
+			]
+		},
+		"macos": {
+			"status": null,
+			"gaps": [
+				{
+					"kind": "feature",
+					"path": "shortcuts.take_note.dated_notes",
+					"label": null,
+					"status": "unavailable",
+					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
+					"finding": null
+				},
+				{
+					"kind": "feature",
+					"path": "shortcuts.take_note.destination_folder",
+					"label": null,
+					"status": "unavailable",
+					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
+					"finding": null
+				}
+			]
+		},
+		"linux": {
+			"status": "alpha",
+			"gaps": [
+				{
+					"kind": "feature",
+					"path": "shortcuts.take_note.dated_notes",
+					"label": null,
+					"status": "unavailable",
+					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
+					"finding": null
+				},
+				{
+					"kind": "feature",
+					"path": "shortcuts.take_note.destination_folder",
+					"label": null,
+					"status": "unavailable",
+					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "debug_tests_menu.ai_runtime_benchmark",
+					"label": "Benchmark the AI runtimes",
+					"status": "unavailable",
+					"reason": "Only on a Mac with Apple silicon: the benchmark compares MTPLX, MLX and Ollama, which run together only there.",
+					"finding": null
+				}
+			]
+		}
+	},
 	"counts": {
 		"hotstrings": 3821,
 		"hotstring_sections": 75,
@@ -33326,7 +33391,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 872,
+			"js_checks": 873,
 			"windows_ahk_files": 2063,
 			"macos_lua_files": 2423,
 			"linux_lua_files": 1063,

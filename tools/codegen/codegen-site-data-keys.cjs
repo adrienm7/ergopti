@@ -20,7 +20,7 @@
  *    corpus.<corpus>.char_share.<char> and .bigram_share_with.<letter>,
  *    examples.top_letters.<corpus>, analysis.weights.<metric>,
  *    analysis.grades.<metric>.<grade>, analysis.model.<parameter>,
- *    layout.<id>.version, tap_hold.<app slug>.default_delay_ms,
+ *    layout.<id>.version, tap_hold.<app slug>.default_activation_ms,
  *    hotstrings.<app slug>.count and counts.<path>, agreed with the Learn
  *    content.
  * 3. Fail fast: a key produced twice or a value that is not a finite number
@@ -232,7 +232,7 @@ function buildKeys() {
 	const timingRel = repoPaths.rel('ergoptia.shared', 'core/timing/data/constants.toml');
 	const timing = toml.parse(fs.readFileSync(path.join(ROOT, timingRel), 'utf8'));
 	put(
-		`tap_hold.${products.name('app', 'slug')}.default_delay_ms`,
+		`tap_hold.${products.name('app', 'slug')}.default_activation_ms`,
 		timing.tap_hold.default_activation_ms,
 		'ms',
 		timingRel,
@@ -246,6 +246,19 @@ function buildKeys() {
 		contentSource,
 		'hotstrings'
 	);
+	const slug = products.name('app', 'slug');
+	for (const [os, platform] of Object.entries(content.platforms)) {
+		// An OS without a declared status carries no badge, so no key.
+		if (platform.status === null) continue;
+		put(`platforms.${slug}.${os}.badge`, platform.status, null, contentSource, 'platforms');
+		put(
+			`platforms.${slug}.${os}.gaps.count`,
+			platform.gaps.length,
+			null,
+			contentSource,
+			'platforms'
+		);
+	}
 	const flatten = (prefix, value) => {
 		if (Array.isArray(value)) put(`${prefix}.count`, value.length, null, contentSource, 'counts');
 		else if (value !== null && typeof value === 'object')
