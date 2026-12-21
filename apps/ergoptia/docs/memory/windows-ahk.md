@@ -1042,6 +1042,20 @@ thread sends the keys struck meanwhile again after its output
 (`asa-space-tap-interleave`). By default Space is not a tap-hold:
 `asa-space-fast` completes through the prefix watcher.
 
+### project-ahk-waiting-hotkey-drops-its-next-press
+
+A tap that waits inside its hotkey thread (`OneShotShift`, `StickyModifier`: an
+InputHook `Wait`) keeps that hotkey running, and `#MaxThreadsPerHotkey 1`
+discards every press of the same key meanwhile, hold included. A second tap of
+a one-shot Shift key was lost, so its time limit did not restart as on macOS
+and Linux. The HookDispatcher tracker still sees the physical edges:
+`TapHoldTrackKeyUpByScancode` restarts the wait (`OneShotShiftRestart`, which
+assigns `InputHook.Timeout`; AutoHotkey restarts the timer of a hook in
+progress). Raising the thread limit is not the fix: the hold's thread would sit
+on top of the waiting one, and the captured letter would come out after the
+letters typed under the hold. Action: act on such a press from the tracker,
+never from the hotkey.
+
 ### project-ahk-hotif-variant-precedence
 
 When several `#HotIf` variants of one hotkey are eligible, AutoHotkey fires the
