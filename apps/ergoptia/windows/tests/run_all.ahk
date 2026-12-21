@@ -311,6 +311,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../hotstrings/ui/hotstring_palette.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -1005,6 +1006,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_manager_host.ahk
 #Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
+#Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
