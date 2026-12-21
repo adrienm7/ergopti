@@ -312,12 +312,20 @@ check('the build requires the system XKB installer where the Lua module looks fo
 		path.join(ROOT, INSTALLER_DIR, 'install.sh'),
 		'the source candidate must resolve to the real system installer'
 	);
+	// The version is named once, in identifiers.json, and the module reads it.
 	assert.ok(
-		/VERSION = "(v[0-9_]+)"/.test(read(SYSTEM_MODULE)) &&
-			systemLayoutFiles().some((file) =>
-				file.startsWith(`${/VERSION = "(v[0-9_]+)"/.exec(read(SYSTEM_MODULE))[1]}/`)
-			),
-		'the version the Lua module installs ships'
+		read(SYSTEM_MODULE).includes(
+			'M.VERSION = require("core.text.engine.identifiers").linux_desktop.xkb_system_version'
+		),
+		`${SYSTEM_MODULE} installs the version identifiers.json names`
+	);
+	const version = JSON.parse(
+		read(repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.json'))
+	).linux_desktop?.xkb_system_version;
+	assert.match(String(version), /^v[0-9_]+$/, 'identifiers.json names the system XKB version');
+	assert.ok(
+		systemLayoutFiles().some((file) => file.startsWith(`${version}/`)),
+		`the version the Lua module installs (${version}) ships`
 	);
 });
 
