@@ -134,7 +134,7 @@ function Assert-PinnedPublisherToolset {
 	if ($actualToolset -cne $MsvcToolset -or $actualSdk -cne $WindowsSdk) {
 		throw (
 			"-UpdateTracked needs MSVC $MsvcToolset and Windows SDK $WindowsSdk, found " +
-			"MSVC '$actualToolset' and SDK '$actualSdk'. See apps/ergoptia/docs/tooling/windows-native-dll.md.")
+			"MSVC '$actualToolset' and SDK '$actualSdk'. See docs/tooling/windows-native-dll.md.")
 	}
 	Write-Host "[native] Publisher toolset verified: MSVC $actualToolset, Windows SDK $actualSdk."
 }
@@ -717,7 +717,7 @@ $manifestPath = Join-Path $vendorDir "ergopti_nav_owner.manifest.json"
 $manifestSchemaVersion = 1
 $vendorDllRelativePath = "apps/ergoptia/windows/vendor/ergopti_nav_owner.dll"
 $buildScriptRelativePath = "tools/build/build_windows_nav_owner.ps1"
-# The one toolset that publishes the tracked DLL; see apps/ergoptia/docs/tooling/windows-native-dll.md.
+# The one toolset that publishes the tracked DLL; see docs/tooling/windows-native-dll.md.
 $pinnedMsvcToolset = "14.29.30133"
 $pinnedWindowsSdk = "10.0.19041.0"
 

@@ -31,8 +31,9 @@ a task list.
   the tree.
 - [`tooling/`](tooling/): repository-wide maintainer how-tos (RTK, CI and
   releases, update signing, SignPath application, repository paths, field
-  report coverage). The Windows driver's how-tos (live checks, diagnostics,
-  native DLL, antivirus false positives, proxy relay testing) are in
+  report coverage, and the native DLL build its pinned recipe cites). The
+  Windows driver's other how-tos (live checks, diagnostics, antivirus false
+  positives, proxy relay testing) are in
   [`apps/ergoptia/docs/tooling/`](../apps/ergoptia/docs/tooling/).
 - [`audits/`](audits/): the three 28 October audit handovers, whose evidence
   archives are the only copy, two data files that a test or a tool reads, and

@@ -1,4 +1,4 @@
-<!-- apps/ergoptia/docs/tooling/windows-native-dll.md -->
+<!-- docs/tooling/windows-native-dll.md -->
 
 # Building `ergopti_nav_owner.dll`
 
@@ -41,5 +41,5 @@ Commit the DLL and the manifest with the source change they come from.
 
 The DLL is not Authenticode-signed, and neither is the exe that extracts it: stable
 Windows releases are unsigned by decision until SignPath is on
-([application](../../../../docs/tooling/signpath-foundation-application.md)). Its integrity comes from the hash
+([application](signpath-foundation-application.md)). Its integrity comes from the hash
 in the manifest, not from a signature.
