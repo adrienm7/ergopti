@@ -39,6 +39,11 @@ local OWNERS = {
 	"core.ui.engine.color_hex",
 	-- The renderer validates each row's category glyph through the shared owner.
 	"hotstrings.engine.category_glyph",
+	-- The caret cascade's shared geometry and the web-content accessibility
+	-- switch, which remembers the applications it asked.
+	"core.ui.engine.tooltip.caret", "core.ui.adapters.ax_web_accessibility",
+	-- The caret memory reads its lifetime from the timing registry.
+	"core.timing.engine.timings", "core.timing.engine.timings_core",
 	-- text_utils builds its case tables from this generated data at require time.
 	"core.text.engine.unicode_case.data",
 }
