@@ -113,25 +113,42 @@ _LogExport_Notify(NotifyFn, TitleKey, MessageKey, Level, Path := "") {
 ; ===============================
 ; ===============================
 
-; Builds the archive, reveals it, copies its path and tells the user.
+; Builds the archive, reveals it, copies its path and tells the user. The logs
+; are read once today's file holds every queued line: a click that interrupted
+; another thread's flush is served again from a timer, after that flush
+; (LoggerReadAfterFlush).
 ; @param Seams {Map|Integer} Tests only: "run_wait" (command line → exit code),
 ;   "reveal" (path → Boolean), "clipboard" (text → Boolean), "notify" (NotifierSend
 ;   signature), "downloads" (→ folder), "now" (→ YYYYMMDDHH24MISS), "logs_dir",
-;   "default_dir" and "temp_dir" (folders with their trailing backslash).
-; @returns {Boolean} True when the archive was exported, or an empty folder told.
+;   "default_dir" and "temp_dir" (folders with their trailing backslash), and
+;   "flush_ports" (LoggerReadAfterFlush's Ports).
+; @returns {Boolean} True when the archive was exported, an empty folder told,
+;   or the export scheduled again behind another thread's flush.
 LogExport_Command(Seams := 0) {
 	Seams := (Seams is Map) ? Seams : Map()
+	NotifyFn := Seams.Get("notify", NotifierSend)
+	LoggerStart("LogExport", "Exporting the logs as one archive.")
+	return LoggerReadAfterFlush(_LogExport_Archive.Bind(Seams), _LogExport_FlushRefused.Bind(NotifyFn),
+		Seams.Get("flush_ports", 0))
+}
+
+; The export's end when today's log cannot be made current: told, never silent.
+_LogExport_FlushRefused(NotifyFn) {
+	LoggerError("LogExport", "The logs could not be exported: {1}.", "today's log could not be flushed before it is read")
+	_LogExport_Notify(NotifyFn, "log_export.failed_title", "log_export.failed", "error")
+	return false
+}
+
+; LogExport_Command once today's log is current: stages, archives, publishes.
+_LogExport_Archive(Seams) {
 	RunWaitFn := Seams.Get("run_wait", LogExportFiles_RunHidden)
 	RevealFn := Seams.Get("reveal", _LogExport_Reveal)
 	ClipboardFn := Seams.Get("clipboard", CB_Write)
 	NotifyFn := Seams.Get("notify", NotifierSend)
 	DownloadsFn := Seams.Get("downloads", () => GetKnownFolderDownloads(, true))
 	Now := Seams.Has("now") ? Seams["now"].Call() : A_Now
-	LoggerStart("LogExport", "Exporting the logs as one archive.")
 	Staging := "", Partial := "", Final := ""
 	try {
-		if !LoggerFlushForRead()
-			throw Error("today's log could not be flushed before it is read")
 		LogsDir := Seams.Has("logs_dir") ? Seams["logs_dir"] : LoggerLogsDir()
 		DefaultDir := Seams.Has("default_dir") ? Seams["default_dir"] : LoggerDefaultLogsDir()
 		CrashDir := LogsDir . AppDirsCrashReportsDir() . "\"

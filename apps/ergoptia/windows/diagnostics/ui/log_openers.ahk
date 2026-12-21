@@ -48,12 +48,17 @@ LogOpeners_OpenFolder(RunFn := 0) {
 	return true
 }
 
-; Opens today's log in Notepad.
+; Opens today's log in Notepad once it holds every queued line; a click that
+; interrupted another thread's flush opens it after that flush
+; (LoggerReadAfterFlush).
 ; @param RunFn {Func|Integer} Launch seam for tests; 0 means Run.
-; @returns {Boolean}
-LogOpeners_OpenTodayLog(RunFn := 0) {
-	if !LoggerFlushForRead()
-		return false
+; @param FlushPorts {Map|Integer} LoggerReadAfterFlush's test ports.
+; @returns {Boolean} False when the log cannot be made current.
+LogOpeners_OpenTodayLog(RunFn := 0, FlushPorts := 0) {
+	return LoggerReadAfterFlush(_LogOpeners_OpenTodayLogNow.Bind(RunFn), () => false, FlushPorts)
+}
+
+_LogOpeners_OpenTodayLogNow(RunFn) {
 	(HasMethod(RunFn, "Call") ? RunFn : Run).Call(ShellRunner_SystemProgramCommand("notepad.exe", '"' . LoggerTodayLogPath() . '"'))
 	return true
 }
@@ -62,11 +67,14 @@ LogOpeners_OpenTodayLog(RunFn := 0) {
 ; nothing warned today.
 ; @param RunFn {Func|Integer} Launch seam for tests; 0 means Run.
 ; @param NotifyFn {Func|Integer} Notification seam for tests; 0 means NotifierSend.
+; @param FlushPorts {Map|Integer} LoggerReadAfterFlush's test ports.
 ; @returns {Boolean} True when the file was opened or the user was told; false
 ;   when the notice was not delivered, since it is the whole answer to the click.
-LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0) {
-	if !LoggerFlushForRead()
-		return false
+LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {
+	return LoggerReadAfterFlush(_LogOpeners_OpenTodayErrorsNow.Bind(RunFn, NotifyFn), () => false, FlushPorts)
+}
+
+_LogOpeners_OpenTodayErrorsNow(RunFn, NotifyFn) {
 	Path := LoggerTodayErrorsPath()
 	if FileExist(Path) {
 		(HasMethod(RunFn, "Call") ? RunFn : Run).Call(ShellRunner_SystemProgramCommand("notepad.exe", '"' . Path . '"'))

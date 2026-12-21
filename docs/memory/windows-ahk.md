@@ -58,7 +58,27 @@ message loop dispatches; late timers behind a pumping thread are a
 schedule under Critical and restarts when a tick ends: a thread interrupting the
 start or the tick's own report (the error window it opens) was the two false
 stalls after the 2026-12-12 17:01 reload. With no slow segment, the culprit is
-`LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag).
+`LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag),
+bounded to twice the hold: a lifecycle the hold covers less than half of kept
+the pump running (the tray menu's 20 s navigation was named for a 653 ms hold,
+2026-12-21). A popup prepared in `WM_INITMENUPOPUP` holds the native menu's
+loop until it is painted, so a submenu build is a hook stall waiting for a key;
+the renderer calls `MenuRenderer_BetweenRows` (the boot installs
+`KeyboardHookGuard_ServeHook`, a `PeekMessage` of sent messages only) before
+each row. Action: a new long synchronous build path outside the renderer's row
+loops calls the same serve.
+
+### project-ahk-log-read-behind-an-interrupted-flush
+
+A flush writes outside Critical, so any thread can interrupt it, and AutoHotkey
+threads stack: the interrupted owner resumes only once the interrupting thread
+returns. A menu click that reads today's log (export, open) and finds
+`_LOGGER_FLUSH_ACTIVE` can therefore never see it end; refusing made « Export
+the logs » fail when the click interrupted the watchdog's ERROR flush
+(2026-12-21). Action: read the logs through `LoggerReadAfterFlush`, which
+reschedules the read on a timer within `[logger] flush_for_read_attempts`; a
+synchronous reader that cannot be rescheduled (the day-log attachment) still
+refuses.
 
 ### project-no-system-wide-winevent-floods
 
@@ -389,6 +409,9 @@ Its only user, the personal shortcuts frame, became a plain `list` row on
 2026-12-20, so no menu declares a frame any more. Action: a new frame bumps
 `Guard.Foreign` only for a call that can run foreign code; a menu without a
 frame should not reintroduce one where a `list` row with `status_rows` serves.
+A row icon given as a file path is opened, decoded and scaled again by every
+build: flags are loaded once per session (`I18nFlagMenuIcon`, `"HBITMAP:*"`),
+as the Applications icons are (`BundledApps_MenuIcon`, `"HICON:*"`).
 
 ### project-boot-cost-is-counted-not-timed
 

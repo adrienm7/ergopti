@@ -275,6 +275,65 @@ _LEX_LinesQueuedDuringTheFlushBody() {
 	AssertFalse(LoggerFlushForRead(Refused), "a refused flush still refuses the read")
 }
 
+; (log-export-interrupted-flush) The export clicked as the tray menu closed
+; interrupted the watchdog thread while its ERROR line was being flushed:
+; AutoHotkey threads stack, so that flush could only finish once the export
+; returned, and the export refused at once with « today's log could not be
+; flushed before it is read » (maintainer's log, 2026-12-21 15:32:42). It is
+; served again from its own timer thread, after the owner finished.
+_LEX_ExportWaitsForAnInterruptedFlush() {
+	_LEX_Isolated(_LEX_ExportWaitsForAnInterruptedFlushBody)
+}
+
+_LEX_ExportWaitsForAnInterruptedFlushBody() {
+	global _LOGGER_FLUSH_ACTIVE
+	State := { Temp: _LEX_Folder("temp") }
+	LogsDir := _LEX_Folder("logs"), DefaultDir := _LEX_Folder("default"), Destination := _LEX_Folder("downloads")
+	try {
+		FileAppend("2026-11-25 10:00:00:000 [INFO] [x] one`n",
+			LogsDir . AppDirsLogUnifiedPrefix() . "2026-11-25" . AppDirsLogExtension(), "UTF-8")
+		Seams := _LEX_Seams(State, LogsDir, DefaultDir, RTrim(Destination, "\"))
+		Retries := []
+		Seams["flush_ports"] := Map("schedule", (Fn, DelayMs) => Retries.Push({ Fn: Fn, DelayMs: DelayMs }))
+		; The interrupted owner: the watchdog's ERROR flush, still writing.
+		_LOGGER_FLUSH_ACTIVE := true
+		try Started := LogExport_Command(Seams)
+		finally _LOGGER_FLUSH_ACTIVE := false
+		AssertTrue(Started, "an export behind an interrupted flush is scheduled again, not refused")
+		AssertEqual(1, Retries.Length, "one retry is scheduled")
+		AssertEqual(TimingsGet("logger", "flush_for_read_retry_ms"), Retries[1].DelayMs,
+			"the retry waits the registry delay")
+		AssertEqual(0, State.Commands.Length, "nothing is archived before the owner finished")
+		AssertEqual(0, State.Notify.Length, "no failure is told for a scheduled retry")
+		AssertTrue(Retries[1].Fn.Call(), "the retry exports once the owner finished")
+		AssertEqual(1, Retries.Length, "the owner finished: no further retry")
+		AssertEqual(1, State.Commands.Length, "tar runs once")
+		AssertEqual(t("log_export.done_title"), State.Notify[1][2]["title"], "the success is told")
+		; An owner that never finishes is refused after the registry's attempts.
+		Retries.Length := 0
+		Notified := State.Notify.Length
+		Seams["now"] := () => "20261125103100"
+		Result := ""
+		_LOGGER_FLUSH_ACTIVE := true
+		try {
+			AssertTrue(LogExport_Command(Seams), "the first attempt is scheduled again")
+			Attempts := 1
+			while Retries.Length {
+				Retry := Retries.RemoveAt(1)
+				Result := Retry.Fn.Call()
+				Attempts += 1
+			}
+		} finally _LOGGER_FLUSH_ACTIVE := false
+		AssertEqual(TimingsGet("logger", "flush_for_read_attempts"), Attempts, "every attempt was made, then no more")
+		AssertFalse(Result, "the last attempt refuses")
+		AssertEqual(Notified + 1, State.Notify.Length, "the refusal is told once")
+		AssertEqual(t("log_export.failed"), State.Notify[State.Notify.Length][1])
+	} finally {
+		for Dir in [State.Temp, LogsDir, DefaultDir, Destination]
+			try DirDelete(Dir, true)
+	}
+}
+
 _LEX_RefusedTarLeavesNothing() {
 	_LEX_Isolated(_LEX_RefusedTarLeavesNothingBody)
 }
@@ -359,5 +418,7 @@ Test("log export: an empty logs folder is told, never silent", _LEX_TellsAnEmpty
 Test("log export: a refused tar leaves no archive and is told", _LEX_RefusedTarLeavesNothing)
 Test("log export: lines queued while the log flushes do not refuse the export (log-export-flush-read)",
 	_LEX_LinesQueuedDuringTheFlush)
+Test("log export: an export that interrupted another thread's flush runs after it (log-export-interrupted-flush)",
+	_LEX_ExportWaitsForAnInterruptedFlush)
 Test("log export: an existing archive name is never replaced", _LEX_ExistingArchiveIsNotReplaced)
 Test("log export: the Debug row follows the logs folder row", _LEX_DebugRowFollowsTheLogsFolder)

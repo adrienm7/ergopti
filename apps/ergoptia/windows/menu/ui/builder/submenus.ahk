@@ -199,7 +199,7 @@ _HS_LanguageRows() {
 		Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows", Map(), Map(
 			"hotstring_language_name", HotstringsLanguageName.Bind(Pack["locale"]),
 			"hotstring_language_count", (*) => FmtCount(LanguageTotal),
-			"hotstring_language_icon", I18nFlagIconPath.Bind(Pack["locale"])),
+			"hotstring_language_icon", I18nFlagMenuIcon.Bind(Pack["locale"])),
 			Map("hotstring_language_children", Items))
 		if Parents is Array
 			for Parent in Parents

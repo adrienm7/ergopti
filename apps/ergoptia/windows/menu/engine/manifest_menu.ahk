@@ -251,6 +251,7 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 	; One question about write admission (a registry deep compare of about 21 ms) is asked by
 	; every greyed row of a build. Within this synchronous build it has one answer.
 	BuildMemo := _MR_BuildMemoEnter()
+	BetweenRows := MenuRenderer_BetweenRows()
 	; The rows each entry draws are read off the menu when the next entry starts:
 	; the branches below leave through `continue`.
 	OffRule := Map("reason_key", "", "roles", Map(), "settled", 0, "item", 0)
@@ -258,6 +259,11 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 		for Item in MenuDef {
 			if ProbeToken
 				MenuDeferred_ProbeStep(ProbeToken, ManifestKey . "/" . _MR_Get(Item, "id", _MR_Get(Item, "type", "?")))
+			; A submenu built before paint holds the native menu's loop, and the
+			; keyboard hook waits on this thread for every #HotIf criterion
+			; (2026-12-21: a 553-653 ms hold inside the menu).
+			if BetweenRows
+				BetweenRows.Call()
 			_MR_OffRuleSettle(OffRule, Result, ManifestKey, StateGetters)
 			OffRule["item"] := Item
 			if !_MR_CommandLiteralPrefix(Item, &Prefix) {
@@ -657,6 +663,25 @@ _MR_ReportDriverDialect(Row, ListId) {
 ; the user cannot identify and cannot report.
 ;
 ; Returns the number of items added.
+/**
+ * The call made between two rows of every menu build, 0 when none: the boot
+ * installs the keyboard hook guard's serve (KeyboardHookGuard_ServeHook), so a
+ * submenu built before paint, which holds the native menu's loop, still
+ * answers the hook's #HotIf requests.
+ * @param {Func|Integer} Fn The call to install, 0 to remove it; omitted, read it.
+ * @returns {Func|Integer} The installed call.
+ */
+MenuRenderer_BetweenRows(Fn := unset) {
+	; Static ownership: the first tray render can precede this file's globals.
+	static Installed := 0
+	if IsSet(Fn) {
+		if !HasMethod(Fn, "Call") && !(Fn is Integer && Fn == 0)
+			throw TypeError("The call between menu rows must be callable or 0.", -1)
+		Installed := Fn
+	}
+	return Installed
+}
+
 _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, RequireTracking := false) {
 	global MR_MAX_LIST_DEPTH
 	global _MenuPopulationBuilding
@@ -677,7 +702,11 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 		Rows := _MR_NativeDistinctRows(Rows)
 
 	Added := 0
+	BetweenRows := MenuRenderer_BetweenRows()
 	for Row in Rows {
+		; The keyboard hook is answered between rows, as in MenuRenderer_Build.
+		if BetweenRows
+			BetweenRows.Call()
 		if (!(Row is Map)) {
 			try LoggerWarn("MenuRenderer", "List '{1}' produced a non-row entry — skipped.", ListId)
 			continue

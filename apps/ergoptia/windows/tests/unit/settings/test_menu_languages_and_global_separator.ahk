@@ -61,13 +61,13 @@ _MLG_LanguageRowCarriesItsFlag() {
 			AssertTrue(Row is Map, "each declared language parent must be a row")
 			AssertEqual(HotstringsLanguageName(Pack["locale"]) . " (" . FmtCount(0) . ")",
 				Row.Get("label", ""), "the parent must belong to the corresponding locale")
-			ExpectedIcon := I18nFlagIconPath(Pack["locale"])
-			AssertTrue(ExpectedIcon != "" && FileExist(ExpectedIcon) != "",
+			FlagPath := I18nFlagIconPath(Pack["locale"])
+			AssertTrue(FlagPath != "" && FileExist(FlagPath) != "",
 				"each declared language pack must ship its locale's flag icon")
 			AssertTrue(Row.Has("icon") && Type(Row["icon"]) == "String",
 				"each language pack row must carry its locale's flag icon")
-			AssertEqual(ExpectedIcon, Row["icon"],
-				"the real language row must carry its own locale's flag icon")
+			AssertEqual(I18nFlagMenuIcon(Pack["locale"]), Row["icon"],
+				"the real language row must carry its own locale's loaded flag")
 		}
 	} finally {
 		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
@@ -131,6 +131,52 @@ _MLG_FindRow(Rows, Label) {
 	}
 	return 0
 }
+
+; (menu-flag-loaded-once) A flag row carried the bitmap's path, so every row of
+; every build had the file opened, decoded and scaled again: the twenty rows of
+; the language selector made a slow leaf (« Slow Menu.populate_leaf … list=
+; locales; rows=20 », maintainer's log 2026-12-21). The flag is loaded once per
+; session and every row reuses the handle.
+_MLG_FlagIsLoadedOnce() {
+	Cache := I18nFlagMenuIconCache()
+	Saved := Cache.Clone()
+	Lines := []
+	LoggerSetTestSink((Line) => InStr(Line, "[ERROR]") ? Lines.Push(Line) : 0)
+	try {
+		Cache.Clear()
+		Loads := []
+		CountingLoad(Path, Options) {
+			Loads.Push(Path)
+			return _I18nLoadFlagBitmap(Path, Options)
+		}
+		Icon := I18nFlagMenuIcon("fr", CountingLoad)
+		AssertTrue(RegExMatch(Icon, "^HBITMAP:\*[1-9]\d*$"), "the French flag is a loaded bitmap handle, got " . Icon)
+		AssertEqual(Icon, I18nFlagMenuIcon("fr", CountingLoad), "a second build reuses the loaded flag")
+		AssertEqual(1, Loads.Length, "the flag file is read once")
+		AssertEqual(I18nFlagIconPath("fr"), Loads[1], "from the flag the selector ships")
+		Probe := Menu()
+		Probe.Add("probe", (*) => 0)
+		Probe.SetIcon("probe", Icon)
+		Probe.SetIcon("probe", Icon)
+		AssertTrue(DllCall("gdi32\GetObjectType", "Ptr", Integer(SubStr(Icon, 10)), "UInt") != 0,
+			"the menu draws a copy: the cached handle stays valid")
+		for Row in I18n_LocaleRows() {
+			AssertTrue(Row.Has("icon") && (Row["icon"] == "" || InStr(Row["icon"], "HBITMAP:*") == 1),
+				"a locale row carries a loaded flag or none: " . Row["label"])
+		}
+		AssertEqual("", I18nFlagMenuIcon("xx", CountingLoad), "a locale without a flag draws none")
+		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "an unreadable flag draws none")
+		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "and is not read again")
+		AssertEqual(1, Lines.Length, "the unreadable flag is logged once")
+	} finally {
+		LoggerClearTestSink()
+		Cache.Clear()
+		for Key, Value in Saved
+			Cache[Key] := Value
+	}
+}
+Test("menu layout: a flag is loaded once and reused by every row (menu-flag-loaded-once)",
+	_MLG_FlagIsLoadedOnce)
 
 ; The rows one manifest menu draws on Windows, ids, separators and section
 ; headers (which carry no id), joined in order; a feature row has no id and is

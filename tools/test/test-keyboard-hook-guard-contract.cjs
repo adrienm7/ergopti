@@ -136,7 +136,49 @@ check(
 	'a stall must be a [HotPath] line naming the profiler culprit'
 );
 
+// (menu-stall-2026-12-21) A submenu built before paint holds the native menu's
+// loop: a 553-653 ms hold, past LowLevelHooksTimeout, fell inside the menu
+// while the Hotstrings submenu was built. The renderer
+// serves the hook between its rows with a peek that delivers sent messages
+// only, so no posted message, hotkey or timer runs inside a build.
+const serve = registry.adapters.keyboard_hook_serve_interval_ms;
+check(
+	Number.isInteger(serve) && serve > 0 && serve * 3 < timeoutDefault,
+	'the hook serve interval must be a positive integer far below the default hook timeout'
+);
+check(
+	guard.includes('TimingsGet("adapters", "keyboard_hook_serve_interval_ms")'),
+	'the guard must read keyboard_hook_serve_interval_ms from the registry'
+);
+check(
+	/DllCall\("User32\\PeekMessageW",[^\n]*PM_QS_SENDMESSAGE/.test(guard) &&
+		/PM_QS_SENDMESSAGE := 0x400000\b/.test(guard),
+	'the hook serve must peek sent messages only (PM_QS_SENDMESSAGE, PM_NOREMOVE)'
+);
+const renderer = stripAhkComments(read(path.join(WIN, 'menu/engine/manifest_menu.ahk')));
+for (const owner of ['MenuRenderer_Build', '_MR_RenderRows']) {
+	const start = renderer.search(new RegExp(`^${owner}\\(`, 'm'));
+	const bodyStart = start < 0 ? -1 : renderer.indexOf('\n', start) + 1;
+	const next =
+		bodyStart <= 0
+			? -1
+			: renderer.slice(bodyStart).search(/^[A-Za-z_][A-Za-z0-9_]*\(.*\)\s*\{\s*$/m);
+	const body = bodyStart <= 0 ? '' : renderer.slice(start, next < 0 ? undefined : bodyStart + next);
+	check(
+		/BetweenRows := MenuRenderer_BetweenRows\(\)/.test(body) &&
+			/for (Item in MenuDef|Row in Rows) \{\s*(?:if ProbeToken\s*MenuDeferred_ProbeStep\([^\n]*\)\s*)?if BetweenRows\s*BetweenRows\.Call\(\)/.test(
+				body
+			),
+		`${owner} must make its between-rows call at the top of its row loop`
+	);
+}
 const entry = stripAhkComments(read(path.join(WIN, 'Ergoptia.ahk')));
+check(
+	/^KeyboardHookGuard_Start\(\)\s*MenuRenderer_BetweenRows\(KeyboardHookGuard_ServeHook\)/m.test(
+		entry
+	),
+	'boot must install the hook serve between menu rows once the guard runs'
+);
 check(/^KeyboardHookGuard_Start\(\)/m.test(entry), 'boot must start the guard');
 check(
 	/#Include platform\/input\/keyboard_hook_guard\.ahk/.test(entry),
