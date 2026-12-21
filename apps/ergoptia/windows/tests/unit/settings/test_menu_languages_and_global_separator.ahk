@@ -164,6 +164,9 @@ _MLG_FlagIsLoadedOnce() {
 			AssertTrue(Row.Has("icon") && (Row["icon"] == "" || InStr(Row["icon"], "HBITMAP:*") == 1),
 				"a locale row carries a loaded flag or none: " . Row["label"])
 		}
+		; The locale rows above loaded and cached every shipped flag, German
+		; included: start from an empty cache so the failing loader is called.
+		Cache.Clear()
 		AssertEqual("", I18nFlagMenuIcon("xx", CountingLoad), "a locale without a flag draws none")
 		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "an unreadable flag draws none")
 		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "and is not read again")
