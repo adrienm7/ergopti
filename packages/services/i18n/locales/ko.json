@@ -7539,6 +7539,8 @@
 	"keyviz.layer.caps_shift_option": "Caps Lock + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "탐색 레이어",
+	"keyviz.layer.comma": "쉼표",
+	"keyviz.layer.suffixes_a": "접미사 (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Caps Lock",

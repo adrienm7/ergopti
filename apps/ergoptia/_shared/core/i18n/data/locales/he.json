@@ -7539,6 +7539,8 @@
 	"keyviz.layer.caps_shift_option": "Caps Lock + Shift + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "שכבת ניווט",
+	"keyviz.layer.comma": "פסיק",
+	"keyviz.layer.suffixes_a": "סיומות (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Caps Lock",

@@ -7539,6 +7539,8 @@
 	"keyviz.layer.caps_shift_option": "Bloc Maiusc + Maiusc + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "Livello di navigazione",
+	"keyviz.layer.comma": "Virgola",
+	"keyviz.layer.suffixes_a": "Suffissi (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tab",
 	"keyviz.legend.caps_lock": "Bloc Maiusc",

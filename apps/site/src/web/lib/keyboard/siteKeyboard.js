@@ -50,6 +50,11 @@ import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
 import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
 import { tapHoldKeys } from '#lib/keyboard/tapHoldLegends.js';
+import {
+	HOTSTRING_OVERLAYS,
+	extensionBindings,
+	hotstringOverlayKeys
+} from '#lib/keyboard/hotstringOverlays.js';
 
 // ============================
 // ======= 1/ Constants =======
@@ -209,6 +214,8 @@ const STORE_VALUES = Object.freeze(
 /** The store layer value of the keycap view and of the navigation layer. */
 export const KEYCAP_LAYER = 'Visuel';
 export const NAV_LAYER = 'Layer';
+/** The plus variant's hotstring layers (hotstringOverlays.js), whose store values are their ids. */
+export const HOTSTRING_LAYERS = Object.freeze(Object.keys(HOTSTRING_OVERLAYS));
 export const DEAD_LAYER_PREFIX = 'dead:';
 const HEAT_STEPS = 10;
 /**
@@ -264,7 +271,7 @@ export function shownModel(models, config) {
 export function keptLayer(model, plus, layer) {
 	const { deadKey } = storeLayerState(layer);
 	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey)) return KEYCAP_LAYER;
-	if (!plus && layer === NAV_LAYER) return KEYCAP_LAYER;
+	if (!plus && (layer === NAV_LAYER || HOTSTRING_LAYERS.includes(layer))) return KEYCAP_LAYER;
 	return layer;
 }
 
@@ -294,6 +301,7 @@ let registryPromise = null;
 let localePromise = null;
 let namesPromise = null;
 let tapHoldPromise = null;
+const hotstringCache = new Map();
 
 /** The site's locale catalogue, fetched once. */
 export function loadKeyboardLocale() {
@@ -443,6 +451,34 @@ function loadTapHold() {
 	return tapHoldPromise;
 }
 
+/**
+ * The plus variant's hotstring overlays (hotstringOverlays.js): the hotstring
+ * files the extension of a registry entry binds, read once per extension.
+ * @param {object} entry - The registry entry whose folder holds the extension.
+ * @param {object} model - The plus layout model the keys are found in.
+ */
+function loadHotstringOverlays(entry, model) {
+	const folder = `${REGISTRY_URL}/${entry.file.split('/').slice(0, -1).join('/')}`;
+	const read = (path) =>
+		fetch(asset(`${folder}/${path}`)).then(async (response) => {
+			if (!response.ok) throw new Error(`The layout extension's ${path}: HTTP ${response.status}`);
+			return response.text();
+		});
+	if (!hotstringCache.has(folder))
+		hotstringCache.set(
+			folder,
+			read('manifest.toml').then(async (manifest) => {
+				const bindings = extensionBindings(manifest);
+				const texts = await Promise.all(bindings.map((id) => read(`hotstrings/${id}.toml`)));
+				return hotstringOverlayKeys(
+					model,
+					Object.fromEntries(bindings.map((id, index) => [id, texts[index]]))
+				);
+			})
+		);
+	return hotstringCache.get(folder);
+}
+
 /** The model of a registry entry. */
 function registryModel(entry) {
 	return loadModel(`${REGISTRY_URL}/${entry.file}`, entry.keycode_convention);
@@ -450,10 +486,11 @@ function registryModel(entry) {
 
 /**
  * The models of a drawn layout: standard, and its plus variant when it has one
- * (the registry variant of the same geometry) with its tap-hold keys.
+ * (the registry variant of the same geometry) with its tap-hold keys and hotstring overlays.
  * @param {string} version - An Ergopti version of versionsList.
  * @param {string} layout - A layoutsList id, a registry id.
- * @returns {Promise<{name: string, standard: object, plus: object|null, tapHold: object|null}>}
+ * @returns {Promise<{name: string, standard: object, plus: object|null, tapHold: object|null,
+ *   hotstrings: object|null}>}
  * @throws {Error} On a layout or version without a source.
  */
 export async function loadLayoutModels(version, layout) {
@@ -461,14 +498,21 @@ export async function loadLayoutModels(version, layout) {
 	const entry = registry.get(layout);
 	if (!entry) throw new Error(`No registry layout ${layout}`);
 	if (layout !== ERGOPTI_ID)
-		return { name: entry.name, standard: await registryModel(entry), plus: null, tapHold: null };
+		return {
+			name: entry.name,
+			standard: await registryModel(entry),
+			plus: null,
+			tapHold: null,
+			hotstrings: null
+		};
 	if (Object.hasOwn(ARCHIVED, version)) {
 		const path = `${publicRoot('layouts.macos_archive')}/${ARCHIVED[version]}`;
 		return {
 			name: `Ergopti v${version}`,
 			standard: await loadModel(path, ARCHIVED_CONVENTION),
 			plus: null,
-			tapHold: null
+			tapHold: null,
+			hotstrings: null
 		};
 	}
 	if (!entry.version.startsWith(`${version}.`))
@@ -479,7 +523,8 @@ export async function loadLayoutModels(version, layout) {
 		plusId ? registryModel(registry.get(plusId)) : Promise.resolve(null),
 		plusId ? loadTapHold() : Promise.resolve(null)
 	]);
-	return { name: `Ergopti v${version}`, standard, plus, tapHold };
+	const hotstrings = plus ? await loadHotstringOverlays(entry, plus) : null;
+	return { name: `Ergopti v${version}`, standard, plus, tapHold, hotstrings };
 }
 
 /**
@@ -530,7 +575,10 @@ export function layerChoices(model, plus, labels, current) {
 		[labels.layers.command, 'Ctrl'],
 		...deadKeyChoices(model, labels)
 	];
-	if (plus) choices.push([labels.layers.layer, NAV_LAYER]);
+	if (plus) {
+		choices.push([labels.layers.layer, NAV_LAYER]);
+		for (const id of HOTSTRING_LAYERS) choices.push([labels.layers[id], id]);
+	}
 	if (current !== undefined && !choices.some(([, value]) => value === current))
 		choices.push([stateLabel(model, current, labels), current]);
 	return choices;
@@ -632,7 +680,8 @@ function frequencyLegend(labels) {
 
 /**
  * The keyviz configuration of one drawing.
- * @param {{name: string, standard: object, plus: object|null, tapHold: object|null}} models - From loadLayoutModels.
+ * @param {{name: string, standard: object, plus: object|null, tapHold: object|null,
+ *   hotstrings: object|null}} models - From loadLayoutModels.
  * @param {{plus: string, type: string, layer: string, color: string}} config - Its store;
  *   color is a COLORS key.
  * @param {object|null} nav - The navigation overlay, when loaded.
@@ -657,6 +706,15 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		Object.assign(keys, ERGODOX_KEYS);
 	}
 	if (plus && models.tapHold) Object.assign(keys, models.tapHold[type]);
+	// The plus variant offers its navigation layer (the page loads its labels)
+	// and its hotstring layers, named by the locale's layer words.
+	const overlays = {};
+	if (plus) {
+		overlays.layer = nav;
+		if (models.hotstrings)
+			for (const id of HOTSTRING_LAYERS)
+				overlays[id] = { name: labels.layers[id], keys: models.hotstrings[id] };
+	}
 
 	const layerState = storeLayerState(config.layer);
 	const { layer, deadKey } = layerState;
@@ -676,6 +734,9 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	} else if (layer === 'layer') {
 		if (!nav) throw new Error('The navigation layer is shown before its data loaded');
 		options.overlay = nav;
+	} else if (HOTSTRING_LAYERS.includes(layer)) {
+		if (!overlays[layer]) throw new Error(`The ${layer} layer is shown without its hotstrings`);
+		options.overlay = overlays[layer];
 	} else if (layer === 'base' || Object.hasOwn(model.combinations, layer)) options.single = layer;
 	else throw new Error(`Unknown keyboard layer ${config.layer}`);
 
@@ -692,8 +753,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		options,
 		colors: COLORS[config.color],
 		layerState,
-		// The plus variant offers its navigation layer; the page loads its labels.
-		overlays: plus ? { layer: nav } : {},
+		overlays,
 		colorLegend
 	};
 }

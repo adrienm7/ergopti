@@ -7539,6 +7539,8 @@
 	"keyviz.layer.caps_shift_option": "Bloq Mayús + Mayús + AltGr",
 	"keyviz.layer.command": "Ctrl",
 	"keyviz.layer.layer": "Capa de navegación",
+	"keyviz.layer.comma": "Coma",
+	"keyviz.layer.suffixes_a": "Sufijos (À)",
 	"keyviz.legend.escape": "Esc",
 	"keyviz.legend.tab": "Tabulador",
 	"keyviz.legend.caps_lock": "Bloq Mayús",
