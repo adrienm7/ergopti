@@ -1282,6 +1282,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
 			"repro": "npm run test:user-facing-runtime-names"
+		},
+		{
+			"id": "markdown-links",
+			"always": true,
+			"ordinal": 842,
+			"name": "every intra-repository Markdown link names a tracked path",
+			"cmd": "node",
+			"args": ["tools/test/test-markdown-links.cjs"],
+			"repro": "npm run test:markdown-links"
 		}
 	]
 }
