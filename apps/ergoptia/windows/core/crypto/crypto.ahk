@@ -405,6 +405,10 @@ CryptoHmacSha256(Key, DataPtr, DataLen) {
 			Empty := Buffer(1, 0)
 			DataPtr := Empty.Ptr
 		}
+		; An empty key (a vector of the metrics vault's corpus) is, by RFC 2104's
+		; zero padding, the same HMAC as a block of zero bytes, which CNG accepts
+		if Key.Size == 0
+			Key := Buffer(64, 0)
 		Digest := Buffer(32)
 		if DllCall("bcrypt\BCryptHash", "Ptr", HashAlg, "Ptr", Key, "UInt", Key.Size, "Ptr", DataPtr, "UInt", DataLen,
 				"Ptr", Digest, "UInt", Digest.Size, "UInt")
@@ -457,6 +461,64 @@ CryptoRsaPkcs1SignSha256(Blob, Digest, SignatureBytes) {
 		if KeyAlg
 			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", KeyAlg, "UInt", 0, "UInt")
 	}
+}
+
+; Bytes from the system's preferred random generator (BCRYPT_USE_SYSTEM_PREFERRED_RNG).
+; @param {Integer} Count The byte count, at least 1.
+; @return {Buffer} Count random bytes; throws when CNG refuses.
+CryptoRandomBytes(Count) {
+	if !(Count is Integer) || Count < 1
+		throw ValueError("CryptoRandomBytes needs a positive byte count")
+	Bytes := Buffer(Count, 0)
+	if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", Count, "UInt", 2, "UInt") != 0
+		throw OSError(0, -1, "BCryptGenRandom refused")
+	return Bytes
+}
+
+; Seals bytes to the current Windows account with DPAPI (CRYPTPROTECT_UI_FORBIDDEN).
+; @param {Buffer} Plain The bytes to protect.
+; @param {String} Entropy A purpose string mixed into the protection.
+; @return {Buffer|String} The protected blob, or "" when DPAPI refuses.
+CryptoDpapiProtect(Plain, Entropy) {
+	return _CryptoDpapi(true, Plain, Entropy)
+}
+
+; Opens a DPAPI blob sealed by CryptoDpapiProtect under the same entropy.
+; @param {Buffer} Blob The protected bytes.
+; @param {String} Entropy The purpose string it was sealed with.
+; @return {Buffer|String} The plain bytes, or "" when DPAPI refuses.
+CryptoDpapiUnprotect(Blob, Entropy) {
+	return _CryptoDpapi(false, Blob, Entropy)
+}
+
+; One DPAPI call over DATA_BLOBs (cbData, then pbData at pointer alignment).
+_CryptoDpapi(Protect, Input, Entropy) {
+	if Input.Size == 0
+		return ""
+	InBlob := Buffer(A_PtrSize * 2, 0)
+	NumPut("UInt", Input.Size, InBlob, 0)
+	NumPut("Ptr", Input.Ptr, InBlob, A_PtrSize)
+	EntropyBytes := Buffer(StrPut(Entropy, "UTF-8"), 0)
+	StrPut(Entropy, EntropyBytes, "UTF-8")
+	EntropyBlob := Buffer(A_PtrSize * 2, 0)
+	NumPut("UInt", EntropyBytes.Size - 1, EntropyBlob, 0)
+	NumPut("Ptr", EntropyBytes.Ptr, EntropyBlob, A_PtrSize)
+	OutBlob := Buffer(A_PtrSize * 2, 0)
+	Ok := DllCall(Protect ? "Crypt32\CryptProtectData" : "Crypt32\CryptUnprotectData",
+		"Ptr", InBlob.Ptr, "Ptr", 0, "Ptr", EntropyBlob.Ptr, "Ptr", 0, "Ptr", 0, "UInt", 0x1, "Ptr", OutBlob.Ptr, "Int")
+	if !Ok {
+		LoggerError("Crypto", "DPAPI {1} refused (error {2}).", Protect ? "protection" : "unprotection", A_LastError)
+		return ""
+	}
+	OutSize := NumGet(OutBlob, 0, "UInt"), OutPtr := NumGet(OutBlob, A_PtrSize, "Ptr")
+	if OutSize == 0 || OutPtr == 0
+		return ""
+	Owned := Buffer(OutSize, 0)
+	DllCall("RtlMoveMemory", "Ptr", Owned.Ptr, "Ptr", OutPtr, "UPtr", OutSize)
+	if !Protect
+		DllCall("Kernel32\RtlZeroMemory", "Ptr", OutPtr, "UPtr", OutSize)
+	DllCall("Kernel32\LocalFree", "Ptr", OutPtr)
+	return Owned
 }
 
 ; RtlZeroMemory as a call the compiler of this script cannot drop.
