@@ -1,4 +1,4 @@
-<!-- docs/design/layout-analysis.md -->
+<!-- packages/analysis/analyzer/docs/layout-analysis.md -->
 
 # Layout analysis engine
 
@@ -7,7 +7,7 @@ One engine measures a keyboard layout on character n-gram counts, for the
 macOS and Linux: the window is the same shared WebView page on every system, so
 no system lacks it). The study it is built from, with the sources of each
 definition and of the default weights, is
-[docs/audits/layout-analysers/report.md](../audits/layout-analysers/report.md).
+[docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md).
 
 ## Files
 
@@ -427,11 +427,11 @@ occurrences}`: how alike two layouts type a corpus, in %. Each corpus
   moved. The measure is symmetric and gives 100 for two identical layouts; a
   corpus with nothing else than spaces is refused (`similarity_empty`). The
   optimizer reads the weighted `sameKey` first
-  ([layout-optimizer.md](layout-optimizer.md#existing-layouts)).
+  ([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md#existing-layouts)).
 - `similarityWeights(ngrams)` → `Map` character → occurrences, the space
   left out: the weighting of `layoutSimilarity`'s weighted shares, which the
   optimizer's change penalty shares
-  ([layout-optimizer.md](layout-optimizer.md#change-penalty)).
+  ([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md#change-penalty)).
 - `substitutions()` → a copy of the model's `substitutions`: the plain form
   a layout that lacks a typographic character types it as.
 - `changePenalty()` → `{presets, defaultPreset, maxWeight}`: the optimizer's
@@ -442,7 +442,7 @@ occurrences}`: how alike two layouts type a corpus, in %. Each corpus
 - `similarMarkGap()` → `similar_mark_gap` of `analysis_model.json` (default
   0.56 %): the mark gap, in % of the best existing layout's mark, under
   which the optimizer says an existing layout does the job of the one it
-  found ([layout-optimizer.md](layout-optimizer.md#existing-layouts)).
+  found ([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md#existing-layouts)).
 - `scoreSession(layout, ngrams, options)` → `{total, trial(layout) → {total,
 changed, walk, compile, compiled, commit()}}`: the global score of layouts
   that change a little at a time (the layout optimizer), equal to
@@ -452,7 +452,7 @@ changed, walk, compile, compiled, commit()}}`: the global score of layouts
   through the same visitor as `analyse()`; `commit`
   makes the trial's layout the one the next trials are measured from. A
   layout on another board is refused. See
-  [layout-optimizer.md](layout-optimizer.md). The partial walk holds only
+  [layout-optimizer.md](../../optimizer/docs/layout-optimizer.md). The partial walk holds only
   while the current layout and the trial each type every corpus character
   one way (no character with several ways, no chord); otherwise the trial
   walks the whole stream again, exact but at the cost of an analysis
@@ -663,7 +663,7 @@ board's missing number row.
   makes no thumb pair. Travel is measured between key centres, as everywhere.
 - The optimizer never moves a character onto a thumb key unless its
   `thumbKeys` option names a keyboard that has them
-  ([layout-optimizer.md](layout-optimizer.md)).
+  ([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md)).
 - Adding them changed no value of any layout that does not use them, on any
   keyboard (the 649 layouts of the library, eleven keyboards, bit for bit).
   Counting thumb letters' pairs (2026-11-19) changed none either: the 660
@@ -821,7 +821,7 @@ metric a share of the typed characters.
 | `modifier_usage`    | %     | lower  | Characters typed with Shift or AltGr held.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `altgr_usage`       | %     | lower  | Characters typed with AltGr held (its layer; counted in `modifier_usage` too).                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `dead_key_usage`    | %     | lower  | Characters typed through a dead key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `context_key_usage` | %     | none   | Characters typed by the layout's own repeat or magic key ([magic and repeat keys](magic-and-repeat-keys.md)); shown, not scored.                                                                                                                                                                                                                                                                                                                                                                          |
+| `context_key_usage` | %     | none   | Characters typed by the layout's own repeat or magic key ([magic and repeat keys](../../../layout/format/docs/magic-and-repeat-keys.md)); shown, not scored.                                                                                                                                                                                                                                                                                                                                              |
 | `outer_column`      | %     | lower  | Non-thumb presses on the 7th right-hand column (Equal, BracketRight, Backslash).                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `unsupported`       | %     | lower  | Characters of the corpus the layout cannot type.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `compact_fit`       | %     | higher | Mean, weighted by the form factors' weights, of the share of the corpus's characters still typed on each compact form factor (`form_factors`: the missing keys of each). A form factor marked `per_keyboard_format` (ISO and ANSI 60–100 %) is measured on the chosen keyboard format (`keyboard_formats`: 100 %, TKL, 75 %, 65 %, 60 %, the editor's and the Comparer's « Format »), each lacking the `keyboard_blocks` it hides; with no format chosen, its weight is shared equally over the formats.  |
@@ -915,7 +915,7 @@ in its metric's weight card (« Réglages du score »: a number per factor or
 multiplier, a checkbox for the switch, each checked by `scoreGrades`), and its
 settings file carries them. The proposed scale, its grounding in the other
 analysers and its ranking impact on the library are in
-[the graded costs report](../audits/layout-analysers/graded-costs-ranking.md).
+[the graded costs report](../../../../docs/audits/layout-analysers/graded-costs-ranking.md).
 
 ### Mark
 
@@ -1078,7 +1078,7 @@ Nemolivier anthology this moves SFS by at most 0.04 points and alternation by
 own stream, exactly except for those n-grams.
 
 **Repeat and magic keys** (maintainer, 2026-11-25;
-[magic-and-repeat-keys.md](magic-and-repeat-keys.md)). A layout's `context`
+[magic-and-repeat-keys.md](../../../layout/format/docs/magic-and-repeat-keys.md)). A layout's `context`
 puts on a key's level a repeat key (`{repeat: 1}`, the last character typed;
 `{repeat: 2}`, the one before it) or a magic key (`{magic: id}`: the rule of
 `magic[id].rules` whose `after`, one or two characters, is the longest end of
@@ -1440,7 +1440,7 @@ byte on 4 KB), no zlib, deflate or gzip stream starts at any offset, and the
 exports of Ergopti 2.2.0 and 2.2.1, which differ by a few keys, share no
 8-byte run: it is encrypted, so neither a reader nor a writer can be built
 from the files alone, and decompiling KbdEdit would break this project's
-clean-room rule (docs/design/layout-generator-kbdedit-parity.md). The Studio
+clean-room rule (packages/layout/editor/docs/layout-generator-kbdedit-parity.md). The Studio
 refuses a .kbe with that reason and points to KbdEdit's .keylayout export; for
 KbdEdit, the Studio's .keylayout and KLC downloads are what it imports.
 
@@ -1511,7 +1511,7 @@ a link to a comparison (`corpus` or `layouts`) its ranking. While a corpus
 loads, the status says so and the results carry `aria-busy`.
 
 **Pareto and Trace tabs** (2026-11-25, ideas seen in the Layouts Wiki
-playground, [the comparison](../audits/layout-analysers/layouts-wiki-playground.md)).
+playground, [the comparison](../../../../docs/audits/layout-analysers/layouts-wiki-playground.md)).
 « Pareto » places the complete layouts the filters keep on two values, the
 mark or any metric the score weighs one way (default SFB against LSB), each
 read « better to the right and up »: the frontier (`E.pareto`) filled and
@@ -1928,7 +1928,7 @@ read them and lists the sections to tick (`plusSections`), none ticked by
 default; with nothing enabled the text is typed as written.
 
 The app's three hosts define it (`studio_hotstrings`, offered by initData
-`studio_hotstrings`; docs/design/layout-editor.md). The page sends the ids of
+`studio_hotstrings`; packages/layout/editor/docs/layout-editor.md). The page sends the ids of
 its generated catalogue, so no host repeats the codegen's choice of groups, and
 the host answers which of them its engine has on (the section and its group,
 master gates applied: Windows `Features`, macOS the expander's gates, Linux
@@ -1979,7 +1979,7 @@ cascade bound, and registers beside each hotstring what its expansion becomes
 once the chain has run on it alone (`addCascaded`), so the planner can find a
 trigger whose net output is the wanted text (`gm` giving `gmail`, then `Gmail.com`);
 the stream is proven again where it is used. Out of scope (settled on
-2026-12-09, [maintainer decisions](../memory/maintainer-decisions.md#typed-with-the-ergopti-shortcuts-settled-scope-2026-12-09)):
+2026-12-09, [maintainer decisions](../../../../docs/memory/maintainer-decisions.md#typed-with-the-ergopti-shortcuts-settled-scope-2026-12-09)):
 
 - **The dynamic hotstrings** (`hotstrings.dynamic`: the dates, the personal
   information and its IBAN, phone and social security prefixes, the user's
@@ -2349,7 +2349,7 @@ Ergo-L 38 → 60 ms, Ergopti 24 → 49 ms, the library 1.38 → 1.69 s.
 the optimizer's default start: about 100 → 94 trials per second on Swann);
 a layout with choices is planned from the current plan, re-deciding only the
 contexts a changed token reaches, and walks only what changed
-([layout-optimizer.md](layout-optimizer.md), « Speed »: Ergopti 22.7 → 35.1,
+([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md), « Speed »: Ergopti 22.7 → 35.1,
 Ergo-L 16.7 → 23.0, bépo 8.7 → 15.1 trials per second). compileWays skips a
 dead-key rule whose prefix and tail lists did not change since its last pass.
 

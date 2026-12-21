@@ -752,7 +752,7 @@ _LayEdWin_StudioMaxSections() {
 /**
  * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
  * sections the page sent are enabled, and the user's personal hotstrings, end
- * characters and cascade bound (docs/design/layout-analysis.md), as the macOS
+ * characters and cascade bound (packages/analysis/analyzer/docs/layout-analysis.md), as the macOS
  * and Linux hosts do (_shared/hotstrings/engine/studio_hotstrings.lua).
  * @param {Map} Payload - { request, sections: catalogue section ids }.
  * @param {Map} Deps - "push" and optionally "read_hotstrings" (Sections) -> Map,

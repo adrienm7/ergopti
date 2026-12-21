@@ -54,7 +54,7 @@ var LayoutEditorPage = (function () {
 
 	const PREFIX = 'layout_editor.';
 	const MAPPING_CHOICES = ['none', 'text', 'dead_key', 'action', 'key', 'disabled'];
-	// A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
+	// A layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md):
 	// the key panel places them, and edits a magic key's table of rules.
 	const CONTEXT_KINDS = ['repeat', 'magic'];
 	// How far back a repeat key reaches (source_model.js CONTEXT_KEYS).
@@ -3633,7 +3633,7 @@ var LayoutEditorPage = (function () {
 		}
 
 		/**
-		 * A magic key's table of rules (docs/design/magic-and-repeat-keys.md):
+		 * A magic key's table of rules (packages/layout/format/docs/magic-and-repeat-keys.md):
 		 * after the text a rule names, the key types its text (one character
 		 * or a short text); with no rule matching, the default text. The table
 		 * is independent of the keys: it is removed here once no key names it.

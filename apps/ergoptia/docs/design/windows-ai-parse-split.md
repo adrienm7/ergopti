@@ -1,4 +1,4 @@
-<!-- docs/design/windows-ai-parse-split.md -->
+<!-- apps/ergoptia/docs/design/windows-ai-parse-split.md -->
 
 # Taking the AI runtime out of the Windows parse
 

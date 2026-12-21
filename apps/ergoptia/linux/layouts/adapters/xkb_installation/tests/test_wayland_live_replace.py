@@ -13,7 +13,7 @@ it to an Xvfb server playing XWayland. What
 this proves: the slot alternation, the setting writes and read-backs, the
 restoration on every refusal and the read-back of the loaded cells. What it
 cannot prove: that mutter and KWin read the user tree and recompile on that
-change (W1 to W3 of docs/design/layout-option-emulation.md), which needs a real
+change (W1 to W3 of packages/layout/editor/docs/layout-option-emulation.md), which needs a real
 desktop.
 """
 

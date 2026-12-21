@@ -1895,7 +1895,7 @@ function setDefaultPrio(value) {
 // ====================================
 // ====================================
 
-// The template language (docs/design/hotstring-templates.md): the engine port and
+// The template language (packages/features/hotstrings/docs/hotstring-templates.md): the engine port and
 // the picker model are built over the one registry, so the panel below lists
 // exactly what the drivers understand.
 const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';

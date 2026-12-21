@@ -1,4 +1,4 @@
-<!-- docs/design/hotstring-templates.md -->
+<!-- packages/features/hotstrings/docs/hotstring-templates.md -->
 
 # Hotstring output templates
 

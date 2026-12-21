@@ -886,7 +886,7 @@ const RULES = [
 	},
 	{
 		gate: 'go-proxy-relay',
-		why: 'the local NTLM/Negotiate relay (docs/design/proxy-auth-relay.md) is proven only under go test',
+		why: 'the local NTLM/Negotiate relay (apps/ergoptia/docs/design/proxy-auth-relay.md) is proven only under go test',
 		match: (f) =>
 			f.startsWith(
 				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/proxyrelay/')

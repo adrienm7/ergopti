@@ -10,7 +10,7 @@
  * as written. The one definition the Studio pages (the Comparer's « Typed with
  * the Ergopti+ shortcuts » corpus option) and the Node tests share; the
  * codegen reads its flag bits to write the catalogue it reads. No DOM, no fetch.
- * docs/design/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
+ * packages/analysis/analyzer/docs/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
  *
  * FEATURES & RATIONALE:
  * 1. The drivers' rules: the shared Lua engine's (hotstrings/engine/matcher)

@@ -1,4 +1,4 @@
-<!-- docs/design/studio-glossary.md -->
+<!-- apps/lab/docs/studio-glossary.md -->
 
 # Ergopti Lab glossary
 

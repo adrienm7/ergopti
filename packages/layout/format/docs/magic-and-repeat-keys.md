@@ -1,14 +1,14 @@
-<!-- docs/design/magic-and-repeat-keys.md -->
+<!-- packages/layout/format/docs/magic-and-repeat-keys.md -->
 
 # Magic and repeat keys in the layout model
 
 Status: the maintainer chose on 2026-11-25 to build this design, the analysis
 first. Built: the engine model and the analysis (step 1 below, as
-[Ways of typing](layout-analysis.md#ways-of-typing) describes it), Kawalyzer's
+[Ways of typing](../../../analysis/analyzer/docs/layout-analysis.md#ways-of-typing) describes it), Kawalyzer's
 « Clever Keys » importer (step 2, [Importers](#importers)), the source format
 and the editor's key panel (step 3, [Key panel](#key-panel)), the three
 drivers' emulation and the exports' omissions (step 4,
-[layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md), « Document schema »).
+[layout-source-format.md](../schema/layout-source-format.md), « Document schema »).
 Changed on 2026-11-26 (maintainer): a layout's magic tables are independent
 of its keys and a magic rule may type a text ([Model](#model), [Key
 panel](#key-panel), [Importers](#importers)). Left, under « Layout repeat and
@@ -16,7 +16,7 @@ magic keys » in TODO.md: the field checks on each OS, and the analysis of a
 rule that types a text (below).
 
 Written on 2026-11-25 for the Layouts Wiki playground follow-up
-([the comparison](../audits/layout-analysers/layouts-wiki-playground.md),
+([the comparison](../../../../docs/audits/layout-analysers/layouts-wiki-playground.md),
 shortlist item 8). The playground, Kawalyzer and chogalyzer analyse keys whose
 output depends on what was typed before: a **repeat key** (types the previous
 output again), a **skip-repeat key** (the one before it), and a **magic key**
@@ -57,7 +57,7 @@ fallback: "<char>"}`. The longest `after` that ends the typed text wins (a
   key names is kept, and a key names a table the layout has.
 - A rule or fallback that types a text is counted by the analysis as one
   press of the key where the text follows the context (a context-dependent
-  token in the token table, [layout-analysis.md](layout-analysis.md), « Repeat and
+  token in the token table, [layout-analysis.md](../../../analysis/analyzer/docs/layout-analysis.md), « Repeat and
   magic keys »; maintainer, 2026-11-26).
 - `types_max` is 256 characters: a rule may type a whole phrase. No driver caps
   an emulated text's length. On Linux it is typed as key presses in one uinput
@@ -78,7 +78,7 @@ one source for the analysis, the drivers and the exports.
 The ways of typing (`compileWays`) gain, for each character, the ways through a
 repeat or magic key: a way valid only after a given context. They join the
 context-dependent ways the planner already chooses between (chords and the
-« best » typing mode, [Ways of typing](layout-analysis.md#ways-of-typing)):
+« best » typing mode, [Ways of typing](../../../analysis/analyzer/docs/layout-analysis.md#ways-of-typing)):
 
 - the planner's pair and triple costs read the previous token, so « this
   character after that one » can take the repeat way (a double letter typed by
@@ -97,7 +97,7 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
 ## Source format and drivers
 
 - The layout source gains `repeat` and `magic` mapping forms
-  ([layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md), « Document schema »)
+  ([layout-source-format.md](../schema/layout-source-format.md), « Document schema »)
   and a `magic[]` record; the validator refuses an unknown table, a rule
   without context or a context longer than two characters.
 - No native layout file can hold them (`.keylayout`, KLC, XKB), so every export
@@ -121,7 +121,7 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
 Ergopti+'s ★ is a hotstring trigger (a configured character, `hotstrings.trigger_char`)
 typed by a layout key; a layout's own magic key may be that same key. A `magic`
 mapping with a `text` (`{magic = "id", text = "★"}`) types the text where no rule
-of its table applies and the rule's text where one does ([layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md)).
+of its table applies and the rule's text where one does ([layout-source-format.md](../schema/layout-source-format.md)).
 Precedence: the layout's emulation decides first, the hotstring engine reads what
 was typed. A rule answers the press: its text is typed, no ★ is, so no hotstring
 fires on this press (a rule's text is typed text the hotstring engine reads next
@@ -168,7 +168,7 @@ copied, the reader written from the format's description and its examples:
   **Layouts Wiki playground** (layouts.wiki, its site and its author's
   repositories): no licence is published, so neither format is read. An
   importer waits for a licence that allows it (checked again on 2026-12-09;
-  [maintainer decisions](../memory/maintainer-decisions.md), « Formats
+  [maintainer decisions](../../../../docs/memory/maintainer-decisions.md), « Formats
   without a licence are not read »).
 
 ## Key panel

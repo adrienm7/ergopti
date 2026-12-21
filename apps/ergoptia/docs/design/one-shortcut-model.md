@@ -1,4 +1,4 @@
-<!-- docs/design/one-shortcut-model.md -->
+<!-- apps/ergoptia/docs/design/one-shortcut-model.md -->
 
 # One shortcut data model (PAR-41)
 

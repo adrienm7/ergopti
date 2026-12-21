@@ -54,7 +54,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
    explicit, default-on option only. With the option off, the owned runtime does
    not fight another grabber: it reports an explicit, named unavailable state.
    Confirmed by the maintainer on 2026-10-27 under the owned-runtimes rule
-   (`docs/design/owned-runtimes.md`): Tap-Hold on quits the user's Karabiner;
+   (`apps/ergoptia/docs/design/owned-runtimes.md`): Tap-Hold on quits the user's Karabiner;
    Tap-Hold off never activates the owned runtime beside theirs.
    **Revised by the maintainer on 2026-10-31**, superseding the Tap-Hold
    trigger and the option: the rule follows Ergopti running. While Ergopti runs

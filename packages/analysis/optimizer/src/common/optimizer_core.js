@@ -10,7 +10,7 @@
  * with several restarts, under the constraints the user chose. The score of an arrangement is always the
  * engine's own global score (analyse(...).score.total) with the user's
  * weights: this module measures nothing itself. The design note is
- * docs/design/layout-optimizer.md.
+ * packages/analysis/optimizer/docs/layout-optimizer.md.
  *
  * FEATURES & RATIONALE:
  * 1. Pure and deterministic: no DOM, no clock unless one is passed, a seeded

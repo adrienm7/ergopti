@@ -282,7 +282,10 @@ assert.match(
 	/#Include test_toml_template_entry\.ahk/,
 	'the AutoHotkey tests are included'
 );
-const design = fs.readFileSync(path.join(REPO_ROOT, 'docs/design/hotstring-templates.md'), 'utf8');
+const design = fs.readFileSync(
+	path.join(REPO_ROOT, 'packages/features/hotstrings/docs/hotstring-templates.md'),
+	'utf8'
+);
 for (const name of ahk(
 	'tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk'
 ).matchAll(/^Test\("([^"]+)"/gm))

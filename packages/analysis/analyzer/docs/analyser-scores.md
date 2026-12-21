@@ -1,4 +1,4 @@
-<!-- docs/design/analyser-scores.md -->
+<!-- packages/analysis/analyzer/docs/analyser-scores.md -->
 
 # Scores of the other layout analysers
 
@@ -10,7 +10,7 @@ default constants, the corpus and geometry it assumes, the revision read, its
 licence, how faithful our reproduction is and the vector that proves it.
 
 The study the engine came from is
-[docs/audits/layout-analysers/report.md](../audits/layout-analysers/report.md);
+[docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md);
 the engine itself is [layout-analysis.md](layout-analysis.md).
 
 ## Files

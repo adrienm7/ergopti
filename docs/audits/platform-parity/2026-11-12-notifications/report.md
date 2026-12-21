@@ -58,7 +58,7 @@ reload can replace the VM before `request_reload` returns. The duration is
 
 - **NUI-008 (Windows):** direct `TrayTip` calls titled "ErgoptiPlus" (the
   program file name; the product is « Ergopti+ » per
-  `docs/design/studio-glossary.md`), some without `try`, so a refused balloon
+  `apps/lab/docs/studio-glossary.md`), some without `try`, so a refused balloon
   interrupted the action that raised it (gestures, screenshots, search, take
   note, downloads, user actions, system control, the hotstrings editor and
   menu, the AI menu, the updater, the composer check), and the error dialog's

@@ -10,7 +10,7 @@
 ; operation executor (executor.ahk) and the counters commit (counters.ahk).
 ;
 ; FEATURES & RATIONALE:
-; 1. Order of events (docs/design/hotstring-templates.md): the gate first, no
+; 1. Order of events (packages/features/hotstrings/docs/hotstring-templates.md): the gate first, no
 ;    source is read in a secure field; a refusal of the prefetch or the render
 ;    leaves the trigger as typed, logs ONE warning (reason and variable name,
 ;    never a value) and shows the translated notice; only then is the trigger

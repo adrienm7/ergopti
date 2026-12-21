@@ -25,7 +25,7 @@ was made.
 
 NET-002 adds `proxy-anyauth` and an empty `proxy-user` only for a selected
 proxy whose URL carries no credentials, and only when the probed curl reports
-SPNEGO, GSS-API or Kerberos; NTLM stays refused (`docs/design/proxy-auth-relay.md`).
+SPNEGO, GSS-API or Kerberos; NTLM stays refused (`apps/ergoptia/docs/design/proxy-auth-relay.md`).
 NET-003 is `[llm] ollama_request_timeout_ms`; the macOS connect timeout reads
 `stream_connect_timeout_ms`.
 

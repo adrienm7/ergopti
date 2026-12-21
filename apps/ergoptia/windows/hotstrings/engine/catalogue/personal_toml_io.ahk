@@ -79,7 +79,7 @@ EscapeTomlValue(s) {
 ; same tokenised representation before serialisation. A template output
 ; (Template true) keeps its own lowercase tokens ({enter}, {tab}, {key:left}):
 ; renaming {enter} to the command {Enter} would make it an unknown template
-; variable, refused at load and in the editor (docs/design/hotstring-templates.md).
+; variable, refused at load and in the editor (packages/features/hotstrings/docs/hotstring-templates.md).
 NormaliseOutput(s, Template := false) {
 	if Template {
 		s := StrReplace(s, "`r`n", "{enter}")

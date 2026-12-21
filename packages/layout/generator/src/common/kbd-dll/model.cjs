@@ -5,7 +5,7 @@
  * MODULE: Keyboard Layout Tables Model
  * DESCRIPTION:
  * The JSON form of everything a Windows keyboard layout DLL holds, the one
- * input of the C emitter (docs/design/layout-windows-dll.md, « The model »):
+ * input of the C emitter (packages/layout/generator/docs/layout-windows-dll.md, « The model »):
  * the columns (modifier-bit combinations), the character keys with their
  * attributes and cells, the dead keys and their chains, the ligatures, the key
  * names and the locale flags. `check` refuses an invalid model with a stable

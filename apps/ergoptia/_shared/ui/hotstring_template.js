@@ -22,7 +22,7 @@
  * 3. A preview never reads the user's clipboard or screen: the editor passes
  *    sample values.
  *
- * Contract: docs/design/hotstring-templates.md.
+ * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
  * ==============================================================================
  */
 

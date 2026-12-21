@@ -5,7 +5,7 @@
 Measures what an AI prediction backend can deliver to ErgoptiPlus while the
 user types, with the requests the drivers really send. The analysis and the
 verdict on MTP (MTPLX) are in
-[docs/design/ai-prediction-latency.md](../../../docs/design/ai-prediction-latency.md).
+[packages/services/ai/docs/ai-prediction-latency.md](../../../packages/services/ai/docs/ai-prediction-latency.md).
 
 - `bench.cjs` benchmarks one OpenAI-compatible endpoint that is already
   running (MTPLX, Ollama `/v1`, llama.cpp `llama-server`, `mlx_lm.server`,

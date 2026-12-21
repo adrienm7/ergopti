@@ -47,7 +47,7 @@
 		]
 	},
 	"candidates": {
-		"_comment": "How the candidates of one prediction request reach a backend when the profile asks once per candidate. A backend listed in concurrent_backends receives every candidate's request at once (Ollama queues them on its parallel slots, OLLAMA_NUM_PARALLEL, and they share the cached prompt prefix), so the last candidate arrives after about one request instead of three in a row. The others keep one request after another: mlx_lm.server answers one connection at a time and an unreleased stream blocks the next, and a remote provider bills and rate-limits each call. Ollama ignores the OpenAI n parameter (measured on 0.33.3, docs/design/ai-prediction-latency.md), so n is used by no backend. llm.generation.sequential_mode still forces one after another everywhere.",
+		"_comment": "How the candidates of one prediction request reach a backend when the profile asks once per candidate. A backend listed in concurrent_backends receives every candidate's request at once (Ollama queues them on its parallel slots, OLLAMA_NUM_PARALLEL, and they share the cached prompt prefix), so the last candidate arrives after about one request instead of three in a row. The others keep one request after another: mlx_lm.server answers one connection at a time and an unreleased stream blocks the next, and a remote provider bills and rate-limits each call. Ollama ignores the OpenAI n parameter (measured on 0.33.3, packages/services/ai/docs/ai-prediction-latency.md), so n is used by no backend. llm.generation.sequential_mode still forces one after another everywhere.",
 		"concurrent_backends": ["ollama"]
 	}
 }

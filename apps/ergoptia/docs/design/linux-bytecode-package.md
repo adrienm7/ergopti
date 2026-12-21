@@ -1,4 +1,4 @@
-<!-- docs/design/linux-bytecode-package.md -->
+<!-- apps/ergoptia/docs/design/linux-bytecode-package.md -->
 
 # Linux: a precompiled bytecode package (proposal, maintainer decision)
 

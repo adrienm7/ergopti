@@ -1,4 +1,4 @@
-<!-- docs/design/game-chat-mode.md -->
+<!-- apps/ergoptia/docs/design/game-chat-mode.md -->
 
 # Game mode and chat mode
 

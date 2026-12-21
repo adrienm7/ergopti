@@ -19,7 +19,7 @@
  * 2. Fail fast: a manifest section without entries, a file section the
  *    manifest does not list, or a group no file answers stops the build.
  * 3. No default selection: the user's enabled sections come from their host,
- *    or from their own choice on the site (docs/design/layout-analysis.md).
+ *    or from their own choice on the site (packages/analysis/analyzer/docs/layout-analysis.md).
  * ==============================================================================
  */
 

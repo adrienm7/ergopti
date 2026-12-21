@@ -1,4 +1,4 @@
-<!-- docs/design/layout-windows-dll.md -->
+<!-- packages/layout/generator/docs/layout-windows-dll.md -->
 
 # Windows keyboard layout DLLs
 
@@ -72,7 +72,7 @@ Muhenkan and Katakana/Hiragana (without its `KBDSPECIAL` flag, which only its NL
 A `physical.keyboard = "jis"` source also moves the input-method keys to those virtual keys when it
 types nothing on them, so the input method still reads them. Ro and the ABNT keypad key keep the
 type-4 table's `VK_ABNT_C1` and `VK_ABNT_C2`. See
-[layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md#jis-and-abnt-keyboards).
+[layout-source-format.md](../../format/schema/layout-source-format.md#jis-and-abnt-keyboards).
 
 `fromKlc` follows MSKLC: KLLF_ALTGR when a column is Ctrl+Alt (6) unless an ATTRIBUTES section states the flags;
 a DEADKEY result written `xxxx@` is a chain; a keypad scan code keeps its navigation virtual key.
@@ -223,8 +223,8 @@ on 2026-11-15, to review by the maintainer.
 The images and the installer are unsigned. Windows loads unsigned keyboard layout DLLs (MSKLC's are unsigned too),
 but an unsigned `<dll>-setup.exe` downloaded from the Internet meets SmartScreen's « Windows protected your PC »
 until it has reputation, and a corporate proxy may detonate it as an unknown (see
-[windows-exe-flagged-by-proxy.md](../tooling/windows-exe-flagged-by-proxy.md)). The project's Windows signing is
-decided in [signpath-foundation-application.md](../tooling/signpath-foundation-application.md): unsigned until
+[windows-exe-flagged-by-proxy.md](../../../../docs/tooling/windows-exe-flagged-by-proxy.md)). The project's Windows signing is
+decided in [signpath-foundation-application.md](../../../../docs/tooling/signpath-foundation-application.md): unsigned until
 SignPath Foundation is on, then SignPath, or the PFX secrets `WINDOWS_SIGNING_CERTIFICATE_BASE64` and
 `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` the Windows release job already reads. For these artifacts:
 
@@ -245,7 +245,7 @@ SignPath Foundation is on, then SignPath, or the PFX secrets `WINDOWS_SIGNING_CE
    images after signing, so the comparison and the 7-Zip check run on the signed bytes.
 5. **SmartScreen.** An EV certificate (or SignPath's) carries reputation at once; an OV certificate builds it with
    downloads. Keep one publisher name across releases, and submit a flagged build through Microsoft's file
-   submission ([windows-exe-false-positive-submission-pack.md](../tooling/windows-exe-false-positive-submission-pack.md)).
+   submission ([windows-exe-false-positive-submission-pack.md](../../../../docs/tooling/windows-exe-false-positive-submission-pack.md)).
 6. **Check on Windows:** right-click → Properties → Digital Signatures shows the publisher and the timestamp for
    each DLL in System32/SysWOW64 after install and for the installer; `Get-AuthenticodeSignature <file>` answers
    `Valid`.

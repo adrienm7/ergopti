@@ -285,7 +285,7 @@ downloaded again`). Ollama deletes that layer before it reports the
 - Owned runtimes inventory on Windows: `tools/test/test-owned-runtimes-inventory.cjs`
   derives every program the macOS and Linux drivers start
   (`tools/test/lib/spawned-tools.cjs`) and fails when one has no row in
-  `docs/design/owned-runtimes.md`. The Windows table (section 5) has no such
+  `apps/ergoptia/docs/design/owned-runtimes.md`. The Windows table (section 5) has no such
   check: AHK spawns through `Run`, `RunWait`, `ComObject("WScript.Shell").Exec`
   and the PowerShell workers, so the extractor needs an AHK reader for those
   shapes (`curl.exe`, `tar.exe`, `taskkill.exe`, `powershell.exe`, `winget`)
@@ -380,7 +380,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   an ERROR naming the failure. Add a test beside `test_layout_catalogue.ahk`
   (an unmodified clone issues one index request); inject the git result into
   `tests/fixtures/layouts/manager_command_body.ahk:313`. Then set the Windows row
-  of `docs/design/developer-mode.md` to "works like the release" and drop its
+  of `apps/ergoptia/docs/design/developer-mode.md` to "works like the release" and drop its
   "(the remote catalogue is pending on Windows …)" parenthesis.
 - PAR-53, slow segments judged on their own time (2026-10-31 night, nothing
   left on macOS or Linux): `HotPath_LogIfSlow` in
@@ -592,7 +592,7 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
 
 Maintainer decision: Ergopti embeds a local authenticating relay instead of
 telling users to install Px or Cntlm. Design:
-[proxy-auth-relay.md](../design/proxy-auth-relay.md). Branch
+[proxy-auth-relay.md](../../apps/ergoptia/docs/design/proxy-auth-relay.md). Branch
 `feat/ntlm-proxy-relay`. The cloud side is done for macOS and Linux; Windows is
 yours (no `.ahk` or `.ps1` edit was made).
 

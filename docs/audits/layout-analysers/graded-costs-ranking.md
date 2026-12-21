@@ -9,7 +9,7 @@ a switch and same-hand runs a progressive scale; a starting scale is
 proposed from the known analysers, every value is editable in the Comparer's
 score settings, and the scale ships as the default once this report exists.
 The engine side is specified in
-[docs/design/layout-analysis.md](../../design/layout-analysis.md#graded-costs).
+[packages/analysis/analyzer/docs/layout-analysis.md](../../../packages/analysis/analyzer/docs/layout-analysis.md#graded-costs).
 This is the second version of the report: the first read a « skipgram » as a
 cross-hand trigram, which the maintainer corrected the same day (a same-hand
 bigram on two fingers and different rows, now `row_jump`).

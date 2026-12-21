@@ -1090,7 +1090,7 @@ deferred_registration_gap_ms = 15
 # AHK: hotstrings/engine/dynamic/user_code.ahk UserHotstringWorker.
 user_code_worker_poll_ms = 25
 
-# How long a template hotstring (docs/design/hotstring-templates.md) waits for
+# How long a template hotstring (packages/features/hotstrings/docs/hotstring-templates.md) waits for
 # the values it needs before it gives up: the selected text through a copy, the
 # address of the browser tab, a file. One deadline for the whole prefetch; past
 # it the expansion is refused and the trigger stays as typed. The Linux AT-SPI
@@ -1989,7 +1989,7 @@ desktop_focus_silence_ms = 10000
 # LX: shortcuts/adapters/window_switch_worker.lua.
 window_switch_worker_sleep_ms = 10
 
-# Local authenticating proxy relay (docs/design/proxy-auth-relay.md). The caller
+# Local authenticating proxy relay (apps/ergoptia/docs/design/proxy-auth-relay.md). The caller
 # passes each value on the relay's command line. dial: one TCP connect to the
 # selected proxy; handshake: a CONNECT with its NTLM/Negotiate legs, and a
 # client's request head; idle: an open tunnel with no byte in either direction;
@@ -2298,7 +2298,7 @@ vhid_report_query_poll_ms = 10
 vhid_report_main_poll_ms = 20
 vhid_report_request_poll_ms = 20
 
-# The managed Ollama daemon's sibling sign-in relay (docs/design/proxy-auth-relay.md,
+# The managed Ollama daemon's sibling sign-in relay (apps/ergoptia/docs/design/proxy-auth-relay.md,
 # "macOS managed daemon"): how long the suspended image guardian waits for the
 # relay to exit once its stdin is closed before it kills it.
 # Swift: SuspendedImageProxyRelay.swift.

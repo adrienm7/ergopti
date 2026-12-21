@@ -20,8 +20,12 @@ a task list.
   it against the code.
 - [`memory/`](memory/README.md): short lessons that stop the same bug coming
   back, read by agents and developers before touching an area.
-- [`design/`](design/): how a feature works or is planned (layout composer,
-  developer mode, shortcuts model, Windows input hooks and state transitions).
+- [`design/`](design/): the repository structure plan and its move map. A
+  module's own design documents live in its `docs/` folder, next to its code:
+  [`apps/ergoptia/docs/design/`](../apps/ergoptia/docs/design/) for the drivers
+  (developer mode, shortcuts model, Windows input hooks, owned runtimes, the
+  proxy relay), and `packages/<group>/<package>/docs/` for a package (the
+  layout analysis, editor, optimizer and hotstring templates).
 - [`howto/`](howto/README.md): short contributor recipes (add a language or a
   layout, publish a package, debug a Windows keyboard stall), checked against
   the tree.

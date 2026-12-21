@@ -1,7 +1,7 @@
 # ai/engine/ollama/managed_ollama_proxy_relay.py
 """Decide the sign-in relay of the Swift-owned managed Ollama daemon.
 
-docs/design/proxy-auth-relay.md, "macOS managed daemon". The serve owner asks the
+apps/ergoptia/docs/design/proxy-auth-relay.md, "macOS managed daemon". The serve owner asks the
 relay's probe once it has captured the daemon's route and before it seals the
 bootstrap snapshot, as run_with_proxy_sign_in_relay (network-retry.sh) does for
 the stock daemon:

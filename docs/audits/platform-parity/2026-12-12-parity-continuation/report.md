@@ -138,7 +138,7 @@ response and offers no streaming bound, so the registry's HTTP owner cannot
 stop it early. `/usr/bin/curl --max-filesize`, which the remap downloads use,
 is no clean substitute: before curl 8.4 (macOS 11 to 13) it refuses only a
 declared length, not a chunked body, and its proxy prelude has no route client
-for the registry (`dce9fbfa37`, `docs/design/layout-analysis.md`).
+for the registry (`dce9fbfa37`, `packages/analysis/analyzer/docs/layout-analysis.md`).
 
 `73b723a28d` reviews the Windows prefix watcher's behavior owner after the hot
 path segments of `eb14507e88`, whose stale hash blocked the feature inventory

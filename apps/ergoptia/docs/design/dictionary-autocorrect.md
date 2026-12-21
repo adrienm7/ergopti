@@ -1,4 +1,4 @@
-<!-- docs/design/dictionary-autocorrect.md -->
+<!-- apps/ergoptia/docs/design/dictionary-autocorrect.md -->
 
 # Dictionary autocorrection and word completion
 

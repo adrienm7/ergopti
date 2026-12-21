@@ -289,7 +289,7 @@ local function parse_entry(line, hotstring)
 		-- 1 302 shared entries declare it.
 		is_case_sensitive_strict = result.is_case_sensitive_strict or false,
 		final_result      = result.final_result      or false,
-		-- Opt-in output template (docs/design/hotstring-templates.md): absent means false.
+		-- Opt-in output template (packages/features/hotstrings/docs/hotstring-templates.md): absent means false.
 		template          = result.template == true,
 		-- Individual collision-priority override (top of the cascade). nil when
 		-- the entry has no `priority` key, so the loader falls back to the

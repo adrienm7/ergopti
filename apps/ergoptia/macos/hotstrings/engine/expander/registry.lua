@@ -705,7 +705,7 @@ function M.add(trigger, replacement, opts)
 	-- are text, resolved once here so the matcher, the case forms and the preview
 	-- see the characters. A key token is always "final": the caret is no longer
 	-- behind this text, so nothing can chain off it.
-	-- A template entry (docs/design/hotstring-templates.md) keeps its output as
+	-- A template entry (packages/features/hotstrings/docs/hotstring-templates.md) keeps its output as
 	-- written: its braces belong to the template grammar, which the loader already
 	-- compiled onto `opts.template`. It presses keys and reads the desktop, so it
 	-- is final like any output that does.

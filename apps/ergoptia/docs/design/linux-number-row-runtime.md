@@ -1,4 +1,4 @@
-<!-- docs/design/linux-number-row-runtime.md -->
+<!-- apps/ergoptia/docs/design/linux-number-row-runtime.md -->
 
 # Linux number-row values at runtime
 
@@ -7,7 +7,7 @@ Status (2026-10-30): applied on Linux by rebuilding the layout. Linux reads
 `config.toml`, converts the installed `.keylayout` again with them and loads the
 result into the running session, on X11 and on GNOME, KDE or Hyprland Wayland. macOS applies
 them the same way since fc5d3a11df: it rebuilds the `.keylayout` and replaces it live. The whole design, for the three OS, is
-`docs/design/layout-option-emulation.md`; this note records the Linux choices.
+`packages/layout/editor/docs/layout-option-emulation.md`; this note records the Linux choices.
 
 ## How each driver treats the two settings
 

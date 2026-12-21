@@ -1,4 +1,4 @@
-<!-- docs/design/developer-mode.md -->
+<!-- apps/ergoptia/docs/design/developer-mode.md -->
 
 # Developer mode on the three OS
 

@@ -21,7 +21,7 @@
  *    with the reason, never silently hidden.
  * 3. Previews use sample values; the user's clipboard and screen are never read.
  *
- * Contract: docs/design/hotstring-templates.md.
+ * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
  * ==============================================================================
  */
 

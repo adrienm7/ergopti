@@ -78,7 +78,7 @@ counting `compat.utf8` calls (shared, both runtimes), `has()` cases in
   `Config-dependent module requires` 105 ms are mostly first requires): the whole
   macOS tree, 890 files and 14 MB, compiles in 331 ms against 38 ms to load the
   same chunks as Lua 5.4 bytecode. Same decision as Linux:
-  `docs/design/linux-bytecode-package.md` now carries the macOS figures.
+  `apps/ergoptia/docs/design/linux-bytecode-package.md` now carries the macOS figures.
 - **The migration registry decode**: `migrations.toml` (74 KB) is parsed and
   validated at every boot, 30 + 3 ms here. Avoiding it needs a generated,
   hash-checked Lua mirror of the registry (codegen owner), or a cheaper reader of
