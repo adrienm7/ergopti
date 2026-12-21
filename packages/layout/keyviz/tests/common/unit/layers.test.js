@@ -89,6 +89,29 @@ test('an overlay layer latches only where the board offers it', () => {
 	assert.equal(step(on, { modifier: 'shift' }, { layer: nav }).layer, 'shift');
 });
 
+test('a page offers several overlays, each selected by its own id', () => {
+	const nav = { name: 'Nav', keys: {} };
+	const comma = { name: 'Comma', keys: { KeyA: { symbol: 'ja', name: 'ja' } } };
+	const overlays = { layer: nav, comma };
+	const picked = step(INITIAL_LAYER_STATE, { select: { layer: 'comma', deadKey: null } }, overlays);
+	assert.deepEqual(picked, { layer: 'comma', deadKey: null });
+	assert.equal(layerStateOptions(picked, overlays).overlay, comma);
+	assert.equal(
+		step(INITIAL_LAYER_STATE, { select: { layer: 'comma', deadKey: null } }, { layer: nav }),
+		INITIAL_LAYER_STATE,
+		'an overlay the board does not offer is refused'
+	);
+	assert.equal(
+		step(INITIAL_LAYER_STATE, { select: { layer: 'comma', deadKey: 'circumflex' } }, overlays),
+		INITIAL_LAYER_STATE,
+		'an overlay takes no dead key'
+	);
+	const choices = layerStateChoices(AZERTY, mergeLabels(), overlays, (text) => text);
+	const ids = choices.map((choice) => choice.id);
+	assert.ok(ids.indexOf('layer') < ids.indexOf('comma'), 'overlays keep the page order');
+	assert.equal(choices.find((choice) => choice.id === 'comma').label, 'Comma');
+});
+
 test('a layer state draws as view options and round-trips through a string', () => {
 	assert.equal(layerStateOptions({ layer: 'option', deadKey: null }).single, 'option');
 	assert.equal(layerStateOptions({ layer: 'base', deadKey: null }).single, 'base');
