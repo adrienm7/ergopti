@@ -222,6 +222,12 @@ land it; otherwise redo the item from this description.
   - The login shortcut's description is « Ergopti login startup ».
   - The site's Compare and Platforms pages still name AutoHotkey and Hammerspoon. The maintainer decides
     whether they stay.
+- **Shortcut menu follow-ups (from `feat-personal-shortcuts-submenu`):**
+  - The personal shortcuts template (`windows/menu/ui/builder/actions.ahk`) shows
+    `RegisterPersonalFeature("lock_screen", true, …)`. That reads as « on by default », but every personal
+    part starts off.
+  - More submenus could show a count: CapsWord auto-off, Anti-veille, the per-extension submenus and each
+    wrap-symbol family.
 - **Metrics vault, ledger parity, backup:** deferred, see the section below.
 
 ## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
