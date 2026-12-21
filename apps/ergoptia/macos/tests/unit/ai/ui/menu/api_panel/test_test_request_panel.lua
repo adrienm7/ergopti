@@ -178,6 +178,48 @@ helpers.describe("API panel test request", function()
 		end)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac got an error notice for its
+	-- API test. The probe's managed-network report picks the surface by kind.
+	for _, case in ipairs({
+		{ kind = "offline", cause = "offline", level = "info" },
+		{ kind = "error", cause = "certificate", level = "error" },
+	}) do
+		helpers.it("offline-api-test: a " .. case.cause .. " probe failure is announced at " .. case.level, function()
+			helpers.with_fresh_modules({
+				"ai.engine",
+				"core.i18n.engine.i18n",
+				"core.logger.engine.logger",
+				"core.ui.engine.dialog_util",
+				"core.ui.engine.notifications",
+				"menu.engine.manifest_menu",
+				"ai.ui.menu.panels.api_panel",
+			}, function()
+				local entry = {
+					id = "prod", provider = "openai", token = "live-secret",
+					model = "probe-model", label = "Prod",
+					base_url = "https://api.example.invalid/v1",
+				}
+				local spec = {
+					system_prompt = "probe sys", user_text = "ping",
+					temperature = 0, max_tokens = 16,
+				}
+				local _, calls, notifications = install_doubles({
+					entries = { entry }, active_id = "prod", spec = spec,
+				})
+				local panel = require("ai.ui.menu.panels.api_panel")
+				local _, rows = panel.build(fixture_context())
+				test_row(rows).action()
+				calls[1].on_fail("request_failed", { status = -1, message = "",
+					network_report = { kind = case.kind, cause = case.cause,
+						message_key = "network.failure." .. case.cause } })
+				helpers.assert_eq(#notifications, 1, "one failure notification must surface")
+				helpers.assert_eq(notifications[1].level, case.level)
+				helpers.assert_eq(notifications[1].body:find("network.failure." .. case.cause, 1, true) ~= nil,
+					case.level == "info", "only an offline report names the network in the notice")
+			end)
+		end)
+	end
+
 	helpers.it("reports the active API entry display name", function()
 		helpers.with_fresh_modules({
 			"ai.engine",
