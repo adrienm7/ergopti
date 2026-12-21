@@ -1,13 +1,14 @@
 ---
 name: website
-description: Apply the maintainer's quality bar for the ergopti.fr website. Use when writing, editing, or reviewing anything under apps/site, the site content, its build tooling, or the packages/*/web adapters it embeds.
+description: Apply the maintainer's ergopti.fr website rules on top of skill quality-bar. Use when writing, editing, or reviewing anything under apps/site, the site content, its build tooling, or the packages/*/web adapters it embeds.
 ---
 
 # Website quality bar
 
-The maintainer's rules for ergopti.fr (decided 2026-12-21). They are acceptance
-criteria, not wishes: each one that can be checked is enforced by a gate, and a
-red gate blocks the change like any other.
+The maintainer's rules for ergopti.fr (decided 2026-12-21), on top of the
+repository-wide skill `quality-bar`. They are acceptance criteria, not wishes:
+each one that can be checked is enforced by a gate, and a red gate blocks the
+change like any other.
 
 ## Choosing a solution
 
