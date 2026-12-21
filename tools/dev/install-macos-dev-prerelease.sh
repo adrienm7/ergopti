@@ -145,8 +145,11 @@ while IFS= read -r other; do
 	log "Another copy shares the app's identity: $other; unregistering it (its files stay)."
 	pkill -f "^$other/Contents/" >/dev/null 2>&1 || true
 	"$LSREGISTER" -u "$other" >/dev/null 2>&1 || true
-	[ -d "$other/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" ] \
-		&& { "$LSREGISTER" -u "$other/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" >/dev/null 2>&1 || true; }
+	# Whatever its folder is called: the copy can predate the engine's rename.
+	for engine in "$other/Contents/Frameworks/"*.app; do
+		[ -d "$engine" ] || continue
+		"$LSREGISTER" -u "$engine" >/dev/null 2>&1 || true
+	done
 done <<<"$others"
 "$LSREGISTER" -f "$APP" || fail "LaunchServices refused to register $APP."
 "$LSREGISTER" -f "$APP/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \
