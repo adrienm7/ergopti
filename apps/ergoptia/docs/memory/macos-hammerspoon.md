@@ -1008,9 +1008,12 @@ itself, the installed runtime only on the user's administrator install, and a
 runtime that does not know the running app's folder refuses its capture
 (`remap_runtime_installed_peer.hpp` `acquire`), so every tap-hold stops. From
 16.3.0-ergoptia.11 the runtime admits exactly two folders, `ErgoptiaEngine.app`
-and `Hammerspoon.app`; an earlier one admits only the second. Action: rename
-the engine only in or after the commit that pins runtime .11 or later, keep both
-folders while an app of either side can run, and let
+and `Hammerspoon.app`; an earlier one admits only the second. A new pin never
+replaces the installed runtime by itself: `owner.lua` compares its bytes with
+the pinned payload and, when an unpinned one ends the capture before its first
+stream, names `capture_identity_refused`, whose menu fix is the reinstall.
+Action: rename the engine only in or after the commit that pins runtime .11 or
+later, keep both folders while an app of either side can run, and let
 `test-macos-engine-folder-native-copies.cjs` hold the two native copies; the
 `engine_bundle` kind of `identifier-literal-baseline.json` lists every other
 typed copy. Keep the bundle identifier: TCC grants, preferences and the
