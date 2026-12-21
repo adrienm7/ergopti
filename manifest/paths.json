@@ -245,6 +245,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/journal/row_format_data.lua",
+			"from": ["{metrics}/_generated/journal/row_format_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_case.lua",
 			"from": ["{metrics}/_generated/privacy/roi_case.lua"],
 			"generated": true
