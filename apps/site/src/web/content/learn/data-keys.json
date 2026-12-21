@@ -388,6 +388,46 @@
 		"analysis.ergopti.pinky_ring.fr_wikipedia_1m": {
 			"description": "ergopti `pinky_ring` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.redirect.en_wikipedia_1m": {
+			"description": "qwerty `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.redirect_bad.en_wikipedia_1m": {
+			"description": "qwerty `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.redirect.en_wikipedia_1m": {
+			"description": "colemak `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.redirect_bad.en_wikipedia_1m": {
+			"description": "colemak `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.sturdy.redirect.en_wikipedia_1m": {
+			"description": "sturdy `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
+			"status": "pending"
+		},
+		"analysis.sturdy.redirect_bad.en_wikipedia_1m": {
+			"description": "sturdy `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
+			"status": "pending"
+		},
+		"analysis.graphite.redirect.en_wikipedia_1m": {
+			"description": "graphite `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `graphite`).",
+			"status": "pending"
+		},
+		"analysis.graphite.redirect_bad.en_wikipedia_1m": {
+			"description": "graphite `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `graphite`).",
+			"status": "pending"
+		},
+		"analysis.ergopti.redirect.en_wikipedia_1m": {
+			"description": "ergopti `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.redirect_bad.en_wikipedia_1m": {
+			"description": "ergopti `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
