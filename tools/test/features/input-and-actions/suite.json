@@ -985,7 +985,7 @@
 		},
 		{
 			"id": "keyboard-web-generated",
-			"ordinal": 847,
+			"ordinal": 848,
 			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-generated.cjs"],
@@ -993,7 +993,7 @@
 		},
 		{
 			"id": "keyboard-web-unit",
-			"ordinal": 848,
+			"ordinal": 850,
 			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [

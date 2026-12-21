@@ -40,6 +40,7 @@
 		"test:linux-managed-phase-late-term": "node ./tools/test/test-linux-managed-phase-late-term.cjs",
 		"predev": "node ./tools/dev/write-branch.js && node ./tools/build/build-site-static.cjs",
 		"dev": "vite dev",
+		"demo:emulator": "vite --config packages/features/emulator/vite.config.js",
 		"prebuild": "node ./tools/build/build-menu-manifest.js && node ./tools/codegen/codegen-feature-inventory.cjs && node ./tools/dev/write-branch.js && node ./tools/build/build-site-static.cjs",
 		"build": "vite build",
 		"preview": "vite preview",

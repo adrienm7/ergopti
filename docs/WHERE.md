@@ -70,6 +70,15 @@ Edits an Ergopti layout source and compiles it to every target (macOS keylayout,
 - Change the per-layer composer: [`packages/layout/editor/src/common/layout_composer/composer_model.js`](../packages/layout/editor/src/common/layout_composer/composer_model.js)
 - Change the layer editor model: [`packages/layout/editor/src/common/layer_editor/layer_model.js`](../packages/layout/editor/src/common/layer_editor/layer_model.js)
 
+### emulator
+
+Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site. (package, `@ergopti/emulator`)
+
+- The module: [`packages/features/emulator`](../packages/features/emulator)
+- Change how the web adapters are composed into one emulation: [`packages/features/emulator/src/web/emulator.js`](../packages/features/emulator/src/web/emulator.js)
+- Change the demo page the site can embed: [`packages/features/emulator/src/web/demo`](../packages/features/emulator/src/web/demo)
+- Change a demo sample text or label: [`packages/features/emulator/catalog/languages/english/demo.json`](../packages/features/emulator/catalog/languages/english/demo.json)
+
 ### ergotype
 
 The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window. (app, `@ergopti/ergotype`)
@@ -140,6 +149,12 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
+
+### keyboard-web
+
+The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora. (package, `@ergopti/keyboard-web`)
+
+- The module: [`packages/features/keyboard-web`](../packages/features/keyboard-web)
 
 ### keyviz
 
