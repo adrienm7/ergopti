@@ -59,6 +59,16 @@ M.PRODUCTS = {
 	SEALED .. "bin/ergoptia_remap_cli",
 }
 
+--- Each sealed product with the installed copy the helper publishes it to.
+local INSTALLED_COPIES = {
+	{ SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core", KePaths.OWNED.CORE_SERVICE },
+	{ SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", KePaths.OWNED.CONSOLE },
+	{ SEALED .. "bin/ergoptia_remap_cli", KePaths.OWNED.CLI },
+}
+
+--- cmp's exit statuses: every other one means a file could not be read.
+local CMP_SAME, CMP_DIFFERENT = 0, 1
+
 --- Stable reasons of a refused fetch.
 M.REASON = {
 	UNPINNED = "artifact_unpinned",
@@ -94,6 +104,27 @@ end
 --- @return string path
 function M.home_for(version)
 	return KePaths.OWNED.ARTIFACT_HOME .. "/" .. version
+end
+
+--- Whether the installed runtime is the one a verified payload holds, by the
+--- bytes of its products. The answer only chooses what the user is offered:
+--- the kept payload is user-writable, so it never admits or trusts a runtime.
+--- @param payload string Absolute payload root of the pinned artifact.
+--- @param exec function exec(executable, args, timeout, fn(code|nil, stdout, stderr)).
+--- @param callback function fn(matches) called once: true, false, or nil when a copy could not be compared.
+function M.installed_matches(payload, exec, callback)
+	local function compare(index)
+		local pair = INSTALLED_COPIES[index]
+		if not pair then return callback(true) end
+		exec("/usr/bin/cmp", { "-s", payload .. "/" .. pair[1], pair[2] }, M.STEP_TIMEOUT_SEC, function(code)
+			if code == CMP_SAME then return compare(index + 1) end
+			if code == CMP_DIFFERENT then return callback(false) end
+			Logger.warn(LOG, "The installed %s could not be compared with the pinned runtime (cmp status %s).",
+				NativePath.basename(pair[2]), tostring(code))
+			callback(nil)
+		end)
+	end
+	compare(1)
 end
 
 --- Judges a `tar -tvzf` listing and its `tar -tzf` names.

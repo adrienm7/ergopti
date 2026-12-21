@@ -402,3 +402,56 @@ helpers.describe("owned runtime artifact fetch: then always that one", function(
 		})
 	end)
 end)
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= Installed Comparison =======
+-- ====================================
+-- ====================================
+
+helpers.describe("owned runtime artifact: the installed copy against the pinned payload", function()
+	--- Compares with scripted cmp statuses.
+	--- @param statuses table Exit status per call, in order.
+	--- @return table answers Every callback value, nil recorded as "unknown".
+	--- @return table calls Recorded commands.
+	local function compare(statuses)
+		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
+		package.loaded["keyboard.adapters.runtime.artifact_fetch"] = nil
+		local answers, calls = {}, {}
+		require("keyboard.adapters.runtime.artifact_fetch").installed_matches("/kept/payload",
+			function(executable, args, _, callback)
+				calls[#calls + 1] = { executable = executable, args = args }
+				callback(statuses[#calls])
+			end, function(matches) answers[#answers + 1] = matches == nil and "unknown" or matches end)
+		return answers, calls
+	end
+
+	helpers.it("matches only when the Core, the Console and the tool are the same bytes", function()
+		local answers, calls = compare({ 0, 0, 0 })
+		helpers.assert_eq(answers, { true })
+		local Fetch = require("keyboard.adapters.runtime.artifact_fetch")
+		local OWNED = require("keyboard.adapters.karabiner.ke_paths").OWNED
+		local installed = { OWNED.CORE_SERVICE, OWNED.CONSOLE, OWNED.CLI }
+		helpers.assert_eq(#calls, 3)
+		for index, call in ipairs(calls) do
+			helpers.assert_eq(call.executable, "/usr/bin/cmp")
+			-- The payload's products after its helper, in the order the packager lists them.
+			helpers.assert_eq(call.args, { "-s", "/kept/payload/" .. Fetch.PRODUCTS[index + 1], installed[index] })
+		end
+	end)
+
+	helpers.it("differs at the first other product and asks no further", function()
+		local answers, calls = compare({ 0, 1 })
+		helpers.assert_eq(answers, { false })
+		helpers.assert_eq(#calls, 2)
+	end)
+
+	helpers.it("answers unknown, never different, when a copy cannot be read", function()
+		for _, status in ipairs({ 2, 126 }) do helpers.assert_eq((compare({ status })), { "unknown" }) end
+		helpers.assert_eq((compare({})), { "unknown" }, "a timeout has no status")
+	end)
+end)

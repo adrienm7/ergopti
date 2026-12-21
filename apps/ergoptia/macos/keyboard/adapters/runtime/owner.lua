@@ -30,6 +30,12 @@
 --- 5. No Retry Loop: a lost or timed-out capture is reported once as `failed`;
 ---    restarting is a caller decision. A stop settles only on the observed
 ---    retirement of the capture and may be called again to retry it.
+--- 6. An Older Runtime Is Named: the app updates by itself, the installed
+---    runtime only on an administrator install, and a Core that does not know
+---    this app ends the capture without a word. When the capture ends before
+---    its first stream and the installed runtime is not the pinned one, the
+---    reason is the one whose fix is the reinstall. An older runtime that works
+---    is left alone, so no user meets an administrator prompt for nothing.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
@@ -143,6 +149,10 @@ local ready_waiters = {}
 local ready_poll
 local ready_polls = 0
 local capture_lost_handler
+-- True once this start's comparison found an installed runtime other than the pinned one.
+local installed_outdated = false
+-- The start whose comparison may still answer, after its admission settled.
+local compared_attempt
 
 
 
@@ -181,6 +191,8 @@ local function validate_ports(candidate)
 		"Invalid owned runtime port: coexistence.close")
 	assert(candidate.artifact.fetch == nil or type(candidate.artifact.fetch) == "function",
 		"Invalid owned runtime port: artifact.fetch")
+	assert(candidate.artifact.installed_matches == nil or type(candidate.artifact.installed_matches) == "function",
+		"Invalid owned runtime port: artifact.installed_matches")
 	assert(candidate.observer == nil or type(candidate.observer) == "function", "Invalid owned runtime observer")
 end
 
@@ -195,6 +207,8 @@ end
 ---   artifact.pinned() -> table { virtual_hid_version, capture = start options|nil } or nil, reason;
 ---   artifact.fetch(fn(ok, payload|reason, explanation)) (optional) downloads and verifies the
 ---     pinned artifact into Ergopti's own folder the first time, then reuses it;
+---   artifact.installed_matches(payload, fn(matches|nil)) (optional) compares the installed
+---     runtime with that verified payload;
 ---   capture.start(options) -> boolean accepted; capture.stop(fn) -> settled boolean, fn(true)
 ---     once it settles; capture.status() -> table { state = starting|admitted|stopped };
 ---     capture.on_lost(fn) registers fn(reason) for a capture lost after it started.
@@ -365,7 +379,6 @@ local function check_jobs(attempt)
 end
 
 local check_installed
-
 --- Starts admission: observes the machine and reaches `admitted` or names why not.
 --- Nothing is started, written or closed unless the close option asks for it.
 --- The user side of the runtime always runs with the physical capture, because the
@@ -387,6 +400,8 @@ function M.start(options, on_settled)
 	local attempt = { options = { close_other_instances = options.close_other_instances },
 		on_settled = on_settled, done = false }
 	run = attempt
+	installed_outdated = false
+	compared_attempt = attempt
 	set_state(STATE.STARTING)
 	Logger.start(LOG, "Admitting the owned runtime…")
 	local pinned, pinned_reason = ports.artifact.pinned()
@@ -428,6 +443,14 @@ check_installed = function(attempt)
 			return settle_start(attempt, STATE.UNAVAILABLE, REASON.NOT_INSTALLED,
 				"The owned runtime is not installed: " .. path .. " is missing." .. waiting)
 		end
+	end
+	-- Never waited for: the answer only names a capture the Core refuses seconds later.
+	if attempt.payload and ports.artifact.installed_matches then
+		ports.artifact.installed_matches(attempt.payload, function(matches)
+			if compared_attempt ~= attempt or matches ~= false then return end
+			installed_outdated = true
+			Logger.info(LOG, "The installed owned runtime is not the pinned one; it is kept while it works.")
+		end)
 	end
 	ports.system_extensions.listing(function(output)
 		if run ~= attempt then return end
@@ -477,7 +500,9 @@ end
 local function lose(why, detail)
 	cancel_ready_poll()
 	set_state(STATE.FAILED, why, detail)
-	Logger.error(LOG, "Owned runtime lost (%s): %s", why, detail)
+	-- A block the user can fix is explained by the menu, never an error.
+	local log = M.USER_BLOCKS[why] and Logger.warn or Logger.error
+	log(LOG, "Owned runtime lost (%s): %s", why, detail)
 	if capture_started and not capture_settled then
 		-- A selected stream never falls back: revoke its credits now, the gap is
 		-- recorded by the capture owner.
@@ -487,11 +512,22 @@ local function lose(why, detail)
 	flush_waiters(false, why)
 end
 
+--- Records a capture that ended before its first stream: by its own reason, or
+--- by the reinstall's when an installed runtime other than the pinned one refused it.
+--- @param why string Stable reason of the loss itself.
+--- @param detail string Explanation.
+local function lose_start(why, detail)
+	if not installed_outdated then return lose(why, detail) end
+	lose("capture_identity_refused",
+		"The installed runtime is not the one this app pins, and reinstalling it replaces it. " .. detail)
+end
+
 --- Handles the capture owner's report that its stream is gone.
 --- @param why any Reason text from the capture owner.
 function M._capture_lost(why)
 	if state ~= STATE.READY and state ~= STATE.PEERS_STARTING then return end
-	lose(REASON.CAPTURE_LOST, "The physical capture was lost: " .. tostring(why) .. ".")
+	local record = state == STATE.PEERS_STARTING and lose_start or lose
+	record(REASON.CAPTURE_LOST, "The physical capture was lost: " .. tostring(why) .. ".")
 end
 
 local schedule_ready_poll
@@ -508,12 +544,12 @@ local function poll_ready()
 		return flush_waiters(true, "ready")
 	end
 	if capture_state ~= M.CAPTURE_STARTING then
-		return lose(REASON.CAPTURE_LOST, "The physical capture ended before its first stream was admitted ("
+		return lose_start(REASON.CAPTURE_LOST, "The physical capture ended before its first stream was admitted ("
 			.. tostring(capture_state) .. ").")
 	end
 	ready_polls = ready_polls + 1
 	if ready_polls * M.READY_POLL_INTERVAL_SEC >= M.READY_TIMEOUT_SEC then
-		return lose(REASON.CAPTURE_TIMEOUT, "The physical capture admitted no stream within "
+		return lose_start(REASON.CAPTURE_TIMEOUT, "The physical capture admitted no stream within "
 			.. tostring(M.READY_TIMEOUT_SEC) .. " seconds.")
 	end
 	schedule_ready_poll()
