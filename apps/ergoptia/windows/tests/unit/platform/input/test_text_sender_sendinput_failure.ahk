@@ -139,3 +139,31 @@ _TSSIF_DirectSendTextFailureIsContained() {
 }
 Test("TextSender: a direct-mode SendText failure is contained, reported and logged",
 	_TSSIF_DirectSendTextFailureIsContained)
+
+; The driver's default send mode is Event, for the gestures' Click; a batch send
+; switches to the Input mode for its own call and gives the thread its mode
+; back, also when the send throws (text-sender-batch-mode).
+_TSSIF_BatchSendScopesInputMode() {
+	Seen := []
+	Record(Keys) => Seen.Push(Keys . "@" . A_SendMode)
+	Fail(Keys) {
+		Seen.Push(Keys . "@" . A_SendMode)
+		throw Error("injected batch failure")
+	}
+	Previous := A_SendMode
+	SendMode("Event")
+	try {
+		TextSender_SendBatch("{Text}ab", Record)
+		AssertEqual("{Text}ab@Input", Seen[1], "the batch goes out in the Input mode")
+		AssertEqual("Event", A_SendMode, "the thread gets its Event mode back")
+		Threw := false
+		try TextSender_SendBatch("^v", Fail)
+		catch as Err
+			Threw := Err.Message == "injected batch failure"
+		AssertTrue(Threw, "a failed send reaches the caller unchanged")
+		AssertEqual("^v@Input", Seen[2])
+		AssertEqual("Event", A_SendMode, "a failed send restores the mode too")
+	} finally SendMode(Previous)
+}
+Test("TextSender: a batch send scopes the Input mode to its own call (text-sender-batch-mode)",
+	_TSSIF_BatchSendScopesInputMode)

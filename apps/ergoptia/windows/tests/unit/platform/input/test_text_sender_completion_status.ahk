@@ -266,7 +266,7 @@ _TSCS_AtomicInputFlagIsStrictlyTyped() {
 		), _TSCS_Complete)
 		AssertFalse(_TSCS_AtomicOk,
 			"a numeric-looking string must not enable the private atomic SendInput path")
-		Assert(InStr(_TSCS_AtomicError, "requires SendInput") > 0,
+		Assert(InStr(_TSCS_AtomicError, "requires the batch text mode") > 0,
 			"the malformed private option must fail closed with an actionable error")
 		AssertEqual("callback:open", _TSCS_Join(_TSCS_Trace),
 			"invalid atomic_input must reach neither admission, OS output nor RAM commit")

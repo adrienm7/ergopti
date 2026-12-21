@@ -122,7 +122,7 @@ _WRCF_ChildSource() {
 	AssertEqual(1, Timers, "The real timer registration must delegate unchanged and retain its exact callback for owned teardown")
 	Masked := _DriverMaskNonCode(&Body)
 	Position := 1, Overlaid := "", Count := 0
-	while RegExMatch(Masked, "\bSendInput(?=[ `t]*\()", &Site, Position) {
+	while RegExMatch(Masked, "\bTextSender_SendBatch(?=[ `t]*\()", &Site, Position) {
 		Overlaid .= SubStr(Body, Position, Site.Pos - Position) . "_WRF_NativeSend"
 		Position := Site.Pos + Site.Len
 		Count += 1

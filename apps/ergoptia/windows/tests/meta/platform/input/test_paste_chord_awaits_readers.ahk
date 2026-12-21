@@ -37,7 +37,7 @@ _PCAR_TextSendGated() {
 Test("paste chord: TextSend waits out woken clipboard readers (paste-chord-readers)", _PCAR_TextSendGated)
 
 _PCAR_SendInstantGated() {
-	_PCAR_RequireGate("SendInstant", "_SendInstantTargetCurrent(Target)", 'SendInput(Prefix . "^v")')
+	_PCAR_RequireGate("SendInstant", "_SendInstantTargetCurrent(Target)", 'TextSender_SendBatch(Prefix . "^v")')
 }
 Test("paste chord: SendInstant waits out woken clipboard readers (paste-chord-readers)", _PCAR_SendInstantGated)
 

@@ -17,7 +17,8 @@ _IPR_ChildSource() {
 	Body := FileRead(Owner, "UTF-8")
 	; Only native emission call tokens are redirected to transparent observers;
 	; every observer delegates identical arguments to the unchanged built-in.
-	Body := RegExReplace(Body, "\bSendInput\(", "_IPR_SendInput(", &InputCalls)
+	; The probe's Input-mode sends go through TextSender_SendBatch.
+	Body := RegExReplace(Body, "\bTextSender_SendBatch\(", "_IPR_SendInput(", &InputCalls)
 	Body := RegExReplace(Body, "\bSendEvent\(", "_IPR_SendEvent(", &EventCalls)
 	AssertEqual(3, InputCalls, "All current native SendInput call sites must be explicit")
 	AssertEqual(4, EventCalls, "All current native SendEvent call sites must be explicit")
