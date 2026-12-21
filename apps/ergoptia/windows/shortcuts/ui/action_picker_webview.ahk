@@ -415,12 +415,13 @@ _ActPickWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	Action := Payload.Has("action") ? Payload["action"] : ""
 	; A pause stops typing, not configuration (EDD-1): a paused driver still
 	; saves the picked action, which its gesture or shortcut runs at the resume.
+	; Each action binds its session-owned step; one timer defers whichever it is.
 	if (Action == "ready") {
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit)
 	} else if (Action == "cancel") {
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Close), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Close)
 	} else if (Action == "new_workflow") {
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_NewWorkflow), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_NewWorkflow)
 	} else if (Action == "confirm") {
 		if !_ActPickWeb_ConfirmedId(Payload, &Id)
 			return
@@ -429,9 +430,12 @@ _ActPickWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		Parameter := HasParameter ? Payload["parameter"] : ""
 		HasProvider := Payload.Has("providerKey")
 		Provider := HasProvider ? ProgramProviderMessage(Msg) : false
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Confirm,
-			Id, HasParameter, Parameter, HasProvider, Provider), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Confirm,
+			Id, HasParameter, Parameter, HasProvider, Provider)
+	} else {
+		return
 	}
+	SetTimer(Deferred, -1)
 }
 
 ; « New workflow… »: the picker closes and the workflow editor opens; the

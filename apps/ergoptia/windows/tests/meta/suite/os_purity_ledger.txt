@@ -219,7 +219,7 @@ families:ui menu/ui/builder/actions.ahk 6
 families:ui menu/ui/builder/engine.ahk 1
 families:ui menu/ui/builder/menu_init.ahk 2
 families:ui settings/ui/paths_editor/init.ahk 5
-families:ui shortcuts/ui/action_picker_webview.ahk 4
+families:ui shortcuts/ui/action_picker_webview.ahk 2
 families:ui updater/ui/changelog/init.ahk 6
 families:ui updater/ui/download_window/init.ahk 1
 families:ui layouts/ui/layout_manager/composer_check.ahk 1
