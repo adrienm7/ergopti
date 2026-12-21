@@ -1,6 +1,6 @@
 {
 	"$comment": "Slugs planned but not written yet. A link to one is valid; the renderer shows its text without a link until the file exists. Remove a slug when its file lands.",
-	"articles": ["how-to-make-a-custom-keyboard-layout", "what-are-ortholinear-and-split-keyboards"],
+	"articles": ["what-are-ortholinear-and-split-keyboards"],
 	"glossary": [],
 	"posts": []
 }
