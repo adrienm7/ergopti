@@ -24,7 +24,7 @@
 			"Tests",
 			"-",
 			"— Developer tools —",
-			"Hammerspoon console"
+			"Ergoptia console"
 		],
 		"hs_tests": [
 			"— Network —",
@@ -74,7 +74,7 @@
 			"— Artificial intelligence —",
 			"Benchmark the AI runtimes — Only on a Mac with Apple silicon"
 		],
-		"developer_hs": ["-", "— Developer tools —", "Hammerspoon console"]
+		"developer_hs": ["-", "— Developer tools —", "Ergoptia console"]
 	},
 	"fr": {
 		"parent": "⚠ Débogage",
@@ -101,7 +101,7 @@
 			"Tests",
 			"-",
 			"— Outils développeur —",
-			"Console Hammerspoon"
+			"Console Ergoptia"
 		],
 		"hs_tests": [
 			"— Réseau —",
@@ -151,6 +151,6 @@
 			"— Intelligence artificielle —",
 			"Comparer les moteurs IA — Seulement sur un Mac Apple silicon"
 		],
-		"developer_hs": ["-", "— Outils développeur —", "Console Hammerspoon"]
+		"developer_hs": ["-", "— Outils développeur —", "Console Ergoptia"]
 	}
 }
