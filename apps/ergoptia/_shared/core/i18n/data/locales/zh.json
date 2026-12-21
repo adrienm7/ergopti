@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ 按输入源着色",
 	"menu.metrics.disabled_in_label": "在 %d 个应用程序中禁用",
 	"menu.metrics.encrypt_toggle": "加密输入文本（之后无法再读取，仅保留合计）",
-	"menu.metrics.exclude_apps": "将应用排除在键盘记录之外…",
+	"menu.metrics.exclude_apps": "忽略应用…",
 	"menu.metrics.filter_private": "忽略私人浏览",
 	"menu.metrics.filter_secure": "忽略密码字段",
 	"menu.metrics.filter_sysauth": "忽略系统身份验证",

@@ -3711,7 +3711,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Colour by input source",
 	"menu.metrics.disabled_in_label": "Disabled in %d application%s",
 	"menu.metrics.encrypt_toggle": "Encrypt typed text (it can no longer be read back; only totals stay)",
-	"menu.metrics.exclude_apps": "Exclude applications from keystats…",
+	"menu.metrics.exclude_apps": "Ignore applications…",
 	"menu.metrics.filter_private": "Ignore private browsing",
 	"menu.metrics.filter_secure": "Ignore password fields",
 	"menu.metrics.filter_sysauth": "Ignore system authentication",

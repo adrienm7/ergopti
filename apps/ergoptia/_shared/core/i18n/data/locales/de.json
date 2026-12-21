@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Farbe nach Eingabequelle",
 	"menu.metrics.disabled_in_label": "In %d Anwendung%s deaktiviert",
 	"menu.metrics.encrypt_toggle": "Eingabetext verschlüsseln (er ist nicht mehr lesbar; nur Summen bleiben)",
-	"menu.metrics.exclude_apps": "Anwendungen vom Keystats ausschließen…",
+	"menu.metrics.exclude_apps": "Anwendungen ignorieren…",
 	"menu.metrics.filter_private": "Privates Surfen ignorieren",
 	"menu.metrics.filter_secure": "Passwortfelder ignorieren",
 	"menu.metrics.filter_sysauth": "Systemauthentifizierung ignorieren",

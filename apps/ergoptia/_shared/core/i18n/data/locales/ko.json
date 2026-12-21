@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ 입력 소스별 색상",
 	"menu.metrics.disabled_in_label": "%d개 응용 프로그램%s에서 비활성화됨",
 	"menu.metrics.encrypt_toggle": "입력 텍스트 암호화 (다시 읽을 수 없고 합계만 남음)",
-	"menu.metrics.exclude_apps": "키로거에서 응용 프로그램 제외…",
+	"menu.metrics.exclude_apps": "응용 프로그램 무시…",
 	"menu.metrics.filter_private": "시크릿 브라우징 무시",
 	"menu.metrics.filter_secure": "비밀번호 필드 무시",
 	"menu.metrics.filter_sysauth": "시스템 인증 무시",

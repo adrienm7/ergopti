@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ इनपुट स्रोत द्वारा रंग",
 	"menu.metrics.disabled_in_label": "%d अनुप्रयोग%s में अक्षम",
 	"menu.metrics.encrypt_toggle": "टाइप किए गए पाठ को एन्क्रिप्ट करें (फिर पढ़ा नहीं जा सकता; केवल कुल बचते हैं)",
-	"menu.metrics.exclude_apps": "कीलॉगर से अनुप्रयोगों को बाहर रखें…",
+	"menu.metrics.exclude_apps": "अनुप्रयोगों को अनदेखा करें…",
 	"menu.metrics.filter_private": "निजी ब्राउज़िंग को अनदेखा करें",
 	"menu.metrics.filter_secure": "पासवर्ड फील्ड को अनदेखा करें",
 	"menu.metrics.filter_sysauth": "सिस्टम प्रमाणीकरण को अनदेखा करें",

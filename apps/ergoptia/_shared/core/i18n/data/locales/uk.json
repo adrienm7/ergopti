@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Колір за джерелом введення",
 	"menu.metrics.disabled_in_label": "Вимкнено в %d програмі%s",
 	"menu.metrics.encrypt_toggle": "Шифрувати введений текст (його більше не можна прочитати; лишаються тільки підсумки)",
-	"menu.metrics.exclude_apps": "Виключити програми з кейлоггера…",
+	"menu.metrics.exclude_apps": "Ігнорувати програми…",
 	"menu.metrics.filter_private": "Ігнорувати приватний перегляд",
 	"menu.metrics.filter_secure": "Ігнорувати поля паролів",
 	"menu.metrics.filter_sysauth": "Ігнорувати системну автентифікацію",

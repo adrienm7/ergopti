@@ -3619,7 +3619,7 @@
 	"menu.metrics.colors_by_source": "    ↳ 入力ソース別に色分け",
 	"menu.metrics.disabled_in_label": "%dアプリケーション%sで無効化",
 	"menu.metrics.encrypt_toggle": "入力テキストを暗号化（読み返せなくなり、合計のみ残る）",
-	"menu.metrics.exclude_apps": "キーロガーからアプリを除外…",
+	"menu.metrics.exclude_apps": "アプリを無視…",
 	"menu.metrics.filter_private": "プライベートブラウジングを無視",
 	"menu.metrics.filter_secure": "パスワードフィールドを無視",
 	"menu.metrics.filter_sysauth": "システム認証を無視",
