@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- Added page marks for the Lab's boards: `keys[id].style` (CSS custom properties, such as a heat colour),
+  `keys[id].name` and `keys[id].description` (what the key means on the page), `keys[id].pressed` (a toggle key the
+  page selects) and `keys[id].badge` (a short corner mark, such as an n-gram's order); an invalid one is refused.
+- Added `onMove` and `focusKey` to `mountKeyviz`: a key dragged onto another asks the page to move (or, with Ctrl or
+  Alt, copy) its outputs, with pointer events an SVG key receives; `focusKey` says where the board's tab stop is.
 - Created: reads a `.keylayout` and draws it on fifteen geometries as an accessible SVG and a table.
 - Moved to `packages/layout/keyviz` with the universal module layout: the DOM-free code in `src/common/`, the
   browser board and exports in `src/web/`.

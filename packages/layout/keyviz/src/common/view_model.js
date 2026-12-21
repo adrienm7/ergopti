@@ -147,7 +147,14 @@ function slotLayers(model, options) {
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
  * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
- *   hold, classes, hidden}; a caption is a free text such as the layout's name.
+ *   hold, classes, hidden, style, name, description, pressed, badge}; a caption is a free
+ *   text such as the layout's name; `style` gives the key's group CSS custom
+ *   properties (`--name` to a string or number: a heat value the page's stylesheet
+ *   turns into a colour); `name` and `description` replace the key's accessible
+ *   name and description (what the key means on the page, such as its value on a
+ *   heat map); `pressed` makes the key a toggle button pressed or not (a key the
+ *   page selects); `badge` is a short mark drawn in the key's top left corner (the
+ *   order a key is typed in), hidden from assistive technology: the page says it.
  * @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
  *   Shift output is its capital shows the capital alone.
  * @param {string[]} [options.hands] - Only the keys of these hands (and keys
@@ -180,6 +187,7 @@ export function buildViewModel(model, geometry, options = {}) {
 		for (const id of Object.keys(options[group] ?? {}))
 			if (!ids.has(id))
 				throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
+	for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 
 	const slots = slotLayers(model, options);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
@@ -216,7 +224,9 @@ export function buildViewModel(model, geometry, options = {}) {
 			finger: key.finger,
 			legends: [],
 			deadState: null,
-			classes: [...(custom.classes ?? [])]
+			classes: [...(custom.classes ?? [])],
+			style: custom.style ? { ...custom.style } : null,
+			badge: custom.badge ?? null
 		};
 		// The dead key being shown keeps its own legends, so a second press closes it.
 		const normal = source !== undefined ? model.keys[source] : undefined;
@@ -282,11 +292,17 @@ export function buildViewModel(model, geometry, options = {}) {
 		if (primary && primary.kind === 'dead') view.deadState = primary.state;
 		if (view.legends.some((entry) => entry.kind === 'dead')) view.classes.push('keyviz-has-dead');
 		if (view.legends.length === 0) view.classes.push('keyviz-blank');
-		view.name = keyName(view, labels);
+		view.name = custom.name ?? keyName(view, labels);
 		view.description =
-			key.hand !== undefined
+			custom.description ??
+			(key.hand !== undefined
 				? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}`
-				: '';
+				: '');
+		if (custom.pressed !== undefined && !view.toggle && !view.deadState) {
+			view.toggle = true;
+			view.active = custom.pressed;
+			if (custom.pressed) view.classes.push('keyviz-pressed');
+		}
 		keys.push(view);
 	}
 	// The drawing frames the keys it shows, not the keys it leaves out.
@@ -303,6 +319,47 @@ export function buildViewModel(model, geometry, options = {}) {
 	};
 	if (options.customize) out = options.customize(out, { model, geometry, options });
 	return out;
+}
+
+// The longest badge a key's corner holds, in characters.
+const BADGE_MAX = 3;
+// A custom property name, and a value that cannot leave its declaration.
+const CUSTOM_PROPERTY = /^--[a-z][a-z0-9-]*$/;
+const CUSTOM_VALUE = /^[^;{}<>"\\]*$/;
+
+/**
+ * Refuses a key customization keyviz would draw wrong: a style that is not a
+ * map of CSS custom properties to plain values, a name or description that is
+ * not a text, a pressed state that is not a boolean.
+ * @param {string} id - The key id.
+ * @param {object} custom - Its customization.
+ * @throws {Error} On the first invalid field.
+ */
+function checkCustomKey(id, custom) {
+	const where = `keyviz: keys.${id}`;
+	if (custom.style !== undefined) {
+		if (!custom.style || typeof custom.style !== 'object')
+			throw new Error(`${where}.style must be an object`);
+		for (const [name, value] of Object.entries(custom.style)) {
+			if (!CUSTOM_PROPERTY.test(name))
+				throw new Error(`${where}.style names « ${name} », not a CSS custom property`);
+			const text = typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
+			if (typeof text !== 'string' || !CUSTOM_VALUE.test(text))
+				throw new Error(`${where}.style gives ${name} the invalid value « ${value} »`);
+		}
+	}
+	for (const field of ['name', 'description'])
+		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
+			throw new Error(`${where}.${field} must be a non-empty text`);
+	if (custom.pressed !== undefined && typeof custom.pressed !== 'boolean')
+		throw new Error(`${where}.pressed must be a boolean`);
+	if (
+		custom.badge !== undefined &&
+		(typeof custom.badge !== 'string' ||
+			custom.badge === '' ||
+			Array.from(custom.badge).length > BADGE_MAX)
+	)
+		throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 }
 
 /**

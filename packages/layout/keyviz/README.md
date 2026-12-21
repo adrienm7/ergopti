@@ -83,6 +83,25 @@ const keyboard = mountKeyviz(element, {
 });
 ```
 
+A page marks keys of its own through `options.keys`, by key id: `classes`, CSS custom properties in `style` (a heat
+colour its stylesheet reads), an accessible `name` and `description` that say what the key means on that page, a
+`pressed` state that makes the key a toggle button, and a `badge` of up to three characters in its corner (hidden from
+assistive technology: the page says it in words). An editor passes `onMove({from, to, copy})` to let the reader drag a
+key onto another, and `focusKey` to say which key holds the board's tab stop:
+
+```js
+const keyboard = mountKeyviz(element, {
+	model,
+	geometry,
+	focusKey: 'KeyE',
+	options: {
+		keys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }
+	},
+	onKey: ({ key }) => select(key.id),
+	onMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))
+});
+```
+
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).
 

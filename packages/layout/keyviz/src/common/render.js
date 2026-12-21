@@ -69,6 +69,10 @@ export const CLASSIC_TYPE_SCALE = Object.freeze({
 	legends: Object.freeze({ backspace: 0.34, delete: 0.34, alt_graph: 0.28, option: 0.28 })
 });
 
+// A page's badge on a key (keys[id].badge), in key units: its centre's
+// distance from the key's top left corner, its radius and its type size.
+const BADGE = Object.freeze({ inset: 0.08, radius: 0.17, size: 0.2 });
+
 // How far a key's shadow edge shows under it, in key units, per look: the
 // classic look's deeper edge is the 6 % of a key its first site drew.
 const DEPTH = Object.freeze({ contrast: 0.045, classic: 0.06 });
@@ -324,6 +328,13 @@ function placeStack(entries, ink, box, unit, singleSize, minimum) {
 	return placed;
 }
 
+/** A key's custom properties as a style declaration list (view_model checked them). */
+function styleText(style) {
+	return Object.entries(style)
+		.map(([name, value]) => `${name}: ${value}`)
+		.join('; ');
+}
+
 /** One key's group. */
 function renderKey(key, drawing, origin, focusId) {
 	const { unit, gap, radius } = drawing;
@@ -354,6 +365,7 @@ function renderKey(key, drawing, origin, focusId) {
 		key.source ? `data-code="${escapeXml(key.source)}"` : '',
 		key.deadState ? `data-dead-state="${escapeXml(key.deadState)}"` : '',
 		key.modifier ? `data-modifier="${escapeXml(key.modifier)}"` : '',
+		key.style ? `style="${escapeXml(styleText(key.style))}"` : '',
 		`transform="${transforms.join(' ')}"`
 	].filter(Boolean);
 	// The button holds the cap alone: its legends sit beside it, hidden from
@@ -514,9 +526,16 @@ function renderKey(key, drawing, origin, focusId) {
 			`text-anchor="middle" dominant-baseline="central"${length}${upright}>${legendContent(entry.text)}</text>`
 		);
 	});
+	// A page's badge sits in the top left corner, over the cap's edge.
+	const badge = key.badge
+		? `<g class="keyviz-badge" aria-hidden="true">` +
+			`<circle cx="${n(BADGE.inset * unit)}" cy="${n(BADGE.inset * unit)}" r="${n(BADGE.radius * unit)}"/>` +
+			`<text x="${n(BADGE.inset * unit)}" y="${n(BADGE.inset * unit)}" font-size="${n(BADGE.size * unit)}" ` +
+			`text-anchor="middle" dominant-baseline="central">${escapeXml(key.badge)}</text></g>`
+		: '';
 	return (
 		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}${top}${mark}</g>` +
-		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g></g>`
+		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g>${badge}</g>`
 	);
 }
 

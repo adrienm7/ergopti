@@ -182,3 +182,64 @@ test('legend text shows invisible characters and dead keys as accents', () => {
 	assert.equal(deadKeyText('̂'), '^');
 	assert.equal(deadKeyText('µ'), 'µ');
 });
+
+test('a page styles, names, describes and presses a key of its own', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		keys: {
+			KeyE: {
+				style: { '--heat': 0.5, '--tone': 'more' },
+				name: 'e, 12 % of the presses',
+				description: 'Left middle finger',
+				pressed: true
+			},
+			KeyR: { pressed: false }
+		}
+	});
+	const e = keyOf(view, 'KeyE');
+	assert.deepEqual(e.style, { '--heat': 0.5, '--tone': 'more' });
+	assert.equal(e.name, 'e, 12 % of the presses');
+	assert.equal(e.description, 'Left middle finger');
+	assert.ok(e.classes.includes('keyviz-pressed'));
+	assert.equal(keyOf(view, 'KeyT').style, null);
+	const svg = renderSvg(view);
+	const group = svg.match(/<g [^>]*data-key-id="KeyE"[^>]*>/)[0];
+	assert.match(group, /style="--heat: 0\.5; --tone: more"/);
+	assert.match(
+		svg,
+		/aria-label="e, 12 % of the presses" aria-description="Left middle finger" aria-pressed="true"/
+	);
+	assert.match(svg, /data-key-id="KeyR"[^>]*><g [^>]*aria-pressed="false"/);
+	assert.doesNotMatch(svg.match(/<g [^>]*data-key-id="KeyT"[^>]*>/)[0], /style=/);
+});
+
+test('a key customization keyviz would draw wrong is refused', () => {
+	const refused = (keys, pattern) =>
+		assert.throws(() => buildViewModel(AZERTY, ISO, { keys }), pattern);
+	refused({ KeyE: { style: { color: 'red' } } }, /not a CSS custom property/);
+	refused({ KeyE: { style: { '--heat': 'red; color: blue' } } }, /invalid value/);
+	refused({ KeyE: { style: { '--heat': Number.NaN } } }, /invalid value/);
+	refused({ KeyE: { style: 'heat' } }, /style must be an object/);
+	refused({ KeyE: { name: '' } }, /name must be a non-empty text/);
+	refused({ KeyE: { description: 3 } }, /description must be a non-empty text/);
+	refused({ KeyE: { pressed: 'yes' } }, /pressed must be a boolean/);
+});
+
+test('a badge marks a key in its corner, hidden from assistive technology', () => {
+	const view = buildViewModel(AZERTY, ISO, { keys: { KeyE: { badge: '2' } } });
+	assert.equal(keyOf(view, 'KeyE').badge, '2');
+	assert.equal(keyOf(view, 'KeyR').badge, null);
+	const svg = renderSvg(view);
+	assert.match(
+		svg,
+		/data-key-id="KeyE".*?<g class="keyviz-badge" aria-hidden="true"><circle [^>]*\/><text [^>]*>2<\/text><\/g><\/g>/
+	);
+	assert.equal(svg.match(/keyviz-badge/g).length, 1);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { KeyE: { badge: '1234' } } }),
+		/badge must be a text of 1 to 3/
+	);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { KeyE: { badge: 2 } } }),
+		/badge must be/
+	);
+});
