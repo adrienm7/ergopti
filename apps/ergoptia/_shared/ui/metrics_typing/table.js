@@ -950,12 +950,12 @@ function physical_heatmap_presses() {
 }
 
 /**
- * Renders an SVG keyboard heatmap into #kc_heatmap_container.
- * The heatmap is always visible above the tab buttons and updates on every
- * filter change. Each key shows the user's actual layout label (from Lua
- * injection) and a full hover tooltip with frequency, counts, and bigram info.
- * Without a single physical press it states so instead of drawing a keyboard
- * that would read as data.
+ * Renders the keyboard heatmap of physical presses into #kc_heatmap_container,
+ * a keyviz board (heatmap_keyboard_html). The heatmap is always visible above
+ * the tab buttons and updates on every filter change. Each key shows the
+ * user's actual layout label (from Lua injection) and a full hover tooltip
+ * with frequency, counts, and bigram info. Without a single physical press it
+ * states so instead of drawing a keyboard that would read as data.
  * @param {Array} kc_data_arr - Array of { key: kc_str, count } objects.
  */
 function render_kc_heatmap(kc_data_arr) {
@@ -991,131 +991,6 @@ function render_kc_heatmap(kc_data_arr) {
 		window.keycode_layout && Object.keys(window.keycode_layout).length > 0
 			? window.keycode_layout
 			: KEYCODE_NAMES;
-
-	// ── SVG layout constants ──────────────────────────────────────────────────
-	// 1 unit = U px; PAD adds breathing room so wide/edge keys aren't clipped
-	const U = 50;
-	const GAP = 4;
-	const R = 5;
-	const KW = U - GAP;
-	// A key is 44 px tall, a pointer target of WCAG 2.5.5, and the rows stand
-	// 48 px apart (ROWS_PX over the Y span), GAP px between them.
-	const KH = Math.round(U * 0.96 - GAP);
-	const ROWS_PX = 6 * U;
-	const PAD = 8; // padding around the full keyboard in px
-
-	// Key y-coordinates span Y_BOT (thumb row) to Y_TOP (fn row)
-	const Y_TOP = 2.7;
-	const Y_BOT = -1.8;
-	const Y_SPAN = Y_TOP - Y_BOT;
-
-	// Widths of non-standard keys in key-units
-	const WIDE_KEYS = {
-		36: 1.5, // return — top-row width on the QWERTY row (L-shape)
-		48: 1.5, // tab — left edge at x=0, flush against Q
-		51: 1.5, // backspace — 1.5u; right edge aligns with Return stem and r-shift (698 px)
-		56: 1.25, // l-shift (ISO) — 1.25u, left-anchored; 4 px gap before ISO extra key
-		57: 1.75, // capslock
-		60: 2.26, // r-shift (ISO) — 2.26u right-anchored; right edge aligns with Return (698 px), 4 px gap after /
-		49: 5.0, // space bar — fills cmd-L → cmd-R gap (exactly 5u wide)
-		63: 1.0, // fn — 1u; right-anchored so left edge aligns with Esc/Tab/Shift
-		59: 1.0, // ctrl-L
-		55: 1.25, // cmd-L — 1.25u; right-anchored so right edge aligns space bar left with V
-		54: 1.25, // cmd-R — 1.25u; left-anchored; same width as cmd-L
-		61: 1.0, // alt-R
-		62: 1.0 // ctrl-R
-	};
-
-	// Anchor side for each wide key — determines whether the key extends from its
-	// pos.x toward the left, the right, or both sides of its declared centre.
-	// "right": right edge butts against the next 1u key on the same row (GAP between).
-	// "left":  left edge butts against the previous 1u key on the same row.
-	// "centre": symmetric around pos.x (default for unspecified keys).
-	// "stretch": fills the gap between two neighbours given as { left_kc, right_kc }.
-	const WIDE_KEY_ANCHOR = {
-		48: 'right', // tab
-		57: 'right', // capslock
-		36: 'right', // return (L-shape uses anchor for the QWERTY-row top portion)
-		51: 'left', // backspace
-		56: 'left', // l-shift — left-anchored: left edge aligns with Esc/Tab/Shift/FN
-		63: 'right', // fn — right-anchored: left edge aligns with Esc/Tab/Shift
-		55: 'right', // cmd-L — right-anchored: right edge is adjacent to space
-		60: 'right', // r-shift — right-anchored: right edge aligns with Return
-		49: 'stretch', // space — fills cmd-L → cmd-R
-		54: 'left' // cmd-R — left-anchored: left edge is adjacent to space, right edge adjacent to alt-R
-	};
-	const SPACE_LEFT_NEIGHBOUR = '55'; // cmd-L
-	const SPACE_RIGHT_NEIGHBOUR = '54'; // cmd-R
-
-	/** Returns the visual sx (left edge, in raw px) for a key. Wide keys are anchored
-	 * to their neighbour rather than centred on pos.x so that horizontal gaps stay
-	 * uniform (= GAP px) regardless of key width. */
-	const compute_sx = (kc_str, pos) => {
-		const w_units = WIDE_KEYS[kc_str] ?? 1;
-		const key_w = Math.round(w_units * U - GAP);
-		const anchor = WIDE_KEY_ANCHOR[kc_str];
-		if (anchor === 'right') {
-			// Right edge sits GAP px to the left of pos.x*U + KW/2 + GAP/2
-			// (i.e. flush against the next 1u key whose centre is pos.x + 1).
-			return Math.round((pos.x + 0.5) * U) - Math.round(GAP / 2) - key_w;
-		}
-		if (anchor === 'left') {
-			return Math.round((pos.x - 0.5) * U) + Math.round(GAP / 2);
-		}
-		if (anchor === 'stretch') {
-			const lp = KEY_POSITIONS[SPACE_LEFT_NEIGHBOUR];
-			const rp = KEY_POSITIONS[SPACE_RIGHT_NEIGHBOUR];
-			if (lp && rp) {
-				return Math.round((lp.x + 0.5) * U) + Math.round(GAP / 2);
-			}
-		}
-		// Default: centred on pos.x
-		const extra_w = ((w_units - 1) * U) / 2;
-		return Math.round(pos.x * U) - Math.round(KW / 2) - Math.round(extra_w);
-	};
-
-	/** Returns the visible width in px for a key, taking stretch into account. */
-	const compute_kw = (kc_str, pos) => {
-		const w_units = WIDE_KEYS[kc_str] ?? 1;
-		if (WIDE_KEY_ANCHOR[kc_str] === 'stretch') {
-			const lp = KEY_POSITIONS[SPACE_LEFT_NEIGHBOUR];
-			const rp = KEY_POSITIONS[SPACE_RIGHT_NEIGHBOUR];
-			if (lp && rp) {
-				const left = Math.round((lp.x + 0.5) * U) + Math.round(GAP / 2);
-				const right = Math.round((rp.x - 0.5) * U) - Math.round(GAP / 2);
-				return Math.max(0, right - left);
-			}
-		}
-		return Math.round(w_units * U - GAP);
-	};
-
-	// Compute pixel canvas size including padding
-	let min_x_px = Infinity,
-		max_x_px = -Infinity;
-	let min_y_px = Infinity,
-		max_y_px = -Infinity;
-	const key_entries = Object.entries(KEY_POSITIONS);
-
-	// First pass: determine canvas bounds.
-	// The ISO Return key (kc 36) draws a wing that extends one full row above its
-	// sy, so we must account for that extra vertical extent when computing the
-	// SVG canvas height, otherwise the wing is clipped at the top.
-	const ROW_PX = Math.round(U * 0.9); // vertical distance between rows (px)
-	key_entries.forEach(([kc_str, pos]) => {
-		const key_w = compute_kw(kc_str, pos);
-		const sx = compute_sx(kc_str, pos);
-		const sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2);
-		const top_ext = kc_str === '36' ? ROW_PX : 0; // Return: wing extends one row up
-		min_x_px = Math.min(min_x_px, sx);
-		max_x_px = Math.max(max_x_px, sx + key_w);
-		min_y_px = Math.min(min_y_px, sy - top_ext);
-		max_y_px = Math.max(max_y_px, sy + KH);
-	});
-
-	const SVG_W = max_x_px - min_x_px + PAD * 2;
-	const SVG_H = max_y_px - min_y_px + PAD * 2;
-	const off_x = -min_x_px + PAD;
-	const off_y = -min_y_px + PAD;
 
 	// Heat colour: dark blue (cold) → orange (mid) → bright red (hot)
 	const heat_color = (count) => {
@@ -1202,107 +1077,11 @@ function render_kc_heatmap(kc_data_arr) {
 		follow_map[first][chars[1]] = (follow_map[first][chars[1]] || 0) + (bg_item.count || 0);
 	});
 
-	let rects = '';
-	let labels = '';
-	// The keys take the focus in turn (hm_key_navigation): only the first one is a Tab stop.
-	let key_index = 0;
-	let tooltips = ''; // foreignObject-based tooltip divs (CSS-positioned via JS)
-
-	// Generate a unique id prefix for tooltip elements
-	const uid = 'hm_' + Date.now().toString(36);
-
-	key_entries.forEach(([kc_str, pos]) => {
+	const keys = new Map();
+	Object.keys(KEY_POSITIONS).forEach((kc_str) => {
 		const count = count_map[kc_str] || 0;
-		const { fill, ink: text_color } = readable_key_paint(
-			heat_color(count),
-			count === 0 ? ThemeTokens.color('grey-ccc') : null
-		);
-		const key_w = compute_kw(kc_str, pos);
-		const sx = compute_sx(kc_str, pos) + off_x;
-		const base_sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
-
-		// Half-height keys: up and down arrows share the same grid cell, stacked vertically
-		const half_slot = HALF_HEIGHT_KEYS[kc_str];
-		const key_h = half_slot ? Math.round(KH / 2) - Math.round(GAP / 2) : KH;
-		const sy =
-			half_slot === 'bottom' ? base_sy + Math.round(KH / 2) + Math.round(GAP / 2) : base_sy;
-		const cx = sx + key_w / 2;
-		const cy = sy + key_h / 2;
-
-		// Label: user's layout label, uppercase. Force a few well-known wide-key
-		// short forms so they render clearly (Esc, Ret, Tab, Bksp, Caps, Shft).
-		const label_raw = kc_name_map[kc_str] ?? KEYCODE_NAMES[kc_str] ?? '';
-		// MacBook-style symbols matching what is printed on the physical keycap
-		const SHORT_LABELS_MAC = {
-			53: '⎋', // escape
-			36: '⏎', // return
-			48: '⇥', // tab
-			51: '⌫', // backspace / delete
-			56: '⇧', // left shift
-			60: '⇧', // right shift
-			57: '⇪', // caps lock
-			49: '', // spacebar — no label needed
-			59: '⌃', // left ctrl
-			55: '⌘', // left cmd
-			54: '⌘', // right cmd
-			58: '⌥', // left alt / option
-			61: '⌥', // right alt / option
-			63: 'Fn',
-			114: '?',
-			123: '←',
-			124: '→',
-			125: '↓',
-			126: '↑',
-			76: '↵'
-		};
-		const SHORT_LABELS_WIN = {
-			53: _t('ui_typing.key_esc'),
-			36: _t('ui_typing.key_enter'),
-			48: _t('ui_typing.key_tab'),
-			51: '←', // backspace arrow
-			56: _t('ui_typing.key_shift'),
-			60: _t('ui_typing.key_shift'),
-			57: _t('ui_typing.key_caps'),
-			49: '',
-			// Windows thumb row: Ctrl(kc63) | Fn(kc59) | Win(kc58) | Alt(kc55) | Space | AltGr(kc54) | Menu(kc61)
-			63: 'Ctrl',
-			59: 'Fn',
-			58: 'Win',
-			55: 'Alt',
-			54: 'AltGr',
-			61: 'Menu',
-			114: '?',
-			123: '←',
-			124: '→',
-			125: '↓',
-			126: '↑',
-			76: '↵'
-		};
-		// heatmap_win.js owns which recording OSes use PC scan codes.
-		const SHORT_LABELS = is_pc_scancode_driver(window.driver_meta)
-			? SHORT_LABELS_WIN
-			: SHORT_LABELS_MAC;
-		// Truncate only when truly too long for the cell. Most names ≤ 6 chars fit
-		// at font_size 9; longer ones get the ellipsis fallback.
-		let label_disp;
-		if (SHORT_LABELS[kc_str] !== undefined) {
-			label_disp = SHORT_LABELS[kc_str];
-		} else if (label_raw.length > 6) {
-			label_disp = label_raw.slice(0, 5).toUpperCase() + '…';
-		} else {
-			label_disp = label_raw.toUpperCase();
-		}
-
-		// Emoji and Unicode symbols are single codepoints but wide — treat them as length 1
-		const disp_len = [...label_disp].length;
-		const base_font = disp_len > 7 ? 8 : disp_len > 4 ? 10 : disp_len > 2 ? 11 : 14;
-		// Special keys (shift, ctrl, cmd, etc.) get 1.5× font to match their keycap symbols
-		// Fn is text, not a symbol — use the same scale as alphabetic keys
-		const is_special =
-			SHORT_LABELS[kc_str] !== undefined && label_disp !== '' && label_disp !== 'Fn';
-		const font_size = is_special ? Math.round(base_font * 1.5) : base_font;
-
-		// Tooltip content assembled as a data attribute string; rendered by JS onmouseover
+		const { label_raw, label_disp } = heatmap_key_label(kc_str, kc_name_map);
+		// The key's popup, shown on hover and on keyboard focus (heatmap_keyboard_wire).
 		const freq_pct = grand_total > 0 ? ((count / grand_total) * 100).toFixed(2) : '0.00';
 		let tip_lines = [`<b>${escape_html(label_raw || kc_str)}</b> (kc ${kc_str})`];
 		// Tap / hold breakdown (only when the bridge or flagsChanged path
@@ -1363,198 +1142,335 @@ function render_kc_heatmap(kc_data_arr) {
 			}
 		}
 
-		const tip_html = tip_lines.join('<br>');
-		const tip_id = `${uid}_${kc_str}`;
-
-		// ISO Return (kc 36) gets an L-shaped path spanning home + QWERTY rows.
-		// For all other keys a standard rounded-rect is drawn.
-		if (kc_str === '36') {
-			// ISO Return: wing on QWERTY row, stem on home row.
-			//   Wing left  = right edge of ] (kc 30, QWERTY row) + GAP
-			//   Stem left  = left edge of r-shift (kc 60) — stem and r-shift share the same column
-			//   Right edge = right edge of r-shift (kc 60) — aligns backspace, Return stem, and r-shift
-			const pos_bracket = KEY_POSITIONS['30']; // ] — QWERTY row
-			const pos_backslash = KEY_POSITIONS['42']; // \ — home row ISO backslash
-			const wing_lx = compute_sx('30', pos_bracket) + off_x + compute_kw('30', pos_bracket) + GAP;
-			const stem_lx =
-				compute_sx('42', pos_backslash) + off_x + compute_kw('42', pos_backslash) + GAP;
-			const stem_w = 34; // ≈ 0.76u — Apple ISO Return stem is narrower than 1u
-			const rx_ret = stem_lx + stem_w;
-
-			const sy_qwerty =
-				Math.round(((Y_TOP - 0.84) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
-			const sy_home = sy; // Return pos.y = 0 (home row), so sy is already the home-row sy
-			const top_y = sy_qwerty; // top of wing (QWERTY row)
-			const wing_bot = sy_qwerty + KH; // bottom of wing rect
-			const bot_y = sy_home + KH; // bottom of stem
-
-			// Clockwise path. The inner concave corner (stem_lx, wing_bot) uses
-			// sweep=0 (counter-clockwise arc) to produce the correct inward curve.
-			const d = [
-				`M ${wing_lx} ${top_y + R}`,
-				`A ${R} ${R} 0 0 1 ${wing_lx + R} ${top_y}`,
-				`L ${rx_ret - R} ${top_y}`,
-				`A ${R} ${R} 0 0 1 ${rx_ret} ${top_y + R}`,
-				`L ${rx_ret} ${bot_y - R}`,
-				`A ${R} ${R} 0 0 1 ${rx_ret - R} ${bot_y}`,
-				`L ${stem_lx + R} ${bot_y}`,
-				`A ${R} ${R} 0 0 1 ${stem_lx} ${bot_y - R}`,
-				`L ${stem_lx} ${wing_bot + R}`,
-				`A ${R} ${R} 0 0 0 ${stem_lx - R} ${wing_bot}`,
-				`L ${wing_lx + R} ${wing_bot}`,
-				`A ${R} ${R} 0 0 1 ${wing_lx} ${wing_bot - R}`,
-				`L ${wing_lx} ${top_y + R}`,
-				'Z'
-			].join(' ');
-			rects += `<path d="${d}" fill="${fill}" stroke="${ThemeTokens.color('hue-0d0d1a')}" stroke-width="1.5" paint-order="stroke fill"
-				${hm_key_attributes(tip_id, label_raw || label_disp || kc_str, key_index++ === 0)}/>`;
-			// Label centred in the wing portion (wider area, more legible than the narrow stem)
-			const ret_font = 15;
-			const ret_cx = (wing_lx + rx_ret) / 2;
-			const ret_cy = sy_qwerty + KH / 2;
-			labels += `<text x="${Math.round(ret_cx)}" y="${Math.round(ret_cy + ret_font * 0.38)}"
-				text-anchor="middle" font-size="${ret_font}"
-				font-family="monospace,sans-serif" fill="${text_color}"
-				pointer-events="none">${escape_html(label_disp)}</text>`;
-		} else {
-			// Standard or half-height rounded rect
-			rects += `<rect x="${sx}" y="${sy}" width="${key_w}" height="${key_h}" rx="${R}"
-				fill="${fill}" stroke="${ThemeTokens.color('hue-0d0d1a')}" stroke-width="1.5" paint-order="stroke fill"
-				${hm_key_attributes(tip_id, label_raw || label_disp || kc_str, key_index++ === 0)}/>`;
-		}
-
-		// ISO Return renders its own label (centred in the wing); skip the generic one
-		if (kc_str !== '36') {
-			labels += `<text x="${Math.round(cx)}" y="${Math.round(cy + font_size * 0.38)}"
-				text-anchor="middle" font-size="${font_size}"
-				font-family="monospace,sans-serif" fill="${text_color}"
-				pointer-events="none">${escape_html(label_disp)}</text>`;
-		}
-
-		// Tooltip div — absolutely positioned, hidden by default
-		tooltips +=
-			`<div id="${tip_id}" class="hm-tooltip" role="tooltip" style="display:none;position:fixed;z-index:9999;` +
-			`background:${ThemeTokens.color('hue-1a1a2e')};border:1px solid ${ThemeTokens.color('grey-444')};border-radius:6px;padding:7px 10px;` +
-			`font-size:12px;line-height:1.5;color:${ThemeTokens.color('grey-ddd')};pointer-events:none;max-width:220px;white-space:nowrap;text-align:start;">` +
-			tip_html +
-			`</div>`;
+		keys.set(kc_str, {
+			paint: readable_key_paint(
+				heat_color(count),
+				count === 0 ? ThemeTokens.color('grey-ccc') : null
+			),
+			label: label_disp,
+			name: label_raw || label_disp || kc_str,
+			tip_html: tip_lines.join('<br>')
+		});
 	});
 
-	container.innerHTML =
-		`<figure class="hm-figure">` +
-		`<figcaption id="kc_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-keys-caption);margin-bottom:6px;text-align:start;">` +
-		`${_t('ui_typing.heatmap_keys_title')}</figcaption>` +
-		`<div class="hm-drawing">` +
-		`<svg width="${SVG_W}" height="${SVG_H}" role="group" aria-labelledby="kc_heatmap_caption" xmlns="http://www.w3.org/2000/svg" onkeydown="hm_key_navigation(event)" ` +
-		`style="background:${ThemeTokens.color('hue-12121e')};border-radius:10px;display:block;"` +
-		`onmousemove="hm_track_mouse(event)">` +
-		rects +
-		labels +
-		`</svg></div>` +
-		tooltips +
-		`</figure>`;
+	container.innerHTML = heatmap_keyboard_html({
+		id: 'hm_kc',
+		caption_id: 'kc_heatmap_caption',
+		caption: _t('ui_typing.heatmap_keys_title'),
+		caption_colour: 'var(--heatmap-keys-caption)',
+		edge: ThemeTokens.color('hue-0d0d1a'),
+		board_background: ThemeTokens.color('hue-12121e'),
+		tip_background: ThemeTokens.color('hue-1a1a2e'),
+		tip_width: 220,
+		keys
+	});
+	heatmap_keyboard_wire(container, 'hm_kc');
+}
+
+// Widths of the heatmap's non-standard keys, in key units, and the side each
+// wide key grows from its KEY_POSITIONS centre (state.js): « right » ends where
+// the next 1u key's half ends, « left » starts where the previous one's does,
+// « stretch » fills the gap between two neighbours (the space bar), any other
+// is centred. The right Shift ends with Return and Backspace.
+const HEATMAP_WIDE_KEYS = Object.freeze({
+	36: 1.5, // return — its upper row, the L's lower row from \ to its right edge
+	48: 1.5, // tab
+	51: 1.5, // backspace
+	56: 1.25, // l-shift (ISO)
+	57: 1.75, // capslock
+	60: 2.25, // r-shift (ISO)
+	55: 1.25, // cmd-L
+	54: 1.25 // cmd-R
+});
+const HEATMAP_ANCHORS = Object.freeze({
+	48: 'right',
+	57: 'right',
+	36: 'right',
+	51: 'left',
+	56: 'left',
+	63: 'right',
+	55: 'right',
+	60: 'right',
+	49: 'stretch',
+	54: 'left'
+});
+// The space bar's neighbours: cmd-L and cmd-R.
+const HEATMAP_SPACE_BETWEEN = Object.freeze(['55', '54']);
+
+// The labels a key's cap shows instead of its name: the symbols printed on a
+// Mac's keys, the words of a PC's (heatmap_win.js owns which OS is which).
+const HEATMAP_SHORT_LABELS_MAC = Object.freeze({
+	53: '⎋', // escape
+	36: '⏎', // return
+	48: '⇥', // tab
+	51: '⌫', // backspace / delete
+	56: '⇧', // left shift
+	60: '⇧', // right shift
+	57: '⇪', // caps lock
+	49: '', // spacebar — no label needed
+	59: '⌃', // left ctrl
+	55: '⌘', // left cmd
+	54: '⌘', // right cmd
+	58: '⌥', // left alt / option
+	61: '⌥', // right alt / option
+	63: 'Fn',
+	114: '?',
+	123: '←',
+	124: '→',
+	125: '↓',
+	126: '↑',
+	76: '↵'
+});
+
+/** The PC labels, read in the interface language each time they are drawn. */
+function heatmap_short_labels_win() {
+	return {
+		53: _t('ui_typing.key_esc'),
+		36: _t('ui_typing.key_enter'),
+		48: _t('ui_typing.key_tab'),
+		51: '←', // backspace arrow
+		56: _t('ui_typing.key_shift'),
+		60: _t('ui_typing.key_shift'),
+		57: _t('ui_typing.key_caps'),
+		49: '',
+		// Windows thumb row: Ctrl(kc63) | Fn(kc59) | Win(kc58) | Alt(kc55) | Space | AltGr(kc54) | Menu(kc61)
+		63: 'Ctrl',
+		59: 'Fn',
+		58: 'Win',
+		55: 'Alt',
+		54: 'AltGr',
+		61: 'Menu',
+		114: '?',
+		123: '←',
+		124: '→',
+		125: '↓',
+		126: '↑',
+		76: '↵'
+	};
 }
 
 /**
- * Shows a heatmap tooltip positioned near the cursor.
- * @param {string} tip_id - The DOM id of the tooltip element.
+ * What a heatmap key is called and what its cap shows: the user's layout
+ * label, the OS's short form of a named key, a long name cut to five letters.
+ * @param {string} kc_str - The key code.
+ * @param {Object<string,string>} kc_name_map - Key code to the layout's label.
+ * @returns {{label_raw: string, label_disp: string}}
  */
-function hm_show_tip(tip_id) {
-	const el = document.getElementById(tip_id);
-	if (el) el.style.display = 'block';
+function heatmap_key_label(kc_str, kc_name_map) {
+	const label_raw = kc_name_map[kc_str] ?? KEYCODE_NAMES[kc_str] ?? '';
+	const short = is_pc_scancode_driver(window.driver_meta)
+		? heatmap_short_labels_win()
+		: HEATMAP_SHORT_LABELS_MAC;
+	let label_disp;
+	if (short[kc_str] !== undefined) label_disp = short[kc_str];
+	else if (label_raw.length > 6) label_disp = label_raw.slice(0, 5).toUpperCase() + '…';
+	else label_disp = label_raw.toUpperCase();
+	return { label_raw, label_disp };
+}
+
+// The heatmaps' keyviz geometry, built once from KEY_POSITIONS.
+let heatmap_board = null;
+
+/**
+ * The heatmaps' keyboard as a keyviz geometry: each KEY_POSITIONS row one
+ * key unit, each key its width anchored as HEATMAP_ANCHORS says, the up and
+ * down arrows two half keys of one cell (HALF_HEIGHT_KEYS), the ISO Return an
+ * L from the QWERTY row down to the home row. Keys are named kc<code>: macOS
+ * key codes are not W3C codes, so each shows its own cell (remap).
+ * @returns {{geometry: object, remap: Object<string,string>}}
+ */
+function heatmap_geometry() {
+	if (heatmap_board) return heatmap_board;
+	const rows = [...new Set(Object.values(KEY_POSITIONS).map((pos) => pos.y))].sort((a, b) => b - a);
+	const width = (kc) => HEATMAP_WIDE_KEYS[kc] ?? 1;
+	const left = (kc, pos) => {
+		const anchor = HEATMAP_ANCHORS[kc];
+		if (anchor === 'right') return pos.x + 0.5 - width(kc);
+		if (anchor === 'left') return pos.x - 0.5;
+		if (anchor === 'stretch') return KEY_POSITIONS[HEATMAP_SPACE_BETWEEN[0]].x + 0.5;
+		return pos.x - width(kc) / 2;
+	};
+	const places = Object.entries(KEY_POSITIONS).map(([kc, pos]) => {
+		const place = { code: `kc${kc}`, x: left(kc, pos), y: rows.indexOf(pos.y), w: width(kc) };
+		if (HEATMAP_ANCHORS[kc] === 'stretch')
+			place.w = KEY_POSITIONS[HEATMAP_SPACE_BETWEEN[1]].x - 0.5 - place.x;
+		const half = HALF_HEIGHT_KEYS[kc];
+		if (half) {
+			place.h = 0.5;
+			if (half === 'bottom') place.y += 0.5;
+		}
+		if (kc === '36') {
+			// The ISO Return: its upper row after ] on the QWERTY row, its lower
+			// row after \ on the home row, one right edge.
+			const right = place.x + place.w;
+			place.x = KEY_POSITIONS['30'].x + 0.5;
+			place.w = right - place.x;
+			place.y = rows.indexOf(KEY_POSITIONS['30'].y);
+			place.h = 2;
+			place.bottom = { x: KEY_POSITIONS['42'].x + 0.5, w: right - (KEY_POSITIONS['42'].x + 0.5) };
+		}
+		return place;
+	});
+	heatmap_board = window.LAYOUT_KEYVIZ.placesGeometry('metrics_heatmap', places);
+	return heatmap_board;
+}
+
+// Each heatmap's last view (keyviz buildViewModel), for its arrow keys.
+const heatmap_views = new Map();
+
+/** A popup's words for a screen reader: its text, its lines and rules kept apart. */
+function heatmap_tip_text(html) {
+	return html
+		.replace(/<(?:br|hr|\/tr|\/td)[^>]*>/gi, ' ')
+		.replace(/<[^>]+>/g, '')
+		.replace(/&nbsp;/g, ' ')
+		.replace(/&amp;/g, '&')
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/\s+/g, ' ')
+		.trim();
 }
 
 /**
- * Hides a heatmap tooltip.
- * @param {string} tip_id - The DOM id of the tooltip element.
+ * A heatmap as markup: its caption, a keyviz board whose keys wear their heat
+ * colour with a label read at 7:1 (readable_key_paint), each named by what it
+ * types and described by its popup's words, and the popups shown on hover and
+ * focus (heatmap_keyboard_wire). The keys are images a reader focuses to read,
+ * not buttons: the board shows, it does nothing; keyviz makes it one Tab stop.
+ * @param {{id: string, caption_id: string, caption: string, caption_colour: string,
+ *   edge: string, board_background: string, tip_background: string, tip_width: number,
+ *   keys: Map<string, {paint: {fill: string, ink: string}, label: string, name: string,
+ *   tip_html: string}>, tip_style?: string}} spec
+ * @returns {string}
  */
-function hm_hide_tip(tip_id) {
-	const el = document.getElementById(tip_id);
-	if (el) el.style.display = 'none';
-}
-
-/**
- * The attributes of one heatmap key: its popup opens on hover and on keyboard
- * focus (WCAG 2.1.1, 1.4.13), the key is named for a screen reader and
- * described by its popup, and only the first key of a drawing is a Tab stop:
- * the arrow keys move between the others (hm_key_navigation).
- * @param {string} tip_id - The DOM id of the key's tooltip element.
- * @param {string} name - What the key types, read as its name.
- * @param {boolean} first - Whether the key is the drawing's Tab stop.
- * @returns {string} The attributes, ready for the key's SVG markup.
- */
-function hm_key_attributes(tip_id, name, first) {
+function heatmap_keyboard_html(spec) {
+	const KEYVIZ_API = window.KEYVIZ;
+	const LAB = window.LAYOUT_KEYVIZ;
+	const { geometry, remap } = heatmap_geometry();
+	const cells = {};
+	const options = {};
+	let tooltips = '';
+	for (const [kc, key] of spec.keys) {
+		const id = `kc${kc}`;
+		if (key.label) cells[id] = { base: { kind: 'text', text: key.label } };
+		options[id] = {
+			name: key.name,
+			description: heatmap_tip_text(key.tip_html),
+			style: {
+				'--keyviz-key-bg': key.paint.fill,
+				'--keyviz-text': key.paint.ink,
+				'--keyviz-key-top': 'transparent',
+				'--keyviz-key-hover': 'transparent',
+				'--keyviz-key-border': spec.edge
+			}
+		};
+		// Hover popup, hidden from assistive technology: the key's description says it.
+		tooltips +=
+			`<div id="${spec.id}_${kc}" class="hm-tooltip" role="tooltip" aria-hidden="true" style="display:none;position:fixed;z-index:9999;` +
+			`background:${spec.tip_background};border:1px solid ${ThemeTokens.color('grey-444')};border-radius:6px;padding:7px 10px;` +
+			`font-size:12px;line-height:1.5;color:${ThemeTokens.color('grey-ddd')};pointer-events:none;max-width:${spec.tip_width}px;white-space:nowrap;text-align:start;">` +
+			(spec.tip_style || '') +
+			key.tip_html +
+			`</div>`;
+	}
+	const view = KEYVIZ_API.buildViewModel(LAB.cellsModel(spec.caption, cells, {}), geometry, {
+		single: 'base',
+		remap,
+		keys: options,
+		name: spec.caption,
+		labels: LAB.labels()
+	});
+	heatmap_views.set(spec.id, view);
 	return (
-		`data-tip="${tip_id}" class="hm-key" role="img" aria-label="${escape_html(name)}" ` +
-		`aria-describedby="${tip_id}" tabindex="${first ? 0 : -1}" ` +
-		`onmouseenter="hm_show_tip('${tip_id}')" onmouseleave="hm_hide_tip('${tip_id}')" ` +
-		`onfocus="hm_focus_tip(this, '${tip_id}')" onblur="hm_hide_tip('${tip_id}')"`
+		`<figure class="hm-figure keyviz-root" data-theme="dark" style="--keyviz-board-bg:${spec.board_background};">` +
+		`<figcaption id="${spec.caption_id}" style="font-size:17px;font-weight:bold;color:${spec.caption_colour};margin-bottom:6px;text-align:start;">` +
+		`${spec.caption}</figcaption>` +
+		`<div class="hm-drawing keyviz-board">` +
+		KEYVIZ_API.renderSvg(view, { id: `${spec.id}_board`, keyRole: 'img' }) +
+		`</div>` +
+		tooltips +
+		`</figure>`
 	);
 }
 
 /**
- * Shows a key's tooltip beside the focused key, as the pointer shows it
- * beside the cursor.
- * @param {Element} key - The focused key shape.
- * @param {string} tip_id - The DOM id of its tooltip element.
+ * The popups and the keys of a heatmap the page drew: a key's popup opens on
+ * hover, beside the pointer, and on keyboard focus, beside the key (WCAG
+ * 2.1.1, 1.4.13); Escape hides it without moving the focus; the arrows move
+ * to the nearest key in their direction, Home and End to the row's ends
+ * (keyviz nearestKey, rowEdge). Its listeners are added once per container.
+ * @param {Element} container - The heatmap's container.
+ * @param {string} id - The heatmap's id (heatmap_keyboard_html spec.id).
  */
-function hm_focus_tip(key, tip_id) {
-	const el = document.getElementById(tip_id);
-	if (!el) return;
-	el.style.display = 'block';
-	const box = key.getBoundingClientRect();
-	const tw = el.offsetWidth;
-	const th = el.offsetHeight;
-	let lft = box.right + 8;
-	let top = box.bottom + 8;
-	if (lft + tw > window.innerWidth - 8) lft = Math.max(8, box.left - tw - 8);
-	if (top + th > window.innerHeight - 8) top = Math.max(8, box.top - th - 8);
-	el.style.left = lft + 'px';
-	el.style.top = top + 'px';
-}
-
-/**
- * Moves the focus between the keys of a heatmap with the arrow keys, Home and
- * End (one Tab stop per drawing, the roving key keeps it), and closes the
- * open popup with Escape without moving the focus (WCAG 1.4.13).
- * @param {KeyboardEvent} evt - The keydown event on the drawing.
- */
-function hm_key_navigation(evt) {
-	const keys = [...evt.currentTarget.querySelectorAll('.hm-key')];
-	const at = keys.indexOf(document.activeElement);
-	if (at < 0) return;
-	if (evt.key === 'Escape') {
-		hm_hide_tip(keys[at].getAttribute('data-tip'));
-		evt.preventDefault();
-		return;
-	}
-	const STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-	let next;
-	if (evt.key === 'Home') next = 0;
-	else if (evt.key === 'End') next = keys.length - 1;
-	else if (STEPS[evt.key] !== undefined)
-		next = Math.min(keys.length - 1, Math.max(0, at + STEPS[evt.key]));
-	else return;
-	evt.preventDefault();
-	keys[at].setAttribute('tabindex', '-1');
-	keys[next].setAttribute('tabindex', '0');
-	keys[next].focus();
-}
-
-/** Tracks mouse position and repositions any visible heatmap tooltip near the cursor. */
-function hm_track_mouse(evt) {
-	document.querySelectorAll('.hm-tooltip').forEach((el) => {
-		if (el.style.display === 'none') return;
-		const vw = window.innerWidth;
-		const vh = window.innerHeight;
-		const tw = el.offsetWidth || 200;
-		const th = el.offsetHeight || 80;
-		let lft = evt.clientX + 14;
-		let top = evt.clientY + 14;
-		if (lft + tw > vw - 8) lft = evt.clientX - tw - 8;
-		if (top + th > vh - 8) top = evt.clientY - th - 8;
-		el.style.left = lft + 'px';
-		el.style.top = top + 'px';
+function heatmap_keyboard_wire(container, id) {
+	if (container.dataset.heatmapWired === id) return;
+	if (container.dataset.heatmapWired)
+		throw new Error(`heatmap: ${container.id} is wired to ${container.dataset.heatmapWired}`);
+	container.dataset.heatmapWired = id;
+	const tip_of = (event) => {
+		const key = event.target.closest && event.target.closest('[data-key-id]');
+		return key ? document.getElementById(`${id}_${key.dataset.keyId.slice(2)}`) : null;
+	};
+	const hide = () => {
+		for (const tip of container.querySelectorAll('.hm-tooltip')) tip.style.display = 'none';
+	};
+	const place = (tip, left, top) => {
+		const tw = tip.offsetWidth || 200;
+		const th = tip.offsetHeight || 80;
+		let x = left;
+		let y = top;
+		if (x + tw > window.innerWidth - 8) x = Math.max(8, left - tw - 30);
+		if (y + th > window.innerHeight - 8) y = Math.max(8, top - th - 30);
+		tip.style.left = x + 'px';
+		tip.style.top = y + 'px';
+	};
+	container.addEventListener('pointerover', (event) => {
+		const tip = tip_of(event);
+		if (!tip) return;
+		hide();
+		tip.style.display = 'block';
+		place(tip, event.clientX + 14, event.clientY + 14);
+	});
+	container.addEventListener('pointermove', (event) => {
+		const tip = tip_of(event);
+		if (tip && tip.style.display === 'block') place(tip, event.clientX + 14, event.clientY + 14);
+	});
+	container.addEventListener('pointerout', hide);
+	container.addEventListener('focusin', (event) => {
+		const tip = tip_of(event);
+		if (!tip) return;
+		hide();
+		tip.style.display = 'block';
+		const box = event.target.getBoundingClientRect();
+		place(tip, box.right + 8, box.bottom + 8);
+	});
+	container.addEventListener('focusout', hide);
+	container.addEventListener('keydown', (event) => {
+		const key = event.target.closest && event.target.closest('[data-key-id]');
+		const view = heatmap_views.get(id);
+		if (!key || !view) return;
+		if (event.key === 'Escape') {
+			hide();
+			event.preventDefault();
+			return;
+		}
+		const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+		const EDGES = { Home: 'start', End: 'end' };
+		const from = view.keys.find((entry) => entry.id === key.dataset.keyId);
+		let next = null;
+		if (ARROWS[event.key]) next = window.KEYVIZ.nearestKey(view.keys, from, ARROWS[event.key]);
+		else if (EDGES[event.key]) next = window.KEYVIZ.rowEdge(view.keys, from, EDGES[event.key]);
+		else return;
+		event.preventDefault();
+		if (!next) return;
+		const button = container.querySelector(
+			`[data-key-id="${CSS.escape(next.id)}"] > .keyviz-button`
+		);
+		event.target.setAttribute('tabindex', '-1');
+		button.setAttribute('tabindex', '0');
+		button.focus();
 	});
 }
 
@@ -1586,101 +1502,6 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 			? window.keycode_layout
 			: KEYCODE_NAMES;
 
-	// ── SVG layout constants (same as kc heatmap) ──────────────────────────────
-	const U = 50;
-	const GAP = 4;
-	const R = 5;
-	const KW = U - GAP;
-	// A key is 44 px tall, a pointer target of WCAG 2.5.5, and the rows stand
-	// 48 px apart (ROWS_PX over the Y span), GAP px between them.
-	const KH = Math.round(U * 0.96 - GAP);
-	const ROWS_PX = 6 * U;
-	const PAD = 8;
-
-	const Y_TOP = 2.7;
-	const Y_BOT = -1.8;
-	const Y_SPAN = Y_TOP - Y_BOT;
-
-	const WIDE_KEYS = {
-		36: 1.5,
-		48: 1.5,
-		51: 1.5,
-		56: 1.25,
-		57: 1.75,
-		60: 2.26,
-		49: 5.0,
-		63: 1.0,
-		59: 1.0,
-		55: 1.25,
-		54: 1.25,
-		61: 1.0,
-		62: 1.0
-	};
-	const WIDE_KEY_ANCHOR = {
-		48: 'right',
-		57: 'right',
-		36: 'right',
-		51: 'left',
-		56: 'left',
-		63: 'right',
-		55: 'right',
-		60: 'right',
-		49: 'stretch',
-		54: 'left'
-	};
-	const SPACE_LEFT_NEIGHBOUR = '55';
-	const SPACE_RIGHT_NEIGHBOUR = '54';
-
-	const compute_sx = (kc_str, pos) => {
-		const w_units = WIDE_KEYS[kc_str] ?? 1;
-		const key_w = Math.round(w_units * U - GAP);
-		const anchor = WIDE_KEY_ANCHOR[kc_str];
-		if (anchor === 'right') return Math.round((pos.x + 0.5) * U) - Math.round(GAP / 2) - key_w;
-		if (anchor === 'left') return Math.round((pos.x - 0.5) * U) + Math.round(GAP / 2);
-		if (anchor === 'stretch') {
-			const lp = KEY_POSITIONS[SPACE_LEFT_NEIGHBOUR];
-			const rp = KEY_POSITIONS[SPACE_RIGHT_NEIGHBOUR];
-			if (lp && rp) return Math.round((lp.x + 0.5) * U) + Math.round(GAP / 2);
-		}
-		const extra_w = ((w_units - 1) * U) / 2;
-		return Math.round(pos.x * U) - Math.round(KW / 2) - Math.round(extra_w);
-	};
-	const compute_kw = (kc_str, pos) => {
-		if (WIDE_KEY_ANCHOR[kc_str] === 'stretch') {
-			const lp = KEY_POSITIONS[SPACE_LEFT_NEIGHBOUR];
-			const rp = KEY_POSITIONS[SPACE_RIGHT_NEIGHBOUR];
-			if (lp && rp) {
-				const left = Math.round((lp.x + 0.5) * U) + Math.round(GAP / 2);
-				const right = Math.round((rp.x - 0.5) * U) - Math.round(GAP / 2);
-				return Math.max(0, right - left);
-			}
-		}
-		return Math.round((WIDE_KEYS[kc_str] ?? 1) * U - GAP);
-	};
-
-	// Determine canvas bounds
-	let min_x_px = Infinity,
-		max_x_px = -Infinity;
-	let min_y_px = Infinity,
-		max_y_px = -Infinity;
-	const key_entries = Object.entries(KEY_POSITIONS);
-	const ROW_PX = Math.round(U * 0.9);
-	key_entries.forEach(([kc_str, pos]) => {
-		const key_w = compute_kw(kc_str, pos);
-		const sx = compute_sx(kc_str, pos);
-		const sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2);
-		const top_ext = kc_str === '36' ? ROW_PX : 0;
-		min_x_px = Math.min(min_x_px, sx);
-		max_x_px = Math.max(max_x_px, sx + key_w);
-		min_y_px = Math.min(min_y_px, sy - top_ext);
-		max_y_px = Math.max(max_y_px, sy + KH);
-	});
-
-	const SVG_W = max_x_px - min_x_px + PAD * 2;
-	const SVG_H = max_y_px - min_y_px + PAD * 2;
-	const off_x = -min_x_px + PAD;
-	const off_y = -min_y_px + PAD;
-
 	// Green (cold, 0 SFBs) → red (hot, many SFBs)
 	const heat_color = (count) => {
 		if (count === 0) return ThemeTokens.color('hue-1e2e1e');
@@ -1707,93 +1528,10 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 		0
 	);
 	const grand_total = (key_total + self_total) / 2;
-	const uid = 'sfbhm_' + Date.now().toString(36);
-
-	const SHORT_LABELS_MAC = {
-		53: '⎋',
-		36: '⏎',
-		48: '⇥',
-		51: '⌫',
-		56: '⇧',
-		60: '⇧',
-		57: '⇪',
-		49: '',
-		59: '⌃',
-		55: '⌘',
-		54: '⌘',
-		58: '⌥',
-		61: '⌥',
-		63: 'Fn',
-		114: '?',
-		123: '←',
-		124: '→',
-		125: '↓',
-		126: '↑',
-		76: '⏎'
-	};
-	const SHORT_LABELS_WIN = {
-		53: _t('ui_typing.key_esc'),
-		36: _t('ui_typing.key_enter'),
-		48: _t('ui_typing.key_tab'),
-		51: '←',
-		56: _t('ui_typing.key_shift'),
-		60: _t('ui_typing.key_shift'),
-		57: _t('ui_typing.key_caps'),
-		49: '',
-		63: 'Ctrl',
-		59: 'Fn',
-		58: 'Win',
-		55: 'Alt',
-		54: 'AltGr',
-		61: 'Menu',
-		114: '?',
-		123: '←',
-		124: '→',
-		125: '↓',
-		126: '↑',
-		76: '⏎'
-	};
-	// heatmap_win.js owns which recording OSes use PC scan codes.
-	const SHORT_LABELS = is_pc_scancode_driver(window.driver_meta)
-		? SHORT_LABELS_WIN
-		: SHORT_LABELS_MAC;
-
-	let rects = '';
-	let labels = '';
-	// The keys take the focus in turn (hm_key_navigation): only the first one is a Tab stop.
-	let key_index = 0;
-	let tooltips = '';
-
-	key_entries.forEach(([kc_str, pos]) => {
+	const keys = new Map();
+	Object.keys(KEY_POSITIONS).forEach((kc_str) => {
 		const count = sfb_by_kc[kc_str] || 0;
-		const { fill, ink: text_color } = readable_key_paint(
-			heat_color(count),
-			count === 0 ? ThemeTokens.color('grey-ccc') : null
-		);
-		const key_w = compute_kw(kc_str, pos);
-		const sx = compute_sx(kc_str, pos) + off_x;
-		const base_sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
-		const half_slot = HALF_HEIGHT_KEYS[kc_str];
-		const key_h = half_slot ? Math.round(KH / 2) - Math.round(GAP / 2) : KH;
-		const sy =
-			half_slot === 'bottom' ? base_sy + Math.round(KH / 2) + Math.round(GAP / 2) : base_sy;
-		const cx = sx + key_w / 2;
-		const cy = sy + key_h / 2;
-		const label_raw = kc_name_map[kc_str] ?? KEYCODE_NAMES[kc_str] ?? '';
-		let label_disp;
-		if (SHORT_LABELS[kc_str] !== undefined) {
-			label_disp = SHORT_LABELS[kc_str];
-		} else if (label_raw.length > 6) {
-			label_disp = label_raw.slice(0, 5).toUpperCase() + '…';
-		} else {
-			label_disp = label_raw.toUpperCase();
-		}
-		const disp_len = [...label_disp].length;
-		const base_font = disp_len > 7 ? 8 : disp_len > 4 ? 10 : disp_len > 2 ? 12 : 14;
-		// Fn is text, not a symbol — use the same scale as alphabetic keys
-		const is_special =
-			SHORT_LABELS[kc_str] !== undefined && label_disp !== '' && label_disp !== 'Fn';
-		const font_size = is_special ? Math.round(base_font * 1.5) : base_font;
+		const { label_raw, label_disp } = heatmap_key_label(kc_str, kc_name_map);
 
 		// Build tooltip
 		const key_occurrences = kc_raw[kc_str] && kc_raw[kc_str].count ? kc_raw[kc_str].count : 0;
@@ -1891,84 +1629,30 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 			tip_lines.push(`</table>`);
 		}
 
-		const tip_html = tip_lines.join('');
-		const tip_id = `${uid}_${kc_str}`;
-
-		if (kc_str === '36') {
-			// ISO Return L-shape — identical geometry to kc heatmap
-			const pos_bracket = KEY_POSITIONS['30']; // ] — QWERTY row
-			const pos_backslash = KEY_POSITIONS['42']; // \ — home row ISO backslash
-			const wing_lx = compute_sx('30', pos_bracket) + off_x + compute_kw('30', pos_bracket) + GAP;
-			const stem_lx =
-				compute_sx('42', pos_backslash) + off_x + compute_kw('42', pos_backslash) + GAP;
-			const stem_w = 34; // ≈ 0.76u — Apple ISO Return stem is narrower than 1u
-			const rx_ret = stem_lx + stem_w;
-			const sy_qwerty =
-				Math.round(((Y_TOP - 0.84) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
-			const sy_home = sy;
-			const top_y = sy_qwerty;
-			const wing_bot = sy_qwerty + KH;
-			const bot_y = sy_home + KH;
-			const d = [
-				`M ${wing_lx} ${top_y + R}`,
-				`A ${R} ${R} 0 0 1 ${wing_lx + R} ${top_y}`,
-				`L ${rx_ret - R} ${top_y}`,
-				`A ${R} ${R} 0 0 1 ${rx_ret} ${top_y + R}`,
-				`L ${rx_ret} ${bot_y - R}`,
-				`A ${R} ${R} 0 0 1 ${rx_ret - R} ${bot_y}`,
-				`L ${stem_lx + R} ${bot_y}`,
-				`A ${R} ${R} 0 0 1 ${stem_lx} ${bot_y - R}`,
-				`L ${stem_lx} ${wing_bot + R}`,
-				`A ${R} ${R} 0 0 0 ${stem_lx - R} ${wing_bot}`,
-				`L ${wing_lx + R} ${wing_bot}`,
-				`A ${R} ${R} 0 0 1 ${wing_lx} ${wing_bot - R}`,
-				`L ${wing_lx} ${top_y + R}`,
-				'Z'
-			].join(' ');
-			rects += `<path d="${d}" fill="${fill}" stroke="${ThemeTokens.color('hue-0d1a0d')}" stroke-width="1.5" paint-order="stroke fill"
-				${hm_key_attributes(tip_id, label_raw || label_disp || kc_str, key_index++ === 0)}/>`;
-			const ret_font = 15;
-			const ret_cx = (wing_lx + rx_ret) / 2;
-			const ret_cy = sy_qwerty + KH / 2;
-			labels += `<text x="${Math.round(ret_cx)}" y="${Math.round(ret_cy + ret_font * 0.38)}"
-				text-anchor="middle" font-size="${ret_font}"
-				font-family="monospace,sans-serif" fill="${text_color}"
-				pointer-events="none">${escape_html(label_disp)}</text>`;
-		} else {
-			rects += `<rect x="${sx}" y="${sy}" width="${key_w}" height="${key_h}" rx="${R}"
-				fill="${fill}" stroke="${ThemeTokens.color('hue-0d1a0d')}" stroke-width="1.5" paint-order="stroke fill"
-				${hm_key_attributes(tip_id, label_raw || label_disp || kc_str, key_index++ === 0)}/>`;
-		}
-
-		if (kc_str !== '36') {
-			labels += `<text x="${Math.round(cx)}" y="${Math.round(cy + font_size * 0.38)}"
-				text-anchor="middle" font-size="${font_size}"
-				font-family="monospace,sans-serif" fill="${text_color}"
-				pointer-events="none">${escape_html(label_disp)}</text>`;
-		}
-
-		tooltips +=
-			`<div id="${tip_id}" class="hm-tooltip" role="tooltip" style="display:none;position:fixed;z-index:9999;` +
-			`background:${ThemeTokens.color('hue-1a2e1a')};border:1px solid ${ThemeTokens.color('grey-444')};border-radius:6px;padding:7px 10px;` +
-			`font-size:12px;line-height:1.5;color:${ThemeTokens.color('grey-ddd')};pointer-events:none;max-width:280px;white-space:nowrap;text-align:start;">` +
-			`<style scoped>.hm-tooltip hr{margin:4px 0;border-color:${ThemeTokens.color('grey-555')};}</style>` +
-			tip_html +
-			`</div>`;
+		keys.set(kc_str, {
+			paint: readable_key_paint(
+				heat_color(count),
+				count === 0 ? ThemeTokens.color('grey-ccc') : null
+			),
+			label: label_disp,
+			name: label_raw || label_disp || kc_str,
+			tip_html: tip_lines.join('')
+		});
 	});
 
-	container.innerHTML =
-		`<figure class="hm-figure">` +
-		`<figcaption id="sfb_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-sfb-caption);margin-bottom:6px;text-align:start;">` +
-		`${_t('ui_typing.heatmap_sfb_title')}</figcaption>` +
-		`<div class="hm-drawing">` +
-		`<svg width="${SVG_W}" height="${SVG_H}" role="group" aria-labelledby="sfb_heatmap_caption" xmlns="http://www.w3.org/2000/svg" onkeydown="hm_key_navigation(event)" ` +
-		`style="background:${ThemeTokens.color('hue-1e1608')};border-radius:10px;display:block;"` +
-		`onmousemove="hm_track_mouse(event)">` +
-		rects +
-		labels +
-		`</svg></div>` +
-		tooltips +
-		`</figure>`;
+	container.innerHTML = heatmap_keyboard_html({
+		id: 'hm_sfb',
+		caption_id: 'sfb_heatmap_caption',
+		caption: _t('ui_typing.heatmap_sfb_title'),
+		caption_colour: 'var(--heatmap-sfb-caption)',
+		edge: ThemeTokens.color('hue-0d1a0d'),
+		board_background: ThemeTokens.color('hue-1e1608'),
+		tip_background: ThemeTokens.color('hue-1a2e1a'),
+		tip_width: 280,
+		tip_style: `<style scoped>.hm-tooltip hr{margin:4px 0;border-color:${ThemeTokens.color('grey-555')};}</style>`,
+		keys
+	});
+	heatmap_keyboard_wire(container, 'hm_sfb');
 }
 
 // ===================================

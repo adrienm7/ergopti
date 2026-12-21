@@ -251,15 +251,15 @@
 		"table.js": [
 			{
 				"tag": "div",
-				"where": "class=\"hm-drawing\"",
-				"count": 2,
-				"reason": "The box a heatmap keyboard scrolls sideways in on a narrow window (WCAG 1.4.10), so its caption wraps at the row's width; the figure and its caption carry the meaning."
+				"where": "class=\"hm-drawing keyviz-board\"",
+				"count": 1,
+				"reason": "The keyviz board both heatmaps are drawn on, scrolled sideways on a narrow window (WCAG 1.4.10) so their caption wraps at the row's width; the figure, its caption and keyviz's named keys carry the meaning."
 			},
 			{
 				"tag": "div",
 				"where": "class=\"hm-tooltip\"",
-				"count": 2,
-				"reason": "Hover popup of a heatmap key, hidden from assistive technology: the Keycodes table gives the same counts to the keyboard."
+				"count": 1,
+				"reason": "Popup of a heatmap key, shown on hover and focus and hidden from assistive technology: the key's description says its words and the Keycodes table gives the same counts."
 			},
 			{
 				"tag": "span",

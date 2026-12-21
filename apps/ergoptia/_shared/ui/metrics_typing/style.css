@@ -918,6 +918,17 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	overflow-x: auto;
 }
 
+/* The keyviz board keeps its keys 50 px apart and at least 44 px wide, a
+   pointer target of WCAG 2.5.5; the drawing scrolls rather than shrinks. */
+.hm-figure.keyviz-root {
+	--keyviz-key-min: 44px;
+}
+
+.hm-figure .keyviz {
+	max-width: none;
+	width: calc(var(--keyviz-units) * 50px);
+}
+
 /* ================================== */
 /* ================================== */
 /* ======= 6/ Chart Container ======= */
@@ -1828,11 +1839,4 @@ th .tooltip .tooltiptext {
 	border-radius: 2px;
 	outline: 2px solid var(--theme-orange-dark);
 	outline-offset: 1px;
-}
-
-/* The focused key of a heatmap: its border in the accent colour, wider, on
-   top of the page's focus ring, which an SVG shape draws thinly. */
-.hm-key:focus-visible {
-	stroke: var(--theme-accent);
-	stroke-width: 3;
 }

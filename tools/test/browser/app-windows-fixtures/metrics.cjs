@@ -268,23 +268,28 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				name: 'heatmap-key',
 				enter: async (page) => {
 					await showsSelected(page, '.tabs .tab-btn', '[data-tab="kc"]');
-					const keys = page.locator('#kc_heatmap_container .hm-key');
-					assert.ok((await keys.count()) > 40, 'the key heatmap is drawn');
-					const shown = () =>
+					const keys = page.locator('#kc_heatmap_container svg.keyviz .keyviz-button');
+					assert.ok((await keys.count()) > 40, 'keyviz draws the key heatmap');
+					// The popup of the focused key: hm_kc_<code> for its key kc<code>.
+					const focusedTip = () =>
 						page.evaluate(() => {
-							const key = document.activeElement;
-							const tip = key && document.getElementById(key.getAttribute('data-tip'));
-							return Boolean(tip && tip.checkVisibility());
+							const key = document.activeElement.closest('[data-key-id]');
+							return key ? 'hm_kc_' + key.dataset.keyId.slice(2) : null;
 						});
-					await page.focus('#kc_heatmap_container .hm-key[tabindex="0"]');
-					assert.ok(await shown(), 'the focused key shows its popup');
-					const first = await page.evaluate(() => document.activeElement.getAttribute('data-tip'));
+					const shown = (id) =>
+						page.evaluate((tipId) => {
+							const tip = tipId && document.getElementById(tipId);
+							return Boolean(tip && tip.checkVisibility());
+						}, id);
+					await page.focus('#kc_heatmap_container .keyviz-button[tabindex="0"]');
+					const first = await focusedTip();
+					assert.ok(await shown(first), 'the focused key shows its popup');
 					await page.keyboard.press('ArrowRight');
-					const second = await page.evaluate(() => document.activeElement.getAttribute('data-tip'));
+					const second = await focusedTip();
 					assert.notEqual(second, first, 'ArrowRight moves to the next key');
-					assert.ok(await shown(), 'the next key shows its own popup');
+					assert.ok(await shown(second), 'the next key shows its own popup');
 					await page.keyboard.press('Escape');
-					assert.ok(!(await shown()), 'Escape hides the popup');
+					assert.ok(!(await shown(second)), 'Escape hides the popup');
 				}
 			},
 			{
