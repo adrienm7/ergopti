@@ -7,7 +7,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=12" />
+		<link rel="stylesheet" href="style.css?v=13" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
@@ -21,6 +21,12 @@
 			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
+				<button
+					id="import-open"
+					class="btn btn-sm btn-s"
+					type="button"
+					data-i18n="editor.hotstrings.import_open"
+				></button>
 				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
@@ -426,12 +432,70 @@
 			</section>
 		</div>
 
+		<!-- The import preview (library_import.js): nothing is written before Import. -->
+		<div class="overlay" id="import-modal">
+			<section
+				class="modal modal-import"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="import-title"
+				aria-describedby="import-intro"
+			>
+				<h2 id="import-title" data-i18n="editor.hotstrings.import_title"></h2>
+				<p id="import-intro" class="hint" data-i18n="editor.hotstrings.import_intro"></p>
+				<p class="fg">
+					<label for="import-files" data-i18n="editor.hotstrings.import_files_label"></label>
+					<input
+						id="import-files"
+						type="file"
+						multiple
+						accept=".yml,.yaml,.json,.csv,.tsv,.txt,.ahk,.plist,.textexpander,.alfredsnippets"
+					/>
+				</p>
+				<p class="fg">
+					<label for="import-paste" data-i18n="editor.hotstrings.import_paste_label"></label>
+					<textarea id="import-paste" class="imp-paste" rows="4" spellcheck="false"></textarea>
+					<button
+						id="import-paste-read"
+						class="btn btn-sm btn-s"
+						type="button"
+						data-i18n="editor.hotstrings.import_paste_read"
+					></button>
+				</p>
+				<p>
+					<label class="imp-folders"
+						><input type="checkbox" id="import-folders" checked />
+						<span data-i18n="editor.hotstrings.import_folders"></span
+					></label>
+				</p>
+				<section id="import-preview" class="imp-preview" aria-labelledby="import-title"></section>
+				<p id="import-status" class="theme-sr-only" role="status"></p>
+				<footer class="modal-foot">
+					<menu class="foot-btns">
+						<li>
+							<button
+								id="import-cancel"
+								class="btn btn-s"
+								type="button"
+								data-i18n="common.cancel"
+							></button>
+						</li>
+						<li>
+							<button id="import-go" class="btn btn-p" type="button" disabled></button>
+						</li>
+					</menu>
+				</footer>
+			</section>
+		</div>
+
 		<script src="../_generated/hotstring_template_registry.js"></script>
 		<script src="../hotstring_template.js"></script>
 		<script src="../hotstring_template_picker.js"></script>
 		<script src="../_generated/terminators.js"></script>
 		<script src="../hotstring_trigger_conflicts.js"></script>
 		<script src="trigger_insight.js?v=1"></script>
-		<script src="script.js?v=6"></script>
+		<script src="../hotstring_import.js"></script>
+		<script src="library_import.js?v=1"></script>
+		<script src="script.js?v=7"></script>
 	</body>
 </html>

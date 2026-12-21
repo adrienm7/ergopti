@@ -917,6 +917,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
 			"repro": "npm run test:hotstring-trigger-conflicts"
+		},
+		{
+			"id": "hotstring-import",
+			"ordinal": 843,
+			"name": "the personal hotstring editor reads Espanso, TextExpander, Alfred, Raycast, Text Blaze, macOS, AutoHotkey and CSV libraries: folders become sections, variables are translated only to an exact equivalent the template validator accepts, scripts are skipped, unreadable lines are warnings",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-import.cjs"],
+			"repro": "npm run test:hotstring-import"
 		}
 	]
 }

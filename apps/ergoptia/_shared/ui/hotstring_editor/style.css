@@ -104,6 +104,8 @@ body {
 	background: var(--surface);
 	border-bottom: 1px solid var(--border);
 	display: flex;
+	/* At a large zoom the buttons move under the title rather than clip it. */
+	flex-wrap: wrap;
 	gap: 8px;
 	padding: 10px 16px;
 	position: sticky;
@@ -117,7 +119,8 @@ body {
 }
 
 #hdr h1 {
-	flex: 1;
+	/* Its own width first: on a narrow window the buttons wrap below it. */
+	flex: 1 1 auto;
 	font-size: 14px;
 	font-weight: 600;
 }
@@ -1666,4 +1669,69 @@ details.tpl-panel.tpl-disabled summary {
 	font-size: 0.75rem;
 	margin: 0;
 	white-space: nowrap;
+}
+
+/* ======= Library import (library_import.js) ======= */
+
+.modal-import {
+	width: min(48rem, 96vw);
+}
+
+.imp-paste {
+	font-family: var(--theme-font-mono, monospace);
+	width: 100%;
+}
+
+.imp-preview {
+	max-height: 45vh;
+	overflow: auto;
+}
+
+.imp-src h3 {
+	font-size: 0.8125rem;
+	margin: 0.75rem 0 0.25rem;
+}
+
+.imp-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.imp-row {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	padding: 0.125rem 0;
+}
+
+.imp-trig {
+	font-style: normal;
+	font-weight: 600;
+}
+
+.imp-out {
+	color: var(--sub);
+	font-family: inherit;
+	overflow-wrap: anywhere;
+}
+
+.imp-status {
+	color: var(--sub);
+}
+
+.imp-row[data-status='taken'] .imp-status,
+.imp-row[data-status='shadowed'] .imp-status,
+.imp-row[data-status='untranslated'] .imp-status {
+	color: var(--warning-text);
+}
+
+.imp-notes {
+	font-size: 0.75rem;
+	margin-top: 0.25rem;
+}
+
+.overlay.dropping .modal {
+	outline: 0.1875rem dashed var(--accent, var(--theme-blue));
 }

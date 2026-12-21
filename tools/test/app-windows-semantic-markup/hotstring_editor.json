@@ -10,13 +10,13 @@
 			{
 				"tag": "div",
 				"where": "class=\"overlay\"",
-				"count": 4,
+				"count": 5,
 				"reason": "The backdrop that dims the window behind a dialog and closes it on a click; the dialog inside it carries the role, and no element means a backdrop."
 			},
 			{
 				"tag": "span",
 				"where": "data-i18n=\"editor.hotstrings.",
-				"count": 9,
+				"count": 10,
 				"reason": "A label's own words beside its hint or its checkbox inside one label element: i18n.js writes an element's whole text, and no phrasing element means plain text."
 			},
 			{
@@ -68,6 +68,14 @@
 				"where": "class=\"e-out-cell\"",
 				"count": 1,
 				"reason": "The output paragraph's cell in an entry row, which takes the remaining width and lets the text shrink; the paragraph inside is the content."
+			}
+		],
+		"library_import.js": [
+			{
+				"tag": "span",
+				"where": "class=\"imp-arrow\"",
+				"count": 1,
+				"reason": "The arrow drawn between an imported trigger and its text, hidden from assistive technology: it only shows the direction the row reads, as in the list's rows."
 			}
 		]
 	}

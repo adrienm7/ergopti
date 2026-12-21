@@ -2731,5 +2731,6 @@ document.addEventListener('click', function (e) {
 
 document.addEventListener('DOMContentLoaded', function () {
 	TRIGGER_INSIGHT.wire();
+	LIBRARY_IMPORT.wire();
 	toLua('ready', {});
 });
