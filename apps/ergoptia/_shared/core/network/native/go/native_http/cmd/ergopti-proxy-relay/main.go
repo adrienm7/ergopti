@@ -1,6 +1,6 @@
 // Command ergopti-proxy-relay is Ergopti's local authenticating relay for
 // corporate proxies that demand NTLM or Negotiate
-// (apps/ergoptia/docs/design/proxy-auth-relay.md).
+// (docs/design/proxy-auth-relay.md).
 //
 //	ergopti-proxy-relay probe --upstream URL --authority HOST:PORT --dial-timeout-ms N --handshake-timeout-ms N
 //	ergopti-proxy-relay run --upstream URL --variable NAME [--variable NAME...] \
