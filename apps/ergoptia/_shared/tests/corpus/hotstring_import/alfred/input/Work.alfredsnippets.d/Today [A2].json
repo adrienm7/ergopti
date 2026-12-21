@@ -1,0 +1,9 @@
+{
+	"alfredsnippet": {
+		"snippet": "Today is {date:EEEE d MMMM yyyy}",
+		"uid": "A2",
+		"name": "Today",
+		"keyword": "today",
+		"dontautoexpand": true
+	}
+}

@@ -499,6 +499,7 @@ M.TRAY_COMMAND_PAGES = {
 	layout_manager = "layout_manager", -- config-key-literal-ok: the page directory, named like its row
 	llm_model_selector = "model_browser",
 	personal_hotstring_open_editor = "hotstring_editor",
+	personal_hotstring_import = "hotstring_editor",
 	setup_wizard = "onboarding",
 	show_apps = "metrics_apps",
 	show_typing = "metrics_typing",

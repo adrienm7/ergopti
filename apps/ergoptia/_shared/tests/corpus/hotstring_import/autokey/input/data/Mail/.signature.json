@@ -1,0 +1,14 @@
+{
+	"type": "phrase",
+	"description": "Signature",
+	"abbreviation": {
+		"abbreviations": ["sig", "sign"],
+		"backspace": true,
+		"ignoreCase": false,
+		"immediate": false,
+		"triggerInside": false,
+		"wordChars": "[\\w]"
+	},
+	"hotkey": { "modifiers": [], "hotKey": null },
+	"sendMode": "kb"
+}

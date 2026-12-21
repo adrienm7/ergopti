@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>documentType</key><string>com.witt-software.rocket-typist.rtfolder</string>
+	<key>formatVersion</key><integer>1</integer>
+	<key>title</key><string>Work</string>
+	<key>snippets</key>
+	<array>
+		<dict>
+			<key>title</key><string>Paste quote</string>
+			<key>abbreviation</key><string>,q</string>
+			<key>plainText</key><string>"%clipboard%"%cursor%</string>
+			<key>formatted</key><integer>0</integer>
+			<key>executesAsJavaScript</key><false/>
+		</dict>
+		<dict>
+			<key>title</key><string>Next week</string>
+			<key>abbreviation</key><string>,nw</string>
+			<key>plainText</key><string>%date:dateLength=long:timeLength=none:math=7:mathType=days:showPicker=0:date%%specialKey:value=tab:specialKey%done</string>
+			<key>formatted</key><integer>0</integer>
+		</dict>
+		<dict>
+			<key>title</key><string>Ask</string>
+			<key>abbreviation</key><string>,ask</string>
+			<key>plainText</key><string>Hi %textfield:name=Name:default=:textfield%</string>
+		</dict>
+		<dict>
+			<key>title</key><string>Script</string>
+			<key>abbreviation</key><string>,js</string>
+			<key>plainText</key><string>1+1</string>
+			<key>executesAsJavaScript</key><true/>
+		</dict>
+	</array>
+</dict>
+</plist>

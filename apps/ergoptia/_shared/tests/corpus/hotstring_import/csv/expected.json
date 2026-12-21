@@ -1,0 +1,77 @@
+[
+	{
+		"source": "snippets.csv",
+		"format": "csv",
+		"items": [
+			{
+				"trigger": "btw",
+				"output": "by the way",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["General"],
+				"lookalikes": [],
+				"where": "snippets.csv:2"
+			},
+			{
+				"trigger": "+tel",
+				"output": "+33 1 23 45 67 89",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Contact"],
+				"lookalikes": [],
+				"where": "snippets.csv:3"
+			},
+			{
+				"trigger": "multi",
+				"output": "line one\nline two",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["General"],
+				"lookalikes": [],
+				"where": "snippets.csv:4"
+			},
+			{
+				"trigger": "q,uote",
+				"output": "say \"hi\"",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Misc", "Fun"],
+				"lookalikes": [],
+				"where": "snippets.csv:7"
+			}
+		],
+		"skipped": [],
+		"warnings": [
+			{
+				"code": "stray_apostrophe",
+				"where": "snippets.csv:3",
+				"detail": null
+			},
+			{
+				"code": "unreadable_line",
+				"where": "snippets.csv:6",
+				"detail": null
+			}
+		]
+	}
+]

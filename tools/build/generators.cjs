@@ -220,6 +220,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia}/_shared/ui/_generated/hotstring_template_registry.js']
 	},
 	{
+		script: 'codegen/codegen-hotstring-import-sources.cjs',
+		outputs: ['{ergoptia}/_shared/ui/_generated/hotstring_import_sources.js']
+	},
+	{
 		script: 'codegen/codegen-slot-roles.cjs',
 		outputs: [
 			'{ergoptia}/_shared/shortcuts/engine/slot_roles_data.lua',

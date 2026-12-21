@@ -572,10 +572,11 @@ end
 --- Records how the next window opening should be presented to the page.
 ---
 --- Called by whoever opens the editor. "shortcut" makes the page jump straight
---- to the default section's add-entry field; "menu" opens it normally.
---- @param mode string "menu" or "shortcut".
+--- to the default section's add-entry field; "import" opens its « Importer
+--- depuis une autre application… » dialog; "menu" opens it normally.
+--- @param mode string "menu", "shortcut" or "import".
 function M.set_pending_mode(mode)
-	if mode ~= "menu" and mode ~= "shortcut" then
+	if mode ~= "menu" and mode ~= "shortcut" and mode ~= "import" then
 		Logger.error(LOG, "set_pending_mode(): '%s' is not an open mode.", tostring(mode))
 		return
 	end

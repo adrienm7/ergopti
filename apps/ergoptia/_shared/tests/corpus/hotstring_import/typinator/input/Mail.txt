@@ -1,0 +1,6 @@
+sig	Regards,{return}Ada
+clp	Quote: {clip}
+dt	{DD}.{MM}.{YYYY}
+ask	Hi {{?Name}}
+sc	{/AppleScript tell app "Finder"}
+notab line

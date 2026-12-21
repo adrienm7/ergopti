@@ -1,0 +1,466 @@
+// tools/test/test-hotstring-import.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Hotstring Import Gate
+ * DESCRIPTION:
+ * The shared import library (_shared/ui/hotstring_import/) is the one parser
+ * the personal hotstrings editor runs on Windows, macOS and Linux and the
+ * `npm run migrate` command line runs under Node. This gate loads it as the
+ * page does (tools/lib/hotstring-import.cjs) and replays the corpus.
+ *
+ * WHAT IS CHECKED:
+ * 1. Corpus: every folder of _shared/tests/corpus/hotstring_import/<format>/
+ *    is detected as that format (or assigned to it in chosen.json, as a user
+ *    assigns a plain CSV) and parses to its expected.json (items, skipped
+ *    records, warnings, look-alikes). A child of input/ named *.d is zipped
+ *    first, so the archive path is covered without a binary fixture.
+ * 2. Coverage: every registered format has a corpus folder and a catalogue
+ *    row; every catalogue row of kind hotstrings has a reader.
+ * 3. Plan: new, duplicate and conflict rows, the three resolutions, category
+ *    reuse by folded name, conflicts inside one import; revert() takes the
+ *    whole import back and never a row the user edited since.
+ * 4. Round trip: an applied plan rendered the drivers' way parses back as
+ *    TOML to the same entries.
+ * 5. Diagnostics: the report of an unknown file names its structure and none
+ *    of its values.
+ * 6. Command line: the edit of personal_hotstrings.toml keeps every other
+ *    line, replaces single-line rows and refuses multi-line ones, the default
+ *    path per OS follows app_dirs.toml, and undo restores the backup only
+ *    while the file is still the one the import wrote.
+ * 7. One load order: the editor page loads exactly the loader's scripts, in
+ *    its order, so the drivers and the command line run the same code.
+ *
+ * USAGE: node tools/test/test-hotstring-import.cjs [--update]
+ *   --update rewrites expected.json from the current readers; review the diff.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { shared } = require('../lib/paths.cjs');
+const Loader = require('../lib/hotstring-import.cjs');
+const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const TOML = loadCjsModule(shared('ui', 'vendor', 'smol-toml.js'));
+const fflate = loadCjsModule(shared('ui', 'vendor', 'fflate.umd.js'));
+
+const CORPUS = shared('tests', 'corpus', 'hotstring_import');
+const UPDATE = process.argv.includes('--update');
+const Import = Loader.load();
+const plain = (value) => JSON.parse(JSON.stringify(value));
+// The library runs in its own vm realm: compare values, not prototypes.
+const same = (actual, expected, message) =>
+	assert.deepEqual(plain(actual), plain(expected), message);
+let checks = 0;
+
+// ====================================
+// ======= 1/ Corpus ==================
+// ====================================
+
+/** Builds the sources of a corpus folder's input/. */
+function corpusSources(folder) {
+	const input = path.join(folder, 'input');
+	return fs
+		.readdirSync(input)
+		.sort()
+		.map((child) => {
+			const absolute = path.join(input, child);
+			if (child.endsWith('.d')) {
+				const { entries } = Loader.readEntries(absolute);
+				const archive = fflate.zipSync(
+					Object.fromEntries(entries.map((entry) => [entry.path, entry.bytes]))
+				);
+				const name = child.slice(0, -2);
+				return Import.makeSource(name, [{ path: name, bytes: archive }]);
+			}
+			const { name, entries } = Loader.readEntries(absolute);
+			return Import.makeSource(name, entries);
+		});
+}
+
+/** The comparable shape of a parse result. */
+function summary(result) {
+	return {
+		format: result.format,
+		items: result.items.map((item) => ({
+			trigger: item.trigger,
+			output: item.output,
+			template: item.template,
+			flags: item.flags,
+			category: item.category,
+			lookalikes: item.lookalikes,
+			where: item.where
+		})),
+		skipped: result.skipped,
+		warnings: result.warnings
+	};
+}
+
+const corpusFormats = fs
+	.readdirSync(CORPUS)
+	.filter((name) => fs.statSync(path.join(CORPUS, name)).isDirectory());
+for (const formatId of corpusFormats) {
+	const folder = path.join(CORPUS, formatId);
+	// chosen.json names the sources a user must assign by hand (a TextExpander
+	// CSV is a plain CSV until the user says where it comes from).
+	const chosenFile = path.join(folder, 'chosen.json');
+	const chosen = fs.existsSync(chosenFile) ? JSON.parse(fs.readFileSync(chosenFile, 'utf8')) : {};
+	const results = corpusSources(folder).map((source) => {
+		if (chosen[source.name]) {
+			assert.equal(chosen[source.name], formatId, `${formatId}: chosen.json names another format`);
+			return { source: source.name, ...summary(Import.parse(source, formatId)) };
+		}
+		const detected = Import.detect(source)[0];
+		assert.ok(detected, `${formatId}: ${source.name} is not detected`);
+		assert.equal(
+			detected.id,
+			formatId,
+			`${formatId}: ${source.name} is detected as ${detected.id}`
+		);
+		return { source: source.name, ...summary(Import.parse(source)) };
+	});
+	const expectedFile = path.join(folder, 'expected.json');
+	if (UPDATE) fs.writeFileSync(expectedFile, JSON.stringify(results, null, '\t') + '\n');
+	same(
+		plain(results),
+		JSON.parse(fs.readFileSync(expectedFile, 'utf8')),
+		`${formatId}: parse differs from expected.json`
+	);
+	checks++;
+}
+
+// ====================================
+// ======= 2/ Coverage ================
+// ====================================
+
+const catalogue = require(shared('hotstrings', 'data', 'import_sources.json'));
+for (const format of Import.formats) {
+	assert.ok(corpusFormats.includes(format.id), `${format.id}: no corpus folder`);
+	assert.ok(
+		catalogue.sources.some((row) => row.id === format.id),
+		`${format.id}: no catalogue row`
+	);
+}
+for (const row of catalogue.sources.filter((row) => row.kind === 'hotstrings'))
+	assert.ok(
+		Import.formats.some((format) => format.id === row.id),
+		`${row.id}: catalogue row without a reader`
+	);
+checks++;
+
+// ====================================
+// ======= 3/ Plan ====================
+// ====================================
+
+const fakeResult = (items) => ({
+	format: 'csv',
+	source: 'test.csv',
+	skipped: [],
+	warnings: [],
+	items: items.map(([trigger, output, category]) => ({
+		trigger,
+		output,
+		template: false,
+		flags: { is_word: true, auto_expand: false, is_case_sensitive: false, final_result: false },
+		category: category ? [category] : [],
+		label: '',
+		where: '',
+		lookalikes: []
+	}))
+});
+const model = {
+	sections: [
+		{
+			name: 'personal',
+			description: 'Personnel',
+			entries: [{ trigger: 'btw', output: 'by the way', is_word: true }]
+		},
+		{
+			name: 'cafe',
+			description: 'Café',
+			entries: [{ trigger: 'cf', output: 'coffee', is_word: true }]
+		}
+	]
+};
+const planned = Import.plan(
+	[
+		fakeResult([
+			['btw', 'by the way'],
+			['cf', 'cafe au lait', 'CAFE'],
+			['new1', 'first', 'Work / Mail'],
+			['dup', 'one'],
+			['dup', 'two']
+		])
+	],
+	model,
+	{ defaultCategory: 'Imported' }
+);
+const statuses = planned.groups[0].rows.map((row) => [
+	row.item.trigger,
+	row.status,
+	row.against,
+	row.category.existing
+]);
+same(statuses, [
+	['btw', 'duplicate', 'existing', null],
+	['cf', 'conflict', 'existing', 'cafe'],
+	['new1', 'new', null, null],
+	['dup', 'new', null, null],
+	['dup', 'conflict', 'import', null]
+]);
+assert.throws(() => Import.plan([], model, {}), /default category/);
+const keepAll = Import.apply(planned, model);
+same(keepAll.summary, { added: 2, replaced: 0, renamed: 0, kept: 3, categories: 2 });
+same(plain(keepAll.undo), plain(model), 'the undo snapshot is the model before the import');
+assert.equal(model.sections.length, 2, 'apply() never mutates the model it is given');
+planned.groups[0].rows[1].resolution = Import.RESOLUTION.REPLACE;
+planned.groups[0].rows[4].resolution = Import.RESOLUTION.RENAME;
+const resolved = Import.apply(planned, model);
+same(resolved.summary, { added: 2, replaced: 1, renamed: 1, kept: 1, categories: 2 });
+const all = resolved.data.sections.flatMap((section) =>
+	section.entries.map((entry) => [section.name, entry.trigger, entry.output])
+);
+same(all.sort(), [
+	['cafe', 'cf', 'cafe au lait'],
+	['imported', 'dup', 'one'],
+	['imported', 'dup2', 'two'],
+	['personal', 'btw', 'by the way'],
+	['work_mail', 'new1', 'first']
+]);
+checks++;
+
+// Undo: revert() takes the import back from the model as the user left it.
+const reverted = Import.revert(resolved.data, resolved.changes);
+assert.equal(reverted.edited, 0);
+const canonical = (data) =>
+	data.sections
+		.filter((section) => section.entries.length)
+		.map((section) => [
+			section.name,
+			section.entries.map((entry) => [entry.trigger, entry.output]).sort()
+		])
+		.sort();
+same(canonical(reverted.data), canonical(model), 'revert() restores the model before the import');
+assert.equal(
+	reverted.data.sections.length,
+	2,
+	'revert() removes the categories the import created'
+);
+const touched = JSON.parse(JSON.stringify(resolved.data));
+touched.sections.find((section) => section.name === 'work_mail').entries[0].output =
+	'edited by the user';
+const partly = Import.revert(touched, resolved.changes);
+assert.equal(partly.edited, 1, 'a row edited after the import is counted');
+assert.ok(
+	partly.data.sections.some((section) =>
+		section.entries.some((entry) => entry.output === 'edited by the user')
+	),
+	'revert() never takes back a row the user edited'
+);
+checks++;
+
+// ====================================
+// ======= 4/ Round trip ==============
+// ====================================
+
+const espanso = Import.parse(corpusSources(path.join(CORPUS, 'espanso'))[0]);
+const tripped = Import.apply(
+	Import.plan([espanso], { sections: [] }, { defaultCategory: 'Imported' }),
+	{ sections: [] }
+).data;
+const text = tripped.sections
+	.map((section) => [`[[${section.name}]]`, ...section.entries.map(Import.renderEntry)].join('\n'))
+	.join('\n');
+const parsed = TOML.parse(text);
+for (const section of tripped.sections) {
+	const table = parsed[section.name][0];
+	for (const entry of section.entries) {
+		const read = table[entry.trigger];
+		assert.ok(read, `round trip lost ${entry.trigger}`);
+		const enter = entry.template ? '{enter}' : '{Enter}';
+		const tab = entry.template ? '{tab}' : '{Tab}';
+		assert.equal(
+			read.output,
+			entry.output.replace(/\n/g, enter).replace(/\t/g, tab),
+			`round trip changed ${entry.trigger}`
+		);
+		assert.equal(read.template === true, entry.template === true);
+		for (const flag of ['is_word', 'auto_expand', 'is_case_sensitive', 'final_result'])
+			assert.equal(read[flag], entry[flag]);
+	}
+}
+checks++;
+
+// ====================================
+// ======= 5/ Diagnostics =============
+// ====================================
+
+const secret = 'TOP-SECRET-VALUE';
+const unknown = Import.makeSource('mystery.json', [
+	{
+		path: 'mystery.json',
+		bytes: new TextEncoder().encode(JSON.stringify({ library: [{ short: 'zz', long: secret }] }))
+	}
+]);
+const diagnostic = Import.parse(unknown);
+assert.equal(diagnostic.format, null);
+assert.ok(!JSON.stringify(diagnostic).includes(secret), 'the diagnostic carries a value');
+assert.ok(!JSON.stringify(diagnostic).includes('"zz"'), 'the diagnostic carries a value');
+same(diagnostic.diagnostic.files[0].keys, [
+	'$.library:array',
+	'$.library[]',
+	'$.library[].short:string',
+	'$.library[].long:string'
+]);
+checks++;
+
+// ====================================
+// ======= 6/ Command-line file layer =
+// ====================================
+
+const File = require('../lib/hotstring-import-file.cjs');
+const os = require('node:os');
+const original = [
+	'# hand comment',
+	'[_meta]',
+	'description = "Personal"',
+	'delay = 0.2',
+	'sections_order = ["personal"]',
+	'[_meta.sections]',
+	'personal = "Personnel"',
+	'[_meta.section_delays]',
+	'personal = 0.5',
+	'[[personal]]',
+	'"btw" = { output = "by the way!", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }',
+	'# keep me',
+	'"long" = { output = "a", is_word = true,',
+	'  auto_expand = false, is_case_sensitive = false, final_result = false }',
+	''
+].join('\n');
+const fileModel = File.readModel(original);
+same(
+	fileModel.sections.map((section) => [section.name, section.description, section.entries.length]),
+	[['personal', 'Personnel', 2]]
+);
+const filePlan = Import.plan(
+	[
+		fakeResult([
+			['btw', 'by the way'],
+			['omw', 'on my way', 'Travel']
+		])
+	],
+	fileModel,
+	{ defaultCategory: 'Imported' }
+);
+filePlan.groups[0].rows[0].resolution = Import.RESOLUTION.REPLACE;
+const fileApplied = Import.apply(filePlan, fileModel);
+const edited = File.editText(original, fileApplied.changes, Import);
+File.verify(edited, fileApplied.data);
+for (const kept of [
+	'# hand comment',
+	'delay = 0.2',
+	'[_meta.section_delays]',
+	'personal = 0.5',
+	'# keep me',
+	'  auto_expand = false, is_case_sensitive = false, final_result = false }'
+])
+	assert.ok(edited.split('\n').includes(kept), `the edit lost the line ${kept}`);
+assert.ok(!edited.includes('by the way!'), 'the replaced row is still there');
+const reread = File.readModel(edited);
+same(
+	reread.sections.map((section) => [
+		section.name,
+		section.description,
+		section.entries.map((entry) => entry.trigger).sort()
+	]),
+	[
+		['personal', 'Personnel', ['btw', 'long']],
+		['travel', 'Travel', ['omw']]
+	]
+);
+assert.equal(
+	TOML.parse(edited)._meta.section_delays.personal,
+	0.5,
+	'a [_meta] sub-table kept its rows'
+);
+const multiPlan = Import.plan([fakeResult([['long', 'b']])], fileModel, {
+	defaultCategory: 'Imported'
+});
+multiPlan.groups[0].rows[0].resolution = Import.RESOLUTION.REPLACE;
+assert.throws(
+	() => File.editText(original, Import.apply(multiPlan, fileModel).changes, Import),
+	/spans several lines/
+);
+const fresh = File.editText(
+	'',
+	Import.apply(
+		Import.plan([fakeResult([['a1', 'x']])], { sections: [] }, { defaultCategory: 'Imported' }),
+		{ sections: [] }
+	).changes,
+	Import
+);
+same(
+	File.readModel(fresh).sections.map((section) => section.name),
+	['imported'],
+	'a new file gets its [_meta]'
+);
+
+const home = '/home/ada';
+assert.equal(
+	File.personalFile({ platform: 'linux', env: {}, home }),
+	'/home/ada/.config/ergoptia/hotstrings/personal_hotstrings.toml'
+);
+assert.equal(
+	File.personalFile({ platform: 'linux', env: { XDG_CONFIG_HOME: '/x' }, home }),
+	'/x/ergoptia/hotstrings/personal_hotstrings.toml'
+);
+assert.equal(
+	File.personalFile({ platform: 'darwin', env: {}, home: '/nonexistent-home' }),
+	'/nonexistent-home/.config/ergoptia/hotstrings/personal_hotstrings.toml'
+);
+assert.equal(
+	File.personalFile({
+		platform: 'win32',
+		env: { LOCALAPPDATA: 'C:\\Users\\Ada\\AppData\\Local' },
+		home: 'C:\\Users\\Ada'
+	}),
+	'C:\\Users\\Ada\\AppData\\Local\\Ergoptia\\config\\hotstrings\\personal_hotstrings.toml'
+);
+
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hotstring-import-'));
+try {
+	const target = path.join(scratch, 'personal_hotstrings.toml');
+	fs.writeFileSync(target, original);
+	const written = File.writeImport(target, original, edited, new Date('2026-12-21T10:00:00Z'));
+	assert.equal(path.basename(written.backup), 'personal_hotstrings.backup-20261221-100000.toml');
+	assert.equal(fs.readFileSync(written.backup, 'utf8'), original);
+	File.undo(target);
+	assert.equal(fs.readFileSync(target, 'utf8'), original, 'undo restores the file');
+	File.writeImport(target, original, edited, new Date('2026-12-21T10:00:01Z'));
+	fs.appendFileSync(target, '# edited after the import\n');
+	assert.throws(
+		() => File.undo(target),
+		/changed after the import/,
+		'undo never overwrites a later edit'
+	);
+} finally {
+	fs.rmSync(scratch, { recursive: true, force: true });
+}
+checks++;
+
+// ====================================
+// ======= 7/ One load order ==========
+// ====================================
+
+const page = fs.readFileSync(shared('ui', 'hotstring_editor', 'index.html'), 'utf8');
+const loaded = [...page.matchAll(/<script src="\.\.\/([^"?]+)/g)].map((match) => match[1]);
+const imported = loaded.filter((script) => Loader.scripts().includes(script));
+same(imported, Loader.scripts(), 'the editor loads the import scripts in another order');
+checks++;
+
+console.log(
+	`ok - hotstring import: ${corpusFormats.length} formats in the corpus, ${checks} checks`
+);

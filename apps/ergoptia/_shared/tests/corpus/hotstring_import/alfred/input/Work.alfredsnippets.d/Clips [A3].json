@@ -1,0 +1,8 @@
+{
+	"alfredsnippet": {
+		"snippet": "{clipboard:2} and {clipboard.trim.uppercase} on {date +1D:yyyy}",
+		"uid": "A3",
+		"name": "Clips",
+		"keyword": "clips"
+	}
+}

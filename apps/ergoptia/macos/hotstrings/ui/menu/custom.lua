@@ -500,6 +500,15 @@ function M.build_custom(ctx, counts)
 	local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 		{ personal_hotstring_open_editor = open_editor },
 		{ personal_hotstring_editor_ready = editor_ready })
+	-- « Importer depuis une autre application… » opens the editor on its import dialog.
+	local function open_import()
+		return DeferredWork.after(0, function()
+			if editor_ready() then pcall(ctx.hotstring_editor.open, "import") end
+		end, "menu_hotstrings_custom.open_import")
+	end
+	local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
+		{ personal_hotstring_import = open_import },
+		{ personal_hotstring_editor_ready = editor_ready })
 	local close_action = function()
 				state.custom_close_on_add = not state.custom_close_on_add
 				if ctx.hotstring_editor and type(ctx.hotstring_editor.set_close_on_add) == "function" then
@@ -524,13 +533,17 @@ function M.build_custom(ctx, counts)
 		["personal_controls_ready"] = function() return true end,
 		[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return state.custom_close_on_add == true end,
 	}, {
-		["personal_editor"] = function() return editor_row and { editor_row } or {} end,
+		["personal_editor"] = function()
+			local rows = {}
+			for _, row in ipairs({ editor_row or false, import_row or false }) do if row then rows[#rows + 1] = row end end
+			return rows
+		end,
 		["personal_default_parent"] = function() return default_parent end,
 	})
 	if type(controls) ~= "table" then return nil end
 	if paused then
 		for _, row in ipairs(controls) do
-			if row ~= editor_row and row.disabled then row.action = nil end
+			if row ~= editor_row and row ~= import_row and row.disabled then row.action = nil end
 		end
 	end
 	local main_sections, unavailable_rows, tree_rows = {}, {}, {}

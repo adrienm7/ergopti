@@ -1333,6 +1333,19 @@ local function _manifest_hotstring_rows(ctx, config)
 			local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 				{ personal_hotstring_open_editor = function() return ctx.webview.show("hotstring_editor") end },
 				{ personal_hotstring_editor_ready = editor_ready })
+			-- « Importer depuis une autre application… »: an open editor opens its
+			-- import dialog at once; a new one opens on it through its init payload.
+			local function open_import()
+				if type(ctx.webview.eval_js) == "function"
+					and ctx.webview.eval_js("hotstring_editor", "HotstringImportWizard.open()") == true then
+					return true
+				end
+				require("hotstrings.ui.hotstring_editor.bridge").set_pending_mode("import")
+				return ctx.webview.show("hotstring_editor")
+			end
+			local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
+				{ personal_hotstring_import = open_import },
+				{ personal_hotstring_editor_ready = editor_ready })
 
 			local ok_editor, Editor = pcall(require, "hotstrings.ui.hotstring_editor.bridge")
 			if ok_editor and type(Editor.get_pref) == "function" then
@@ -1444,7 +1457,11 @@ local function _manifest_hotstring_rows(ctx, config)
 				["personal_controls_ready"] = function() return true end,
 				[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return close_on_add end,
 			}, {
-				["personal_editor"] = function() return editor_row and { editor_row } or {} end,
+				["personal_editor"] = function()
+					local rows = {}
+					for _, row in ipairs({ editor_row or false, import_row or false }) do if row then rows[#rows + 1] = row end end
+					return rows
+				end,
 				["personal_default_parent"] = function() return default_parent end,
 			})
 			if type(controls) ~= "table" then return {} end

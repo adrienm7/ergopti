@@ -1819,6 +1819,30 @@ function showSavedNotice() {
 		document.addEventListener(type, hide, { capture: true, once: true });
 }
 
+// The import dialog (hotstring_import/wizard.js) reads and replaces the model
+// through this port only. A replaced model is saved at once, as every edit is;
+// rows the import adds get a new row identity where the host tracks them.
+window.HotstringEditorPort = Object.freeze({
+	data: () => D,
+	replace(next) {
+		const sections = new Map(D.sections.map((s) => [s.name, s]));
+		next.sections.forEach((s) => {
+			const before = sections.get(s.name);
+			if (before && before._exp !== undefined) s._exp = before._exp;
+			if (rowIdentityMode)
+				(s.entries || []).forEach((e) => {
+					if (typeof e.origin_id !== 'string') e.origin_id = 'new:' + ++nextNewRowId;
+				});
+		});
+		D.sections = next.sections;
+		persist();
+	},
+	openModal,
+	closeModal,
+	t: _t,
+	platform: hostOs
+});
+
 window.initData = function (d) {
 	rowIdentityMode = d.row_identity === true;
 	nextNewRowId = 0;
@@ -1839,6 +1863,9 @@ window.initData = function (d) {
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
 	render();
+
+	// The tray's « Importer depuis une autre application… » opens the editor here.
+	if (openMode === 'import') HotstringImportWizard.open();
 
 	if (openMode === 'shortcut' && defaultSec) {
 		const si = D.sections.findIndex((s) => s.name === defaultSec);

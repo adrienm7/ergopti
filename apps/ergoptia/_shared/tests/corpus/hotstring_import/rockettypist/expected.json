@@ -1,0 +1,51 @@
+[
+	{
+		"source": "Work.rtfolder",
+		"format": "rockettypist",
+		"items": [
+			{
+				"trigger": ",q",
+				"output": "\"{clipboard}\"{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Work"],
+				"lookalikes": [],
+				"where": "Work.rtfolder#1"
+			},
+			{
+				"trigger": ",nw",
+				"output": "{date:+7d}{key:tab}done",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Work"],
+				"lookalikes": ["date_token_approximated"],
+				"where": "Work.rtfolder#2"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": ",ask",
+				"where": "Work.rtfolder#3",
+				"detail": "%textfield:name=Name:default=:textfield%"
+			},
+			{
+				"code": "script",
+				"label": ",js",
+				"where": "Work.rtfolder#4",
+				"detail": null
+			}
+		],
+		"warnings": []
+	}
+]
