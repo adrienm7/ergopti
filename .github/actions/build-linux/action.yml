@@ -89,10 +89,13 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        latest_dir=$(ls -d packages/layout/layouts/catalog/platforms/linux/v*_* | sort -V | tail -1)
+        # The layout's version folders, from the paths manifest.
+        . tools/lib/_generated/paths.env
+        latest_dir=$(ls -d "${P_ERGOPTI_LINUX:?}"/v*_* | sort -V | tail -1)
         dir_name=$(basename "$latest_dir")
         mkdir -p build/linux/xkb
-        (cd packages/layout/layouts/catalog/platforms/linux && zip -r "../../../build/linux/xkb/Ergopti_xkb.zip" "$dir_name")
+        archive="$PWD/build/linux/xkb/Ergopti_xkb.zip"
+        (cd "$P_ERGOPTI_LINUX" && zip -r "$archive" "$dir_name")
         echo "Packaged XKB: $dir_name → Ergopti_xkb.zip"
 
     # A tarball, because the release used to publish install.sh, one wrapper

@@ -68,7 +68,7 @@ const TYPES = {
 // The XKB converter data the site serves beside the shared tree, at the URL the
 // standalone host computes from the page (../../../../ergopti/linux/...).
 const XKB_DATA_URL = '/ergopti/linux/xkb_generation/data/';
-const XKB_DATA = path.join(ROOT, repoRel('ergopti'), 'linux', 'xkb_generation', 'data');
+const XKB_DATA = path.join(ROOT, repoRel('ergopti.linux.xkb_generation'), 'data');
 
 /** Serves the shared tree and the XKB converter data read-only on loopback. */
 function serve() {

@@ -231,7 +231,6 @@ apps/ergoptia/macos/launcher/.swiftpm/
 # ===== 4.3) Version =====
 # ========================
 
-static/version.json
 version.json
 
 

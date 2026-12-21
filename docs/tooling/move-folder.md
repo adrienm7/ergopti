@@ -48,6 +48,19 @@ The dry run (the default) prints each move and the files it would rewrite.
 Then run `node tools/test/test-repo-path-literals.cjs` (and `--shrink` when
 counts fell), the site build and the targeted tests before committing.
 
+Three traps a move met (part 3 of the app batch, 2026-12-21):
+
+- One plan cannot move a folder and a folder inside it: the outer `git mv`
+  runs first and the inner source is gone. Give the inner folders their own
+  anchors, move them first, commit, then move the outer folder.
+- The pre-commit hook formats every staged file. A tool configured by path
+  (ruff's `per-file-target-version`, for one) must name the new place before
+  the move commit, or the hook reformats the moved files and the commit stops
+  being a pure rename. Check with `git show -M --numstat`.
+- `--rewrite-literals` also rewrites prose that names the old place on
+  purpose (a decision, a plan's history): read every rewritten Markdown line
+  and put the past back where the sentence is about the past.
+
 ## Rollback
 
 A move is one commit: `git revert` it, or run the inverse move (`--to` the old

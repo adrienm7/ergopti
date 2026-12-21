@@ -77,7 +77,10 @@ bash install.sh --yes --offline --installation-method clean \
     --version v2_2_1 --variant ergopti --python /abs/python3 --activate-only
 ```
 
-`--offline` refuses to run without the version folders next to the script and never
+`install.sh` finds the version folders (`ergopti.linux` in `manifest/paths.json`)
+beside it in a packaged copy (`xkb_system/`), or through the checkout's generated
+`paths.env`; a pasted `curl` run fetches that file first, then the two folders it
+names. `--offline` refuses to run without local version folders and never
 downloads code or installs a package, so it is safe to run as root. pkexec strips the
 session from the environment, so the caller passes the method its session detected and
 activates as the user; under pkexec no log is written to `/tmp` unless
@@ -157,7 +160,7 @@ package or invalid keymap, `4` installation aborted.
 
 The ErgoptiPlus layout manager converts a registry `.keylayout` on the device, in
 Lua (`_shared/layouts/engine/composer/xkb_converter.lua`, which writes the bytes
-`../../../../../../packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py` writes) and installs the result with
+the generator's `keylayout_to_xkb.py` writes, in `ergopti.linux.xkb_generation`) and installs the result with
 `user_layout_installer.py` in the user XKB tree that libxkbcommon reads first,
 `${XDG_CONFIG_HOME:-~/.config}/xkb`: `symbols/<id>`, `types/<id>`,
 `compose/<id>.XCompose`, a `rules/evdev` that starts with `! include %S/evdev`

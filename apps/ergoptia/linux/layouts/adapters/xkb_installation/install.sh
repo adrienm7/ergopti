@@ -38,8 +38,13 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/adrienm7/ergopti.git"
-TARGET_DIR="packages/layout/layouts/catalog/platforms/linux"
-INSTALLER_REL_PATH="xkb_installation"
+# The repository's generated paths manifest, which names the two folders this
+# script reads: the layout's version folders (P_ERGOPTI_LINUX) and this
+# installer's own folder (P_ERGOPTI_LINUX_XKB_INSTALLATION). A packaged copy
+# sits beside its version folders instead (xkb_system/, install/xkb_helpers.sh).
+PATHS_ENV_REL="tools/lib/_generated/paths.env"
+TARGET_DIR=""
+INSTALLER_DIR=""
 SCRIPT_NAME_LEGACY="xkb_files_installer_legacy.py"
 SCRIPT_NAME_CLEAN="xkb_files_installer_clean.py"
 SCRIPT_NAME_DIAGNOSE="xkb_diagnose.py"
@@ -566,14 +571,43 @@ if [ "$WANT_YES" != true ] && [ "$WANT_DIAGNOSE" != true ] && [ ! -t 1 ]; then
     exit 1
 fi
 
+# Reads the two folders from a paths manifest into TARGET_DIR and INSTALLER_DIR.
+# @param $1 The generated paths.env.
+read_paths_env() {
+    TARGET_DIR=$(
+        # shellcheck source=/dev/null
+        . "$1" && printf '%s' "${P_ERGOPTI_LINUX:?}"
+    ) && INSTALLER_DIR=$(
+        # shellcheck source=/dev/null
+        . "$1" && printf '%s' "${P_ERGOPTI_LINUX_XKB_INSTALLATION:?}"
+    )
+}
+
+# Prints the version folders' root of a local run, or nothing: the folder beside
+# a packaged copy, else the checkout's layout folder found through its paths.env.
+# @param $1 This script's folder.
+local_layouts_root() {
+    local dir="$1"
+    if find "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+        dirname "$dir"
+        return 0
+    fi
+    while [ "$dir" != "/" ] && [ ! -f "$dir/$PATHS_ENV_REL" ]; do
+        dir=$(dirname "$dir")
+    done
+    [ -f "$dir/$PATHS_ENV_REL" ] && read_paths_env "$dir/$PATHS_ENV_REL" || return 0
+    if find "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+        printf '%s' "$dir/$TARGET_DIR"
+    fi
+}
+
 IS_LOCAL=false
 SCRIPT_DIR=""
+LOCAL_LAYOUTS_ROOT=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-    LOCAL_DRIVERS_ROOT=$(dirname "$SCRIPT_DIR")
-    if [ -f "$SCRIPT_DIR/detect_installation_method.sh" ] \
-            && find "$LOCAL_DRIVERS_ROOT" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null \
-                | grep -q .; then
+    LOCAL_LAYOUTS_ROOT=$(local_layouts_root "$SCRIPT_DIR")
+    if [ -f "$SCRIPT_DIR/detect_installation_method.sh" ] && [ -n "$LOCAL_LAYOUTS_ROOT" ]; then
         IS_LOCAL=true
     fi
 fi
@@ -679,7 +713,8 @@ fi
 
 if [ "$IS_LOCAL" = true ]; then
     log_section "Mode local détecté"
-    DRIVERS_ROOT="$(dirname "$SCRIPT_DIR")"
+    DRIVERS_ROOT="$LOCAL_LAYOUTS_ROOT"
+    INSTALLER_SCRIPTS_DIR="$SCRIPT_DIR"
     printf "${LOG_INDENT}Analyse des fichiers locaux dans : ${BOLD}$DRIVERS_ROOT${NO_COLOR}\n"
 else
     log_section "Connexion au dépôt distant ($SELECTED_BRANCH)"
@@ -697,13 +732,17 @@ else
     run_step "Récupération de la liste des fichiers" "Métadonnées synchronisées" \
         git fetch --depth 1 --filter=blob:none origin "$SELECTED_BRANCH"
     git config core.sparseCheckout true
-    printf '%s\n' "$TARGET_DIR/$INSTALLER_REL_PATH" > .git/info/sparse-checkout
+    printf '%s\n' "$PATHS_ENV_REL" > .git/info/sparse-checkout
+    run_step "Lecture des chemins du dépôt" "Chemins lus" \
+        git checkout "$SELECTED_BRANCH"
+    read_paths_env "$REPO_DIR/$PATHS_ENV_REL" \
+        || fail "La branche $SELECTED_BRANCH ne nomme pas les dossiers de l'installeur ($PATHS_ENV_REL)."
+    printf '%s\n' "$INSTALLER_DIR" >> .git/info/sparse-checkout
     run_step "Téléchargement de l'installeur" "Installeur récupéré" \
         git checkout "$SELECTED_BRANCH"
     DRIVERS_ROOT="$REPO_DIR/$TARGET_DIR"
+    INSTALLER_SCRIPTS_DIR="$REPO_DIR/$INSTALLER_DIR"
 fi
-
-INSTALLER_SCRIPTS_DIR="$DRIVERS_ROOT/$INSTALLER_REL_PATH"
 
 # ---------------------------------------------------------------------------
 # Diagnostic shortcut (no privileges, nothing modified)
@@ -921,7 +960,6 @@ if [ "$IS_LOCAL" = false ]; then
     BASE_PATH="$TARGET_DIR/$REAL_NAME"
     git config core.sparseCheckout true
     {
-        echo "$TARGET_DIR/$INSTALLER_REL_PATH"
         echo "$BASE_PATH/$XKB_FILENAME"
         echo "$BASE_PATH/$TYPES_FILENAME"
         [ -n "$XCOMPOSE_FILENAME" ] && echo "$BASE_PATH/$XCOMPOSE_FILENAME"

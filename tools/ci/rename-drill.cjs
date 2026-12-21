@@ -402,7 +402,7 @@ function main() {
 	// A root the site serves keeps its URL only through the public map of
 	// restructure batch M2; until then a moved served root would 404 at
 	// prerender, so the build proves only moves of unserved roots.
-	const servedRoot = repoPaths.rel('site_static');
+	const servedRoot = repoPaths.rel('site.assets');
 	const served = ready.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
 	if (opts.build && served.length)
 		console.log(

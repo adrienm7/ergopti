@@ -16,7 +16,7 @@
 		},
 		{
 			"id": "layouts",
-			"path": ["{ergopti}/**", "{layouts}/**", "{layouts.registry}/**"]
+			"path": ["{ergopti.linux.xkb_generation}/**", "{layouts}/**", "{layouts.registry}/**"]
 		},
 		{
 			"id": "site",
@@ -211,7 +211,8 @@
 			"id": "layout.areas",
 			"class": "layout",
 			"path": [
-				"{ergopti}/**",
+				"{ergopti.linux.xkb_generation}/**",
+				"{ergopti.linux.xkb_installation}/**",
 				"{layouts}/**",
 				"{layouts.registry}/**",
 				"{site}/**",

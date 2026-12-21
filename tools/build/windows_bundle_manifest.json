@@ -214,7 +214,7 @@
 			"why": "Ahk2Exe embeds it as the exe icon from the checkout (/icon in the Package job); nothing reads it at run time."
 		},
 		{
-			"path": "static/version.json",
+			"path": "apps/site/src/web/static/version.json",
 			"why": "Website build stamp, absent from CI checkouts; no Windows code reads it."
 		}
 	],

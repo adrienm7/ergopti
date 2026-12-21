@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2296,
-		"total": 10941,
-		"slash": 9328,
-		"hop": 984,
-		"piecewise": 590,
+		"files": 2293,
+		"total": 10923,
+		"slash": 9315,
+		"hop": 980,
+		"piecewise": 589,
 		"backslash": 39
 	},
 	"files": {
@@ -703,7 +703,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/linux/diagnostics/data/field_guided_steps.json": {
-			"slash": 4
+			"slash": 3
 		},
 		"apps/ergoptia/linux/diagnostics/data/field_run_steps.json": {
 			"slash": 1
@@ -774,14 +774,7 @@
 		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh": {
 			"slash": 1
 		},
-		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_activation_and_drift.py": {
-			"hop": 1
-		},
 		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_generated_layouts_consistency.py": {
-			"hop": 1,
 			"slash": 1
 		},
 		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_wayland_live_replace.py": {
@@ -903,8 +896,7 @@
 			"slash": 5
 		},
 		"apps/ergoptia/linux/tests/hardware/layouts/run_resolution.lua": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"apps/ergoptia/linux/tests/hardware/layouts/run_source_live.lua": {
 			"slash": 1
@@ -2239,7 +2231,7 @@
 			"slash": 3
 		},
 		"apps/site/src/web/lib/js/getGitHubRelease.js": {
-			"slash": 2
+			"slash": 1
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"slash": 1
@@ -2485,7 +2477,6 @@
 			"slash": 1
 		},
 		"packages/layout/generator/src/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
-			"hop": 1,
 			"slash": 1
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
@@ -2753,7 +2744,7 @@
 			"slash": 1
 		},
 		"pyproject.toml": {
-			"slash": 4
+			"slash": 3
 		},
 		"stryker.config.mjs": {
 			"slash": 2
@@ -3264,7 +3255,7 @@
 		"tools/ci/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
-			"slash": 7
+			"slash": 5
 		},
 		"tools/ci/shipped-av-surface.json": {
 			"slash": 6
@@ -4947,10 +4938,6 @@
 		"tools/test/run-windows-terminal-output-plan.cjs": {
 			"slash": 1
 		},
-		"tools/test/run-xkb-python-tests.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
 		"tools/test/scan-log-leaks.cjs": {
 			"hop": 1,
 			"piecewise": 1,
@@ -6233,7 +6220,7 @@
 		},
 		"tools/test/test-linux-ships-keylayout-converter.cjs": {
 			"hop": 2,
-			"slash": 6
+			"slash": 5
 		},
 		"tools/test/test-linux-source-toolchain.cjs": {
 			"slash": 8
@@ -6889,7 +6876,7 @@
 		},
 		"tools/test/test-opensuse-ci-origin.cjs": {
 			"hop": 1,
-			"slash": 17
+			"slash": 15
 		},
 		"tools/test/test-opensuse-first-install-tooling.cjs": {
 			"slash": 2
@@ -6906,8 +6893,8 @@
 		},
 		"tools/test/test-packaging-paths-exist.cjs": {
 			"hop": 1,
-			"piecewise": 3,
-			"slash": 9
+			"piecewise": 2,
+			"slash": 7
 		},
 		"tools/test/test-page-direction.cjs": {
 			"hop": 2

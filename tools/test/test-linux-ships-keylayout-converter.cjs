@@ -45,11 +45,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-const CONVERTER_DIR = repoPaths.rel('ergopti.linux', 'xkb_generation');
+const CONVERTER_DIR = repoPaths.rel('ergopti.linux.xkb_generation');
 const BUILD = 'tools/build/build-linux-driver.sh';
 const LUA_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/registry.lua');
 const PACKAGED_DIR = 'linux/xkb_generation';
-const INSTALLER_DIR = repoPaths.rel('ergopti.linux', 'xkb_installation');
+const INSTALLER_DIR = repoPaths.rel('ergopti.linux.xkb_installation');
 const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
 const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/_shared/layouts/data/defaults.json'));
@@ -62,15 +62,16 @@ const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/s
 const SYSTEM_DIR = 'xkb_system';
 
 /**
- * Where the Lua checkout_candidate(suffix) of the driver resolves a file of the
- * layout's Linux folder: back over the driver folder's depth, then into that
- * folder, both from the paths manifest.
- * @param {string} suffix Path below the layout's Linux folder.
+ * Where the Lua checkout_candidate(id, suffix) of the driver resolves a file of
+ * one of the layout's Linux folders: back over the driver folder's depth, then
+ * into that folder, both from the paths manifest.
+ * @param {string} id Paths manifest id of the folder.
+ * @param {string} suffix Path below that folder.
  * @returns {string} Absolute path.
  */
-function checkoutCandidate(suffix) {
+function checkoutCandidate(id, suffix) {
 	const depth = repoPaths.rel('ergoptia.linux').split('/').length;
-	const relative = `${Array(depth).fill('..').join('/')}/${repoPaths.rel('ergopti.linux')}/${suffix}`;
+	const relative = `${Array(depth).fill('..').join('/')}/${repoPaths.rel(id)}/${suffix}`;
 	return path.resolve(repoPaths.abs('ergoptia.linux'), relative);
 }
 
@@ -81,12 +82,9 @@ function checkoutCandidate(suffix) {
  * @returns {{packaged: string, checkout: string}}
  */
 function candidatesOf(block) {
-	const entries = block.trim().split(/,\s*/).filter(Boolean);
-	assert.strictEqual(entries.length, 2, 'a packaged and a source-checkout candidate are expected');
-	const packaged = /^"([^"]+)"$/.exec(entries[0]);
-	const checkout = /^checkout_candidate\("([^"]+)"\)$/.exec(entries[1]);
-	assert.ok(packaged && checkout, `unexpected candidates: ${entries.join(', ')}`);
-	return { packaged: packaged[1], checkout: checkoutCandidate(checkout[1]) };
+	const entries = /^\s*"([^"]+)",\s*checkout_candidate\("([^"]+)", "([^"]+)"\),?\s*$/.exec(block);
+	assert.ok(entries, `a packaged and a source-checkout candidate are expected: ${block.trim()}`);
+	return { packaged: entries[1], checkout: checkoutCandidate(entries[2], entries[3]) };
 }
 
 /** Quotes one value for Bash. */
@@ -122,7 +120,7 @@ function stagedHelpers(scratch) {
 	const result = bash([
 		'set -euo pipefail',
 		`source ${shellQuote(bashPath(HELPERS))}`,
-		`stage_xkb_helpers ${shellQuote(bashPath(path.join(ROOT, 'packages/layout/layouts/catalog/platforms/linux')))} ${shellQuote(bashPath(destination))}`
+		`stage_xkb_helpers ${shellQuote(bashPath(ROOT))} ${shellQuote(bashPath(destination))}`
 	]);
 	assert.strictEqual(result.status, 0, `stage_xkb_helpers failed: ${result.stderr}`);
 	return listFiles(destination);
@@ -162,7 +160,7 @@ check(
 	() => {
 		assert.ok(
 			build.includes(
-				'source "${LINUX_SRC}/install/xkb_helpers.sh"\nstage_xkb_helpers "${REPO_ROOT}/static/ergopti/linux" "${BUILD_DIR}/linux"'
+				'source "${LINUX_SRC}/install/xkb_helpers.sh"\nstage_xkb_helpers "${REPO_ROOT}" "${BUILD_DIR}/linux"'
 			),
 			`${BUILD} must stage the XKB helpers with install/xkb_helpers.sh`
 		);
@@ -301,10 +299,14 @@ check('the build requires the system XKB installer where the Lua module looks fo
 		'the packaged installer first, then the checkout one'
 	);
 	// checkout_candidate(): back over the driver folder's depth, then into the
-	// layout's Linux folder, both from the paths manifest.
-	assert.ok(module.includes('RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]'));
+	// installer's folder, both from the paths manifest.
+	assert.ok(
+		module.includes(
+			'RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux.xkb_installation"]'
+		)
+	);
 	const driver = repoPaths.rel('ergoptia.linux');
-	const checkout = `${Array(driver.split('/').length).fill('..').join('/')}/${repoPaths.rel('ergopti.linux')}/xkb_installation/install.sh`;
+	const checkout = `${Array(driver.split('/').length).fill('..').join('/')}/${repoPaths.rel('ergopti.linux.xkb_installation')}/install.sh`;
 	assert.strictEqual(
 		path.resolve(repoPaths.abs('ergoptia.linux'), checkout),
 		path.join(ROOT, INSTALLER_DIR, 'install.sh'),

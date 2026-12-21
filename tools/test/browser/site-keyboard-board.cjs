@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ERGOPTI_FILE = 'layouts/registry/ergopti/ergopti.keylayout';
+const ERGOPTI_FILE = 'ergopti/ergopti.keylayout';
 // The height of the legend and table disclosures' line under a site board.
 const DISCLOSURE_LINE = 48;
 // The longest walk the arrows may need from one key to another on an ISO board.
@@ -42,7 +42,7 @@ const MAX_ARROW_STEPS = 40;
 /** The Ergopti model the presentation drawing shows. */
 async function ergoptiModel() {
 	const { parseKeylayout } = await import('@ergopti/keyviz');
-	const text = fs.readFileSync(repoPaths.abs('site_static', ERGOPTI_FILE), 'utf8');
+	const text = fs.readFileSync(repoPaths.abs('layouts.registry', ERGOPTI_FILE), 'utf8');
 	return parseKeylayout(text, { convention: 'iso' });
 }
 

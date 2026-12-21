@@ -35,12 +35,16 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import keylayout_to_xkb  # noqa: E402
 
-LINUX_DIR = SCRIPT_DIR.parent
-STATIC_DIR = LINUX_DIR.parent.parent
-# The repository path resolver, imported from the repository root: the bundles
-# live in the layouts package.
-sys.path.insert(0, str(STATIC_DIR.parent))
+# The repository path resolver, imported from the root that holds the paths
+# manifest: the bundles live in the layouts package, and the layout's version
+# folders this script writes in its Linux folder there.
+REPO_ROOT = next(
+    parent for parent in SCRIPT_DIR.parents if (parent / "manifest" / "paths.json").is_file()
+)
+sys.path.insert(0, str(REPO_ROOT))
 from tools.lib.paths import repo  # noqa: E402
+
+LINUX_DIR = repo("ergopti.linux")
 
 BUNDLES_DIR = repo("layouts.macos_bundles")
 KEYCODES_PATH = repo("ergoptia.shared", "layouts", "data", "mac_keycodes.json")

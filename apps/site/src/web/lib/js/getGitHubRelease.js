@@ -137,7 +137,7 @@ export async function getRelease() {
  * matching the current channel. Used for installation scripts that are
  * served from the repository tree rather than from release assets.
  *
- * @param {string} repoPath - path relative to the repo root (e.g. "apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh")
+ * @param {string} repoPath - path relative to the repo root (e.g. an installer script)
  * @returns {string}
  */
 export function getRawUrl(repoPath) {

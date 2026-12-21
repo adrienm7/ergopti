@@ -22,11 +22,13 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
 const PYTHON = process.env.PYTHON || 'python';
 const SUITES = [
-	'packages/layout/generator/src/linux/xkb_generation/tests/run_all_tests.py',
-	'apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py'
+	repoPaths.rel('ergopti.linux.xkb_generation', 'tests', 'run_all_tests.py'),
+	repoPaths.rel('ergopti.linux.xkb_installation', 'tests', 'run_all_tests.py')
 ];
 
 let failed = 0;

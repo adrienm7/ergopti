@@ -81,28 +81,29 @@ local MIN_PYTHON = { 3, 8 }
 -- Exit code of the version probe when the interpreter is too old.
 local PYTHON_TOO_OLD_EXIT = 3
 
---- Where a source checkout keeps a file of the layout's Linux folder, relative to
---- the driver root: back over the driver folder's own depth to the repository
---- root, then into that folder, both named by the paths manifest.
---- @param suffix string Path below the layout's Linux folder.
+--- Where a source checkout keeps a file of one of the layout's Linux folders,
+--- relative to the driver root: back over the driver folder's own depth to the
+--- repository root, then into that folder, both named by the paths manifest.
+--- @param id string Paths manifest id of the folder.
+--- @param suffix string Path below that folder.
 --- @return string
-local function checkout_candidate(suffix)
-	local driver, layout = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]
-	assert(type(driver) == "string" and type(layout) == "string",
-		"the paths manifest names no Linux driver or layout folder")
+local function checkout_candidate(id, suffix)
+	local driver, folder = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids[id]
+	assert(type(driver) == "string" and type(folder) == "string",
+		"the paths manifest names no Linux driver or " .. id .. " folder")
 	local _, depth = driver:gsub("[^/]+", "")
-	return string.rep("..", depth, "/") .. "/" .. layout .. "/" .. suffix
+	return string.rep("..", depth, "/") .. "/" .. folder .. "/" .. suffix
 end
 
 -- The conversion data and the user installer, relative to the driver root: where
 -- the package ships them, then where they live in a source checkout.
 local CONVERTER_DATA_CANDIDATES = {
 	"xkb_generation/data",
-	checkout_candidate("xkb_generation/data"),
+	checkout_candidate("ergopti.linux.xkb_generation", "data"),
 }
 local INSTALLER_CANDIDATES = {
 	"xkb_installation/user_layout_installer.py",
-	checkout_candidate("xkb_installation/user_layout_installer.py"),
+	checkout_candidate("ergopti.linux.xkb_installation", "user_layout_installer.py"),
 }
 
 -- A conversion or an installation reads one layout; a second of work is

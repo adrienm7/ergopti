@@ -23,6 +23,10 @@
 		{
 			"task": "Change the macOS .keylayout and bundle generator",
 			"path": "src/macos/keylayout_generation"
+		},
+		{
+			"task": "Change the Linux XKB generator",
+			"path": "src/linux/xkb_generation"
 		}
 	]
 }

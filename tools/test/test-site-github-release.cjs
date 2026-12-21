@@ -64,7 +64,7 @@ const newerDev = Array.from({ length: 10 }, (_, index) => ({
 function branchWrites(env, attached, commit, failAt) {
 	const os = require('node:os');
 	const acorn = require('acorn');
-	const { resolveSiteContext } = require('../dev/site-context.cjs');
+	const { resolveSiteContext, SITE_ASSETS } = require('../dev/site-context.cjs');
 	const source = fs.readFileSync(path.join(ROOT, 'tools/dev/write-branch.js'), 'utf8');
 	const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
 	const imports = ast.body.filter((node) => node.type === 'ImportDeclaration');
@@ -108,6 +108,7 @@ function branchWrites(env, attached, commit, failAt) {
 			'mkdirSync',
 			'resolve',
 			'resolveSiteContext',
+			'SITE_ASSETS',
 			'process',
 			'console',
 			body
@@ -119,9 +120,9 @@ function branchWrites(env, attached, commit, failAt) {
 			},
 			execFile,
 			(file, text, encoding) => {
-				const stage = path.dirname(file) === path.join(owned, 'static') ? 'static' : 'root';
+				const stage = path.dirname(file) === path.join(owned, SITE_ASSETS) ? 'static' : 'root';
 				assert.ok(
-					file === path.join(owned, 'static', 'version.json') ||
+					file === path.join(owned, SITE_ASSETS, 'version.json') ||
 						file === path.join(owned, 'version.json')
 				);
 				if (failAt === stage) throw new Error('controlled ' + stage + ' failure');
@@ -129,17 +130,18 @@ function branchWrites(env, attached, commit, failAt) {
 				writes.push(file);
 			},
 			(directory, options) => {
-				assert.equal(directory, path.join(owned, 'static'));
+				assert.equal(directory, path.join(owned, SITE_ASSETS));
 				if (failAt === 'mkdir') throw new Error('controlled mkdir failure');
 				fs.mkdirSync(directory, options);
 			},
 			path.resolve,
 			resolveSiteContext,
+			SITE_ASSETS,
 			{ env, cwd: () => owned },
 			{ log() {} }
 		);
 		assert.deepEqual(writes, [
-			path.join(owned, 'static', 'version.json'),
+			path.join(owned, SITE_ASSETS, 'version.json'),
 			path.join(owned, 'version.json')
 		]);
 		return {

@@ -12,8 +12,8 @@ sys.path.insert(0, str(GENERATION_DIR))
 import generate_xkb_files  # noqa: E402,F401
 import keylayout_to_xkb  # noqa: E402,F401
 
-STATIC_DIR = GENERATION_DIR.parents[2]
-LINUX_DIR = GENERATION_DIR.parent
+# The layout's version folders, which the generator writes.
+LINUX_DIR = generate_xkb_files.LINUX_DIR
 # The layout registry, through the repository path resolver the generator loads.
 REGISTRY_DIR = generate_xkb_files.repo("layouts.registry")
 INDEX_PATH = REGISTRY_DIR / "index.json"

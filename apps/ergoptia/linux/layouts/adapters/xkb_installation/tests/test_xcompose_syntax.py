@@ -12,7 +12,7 @@ import sys
 import unittest
 from pathlib import Path
 
-LAYOUT_DIR = Path(__file__).resolve().parents[2]
+from checkout_paths import LAYOUT_DIR  # noqa: E402
 
 
 class XComposeSyntaxGuard(unittest.TestCase):

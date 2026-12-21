@@ -19,8 +19,34 @@ set -Eeuo pipefail
 
 TEST_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER_DIR=$(dirname "$TEST_DIR")
-LINUX_DIR=$(dirname "$INSTALLER_DIR")
+# The checkout root holds the generated paths manifest, which names the
+# layout's version folders and this installer's folder.
+PATHS_ENV_REL=$(sed -n 's/^PATHS_ENV_REL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$PATHS_ENV_REL" ] || { echo "install.sh names no PATHS_ENV_REL" >&2; exit 1; }
+REPO_ROOT="$INSTALLER_DIR"
+while [ "$REPO_ROOT" != "/" ] && [ ! -f "$REPO_ROOT/$PATHS_ENV_REL" ]; do
+    REPO_ROOT=$(dirname "$REPO_ROOT")
+done
+# shellcheck source=/dev/null
+. "$REPO_ROOT/$PATHS_ENV_REL"
+LINUX_DIR="$REPO_ROOT/${P_ERGOPTI_LINUX:?}"
 TMP_ROOT=$(mktemp -d -t ergopti-install-entrypoint.XXXXXX)
+
+# Lays out a packaged copy at $1: the installer folder beside the version
+# folders, as install/xkb_helpers.sh ships it below xkb_system/.
+stage_sibling_tree() {
+    mkdir -p "$1"
+    cp -R "$LINUX_DIR"/v* "$1/"
+    cp -R "$INSTALLER_DIR" "$1/xkb_installation"
+}
+
+# Seeds a repository at $1 with the paths manifest and the installer at the
+# folder it names, the two files a downloaded install.sh fetches first.
+stage_source_repo() {
+    mkdir -p "$1/$(dirname "$PATHS_ENV_REL")" "$1/$(dirname "$P_ERGOPTI_LINUX_XKB_INSTALLATION")"
+    cp "$REPO_ROOT/$PATHS_ENV_REL" "$1/$PATHS_ENV_REL"
+    cp -R "$INSTALLER_DIR" "$1/$P_ERGOPTI_LINUX_XKB_INSTALLATION"
+}
 
 cleanup() {
     rm -rf -- "$TMP_ROOT"
@@ -268,7 +294,7 @@ run_non_interactive_legacy_install() {
     cp "$sandbox/system/types/extra" "$sandbox/pristine-extra"
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     if ! sandbox_env "$sandbox" \
         XDG_CURRENT_DESKTOP="GNOME" \
         XDG_SESSION_TYPE="x11" \
@@ -326,7 +352,7 @@ run_non_interactive_install() {
     # an empty list, appending and prepending produce the same value.
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     : > "$sandbox/system/rules/evdev"
     if ! sandbox_env "$sandbox" \
         XDG_CURRENT_DESKTOP="GNOME" \
@@ -373,7 +399,7 @@ run_offline_split_install() {
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions"
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     : > "$sandbox/system/rules/evdev"
     local phase
     for phase in --skip-activation --activate-only; do
@@ -405,7 +431,7 @@ run_offline_split_install() {
     # Without local layout files an offline run refuses, never downloads.
     local bare="$sandbox/bare/linux"
     mkdir -p "$bare"
-    cp -R "$LINUX_DIR/xkb_installation" "$bare/"
+    cp -R "$INSTALLER_DIR" "$bare/xkb_installation"
     if sandbox_env "$sandbox" bash "$bare/xkb_installation/install.sh" \
             --version v2_2_1 --variant ergopti --yes --offline > "$sandbox/bare.log" 2>&1; then
         printf 'an offline run without local files unexpectedly succeeded\n' >&2
@@ -451,7 +477,7 @@ EOF
         output="$sandbox/output.log"
         mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" \
             "$(dirname "$local_linux")"
-        cp -R "$LINUX_DIR" "$local_linux"
+        stage_sibling_tree "$local_linux"
         : > "$sandbox/system/rules/evdev"
         local form_flag=()
         [ "$form" = ansi ] && form_flag=(--ansi)
@@ -482,7 +508,7 @@ run_cleanup_failure_is_not_fatal() {
     local output="$sandbox/output.log"
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" "$sandbox/home" "$sandbox/tmp"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     # The checkout being copied may carry caches from earlier local runs.
     rm -rf "$local_linux/xkb_installation/__pycache__"
     local status=0
@@ -517,7 +543,7 @@ run_dead_layout_is_refused() {
     local output="$sandbox/output.log"
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" "$sandbox/home"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     local status=0
     sandbox_env "$sandbox" \
         FAKE_KEYMAP="$DEAD_KEYMAP" \
@@ -548,7 +574,7 @@ run_diagnose_mode() {
     mkdir -p "$sandbox/system/rules" "$sandbox/extensions/ergopti/symbols" "$sandbox/home"
     printf 'installed\n' > "$sandbox/extensions/ergopti/symbols/ergopti"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     # No terminal on stdout and no --yes: the diagnostic must still run, it is
     # what a user pipes into a file for a bug report.
     if ! sandbox_env "$sandbox" \
@@ -566,6 +592,25 @@ run_diagnose_mode() {
     grep -q 'Fin du diagnostic' "$sandbox/install.log"
     test ! -e "$sandbox/gsettings-elevated"
     ! grep -q 'Installation terminée' "$output"
+}
+
+# A checkout keeps the installer and the version folders apart; the script
+# finds the version folders through the checkout's paths manifest.
+run_checkout_layout_diagnose() {
+    local sandbox="$TMP_ROOT/checkout"
+    local output="$sandbox/output.log"
+    mkdir -p "$sandbox/system/rules" "$sandbox/extensions/ergopti/symbols" "$sandbox/home"
+    printf 'installed\n' > "$sandbox/extensions/ergopti/symbols/ergopti"
+    if ! sandbox_env "$sandbox" \
+        XDG_CURRENT_DESKTOP="Hyprland" \
+        XDG_SESSION_TYPE="wayland" \
+        bash "$INSTALLER_DIR/install.sh" --diagnose > "$output" 2>&1; then
+        cat "$output" >&2
+        return 1
+    fi
+    grep -q 'Mode local détecté' "$output"
+    grep -qF "$LINUX_DIR" "$output"
+    grep -q 'Fin du diagnostic' "$output"
 }
 
 run_python_floor_guard() {
@@ -684,9 +729,8 @@ run_downloaded_install_on_git_without_implicit_partial_clone() {
     local downloaded="$sandbox/install.sh"
     local old_git_bin="$sandbox/old-git-bin"
     local output="$sandbox/output.log"
-    mkdir -p "$source_repo/static/ergopti/linux" "$old_git_bin" \
-        "$sandbox/extensions/ergopti/symbols" "$sandbox/system/rules"
-    cp -R "$INSTALLER_DIR" "$source_repo/static/ergopti/linux/xkb_installation"
+    mkdir -p "$old_git_bin" "$sandbox/extensions/ergopti/symbols" "$sandbox/system/rules"
+    stage_source_repo "$source_repo"
     git -C "$source_repo" init -q
     git -C "$source_repo" config user.email tests@example.invalid
     git -C "$source_repo" config user.name tests
@@ -739,8 +783,7 @@ run_downloaded_uninstall() {
     local sandbox="$TMP_ROOT/downloaded"
     local source_repo="$sandbox/source-repo"
     local downloaded="$sandbox/install.sh"
-    mkdir -p "$source_repo/static/ergopti/linux"
-    cp -R "$INSTALLER_DIR" "$source_repo/static/ergopti/linux/xkb_installation"
+    stage_source_repo "$source_repo"
     git -C "$source_repo" init -q
     git -C "$source_repo" config user.email tests@example.invalid
     git -C "$source_repo" config user.name tests
@@ -877,6 +920,7 @@ run_variant_file_ignores_listing_order
 run_cleanup_failure_is_not_fatal
 run_dead_layout_is_refused
 run_diagnose_mode
+run_checkout_layout_diagnose
 run_python_floor_guard
 run_unsupported_host_guard
 run_uninstall_without_artifacts_fails

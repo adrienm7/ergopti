@@ -48,7 +48,6 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LAYOUT_ROOT = path.join(ROOT, 'static', 'ergopti');
 const BUILD_DIR = path.join(ROOT, 'tools', 'build');
 
 // Floors: five build scripts today, naming dozens of source paths between them.
@@ -136,17 +135,29 @@ assert.deepEqual(
 	'a source copied into the staging directory is still looked up'
 );
 
-// Package folders the Linux build fills from the keyboard-layout tree rather
-// than from the driver tree: the .keylayout converter and the user XKB
-// installer land in the driver as linux/xkb_generation/ and
-// linux/xkb_installation/ (tools/test/test-linux-ships-keylayout-converter.cjs).
-// A path under one of them must exist at its layout-tree source instead.
-const FROM_LAYOUT_TREE = ['linux/xkb_generation', 'linux/xkb_installation'];
+// Package folders the Linux build fills from the layout's folders rather than
+// from the driver tree (install/xkb_helpers.sh): the .keylayout converter data
+// and the user XKB installer land as linux/xkb_generation/ and
+// linux/xkb_installation/, the system installer and the version folders below
+// linux/xkb_system/. A path under one of them must exist at its source folder,
+// named by the paths manifest.
+const pathsManifest = require('../lib/repo-paths.cjs');
+const FROM_LAYOUT_FOLDERS = [
+	['linux/xkb_generation/', pathsManifest.abs('ergopti.linux.xkb_generation')],
+	['linux/xkb_installation/', pathsManifest.abs('ergopti.linux.xkb_installation')],
+	['linux/xkb_system/xkb_installation/', pathsManifest.abs('ergopti.linux.xkb_installation')],
+	['linux/xkb_system/', pathsManifest.abs('ergopti.linux')]
+];
 
-// The system XKB installer and its version folders land below the driver in
-// linux/xkb_system/ (install/xkb_helpers.sh): a path there exists at the same
-// path below the layout tree's linux/ folder.
-const FROM_SYSTEM_INSTALLER = 'linux/xkb_system/';
+/**
+ * The source of a packaged path the Linux build copies from a layout folder.
+ * @param {string} rel Packaged path below the driver root's parent.
+ * @returns {string | null} Its absolute source, or null outside those folders.
+ */
+function layoutSource(rel) {
+	const pair = FROM_LAYOUT_FOLDERS.find(([prefix]) => `${rel}/`.startsWith(prefix));
+	return pair ? path.join(pair[1], rel.slice(pair[0].length)) : null;
+}
 
 // The layout registry ships below the driver at its repository path
 // (linux/<layouts.registry>): a path there exists at that path of the
@@ -400,25 +411,16 @@ for (const name of scripts) {
 			seen.add(key);
 			checked++;
 
-			// The keyboard layout tree (static/ergopti/) sits beside the driver tree
-			// and shares its top-level names, so a path under it resolves there.
-			const start = m.index + m[0].length - rel.length;
-			const layoutTree =
-				/(?:^|[^A-Za-z0-9_])ergopti\/$/.test(line.slice(0, start)) ||
-				FROM_LAYOUT_TREE.some((folder) => rel === folder || rel.startsWith(folder + '/'));
 			const repositoryStatic =
 				rel === FROM_REPOSITORY_STATIC || rel.startsWith(`${FROM_REPOSITORY_STATIC}/`);
-			const systemInstaller = rel.startsWith(FROM_SYSTEM_INSTALLER);
-			const base = repositoryStatic ? ROOT : layoutTree || systemInstaller ? LAYOUT_ROOT : SP;
-			const source = repositoryStatic
-				? rel.slice('linux/'.length)
-				: systemInstaller
-					? 'linux/' + rel.slice(FROM_SYSTEM_INSTALLER.length)
-					: rel;
-			if (!fs.existsSync(path.join(base, source))) {
+			const fromLayout = layoutSource(rel);
+			const full = repositoryStatic
+				? path.join(ROOT, rel.slice('linux/'.length))
+				: (fromLayout ?? path.join(SP, rel));
+			if (!fs.existsSync(full)) {
 				errors.push(
-					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist under ` +
-						`${path.relative(ROOT, base).split(path.sep).join('/')}/. Most of these copies are written "|| true", so the package ` +
+					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist at ` +
+						`${path.relative(ROOT, full).split(path.sep).join('/')}. Most of these copies are written "|| true", so the package ` +
 						'ships without it and no suite notices — every test here runs against the source ' +
 						'tree, not a build.'
 				);

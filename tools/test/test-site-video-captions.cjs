@@ -36,10 +36,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SRC = path.join(ROOT, repoPaths.rel('site'));
-// The site serves both static folders at its root: its own assets first.
-const STATIC_ROOTS = [repoPaths.rel('site.assets'), repoPaths.rel('site_static')].map((rel) =>
-	path.join(ROOT, rel)
-);
+// The site serves its static assets folder at its root.
+const STATIC_ROOTS = [path.join(ROOT, repoPaths.rel('site.assets'))];
 // Hosts whose <iframe> is a video player.
 const VIDEO_HOSTS = /(youtube(-nocookie)?\.com|youtu\.be|vimeo\.com|dailymotion\.com|peertube)/i;
 

@@ -33,7 +33,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 INSTALLER_DIR = Path(__file__).resolve().parents[1]
-LAYOUT_VERSION_DIR = INSTALLER_DIR.parent / "v2_2_1"
+from checkout_paths import LAYOUT_VERSION_DIR  # noqa: E402
+
 sys.path.insert(0, str(INSTALLER_DIR))
 
 import desktop_activation as activation  # noqa: E402

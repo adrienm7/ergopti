@@ -156,19 +156,19 @@ assert.equal(
 // A historical pin keeps naming its past place: the old side of an inverse
 // table rewritten with the rest once broke a whole-source hash pin.
 {
-	const moves = [{ from: 'old/app', to: 'src/app' }];
+	const moves = [{ from: 'old/app', to: 'new/app' }];
 	const rewrite = (text) => outsideHistory(text, (part) => rewritePaths(part, moves), 'pin.py');
 	const marked = 'NEW = "old/app/x"\nOLD = "old/app/y"  # move-folder: history\nTAIL = "old/app/z"';
 	assert.equal(
 		rewrite(marked),
-		'NEW = "src/app/x"\nOLD = "old/app/y"  # move-folder: history\nTAIL = "src/app/z"'
+		'NEW = "new/app/x"\nOLD = "old/app/y"  # move-folder: history\nTAIL = "new/app/z"'
 	);
 	assert.notEqual(rewritePaths(marked, moves).split('\n')[1], marked.split('\n')[1]);
 	const block =
 		'// move-folder: history-begin\n"old/app/a",\n"old/app/b",\n// move-folder: history-end\n"old/app/c"';
 	assert.equal(
 		rewrite(block),
-		'// move-folder: history-begin\n"old/app/a",\n"old/app/b",\n// move-folder: history-end\n"src/app/c"'
+		'// move-folder: history-begin\n"old/app/a",\n"old/app/b",\n// move-folder: history-end\n"new/app/c"'
 	);
 	// A ../ chain inside the block is history too.
 	const exists = (p) => ['old', 'old/app', 'old/app/x.lua'].includes(p);
@@ -183,7 +183,7 @@ assert.equal(
 		chain
 	);
 	// Prose that quotes the marker marks nothing.
-	assert.equal(rewrite('see `move-folder: history` old/app'), 'see `move-folder: history` src/app');
+	assert.equal(rewrite('see `move-folder: history` old/app'), 'see `move-folder: history` new/app');
 	assert.throws(() => rewrite('# move-folder: history-begin\nold/app'), /never closed/);
 	assert.throws(() => rewrite('# move-folder: history-end'), /closes without opening/);
 	assert.throws(

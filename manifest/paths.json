@@ -3,8 +3,6 @@
 	"schema": 1,
 	"roots": {
 		"site": "apps/site/src/web",
-		"site_static": "static",
-		"ergopti": "static/ergopti",
 		"ergoptia": "apps/ergoptia",
 		"layouts": "{packages}/layout/layouts",
 		"corpus": "{packages}/analysis/corpus",
@@ -82,18 +80,17 @@
 	"public_tree": ".site-static",
 	"public": [
 		{
-			"url": "",
-			"from": "site_static",
-			"generated": ["version.json"]
-		},
-		{
 			"url": "ergopti_plus",
 			"from": "ergoptia"
 		},
 		{
 			"url": "",
-			"from": "site.assets"
+			"from": "site.assets",
+			"generated": ["version.json"]
 		},
+		{ "url": "ergopti/linux", "from": "ergopti.linux" },
+		{ "url": "ergopti/linux/xkb_generation", "from": "ergopti.linux.xkb_generation" },
+		{ "url": "ergopti/linux/xkb_installation", "from": "ergopti.linux.xkb_installation" },
 		{
 			"url": "corpus",
 			"from": "corpus"
@@ -170,15 +167,7 @@
 	"release_media": {
 		"promo_film": "{app.asset_stem}-promo.mp4"
 	},
-	"movable": [
-		"site",
-		"ergopti",
-		"ergoptia",
-		"site_img",
-		"site_media",
-		"site_documents",
-		"site_demo"
-	],
+	"movable": ["site", "ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
 	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
 		{
@@ -505,7 +494,7 @@
 		},
 		{
 			"task": "Change the layout's sources and builds",
-			"path": "{ergopti}"
+			"path": "{layouts}"
 		},
 		{
 			"task": "Change the Lab (editor, analyzer, generator)",
@@ -553,7 +542,7 @@
 		}
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": ["ergopti", "ergoptia", "site_static"],
+	"legacy": ["ergoptia"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["packages/layout/layouts/catalog/common"],
@@ -561,8 +550,13 @@
 			"until": "D8"
 		},
 		"ergopti.linux": {
-			"frozen": [],
+			"frozen": ["packages/layout/layouts/catalog/platforms/linux"],
 			"dropped": ["static/ergopti/linux"],
+			"until": "D8"
+		},
+		"ergopti.linux.xkb_installation": {
+			"frozen": ["apps/ergoptia/linux/layouts/adapters/xkb_installation"],
+			"dropped": ["static/ergopti/linux/xkb_installation"],
 			"until": "D8"
 		}
 	},
@@ -608,6 +602,8 @@
 		"ergoptia": ["static/ergopti_plus"],
 		"ergopti.linux.xkb_generation": ["static/ergopti/linux/xkb_generation"],
 		"ergopti.linux.xkb_installation": ["static/ergopti/linux/xkb_installation"],
-		"ergopti.linux": ["static/ergopti/linux"]
+		"ergopti.linux": ["static/ergopti/linux"],
+		"ergopti": ["static/ergopti"],
+		"site_static": ["static"]
 	}
 }

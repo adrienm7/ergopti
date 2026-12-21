@@ -82,8 +82,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | Id                               | Path today                                                               | Defined as                                                 |
 | -------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `site`                           | `apps/site/src/web`                                                      | root                                                       |
-| `site_static`                    | `static`                                                                 | root                                                       |
-| `ergopti`                        | `static/ergopti`                                                         | root                                                       |
 | `ergoptia`                       | `apps/ergoptia`                                                          | root                                                       |
 | `packages`                       | `packages`                                                               | root                                                       |
 | `layouts`                        | `packages/layout/layouts`                                                | root                                                       |

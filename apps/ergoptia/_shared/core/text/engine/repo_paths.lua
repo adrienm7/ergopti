@@ -14,8 +14,6 @@ return {
 	manifest_rel = "manifest/paths.json",
 	ids = {
 		["site"] = "apps/site/src/web",
-		["site_static"] = "static",
-		["ergopti"] = "static/ergopti",
 		["ergoptia"] = "apps/ergoptia",
 		["packages"] = "packages",
 		["layouts"] = "packages/layout/layouts",
