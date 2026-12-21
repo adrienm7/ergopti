@@ -1282,6 +1282,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
 			"repro": "npm run test:user-facing-runtime-names"
+		},
+		{
+			"id": "site-content-generators",
+			"ordinal": 842,
+			"name": "the website content model and layout metrics match their generators, their extractors read README, changelog and API, and the history generator refuses a shallow clone",
+			"cmd": "node",
+			"args": ["tools/test/test-site-content.cjs"],
+			"repro": "npm run test:site-content"
 		}
 	]
 }
