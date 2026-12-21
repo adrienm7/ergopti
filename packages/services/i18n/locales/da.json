@@ -3107,7 +3107,7 @@
 	"menu.gestures.enable": "Aktivér gestus",
 	"menu.gestures.open_settings": "Åbn indstillinger",
 	"menu.gestures.system_settings": "Indstillinger for systembevægelser…",
-	"menu.gestures.header_system": "Synkronisering af systemets gestus med {@app}",
+	"menu.gestures.header_system": "Synkronisering af systemgestus med {@app}",
 	"menu.gestures.header_fingers_2": "Gestus med 2 fingre",
 	"menu.gestures.header_fingers_3": "Gestus med 3 fingre",
 	"menu.gestures.header_fingers_4": "Gestus med 4 fingre",

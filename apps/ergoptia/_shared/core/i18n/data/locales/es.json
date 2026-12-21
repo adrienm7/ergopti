@@ -3107,7 +3107,7 @@
 	"menu.gestures.enable": "Activar los gestos",
 	"menu.gestures.open_settings": "Abrir Ajustes",
 	"menu.gestures.system_settings": "Ajustes de gestos del sistema…",
-	"menu.gestures.header_system": "Sincronización de los gestos del sistema con {@app}",
+	"menu.gestures.header_system": "Sincronización de gestos del sistema con {@app}",
 	"menu.gestures.header_fingers_2": "Gestos con 2 dedos",
 	"menu.gestures.header_fingers_3": "Gestos con 3 dedos",
 	"menu.gestures.header_fingers_4": "Gestos con 4 dedos",
