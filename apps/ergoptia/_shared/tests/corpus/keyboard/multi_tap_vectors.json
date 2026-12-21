@@ -1,0 +1,65 @@
+{
+	"version": 1,
+	"description": "Cross-driver vectors of the shared multi-tap counter (_shared/keyboard/engine/multi_tap.lua and its AutoHotkey and JavaScript twins), the one detector of the double-tap shortcuts and the tap dance. An event is [\"tap\", id, at_ms, expected_count], [\"interrupt\"], [\"repeat\", id] or [\"pending\", at_ms, expected_id_or_null, expected_count, expected_deadline_or_null].",
+	"vectors": [
+		{
+			"id": "taps within the window count up to the maximum, then restart",
+			"window_ms": 300,
+			"max_count": 3,
+			"events": [
+				["tap", "shift", 0, 1],
+				["pending", 100, "shift", 1, 300],
+				["tap", "shift", 300, 2],
+				["tap", "shift", 550, 3],
+				["pending", 560, null, 3, null],
+				["tap", "shift", 600, 1]
+			]
+		},
+		{
+			"id": "a tap past the window is a first tap",
+			"window_ms": 300,
+			"max_count": 2,
+			"events": [
+				["tap", "primary_c", 0, 1],
+				["pending", 301, null, 1, null],
+				["tap", "primary_c", 301, 1],
+				["tap", "primary_c", 601, 2]
+			]
+		},
+		{
+			"id": "another id restarts the run",
+			"window_ms": 300,
+			"max_count": 2,
+			"events": [
+				["tap", "shift", 0, 1],
+				["tap", "primary", 100, 1],
+				["tap", "shift", 200, 1],
+				["tap", "shift", 250, 2]
+			]
+		},
+		{
+			"id": "an interrupt between taps restarts the run",
+			"window_ms": 300,
+			"max_count": 4,
+			"events": [
+				["tap", "caps_lock", 0, 1],
+				["interrupt"],
+				["pending", 10, null, 0, null],
+				["tap", "caps_lock", 100, 1],
+				["tap", "caps_lock", 200, 2]
+			]
+		},
+		{
+			"id": "an auto-repeat of the run's key ends it, another key's does not",
+			"window_ms": 300,
+			"max_count": 4,
+			"events": [
+				["tap", "space", 0, 1],
+				["repeat", "a"],
+				["tap", "space", 100, 2],
+				["repeat", "space"],
+				["tap", "space", 200, 1]
+			]
+		}
+	]
+}

@@ -243,6 +243,14 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-shortcut-sequences.cjs',
+		outputs: [
+			'{ergoptia}/_shared/shortcuts/engine/sequences/sequences_data.lua',
+			'{ergoptia}/windows/_generated/shortcut_sequences.ahk',
+			'{ergoptia}/_shared/ui/_generated/shortcut_sequences_data.js'
+		]
+	},
+	{
 		script: 'codegen/codegen-game-keys.cjs',
 		outputs: [
 			'{ergoptia}/_shared/layouts/engine/emulation/game_keys_data.lua',

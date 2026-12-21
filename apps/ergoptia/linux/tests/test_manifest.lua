@@ -122,6 +122,7 @@ local MODULES = {
 	"tests.unit.settings.scope.test_global_shortcuts_pair_scope",
 	"tests.unit.shortcuts.test_physical_slots",
 	"tests.unit.shortcuts.keyboard.test_slot_roles",
+	"tests.unit.shortcuts.sequences.test_sequences_contract",
 	"tests.unit.shortcuts.keyboard.test_unknown_slot_report",
 	"tests.unit.core.ui.editors.test_physical_shortcut_native_ready",
 	"tests.unit.core.ui.webview.test_native_lifecycle",
