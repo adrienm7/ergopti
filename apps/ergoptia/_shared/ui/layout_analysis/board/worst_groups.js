@@ -39,11 +39,10 @@ var LAYOUT_ANALYSIS_WORST = (function () {
 	// Rows per event, and the digits of a share.
 	const DEFAULT_LIMIT = 8;
 	const SHARE_DIGITS = 2;
-	// The class of a key the focused n-gram uses, and its order attribute.
+	// The class of a key the focused n-gram uses.
 	const KEY_CLASS = 'la-ngram-key';
 	// The events each box shows unfolded (« Show more »), kept across redraws.
 	const unfolded = new WeakMap();
-	const ORDER_ATTRIBUTE = 'data-ngram-order';
 
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
@@ -74,28 +73,23 @@ var LAYOUT_ANALYSIS_WORST = (function () {
 	}
 
 	/**
-	 * Outlines keys on a board: every element under it with a data-code the
-	 * n-gram uses gets KEY_CLASS and its order (1, 2, 3); null clears.
-	 * @param {function(): (Element|null)} board - Finds the board now (a page may redraw it).
+	 * Outlines keys on a keyviz board (board/keyviz_board.js): every key the
+	 * n-gram uses gets KEY_CLASS and its order (1, 2, 3) as a corner badge;
+	 * null clears.
+	 * @param {function(): (Element|null)} board - Finds the board's container now
+	 *   (a page may redraw it).
 	 * @returns {function((string[]|null)): void}
 	 */
 	function highlighter(board) {
 		return (codes) => {
 			const root = board();
-			if (!root) return;
-			for (const node of root.querySelectorAll(`.${KEY_CLASS}`)) {
-				node.classList.remove(KEY_CLASS);
-				node.removeAttribute(ORDER_ATTRIBUTE);
-			}
-			if (!codes) return;
-			codes.forEach((code, index) => {
-				for (const node of root.querySelectorAll(`[data-code="${CSS.escape(code)}"]`)) {
-					node.classList.add(KEY_CLASS);
-					// A key typed twice (a redirect) keeps its first number.
-					if (!node.hasAttribute(ORDER_ATTRIBUTE))
-						node.setAttribute(ORDER_ATTRIBUTE, String(index + 1));
-				}
+			if (!root || !window.LAYOUT_KEYVIZ.controllerOf(root)) return;
+			const marks = {};
+			(codes || []).forEach((code, index) => {
+				// A key typed twice (a redirect) keeps its first number.
+				if (!marks[code]) marks[code] = { classes: [KEY_CLASS], badge: String(index + 1) };
 			});
+			window.LAYOUT_KEYVIZ.mark(root, codes ? marks : null);
 		};
 	}
 
@@ -272,7 +266,6 @@ var LAYOUT_ANALYSIS_WORST = (function () {
 		keyLabel,
 		highlighter,
 		draw: drawRemembered,
-		KEY_CLASS,
-		ORDER_ATTRIBUTE
+		KEY_CLASS
 	};
 })();

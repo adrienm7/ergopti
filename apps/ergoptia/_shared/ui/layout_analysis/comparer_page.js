@@ -93,6 +93,8 @@
 
 	const E = window.LAYOUT_ANALYSIS;
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
+	// The Lab's keyviz boards (board/keyviz_board.js).
+	const KEYS = window.LAYOUT_KEYVIZ;
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FINGERING = window.LAYOUT_ANALYSIS_FINGERING;
 	// The score settings every Studio score reads (score_settings.js).
@@ -887,7 +889,7 @@
 				<h3 id="la-ngrams-label" data-i18n="layout_analysis.ngrams.title"></h3>
 				<p id="la-ngrams-caption" class="la-muted"></p>
 				<div class="la-ngrams-view">
-					<div id="la-ngrams-board" class="la-heatmap la-ngrams-board" aria-hidden="true"></div>
+					<div id="la-ngrams-board" class="la-heatmap la-ngrams-board"></div>
 					<div id="la-ngrams-list"></div>
 				</div>
 			</section>
@@ -4875,11 +4877,8 @@
 				card.append(
 					window.LAYOUT_BOARD_IMAGE.buttons({
 						id: `la-heat-image-${titleId}`,
-						board: () => box,
-						options: () => ({
-							title: `${result.layout.name} · ${heatName(metric)}`,
-							words: [result.layout.name, 'heatmap', metric]
-						})
+						keyboard: () => KEYS.controllerOf(box),
+						options: () => ({ words: [result.layout.name, 'heatmap', metric] })
 					})
 				);
 				if (!shared) {
@@ -5255,11 +5254,12 @@
 		}
 
 		/**
-		 * Draws a board of a result's keyboard into a box, each key showing the
-		 * layout's base character, positioned in % so the board scales with its
-		 * box. One layout: the heat scale (theme.css), blue for the least to red
-		 * for the most, by the key's share of the extent. A difference (other): orange where this layout puts more,
-		 * blue where less, mixed into the neutral surface.
+		 * Draws a board of a result's keyboard into a box with @ergopti/keyviz
+		 * (board/keyviz_board.js), each key showing the layout's character on
+		 * the chosen level. One layout: the heat scale (theme.css), blue for the
+		 * least to red for the most, by the key's share of the extent. A
+		 * difference (other): orange where this layout puts more, blue where
+		 * less, mixed into the neutral surface.
 		 * @param {HTMLElement} box
 		 * @param {object} result
 		 * @param {object} layout
@@ -5268,76 +5268,90 @@
 		 *   title: function(string, number, string): string}} options extent: the
 		 *   value of the darkest key (the box's own largest when absent); level:
 		 *   the level choice its keys show (levelKey, the base when absent); title
-		 *   gets the key's code, value and shown text. A key is an image named by
-		 *   its shown text, its value, its place and what it types on every level,
-		 *   never a Tab stop: nothing on it is operated, and the board's table
-		 *   holds every value.
+		 *   gets the key's code, value and shown text. A key is named by its shown
+		 *   text, its value, its place and what it types on every level; the
+		 *   board's table holds every value.
 		 * @returns {Array<{code: string, where: string, finger: string, value: number}>}
 		 *   The drawn keys, the rows of the board's table.
 		 */
 		function drawBoard(box, result, layout, byCode, options) {
-			box.replaceChildren();
 			// The layout's own board: its Tab or Enter key when it types there.
 			const board = E.layoutKeyboard(layout, result.keyboard, result.profile || undefined);
 			const modifiers = new Set(E.heldCodesOf(layout));
 			const shown = board.codes.filter((code) => !modifiers.has(code));
+			const value = (code) => {
+				const v = byCode[code];
+				if (typeof v !== 'number' || !Number.isFinite(v))
+					throw new Error(`layout comparer: no heat value for ${code}`);
+				return v;
+			};
 			const extent =
 				options.extent !== undefined
 					? options.extent
-					: Math.max(...shown.map((code) => Math.abs(byCode[code])), 0);
-			const minX = Math.min(...board.x) - 0.5;
-			const maxX = Math.max(...board.x) + 0.5;
-			const maxY = Math.max(...board.y);
-			const width = maxX - minX;
-			// Positions in % of the board, so the whole board scales with its box.
-			const across = (units) => `${(units / width) * 100}%`;
-			const down = (units) => `${(units / maxY) * 100}%`;
-			box.style.maxWidth = `${width * HEAT_UNIT_PX}px`;
-			box.style.aspectRatio = `${width} / ${maxY}`;
+					: Math.max(...shown.map((code) => Math.abs(value(code))), 0);
+			const { geometry, remap } = KEYS.boardGeometry(board, {
+				skip: modifiers,
+				fingers: DATA.model.fingers
+			});
+			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * HEAT_UNIT_PX}px`;
 			box.classList.toggle('la-heatmap-diff', options.other);
 			const position = keyPositions(board, shown);
 			const levelKeyShown = options.level || LEVEL_BASE;
 			const level = levelIndex(layout, levelKeyShown);
 			box.dataset.level = levelKeyShown;
+			const full = KEYS.model(layout);
+			const cells = {};
+			const keys = {};
 			const tableRows = [];
-			board.codes.forEach((code, k) => {
-				if (modifiers.has(code)) return;
+			// A code another key's place stands for keeps its row in the table only.
+			const drawn = KEYS.drawnCodes(geometry);
+			for (const code of shown) {
+				const k = board.index.get(code);
 				// The base level names a key without a character by its code, as before.
 				const text = level === 0 ? keyText(layout, code) : levelText(layout, code, level);
-				const key = el('span', 'la-key', text);
-				// The worst n-grams outline keys by their code (worst_groups.js).
-				key.dataset.code = code;
 				const cell = level < 0 ? null : (layout.rows[code] || [])[level];
-				if (cell && typeof cell === 'object') key.classList.add(KEY_LEGEND.DEAD_KEY_CLASS);
-				const value = byCode[code];
-				const share = extent > 0 ? Math.min(1, Math.abs(value) / extent) : 0;
-				// The space bar as wide as the board makes it, at most SPACE_UNITS: a split
-				// board's one-unit thumb key, JIS's shorter bar beside its thumb keys.
-				const span = code === 'Space' ? Math.min(SPACE_UNITS, board.width[k]) : 1;
-				const left = board.x[k] - span / 2;
-				key.style.left = across(left - minX);
-				key.style.top = down(board.y[k] - 1);
-				key.style.width = across(span);
-				key.style.height = down(1);
-				if (options.other) {
-					key.classList.add(value > 0 ? 'la-key-more' : value < 0 ? 'la-key-less' : 'la-key-same');
-					key.style.setProperty('--la-share', `${Math.round(share * HEAT_DIFF_MAX_SHARE * 100)}%`);
-				} else {
-					key.style.setProperty('--la-share', `${Math.round(share * 100)}%`);
-				}
-				const valueTitle = options.title(code, value, text || t('layout_analysis.level.none'));
+				if (cell && typeof cell === 'object')
+					cells[code] = {
+						base: {
+							kind: 'dead',
+							state: cell.dead,
+							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
+						}
+					};
+				else if (text) cells[code] = { base: { kind: 'text', text } };
+				const v = value(code);
+				const share = extent > 0 ? Math.min(1, Math.abs(v) / extent) : 0;
+				const valueTitle = options.title(code, v, text || t('layout_analysis.level.none'));
 				const spoken = levelsSpoken(layout, code);
 				// What the key types on each level, whichever one the board shows.
 				const title = spoken
 					? `${valueTitle}; ${t('layout_analysis.heat.key_levels', { levels: spoken })}`
 					: valueTitle;
 				const where = t('layout_analysis.heat.position', position.get(code));
-				key.title = title;
-				key.setAttribute('role', 'img');
-				// The name also says where the key is, which the drawing shows.
-				key.setAttribute('aria-label', `${title} (${where})`);
-				box.append(key);
-				tableRows.push({ code, where, finger: DATA.model.fingers[board.finger[k]], value });
+				// The name says the key and where it is, which the drawing shows; its
+				// value is its description, in keyviz's magnifier on hover and focus.
+				const mark = {
+					name: `${text || t('layout_analysis.level.none')} (${where})`,
+					description: title
+				};
+				keys[code] = options.other
+					? {
+							classes: [v > 0 ? 'la-key-more' : v < 0 ? 'la-key-less' : 'la-key-same'],
+							style: { '--la-share': `${Math.round(share * HEAT_DIFF_MAX_SHARE * 100)}%` },
+							...mark
+						}
+					: { ...KEYS.heat(share), ...mark };
+				tableRows.push({ code, where, finger: DATA.model.fingers[board.finger[k]], value: v });
+				if (!drawn.has(code)) {
+					delete cells[code];
+					delete keys[code];
+				}
+			}
+			KEYS.draw(box, {
+				model: KEYS.cellsModel(layout.name, cells, full.deadKeys),
+				geometry,
+				magnifier: true,
+				options: { name: layout.name, single: 'base', remap, keys }
 			});
 			return tableRows;
 		}
@@ -5379,11 +5393,8 @@
 			$('la-heatmap-image').replaceChildren(
 				window.LAYOUT_BOARD_IMAGE.buttons({
 					id: 'la-heatmap-image',
-					board: () => $('la-heatmap'),
-					options: () => ({
-						title: `${result.layout.name} · ${heatName(state.heat)}`,
-						words: [result.layout.name, 'heatmap', state.heat]
-					})
+					keyboard: () => KEYS.controllerOf($('la-heatmap')),
+					options: () => ({ words: [result.layout.name, 'heatmap', state.heat] })
 				})
 			);
 			const extent = Math.max(...tableRows.map((row) => Math.abs(row.value)), 0);

@@ -160,7 +160,16 @@ async function focusedStop() {
 		rect.bottom > 0 &&
 		rect.left < innerWidth &&
 		rect.top < innerHeight;
-	const look = (css) =>
+	// An SVG control (a keyviz key) draws its ring as the stroke of the shapes
+	// it holds: their stroke is part of its look.
+	const svgRing = (node) =>
+		node instanceof SVGElement
+			? Array.from(node.children, (child) => {
+					const css = getComputedStyle(child);
+					return css.stroke + css.strokeWidth;
+				}).join(',')
+			: '';
+	const look = (css, node = element) =>
 		[
 			css.outlineStyle === 'none' || parseFloat(css.outlineWidth) === 0
 				? 'none'
@@ -168,9 +177,10 @@ async function focusedStop() {
 			css.boxShadow,
 			css.borderColor,
 			css.backgroundColor,
-			css.textDecorationLine
+			css.textDecorationLine,
+			svgRing(node)
 		].join('|');
-	const around = () => (ring ? '#' + look(getComputedStyle(ring)) : '');
+	const around = () => (ring ? '#' + look(getComputedStyle(ring), ring) : '');
 	// A focus that scrolls its element into view can paint its ring a few
 	// frames late (a scrolling table box): the focused look is read until it
 	// shows a ring, for at most ten frames.

@@ -41,7 +41,7 @@ const { MINIMUM_PX } = require('../lib/target-size.cjs');
 
 /** The legend a key of the board shows. */
 function legend(page, code) {
-	return page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	return page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 }
 
 /** The rows of the magic table, as [after, types] pairs. */
@@ -251,7 +251,8 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 		await reopened.page.setInputFiles('#le-open-file', file);
 		await reopened.page.waitForFunction(
 			(magic) =>
-				document.querySelector('#le-board [data-code="KeyL"] .le-legend').textContent === magic,
+				document.querySelector('#le-board [data-code="KeyL"] .keyviz-legends').textContent ===
+				magic,
 			labels.magic
 		);
 		await reopened.page.click('#le-board [data-code="KeyL"]');

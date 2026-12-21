@@ -42,6 +42,10 @@ const { shared } = require('../lib/paths.cjs');
 
 const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
+const KEYVIZ_BOARD_CSS = fs.readFileSync(
+	shared('ui', 'layout_analysis', 'board', 'keyviz_board.css'),
+	'utf8'
+);
 const FINGERING_CSS = fs.readFileSync(
 	shared('ui', 'layout_analysis', 'fingering_editor.css'),
 	'utf8'
@@ -146,29 +150,33 @@ for (const dark of [false, true]) {
 		mode + ': the key edge must stand out of the ramp light end'
 	);
 }
-const key = block(STUDIO_CSS, '.la-heatmap .la-key');
 assert.match(
-	key,
-	/box-shadow:\s*inset 0 0 0 1px var\(--la-heat-edge\)/,
-	'The heatmap key draws its edge'
+	block(KEYVIZ_BOARD_CSS, '.keyviz-root .keyviz-key.la-heat'),
+	/--keyviz-key-border:\s*var\(--theme-chart-ramp-edge\)/,
+	'The heat key draws its edge'
+);
+assert.match(
+	block(STUDIO_CSS, '.la-heatmap .keyviz-key:is(.la-key-more, .la-key-less, .la-key-same)'),
+	/--keyviz-key-border:\s*var\(--la-heat-edge\)/,
+	'The difference key draws its edge'
 );
 assert.equal(token(STUDIO_CSS, 'la-heat-edge'), 'var(--theme-chart-ramp-edge)');
 
-// 2/ The fingering editor's finger hues
-FINGER_ORDER.forEach(([left, right], i) => {
-	const rule = block(
-		FINGERING_CSS,
-		`.la-fingering-map .la-fingering-key[data-finger='${left}'],\n` +
-			`.la-fingering-map .la-fingering-key[data-finger='${right}']`
+// 2/ The fingering editor's finger hues, on keyviz's finger classes
+['pinky', 'ring', 'middle', 'index'].forEach((finger, i) => {
+	const rule = block(FINGERING_CSS, `.la-fingering-map .keyviz-finger-${finger}`);
+	assert.equal(
+		token(rule, 'la-finger'),
+		`var(--theme-chart-cat-${i + 1})`,
+		FINGER_ORDER[i].join('/') + ' hue'
 	);
-	assert.equal(token(rule, 'la-finger'), `var(--theme-chart-cat-${i + 1})`, left + ' hue');
 });
-const tint = block(FINGERING_CSS, '.la-fingering-map .la-fingering-key[data-finger]');
+const tint = block(FINGERING_CSS, '.la-fingering-map .keyviz-key:not(.keyviz-pressed) .keyviz-cap');
 assert.ok(
 	tint.includes(`color-mix(in oklab, var(--la-finger, var(--theme-surface)) ${TINT_SHARE * 100}%`),
 	'The key tint mixes the finger hue at the share this gate measures'
 );
-assert.match(tint, /border: 2px solid var\(--la-finger/, 'The finger hue is the key edge');
+assert.match(tint, /stroke: var\(--la-finger/, 'The finger hue is the key edge');
 for (const dark of [false, true]) {
 	const mode = dark ? 'dark' : 'light';
 	const t = theme(dark);

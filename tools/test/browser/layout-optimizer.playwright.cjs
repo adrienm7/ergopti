@@ -299,9 +299,9 @@ async function exerciseResultTable(browser, origin) {
 	const view = await page.evaluate(() => {
 		const drawn = (id) =>
 			new Map(
-				Array.from(document.querySelectorAll(`#${id} .lo-key`), (key) => [
+				Array.from(document.querySelectorAll(`#${id} svg.keyviz [data-code]`), (key) => [
 					key.dataset.code,
-					{ text: key.textContent, changed: key.classList.contains('lo-changed') }
+					{ text: key.textContent.trim(), changed: key.classList.contains('lo-changed') }
 				])
 			);
 		const cols = Array.from(
@@ -692,13 +692,17 @@ async function exerciseChangePenalty(browser, origin) {
 async function exerciseKeyboard(browser, origin) {
 	const { page, errors, context } = await open(browser, origin);
 	const focused = () =>
-		page.evaluate(() => ({
-			id: document.activeElement.id,
-			code: document.activeElement.dataset.code || null,
-			board: document.activeElement.closest('.lo-board')?.id || null,
-			pressed: document.activeElement.getAttribute('aria-pressed'),
-			top: document.activeElement.style.top
-		}));
+		page.evaluate(() => {
+			// A board's key is keyviz's button, inside its key (data-code).
+			const key = document.activeElement.closest('[data-code]');
+			return {
+				id: document.activeElement.id,
+				code: key ? key.dataset.code : null,
+				board: document.activeElement.closest('.lo-board')?.id || null,
+				pressed: document.activeElement.getAttribute('aria-pressed'),
+				top: key ? Math.round(key.getBoundingClientRect().top) : null
+			};
+		});
 	const stops = () =>
 		page.$$eval('.lo-tabs [role="tab"]', (tabs) =>
 			tabs.filter((tab) => tab.tabIndex === 0).map((tab) => tab.id)
@@ -718,10 +722,9 @@ async function exerciseKeyboard(browser, origin) {
 	await page.keyboard.press('ArrowRight');
 	assert.equal((await focused()).id, 'lo-tab-pins', 'ArrowRight goes round to the first tab');
 
-	// The fixed keys' board: one tab stop, then the arrows.
-	assert.equal(await page.getAttribute('#lo-pin-board', 'role'), 'toolbar');
-	const boardStops = await page.$$eval('#lo-pin-board .lo-key', (keys) =>
-		keys.filter((key) => key.tabIndex === 0).map((key) => key.dataset.code)
+	// The fixed keys' board: a keyviz board, one tab stop, then the arrows.
+	const boardStops = await page.$$eval('#lo-pin-board [data-code] > .keyviz-button', (keys) =>
+		keys.filter((key) => key.tabIndex === 0).map((key) => key.parentElement.dataset.code)
 	);
 	assert.equal(boardStops.length, 1, `one tab stop on the board: ${boardStops}`);
 	await page.keyboard.press('Tab');
@@ -798,7 +801,7 @@ async function exerciseResize(browser, origin) {
 		page.evaluate(
 			() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 		);
-	const boards = () => page.locator('#lo-result-board .lo-key').count();
+	const boards = () => page.locator('#lo-result-board svg.keyviz [data-code]').count();
 	assert.ok((await boards()) > 0, 'the result board is drawn before the resize');
 	for (const width of [1100, 900, 720, 560, 420, 375, 1280]) {
 		await page.setViewportSize({ width, height: 900 });
@@ -935,14 +938,16 @@ async function main() {
 				'the zone is summed up'
 			);
 			assert.equal(
-				await page.locator('#lo-zone-board [data-code="KeyJ"]').getAttribute('aria-pressed'),
+				await page
+					.locator('#lo-zone-board [data-code="KeyJ"] > .keyviz-button')
+					.getAttribute('aria-pressed'),
 				'true'
 			);
 			await shortBudget(page);
 			const status = await runToEnd(page);
 			assert.match(status, /^Done/, `the zoned run ends: ${status}`);
-			const legends = await page.$$eval('#lo-result-board [data-code]', (keys) =>
-				Object.fromEntries(keys.map((key) => [key.dataset.code, key.textContent]))
+			const legends = await page.$$eval('#lo-result-board svg.keyviz [data-code]', (keys) =>
+				Object.fromEntries(keys.map((key) => [key.dataset.code, key.textContent.trim()]))
 			);
 			assert.ok(
 				legends.KeyJ === 'e' || legends.KeyK === 'e',
@@ -980,7 +985,9 @@ async function main() {
 			assert.equal(await page.isChecked('#lo-switch-altgr'), true, 'a switch is kept');
 			assert.equal(await page.inputValue('#lo-seed'), '7', 'the seed is kept');
 			assert.equal(
-				await page.locator('#lo-pin-board [data-code="KeyA"]').getAttribute('aria-pressed'),
+				await page
+					.locator('#lo-pin-board [data-code="KeyA"] > .keyviz-button')
+					.getAttribute('aria-pressed'),
 				'true',
 				'a pinned key is kept'
 			);
@@ -1031,7 +1038,7 @@ async function main() {
 			const html =
 				// The app's window declares its language, as layout_editor_window/index.html does.
 				'<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
-				`<style>${inline('theme.css')}${inline('layout_optimizer/style.css')}</style>` +
+				`<style>${inline('theme.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};` +
 				'window.__workers = 0; const NativeWorker = window.Worker;' +
 				'window.Worker = function (...args) { window.__workers += 1; return new NativeWorker(...args); };</script>' +
@@ -1049,6 +1056,9 @@ async function main() {
 					'layout_analysis/info_popover.js',
 					'layout_analysis/undo_offer.js',
 					'edit_history.js',
+					// The one keyboard renderer and the Studio's adapter to it.
+					'_generated/keyviz_bundle.js',
+					'layout_analysis/board/keyviz_board.js',
 					'layout_analysis/fingering_editor.js',
 					'layout_analysis/corpus_files.js',
 					'layout_analysis/score_settings.js',
@@ -1172,7 +1182,7 @@ async function main() {
 			);
 			const html =
 				'<!doctype html><html><head><meta charset="utf-8" />' +
-				`<style>${inline('theme.css')}${inline('layout_optimizer/style.css')}</style>` +
+				`<style>${inline('theme.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};</script>` +
 				[
 					// Every host of the page loads it (test-layout-optimizer-page pins
@@ -1188,6 +1198,9 @@ async function main() {
 					'layout_analysis/info_popover.js',
 					'layout_analysis/undo_offer.js',
 					'edit_history.js',
+					// The one keyboard renderer and the Studio's adapter to it.
+					'_generated/keyviz_bundle.js',
+					'layout_analysis/board/keyviz_board.js',
 					'layout_analysis/fingering_editor.js',
 					'layout_analysis/corpus_files.js',
 					'layout_analysis/score_settings.js',
@@ -1336,7 +1349,9 @@ async function main() {
 			await page.check('input[name="lo-shortcut-mode"][value="shortcut"]');
 			await page.click('#lo-qwerty-presets button >> nth=0');
 			assert.equal(
-				await page.locator('#lo-qwerty-board [data-code="KeyZ"]').getAttribute('aria-pressed'),
+				await page
+					.locator('#lo-qwerty-board [data-code="KeyZ"] > .keyviz-button')
+					.getAttribute('aria-pressed'),
 				'true',
 				'the preset marks Z'
 			);

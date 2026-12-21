@@ -212,10 +212,9 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       them back to the layer select as overlays.
 - [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
-- [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is still drawn by hand: no AZERTY `.keylayout`
-      ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
-- [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
-      `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
+- [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page
+      gives (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Vendor a licensed one (the AZERTY of
+      xkeyboard-config converted, or another) and read the letters from it.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the

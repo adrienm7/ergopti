@@ -59,6 +59,8 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 		const node = {
 			children: [],
 			style: {},
+			// The keyboard heatmaps mark their container as wired (table.js).
+			dataset: {},
 			classList: { toggle() {} },
 			addEventListener() {},
 			focus() {},

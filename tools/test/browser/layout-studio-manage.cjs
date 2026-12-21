@@ -120,7 +120,11 @@ async function exerciseEditorPasteImport(browser, origin) {
 		before
 	);
 	assert.equal(await page.$eval('#le-paste-dialog', (d) => d.open), false, 'the dialog closes');
-	assert.equal(await page.textContent('#le-board [data-code="KeyE"] .le-legend'), 'f', 'its keys');
+	assert.equal(
+		await page.textContent('#le-board [data-code="KeyE"] .keyviz-legends'),
+		'f',
+		'its keys'
+	);
 	assert.match(await page.textContent('#le-message'), /cyanophage/, 'the format is named');
 	// Files dropped anywhere on the editor open in new tabs.
 	const dropped = await tabs();
@@ -134,7 +138,7 @@ async function exerciseEditorPasteImport(browser, origin) {
 		dropped
 	);
 	assert.equal(
-		await page.textContent('#le-board [data-code="KeyW"] .le-legend'),
+		await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'),
 		'c',
 		'Ergo-L dropped'
 	);
@@ -838,7 +842,7 @@ async function exerciseTabRenameDuplicate(browser, origin) {
 	assert.deepEqual(await tabNames(), [original, copy], 'the copy opens next to it');
 	assert.equal(await page.getAttribute('.le-layout-tab[data-tab="1"]', 'aria-current'), 'true');
 	const legends = () =>
-		page.$$eval('#le-board [data-code] .le-legend', (nodes) =>
+		page.$$eval('#le-board svg.keyviz [data-code] .keyviz-legends', (nodes) =>
 			nodes.map((n) => n.textContent).join('')
 		);
 	const copyKeys = await legends();
@@ -914,7 +918,7 @@ async function exerciseComparerEditCopy(browser, origin) {
 		{ timeout: 60000 }
 	);
 	assert.equal(
-		await page.textContent('#le-board [data-code="KeyQ"] .le-legend'),
+		await page.textContent('#le-board [data-code="KeyQ"] .keyviz-legends'),
 		'a',
 		'the copy types AZERTY'
 	);

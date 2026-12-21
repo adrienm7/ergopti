@@ -24,6 +24,10 @@
  *    call after destroy throws.
  * 4. No framework: plain DOM, so the site, the Lab and the app WebViews use it
  *    the same way.
+ * 5. Keys a page lets the reader move (`onMove`): a key dragged onto another
+ *    asks the page to move its outputs there, Ctrl or Alt held to copy them.
+ *    The drag follows pointer events, which every key of an SVG receives
+ *    (an SVG element is no HTML drag source).
  * ==============================================================================
  */
 
@@ -79,6 +83,29 @@ export function nearestKey(keys, from, direction) {
 	return best;
 }
 
+/**
+ * The first or the last key of a key's row: the keys whose centre sits within
+ * half the key's height of its own, the leftmost or the rightmost of them.
+ * @param {object[]} keys - View keys.
+ * @param {object} from - The current key.
+ * @param {'start'|'end'} edge
+ * @returns {object} The key itself when it is the row's edge.
+ */
+export function rowEdge(keys, from, edge) {
+	if (edge !== 'start' && edge !== 'end') throw new Error(`keyviz: no row edge ${edge}`);
+	const origin = centre(from);
+	let best = from;
+	for (const key of keys) {
+		const point = centre(key);
+		if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
+		if (edge === 'start' ? point.x < centre(best).x : point.x > centre(best).x) best = key;
+	}
+	return best;
+}
+
+// Home and End move along the row, as in a grid (WAI-ARIA APG).
+const ROW_EDGES = Object.freeze({ Home: 'start', End: 'end' });
+
 const ARROWS = Object.freeze({
 	ArrowLeft: 'left',
 	ArrowRight: 'right',
@@ -98,6 +125,8 @@ function legendOpen() {
 
 // The gap between a key and its magnifier, in CSS pixels.
 const MAGNIFIER_GAP = 8;
+// How far a pressed pointer travels, in CSS pixels, before a press becomes a drag.
+const DRAG_THRESHOLD = 6;
 
 /** A labelled select of the toolbar. */
 function labelledSelect(id, className) {
@@ -161,6 +190,13 @@ function inkMeter(root) {
  * @param {object} config.geometry - A geometry.
  * @param {object} [config.options] - buildViewModel options.
  * @param {Function} [config.onKey] - Called with {key, view} for every activated key.
+ * @param {boolean} [config.layerKeys] - Whether activating a dead key or a modifier
+ *   changes the shown layer (true by default); false for a board whose keys the page
+ *   selects (an editor, a board of toggles), its onKey alone acting.
+ * @param {Function} [config.onMove] - With it the reader may drag a key onto another:
+ *   called with {from, to, copy} (key ids; copy when Ctrl or Alt is held at the drop).
+ * @param {string} [config.focusKey] - The key the board's tab stop starts on (and moves
+ *   to when an update gives another); the first key that shows something otherwise.
  * @param {boolean} [config.table] - Whether the table view is shown (true by default).
  * @param {{layer: string, deadKey: string|null}} [config.layerState] - What the board shows.
  * @param {Function} [config.onLayerState] - With it the page owns the layer state: the
@@ -193,7 +229,9 @@ export function mountKeyviz(container, config) {
 		layerState: config.layerState ?? INITIAL_LAYER_STATE
 	};
 	let view = null;
-	let focusId = null;
+	let focusId = config.focusKey ?? null;
+	let drag = null;
+	let dropped = false;
 	let shownKeyId = null;
 	let destroyed = false;
 	const names = new Map();
@@ -300,6 +338,9 @@ export function mountKeyviz(container, config) {
 			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
+		// A page may let the reader move keys only while it edits (update({onMove})).
+		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
+		else delete root.dataset.movable;
 		board.innerHTML = renderSvg(view, { focusId, id, look, ink });
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
@@ -358,8 +399,11 @@ export function mountKeyviz(container, config) {
 		if (!key) return;
 		focusId = keyId;
 		let action = null;
-		if (key.deadState) action = { deadKey: key.deadState };
-		else if (key.modifier) action = { modifier: key.modifier };
+		// A board whose keys the page selects (layerKeys: false) leaves its layers alone.
+		if (state.layerKeys !== false) {
+			if (key.deadState) action = { deadKey: key.deadState };
+			else if (key.modifier) action = { modifier: key.modifier };
+		}
 		if (action) apply(nextLayerState(state.model, state.layerState, action, overlays()), true);
 		if (state.onKey) state.onKey({ key, view });
 	}
@@ -432,6 +476,11 @@ export function mountKeyviz(container, config) {
 	// ======= Events =======
 
 	function onClick(event) {
+		// The click that ends a drag is the drop, not a key's activation.
+		if (dropped) {
+			dropped = false;
+			return;
+		}
 		const target = event.target.closest('[data-key-id]');
 		if (target) activate(target.getAttribute('data-key-id'));
 	}
@@ -440,9 +489,11 @@ export function mountKeyviz(container, config) {
 		const target = event.target.closest('[data-key-id]');
 		if (!target) return;
 		const keyId = target.getAttribute('data-key-id');
-		if (Object.hasOwn(ARROWS, event.key)) {
+		if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
 			const from = view.keys.find((key) => key.id === keyId);
-			const next = nearestKey(view.keys, from, ARROWS[event.key]);
+			const next = Object.hasOwn(ARROWS, event.key)
+				? nearestKey(view.keys, from, ARROWS[event.key])
+				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
 			if (next) {
 				move(next.id);
 				showMagnifier(next.id);
@@ -476,6 +527,65 @@ export function mountKeyviz(container, config) {
 
 	function onFocusOut(event) {
 		if (!board.contains(event.relatedTarget)) hideMagnifier();
+	}
+
+	// ======= Moving keys =======
+
+	/** The key group under a viewport point, or null. */
+	function keyAt(x, y) {
+		const hit = document.elementFromPoint(x, y)?.closest?.('[data-key-id]');
+		return hit && board.contains(hit) ? hit : null;
+	}
+
+	function endDrag() {
+		if (!drag) return;
+		root.classList.remove('keyviz-dragging');
+		for (const node of board.querySelectorAll('.keyviz-drag-source, .keyviz-drop-target'))
+			node.classList.remove('keyviz-drag-source', 'keyviz-drop-target');
+		drag = null;
+	}
+
+	function onPointerDown(event) {
+		if (typeof state.onMove !== 'function' || event.button !== 0) return;
+		const target = event.target.closest?.('[data-key-id]');
+		if (!target) return;
+		dropped = false;
+		drag = {
+			from: target.getAttribute('data-key-id'),
+			x: event.clientX,
+			y: event.clientY,
+			moving: false
+		};
+	}
+
+	function onPointerMove(event) {
+		if (!drag) return;
+		if (!drag.moving) {
+			if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_THRESHOLD) return;
+			drag.moving = true;
+			hideMagnifier();
+			root.classList.add('keyviz-dragging');
+			board
+				.querySelector(`[data-key-id="${CSS.escape(drag.from)}"]`)
+				?.classList.add('keyviz-drag-source');
+		}
+		for (const node of board.querySelectorAll('.keyviz-drop-target'))
+			node.classList.remove('keyviz-drop-target');
+		const over = keyAt(event.clientX, event.clientY);
+		if (over && over.getAttribute('data-key-id') !== drag.from)
+			over.classList.add('keyviz-drop-target');
+		event.preventDefault();
+	}
+
+	function onPointerUp(event) {
+		if (!drag) return;
+		const { from, moving } = drag;
+		endDrag();
+		if (!moving) return;
+		dropped = true;
+		const over = keyAt(event.clientX, event.clientY);
+		const to = over?.getAttribute('data-key-id');
+		if (to && to !== from) state.onMove({ from, to, copy: event.ctrlKey || event.altKey });
 	}
 
 	function onLayerSelect() {
@@ -526,6 +636,10 @@ export function mountKeyviz(container, config) {
 		[board, 'focusin', onFocusIn],
 		[board, 'focusout', onFocusOut],
 		[root, 'pointerleave', hideMagnifier],
+		[board, 'pointerdown', onPointerDown],
+		[document, 'pointermove', onPointerMove],
+		[document, 'pointerup', onPointerUp],
+		[document, 'pointercancel', endDrag],
 		[layerControl.select, 'change', onLayerSelect],
 		[geometryControl.select, 'change', onGeometrySelect],
 		[deadClose, 'click', onDeadClose],
@@ -556,6 +670,7 @@ export function mountKeyviz(container, config) {
 				...change,
 				options: { ...state.options, ...(change.options ?? {}) }
 			};
+			if (change.focusKey !== undefined) focusId = change.focusKey;
 			render(board.contains(document.activeElement));
 		},
 		/** The root element, for a page that marks keys (data-key-id) itself. */

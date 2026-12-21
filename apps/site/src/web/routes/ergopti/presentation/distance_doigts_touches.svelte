@@ -3,6 +3,7 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
+	import KeyvizIllustration from '#lib/keyboard/KeyvizIllustration.svelte';
 	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import { resolve } from '$app/paths';
 </script>
@@ -28,38 +29,24 @@
 		de la rangée de repos et ne vont sur les autres rangées que pour les lettres les moins
 		fréquentes.
 	</p>
-	<div class="keyboard-drawing" data-color="azerty">
-		<div class="keyboard-row center">
-			<div class="keyboard-key" data-finger="auriculaire" data-hand="left" style="--size: 1;">
-				<div>Q</div>
-			</div>
-			<div class="keyboard-key" data-finger="annulaire" data-hand="left" style="--size: 1;">
-				<div>S</div>
-			</div>
-			<div class="keyboard-key" data-finger="majeur" data-hand="left" style="--size: 1;">
-				<div>D</div>
-			</div>
-			<div class="keyboard-key" data-finger="index" data-hand="left" style="--size: 1;">
-				<div>F</div>
-			</div>
-
-			<div style="display: inline-block; width: 50px;"></div>
-
-			<div class="keyboard-key" data-finger="index" data-hand="right" style="--size: 1;">
-				<div>J</div>
-			</div>
-			<div class="keyboard-key" data-finger="majeur" data-hand="right" style="--size: 1;">
-				<div>K</div>
-			</div>
-			<div class="keyboard-key" data-finger="annulaire" data-hand="right" style="--size: 1;">
-				<div>L</div>
-			</div>
-			<div class="keyboard-key" data-finger="auriculaire" data-hand="right" style="--size: 1;">
-				<div>M</div>
-			</div>
-		</div>
-		<p class="keyboard-legend">Rangée du milieu en AZERTY</p>
-	</div>
+	<figure class="home-row azerty-row">
+		<!-- No AZERTY .keylayout ships with the site: the page gives the eight letters. -->
+		<KeyvizIllustration
+			id="rangee_milieu_azerty"
+			name="AZERTY"
+			keys={{
+				KeyA: 'Q',
+				KeyS: 'S',
+				KeyD: 'D',
+				KeyF: 'F',
+				KeyJ: 'J',
+				KeyK: 'K',
+				KeyL: 'L',
+				Semicolon: 'M'
+			}}
+		/>
+		<figcaption class="keyboard-legend">Rangée du milieu en AZERTY</figcaption>
+	</figure>
 
 	<p>
 		Pourtant, le QWERTY (et donc l’AZERTY) ne fait pas mieux qu’une disposition aléatoire sur ce
@@ -146,70 +133,14 @@
 </section>
 
 <style>
-	/* The AZERTY home row is drawn by hand: no AZERTY .keylayout ships with the
-	   site. It keeps the first site's look, one blue hue for every key as the
-	   Ergopti row beside it is one pink hue (stores_infos.js rangee_milieu);
-	   the accessibility menu's high contrast gives it opaque dark keys. */
-	.keyboard-drawing,
+	/* The two home rows, AZERTY's and Ergopti's, each a keyviz drawing of eight
+	   keys (KeyvizIllustration, SiteKeyboard) with its caption in the first
+	   site's hue of its keys; the accessibility menu's high contrast gives the
+	   captions the page's text colour. */
 	.home-row {
 		margin: 0 auto;
 		max-width: 100%;
 		width: max-content;
-	}
-
-	.keyboard-drawing {
-		--home-key: 52px;
-		background-color: rgba(60, 60, 60, 0.15);
-		border: 1px solid hsla(225, 100%, 8%, 0.8);
-		border-radius: 16px;
-		box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
-		display: block;
-		padding: 16px;
-	}
-
-	.keyboard-row {
-		display: flex;
-		gap: calc(var(--home-key) * 0.1);
-		justify-content: center;
-	}
-
-	.keyboard-key {
-		align-items: center;
-		background-color: hsla(200, 100%, 70%, 35%);
-		border: 1px solid hsla(200, 100%, 70%, 30%);
-		border-radius: 4px;
-		box-shadow:
-			rgba(0, 0, 0, 0.3) 5px 3px 5px,
-			0 3px 0 hsla(200, 100%, 50%, 70%);
-		color: #ffffff;
-		display: flex;
-		font-family: 'Noto Sans', sans-serif;
-		font-size: calc(var(--home-key) * 0.4);
-		font-weight: 300;
-		height: calc(var(--home-key) * 0.9);
-		justify-content: center;
-		text-shadow:
-			rgb(0, 0, 0) 0 0 1px,
-			rgb(0, 0, 0) 0 0 6px,
-			rgba(0, 0, 0, 0.5) 0 0 12px;
-		width: calc(var(--home-key) * 0.9);
-	}
-
-	.keyboard-drawing .keyboard-legend {
-		color: hsl(200, 100%, 80%);
-	}
-
-	:global(:root[data-a11y-contrast='high']) .keyboard-key {
-		background-color: #1c1c22;
-		border-color: #9a9aa6;
-		box-shadow: none;
-		color: #f4f4f6;
-		font-weight: 400;
-		text-shadow: none;
-	}
-
-	:global(:root[data-a11y-contrast='high']) .keyboard-drawing .keyboard-legend {
-		color: inherit;
 	}
 
 	.keyboard-legend {
@@ -217,7 +148,11 @@
 		text-align: center;
 	}
 
-	.home-row .keyboard-legend {
+	.azerty-row .keyboard-legend {
+		color: hsl(200, 100%, 80%);
+	}
+
+	.home-row:not(.azerty-row) .keyboard-legend {
 		color: hsl(300, 100%, 85%);
 	}
 

@@ -2,8 +2,8 @@
 
 /**
  * The browser side's DOM-free rules, through the public entry: arrow keys
- * move to the nearest key in their direction, and export file names are
- * file-safe.
+ * move to the nearest key in their direction, Home and End to the row's
+ * first and last key, and export file names are file-safe.
  */
 
 import { test } from 'node:test';
@@ -14,7 +14,8 @@ import {
 	fileStem,
 	getGeometry,
 	nearestKey,
-	parseKeylayout
+	parseKeylayout,
+	rowEdge
 } from '../../../src/web/index.js';
 
 const AZERTY = parseKeylayout(
@@ -34,6 +35,16 @@ test('arrows move to the nearest key in their direction', () => {
 	assert.equal(nearestKey(view.keys, from, 'left').id, 'KeyS');
 	assert.equal(nearestKey(view.keys, from, 'up').id, 'KeyE');
 	assert.equal(nearestKey(view.keys, from, 'down').id, 'KeyX', 'a tie goes to the first key');
+});
+
+test('Home and End move to the first and the last key of the row', () => {
+	const view = buildViewModel(AZERTY, ISO);
+	const from = keyOf(view, 'KeyD');
+	assert.equal(rowEdge(view.keys, from, 'start').id, 'CapsLock');
+	assert.equal(rowEdge(view.keys, from, 'end').id, 'Backslash');
+	const last = rowEdge(view.keys, from, 'end');
+	assert.equal(rowEdge(view.keys, last, 'end'), last, 'the edge stays where it is');
+	assert.throws(() => rowEdge(view.keys, from, 'middle'), /no row edge middle/);
 });
 
 test('export names are file-safe', () => {

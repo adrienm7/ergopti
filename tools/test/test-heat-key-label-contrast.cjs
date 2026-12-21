@@ -43,7 +43,7 @@ const EMPTY_FILLS = Object.freeze(['#1e1e2e', '#1e2e1e']);
  */
 function loadHelpers() {
 	const start = SOURCE.indexOf('// Contrast of a key');
-	const stop = SOURCE.indexOf('/**\n * Renders an SVG keyboard heatmap');
+	const stop = SOURCE.indexOf('/**\n * Renders the keyboard heatmap of physical presses');
 	assert.ok(start >= 0 && stop > start, 'The key painting helpers are in table.js');
 	const context = vm.createContext({
 		ThemeTokens: {

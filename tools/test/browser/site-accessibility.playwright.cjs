@@ -528,21 +528,17 @@ async function exerciseUndo(comparer, page) {
 	assert.equal(await line.getAttribute('role'), 'status', 'The undo line is announced');
 	assert.equal(await line.locator('button').count(), 1, 'A restore offers an undo');
 	const fingering = comparer.locator('#la-fingering');
-	const key = fingering.locator('.la-fingering-key').first();
-	await key.click();
-	const finger = await key.getAttribute('data-finger');
+	// A keyviz key prints its finger (lp, lr…) as its legend.
+	const fingerOfFirst = async () =>
+		(await fingering.locator('svg.keyviz [data-key-id]').first().textContent()).trim();
+	await fingering.locator('svg.keyviz [data-key-id] > .keyviz-button').first().click();
+	const finger = await fingerOfFirst();
 	const other = finger === 'lp' ? 'lr' : 'lp';
 	await fingering.locator('.la-fingering-row select').last().selectOption(other);
-	assert.equal(
-		await fingering.locator('.la-fingering-key').first().getAttribute('data-finger'),
-		other
-	);
+	assert.equal(await fingerOfFirst(), other);
 	const reset = fingering.locator('.la-row button').first();
 	await reset.click();
-	assert.equal(
-		await fingering.locator('.la-fingering-key').first().getAttribute('data-finger'),
-		finger
-	);
+	assert.equal(await fingerOfFirst(), finger);
 	assert.equal(await fingering.locator('.la-undo button').count(), 1, 'The reset offers an undo');
 	return async () => {
 		await comparer.locator('#la-restore').focus();
@@ -565,11 +561,7 @@ async function exerciseUndo(comparer, page) {
 		);
 		assert.equal(await line.locator('button').count(), 0, 'An undo is used once');
 		await fingering.locator('.la-undo button').click();
-		assert.equal(
-			await fingering.locator('.la-fingering-key').first().getAttribute('data-finger'),
-			other,
-			'Undo puts the fingering back'
-		);
+		assert.equal(await fingerOfFirst(), other, 'Undo puts the fingering back');
 		await reset.click();
 		await comparer.locator('#la-restore').click();
 	};
@@ -724,7 +716,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		);
 		assert.equal(await scrollsSideways(comparer), false, 'The unfolded figures fit a phone');
 		const figures = await comparer.evaluate(() => ({
-			keys: document.querySelectorAll('#la-heatmap .la-key').length,
+			keys: document.querySelectorAll('#la-heatmap svg.keyviz [data-key-id]').length,
 			rows: document.querySelectorAll('#la-heat-table tbody tr').length,
 			bars: Array.from(document.querySelectorAll('#la-details .la-bars'), (box) => ({
 				id: box.id,
@@ -762,9 +754,9 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		const editor = await studioFrame(page, '/layout_editor/');
 		await editor.locator('#le-board [data-code="KeyA"]').waitFor();
 		const names = await editor.evaluate(() =>
-			Array.from(document.querySelectorAll('#le-board .le-key'), (key) => ({
-				label: key.getAttribute('aria-label') || '',
-				dead: key.classList.contains('dead')
+			Array.from(document.querySelectorAll('#le-board svg.keyviz [data-code]'), (key) => ({
+				label: key.querySelector('.keyviz-button').getAttribute('aria-label') || '',
+				dead: key.classList.contains('keyviz-dead')
 			}))
 		);
 		assert.ok(names.length > 40, 'The editor draws its board');
@@ -780,7 +772,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		assert.equal(await editor.locator('#le-board-table tbody tr').count(), names.length);
 		assert.deepEqual(await scanFrame(editor, axeSource, '#le-board-table'), []);
 		const legend = (code) =>
-			editor.locator('#le-board [data-code="' + code + '"] .le-legend').textContent();
+			editor.locator('#le-board [data-code="' + code + '"] .keyviz-legends').textContent();
 		const before = [await legend('KeyA'), await legend('KeyS')];
 		assert.notEqual(before[0], before[1], 'Two different keys to swap');
 		await editor.locator('#le-board [data-code="KeyA"]').click();
@@ -788,7 +780,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await editor.locator('#le-swap').click();
 		await editor.waitForFunction(
 			(was) =>
-				document.querySelector('#le-board [data-code="KeyA"] .le-legend').textContent === was,
+				document.querySelector('#le-board [data-code="KeyA"] .keyviz-legends').textContent === was,
 			before[1]
 		);
 		assert.equal(await legend('KeyS'), before[0], 'The swap moved both keys without a drag');

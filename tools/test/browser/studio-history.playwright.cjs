@@ -98,12 +98,12 @@ async function editor(browser, origin) {
 		() =>
 			document.title &&
 			!document.title.startsWith('layout_editor.') &&
-			document.querySelector('#le-board .le-key')
+			document.querySelector('#le-board svg.keyviz [data-code]')
 	);
 	// The editor opens on its start copy: a history of its own, with nothing to undo.
 	await page.waitForFunction(() => document.querySelector('#le-undo').disabled);
 	assert.match(await name(page, '#le-undo'), /^Undo \(/, 'nothing to undo names no step');
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	const map = async (code, text) => {
 		await page.click(`#le-board [data-code="${code}"]`);
 		await page.selectOption('#le-kind', 'text');
@@ -189,9 +189,9 @@ async function versions(browser, origin) {
 	const ready = () =>
 		document.title &&
 		!document.title.startsWith('layout_editor.') &&
-		document.querySelector('#le-board .le-key');
+		document.querySelector('#le-board svg.keyviz [data-code]');
 	const { page, errors, context } = await open(browser, origin, 'layout_editor/index.html', ready);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	const map = async (code, text) => {
 		await page.click(`#le-board [data-code="${code}"]`);
 		await page.selectOption('#le-kind', 'text');

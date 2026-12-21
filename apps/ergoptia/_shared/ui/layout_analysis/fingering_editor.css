@@ -84,62 +84,46 @@
 
 .la-fingering-map {
 	flex: none;
-	position: relative;
+	min-width: 480px;
 }
 
-.la-fingering-map .la-fingering-key {
-	align-items: center;
-	border: 1px solid var(--theme-separator);
-	border-radius: 6px;
-	color: var(--theme-text);
-	cursor: pointer;
-	display: flex;
-	font-size: 0.75em;
-	font-weight: 600;
-	height: 36px;
-	justify-content: center;
-	padding: 0;
-	position: absolute;
-	width: 36px;
+/* A keyviz board (board/keyviz_board.js), each key printed with its finger,
+   so the colour is never the only cue. Each finger takes a categorical hue of
+   the chart look in its fixed order from the pinky, as its keys' edge and,
+   mixed into the surface, their tint (test-app-colour-contrast.cjs); the
+   selected key is keyviz's pressed key, each finger's home key carries a
+   thick edge of the text colour. */
+.la-fingering-map .keyviz-key {
+	--keyviz-text: var(--theme-text);
+	--keyviz-text-secondary: var(--theme-text);
+	--keyviz-key-top: transparent;
 }
 
-/* One hue per finger, the same on both hands, thumbs neutral: the chart
-   look's categorical hues in their fixed order from the pinky (theme.css),
-   validated in light and dark. The full hue is the key's edge; the key's
-   tint keeps its printed finger at text contrast; the finger is printed on
-   every key, so the colour is never the only cue. */
-.la-fingering-map .la-fingering-key[data-finger] {
-	background: color-mix(in oklab, var(--la-finger, var(--theme-surface)) 22%, var(--theme-surface));
-	border: 2px solid var(--la-finger, var(--theme-separator));
-}
-
-.la-fingering-map .la-fingering-key[data-finger='lp'],
-.la-fingering-map .la-fingering-key[data-finger='rp'] {
+.la-fingering-map .keyviz-finger-pinky {
 	--la-finger: var(--theme-chart-cat-1);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='lr'],
-.la-fingering-map .la-fingering-key[data-finger='rr'] {
+.la-fingering-map .keyviz-finger-ring {
 	--la-finger: var(--theme-chart-cat-2);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='lm'],
-.la-fingering-map .la-fingering-key[data-finger='rm'] {
+.la-fingering-map .keyviz-finger-middle {
 	--la-finger: var(--theme-chart-cat-3);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='li'],
-.la-fingering-map .la-fingering-key[data-finger='ri'] {
+.la-fingering-map .keyviz-finger-index {
 	--la-finger: var(--theme-chart-cat-4);
 }
 
-.la-fingering-map .la-fingering-home {
-	box-shadow: inset 0 -4px 0 var(--theme-text);
-	font-weight: 700;
+.la-fingering-map .keyviz-key:not(.keyviz-pressed) .keyviz-cap {
+	fill: color-mix(in oklab, var(--la-finger, var(--theme-surface)) 22%, var(--theme-surface));
+	stroke: var(--la-finger, var(--theme-separator));
+	stroke-width: 2px;
 }
 
-.la-fingering-map .la-fingering-key.la-selected {
-	outline: 2px solid var(--theme-accent);
+.la-fingering-map .keyviz-key.la-fingering-home .keyviz-cap {
+	stroke: var(--theme-text);
+	stroke-width: 4px;
 }
 
 /* The « Undo » line after a restore: no room taken while empty, but kept in

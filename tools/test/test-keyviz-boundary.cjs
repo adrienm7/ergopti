@@ -7,9 +7,7 @@
  * @ergopti/keyviz (the paths manifest's `keyviz` folder) is consumed like an external package
  * (maintainer, 2026-12-17): the site, the Lab and the app WebViews import it
  * by its name and its declared entries only, and the package imports nothing
- * of the repository. This gate refuses both kinds of crossing, and pins the
- * ISO Enter outline the package draws to the one of the layout editor's board
- * (key_shape.js of the shared web UI), the two copies a self-contained package forces.
+ * of the repository. This gate refuses both kinds of crossing.
  *
  * FEATURES & RATIONALE:
  * 1. Inside: every import and dynamic import of the package's sources and
@@ -25,7 +23,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -145,33 +142,6 @@ for (const root of OUTSIDE_ROOTS)
 assert.ok(consumers > 0, `no consumer of ${NAME} found: the outside scan is blind`);
 assert.deepEqual(problems, [], problems.join('\n'));
 
-// The package's ISO Enter outline is the layout editor's, for the same key.
-(async () => {
-	const { lPath, getGeometry } = await import(NAME);
-	const context = vm.createContext({});
-	vm.runInContext(
-		fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'key_shape.js'), 'utf8'),
-		context
-	);
-	const editor = vm.runInContext('KEY_SHAPE', context);
-	const enter = getGeometry('iso').keys.find((key) => key.code === 'Enter');
-	const drawing = { gap: 0.1, radius: 0.12 };
-	const ours = lPath(enter, drawing);
-	const theirs = editor.lPath(
-		{
-			col: enter.x,
-			width: enter.w,
-			height: enter.h,
-			bottom_col: enter.bottom.x,
-			bottom_width: enter.bottom.w
-		},
-		drawing
-	);
-	assert.equal(ours.d, theirs.d, 'the ISO Enter outline matches the layout editor board');
-	console.log(
-		`[OK] ${NAME}: ${inside.length} package file(s) import nothing outside it, ${consumers} consumer(s) use its entries only, one ISO Enter outline.`
-	);
-})().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
-});
+console.log(
+	`[OK] ${NAME}: ${inside.length} package file(s) import nothing outside it, ${consumers} consumer(s) use its entries only.`
+);

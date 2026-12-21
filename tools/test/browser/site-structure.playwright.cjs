@@ -656,7 +656,7 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
 async function exerciseStudioHandoff(page, origin, basePath) {
 	await visit(page, origin, basePath, '/lab');
 	const editor = page.frameLocator('iframe.studio-frame');
-	await editor.locator('#le-board .le-legend.key-legend-dead').first().waitFor();
+	await editor.locator('#le-board .keyviz-legend.keyviz-kind-dead').first().waitFor();
 	await editor.locator('#le-board-format').selectOption('65');
 	await editor.locator('#la-panel-compare').click();
 	await page.waitForURL(origin + basePath + '/lab/comparer');

@@ -69,6 +69,9 @@ const SCRIPTS = [
 	// The « Undo » line of the restore buttons and the fingering reset.
 	'undo_offer.js',
 	'../edit_history.js',
+	// The one keyboard renderer and the Studio's adapter to it.
+	'../_generated/keyviz_bundle.js',
+	'board/keyviz_board.js',
 	'fingering_editor.js',
 	'../layout_composer/_generated/composer_data.js',
 	'../layout_composer/composer_model.js',

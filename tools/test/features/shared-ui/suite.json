@@ -575,12 +575,12 @@
 			"repro": "npm run test:keyboard-walk"
 		},
 		{
-			"id": "key-shape",
+			"id": "keyboards-use-keyviz",
 			"ordinal": 690,
-			"name": "the Studio board draws the ISO Enter as one L-shaped path, its lower row from bottom_col, and no other key as an L",
+			"name": "every keyboard the Lab, the site, the app's pages and the videos display is drawn by keyviz, no page drawing keys of its own",
 			"cmd": "node",
-			"args": ["tools/test/test-key-shape.cjs"],
-			"repro": "npm run test:key-shape"
+			"args": ["tools/test/test-keyboards-use-keyviz.cjs"],
+			"repro": "npm run test:keyboards-use-keyviz"
 		},
 		{
 			"id": "heat-scale",

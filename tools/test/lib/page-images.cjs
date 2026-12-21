@@ -27,6 +27,8 @@
  * @property {string} role
  * @property {string} name - Its accessible name as far as markup tells: aria-label, aria-labelledby text, title.
  * @property {boolean} insideNamedImage - It lies inside an element with role img that is named.
+ * @property {boolean} namedMarks - An interactive drawing (a keyviz board): a group whose
+ *   marks take the focus in turn (one tab stop) and each carry their own name.
  */
 
 /**
@@ -62,6 +64,7 @@ function collectImages() {
 			''
 		).trim();
 		const outer = node.parentElement && node.parentElement.closest('[role="img"]');
+		const marks = Array.from(node.querySelectorAll('[tabindex]'));
 		const hook = node.id ? '#' + node.id : node.classList[0] ? '.' + node.classList[0] : '';
 		found.push({
 			id: `${node.tagName.toLowerCase()}${hook}@${places.get(node)}`,
@@ -72,7 +75,10 @@ function collectImages() {
 			name,
 			insideNamedImage: Boolean(
 				outer && (outer.getAttribute('aria-label') || outer.getAttribute('aria-labelledby'))
-			)
+			),
+			namedMarks:
+				marks.some((mark) => mark.tabIndex >= 0) &&
+				marks.every((mark) => (mark.getAttribute('aria-label') || '').trim() !== '')
 		});
 	}
 	return found;
@@ -81,6 +87,8 @@ function collectImages() {
 /**
  * The problems of a page's images: an img without alt, a shown svg that is
  * neither aria-hidden nor a named image, an element with role img and no name.
+ * A named group of focusable named marks (a keyviz board's keys) is no image:
+ * a reader reaches each mark, as app-window-checks.cjs accepts it.
  * @param {Picture[]} pictures
  * @returns {string[]}
  */
@@ -90,6 +98,8 @@ function imageProblems(pictures) {
 		if (picture.tag === 'img' && !picture.hasAlt)
 			problems.push(`${picture.id}: an img without alt`);
 		if (picture.hidden || picture.insideNamedImage) continue;
+		if (picture.tag === 'svg' && picture.role === 'group' && picture.name && picture.namedMarks)
+			continue;
 		if (picture.role === 'img' && !picture.name)
 			problems.push(`${picture.id}: an image (role img) without a name`);
 		else if (picture.tag === 'svg' && picture.role !== 'img')

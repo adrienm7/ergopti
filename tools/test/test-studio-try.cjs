@@ -55,6 +55,9 @@ const SCRIPTS = [
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/analysis_engine.js',
 	'../layout_analysis/info_popover.js',
+	// keyviz draws the board, through the Lab's adapter.
+	'../_generated/keyviz_bundle.js',
+	'../layout_analysis/board/keyviz_board.js',
 	'typing.js',
 	'try_page.js'
 ];

@@ -205,6 +205,15 @@ function collectOperability(lists) {
 						(item) => item.tabIndex >= 0 && shown(item)
 					);
 		}
+		// A key of a keyviz drawing (svg.keyviz) is one of its items: the board
+		// keeps one key's button in the Tab order and the arrow keys, Home and
+		// End move between them (collectWidgets hands it to the arrow walk).
+		if (!roving && role === 'button' && element.closest('svg.keyviz')) {
+			const board = element.closest('svg.keyviz');
+			roving = [...board.querySelectorAll('[role="button"]')].some(
+				(item) => item.tabIndex >= 0 && shown(item)
+			);
+		}
 		// A native control inside a toolbar (a drawn keyboard's keys) is one of
 		// its items: the toolbar keeps one of them in the Tab order and the arrow
 		// keys move between them, with no item role of their own.
@@ -321,16 +330,25 @@ function collectWidgets() {
 		listbox: 'option',
 		radiogroup: 'radio',
 		tree: 'treeitem',
-		grid: 'gridcell'
+		grid: 'gridcell',
+		// A keyviz drawing: a group of key buttons, one in the Tab order.
+		keyboard: 'button'
 	};
 	for (const widget of document.querySelectorAll(
 		Object.keys(ITEM)
-			.map((r) => `[role="${r}"]`)
+			.map((r) => (r === 'keyboard' ? 'svg.keyviz' : `[role="${r}"]`))
 			.join(', ')
 	)) {
-		const role = widget.getAttribute('role');
+		// An inert widget takes no focus at all: it is shown, not operated.
+		if (widget.closest('[inert]')) continue;
+		const role = widget.matches('svg.keyviz') ? 'keyboard' : widget.getAttribute('role');
+		// checkVisibility, not client rects alone: an SVG key inside a closed
+		// details still has rects but takes no focus.
 		const items = [...widget.querySelectorAll(`[role="${ITEM[role]}"]`)].filter(
-			(item) => item.getClientRects().length > 0 && !item.matches(':disabled')
+			(item) =>
+				item.getClientRects().length > 0 &&
+				item.checkVisibility({ visibilityProperty: true }) &&
+				!item.matches(':disabled')
 		);
 		if (items.length < 2) continue;
 		const start = items.find((item) => item.tabIndex >= 0) || null;

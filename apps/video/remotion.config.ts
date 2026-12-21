@@ -6,6 +6,7 @@
 // own files instead of copies.
 
 import { Config } from '@remotion/cli/config';
+import { keyvizWebpack } from './src/common/scripts/keyviz-webpack.mjs';
 
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(92);
@@ -15,3 +16,5 @@ Config.setChromiumOpenGlRenderer('angle');
 // The real driver windows load their scripts and fonts; leave them time on a
 // cold cache before a frame is declared stuck.
 Config.setDelayRenderTimeoutInMilliseconds(60000);
+// The film draws its keyboards with @ergopti/keyviz, resolved from the repository.
+Config.overrideWebpackConfig(keyvizWebpack);

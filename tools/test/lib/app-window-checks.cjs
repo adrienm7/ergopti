@@ -110,8 +110,10 @@ function operabilityProblems() {
 		'textbox',
 		'treeitem'
 	];
+	// A keyviz drawing (svg.keyviz) is one too: one key button in the Tab
+	// order, the arrow keys moving between them (compositeWidgets tries it).
 	const COMPOSITES =
-		'[role="tablist"], [role="listbox"], [role="menu"], [role="menubar"], [role="radiogroup"], [role="grid"], [role="tree"], [role="toolbar"], [role="treegrid"]';
+		'[role="tablist"], [role="listbox"], [role="menu"], [role="menubar"], [role="radiogroup"], [role="grid"], [role="tree"], [role="toolbar"], [role="treegrid"], svg.keyviz';
 	const POINTER = [
 		'click',
 		'dblclick',
@@ -206,17 +208,19 @@ function compositeWidgets() {
 		radiogroup: 'radio',
 		tree: 'treeitem',
 		grid: 'gridcell',
-		treegrid: 'gridcell'
+		treegrid: 'gridcell',
+		// A keyviz drawing: its keys' buttons.
+		keyboard: 'button'
 	};
 	const widgets = [];
 	let index = 0;
 	for (const widget of document.querySelectorAll(
 		Object.keys(ITEMS)
-			.map((role) => `[role="${role}"]`)
+			.map((role) => (role === 'keyboard' ? 'svg.keyviz' : `[role="${role}"]`))
 			.join(', ')
 	)) {
 		if (!exposed(widget)) continue;
-		const role = widget.getAttribute('role');
+		const role = widget.matches('svg.keyviz') ? 'keyboard' : widget.getAttribute('role');
 		const selector = ITEMS[role]
 			.split(', ')
 			.map((part) => (part.startsWith('[') ? part : `[role="${part}"]`))
@@ -396,7 +400,15 @@ function imageProblems() {
 		// Marks with their own hover titles hold values a pointer alone reads:
 		// inside role="img" a screen reader hears only the image's name. The
 		// drawing names a control that takes the focus and lists them (MET-16).
-		if ([...node.querySelectorAll('title')].some((title) => title.parentElement !== node)) {
+		// A title on a focusable named mark (a keyviz key's tooltip) is that
+		// mark's description, which the keyboard reaches with the mark.
+		const pointerOnly = (title) =>
+			title.parentElement !== node &&
+			!(
+				title.parentElement.hasAttribute('tabindex') &&
+				(title.parentElement.getAttribute('aria-label') || '').trim()
+			);
+		if ([...node.querySelectorAll('title')].some(pointerOnly)) {
 			const target = node.getAttribute('data-keyboard-equivalent');
 			const control = target && document.querySelector(target);
 			if (!control || control.tabIndex < 0 || !exposed(control))

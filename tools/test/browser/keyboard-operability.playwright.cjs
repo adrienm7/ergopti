@@ -116,7 +116,15 @@ async function focusedStop() {
 					css.borderColor,
 					css.backgroundColor,
 					css.color,
-					css.textDecorationLine
+					css.textDecorationLine,
+					// An SVG control (a keyviz key) draws its ring as the stroke of
+					// the shapes it holds.
+					node instanceof SVGElement
+						? Array.from(node.children, (child) => {
+								const shape = getComputedStyle(child);
+								return shape.stroke + shape.strokeWidth;
+							}).join(',')
+						: ''
 				].join('|');
 			})
 			.join('#');
@@ -360,7 +368,8 @@ async function exerciseWidgets(frame, page) {
 		listbox: 'option',
 		radiogroup: 'radio',
 		tree: 'treeitem',
-		grid: 'gridcell'
+		grid: 'gridcell',
+		keyboard: 'button'
 	};
 	for (const composite of widgets.composites) {
 		const target = composite.start || composite.selector;

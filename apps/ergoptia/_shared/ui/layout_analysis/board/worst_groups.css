@@ -232,28 +232,11 @@
 /* ============================== */
 /* ============================== */
 
-/* A key of the n-gram shown: a thick outline and its order (1, 2, 3) in a badge.
-   The keys of both boards are positioned, so the badge sits in their corner. */
-.la-ngram-key {
-	outline: 3px solid var(--theme-accent);
-	outline-offset: 1px;
-	z-index: 1;
-}
-
-.la-ngram-key::after {
-	/* The darker accent: white digits keep their 4.5:1 contrast. */
-	background: var(--theme-accent-fill);
-	border-radius: 999px;
-	color: var(--theme-white);
-	content: attr(data-ngram-order);
-	font-size: 11px;
-	font-weight: 700;
-	left: -6px;
-	line-height: 18px;
-	min-width: 18px;
-	position: absolute;
-	text-align: center;
-	top: -8px;
+/* A key of the n-gram shown on a keyviz board: a thick outline, its order
+   (1, 2, 3) in keyviz's corner badge. */
+.la-ngram-key .keyviz-cap {
+	stroke: var(--theme-accent);
+	stroke-width: 4px;
 }
 
 /* ============================== */

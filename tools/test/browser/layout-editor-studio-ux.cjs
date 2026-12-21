@@ -81,9 +81,9 @@ async function openOnErgopti(browser, origin, options) {
 		await page.waitForSelector('.la-panel-metrics tr[data-metric="distinct_chars"]');
 		release();
 	}
-	await page.waitForSelector('#le-board .le-legend.key-legend-dead');
+	await page.waitForSelector('#le-board .keyviz-legend.keyviz-kind-dead');
 	await page.waitForFunction(
-		() => document.querySelector('#le-board [data-code="KeyQ"] .le-legend').textContent !== ''
+		() => document.querySelector('#le-board [data-code="KeyQ"] .keyviz-legends').textContent !== ''
 	);
 	await analysed(page);
 	return { page, errors, context };
@@ -206,11 +206,11 @@ async function exerciseOneInfoPerRow(browser, origin) {
  */
 async function exerciseHistoryShortcuts(browser, origin) {
 	const { page, errors, context } = await openOnErgopti(browser, origin);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	const [q, w] = [await legend('KeyQ'), await legend('KeyW')];
 	await swap(page, 'KeyQ', 'KeyW');
 	assert.equal(await legend('KeyQ'), w, 'the swap moved the key');
-	await page.focus('#le-board [data-code="KeyE"]');
+	await page.focus('#le-board [data-code="KeyE"] > .keyviz-button');
 	await page.keyboard.press('Control+z');
 	assert.equal(await legend('KeyQ'), q, 'Ctrl+Z on a key undoes');
 	await page.evaluate(() => document.activeElement.blur());
@@ -273,7 +273,7 @@ async function exerciseImportFormats(browser, origin) {
 		before
 	);
 	assert.equal(
-		await page.textContent('#le-board [data-code="KeyW"] .le-legend'),
+		await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'),
 		'c',
 		"the KLA JSON's tab shows Ergo-L"
 	);
@@ -387,7 +387,7 @@ async function exerciseScoreChip(browser, origin) {
  */
 async function exerciseScoreChipNames(browser, origin) {
 	const { page, errors, context } = await openOnErgopti(browser, origin);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	const change = () => page.textContent('#le-score-chip .le-score-change');
 	const [q, w] = [await legend('KeyQ'), await legend('KeyW')];
 	await swap(page, 'KeyQ', 'KeyW');
@@ -514,10 +514,10 @@ async function exerciseShareLinkLayouts(browser, origin) {
 	await context.close();
 }
 
-/** The keys outlined on a board and their order numbers. */
+/** The keys outlined on a keyviz board and their order numbers (the key's badge). */
 function outlined(page, board) {
-	return page.$$eval(`${board} .la-ngram-key`, (keys) =>
-		keys.map((key) => `${key.dataset.code}:${key.getAttribute('data-ngram-order')}`)
+	return page.$$eval(`${board} svg.keyviz [data-key-id].la-ngram-key`, (keys) =>
+		keys.map((key) => `${key.dataset.keyId}:${key.querySelector('.keyviz-badge').textContent}`)
 	);
 }
 
@@ -592,7 +592,7 @@ async function exerciseWorstNgrams(browser, origin) {
  */
 async function exerciseBestSwaps(browser, origin) {
 	const { page, errors, context } = await openOnErgopti(browser, origin);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	await page.click('#la-swaps-run');
 	// The bar moves in steps: the search yields between slices.
 	const seen = new Set();
@@ -647,7 +647,7 @@ async function exerciseBestSwaps(browser, origin) {
  */
 async function exerciseBestCycles(browser, origin) {
 	const { page, errors, context } = await openOnErgopti(browser, origin);
-	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .le-legend`);
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
 	await page.click('#la-swaps-run');
 	// The cycles' own phase, said while it runs.
 	await page.waitForFunction(
@@ -725,15 +725,27 @@ async function exerciseBoardImage(browser, origin) {
 	assert.match(svg.name, /^my-ergopti\.svg$|\.svg$/);
 	const text = svg.bytes.toString('utf8');
 	assert.match(text, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-	const width = Number(/width="(\d+)"/.exec(text)[1]);
+	// The root's own width, which keyviz's units can make fractional.
+	const width = Number(/^<svg [^>]*?\swidth="([\d.]+)"/.exec(text)[1]);
 	const keyCount = await page.locator('#le-board [data-code]').count();
 	assert.ok((text.match(/<rect /g) || []).length >= keyCount - 1, 'every key is drawn');
 	assert.ok(text.includes('>é</text>') && text.includes('>^</text>'), 'with its legend');
-	const fills = new Set(Array.from(text.matchAll(/<rect [^>]*fill="([^"]+)"/g), (m) => m[1]));
+	// keyviz's export inlines each shape's computed fill and drops its classes
+	// (exporter.js), so the heat colours are the distinct shape fills.
+	const fills = new Set(
+		Array.from(text.matchAll(/<(?:rect|path) [^>]*style="[^"]*\bfill:\s*([^;"]+)/g), (m) =>
+			m[1].trim()
+		).filter((fill) => fill !== 'none')
+	);
 	assert.ok(fills.size >= 6, `the heat colours are drawn: ${fills.size} fills`);
 	const png = await downloadOf(page, '#le-board-image-png');
 	assert.match(png.name, /\.png$/);
-	assert.equal(pngSize(png.bytes)[0], width * 2, 'the PNG is the SVG at twice its size');
+	// The canvas takes the image's whole-pixel size, twice over.
+	assert.equal(
+		pngSize(png.bytes)[0],
+		Math.round(width) * 2,
+		'the PNG is the SVG at twice its size'
+	);
 	assert.match(
 		await page.textContent('#le-board-image-png ~ .la-image-status'),
 		/^Image downloaded: /
@@ -749,7 +761,7 @@ async function exerciseBoardImage(browser, origin) {
 	await comparer.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&layouts=ergopti,azerty&details=ergopti`
 	);
-	await comparer.waitForSelector('#la-heatmap .la-key');
+	await comparer.waitForSelector('#la-heatmap svg.keyviz [data-key-id]');
 	const heat = await downloadOf(comparer, '#la-heatmap-image-svg');
 	assert.match(heat.name, /^ergopti-heatmap-.+\.svg$/, heat.name);
 	await comparer.click('#la-tab-heatmaps');

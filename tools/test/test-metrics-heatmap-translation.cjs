@@ -174,7 +174,7 @@ function mediaFixture() {
 		date_start: { value: '2026-10-13' },
 		date_end: { value: '2026-10-13' },
 		media_keys_container: { innerHTML: '', hidden: true },
-		kc_heatmap_container: { innerHTML: '' }
+		kc_heatmap_container: { innerHTML: '', dataset: {}, addEventListener() {} }
 	};
 	const listeners = new Map();
 	const document = {
@@ -223,6 +223,8 @@ function mediaFixture() {
 		'metrics_typing/modal.js',
 		'metrics_typing/data.js',
 		'metrics_typing/charts.js',
+		'_generated/keyviz_bundle.js',
+		'layout_analysis/board/keyviz_board.js',
 		'metrics_typing/table.js',
 		'metrics_typing/heatmap_win.js',
 		'metrics_typing/maintenance.js',
@@ -523,13 +525,19 @@ mediaTest('macOS physical heatmap never draws remapped output keycodes', () => {
 	});
 	assertMedia.ok(keyTooltip(html, KC_LEFT_COMMAND).includes('Presses : <b>4</b>'));
 	assertMedia.ok(keyTooltip(html, KC_BACKSPACE).includes('Presses : <b>0</b>'));
+	// keyviz draws the keyboard: each key a button that says its popup's words.
+	const key = new RegExp(
+		`data-key-id="kc${KC_LEFT_COMMAND}"[^>]*>\\s*<g class="keyviz-button"[^>]*aria-description="([^"]*)"`
+	).exec(html);
+	assertMedia.ok(key, 'keyviz must draw the left Command key as a button');
+	assertMedia.ok(key[1].includes('Presses : 4'), key[1]);
 });
 mediaTest('macOS physical heatmap states it has no physical presses', () => {
 	const html = heatmapFixture('mac', { kc: { [KC_BACKSPACE]: { count: 50 } }, kc_physical: {} });
 	const strings = JSON.parse(fs.readFileSync(p.join(mediaLocaleRoot, 'en.json'), 'utf8'));
 	assertMedia.ok(html.includes(strings['ui_typing.heatmap_keys_unavailable']));
 	assertMedia.ok(html.includes(strings['ui_typing.heatmap_keys_title']));
-	assertMedia.ok(!html.includes('hm-key'), 'no keyboard may be drawn without physical presses');
+	assertMedia.ok(!html.includes('keyviz'), 'no keyboard may be drawn without physical presses');
 });
 mediaTest('PC drivers draw their hardware scan codes, already translated into kc', () => {
 	for (const os of ['win', 'linux']) {

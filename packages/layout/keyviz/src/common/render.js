@@ -69,6 +69,10 @@ export const CLASSIC_TYPE_SCALE = Object.freeze({
 	legends: Object.freeze({ backspace: 0.34, delete: 0.34, alt_graph: 0.28, option: 0.28 })
 });
 
+// A page's badge on a key (keys[id].badge), in key units: its centre's
+// distance from the key's top left corner, its radius and its type size.
+const BADGE = Object.freeze({ inset: 0.08, radius: 0.17, size: 0.2 });
+
 // How far a key's shadow edge shows under it, in key units, per look: the
 // classic look's deeper edge is the 6 % of a key its first site drew.
 const DEPTH = Object.freeze({ contrast: 0.045, classic: 0.06 });
@@ -324,6 +328,13 @@ function placeStack(entries, ink, box, unit, singleSize, minimum) {
 	return placed;
 }
 
+/** A key's custom properties as a style declaration list (view_model checked them). */
+function styleText(style) {
+	return Object.entries(style)
+		.map(([name, value]) => `${name}: ${value}`)
+		.join('; ');
+}
+
 /** One key's group. */
 function renderKey(key, drawing, origin, focusId) {
 	const { unit, gap, radius } = drawing;
@@ -354,15 +365,24 @@ function renderKey(key, drawing, origin, focusId) {
 		key.source ? `data-code="${escapeXml(key.source)}"` : '',
 		key.deadState ? `data-dead-state="${escapeXml(key.deadState)}"` : '',
 		key.modifier ? `data-modifier="${escapeXml(key.modifier)}"` : '',
+		key.style ? `style="${escapeXml(styleText(key.style))}"` : '',
 		`transform="${transforms.join(' ')}"`
 	].filter(Boolean);
 	// The button holds the cap alone: its legends sit beside it, hidden from
 	// assistive technology, so its name (every layer said in words) is not
 	// compared with the bare glyphs it shows (WCAG 2.5.3).
-	const pressed = key.deadState ? key.active : key.toggle ? key.active : null;
+	// A board that only shows (keyRole 'img') has no toggle to press.
+	const pressed =
+		drawing.keyRole !== 'button'
+			? null
+			: key.deadState
+				? key.active
+				: key.toggle
+					? key.active
+					: null;
 	const button = [
 		'class="keyviz-button"',
-		'role="button"',
+		`role="${drawing.keyRole}"`,
 		`tabindex="${key.id === focusId ? 0 : -1}"`,
 		`aria-label="${escapeXml(key.name)}"`,
 		key.description ? `aria-description="${escapeXml(key.description)}"` : '',
@@ -514,17 +534,33 @@ function renderKey(key, drawing, origin, focusId) {
 			`text-anchor="middle" dominant-baseline="central"${length}${upright}>${legendContent(entry.text)}</text>`
 		);
 	});
+	// A page's badge sits in the top left corner, over the cap's edge.
+	const badge = key.badge
+		? `<g class="keyviz-badge" aria-hidden="true">` +
+			`<circle cx="${n(BADGE.inset * unit)}" cy="${n(BADGE.inset * unit)}" r="${n(BADGE.radius * unit)}"/>` +
+			`<text x="${n(BADGE.inset * unit)}" y="${n(BADGE.inset * unit)}" font-size="${n(BADGE.size * unit)}" ` +
+			`text-anchor="middle" dominant-baseline="central">${escapeXml(key.badge)}</text></g>`
+		: '';
+	// A page's hover tooltip (keys[id].tooltip): the button's SVG title; its
+	// aria-label stays its name, so a screen reader hears the name.
+	const tooltip = key.tooltip ? `<title>${escapeXml(key.tooltip)}</title>` : '';
 	return (
-		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}${top}${mark}</g>` +
-		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g></g>`
+		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${tooltip}${shape}${top}${mark}</g>` +
+		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g>${badge}</g>`
 	);
 }
+
+// The roles a key can take: a button a reader presses (a board the page or
+// mountKeyviz acts on), or an image a reader only reads (a heat map that shows
+// what was typed, its keys focused to read their descriptions).
+const KEY_ROLES = Object.freeze(['button', 'img']);
 
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, ink?: Function}} [options] -
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
  *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
+ *   the role of the keys (`button` by default, `img` for a board that only shows),
  *   and, in a browser, `ink(text,
  *   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
  *   em box's middle, which places the classic look's stacked marks on their ink.
@@ -536,8 +572,11 @@ export function renderSvg(view, options = {}) {
 		...(options.look === 'classic' ? CLASSIC_DRAWING : {}),
 		...options,
 		id: options.id ?? 'keyviz',
-		look: checkLook(options.look ?? LOOKS[0])
+		look: checkLook(options.look ?? LOOKS[0]),
+		keyRole: options.keyRole ?? KEY_ROLES[0]
 	};
+	if (!KEY_ROLES.includes(drawing.keyRole))
+		throw new Error(`keyviz: a key is a ${KEY_ROLES.join(' or ')}, not « ${drawing.keyRole} »`);
 	const { unit } = drawing;
 	const margin = drawing.margin * unit;
 	const width = n(view.geometry.width * unit + 2 * margin);
