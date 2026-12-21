@@ -44,6 +44,36 @@ function M.for_evidence(evidence)
 	return classifier.message_key(class), class
 end
 
+-- The canonical managed-network contract, read once.
+local _network_contract = nil
+
+--- The managed-network report of the closed network fact a failed download
+--- printed (OLLAMA_INSTALL_NETWORK, managed_ollama_runtime.py
+--- install_network_fact), or nil without one. The worker protocol owns what
+--- each fact proves (core/network/engine/managed_http_protocol.lua); the
+--- report's kind says whether the network is missing, which is no fault.
+--- @param fact string|nil `native:<reason>` or `curl:<exit>`.
+--- @return table|nil report { cause, kind, message_key, ... }
+function M.network_report(fact)
+	if type(fact) ~= "string" or fact == "" then return nil end
+	local receipt = require("core.network.engine.managed_http_protocol").fact_receipt(fact)
+	if next(receipt) == nil then return nil end
+	if not _network_contract then
+		-- Read as the classes above are, with plain io: the policy holds no value
+		-- hs.json would type differently.
+		_network_contract = require("core.network.engine.failure").canonical_loader(
+			function(rel) return require("core.fs.engine.paths").shared(rel) end,
+			function(path)
+				local handle = io.open(path, "rb")
+				if not handle then return nil end
+				local raw = handle:read("*a")
+				handle:close()
+				return raw
+			end)
+	end
+	return _network_contract().classify(receipt, {})
+end
+
 --- The locale key, presentation class and log level of a failed model pull
 --- whose class has its own presentation (a full disk, OLL-14; a missing
 --- network, logged at INFO since it is no fault).

@@ -77,6 +77,56 @@ helpers.describe("Managed Ollama install errors (ollama-install-errors)", functi
 		helpers.assert_true(message ~= refused, "the network words are not the refused runtime's")
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac's runtime download logged
+	-- ERROR lines although nothing had failed. The helper's typed network fact,
+	-- not its evidence words, decides the level; the window still names the cause.
+	for _, case in ipairs({
+		{ fact = "native:offline", calm = true },
+		{ fact = "native:connect", calm = true },
+		{ fact = "native:certificate", calm = false },
+		{ fact = nil, calm = false },
+	}) do
+		helpers.it("ollama-install-offline: a download failing with " .. tostring(case.fact) .. " is logged at "
+			.. (case.calm and "INFO" or "ERROR"), function()
+			local Logger = require("core.logger.engine.logger")
+			local saved_info, saved_error = Logger.info, Logger.error
+			local seen = { info = {}, error = {} }
+			Logger.info = function(_, template, ...) seen.info[#seen.info + 1] = string.format(template, ...) end
+			Logger.error = function(_, template, ...) seen.error[#seen.error + 1] = string.format(template, ...) end
+			local ok, err = pcall(function()
+				local stdout = "OLLAMA_INSTALLING\n" .. (case.fact and ("OLLAMA_INSTALL_NETWORK " .. case.fact .. "\n") or "")
+					.. "OLLAMA_INSTALL_FAILURE phase=download reason=connect\n"
+				local message, expected = failure_for(78, stdout, "ollama.install_error.network")
+				helpers.assert_eq(message, expected, "the window names the network")
+			end)
+			Logger.info, Logger.error = saved_info, saved_error
+			if not ok then error(err, 0) end
+			local function names(lines, needle)
+				for _, line in ipairs(lines) do
+					if line:find(needle, 1, true) then return true end
+				end
+				return false
+			end
+			for _, needle in ipairs({ "Ollama install failed with class network", "Ollama bootstrap failed (exit=78)",
+				"Ollama bootstrap ended with exit=78" }) do
+				helpers.assert_eq(names(seen.info, needle), case.calm, "INFO: " .. needle)
+				helpers.assert_eq(names(seen.error, needle), not case.calm, "ERROR: " .. needle)
+			end
+		end)
+	end
+
+	helpers.it("ollama-install-offline: a network fact proves the receipt its worker reason or curl status names", function()
+		local Messages = require("ai.engine.ollama.install_error_messages")
+		helpers.assert_eq(Messages.network_report("native:offline").kind, "offline")
+		helpers.assert_eq(Messages.network_report("native:offline").cause, "offline")
+		helpers.assert_eq(Messages.network_report("native:connect").cause, "unreachable")
+		helpers.assert_eq(Messages.network_report("native:certificate").kind, "error")
+		helpers.assert_eq(Messages.network_report("curl:60").cause, "certificate")
+		helpers.assert_eq(Messages.network_report("curl:6").kind, "error", "an unproven curl stage names no cause")
+		helpers.assert_eq(Messages.network_report("native:unheard_of"), nil, "an unnamed reason proves nothing")
+		helpers.assert_eq(Messages.network_report(nil), nil)
+	end)
+
 	helpers.it("a full disk names the disk", function()
 		local message, expected = failure_for(78,
 			"OLLAMA_INSTALLING\nOLLAMA_INSTALL_FAILURE phase=install reason=install_disk_full\n",
