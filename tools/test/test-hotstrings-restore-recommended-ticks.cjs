@@ -33,20 +33,10 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { parseManifest } = require('../lib/feature-requirements.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'_shared',
-	'settings',
-	'data',
-	'features',
-	'manifest.toml'
-);
+const MANIFEST = repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'manifest.toml');
 const DRIVERS = ['ahk', 'hs', 'linux'];
 
 // The rows the restore leaves as they are, on purpose: the AI preview is a

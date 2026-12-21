@@ -688,7 +688,7 @@ Test("hotstrings-scope: recommended and clear both leave every measured family o
 	_HotstringsScopeMeasuredDelayRoundTrip)
 
 ; Every category gate the boot seeds is restored on, the native groups without a
-; static row included: « Réduction des distances » of the French Ergopti+
+; static row included: « Réduction des distances » of the French plus-layer
 ; hotstrings kept its gate off, because only the language packs were listed
 ; (hotstrings-restore-ticks). The shared plan of macOS and Linux names every group.
 _HotstringsScopeRestoresEveryCategoryGate() {
