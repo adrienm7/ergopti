@@ -56,7 +56,10 @@ local function device(shared, seed, store)
 			store[name] = raw
 			return true
 		end,
-		read_file = function() return shared.text end,
+		read_file = function()
+			if shared.unreadable then return false, shared.unreadable end
+			return shared.text
+		end,
 		write_file = function(text)
 			shared.text = text
 			return true
@@ -144,6 +147,18 @@ function M.register(helpers)
 			local _, reason = device(shared, "c").unlock_with_recovery(old)
 			helpers.assert_eq(reason, "wrong-code")
 			helpers.assert_true(device(shared, "d").unlock_with_recovery(new))
+		end)
+
+		helpers.it("stays locked and creates nothing when the vault file cannot be read", function()
+			local shared = { unreadable = "permission denied" }
+			local keyring = device(shared, "a")
+			local state, reason = keyring.load()
+			helpers.assert_eq(state, "locked", "an unreadable file is not an absent one")
+			helpers.assert_eq(reason, "permission denied")
+			local code, create_reason = keyring.create()
+			helpers.assert_nil(code)
+			helpers.assert_eq(create_reason, "permission denied")
+			helpers.assert_nil(shared.text, "no vault replaced the unreadable one")
 		end)
 
 		helpers.it("refuses a tampered vault file", function()
