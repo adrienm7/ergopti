@@ -285,9 +285,10 @@ const MACOS_EXCLUSIONS = {
 const WINDOWS_APPS = {
 	ergotype: {
 		file: 'layouts/ui/typing_trainer_window.ahk',
-		// The window passes the app id through its constant, not a literal.
+		// The window passes the app id through its constant, read from the
+		// generated app ids of apps.manifest.json (_generated/window_titles.ahk).
 		checks: () => [
-			/TYPING_TRAINER_APP_ID := "ergotype"/,
+			/TYPING_TRAINER_APP_ID := WindowApp\.ERGOTYPE\b/,
 			/WebViewHost\.TryOpen\(\s*TYPING_TRAINER_APP_ID\b/
 		]
 	},

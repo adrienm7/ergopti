@@ -54,6 +54,40 @@ local NATIVE_PRESENTATIONS = {
 	["profile_shortcut_dialog"] = { kind = "dialog", title_key = "menu.profiles.shortcut_title", platforms = {"hs"} },
 }
 
+--- The id of every UI app (its folder under _shared/ui), by constant name.
+--- An unknown name raises instead of reading as nil.
+M.APP = setmetatable({
+	ACTION_PICKER = "action_picker",
+	CHANGELOG = "changelog",
+	CONFIG_CLEANUP = "config_cleanup",
+	DOWNLOAD_WINDOW = "download_window",
+	EMULATION_PICKER = "emulation_picker",
+	ERGOTYPE = "ergotype",
+	ERROR_DIALOG = "error_dialog",
+	FIELD_REPORT = "field_report",
+	HEALTHCHECK = "healthcheck",
+	HOTSTRING_EDITOR = "hotstring_editor",
+	HOTSTRINGS_CONFIG_WINDOW = "hotstrings_config_window",
+	KEEP_AWAKE_LIBRARY = "keep_awake_library",
+	LAYOUT_EDITOR_WINDOW = "layout_editor_window",
+	LAYOUT_MANAGER = "layout_manager",
+	METRICS_APPS = "metrics_apps",
+	METRICS_TYPING = "metrics_typing",
+	MODEL_BROWSER = "model_browser",
+	NUMERIC_PROMPT = "numeric_prompt",
+	ONBOARDING = "onboarding",
+	PATHS_EDITOR = "paths_editor",
+	PERMISSION_DIALOG = "permission_dialog",
+	PERSONAL_INFO_EDITOR = "personal_info_editor",
+	PROMPT_EDITOR = "prompt_editor",
+	TOKEN_PROMPT = "token_prompt",
+	UPDATE_CHECK = "update_check",
+	USER_WORKFLOWS = "user_workflows",
+}, {
+	__index = function(_, name) error("window_titles: no UI app " .. tostring(name), 2) end,
+	__newindex = function() error("window_titles: the UI app ids are read-only", 2) end,
+})
+
 --- Compose a native caption from an already-translated, brandless label.
 --- @param label string|nil
 --- @return string
