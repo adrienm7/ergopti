@@ -812,6 +812,22 @@
 		"analysis.hands_down_gold.hand_imbalance.en_wikipedia_1m": {
 			"description": "Hands Down Gold `hand_imbalance` (%) on the English Wikipedia corpus, ErgoDox board.",
 			"status": "pending"
+		},
+		"analysis.ergopti.altgr_usage.code_javascript": {
+			"description": "Ergopti `altgr_usage` (%) on the analyser corpus code_javascript (lodash 4.17.21), ISO, default settings. Not one of the generator's default corpora: add it.",
+			"status": "pending"
+		},
+		"analysis.ergopti.altgr_usage.code_python": {
+			"description": "Ergopti `altgr_usage` (%) on code_python (rich 13.7.1), ISO.",
+			"status": "pending"
+		},
+		"analysis.ergopti.altgr_usage.code_rust": {
+			"description": "Ergopti `altgr_usage` (%) on code_rust (ripgrep 14.1.0), ISO.",
+			"status": "pending"
+		},
+		"analysis.ergopti.altgr_usage.fr_wikipedia_1m": {
+			"description": "ergopti `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
