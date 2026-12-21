@@ -176,6 +176,21 @@
 			"max_third_party_requests": 4,
 			"max_weight_bytes": 1500000,
 			"max_html_gzip_bytes": 120000
+		},
+		"browser": {
+			"profile": {
+				"latency_ms": 40,
+				"download_kbps": 10240,
+				"upload_kbps": 10240,
+				"cpu_slowdown": 1,
+				"settle_ms": 1000
+			},
+			"fcp_target_ms": 500,
+			"fcp_max_ms": 500,
+			"lcp_target_ms": 500,
+			"lcp_max_ms": 1000,
+			"cls_max": 0,
+			"tbt_max_ms": 0
 		}
 	},
 	"csp": {

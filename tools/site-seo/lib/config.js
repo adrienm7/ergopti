@@ -134,6 +134,21 @@ export function validateConfig(config) {
 	])
 		if (!Number.isSafeInteger(gate.budget?.[key]) || gate.budget[key] < 0)
 			fail(`gate.budget.${key} must be an integer ≥ 0`);
+	const browser = gate.browser;
+	for (const key of ['latency_ms', 'download_kbps', 'upload_kbps', 'cpu_slowdown', 'settle_ms'])
+		requirePositiveInteger(browser?.profile?.[key], `gate.browser.profile.${key}`);
+	for (const key of [
+		'fcp_target_ms',
+		'fcp_max_ms',
+		'lcp_target_ms',
+		'lcp_max_ms',
+		'cls_max',
+		'tbt_max_ms'
+	])
+		if (typeof browser[key] !== 'number' || !(browser[key] >= 0))
+			fail(`gate.browser.${key} must be a number ≥ 0`);
+	if (browser.fcp_target_ms > browser.fcp_max_ms || browser.lcp_target_ms > browser.lcp_max_ms)
+		fail('gate.browser targets must not exceed their limits');
 	if (!config.csp || typeof config.csp !== 'object') fail('csp must be an object');
 	for (const [directive, sources] of Object.entries(config.csp)) {
 		if (!/^[a-z-]+$/.test(directive)) fail(`csp directive "${directive}" is invalid`);

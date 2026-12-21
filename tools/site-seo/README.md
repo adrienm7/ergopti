@@ -151,7 +151,48 @@ On the current build (2026-12-21) the gate reports 120 findings on 20 indexable 
 - `/ergoptia/presentation` links to `./`, which is `/ergoptia/`, a 404 on GitHub Pages.
 - The `/ergoptia` description is 236 characters.
 
-## 3. In the deploy workflow (production only)
+## 3. Browser performance budget
+
+```sh
+node tools/site-seo/cli.js budget build            # set CHROMIUM_EXECUTABLE if the pinned Playwright has no browser
+```
+
+The command serves the build the way GitHub Pages does (gzip, the same URL mapping) and loads
+every indexable page in headless Chromium. It applies the network and CPU profile in
+`gate.browser.profile` (Lighthouse desktop: 40 ms RTT, 10 Mbit/s, CPU ×1) and refuses every
+third-party request, so the run is offline and repeatable.
+
+It measures FCP, LCP, CLS and TBT (the long-task time beyond 50 ms after FCP), plus requests
+and transferred bytes, then compares each page with these limits:
+
+| Metric              | Gate (fails)        | Target (reported only) |
+| ------------------- | ------------------- | ---------------------- |
+| FCP                 | ≤ 500 ms            | ≤ 500 ms               |
+| LCP                 | ≤ 1000 ms           | ≤ 500 ms               |
+| CLS                 | 0 (at 3 decimals)   | —                      |
+| TBT                 | 0 ms                | —                      |
+| Requests and weight | as in `gate.budget` | —                      |
+
+`tools/test/browser/site-seo-budget.playwright.cjs` proves that each of these limits can fail.
+
+On the current build (2026-12-21), FCP and LCP are 230–280 ms. The budget still reports these
+failures:
+
+- **Third-party requests:** Google Fonts ×2 and gtag on every page.
+- **CLS:**
+  - 0.13 on `/ergopti` and `/ergopti/presentation`;
+  - 0.004–0.016 on most other pages.
+- **TBT:** up to 161 ms (`/ergopti/benchmarks`, `/ergopti/installation`).
+- **Requests:** 60–94 on the Lab and benchmark pages.
+
+To bring these into the budget:
+
+- Self-host the fonts as WOFF2 subsets.
+- Load analytics after interaction, or drop it.
+- Give every image and embed its dimensions.
+- Split the long tasks.
+
+## 4. In the deploy workflow (production only)
 
 The deploy job already checks out the old `gh-pages` tree before overwriting it. Keep its
 sitemap and ping IndexNow once the push has succeeded:
