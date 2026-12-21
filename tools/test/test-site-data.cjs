@@ -25,6 +25,9 @@
  *    re-exports of a public entry to the doc comment of each function.
  * 6. The site facts are positive counts and the layout version matches the
  *    registry.
+ * 7. The SEO helpers: canonical URLs end with a slash, the origin comes from
+ *    the CNAME file, JSON-LD cannot close its script element, and the
+ *    sitemap lists each page once.
  * ==============================================================================
  */
 
@@ -294,6 +297,54 @@ async function main() {
 	for (const [group, values] of Object.entries(facts))
 		for (const [name, value] of Object.entries(values))
 			if (typeof value === 'number') assert.ok(value > 0, `facts: ${group}.${name} is ${value}`);
+
+	// =======================
+	// ======= 7/ SEO =======
+	// =======================
+	const seo = await load('js/seo.js');
+	const origin = seo.originFromCname(
+		fs.readFileSync(path.join(ROOT, 'apps', 'site', 'src', 'web', 'static', 'CNAME'), 'utf8')
+	);
+	assert.match(origin, /^https:\/\/[a-z0-9.-]+$/, 'seo: the CNAME gives an https origin');
+	assert.equal(
+		seo.canonicalUrl('https://x.fr', '/ergopti'),
+		'https://x.fr/ergopti/',
+		'seo: directory URL'
+	);
+	assert.equal(
+		seo.canonicalUrl('https://x.fr', '/sitemap.xml'),
+		'https://x.fr/sitemap.xml',
+		'seo: file URL'
+	);
+	assert.throws(
+		() => seo.canonicalUrl('https://x.fr', 'ergopti'),
+		/not absolute/,
+		'seo: relative path'
+	);
+	assert.throws(() => seo.originFromCname('\n'), /no host/, 'seo: empty CNAME');
+	assert.ok(!seo.jsonLd({ a: '</script><b>' }).includes('<'), 'seo: JSON-LD escapes <');
+	const graph = seo.structuredData({
+		origin,
+		path: '/ergoptia',
+		title: 'T',
+		description: 'D',
+		siteName: 'S',
+		language: 'fr',
+		crumbs: [{ name: 'A', path: '/' }],
+		software: {
+			name: 'N',
+			description: 'D',
+			os: ['Windows', 'macOS'],
+			category: 'UtilitiesApplication'
+		}
+	})['@graph'];
+	assert.deepEqual(
+		graph.map((node) => node['@type']),
+		['WebSite', 'WebPage', 'BreadcrumbList', 'SoftwareApplication'],
+		'seo: graph nodes'
+	);
+	const sitemap = seo.sitemapXml('https://x.fr', ['/b', '/', '/b']);
+	assert.equal((sitemap.match(/<loc>/g) ?? []).length, 2, 'seo: sitemap lists each page once');
 
 	console.log(
 		`site data: ${reference.length} i18n keys, ${modules.length} modules, ${comparison.corpora.length} corpora measured — OK`
