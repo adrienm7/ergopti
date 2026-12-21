@@ -353,6 +353,11 @@ const GENERATORS = [
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
+		// The browser typing recorder's [keystats] timings.
+		script: 'build/gen-metrics-web-recorder-timings.cjs',
+		outputs: ['{metrics}/_generated/web/recorder_timings.js']
+	},
+	{
 		// The browser keylayout emulation's tables: keycodes, rows, [layout] defaults, catalogue.
 		script: 'build/gen-layouts-web-emulation-data.cjs',
 		precommitInputs: [
