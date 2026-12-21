@@ -61,7 +61,11 @@ const REQUIRED = [
 ];
 const REQUIRED_TERM = ['term', 'category'];
 const SUMMARY_MAX = 320;
+const DESCRIPTION_MIN = 50;
 const DESCRIPTION_MAX = 160;
+// The page title of an article or a post (a term's page adds the glossary's name).
+const TITLE_MIN = 10;
+const TITLE_MAX = 65;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -134,8 +138,17 @@ function checkFile(file, known) {
 		if (type === 'term' && !/\.$/.test(data.summary.trim()))
 			problems.push('a term summary is a sentence ending with a period');
 	}
-	if (typeof data.description === 'string' && data.description.length > DESCRIPTION_MAX) {
-		problems.push(`description over ${DESCRIPTION_MAX} characters`);
+	if (
+		typeof data.description === 'string' &&
+		(data.description.length < DESCRIPTION_MIN || data.description.length > DESCRIPTION_MAX)
+	) {
+		problems.push(`description not ${DESCRIPTION_MIN}–${DESCRIPTION_MAX} characters`);
+	}
+	if (typeof data.title === 'string') {
+		const min = type === 'term' ? 1 : TITLE_MIN;
+		if (data.title.length < min || data.title.length > TITLE_MAX) {
+			problems.push(`title not ${min}–${TITLE_MAX} characters`);
+		}
 	}
 	if (data.last_reviewed !== undefined && !isPastDate(String(data.last_reviewed), known.today)) {
 		problems.push(`last_reviewed ${data.last_reviewed} is not a past YYYY-MM-DD date`);
@@ -283,7 +296,7 @@ function selfTest(today) {
 		'category: metrics',
 		'demo: sfb-highlighter',
 		'summary: Two consecutive keys typed by the same finger.',
-		'description: What a same-finger bigram is.',
+		'description: What a same-finger bigram is, with an example on a QWERTY keyboard.',
 		'related_terms: [roll]',
 		'related: ["article:what-is-x"]',
 		'sources:',
@@ -342,6 +355,19 @@ function selfTest(today) {
 	refuses(valid, '::demo{name="nope"}\n', 'unknown demo nope');
 	refuses(valid, '::demo nope\n', 'malformed demo line');
 	refuses(valid, '# Title\n', 'first-level heading');
+	refuses(
+		valid.replace(
+			'What a same-finger bigram is, with an example on a QWERTY keyboard.',
+			'Too short.'
+		),
+		'x\n',
+		'description not'
+	);
+	refuses(
+		valid.replace('title: Same-finger bigram (SFB)', `title: ${'x'.repeat(66)}`),
+		'x\n',
+		'title not'
+	);
 	refuses('type: term\nslug: [', 'x\n', 'Flow sequence');
 	assert.deepEqual(
 		checkFile({ kind: 'glossary', locale: 'en', name: 'sfb.md', text: 'no front-matter' }, known),
