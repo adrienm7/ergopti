@@ -411,9 +411,22 @@ function legendOf(id, labels, look) {
 	return { text: symbol, name, legend: id };
 }
 
-/** The accessible name of a key: each legend with its layer, dead keys said. */
+// A name a screen reader can say as a word: one letter or digit at least.
+const SAYABLE = /[\p{L}\p{N}]/u;
+
+/**
+ * The accessible name of a key: each legend with its layer, dead keys said.
+ * A key that only shows symbols (« $ », « & ») is named « Key $ »: a glyph
+ * alone is skipped or mispronounced by some readers.
+ */
 function keyName(view, labels) {
 	if (view.legends.length === 0) return `${labels.key} ${labels.empty}`;
+	const name = legendNames(view, labels);
+	return SAYABLE.test(name) ? name : `${labels.key} ${name}`;
+}
+
+/** Each legend said with its layer, joined. */
+function legendNames(view, labels) {
 	return view.legends
 		.map((entry) => {
 			const value = entry.kind === 'text' ? entry.text : entry.text;

@@ -47,6 +47,13 @@ test('each key shows its four slots and says them in its name', () => {
 	assert.equal(keyOf(view, 'ShiftLeft').legends[0].legend, 'shift');
 });
 
+test('a key showing only a symbol is named with a word', () => {
+	const view = buildViewModel(AZERTY, ISO, { single: 'base', labels: { key: 'Touche' } });
+	assert.equal(keyOf(view, 'Digit1').name, 'Touche &');
+	assert.equal(keyOf(view, 'KeyQ').name, 'a', 'a letter is already a word');
+	assert.match(renderSvg(view), /aria-label="Touche &amp;"/);
+});
+
 test('a single layer is centred; labels come from the caller', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		single: 'shift',
