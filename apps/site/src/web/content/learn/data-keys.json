@@ -864,6 +864,50 @@
 		"analysis.engram.mark.en_wikipedia_1m": {
 			"description": "Engram v2.0 `mark` (QWERTY = 100) on the English Wikipedia corpus, ISO.",
 			"status": "pending"
+		},
+		"analysis.dvorak.distance.en_wikipedia_1m": {
+			"description": "dvorak `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.distance.en_wikipedia_1m": {
+			"description": "colemak `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.sfs.en_wikipedia_1m": {
+			"description": "workman `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.distance.en_wikipedia_1m": {
+			"description": "workman `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.halmak.sfb.en_wikipedia_1m": {
+			"description": "halmak `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.halmak.sfs.en_wikipedia_1m": {
+			"description": "halmak `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.halmak.distance.en_wikipedia_1m": {
+			"description": "halmak `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.beakl_15.sfb.en_wikipedia_1m": {
+			"description": "beakl_15 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.beakl_15.sfs.en_wikipedia_1m": {
+			"description": "beakl_15 `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.beakl_15.distance.en_wikipedia_1m": {
+			"description": "beakl_15 `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"status": "pending"
+		},
+		"analysis.ergopti.distance.en_wikipedia_1m": {
+			"description": "ergopti `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
