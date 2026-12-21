@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map_members/case.toml
+
+[case]
+description = "rebuild_map with member_fields joins each table below the map into one member named by its whole path, a table of those fields, and writes the map as one value; a map with a field outside the list, or with a key right under the map, stays as it is."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 1
+to_version = 2
