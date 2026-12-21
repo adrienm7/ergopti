@@ -48,7 +48,7 @@ const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
-const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4 };
+const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4, health: 8 };
 
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
@@ -153,6 +153,17 @@ function checkVectors(schedule, timing, vectors) {
 			`record ${v.id}: recordCheck must not mutate the state it is given`
 		);
 	}
+	for (const v of vectors.health || []) {
+		const got = schedule.checkHealth(v.state, v.now, v.interval, timing);
+		expect(
+			got.stale === v.expect.stale,
+			`health ${v.id}: stale ${got.stale}, expected ${v.expect.stale}`
+		);
+		expect(
+			got.lastSuccessAt === v.expect.last_success_at,
+			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
+		);
+	}
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
@@ -252,6 +263,12 @@ function checkTimingValidation(schedule, timing) {
 			'a zero re-evaluation period',
 			(t) => {
 				t.reevaluate_sec = 0;
+			}
+		],
+		[
+			'no stale-success period',
+			(t) => {
+				delete t.stale_success_sec;
 			}
 		]
 	];

@@ -115,6 +115,17 @@ helpers.describe("updater.engine.schedule — shared vectors (Linux)", function(
 		end
 	end)
 
+	helpers.it("reports a week of failed checks like the other drivers", function()
+		helpers.assert_true(#vectors.health >= 8, "the health vectors must be present")
+		for _, v in ipairs(vectors.health) do
+			local state, dropped = Schedule.sanitize_state(v.state)
+			helpers.assert_eq(#dropped, 0, "health vector " .. v.id .. " holds a valid state")
+			local health = Schedule.check_health(state, v.now, v.interval, timing)
+			helpers.assert_eq(health.stale, v.expect.stale, "health vector " .. v.id .. " stale")
+			helpers.assert_eq(health.last_success_at, v.expect.last_success_at, "health vector " .. v.id .. " last success")
+		end
+	end)
+
 	helpers.it("refuses a preset list without the never preset", function()
 		local broken = read_json("defaults.json").timing
 		table.remove(broken.check_interval_presets)
