@@ -136,8 +136,23 @@ function M.parse_spec(decoded)
 		end
 		placed[to] = true
 	end
+	local dance = decoded.tap_dance
+	local fields = {}
+	for _, name in ipairs({ "tap_fields", "hold_fields" }) do
+		local list = type(dance) == "table" and dance[name] or nil
+		if type(list) ~= "table" or #list ~= 3 then
+			error("shared tap-hold file spec: [tap_dance] " .. name .. " names the fields of counts 2 to 4", 0)
+		end
+		for _, field in ipairs(list) do
+			if type(field) ~= "string" or not field:match("^[a-z][a-z_]*$") or fields[field] then
+				error("shared tap-hold file spec: [tap_dance] needs distinct field names", 0)
+			end
+			fields[field] = true
+		end
+	end
 	return { order = modifiers.order, rank = rank, hs_names = modifiers.hs_names,
-		hs_hold_actions = modifiers.hs_hold_actions, thumb_positions = positions }
+		hs_hold_actions = modifiers.hs_hold_actions, thumb_positions = positions,
+		tap_dance = { tap_fields = dance.tap_fields, hold_fields = dance.hold_fields } }
 end
 
 --- The positional key a Mac thumb key id names (spec [thumb_positions]), or

@@ -94,6 +94,30 @@
 					"type": "string",
 					"description": "Layer activated while held: one of [tap_hold.hold_picker].layers. What the layer does is bound in _shared/layouts/data/layers.recommended.toml and the user's layers.toml, not here."
 				},
+				"double_tap_action": {
+					"type": "string",
+					"description": "Tap dance: the action of two quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"triple_tap_action": {
+					"type": "string",
+					"description": "Tap dance: the action of three quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"quadruple_tap_action": {
+					"type": "string",
+					"description": "Tap dance: the action of four quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"hold_after_tap": {
+					"type": "string",
+					"description": "Tap dance: the hold after one tap, a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_double_tap": {
+					"type": "string",
+					"description": "Tap dance: the hold after two taps, a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_triple_tap": {
+					"type": "string",
+					"description": "Tap dance: the hold after three taps, a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
 				"hold_modifier": {
 					"oneOf": [
 						{
