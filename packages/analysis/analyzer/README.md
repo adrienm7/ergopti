@@ -84,5 +84,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.
 - **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).
   - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.
+- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
 
 <!-- competitors:end -->
