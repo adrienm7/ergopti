@@ -9,6 +9,8 @@
 --- sentinel notify-send first on PATH: it records the running test case and its
 --- arguments and exits 97, so no test can reach the real program, and
 --- tests/run.lua fails the run and names each case whose notice reached it.
+--- The trusted resolver never reads PATH, so tests/helpers.lua also makes its
+--- resolver double answer notify-send with the sentinel.
 --- Only LuaJIT can change the environment children inherit (FFI setenv); plain
 --- Lua has no luv either, so run_async refuses there and nothing is spawned.
 --- ==============================================================================
