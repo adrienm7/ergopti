@@ -68,15 +68,6 @@ after 3), the empty log area of the install window (live step log), the fs_dir E
 downloaded yet, the boot budget counting the Accessibility wait, start at login refused after an in-place update
 (`SMAppService` `.notFound`), and the managed HTTP worker killed by its own watchdog before naming its stage.
 
-- [ ] **Which stage takes the managed HTTP budget on the maintainer's Mac:** the next failed update check logs the
-      route and proxy-fallback stage tokens (`managed_http_worker.lua` stage trail); fix that stage (proxy
-      auto-discovery is the likeliest, unconfirmed).
-- [ ] **Why the runtime 1.2.0 left fails the capture's identity proof (`failed proof: runtime`):** admission passed
-      (files and jobs present), so the tree under `/Library/Application Support/Ergoptia/Runtime` is stale or partial.
-      Since 2026-12-20 the driver names the node itself: on the first « runtime » refusal of a launch it logs every
-      node that breaks the custody rules (owner, group or other write, ACL, link, hard links;
-      `keyboard/adapters/runtime/custody_diagnostic.lua`), and the field report's `runtime_custody` step says
-      `clean` or `broken_<n>`. Left: read that log line in the next field report and fix the cause it names.
 - [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
       admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
 
@@ -129,6 +120,11 @@ by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkl
 once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
 `offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
 
+- [ ] **Sparkle installs after « Mettre à jour » without « Installer / Plus tard » (maintainer decision,
+      2026-12-21).** Every Sparkle check starts from a URL command, and the router refuses an `install` command on
+      purpose (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Build the
+      consent token the launcher verifies (a nonce Lua gets from the launcher), not a new URL verb, and prove it in
+      macOS CI.
 - [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
       `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
       `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
@@ -141,87 +137,34 @@ once the user chose Install, with no ready-to-install prompt. Windows and Linux 
       `ai/ui/menu/api_entries.ahk`, Linux `ai/engine/remote`), the layout catalogue update (`installed_update_manager`)
       and the Ollama install. They show the managed-network page, which now names `unreachable` and `timeout`. Make
       them pick their surface from the cause's kind.
-- [ ] **Sparkle still asks « Installer / Plus tard » after the update window's « Mettre à jour ».** Every Sparkle
-      check starts from a URL command, and the router refuses an `install` command on purpose
-      (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Skipping that offer
-      needs a consent token the launcher can verify (for example a nonce Lua gets from the launcher), not a new URL
-      verb. Decided by the agent on 2026-12-18, to review by the maintainer.
 
 ## Requests of 2026-12-21 (cloud session, Windows 11 field tests; resume here)
 
-The maintainer's requests of 2026-12-21 and their state. Each branch starts from integration commit 92ce9eaa6f. The
-cloud session lands finished branches on `dev`. When a branch named here exists on `origin`, rebase it on `dev` and
-land it; otherwise redo the item from this description.
+The eleven branches of these requests are on `dev` (custom layout emulation, Copilot key, personal shortcuts submenu,
+gestures labels, hotstrings restore, metrics label, runtime names hidden, aggregated field report, macOS shortcut hints,
+Windows menu style, menu stall and log export), and so are Ergotype and keyviz everywhere; the date families are
+recommended on (d48eb7711a). Their Windows and macOS checks are « After pulling dev on 2026-12-21 » in
+TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
 
-- **Release:** « fix tous les rouges de la CI et publie une release sur main ». Steps:
-  1. Push the integration (92ce9eaa6f: CI fixes, restructure-app, Linux resolver, Ergotype, keyviz everywhere) to
-     `dev`.
-  2. Fix every red of the `dev` CI.
-  3. Fast-forward `main` to `dev` (`ci-release.yml` publishes only when every lane is green).
-- **Ergotype** (landed in the integration): focus in the typing field on open, keyviz keyboard, aligned options row,
-  Ergopti+ hotstrings and ★ accepted.
-- **Every keyboard display uses keyviz**, the Lab included (landed). The gate is
-  `tools/test/test-keyboards-use-keyviz.cjs`.
-- **Lab custom layout** (`ergopti_custom.toml`) missing from « Disposition à émuler ». Branch
-  `fix-custom-layout-emulation`.
-- **Copilot key.**
-  - Branch `feat-copilot-key-remap`.
-  - Its Tap-Holds row goes right after « Ctrl droite ».
-  - AHK remaps it at a low level. The key sends LWin+LShift+F23, with F23 at scan code 0x06E.
-  - Report by clem3109: the right-hand tap-holds need a tap action on Ctrl droite, and AltGr hold needs Maj.
-- **Personal shortcuts.** Branch `feat-personal-shortcuts-submenu`.
-  - « Raccourcis personnels › » becomes a submenu in the same group as « Combinaisons de touches › » and
-    « Raccourcis de gestion du script › », with no separator.
-  - « ↳ Éditer le fichier… » becomes a child row under it.
-  - Counts of enabled items in parentheses on:
-    - Raccourcis Alt, Ctrl, Ctrl+Maj and Win;
-    - Raccourcis personnels;
-    - ↳ Symboles encadrant la sélection;
-    - Combinaisons de touches;
-    - Raccourcis de gestion du script.
-- **Gestures menu.** Branch `fix-gesture-sync-label`, done, not landed.
-  - « Synchronisation des gestes système » (no « du »), in 21 locales.
-  - « Réglages des gestes système… ».
-  - An info dialog « Ergoptia — Informations sur les gestes Windows » with paragraphs and bullets. Its buttons are
-    automatic setup (registry) and the manual tutorial.
-- **Hotstrings « Restaurer les valeurs conseillées »** leaves Autocorrection and Hotstrings dynamiques unticked.
-  Branch `fix-hotstrings-restore-recommended`.
-- **Metrics label** « Ignorer des applications… ». Branch `fix-metrics-ignore-apps-label`, done, not landed.
-- **Hide AutoHotkey and Hammerspoon** from every user-visible text (toasts, windows): everything reads Ergoptia.
-  Branch `fix-hide-runtime-names`.
-- **Field report.** Branch `feat-field-report-aggregate`.
-  - One aggregated file per run (`report.json` plus a readable version).
-  - « Copier le rapport » copies everything; « Afficher dans l'Explorateur » selects that file.
-  - The window shows each failed step's reason.
-  - His run failed step 1 (startup time) and step 2 (network: PAC, proxy, download). Diagnose these from the new
-    report.
-- **macOS menu shortcut hints** (« AltGr + Entrée »…) right-aligned like Windows, not a few spaces after the label.
-  Branch `fix-macos-menu-shortcut-align`.
-- **Windows tray menu style.** Branch `feat-windows-menu-style`; the maintainer chose the native polish.
-  - Win11 rounded corners (DWM ROUNDSMALL on `#32768`) and a thin border.
-  - Dark mode that follows Windows (uxtheme 135/136), and dark owner-draw rows.
-  - Windows 10 keeps square corners, with the reason logged.
-  - The menu is square even with the default reading font: find the real cause.
-- **Menu builds, hook stall, log export** (his error log of 15:32 Paris). Branch `fix-menu-stall-logexport`.
-  - Slow `Menu.deferred_build`: hotstrings 160 ms, llm 84 ms, layout 58 ms, locales.
-  - A keyboard hook stall of 553-653 ms blamed on native menu navigation.
-  - `[LogExport] today's log could not be flushed before it is read`.
+- **Release:** « fix tous les rouges de la CI et publie une release sur main »: fix every red of the `dev` CI, then
+  fast-forward `main` to `dev` (`ci-release.yml` publishes only when every lane is green). `main` is still at
+  v1.2.0 (e3a25fe23f, 2026-12-16).
 - **Follow-ups found on 2026-12-21:**
   - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
   - Windows « Personnels » hotstrings row still ticks by "every section on", not by the family rule.
-  - Decision needed: recommend the three date families (`date`, `date_fr`, `date_long_fr`) on, so that
-    « Hotstrings dynamiques » reads ticked after a restore.
-  - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet. The Windows log
-    lines `Deferred submenu '<list>' probe:` name the slowest parts.
+  - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
+    `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
+    parts.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
   - macOS launcher error dialogs (Swift `fail()`, `EmbeddedFatalReport`) still say Hammerspoon or ErgoptiPlus.
     They need a Swift rebuild.
-  - The macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the
-    permission lists.
   - The macOS console title and About credits still name Hammerspoon.
   - The login shortcut's description is « Ergopti login startup ».
-  - The site's Compare and Platforms pages still name AutoHotkey and Hammerspoon. The maintainer decides
-    whether they stay.
+  - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
+        macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
+        Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
+        re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
+  - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
 - **Shortcut menu follow-ups (from `feat-personal-shortcuts-submenu`):**
   - The personal shortcuts template (`windows/menu/ui/builder/actions.ahk`) shows
     `RegisterPersonalFeature("lock_screen", true, …)`. That reads as « on by default », but every personal
@@ -261,19 +204,6 @@ Research of 2026-12-21. Nothing is implemented. The maintainer chose all three i
 
 ## Open since the 2026-11-17 pass
 
-- [ ] **Re-record the Real scene clips after a visible UI change (maintainer decision, 2026-12-20).** The promotional
-      film's Real scene plays committed recordings (`apps/video/catalog/common/real/`), so a release film keeps the
-      older UI until they are captured again: run `npm run capture:screen` in `apps/video` on Windows with the
-      installed driver after any visible change of the Notepad tooltip, the prediction or the hotstring expansion.
-- [ ] **Studio speed bounds on a quiet PC (maintainer: « ces tests avec seuil magic value c'est vraiment
-      mauvais »).** The exact-count ceilings are gone: the antivirus surface names every site
-      (`tools/ci/windows-exe-av-sites.json`), the API save names every comparison owner with its unit per journal call
-      (`_WAPO_CALL_COMPARE_OWNERS`). On 2026-12-13 the two Studio speed bounds became twice the highest measured ratio:
-      65 table walks (`SPEED_WALKS_BOUND`, CI 24.4 to 26.7, this PC 32.3) and 2570 (`SCORES_WALKS_BOUND`, CI up to
-      1283.1, this PC 1071.6), but this PC never dropped below 40 % load (other agents ran; minimum of seven runs).
-      Left: with no other agent running, run `node tools/test/test-layout-analysis-engine.cjs` and
-      `node tools/test/test-analyser-scores.cjs` three times each; if the lowest `MEASURED (bound input):` ratio of
-      either exceeds half its bound, set the bound to twice it and record the figure beside it.
 - [ ] **Read the known-reader fixtures' observation in Windows CI.** The paste race against Windows' clipboard
       readers is closed as far as a driver can close it: since 2026-12-13 every paste chord (TextSend, SendInstant,
       the plain paste gesture) first waits out a reader of another process still holding the lock
@@ -298,15 +228,6 @@ keyboard walks hold empty baselines on the site, the Studio and the app windows;
 only a person can check is in the TODO-tests files (`accessibility_voiceover`, `tray_reading_font`, `screen_readers`,
 the Orca rows of TODO-tests-linux.md).
 
-- [ ] **Japanese and Chinese plain language, a native speaker's read.** The Studio catalogue is measured in units
-      calibrated on the English (`npm run test:studio-plain-language`, [eighteenth
-      pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time));
-      a count cannot tell whether the rewritten sentences read naturally. Left: a native speaker's read of the
-      Japanese and Chinese catalogue as a whole.
-- [ ] **Where a tray setting shows its help.** Each of the 17 tray settings that needed a help text now says its
-      effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
-      `npm run test:menu-settings-help-review`). Left: the maintainer's review of that choice.
-
 ## Keyboard display from a .keylayout (maintainer request, 2026-12-17)
 
 The site's keyboard drawings read a hand-kept JSON that copies the layout badly (dead keys typed by hand, levels
@@ -322,18 +243,17 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
       them back to the layer select as overlays.
+- [ ] **Generate our own AZERTY `.keylayout` (maintainer decision, 2026-12-21).** The AZERTY home row of
+      `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page gives
+      (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Generate one in the repository (no vendored
+      third-party file) and read the letters from it.
 - [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
-- [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page
-      gives (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Vendor a licensed one (the AZERTY of
-      xkeyboard-config converted, or another) and read the letters from it.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
       catalogue (`@ergopti/hotstrings-catalog`). Its vectors keep their `*_vectors.json` names until the drivers read
       them as `tests/common/unit/*.cases.json` instead of through the mount.
-- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout`:** their plus view is the standard layout
-      with the plus tap-hold keys.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
@@ -347,59 +267,6 @@ Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](d
 [analyser-scores.md](docs/design/analyser-scores.md), [layout-optimizer.md](docs/design/layout-optimizer.md); the
 analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
-
-## Touches de jeu (maintainer decision, 2026-11-26, for v1.0.10)
-
-Held emulated keys and the « Touches de jeu » choice (`layout.game_keys`, `layout.game_keys_apps`) are delivered on
-the three OS ([decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)).
-Left open, by OS:
-
-- [ ] **[Windows] Field check of the split event** (unproven, `GameKeys_TryHold` with `physical`): with the
-      emulation over AZERTY, a probe window logging `WM_INPUT` MakeCode and VKey, the `WM_KEYDOWN` lParam scan code,
-      `WM_CHAR` and a DirectInput8 device reads the physical scan code, the Ergopti letter's VK and the Ergopti
-      character for one `{vkXXscYYY}` event. If a game or an API sees the VK and the scan code disagree, the
-      report's fallback is the installed Ergopti layout per game window (`GameKeys_PassThrough`, already wired when
-      it is installed); say which titles need it. Details in [TODO-tests-windows.md](TODO-tests-windows.md).
-- [ ] **[Windows] Field check of the held keys:** in a scan-code game (DirectInput or raw input) over AZERTY with
-      the emulation, WASD-like movement holds and stops on release, Shift+key (sprint) holds too, binding a key
-      records it, a pause releases a held key, chat types Ergopti, ★ and typographic signs still type; in a game
-      listed with « physical » and the Ergopti system layout installed, the window switches to it and back
-      (the first key after a focus change may still be emulated). The AHK suite runs `test_game_keys.ahk` and the
-      `_RemapHeldEmit` serialization meta-test, never run (no AutoHotkey in the cloud container).
-- [ ] **[Linux] Field check (Arch, KDE Plasma Wayland):** with the emulation over us or fr, a held key in Unciv or
-      an SDL game moves until release with no runaway repeat, a repeat stops with the key; an application listed
-      « physical » with the Ergopti XKB layout installed switches to it while focused and back after; its tap-holds
-      are skipped while it has the focus. Greyed row without the installed layout.
-- [ ] **[macOS] Field check:** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up
-      alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games
-      keep the physical place (the greyed note).
-
-## Layout repeat and magic keys (maintainer choice, 2026-11-25)
-
-Design: [docs/design/magic-and-repeat-keys.md](docs/design/magic-and-repeat-keys.md). Done: the analysis (the
-`context` and `magic` records of a layout, `contextOutput` and its shared vectors
-`_shared/tests/corpus/layouts/magic_vectors.json`, the context tokens of the best typing, `context_key_usage`, the
-typing paths, the trace and the boards' labels; `tools/test/test-layout-context-keys.cjs`).
-
-- [ ] **Field checks of the drivers' emulation.** Built on 2026-11-25: the layout source's `repeat` and `magic`
-      mappings and `magic[]` record, the emulation table carrying them (`context_source.toml`,
-      `context_emulation.json`, `context_vectors.json`), the web, Lua (macOS, Linux) and AutoHotkey engines typing
-      them from each driver's hotstring buffer (`CoreState.buffer`, `engine:current_buffer()`, `HSE_Buffer`), the
-      exports listing them as `context_key_not_in_<format>`, and the editor reading them into the Studio. Left: a
-      look on each OS at a real layout with a repeat and a magic key (the AutoHotkey cases are written from source,
-      never run here; the buffer is what each driver last saw typed, so a click or a navigation key that resets it
-      makes the key type nothing until a character is typed).
-
-## Layout generator from an Ergopti TOML source
-
-Kalamine and KbdEdit give ideas, never code: every generator is written from the formats' own documentation
-([layout-source-format.md](packages/layout/format/schema/layout-source-format.md),
-[layout-windows-dll.md](docs/design/layout-windows-dll.md)).
-
-- [ ] **[RELEASE] Sign the generated Windows layout DLLs.** The four DLLs, the uninstaller, `<dll>-setup.exe` and
-      the editor's generic installer (`ergopti-layout-setup.exe`, `_generated/kbd_setup_stub.js`), SHA-256 with an
-      RFC 3161 timestamp, once SignPath or the release PFX is on (`layout-windows-dll.md` « Signing »);
-      `tools/kbd-dll.cjs` reports `signed: false` until then, and the job wiring is [CODE] once it exists.
 
 ## Parity audit
 
@@ -421,12 +288,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       sizes of the five v0.40.6 archives (`pin-ollama-release.cjs --write`, every pinned digest and size checked first),
       and `.github/workflows/ollama-release-pin.yml` downloads them and runs its `--check` on each catalogue or tool
       change.
-- [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
-      channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
-      key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release
-      time once `public_key_spki_base64` is provisioned: the step-4 check of
-      [update-signing](docs/tooling/update-signing.md) (a real feed-only install on Windows and Linux, the log saying
-      the signature verified, an older row refused), then enforcement `required`.
 
 ## Carried over from the 1.0.9 requests
 
@@ -456,7 +317,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       (off variant, reload on enabling, greyed submenus from a snapshot; the second compiled exe was dropped on 2026-12-14, so the release keeps one exe with the full graph). Steps 3-5 landed on
       2026-12-13 for source runs (`ai/graph_off.ahk` answers all 66 references, `ai/off_variant.ahk` writes the IA menu
       snapshot and selects the variant; the smoke's `ai-and-agent-off` fixture boots both graphs and compares their menus).
-      Step 6 (the compiled AI-off exe) was built on 2026-12-13 and removed on 2026-12-14; next, step 7's live reload timing on a source run and the field run. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
+      Step 6 (the compiled AI-off exe) was built on 2026-12-13 and removed on 2026-12-14; step 7, the live reload timing on a source run and the field run, is `ai_off_variant_reload` in TODO-tests-windows.md. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
       `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
@@ -468,7 +329,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       watcher's projection; the 26 elision guards were one 130-spec item). Emoji and autocorrection together cost
       670-724 ms of slice work, against 1,775-2,493 ms for the emoji alone before. One reload of that series ended
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer,
-      before the hotstring stage: not reproduced on 6 further reloads, to watch. The reload handover, 300-500 ms from the old instance's last log line to the
+      before the hotstring stage: not reproduced on 6 further reloads (`reload_access_violation` in TODO-tests-windows.md). The reload handover, 300-500 ms from the old instance's last log line to the
       successor's first: the old OnExit 79-148 ms (keystats final ingest about 23 ms, the 14 mouse hotkeys turned
       off one by one in `HookDispatcher.Stop` about 15 ms, the WebView warm-up controller close about 18 ms, the
       exit counters about 18 ms); then AutoHotkey itself: the old process releases every global and static object
@@ -490,22 +351,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       maintainer's boot also re-parses three texts no smoke fixture produces, so `BOOT_WORK_OWNERS` never judged them:
       `_HotstringsOverrideReadDocument<_ParseOverrides`, `_TapHold_ParseFileInto<LoadTapHoldToml`,
       `TOML_ParseDocumentShared<ConfigTomlSourceDocument` (small files, a few ms each); next, a fixture with those files.
-- [ ] **[RELEASE] Before publishing.** On a quiet PC with no resident driver: the whole AHK suite,
-      `npm run test:ahk-tray-rows-read-as-text`, every live check including `quit-over-a-log-flush`, the JS, macOS and
-      Linux suites, and a Windows field report with a driver.
 
 ## Remaining code work
 
 ### macOS
 
-- **Visible remap engine install (maintainer report, macOS 1.2.0, 2026-12-16: « l'installation du moteur de
-  remappage se fait en arrière-plan, on n'a aucune information de l'état d'avancement »).** Done in code: every part
-  of the owned runtime install (artifact download and checks, administrator install, driver activation, driver
-  approval, driver-only update) reports its step to `keyboard/engine/runtime/install_progress.lua`; the progress
-  window names « étape N sur 5 », the menu bar shows `⚙︎ N/5` with a tooltip, the Tap-Holds dot turns orange, and a
-  failure offers « Réessayer » with the log path. Windows: a managed Ollama model pull from the missing-model offer
-  or a repair now shows the progress window when the model page is closed. Left: the real-Mac check
-  `remap_install_progress` (TODO-tests-macos.md).
 - **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
   now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
   after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
@@ -514,33 +364,22 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   Ollama pull no longer writes `__pycache__` into the app bundle (`-I` ignored PYTHONDONTWRITEBYTECODE); the install
   dialogs and the progress window show a localized sentence per reason. Left: (1) once a field log names the failed proof, offer the runtime
   reinstall only for `runtime` and name an app reinstall for the bundle proofs (today every identity refusal offers
-  the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build; (3) an i18n
-  placeholder for the application name, derived from `manifest/products.json`, so no locale text spells it
-  (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
+  the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
+  application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
 - **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
   (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
   shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
   `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
   cannot tell from the bundle identifier) and keeps its outdated-entry warning.
-- **Karabiner key ledger without its poll (2026-12-16, 46968a7770).** `karabiner_kc.log` is drained only by its
-  FSEvents watcher (idle file opens 7,200 → 0 per hour; a burst over 200 lines drains in an immediate follow-up),
-  with no Karabiner rule change. Left: confirm on a Mac whose configuration folder is on an SMB or NFS share that
-  FSEvents reports this Mac's own appends (the Keycodes tab and heatmap still count physical keys); if not, the ledger
-  needs a local path written by the generated rules.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
   folder (runtime 16.3.0-ergopti.8), the first-start rename of a Sparkle-updated `ErgoptiPlus.app`, the copy of the
   former preferences, the one-time re-grant notice, the retirement of the former runtime in the first install's
   administrator shell, the `ErgoptiPlus.app.*` asset aliases feeding Sparkle, and the Homebrew `cask_renames.json`.
-  Left: field check of the 1.1.x to 1.2.0 path on a real Mac (TODO-tests-macos.md); retire the aliases, switch the
+  Left (the upgrade's check is `rename_ergoptia_upgrade` in TODO-tests-macos.md): retire the aliases, switch the
   appcast to `Ergoptia.app.tar.xz` and drop `macos_former` once two stable releases after 1.2.0 have shipped and
   2027-02-12 has passed.
-- **Runtime named after the application (maintainer decision, 2026-12-16).** Done in code: system folder
-  `/Library/Application Support/Ergoptia` (from the products manifest), identifiers `fr.ergopti.ergoptia.remap.*`,
-  `fr.ergopti.ergoptia.runtime.*` and `fr.ergopti.ergoptia.remap-guardian`, release `remap-runtime-v16.3.0-ergoptia.9`,
-  and the retirement of the 1.1.x and dev runtimes in the first install. Left: the field check of the upgrade
-  (TODO-tests-macos.md).
 
 ### Windows
 
@@ -554,23 +393,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
   names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
   counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
-  chance), the Wi-Fi poll's cadence: read the next report's `KL.NetWifi` culprit before changing that poll
-  (`WlanOpenHandle` is an RPC on the hook's thread); (b) the warm-up worker still maps the whole reader image (734 MB of
+  chance), the Wi-Fi poll's cadence: once the next report names `KL.NetWifi` as the culprit (`stall_memory_pressure`
+  in TODO-tests-windows.md), move that poll off the hook's thread (`WlanOpenHandle` is an RPC there); (b) the warm-up worker still maps the whole reader image (734 MB of
   working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
   image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
   The exported diagnostics report of that day still opened with the former product name: the heading now comes from
   the products manifest on the three OS.
-- **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
-  emulation).** « :p » for p, often right after a window switch: the native key passed while AutoHotkey still sent
-  the remapped one, the signature of a keyboard hook held past Windows' LowLevelHooksTimeout. Fixed: since v1.0.10
-  every tap-hold criterion and every layout-row criterion decided a new foreground window inside its `#HotIf` (the
-  process name, the installed layout, a layout switch); that decision now runs from the foreground WinEvent or a
-  one-shot timer (`GameKeys_OnForeground`), and an undecided window stays emulated. Measured in an isolated driver
-  booted on the maintainer's configuration: 0.12 to 0.34 ms per criterion, so the field machine's slow query was not
-  reproduced here; `GameKeys.ForegroundDecide` now logs it when slow. A stall the profiler cannot see (a `#HotIf`
-  criterion, a Critical section, a native call) is now caught by the keyboard hook guard's watchdog: a tick late by
-  more than LowLevelHooksTimeout logs `[HotPath] Keyboard hook stall` with the culprit segment and reinstalls the hook
-  at the first idle moment. Left: the tester's logs after the fix.
 - **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
   day was a `navigation` build at the first open of a submenu after a rebuild. Done 2026-12-15 on the maintainer's
   configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms and the `personal_shortcuts` frame 215 → about
@@ -606,30 +434,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   what the running one does). Owners outside the headless runner (`Ergopti_OnSuspendEnter`/`Resume`, the layout
   poll, the model browser bridge, the WPM display module that only a `WPMWidget` double stands for) stay source reads
   until they get a harness.
-- **Signing follow-ups (maintainer).** The workflows and scripts are ready; only these steps are left. SignPath:
-  after acceptance, set the secrets `SIGNPATH_API_TOKEN` and `WINDOWS_SIGNER_SUBJECT` and the variables
-  `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG`, approve the first stable
-  request, then delete `.github/ci/stable_windows_signing_exception.json` alone in a commit
-  ([steps](docs/tooling/signpath-foundation-application.md)). Update assets: the key pair, the
-  `UPDATE_SIGNING_KEY` secret and the public key are in place (2026-11-24); cut one `off` release and check both
-  `.sig` files, then set `enforcement` to `required` alone in a commit ([steps](docs/tooling/update-signing.md)). The relay exe and the vendor binaries stay unsigned
-  (a second SignPath request).
-- **Older findings** ([the 2026-10-28 Windows audit](docs/audits/windows-2026-10-28/README.md)). Findings 1 to 4
-  and 6 to 8 are fixed. Left: finding 5's native binaries and manifests, rebuilt in the official MSVC environment
-  (the maintainer's step: the PAC source fingerprint covers the builder scripts). Item 36, the updater production
-  coupling: the inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`)
-  needs a first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs. It
-  needs a native pre-host launcher with an approved image contract, which is a maintainer decision (which signed
-  `powershell.exe` image, checked how) and a new tracked binary from the same MSVC build.
 
 ### macOS
 
-- [ ] **Field report follow-ups (2026-11-03).** Decide from the next report which half of the 230 ms cold
-      `karabiner.layout_actions` phase to reduce (`karabiner_layout_actions` in TODO-tests-macos.md; the
-      regeneration itself stays synchronous, see the rejected proposals).
-- [ ] **App-named folders on the three OS (1.2.1).** Every app-owned folder takes the application's name, moved at
-      first start from every `app.former` folder name; the field checks are in the TODO-tests files
-      ([handoff](docs/tooling/one-folder-name-handoff.md)).
 - [ ] **Instant application rename.** One `manifest/products.json` value renames the application: code derives it,
       `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
       Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
@@ -640,59 +447,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
-
-- [ ] **Menu commands and workflow steps: what is still unbound (follow-up of 2026-12-20).** The `menu_command`
-      action and workflow step name a tray row by its manifest reference (`<menu_key>/<row>`, decision in
-      docs/memory/maintainer-decisions.md « Several actions on one binding are a workflow »). Not bindable yet:
-      rows drawn by `list` providers (each hotstring feature check, the LLM model rows…), `letter_picker` and
-      `native_content` rows, and template rows drawn once per entry (one per file, profile, key or group: listed in
-      `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry »). Parameterised actions
-      with no workflow step (`run_action` takes parameterless ids only): `run_program`, `run_workflow`,
-      `run_apple_shortcut`, `search_web`, `wrap_selection`, `llm_prompt_prediction`, `llm_screen_region`,
-      `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
-      `llm_translate_selection`. Next: decide whether these become steps (a `run_action` parameter, or one step each).
-- **Provider flags inferred, not read.** Only provable with a live key: SambaNova's `enable_thinking: false` (off is
-  its default, the docs show only `true`) and the Chutes Qwen `enable_thinking` field; a refusal is dropped and
-  remembered either way.
-- **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output joins of
-  a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
-  `mods`.
-
-- [ ] **« Lancer le field report (tous les tests) » (maintainer requests, 2026-11-24).** Débogage's row just before «
-      Tests » runs the driver's own field run in-app: on the three drivers the menu hands the field run session its
-      field check steps in-process (`Session:submit_in_app`, shared by macOS and Linux in
-      `_shared/diagnostics/engine/field_run/in_app.lua`; `SubmitInApp` in `field_run.ahk`), with no clone and no
-      collector, and follows it in the shared progress window (`_shared/ui/field_report/`; hosts
-      `macos/diagnostics/ui/field_check/field_report_window.lua` over `field_report_progress.lua`,
-      `linux/diagnostics/ui/field_check/field_report.lua`, `FieldReportWindow` in `field_report.ahk`): each step as it
-      goes, Stop cancelling the run and Close or the close box asking first, then one report
-      (`_shared/diagnostics/engine/field_check/field_report.lua`), its folder in Finder, Explorer or the file manager,
-      the report on the clipboard and « Create a GitHub issue » (the shared runner's `report_field_run` on macOS and
-      Linux, `HealthCheck_ReportFieldRun` on Windows: the bug form with the version, OS, driver and the run's evidence
-      line, the redacted report on the clipboard); a window that cannot open stops the run, whose report opens in the
-      one-click dialog. The
-      real windows are the « Field report progress window » lines of the three TODO-tests files. The report holds the
-      verdict counts, each step with its TODO-tests field points, the steps not run here with their reason (guided: a
-      person; reload, AI downloads, diagnostics, signed install: the collector), the Tests rows run separately and the
-      folder of the result files to attach to an issue. An installed Mac app or Windows driver starts its session on demand on `folder.macos`
-      or `folder.windows` of the shared protocol. Left:
-  - **Field report window vanished, run stopped silently (maintainer's Mac, v1.1.3, 2026-12-09).** Fixed on the
-    three drivers: Close or the close box during a run now asks first (one key on the focused « Fermer » button cancelled
-    the run and closed the window with nothing said), continuing opens the window again at the same place, a window
-    that cannot open stops the run (it never goes on unseen), each step brings the window back in front (macOS,
-    except the typing steps), and a run its driver died under (reload, quit, crash) is told at the next start with
-    its step, cause and partial report folder (`InApp.take_interrupted`, done file marked `reported`). Every step of
-    the three drivers has a `field_report.step_title.<id>` and every literal step value a `field_check.value.*` in
-    every locale (`tools/test/test-field-report-row.cjs`). The typing steps' scratch window says what it types,
-    counts down and has « Passer ce test ». Windows (`field_report.ahk`, its own controller): Close, Escape and the
-    close box ask while the window stays in place, a window closed otherwise opens again, each step but the input
-    probes raises it, the teardown writes the shared `cause` (`FieldRun_ShutdownCause`) and the next start tells the
-    run (`FieldRun_TakeInterruptedInApp`, `FieldReport_ShowInterruptedRun`); the input probe window says what it
-    types and has « Passer ce test » (`skipped_by_person`). Left: `hotstring_roundtrip` failed on the maintainer's Mac while
-    hotstrings worked by hand: the step now reports the keymap gate's refusal (`selftest_gate`: another window had
-    the focus, no field report running, no typing step published, duplicate delivery or the keymap's check raised)
-    and `field_empty` in plain words in every locale (`test_step_labels.lua`); read them from the next report before
-    changing the gate.
 
 ### Linux
 
@@ -712,25 +466,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       that aborts on that reuse (`LUV_DIRECTORY_REUSE_PROBE`). Not run locally (WSL could not start). Close on the
       first green `dev` run of the oldest-LTS AppImage build and « Install and launch (AppImage package) ».
 
-- [ ] **[FIELD] Arch Linux, KDE Plasma 6 Wayland: « rien ne marche à part le tray » (Discord report, 2026-11-25).**
-      User system: Arch, Plasma 6.8.3, Frameworks 6.32, Qt 6.12, kernel 7.3.5, ThinkPad X270 (HD 520), AppImage and
-      the GitHub install, stable v1.0.9. Fixed on `fix/linux-arch-core-inactive-v2`: the AppImage carries its own
-      LuaJIT lgi (their `lua-lgi` is a Lua 5.4 build); a tray launch of the AppImage now runs `install/launch.sh`,
-      which asks once (pkexec) to create the `input` and `uinput` groups, install the uinput udev rule and load the
-      module (AppRun used to skip it); each missing part stays as a 🔴 row at the top of the tray and as a notice that
-      stays up (KDE dropped the timed one). Ask the user to rerun on the next dev prerelease, in this order. (a)
-      Download the new `ErgoptiPlus-x86_64.AppImage`, make it executable, quit any running Ergopti+ and launch it
-      from the file manager; one administrator prompt is expected: accept it. (b) If the tray then shows « Accès au
-      clavier indisponible », log out and back in (group membership applies to new sessions), then relaunch. (c)
-      Check that `adn ` typed in a text editor gives `ADN`, that Réglages and Statistiques open and that the tray has
-      no 🔴 row; if one remains, click it and copy its text. (d) Send the logs folder `~/.local/state/ergoptia/logs/`
-      as a zip (each `[diagnosis] code=` line names a problem), the output of `id`, `ls -l /dev/uinput`,
-      `lsmod | grep uinput` and `ls /etc/udev/rules.d/`, and the field report: tray « Débogage » › « Lancer le field
-      report (tous les tests) », then « Copier » in its window. Its files are in `$XDG_RUNTIME_DIR/ergopti/field-run/`
-      (`/run/user/<uid>/…`), which logout clears: copy them first. (e) For the GitHub install on the same machine,
-      `pacman -Q lua51-lgi webkit2gtk-4.1 libayatana-appindicator` must list all three packages. Unproved here: the
-      pkexec prompt under KDE's polkit agent, `sg` acquiring the new groups in the same session, and KWin Wayland's
-      layout read (a failure shows « Disposition clavier non lue »).
 - [ ] **Linux keys never wait for the accessibility focus (maintainer decision, 2026-11-25; reverted 2026-11-26).**
       Reverted before the v1.0.10 release: a control that turns into a password field on the same object sends no
       focus event, so keys read a stale receipt and typed into it (`run_secure_focus_watch.py`, « same native object
@@ -755,12 +490,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       extension or the emulated one (`_LayMgrWeb_After`, `windows/layouts/ui/layout_manager/init.ahk`): apply the same rule
       there (compare the packs found now with `_HotstringExtensionPacks`, reload the emulation in place), which needs
       a Windows session to run the AHK suite.
-- [ ] **[CODE] Windows and macOS silent-failure findings (audit of 2026-11-25), field checks.** The code is on
-      `dev`: the Windows error and diagnostics delivery without WebView2, its 🔴 keyboard core row for a failed
-      `ergopti_nav_owner.dll` (`HealthCheck_FormatPlain`, uncalled, was removed), the macOS red Hotstrings dot for a
-      keymap tap that cannot restart, the macOS windowless diagnostics and error delivery, and the macOS window mode
-      for an unread focused element. Left: the Windows run in TODO-tests-windows.md (« Silent component failures »)
-      and the macOS ones in TODO-tests-macos.md; the hook Windows removes in silence is a pending decision below.
 
 - [ ] **[LATER] Legacy Linux updater probes.** `tools/build/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
@@ -779,32 +508,8 @@ row and the hotstring watcher, next to the game mode gate). The Linux magic key 
 (`text_prompt.ask_async`), and so is every other tray text prompt since 2026-12-09 (`text_prompt.run` and
 `await` for the multi-dialog ones), so the emulation and the hotstrings type in them. Still blocking, outside the
 tray: the application dashboard's category and score prompts (`metrics/ui/metrics_apps/bridge.lua`, answered inside the
-flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Open:
-
-- macOS field check: the recording claim withholds the keymap tap (hotstrings, magic key, tap emulation); confirm
-  on the Mac that a Karabiner-driven layout does not remap the trigger field's keys either.
-
-## Anti-sleep auto-clicker (maintainer request, 2026-11-25)
-
-The decisions are in [maintainer decisions](docs/memory/maintainer-decisions.md) (« The anti-sleep mode gains an
-optional auto-clicker », « Ctrl+O is the OCR capture »). Done: the screen vision service on the three OS
-([docs/design/screen-vision.md](docs/design/screen-vision.md)), the shared matcher, text targets, policy, presets and
-session with their corpora (replayed by the three suites), the « Anti-veille » submenu (presets as a radio group, the
-switches, the click counter, the reasons), Ctrl+M running the active preset on the three OS. Done on 2026-12-07: the
-library window's « Ajouter » (empty lists were sent as `{}` on macOS and Linux and the page's redraw failed, so an added
-target never showed; every list is now a JSON array and every failure reaches the status line); the macOS
-ScreenCaptureKit capture from macOS 14 (compiled and its matcher XCTest green on the hosted macOS 15 and 26 cells, run
-47759100333); the Linux region cascade (`platform/system/region_capture.lua`: the desktop's screenshot portal first
-under Wayland, each tool a logged step, Escape ends it, no tool is `capture_tool_missing`); the Linux red tray rows
-for a missing tesseract or X11 capture, reported before a refusal and cleared once the part works; the first hosted
-runs (the macOS launcher and its XCTest, the Windows C# assembly and its corpus replay, the AHK units, all green in run
-47759100333).
-
-What is left needs a real machine; each check is in the field file of its OS: TODO-tests-macos.md
-(`keep_awake_library_add`, `keep_awake_screencapturekit`, `keep_awake_library_window`, `keep_awake_ocr_capture`,
-`keep_awake_auto_click`), TODO-tests-linux.md (`keep_awake_wayland_region`, `keep_awake_component_status`, and the same
-three window, Ctrl+O and auto-click points) and TODO-tests-windows.md (« Anti-sleep auto-clicker »: the PowerShell
-vision worker's first live run, which no CI step runs, the window, Ctrl+O and auto-click).
+flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Left: make those two prompts asynchronous too. The macOS check of a
+Karabiner-driven layout in the trigger field is `recording_field_karabiner` in TODO-tests-macos.md.
 
 ## CI acceptance
 
@@ -873,12 +578,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
       `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
       core helpers left for later steps (plan 9.8).
-- [ ] **Choose the promotional video's best-of hotstrings** (maintainer decision; video repair, 2026-12-20). The film's
-      « extreme hotstrings » scene showed the site's best-of abbreviations from
-      `apps/site/src/web/routes/utilisation/magic_sample.toml`, a file the repository never held, on a page that is now a
-      redirect. By default it now takes the ★ replacements the sales page's hotstrings section shows (2,119 entries,
-      longest output per key first; the scene keeps the top few). Keep that, or name the triggers to show in
-      `apps/video/catalog/common/demo-script.json`.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
@@ -1019,10 +718,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `layout_library.json`, the codegens and tests), `site` (~444, 305 of them in
       `site-semantic-html-allowlist.json`) and the app root (~5,070); `--list` gives the current counts. Runtime
       lookups relative to a base folder (the macOS `base_dir .. "../../img/logo/"`) are invisible to the counter.
-- [ ] **[RELEASE] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own
-      source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
-      default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in
-      run 42929436137).
+- [ ] **[CI] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own source;
+      item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
+      `karabiner_variants_signed` in TODO-tests-macos.md.
 - [ ] **[CI] Intermittent fixtures.** Read on 2026-12-16 over the last 100 `ci.yml` runs (44 failed): the COSMIC
       toplevel fake (45119239568), the Windows `config` group and the `run_llm_model_browser` watchdog (43347126427)
       never failed again, so they are closed. Fixed: the GitHub API 502 inside CI scripts (the macOS build's managed
@@ -1037,8 +735,34 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
 
 ## Maintainer decisions pending
 
-None open. The answers of 2026-12-01 are in [maintainer decisions](docs/memory/maintainer-decisions.md).
-Coverage and mutation gates are no longer tracked here (the maintainer handles them separately, 2026-12-01).
+Each names the default kept meanwhile; an answer moves into the item or into
+[maintainer decisions](docs/memory/maintainer-decisions.md). Coverage and mutation gates are no longer tracked here
+(the maintainer handles them separately, 2026-12-01).
+
+- [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
+      says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
+      `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
+- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
+      standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
+      view stays.
+- [ ] **Menu commands and workflow steps still unbound (2026-12-20).** The `menu_command` action and workflow step
+      name a tray row by its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a
+      workflow » in the decisions). Not bindable yet: rows drawn by `list` providers (each hotstring feature check,
+      the LLM model rows…), `letter_picker` and `native_content` rows, and template rows drawn once per entry (listed
+      in `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry »). Parameterised actions
+      with no workflow step (`run_action` takes parameterless ids only): `run_program`, `run_workflow`,
+      `run_apple_shortcut`, `search_web`, `wrap_selection`, `llm_prompt_prediction`, `llm_screen_region`,
+      `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
+      `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
+      Meanwhile: they stay unbindable.
+- [ ] **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output
+      joins of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only
+      `native_code` and `mods`. Decide whether and how to design it. Meanwhile: bindings are not per device.
+- [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
+      The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
+      first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native
+      pre-host launcher with an approved image contract and a new tracked binary from the MSVC build. Decide which
+      signed `powershell.exe` image, checked how. Meanwhile: the collector stays inactive.
 
 ## Maintainer's own tasks
 
@@ -1074,34 +798,3 @@ were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
   global inside a function, and `npm run gen` (a generated file must match its source).
 - Windows source seal: after a reviewed change to a sealed AHK file, reseal with
   `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).
-
-## Field report 2026-12-18 (v1.2.1-dev.2, Sparkle update in place, permissions assistant)
-
-After the Sparkle update the maintainer's Mac kept running the app under its former bundle name; the assistant's
-heading named that bundle, its rows stayed « Vérification… », « Autoriser… » opened Input Monitoring without the app
-in the list (only karabiner_grabber/observer and Terminal) and no icon to drag appeared: « On n'y comprend rien… mettre
-dans la pop-up de gauche l'icône à drag and drop ». Also asked: the granted row ticks in real time with a green check
-mark and green « Autorisé » (AAA contrast, light and dark).
-
-- [ ] **[macOS] Confirm on the Mac:** field point `permissions_assistant_rename_flow` in
-      [TODO-tests-macos.md](TODO-tests-macos.md). The rename cause on that Mac is not proven from here: read
-      `former bundle rename` in the launcher log (a copy already under the new name blocked the rename for good before
-      this fix; an unwritable /Applications now leaves a notice).
-- [ ] **[macOS] TCC attribution of Allow's request:** the request runs in a launcher child of the embedded runtime
-      (`--privacy-access request`), so macOS files it under the runtime, whose bundle name is the app's. If the field
-      check shows the entry still missing after the prompt, move the request into the running launcher itself
-      (`project-macos-accessibility-grant-names-the-app`), with its own regression test.
-
-## Field checks of this pass (need a real machine)
-
-- [ ] **[macOS] Config folder** `~/.config/ergopti` and its one-time migration (only for the default path; a custom
-      `ConfigDirPath` must do nothing). The Swift launcher gets only a regenerated constant (`kMacOSConfigHomeRelativePath`):
-      compile it. Boot a Mac with the old folder and read the log lines and the marker
-      `<support>/config-moved-to-dot-config.txt`.
-- [ ] **[Linux] AppImage self-update** on a real AppImage and a real release (FUSE, `$APPIMAGE`, the new daemon reports
-      its pid, rollback to `<file>.old` and `<file>.failed-<pid>`) (the Wayland screenshot portal is `keep_awake_wayland_region` in TODO-tests-linux.md);
-      the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a
-      template that never matches, no fallback after a miss: decide whether to add one).
-- [ ] **[All] Repeat/magic key text bound (256):** a long rule text typed through the macOS event tap (disabled when a
-      callback overruns its deadline) and the Linux uinput burst; lower `types_max` in `analysis_model.json` if a
-      driver drops input.

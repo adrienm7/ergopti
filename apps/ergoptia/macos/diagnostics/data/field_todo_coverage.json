@@ -1359,6 +1359,72 @@
 			"title": "A title change keeps the word being typed",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
+		},
+		{
+			"id": "tcc_allow_attribution",
+			"title": "Allow's request lands under the app",
+			"checks": [],
+			"not_testable": "macOS files the privacy request itself; a person reads the Input Monitoring list after the prompt."
+		},
+		{
+			"id": "runtime_custody_line",
+			"title": "The custody line of a runtime identity refusal",
+			"checks": [],
+			"not_testable": "Needs the stale runtime left by 1.2.0 on the maintainer's Mac; the custody diagnostic is unit-tested and its line is read from the log."
+		},
+		{
+			"id": "karabiner_ledger_network_share",
+			"title": "Key ledger with the configuration on a network share",
+			"checks": [],
+			"not_testable": "Needs an SMB or NFS share holding the configuration folder and a person typing."
+		},
+		{
+			"id": "recording_field_karabiner",
+			"title": "Recording fields raw under a Karabiner layout",
+			"checks": [],
+			"not_testable": "Needs a Karabiner-driven layout and a person typing in the hotstring editor's trigger field."
+		},
+		{
+			"id": "karabiner_variants_signed",
+			"title": "The eight Karabiner variants on a Developer ID build",
+			"checks": [],
+			"not_testable": "Needs a Developer ID signed build, which only the release signs."
+		},
+		{
+			"id": "config_folder_dot_config",
+			"title": "Config folder moved to ~/.config/ergoptia",
+			"checks": [],
+			"not_testable": "Needs a Mac with the old folder and a compiled launcher; the move happens once at boot, before any field run."
+		},
+		{
+			"id": "game_keys_letters",
+			"title": "Game keys rewrite a keyCode game's bindings",
+			"checks": [],
+			"not_testable": "Needs a real SDL or GameController game and a person playing it."
+		},
+		{
+			"id": "repeat_magic_emulation",
+			"title": "Repeat and magic keys of a real layout",
+			"checks": [],
+			"not_testable": "Needs a layout with a repeat and a magic key and a person typing."
+		},
+		{
+			"id": "repeat_magic_text_bound",
+			"title": "A 256-character repeat or magic rule through the event tap",
+			"checks": [],
+			"not_testable": "Needs a composed layout with a 256-character rule typed by a person; the bound itself is unit-tested."
+		},
+		{
+			"id": "diagnostics_without_window",
+			"title": "Diagnostics answered without their window",
+			"checks": [],
+			"not_testable": "Needs hs.webview to refuse the window on a real Mac, which no field run step can force; the fallback is unit-tested (test_windowless_delivery)."
+		},
+		{
+			"id": "embedded_runtime_rename_regrant",
+			"title": "Embedded runtime renamed after the app, grants carried over",
+			"checks": [],
+			"not_testable": "Needs the renaming build installed over a Mac with its grants given, and a person reading the privacy lists and Activity Monitor."
 		}
 	]
 }

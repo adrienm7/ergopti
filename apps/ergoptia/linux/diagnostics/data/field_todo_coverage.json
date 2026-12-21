@@ -570,6 +570,48 @@
 			"title": "A title change keeps the word being typed",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_word_reset, test_daemon_smoke)."
+		},
+		{
+			"id": "arch_kde_core_inactive",
+			"title": "Arch KDE Plasma 6 tester rerun of the Discord report",
+			"checks": [],
+			"not_testable": "A tester's machine and a person answering the pkexec prompt and logging out; no field run reaches it."
+		},
+		{
+			"id": "layout_manager_stays_open",
+			"title": "A layout install keeps the layout manager open",
+			"checks": [],
+			"not_testable": "A person installs and removes a system layout from the layout manager window."
+		},
+		{
+			"id": "appimage_self_update",
+			"title": "AppImage self-update on a real release",
+			"checks": [],
+			"not_testable": "Needs a real AppImage under FUSE and a published release to update to."
+		},
+		{
+			"id": "feed_only_update_install",
+			"title": "Feed-only update install with the real key",
+			"checks": [],
+			"not_testable": "Needs the provisioned public key and a real release on the feed."
+		},
+		{
+			"id": "game_keys_held",
+			"title": "Game keys held in a real game",
+			"checks": [],
+			"not_testable": "Needs a real game (Unciv, SDL) and a person moving in it."
+		},
+		{
+			"id": "repeat_magic_emulation",
+			"title": "Repeat and magic keys of a real layout",
+			"checks": [],
+			"not_testable": "Needs a layout with a repeat and a magic key and a person typing."
+		},
+		{
+			"id": "repeat_magic_text_bound",
+			"title": "A 256-character repeat or magic rule through the uinput burst",
+			"checks": [],
+			"not_testable": "Needs a composed layout with a 256-character rule typed by a person; the bound itself is unit-tested."
 		}
 	]
 }
