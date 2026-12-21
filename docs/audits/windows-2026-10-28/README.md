@@ -2,6 +2,16 @@
 
 # Windows audit handover, 28 October 2026
 
+> The binary archives named below left the working tree on 22 December 2026;
+> their conclusions are in this folder's reports. Their exact bytes stay in Git
+> history. Recover them into the current folder with:
+
+```sh
+git show 6d46dc93:docs/audits/windows-2026-10-28/evidence.tar.gz > evidence.tar.gz
+git show 6d46dc93:docs/audits/windows-2026-10-28/post-validation-evidence.tar.gz > post-validation-evidence.tar.gz
+git show 6d46dc93:docs/audits/windows-2026-10-28/owned-windows.bundle > owned-windows.bundle
+```
+
 Post-validation update: the first hosted run exposed two fixture failures and
 review of the same shutdown flow proved one production compensation defect.
 See [POST_VALIDATION.md](POST_VALIDATION.md) for the three saved corrections, the unresolved 21 keymap failures, urgent-stop

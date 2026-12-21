@@ -6,7 +6,7 @@ Upstream merge commits are excluded. The machine-readable metadata is in
 items are in [README.md](README.md).
 
 Evidence member paths below refer to files extracted from
-[evidence.tar.gz](evidence.tar.gz), with original provenance and hashes in
+`evidence.tar.gz`, with original provenance and hashes in
 [evidence-manifest.json](evidence-manifest.json). They do not depend on the
 execution container. Test-file links use the exact public Git commit; a test
 repair may reuse an existing guard rather than add a second test.

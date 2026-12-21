@@ -8,8 +8,9 @@ the [remote branch cleanup](../../../../docs/tooling/remote-branch-cleanup.md).
 Read the previous pass's handover first: `docs/audits/macos/2026-10-28/`
 (`TODO.md`, `report.md`), `docs/audits/linux/2026-10-28-closeout/`
 (`README.md`, "Outstanding TODO"), `docs/audits/windows-2026-10-28/`
-(`README.md` "Remaining findings", `POST_VALIDATION.md` "Resume from a fresh
-checkout").
+(`README.md` "Remaining findings", `POST_VALIDATION.md` "Urgent stop and
+unresolved keymap qualification"). Their evidence archives are in Git history
+only; each README opens with the command that recovers them.
 
 ## How a pass runs, so no time is lost
 
