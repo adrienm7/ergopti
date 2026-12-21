@@ -1,4 +1,4 @@
-<!-- docs/tooling/windows-diagnostics-control.md -->
+<!-- apps/ergoptia/docs/tooling/windows-diagnostics-control.md -->
 
 # Opening Windows Diagnostics from a local tool
 

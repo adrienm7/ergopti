@@ -592,7 +592,7 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
 
 Maintainer decision: Ergopti embeds a local authenticating relay instead of
 telling users to install Px or Cntlm. Design:
-[proxy-auth-relay.md](../../apps/ergoptia/docs/design/proxy-auth-relay.md). Branch
+[proxy-auth-relay.md](../design/proxy-auth-relay.md). Branch
 `feat/ntlm-proxy-relay`. The cloud side is done for macOS and Linux; Windows is
 yours (no `.ahk` or `.ps1` edit was made).
 

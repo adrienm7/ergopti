@@ -9,7 +9,7 @@ The Windows checks only a real PC can answer; code work stays in [TODO.md](TODO.
 Run by the PC agent from a fresh `dev` on a `fix/windows-pc-<date>` branch; push the branch, the coordinator
 integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater source and passes the Windows lane
 (`gh workflow run ci.yml --ref <branch> -f os_lanes=windows`). Rules and ported work:
-[PC handoff](docs/tooling/windows-pc-agent-handoff.md). Order:
+[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). Order:
 
 1. The full AHK suite on 2026-11-23 (`node tools/test/ahk-parallel.cjs --fresh`, four workers, 3.3 GB free):
    19,549 of 19,561, 9 skipped; the 11 failures under load (full-snapshot-obsolete-parent, config-personal-file-
@@ -24,7 +24,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
    PC before reading it as a regression: this one ran beside a terminal, an editor and 3.3 GB of free RAM.
 3. The game keys below (`game_keys_split_event`, `game_keys_held`): the split event read by a probe window and the
    held keys in a scan-code game.
-4. The checks below and the [standing checks](docs/tooling/windows-maintainer-checks.md#standing-checks) 1 to 15
+4. The checks below and the [standing checks](apps/ergoptia/docs/tooling/windows-maintainer-checks.md#standing-checks) 1 to 15
    (`node tools/maintainer/windows-live-checks.cjs` runs the automatable ones). On 2026-11-23 its 41 checks pass:
    five had stale expectations (the « 🌐 Layouts and emulation » menu, the magic key that follows the OS layout
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
@@ -494,7 +494,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: brightness_retired_shortcuts --> Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
       71).
 - [ ] <!-- field-point: window_toggles_no_webview2 --> Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
-- [ ] <!-- field-point: manual_steps_1_4 --> Manual steps 1 to 4 of [windows-maintainer-checks.md](docs/tooling/windows-maintainer-checks.md) (Win+S,
+- [ ] <!-- field-point: manual_steps_1_4 --> Manual steps 1 to 4 of [windows-maintainer-checks.md](apps/ergoptia/docs/tooling/windows-maintainer-checks.md) (Win+S,
       Backspace word start, Versions Retry, pair popup).
 - [ ] <!-- field-point: machine_translations_review --> Review the machine translations of 1 November (curl, proxy, token exchange, WebView2, chord and case-twin keys).
 
@@ -764,8 +764,8 @@ Account and tester actions (maintainer, from the PC):
       [eighteenth pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time));
       a native speaker reads the Japanese and Chinese catalogue as a whole and says whether it reads naturally.
 - [ ] <!-- field-point: virustotal_submissions --> VirusTotal lookup, Microsoft Defender and vendor submissions
-      ([pack](docs/tooling/windows-exe-false-positive-submission-pack.md)).
-- [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](docs/tooling/windows-exe-flagged-by-proxy.md));
+      ([pack](apps/ergoptia/docs/tooling/windows-exe-false-positive-submission-pack.md)).
+- [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](apps/ergoptia/docs/tooling/windows-exe-flagged-by-proxy.md));
       number-row, key-combination (c89d74eb) and priority-100 (cf29c35e5f) testers with their exact setup.
 - [ ] <!-- field-point: appimage_retest --> `/retest` on AppImage/appimage.github.io#10422 from PowerShell, then read the bot's screenshot (98d41e630b).
 - [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >

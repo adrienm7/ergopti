@@ -456,7 +456,7 @@ async function main() {
 			);
 		if (!findGo())
 			missing.push(
-				'no Go toolchain builds the stub daemon: see docs/tooling/proxy-relay-testing.md'
+				'no Go toolchain builds the stub daemon: see apps/ergoptia/docs/tooling/proxy-relay-testing.md'
 			);
 	}
 	if (missing.length) {

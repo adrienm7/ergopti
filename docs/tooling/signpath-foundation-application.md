@@ -11,7 +11,7 @@ done; nothing signs until the secrets and variables of step 5 exist.
 A corporate proxy (Netskope-style patient-zero sandboxing) let v1.0.5 through on one PC and
 blocked it two hours later on another, while v1.0.2 still passes. The v1.0.4 and v1.0.5 PE
 images are identical to v1.0.2 except their resources, and v1.0.5 carries no pattern that v1.0.2
-lacks ([analysis](windows-exe-flagged-by-proxy.md)). The verdict follows the hash and its age: an
+lacks ([analysis](../../apps/ergoptia/docs/tooling/windows-exe-flagged-by-proxy.md)). The verdict follows the hash and its age: an
 unsigned exe has no publisher, so each release starts with zero reputation and is detonated as an
 unknown. A signature carries reputation across releases.
 

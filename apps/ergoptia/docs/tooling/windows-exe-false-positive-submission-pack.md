@@ -1,9 +1,9 @@
-<!-- docs/tooling/windows-exe-false-positive-submission-pack.md -->
+<!-- apps/ergoptia/docs/tooling/windows-exe-false-positive-submission-pack.md -->
 
 # ErgoptiPlus.exe false-positive submission pack and string-surface hygiene
 
 Companion of [windows-exe-flagged-by-proxy.md](windows-exe-flagged-by-proxy.md) (analysis and
-history) and [signpath-foundation-application.md](signpath-foundation-application.md) (signing).
+history) and [signpath-foundation-application.md](../../../../docs/tooling/signpath-foundation-application.md) (signing).
 Everything below is stated from files in this repository; nothing here claims a verdict,
 acceptance or registration that the repository does not show.
 
@@ -160,7 +160,7 @@ an allow-list or re-scan).
 | Project-site mention                       | README only; ergopti.fr copy not checked from here                                               | Maintainer checks the site                       |
 | Application filed, accepted, variables set | Not in the repository                                                                            | Open, maintainer only                            |
 
-The form answers are in [signpath-foundation-application.md](signpath-foundation-application.md);
+The form answers are in [signpath-foundation-application.md](../../../../docs/tooling/signpath-foundation-application.md);
 they match the README. Do not claim: that the application was submitted or accepted, that the
 certificate exists, that MFA is enabled (the maintainer confirms), or any download count.
 

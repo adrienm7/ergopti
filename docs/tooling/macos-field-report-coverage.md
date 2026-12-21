@@ -17,7 +17,7 @@ Scope: this covers the macOS section only. Linux and Windows tag their own
 [windows-field-report-coverage.md](windows-field-report-coverage.md)), with
 their own collectors (`collect-linux-field-report.sh`,
 `collect-windows-field-report.ps1`) and, on Windows, the live checks of
-`docs/tooling/windows-maintainer-checks.md`.
+`apps/ergoptia/docs/tooling/windows-maintainer-checks.md`.
 
 ## Verdicts
 
