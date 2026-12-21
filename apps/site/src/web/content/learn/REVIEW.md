@@ -154,6 +154,120 @@ it is empty. A page whose claim you reject needs its text corrected.
 - ergopti-licence-and-contact.md: "you can build your own layout from Ergopti's files as long as the notices come along" — https://opensource.org/license/mit (inference from the MIT terms)
 - how-ergopti-began.md: Optim7 versions are documented on the author's BÉPO wiki user page — https://bepo.fr/wiki/Utilisateur:Adrien_Moyaux (the page names Optim7 and says it serves as an archive)
 
+## Research posts 1 to 6
+
+- en/posts/why-ergopti-puts-e-where-it-is.md: Optimot's left home row is A I E U (E on the middle finger) — repository KLA file packages/layout/layouts/catalog/platforms/web/kla_iso/others/optimot.fr.iso.json (third-party layout file; no Optimot version stated)
+- en/posts/why-ergopti-puts-e-where-it-is.md: BÉPO 1.1 home row A U I E , / C T S R N — https://bepo.fr/wiki/Version_1.1 and xkeyboard-config symbols/fr bepo_afnor
+- en/posts/sfb-versus-effort.md: carpalx model (triads, spaces removed, base = finger travel distance, finger penalties pinky 1 ring 0.5 index/middle 0, bottom row costlier than top, path classes 5 and 7, "very subjective") — https://mk.bcgsc.ca/carpalx/?typing_effort, https://mk.bcgsc.ca/carpalx/?model_parameters
+- en/posts/sfb-versus-effort.md: BEAKL theory quotes, 5% column limits, three grid revisions (values transcribed from images in docs/research/layouts/beakl.md), AdNW/Opt — https://deskthority.net/wiki/BEAKL, https://deskthority.net/wiki/File:Keyboard_effort_grid.png
+- en/posts/sfb-versus-effort.md: Halmak fitness (EFFORT_LIMIT 3,000,000; same-finger (prev effort+1)x10; same-hand x1; distance not in total), +134% README claim, private corpus — raw.githubusercontent.com kaievns/halmak README and keyboard-genetics README, src/config.js, src/runner.js, src/stats.js
+- en/posts/sfb-versus-effort.md: semilin quotes ("somewhat superficial", "absolutely no reason ... above 2% SFB"), genkey weighted finger speed with skipgram decay — https://www.semilin.dev/blog/semimak, https://www.semilin.dev/blog/layout-quality
+- en/posts/sfb-versus-effort.md: stevep99 2021 critique of carpalx, Workman and BEAKL effort models — https://forum.colemak.com/post/23833/ (year from docs/research/layouts/beakl.md)
+- en/posts/sfb-versus-effort.md: "Around 2021, the AKL community moved the weight" to SFB/SFS — none (editorial summary of semimak.md and metrics.md)
+- en/posts/what-french-needs-from-a-layout.md: Tempé corpus é 1.807%, apostrophe 1.359%, 1,616,343 characters — https://bepo.fr/wiki/Fréquence_des_caractères
+- en/posts/what-french-needs-from-a-layout.md: AFNOR list of missing characters (accented capitals, Ç/« Ça », œ/æ, « », no-break space before ; : ! ? and in thousands, Ÿ in L'Haÿ-les-Roses) — https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
+- en/posts/what-french-needs-from-a-layout.md: French typesetters often use a narrow no-break space before ; ! ? — none
+- en/posts/what-french-needs-from-a-layout.md: Semimak you're/you'll/I'll ring-finger SFBs and the JQ variant — https://www.semilin.dev/blog/reflection-on-semimak
+- en/posts/what-french-needs-from-a-layout.md: layout table (é, ç, « » per layout) — bépo Version_1.1/xkb bepo_afnor; Optimot KLA file; Ergo-L keymaps/fr/ergol.toml; xkb fr(afnor); ergopti.toml
+- en/posts/what-french-needs-from-a-layout.md: Ergo-L and BÉPO 1.1 put the narrow no-break space on Shift+Space — ergol.toml [spacebar] shift = U+202F; xkb bepo_afnor SPCE
+- en/posts/what-french-needs-from-a-layout.md: Ergo-L 1DFH and 2.5%–4.0% extra keystrokes — https://ergol.org/presentation/
+- en/posts/what-french-needs-from-a-layout.md: "Many popular analysers describe only 30 keys" and cmini keeps missing characters in the denominator — none external (docs/research/layouts/metrics.md and \_tool-survey.md; cmini GitHub returned 403 so not cited)
+- en/posts/dead-keys-1dfh-and-direct-accents.md: bépo dead-key counts (1 direct, 17 AltGr, 5 AltGr+Shift, 11 double press) — https://bepo.fr/wiki/Touches_mortes (counts derived by the fetch tool from the page's table, not stated as totals on the page)
+- en/posts/dead-keys-1dfh-and-direct-accents.md: bépo's AltGr rationale quote ("a strong, mobile finger", no two presses) — https://bepo.fr/wiki/Pr%C3%A9sentation
+- en/posts/dead-keys-1dfh-and-direct-accents.md: Optimot ^ single/double tables, circumflex the only dead key without Alt — https://optimot.fr/touches-mortes.html
+- en/posts/dead-keys-1dfh-and-direct-accents.md: Ergo-L ★ rules, ★ opposite hand to E A C — https://ergol.org/presentation/
+- en/posts/dead-keys-1dfh-and-direct-accents.md: same-key rate can rise with dead-key use — https://ergol.org/ressources/glossaire/
+- en/posts/dead-keys-1dfh-and-direct-accents.md: "Compose is mostly an operating-system feature, not part of a layout" — none
+- en/posts/dead-keys-1dfh-and-direct-accents.md: cost table (presses, same-finger risk, learning) and the three-case advice — none (editorial reasoning)
+- en/posts/the-afnor-2019-azerty-standard.md: 2 April 2019, >3,000 comments, two opposite demands, 93% of positions kept — https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
+- en/posts/the-afnor-2019-azerty-standard.md: "almost impossible to write correct French", paper of 14 January 2016 — culture.gouv.fr page
+- en/posts/the-afnor-2019-azerty-standard.md: commission members, 122 characters/129 slots/46 old, five-billion-character corpus categories, 7,560 sequences, >630 CrowdFlower + ~270 volunteers, Gurobi integer programme, four criteria, Annex C musculoskeletal wording — https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf (curl gave 403; opened with WebFetch and read with pdftotext)
+- en/posts/the-afnor-2019-azerty-standard.md: "written by HCI researchers who worked with the commission" — docs/research/layouts/azerty-afnor.md (Aalto, Inria, MPI, ETH per the draft)
+- en/posts/the-afnor-2019-azerty-standard.md: classic vs AFNOR table (number row, bottom-row punctuation, ç/ù on AltGr, accented capitals AltGr+Shift, @ position) — xkeyboard-config symbols/fr afnor and basic
+- en/posts/the-afnor-2019-azerty-standard.md: nearly 60 new characters, AltGr modes F/G/H, ¦ replaced by |, voluntary/no certification, Cherry prototype — next.ink article
+- en/posts/the-afnor-2019-azerty-standard.md: LinuxFr commenters' criticisms (fr-oss compatibility, $, combining grave instead of backtick) — linuxfr.org news (comments)
+- en/posts/dvorak-claims-and-the-fable-of-the-keys.md: patent filed 21 May 1932, granted 12 May 1936 — https://patents.google.com/patent/US2040248 (curl 503; opened with WebFetch)
+- en/posts/dvorak-claims-and-the-fable-of-the-keys.md: TIME 35 million digraphs, ~10.5 million awkward, left hand 47% more work — time.com archive (curl 406; opened with WebFetch)
+- en/posts/dvorak-claims-and-the-fable-of-the-keys.md: Navy 1944 figures, Strong study, Western Electric 1973, Oregon State 1978, Dvorak ran the Navy study per Strong's report — https://reason.com/archives/1996/06/01/typing-errors
+- en/posts/dvorak-claims-and-the-fable-of-the-keys.md: Noyes 1988 criticism, RSI not verified, Paul David 1985 — https://en.wikipedia.org/wiki/Dvorak_keyboard_layout (secondary)
+- en/posts/dvorak-claims-and-the-fable-of-the-keys.md: Colemak FAQ criticisms of Dvorak — https://colemak.com/FAQ
+
+## Research posts 7 to 12
+
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: Malt's paper title, date, corpus (1,013,232 words, 5,930,220 keystrokes, 481,200 occurrences of the 100 commonest words), Tables 6-10 values, hurdle definition — https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf and \_007.pdf, \_001.pdf (read as images)
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: Hobday of PCD built the PCD-Maltron keyboard with Malt — https://www.maltron.com/maltron-history.html
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: thumb E costs (no modifier/layer on that key, wide space bar must go) — https://precondition.github.io/pressing-e-with-the-thumb
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: Wikipedia notes the Maltron article relies on sources close to the subject — https://en.wikipedia.org/wiki/Maltron_keyboard (secondary; taken from docs/research/layouts/maltron.md, not re-read)
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: rates of 4.6 / 1.4 / 0.4 per 100 keystrokes — our arithmetic on Malt's Table 7 counts divided by 5,930,220
+- apps/site/src/web/content/learn/en/posts/reproducing-lillian-malts-1977-tables.md: the Brown corpus is not in the repository; a reproduction test belongs in a maintainer tool reading the input at run time — docs/research/layouts/metrics.md (repository)
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: Semimak release 1 July 2021, "somewhat superficial", may example, gap weights 1, 1/2, 1/4 "arbitrary", eded dexterity test, "pioneer of DSFB" — https://www.semilin.dev/blog/semimak
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: "biggest oversight" ring columns; "What matters is not how well the layout fits the metrics..." — https://www.semilin.dev/blog/reflection-on-semimak and https://www.semilin.dev/blog/final-reflection-on-semimak (quotes taken from docs/research/layouts/semimak.md; pages returned 200 but text not re-read)
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: genkey MaxSkipgramSize = 10, DSFB = 0.5, SFB = 1.0, KPS per finger — https://raw.githubusercontent.com/semilin/genkey/master/config.toml
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: Oxeylyzer gaps up to 3, dsfb_ratio 0.11, "66% as important" — https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md (the tool survey says the code no longer uses 0.11)
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: AKL doc burn example, 1/0.5/0.25/0.125 scheme, YU pair / "you" skipgram — https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
+- apps/site/src/web/content/learn/en/posts/same-finger-skipgrams-after-sfb.md: Semimak held the lowest SFS of any English layout — https://raw.githubusercontent.com/GalileoBlues/Recurva/main/README.md
+- apps/site/src/web/content/learn/en/posts/scissors-four-definitions.md: AKL doc scissor definitions, "intrinsically subjective", left-hand steep angle, keysolve counts all ring-middle pairs — https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
+- apps/site/src/web/content/learn/en/posts/scissors-four-definitions.md: Oxeylyzer scissors (2-row neighbours, im/in/ec excluded, qs/pl added) — https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
+- apps/site/src/web/content/learn/en/posts/scissors-four-definitions.md: Ergo-L scissor rule (any 2 rows, pinky-ring any row except pinky home/ring top, extended scissor) — https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/code/layout-analyzer.js (main branch today, not the pinned commit 03c6c7c)
+- apps/site/src/web/content/learn/en/posts/scissors-four-definitions.md: per-pair table (cr, ex, qs, aw, xr) under each rule — our application of the cited rules, none
+- apps/site/src/web/content/learn/en/posts/redirects-and-bad-redirects-sturdy.md: Sturdy aims, quotes, base layer, rnts/stnd rejected, left index "slack" — https://oxey.dev/layouts/sturdy/index.html
+- apps/site/src/web/content/learn/en/posts/redirects-and-bad-redirects-sturdy.md: Oxeylyzer generates Sturdy by default; Graphite fork; "ultralow redirect" — https://raw.githubusercontent.com/rdavison/graphite-layout/main/README.md
+- apps/site/src/web/content/learn/en/posts/redirects-and-bad-redirects-sturdy.md: dfdfdf trigram argument, "redirects are the result of increasing rolling", H vs R/T with vowels, finger independence — https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
+- apps/site/src/web/content/learn/en/posts/redirects-and-bad-redirects-sturdy.md: Semimak "extremely high redirect rate", "I am no alternation lover" — https://www.semilin.dev/blog/semimak
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: TIME 1933 quotes ("equal amounts of work", "no word or syllable") — https://time.com/archive/6752998/science-digraphic-typewriter/ (read with WebFetch; curl gets 406)
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: Dvorak vowels left / consonants right — https://en.wikipedia.org/wiki/Dvorak_keyboard_layout (secondary only, beside TIME)
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: Malt Tables 1, 2, 4 kps values and "all keyed faster" quote — https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_003.pdf and \_004.pdf
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: Dickens trigram speeds 118/107/104/121/110 wpm, "premature" — https://mathematicalmulticore.wordpress.com/2011/11/27/typing-data-preliminary-analysis/
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: inRoll -40, outRoll 5 — https://raw.githubusercontent.com/michaeldickens/Typing/master/values.c
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: Workman SHU quote; Colemak FAQ alternation quote — viralintrospection.wordpress.com Workman post; https://colemak.com/FAQ
+- apps/site/src/web/content/learn/en/posts/rolls-or-alternation.md: Ergopti "rolls without sacrificing alternation", SNTR/NT/NTR, W on left index for WO/OW — https://ergopti.fr/ergopti/informations (repository: genese_sources.svelte, autocritiques.svelte)
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: Colemak 2006, Easy to learn rules — https://colemak.com/FAQ, https://colemak.com/Easy_to_learn
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: Bucao "moving too much laterally", HE quote — Workman post (viralintrospection.wordpress.com)
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: Shai "If you're twisting your wrists while typing, you're doing it wrong" (attributed to Shai via docs/research/layouts/colemak.md) — https://forum.colemak.com/post/6772
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: SteveP Nov 2014 "feels especially good" — https://forum.colemak.com/post/15897
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: Mod-DH changes, 8th/10th letters, "by about half" — https://colemakmods.github.io/mod-dh/
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: effort model (index rest 0.32u lower, lateral 2.0, finger factors, Fitts) — https://colemakmods.github.io/mod-dh/model.html
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: "almost home key quality", "estimations...", "A cynic might even argue..." — https://colemakmods.github.io/mod-dh/compare.html
+- apps/site/src/web/content/learn/en/posts/why-colemak-dh-moved-d-and-h.md: CurlAngle standard — https://dreymar.colemak.org/ergo-mods.html
+
+## Research posts 13 to 18
+
+- apps/site/src/web/content/learn/en/posts/corpora-decide-layouts.md: the "more z in formal French" effect comes from the -ez verb ending of the polite "vous" forms (our gloss of the site's "vouvoiement") — none
+- apps/site/src/web/content/learn/en/posts/generated-or-hand-made-layouts.md: Graphite and Gallium converging is read as both methods heading for the same few good arrangements (labelled as our reading) — none
+- apps/site/src/web/content/learn/en/posts/reading-a-layout-readme-critically.md: Halmak's "+134%" read as about 2.34 times the text for the same simulated effort (labelled as our reading, from the code) — https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/stats.js
+- apps/site/src/web/content/learn/en/posts/reading-a-layout-readme-critically.md: Focal's category weights (SFB 25%, DSFB 10%, pinkies off home 20%, rolls in 10%, LSB, centre columns and redirects 0%) read from the designer's spreadsheet image — https://raw.githubusercontent.com/Roang-zero1/Focal-keyboard-layout/main/images/ULC-Ultimate-Layout-Comparison-xlsx--Excel-13072024-223126.jpg
+- apps/site/src/web/content/learn/en/posts/finger-strength-weights.md: genkey's current default dexterity line 1.5, 3.6, 4.8, 5.5 keys per second (pinky to index) — https://raw.githubusercontent.com/semilin/genkey/master/config.toml
+
+## Research posts 19 to 24
+
+- en/posts/magic-keys-adaptive-keys-and-combos.md: Hands Down AU/EO pairings cause around a third of Neu-family SFBs; AH→AU adaptive key; H-digraph combos remove ~80% of right-pinky H; command combos for undo/cut/copy/paste; "do not try to optimize for any single statistical measure" — https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
+- en/posts/magic-keys-adaptive-keys-and-combos.md: "The analyzers can't handle advanced features like home row mods, combos, and adaptive keys"; SFBs approximated from the Colemak-DH tool — https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
+- en/posts/magic-keys-adaptive-keys-and-combos.md: French Polyglot combos IE=é, EO=è, IO=ê, OA=à, SN=ç — https://sites.google.com/alanreiser.com/handsdown/home/more-variations
+- en/posts/magic-keys-adaptive-keys-and-combos.md: smart keyboard features "not strictly a part of Hands Down" — https://sites.google.com/alanreiser.com/handsdown/home
+- en/posts/magic-keys-adaptive-keys-and-combos.md: Focal README suggests reversing TH/HT or an HG/MD combo; FY/CY/WY SFBs easy to alt-finger — https://raw.githubusercontent.com/Keyhabit/Focal-keyboard-layout/main/README.md
+- en/posts/magic-keys-adaptive-keys-and-combos.md: QMK combo term defaults to 50 ms — https://docs.qmk.fm/features/combo
+- en/posts/thumbs-that-type-letters.md: Maltron founded from a Malt–Hobday meeting, PCD in Farnborough — https://www.maltron.com/maltron-history.html
+- en/posts/thumbs-that-type-letters.md: Malt's "ten digits" requirement, left thumb "chiefly responsible" for fewer same-finger presses; Table 10 left thumb 10.9 %; Table 7 counts 24,826 / 83,700 / 273,450 — https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf and \_007.pdf (scanned pages, read as images)
+- en/posts/thumbs-that-type-letters.md: Maltron home row ANISF/DTHOR and E on a thumb — https://deskthority.net/wiki/Ergonomic_keyboard_layouts (secondary)
+- en/posts/thumbs-that-type-letters.md: Hands Down Gold T, Silver N, Bronze H, Titanium/Rhodium/Vibranium R; letter on thumb reduces SFB, "devilishly difficult to learn"; R reduces left pinky — https://sites.google.com/alanreiser.com/handsdown/home
+- en/posts/thumbs-that-type-letters.md: why T not E (syllable chunking, "Thumbs are slow", EE speed trap) — https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
+- en/posts/thumbs-that-type-letters.md: Arensito thumbs "about 4 keys" each, modifiers/editing keys under thumbs, version 2 moved Ctrl/Alt/Shift from palm — https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard , https://www.pvv.ntnu.no/~hakonhal/main.cgi/keyboard/arensito_devel
+- en/posts/thumbs-that-type-letters.md: quoted user "the rolls don't feel as satisfying" with E on thumb — https://precondition.github.io/pressing-e-with-the-thumb
+- en/posts/symbol-layers-for-programmers.md: symbols rarely follow each other, prose rarely uses brackets (general statement) — none
+- en/posts/symbol-layers-for-programmers.md: Arensito started with LaTeX in autumn 2000; code corpus list; Enter-on-right rule for { } ; :; AltGr layer listing and quote — https://www.pvv.ntnu.no/~hakonhal/main.cgi/keyboard/arensito_devel , https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard
+- en/posts/symbol-layers-for-programmers.md: AFNOR letters and digits fixed, 93 % positions kept, Aalto/Inria/MPI/ETH researchers, machines computed positions from ELRA corpora — https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
+- en/posts/keeping-shortcuts-on-the-left.md: Colemak released 1 Jan 2006; compatible shortcuts list; FAQ quote on Ctrl-Z/X/C/V with mouse — https://colemak.com/Easy_to_learn , https://colemak.com/FAQ
+- en/posts/keeping-shortcuts-on-the-left.md: Halmak "AI designed"; Karabiner mapping C↔V, X on comma key — https://raw.githubusercontent.com/kaievns/halmak/master/README.md
+- en/posts/keeping-shortcuts-on-the-left.md: Josh Wulf's report (shortcuts differ Chrome/VS Code, forked, quote about the AI) — https://jwulf.github.io/blog/2019/11/ultimate-keyboard
+- en/posts/keeping-shortcuts-on-the-left.md: Ergo-L Ctrl-QASZXCV "indispensable", C moved but Ctrl-C one-handed — https://ergol.org/presentation/
+- en/posts/keeping-shortcuts-on-the-left.md: Hands Down command combos XC/XL/CL/LD/XD — https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
+- en/posts/engram-measured-preferences.md: Engram 2021 eleven criteria, 0.9-power factors, Norvig Google bigrams, score table 62.48 vs 62.19 — https://raw.githubusercontent.com/binarybottle/engram-2021/master/README.md
+- en/posts/engram-measured-preferences.md: forum critiques (Shai GH vs LS/SL; stevep99 L dealbreaker, Halmak, "personal preferences in the model parameters"); Klein's strength-matrix reply — https://forum.colemak.com/topic/2724-engram-layout/
+- en/posts/engram-measured-preferences.md: 2025 pipeline (preference study, comfort/Dvorak-7 scorers, experimental distance and speed with QWERTY bias, Pareto MOO objectives) — raw READMEs of typing_preference_study, keyboard_layout_scorers, optimize_layouts
+- en/posts/engram-measured-preferences.md: version history and home rows, "language-independent typing preferences", Engram-es same approach, Ian Douglas Spanish corpus, IJHCI article — https://raw.githubusercontent.com/binarybottle/engram/main/README.md , https://engram-layouts.xyz/engram-en
+- en/posts/testing-a-layout-analyser.md: the term "metamorphic testing" as testers' name for the method — none (general knowledge; ACM source returned 403)
+- en/posts/testing-a-layout-analyser.md: cmini and Oxeylyzer print alternation with a same-finger end apart — repository docs/research/layouts/metrics.md (its sources: cmini 0db088e, Oxeylyzer 5a85ca0)
+
 ## Former pages and their new place
 
 The French history page `/ergopti/informations` is split as follows, for
