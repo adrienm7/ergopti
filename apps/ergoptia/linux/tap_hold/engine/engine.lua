@@ -120,7 +120,7 @@ local UP, DOWN, REPEAT = 0, 1, 2
 M.KEY_CODES = {
 	escape = 1, tab = 15, caps_lock = 58, left_shift = 42, left_ctrl = 29,
 	win = 125, left_alt = 56, space = 57, alt_gr = 100, right_ctrl = 97,
-	right_shift = 54, enter = 28, backspace = 14, delete = 111,
+	right_shift = 54, enter = 28, backspace = 14, delete = 111, context_menu = 127,
 }
 
 -- evdev codes of the holdable modifiers.
@@ -138,7 +138,7 @@ local KEY_LEFTCTRL, KEY_LEFTALT = 29, 56
 -- Ctrl+Backspace), as the Windows hotkeys without a wildcard are. CapsLock
 -- and the modifier keys stay tap-holds, so LShift and CapsLock held together
 -- are Ctrl+Shift.
-local NATIVE_UNDER_MODIFIER = { [1] = true, [14] = true, [15] = true, [28] = true, [57] = true, [111] = true }
+local NATIVE_UNDER_MODIFIER = { [1] = true, [14] = true, [15] = true, [28] = true, [57] = true, [111] = true, [127] = true }
 
 -- What a key with a tap and no hold does while it is down, as its Windows
 -- tap-only hotkey does (windows/tap_hold/engine/<key>.ahk). Most fire the tap

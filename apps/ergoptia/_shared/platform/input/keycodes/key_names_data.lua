@@ -40,6 +40,7 @@ return {
 		arrow_left = { windows = "key_name.arrow_left", macos = "key_name.arrow_left", linux = "key_name.arrow_left" },
 		arrow_right = { windows = "key_name.arrow_right", macos = "key_name.arrow_right", linux = "key_name.arrow_right" },
 		context_menu = { windows = "key_name.context_menu", macos = "key_name.context_menu", linux = "key_name.context_menu" },
+		copilot = { windows = "key_name.copilot", macos = "key_name.copilot", linux = "key_name.copilot" },
 		num_lock = { windows = "key_name.num_lock", macos = "key_name.num_lock", linux = "key_name.num_lock" },
 		muhenkan = { windows = "key_name.muhenkan", macos = "key_name.muhenkan", linux = "key_name.muhenkan" },
 		henkan = { windows = "key_name.henkan", macos = "key_name.henkan", linux = "key_name.henkan" },

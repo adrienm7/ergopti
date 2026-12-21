@@ -105,6 +105,20 @@
 		"reasons": {}
 	},
 	{
+		"path": "tap_hold.copilot",
+		"labels": { "fr": "Copilot", "en": "Copilot" },
+		"platforms": { "windows": true, "macos": false, "linux": false },
+		"native_ids": { "windows": "copilot", "macos": null, "linux": null },
+		"reasons": {}
+	},
+	{
+		"path": "tap_hold.context_menu",
+		"labels": { "fr": "Menu", "en": "Menu" },
+		"platforms": { "windows": true, "macos": false, "linux": true },
+		"native_ids": { "windows": "context_menu", "macos": null, "linux": "context_menu" },
+		"reasons": {}
+	},
+	{
 		"path": "tap_hold.right_shift",
 		"labels": { "fr": "Maj droite", "en": "Right Shift" },
 		"platforms": { "windows": true, "macos": true, "linux": true },

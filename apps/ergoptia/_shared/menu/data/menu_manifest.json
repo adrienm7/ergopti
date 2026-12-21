@@ -1823,13 +1823,23 @@
 			"unavailable": "hide"
 		}
 	],
+	"tap_hold_copilot_key_tail": [
+		{
+			"type": "label",
+			"id": "tap_hold_copilot_key_release_hint",
+			"i18n": "menu.tapholds.copilot_key_release_hint",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"tap_hold_copilot_rows": [
 		{
 			"type": "label",
-			"id": "tap_hold_copilot_key_hint",
-			"i18n": "menu.tapholds.copilot_key_hint",
+			"id": "tap_hold_copilot_key_linux_reason",
+			"i18n": "menu.tapholds.copilot_key_linux_reason",
 			"platforms": [
-				"ahk",
 				"linux"
 			],
 			"unavailable": "hide"

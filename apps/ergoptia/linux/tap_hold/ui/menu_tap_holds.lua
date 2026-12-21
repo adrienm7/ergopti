@@ -428,12 +428,13 @@ local function _build_tap_holds(ctx)
 			} }
 		end,
 		["tap_hold_keys_left"] = function() return hand_rows("left") end,
-		-- The right hand ends with why the Copilot key is no tap-hold key: it sends
-		-- Meta+Shift+F23 here too, three keys of their own (tap_hold_copilot_rows).
+		-- The right hand ends with why the Copilot key is no key here: it arrives
+		-- as Super, Shift and F23, and this engine resolves one evdev key per
+		-- tap-hold (tap_hold_copilot_rows; Windows reads the chord as one key).
 		["tap_hold_keys_right"] = function()
 			local rows = hand_rows("right")
 			local hint = ManifestMenu.template_rows("tap_hold_copilot_rows", {}, {}, {})
-			if type(hint) ~= "table" then error("the Copilot key reason rows are not declared", 0) end
+			if type(hint) ~= "table" then error("the Linux Copilot key reason rows are not declared", 0) end
 			for _, row in ipairs(hint) do rows[#rows + 1] = row end
 			return rows
 		end,

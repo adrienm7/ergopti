@@ -737,6 +737,10 @@
 			"reason": "keyboard-key-name",
 			"locales": ["da", "fr", "it", "nl", "pl", "pt"]
 		},
+		"key_name.copilot": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
 		"key_name.ctrl": {
 			"reason": "keyboard-key-name",
 			"locales": [

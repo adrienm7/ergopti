@@ -43,7 +43,8 @@ local function with_menu(body)
 				state.prompts=state.prompts+1;state.hold={label=label,current=current,items=items,confirm=callback}
 				return true
 			end,open_picker=function(_,_,_,callback) state.pickers=state.pickers+1;state.confirm=callback;return true end})
-		state.keys,state.holds,state.owner,state.translate=keys,holds,owner,t
+		-- The keys that join the pairs: the catalogue keeps the Menu key out.
+		state.keys,state.all_keys,state.holds,state.owner,state.translate=KeyCatalog.combination_keys(keys),keys,holds,owner,t
 		local function walk(rows,visit)
 			for _,row in ipairs(rows or {}) do visit(row);walk(row.items or row.submenu or row.menu,visit) end
 		end
@@ -66,6 +67,8 @@ helpers.describe("bounded actual ordered-pair menu",function()
 				total=total+1;if (row.menu or row.submenu) and tostring(row.label or row.title or ""):find(" + ",1,true) then pairs=pairs+1 end
 			end)
 			helpers.assert_eq(#state.keys,14);helpers.assert_eq(pairs,182)
+			for _,key in ipairs(state.keys) do helpers.assert_true(key.id~="context_menu","the Menu key joins no pair") end
+			helpers.assert_eq(#state.all_keys,15,"the Menu key is still a Linux tap-hold key")
 			helpers.assert_true(total<1200,"ordered pairs must fit the unchanged whole-tray ceiling")
 			helpers.assert_eq(state.prompts,0);helpers.assert_eq(state.pickers,0)
 		end)

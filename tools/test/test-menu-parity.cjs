@@ -657,15 +657,19 @@ const OPENS_SUBMENU = {
 	},
 	tap_holds: [
 		'tap_holds_menu',
-		// The right-hand key list ends with why the Copilot key is no tap-hold key.
+		// The Copilot key's own submenu ends with why a hold may not be read on
+		// Windows; the Linux right-hand key list ends with why it is no key there.
+		{
+			menu: 'tap_hold_copilot_key_tail',
+			platforms: ['ahk'],
+			kind: 'compose',
+			native_sources: { ahk: 'windows/tap_hold/ui/menu_taphold.ahk' }
+		},
 		{
 			menu: 'tap_hold_copilot_rows',
-			platforms: ['ahk', 'linux'],
+			platforms: ['linux'],
 			kind: 'compose',
-			native_sources: {
-				ahk: 'windows/tap_hold/ui/menu_taphold.ahk',
-				linux: 'linux/tap_hold/ui/menu_tap_holds.lua'
-			}
+			native_sources: { linux: 'linux/tap_hold/ui/menu_tap_holds.lua' }
 		},
 		{
 			menu: 'tap_hold_karabiner_off_rows',

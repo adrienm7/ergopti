@@ -74,7 +74,9 @@ function M.new(options)
 		and rawget(Shared, "PAIR_SEPARATOR") == original_pair_separator
 	for _, key in ipairs(options.keys) do
 		assert(type(key.id) == "string" and type(key.key) == "string", "Linux physical catalogue required")
-		key_ids[#key_ids + 1] = key.id
+		assert(key.combinations == nil or type(key.combinations) == "boolean", "pair membership must be a boolean")
+		-- A key the catalogue keeps out of the pairs (the Menu key) has none.
+		if key.combinations ~= false then key_ids[#key_ids + 1] = key.id end
 	end
 	for _, first in ipairs(key_ids) do for _, second in ipairs(key_ids) do
 		if first ~= second then known[pair(first, second)] = true end
@@ -493,15 +495,21 @@ function M.instance_is_current(owner, keys)
 		or not rawequal(rawget(package.loaded, "tap_hold.engine.key_combinations"), Shared)
 		or getmetatable(Shared) ~= nil or rawget(Shared, "pair") ~= original_pair
 		or rawget(Shared, "PAIR_SEPARATOR") ~= original_pair_separator then return false end
-	local ids, count = {}, 0
+	local entries, count = {}, 0
 	for index, key in next, keys do
 		if type(index) ~= "number" or index < 1 or index % 1 ~= 0 or type(key) ~= "table"
 			or getmetatable(key) ~= nil or type(rawget(key, "id")) ~= "string"
-			or receipt.keys[index] ~= rawget(key, "id") then return false end
-		ids[index], count = key.id, count + 1
+			or rawget(key, "combinations") ~= nil and type(rawget(key, "combinations")) ~= "boolean" then return false end
+		entries[index], count = key, count + 1
 	end
-	if count ~= #receipt.keys then return false end
-	for index = 1, count do if ids[index] == nil then return false end end
+	local ids = {}
+	for index = 1, count do
+		local key = entries[index]
+		if key == nil then return false end
+		if rawget(key, "combinations") ~= false then ids[#ids + 1] = rawget(key, "id") end
+	end
+	if #ids ~= #receipt.keys then return false end
+	for index, id in ipairs(ids) do if receipt.keys[index] ~= id then return false end end
 	local expected = {}
 	for _, first in ipairs(ids) do
 		for _, second in ipairs(ids) do

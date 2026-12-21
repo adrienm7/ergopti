@@ -24,7 +24,7 @@ function M.build(ctx,ui)
 	local Scope = require("keyboard.engine.keys.combinations_scope")
 	local t,renderer = ui.get,ui.manifest
 	if type(th)~="table" or type(actions)~="table" then return {} end
-	local keys,holds = th.key_catalog(),th.hold_options()
+	local keys,holds = KeyCatalog.combination_keys(th.key_catalog()),th.hold_options()
 	local delay_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
 	local symmetry_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SYMMETRIC)
 	local chord_declared=type(delay_entry)=="table" and delay_entry.type=="number"

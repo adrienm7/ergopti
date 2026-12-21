@@ -84,7 +84,7 @@ _THHS_KeyIdRows(Hand, Action) {
 _THHS_CatalogueSplitsTheHands() {
 	LeftKeys := TapHoldKeyDefsOfHand("left")
 	RightKeys := TapHoldKeyDefsOfHand("right")
-	AssertEqual(14, TapHoldKeyDefs().Length, "the Windows column of [tap_hold.catalog]")
+	AssertEqual(16, TapHoldKeyDefs().Length, "the Windows column of [tap_hold.catalog]")
 	AssertEqual(TapHoldKeyDefs().Length, LeftKeys.Length + RightKeys.Length, "every key has a hand")
 	AssertEqual("space", LeftKeys[LeftKeys.Length]["id"], "Space ends the left hand")
 	AssertEqual("alt_gr", RightKeys[1]["id"], "AltGr opens the right hand")
@@ -117,23 +117,45 @@ _THHS_MenuSeparatesTheHands() {
 Test("tap-holds: the submenu separates the left-hand keys from the right-hand keys (tap-hold-hand-sections)",
 	_THHS_MenuSeparatesTheHands)
 
-; The Copilot key sends Win+Shift+F23 and cannot be a tap-hold source; the
-; submenu says so right after the right-hand keys, where a tester looked for it
-; (field report 2026-12-15: « the Copilot key replaces Right Ctrl »).
-_THHS_MenuExplainsTheCopilotKey() {
+; Maintainer, 2026-12-21: the Copilot key is a key of the right hand, listed
+; right after Right Ctrl (the place it takes on the keyboard, often replacing
+; Right Ctrl), then the Menu key a keyboard without one has there. The Copilot
+; key's submenu ends with why its hold may not be read (some keyboards release
+; it at once), and the right hand no longer ends with a « not a key » reason
+; (copilot-key-row).
+_THHS_MenuListsTheCopilotKey() {
 	_THHS_WithNativeFixture(_THHS_CopilotRowsBody)
 }
 _THHS_CopilotRowsBody(*) {
+	Right := TapHoldKeyDefsOfHand("right")
+	Ids := []
+	for _, KeyDef in Right
+		Ids.Push(KeyDef["id"])
+	RCtrlAt := 0
+	for Index, Id in Ids
+		RCtrlAt := (Id == "right_ctrl") ? Index : RCtrlAt
+	Assert(RCtrlAt > 0, "Right Ctrl is a right-hand key")
+	AssertEqual("copilot", Ids[RCtrlAt + 1], "the Copilot key follows Right Ctrl")
+	AssertEqual("context_menu", Ids[RCtrlAt + 2], "then the Menu key")
 	Rows := _TH_KeyRows("right")
-	Last := Rows[Rows.Length]
-	AssertEqual(t("menu.tapholds.copilot_key_hint"), Last["label"], "the right hand ends with the Copilot reason")
+	AssertEqual(Right.Length, Rows.Length, "one row per right-hand key, and nothing after them")
+	Copilot := Rows[RCtrlAt + 1]
+	AssertEqual(1, InStr(Copilot["label"], t("key_name.copilot") . "  :"), "the Copilot row is named by its key")
+	Items := Copilot["items"]
+	Last := Items[Items.Length]
+	AssertEqual(t("menu.tapholds.copilot_key_release_hint"), Last["label"], "its submenu ends with the release reason")
 	Assert(_MR_Get(Last, "disabled", false), "the reason is an inert row")
-	AssertEqual(TapHoldKeyDefsOfHand("right").Length + 1, Rows.Length, "after every right-hand key")
+	for Index, Row in Rows {
+		if (Index == RCtrlAt + 1)
+			continue
+		for _, Item in Row["items"]
+			Assert(Item.Get("label", "") != Last["label"], "only the Copilot key carries the reason")
+	}
 	for _, Row in _TH_KeyRows("left")
-		Assert(Row["label"] != Last["label"], "the left hand has no such row")
+		Assert(InStr(Row["label"], t("key_name.copilot")) != 1, "the Copilot key is no left-hand key")
 }
-Test("tap-holds: the submenu says why the Copilot key is no tap-hold (copilot-key-reason)",
-	_THHS_MenuExplainsTheCopilotKey)
+Test("tap-holds: the Copilot and Menu keys follow Right Ctrl, the Copilot one says when it cannot hold (copilot-key-row)",
+	_THHS_MenuListsTheCopilotKey)
 
 ; Actual provider rows must read their caption from the shared declaration.
 _THHS_WithNativeFixture(TestFn) {
@@ -485,9 +507,8 @@ _THHS_KeyDelayProviderContract(TargetPath) {
 	PreviousCaption := Definition["i18n"]
 	PreviousCommand := Definition["id"]
 	try {
-		; The right hand ends with the Copilot key's reason row (copilot-key-reason).
 		for Hand in ["left", "right"]
-			AssertEqual(TapHoldKeyDefsOfHand(Hand).Length + (Hand == "right"), _TH_KeyRows(Hand).Length,
+			AssertEqual(TapHoldKeyDefsOfHand(Hand).Length, _TH_KeyRows(Hand).Length,
 				"the actual provider renders every declared physical key without a construction exception")
 		Definition["i18n"] := "menu.tapholds.simultaneous_title"
 		Rows := _THHS_KeyChildren("caps_lock")

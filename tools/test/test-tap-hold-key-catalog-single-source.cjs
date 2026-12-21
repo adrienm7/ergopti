@@ -151,8 +151,12 @@ for (const [index, entry] of entries.entries()) {
 		platforms += 1;
 	}
 	if (platforms === 0) errors.push(`${where} "${entry.id}" names no driver's key`);
+	// `combinations = false` keeps a key out of the key-combination pairs.
+	if (entry.combinations !== undefined && entry.combinations !== false) {
+		errors.push(`${where} "${entry.id}": combinations may only be false`);
+	}
 	for (const field of Object.keys(entry)) {
-		if (!['id', 'hand', ...PLATFORMS].includes(field)) {
+		if (!['id', 'hand', 'combinations', ...PLATFORMS].includes(field)) {
 			errors.push(`${where} "${entry.id}": unknown field "${field}" — no driver reads it`);
 		}
 	}

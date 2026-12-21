@@ -37,7 +37,7 @@ _LKAH_Keys() {
 	return Map("SC001", "escape", "SC00F", "tab", "SC03A", "caps_lock", "SC01D", "left_ctrl",
 		"SC02A", "left_shift", "SC15B", "win", "SC038", "left_alt", "SC039", "space",
 		"SC138", "alt_gr", "SC11D", "right_ctrl", "SC036", "right_shift", "SC01C", "enter",
-		"SC00E", "backspace", "SC153", "delete")
+		"SC00E", "backspace", "SC153", "delete", "SC06E", "copilot", "SC15D", "context_menu")
 }
 
 ; Every hotkey of a bare tap-hold key (no modifier symbol: a key alone, or the

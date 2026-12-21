@@ -671,9 +671,14 @@ _KCT_MenuListsEveryOrderedPair() {
 	Body() {
 		Left := KeyCombinationRows("left")
 		Right := KeyCombinationRows("right")
-		LeftDefs := TapHoldKeyDefsOfHand("left")
-		RightDefs := TapHoldKeyDefsOfHand("right")
-		All := TapHoldKeyDefs()
+		; The keys the catalogue keeps out of the pairs (Copilot, Menu) have no
+		; group and are no second key (copilot-key-row).
+		LeftDefs := KeyCombinationKeyDefs("left")
+		RightDefs := KeyCombinationKeyDefs("right")
+		All := KeyCombinationKeyDefs()
+		AssertEqual(TapHoldKeyDefs().Length - 2, All.Length, "the Copilot and Menu keys make no pair")
+		for _, KeyDef in All
+			Assert(KeyDef["id"] != "copilot" && KeyDef["id"] != "context_menu", "no pair of '" . KeyDef["id"] . "'")
 		AssertEqual(All.Length, LeftDefs.Length + RightDefs.Length, "every key belongs to a hand")
 		AssertEqual(LeftDefs.Length, Left.Length, "one group per left-hand first key")
 		AssertEqual(RightDefs.Length, Right.Length, "one group per right-hand first key")
