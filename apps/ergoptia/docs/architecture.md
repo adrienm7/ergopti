@@ -136,6 +136,7 @@ graph TD
         MACOS_menu_font["MenuFont.lua"]
         MACOS_menu_window["MenuWindow.lua"]
         MACOS_metadata_command_stats["MetadataCommandStats.lua"]
+        MACOS_modal_javascript["ModalJavascript.lua"]
         MACOS_modifier_flag_masks["ModifierFlagMasks.lua"]
         MACOS_mouse_control["MouseControl.lua"]
         MACOS_native_app_switcher["NativeAppSwitcher.lua"]

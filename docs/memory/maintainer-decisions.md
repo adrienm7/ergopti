@@ -5,6 +5,19 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The date hotstrings are recommended on (2026-12-21)
+
+Decided by the maintainer on 2026-12-21, after a Windows report that
+« Hotstrings dynamiques » stayed unticked after « Restaurer les valeurs
+conseillées »: the three date families (`hotstrings.dynamic.date`,
+`.date_fr`, `.date_long_fr`) are recommended on, on every OS. The personal
+information, the IBAN, phone and social security prefixes and the
+programmable hotstrings stay recommended off. Their default stays off (a
+feature's neutral default). A category row is still ticked only while one of
+its hotstrings is active, never « checked (0) » (2026-11-25), so the row now
+reads ticked after a restore; `test-hotstrings-restore-recommended-ticks.cjs`
+pins which categories a restore leaves unticked (only the English pack).
+
 ## Every external command is named by its absolute path (2026-12-20)
 
 ### decision-absolute-command-paths
