@@ -3853,7 +3853,7 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 // ===================================================
 
 // (analyser-ideas) The metrics, floors and reference added after the analyser
-// study (docs/audits/layout-analysers/report.md, section 10): each weighed by
+// study (packages/analysis/analyzer/docs/layout-analysers/report.md, section 10): each weighed by
 // hand on QWERTY ISO, where E to D is 0.25 u across and 1 u down (19.6363 mm).
 {
 	const qwerty = byId.get('qwerty');

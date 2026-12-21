@@ -265,7 +265,7 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 
 Design: [layout-editor.md](packages/layout/editor/docs/layout-editor.md), [layout-analysis.md](packages/analysis/analyzer/docs/layout-analysis.md),
 [analyser-scores.md](packages/analysis/analyzer/docs/analyser-scores.md), [layout-optimizer.md](packages/analysis/optimizer/docs/layout-optimizer.md); the
-analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
+analyser study is [packages/analysis/analyzer/docs/layout-analysers/report.md](packages/analysis/analyzer/docs/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
 ## Parity audit
@@ -547,13 +547,13 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
       `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
-      (old analyser screenshots and a PDF, no code) into `docs/audits/layout-analysers/benchmarks`, its path id retired
+      (old analyser screenshots and a PDF, no code) into `packages/analysis/analyzer/docs/layout-analysers/benchmarks`, its path id retired
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
       the served `static/` root until its last product folder leaves. `layouts` went into `packages/layout/layouts`
       (8099bc7e3e): the registry in `catalog/common/<id>/` with each Ergopti source in its `sources/`, the KLA exports in
-      `catalog/platforms/web/`, `0_old` in `docs/history/layouts/`; both former registry paths stay mirrored (a9c4c08977
+      `catalog/platforms/web/`, `0_old` in `packages/layout/layouts/docs/history/`; both former registry paths stay mirrored (a9c4c08977
       froze the `src/shared/layouts/registry` path the v1.2.1-dev prereleases read), then `format` (aef418e7f8: the
       loader and the format specification; the browser model joins it once packages reach the app bundles) and
       `generator` (412a12fc60: the Windows KLC generator and the keyboard layout DLL writer, then 9df76c7961: the macOS

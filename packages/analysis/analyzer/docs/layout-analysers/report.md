@@ -1,4 +1,4 @@
-<!-- docs/audits/layout-analysers/report.md -->
+<!-- packages/analysis/analyzer/docs/layout-analysers/report.md -->
 
 # Study of the public keyboard layout analysers
 
@@ -7,7 +7,7 @@ Ergopti+ ». It reviews the public layout analysers and generators, compares
 their metrics, corpora and interfaces, and derives the metrics, the default
 weights and the layout library of the shared engine
 (`static/ergopti_plus/_shared/ui/layout_analysis/`, specified in
-[packages/analysis/analyzer/docs/layout-analysis.md](../../../packages/analysis/analyzer/docs/layout-analysis.md)).
+[packages/analysis/analyzer/docs/layout-analysis.md](../layout-analysis.md)).
 
 ## Method and limits
 
@@ -394,7 +394,7 @@ section 8 and packages/analysis/analyzer/docs/analyser-scores.md « Not covered 
 ## 10. What the Ergopti engine takes and adds
 
 Every metric is defined exactly in
-[packages/analysis/analyzer/docs/layout-analysis.md](../../../packages/analysis/analyzer/docs/layout-analysis.md); the choices
+[packages/analysis/analyzer/docs/layout-analysis.md](../layout-analysis.md); the choices
 below are where the tools disagree.
 
 1. **Exact keystrokes from n-gram tables** (from Ergo-L/Kalamine): each
@@ -463,7 +463,7 @@ since 2026-11-19 (`sfb_distance` with the finger factors, `pinky_ring`,
 `floors` in `score_weights.json`, the Comparer's « Difference to … » view),
 each with a default weight or floor of 0, so no score moved; item 6 waits for
 skipgram tables (measured in
-[analyser-scores.md](../../../packages/analysis/analyzer/docs/analyser-scores.md#taken-into-the-ergopti-score)).
+[analyser-scores.md](../analyser-scores.md#taken-into-the-ergopti-score)).
 Moving weight onto them is left to the maintainer (section 11, TODO).
 
 1. **Distance-weighted same-finger cost** (genkey's finger speed, Oxeylyzer's

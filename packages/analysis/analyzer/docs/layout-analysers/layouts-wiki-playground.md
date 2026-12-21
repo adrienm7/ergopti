@@ -1,4 +1,4 @@
-<!-- docs/audits/layout-analysers/layouts-wiki-playground.md -->
+<!-- packages/analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md -->
 
 # Layouts Wiki playground against Ergopti Studio
 
@@ -129,7 +129,7 @@ Legend: ● full, ◐ partial, ○ absent.
    and own texts, « Blend corpora ».
 8. **Magic and repeat keys** (done, 2026-11-25): an engine model, a source
    format and the drivers' emulation
-   ([magic-and-repeat-keys.md](../../../packages/layout/format/docs/magic-and-repeat-keys.md)).
+   ([magic-and-repeat-keys.md](../../../../layout/format/docs/magic-and-repeat-keys.md)).
 9. **Saved layout versions** and **in-app task help** (done, 2026-11-25): the
    editor's « Versions » and « Help » with an « i » per metric.
 

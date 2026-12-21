@@ -24,21 +24,21 @@
 		},
 		"study": {
 			"title": "Ergopti — study of the layout analysers",
-			"path": "docs/audits/layout-analysers/report.md"
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md"
 		},
 		"study_weights": {
 			"title": "Ergopti — study, default weights",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "11-default-weights"
 		},
 		"study_finger_load": {
 			"title": "Ergopti — study, ideal finger load",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "16-ideal-finger-load"
 		},
 		"study_shortcuts": {
 			"title": "Ergopti — study, shortcut letters",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "17-shortcut-letters"
 		},
 		"kld": {
