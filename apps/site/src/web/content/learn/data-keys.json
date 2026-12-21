@@ -216,6 +216,26 @@
 		"analysis.ergopti.mark.fr_wikipedia_1m": {
 			"description": "ergopti `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.sfs.en_wikipedia_1m": {
+			"description": "QWERTY `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.pinky_load.en_wikipedia_1m": {
+			"description": "QWERTY `pinky_load` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.home_row.en_wikipedia_1m": {
+			"description": "QWERTY `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.distance.en_wikipedia_1m": {
+			"description": "QWERTY `distance` (mm per character) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.dead_key_usage.fr_wikipedia_1m": {
+			"description": "AZERTY `dead_key_usage` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
