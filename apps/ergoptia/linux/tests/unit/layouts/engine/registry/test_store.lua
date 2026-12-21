@@ -15,9 +15,10 @@ local Json = require("core.text.engine.json")
 local RegistryStore = require("layouts.engine.registry.store")
 
 local function silent_logger()
-	local seen = { warn = {}, error = {} }
+	local seen = { warn = {}, error = {}, info = {} }
 	local logger = {}
-	for _, level in ipairs({ "start", "success", "info", "debug" }) do logger[level] = function() end end
+	for _, level in ipairs({ "start", "success", "debug" }) do logger[level] = function() end end
+	logger.info = function(_, fmt, ...) seen.info[#seen.info + 1] = string.format(fmt, ...) end
 	logger.warn = function(_, fmt, ...) seen.warn[#seen.warn + 1] = string.format(fmt, ...) end
 	logger.error = function(_, fmt, ...) seen.error[#seen.error + 1] = string.format(fmt, ...) end
 	return logger, seen
@@ -139,6 +140,35 @@ helpers.describe("layout registry store (linux)", function()
 		helpers.assert_eq(silent.bundled_index(deps_over({})), nil)
 		helpers.assert_eq(#silent_seen.warn, 0)
 	end)
+
+	-- Maintainer report 2026-12-18: an offline PC logged a WARNING for the
+	-- catalogue refresh although nothing had failed; the page names it.
+	for _, case in ipairs({
+		{ name = "an unanswered request", status = 0, offline = true },
+		{ name = "an HTTP 500", status = 500, offline = false },
+	}) do
+		helpers.it("offline-layout-catalogue: " .. case.name .. " is logged at " .. (case.offline and "INFO" or "WARNING"), function()
+			local store, seen = new_store()
+			local files = {}
+			local deps = deps_over(files)
+			deps.settings = assert(require("layouts.engine.registry.registry").settings())
+			deps.bundled_index = false
+			deps.transport = { get = function(_, _, _, callback)
+				callback(case.status, "", case.status == 0 and "Could not resolve host" or nil, {})
+			end, sha256 = function(_, callback) callback("", nil) end }
+			local outcome
+			store.refresh(deps, function() return true end, function(value) outcome = value end)
+			helpers.assert_eq(outcome.error.code, case.offline and "offline" or "http")
+			local function shows(lines)
+				for _, line in ipairs(lines) do
+					if line:find("The layout catalogue shows the", 1, true) then return true end
+				end
+				return false
+			end
+			helpers.assert_eq(shows(seen.info), case.offline, "an offline PC is logged at INFO")
+			helpers.assert_eq(shows(seen.warn), not case.offline, "only a fault is a WARNING")
+		end)
+	end
 
 	helpers.it("drops a refresh whose owner stopped, without touching the cache", function()
 		local store = new_store()

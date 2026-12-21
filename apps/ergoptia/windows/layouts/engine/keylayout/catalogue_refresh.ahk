@@ -210,10 +210,15 @@ _LayoutCatalogueOnIndex(Owner, LocalDir, Cached, Bundled, Status, Etag, Err, Out
 }
 
 _LayoutCatalogueFinishRefresh(Outcome, OnDone) {
-	global _LayoutCatalogueLast
+	global _LayoutCatalogueLast, LAYOUT_CATALOGUE_ERROR_OFFLINE
 	_LayoutCatalogueLast := Outcome
 	try {
-		if (Outcome["error"] is Map)
+		; An offline PC is no fault (maintainer report 2026-12-18): the page names
+		; it, and INFO keeps the errors file for real failures
+		if (Outcome["error"] is Map && Outcome["error"]["code"] == LAYOUT_CATALOGUE_ERROR_OFFLINE)
+			LoggerInfo("LayoutCatalogue", "The layout catalogue shows the {1} index: {2} ({3}).", Outcome["source"],
+				Outcome["error"]["code"], Outcome["error"]["detail"])
+		else if (Outcome["error"] is Map)
 			LoggerWarn("LayoutCatalogue", "The layout catalogue shows the {1} index: {2} ({3}).", Outcome["source"],
 				Outcome["error"]["code"], Outcome["error"]["detail"])
 		LoggerSuccess("LayoutCatalogue", "Layout catalogue refreshed from the {1} index.", Outcome["source"])

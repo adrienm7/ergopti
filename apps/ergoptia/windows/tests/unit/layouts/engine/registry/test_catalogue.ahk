@@ -1219,3 +1219,34 @@ _LCT_RemoteStageSharing() {
 }
 Test("remote layout stage: native worker sharing preserves the creation pin (layout-remote-stage-sharing)",
 	_LCT_RemoteStageSharing)
+
+; Maintainer report 2026-12-18: an offline PC logged a WARNING for the catalogue
+; refresh although nothing had failed; the page already names it.
+_LCT_OfflineRefreshIsInfo() {
+	global _LayoutCatalogueLast, _LOGGER_REPEAT_ENABLED, LAYOUT_CATALOGUE_ERROR_OFFLINE, LAYOUT_CATALOGUE_ERROR_HTTP
+	SavedLast := _LayoutCatalogueLast, PreviousRepeat := _LOGGER_REPEAT_ENABLED
+	_LOGGER_REPEAT_ENABLED := false
+	for Case in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "level", "[INFO]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_HTTP, "level", "[WARNING]")] {
+		Captured := [], Done := 0
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			_LayoutCatalogueFinishRefresh(Map("source", "bundled", "error",
+				Map("code", Case["code"], "detail", "fixture")), (*) => Done += 1)
+		} finally {
+			LoggerClearTestSink()
+			_LayoutCatalogueLast := SavedLast
+		}
+		AssertEqual(1, Done, "the refresh still completes")
+		Found := false
+		for Line in Captured
+			if InStr(Line, "The layout catalogue shows the", true) {
+				Found := true
+				AssertTrue(InStr(Line, Case["level"], true) > 0, Case["code"] . " is logged at " . Case["level"] . ": " . Line)
+			}
+		AssertTrue(Found, "the outcome is logged")
+	}
+	_LOGGER_REPEAT_ENABLED := PreviousRepeat
+}
+Test("layout catalogue: an offline refresh is logged at INFO, an HTTP failure warns (offline-layout-catalogue)",
+	_LCT_OfflineRefreshIsInfo)

@@ -179,7 +179,10 @@ function M.new(ports)
 			catalogue = { index = outcome.index, source = outcome.source, error = outcome.error }
 			if outcome.cache_warning then Logger.warn(LOG, "%s; refreshed without it.", outcome.cache_warning) end
 			if outcome.error then
-				Logger.warn(LOG, "The layout catalogue shows the %s index: %s (%s).", outcome.source,
+				-- An offline PC is no fault (maintainer report 2026-12-18): the page
+				-- names it, and INFO keeps the errors file for real failures
+				local log_outcome = outcome.error.code == Catalogue.ERROR_OFFLINE and Logger.info or Logger.warn
+				log_outcome(LOG, "The layout catalogue shows the %s index: %s (%s).", outcome.source,
 					outcome.error.code, tostring(outcome.error.detail))
 			end
 			if outcome.cache_error then Logger.error(LOG, "%s.", outcome.cache_error) end
