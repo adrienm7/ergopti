@@ -245,6 +245,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-app-identity.cjs"],
 			"repro": "node tools/test/test-windows-app-identity.cjs"
+		},
+		{
+			"id": "macos-engine-names",
+			"ordinal": 839,
+			"name": "the macOS build names the application, never Hammerspoon, in the embedded engine's names and permission prompts",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-engine-names.cjs"],
+			"repro": "node tools/test/test-macos-engine-names.cjs"
 		}
 	]
 }
