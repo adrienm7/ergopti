@@ -211,10 +211,14 @@ local PENDING_STATES = { uninitialized = true, idle = true, starting = true, sto
 --- What the readmitted owner says about the installed runtime.
 --- @param status table|nil { state, reason } of the facade's owned_runtime_status().
 --- @param install_reasons table The owner reasons an install resolves (keyboard/engine OWNED_INSTALL_REASONS).
---- @return string verdict admitted, refused or pending.
+--- @return string verdict admitted, refused, app_refused or pending.
 function M.admission_verdict(status, install_reasons)
 	if type(status) ~= "table" or PENDING_STATES[status.state] then return "pending" end
 	if ADMITTED_STATES[status.state] then return "admitted" end
+	-- This copy of the app failed the capture's proof: the runtime installed, but only an app reinstall helps.
+	if status.reason == require("keyboard.adapters.runtime.owner").REASON.APP_IDENTITY_REFUSED then
+		return "app_refused"
+	end
 	-- Still blocked by what the install should have resolved: the install did not take.
 	if install_reasons[status.reason] then return "refused" end
 	-- Any other block (a driver approval macOS still waits for) follows a real install: the done text names it.
@@ -236,6 +240,10 @@ local function confirm_admission(remap, reload, on_verdict)
 		if verdict == "admitted" then
 			Logger.success(LOG, "The installed owned runtime is admitted (%s).", tostring(status.state))
 			return on_verdict(true)
+		end
+		if verdict == "app_refused" then
+			Logger.error(LOG, "The helper installed the owned runtime, but this copy of the app fails the capture's proof.")
+			return on_verdict(false, REASON.LAUNCHER_IDENTITY)
 		end
 		if verdict == "refused" then
 			Logger.error(LOG, "The helper installed the owned runtime, but the owner still refuses it (%s, %s).",

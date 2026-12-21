@@ -91,6 +91,12 @@ M.REASON = {
 	CAPTURE_LOST = "capture_lost",
 	CAPTURE_TIMEOUT = "capture_start_timeout",
 	TIMER_REFUSED = "readiness_timer_refused",
+	-- The capture's identity proof refused the installed runtime (an older or
+	-- damaged install): its reinstall retires and replaces it.
+	IDENTITY_REFUSED = "capture_identity_refused",
+	-- The same proof refused this copy of the app (its signature, its embedded
+	-- module or its running process): only reinstalling the app mends it.
+	APP_IDENTITY_REFUSED = "capture_app_identity_refused",
 }
 local REASON = M.REASON
 
@@ -115,7 +121,9 @@ M.USER_BLOCKS = {
 	-- The capture port's refusal when the native owner fails its identity proof:
 	-- the installed runtime is not the one this app admits (an older or damaged
 	-- install), so the install that retires and replaces it is offered.
-	capture_identity_refused = true,
+	[REASON.IDENTITY_REFUSED] = true,
+	-- The same proof refused the app itself: the menu names its reinstall.
+	[REASON.APP_IDENTITY_REFUSED] = true,
 }
 
 local PORT_FUNCTIONS = {
@@ -561,7 +569,16 @@ function M.ensure_peers(on_ready)
 	local pinned = ports.artifact.pinned()
 	local accepted, refusal = false, nil
 	if type(pinned) == "table" then accepted, refusal = ports.capture.start(pinned.capture) end
-	if accepted ~= true and refusal == "capture_identity_refused" then
+	if accepted ~= true and refusal == REASON.APP_IDENTITY_REFUSED then
+		-- A broken seal of this copy of the app (field report 2026-12-16): a runtime reinstall would only
+		-- fail the same proof again, so no install is offered and the menu names the app's reinstall.
+		set_state(STATE.FAILED, refusal,
+			"This copy of the app failed the capture's identity proof; only reinstalling the app mends it.")
+		Logger.warn(LOG, "Owned runtime refused because the app failed the capture's identity proof: its reinstall is named.")
+		flush_waiters(false, refusal)
+		return true
+	end
+	if accepted ~= true and refusal == REASON.IDENTITY_REFUSED then
 		-- The installed runtime is not the one this app admits (field report 2026-12-14,
 		-- v1.1.5 over a runtime a dev build installed): the install retires and replaces it.
 		set_state(STATE.FAILED, refusal,

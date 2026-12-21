@@ -169,6 +169,20 @@ helpers.describe("owned runtime owner: the capture request", function()
 		helpers.assert_eq(#world.calls.timers, 0)
 	end)
 
+	-- A bundle proof (app_signature...) is this copy of the app: no runtime install may be offered for it.
+	helpers.it("names an app identity refusal as a user block no runtime install resolves", function()
+		local owner = admitted(function(w)
+			w.capture_accepts = false
+			w.capture_refusal = "capture_app_identity_refused"
+		end)
+		local record = start_peers(owner)
+		helpers.assert_eq(record.calls[1], { false, "capture_app_identity_refused" })
+		helpers.assert_eq(owner.status().state, "failed")
+		helpers.assert_eq(owner.status().reason, owner.REASON.APP_IDENTITY_REFUSED)
+		helpers.assert_eq(owner.USER_BLOCKS.capture_app_identity_refused, true)
+		helpers.assert_nil(require("keyboard.engine").OWNED_INSTALL_REASONS.capture_app_identity_refused)
+	end)
+
 	-- Field report 2026-12-18: the refusal came before any session, yet the VM
 	-- counted as spent, so every pause and resume reloaded the driver.
 	helpers.it("spends the VM's capture only once a capture start was accepted", function()

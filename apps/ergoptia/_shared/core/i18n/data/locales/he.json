@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds כבויים: לא ניתן היה להוריד את מנוע מיפוי המקשים של {@app}; בדקו את החיבור וטענו מחדש את {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds כבויים: בגרסה זו של {@app} חסר מודול לכידת המקלדת, או שלא ניתן היה להפעיל אותו; עדכנו את {@app} או התקינו אותו מחדש",
 	"menu.tapholds.owned_identity_refused": "⚠️ ה-tap-holds כבויים: מנוע המיפוי המותקן ב-Mac הזה אינו זה שגרסה זו של {@app} משתמשת בו (התקנה ישנה או פגומה); התקינו אותו מחדש מהשורה למטה",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ ה-tap-holds כבויים: עותק זה של {@app} לא עבר את בדיקת החתימה שלו (אפליקציה פגומה או ששונתה); התקינו מחדש את {@app} מההורדה הרשמית",
 	"menu.tapholds.open_login_items": "פתיחת הגדרות פריטי התחברות…",
 	"menu.tapholds.show_login_items_steps": "הצגת השלבים לאישור {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 הגדרות המקלדת נשמרו: הן יחולו ברגע ש-{@app} יאושר בפריטי התחברות (לחצו לפתיחת ההגדרות).",

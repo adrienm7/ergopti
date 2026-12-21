@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ タップホールドはオフです：{@app} のキー割り当てエンジンをダウンロードできませんでした。接続を確認してから {@app} を再読み込みしてください",
 	"menu.tapholds.owned_capture_refused": "⚠️ タップホールドはオフです：この {@app} のビルドにはキーボード取得モジュールがないか、起動できませんでした。{@app} を更新または再インストールしてください",
 	"menu.tapholds.owned_identity_refused": "⚠️ タップホールドはオフです：この Mac にインストールされているリマップエンジンは、このバージョンの {@app} のものではありません（古いか破損したインストール）。下の行から再インストールしてください",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ タップホールドはオフです：この {@app} のコピーは自身の署名チェックに失敗しました（破損または改変されたアプリ）。公式のダウンロードから {@app} を再インストールしてください",
 	"menu.tapholds.open_login_items": "ログイン項目の設定を開く…",
 	"menu.tapholds.show_login_items_steps": "{@app} を許可する手順を表示…",
 	"menu.tapholds.saved_until_guardian": "💾 キーボード設定を保存しました：ログイン項目で {@app} が許可されると適用されます（クリックして設定を開く）。",

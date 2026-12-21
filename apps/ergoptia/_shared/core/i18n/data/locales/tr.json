@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-hold kapalı: {@app}’nin tuş eşleme motoru indirilemedi; bağlantıyı denetleyip {@app}’yi yeniden yükleyin",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-hold kapalı: {@app}’nin bu sürümünde klavye yakalama modülü eksik ya da başlatılamadı; {@app}’yi güncelleyin veya yeniden yükleyin",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-hold'lar kapalı: bu Mac'te kurulu yeniden eşleme motoru {@app}'nin bu sürümünün kullandığı değil (eski veya bozuk kurulum); aşağıdaki satırla yeniden kurun",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-hold'lar kapalı: bu {@app} kopyası kendi imza denetimini geçemedi (hasarlı veya değiştirilmiş uygulama); {@app} uygulamasını resmî indirmeden yeniden kurun",
 	"menu.tapholds.open_login_items": "Giriş Öğeleri ayarlarını aç…",
 	"menu.tapholds.show_login_items_steps": "{@app}’ya izin verme adımlarını göster…",
 	"menu.tapholds.saved_until_guardian": "💾 Klavye ayarları kaydedildi: {@app}'ya Giriş Öğeleri'nde izin verildiğinde uygulanacak (ayarları açmak için tıklayın).",

@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holdy jsou vypnuté: přemapovací jádro {@app} nešlo stáhnout; zkontrolujte připojení a znovu načtěte {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holdy jsou vypnuté: této verzi {@app} chybí modul pro zachytávání klávesnice, nebo ho nešlo spustit; aktualizujte nebo znovu nainstalujte {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holdy jsou vypnuté: přemapovací modul nainstalovaný na tomto Macu není ten, který používá tato verze {@app} (starší nebo poškozená instalace); přeinstalujte ho řádkem níže",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holdy jsou vypnuté: tato kopie {@app} neprošla vlastní kontrolou podpisu (poškozená nebo upravená aplikace); přeinstalujte {@app} z oficiálního stažení",
 	"menu.tapholds.open_login_items": "Otevřít nastavení Položek přihlášení…",
 	"menu.tapholds.show_login_items_steps": "Zobrazit kroky k povolení {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Nastavení klávesnice uloženo: projeví se, jakmile bude {@app} povolen v Položkách přihlášení (kliknutím otevřete nastavení).",

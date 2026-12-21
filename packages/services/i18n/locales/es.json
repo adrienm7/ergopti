@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds desactivados: no se pudo descargar el motor de reasignación de {@app}; comprueba la conexión y recarga {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds desactivados: a esta versión de {@app} le falta su módulo de captura del teclado o no pudo iniciarse; actualiza o reinstala {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds desactivados: el motor de reasignación instalado en este Mac no es el de esta versión de {@app} (instalación antigua o dañada); reinstálalo con la línea de abajo",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holds desactivados: esta copia de {@app} no superó su propia comprobación de firma (app dañada o modificada); reinstala {@app} desde la descarga oficial",
 	"menu.tapholds.open_login_items": "Abrir los ajustes de Ítems de inicio…",
 	"menu.tapholds.show_login_items_steps": "Mostrar los pasos para permitir {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Ajustes del teclado guardados: se aplicarán en cuanto {@app} esté permitido en Ítems de inicio (haz clic para abrir los ajustes).",

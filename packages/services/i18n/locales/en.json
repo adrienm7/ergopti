@@ -3880,6 +3880,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds are off: {@app}’s remapping engine could not be downloaded; check the connection, then reload {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds are off: this build of {@app} lacks its keyboard capture module or could not start it; update or reinstall {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds are off: the remapping engine installed on this Mac is not the one this version of {@app} uses (an older or damaged install); reinstall it with the row below",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holds are off: this copy of {@app} failed its own signature check (a damaged or modified app); reinstall {@app} from the official download",
 	"menu.tapholds.open_login_items": "Open Login Items settings…",
 	"menu.tapholds.show_login_items_steps": "Show the steps to allow {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Keyboard settings saved: they apply once {@app} is allowed in Login Items (click to open the settings).",
