@@ -200,5 +200,6 @@ end
 
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
+M.attach_vault = Cipher.attach_vault
 
 return M

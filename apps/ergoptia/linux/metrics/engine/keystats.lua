@@ -902,6 +902,14 @@ function M.init(opts)
 	-- reading it afterwards would resume the wrong direction on the first start
 	-- after the user changed it.
 	_encrypt_enabled = preferences[KEY.METRICS_ENCRYPT]
+	-- The metrics vault (option « Coffre + code ») decides which envelope the
+	-- cipher writes, so it opens before the posture is pushed. A second init in
+	-- the same process keeps the keyring the first one attached.
+	local Vault = require("metrics.engine.privacy.vault")
+	if not Vault.keyring() then
+		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher)
+		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+	end
 
 	-- Push the configured posture into the cipher. Without this the cipher stayed
 	-- off while get_privacy_state() reported the manifest's value, which is the
