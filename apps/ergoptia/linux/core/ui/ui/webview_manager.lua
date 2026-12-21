@@ -505,6 +505,7 @@ M.TRAY_COMMAND_PAGES = {
 	show_apps = "metrics_apps",
 	show_typing = "metrics_typing",
 	[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = "ergotype",
+	[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
 }
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge

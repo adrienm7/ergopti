@@ -1951,6 +1951,11 @@ local function _manifest_hotstring_rows(ctx, config)
 		[require("settings.engine.keys").COMMAND.HOTSTRINGS_RELOAD]      = function()
 			if config.reload then config.reload() end
 		end,
+		-- The quick search over the hotstrings: a search window, so it opens while
+		-- paused, as the editor does (EDD-1).
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
+			return require("hotstrings.ui.hotstring_palette.bridge").open()
+		end,
 	}
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end

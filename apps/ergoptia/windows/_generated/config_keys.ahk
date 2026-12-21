@@ -471,6 +471,7 @@ class MenuCommand {
 	static HOTSTRING_CATEGORY_DISABLE_ALL := "hotstring_category_disable_all"
 	static HOTSTRING_CATEGORY_ENABLE_ALL := "hotstring_category_enable_all"
 	static HOTSTRING_FILE_OPEN := "hotstring_file_open"
+	static HOTSTRING_PALETTE_OPEN := "hotstring_palette_open"
 	static HOTSTRING_SCOPE_ALL_SECTIONS := "hotstring_scope_all_sections"
 	static IDLE_RESET := "idle_reset"
 	static INCLUDE_REALTIME := "include_realtime"
