@@ -1036,6 +1036,7 @@ function togSec(si) {
  * @returns {boolean} True when no query is active or the entry matches.
  */
 function entryMatches(e) {
+	if (!TRIGGER_INSIGHT.admits(e)) return false;
 	if (!searchQuery) return true;
 	const hay = (
 		(e.trigger || '') +
@@ -1069,7 +1070,9 @@ function render() {
 	const cont = document.getElementById('secs-container');
 	const empty = document.getElementById('empty');
 	const noRes = document.getElementById('no-results');
-	const searching = searchQuery.length > 0;
+	TRIGGER_INSIGHT.refresh();
+	// The conflicts filter narrows the list as a search does.
+	const searching = searchQuery.length > 0 || TRIGGER_INSIGHT.filtering();
 
 	empty.style.display = 'none';
 	if (noRes) noRes.style.display = 'none';
@@ -1077,8 +1080,11 @@ function render() {
 	if (!D || !D.sections || !D.sections.length) {
 		cont.innerHTML = '';
 		empty.style.display = 'block';
+		TRIGGER_INSIGHT.afterRender(0, 0);
 		return;
 	}
+	let shownRows = 0;
+	let totalRows = 0;
 
 	let html = '';
 	let shownSections = 0;
@@ -1090,6 +1096,8 @@ function render() {
 		allEntries.forEach((e, ei) => {
 			if (entryMatches(e)) idx.push(ei);
 		});
+		shownRows += idx.length;
+		totalRows += allEntries.length;
 		// While searching, drop sections that have no matching entry entirely.
 		if (searching && idx.length === 0) return;
 		shownSections++;
@@ -1191,6 +1199,7 @@ function render() {
 				if (e.action) html += tag('e-action', 'editor.hotstrings.tag_action');
 				if (typeof e.priority === 'number')
 					html += '<li class="tag on tag-prio" data-f="prio">P' + e.priority + '</li>';
+				html += TRIGGER_INSIGHT.badge(e);
 				html += '</ul>';
 				html +=
 					'<button type="button" class="e-del" aria-label="' +
@@ -1218,6 +1227,7 @@ function render() {
 		html += '</li>';
 	});
 
+	TRIGGER_INSIGHT.afterRender(shownRows, totalRows);
 	if (searching && shownSections === 0) {
 		cont.innerHTML = '';
 		if (noRes) noRes.style.display = 'block';
@@ -1460,6 +1470,7 @@ function resetEntryForm() {
 	updateCbDescs();
 	checkPh();
 	refreshTemplateState();
+	TRIGGER_INSIGHT.showVerdict();
 }
 
 function showAddEntry(si) {
@@ -1501,6 +1512,7 @@ function showEditEntry(si, ei, focusField) {
 	updateCbDescs();
 	checkPh();
 	refreshTemplateState();
+	TRIGGER_INSIGHT.showVerdict();
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -1665,7 +1677,7 @@ function saveEntry(andNew) {
 				isWarning: true
 			}
 		);
-	} else {
+	} else if (!TRIGGER_INSIGHT.confirmShadowed(executeSave)) {
 		executeSave();
 	}
 }
@@ -2782,5 +2794,6 @@ document.addEventListener('click', function (e) {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+	TRIGGER_INSIGHT.wire();
 	toLua('ready', {});
 });
