@@ -1008,6 +1008,22 @@
 		"analysis.azerty_afnor.mark.fr_wikipedia_1m": {
 			"description": "azerty_afnor `mark` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.alternation.en_wikipedia_1m": {
+			"description": "qwerty `alternation` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.roll_in.en_wikipedia_1m": {
+			"description": "qwerty `roll_in` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.hand_imbalance.en_wikipedia_1m": {
+			"description": "qwerty `hand_imbalance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.hand_imbalance.en_wikipedia_1m": {
+			"description": "dvorak `hand_imbalance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
