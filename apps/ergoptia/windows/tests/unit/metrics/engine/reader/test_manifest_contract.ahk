@@ -1098,6 +1098,8 @@ _KMD_ChildSource() {
 		AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "ms)^class " . Spec[2] . " \{.*?^\}", &Definition) > 0)
 		Source .= Definition[0] . "`n"
 	}
+	; The shared row rule the flush tick asks.
+	Source .= "#Include " . _DriverProductionFileForSymbol("KL_LedgerRowIsIdle", _DriverDir) . "`n"
 	for Symbol in ["_KL_PublishBufferSnapshot", "_KL_RestoreBufferSnapshot", "KL_AppCat_Get",
 		"KL_AppCat_RequireInit", "_KL_AppCat_RecordLabel", "KL_Mouse_ParkTick", "_KL_Mouse_ProcessParkSample",
 		"_KL_Mouse_ShouldFilter", "KL_BumpMouseDistance", "KL_BumpMouseClick", "KL_Hook_Tick", "KL_Hook_LivePush"] {

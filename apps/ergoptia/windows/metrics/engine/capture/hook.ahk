@@ -846,6 +846,9 @@ _KL_Hook_CommitInput(Intent) {
 		}
 		if Intent.scalar_backspace
 			meta["erase"] := 0
+		; The shared row rule (journal/row_format.ahk): a keystroke after a
+		; silence of the idle cut opens a new row before it is recorded.
+		KL_LedgerRowBeforePush(delay)
 		Keystats.buffer_events.Push([Recorded, delay, meta])
 		Intent.recorded := true
 		if Intent.kind = "char"
@@ -859,6 +862,8 @@ _KL_Hook_CommitInput(Intent) {
 				case 0x09: Keystats.buffer_text .= Chr(9)
 			}
 		}
+		; After the text, so an Enter's line break stays in the row it closes.
+		KL_LedgerRowAfterPush(Recorded, A_TickCount)
 		if Intent.synth_active
 			KLHook.last_tick := 0
 	} finally Critical(PreviousCritical)
@@ -1024,16 +1029,24 @@ KL_Hook_RecordedChar(token, Private := unset) {
 KL_Hook_Tick() {
 		if A_IsSuspended
 				return
-		; Fire only when the buffer has something to commit. KL_IngestOnce is
-		; NOT called here — it carries a FileAppend to data.sql that runs on
-		; the same AHK thread and would block incoming keystroke callbacks,
-		; causing perceptible input lag at high typing speed. The 5 s ingest
-		; timer in ../keystats.ahk handles persistence asynchronously.
-		if (Keystats.buffer_events.Length = 0
-				&& Keystats.session_clicks = 0
-				&& Keystats.session_scrolls = 0 && Keystats.mouse_distance = 0)
+		; Publish only the rows the shared rule closed (queued by the hook path)
+		; and an open row once it has been idle for the cut: publishing the
+		; whole buffer every tick made one row a fifth of a second, about 400
+		; bytes a keystroke in data.sql. KL_IngestOnce is NOT called here — it
+		; carries a FileAppend to data.sql that runs on the same AHK thread and
+		; would block incoming keystroke callbacks, causing perceptible input
+		; lag at high typing speed. The 5 s ingest timer in ../keystats.ahk
+		; handles persistence asynchronously.
+		HasOpen := Keystats.buffer_events.Length > 0
+				|| Keystats.session_clicks != 0
+				|| Keystats.session_scrolls != 0 || Keystats.mouse_distance != 0
+		; A pointer-only row opens when the tick first sees it.
+		if HasOpen && Keystats.row_activity_tick = 0
+				Keystats.row_activity_tick := A_TickCount
+		LiveDue := HasOpen && KL_LedgerRowIsIdle(TickElapsed64(Keystats.row_activity_tick))
+		if !LiveDue && Keystats._retry_snapshots.Length = 0
 				return
-		try KL_FlushBuffer()
+		try KL_FlushBuffer(, , !LiveDue)
 		; Re-arm the debounce timer so the dashboard sees the flush within
 		; LIVE_PUSH_DEBOUNCE_MS after the last keystroke in the burst.
 		; Using a negative period turns SetTimer into a one-shot; re-calling
@@ -1180,3 +1193,4 @@ KL_Hook_Stop(AppendFn := unset) {
 
 
 #Include ../context_owner.ahk
+#Include ../journal/row_format.ahk

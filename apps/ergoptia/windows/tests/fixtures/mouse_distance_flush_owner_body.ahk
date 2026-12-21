@@ -30,8 +30,12 @@ _KMD_Main() {
 		"Real accepted pointer samples must generate exactly five distance units without a fabricated click or key.")
 	if A_Args[1] == "with-click-control"
 		KL_BumpMouseClick()
-	if A_Args[1] == "periodic-movement-only"
+	if A_Args[1] == "periodic-movement-only" {
+		; A pointer-only row closes once idle for the shared row cut.
 		KL_Hook_Tick()
+		Keystats.row_activity_tick -= LEDGER_ROW_IDLE_CUT_MS
+		KL_Hook_Tick()
+	}
 	else
 		_KSD_Require(KL_FlushBuffer(), "The public direct flush must report its actual result.")
 	if KLHook.HasOwnProp("live_push_timer") && IsObject(KLHook.live_push_timer)

@@ -525,6 +525,8 @@ _KID_ChildSource() {
 	Owner := _DriverProductionFileForSymbol("KL_Hook_OnChar", _DriverDir)
 	AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "ms)^global KLHOOK_SPECIAL := Map\(.*?^\)", &Specials) > 0)
 	Source .= Specials[0] . "`n"
+	; The ordered commit closes rows by the shared ledger row rule.
+	Source .= "#Include " . _DriverProductionFileForSymbol("KL_LedgerRowBeforePush", _DriverDir) . "`n"
 	for Symbol in ["KL_Hook_NoteActivity", "KL_Hook_HasPendingInput", "_KL_Hook_CaptureInput",
 		"_KL_Hook_InputLifecycleCurrent", "_KL_Hook_PrepareInput", "_KL_Hook_InputCurrent",
 		"_KL_Hook_InvalidateTabInput", "_KL_Hook_FinishInput", "_KL_Hook_CompleteInput",
