@@ -11,7 +11,7 @@
 // is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.
 
 export const isHotstringWordChar = function isWordChar(c) {
-	if (!c) return false;
+	if (!c || QUOTE_WORD_BOUNDARIES.has(c)) return false;
 	if (c.codePointAt(0) > 127) return true;
 	return c === '@' || /^[A-Za-z0-9_]$/.test(c);
 };

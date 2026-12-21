@@ -16,6 +16,24 @@ the launcher verifies (a nonce), proved in macOS CI, never a new URL verb. The
 AZERTY `.keylayout` the site's keyboards need is generated in the repository, not
 vendored. Action: do not reopen the site naming; build the other three as decided.
 
+## A guillemet and a no-break space open a word (2026-12-21)
+
+### decision-guillemet-and-no-break-space-open-a-word
+
+Decided by the maintainer on 2026-12-21, on the three OSes: a word-start
+trigger also fires after « and after a no-break space (U+00A0 and U+202F), so
+« coeur becomes « cœur with or without the no-break space, whether or not the
+no-break-space word delimiters are enabled. The set is the one the curly quotes
+opened (`HOTSTRINGS_QUOTE_WORD_BOUNDARIES` on Windows,
+`HOTSTRING_QUOTE_WORD_BOUNDARIES` in `_shared/core/text/engine/utils_core.lua`,
+`QUOTE_WORD_BOUNDARIES` in the browser engine and the layout analyser);
+`test-hotstring-quote-word-boundaries-single-source.cjs` holds the four copies
+together and the `word_boundary_after_*` vectors pin the behaviour. These
+characters open a word and end no trigger: a no-break space is still looked past
+before `:` and `;` (HCD-2). The closing » and the other locales' opening quotes
+(„ ‚ ‹) were not part of the decision and stay word characters. Action: add an
+opening character to the four copies and to the vectors, never to one engine.
+
 ## The date hotstrings are recommended on (2026-12-21)
 
 Decided by the maintainer on 2026-12-21, after a Windows report that

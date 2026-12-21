@@ -123,8 +123,16 @@ export function foldCase(text: string): string {
 	return codePoints(text).map(foldPoint).join('');
 }
 
+/**
+ * The non-ASCII characters that open a word: the curly double quotes, the French
+ * opening guillemet and the two no-break spaces, as the desktop engines
+ * (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
+ */
+const QUOTE_WORD_BOUNDARIES = '\u201C\u201D\u00AB\u00A0\u202F';
+
 /** Whether a code point continues a word for the word-start rule. */
 export function isWordChar(cp: string): boolean {
+	if (QUOTE_WORD_BOUNDARIES.includes(cp)) return false;
 	if (cp.charCodeAt(0) > 127) return true;
 	// Stryker disable next-line Regex: this receives one code point, and both unanchored variants accept exactly the same single characters; a lone surrogate already returned above.
 	return cp === '@' || /^[A-Za-z0-9_]$/.test(cp);

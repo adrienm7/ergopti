@@ -527,13 +527,18 @@ function M.is_letter_char(c)
 	return string.upper(c) ~= string.lower(c)
 end
 
---- The non-ASCII quotes that open a word without ending a trigger: U+201C and
---- U+201D. The ASCII quote needs no entry, being no word character already.
+--- The non-ASCII characters that open a word without ending a trigger: the curly
+--- double quotes, the French opening guillemet and the two no-break spaces French
+--- typography puts after it. The ASCII quote needs no entry, being no word
+--- character already.
 --- Windows spells the same set as HOTSTRINGS_QUOTE_WORD_BOUNDARIES (engine_main.ahk);
 --- test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
 M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 	["\226\128\156"] = true, -- U+201C left double quotation mark
 	["\226\128\157"] = true, -- U+201D right double quotation mark
+	["\194\171"] = true, -- U+00AB left-pointing double angle quotation mark
+	["\194\160"] = true, -- U+00A0 no-break space
+	["\226\128\175"] = true, -- U+202F narrow no-break space
 }
 
 --- Word character, for the hotstring word-boundary rule ONLY.
@@ -550,9 +555,9 @@ M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 --- @return boolean True when `ch` is part of a word.
 function M.is_hotstring_word_char(ch)
 	if type(ch) ~= "string" or ch == "" then return false end
-	-- A curly double quote opens a word without ending a trigger, as Windows
-	-- HOTSTRINGS_QUOTE_WORD_BOUNDARIES says: without it "“coeur" fired there
-	-- and nowhere else. Checked before the non-ASCII rule, which claims it.
+	-- These open a word without ending a trigger, as Windows
+	-- HOTSTRINGS_QUOTE_WORD_BOUNDARIES says: "“coeur" and "« coeur" are
+	-- corrected. Checked before the non-ASCII rule, which claims them.
 	if M.HOTSTRING_QUOTE_WORD_BOUNDARIES[ch] then return false end
 	-- Every non-ASCII codepoint counts, deliberately: accented letters must behave
 	-- like letters and there is no Unicode category table here. The magic key

@@ -5591,8 +5591,10 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 			assert.equal(typing.isWordChar(c), true, c);
 		for (const c of [' ', '-', '.', ',', '!', '?', '\n', '\t'])
 			assert.equal(typing.isWordChar(c), false, JSON.stringify(c));
-		// Every non-ASCII code point counts, the no-break space included.
-		assert.equal(typing.isWordChar('\u00a0'), true);
+		// The curly quotes, the opening guillemet and the no-break spaces open a word.
+		for (const c of ['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F'])
+			assert.equal(typing.isWordChar(c), false, JSON.stringify(c));
+		assert.equal(typing.isWordChar('\u00BB'), true);
 		// DEL is ASCII and is not a word character; a longer string is not one.
 		assert.equal(typing.isWordChar('\u007f'), false);
 		assert.equal(typing.isWordChar('ab'), false);
