@@ -34,8 +34,8 @@ let kLauncherLogEnvironment = "ERGOPTI_LAUNCHER_LOG_FILE"
 let kFatalReportAlertDetailLimit = 600
 /// English alert titles, shown only when the bundled catalog is unreadable
 /// (the documented pre-i18n fatal-modal exception).
-let kFatalBootTitleFallback = "ErgoptiPlus could not start"
-let kFatalRuntimeTitleFallback = "Ergopti+ stopped unexpectedly"
+let kFatalBootTitleFallback = "\(Identifiers.App.displayName) could not start"
+let kFatalRuntimeTitleFallback = "\(Identifiers.App.displayName) stopped unexpectedly"
 
 /// Whether the embedded runtime failed while starting or after it had started.
 enum EmbeddedFatalReportKind: String, Equatable {
@@ -109,9 +109,9 @@ struct EmbeddedFatalReport: Equatable {
 		switch kind {
 		case .boot:
 			let suffix = unrecognizedKind.map { " (unrecognised report kind '\($0)')" } ?? ""
-			return "Embedded Hammerspoon stopped at boot stage '\(stage)': \(detail)\(suffix)"
+			return "Embedded runtime stopped at boot stage '\(stage)': \(detail)\(suffix)"
 		case .runtime:
-			return "Embedded Hammerspoon stopped at runtime in component '\(stage)': \(detail)"
+			return "Embedded runtime stopped at runtime in component '\(stage)': \(detail)"
 		}
 	}
 }

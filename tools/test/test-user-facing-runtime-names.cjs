@@ -25,6 +25,9 @@
  * 3. The menu data's literals are read without comments and without i18n keys
  *    (a reason_key spells « autohotkey » in lower case as an identifier).
  * 4. A self-check runs the scanner on a planted catalogue, so the gate can fail.
+ * 5. The macOS launcher's failure dialog shows a fail() text as is when no
+ *    localized one is given: those texts and the fatal report's fallback titles
+ *    and diagnostics name neither the runtime nor the former product.
  * ==============================================================================
  */
 
@@ -35,10 +38,42 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const paths = require('#paths');
+const products = require('../lib/products.cjs');
 
 const LOCALES = paths.abs('i18n.package', 'locales');
 const MENU_TOML = paths.abs('ergoptia.shared', 'menu', 'data', 'menu.toml');
 const RUNTIME_NAMES = /autohotkey|hammerspoon/i;
+// The launcher's executable target, the one holding main.swift, whatever its folder is called.
+const LAUNCHER_TARGETS = paths.abs('ergoptia.shared', '..', 'macos', 'launcher', 'Sources');
+const EXECUTABLE_TARGETS = fs
+	.readdirSync(LAUNCHER_TARGETS)
+	.filter((name) => fs.existsSync(path.join(LAUNCHER_TARGETS, name, 'main.swift')));
+assert.equal(EXECUTABLE_TARGETS.length, 1, 'the launcher has one executable Swift target');
+const [LAUNCHER_TARGET] = EXECUTABLE_TARGETS;
+const LAUNCHER_MAIN = path.join(LAUNCHER_TARGETS, LAUNCHER_TARGET, 'main.swift');
+const LAUNCHER_FATAL_REPORT = path.join(
+	LAUNCHER_TARGETS,
+	LAUNCHER_TARGET,
+	'EmbeddedFatalReport.swift'
+);
+// The launcher's texts also must not name a former name of the application
+// (the current one comes from products.json through Identifiers.App.displayName).
+const FORMER_APP_NAMES = products
+	.spellings()
+	.filter((entry) => entry.kind === 'app.display' || entry.kind === 'app.file_stem')
+	.map((entry) => entry.literal)
+	.filter(
+		(literal) =>
+			literal !== products.name('app', 'display') && literal !== products.name('app', 'file_stem')
+	);
+assert.ok(FORMER_APP_NAMES.length > 0, 'the application has former names');
+const LAUNCHER_NAMES = new RegExp(
+	[
+		'hammerspoon',
+		...FORMER_APP_NAMES.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+	].join('|'),
+	'i'
+);
 
 // Keys whose text must name a runtime, with the reason the user needs the name.
 const ALLOWED = Object.freeze({
@@ -80,7 +115,53 @@ function namingMenuLiterals(text) {
 	return found;
 }
 
+/**
+ * The string literals of Swift source, comments left out.
+ * @param {string} text The Swift source.
+ * @returns {string[]}
+ */
+function swiftLiterals(text) {
+	const code = text
+		.split('\n')
+		.filter((line) => !/^\s*\/\//.test(line))
+		.join('\n');
+	return [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((match) => match[1]);
+}
+/**
+ * The literals a launcher failure dialog can show: each fail( call's arguments,
+ * and the remap guardian sentence appended to a stopped runtime's text.
+ * @param {string} text main.swift.
+ * @returns {string[]} The naming literals.
+ */
+function launcherFailureLiterals(text) {
+	const found = [];
+	const spans = [];
+	for (const match of text.matchAll(/\bfail\(/g)) {
+		let depth = 0;
+		let end = match.index + match[0].length - 1;
+		for (; end < text.length; end++) {
+			if (text[end] === '(') depth++;
+			else if (text[end] === ')' && --depth === 0) break;
+		}
+		spans.push(text.slice(match.index, end + 1));
+	}
+	const guardian = /func remapGuardianExitDiagnostic[\s\S]*?\n\t\}\n/.exec(text);
+	assert.ok(guardian, 'main.swift still words the remap guardian state of a stopped runtime');
+	spans.push(guardian[0]);
+	assert.ok(spans.length > 5, `the launcher's fail() calls are read (${spans.length})`);
+	for (const span of spans)
+		for (const literal of swiftLiterals(span))
+			if (LAUNCHER_NAMES.test(literal)) found.push(literal);
+	return found;
+}
 // 1. The scanner can fail.
+assert.deepEqual(
+	launcherFailureLiterals(
+		'fail("Embedded Hammerspoon died.")\nfail("a")\nfail("b")\nfail("c")\nfail("d")\n' +
+			`func remapGuardianExitDiagnostic() {\n\t\treturn "${FORMER_APP_NAMES[0]} rules"\n\t}\n`
+	),
+	['Embedded Hammerspoon died.', `${FORMER_APP_NAMES[0]} rules`]
+);
 assert.deepEqual(namingKeys({ a: 'Relaunch Hammerspoon.', b: 'Relaunch {@app}.', c: 3 }), ['a']);
 assert.deepEqual(
 	namingMenuLiterals(
@@ -107,6 +188,12 @@ for (const key of Object.keys(ALLOWED))
 // 3. The menu data's literals.
 for (const literal of namingMenuLiterals(fs.readFileSync(MENU_TOML, 'utf8')))
 	problems.push(`menu.toml ${literal}`);
+// 4. The macOS launcher's failure dialog: every fail() text it shows when no
+// localized one is given, and the fallback titles of a fatal report.
+for (const literal of launcherFailureLiterals(fs.readFileSync(LAUNCHER_MAIN, 'utf8')))
+	problems.push(`launcher main.swift ${literal}`);
+for (const literal of swiftLiterals(fs.readFileSync(LAUNCHER_FATAL_REPORT, 'utf8')))
+	if (LAUNCHER_NAMES.test(literal)) problems.push(`launcher EmbeddedFatalReport.swift: ${literal}`);
 
 assert.equal(
 	problems.length,

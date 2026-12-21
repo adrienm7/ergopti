@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2545,
-		"total": 14967,
-		"app": 14315,
+		"files": 2544,
+		"total": 14954,
+		"app": 14302,
 		"reverse_dns": 226,
 		"lab": 426
 	},
@@ -1461,9 +1461,6 @@
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/EmbeddedChildActivity.swift": {
 			"app": 1
 		},
-		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/EmbeddedFatalReport.swift": {
-			"app": 2
-		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift": {
 			"app": 3
 		},
@@ -1536,7 +1533,7 @@
 			"reverse_dns": 2
 		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift": {
-			"app": 8
+			"app": 6
 		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": {
 			"app": 2
@@ -1551,7 +1548,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift": {
-			"app": 8,
+			"app": 4,
 			"reverse_dns": 1
 		},
 		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift": {
@@ -1598,7 +1595,7 @@
 			"app": 9
 		},
 		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
-			"app": 7,
+			"app": 2,
 			"reverse_dns": 1
 		},
 		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift": {

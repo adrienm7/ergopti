@@ -794,7 +794,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			applicationIsTerminating = true
 			applicationTerminator(self)
 		case let .failed(errorCode):
-			fail("The ErgoptiPlus instance lock \(instanceLock.path) could not be taken (errno \(errorCode)).")
+			fail("The \(Identifiers.App.displayName) instance lock \(instanceLock.path) could not be taken (errno \(errorCode)).")
 		}
 	}
 
@@ -832,7 +832,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// Spawn the embedded Hammerspoon binary; if it cannot be located we
 		// surface a hard error rather than silently degrading.
 		guard let hsBinary = locateEmbeddedHammerspoonBinary() else {
-			fail("Embedded Hammerspoon binary not found inside the .app bundle.")
+			fail("Embedded runtime binary not found inside the .app bundle.")
 			return
 		}
 
@@ -1137,7 +1137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			return
 		}
 		guard let activeLoggerWorker = loggerWorker ?? loggerWorkerFactory() else {
-			fail("Native Hammerspoon logger transport could not be started.")
+			fail("Native runtime logger transport could not be started.")
 			return
 		}
 		loggerWorker = activeLoggerWorker
@@ -1211,7 +1211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			loggerWorker?.stop()
 			loggerWorker = nil
 			childActivity.release()
-			fail("Embedded Hammerspoon application bundle path is invalid.")
+			fail("Embedded runtime application bundle path is invalid.")
 			return
 		}
 
@@ -1226,7 +1226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 					self.loggerWorker = nil
 					self.childActivity.release()
 					self.fail(
-						"Failed to launch embedded Hammerspoon: "
+						"Failed to launch the embedded runtime: "
 							+ (error?.localizedDescription ?? "Launch Services returned no application.")
 					)
 					return
@@ -1300,7 +1300,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			}
 		}) else {
 			fail(
-				"Embedded Hammerspoon exit-status monitoring could not attach to process "
+				"Embedded runtime exit-status monitoring could not attach to process "
 					+ "\(processIdentifier)."
 			)
 			return false
@@ -1399,7 +1399,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		}
 
 		fail(
-			"Embedded Hammerspoon stopped unexpectedly \(embeddedProcessExitDescription(exit)). "
+			"Embedded runtime stopped unexpectedly \(embeddedProcessExitDescription(exit)). "
 				+ remapGuardianExitDiagnostic(guardianStatus)
 		)
 	}
@@ -1409,13 +1409,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	) -> String {
 		switch status {
 		case .ready:
-			return "The independent remap guardian is enforcing ErgoptiPlus remap revocation."
+			return "The independent remap guardian is enforcing \(Identifiers.App.displayName) remap revocation."
 		case .requiresApproval:
-			return "The independent remap guardian requires user approval; ErgoptiPlus rules remain inert."
+			return "The independent remap guardian requires user approval; \(Identifiers.App.displayName) rules remain inert."
 		case .unavailable:
-			return "The independent remap guardian is unavailable; ErgoptiPlus rules remain inert."
+			return "The independent remap guardian is unavailable; \(Identifiers.App.displayName) rules remain inert."
 		case .notRequested:
-			return "The remap guardian is registered by the driver only while Ergopti uses Karabiner."
+			return "The remap guardian is registered by the driver only while \(Identifiers.App.displayName) uses Karabiner."
 		}
 	}
 
