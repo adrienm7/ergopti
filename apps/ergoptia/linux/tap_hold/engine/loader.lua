@@ -95,7 +95,9 @@ local STRING_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 -- delay of the key's own is checked apart: the global delay is no key's setting.
 local BEHAVIOUR_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 
--- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS).
+-- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS); the tap-dance
+-- fields of _shared/tap_hold/data/shared_file.toml [tap_dance] join them in
+-- M.tap_dance_fields().
 local KEY_FIELDS = {
 	tap_action = true, hold_modifier = true, hold_layer = true, enabled = true, time_activation_seconds = true,
 }
@@ -122,6 +124,47 @@ local function shared_file_spec()
 		shared_spec = require("tap_hold.engine.shared_file").parse_spec(TomlCodec.decode(text))
 	end
 	return shared_spec
+end
+
+-- The tap-dance field lists, read once from the shared spec.
+local dance_fields = nil
+
+--- The tap-dance fields of a key, from the shared spec: `taps[n]` and
+--- `holds[n]` name the field of count n (2 to 4), `all` lists the six. The
+--- first call also admits them as key fields and behaviour fields.
+--- @return table { taps = { [n] = field }, holds = { [n] = field }, all = { field } }
+function M.tap_dance_fields()
+	if dance_fields == nil then
+		local spec = shared_file_spec().tap_dance
+		local fields = { taps = {}, holds = {}, all = {} }
+		for index = 1, 3 do
+			fields.taps[index + 1] = spec.tap_fields[index]
+			fields.holds[index + 1] = spec.hold_fields[index]
+		end
+		for _, list in ipairs({ spec.tap_fields, spec.hold_fields }) do
+			for _, field in ipairs(list) do
+				fields.all[#fields.all + 1] = field
+				KEY_FIELDS[field] = true
+				BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
+			end
+		end
+		dance_fields = fields
+	end
+	return dance_fields
+end
+
+--- The canonical form of a tap-dance hold: a hold-picker modifier combination,
+--- else a layer, else the value as a tap action id (the manager warns of an
+--- action this driver does not run).
+--- @param value string
+--- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
+--- @return string canonical, string kind "modifier", "layer" or "action"
+function M.canonical_dance_hold(value, hold_picker)
+	local modifier = HoldOptions.canonical_modifier(value, hold_picker)
+	if modifier and modifier ~= "" then return modifier, "modifier" end
+	local layer = HoldOptions.canonical_layer(value, hold_picker)
+	if layer and layer ~= "" then return layer, "layer" end
+	return require("core.text.engine.utils_core").trim(value), "action"
 end
 
 --- Tells the user that a hold_modifier of their file names no modifier. The
@@ -242,6 +285,20 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 			end
 		end
 	end
+	-- A tap-dance slot that is not a string goes alone: the key keeps its tap
+	-- and its hold. An empty one is no slot.
+	local dance = M.tap_dance_fields()
+	for _, field in ipairs(dance.all) do
+		if key[field] ~= nil and type(key[field]) ~= "string" then
+			outdated(field, "it must be a string; this tap-dance slot is ignored")
+			key[field] = nil
+		elseif key[field] == "" then
+			key[field] = nil
+		end
+	end
+	for _, field in pairs(dance.holds) do
+		if key[field] then key[field] = M.canonical_dance_hold(key[field], hold_picker) end
+	end
 	if key.enabled ~= nil and type(key.enabled) ~= "boolean" then
 		outdated("enabled", "it must be true or false; the key is disabled")
 		key.enabled = false
@@ -349,6 +406,7 @@ end
 --- @return table Same shape as M.load(), plus `user_fields`: key id -> the
 ---   fields the user file sets.
 function M.load_document(defaults_path, user, user_err, user_path, shapes, config, config_path)
+	M.tap_dance_fields()
 	assert(shapes == nil or (type(shapes) == "table" and type(shapes.arrays) == "table"
 		and shapes.document == user), "tap-hold shape receipt belongs to another document")
 	local defaults = read_defaults(defaults_path)
@@ -539,6 +597,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		hold_picker = hold_picker,
 		roll_keys = roll_keys,
 		catalog = catalog,
+		tap_dance_fields = M.tap_dance_fields(),
 	}
 end
 
