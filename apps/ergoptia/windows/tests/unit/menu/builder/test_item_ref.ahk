@@ -95,7 +95,8 @@ _TMIR_RunBody(Fixture) {
 			"with the reason its tray shows")
 		AssertFalse(MenuItemRef_Run("debug_menu/no_such_row", Notify), "a stale reference is refused")
 		AssertTrue(InStr(Fixture.Notices[2].Message, "debug_menu/no_such_row") > 0, "naming the reference")
-		AssertFalse(MenuItemRef_Run("debug_menu/ai_runtime_benchmark", Notify),
+		; The benchmark row is declared in the Tests submenu, debug_tests_menu.
+		AssertFalse(MenuItemRef_Run("debug_tests_menu/ai_runtime_benchmark", Notify),
 			"a row another platform draws is refused")
 		AssertTrue(InStr(Fixture.Notices[3].Message, t("platform_reason.ai_benchmark_runs_on_macos")) > 0,
 			"with the reason its greyed stand-in shows")
