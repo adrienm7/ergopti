@@ -1277,9 +1277,18 @@ function M.set_options(opts)
 	CoreState.options = type(opts) == "table" and opts or {}
 
 	local TextCipher = require("metrics.engine.privacy.text_cipher")
+	-- The metrics vault (option « Coffre + code ») decides which envelope the
+	-- cipher writes; a vault that exists keeps encryption on even while it is
+	-- locked, so the cipher refuses typed text instead of storing it in clear.
+	local Vault = require("metrics.engine.privacy.vault")
+	if not Vault.keyring() then
+		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher)
+		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+	end
+	local vault_present = Vault.keyring() ~= nil and Vault.keyring().state() ~= "absent"
 	local want = CoreState.options.encrypt == true
 	if CoreState.options.encrypt ~= false and TextCipher.prepare_roi_encryption() ~= true then return false end
-	if want and not TextCipher.is_available() then
+	if want and not vault_present and not TextCipher.is_available() then
 		Logger.error(LOG, "At-rest encryption is configured on but no key can be derived — staying off.")
 		want = false
 	end
