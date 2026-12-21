@@ -24,7 +24,7 @@ Edit `_shared/settings/data/features/behaviors.json` after reviewing the named o
 
 ## hotstrings.backspace_restore
 
-- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk](../apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `96c83cd0b60b79de1ee89b2c11c445e6181442c70b73965834a8b62fdd600d78`; [apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk](../apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `0dad6b503b5b8a741e877a2aff63daa71b66ea8e82078f107eed326eb69b1f31`.
+- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk](../apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `96c83cd0b60b79de1ee89b2c11c445e6181442c70b73965834a8b62fdd600d78`; [apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk](../apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `f5f44478576a678322241640d3366e634ab3f3c30f6ffe4af26e878c886e001f`.
 - macos: [apps/ergoptia/macos/hotstrings/engine/expander/init.lua](../apps/ergoptia/macos/hotstrings/engine/expander/init.lua) — `hotstrings.shortcut_resets_word`, SHA-256 `2da5f595b18623bafc93fe4b9f3e7ee7eb69831f7d5851062475d9cb8b199023`; [apps/ergoptia/macos/hotstrings/engine/expander/expander.lua](../apps/ergoptia/macos/hotstrings/engine/expander/expander.lua) — `function M.undo_on_backspace`, SHA-256 `e598b1c6cadbad7415b6c00cf3056ddd89e3327e927f507925152e5881bdde29`.
 - linux: [apps/ergoptia/linux/ergopti_hotstrings.lua](../apps/ergoptia/linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `ff6bf36821fa5ebfa827cfceeb6113e7cdfe3da49832b2b041cbf74cc560264d`.
 

@@ -254,7 +254,7 @@ _UNC_Inject() {
 			if InStr(_UNC.Case, "one-shot-disabled-") == 1
 				OneShotShiftFix()
 			_UNC.Debt := true, _UNC.Injected := true, _UNC.Calls += 1
-			_UNC.Inserted := _LLM_TerminalOutputSendInputNative(_UNC.Units.Length * 2, Packets, 40)
+			_UNC.Inserted := _LLM_TerminalOutputPacketNative(_UNC.Units.Length * 2, Packets, 40)
 			_UNC_Require(_UNC.Inserted == _UNC.Units.Length * 2, "The native primitive refused part of the exact INPUT40 vector.")
 		} finally Critical(PreviousCritical)
 	} catch as Err {

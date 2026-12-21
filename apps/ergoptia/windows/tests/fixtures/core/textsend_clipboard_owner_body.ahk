@@ -238,14 +238,14 @@ _TSCO_Sample(Expected) {
 }
 
 _TSCO_Subject(Root, Mode) {
-	global _TSCO, _AHK_SendInput, _TEXT_CLIPBOARD_BUSY, _TEXT_CLIPBOARD_QUEUE, _TEXT_CLIPBOARD_OWNER_TOKEN
+	global _TSCO, _AHK_SendBatch, _TEXT_CLIPBOARD_BUSY, _TEXT_CLIPBOARD_QUEUE, _TEXT_CLIPBOARD_OWNER_TOKEN
 	global TEXT_CLIPBOARD_THRESHOLD
 	Payload := _TSCO_Payload(Root)
 	_TSCO := {Root: Root, Armed: false, Copied: false, Boundary: "none", WriterSequence: 0,
 		Seed: "textsend original A é😀 " . Root, Payload: Payload,
 		Foreign: Mode == "same-text-copy" ? Payload : "textsend external B é😀 " . Root,
 		Failure: 0, Calls: 0, Ok: false, ErrorText: "", Emissions: 0, Returned: 0,
-		EmittedText: "", EmittedOwner: 0, Token: 0, Gui: 0, Edit: 0, SendPrimitive: _AHK_SendInput}
+		EmittedText: "", EmittedOwner: 0, Token: 0, Gui: 0, Edit: 0, SendPrimitive: _AHK_SendBatch}
 	Primary := 0, Snapshot := 0, HaveSnapshot := false
 	OnError(_TSCO_OnError)
 	try {
@@ -268,7 +268,7 @@ _TSCO_Subject(Root, Mode) {
 		_TSCO_Require(Focus["hwnd"] == _TSCO.Gui.Hwnd && Focus["control"] == _TSCO.Edit.Hwnd,
 			"The exact private native Edit must own keyboard focus before the public request.")
 		_TSCO_Require(StrLen(Payload) > TEXT_CLIPBOARD_THRESHOLD, "The real auto-mode threshold must select the clipboard FIFO.")
-		_AHK_SendInput := _TSCO_Send
+		_AHK_SendBatch := _TSCO_Send
 		_TSCO.Armed := Mode != "current"
 		TextSend(Payload, Map("mode", "auto"), _TSCO_Complete)
 		Started := A_TickCount
@@ -313,7 +313,7 @@ _TSCO_Subject(Root, Mode) {
 		Primary := Failure
 	} finally {
 		_TSCO.Armed := false
-		_AHK_SendInput := _TSCO.SendPrimitive
+		_AHK_SendBatch := _TSCO.SendPrimitive
 		try {
 			if HaveSnapshot
 				_TSCO_RestoreIncoming(Snapshot)

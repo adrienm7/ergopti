@@ -319,6 +319,6 @@ ActionLayer(action) {
 	Payload := TapHoldAnyModifierHeld() ? "{Blind}" . action : action
 	; The adapter's key-press path owns declaration + SendInput as one Critical
 	; transaction, then performs tooltip effects and error logging after release.
-	_TextSenderSendInput(Payload, "key press")
+	_TextSenderSendBatch(Payload, "key press")
 	ResetNumberOfRepetitions()
 }

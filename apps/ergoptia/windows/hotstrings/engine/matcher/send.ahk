@@ -405,7 +405,7 @@ SendNewResult(Text, OnlyText := True, UpdateRing := True, Atomic := False) {
 						if !_SendVerdictSucceeded(Hook("SendNewResult", Text, OnlyText))
 								return false
 				} else if Atomic {
-						_TextSenderAtSendLevel(_AHK_SendInput.Bind(OnlyText ? "{Text}" Text : Text))
+						_TextSenderAtSendLevel(_AHK_SendBatch.Bind(OnlyText ? "{Text}" Text : Text))
 				} else {
 						if OnlyText {
 								SendEvent("{Text}" Text)

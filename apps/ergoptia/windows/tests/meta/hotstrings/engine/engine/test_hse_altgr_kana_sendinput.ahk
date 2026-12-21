@@ -52,8 +52,8 @@ _MetaCheckHseAltGrKanaSendInput() {
 	Assert(Lift != "", "TapHoldLiftKey must exist")
 	Assert(InStr(Lift, "TextPressKey(") > 0 and !InStr(Lift, "SendEvent("),
 		"the owner's lift must go through the TextSender SendInput funnel, never SendEvent (perf-hse-altgr-sendinput)")
-	Funnel := _DriverFuncBody("_TextSenderSendInput")
-	Assert(InStr(Funnel, "_AHK_SendInput") > 0 and !InStr(Funnel, "SendEvent("),
+	Funnel := _DriverFuncBody("_TextSenderSendBatch")
+	Assert(InStr(Funnel, "_AHK_SendBatch") > 0 and !InStr(Funnel, "SendEvent("),
 		"the TextSender funnel must stay a SendInput (perf-hse-altgr-sendinput)")
 }
 

@@ -151,32 +151,16 @@
 			"core/ui/adapters/terminal_output_sendinput.ahk": {
 				"reason": "The explicit terminal output primitive types an authenticated prediction through the Win32 SendInput call and checks what it inserted.",
 				"sites": [
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #2",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #3",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #4",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #5",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #6",
-					"LLM_NavEventOwner_TerminalOutputSendInputEmitter #7",
-					"_LLM_TerminalOutputSendInputOwned",
-					"_LLM_TerminalOutputSendInputOwned #2",
-					"_LLM_TerminalOutputSendInputOwned #3",
-					"_LLM_TerminalOutputSendInputOwned #4",
-					"_LLM_TerminalOutputSendInputOwned #5",
-					"_LLM_TerminalOutputSendInputOwned #6",
-					"_LLM_TerminalOutputSendInputOwned #7",
-					"_LLM_TerminalOutputSendInputOwned #8",
-					"_LLM_TerminalOutputSendInputOwned #9",
-					"_LLM_TerminalOutputSendInputIdentity",
-					"_LLM_TerminalOutputSendInputIdentity #2",
-					"_LLM_TerminalOutputSendInputIdentity #3",
-					"_LLM_TerminalOutputSendInputBytes",
-					"_LLM_TerminalOutputSendInputBytes #2",
-					"_LLM_TerminalOutputSendInputBytes #3",
-					"_LLM_TerminalOutputSendInputBytes #4",
-					"_LLM_TerminalOutputSendInputNative",
-					"_LLM_TerminalOutputSendInputNative #2",
-					"_LLM_TerminalOutputSendInputNative #3"
+					"LLM_NavEventOwner_TerminalOutputPacketEmitter",
+					"LLM_NavEventOwner_TerminalOutputPacketEmitter #2",
+					"_LLM_TerminalOutputPacketOwned",
+					"_LLM_TerminalOutputPacketOwned #2",
+					"_LLM_TerminalOutputPacketIdentity",
+					"_LLM_TerminalOutputPacketIdentity #2",
+					"_LLM_TerminalOutputPacketBytes",
+					"_LLM_TerminalOutputPacketBytes #2",
+					"_LLM_TerminalOutputPacketNative",
+					"_LLM_TerminalOutputPacketNative #2"
 				]
 			},
 			"diagnostics/engine/field_run/input_probe.ahk": {
@@ -188,24 +172,14 @@
 					"_IP_Send #2",
 					"_IP_SendThroughFunnel",
 					"_IP_SendThroughFunnel #2",
-					"_IP_SendThroughFunnel #3",
-					"_IP_SendThroughFunnel #4",
-					"_IP_SendThroughFunnel #5",
-					"_IP_SendThroughFunnel #6",
-					"_IP_SendThroughFunnel #7",
 					"_IP_HookInject",
 					"_IP_HookInject #2",
 					"InputProbe_RunHookOrder"
 				]
 			},
-			"hotstrings/engine/matcher/dispatch.ahk": {
-				"reason": "A hotstring expansion is one atomic SendInput burst, so no physical key splices into it.",
-				"sites": ["_HSE_SendBurstUnpaced", "_HSE_SendBurstUnpaced #2"]
-			},
 			"hotstrings/engine/matcher/send.ahk": {
 				"reason": "Hotstring output and its paste chord are sent atomically with SendInput.",
 				"sites": [
-					"SendNewResult",
 					"_SendFinalResultUnchecked",
 					"_SendFinalResultUnchecked #2",
 					"SendInstant",
@@ -213,41 +187,9 @@
 					"SendInstant #3"
 				]
 			},
-			"keyboard/engine/keys/copilot/copilot_chord.ahk": {
-				"reason": "The Copilot key's Win and Shift are released behind the menu mask in one text sender SendInput, so no key lands between them.",
-				"sites": ["CopilotSwallowChord"]
-			},
-			"keyboard/engine/layers/nav_layer_helpers.ahk": {
-				"reason": "A navigation layer action sends its key payload through the text sender's SendInput.",
-				"sites": ["ActionLayer"]
-			},
 			"platform/input/text_sender.ahk": {
 				"reason": "The text sender is the driver's one SendInput owner: typed text, key presses, erases and paste chords.",
-				"sites": [
-					"global _AHK_SendInput",
-					"global _AHK_SendInput #2",
-					"_TextSenderSendInput",
-					"_TextSenderSendInput #2",
-					"_TextSenderSendInput #3",
-					"_TextSenderSendInput #4",
-					"_TextSenderSendInput #5",
-					"_TextSendClipboard",
-					"_TextSendClipboard #2",
-					"_TextSendClipboard #3",
-					"TextSend",
-					"TextSend #2",
-					"TextSend #3",
-					"TextEraseChars",
-					"TextSelectBack",
-					"TextSendMenuMask",
-					"TextPressKey",
-					"TextPressKey #2",
-					"TextPressKey #3",
-					"TextPressKey #4",
-					"TextPressKey #5",
-					"TextPressKey #6",
-					"TextPressKeyFed"
-				]
+				"sites": ["global _AHK_SendBatch", "_TextSenderSendBatch", "TextSend", "TextSend #2"]
 			},
 			"settings/engine/io.ahk": {
 				"reason": "A script shortcut slot without its script sends its declared fallback keys.",

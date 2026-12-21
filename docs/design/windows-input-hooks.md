@@ -32,7 +32,7 @@ Scenarios mirror the driver's real shapes: `expansion` (5 Backspaces then
 `{Text}` replacement, under Critical like the hotstring burst), `paste` (clipboard
 set under the clipboard owner, then Ctrl+V; the user's clipboard is restored,
 skipped when the clipboard is busy or holds an image), `prediction` (the
-TextSender funnel `_TextSenderSendInput` with its `_AHK_SendInput` primitive
+TextSender funnel `_TextSenderSendBatch` with its `_AHK_SendBatch` primitive
 swapped), `rival` (the burst while a timer sends a rival `#` as soon as the
 thread is interruptible).
 

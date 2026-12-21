@@ -67,7 +67,7 @@ _EBA_AssertBurstIsAssembledWhole() {
 		"the assembled burst must reach exactly one SendInput — splitting the erase, replacement "
 		. "and terminator is what lets a physical key splice into an expansion")
 	Sender := _StripFullLineComments(_DriverFuncBody("_HSE_SendBurstUnpaced"))
-	Assert(InStr(Sender, "_TextSenderAtSendLevel(_AHK_SendInput.Bind(Burst))") > 0,
+	Assert(InStr(Sender, "_TextSenderAtSendLevel(_AHK_SendBatch.Bind(Burst))") > 0,
 		"the burst must go out at TEXT_SENDER_SEND_LEVEL, never the caller's level: a level-2 burst "
 		. "re-enters the prefix watcher whenever SendInput falls back to SendEvent (hotstring-output-is-final)")
 	Assert(InStr(Dispatch,

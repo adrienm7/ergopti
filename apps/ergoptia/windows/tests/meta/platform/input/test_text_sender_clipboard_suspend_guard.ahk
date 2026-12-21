@@ -42,9 +42,9 @@ _TSCSG_ClipboardHasSuspendGuardBeforeWrite() {
 	SecondGuardPos := InStr(Body, "A_IsSuspended", true, ClipWaitPos)
 	; A rewrite's erasure rides in the same atomic batch as the paste.
 	AtomicPastePos := InStr(Body,
-		'_AHK_SendInput.Bind(_TextSenderErasePrefix(Opts) . "^v")', true, SecondGuardPos)
+		'_AHK_SendBatch.Bind(_TextSenderErasePrefix(Opts) . "^v")', true, SecondGuardPos)
 	FallbackPastePos := InStr(Body,
-		'_TextSenderSendInput("^v", "clipboard paste")', true, SecondGuardPos)
+		'_TextSenderSendBatch("^v", "clipboard paste")', true, SecondGuardPos)
 	Assert(ClipWaitPos > WritePos and SecondGuardPos > ClipWaitPos,
 		"_TextSendClipboard must recheck suspension AFTER ClipWait yields; the entry guard alone lets a pause requested during the wait paste anyway")
 	Assert(AtomicPastePos > SecondGuardPos and FallbackPastePos > SecondGuardPos,

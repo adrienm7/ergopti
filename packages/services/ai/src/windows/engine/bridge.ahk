@@ -409,7 +409,7 @@ _LLM_Bridge_CaptureAdmissionSeed(Source) {
 
 ; The live foreground window and focused control an injected text is admitted
 ; into, as Map("hwnd", "control"). A global holding a function, as
-; _AHK_SendInput is, so a test can drive a real acceptance through admission
+; _AHK_SendBatch is, so a test can drive a real acceptance through admission
 ; without owning the foreground window of a headless runner.
 global _LLM_Bridge_ReadLiveFocus := _LLM_Bridge_ReadFocusReceipt
 

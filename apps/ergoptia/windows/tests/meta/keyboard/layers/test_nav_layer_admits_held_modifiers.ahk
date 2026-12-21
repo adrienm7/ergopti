@@ -88,17 +88,17 @@ global _NLHM_Sent := []
 global _NLHM_Held := Map()
 
 _NLHM_WithStubs(Held, Body) {
-	global _AHK_SendInput, _TapHoldModifierIsHeld, _NLHM_Sent, _NLHM_Held
-	SavedSend := _AHK_SendInput
+	global _AHK_SendBatch, _TapHoldModifierIsHeld, _NLHM_Sent, _NLHM_Held
+	SavedSend := _AHK_SendBatch
 	SavedHeld := _TapHoldModifierIsHeld
 	_NLHM_Sent := []
 	_NLHM_Held := Held
-	_AHK_SendInput := (Keys) => _NLHM_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _NLHM_Sent.Push(Keys)
 	_TapHoldModifierIsHeld := (Name) => _NLHM_Held.Has(Name)
 	try
 		Body.Call()
 	finally {
-		_AHK_SendInput := SavedSend
+		_AHK_SendBatch := SavedSend
 		_TapHoldModifierIsHeld := SavedHeld
 	}
 }
