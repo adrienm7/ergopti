@@ -29,7 +29,7 @@ contract in `AGENTS.md`.
 
 Check whether the same mistake exists at sibling call sites. Per
 `project-ahk-invariant-incomplete-application` in
-`docs/memory/windows-ahk.md`, the recurring pattern here is the ONE missed
+`apps/ergoptia/docs/memory/windows-ahk.md`, the recurring pattern here is the ONE missed
 sibling site — audit the whole class.
 
 ### Check the other two operating systems
