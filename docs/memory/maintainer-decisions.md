@@ -4304,9 +4304,12 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 
 Reverted on 2026-11-26 before the v1.0.10 release: a control that becomes a
 password field on the same accessible object sends no focus event, so a key
-reading the last receipt typed into it (secure focus e2e). The per-key barrier
-is back; the decision stands for when the worker reports role and state
-changes of the focused object. The original text follows.
+reading the last receipt typed into it (secure focus e2e). Re-landed on
+2026-12-21: the focus worker also subscribes to
+`object:property-change:accessible-role` and treats a role change of the
+focused control as a focus event (unknown at once, then a fresh receipt). The
+receipt carries only the control's role, its focus and its frame's activation,
+each now an event. The original text follows.
 
 Maintainer decision (Arch, KDE Plasma Wayland field report: Brave and Discord
 answer a fresh AT-SPI query in about 20 ms, and each key waited for one):
