@@ -154,7 +154,7 @@ FEATURES & RATIONALE:
 				type="button"
 				class={ui.osStyle === 'windows' ? 'os-btn active' : 'os-btn'}
 				onclick={() => setOS('windows')}
-				title={t('Afficher les fenêtres au style Windows (AutoHotkey)')}
+				title={t('Afficher les fenêtres au style Windows')}
 				aria-pressed={ui.osStyle === 'windows'}
 			>
 				<i class="icon-windows" aria-hidden="true"></i>Windows
@@ -163,7 +163,7 @@ FEATURES & RATIONALE:
 				type="button"
 				class={ui.osStyle === 'macos' ? 'os-btn active' : 'os-btn'}
 				onclick={() => setOS('macos')}
-				title={t('Afficher les fenêtres au style macOS (Hammerspoon)')}
+				title={t('Afficher les fenêtres au style macOS')}
 				aria-pressed={ui.osStyle === 'macos'}
 			>
 				<i class="icon-appleinc" aria-hidden="true"></i>macOS
@@ -172,7 +172,7 @@ FEATURES & RATIONALE:
 				type="button"
 				class={ui.osStyle === 'linux' ? 'os-btn active' : 'os-btn'}
 				onclick={() => setOS('linux')}
-				title={t('Afficher les fenêtres au style Linux (daemon Lua, alpha)')}
+				title={t('Afficher les fenêtres au style Linux (alpha)')}
 				aria-pressed={ui.osStyle === 'linux'}
 			>
 				<i class="icon-linux" aria-hidden="true"></i>Linux
