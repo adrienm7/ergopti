@@ -34,8 +34,6 @@
 
 ; The per-user key under which Windows resolves an AppUserModelID's name and icon.
 global APP_IDENTITY_REGISTRY_ROOT := "HKCU\Software\Classes\AppUserModelId"
-; Windows refuses an AppUserModelID longer than this or with a space.
-global APP_IDENTITY_MAX_LENGTH := 128
 
 
 
@@ -53,13 +51,11 @@ AppIdentity_Id() {
 	return Identifiers.BundleIds.LAUNCHER
 }
 
-; Raises unless Id is a valid AppUserModelID: dotted ASCII words, no space,
-; at most APP_IDENTITY_MAX_LENGTH characters.
+; Raises unless Id is dotted ASCII words without a space. Windows itself
+; refuses an ID past its length limit, which AppIdentity_SetProcess raises.
 ; @param Id {String}
 _AppIdentity_CheckId(Id) {
-	global APP_IDENTITY_MAX_LENGTH
-	if !(Id is String) || StrLen(Id) > APP_IDENTITY_MAX_LENGTH
-		|| !RegExMatch(Id, "^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
+	if !(Id is String) || !RegExMatch(Id, "^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
 		throw ValueError("Invalid application identity: " . (Id is String ? "'" . Id . "'" : Type(Id)))
 }
 
