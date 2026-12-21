@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Every Keyboard Is Drawn By keyviz
  * DESCRIPTION:
- * Every keyboard the app, Ergopti Lab, the analysis packages, the site and the
+ * Every keyboard the app, the Lab, the analysis packages, the site and the
  * video show is drawn by @ergopti/keyviz (maintainer, 2026-12-21: « tous les
  * claviers doivent utiliser keyviz », the layout editor, the analysis, the
  * optimizer and the try page included). One renderer: a page gives keyviz a
