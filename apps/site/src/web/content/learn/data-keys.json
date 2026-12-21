@@ -856,6 +856,14 @@
 		"analysis.weights.shortcut_left": {
 			"description": "Default weight of `shortcut_left`, score_weights.json weights.shortcut_left (configuration).",
 			"status": "pending"
+		},
+		"analysis.engram.sfb.en_wikipedia_1m": {
+			"description": "Engram v2.0 (library id engram, from Oxeylyzer's engram.dof) `sfb` (%) on the English Wikipedia corpus, ISO.",
+			"status": "pending"
+		},
+		"analysis.engram.mark.en_wikipedia_1m": {
+			"description": "Engram v2.0 `mark` (QWERTY = 100) on the English Wikipedia corpus, ISO.",
+			"status": "pending"
 		}
 	}
 }
