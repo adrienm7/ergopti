@@ -428,6 +428,66 @@
 		"analysis.ergopti.redirect_bad.en_wikipedia_1m": {
 			"description": "ergopti `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.dvorak.roll_in.en_wikipedia_1m": {
+			"description": "dvorak `roll_in` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.roll_out.en_wikipedia_1m": {
+			"description": "dvorak `roll_out` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.alternation.en_wikipedia_1m": {
+			"description": "dvorak `alternation` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.roll_in.en_wikipedia_1m": {
+			"description": "colemak `roll_in` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.roll_out.en_wikipedia_1m": {
+			"description": "colemak `roll_out` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.alternation.en_wikipedia_1m": {
+			"description": "colemak `alternation` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.roll_in.en_wikipedia_1m": {
+			"description": "ergopti `roll_in` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.roll_out.en_wikipedia_1m": {
+			"description": "ergopti `roll_out` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.alternation.en_wikipedia_1m": {
+			"description": "ergopti `alternation` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.roll_in.fr_wikipedia_1m": {
+			"description": "bepo `roll_in` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.roll_out.fr_wikipedia_1m": {
+			"description": "bepo `roll_out` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.alternation.fr_wikipedia_1m": {
+			"description": "bepo `alternation` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.roll_in.fr_wikipedia_1m": {
+			"description": "ergopti `roll_in` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.roll_out.fr_wikipedia_1m": {
+			"description": "ergopti `roll_out` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.alternation.fr_wikipedia_1m": {
+			"description": "ergopti `alternation` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
