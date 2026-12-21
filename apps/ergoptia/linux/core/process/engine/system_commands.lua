@@ -19,7 +19,11 @@
 --- 2. Every candidate is checked on its resolved path: a regular executable
 ---    file in a trusted folder or in the Nix store, owned by root and not
 ---    writable by its group or others, inside a folder that is root-owned and
----    not group- or other-writable. A link pointing anywhere else is refused.
+---    not group- or other-writable. A trusted folder's link may also lead into
+---    a distribution program tree (/usr/lib, /usr/lib64, /usr/libexec): Ubuntu's
+---    Rust coreutils link /usr/bin/mkdir to /usr/lib/cargo/bin/coreutils/mkdir.
+---    There every folder from the file's own up to / must be root-owned and not
+---    group- or other-writable. A link pointing anywhere else is refused.
 --- 3. Looked up once: the first request for a name resolves and caches it for
 ---    the process, so a later PATH change cannot move it.
 --- 4. Fail fast: path() logs an error and throws when a program is missing; a
@@ -49,6 +53,11 @@ M.TRUSTED_DIRS = {
 
 --- Prefix of the Nix store, whose wrapper-provided bin folders are trusted.
 M.NIX_STORE = "/nix/store/"
+
+--- Distribution trees a trusted folder's link may resolve into, each folder
+--- of the chain up to / then checked (Ubuntu's Rust coreutils live in
+--- /usr/lib/cargo/bin/coreutils).
+M.SYSTEM_PROGRAM_TREES = { "/usr/lib/", "/usr/lib64/", "/usr/libexec/" }
 
 --- The folders searched, in order, inside a Flatpak sandbox.
 M.FLATPAK_DIRS = { "/app/bin", "/usr/bin" }
@@ -92,11 +101,23 @@ local function has_bits(mode, mask)
 	return false
 end
 
---- Whether a resolved path lies in a trusted folder or in the Nix store.
+--- Whether a resolved path lies in a distribution program tree.
+--- @param real string Resolved absolute path.
+--- @return boolean
+local function in_program_tree(real)
+	for _, tree in ipairs(M.SYSTEM_PROGRAM_TREES) do
+		if real:sub(1, #tree) == tree then return true end
+	end
+	return false
+end
+
+--- Whether a resolved path lies in a trusted folder, the Nix store or a
+--- distribution program tree.
 --- @param real string Resolved absolute path.
 --- @return boolean
 local function trusted_location(real)
 	if real:sub(1, #M.NIX_STORE) == M.NIX_STORE then return true end
+	if in_program_tree(real) then return true end
 	local dir = NativePath.dirname(real)
 	for _, trusted in ipairs(M.TRUSTED_DIRS) do
 		if dir == trusted then return true end
@@ -210,8 +231,16 @@ local function check(candidate)
 	if type(stat) ~= "table" or stat.type ~= "file" then return nil, "is not a regular file" end
 	if not root_guarded(stat) then return nil, "is not root-owned or is group/other-writable" end
 	if not has_bits(stat.mode, ANY_EXECUTE) then return nil, "is not executable" end
-	if not root_guarded(_deps.stat(NativePath.dirname(real))) then
-		return nil, "lies in a folder that is not root-owned or is group/other-writable"
+	-- A program tree is deeper than one folder: any folder of the chain a user
+	-- could write would let that user swap the program.
+	local whole_chain = in_program_tree(real)
+	local dir = NativePath.dirname(real)
+	while dir ~= nil do
+		local folder = dir == "" and "/" or dir
+		if not root_guarded(_deps.stat(folder)) then
+			return nil, "lies in a folder that is not root-owned or is group/other-writable (" .. folder .. ")"
+		end
+		dir = whole_chain and dir ~= "" and NativePath.dirname(dir) or nil
 	end
 	return real, nil
 end
