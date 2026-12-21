@@ -89,3 +89,26 @@ hs_hold_actions = { altgr = "alt_gr" }
 left_command = "left_alt"
 right_command = "alt_gr"
 right_option = "right_ctrl"
+
+
+
+
+
+# =================================
+# =================================
+# ======= 4. Tap dance ============
+# =================================
+# =================================
+
+# The [tap_hold.keys.<key id>] fields of a tap dance, one per count past the
+# single tap (2, 3, 4 in that order). A tap field takes what tap_action takes;
+# a hold field takes a hold-picker id (a modifier combination such as
+# "ctrl+shift", or a layer such as "nav") or a tap action run once when the
+# hold starts. Count 1 stays tap_action and hold_modifier / hold_layer. A key
+# with none of these fields is an ordinary tap-hold and never waits for a
+# second tap. The decision machine is _shared/tap_hold/engine/tap_dance.lua;
+# Windows reads these names through tap_hold/engine/tap_dance.ahk, pinned by
+# tools/test/test-tap-dance-fields-single-source.cjs.
+[tap_dance]
+tap_fields = ["double_tap_action", "triple_tap_action", "quadruple_tap_action"]
+hold_fields = ["hold_after_tap", "hold_after_double_tap", "hold_after_triple_tap"]
