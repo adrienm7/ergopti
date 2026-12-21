@@ -274,6 +274,53 @@ _LAT_FailureServerMessageNotifies() {
 Test("llm api test: failure verdict carries the server message (api-test-entry-server-message)",
 	_LAT_FailureServerMessageNotifies)
 
+; Maintainer report 2026-12-18: an offline PC got the error MsgBox, the managed
+; failure page and an ERROR line for an API test although nothing had failed.
+; The verdict now follows the canonical report's kind: offline is a calm notice.
+_LAT_OfflineVerdictIsCalm() {
+	global _ManagedNetworkWindowsContract, _ManagedNetworkWindowsPorts, _ManagedNetworkWindowsInitializing
+	SavedNetwork := {Contract: _ManagedNetworkWindowsContract, Ports: _ManagedNetworkWindowsPorts,
+		Initializing: _ManagedNetworkWindowsInitializing}
+	SavedMenu := _LAT_FixtureMenu()
+	Notices := []
+	Lines := []
+	NotifyFn := (Ok, Tip) => Notices.Push(Map("ok", Ok, "tip", Tip))
+	SavedOwners := _LAT_ResetOwners()
+	_ManagedNetworkWindowsContract := 0, _ManagedNetworkWindowsPorts := 0, _ManagedNetworkWindowsInitializing := false
+	try {
+		AssertTrue(ManagedNetworkFailureWindows_Init(), "the canonical managed-network policy loads")
+		; WinHTTP's own receipt for an unresolved host on a direct route
+		Receipt := Map("backend", "winhttp", "stage", "connect", "failure_provenance", "verified",
+			"tls_verification", "enforced", "proxy_mode", "direct", "http_response_source", "unavailable",
+			"native_errno_domain", "win32", "native_errno", "12007")
+		Report := ManagedNetworkFailureWindows_Contract().Classify(Receipt, Map())
+		Safe := JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
+		Safe["kind"] := Report["kind"]
+		AssertTrue(_LLM_Menu_ApiTestOffline(Map("network_report", Safe)), "an unresolved host proves the PC offline")
+		AssertFalse(_LLM_Menu_ApiTestOffline(Map("reason", "no_completion")), "no report proves nothing")
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		AssertTrue(_LLM_Menu_OnApiTestDone(false, "", "prod", "Prod",
+			A_TickCount - 40, _LAT_TestOwner(), NotifyFn, Map("reason", "transport", "network_report", Safe)),
+			"an offline verdict still publishes")
+		LoggerClearTestSink()
+		AssertEqual(1, Notices.Length)
+		AssertFalse(Notices[1]["ok"])
+		AssertContains(Notices[1]["tip"]["body"], t(Safe["message_key"]))
+		AssertFalse(ManagedNetworkTerminalFailure.Owners.Has("api_test"), "no managed failure page for an offline PC")
+		for Line in Lines
+			AssertFalse(InStr(Line, "[ERROR]") || InStr(Line, "[WARNING]"), "an offline PC is no fault: " . Line)
+	} finally {
+		LoggerClearTestSink()
+		_LAT_RestoreOwners(SavedOwners)
+		_LAT_RestoreMenu(SavedMenu)
+		_ManagedNetworkWindowsContract := SavedNetwork.Contract
+		_ManagedNetworkWindowsPorts := SavedNetwork.Ports
+		_ManagedNetworkWindowsInitializing := SavedNetwork.Initializing
+	}
+}
+Test("llm api test: an offline PC gets a calm verdict without the managed page (offline-api-test)",
+	_LAT_OfflineVerdictIsCalm)
+
 ; Contract: every remote on_fail hand-off carries a failure Info map, and
 ; both user-facing closures accept it (optional, so zero-arg callers keep
 ; working). Scanned comment-stripped so prose can never satisfy it.

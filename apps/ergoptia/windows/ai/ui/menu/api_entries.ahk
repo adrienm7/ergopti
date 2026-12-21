@@ -1031,6 +1031,14 @@ _LLM_Menu_ApiTestTip(Ok, Name, Ms, Text, Info := "") {
 		"body", Body)
 }
 
+; Whether a failed probe's canonical managed-network report proves the network
+; missing (presentation kind "offline" in managed_network.json).
+; @param Info Map|nil The probe's failure info.
+; @return boolean
+_LLM_Menu_ApiTestOffline(Info) {
+	return Info is Map && ManagedNetworkFailureWindows_Kind(Info.Get("network_report", 0)) == "offline"
+}
+
 ; Renders the provider's own verdict as a language-neutral bracketed line, so
 ; no locale key is needed for server English plus a status code.
 ; @return string "" when there is nothing to show.
@@ -1074,13 +1082,20 @@ _LLM_Menu_OnApiTestDone(Ok, Text, EntryId, Name, StartedTick, Owner,
 		return false
 	Ms := TickElapsed64(StartedTick, NowTick?)
 	Tip := _LLM_Menu_ApiTestTip(Ok, Name, Ms, Text, Info)
+	; An offline PC is no fault (maintainer report 2026-12-18): the verdict is a
+	; calm notice naming the network, without the managed failure page or an
+	; ERROR line, as the update check does for the same report kind.
+	Offline := !Tip["ok"] && _LLM_Menu_ApiTestOffline(Info)
 	_LLM_Menu_ApiTestSurface(Tip["title"], Tip["body"],
-		Tip["ok"] ? "Iconi" : "Icon!", Tip["ok"], NotifyFn)
-	if !Tip["ok"]
+		(Tip["ok"] || Offline) ? "Iconi" : "Icon!", Tip["ok"], NotifyFn)
+	if !Tip["ok"] && !Offline
 		_LLM_Menu_ShowApiManagedFailure(Owner, Info, NotifyFn)
 	if (Tip["ok"]) {
 		try LoggerInfo("LLM", "API test for '{1}' succeeded in {2} ms ({3} reply chars).",
 			Name, Ms, StrLen(Text))
+	} else if (Offline) {
+		try LoggerInfo("LLM", "API test for '{1}' found no network after {2} ms (cause {3}).",
+			Name, Ms, Info["network_report"]["cause"])
 	} else {
 		ServerLine := _LLM_Menu_ApiTestServerLine(Info)
 		try LoggerError("LLM", "API test for '{1}' failed after {2} ms — check the token, URL and model.{3}",

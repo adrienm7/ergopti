@@ -1971,8 +1971,13 @@ function M.install(ctx)
 					launcher_output.push(stderr, "stderr")
 					local output_lines = launcher_output.lines()
 					local cause = Diagnosis.classify(output_lines, code)
-					Logger.error(LOG, "MLX download launcher failed (exit=%s, step=%s, cause=%s, pid=%s, sentinel in final output=%s): %s.",
-						tostring(code), launcher_failed_step(code), tostring(cause.kind),
+					-- An offline Mac is no fault (maintainer report 2026-12-18): INFO and a
+					-- calm notice, as the update check does for the same report kind
+					local offline = type(network_report) == "table" and network_report.kind == "offline"
+					local log_failure = offline and Logger.info or Logger.error
+					log_failure(LOG,
+						"MLX download launcher failed (exit=%s, step=%s, cause=%s, pid=%s, sentinel in final output=%s): %s.",
+						tostring(code), launcher_failed_step(code), offline and "offline" or tostring(cause.kind),
 						owner.partial.pid and "received" or "missing",
 						final_output:find("__DLPID__:%d+") and "yes" or "no",
 						#output_lines > 0 and table.concat(output_lines, " | ") or "no output")
@@ -1986,7 +1991,7 @@ function M.install(ctx)
 					pcall(notifications.notify, i18n.get("mlx.launcher_failed"),
 						network_report and i18n.get(network_report.message_key)
 							or string.format(i18n.get("mlx.launcher_failed_body"), code),
-						"error")
+						offline and "info" or "error")
 					if not current_or_cancel() then return false end
 					do_cancel(true, "launcher_failed")
 					return false

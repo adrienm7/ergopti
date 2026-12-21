@@ -27,6 +27,18 @@ end
 
 local FEED = read_shared("tests/corpus/updater/releases_feed.atom")
 
+-- The canonical managed-network contract the drivers classify receipts with
+local CONTRACT = require("core.network.engine.failure").new(
+	require("core.text.engine.json").decode(read_shared("core/network/data/managed_network.json")))
+local function CLASSIFY(receipt) return CONTRACT.classify(receipt, {}) end
+
+-- curl's own receipt for an unresolvable host (curl exit 6): an offline PC
+local OFFLINE_RECEIPT = { stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 6,
+	http_status = 0, proxy_mode = "direct", tls_verification = "enforced" }
+-- curl's receipt for a refused certificate (curl exit 60): a fault, not a missing network
+local CERTIFICATE_RECEIPT = { stage = "tls", backend = "curl", failure_provenance = "verified", curl_exit = 60,
+	http_status = 0, proxy_mode = "direct", tls_verification = "enforced" }
+
 --- Returns the decoded shared updater defaults.
 --- @return table
 local function defaults()
@@ -119,7 +131,7 @@ helpers.describe("release_sources: ordered fetch", function()
 		local get, calls = scripted_get()
 		local logger, lines = recording_logger()
 		local results = {}
-		Sources.fetch(sources, get, logger, "test", function(result) results[#results + 1] = result end)
+		Sources.fetch(sources, get, logger, "test", function(result) results[#results + 1] = result end, CLASSIFY)
 		helpers.assert_eq(#calls, 1)
 		helpers.assert_eq(calls[1].url, sources.api_url)
 		helpers.assert_eq(calls[1].timeout_ms, sources.source_timeout_ms, "every source must be bounded")
@@ -136,7 +148,7 @@ helpers.describe("release_sources: ordered fetch", function()
 		local get, calls = scripted_get()
 		local logger, lines = recording_logger()
 		local results = {}
-		Sources.fetch(sources, get, logger, "test", function(result) results[#results + 1] = result end)
+		Sources.fetch(sources, get, logger, "test", function(result) results[#results + 1] = result end, CLASSIFY)
 		calls[1].callback(0, "", "timeout")
 		helpers.assert_eq(#calls, 2, "a failed API attempt must try the alternate source")
 		helpers.assert_eq(calls[2].url, sources.feed_url)
@@ -155,7 +167,7 @@ helpers.describe("release_sources: ordered fetch", function()
 	helpers.it("reports a fallback the feed served at INFO, never as a warning (issue #95)", function()
 		local get, calls = scripted_get()
 		local logger, lines = recording_logger()
-		Sources.fetch(sources, get, logger, "test", function() end)
+		Sources.fetch(sources, get, logger, "test", function() end, CLASSIFY)
 		calls[1].callback(403, "", "HTTP 403")
 		calls[2].callback(200, FEED, nil)
 		for _, line in ipairs(lines) do
@@ -169,25 +181,85 @@ helpers.describe("release_sources: ordered fetch", function()
 		local get, calls = scripted_get()
 		local logger, lines = recording_logger()
 		local result = nil
-		Sources.fetch(sources, get, logger, "test", function(value) result = value end)
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end, CLASSIFY)
 		calls[1].callback(403, "", "HTTP 403")
 		calls[2].callback(0, "", "Could not resolve host: github.com")
 		helpers.assert_eq(result.error_key, "changelog_window.error_rate_limited")
 		helpers.assert_true(logged(lines, "API failed (HTTP 403), Atom feed failed (Could not resolve host: github.com)"))
 
 		get, calls = scripted_get()
-		Sources.fetch(sources, get, logger, "test", function(value) result = value end)
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end, CLASSIFY)
 		calls[1].callback(200, "<html>proxy</html>", nil)
 		calls[2].callback(200, "<html>proxy</html>", nil)
 		helpers.assert_eq(result.error_key, "changelog_window.error_network")
 		helpers.assert_true(result.error:find("without an Atom feed", 1, true) ~= nil)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline PC logged WARNING « Release
+	-- sources exhausted », which reaches the errors file, although no part of
+	-- the app had failed. The feed's native receipt now proves the network missing.
+	helpers.it("offline-versions-window: an offline PC is logged at INFO with the network notice", function()
+		local get, calls = scripted_get()
+		local logger, lines = recording_logger()
+		local result = nil
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end, CLASSIFY)
+		calls[1].callback(0, "", "Could not resolve host: api.github.com", OFFLINE_RECEIPT)
+		calls[2].callback(0, "", "Could not resolve host: github.com", OFFLINE_RECEIPT)
+		helpers.assert_eq(result.error_key, "changelog_window.error_network")
+		helpers.assert_eq(result.offline, true)
+		for _, line in ipairs(lines) do
+			helpers.assert_true(line.level ~= "warn" and line.level ~= "error",
+				"an offline PC is no fault: " .. line.text)
+		end
+		helpers.assert_true(logged(lines, "the network is offline (cause unreachable)"))
+	end)
+
+	helpers.it("offline-versions-window: a refused certificate stays a WARNING", function()
+		local get, calls = scripted_get()
+		local logger, lines = recording_logger()
+		local result = nil
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end, CLASSIFY)
+		calls[1].callback(0, "", "SSL certificate problem", CERTIFICATE_RECEIPT)
+		calls[2].callback(0, "", "SSL certificate problem", CERTIFICATE_RECEIPT)
+		helpers.assert_eq(result.offline, false)
+		helpers.assert_true(logged(lines, "Release sources exhausted"))
+	end)
+
+	helpers.it("offline-versions-window: a rate-limited API is no offline PC whatever the feed says", function()
+		local get, calls = scripted_get()
+		local logger, lines = recording_logger()
+		local result = nil
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end, CLASSIFY)
+		calls[1].callback(403, "", "HTTP 403")
+		calls[2].callback(0, "", "Could not resolve host: github.com", OFFLINE_RECEIPT)
+		helpers.assert_eq(result.error_key, "changelog_window.error_rate_limited")
+		helpers.assert_eq(result.offline, false)
+		helpers.assert_true(logged(lines, "Release sources exhausted"))
+	end)
+
+	helpers.it("offline-versions-window: a classifier that raises is logged and proves no cause", function()
+		local get, calls = scripted_get()
+		local logger, lines = recording_logger()
+		local result = nil
+		Sources.fetch(sources, get, logger, "test", function(value) result = value end,
+			function() error("broken contract") end)
+		calls[1].callback(0, "", "offline", OFFLINE_RECEIPT)
+		calls[2].callback(0, "", "offline", OFFLINE_RECEIPT)
+		helpers.assert_eq(result.offline, false)
+		helpers.assert_true(logged(lines, "could not be classified"))
+		helpers.assert_true(logged(lines, "Release sources exhausted"))
+	end)
+
+	helpers.it("refuses a fetch without the receipt classifier", function()
+		local get = scripted_get()
+		helpers.assert_eq(pcall(Sources.fetch, sources, get, recording_logger(), "test", function() end), false)
+	end)
+
 	helpers.it("ignores duplicate transport callbacks and completes exactly once", function()
 		local get, calls = scripted_get()
 		local logger = recording_logger()
 		local count = 0
-		Sources.fetch(sources, get, logger, "test", function() count = count + 1 end)
+		Sources.fetch(sources, get, logger, "test", function() count = count + 1 end, CLASSIFY)
 		calls[1].callback(0, "", "timeout")
 		calls[1].callback(200, "[]", nil)
 		helpers.assert_eq(#calls, 2, "a late API answer must not start a second feed request")
@@ -273,6 +345,35 @@ helpers.describe("changelog_bridge: native fetch push", function()
 		helpers.assert_eq(count, 2)
 		helpers.assert_eq(#pushed, 1)
 		helpers.assert_eq(pushed[1].action, "releases_error")
+	end)
+
+	helpers.it("offline-versions-window: the curl transport hands its failure receipt to the sources", function()
+		local _, pushed = install()
+		local client = require("core.network.adapters.http_client")
+		local previous, options = client.get, {}
+		client.get = function(_, _, opts, callback)
+			options[#options + 1] = opts
+			callback({ ok = false, status = 0, error = "Could not resolve host", failure_receipt = OFFLINE_RECEIPT })
+			return true
+		end
+		raw_bridge._http_get = native_get
+		local Sources = require("updater.engine.release_sources")
+		local real_fetch, outcome = Sources.fetch, nil
+		Sources.fetch = function(sources, get, logger, tag, on_done, classify)
+			return real_fetch(sources, get, logger, tag, function(result)
+				outcome = result
+				on_done(result)
+			end, classify)
+		end
+		local ok, err = pcall(function() Bridge.start_fetch("main") end)
+		client.get, Sources.fetch = previous, real_fetch
+		assert(ok, err)
+		helpers.assert_eq(outcome and outcome.offline, true, "the receipt reached the source policy")
+		helpers.assert_eq(#options, 2, "the API, then the feed")
+		helpers.assert_eq(options[1].failure_log_level, "info", "the transport logs no fault of its own")
+		helpers.assert_eq(#pushed, 1)
+		helpers.assert_eq(pushed[1].action, "releases_error")
+		helpers.assert_eq(pushed[1].error_key, "changelog_window.error_network")
 	end)
 
 	helpers.it("(changelog-http-refusal) keeps an inline HTTP result despite refusal receipt", function()

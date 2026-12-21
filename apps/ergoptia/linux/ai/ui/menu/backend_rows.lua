@@ -37,6 +37,25 @@ local UrlTemplate = require("ai.engine.api.url_template")
 local BackendBrands = require("ai.engine.api.backend_brands")
 
 local LOG = "ai.ui.menu.backend_rows"
+
+-- The canonical managed-network contract: a failed test's native receipt names
+-- its cause, and an offline PC gets a calm notice instead of an error.
+local network_contract = require("core.network.engine.failure").canonical_loader(
+	function(rel) return require("core.fs.engine.paths").shared(rel) end,
+	function(path) return require("core.fs.adapters.file_system").read(path) end)
+
+--- The managed-network report of a failed test, or nil without a receipt.
+--- @param receipt any The transport's private failure receipt.
+--- @return table|nil report { cause, message_key, kind, ... }
+local function network_report(receipt)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
+	if not ok then
+		Logger.error(LOG, "The API test's failure receipt could not be classified: %s.", tostring(report))
+		return nil
+	end
+	return report
+end
 -- The characters of a test reply shown in the verdict, as on macOS.
 local TEST_REPLY_PREVIEW = 120
 
@@ -101,7 +120,8 @@ end
 --- @param ok boolean
 --- @param detail string
 --- @param elapsed_ms number
-local function report_test(dialogs, name, ok, detail, elapsed_ms)
+--- @param report table|nil The managed-network report of a failed transfer.
+local function report_test(dialogs, name, ok, detail, elapsed_ms, report)
 	if ok then
 		local reply = tostring(detail or "")
 		if #reply > TEST_REPLY_PREVIEW then reply = reply:sub(1, TEST_REPLY_PREVIEW) .. "..." end
@@ -117,6 +137,13 @@ local function report_test(dialogs, name, ok, detail, elapsed_ms)
 	-- quoted under the localized sentence as Windows and macOS quote the
 	-- provider's message. Any other detail is this driver's English (transport,
 	-- empty reply...): the log keeps it, the dialog does not.
+	-- An offline PC is no fault (maintainer report 2026-12-18): a calm notice
+	-- naming the network, and INFO, as the update check does for this kind
+	if type(report) == "table" and report.kind == "offline" then
+		Logger.info(LOG, "API test of '%s' found no network (cause %s): %s.", name, tostring(report.cause), text)
+		dialogs.info(tr("menu.llm.api_unreachable_title"), body .. "\n" .. tr(report.message_key))
+		return
+	end
 	Logger.warn(LOG, "API test of '%s' failed: %s.", name, text)
 	local provider = text:match("^HTTP %d+") and ("\n" .. text) or ""
 	dialogs.error(body .. provider, tr("menu.llm." .. kind .. "title"))
@@ -149,11 +176,12 @@ local function run_test(remote, dialogs, entry, name, admit, page_current)
 		return ok and value == true
 	end
 	if not allowed() or not visible() then return false end
-	local dispatched = remote.test(entry, function(ok, detail, elapsed_ms)
+	local dispatched = remote.test(entry, function(ok, detail, elapsed_ms, receipt)
 		if not allowed() or not visible() then return end
 		Logger.info(LOG, "API test of '%s': %s.", name, ok and "answered" or "failed")
+		local report = not ok and network_report(receipt) or nil
 		if not allowed() or not visible() then return end
-		report_test(dialogs, name, ok, detail, elapsed_ms)
+		report_test(dialogs, name, ok, detail, elapsed_ms, report)
 	end, admit)
 	if not dispatched then Logger.warn(LOG, "API test of '%s' could not be sent.", name) end
 	return dispatched
