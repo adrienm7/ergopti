@@ -564,16 +564,17 @@ _WS_MenuAddCustom(PromptFn := 0, AddFn := 0, RefuseFn := 0) {
  * @returns {Object} {Result: "OK" or "Cancel", Value: the text typed}.
  */
 _WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
-	static Open := false, OpenHwnd := 0
-	if Open {
-		if OpenHwnd && WinExist("ahk_id " . OpenHwnd)
-			WinActivate("ahk_id " . OpenHwnd)
+	static OpenBox := 0, OpenHwnd := 0
+	; A second request brings the open dialog forward: Show on a live Gui
+	; activates it. OpenBox is cleared as soon as the wait below ends.
+	if OpenBox {
+		OpenBox.Show()
 		return {Result: "Cancel", Value: ""}
 	}
 	Answer := {Result: "Cancel", Value: ""}
 	; The shared factory composes the caption and refuses a topmost window.
 	Box := Gui_Create("-MinimizeBox", Title)
-	Box.SetFont("s10")
+	Gui_SetFont(Box, "s10")
 	Box.AddText("w320", Prompt)
 	Field := Box.AddEdit("w320")
 	OkButton := Box.AddButton("w100 Default Disabled", t("button.ok"))
@@ -598,14 +599,14 @@ _WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
 	Box.OnEvent("Close", Dismiss)
 	Box.OnEvent("Escape", Dismiss)
 	Refresh()
-	Open := true
+	OpenBox := Box
 	try {
 		Box.Show("AutoSize Center")
 		OpenHwnd := Box.Hwnd
 		Field.Focus()
 		WinWaitClose("ahk_id " . OpenHwnd)
 	} finally {
-		Open := false, OpenHwnd := 0
+		OpenBox := 0, OpenHwnd := 0
 	}
 	return Answer
 }
