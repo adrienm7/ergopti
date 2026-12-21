@@ -47,9 +47,10 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 		local cases = corpus().pull_cases
 		helpers.assert_true(#cases > 0, "the corpus names its pull cases")
 		for _, case in ipairs(cases) do
-			local key, class = Messages.for_pull(case.pull_class)
+			local key, class, level = Messages.for_pull(case.pull_class)
 			helpers.assert_eq(class, case.class, case.id)
 			helpers.assert_eq(key, case.class and ("ollama.pull_error." .. case.class) or nil, case.id)
+			helpers.assert_eq(level, case.level, case.id)
 		end
 		helpers.assert_true(not pcall(Messages.for_pull, nil), "a missing pull class is refused")
 	end)
@@ -66,9 +67,21 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 	helpers.it("ollama-install-error-vectors: a malformed data file is refused", function()
 		for _, data in ipairs({ {}, { schema_version = 1, messages = {}, classes = { { "x", "network" } } },
 			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "X", "unknown" } } },
-			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "network" } } } }) do
+			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "network" } } },
+			-- A pull presentation without a level, or with a level outside info and error
+			{ schema_version = 1, unmatched = "unknown", messages = { unknown = "ollama.install_error.unknown" },
+				classes = { { "x", "unknown" } }, pull = { dns = "offline" },
+				pull_messages = { offline = "ollama.pull_error.offline" }, pull_levels = {} },
+			{ schema_version = 1, unmatched = "unknown", messages = { unknown = "ollama.install_error.unknown" },
+				classes = { { "x", "unknown" } }, pull = { dns = "offline" },
+				pull_messages = { offline = "ollama.pull_error.offline" }, pull_levels = { offline = "warn" } } }) do
 			helpers.assert_true(not pcall(InstallErrors.new, data))
 		end
+		local admitted = InstallErrors.new({ schema_version = 1, unmatched = "unknown",
+			messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "unknown" } },
+			pull = { dns = "offline" }, pull_messages = { offline = "ollama.pull_error.offline" },
+			pull_levels = { offline = "info" } })
+		helpers.assert_eq(select(3, admitted.pull_failure("dns")), "info", "the same file with its level is admitted")
 		helpers.assert_true(not pcall(Messages.classifier().message_key, "no_such_class"))
 	end)
 

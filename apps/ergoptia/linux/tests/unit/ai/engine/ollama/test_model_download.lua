@@ -867,6 +867,44 @@ helpers.describe("Ollama model download: shared pull error classes (OLL-01)", fu
 		end
 	end)
 
+	-- Maintainer report 2026-12-18: a model pull on an offline PC logged an ERROR
+	-- although nothing had failed. Ollama's "no such host" names the missing
+	-- network in the window the user opened, logged at INFO.
+	for _, case in ipairs({
+		{ text = 'pull model manifest: Get "https://registry.ollama.ai/v2/library/qwen/manifests/2b": dial tcp: lookup registry.ollama.ai: no such host',
+			key = "ollama.pull_error.offline", level = "info" },
+		{ text = "write /models/blobs/sha256-a-partial: no space left on device", key = "ollama.pull_error.disk_full", level = "error" },
+	}) do
+		helpers.it("ollama-pull-offline: a pull failing as " .. case.key .. " is logged at " .. case.level, function()
+			local I18n = require("core.i18n.engine.i18n")
+			local real_logger = require("core.logger.engine.shim")
+			local seen = { info = {}, error = {} }
+			replace("core.logger.engine.shim", setmetatable({
+				info = function(_, template, ...) seen.info[#seen.info + 1] = string.format(template, ...) end,
+				error = function(_, template, ...) seen.error[#seen.error + 1] = string.format(template, ...) end,
+			}, { __index = real_logger }))
+			local Download, transport, window = load_fixture()
+			local ok, err = xpcall(function()
+				helpers.assert_true(Download.start("http://127.0.0.1:11434", "qwen:2b", "Qwen 2B"))
+				transport.starts[1].on_chunk(error_frame(case.text))
+				transport.starts[1].on_done({ ok = true })
+				helpers.assert_eq(#transport.starts, 1, "the pull is not retried")
+				helpers.assert_eq(window.completions[1][2], false)
+				helpers.assert_eq(window.completions[1][3], string.format(I18n.get(case.key), "qwen:2b"))
+				local function logged(lines)
+					for _, line in ipairs(lines) do
+						if line:find("The Ollama pull of 'qwen:2b' failed as", 1, true) then return true end
+					end
+					return false
+				end
+				helpers.assert_eq(logged(seen.info), case.level == "info", "a missing network is logged at INFO")
+				helpers.assert_eq(logged(seen.error), case.level == "error", "only a fault is an ERROR")
+			end, debug.traceback)
+			restore()
+			if not ok then error(err, 0) end
+		end)
+	end
+
 	helpers.it("ollama-pull-disk-full: another pull error keeps the generic failure", function()
 		local Download, transport, window = load_fixture()
 		local ok, err = xpcall(function()

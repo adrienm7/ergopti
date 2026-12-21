@@ -63,9 +63,10 @@ helpers.describe("Managed Ollama install errors (ollama-install-errors)", functi
 		helpers.assert_true(#vectors.pull_cases > 0, "the corpus names its pull cases")
 		local Messages = require("ai.engine.ollama.install_error_messages")
 		for _, case in ipairs(vectors.pull_cases) do
-			local key, class = Messages.for_pull(case.pull_class)
+			local key, class, level = Messages.for_pull(case.pull_class)
 			helpers.assert_eq(class, case.class, case.id)
 			helpers.assert_eq(key, case.class and ("ollama.pull_error." .. case.class) or nil, case.id)
+			helpers.assert_eq(level, case.level, case.id)
 		end
 	end)
 

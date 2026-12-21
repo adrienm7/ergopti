@@ -42,11 +42,14 @@ _OIE_ReplaysTheCorpus() {
 	for Vector in Corpus["pull_cases"] {
 		Class := LLM_OllamaPullInstallClass(Vector["pull_class"])
 		AssertEqual(Vector.Get("class", ""), Class, Vector["id"])
-		if Class != ""
+		if Class != "" {
 			AssertEqual("ollama.pull_error." . Class, LLM_OllamaPullInstallKey(Class), Vector["id"])
+			AssertEqual(Vector["level"], LLM_OllamaPullInstallLevel(Class), Vector["id"])
+		}
 	}
 	AssertEqual("", LLM_OllamaPullInstallClass(""), "no pull class is no install class")
 	AssertThrows(() => LLM_OllamaPullInstallKey("network"), "a class without a pull message has none")
+	AssertThrows(() => LLM_OllamaPullInstallLevel("network"), "a class without a pull message has no level")
 }
 Test("managed install errors: every shared vector has its class (ollama-install-error-vectors)", _OIE_ReplaysTheCorpus)
 
@@ -59,7 +62,9 @@ _OIE_RefusesMalformedData() {
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","network"]]}',
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]]}',
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]],'
-				. '"pull":{"no_space":"disk_full"},"pull_messages":{"unknown":"ollama.pull_error.unknown"}}'] {
+				. '"pull":{"no_space":"disk_full"},"pull_messages":{"unknown":"ollama.pull_error.unknown"}}',
+				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]],'
+				. '"pull":{"dns":"offline"},"pull_messages":{"offline":"ollama.pull_error.offline"},"pull_levels":{"offline":"warn"}}'] {
 			if FileExist(Path)
 				FileDelete(Path)
 			FileAppend(Text, Path, "UTF-8-RAW")

@@ -1088,11 +1088,14 @@ class OllamaManagedBootstrap {
 		return true
 	}
 
-	_MenuPullFail(Operation, MessageKey := "ollama.runtime_repair_failed") {
+	_MenuPullFail(Operation, MessageKey := "ollama.runtime_repair_failed", Level := "error") {
 		if !(Operation is Map) || this.MenuPull != Operation || Operation["failed"]
 			return false
 		Operation["failed"] := true
-		LoggerError("LLM.managed", "Managed menu model download failed ({1}); cancelling its retained owners.", MessageKey)
+		; A missing network is no fault (maintainer report 2026-12-18): INFO keeps
+		; the errors file for real failures, the window still names the cause.
+		LogFailure := Level == "info" ? LoggerInfo : LoggerError
+		LogFailure("LLM.managed", "Managed menu model download failed ({1}); cancelling its retained owners.", MessageKey)
 		try {
 			this._Ui(MessageKey, Operation["tag"])
 			if !(this.Port is Map) && this.UiShown && !A_IsSuspended
@@ -1112,11 +1115,14 @@ class OllamaManagedBootstrap {
 		if !(ExitCode is Integer) || ExitCode != 0 {
 			ErrorClass := LLM_OllamaPullErrorClass(Stdout)
 			if ErrorClass != "digest_mismatch" {
-				LoggerError("LLM.managed", "Managed menu model download exited {1} (class '{2}').", ExitCode, ErrorClass)
-				; A full disk names its cause, as the runtime install does (OLL-14).
+				; A full disk names its cause, as the runtime install does (OLL-14);
+				; a missing network names it at INFO, being no fault.
 				InstallClass := LLM_OllamaPullInstallClass(ErrorClass)
+				Level := InstallClass != "" ? LLM_OllamaPullInstallLevel(InstallClass) : "error"
+				LogExit := Level == "info" ? LoggerInfo : LoggerError
+				LogExit("LLM.managed", "Managed menu model download exited {1} (class '{2}').", ExitCode, ErrorClass)
 				if InstallClass != ""
-					return this._MenuPullFail(Operation, LLM_OllamaPullInstallKey(InstallClass))
+					return this._MenuPullFail(Operation, LLM_OllamaPullInstallKey(InstallClass), Level)
 				return this._MenuPullFail(Operation)
 			}
 			if Operation.Get("digest_retried", false)
@@ -1266,10 +1272,12 @@ class OllamaManagedBootstrap {
 		if !(ExitCode is Integer) || ExitCode != 0 {
 			ErrorClass := LLM_OllamaPullErrorClass(Stdout)
 			if ErrorClass != "digest_mismatch" {
-				; A full disk names its cause, as the runtime install does (OLL-14).
+				; A full disk names its cause, as the runtime install does (OLL-14);
+				; a missing network names it at INFO, being no fault.
 				InstallClass := LLM_OllamaPullInstallClass(ErrorClass)
 				if InstallClass != ""
-					return this._Fail("model_pull_" . ErrorClass, LLM_OllamaPullInstallKey(InstallClass), this.Model)
+					return this._Fail("model_pull_" . ErrorClass, LLM_OllamaPullInstallKey(InstallClass), this.Model,
+						LLM_OllamaPullInstallLevel(InstallClass))
 				return this._Fail(ErrorClass == "" ? "model_pull" : "model_pull_" . ErrorClass)
 			}
 			if this.PullDigestRetried
@@ -1598,7 +1606,7 @@ class OllamaManagedBootstrap {
 		return LLM_OllamaInstallErrorKey(ErrorClass)
 	}
 
-	_Fail(Phase, MessageKey := "ollama.runtime_repair_failed", Model := "") {
+	_Fail(Phase, MessageKey := "ollama.runtime_repair_failed", Model := "", Level := "error") {
 		global _LLM_Deps_Epoch
 		if this.Cancelled || A_IsSuspended || this.Epoch != _LLM_Deps_Epoch {
 			this.Cancel()
@@ -1621,15 +1629,17 @@ class OllamaManagedBootstrap {
 				this.Cancel()
 				return false
 			}
-			LoggerError("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
+			; A missing network is no fault (maintainer report 2026-12-18): INFO.
+			LogFailure := Level == "info" ? LoggerInfo : LoggerError
+			LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
 			if !this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch {
 				if !(this.Port is Map) && this.UiShown
 					OllamaWV_SetError(this._Message(MessageKey, Model))
 				if !this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch {
 					if HasMethod(this.OnFailed, "Call")
-						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch)
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
 					else
-						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch)
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
 				}
 			}
 		}

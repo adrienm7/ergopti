@@ -8,7 +8,7 @@
 --- ai/engine/ollama/managed_ollama_runtime.py prints (OLLAMA_INSTALL_FAILURE):
 --- a full disk, an unreachable host and a corrupted download each show their
 --- own cause, not « send the diagnostics report » (OLL-04, OLL-05). A model
---- pull that filled the disk names it too (OLL-14).
+--- pull that filled the disk or found no network names it too (OLL-14).
 --- ==============================================================================
 
 local M = {}
@@ -44,14 +44,16 @@ function M.for_evidence(evidence)
 	return classifier.message_key(class), class
 end
 
---- The locale key and install class of a failed model pull whose class is an
---- install class too (a full disk, OLL-14).
+--- The locale key, presentation class and log level of a failed model pull
+--- whose class has its own presentation (a full disk, OLL-14; a missing
+--- network, logged at INFO since it is no fault).
 --- @param pull_class string The class the pull worker printed (OLLAMA_PULL_ERROR).
 --- @return string|nil key Its %s is the model tag; nil keeps the generic pull failure.
 --- @return string|nil class
+--- @return string|nil level "info" or "error".
 function M.for_pull(pull_class)
-	local class, key = M.classifier().pull_failure(pull_class)
-	return key, class
+	local class, key, level = M.classifier().pull_failure(pull_class)
+	return key, class, level
 end
 
 return M
