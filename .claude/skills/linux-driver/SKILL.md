@@ -19,17 +19,21 @@ Verify before you trust anything here, and rewrite it when you find it wrong.
 
 ## What still holds
 
-### No login shell; absolute command paths wait for a resolver
+### No login shell; every program through the trusted resolver
 
 A user's aliases and PATH must never change what the daemon runs
 (`decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`).
 Never run `sh`/`bash` with `-l` or `-i`; user actions and workflow steps run
-`/bin/sh -c`. `/usr/bin/<tool>` literals are not yet safe here: NixOS has no
-`/usr/bin` or `/bin` tools and its wrapper adds `/nix/store` folders to PATH,
-so the Linux Lua sources and shell scripts are `pending` in
-`tools/test/absolute-command-paths-allowlist.json` until one resolver over
-root-owned system folders and the Nix store lands. Never add a new bare
-name to a pending file: the gate counts them.
+`/bin/sh -c`. A `/usr/bin/<tool>` literal is not safe here (NixOS has none):
+name a program with `require("core.process.engine.system_commands").path(name)`
+when the command is built, never at module load, where a missing optional
+tool would stop the daemon. Only `/bin/sh` and `/usr/bin/env` may be
+literal. A new process (a worker, a child `luajit -e`) owns its resolver's
+`init`. A test fixture that runs a stand-in swaps the resolver's answer for
+that name; it never prepends a folder to PATH, which the production command
+no longer reads. The installer scripts and module-level command tables are
+still `pending` in `tools/test/absolute-command-paths-allowlist.json`; never
+add a new bare name to a pending file: the gate counts them.
 
 ### CI runs LuaJIT and exercises both event backends
 
