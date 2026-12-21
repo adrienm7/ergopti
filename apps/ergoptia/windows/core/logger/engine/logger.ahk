@@ -600,7 +600,7 @@ LoggerInit() {
 		; timer in that case. OnExit ensures any pending lines are flushed before
 		; the driver terminates so crash diagnostics are not lost.
 		if !_LOGGER_FLUSH_TIMER_STARTED {
-				SetTimer(_LoggerFlush, LOGGER_FLUSH_INTERVAL_MS)
+				_LoggerArmTimer(_LoggerFlush, LOGGER_FLUSH_INTERVAL_MS)
 				OnExit(_LoggerOnExitFlush)
 				; Armed with the timer that summarises due streaks and the exit hook
 				; that closes the rest (spec section 4.2), and exactly once: a second
@@ -967,13 +967,18 @@ LoggerReadAfterFlush(Read, Refuse, Ports := 0, Attempt := 1) {
 	LoggerDebug("Logger", "A log read waits for the flush an interrupted thread owns: attempt {1} of {2} in {3} ms.",
 		Attempt + 1, Attempts, DelayMs)
 	Next := LoggerReadAfterFlush.Bind(Read, Refuse, Ports, Attempt + 1)
-	(Ports.Has("schedule") ? Ports["schedule"] : _LoggerScheduleOnce).Call(Next, DelayMs)
+	if Ports.Has("schedule")
+		Ports["schedule"].Call(Next, DelayMs)
+	else
+		_LoggerArmTimer(Next, -DelayMs)
 	return true
 }
 
-; Runs Fn once, DelayMs from now, in its own timer thread.
-_LoggerScheduleOnce(Fn, DelayMs) {
-	SetTimer(Fn, -DelayMs)
+; The logger's one native timer call: the flusher's period and a read's retry
+; (a negative period runs Fn once). The logger loads before the timer
+; scheduler, whose failures it reports, so it cannot schedule through it.
+_LoggerArmTimer(Fn, PeriodMs) {
+	SetTimer(Fn, PeriodMs)
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
