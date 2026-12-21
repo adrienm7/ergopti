@@ -37,13 +37,14 @@ local CHANNEL_ID_PATTERN = "^[a-z][a-z0-9_]*$"
 -- Mirrors UpdaterCommandRouter.isReleaseTag: "v", a digit, then only URL-safe
 -- release characters, so the tag travels as one exact path component.
 local RELEASE_TAG_PATTERN = "^v%d[%w%.%-]*$"
-local RELEASE_TAG_MAX_LENGTH = 64
 
 --- Whether a value is a release tag the launcher's install command accepts.
 --- @param tag any
 --- @return boolean
 local function is_release_tag(tag)
-	return type(tag) == "string" and #tag <= RELEASE_TAG_MAX_LENGTH and tag:match(RELEASE_TAG_PATTERN) ~= nil
+	-- [adapters] release_tag_characters, the bound the launcher applies too.
+	local max_length = require("core.timing.engine.timings").count("adapters", "release_tag_characters")
+	return type(tag) == "string" and #tag <= max_length and tag:match(RELEASE_TAG_PATTERN) ~= nil
 end
 
 --- Builds one exact command URL, or nil for a value that is no channel id.
