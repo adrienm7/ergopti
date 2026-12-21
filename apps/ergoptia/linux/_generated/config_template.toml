@@ -364,6 +364,12 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.magic_key.text_expansion_superscripts]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.french_distancesreduction.suffixes_a]
 enabled = false
 time_activation_seconds = 0.5

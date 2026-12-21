@@ -227,6 +227,18 @@
 			"typed": "http://x:tada: 10:30:00 ",
 			"expected": "http://x:tada: 10:30:00 ",
 			"sections": ["magic_key.text_expansion_emoji_shortcodes"]
+		},
+		{
+			"id": "superscripts-follow-their-base",
+			"typed": "12 m^2 et x^3 ",
+			"expected": "12 m² et x³ ",
+			"sections": ["magic_key.text_expansion_superscripts"]
+		},
+		{
+			"id": "subscript-codes-compose-formulas",
+			"typed": "le CO:sub2: et H:ind2:O ",
+			"expected": "le CO₂ et H₂O ",
+			"sections": ["magic_key.text_expansion_superscripts"]
 		}
 	]
 }

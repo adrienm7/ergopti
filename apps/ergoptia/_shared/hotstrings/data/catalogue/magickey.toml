@@ -15,7 +15,7 @@ glyph_name_key = "hs_config.cat_magickey"
 delay = 2.0
 show_tooltip = true
 description = { fr = "Touche ★ et expansion de texte", en = "★ key and text expansion", de = "★-Taste und Texterweiterung", es = "Tecla ★ y expansión de texto", zh = "★ 键与文本扩展", ar = "مفتاح ★ وتوسيع النص", cs = "Klávesa ★ a rozšíření textu", da = "★-tast og tekstudvidelse", he = "מקש ★ והרחבת טקסט", hi = "★ कुंजी और टेक्स्ट विस्तार", it = "Tasto ★ e espansione testo", ja = "★キーとテキスト展開", ko = "★ 키와 텍스트 확장", nl = "★-toets en tekstuitbreiding", no = "★-tast og tekstutvidelse", pl = "Klawisz ★ i rozszerzenie tekstu", pt = "Tecla ★ e expansão de texto", ru = "Клавиша ★ и расширение текста", sv = "★-tangent och textutvidgning", tr = "★ tuşu ve metin genişletme", uk = "Клавіша ★ та розширення тексту" }
-sections_order = ["repeat_corrections", "-", "text_expansion_brands", "text_expansion_git", "-", "text_expansion_symbols", "text_expansion_symbols_typst", "text_expansion_emoji_shortcodes"]
+sections_order = ["repeat_corrections", "-", "text_expansion_brands", "text_expansion_git", "-", "text_expansion_symbols", "text_expansion_symbols_typst", "text_expansion_emoji_shortcodes", "text_expansion_superscripts"]
 
 
 
@@ -29,6 +29,7 @@ text_expansion_git = { fr = "Abréviations Git et code : gpo★ = git push origi
 text_expansion_symbols = { fr = "Expansion de texte Symboles : -->★ = ➜, (v)★ = ✓, …", en = "Symbol text expansion: -->★ = ➜, (v)★ = ✓, …", de = "Symbol-Texterweiterung: -->★ = ➜, (v)★ = ✓, …", es = "Expansión de texto con símbolos: -->★ = ➜, (v)★ = ✓, …", zh = "符号文本扩展：-->★ = ➜，(v)★ = ✓，…", ar = "توسيع النص بالرموز: -->★ = ➜, (v)★ = ✓, …", cs = "Rozšíření textu symboly: -->★ = ➜, (v)★ = ✓, …", da = "Symbol tekstudvidelse: -->★ = ➜, (v)★ = ✓, …", he = "הרחבת טקסט סמלים: -->★ = ➜, (v)★ = ✓, …", hi = "प्रतीक टेक्स्ट विस्तार: -->★ = ➜, (v)★ = ✓, …", it = "Espansione testo simboli: -->★ = ➜, (v)★ = ✓, …", ja = "記号テキスト展開：-->★ = ➜, (v)★ = ✓, …", ko = "기호 텍스트 확장: -->★ = ➜, (v)★ = ✓, …", nl = "Symbool tekstuitbreiding: -->★ = ➜, (v)★ = ✓, …", no = "Symbol tekstutvidelse: -->★ = ➜, (v)★ = ✓, …", pl = "Rozszerzenie tekstu symbolami: -->★ = ➜, (v)★ = ✓, …", pt = "Expansão de texto com símbolos: -->★ = ➜, (v)★ = ✓, …", ru = "Расширение текста символами: -->★ = ➜, (v)★ = ✓, …", sv = "Symbol textutvidgning: -->★ = ➜, (v)★ = ✓, …", tr = "Sembol metin genişletme: -->★ = ➜, (v)★ = ✓, …", uk = "Розширення тексту символами: -->★ = ➜, (v)★ = ✓, …" }
 text_expansion_symbols_typst = { fr = "Expansion de texte Symboles Typst : $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", en = "Typst symbol text expansion: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", de = "Typst-Symbol-Texterweiterung: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", es = "Expansión de texto con símbolos Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", zh = "Typst 符号文本扩展：$eq.not$ = ≠，$PP$ = ℙ，$integral$ = ∫ …", ar = "توسيع نص رموز Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", cs = "Typst symbolové rozšíření textu: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", da = "Typst symbol tekstudvidelse: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", he = "הרחבת טקסט סמלי Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", hi = "Typst प्रतीक टेक्स्ट विस्तार: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", it = "Espansione testo simboli Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ja = "Typst記号テキスト展開：$eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ko = "Typst 기호 텍스트 확장: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", nl = "Typst symbool tekstuitbreiding: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", no = "Typst symbol tekstutvidelse: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", pl = "Typst rozszerzenie tekstu symbolami: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", pt = "Expansão de texto com símbolos Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ru = "Расширение текста символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", sv = "Typst symbol textutvidgning: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", tr = "Typst sembol metin genişletme: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", uk = "Розширення тексту символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …" }
 text_expansion_emoji_shortcodes = { fr = "Émojis par code : :tada: = 🎉, :fete: = 🎉, :+1: = 👍", en = "Emoji by code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", de = "Emojis per Kürzel: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", es = "Emojis por código: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", zh = "按代码输入表情：:tada: = 🎉, :fete: = 🎉, :+1: = 👍", ar = "الرموز التعبيرية بالرمز: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", cs = "Emoji podle kódu: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", da = "Emoji med kode: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", he = "אימוג׳י לפי קוד: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", hi = "कोड से इमोजी: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", it = "Emoji per codice: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", ja = "コードで絵文字：:tada: = 🎉, :fete: = 🎉, :+1: = 👍", ko = "코드로 이모지: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", nl = "Emoji via code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", no = "Emoji med kode: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", pl = "Emoji według kodu: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", pt = "Emojis por código: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", ru = "Эмодзи по коду: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", sv = "Emoji med kod: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", tr = "Koda göre emoji: :tada: = 🎉, :fete: = 🎉, :+1: = 👍", uk = "Емодзі за кодом: :tada: = 🎉, :fete: = 🎉, :+1: = 👍" }
+text_expansion_superscripts = { fr = "Exposants et indices : m^2 = m², CO:ind2: = CO₂", en = "Superscripts and subscripts: m^2 = m², CO:sub2: = CO₂", de = "Hoch- und Tiefstellung: m^2 = m², CO:sub2: = CO₂", es = "Superíndices y subíndices: m^2 = m², CO:sub2: = CO₂", zh = "上标和下标：m^2 = m², CO:sub2: = CO₂", ar = "الأرقام العلوية والسفلية: m^2 = m², CO:sub2: = CO₂", cs = "Horní a dolní indexy: m^2 = m², CO:sub2: = CO₂", da = "Hævet og sænket skrift: m^2 = m², CO:sub2: = CO₂", he = "כתב עילי ותחתי: m^2 = m², CO:sub2: = CO₂", hi = "सुपरस्क्रिप्ट और सबस्क्रिप्ट: m^2 = m², CO:sub2: = CO₂", it = "Apici e pedici: m^2 = m², CO:sub2: = CO₂", ja = "上付き・下付き文字：m^2 = m², CO:sub2: = CO₂", ko = "위 첨자와 아래 첨자: m^2 = m², CO:sub2: = CO₂", nl = "Superscript en subscript: m^2 = m², CO:sub2: = CO₂", no = "Hevet og senket skrift: m^2 = m², CO:sub2: = CO₂", pl = "Indeksy górne i dolne: m^2 = m², CO:sub2: = CO₂", pt = "Sobrescritos e subscritos: m^2 = m², CO:sub2: = CO₂", ru = "Верхние и нижние индексы: m^2 = m², CO:sub2: = CO₂", sv = "Upphöjt och nedsänkt: m^2 = m², CO:sub2: = CO₂", tr = "Üst ve alt simgeler: m^2 = m², CO:sub2: = CO₂", uk = "Верхні та нижні індекси: m^2 = m², CO:sub2: = CO₂" }
 
 
 
@@ -1731,3 +1732,90 @@ text_expansion_emoji_shortcodes = { fr = "Émojis par code : :tada: = 🎉, :fet
 ":zap:" = { output = "⚡", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 ":zipper_mouth_face:" = { output = "🤐", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 ":zzz:" = { output = "💤", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+
+
+
+
+
+# ===========================================
+# ===========================================
+# ======= Text_expansion_superscripts =======
+# ===========================================
+# ===========================================
+
+# ^2 follows its base anywhere (m^2, x^2); the :supN: and :subN: codes, and
+# their French :expN: and :indN: names, follow a letter as in CO:sub2:, so none
+# of them waits for a word start.
+[[text_expansion_superscripts]]
+":exp(:" = { output = "⁽", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp):" = { output = "⁾", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp+:" = { output = "⁺", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp-:" = { output = "⁻", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp0:" = { output = "⁰", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp1:" = { output = "¹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp2:" = { output = "²", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp3:" = { output = "³", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp4:" = { output = "⁴", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp5:" = { output = "⁵", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp6:" = { output = "⁶", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp7:" = { output = "⁷", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp8:" = { output = "⁸", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp9:" = { output = "⁹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":exp=:" = { output = "⁼", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":expn:" = { output = "ⁿ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind(:" = { output = "₍", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind):" = { output = "₎", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind+:" = { output = "₊", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind-:" = { output = "₋", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind0:" = { output = "₀", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind1:" = { output = "₁", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind2:" = { output = "₂", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind3:" = { output = "₃", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind4:" = { output = "₄", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind5:" = { output = "₅", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind6:" = { output = "₆", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind7:" = { output = "₇", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind8:" = { output = "₈", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind9:" = { output = "₉", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":ind=:" = { output = "₌", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub(:" = { output = "₍", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub):" = { output = "₎", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub+:" = { output = "₊", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub-:" = { output = "₋", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub0:" = { output = "₀", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub1:" = { output = "₁", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub2:" = { output = "₂", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub3:" = { output = "₃", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub4:" = { output = "₄", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub5:" = { output = "₅", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub6:" = { output = "₆", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub7:" = { output = "₇", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub8:" = { output = "₈", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub9:" = { output = "₉", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sub=:" = { output = "₌", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup(:" = { output = "⁽", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup):" = { output = "⁾", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup+:" = { output = "⁺", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup-:" = { output = "⁻", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup0:" = { output = "⁰", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup1:" = { output = "¹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup2:" = { output = "²", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup3:" = { output = "³", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup4:" = { output = "⁴", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup5:" = { output = "⁵", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup6:" = { output = "⁶", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup7:" = { output = "⁷", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup8:" = { output = "⁸", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup9:" = { output = "⁹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":sup=:" = { output = "⁼", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+":supn:" = { output = "ⁿ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^0" = { output = "⁰", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^1" = { output = "¹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^2" = { output = "²", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^3" = { output = "³", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^4" = { output = "⁴", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^5" = { output = "⁵", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^6" = { output = "⁶", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^7" = { output = "⁷", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^8" = { output = "⁸", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"^9" = { output = "⁹", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
