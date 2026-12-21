@@ -21,7 +21,7 @@
 		{
 			"id": "js-0104",
 			"ordinal": 116,
-			"name": "Linux tray icons mirror the Ergopti logo byte for byte",
+			"name": "Linux tray running icons mirror the Ergopti logo byte for byte",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-tray-icon-assets.cjs"],
 			"repro": "node tools/test/test-linux-tray-icon-assets.cjs"
@@ -1010,6 +1010,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-web-theme-scale.cjs"],
 			"repro": "npm run test:web-theme-scale"
+		},
+		{
+			"id": "tray-paused-icon-shape",
+			"ordinal": 872,
+			"name": "the paused tray logo differs from the running one by its outline, not only its colour",
+			"cmd": "node",
+			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],
+			"repro": "node tools/test/test-tray-paused-icon-shape.cjs"
 		}
 	]
 }

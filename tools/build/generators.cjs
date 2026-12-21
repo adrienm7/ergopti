@@ -642,6 +642,21 @@ const GENERATORS = [
 		outputs: ['{site_img}/apps/app-cloner.ico', '{site_img}/apps/encryptor.ico']
 	},
 	{
+		// Binary too: the pause badge on the paused tray logos, rewritten only when pixels change.
+		script: 'codegen/codegen-tray-paused-icons.cjs',
+		precommitInputs: [
+			'{site_img}/logo/logo_simple.svg',
+			'{site_img}/logo/logo_simple_disabled.png',
+			'{site_img}/logo/logo_black.png',
+			'{tools}/codegen/codegen-tray-paused-icons.cjs'
+		],
+		outputs: [
+			'{ergoptia}/_shared/tray/data/ergopti_tray_paused.png',
+			'{ergoptia}/_shared/tray/data/ergopti_tray_black.png',
+			'{site_img}/logo/logo_simple_disabled.ico'
+		]
+	},
+	{
 		// The Linux tray's row images: flag copies and app icons rendered at 32 px.
 		script: 'codegen/codegen-linux-menu-icons.cjs',
 		precommitInputs: [
