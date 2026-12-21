@@ -36,6 +36,16 @@ const STAR_CORE_AHK = ROOT + '_shared/shortcuts/data/star_slot.ahk';
 const DEBUG_REPORT = ROOT + '_shared/diagnostics/engine/healthcheck/report.lua';
 const SHARED_EMULATION_MENU = ROOT + '_shared/layouts/engine/emulation/menu.lua';
 const WIN_LAYOUT_MENU = ROOT + 'windows/layouts/ui/menu/layout.ahk';
+const SHARED_ITEM_REF = ROOT + '_shared/menu/engine/item_ref.lua';
+const WIN_ITEM_REF = ROOT + 'windows/menu/engine/item_ref.ahk';
+// The pickers that offer the on, off and toggle modes of a switch row a menu
+// command names.
+const MENU_COMMAND_MODE_SITES = [
+	ROOT + 'linux/menu/ui/command.lua',
+	ROOT + 'macos/shortcuts/ui/menu/utils.lua',
+	ROOT + 'windows/gestures/engine/config.ahk',
+	ROOT + 'windows/shortcuts/ui/action_picker_webview.ahk'
+];
 
 const LINUX_GESTURES = ROOT + 'linux/gestures/engine/manager.lua';
 const LINUX_CONFLICTS = ROOT + 'linux/gestures/ui/conflicts.lua';
@@ -252,6 +262,26 @@ const SEND_INPUT_SPECS = () => [
 ];
 
 module.exports = [
+	{
+		prefix: 'menu_command.mode.',
+		files: MENU_COMMAND_MODE_SITES,
+		source: 'the modes of a switch row in the shared menu item reference (item_ref.lua M.MODES)',
+		keys: () =>
+			ctx.keysOf('menu_command.mode.', Object.keys(ctx.literal(SHARED_ITEM_REF, 'M.MODES')))
+	},
+	{
+		prefix: 'menu_command.error.',
+		files: [WIN_ITEM_REF],
+		source:
+			'the closed refusal codes of the shared menu item reference (item_ref.lua M.ERRORS) and every code the Windows resolver assigns',
+		keys: () =>
+			ctx.keysOf('menu_command.error.', [
+				...ctx.literal(SHARED_ITEM_REF, 'M.ERRORS'),
+				...(ctx.read(WIN_ITEM_REF).match(/^\s*Code := .*$/gm) || []).flatMap((line) =>
+					Array.from(line.matchAll(/(?::=|[?:])\s*"(\w+)"/g), (m) => m[1])
+				)
+			])
+	},
 	{
 		prefix: 'menu.layout.game_keys.',
 		files: [SHARED_EMULATION_MENU, WIN_LAYOUT_MENU],
