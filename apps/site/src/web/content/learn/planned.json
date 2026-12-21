@@ -1,7 +1,6 @@
 {
 	"$comment": "Slugs planned but not written yet. A link to one is valid; the renderer shows its text without a link until the file exists. Remove a slug when its file lands.",
 	"articles": [
-		"typing-metrics-explained",
 		"how-to-type-french-on-a-keyboard",
 		"typing-ergonomics-and-rsi",
 		"how-to-make-a-custom-keyboard-layout",
