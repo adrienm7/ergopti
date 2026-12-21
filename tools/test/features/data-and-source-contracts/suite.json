@@ -1282,6 +1282,24 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
 			"repro": "npm run test:user-facing-runtime-names"
+		},
+		{
+			"id": "css-quality-ratchet",
+			"always": true,
+			"ordinal": 842,
+			"name": "every stylesheet only moves toward the quality bar (no hard-coded colour, px, !important, ID selector, heavy selector or unlayered rule; ratcheted per file)",
+			"cmd": "node",
+			"args": ["tools/test/test-css-quality-ratchet.cjs"],
+			"repro": "npm run test:css-quality-ratchet"
+		},
+		{
+			"id": "code-quality-ratchet",
+			"always": true,
+			"ordinal": 843,
+			"name": "every JavaScript, TypeScript and Lua file only moves toward the quality bar (file and function length, complexity, clones, import cycles, dead exports; ratcheted per file)",
+			"cmd": "node",
+			"args": ["tools/test/test-code-quality-ratchet.cjs"],
+			"repro": "npm run test:code-quality-ratchet"
 		}
 	]
 }
