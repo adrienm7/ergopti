@@ -17,6 +17,8 @@ return {
 		exe = "Ergoptia.exe",
 		bundle = "Ergoptia.app",
 		display_name = "Ergoptia",
+		engine_bundle = "Hammerspoon.app",
+		engine_executable = "Hammerspoon",
 	},
 	bundle_ids = {
 		launcher = "fr.ergopti.ergoptia",

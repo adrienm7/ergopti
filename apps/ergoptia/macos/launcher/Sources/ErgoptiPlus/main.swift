@@ -1086,11 +1086,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	// =====================================
 
 	// Locate the embedded Hammerspoon binary inside our bundle. The build
-	// script places Hammerspoon.app under Contents/Frameworks so it does not
-	// pollute Contents/MacOS (which Apple reserves for the host executable).
+	// script places it under Contents/Frameworks, named by identifiers.json
+	// (app.engine_bundle, app.engine_executable), so it does not pollute
+	// Contents/MacOS (which Apple reserves for the host executable).
 	private func locateEmbeddedHammerspoonBinary() -> String? {
 		let bundlePath = Bundle.main.bundlePath
-		let candidate = "\(bundlePath)/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+		let candidate = "\(bundlePath)/Contents/Frameworks/\(Identifiers.App.engineBundle)/Contents/MacOS/"
+			+ Identifiers.App.engineExecutable
 		return FileManager.default.isExecutableFile(atPath: candidate) ? candidate : nil
 	}
 

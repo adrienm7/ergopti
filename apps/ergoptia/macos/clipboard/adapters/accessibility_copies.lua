@@ -27,7 +27,7 @@ local LSREGISTER = "/System/Library/Frameworks/CoreServices.framework/Frameworks
 	.. "LaunchServices.framework/Support/lsregister"
 
 -- The runtime lives inside the launcher; the dialog names the app the user sees.
-local EMBEDDED_SUFFIX = "/Contents/Frameworks/Hammerspoon.app"
+local EMBEDDED_SUFFIX = "/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
 
 -- An awk program over `lsregister -dump`: prints the path of every record whose
 -- identifier is the awk variable id. A separate argument rather than inline
