@@ -326,7 +326,7 @@ async function main() {
 	assert.ok(!seo.jsonLd({ a: '</script><b>' }).includes('<'), 'seo: JSON-LD escapes <');
 	const graph = seo.structuredData({
 		origin,
-		path: '/ergoptia',
+		path: '/produit',
 		title: 'T',
 		description: 'D',
 		siteName: 'S',

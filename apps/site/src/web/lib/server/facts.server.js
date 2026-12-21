@@ -26,6 +26,7 @@ import { layoutComparison } from './layoutMetrics.server.js';
 const ROOT = process.cwd();
 const require = createRequire(resolve(ROOT, 'package.json'));
 const repoPaths = require('#paths');
+const products = require(resolve(ROOT, 'tools/lib/products.cjs'));
 
 /** @type {ReturnType<typeof compute> | null} */
 let cache = null;
@@ -72,8 +73,10 @@ function compute() {
 		'LAYOUT_HOTSTRING_CATALOGUE'
 	);
 	const corpora = readJson(repoPaths.abs('analyzer', 'catalog/common/corpora.json')).corpora;
+	// The app's settings inventory sits beside its pages, under the app's route.
+	const appRoute = products.manifest.products.app.current.route;
 	const settings = readJson(
-		resolve(repoPaths.abs('site.routes'), 'ergoptia/feature-inventory.json')
+		resolve(repoPaths.abs('site.routes'), appRoute, 'feature-inventory.json')
 	);
 	const locales = readJson(
 		resolve(ROOT, 'packages/services/i18n/catalog/common/locale_order.json')

@@ -1,15 +1,9 @@
 {
-	"_comment": "The typing-trainer comparison of the site's comparison page, taken from the competitor review of apps/ergotype/docs/competitor-review.md (its « Gap analysis against Ergotype today » and per-tool sections, which cite each tool's source). Each feature row gives every tool yes, partial or no. Keep it honest: a feature Ergotype lacks says no. Labels live in the site's i18n catalogue (compare.trainers.*).",
+	"_comment": "The typing-trainer comparison of the site's comparison page, taken from the competitor review of apps/ergotype/docs/competitor-review.md (its gap analysis and per-tool sections, which cite each tool's source). Each feature row gives every tool yes, partial or no. Keep it honest: a feature our trainer lacks says no. Our own column's id is its key in manifest/products.json. Labels live in the site's i18n catalogue (compare.trainers.*).",
 	"checked": "2026-12-21",
 	"source": "apps/ergotype/docs/competitor-review.md",
 	"tools": [
-		{
-			"id": "ergotype",
-			"name": "{@trainer}",
-			"self": true,
-			"license": "MIT",
-			"url": "/lab/ergotype"
-		},
+		{ "id": "trainer", "name": "{@trainer}", "self": true, "license": "MIT" },
 		{
 			"id": "monkeytype",
 			"name": "Monkeytype",
@@ -28,7 +22,7 @@
 		{
 			"id": "layout_library",
 			"values": {
-				"ergotype": "yes",
+				"trainer": "yes",
 				"monkeytype": "yes",
 				"keybr": "partial",
 				"tenfastfingers": "no"
@@ -36,32 +30,32 @@
 		},
 		{
 			"id": "layout_import",
-			"values": { "ergotype": "yes", "monkeytype": "no", "keybr": "no", "tenfastfingers": "no" }
+			"values": { "trainer": "yes", "monkeytype": "no", "keybr": "no", "tenfastfingers": "no" }
 		},
 		{
 			"id": "ergopti_available",
-			"values": { "ergotype": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
+			"values": { "trainer": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
 		},
 		{
 			"id": "keyboard_shown",
-			"values": { "ergotype": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
+			"values": { "trainer": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
 		},
 		{
 			"id": "french_texts",
-			"values": { "ergotype": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "yes" }
+			"values": { "trainer": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "yes" }
 		},
 		{
 			"id": "adaptive_lessons",
-			"values": { "ergotype": "no", "monkeytype": "no", "keybr": "yes", "tenfastfingers": "no" }
+			"values": { "trainer": "no", "monkeytype": "no", "keybr": "yes", "tenfastfingers": "no" }
 		},
 		{
 			"id": "progress_history",
-			"values": { "ergotype": "no", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "yes" }
+			"values": { "trainer": "no", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "yes" }
 		},
 		{
 			"id": "no_account",
 			"values": {
-				"ergotype": "yes",
+				"trainer": "yes",
 				"monkeytype": "yes",
 				"keybr": "yes",
 				"tenfastfingers": "partial"
@@ -69,7 +63,7 @@
 		},
 		{
 			"id": "open_source",
-			"values": { "ergotype": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
+			"values": { "trainer": "yes", "monkeytype": "yes", "keybr": "yes", "tenfastfingers": "no" }
 		}
 	]
 }

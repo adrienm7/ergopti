@@ -149,6 +149,7 @@
 			"docs/memory/maintainer-decisions.md",
 			"docs/memory/rejected_proposals.md",
 			"docs/plans/**",
+			"docs/site-redesign/mockups/**",
 			".claude/**"
 		]
 	},

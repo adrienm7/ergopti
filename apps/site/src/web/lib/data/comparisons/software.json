@@ -1,8 +1,8 @@
 {
-	"_comment": "The software comparison of the site's comparison page. Each feature row gives every tool one of yes, partial or no; notes say what « partial » means for that tool, in the i18n catalogue under compare.software.notes.<tool>.<feature>. Our own column comes first. Review every row against each tool's documentation at each release and update checked. Labels and notes live in the site's i18n catalogue (compare.software.*).",
+	"_comment": "The software comparison of the site's comparison page. Each feature row gives every tool one of yes, partial or no; notes say what « partial » means for that tool, in the i18n catalogue under compare.software.notes.<tool>.<feature>. Our own column comes first; its id is its key in manifest/products.json, whose route the page links to. Review every row against each tool's documentation at each release and update checked. Labels and notes live in the site's i18n catalogue (compare.software.*).",
 	"checked": "2026-12-21",
 	"tools": [
-		{ "id": "ergoptia", "name": "{@app}", "self": true, "license": "MIT", "url": "/ergoptia" },
+		{ "id": "app", "name": "{@app}", "self": true, "license": "MIT" },
 		{
 			"id": "karabiner",
 			"name": "Karabiner-Elements",
@@ -46,7 +46,7 @@
 		{
 			"id": "windows",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "no",
 				"kanata": "yes",
 				"kmonad": "yes",
@@ -60,7 +60,7 @@
 		{
 			"id": "macos",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "yes",
 				"kanata": "yes",
 				"kmonad": "yes",
@@ -74,7 +74,7 @@
 		{
 			"id": "linux",
 			"values": {
-				"ergoptia": "partial",
+				"app": "partial",
 				"karabiner": "no",
 				"kanata": "yes",
 				"kmonad": "yes",
@@ -88,7 +88,7 @@
 		{
 			"id": "installs_layout",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "no",
 				"kanata": "no",
 				"kmonad": "no",
@@ -102,7 +102,7 @@
 		{
 			"id": "tap_hold",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "yes",
 				"kanata": "yes",
 				"kmonad": "yes",
@@ -116,7 +116,7 @@
 		{
 			"id": "text_expansion",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "no",
 				"kanata": "partial",
 				"kmonad": "no",
@@ -130,7 +130,7 @@
 		{
 			"id": "ready_catalogue",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "partial",
 				"kanata": "no",
 				"kmonad": "no",
@@ -144,7 +144,7 @@
 		{
 			"id": "local_ai",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "no",
 				"kanata": "no",
 				"kmonad": "no",
@@ -158,7 +158,7 @@
 		{
 			"id": "typing_metrics",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "no",
 				"kanata": "no",
 				"kmonad": "no",
@@ -172,7 +172,7 @@
 		{
 			"id": "no_code",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "partial",
 				"kanata": "no",
 				"kmonad": "no",
@@ -186,7 +186,7 @@
 		{
 			"id": "local_no_account",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "yes",
 				"kanata": "yes",
 				"kmonad": "yes",
@@ -200,7 +200,7 @@
 		{
 			"id": "free_open",
 			"values": {
-				"ergoptia": "yes",
+				"app": "yes",
 				"karabiner": "yes",
 				"kanata": "yes",
 				"kmonad": "yes",
