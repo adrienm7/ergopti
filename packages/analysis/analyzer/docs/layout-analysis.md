@@ -7,7 +7,7 @@ One engine measures a keyboard layout on character n-gram counts, for the
 macOS and Linux: the window is the same shared WebView page on every system, so
 no system lacks it). The study it is built from, with the sources of each
 definition and of the default weights, is
-[docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md).
+[packages/analysis/analyzer/docs/layout-analysers/report.md](layout-analysers/report.md).
 
 ## Files
 
@@ -915,7 +915,7 @@ in its metric's weight card (« Réglages du score »: a number per factor or
 multiplier, a checkbox for the switch, each checked by `scoreGrades`), and its
 settings file carries them. The proposed scale, its grounding in the other
 analysers and its ranking impact on the library are in
-[the graded costs report](../../../../docs/audits/layout-analysers/graded-costs-ranking.md).
+[the graded costs report](layout-analysers/graded-costs-ranking.md).
 
 ### Mark
 
@@ -1362,7 +1362,7 @@ attribution, written in the generated file's header; a count table's word
 table comes from the same archive as its n-grams. `LAYOUT_ANALYSIS_DATA.corpora[].words`
 gives how many words each corpus keeps.
 
-The study (`docs/audits/layout-analysers/report.md`, section 18) lists what
+The study (`packages/analysis/analyzer/docs/layout-analysers/report.md`, section 18) lists what
 is refused, and why.
 
 ## Layout file formats
@@ -1511,7 +1511,7 @@ a link to a comparison (`corpus` or `layouts`) its ranking. While a corpus
 loads, the status says so and the results carry `aria-busy`.
 
 **Pareto and Trace tabs** (2026-11-25, ideas seen in the Layouts Wiki
-playground, [the comparison](../../../../docs/audits/layout-analysers/layouts-wiki-playground.md)).
+playground, [the comparison](layout-analysers/layouts-wiki-playground.md)).
 « Pareto » places the complete layouts the filters keep on two values, the
 mark or any metric the score weighs one way (default SFB against LSB), each
 read « better to the right and up »: the frontier (`E.pareto`) filled and

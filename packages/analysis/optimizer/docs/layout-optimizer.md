@@ -147,7 +147,7 @@ gate pins its annealing checks to `method: 'annealing'`).
 ### Survey
 
 What published optimizers use (sources read in 2026-11; the analysers'
-report, [docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md),
+report, [packages/analysis/analyzer/docs/layout-analysers/report.md](../../analyzer/docs/layout-analysers/report.md),
 lists them):
 
 | Optimizer                            | Method                                                                                                                                                                             | Parameters                                                                                                                                                                                                                                                     |

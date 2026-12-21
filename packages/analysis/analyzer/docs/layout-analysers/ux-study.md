@@ -1,4 +1,4 @@
-<!-- docs/audits/layout-analysers/ux-study.md -->
+<!-- packages/analysis/analyzer/docs/layout-analysers/ux-study.md -->
 
 # UX study of the keyboard layout analysers
 

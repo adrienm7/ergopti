@@ -30,7 +30,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
 const products = require('../../lib/products.cjs');
-// The UX study's cases (docs/audits/layout-analysers/ux-study.md).
+// The UX study's cases (packages/analysis/analyzer/docs/layout-analysers/ux-study.md).
 const studioUx = require('./layout-editor-studio-ux.cjs');
 // The Comparer's Pareto and Trace tabs and their links.
 const studioViews = require('./studio-views.cjs');

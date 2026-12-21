@@ -1,4 +1,4 @@
-<!-- docs/audits/site-keyviz-classic-style-2026-12-20/README.md -->
+<!-- packages/layout/keyviz/docs/classic-style-2026-12-20/README.md -->
 
 # Keyboard display: the first site's look restored
 

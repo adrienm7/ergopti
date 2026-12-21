@@ -1172,7 +1172,7 @@ layout-analysis.md`, « Ways of typing » and « Coverage and simplicity
     Swann and Nemolivier).
 - **Dockable panes are not built; the Studio keeps its tabs** (2026-12-09).
   The Layouts Wiki playground's docked, draggable panes were the one idea of
-  `docs/audits/layout-analysers/layouts-wiki-playground.md` left: rated low
+  `packages/analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md` left: rated low
   value and high cost there, and a drag-docked workspace is hard to make
   keyboard-operable and AAA (« AAA everywhere »), where the tabs already are.
   Building them is a maintainer call, not an open task.
@@ -2150,7 +2150,7 @@ Decided by the maintainer on 2026-11-19: the Studio library keeps Optimot (from
 optimot.fr's 1.8.0 Linux driver, CC BY-NC-SA) and Francis Leboutte's Dvorak-fr
 (xkeyboard-config `symbols/fr`), each credited with its author and source. Only
 the arrangement is re-encoded (keys, levels, dead-key compositions), never the
-original files, as `docs/audits/layout-analysers/report.md` records. Do not
+original files, as `packages/analysis/analyzer/docs/layout-analysers/report.md` records. Do not
 drop either for its licence again without a changed licence or a request from
 its author.
 
@@ -2325,7 +2325,7 @@ weights to graded costs, each a table of `score_weights.json` « grades ».
 
 The agent proposes the starting scale from Cyanophage, genkey, Oxeylyzer and
 the Keyboard Layout Optimizer and ships it after the ranking-impact report
-(`docs/audits/layout-analysers/graded-costs-ranking.md`); every value is
+(`packages/analysis/analyzer/docs/layout-analysers/graded-costs-ranking.md`); every value is
 editable in the Comparer's score settings and round-trips in its settings
 file (version 3). `score_weights.json` is the one source; the flat grades
 (`LAYOUT_ANALYSIS.flatGrades()`, `row_jump` and `hand_run` at 0) give the

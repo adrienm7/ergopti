@@ -16,7 +16,7 @@ magic keys » in TODO.md: the field checks on each OS, and the analysis of a
 rule that types a text (below).
 
 Written on 2026-11-25 for the Layouts Wiki playground follow-up
-([the comparison](../../../../docs/audits/layout-analysers/layouts-wiki-playground.md),
+([the comparison](../../../analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md),
 shortlist item 8). The playground, Kawalyzer and chogalyzer analyse keys whose
 output depends on what was typed before: a **repeat key** (types the previous
 output again), a **skip-repeat key** (the one before it), and a **magic key**

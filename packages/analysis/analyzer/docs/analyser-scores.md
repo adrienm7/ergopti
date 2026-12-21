@@ -10,7 +10,7 @@ default constants, the corpus and geometry it assumes, the revision read, its
 licence, how faithful our reproduction is and the vector that proves it.
 
 The study the engine came from is
-[docs/audits/layout-analysers/report.md](../../../../docs/audits/layout-analysers/report.md);
+[packages/analysis/analyzer/docs/layout-analysers/report.md](layout-analysers/report.md);
 the engine itself is [layout-analysis.md](layout-analysis.md).
 
 ## Files
@@ -677,7 +677,7 @@ cmini and a200 (Python, `--python=<exe>` with `--cmini-data=<its folder>` or
 
 ## Taken into the Ergopti score
 
-The study's ideas (docs/audits/layout-analysers/report.md, section 10) that
+The study's ideas (packages/analysis/analyzer/docs/layout-analysers/report.md, section 10) that
 became metrics or options of the Ergopti engine, each defined in
 [layout-analysis.md](layout-analysis.md#metrics) with a default weight of 0
 but `sfb_distance`'s 0.26 (beside `sfb` 5, maintainer, 2026-11-19):
