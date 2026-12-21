@@ -321,6 +321,8 @@ class _G4B_Fixture {
 		this.FreeBytes := 1000
 		this.FreeReads := 0
 		this.Refusals := Map()
+		; The typed managed-network receipt a refused step's entry carries
+		this.NetworkReceipts := Map()
 		this.Files := _G4B_Files(this)
 		this.Runtime := _G4B_Runtime(this)
 	}
@@ -433,6 +435,8 @@ class _G4B_Files {
 		if F.Refusals.Has(Action) {
 			Receipt := Map("ok", false, "phase", "refused", "ticket", Receipt["ticket"],
 				"failure_evidence", F.Refusals[Action])
+			if F.NetworkReceipts.Has(Action)
+				Receipt["network_receipt"] := F.NetworkReceipts[Action]
 			F.Flow.LastReceipt := Receipt
 			Done.Call(Map("exit", 1, "exit_observed", true, "output_observed", true))
 			return true

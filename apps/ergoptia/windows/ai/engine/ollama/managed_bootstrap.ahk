@@ -738,8 +738,12 @@ class OllamaManagedBootstrap {
 
 	_Downloaded(Terminal) {
 		Receipt := this.LastReceipt
-		if !this._Success(Terminal, Receipt) || Receipt["phase"] != "downloaded"
-			return this._Fail("download", this._InstallFailureKey(Receipt))
+		if !this._Success(Terminal, Receipt) || Receipt["phase"] != "downloaded" {
+			; A missing network is no fault (maintainer report 2026-12-18): the
+			; transfer's own receipt proves it, never the evidence text.
+			Level := this._DownloadNetworkKind(Receipt) == "offline" ? "info" : "error"
+			return this._Fail("download", this._InstallFailureKey(Receipt, Level), , Level)
+		}
 		if Receipt.Get("pac_fallback_stage", "") != ""
 			LoggerWarn("LLM.managed", "Automatic proxy configuration unusable at {1}; the download went direct.",
 				Receipt["pac_fallback_stage"])
@@ -1597,13 +1601,32 @@ class OllamaManagedBootstrap {
 	 * @param {Map|Integer} Receipt The step's last receipt, 0 when none was read.
 	 * @returns {String} A locale key.
 	 */
-	_InstallFailureKey(Receipt) {
+	_InstallFailureKey(Receipt, Level := "error") {
 		Evidence := Receipt is Map ? Receipt.Get("failure_evidence", "") : ""
 		if !(Evidence is String) || Evidence == ""
 			Evidence := "receipt_without_evidence"
 		ErrorClass := LLM_OllamaInstallErrorClass(Evidence)
-		LoggerError("LLM.managed", "Managed install failure of class {1}: {2}.", ErrorClass, Evidence)
+		LogFailure := Level == "info" ? LoggerInfo : LoggerError
+		LogFailure("LLM.managed", "Managed install failure of class {1}: {2}.", ErrorClass, Evidence)
 		return LLM_OllamaInstallErrorKey(ErrorClass)
+	}
+
+	/**
+	 * The presentation kind of a failed download's managed-network receipt: the
+	 * typed WinHTTP or .NET fields ollama_managed_acquisition.ps1 kept from the
+	 * transfer, classified by the canonical contract. "" without a receipt.
+	 * @param {Map|Integer} Receipt The download step's last receipt.
+	 * @returns {String} "offline", "unavailable", "error" or "".
+	 */
+	_DownloadNetworkKind(Receipt) {
+		Native := Receipt is Map ? Receipt.Get("network_receipt", 0) : 0
+		if !(Native is Map) || Native.Count == 0
+			return ""
+		try return ManagedNetworkFailureWindows_Kind(ManagedNetworkFailureWindows_Classify(Native, () => this._Current()))
+		catch as Err {
+			LoggerError("LLM.managed", "The runtime download's network receipt could not be classified: {1}.", Err.Message)
+			return ""
+		}
 	}
 
 	_Fail(Phase, MessageKey := "ollama.runtime_repair_failed", Model := "", Level := "error") {
