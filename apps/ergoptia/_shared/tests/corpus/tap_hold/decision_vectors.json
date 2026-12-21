@@ -840,6 +840,33 @@
 			"expected": {
 				"strokes": ["enter", "a"]
 			}
+		},
+		{
+			"id": "roll_key_tapped_under_a_held_modifier_keeps_it",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): Ctrl held by hand, then the typing key tapped: the application receives Ctrl+Space, never a bare space.",
+			"bindings": { "space": { "hold": "shift", "threshold_ms": 200 } },
+			"events": [
+				["down", "left_ctrl", 0],
+				["down", "space", 40],
+				["up", "space", 100],
+				["up", "left_ctrl", 150]
+			],
+			"expected": { "strokes": ["ctrl+space"] }
+		},
+		{
+			"id": "roll_key_tapped_under_a_held_tap_hold_keeps_it",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): The same with the Ctrl another tap-hold key holds: Ctrl+Space, and that key types no tap.",
+			"bindings": {
+				"caps_lock": { "tap": "enter", "hold": "ctrl", "threshold_ms": 300 },
+				"space": { "hold": "shift", "threshold_ms": 200 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "space", 40],
+				["up", "space", 100],
+				["up", "caps_lock", 160]
+			],
+			"expected": { "strokes": ["ctrl+space"] }
 		}
 	]
 }

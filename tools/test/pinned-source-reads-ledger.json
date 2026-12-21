@@ -62,7 +62,6 @@
 			"meta/core/ui/webview/test_webview2_temp_leak.ahk \"metrics/engine/view/webview.ahk\"",
 			"meta/core/ui/webview/test_webview2_temp_leak.ahk \"metrics/engine/view/webview.ahk\" #2",
 			"meta/core/ui/webview/test_webview2_temp_leak.ahk \"updater/ui/changelog/init.ahk\"",
-			"meta/corpus/test_corpus_tap_hold_decisions.ahk \"\\keyboard\\engine\\keys\\capslock.ahk\"",
 			"meta/gestures/test_constants_available_to_onboarding.ahk \"#Include gestures/engine/init.ahk\"",
 			"meta/gestures/test_constants_available_to_onboarding.ahk \"\\Ergoptia.ahk\"",
 			"meta/gestures/test_mouse_control_physical_cursor.ahk \"\\..\\shortcuts\\adapters\\mouse_control.ahk\"",
