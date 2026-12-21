@@ -48,6 +48,9 @@ skills and durable technical knowledge in routed memory.
 
 ## Delivery
 
+- Choose the best solution for users, performance and maintainability, even
+  when it takes longer to build; quality includes the speed of the result.
+  Website work follows skill `website`.
 - Every fix and feature covers Windows, macOS and Linux. When one OS cannot
   have it, state why in the change and in the menu's reason text; a failure
   seen on one OS (a download behind a company proxy, a layout name mismatch)
