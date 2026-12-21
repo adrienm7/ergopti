@@ -618,6 +618,10 @@ function M.new()
 	-- known boundary, and every other reset and the rolling-window eviction
 	-- clear it.
 	local _start_is_line_start = false
+	-- How many of the buffer's last codepoints the user typed one by one since the
+	-- last expansion, undo or caret move: the only text the missed-hotstring
+	-- reminder (matcher/reminder.lua) may call hand-typed.
+	local _hand_typed = 0
 
 	local engine = {}
 
@@ -893,6 +897,36 @@ function M.new()
 		return require("metrics.engine.privacy.trigger_roi").known_trigger(_trigger_index, word)
 	end
 
+	--- The live entries, as the missed-hotstring index takes them
+	--- (matcher/opportunity.lua M.build).
+	--- @return table Array of detached records.
+	function engine:opportunity_entries()
+		local entries = {}
+		for _, bucket in pairs(_buckets) do
+			for _, mapping in ipairs(bucket) do
+				entries[#entries + 1] = {
+					trigger = mapping.trigger, output = mapping.replacement, mode = mapping.match_mode,
+					priority = mapping.priority, seq = mapping.seq, conflicts = mapping.conflicts,
+					is_private = mapping.is_private,
+					opaque = mapping.has_key_tokens or mapping.action ~= nil or mapping.template ~= nil,
+				}
+			end
+		end
+		return entries
+	end
+
+	--- How many of the buffer's last codepoints were typed by hand.
+	--- @return number
+	function engine:hand_typed()
+		return _hand_typed
+	end
+
+	--- Ends the hand-typed run without touching the buffer: the caret moved or
+	--- the text changed in a way the word-reset options leave in the buffer.
+	function engine:forget_hand_typed()
+		_hand_typed = 0
+	end
+
 	--- Returns detached metadata for the last successfully published catalogue.
 	--- @return table Generation and mapping, compiled entry, and bucket counts.
 	function engine:mapping_state()
@@ -1146,6 +1180,7 @@ function M.new()
 			_buf_cps[#_buf_cps + 1] = cp
 			_buf_times[#_buf_times + 1] = typed_at_ms
 		end
+		_hand_typed = math.min(_hand_typed + #cps, BUFFER_MAX_CHARS)
 		-- Enforce the rolling window.
 		while #_buf_cps > BUFFER_MAX_CHARS do
 			table.remove(_buf_cps, 1)
@@ -1268,6 +1303,7 @@ function M.new()
 	function engine:reset(at_boundary, at_line_start)
 		_buf_cps = {}
 		_buf_times = {}
+		_hand_typed = 0
 		-- A plain reset happens at a boundary — focus change, Escape, a
 		-- final_result expansion — so what follows genuinely starts a word.
 		_start_is_boundary = at_boundary ~= false
@@ -1304,6 +1340,7 @@ function M.new()
 	--- (keymap) apply the same rules.
 	function engine:backspace()
 		_final_noop_pending = false
+		_hand_typed = math.max(0, _hand_typed - 1)
 		if #_buf_cps == 0 then
 			if _start_is_line_start and _start_is_boundary then return end
 			_start_is_boundary = false
@@ -1328,6 +1365,7 @@ function M.new()
 	--- @param result table The table returned by on_char.
 	function engine:apply_expansion(result)
 		if type(result) ~= "table" then return end
+		_hand_typed = 0
 		local replacement_time = _buf_times[#_buf_times] or false
 		local consumed = tonumber(result.backspace_count) or 0
 		for _ = 1, consumed do
@@ -1375,6 +1413,7 @@ function M.new()
 		end
 		_buf_cps = {}
 		_buf_times = {}
+		_hand_typed = 0
 		for _, cp in ipairs((utf8_codepoints(text))) do
 			_buf_cps[#_buf_cps + 1] = cp
 			_buf_times[#_buf_times + 1] = typed_at_ms
