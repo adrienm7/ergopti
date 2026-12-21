@@ -166,16 +166,16 @@ function M.check(bindings, opts)
 end
 
 --- Creates an engine.
---- @param opts table { bindings, leader?, slots?, driver?, double_window_ms, step_timeout_ms, unknown = "pass"|"report" }.
+--- @param opts table { bindings, leader?, slots?, driver?, double_window_ms, step_wait_ms, unknown = "pass"|"report" }.
 --- @return table engine
 function M.new(opts)
 	assert(type(opts) == "table", "sequences: options table required")
 	require_ms("double_window_ms", opts.double_window_ms)
-	require_ms("step_timeout_ms", opts.step_timeout_ms)
+	require_ms("step_wait_ms", opts.step_wait_ms)
 	if not UNKNOWN[opts.unknown] then error("sequences: unknown continuation must be pass or report, got " .. tostring(opts.unknown), 2) end
 	local accepted, problems = M.check(opts.bindings or {}, opts)
 	local self = setmetatable({
-		step_timeout_ms = opts.step_timeout_ms,
+		step_wait_ms = opts.step_wait_ms,
 		unknown = opts.unknown,
 		problems_list = problems,
 		doubles = {},
@@ -368,7 +368,7 @@ function M:press(step, now_ms, ctx)
 				self:reset_sequence()
 				decision.fire = done
 			else
-				self.node, self.deadline = child, now_ms + self.step_timeout_ms
+				self.node, self.deadline = child, now_ms + self.step_wait_ms
 				decision.waiting = true
 			end
 			return decision
@@ -415,7 +415,7 @@ function M:press(step, now_ms, ctx)
 	if live(child, ctx) then
 		if self.deferred ~= nil then decision.replay = flush_deferred(self) end
 		self.counter:interrupt()
-		self.node, self.deadline = child, now_ms + self.step_timeout_ms
+		self.node, self.deadline = child, now_ms + self.step_wait_ms
 		decision.consume, decision.waiting = true, true
 		return decision
 	end

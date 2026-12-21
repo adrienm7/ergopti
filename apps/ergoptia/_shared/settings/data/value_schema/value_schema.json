@@ -362,6 +362,39 @@
 				"timing": "tap_hold.one_shot_shift_timeout_ms",
 				"scale": 1
 			}
+		},
+		"shortcuts.sequence_settings.double_tap_window_ms": {
+			"file": "config.toml",
+			"type": "integer",
+			"unit": "ms",
+			"min": 50,
+			"max": 2000,
+			"default_from": {
+				"timing": "shortcut_sequences.double_tap_window_ms",
+				"scale": 1
+			}
+		},
+		"shortcuts.sequence_settings.next_key_timeout_ms": {
+			"file": "config.toml",
+			"type": "integer",
+			"unit": "ms",
+			"min": 100,
+			"max": 60000,
+			"default_from": {
+				"timing": "shortcut_sequences.next_key_timeout_ms",
+				"scale": 1
+			}
+		},
+		"shortcuts.sequence_settings.hint_delay_ms": {
+			"file": "config.toml",
+			"type": "integer",
+			"unit": "ms",
+			"min": 0,
+			"max": 10000,
+			"default_from": {
+				"timing": "shortcut_sequences.hint_delay_ms",
+				"scale": 1
+			}
 		}
 	}
 }
