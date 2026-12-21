@@ -560,7 +560,10 @@ function M.build_menu(current_apps, on_change, placeholder_text)
 			end
 		end
 
-		if not already_excluded and appName and appName ~= "Hammerspoon" then
+		-- The engine itself is known by its pid: the name macOS gives it follows its bundle.
+		local own = type(frontApp.pid) == "function"
+			and frontApp:pid() == require("platform.focus.window_manager").own_pid()
+		if not already_excluded and appName and appName ~= "Hammerspoon" and not own then
 			local icon = nil
 			if bundleID then
 				local ok, img = pcall(hs.image.imageFromAppBundle, bundleID)

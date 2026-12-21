@@ -1669,22 +1669,31 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 	if not ok_app or not app then return stage("application", true) end
 	stage("application")
 
-	-- Always ignore the Hammerspoon console to prevent feedback loops;
-	-- folded here so it benefits from the event-driven cache as the rest.
+	-- Always ignore the engine's own windows and the Hammerspoon console to
+	-- prevent feedback loops; folded here so it benefits from the event-driven
+	-- cache as the rest.
 	local ok_app_name, app_name = pcall(function() return app:name() end)
 	if not ok_app_name or type(app_name) ~= "string" then
 		return stage("app_name", true)
 	end
 	stage("app_name")
+	-- This process is known by its pid: the name macOS gives it follows its
+	-- bundle, which carries the application's name. The literal name is a stock
+	-- Hammerspoon the user runs beside it.
+	local ok_own, own = pcall(function()
+		local pid = app:pid()
+		return pid ~= nil and pid == require("platform.focus.window_manager").own_pid()
+	end)
+	local engine_window = app_name == "Hammerspoon" or (ok_own and own)
 	-- The field run's scratch window is the one Hammerspoon window that is a
 	-- typing destination: its hotstring check types into it (field run
 	-- 2026-10-31 saw its trigger left unexpanded there).
 	local scratch = false
-	if app_name == "Hammerspoon" and _ignored_win_cache_selftest_window ~= nil then
+	if engine_window and _ignored_win_cache_selftest_window ~= nil then
 		local ok_id, win_id = pcall(function() return win:id() end)
 		scratch = ok_id and win_id == _ignored_win_cache_selftest_window
 	end
-	if app_name == "Hammerspoon" and not scratch then
+	if engine_window and not scratch then
 		if not ensure_ignored_win_context_watchers(app, win, false) then
 			return stage("context_watchers", true)
 		end
