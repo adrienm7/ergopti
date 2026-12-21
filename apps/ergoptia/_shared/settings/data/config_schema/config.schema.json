@@ -438,6 +438,45 @@
 						"escape": { "type": "string" },
 						"return_key": { "type": "string" }
 					}
+				},
+				"sequences": {
+					"description": "Double-tap and chord-sequence shortcuts (ADR 013): trigger id (_shared/shortcuts/data/shortcut_sequences.json) -> action id, or an inline table for a swallowed first press or a per-application scope.",
+					"type": "object",
+					"propertyNames": { "pattern": "^(double|seq)-[a-z0-9_-]+$" },
+					"additionalProperties": {
+						"oneOf": [
+							{ "type": "string", "minLength": 1 },
+							{
+								"type": "object",
+								"required": ["action"],
+								"additionalProperties": false,
+								"properties": {
+									"action": { "type": "string", "minLength": 1 },
+									"swallow": { "type": "boolean" },
+									"scope": { "enum": ["all", "only", "except"] },
+									"apps": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+								}
+							}
+						]
+					}
+				},
+				"sequence_groups": {
+					"description": "The name the which-key list gives a group of sequences, keyed by the group's prefix trigger (seq-leader-w).",
+					"type": "object",
+					"propertyNames": { "pattern": "^seq-[a-z0-9_-]+$" },
+					"additionalProperties": { "type": "string", "minLength": 1 }
+				},
+				"sequence_settings": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"double_tap_window_ms": { "type": "integer", "minimum": 50, "maximum": 2000 },
+						"next_key_timeout_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
+						"leader": { "type": "string" },
+						"unknown_continuation": { "enum": ["pass", "report"] },
+						"show_hints": { "type": "boolean" },
+						"hint_delay_ms": { "type": "integer", "minimum": 0, "maximum": 10000 }
+					}
 				}
 			}
 		},

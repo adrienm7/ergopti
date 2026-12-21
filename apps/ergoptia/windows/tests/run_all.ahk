@@ -1940,6 +1940,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
+#Include ../shortcuts/engine/sequences/engine.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_corpus.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk

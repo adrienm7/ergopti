@@ -25,3 +25,5 @@ require("tests.lua.shortcuts.sequences_contract")(helpers, {
 	corpus = read_shared("tests/corpus/shortcuts/sequence_vectors.json"),
 	multi_tap = read_shared("tests/corpus/keyboard/multi_tap_vectors.json"),
 })
+
+require("tests.lua.shortcuts.sequence_session_contract")(helpers, require("shortcuts.engine.sequences.session"))

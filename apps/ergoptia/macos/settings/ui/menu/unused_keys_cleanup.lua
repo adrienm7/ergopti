@@ -46,6 +46,7 @@ function M.collect(decoded, mark, shapes)
 	require("settings.engine.preferences.preferences").mark_config_reads(decoded, mark, shapes)
 	require("shortcuts.engine.tap_keys").mark_config_reads(decoded, mark)
 	require("shortcuts.engine.keyboard_shortcuts").mark_config_reads(decoded, mark)
+	require("shortcuts.engine.sequences.config").mark_config_reads(decoded, mark)
 	require("onboarding.ui").config_values(decoded, mark)
 end
 

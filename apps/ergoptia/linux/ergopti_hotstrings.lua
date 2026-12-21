@@ -683,6 +683,15 @@ local shutdown = ShutdownCoordinator.new({
 			end,
 		},
 		{
+			-- Before the hook goes: a waiting sequence ends and its timers go stale.
+			name = "shortcut sequences",
+			stop = function()
+				local sequences = package.loaded["shortcuts.engine.sequences"]
+				if sequences then sequences.stop() end
+				return true
+			end,
+		},
+		{
 			name = "process lifecycle",
 			stop = function()
 				if process_lifecycle and type(process_lifecycle.stop) == "function" then process_lifecycle.stop() end
@@ -2306,6 +2315,8 @@ local function main()
 		on_physical = function(scancode, key_name, char, value, source)
 			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
+			-- A modifier tapped alone is a step of the shortcut sequences.
+			require("shortcuts.engine.sequences").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
 		end
 	end
@@ -3065,6 +3076,32 @@ local function main()
 	-- Dry-run refuses before the hook claims a chord, and again at deferred
 	-- delivery through the live master gate. No slot runs through it, a script
 	-- action included (SCD-1); the AltGr script chords are their own consumer.
+	-- The double-tap and chord-sequence shortcuts (ADR 013) run under the same
+	-- gates as the keyboard slots. A configuration that cannot be read is logged
+	-- and leaves them unbound; the slots and typing go on. Required inline:
+	-- main() sits at LuaJIT's upvalue limit.
+	do
+		local started, refusal = pcall(require("shortcuts.engine.sequences").start, {
+			defer = function(fn, delay_ms) return event_loop.defer(fn, delay_ms) end,
+			execute = function(action, binding)
+				if gestures and type(gestures.execute_action) == "function" then
+					return gestures.execute_action(action, binding)
+				end
+				Logger.error(LOG, "No action executor: the sequence bound to %s cannot run.", tostring(action))
+			end,
+			press = function(combo) return (require("gestures.engine.combo_emitter").press(combo)) end,
+			notify = function(message, notice) return require("platform.system.notifier").send(message, notice) end,
+			app = function() return _cached_app_id end,
+			active = function()
+				return not opts.dry_run and not script_actions.is_paused() and shortcuts ~= nil
+					and shortcuts.is_enabled() == true and input_capture_gate.blocks_text() ~= true
+			end,
+			action_label = function(action)
+				return gestures and type(gestures.get_action_label) == "function" and gestures.get_action_label(action) or action
+			end,
+		})
+		if not started then Logger.error(LOG, "Shortcut sequences not started: %s", tostring(refusal)) end
+	end
 	local function consume_bound_chord(detail)
 		local shortcuts_on = shortcuts ~= nil and shortcuts.is_enabled()
 		-- Under an emulated layout a slot follows the emulated letter, as on
@@ -3100,6 +3137,9 @@ local function main()
 		-- A game in game mode gets its keys as they are: no shortcut, tap key,
 		-- AI chord or emulation of Ergopti reads them.
 		if require("layouts.engine.game_keys_focus").gaming(detail.code) then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before any
+		-- other shortcut reads them; an ordinary key costs one table lookup.
+		if require("shortcuts.engine.sequences").on_key(detail) then return true end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
