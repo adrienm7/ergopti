@@ -867,6 +867,40 @@
 				["up", "caps_lock", 160]
 			],
 			"expected": { "strokes": ["ctrl+space"] }
+		},
+		{
+			"id": "one_shot_double_tap_shifts_one_letter",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): Two taps of the one-shot Shift arm it once: one capital, no lock (unlike QMK ONESHOT_TAP_TOGGLE).",
+			"bindings": {
+				"caps_lock": { "tap": "one_shot_shift", "hold": "shift", "threshold_ms": 300 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "caps_lock", 200],
+				["up", "caps_lock", 300],
+				["down", "a", 500],
+				["up", "a", 550],
+				["down", "j", 600],
+				["up", "j", 650]
+			],
+			"expected": { "strokes": ["shift+a", "j"] }
+		},
+		{
+			"id": "one_shot_second_tap_restarts_its_timeout",
+			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): A second tap starts the one-shot timeout again: a letter past the first deadline but within the second is a capital.",
+			"bindings": {
+				"caps_lock": { "tap": "one_shot_shift", "hold": "shift", "threshold_ms": 300 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "caps_lock", 1500],
+				["up", "caps_lock", 1600],
+				["down", "a", 3000],
+				["up", "a", 3050]
+			],
+			"expected": { "strokes": ["shift+a"] }
 		}
 	]
 }

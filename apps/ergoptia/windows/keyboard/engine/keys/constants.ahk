@@ -461,6 +461,22 @@ TapHoldTrackKeyUpByScancode(vk, sc) {
 			keyId, state.Has("canceled_by_activity") && state["canceled_by_activity"] ? "true" : "false",
 			state.Has("cancel_reason") ? state["cancel_reason"] : "", state["up_at"])
 	}
+	_TH_RestartOneShotOnTap(keyId, state)
+}
+
+; Restarts a waiting one-shot Shift when a key that taps it is tapped again. The
+; key's own hotkey cannot: the thread of the first tap still waits in
+; OneShotShift, and #MaxThreadsPerHotkey 1 discards a press whose hotkey is
+; running. The tracker reads the physical keys, so it sees that second tap.
+; @param KeyId {String} Canonical tap-hold key id.
+; @param State {Map} Its tracked press, just released.
+_TH_RestartOneShotOnTap(KeyId, State) {
+	global TapHold
+	if (State["canceled_by_activity"] or TapHoldTapAction(TapHold, KeyId) != "one_shot_shift")
+		return
+	Elapsed := State["up_at"] - State["down_at"]
+	if (Elapsed >= TapMinDurationMs() and Elapsed <= TapHoldDuration(TapHold, KeyId) * 1000)
+		OneShotShiftRestart()
 }
 
 ; Cancel all currently held tap-hold keys when a wheel event occurs. Keep the
