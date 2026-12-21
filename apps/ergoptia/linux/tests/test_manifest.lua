@@ -785,6 +785,7 @@ return {
 	"tests.unit.metrics.engine.aggregation.test_suggestion_counters",
 	"tests.unit.metrics.engine.aggregation.test_system_metrics",
 	"tests.unit.metrics.engine.privacy.test_text_crypto",
+	"tests.unit.metrics.engine.privacy.test_vault",
 	"tests.unit.metrics.engine.privacy.test_cipher_posture",
 	"tests.unit.metrics.engine.privacy.test_text_migration",
 	"tests.unit.metrics.engine.privacy.test_window_titles",
