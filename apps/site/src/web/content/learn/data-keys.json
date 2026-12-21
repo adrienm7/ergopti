@@ -260,6 +260,50 @@
 		"tap_hold.ergoptia.default_activation_ms": {
 			"description": "Ergoptia's default tap-hold threshold in ms, read from the timing constants (`[tap_hold] default_activation_ms`).",
 			"status": "pending"
+		},
+		"analysis.qwerty.home_row.en_news_1m": {
+			"description": "qwerty `home_row` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.home_row.en_news_1m": {
+			"description": "dvorak `home_row` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.home_row.en_wikipedia_1m": {
+			"description": "dvorak `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.maltron.home_row.en_news_1m": {
+			"description": "maltron `home_row` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
+			"status": "pending"
+		},
+		"analysis.maltron.home_row.en_wikipedia_1m": {
+			"description": "maltron `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
+			"status": "pending"
+		},
+		"analysis.qwerty.sfb.en_news_1m": {
+			"description": "qwerty `sfb` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.repeat.en_news_1m": {
+			"description": "qwerty `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.sfb.en_news_1m": {
+			"description": "dvorak `sfb` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.repeat.en_news_1m": {
+			"description": "dvorak `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.maltron.sfb.en_news_1m": {
+			"description": "maltron `sfb` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
+			"status": "pending"
+		},
+		"analysis.maltron.repeat.en_news_1m": {
+			"description": "maltron `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
+			"status": "pending"
 		}
 	}
 }
