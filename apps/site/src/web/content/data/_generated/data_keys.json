@@ -43563,7 +43563,7 @@
 			"unit": null
 		},
 		"platforms.ergoptia.linux.badge": {
-			"value": "alpha",
+			"value": "beta",
 			"unit": null
 		},
 		"platforms.ergoptia.linux.gaps.count": {

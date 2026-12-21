@@ -33316,7 +33316,7 @@
 			]
 		},
 		"linux": {
-			"status": "alpha",
+			"status": "beta",
 			"gaps": [
 				{
 					"kind": "feature",
