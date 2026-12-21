@@ -398,7 +398,7 @@ _HotstringsScopeCatalogue() {
 ; the menu's native groups, then the language packs. A native group without a
 ; static manifest row is a dynamic identity the restore writes only when listed
 ; here; the language packs alone were, so « Réduction des distances » of the
-; French Ergopti+ hotstrings (category_enabled.french_distancesreduction) kept
+; French plus layer hotstrings (category_enabled.french_distancesreduction) kept
 ; its gate off after « Restaurer les valeurs conseillées » (hotstrings-restore-ticks).
 ; A gate the manifest declares as a static row is planned from that row.
 _HotstringsScopeCategoryGatePaths() {
