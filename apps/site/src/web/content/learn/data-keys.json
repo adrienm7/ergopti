@@ -1024,6 +1024,58 @@
 		"analysis.dvorak.hand_imbalance.en_wikipedia_1m": {
 			"description": "dvorak `hand_imbalance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.bepo.sfb.en_wikipedia_1m": {
+			"description": "bepo `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.finger_load_li.fr_wikipedia_1m": {
+			"description": "bepo left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.sfb.en_wikipedia_1m": {
+			"description": "optimot `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.roll_in.fr_wikipedia_1m": {
+			"description": "optimot `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.finger_load_li.fr_wikipedia_1m": {
+			"description": "optimot left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optim7_v29.sfb.fr_wikipedia_1m": {
+			"description": "optim7_v29 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v29.sfb.en_wikipedia_1m": {
+			"description": "optim7_v29 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v29.roll_in.fr_wikipedia_1m": {
+			"description": "optim7_v29 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v29.finger_load_li.fr_wikipedia_1m": {
+			"description": "optim7_v29 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v30.sfb.fr_wikipedia_1m": {
+			"description": "optim7_v30 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v30.sfb.en_wikipedia_1m": {
+			"description": "optim7_v30 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v30.roll_in.fr_wikipedia_1m": {
+			"description": "optim7_v30 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"analysis.optim7_v30.finger_load_li.fr_wikipedia_1m": {
+			"description": "optim7_v30 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
 		}
 	}
 }
