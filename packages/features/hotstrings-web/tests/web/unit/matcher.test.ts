@@ -274,6 +274,15 @@ describe('case rules', () => {
 		expect(matcher.match('pPt', ' ')).toBeNull();
 	});
 
+	it('keeps a letter whose capital is longer, as the desktop engines do', () => {
+		const matcher = new HotstringMatcher([hs('str', 'straße {x} ß'), hs('ß', 'ßa')]);
+		expect(matcher.match('STR', ' ')?.insert).toBe('STRAßE {x} ß ');
+		expect(matcher.match('ß', ' ')?.insert).toBe('ßa ');
+		const sharp = new HotstringMatcher([hs('aß', 'ok')]);
+		expect(sharp.match('Aß', ' ')?.insert).toBe('Ok ');
+		expect(sharp.match('ASS', ' ')).toBeNull();
+	});
+
 	it('accepts a trigger typed in another case than the trigger itself', () => {
 		const matcher = new HotstringMatcher([hs('BTW', 'by the way')]);
 		expect(matcher.match('btw', ' ')?.insert).toBe('by the way ');
