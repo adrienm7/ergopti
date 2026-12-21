@@ -182,5 +182,11 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Colemak](https://colemak.com/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).
 - **[Workman](https://workmanlayout.org/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).
 - **[Canary](https://github.com/Apsu/Canary)**, compared with Canary v1.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+- **[Engram](https://engram-layouts.xyz/)**, compared with Engram-en v2025.10.31 on 2026-12-21 (Windows, macOS, Linux, web, iOS, Android; open-source, free).
+  - The former engram.dev domain now serves an online casino; never link it.
+- **[Colemak Mod-DH](https://colemakmods.github.io/mod-dh/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux, Android; public-domain, free).
+- **[Graphite](https://github.com/rdavison/graphite-layout)**, compared with no version on 2026-12-21 (macOS; open-source, free).
+- **[Hands Down](https://sites.google.com/alanreiser.com/handsdown)**, compared with no version on 2026-12-21 (keyboard firmware, macOS; open-source, free).
+  - [QMK implementations](https://github.com/moutis/HandsDown): the repository itself is GPL-3.0
 
 <!-- competitors:end -->
