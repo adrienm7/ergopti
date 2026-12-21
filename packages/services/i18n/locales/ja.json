@@ -3257,6 +3257,7 @@
 	"menu.hotstrings.enable": "ホットストリングを有効にする",
 	"menu.hotstrings.enable_all_sections": "すべてのセクションを有効にする",
 	"menu.hotstrings.open_editor": "ホットストリングエディターを開く",
+	"menu.hotstrings.palette": "hotstringを検索…",
 	"menu.hotstrings.open_file": "ファイルを開く…",
 	"menu.hotstrings.scope_enable_all": "すべて有効にする",
 	"menu.hotstrings.scope_disable_all": "すべて無効にする",

@@ -3257,6 +3257,7 @@
 	"menu.hotstrings.enable": "Aktivera hotstrings",
 	"menu.hotstrings.enable_all_sections": "Aktivera alla avsnitt",
 	"menu.hotstrings.open_editor": "Öppna hotstring-redigerare",
+	"menu.hotstrings.palette": "Sök hotstrings…",
 	"menu.hotstrings.open_file": "Öppna fil…",
 	"menu.hotstrings.scope_enable_all": "Aktivera alla",
 	"menu.hotstrings.scope_disable_all": "Inaktivera alla",

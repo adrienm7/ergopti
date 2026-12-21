@@ -499,6 +499,7 @@
 			HOTSTRING_CATEGORY_DISABLE_ALL: "hotstring_category_disable_all",
 			HOTSTRING_CATEGORY_ENABLE_ALL: "hotstring_category_enable_all",
 			HOTSTRING_FILE_OPEN: "hotstring_file_open",
+			HOTSTRING_PALETTE_OPEN: "hotstring_palette_open",
 			HOTSTRING_SCOPE_ALL_SECTIONS: "hotstring_scope_all_sections",
 			IDLE_RESET: "idle_reset",
 			INCLUDE_REALTIME: "include_realtime",

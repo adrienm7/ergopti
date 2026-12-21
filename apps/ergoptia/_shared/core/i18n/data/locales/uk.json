@@ -3257,6 +3257,7 @@
 	"menu.hotstrings.enable": "Увімкнути хотстринги",
 	"menu.hotstrings.enable_all_sections": "Увімкнути всі розділи",
 	"menu.hotstrings.open_editor": "Відкрити редактор хотстрингів",
+	"menu.hotstrings.palette": "Пошук hotstrings…",
 	"menu.hotstrings.open_file": "Відкрити файл…",
 	"menu.hotstrings.scope_enable_all": "Увімкнути все",
 	"menu.hotstrings.scope_disable_all": "Вимкнути все",

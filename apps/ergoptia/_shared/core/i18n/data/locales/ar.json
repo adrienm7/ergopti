@@ -3257,6 +3257,7 @@
 	"menu.hotstrings.enable": "تفعيل السلاسل النصية",
 	"menu.hotstrings.enable_all_sections": "تفعيل كل الأقسام",
 	"menu.hotstrings.open_editor": "فتح محرر السلاسل النصية",
+	"menu.hotstrings.palette": "البحث في hotstrings…",
 	"menu.hotstrings.open_file": "فتح ملف…",
 	"menu.hotstrings.scope_enable_all": "تفعيل الكل",
 	"menu.hotstrings.scope_disable_all": "تعطيل الكل",
