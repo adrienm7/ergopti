@@ -70,6 +70,11 @@ A term's `summary` is its one-sentence definition; the body adds the detail.
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.
+- Platforms: Ergoptia's maturity on an OS is never written in the text. A
+  sentence that lists Linux with Windows and macOS follows « Linux » with
+  `{{data:platforms.ergoptia.linux.badge}}`, the status generated from the
+  platform parity matrix, which the renderer shows as a badge linking to the
+  generated list of Linux's known gaps.
 - Medical topics describe what sources say and point to a health professional;
   they make no diagnosis, treatment or prevention claim of their own.
 - Other layouts and tools are described fairly, with their own sources.

@@ -276,7 +276,7 @@ browser with [Ergopti Lab](page:lab-try) before you install it.
 
 Yes. A [text expansion](term:text-expansion) tool can type œ, « » or a capital É for you from a
 short [hotstring](term:hotstring). [Ergoptia](page:ergoptia), the Ergopti app, offers this on
-Windows, macOS and Linux, and our article on [hotstrings](article:what-is-a-hotstring) explains how
+Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, and our article on [hotstrings](article:what-is-a-hotstring) explains how
 they work. This is handy if you share a computer or cannot install a layout. It does not replace a
 layout that has the characters, because each program may handle the replacement a little
 differently.

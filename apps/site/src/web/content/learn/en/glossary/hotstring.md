@@ -48,7 +48,7 @@ hotstrings become [autocorrection](term:autocorrection); used for longer
 blocks with placeholders, they become [snippets](term:snippet).
 
 [Ergoptia](page:ergoptia-hotstrings) runs its own hotstring engine on Windows,
-macOS and Linux, with {{data:hotstrings.ergoptia.count}} shipped expansions and
+macOS and Linux {{data:platforms.ergoptia.linux.badge}}, with {{data:hotstrings.ergoptia.count}} shipped expansions and
 corrections. Many end with a [trigger character](term:trigger-character), ★ by
 default on Ergopti: `ty★` gives "thank you". Personal hotstrings can insert
 the clipboard, the date or a key sequence.

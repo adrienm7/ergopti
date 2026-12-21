@@ -336,4 +336,4 @@ such as QMK or ZMK, or kanata, is the tool for that job.
   (kanata, Karabiner-Elements) works with any keyboard on the computer where
   it is installed.
 - [Ergoptia](page:ergoptia) offers tap-holds on the keys around the letters on
-  Windows, macOS and Linux, not on the letters themselves.
+  Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, not on the letters themselves.
