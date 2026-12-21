@@ -27,9 +27,12 @@ local M = {}
 -- home. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
 -- Production code names programs through the trusted resolver. Here a double
--- answers path() with /usr/bin/<name> whatever the host has, so command texts
--- are the same on every machine, and has() with the host's own trusted
--- lookup; M.with_available_programs declares which programs a fixture has.
+-- answers path() with /usr/bin/<name> wherever the host has that file, or has
+-- no such program, so command texts are the same on every glibc distribution;
+-- a host that keeps the program elsewhere (Alpine's /bin/mktemp, NixOS) gets
+-- its own trusted answer, since a fixture's command actually runs it. has()
+-- asks the host's own trusted lookup; M.with_available_programs declares
+-- which programs a fixture has.
 -- Its init accepts the daemon entry's own call, which the boot tests run
 -- in-process. The real lookup is covered by
 -- tests/unit/core/process/test_system_commands.lua.
@@ -46,9 +49,10 @@ system_commands_double = system_commands_double or (function()
 	local substitutes = {}
 	-- A real resolver over the host's file system, for has(): a fixture that
 	-- runs sqlite3 or python3 needs to know whether the host has it, as the
-	-- daemon would. Command texts still read /usr/bin/<name> on every host.
+	-- daemon would, and for path() where the host has no /usr/bin/<name>.
 	-- Built once, with its own copies of the native functions, so a fixture
 	-- that replaces luv's file calls cannot answer or refuse for the host.
+	local host_stat = nil
 	local host = assert(loadfile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/tests/helpers%.lua$")
 		.. "/core/process/engine/system_commands.lua"))()
 	do
@@ -61,9 +65,21 @@ system_commands_double = system_commands_double or (function()
 			if type(stat) ~= "table" then return nil end
 			return { type = stat.type, uid = stat.uid, mode = stat.mode }
 		end
+		host_stat = deps.stat
 		host.init(deps)
 	end
 	local function host_has(name) return host.has(name) end
+	-- name -> the text path() answers, fixed at its first request.
+	local answers = {}
+	local function answer(name)
+		if answers[name] == nil then
+			local usr_bin = "/usr/bin/" .. name
+			local stat = host_stat(usr_bin)
+			local executable = type(stat) == "table" and stat.type == "file" and stat.mode % 2 == 1
+			answers[name] = (not executable and name:match("^[%w][%w._+%-]*$") and host.resolve(name)) or usr_bin
+		end
+		return answers[name]
+	end
 	-- has() needs a fixture's explicit true; path() and resolve() refuse only
 	-- its explicit false, so the commands a fixture never mentions keep their
 	-- /usr/bin texts.
@@ -82,12 +98,12 @@ system_commands_double = system_commands_double or (function()
 				error("system_commands.resolve: invalid program name " .. tostring(name), 2)
 			end
 			if declared_absent(name) then return nil, "absent in this fixture" end
-			return substitutes[name] or "/usr/bin/" .. name
+			return substitutes[name] or answer(name)
 		end,
 		has = function(name) return present(name) end,
 		path = function(name)
 			if declared_absent(name) then error("system_commands: no trusted " .. tostring(name) .. ": absent in this fixture", 2) end
-			return substitutes[name] or "/usr/bin/" .. name
+			return substitutes[name] or answer(name)
 		end,
 		_reset = function() end,
 		--- Test seam: whether a fixture's availability is still set.
