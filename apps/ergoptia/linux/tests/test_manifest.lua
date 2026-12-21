@@ -260,6 +260,7 @@ return {
 	"tests.unit.layouts.adapters.test_input_source_switch",
 	"tests.unit.layouts.adapters.test_cohort_fixture",
 	"tests.unit.core.process.test_program_providers",
+	"tests.unit.core.process.test_system_commands",
 	"tests.unit.gestures.engine.programs.test_providers",
 	"tests.unit.core.process.test_lifecycle",
 	"tests.unit.core.process.test_runner",

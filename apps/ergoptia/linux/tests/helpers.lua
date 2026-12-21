@@ -26,6 +26,35 @@ local M = {}
 -- first: isolating here keeps its logs and config away from the account's own
 -- home. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
+-- Production code names programs through the trusted resolver. Here a double
+-- answers /usr/bin/<name> for every name, whatever the host has, so command
+-- texts are the same on every machine; its init accepts the daemon entry's
+-- own call, which the boot tests run in-process. The real lookup is covered by
+-- tests/unit/core/process/test_system_commands.lua.
+local system_commands_double = package.preload["core.process.engine.system_commands"]
+	and package.preload["core.process.engine.system_commands"]()
+-- A private reload of these helpers keeps the double already installed: a
+-- second table would read as a double the reloading module left behind.
+system_commands_double = system_commands_double or {
+	init = function(deps)
+		if type(deps) ~= "table" then error("system_commands.init: deps must be a table", 2) end
+	end,
+	production_deps = function() return {} end,
+	resolve = function(name)
+		if type(name) ~= "string" or not name:match("^[%w][%w._+%-]*$") then
+			error("system_commands.resolve: invalid program name " .. tostring(name), 2)
+		end
+		return "/usr/bin/" .. name
+	end,
+	has = function() return true end,
+	path = function(name) return "/usr/bin/" .. name end,
+	_reset = function() end,
+}
+-- Loaded and preloaded: the runner purges driver modules between test files,
+-- and a purged name must come back as this double, never the uninitialised
+-- module.
+package.loaded["core.process.engine.system_commands"] = system_commands_double
+package.preload["core.process.engine.system_commands"] = function() return system_commands_double end
 -- The fixtures read the French catalogue whatever the session language says
 -- (tests/support/core/session_language.lua); helpers load once per test process.
 require("tests.support.core.session_language").install()
