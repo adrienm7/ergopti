@@ -473,6 +473,7 @@ local MODULES = {
 	"tests.unit.menu.shortcuts.test_tap_hold_menu_native_per_key",
 	"tests.unit.keyboard.tap_hold.test_integration",
 	"tests.unit.keyboard.tap_hold.test_roll",
+	"tests.unit.keyboard.tap_hold.test_tap_dance",
 	"tests.unit.keyboard.tap_hold.test_space_end_char",
 	"tests.unit.keyboard.tap_hold.test_ai_off",
 	"tests.unit.platform.input.keyboard_hook.test_adapter",
