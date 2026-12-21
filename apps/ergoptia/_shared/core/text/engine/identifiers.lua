@@ -106,6 +106,7 @@ return {
 		dbusmenu_interface = "com.canonical.dbusmenu",
 		notification_persistence = "persistence",
 		uinput_udev_rule_file = "99-ergopti-uinput.rules",
+		xkb_system_version = "v2_2_1",
 	},
 	linux_host_environment = {
 		names_env = "ERGOPTI_HOST_ENV_NAMES",

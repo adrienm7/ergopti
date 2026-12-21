@@ -1739,6 +1739,11 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+# Linux: the pkexec run of the XKB system installer. The password prompt waits
+# for the user and the script compiles the keymap several times: ten minutes,
+# where a stuck child still ends. LX: layouts/engine/registry/system_install.lua.
+linux_system_install_timeout_ms = 600000
+
 # macOS: deadline of one launcher read of a privacy grant (--privacy-access
 # status), retired past it. HS: onboarding/adapters/privacy_settings_probe.lua.
 privacy_access_read_timeout_ms = 5000
@@ -2021,6 +2026,18 @@ number_row_level_text_bytes = 1024
 # syntax. Lua: _shared/menu/engine/item_ref.lua. AHK: menu/engine/item_ref.ahk.
 # JS: _shared/ui/workflow_model.js, a pinned copy.
 menu_item_ref_bytes = 256
+
+# What the Linux XKB system installer may print: install.sh reports every
+# step, and its output is kept for the log.
+# LX: layouts/engine/registry/system_install.lua.
+system_install_output_bytes = 262144
+
+# The other devices' metrics ledgers the Linux driver imports, in bounded steps
+# so one large ledger never blocks the event loop: bytes hashed per step while a
+# known prefix is verified, and bytes of new ledger text read per step.
+# LX: metrics/engine/ledger_import.lua.
+ledger_verify_step_bytes = 524288
+ledger_import_step_bytes = 262144
 
 # Longest phase line the trusted network wrapper prints before its child runs
 # (a fixed prefix and a short refusal code); a longer one marks the admission

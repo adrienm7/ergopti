@@ -44,6 +44,7 @@ local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
 local MetricsLedger = require("metrics.engine.ledger")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "keystats.ledger_import"
 
@@ -57,12 +58,12 @@ local LOG = "keystats.ledger_import"
 -- ===============================
 -- ===============================
 
---- Bytes hashed per step while a prefix is being verified.
-M.VERIFY_BYTES_PER_STEP = 512 * 1024
+--- Bytes hashed per step while a prefix is being verified ([limits] ledger_verify_step_bytes).
+M.VERIFY_BYTES_PER_STEP = Timings.count("limits", "ledger_verify_step_bytes")
 
 --- Bytes of new ledger text read per step; a batch larger than this is read
---- whole, since a step that applies nothing makes no progress.
-M.IMPORT_BYTES_PER_STEP = 256 * 1024
+--- whole, since a step that applies nothing makes no progress ([limits] ledger_import_step_bytes).
+M.IMPORT_BYTES_PER_STEP = Timings.count("limits", "ledger_import_step_bytes")
 
 --- Meta key marking a device whose raw rows are ahead of its aggregates.
 M.PENDING_PREFIX = "linux_ledger_import_pending:"
