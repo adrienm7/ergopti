@@ -304,7 +304,11 @@ _SC_ExtensionRows() {
 			ExtMenu := ConstructorOwner.Call("shortcut_extension_construction_ahk", ExtId, ExtName, ObserverOwner, OwnedMenus)
 			if !(ExtMenu is Menu)
 				return []
-			Rows.Push(Map("label", ExtName, "submenu", ExtMenu))
+			; « <extension> (n) »: the entries its menu file added, separators and
+			; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
+			; counts).
+			ExtLabel := ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")"
+			Rows.Push(Map("label", ExtLabel, "submenu", ExtMenu))
 		}
 		Completed := true
 	} finally {
@@ -328,6 +332,20 @@ _SC_ExtensionDisposeOwnedMenus(OwnedMenus) {
 			try MenuDispatcher_PruneMenu(OwnedMenu)
 		}
 	}
+}
+
+; How many entries an extension's menu holds, counted in its « (n) » title: its
+; native items that are neither separators nor greyed, so the greyed « empty »
+; row of an extension that built nothing reads (0), as the Lua drivers count.
+_SC_ExtensionEntryCount(MenuObj) {
+	static MF_BYPOSITION := 0x400, MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
+	Count := 0
+	loop _ExtMenuItemCount(MenuObj) {
+		State := DllCall("GetMenuState", "ptr", MenuObj.Handle, "uint", A_Index - 1, "uint", MF_BYPOSITION, "uint")
+		if !(State & (MF_SEPARATOR | MF_GRAYED | MF_DISABLED))
+			Count += 1
+	}
+	return Count
 }
 
 ; Returns how many items a Menu currently holds, via its native HMENU. Used to
@@ -394,7 +412,7 @@ _WS_BuildSymbolRows() {
 		if !(GroupRows is Array)
 			return []
 
-		GroupAllOn := true
+		GroupAllOn := true, GroupOn := 0
 		for _, Pair in Group["pairs"] {
 			L := Pair["left"]
 			R := Pair["right"]
@@ -407,13 +425,16 @@ _WS_BuildSymbolRows() {
 			; Capture L in the closure so the lambda references the right char
 			GroupRows.Push(Map("label", Lbl, "checked", Enabled,
 				"action", ((Ch) => (*) => _WS_MenuToggle(Ch))(L)))
-			if !Enabled {
+			if Enabled
+				GroupOn += 1
+			else
 				GroupAllOn := false
-			}
 		}
-		; The group's name, then sample symbols generated from its own pairs.
-		GroupLabel := WrapSymbols_GroupLabel((Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title"),
-			Group["pairs"])
+		; The group's name with the count of its symbols switched on (maintainer,
+		; 2026-12-21, as every Shortcuts submenu counts), then sample symbols
+		; generated from its own pairs.
+		GroupName := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		GroupLabel := WrapSymbols_GroupLabel(GroupName . " (" . FmtCount(GroupOn) . ")", Group["pairs"])
 		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
 	}
 
