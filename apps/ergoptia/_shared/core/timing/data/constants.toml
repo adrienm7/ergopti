@@ -1164,6 +1164,13 @@ hesitation_cooldown_ms = 10000
 # ──────────────────────────────────────────────────────────────────────
 
 [ui]
+# All: how long the hotstring palette waits, once its window closed, before it
+# types the chosen hotstring, so the window the user came from has the focus
+# back and the text lands there, not in the closing palette.
+# AHK: hotstrings/ui/hotstring_palette.ahk. HS: hotstrings/ui/hotstring_palette.lua.
+# Linux: hotstrings/ui/hotstring_palette/bridge.lua.
+hotstring_palette_insert_delay_ms = 150
+
 # macOS: how often the permissions assistant reads every privacy grant while it
 # guides one; each read of Input Monitoring and Screen Recording is a launcher
 # process, so a second keeps the poll light and the status live.

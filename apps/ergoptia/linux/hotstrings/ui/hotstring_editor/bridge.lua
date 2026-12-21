@@ -85,6 +85,8 @@ local APP_NAME = "hotstring_editor"
 -- reading the mode off the message meant "shortcut" was unreachable and the
 -- quick-add flow the page gates on it could never run.
 local _pending_mode = "menu"
+-- What the hotstring palette asked the next opening to show, or nil.
+local _pending_intent = nil
 
 -- Lazily-loaded codecs. Required at call time rather than at load so a driver
 -- missing the codec still boots and reports the failure when the window opens.
@@ -603,6 +605,18 @@ function M.open_import(manager)
 	return opened
 end
 
+--- Records what the hotstring palette asks the next opening to show: a new
+--- hotstring filled with its trigger and text, or an existing one by trigger.
+--- @param intent table { kind = "create"|"edit", trigger, output? }
+function M.set_pending_intent(intent)
+	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
+		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
+		error("set_pending_intent(): not a palette intent", 2)
+	end
+	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output }
+	Logger.debug(LOG, "Editor open intent: %s.", intent.kind)
+end
+
 --- Translates a key, falling back to the key itself.
 --- @param key string
 --- @return string
@@ -674,7 +688,9 @@ function M.push_init(state, context)
 	end
 
 	local ok_payload, encoded = pcall(function()
-		return json_mod.encode(build_payload(state, _pending_mode, opening.parsed, opening))
+		local payload = build_payload(state, _pending_mode, opening.parsed, opening)
+		payload.intent = _pending_intent
+		return json_mod.encode(payload)
 	end)
 	if not ok_payload or type(encoded) ~= "string" then
 		Logger.error(LOG, "Cannot push initData(): payload encoding failed (%s).", tostring(encoded))
@@ -700,8 +716,9 @@ function M.push_init(state, context)
 	end
 
 	-- One shortcut opening must not make every later menu opening behave like a
-	-- shortcut one.
+	-- shortcut one, nor one palette request every later opening.
 	_pending_mode = "menu"
+	_pending_intent = nil
 	return _opening == opening
 end
 

@@ -2727,6 +2727,27 @@ end
 -- =========================================
 -- =========================================
 
+--- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- palette/catalogue.lua): only the enabled ones, each with what it types.
+--- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
+function M.palette_mappings()
+	local personal_group = require("hotstrings.engine.catalogue.scope").PERSONAL_CATEGORY
+	local list = {}
+	for _, mapping in ipairs(_live_mappings) do
+		local kind = "text"
+		if mapping.action ~= nil or mapping.workflow ~= nil then kind = "action"
+		elseif mapping.template == true then kind = "template"
+		elseif mapping.has_key_tokens == true then kind = "keys" end
+		list[#list + 1] = {
+			trigger = mapping.trigger, output = mapping.replacement, group = mapping.group,
+			section = mapping.section, is_private = mapping.is_private == true,
+			personal = mapping.group == personal_group or mapping.personal_source ~= nil,
+			kind = kind, record = mapping,
+		}
+	end
+	return list
+end
+
 function M.mapping_count() return #_mappings end
 function M.parse_error_count() return _parse_errors end
 function M.get_config_dir() return _config_dir end
