@@ -909,6 +909,14 @@
 			"cmd": "node",
 			"args": ["apps/ergotype/tests/web/integration/test-ergotype.cjs"],
 			"repro": "npm run test:ergotype"
+		},
+		{
+			"id": "site-tap-hold-legends",
+			"ordinal": 842,
+			"name": "the site's plus-variant tap-hold legends are derived from the drivers' tap-hold defaults, and drift in that file reaches or refuses the drawing",
+			"cmd": "node",
+			"args": ["tools/test/test-site-tap-hold-legends.cjs"],
+			"repro": "npm run test:site-tap-hold-legends"
 		}
 	]
 }

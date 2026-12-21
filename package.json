@@ -22,6 +22,7 @@
 		"test:keyviz-boundary": "node ./tools/test/test-keyviz-boundary.cjs",
 		"test:keyviz-keylayout-parity": "node ./tools/test/test-keyviz-keylayout-parity.cjs",
 		"test:site-keyboard-no-typed-characters": "node ./tools/test/test-site-keyboard-no-typed-characters.cjs",
+		"test:site-tap-hold-legends": "node ./tools/test/test-site-tap-hold-legends.cjs",
 		"test:publication-plan": "node ./tools/test/test-publication-plan.cjs",
 		"test:prerelease-fast-workflow": "node ./tools/test/test-prerelease-fast-workflow.cjs",
 		"test:ci-stage-status": "node ./tools/test/test-ci-stage-status.cjs",
