@@ -1,4 +1,5 @@
 #!/bin/bash
+# layouts/adapters/xkb_installation/install.sh
 
 # ==============================================================================
 # Ergopti XKB layout installation script.

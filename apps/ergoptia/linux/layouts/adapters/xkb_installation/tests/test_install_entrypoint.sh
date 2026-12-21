@@ -23,6 +23,9 @@ INSTALLER_DIR=$(dirname "$TEST_DIR")
 # layout's version folders and this installer's folder.
 PATHS_ENV_REL=$(sed -n 's/^PATHS_ENV_REL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
 [ -n "$PATHS_ENV_REL" ] || { echo "install.sh names no PATHS_ENV_REL" >&2; exit 1; }
+# The repository install.sh clones, which the test redirects to a local one.
+REPO_URL=$(sed -n 's/^REPO_URL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$REPO_URL" ] || { echo "install.sh names no REPO_URL" >&2; exit 1; }
 REPO_ROOT="$INSTALLER_DIR"
 while [ "$REPO_ROOT" != "/" ] && [ ! -f "$REPO_ROOT/$PATHS_ENV_REL" ]; do
     REPO_ROOT=$(dirname "$REPO_ROOT")
@@ -715,7 +718,7 @@ make_local_origin_home() {
     mkdir -p "$home"
     {
         printf '[url "file://%s"]\n' "$source_repo"
-        printf '\tinsteadOf = https://github.com/adrienm7/ergopti.git\n'
+        printf '\tinsteadOf = %s\n' "$REPO_URL"
     } > "$home/.gitconfig"
 }
 

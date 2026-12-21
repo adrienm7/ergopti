@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/user_layout_installer.py
 """User-level installer for the keyboard layouts of the registry (no sudo).
 
 libxkbcommon reads ``$XDG_CONFIG_HOME/xkb`` (default ``~/.config/xkb``)

@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/desktop_activation.py
 """Desktop-session activation shared by both Ergopti XKB installers.
 
 Activation is the step that tells the running desktop to *use* the layout the

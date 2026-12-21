@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/xkb_diagnose.py
 """Diagnostic report for an Ergopti XKB installation.
 
 Prints, without privileges and without changing anything, everything a bug

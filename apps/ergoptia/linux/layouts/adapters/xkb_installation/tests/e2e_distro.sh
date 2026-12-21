@@ -38,6 +38,9 @@ INSTALLER_DIR=$(dirname "$SCRIPT_DIR")
 # folder (P_ERGOPTI_LINUX_XKB_INSTALLATION), the URL the curl run fetches.
 PATHS_ENV_REL=$(sed -n 's/^PATHS_ENV_REL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
 [ -n "$PATHS_ENV_REL" ] || { echo "install.sh names no PATHS_ENV_REL" >&2; exit 1; }
+# The repository install.sh clones, which the test redirects to a local one.
+REPO_URL=$(sed -n 's/^REPO_URL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$REPO_URL" ] || { echo "install.sh names no REPO_URL" >&2; exit 1; }
 REPO_ROOT="$INSTALLER_DIR"
 while [ "$REPO_ROOT" != "/" ] && [ ! -f "$REPO_ROOT/$PATHS_ENV_REL" ]; do
     REPO_ROOT=$(dirname "$REPO_ROOT")
@@ -182,7 +185,7 @@ chown -R "$USER_NAME" "$BARE_REPO"
 # network round trip.
 {
     printf '[url "file://%s"]\n' "$BARE_REPO"
-    printf '\tinsteadOf = https://github.com/adrienm7/ergopti.git\n'
+    printf '\tinsteadOf = %s\n' "$REPO_URL"
 } > "$USER_HOME/.gitconfig"
 chown "$USER_NAME" "$USER_HOME/.gitconfig"
 GIT_REDIRECT=(GIT_ALLOW_PROTOCOL=file)

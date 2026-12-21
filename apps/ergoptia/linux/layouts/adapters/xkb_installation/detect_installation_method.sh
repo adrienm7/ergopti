@@ -1,4 +1,5 @@
 #!/bin/bash
+# layouts/adapters/xkb_installation/detect_installation_method.sh
 
 # ==============================================================================
 # Installation method detector for the Ergopti XKB layout.
