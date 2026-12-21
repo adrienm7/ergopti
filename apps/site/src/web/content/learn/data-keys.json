@@ -608,6 +608,126 @@
 		"corpus.en_wikipedia_1m.pair_skipgram_share.r_n": {
 			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'r' and 'n' in either order (any middle character), from its trigram table.",
 			"status": "pending"
+		},
+		"analysis.azerty.mark.fr_news_1m": {
+			"description": "azerty mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.fr_subtitles_words": {
+			"description": "azerty mark (QWERTY = 100) from analyse() on the fr_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.fr_tatoeba_all": {
+			"description": "azerty mark (QWERTY = 100) from analyse() on the fr_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.fr_news_1m": {
+			"description": "bepo mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.fr_subtitles_words": {
+			"description": "bepo mark (QWERTY = 100) from analyse() on the fr_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.fr_tatoeba_all": {
+			"description": "bepo mark (QWERTY = 100) from analyse() on the fr_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.fr_news_1m": {
+			"description": "optimot mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.fr_subtitles_words": {
+			"description": "optimot mark (QWERTY = 100) from analyse() on the fr_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.fr_tatoeba_all": {
+			"description": "optimot mark (QWERTY = 100) from analyse() on the fr_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.fr_news_1m": {
+			"description": "ergol mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.fr_subtitles_words": {
+			"description": "ergol mark (QWERTY = 100) from analyse() on the fr_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.fr_tatoeba_all": {
+			"description": "ergol mark (QWERTY = 100) from analyse() on the fr_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.fr_news_1m": {
+			"description": "ergopti mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.fr_subtitles_words": {
+			"description": "ergopti mark (QWERTY = 100) from analyse() on the fr_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.fr_tatoeba_all": {
+			"description": "ergopti mark (QWERTY = 100) from analyse() on the fr_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.en_news_1m": {
+			"description": "qwerty mark (QWERTY = 100) from analyse() on the en_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.en_subtitles_words": {
+			"description": "qwerty mark (QWERTY = 100) from analyse() on the en_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.en_tatoeba_all": {
+			"description": "qwerty mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.en_news_1m": {
+			"description": "dvorak mark (QWERTY = 100) from analyse() on the en_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.en_subtitles_words": {
+			"description": "dvorak mark (QWERTY = 100) from analyse() on the en_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.en_tatoeba_all": {
+			"description": "dvorak mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.en_news_1m": {
+			"description": "colemak mark (QWERTY = 100) from analyse() on the en_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.en_subtitles_words": {
+			"description": "colemak mark (QWERTY = 100) from analyse() on the en_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.en_tatoeba_all": {
+			"description": "colemak mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.en_news_1m": {
+			"description": "colemak_dh mark (QWERTY = 100) from analyse() on the en_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.en_subtitles_words": {
+			"description": "colemak_dh mark (QWERTY = 100) from analyse() on the en_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.en_tatoeba_all": {
+			"description": "colemak_dh mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.en_news_1m": {
+			"description": "workman mark (QWERTY = 100) from analyse() on the en_news_1m corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.en_subtitles_words": {
+			"description": "workman mark (QWERTY = 100) from analyse() on the en_subtitles_words corpus, ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.en_tatoeba_all": {
+			"description": "workman mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
