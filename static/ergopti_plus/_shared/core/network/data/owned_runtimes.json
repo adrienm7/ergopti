@@ -1108,9 +1108,9 @@
 		},
 		{
 			"os": "linux",
-			"tool": "`sh`, `bash`, `mkdir`, `mktemp`, `mv`, `rm`, `rmdir`, `chmod`",
-			"programs": ["sh", "bash", "mkdir", "mktemp", "mv", "rm", "rmdir", "chmod"],
-			"used_for": "The shell runner, the logger sink and storage folders, the updater and Ollama staging, gesture script permissions and empty staging directory cleanup (`linux/core/process/adapters/shell_runner.lua`, `linux/core/logger/engine/sink.lua`, `linux/updater/engine/installer.lua`, `linux/ai/engine/ollama/install_files.lua`, `linux/gestures/engine/system_actions.lua`, `linux/gestures/engine/manager.lua`)",
+			"tool": "`sh`, `bash`, `env`, `mkdir`, `mktemp`, `mv`, `rm`, `rmdir`, `chmod`",
+			"programs": ["sh", "bash", "env", "mkdir", "mktemp", "mv", "rm", "rmdir", "chmod"],
+			"used_for": "The shell runner, the workflow shell steps' variables (`linux/shortcuts/engine/workflows.lua`), the logger sink and storage folders, the updater and Ollama staging, gesture script permissions and empty staging directory cleanup (`linux/core/process/adapters/shell_runner.lua`, `linux/core/logger/engine/sink.lua`, `linux/updater/engine/installer.lua`, `linux/ai/engine/ollama/install_files.lua`, `linux/gestures/engine/system_actions.lua`, `linux/gestures/engine/manager.lua`)",
 			"today": "System",
 			"current_class": "SYS",
 			"version_needed": "POSIX",
