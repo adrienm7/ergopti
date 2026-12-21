@@ -25,9 +25,17 @@
 ---    whose bytes look like an envelope: a content prefix proves nothing about
 ---    where a value came from. Not double-wrapping a STORED envelope belongs to
 ---    the migration, the one caller that reads stored values.
+--- 5. Version 2 (the metrics vault, vault_keyring.lua) takes over once a vault
+---    exists: values are sealed under the folder key with a MAC, and a vault
+---    that exists but is locked on this device refuses to store typed text
+---    rather than falling back to the version 1 machine-id key. Version 1 and
+---    plaintext values stay readable, and a version 2 value whose MAC fails is
+---    refused, never decrypted.
 --- ==============================================================================
 
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
+local Sha256 = require("core.crypto.engine.sha256")
 
 local M = {}
 
@@ -60,6 +68,48 @@ function M.new(ports)
 	end
 	local Logger, LOG = ports.logger, ports.log
 	local cipher = {}
+	-- The metrics vault's keyring (vault_keyring.lua), once attached; until
+	-- then only version 1 is written.
+	local vault = nil
+
+	--- Seals one value as a version 2 envelope under the vault's folder key.
+	--- @return string|nil envelope, nil after logging the refusal.
+	local function encrypt_v2(device_id, event_id, plaintext)
+		local key_hex, key_id, mac_key = vault.active()
+		if not key_hex then
+			local _, reason = vault.state()
+			Logger.error(LOG, "The metrics vault is locked on this device (%s) — refusing to store typed text.",
+				tostring(reason))
+			return nil
+		end
+		local iv = TextCrypto.iv_for(device_id, event_id, ports.sha256)
+		if not iv then
+			Logger.error(LOG, "Cannot derive an IV for %s/%s — refusing to store plaintext.",
+				tostring(device_id), tostring(event_id))
+			return nil
+		end
+		local payload = ports.encrypt(key_hex, iv, plaintext)
+		if payload == nil then return nil end
+		return VaultCodec.wrap(key_id, iv, payload, mac_key, Sha256.digest)
+	end
+
+	--- Opens one version 2 envelope; "" when it cannot be read.
+	local function decrypt_v2(value)
+		local fields, reason = VaultCodec.unwrap(value, vault and vault.mac_key_for or function() return nil end,
+			Sha256.digest)
+		if not fields then
+			if reason == "mac-mismatch" or reason == "malformed" then
+				Logger.error(LOG, "A vault value failed its integrity check (%s) — refused.", reason)
+			else
+				Logger.warn(LOG, "A vault value cannot be read here: its key is not unlocked on this device.")
+			end
+			return ""
+		end
+		if not ports.ready("decrypt") then return "" end
+		local plaintext = ports.decrypt(vault.key_hex_for(fields.key_id), fields.iv_hex, fields.ciphertext_b64)
+		if type(plaintext) ~= "string" then return "" end
+		return plaintext
+	end
 
 	-- Whether at-rest encryption is active. Off by default, matching the shared
 	-- manifest's metrics.encrypt.
@@ -83,6 +133,17 @@ function M.new(ports)
 		key_hex = key
 		Logger.success(LOG, "At-rest key derived (cached for this session).")
 		return key_hex
+	end
+
+	--- Attaches the metrics vault's keyring. Once only: two keyrings would seal
+	--- under two folder keys.
+	--- @param keyring table A loaded vault_keyring.
+	function cipher.attach_vault(keyring)
+		assert(vault == nil, "the metrics vault is already attached to this cipher")
+		assert(type(keyring) == "table" and type(keyring.state) == "function" and keyring.state() ~= nil,
+			"attach_vault needs a loaded keyring")
+		vault = keyring
+		Logger.info(LOG, "Metrics vault attached (%s).", tostring(keyring.state()))
 	end
 
 	--- Forgets the cached key and the failure latch (test seam of the drivers).
@@ -110,6 +171,7 @@ function M.new(ports)
 	--- menu to refuse to tick a box the backend cannot honour.
 	--- @return boolean
 	function cipher.is_available()
+		if vault and vault.state() ~= "absent" then return vault.state() == "unlocked" end
 		return ensure_key() ~= nil
 	end
 
@@ -128,6 +190,7 @@ function M.new(ports)
 		-- Only the migration, which reads stored values, skips stored envelopes
 		-- (text_migration.needs_conversion) before it calls this.
 		if not ports.ready("encrypt") then return nil end
+		if vault and vault.state() ~= "absent" then return encrypt_v2(device_id, event_id, plaintext) end
 
 		local key = ensure_key()
 		if not key then return nil end
@@ -148,6 +211,7 @@ function M.new(ports)
 	--- @param value any Stored column value.
 	--- @return any The plaintext, or the value unchanged when it is not an envelope.
 	function cipher.decrypt(value)
+		if VaultCodec.is_envelope(value) then return decrypt_v2(value) end
 		local iv, payload = TextCrypto.unwrap(value)
 		if not iv then return value end
 		if not ports.ready("decrypt") then return "" end
