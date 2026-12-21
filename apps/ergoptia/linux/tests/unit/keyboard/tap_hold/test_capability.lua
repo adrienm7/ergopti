@@ -66,14 +66,18 @@ helpers.describe("tap_hold (linux): the remap runtime capability", function()
 
 	helpers.it("refuses a hook it cannot read, and another owner of the capability", function()
 		with_fresh(function(RemapCapability, Capabilities)
-			helpers.assert_eq(pcall(RemapCapability.register, {}), false)
+			local ok_hook, hook_err = pcall(RemapCapability.register, {})
+			helpers.assert_eq(ok_hook, false, "a hook without isRunning() and get_mode() is refused")
+			helpers.assert_true(tostring(hook_err):find("needs a keyboard hook", 1, true) ~= nil, tostring(hook_err))
 			-- The daemon run again in one Lua state replaces its own probe.
 			RemapCapability.register(hook(true, "intercept"))
 			local second = hook(false, "intercept")
 			RemapCapability.register(second)
 			helpers.assert_eq(Capabilities.read("remap_runtime"), false, "the second run's hook answers")
-			helpers.assert_eq(pcall(Capabilities.register, "remap_runtime", "another.owner", function() return true end),
-				false, "two owners cannot answer for one engine")
+			local ok_owner, owner_err = pcall(Capabilities.register, "remap_runtime", "another.owner",
+				function() return true end)
+			helpers.assert_eq(ok_owner, false, "two owners cannot answer for one engine")
+			helpers.assert_true(tostring(owner_err):find("is already probed by", 1, true) ~= nil, tostring(owner_err))
 		end)
 	end)
 end)
