@@ -2,7 +2,9 @@
 	"_comment": "The on.*.paths filters of the workflows, as templates over manifest/paths.json ids. GitHub Actions cannot read env in on.paths, so tools/codegen/codegen-workflow-path-filters.cjs expands these into the marked blocks of each workflow; the no-drift gate keeps them fresh.",
 	"linux-layout.yml": {
 		"layout-installer": [
-			"{ergopti}/linux/**",
+			"{ergopti.linux}/**",
+			"{ergopti.linux.xkb_generation}/**",
+			"{ergopti.linux.xkb_installation}/**",
 			"{layouts.registry}/**",
 			"{ergoptia.shared}/layouts/data/**",
 			"{github.workflows}/linux-layout.yml"

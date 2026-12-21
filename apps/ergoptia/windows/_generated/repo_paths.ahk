@@ -16,8 +16,6 @@ class RepoPaths {
 
 	static Ids := Map(
 		"site", "apps/site/src/web",
-		"site_static", "static",
-		"ergopti", "static/ergopti",
 		"ergoptia", "apps/ergoptia",
 		"packages", "packages",
 		"layouts", "packages/layout/layouts",
@@ -83,7 +81,9 @@ class RepoPaths {
 		"i18n.package", "packages/services/i18n",
 		"corpus.common", "packages/analysis/corpus/catalog/common",
 		"corpus.languages", "packages/analysis/corpus/catalog/languages",
-		"ergopti.linux", "static/ergopti/linux",
+		"ergopti.linux", "packages/layout/layouts/catalog/platforms/linux",
+		"ergopti.linux.xkb_generation", "packages/layout/generator/src/linux/xkb_generation",
+		"ergopti.linux.xkb_installation", "apps/ergoptia/linux/layouts/adapters/xkb_installation",
 		"layouts.windows_installers", "packages/layout/layouts/catalog/platforms/windows",
 		"layouts.macos_bundles", "packages/layout/layouts/catalog/platforms/macos/bundles",
 		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive"

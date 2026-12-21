@@ -265,10 +265,7 @@ function findUnusedKeys(available) {
 	const templatePrefix = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
 	// The drivers and tools, the site and the packages it renders with: each
 	// reads the shared catalogue.
-	const roots = [
-		DRIVERS_DIR,
-		...['site_static', 'tools', 'site', 'packages'].map((id) => repoPaths.abs(id))
-	];
+	const roots = [DRIVERS_DIR, ...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))];
 	for (const root of roots) {
 		for (const file of walkFiles(root, [...USAGE_EXTENSIONS], USAGE_SKIPPED)) {
 			let stat;

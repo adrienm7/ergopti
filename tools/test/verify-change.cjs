@@ -516,7 +516,9 @@ const RULES = [
 		// conversion are checked by Python suites no JS or Lua gate runs.
 		why: 'the .keylayout to XKB converter, the Linux installers, the layout registry or the shared keycode table changed',
 		match: (f) =>
-			f.startsWith(repoExpand('{ergopti}/linux/')) ||
+			f.startsWith(repoExpand('{ergopti.linux}/')) ||
+			f.startsWith(repoExpand('{ergopti.linux.xkb_generation}/')) ||
+			f.startsWith(repoExpand('{ergopti.linux.xkb_installation}/')) ||
 			f.startsWith(repoExpand('{layouts.registry}/')) ||
 			f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/'))
 	},

@@ -4,11 +4,15 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import { branchForInstall } from '#lib/js/isDev.js';
+	import { manifestPath } from '#lib/publicRoot.js';
+	import repoPaths from '#manifest/paths.json';
 
 	const branch = branchForInstall();
+	// The installer's folder on that branch, from the paths manifest.
+	const installer = manifestPath(repoPaths, 'ergopti.linux.xkb_installation');
 
 	// Keep the copy-paste command valid in POSIX shells and fish.
-	const cmd = `curl -fsSL "https://raw.githubusercontent.com/adrienm7/ergopti/${branch}/static/ergopti/linux/xkb_installation/install.sh" | env BRANCH="${branch}" bash`;
+	const cmd = `curl -fsSL "https://raw.githubusercontent.com/adrienm7/ergopti/${branch}/${installer}/install.sh" | env BRANCH="${branch}" bash`;
 	const uninstallCmd = `${cmd} -s -- --uninstall --yes`;
 </script>
 

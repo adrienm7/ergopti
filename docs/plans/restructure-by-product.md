@@ -193,7 +193,7 @@ Published clients read three repository paths over
   window of the app; until 2026-12-16 `static/` as `corpus_text_folder`,
   moved without a mirror by the maintainer's decision, so older apps lose
   the typed corpus texts);
-- `static/install.sh` and `static/ergopti/linux/xkb_installation/install.sh`,
+- `static/install.sh` and `apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh`,
   pasted by users from the site's Linux instructions.
 
 Moving these folders breaks every installed app. The plan: the drivers read
@@ -670,14 +670,28 @@ movable by the rename drill:
      WebView2 virtual host and both bundles name, so it needs the Windows
      and macOS lanes of the rename drill green before it lands, and was not
      done in one pass without a Windows or macOS host to check it.
-   - Part 3, next: `static/ergopti/linux`, which the leftovers batch kept
-     for after this one. The Linux installer reads its `xkb_installation`
-     and `xkb_generation` folders (through `paths.env` since part 1), and
-     users paste its `install.sh`. Its XKB generator goes to
-     `packages/layout/generator` and its installer to the app's Linux code,
-     without a mirror (maintainer decision of 2026-12-20, section 1.6).
+   - Part 3, done (2026-12-21): `static/ergopti/linux`, which the leftovers
+     batch kept for after this one, split in three without a mirror
+     (maintainer decision of 2026-12-20, section 1.6). Its version folders
+     joined the released layouts at
+     `packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its
+     XKB generator `packages/layout/generator/src/linux/xkb_generation`
+     (`ergopti.linux.xkb_generation`) and its installer the app's Linux
+     layouts adapters, `apps/ergoptia/linux/layouts/adapters/xkb_installation`
+     (`ergopti.linux.xkb_installation`). Two mover commits of pure renames
+     did it, the inner folders first (one plan cannot move a folder and one
+     inside it), then separate path fixes. `install.sh` reads both folders
+     from the generated `paths.env`: in a checkout it walks up to it, in a
+     packaged copy it finds the version folders beside it (`xkb_system/`),
+     and a pasted `curl` fetches `paths.env` first, then the two folders.
+     The site's command takes the installer's folder from the manifest; the
+     site keeps the `/ergopti/linux/…` URLs (the layout editor's XKB data)
+     through public map entries. Both folders the command fetches are
+     frozen contracts, their old paths `dropped`.
 
-   `src/` left with the registry mirrors; `static/` leaves with part 3.
+   `src/` left with the registry mirrors and `static/` with part 3: the
+   `site_static` and `ergopti` roots are gone, and the site's build stamp
+   (`version.json`) is written into `site.assets`.
 
 Leftovers of `static/` and `src/` (2026-12-20, 19ddf6eb). The released
 layout files of `static/ergopti` joined `@ergopti/layouts`: the KbdEdit

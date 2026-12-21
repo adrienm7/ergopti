@@ -4583,7 +4583,12 @@ Asked whether `static/` and `src/` may go before the D8 window (two stable relea
 answered « Tout supprimer maintenant »: the layout registry mirrors at `src/shared/layouts/registry` and
 `static/layouts/registry` are removed, and `static/ergopti/linux` moves without a mirror. Installed v1.2.0 and
 v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linux `curl` command pasted before the move
-stops working. `manifest/paths.json` lists the removed paths as `dropped` in their contract, which
+stops working. `static/ergopti/linux` left on 2026-12-21 (plan section 9.8 part 3): its version folders to
+`packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its XKB generator to
+`packages/layout/generator/src/linux/xkb_generation` and its installer to
+`apps/ergoptia/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
+against an older tag or commit keeps working, only the branch URL changed. `manifest/paths.json` lists the removed
+paths as `dropped` in their contract, which
 `tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:
 keep a mirror for any later move of a contract folder unless the maintainer drops it again, and never list a path as
 `dropped` without that decision.

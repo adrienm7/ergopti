@@ -35,6 +35,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const POLICY_PATH = path.join(__dirname, 'shipped-av-surface.json');
@@ -310,9 +311,10 @@ function linuxFiles(root) {
 		path.join(root, 'apps', 'ergoptia', 'linux', 'install', 'xkb_helpers.sh'),
 		'utf8'
 	);
+	// The checkout folders the helpers copy from, through the paths manifest.
 	for (const [array, folder] of [
-		['XKB_HELPERS_DATA_FILES', 'static/ergopti/linux/xkb_generation/data'],
-		['XKB_HELPERS_INSTALLER_FILES', 'static/ergopti/linux/xkb_installation']
+		['XKB_HELPERS_DATA_FILES', repoPaths.rel('ergopti.linux.xkb_generation', 'data')],
+		['XKB_HELPERS_INSTALLER_FILES', repoPaths.rel('ergopti.linux.xkb_installation')]
 	]) {
 		const declared = new RegExp(`${array}=\\(([^)]*)\\)`).exec(helpers);
 		if (!declared) throw new Error(`xkb_helpers.sh declares no ${array}`);

@@ -93,7 +93,7 @@ for (const file of [
 }
 // An unclassified path is shared until proven otherwise.
 {
-	const unknown = plan([rel('ergopti', 'linux', 'symbols', 'x')]);
+	const unknown = plan([rel('ergopti.linux', 'symbols', 'x')]);
 	assert.deepEqual(lanesOf(unknown), ['windows', 'macos', 'linux']);
 	assert.equal(unknown.full, true);
 	checks++;
@@ -163,7 +163,7 @@ checks++;
 		expand('{ergoptia.linux}/settings/ui/panel.js'),
 		rel('github.workflows', 'ci-common.yml'),
 		'package-lock.json',
-		rel('ergopti', 'linux', 'symbols', 'x')
+		rel('ergopti.linux', 'symbols', 'x')
 	])
 		assert.equal(site([file]), true, file);
 	checks++;

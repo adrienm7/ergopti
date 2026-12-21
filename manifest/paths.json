@@ -3,8 +3,6 @@
 	"schema": 1,
 	"roots": {
 		"site": "apps/site/src/web",
-		"site_static": "static",
-		"ergopti": "static/ergopti",
 		"ergoptia": "apps/ergoptia",
 		"layouts": "{packages}/layout/layouts",
 		"corpus": "{packages}/analysis/corpus",
@@ -71,7 +69,9 @@
 		"i18n.package": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
-		"ergopti.linux": "{ergopti}/linux",
+		"ergopti.linux": "{layouts}/catalog/platforms/linux",
+		"ergopti.linux.xkb_generation": "{generator}/src/linux/xkb_generation",
+		"ergopti.linux.xkb_installation": "{ergoptia.linux}/layouts/adapters/xkb_installation",
 		"layouts.windows_installers": "{layouts}/catalog/platforms/windows",
 		"layouts.macos_bundles": "{layouts}/catalog/platforms/macos/bundles",
 		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
@@ -80,28 +80,67 @@
 	"public_tree": ".site-static",
 	"public": [
 		{
-			"url": "",
-			"from": "site_static",
-			"generated": ["version.json"]
+			"url": "ergopti_plus",
+			"from": "ergoptia"
 		},
-		{ "url": "ergopti_plus", "from": "ergoptia" },
 		{
 			"url": "",
-			"from": "site.assets"
+			"from": "site.assets",
+			"generated": ["version.json"]
 		},
+		{ "url": "ergopti/linux", "from": "ergopti.linux" },
+		{ "url": "ergopti/linux/xkb_generation", "from": "ergopti.linux.xkb_generation" },
+		{ "url": "ergopti/linux/xkb_installation", "from": "ergopti.linux.xkb_installation" },
 		{
 			"url": "corpus",
 			"from": "corpus"
 		},
-		{ "url": "corpus", "from": "corpus.common", "exclude": ["code/**"] },
-		{ "url": "corpus", "from": "corpus", "path": "src/common", "exclude": ["index.js"] },
-		{ "url": "corpus/original/code", "from": "corpus.common", "path": "code" },
-		{ "url": "corpus/original/de", "from": "corpus.languages", "path": "german/original" },
-		{ "url": "corpus/original/en", "from": "corpus.languages", "path": "english/original" },
-		{ "url": "corpus/original/es", "from": "corpus.languages", "path": "spanish/original" },
-		{ "url": "corpus/original/fr", "from": "corpus.languages", "path": "french/original" },
-		{ "url": "corpus/original/it", "from": "corpus.languages", "path": "italian/original" },
-		{ "url": "corpus/frequency", "from": "corpus.languages", "path": "*/frequency" },
+		{
+			"url": "corpus",
+			"from": "corpus.common",
+			"exclude": ["code/**"]
+		},
+		{
+			"url": "corpus",
+			"from": "corpus",
+			"path": "src/common",
+			"exclude": ["index.js"]
+		},
+		{
+			"url": "corpus/original/code",
+			"from": "corpus.common",
+			"path": "code"
+		},
+		{
+			"url": "corpus/original/de",
+			"from": "corpus.languages",
+			"path": "german/original"
+		},
+		{
+			"url": "corpus/original/en",
+			"from": "corpus.languages",
+			"path": "english/original"
+		},
+		{
+			"url": "corpus/original/es",
+			"from": "corpus.languages",
+			"path": "spanish/original"
+		},
+		{
+			"url": "corpus/original/fr",
+			"from": "corpus.languages",
+			"path": "french/original"
+		},
+		{
+			"url": "corpus/original/it",
+			"from": "corpus.languages",
+			"path": "italian/original"
+		},
+		{
+			"url": "corpus/frequency",
+			"from": "corpus.languages",
+			"path": "*/frequency"
+		},
 		{
 			"url": "layouts/registry",
 			"from": "layouts.registry"
@@ -110,25 +149,31 @@
 			"url": "layouts",
 			"from": "layouts.web"
 		},
-		{ "url": "ergopti/windows", "from": "layouts.windows_installers" },
-		{ "url": "ergopti/macos/bundles", "from": "layouts.macos_bundles" },
-		{ "url": "ergopti/macos/0_old", "from": "layouts.macos_archive" }
+		{
+			"url": "ergopti/windows",
+			"from": "layouts.windows_installers"
+		},
+		{
+			"url": "ergopti/macos/bundles",
+			"from": "layouts.macos_bundles"
+		},
+		{
+			"url": "ergopti/macos/0_old",
+			"from": "layouts.macos_archive"
+		}
 	],
 	"_release_media_comment": "Files the site plays from a GitHub release instead of serving them from the public tree: release_media names each one's release asset ({product.field} from manifest/products.json), release_download is the download URL of an asset in the release of a tag. The release job uploads the asset, the publication requires it and the page plays it through apps/site/src/web/lib/releaseMedia.js; nothing commits it.",
 	"release_download": "https://github.com/adrienm7/ergopti/releases/download/{tag}/{asset}",
-	"release_media": { "promo_film": "{app.asset_stem}-promo.mp4" },
-	"movable": [
-		"site",
-		"ergopti",
-		"ergoptia",
-		"site_img",
-		"site_media",
-		"site_documents",
-		"site_demo"
-	],
+	"release_media": {
+		"promo_film": "{app.asset_stem}-promo.mp4"
+	},
+	"movable": ["site", "ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
 	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
-		{ "to": "{lab.ui}/layout_analysis", "from": ["{analyzer}/src/common", "{analyzer}/src/web"] },
+		{
+			"to": "{lab.ui}/layout_analysis",
+			"from": ["{analyzer}/src/common", "{analyzer}/src/web"]
+		},
 		{
 			"to": "{lab.ui}/layout_analysis/_generated",
 			"from": ["{analyzer}/_generated"],
@@ -177,9 +222,18 @@
 			"to": "{lab.ui}/ergotype",
 			"from": ["{ergotype.engine}/src/common/engine", "{ergotype}/src/web"]
 		},
-		{ "to": "{lab.ui}/keyviz.css", "from": ["{keyviz}/src/web/keyviz.css"] },
-		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
-		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
+		{
+			"to": "{lab.ui}/keyviz.css",
+			"from": ["{keyviz}/src/web/keyviz.css"]
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine",
+			"from": ["{hotstrings}/src/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine",
+			"from": ["{metrics}/src/common"]
+		},
 		{
 			"to": "{ergoptia.shared}/metrics/engine/queries.lua",
 			"from": ["{metrics}/_generated/queries.lua"],
@@ -269,26 +323,62 @@
 			"to": "{ergoptia.hotstrings_catalogue}/english",
 			"from": ["{hotstrings.catalog}/languages/english"]
 		},
-		{ "to": "{ergoptia.shared}/core/i18n/engine", "from": ["{i18n.package}/src/common"] },
-		{ "to": "{ergoptia.shared}/core/i18n/data", "from": ["{i18n.package}/catalog/common"] },
-		{ "to": "{ergoptia.shared}/core/i18n/data/locales", "from": ["{i18n.package}/locales"] },
-		{ "to": "{ergoptia.windows}/core/i18n/engine", "from": ["{i18n.package}/src/windows"] },
-		{ "to": "{ergoptia.macos}/core/i18n/engine", "from": ["{i18n.package}/src/macos"] },
-		{ "to": "{ergoptia.linux}/core/i18n/engine", "from": ["{i18n.package}/src/linux"] },
-		{ "to": "{lab.ui}/i18n.js", "from": ["{i18n.package}/src/web/i18n.js"] },
-		{ "to": "{ergoptia.shared}/ai/engine", "from": ["{ai.package}/src/common/engine"] },
-		{ "to": "{ergoptia.shared}/ai/adapters", "from": ["{ai.package}/src/common/adapters"] },
+		{
+			"to": "{ergoptia.shared}/core/i18n/engine",
+			"from": ["{i18n.package}/src/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/core/i18n/data",
+			"from": ["{i18n.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/core/i18n/data/locales",
+			"from": ["{i18n.package}/locales"]
+		},
+		{
+			"to": "{ergoptia.windows}/core/i18n/engine",
+			"from": ["{i18n.package}/src/windows"]
+		},
+		{
+			"to": "{ergoptia.macos}/core/i18n/engine",
+			"from": ["{i18n.package}/src/macos"]
+		},
+		{
+			"to": "{ergoptia.linux}/core/i18n/engine",
+			"from": ["{i18n.package}/src/linux"]
+		},
+		{
+			"to": "{lab.ui}/i18n.js",
+			"from": ["{i18n.package}/src/web/i18n.js"]
+		},
+		{
+			"to": "{ergoptia.shared}/ai/engine",
+			"from": ["{ai.package}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/ai/adapters",
+			"from": ["{ai.package}/src/common/adapters"]
+		},
 		{
 			"to": "{ergoptia.shared}/ai/data",
 			"from": ["{ai.package}/catalog/common", "{ai.package}/src/windows/data"]
 		},
-		{ "to": "{ergoptia.windows}/ai/engine", "from": ["{ai.package}/src/windows/engine"] },
-		{ "to": "{ergoptia.windows}/ai/adapters", "from": ["{ai.package}/src/windows/adapters"] },
+		{
+			"to": "{ergoptia.windows}/ai/engine",
+			"from": ["{ai.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/ai/adapters",
+			"from": ["{ai.package}/src/windows/adapters"]
+		},
 		{
 			"to": "{ergoptia.windows}/ai/catalogue.ahk",
 			"from": ["{ai.package}/src/windows/catalogue.ahk"]
 		},
-		{ "to": "{ergoptia.windows}/ai/graph.ahk", "from": ["{ai.package}/src/windows/graph.ahk"] },
+		{
+			"to": "{ergoptia.windows}/ai/graph.ahk",
+			"from": ["{ai.package}/src/windows/graph.ahk"]
+		},
 		{
 			"to": "{ergoptia.windows}/ai/graph_off.ahk",
 			"from": ["{ai.package}/src/windows/graph_off.ahk"]
@@ -297,10 +387,22 @@
 			"to": "{ergoptia.windows}/ai/off_variant.ahk",
 			"from": ["{ai.package}/src/windows/off_variant.ahk"]
 		},
-		{ "to": "{ergoptia.macos}/ai/engine", "from": ["{ai.package}/src/macos/engine"] },
-		{ "to": "{ergoptia.macos}/ai/adapters", "from": ["{ai.package}/src/macos/adapters"] },
-		{ "to": "{ergoptia.macos}/ai/data", "from": ["{ai.package}/src/macos/data"] },
-		{ "to": "{ergoptia.linux}/ai/engine", "from": ["{ai.package}/src/linux/engine"] },
+		{
+			"to": "{ergoptia.macos}/ai/engine",
+			"from": ["{ai.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/ai/adapters",
+			"from": ["{ai.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/ai/data",
+			"from": ["{ai.package}/src/macos/data"]
+		},
+		{
+			"to": "{ergoptia.linux}/ai/engine",
+			"from": ["{ai.package}/src/linux/engine"]
+		},
 		{
 			"to": "{ergoptia.macos}/ai/engine/managed-python-release.sh",
 			"from": ["{ai.package}/_generated/macos/engine/managed-python-release.sh"],
@@ -321,12 +423,18 @@
 			"from": ["{ai.package}/_generated/macos/engine/bootstrap/retry_generated.lua"],
 			"generated": true
 		},
-		{ "to": "{ergoptia.shared}/updater/engine", "from": ["{updater.package}/src/common/engine"] },
+		{
+			"to": "{ergoptia.shared}/updater/engine",
+			"from": ["{updater.package}/src/common/engine"]
+		},
 		{
 			"to": "{ergoptia.shared}/updater/data",
 			"from": ["{updater.package}/catalog/common", "{updater.package}/src/common/data"]
 		},
-		{ "to": "{ergoptia.windows}/updater/engine", "from": ["{updater.package}/src/windows/engine"] },
+		{
+			"to": "{ergoptia.windows}/updater/engine",
+			"from": ["{updater.package}/src/windows/engine"]
+		},
 		{
 			"to": "{ergoptia.windows}/updater/adapters",
 			"from": ["{updater.package}/src/windows/adapters"]
@@ -335,10 +443,22 @@
 			"to": "{ergoptia.windows}/updater/updater.ahk",
 			"from": ["{updater.package}/src/windows/updater.ahk"]
 		},
-		{ "to": "{ergoptia.macos}/updater/engine", "from": ["{updater.package}/src/macos/engine"] },
-		{ "to": "{ergoptia.macos}/updater/adapters", "from": ["{updater.package}/src/macos/adapters"] },
-		{ "to": "{ergoptia.linux}/updater/engine", "from": ["{updater.package}/src/linux/engine"] },
-		{ "to": "{ergoptia.linux}/updater/native", "from": ["{updater.package}/src/linux/native"] },
+		{
+			"to": "{ergoptia.macos}/updater/engine",
+			"from": ["{updater.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/updater/adapters",
+			"from": ["{updater.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/updater/engine",
+			"from": ["{updater.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/updater/native",
+			"from": ["{updater.package}/src/linux/native"]
+		},
 		{
 			"to": "{ergoptia.macos}/updater/adapters/release_stage.sh",
 			"from": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
@@ -348,30 +468,81 @@
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
-		{ "task": "Change the tray menu", "path": "{ergoptia.shared}/menu/data/menu.toml" },
+		{
+			"task": "Change the tray menu",
+			"path": "{ergoptia.shared}/menu/data/menu.toml"
+		},
 		{
 			"task": "Add a feature setting or change its default",
 			"path": "{ergoptia.shared}/settings/data/features/manifest.toml"
 		},
-		{ "task": "Change code shared by every platform", "path": "{ergoptia.shared}" },
-		{ "task": "Change the Windows app (AutoHotkey)", "path": "{ergoptia.windows}" },
-		{ "task": "Change the macOS app (Hammerspoon)", "path": "{ergoptia.macos}" },
-		{ "task": "Change the Linux app", "path": "{ergoptia.linux}" },
-		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
-		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
-		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
-		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
-		{ "task": "Change a product name", "path": "manifest/products.json" },
-		{ "task": "Describe a module (module.json format)", "path": "manifest/module.schema.json" },
-		{ "task": "Add or register a JavaScript gate", "path": "{tools.test}/features" },
-		{ "task": "Add a generator or declare its outputs", "path": "{tools.build}/generators.cjs" },
-		{ "task": "Change a CI workflow", "path": "{github.workflows}" },
-		{ "task": "Change an agent skill", "path": "{agents}/skills" },
-		{ "task": "Record a maintainer decision or durable knowledge", "path": "{docs.memory}" },
-		{ "task": "Write or update a plan", "path": "{docs.plans}" }
+		{
+			"task": "Change code shared by every platform",
+			"path": "{ergoptia.shared}"
+		},
+		{
+			"task": "Change the Windows app (AutoHotkey)",
+			"path": "{ergoptia.windows}"
+		},
+		{
+			"task": "Change the macOS app (Hammerspoon)",
+			"path": "{ergoptia.macos}"
+		},
+		{
+			"task": "Change the Linux app",
+			"path": "{ergoptia.linux}"
+		},
+		{
+			"task": "Change the layout's sources and builds",
+			"path": "{layouts}"
+		},
+		{
+			"task": "Change the Lab (editor, analyzer, generator)",
+			"path": "{lab.ui}"
+		},
+		{
+			"task": "Create a new app or package",
+			"path": "{tools.maintainer}"
+		},
+		{
+			"task": "Declare a repository path",
+			"path": "manifest/paths.json"
+		},
+		{
+			"task": "Change a product name",
+			"path": "manifest/products.json"
+		},
+		{
+			"task": "Describe a module (module.json format)",
+			"path": "manifest/module.schema.json"
+		},
+		{
+			"task": "Add or register a JavaScript gate",
+			"path": "{tools.test}/features"
+		},
+		{
+			"task": "Add a generator or declare its outputs",
+			"path": "{tools.build}/generators.cjs"
+		},
+		{
+			"task": "Change a CI workflow",
+			"path": "{github.workflows}"
+		},
+		{
+			"task": "Change an agent skill",
+			"path": "{agents}/skills"
+		},
+		{
+			"task": "Record a maintainer decision or durable knowledge",
+			"path": "{docs.memory}"
+		},
+		{
+			"task": "Write or update a plan",
+			"path": "{docs.plans}"
+		}
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": ["ergopti", "ergoptia", "site_static"],
+	"legacy": ["ergoptia"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["packages/layout/layouts/catalog/common"],
@@ -379,7 +550,13 @@
 			"until": "D8"
 		},
 		"ergopti.linux": {
-			"frozen": ["static/ergopti/linux"],
+			"frozen": ["packages/layout/layouts/catalog/platforms/linux"],
+			"dropped": ["static/ergopti/linux"],
+			"until": "D8"
+		},
+		"ergopti.linux.xkb_installation": {
+			"frozen": ["apps/ergoptia/linux/layouts/adapters/xkb_installation"],
+			"dropped": ["static/ergopti/linux/xkb_installation"],
 			"until": "D8"
 		}
 	},
@@ -422,6 +599,11 @@
 		"layouts.windows_installers": ["static/ergopti/windows"],
 		"layouts.macos_bundles": ["static/ergopti/macos/bundles"],
 		"layouts.macos_archive": ["static/ergopti/macos/0_old"],
-		"ergoptia": ["static/ergopti_plus"]
+		"ergoptia": ["static/ergopti_plus"],
+		"ergopti.linux.xkb_generation": ["static/ergopti/linux/xkb_generation"],
+		"ergopti.linux.xkb_installation": ["static/ergopti/linux/xkb_installation"],
+		"ergopti.linux": ["static/ergopti/linux"],
+		"ergopti": ["static/ergopti"],
+		"site_static": ["static"]
 	}
 }

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Turns the canonical parsed form of a macOS .keylayout (layouts/engine/composer/keylayout.lua)
 --- into the two files the Linux layout manager installs: an XKB symbols file and
---- an XCompose file. It is the rules of static/ergopti/linux/xkb_generation/
+--- an XCompose file. It is the rules of packages/layout/generator/src/linux/xkb_generation/
 --- keylayout_to_xkb.py, which stays as the repository's regeneration tool and the
 --- parity oracle: tools/test/test-keylayout-canonical-parity.cjs compares both
 --- converters byte for byte on every registry and archived layout.

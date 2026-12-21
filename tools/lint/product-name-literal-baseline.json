@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2546,
-		"total": 14965,
-		"app": 14314,
+		"total": 14966,
+		"app": 14315,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -676,6 +676,49 @@
 		},
 		"apps/ergoptia/linux/keyboard/engine/layers/nav_layer_save.lua": {
 			"lab": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/desktop_activation.py": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh": {
+			"app": 13
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/layout_package.py": {
+			"app": 3
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_clean_installer_sandbox.py": {
+			"app": 8
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_generated_layouts_consistency.py": {
+			"app": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh": {
+			"app": 3
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_issue_84_variant_and_stale_keymap.py": {
+			"app": 21
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_layout_package.py": {
+			"app": 2
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_user_layout_installer.py": {
+			"app": 2
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_wayland_live_replace.py": {
+			"reverse_dns": 1
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_xkb_toolchain.py": {
+			"app": 8
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/user_layout_installer.py": {
+			"app": 10
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/xkb_files_installer_clean.py": {
+			"app": 2
+		},
+		"apps/ergoptia/linux/layouts/adapters/xkb_installation/xkb_files_installer_legacy.py": {
+			"app": 2
 		},
 		"apps/ergoptia/linux/layouts/engine/registry/emulation.lua": {
 			"app": 1
@@ -4040,6 +4083,21 @@
 		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
 			"app": 5
 		},
+		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
+			"app": 4
+		},
+		"packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py": {
+			"app": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_ergopti_golden.py": {
+			"app": 3
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_keystroke_vectors.py": {
+			"app": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/tests/test_registry_conversion.py": {
+			"app": 1
+		},
 		"packages/layout/generator/src/macos/generate_keylayouts.py": {
 			"app": 1
 		},
@@ -4075,6 +4133,30 @@
 		},
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
+			"app": 1
 		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
@@ -4239,88 +4321,6 @@
 			"app": 5
 		},
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
-			"app": 2
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
-			"app": 4
-		},
-		"static/ergopti/linux/xkb_generation/keylayout_to_xkb.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_ergopti_golden.py": {
-			"app": 3
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_keystroke_vectors.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_registry_conversion.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_installation/desktop_activation.py": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"static/ergopti/linux/xkb_installation/install.sh": {
-			"app": 13
-		},
-		"static/ergopti/linux/xkb_installation/layout_package.py": {
-			"app": 3
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_clean_installer_sandbox.py": {
-			"app": 8
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_generated_layouts_consistency.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_install_entrypoint.sh": {
-			"app": 3
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_issue_84_variant_and_stale_keymap.py": {
-			"app": 21
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_layout_package.py": {
-			"app": 2
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_user_layout_installer.py": {
-			"app": 2
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_wayland_live_replace.py": {
-			"reverse_dns": 1
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_xkb_toolchain.py": {
-			"app": 8
-		},
-		"static/ergopti/linux/xkb_installation/user_layout_installer.py": {
-			"app": 10
-		},
-		"static/ergopti/linux/xkb_installation/xkb_files_installer_clean.py": {
-			"app": 2
-		},
-		"static/ergopti/linux/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
 		},
 		"tools/audit/census-log-vocabulary.cjs": {

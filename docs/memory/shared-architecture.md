@@ -23,10 +23,27 @@ the macOS app (`Contents/Resources/apps/ergoptia`, static root
 the app's public URLs (`/ergopti_plus/…`) through a public map entry, not
 through the folder. History files keep the paths of their day: read them
 through `repoPaths.currentPath(file, 'ergoptia')`, never by spelling the
-former root. The Go module path of the native relay stays
+former root. A pin that names a past place (the old side of an inverse
+table, a whole-source hash pin) carries a `move-folder: history` comment or
+block, which the mover and any path sweep must leave as written: a sweep
+that rewrote both sides of one once broke the HTTP oracle. The Go module path of the native relay stays
 `…/static/ergopti_plus/…`: the committed binaries embed it. Action: when the
 app moves again, change the manifest and run the mover; when its inner
 layout splits (plan section 9.8), move the bundles' targets with it.
+
+### project-the-linux-layout-has-three-folders-and-install-sh-reads-them-from-paths-env
+
+`static/ergopti/linux` left on 2026-12-21 in three: the version folders
+(`ergopti.linux`, `packages/layout/layouts/catalog/platforms/linux`), the XKB
+generator (`ergopti.linux.xkb_generation`, in the generator package) and the
+installer (`ergopti.linux.xkb_installation`, the app's Linux layouts adapters).
+Every reader takes the folder it reads from the manifest: `install.sh` from the
+generated `paths.env` (a checkout walks up to it, a packaged copy finds the
+version folders beside it in `xkb_system/`, a pasted `curl` fetches it first),
+`install/xkb_helpers.sh` and `build-linux-driver.sh` from the checkout root.
+The packaged layout below `linux/` did not change. Action: never compose one of
+these folders from another (`{ergopti.linux}/xkb_installation` is gone); the
+site's command and both fetched folders are remote contracts.
 
 ### project-structure-plan-owns-the-tree-shape
 

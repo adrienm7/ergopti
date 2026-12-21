@@ -8,7 +8,8 @@
  * keep templated anchors under their moved root, let a remote contract move
  * (build-remote-mirrors.cjs keeps its frozen copy), refuse a literal anchor
  * stranded inside a moved root, rewrite paths only at path boundaries,
- * re-point ../ chains across a move, and write nothing in a dry run.
+ * re-point ../ chains across a move, leave every line marked as history
+ * exactly as written, and write nothing in a dry run.
  * ==============================================================================
  */
 
@@ -26,6 +27,7 @@ const {
 	physicalRenames,
 	rewritePaths,
 	fixRelative,
+	outsideHistory,
 	strayUnderFormer
 } = require('../maintainer/move-folder.cjs');
 
@@ -150,6 +152,60 @@ assert.equal(
 	),
 	'FileRead(A_ScriptDir . "\\..\\x\\engine\\dispatcher.ahk")'
 );
+
+// A historical pin keeps naming its past place: the old side of an inverse
+// table rewritten with the rest once broke a whole-source hash pin.
+{
+	const moves = [{ from: 'old/app', to: 'new/app' }];
+	const rewrite = (text) => outsideHistory(text, (part) => rewritePaths(part, moves), 'pin.py');
+	const marked = 'NEW = "old/app/x"\nOLD = "old/app/y"  # move-folder: history\nTAIL = "old/app/z"';
+	assert.equal(
+		rewrite(marked),
+		'NEW = "new/app/x"\nOLD = "old/app/y"  # move-folder: history\nTAIL = "new/app/z"'
+	);
+	assert.notEqual(rewritePaths(marked, moves).split('\n')[1], marked.split('\n')[1]);
+	const block =
+		'// move-folder: history-begin\n"old/app/a",\n"old/app/b",\n// move-folder: history-end\n"old/app/c"';
+	assert.equal(
+		rewrite(block),
+		'// move-folder: history-begin\n"old/app/a",\n"old/app/b",\n// move-folder: history-end\n"new/app/c"'
+	);
+	// A ../ chain inside the block is history too.
+	const exists = (p) => ['old', 'old/app', 'old/app/x.lua'].includes(p);
+	const chain =
+		"-- move-folder: history-begin\nrequire('../app/x.lua')\n-- move-folder: history-end";
+	assert.equal(
+		outsideHistory(
+			chain,
+			(part) => fixRelative(part, 'old/t/a.lua', 'old/t/a.lua', moves, exists),
+			'a.lua'
+		),
+		chain
+	);
+	// Prose that quotes the marker marks nothing.
+	assert.equal(rewrite('see `move-folder: history` old/app'), 'see `move-folder: history` new/app');
+	assert.throws(() => rewrite('# move-folder: history-begin\nold/app'), /never closed/);
+	assert.throws(() => rewrite('# move-folder: history-end'), /closes without opening/);
+	assert.throws(
+		() =>
+			rewrite(
+				'# move-folder: history-begin\n# move-folder: history-begin\n# move-folder: history-end'
+			),
+		/opens inside another/
+	);
+	// Every marked file of the repository balances its blocks.
+	const marks = spawnSync('git', ['grep', '-l', '-I', '-e', 'move-folder: history'], {
+		cwd: repoPaths.REPO_ROOT,
+		encoding: 'utf8'
+	});
+	assert.ok(marks.status === 0 || marks.status === 1, marks.stderr);
+	for (const file of marks.stdout.split('\n').filter(Boolean))
+		outsideHistory(
+			fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8'),
+			(part) => part,
+			file
+		);
+}
 
 // A file a later merge adds under a moved folder's old path is found, while a
 // former path that holds a current id (moved into its parent) is not stray.

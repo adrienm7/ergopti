@@ -2101,21 +2101,34 @@ const xkbHelpers = fs.readFileSync(
 	path.join(ROOT, 'apps/ergoptia/linux/install/xkb_helpers.sh'),
 	'utf8'
 );
-// xkb_helpers.sh reads that folder from the checkout's generated paths.env, so
-// the harness copies it too.
-assert.match(xkbHelpers, /"\$\{P_ERGOPTI_LINUX:\?\}"/, 'xkb_helpers.sh names no checkout folder');
+// xkb_helpers.sh reads those folders from the checkout's generated paths.env,
+// so the harness copies it too, and each folder: the installer's lies inside
+// the app folder it copies whole.
 assert.ok(
 	firstInstallFixture.includes('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"'),
 	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
 );
-for (const folder of new Set(
-	[...xkbHelpers.matchAll(/\$\{checkout\}\/([a-z_]+)\//g)].map((m) => m[1])
-)) {
+for (const variable of [
+	'P_ERGOPTI_LINUX',
+	'P_ERGOPTI_LINUX_XKB_GENERATION',
+	'P_ERGOPTI_LINUX_XKB_INSTALLATION'
+])
 	assert.ok(
-		firstInstallFixture.includes(`"\${SRC}/\${P_ERGOPTI_LINUX}/${folder}"`),
-		`the first-install harness does not copy the layout's Linux folder's ${folder}, which install.sh requires`
+		xkbHelpers.includes(`"\${root}/\${${variable}:?}"`),
+		`xkb_helpers.sh does not read ${variable} from the checkout`
 	);
-}
+for (const variable of ['P_ERGOPTI_LINUX', 'P_ERGOPTI_LINUX_XKB_GENERATION'])
+	assert.ok(
+		firstInstallFixture.includes(`cp -r "\${SRC}/\${${variable}}"`),
+		`the first-install harness does not copy \${${variable}}, which install.sh requires`
+	);
+assert.ok(
+	repoPaths
+		.rel('ergopti.linux.xkb_installation')
+		.startsWith(`${path.posix.dirname(repoPaths.rel('ergoptia.linux'))}/`) &&
+		firstInstallFixture.includes('cp -r "${SRC}/${APP_REL}"'),
+	'the first-install harness does not copy the app folder that holds the XKB installer'
+);
 assert.strictEqual(
 	pipeline.stepField(prepare, 'shell'),
 	'sh',

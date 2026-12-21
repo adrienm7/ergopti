@@ -21,6 +21,9 @@
  *   --allow-remote-break  skip the mirrors of moved remote contracts (scratch copies only:
  *                       the CI rename drill)
  *   --no-gen            skip `npm run gen`
+ * A line that pins a past path ends with the comment `move-folder: history`, or
+ * sits in a block opened by `move-folder: history-begin` and closed by
+ * `move-folder: history-end`; the mover leaves it exactly as written.
  * docs/tooling/move-folder.md documents it.
  * ==============================================================================
  */
@@ -255,6 +258,51 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 	);
 }
 
+// A line that pins a past path (a historical hash pin, the old side of an
+// inverse table) must keep naming it. Its marker is the line's whole trailing
+// comment (#, //, -- or ;), so prose that quotes the marker is no marker.
+const HISTORY_MARK = /(?:#|\/\/|--|;)\s*move-folder: history(-begin|-end)?\s*$/;
+
+/**
+ * Applies a rewrite to every part of a file outside its history markers: a
+ * marked line, and every line from a begin marker to its end marker, stay
+ * exactly as written.
+ * @param {string} text File content.
+ * @param {(part: string) => string} rewrite The path rewrite.
+ * @param {string} file Its path, for the refusal of an unbalanced block.
+ * @returns {string}
+ */
+function outsideHistory(text, rewrite, file) {
+	const lines = text.split('\n');
+	if (!lines.some((line) => HISTORY_MARK.test(line))) return rewrite(text);
+	const out = [];
+	let pending = [];
+	let open = 0;
+	const flush = () => {
+		if (pending.length) out.push(rewrite(pending.join('\n')));
+		pending = [];
+	};
+	for (const [index, line] of lines.entries()) {
+		const mark = HISTORY_MARK.exec(line);
+		const kind = mark ? mark[1] || 'line' : null;
+		if (kind === '-begin') {
+			if (open) throw new Error(`${file}:${index + 1}: a history block opens inside another.`);
+			open = index + 1;
+		} else if (kind === '-end') {
+			if (!open) throw new Error(`${file}:${index + 1}: a history block closes without opening.`);
+			open = 0;
+		} else if (!open && !kind) {
+			pending.push(line);
+			continue;
+		}
+		flush();
+		out.push(line);
+	}
+	if (open) throw new Error(`${file}:${open}: a history block is never closed.`);
+	flush();
+	return out.join('\n');
+}
+
 /**
  * The tracked files that still sit under a former path of the manifest: a
  * branch merged after a move can add a file under the old folder, which Git
@@ -314,8 +362,10 @@ function main() {
 		if (text === null) continue;
 		const newFile = mapPath(f, moves);
 		let out = text;
-		if (opts.rewriteLiterals || holders.some((re) => re.test(f))) out = rewritePaths(out, moves);
-		if (out.includes('..')) out = fixRelative(out, f, newFile, moves, exists);
+		if (opts.rewriteLiterals || holders.some((re) => re.test(f)))
+			out = outsideHistory(out, (part) => rewritePaths(part, moves), f);
+		if (out.includes('..'))
+			out = outsideHistory(out, (part) => fixRelative(part, f, newFile, moves, exists), f);
 		if (out !== text) rewrites.push({ file: newFile, text: out });
 	}
 	console.log(`Folder moves: ${moves.map((m) => `${m.from} -> ${m.to}`).join(', ')}`);
@@ -412,5 +462,6 @@ module.exports = {
 	mapPath,
 	rewritePaths,
 	fixRelative,
+	outsideHistory,
 	strayUnderFormer
 };

@@ -13,8 +13,9 @@
  * 2. the registry folder installed apps read (layouts defaults
  *    `registry.folder`) and the corpus text folder are frozen paths;
  * 3. the Linux layout command the site tells users to paste fetches an
- *    install.sh that exists, and the folder that script clones is a frozen
- *    path holding the installers it runs;
+ *    install.sh that exists, and the two folders that script clones (named by
+ *    the generated paths manifest it fetches first) are frozen paths holding
+ *    the layouts and the installers it runs;
  * 4. the mirror generator pairs a moved contract with its
  *    frozen path and an unmoved one with nothing;
  * 5. moving every contract at once would still serve every file clients
@@ -92,9 +93,14 @@ const page = fs.readFileSync(
 	repoPaths.abs('site.routes', 'ergopti', 'installation', 'installation_linux.svelte'),
 	'utf8'
 );
-const pasted = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/\$\{branch\}\/([^"'`\s]+)/.exec(page);
-assert.ok(pasted, 'the Linux installation page names no raw install.sh URL');
-const installer = pasted[1];
+// The command spells the installer's folder through a manifest id.
+const pasted =
+	/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/\$\{branch\}\/\$\{installer\}\/([^"'`\s]+)/.exec(
+		page
+	);
+const pastedId = /const installer = manifestPath\(repoPaths, '([\w.]+)'\);/.exec(page);
+assert.ok(pasted && pastedId, 'the Linux installation page names no raw install.sh URL');
+const installer = `${repoPaths.rel(pastedId[1])}/${pasted[1]}`;
 assert.ok(
 	trackedSet.has(installer),
 	`the pasted command fetches ${installer}, which is not tracked`
@@ -103,18 +109,34 @@ assert.ok(
 	frozenPaths.some((f) => installer.startsWith(`${f}/`)),
 	`${installer} is pasted by users but sits in no remote contract`
 );
+// The script fetches the generated paths manifest first, then the two folders
+// it names: both are frozen, and the installers it runs are served.
 const script = fs.readFileSync(path.join(ROOT, installer), 'utf8');
-const target = /^TARGET_DIR="([^"]+)"/m.exec(script);
-const subdir = /^INSTALLER_REL_PATH="([^"]+)"/m.exec(script);
-assert.ok(target && subdir, 'install.sh names the folder it clones and its installer folder');
+const pathsEnv = /^PATHS_ENV_REL="([^"]+)"/m.exec(script);
+assert.ok(pathsEnv, 'install.sh names the paths manifest it fetches');
+assert.ok(trackedSet.has(pathsEnv[1]), `install.sh fetches ${pathsEnv[1]}, which is not tracked`);
+const pathsEnvText = fs.readFileSync(path.join(ROOT, pathsEnv[1]), 'utf8');
+const pathOf = (name) => {
+	assert.ok(script.includes(`\${${name}:?}`), `install.sh does not read ${name}`);
+	const match = new RegExp(`^${name}="([^"]+)"$`, 'm').exec(pathsEnvText);
+	assert.ok(match, `${pathsEnv[1]} names no ${name}`);
+	return match[1];
+};
+const layoutsFolder = pathOf('P_ERGOPTI_LINUX');
+const installerFolder = pathOf('P_ERGOPTI_LINUX_XKB_INSTALLATION');
+for (const folder of [layoutsFolder, installerFolder])
+	assert.ok(
+		frozenPaths.includes(folder),
+		`install.sh fetches ${folder}, which is not a remote contract`
+	);
 assert.ok(
-	frozenPaths.includes(target[1]),
-	`install.sh clones ${target[1]}, which is not a remote contract`
+	installer.startsWith(`${installerFolder}/`),
+	`the pasted ${installer} is not the installer it runs`
 );
 for (const name of [...script.matchAll(/^SCRIPT_NAME_\w+="([^"]+)"/gm)].map((m) => m[1]))
 	assert.ok(
-		trackedSet.has(`${target[1]}/${subdir[1]}/${name}`),
-		`install.sh runs ${target[1]}/${subdir[1]}/${name}, which is not served`
+		trackedSet.has(`${installerFolder}/${name}`),
+		`install.sh runs ${installerFolder}/${name}, which is not served`
 	);
 
 // 4. Pairing: a moved contract mirrors to its frozen path, an unmoved one does not.

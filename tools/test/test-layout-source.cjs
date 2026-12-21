@@ -465,7 +465,16 @@ try {
 			[
 				path.join(__dirname, 'fixtures', 'keylayout-xkb-convert.lua'),
 				shared(),
-				path.join(REPO_ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data'),
+				path.join(
+					REPO_ROOT,
+					'packages',
+					'layout',
+					'generator',
+					'src',
+					'linux',
+					'xkb_generation',
+					'data'
+				),
 				xmlPath,
 				shared('layouts', 'data', 'mac_keycodes.json'),
 				entry.keycode_convention,

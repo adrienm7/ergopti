@@ -54,13 +54,13 @@ helpers.describe("compose input method row", function()
 
 	helpers.it("(gtk3-compose-ibus) the installer, the manifest and every locale name the same row", function()
 		local driver = helpers.driver_root()
-		-- The layout's Linux folder, at its manifest path below the repository root.
-		local layout_linux = driver .. "/../../../"
-			.. require("core.text.engine.repo_paths").ids["ergopti.linux"]
-		local installer = read(layout_linux .. "/xkb_installation/user_layout_installer.py")
+		-- The XKB installer's folder, at its manifest path below the repository root.
+		local installer_dir = driver .. "/../../../"
+			.. require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
+		local installer = read(installer_dir .. "/user_layout_installer.py")
 		helpers.assert_eq(installer:match('\nCOMPOSE_STATE_NAME = "([^"]+)"'), Row.STATE_FILE)
 		helpers.assert_eq(installer:match('\nENV_USER_ROOT = "([^"]+)"'), Row.ROOT_ENV)
-		local package = read(layout_linux .. "/xkb_installation/layout_package.py")
+		local package = read(installer_dir .. "/layout_package.py")
 		for _, state in ipairs({ "ibus_active", "ibus_enabled", "other_active", "no_ibus" }) do
 			helpers.assert_true(package:find('= "' .. state .. '"\n', 1, true) ~= nil, state)
 			local key = Row.label_key(state, nil)

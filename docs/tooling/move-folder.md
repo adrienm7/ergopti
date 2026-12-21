@@ -34,12 +34,32 @@ The dry run (the default) prints each move and the files it would rewrite.
 6. rewrites the old path in the `literal_holders` (every Markdown file and a
    few frozen data files), or in every
    tracked text file outside history with `--rewrite-literals` (for a root
-   whose consumers are not all derived yet);
+   whose consumers are not all derived yet).
+   It leaves a line that pins a past path exactly as written: one that ends
+   with the comment `move-folder: history` (after `#`, `//`, `--` or `;`), and
+   every line of a block opened by a `move-folder: history-begin` comment and
+   closed by a `move-folder: history-end` comment. Mark the historical side
+   of an inverse table or a whole-source hash pin this way; an unclosed or
+   nested block stops the move. JSON cannot carry the comment: its pins stay
+   owned by their reseal tools;
 7. runs every generator (`npm run gen`), unless `--no-gen`;
 8. stages exactly the moved, rewritten and generated paths and commits nothing.
 
 Then run `node tools/test/test-repo-path-literals.cjs` (and `--shrink` when
 counts fell), the site build and the targeted tests before committing.
+
+Three traps a move met (part 3 of the app batch, 2026-12-21):
+
+- One plan cannot move a folder and a folder inside it: the outer `git mv`
+  runs first and the inner source is gone. Give the inner folders their own
+  anchors, move them first, commit, then move the outer folder.
+- The pre-commit hook formats every staged file. A tool configured by path
+  (ruff's `per-file-target-version`, for one) must name the new place before
+  the move commit, or the hook reformats the moved files and the commit stops
+  being a pure rename. Check with `git show -M --numstat`.
+- `--rewrite-literals` also rewrites prose that names the old place on
+  purpose (a decision, a plan's history): read every rewritten Markdown line
+  and put the past back where the sentence is about the past.
 
 ## Rollback
 

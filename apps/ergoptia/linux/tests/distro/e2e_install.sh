@@ -173,11 +173,14 @@ rm -rf "${E2E_HOME}/ergopti"
 # shellcheck source=/dev/null
 . "${SRC}/tools/lib/_generated/paths.env"
 APP_REL="${P_ERGOPTIA}"
-mkdir -p "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX}" \
+mkdir -p "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}" \
+	"${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}" \
 	"${E2E_HOME}/ergopti/${APP_REL%/*}" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
 cp -r "${SRC}/${APP_REL}" "${E2E_HOME}/ergopti/${APP_REL%/*}/"
-cp -r "${SRC}/${P_ERGOPTI_LINUX}/xkb_generation" "${SRC}/${P_ERGOPTI_LINUX}/xkb_installation" \
-	"${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX}/"
+# The XKB installer ships inside the app folder copied above; the version
+# folders and the conversion data each have their own place.
+cp -r "${SRC}/${P_ERGOPTI_LINUX}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}/"
+cp -r "${SRC}/${P_ERGOPTI_LINUX_XKB_GENERATION}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}/"
 cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"

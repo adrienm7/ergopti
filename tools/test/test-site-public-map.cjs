@@ -33,7 +33,7 @@ const { gitPaths } = require('../lib/git-paths.cjs');
 const { entryFiles, publicFiles, publicUrl } = require('../build/build-site-static.cjs');
 
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
-const servedRoot = repoPaths.rel('site_static');
+const servedRoot = repoPaths.rel('site.assets');
 const today = tracked
 	.filter((f) => f.startsWith(`${servedRoot}/`))
 	.map((f) => f.slice(servedRoot.length + 1));
@@ -84,7 +84,7 @@ assert.deepEqual(
 const twice = structuredClone(moved);
 twice.public = [
 	{ url: '', from: 'zz_public' },
-	{ url: '', from: 'site_static' }
+	{ url: '', from: 'site.assets' }
 ];
 // One relocated file also left at its old place: two entries publish its URL.
 const clash = relocated.find((f) => f.startsWith('zz/public/')).slice('zz/public/'.length);
@@ -166,7 +166,7 @@ async function sitePublicRoots() {
 	const site = repoPaths.abs('site.lib', 'publicRoot.js');
 	const { publicRoot } = await import(pathToFileURL(site).href);
 	const manifest = repoPaths.manifest;
-	for (const id of ['layouts.registry', 'ergopti', 'lab.ui']) {
+	for (const id of ['layouts.registry', 'ergopti.linux', 'lab.ui']) {
 		const folder = repoPaths.rel(id);
 		const file = tracked.find((f) => f.startsWith(`${folder}/`));
 		assert.ok(file, `${folder} holds no tracked file`);

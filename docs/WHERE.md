@@ -15,7 +15,7 @@ this file is current and that every path below exists.
 - Change the Windows app (AutoHotkey): [`apps/ergoptia/windows`](../apps/ergoptia/windows)
 - Change the macOS app (Hammerspoon): [`apps/ergoptia/macos`](../apps/ergoptia/macos)
 - Change the Linux app: [`apps/ergoptia/linux`](../apps/ergoptia/linux)
-- Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
+- Change the layout's sources and builds: [`packages/layout/layouts`](../packages/layout/layouts)
 - Change the Lab (editor, analyzer, generator): [`apps/ergoptia/_shared/ui`](../apps/ergoptia/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
@@ -99,6 +99,7 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - Change the Windows KLC generator: [`packages/layout/generator/src/common/windows-keyboard-layout.cjs`](../packages/layout/generator/src/common/windows-keyboard-layout.cjs)
 - Change the Windows keyboard layout DLL writer: [`packages/layout/generator/src/common/kbd-dll`](../packages/layout/generator/src/common/kbd-dll)
 - Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
+- Change the Linux XKB generator: [`packages/layout/generator/src/linux/xkb_generation`](../packages/layout/generator/src/linux/xkb_generation)
 
 ### hotstrings
 

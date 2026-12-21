@@ -190,7 +190,7 @@ echo "--- Copying the .keylayout converter ---"
 # one owner, install/xkb_helpers.sh, which a checkout install.sh runs too.
 # shellcheck source=../../apps/ergoptia/linux/install/xkb_helpers.sh
 source "${LINUX_SRC}/install/xkb_helpers.sh"
-stage_xkb_helpers "${REPO_ROOT}/static/ergopti/linux" "${BUILD_DIR}/linux"
+stage_xkb_helpers "${REPO_ROOT}" "${BUILD_DIR}/linux"
 
 echo "--- Copying the layout registry ---"
 

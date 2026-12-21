@@ -63,6 +63,18 @@ const CODE_EXTENSIONS = new Set([
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
 const EXAMPLE_EXTENSION = /^apps\/ergoptia\/extensions\//;
+// The Linux layout installer users pipe from GitHub: it runs before anything
+// else is fetched, so it cannot read the defaults and holds the one typed copy,
+// which the check below pins to them.
+const PASTED_INSTALLER = repoPaths.rel('ergopti.linux.xkb_installation', 'install.sh');
+const pastedInstallerUrl = /^REPO_URL="([^"]+)"$/m.exec(
+	fs.readFileSync(path.join(ROOT, PASTED_INSTALLER), 'utf8')
+);
+assert.equal(
+	pastedInstallerUrl && pastedInstallerUrl[1],
+	`https://github.com/${owner}/${repo}.git`,
+	`${PASTED_INSTALLER} must clone the repository of ${DEFAULTS}`
+);
 
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
@@ -104,7 +116,11 @@ function violations(file, text) {
 	const fixture = isFixturePath(file);
 	// Generated output spells what its generator derived from the defaults, as the
 	// identifier scan below already admits; its generator is held to the rule.
-	const literalAllowed = fixture || EXAMPLE_EXTENSION.test(file) || GENERATED_OUTPUT.test(file);
+	const literalAllowed =
+		fixture ||
+		EXAMPLE_EXTENSION.test(file) ||
+		file === PASTED_INSTALLER ||
+		GENERATED_OUTPUT.test(file);
 	text.split('\n').forEach((line, index) => {
 		for (const match of fixture ? [] : line.matchAll(ERGOPTI_REPO)) {
 			if (
@@ -354,7 +370,10 @@ function countIdentifierLiterals() {
 		maxBuffer: 64 * 1024 * 1024
 	})
 		.split('\0')
-		.filter((file) => IDENTIFIER_SOURCE.test(file) && !IDENTIFIER_EXEMPT.test(file));
+		.filter(
+			(file) =>
+				IDENTIFIER_SOURCE.test(file) && !IDENTIFIER_EXEMPT.test(file) && file !== PASTED_INSTALLER
+		);
 	for (const file of listed) {
 		const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');
 		const ownModule = file.endsWith('.go') ? goModulePath(file) : null;

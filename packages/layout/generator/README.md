@@ -15,12 +15,15 @@ The generator writes what an operating system installs from a layout:
 - macOS: the Python generator that turns a KbdEdit export into the corrected
   ISO, ANSI, Plus and Plus Plus `.keylayout` files and their `.bundle`
   (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).
+- Linux: the Python converter from a `.keylayout` to the XKB symbols, types
+  and XCompose files, with the conversion data the Linux app ships
+  (`src/linux/xkb_generation/`). It writes the version folders of
+  `@ergopti/layouts` (`catalog/platforms/linux/`), which the app's XKB
+  installer (`ergopti.linux.xkb_installation`) installs.
 
 The layout data lives in `@ergopti/layouts`, the source format in
-`@ergopti/format`. The Linux XKB generator stays with the Linux layout
-installer it ships with (`static/ergopti/linux`, which the pasted install
-command clones) until the app batch, and the browser model's target compilers
-join in a later step (restructure plan section 9.8).
+`@ergopti/format`. The browser model's target compilers join in a later step
+(restructure plan section 9.8).
 
 ## Public API
 

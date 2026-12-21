@@ -7,7 +7,7 @@
  * Generates `@ergopti/editor _generated/layout_editor/export_assets.js`, a classic
  * script defining `LayoutExportAssetData`: the text of every Lua module the
  * page's XKB and KLC exports run (LayoutLuaRunner.MODULES) and the XKB
- * converter data (static/ergopti/linux/xkb_generation/data). The layout editor
+ * converter data (packages/layout/generator/src/linux/xkb_generation/data). The layout editor
  * window of the three drivers loads it with the page, so ErgoptiPlus builds
  * both downloads offline from the files it ships, as the site does from the
  * files it serves (standalone.js).
@@ -29,7 +29,16 @@ const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
 const RUNNER_PATH = repoPaths.abs('editor', 'src', 'common', 'layout_editor', 'lua_runner.js');
-const XKB_DATA = path.join(REPO_ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
+const XKB_DATA = path.join(
+	REPO_ROOT,
+	'packages',
+	'layout',
+	'generator',
+	'src',
+	'linux',
+	'xkb_generation',
+	'data'
+);
 const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'export_assets.js');
 
 /**

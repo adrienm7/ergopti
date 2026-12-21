@@ -103,7 +103,7 @@ function releaseStep(name, rel) {
 // test-ahk would ship test leftovers inside the signed exe; the smoke there
 // would also run under the Defender configuration the test job alters.
 for (const name of [
-	`Build ${repoPaths.rel('site_static')} asset bundle`,
+	`Build static asset bundle`,
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
 	'Download the authenticated compiler toolchain',
 	'Compile Ergoptia.ahk',
@@ -176,7 +176,7 @@ for (const token of ['run_all.ahk', 'run_e2e.ahk', 'MpPreference']) {
 // step of the job can be skipped is pinned pipeline-wide by
 // tools/test/test-ci-pipeline-wiring.cjs.
 const WINDOWS_ORDER = [
-	`Build ${repoPaths.rel('site_static')} asset bundle`,
+	`Build static asset bundle`,
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
 	'Compile Ergoptia.ahk',
 	'Sign and verify Ergoptia.exe',
@@ -368,7 +368,7 @@ function windowsSmokeWaitProblems(script, timeoutMinutes) {
 	// to another constant, or the windows of another process read.
 	for (const [opener, required, what] of [
 		[
-			`public ${repoPaths.rel('site_static')} bool HasDialog(int processId)`,
+			`public static bool HasDialog(int processId)`,
 			[
 				'foreach (var window in TopLevelWindows(processId))',
 				'if (ClassOf(window) == DialogClass) return true;'
@@ -376,7 +376,7 @@ function windowsSmokeWaitProblems(script, timeoutMinutes) {
 			'compare each window of the process to DialogClass'
 		],
 		[
-			`private ${repoPaths.rel('site_static')} List<IntPtr> TopLevelWindows(int processId)`,
+			`private static List<IntPtr> TopLevelWindows(int processId)`,
 			[
 				'GetWindowThreadProcessId(window, out owner);',
 				'if (owner == (uint)processId) found.Add(window);'

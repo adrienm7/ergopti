@@ -62,14 +62,14 @@ M.VERSION = "v2_2_1"
 
 --- Where a source checkout keeps the system installer, relative to the driver
 --- root: back over the driver folder's own depth to the repository root, then
---- into the layout's Linux folder, both named by the paths manifest.
+--- into the installer's folder, both named by the paths manifest.
 --- @return string
 local function checkout_candidate()
-	local driver, layout = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]
-	assert(type(driver) == "string" and type(layout) == "string",
-		"the paths manifest names no Linux driver or layout folder")
+	local driver, installer = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux.xkb_installation"]
+	assert(type(driver) == "string" and type(installer) == "string",
+		"the paths manifest names no Linux driver or XKB installer folder")
 	local _, depth = driver:gsub("[^/]+", "")
-	return string.rep("..", depth, "/") .. "/" .. layout .. "/xkb_installation/install.sh"
+	return string.rep("..", depth, "/") .. "/" .. installer .. "/install.sh"
 end
 
 -- The system installer, relative to the driver root: where the package ships

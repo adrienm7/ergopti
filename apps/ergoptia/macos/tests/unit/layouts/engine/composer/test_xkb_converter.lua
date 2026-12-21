@@ -15,5 +15,5 @@ require("tests.lua.layouts.xkb_converter_contract").register(helpers, {
 	keycodes = shared("layouts/data/mac_keycodes.json"),
 	-- The layout's Linux folder, at its manifest path below the repository root.
 	data_dir = helpers.driver_root() .. "/../../../"
-		.. require("core.text.engine.repo_paths").ids["ergopti.linux"] .. "/xkb_generation/data",
+		.. require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"] .. "/data",
 })
