@@ -36,10 +36,13 @@ class SessionLockTests(unittest.TestCase):
         self.assertIsNotNone(runtime, "This native regression requires Linux LuaJIT")
         with tempfile.TemporaryDirectory() as temporary:
             bootstrap = pathlib.Path(temporary) / "bootstrap.lua"
-            # The logger shim is the first module Main loads past the lock;
-            # compat.utf8 also serves the bootstrap record of a refusal.
+            # The legacy folder migration is the first module Main loads past
+            # the lock and --help; the trusted command resolver, and through it
+            # the logger shim, load before the lock to serve a refusal's
+            # bootstrap record.
             bootstrap.write_text(
-                "package.preload['core.logger.engine.shim'] = function() os.exit(0) end\n",
+                "package.preload['settings.engine.migration.legacy_folder_migration'] = "
+                "function() os.exit(0) end\n",
                 encoding="utf-8",
             )
             for marker in (None, "invalid", "2", "9"):
@@ -308,11 +311,12 @@ class SessionLockTests(unittest.TestCase):
                         encoding="utf-8",
                     )
                     bootstrap = root / "bootstrap.lua"
-                    # The logger shim is the first module Main loads past the
-                    # lock; compat.utf8 now loads before it, through the host
-                    # environment's shared quoting.
+                    # The legacy folder migration is the first module Main
+                    # loads past the lock; the trusted command resolver and the
+                    # logger shim load before it, to serve a refusal's record.
                     bootstrap.write_text(
-                        "package.preload['core.logger.engine.shim'] = function()\n"
+                        "package.preload['settings.engine.migration.legacy_folder_migration'] = "
+                        "function()\n"
                         "  assert(os.getenv('ERGOPTI_SESSION_LOCK_FD') == nil)\n"
                         "  local status = os.execute(os.getenv('TEST_CHILD_COMMAND'))\n"
                         "  assert(status == 0 or status == true)\n"

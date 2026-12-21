@@ -14,7 +14,7 @@ local root = assert(source:match("^(.*)/tests/fixtures/core/native_gvariant_prox
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
-require("tests.support.core.system_commands_init")
+local SystemCommands = require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 ffi.cdef([[
 	void *g_variant_new_string(const char *string);
@@ -69,7 +69,10 @@ end
 Shell.has_command = function(name) return name == "gsettings" end
 Shell.exec_checked = function(command)
 	commands = commands + 1
-	assert(command:match("^timeout %d+ gsettings get org%.gnome%.system%.proxy "))
+	-- The bounding timeout is named by its trusted path (decision-absolute-command-paths).
+	local timeout = SystemCommands.path("timeout")
+	assert(command:sub(1, #timeout + 1) == timeout .. " "
+		and command:sub(#timeout + 2):match("^%d+ gsettings get org%.gnome%.system%.proxy "))
 	if command:find("autoconfig-url", 1, true) then return true, pac_output .. "\n" end
 	assert(command:find(" mode", 1, true))
 	return true, printed("auto") .. "\n"

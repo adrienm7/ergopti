@@ -49,13 +49,25 @@ for (const field of ['id', 'kind', 'image', 'prep']) {
 	assert.throws(() => coherentInstallOrigin(workflow, changed), assert.AssertionError, field);
 }
 
+// Every openSUSE row, Leap included: a Leap refresh through the redirector
+// timed out on cdn.opensuse.org and zypper stopped the row with exit 106.
 for (const [workflow, source] of sources) {
-	const tumbleweed = source.match(/image: opensuse\/tumbleweed:latest\r?\n\s+prep: ([^\r\n]+)/);
-	assert(tumbleweed, `${workflow} must retain its openSUSE Tumbleweed matrix entry`);
+	const rows = [...source.matchAll(/image: (opensuse\/[^\r\n]+)\r?\n\s+prep: ([^\r\n]+)/g)];
+	const images = rows.map((row) => row[1]);
 	assert(
-		tumbleweed[1].startsWith(originRewrite),
-		`${workflow} must bypass download.opensuse.org mirror redirects before zypper install`
+		images.includes('opensuse/tumbleweed:latest'),
+		`${workflow} must retain its openSUSE Tumbleweed matrix entry`
 	);
+	assert(
+		images.includes('opensuse/leap:15.6'),
+		`${workflow} must retain its openSUSE Leap matrix entry`
+	);
+	for (const [, image, prep] of rows) {
+		assert(
+			prep.startsWith(originRewrite),
+			`${workflow} ${image} must bypass download.opensuse.org mirror redirects before zypper install`
+		);
+	}
 }
 
 console.log('[OK] openSUSE CI package installs use the coherent download origin.');

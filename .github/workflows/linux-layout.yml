@@ -234,7 +234,7 @@ jobs:
             flags: ''
           - distro: opensuse-leap-15.6
             image: opensuse/leap:15.6
-            prep: zypper --non-interactive install bash coreutils findutils grep sed gawk diffutils git python3 python311 libxkbcommon0 xkeyboard-config xkbcomp sudo curl shadow util-linux
+            prep: sed -i 's|http://download.opensuse.org|https://downloadcontent.opensuse.org|g' /etc/zypp/repos.d/*.repo && zypper --non-interactive install bash coreutils findutils grep sed gawk diffutils git python3 python311 libxkbcommon0 xkeyboard-config xkbcomp sudo curl shadow util-linux
             expect: legacy
             flags: --python python3.11 --check-python-floor
           - distro: alpine-edge
