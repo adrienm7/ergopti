@@ -55,6 +55,7 @@ local KEY = require("settings.engine.keys").KEY
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"
 local _personal_sources = {}
@@ -570,7 +571,7 @@ local function save_overrides(overrides, previous, current)
 	-- creating an empty override file. Preparation already checked its source.
 	if #rows == 0 and source.status == "absent" then return true end
 	local config_dir = override_config_dir()
-	if not Shell.run("mkdir -p " .. Shell.quote(config_dir) .. " 2>/dev/null") then
+	if not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(config_dir) .. " 2>/dev/null") then
 		Logger.error(LOG, "Cannot create '%s' — overrides were not changed.", config_dir)
 		return false
 	end
@@ -1883,7 +1884,7 @@ local function commit_choices(changes, label)
 			end
 		end
 		local directory = NativePath.dirname(config_file())
-		if source.status == "absent" and not Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") then
+		if source.status == "absent" and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") then
 			return false, "the configuration folder cannot be created"
 		end
 		_choices = candidate

@@ -251,7 +251,7 @@ helpers.it("text cipher refuses a FIFO machine identity without blocking", funct
 	local made = os.execute("mkfifo '" .. path .. "'"); assert(made == 0 or made == true)
 	cipher._set_machine_id_path(path)
 	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
+	process = assert(uv.spawn("sh", { args = { "-c", '/usr/bin/sleep 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
 		exited = true; process:close()
 	end))
 	local called, available = pcall(cipher.is_available)
@@ -449,14 +449,14 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 		-- framing normalises the payload's own trailing newlines away and openssl
 		-- encrypts a value the user never typed. Truncating the stream to the
 		-- payload's real byte length undoes both halves of that.
-		local cmd = Heredoc.with_exact_stdin("openssl enc", "abc")
-		helpers.assert_contains(cmd, "head -c 3 ", "the byte count must be the payload's own length")
+		local cmd = Heredoc.with_exact_stdin("openssl enc", "abc", nil, "/usr/bin/head -c")
+		helpers.assert_contains(cmd, "/usr/bin/head -c 3 ", "the byte count must be the payload's own length")
 		helpers.assert_contains(cmd, "| openssl enc", "the truncation must feed the real command")
 	end)
 
 	helpers.it("writes the payload's own trailing newlines into the body", function()
-		local cmd = Heredoc.with_exact_stdin("cat", "abc\n\n")
-		helpers.assert_contains(cmd, "head -c 5 ")
+		local cmd = Heredoc.with_exact_stdin("cat", "abc\n\n", nil, "/usr/bin/head -c")
+		helpers.assert_contains(cmd, "/usr/bin/head -c 5 ")
 		helpers.assert_true(cmd:find("abc\n\n\n", 1, true) ~= nil,
 			"the body must be written unchanged; only the truncation removes the framing newline")
 	end)
@@ -464,7 +464,7 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 	helpers.it("counts bytes, not characters", function()
 		-- "é" is two bytes in UTF-8, and the keystats stores whatever was typed.
 		-- Counting characters would cut a multi-byte sequence in half.
-		helpers.assert_contains(Heredoc.with_exact_stdin("cat", "é"), "head -c 2 ")
+		helpers.assert_contains(Heredoc.with_exact_stdin("cat", "é", nil, "/usr/bin/head -c"), "/usr/bin/head -c 2 ")
 	end)
 
 	helpers.it("encrypts trailing newlines and decrypts canonical binary bytes without shell framing", function()
@@ -515,11 +515,11 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 			shell._reset_runner()
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, "Synthetic output")
-			local outer = captured and captured:match("^bash %-o pipefail /dev/fd/3 <<'([%w_]+)'")
+			local outer = captured and captured:match("^/usr/bin/bash %-o pipefail /dev/fd/3 <<'([%w_]+)'")
 			helpers.assert_not_nil(outer, "the supervisor must own the producer as well as its consumer")
 			local script, data_body = captured:match("\n(.-)\n" .. outer .. "\n(.*)$")
 			helpers.assert_not_nil(script)
-			local count = script:match("^head %-c (%d+) | openssl fixture\n")
+			local count = script:match("^/usr/bin/head %-c (%d+) | openssl fixture\n")
 			helpers.assert_eq(tonumber(count), #input)
 			local header = captured:match("^([^\n]*)")
 			local token = header:match(" 3<&0 4<<'([%w_]+)' 0<&4 4<&%-$")

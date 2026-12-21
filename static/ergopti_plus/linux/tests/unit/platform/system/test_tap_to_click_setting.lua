@@ -68,7 +68,7 @@ helpers.describe("tap-to-click setting: each desktop's answer", function()
 		in_session({ kind = "x11", desktop = "gnome", tools = { xinput = true }, answers = { ["xinput"] = XINPUT } },
 			function(Setting, commands)
 				helpers.assert_eq(Setting.read(PAD), { known = true, enabled = true, map = "lrm", source = "xinput" })
-				helpers.assert_true(commands[1]:find("^timeout 1 ") ~= nil, "every query is bounded")
+				helpers.assert_true(commands[1]:find("^/usr/bin/timeout 1 ") ~= nil, "every query is bounded")
 			end)
 		local Setting = require(MODULE)
 		helpers.assert_eq(Setting.parse_xinput(XINPUT:gsub("Enabled %(302%):\t1", "Enabled (302):\t0"), PAD.path).enabled, false)

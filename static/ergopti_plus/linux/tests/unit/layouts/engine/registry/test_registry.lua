@@ -432,7 +432,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		end }
 		local ok, err = pcall(function() Registry._managed_python_for_probe()(function() end) end)
 		package.loaded["layouts.engine.managed_python"] = previous
-		os.execute("rm -rf '" .. parent .. "'")
+		os.execute("/usr/bin/rm -rf '" .. parent .. "'")
 		if not ok then error(err, 0) end
 	end)
 
@@ -445,7 +445,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		local saved = { download = Http.download, run = Process.run, settled = Process.is_settled,
 			shell = Shell.run, exists = Files.exists, data = Paths.data }
 		local root = assert(require("luv").fs_mkdtemp("/tmp/ergopti-python-registry-XXXXXX"))
-		local executed = os.execute("mkdir -p '" .. root .. "/runtime/python'"); assert(executed == true or executed == 0)
+		local executed = os.execute("/usr/bin/mkdir -p '" .. root .. "/runtime/python'"); assert(executed == true or executed == 0)
 		local calls = 0
 		local operation = { started = false }
 		function operation:is_settled() return true end
@@ -468,7 +468,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		Managed._reset_for_test()
 		Http.download, Process.run, Process.is_settled = saved.download, saved.run, saved.settled
 		Shell.run, Files.exists, Paths.data = saved.shell, saved.exists, saved.data
-		os.execute("rm -rf '" .. root .. "'")
+		os.execute("/usr/bin/rm -rf '" .. root .. "'")
 		if not ok then error(err, 0) end
 	end)
 
@@ -1310,7 +1310,7 @@ helpers.describe("native installed-layout record publication", function()
 		helpers.it("(layout-record-publication) preserves the production registry on " .. kind, function()
 			local Shell = require("core.process.adapters.shell_runner")
 			local folder = os.tmpname()
-			assert(os.remove(folder)); assert(Shell.run("mkdir -m 700 -- " .. Shell.quote(folder)))
+			assert(os.remove(folder)); assert(Shell.run("/usr/bin/mkdir -m 700 -- " .. Shell.quote(folder)))
 			local okay, detail = xpcall(function()
 				local environment, directories = { "env" }, {}
 				for _, pair in ipairs({ { "XDG_CONFIG_HOME", "config" }, { "XDG_DATA_HOME", "data" },
@@ -1318,7 +1318,7 @@ helpers.describe("native installed-layout record publication", function()
 					directories[#directories + 1] = Shell.quote(folder .. "/" .. pair[2])
 					environment[#environment + 1] = pair[1] .. "=" .. Shell.quote(folder .. "/" .. pair[2])
 				end
-				assert(Shell.run("mkdir -m 700 -- " .. table.concat(directories, " ")))
+				assert(Shell.run("/usr/bin/mkdir -m 700 -- " .. table.concat(directories, " ")))
 				local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_layout_registry_record.lua"
 				helpers.assert_true(Shell.run(table.concat(environment, " ") .. " timeout --kill-after=2 10 "
 					.. Shell.quote(assert(arg[-1])) .. " " .. Shell.quote(fixture) .. " " .. Shell.quote(folder) .. " " .. Shell.quote(kind)),
@@ -1326,7 +1326,7 @@ helpers.describe("native installed-layout record publication", function()
 				local file = assert(io.open(folder .. "/complete", "rb"))
 				helpers.assert_eq(file:read("*a"), "complete"); assert(file:close())
 			end, debug.traceback)
-			assert(Shell.run("rm -rf -- " .. Shell.quote(folder)))
+			assert(Shell.run("/usr/bin/rm -rf -- " .. Shell.quote(folder)))
 			if not okay then error(detail, 0) end
 		end)
 	end

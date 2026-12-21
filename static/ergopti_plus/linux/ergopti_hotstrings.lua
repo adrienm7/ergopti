@@ -230,6 +230,13 @@ local function print_usage()
 	print("  --help              Show this message.")
 end
 
+-- Every external program resolves once in root-owned system folders (and the
+-- Nix store on NixOS), never through the user's PATH: an alias or a replacement
+-- named ls, rm or mkdir must not change what the daemon runs. Before the first
+-- child below (decision-absolute-command-paths).
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
+
 -- Retain the launcher's lock here, while preventing any later external process
 -- from holding it after this daemon stops or crashes.
 -- The fatal outcomes that precede the logger sink leave one closed-vocabulary
@@ -3201,7 +3208,7 @@ local function main()
 			--- @return boolean started
 			local function xdg_open_log_target(target)
 				Logger.info(LOG, "Opening %s", target)
-				local started = os.execute(string.format("xdg-open %s 2>/dev/null &",
+				local started = os.execute(string.format("%s %s 2>/dev/null &", require("core.process.engine.system_commands").path("xdg-open"),
 					require("core.text.engine.utils_core").shell_quote(target)))
 				return started == true or started == 0
 			end
@@ -3349,7 +3356,7 @@ local function main()
 				-- The shared quote closes, escapes and reopens an apostrophe: a pack
 				-- under "/home/me/l'ergopti" once reached xdg-open as two broken
 				-- words and silently opened nothing.
-				os.execute(string.format("xdg-open %s 2>/dev/null &", require("core.text.engine.utils_core").shell_quote(path)))
+				os.execute(string.format("%s %s 2>/dev/null &", require("core.process.engine.system_commands").path("xdg-open"), require("core.text.engine.utils_core").shell_quote(path)))
 			end,
 			-- The three log rows open through ui/log_openers, shared with the
 			-- gesture actions: every path comes from the sink that writes it, and

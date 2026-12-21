@@ -28,6 +28,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local TableUtil = require("core.text.engine.table_util")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.engine.background_commands"
 
@@ -95,7 +96,7 @@ local function observed(cmd, prefix)
 	local quote = ShellRunner.quote
 	return "( ( " .. cmd .. " ) </dev/null >/dev/null 2>" .. quote(prefix .. ".err")
 		.. "; printf '%s' \"$?\" >" .. quote(prefix .. ".tmp")
-		.. " && mv -f " .. quote(prefix .. ".tmp") .. " " .. quote(prefix .. ".status")
+		.. " && " .. SystemCommands.path("mv") .. " -f " .. quote(prefix .. ".tmp") .. " " .. quote(prefix .. ".status")
 		.. " ) >/dev/null 2>&1 &"
 end
 

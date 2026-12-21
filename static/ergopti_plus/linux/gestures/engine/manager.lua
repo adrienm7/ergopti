@@ -65,6 +65,7 @@ local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local ConfigKeys = require("settings.engine.keys")
 local SlotReport = require("gestures.engine.slot_report")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- Retain the admitted issuer at owner construction. Later module/export swaps
 -- cannot appoint another producer or certify unavailable custody.
@@ -709,7 +710,7 @@ local BUILTIN_HANDLERS = {
 	["open_url"] = function(binding)
 		local url = M.get_action_parameter(binding, "open_url")
 		if M.validate_action_parameter("open_url", url) then
-			run_background("xdg-open " .. shell_quote(url))
+			run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote(url))
 		end
 	end,
 	-- The binding's desktop-file id, launched the way the desktop's own
@@ -723,7 +724,7 @@ local BUILTIN_HANDLERS = {
 		Logger.info(LOG, "Opening the application '%s'.", app)
 		-- Desktop-file ids can begin with a dash; shell quoting preserves the
 		-- argument but only the option boundary makes it an application operand.
-		run_background("gtk-launch -- " .. shell_quote(app))
+		run_background(SystemCommands.path("gtk-launch") .. " -- " .. shell_quote(app))
 	end,
 	-- The selected files' paths in a file manager, otherwise what the primary
 	-- selection names: modules/shortcuts/open_selection.
@@ -742,7 +743,7 @@ local BUILTIN_HANDLERS = {
 		-- string replacement would read them as capture references ("invalid
 		-- capture index" on the first space).
 		local encoded = url_encode_query(query)
-		run_background("xdg-open " .. shell_quote((template:gsub("%%s", function() return encoded end))))
+		run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote((template:gsub("%%s", function() return encoded end))))
 	end,
 }
 
@@ -796,7 +797,7 @@ local function _execute_action(action_name, go_next, binding)
 			Logger.warn(LOG, "Gesture '%s' refused another output producer after native refusal or unknown custody.", combo)
 			return false
 		end
-		_run("xdotool key " .. combo)
+		_run(SystemCommands.path("xdotool") .. " key " .. combo)
 		return true
 	end
 
@@ -824,7 +825,7 @@ local function _execute_action(action_name, go_next, binding)
 		local log_opener = OPEN_LOG[name]
 		if log_opener then
 			require("diagnostics.ui.log_openers")[log_opener](function(target)
-				_run("xdg-open " .. shell_quote(target))
+				_run(SystemCommands.path("xdg-open") .. " " .. shell_quote(target))
 				return true
 			end)
 			return true
@@ -855,7 +856,7 @@ local function _execute_action(action_name, go_next, binding)
 			Logger.error(LOG, "Cannot open '%s': the target is not a regular file or directory.", name)
 			return true
 		end
-		run_background("xdg-open " .. shell_quote(target))
+		run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote(target))
 		return true
 	end
 
@@ -967,7 +968,7 @@ local function _execute_action(action_name, go_next, binding)
 		-- The tool on its own, and waited for: only its exit status says whether
 		-- the media key is still needed.
 		local media = MEDIA_ACTIONS[action_name]
-		if not ShellRunner.run("timeout " .. MEDIA_TOOL_TIMEOUT_S .. " " .. media.tool .. " >/dev/null 2>&1") then
+		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. media.tool .. " >/dev/null 2>&1") then
 			_press_combo(media.key)
 		end
 		return

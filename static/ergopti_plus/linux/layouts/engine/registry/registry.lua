@@ -57,6 +57,7 @@ local SystemInstall = require("layouts.engine.registry.system_install")
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "layout_registry"
 local REQUEST_OWNER = "layout_registry"
@@ -307,7 +308,7 @@ end
 --- @param dir string
 --- @return boolean
 local function ensure_dir(dir)
-	return ShellRunner.run("mkdir -p " .. ShellRunner.quote(dir) .. " 2>/dev/null")
+	return ShellRunner.run(SystemCommands.path("mkdir") .. " -p " .. ShellRunner.quote(dir) .. " 2>/dev/null")
 end
 
 --- Digests text through a temporary file (the digest runs in a child).

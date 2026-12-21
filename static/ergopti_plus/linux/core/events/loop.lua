@@ -29,6 +29,7 @@ local Logger = require("core.logger.engine.shim")
 local NativeTimer = require("core.timing.engine.native_timer")
 local NumberPolicy = require("core.text.engine.number_policy")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
+local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "core.events.loop"
 
 
@@ -44,7 +45,8 @@ if not ok_luv then luv = nil end
 --- Completes the interpreter fallback wait or propagates its native refusal.
 --- @param seconds number Wait duration in seconds.
 local function command_nap(seconds)
-	local result = os.execute(string.format("sleep %.3f", seconds))
+	local result = os.execute(string.format("%s %.3f",
+		SystemCommands.path("sleep"), seconds))
 	if result ~= true and result ~= 0 then error("sleep command failed", 0) end
 end
 

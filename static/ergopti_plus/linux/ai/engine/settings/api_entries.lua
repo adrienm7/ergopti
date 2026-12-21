@@ -47,6 +47,7 @@ local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local EntryIdentity = require("ai.engine.api.entry_identity")
 local NativePath = require("core.fs.engine.native_path")
 local TokenStore = require("ai.engine.settings.api_token_store")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.settings.api_entries"
 local VERSION = 1
@@ -116,7 +117,7 @@ end
 --- @return boolean ok, string|nil err
 local function write_private(path, text, expected, admit, publication)
 	local dir = NativePath.dirname(path)
-	if dir then os.execute("mkdir -p " .. TextUtils.shell_quote(dir)) end
+	if dir then os.execute(SystemCommands.path("mkdir") .. " -p " .. TextUtils.shell_quote(dir)) end
 	local tmp = path .. ".tmp"
 	os.remove(tmp)
 	_create_private = _create_private or libc_create_private()

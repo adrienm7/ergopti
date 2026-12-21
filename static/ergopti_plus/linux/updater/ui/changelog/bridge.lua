@@ -59,6 +59,7 @@ local APP_NAME = "changelog"
 local HTTP_OWNER = "changelog"
 -- Feeds carry the rendered notes of ten releases (about 0.5 MB today).
 local MAX_CHANGELOG_BYTES = require("core.timing.engine.timings").count("limits", "changelog_source_bytes")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local _fetch_generation = 0
 local _sources = nil
@@ -843,7 +844,7 @@ function M.on_message(payload, state, context)
 			Logger.error(LOG, "xdg-open is unavailable — the release URL cannot be opened.")
 			return { action = "open_url", opened = false, error = "xdg-open is unavailable." }
 		end
-		local opened = Shell.run("xdg-open " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
+		local opened = Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
 		if opened then
 			Logger.info(LOG, "Opened changelog release URL.")
 		else

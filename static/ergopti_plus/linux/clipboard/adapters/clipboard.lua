@@ -42,6 +42,7 @@ local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local EvdevCodes = require("platform.input.evdev_codes")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "clipboard.adapters.clipboard"
 
@@ -103,31 +104,31 @@ local function backend()
 				name  = "wl-clipboard",
 				-- --no-newline: wl-paste appends one, and an expansion that grows a
 				-- trailing newline every time it round-trips is a corruption.
-				read  = string.format("timeout %d wl-paste --no-newline 2>/dev/null", IO_TIMEOUT_S),
-				write = "wl-copy",
+				read  = string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --no-newline 2>/dev/null", IO_TIMEOUT_S),
+				write = SystemCommands.path("wl-copy"),
 				-- A file manager publishes a copied selection under this target
 				-- (RFC 2483); the plain read gets its text form, if any.
 				read_uri_list = string.format(
-					"timeout %d wl-paste --no-newline --type text/uri-list 2>/dev/null", IO_TIMEOUT_S),
+					SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --no-newline --type text/uri-list 2>/dev/null", IO_TIMEOUT_S),
 				-- Every MIME type the owner offers, one per line: a borrower
 				-- checks it before replacing formats it could not put back.
-				list_types = string.format("timeout %d wl-paste --list-types 2>/dev/null", IO_TIMEOUT_S),
+				list_types = string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --list-types 2>/dev/null", IO_TIMEOUT_S),
 				-- wl-paste exits 1 on an empty clipboard and on a failed read
 				-- alike; only its message tells them apart.
 				owned = function()
 					local empty = Shell.exec_checked(string.format(
-						"{ timeout %d wl-paste --list-types 2>&1 >/dev/null; } | grep -qx 'Nothing is copied'",
+						"{ " .. SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --list-types 2>&1 >/dev/null; } | " .. SystemCommands.path("grep") .. " -qx 'Nothing is copied'",
 						IO_TIMEOUT_S))
 					if empty then return false end
 					return nil
 				end,
 				-- Gives an empty clipboard back empty, not as an owned "" entry.
 				clear = function()
-					return Shell.exec_checked(string.format("timeout %d wl-copy --clear", IO_TIMEOUT_S)) == true
+					return Shell.exec_checked(string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-copy") .. " --clear", IO_TIMEOUT_S)) == true
 				end,
 				-- One advertised type's exact bytes, for a multi-format snapshot.
 				read_target = function(target)
-					return string.format("timeout %d wl-paste --no-newline --type %s 2>/dev/null", IO_TIMEOUT_S,
+					return string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --no-newline --type %s 2>/dev/null", IO_TIMEOUT_S,
 						Shell.quote(target))
 				end,
 			}
@@ -139,19 +140,19 @@ local function backend()
 		if Shell.has_command("xclip") then
 			return {
 				name  = "xclip",
-				read  = string.format("timeout %d xclip -selection clipboard -o 2>/dev/null", IO_TIMEOUT_S),
-				write = "xclip -selection clipboard -in",
+				read  = string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xclip") .. " -selection clipboard -o 2>/dev/null", IO_TIMEOUT_S),
+				write = SystemCommands.path("xclip") .. " -selection clipboard -in",
 				read_uri_list = string.format(
-					"timeout %d xclip -selection clipboard -t text/uri-list -o 2>/dev/null", IO_TIMEOUT_S),
+					SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xclip") .. " -selection clipboard -t text/uri-list -o 2>/dev/null", IO_TIMEOUT_S),
 				-- The ICCCM TARGETS answer: every target the owner can convert to.
 				list_types = string.format(
-					"timeout %d xclip -selection clipboard -t TARGETS -o 2>/dev/null", IO_TIMEOUT_S),
+					SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xclip") .. " -selection clipboard -t TARGETS -o 2>/dev/null", IO_TIMEOUT_S),
 				-- xclip exits 1 on an ownerless clipboard and on a failed read alike.
 				owned = function() return (require("clipboard.adapters.x11_selection_stamp").owned()) end,
 				-- Gives an unowned clipboard back unowned, not as an owned "" entry.
 				clear = function() return (require("clipboard.adapters.x11_selection_stamp").disown()) == true end,
 				read_target = function(target)
-					return string.format("timeout %d xclip -selection clipboard -t %s -o 2>/dev/null", IO_TIMEOUT_S,
+					return string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xclip") .. " -selection clipboard -t %s -o 2>/dev/null", IO_TIMEOUT_S,
 						Shell.quote(target))
 				end,
 			}
@@ -159,8 +160,8 @@ local function backend()
 		if Shell.has_command("xsel") then
 			return {
 				name  = "xsel",
-				read  = string.format("timeout %d xsel --clipboard --output 2>/dev/null", IO_TIMEOUT_S),
-				write = "xsel --clipboard --input",
+				read  = string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xsel") .. " --clipboard --output 2>/dev/null", IO_TIMEOUT_S),
+				write = SystemCommands.path("xsel") .. " --clipboard --input",
 			}
 		end
 		return nil
@@ -205,7 +206,7 @@ end
 --- @param text string
 --- @return boolean
 local function write_backend_checked(selected_backend, text)
-	local bounded = string.format("timeout %d %s", IO_TIMEOUT_S, selected_backend.write)
+	local bounded = string.format("%s %d %s", SystemCommands.path("timeout"), IO_TIMEOUT_S, selected_backend.write)
 	local ok, command = pcall(Shell.with_exact_stdin, bounded, text or "")
 	if not ok then return false end
 	local ran, result = pcall(Shell.run, command)
@@ -508,7 +509,7 @@ function M.change_counter()
 		return require("clipboard.adapters.x11_selection_stamp").read(tonumber(COUNTER_TIMEOUT_S))
 	end
 	local ok, output = Shell.exec_checked(string.format(
-		"timeout %s xclip -selection clipboard -t TIMESTAMP -o 2>/dev/null", COUNTER_TIMEOUT_S))
+		SystemCommands.path("timeout") .. " %s " .. SystemCommands.path("xclip") .. " -selection clipboard -t TIMESTAMP -o 2>/dev/null", COUNTER_TIMEOUT_S))
 	if not ok then return nil, "unreadable" end
 	local counter = decode_selection_timestamp(output)
 	if counter == nil then return nil, "unreadable" end
@@ -525,16 +526,16 @@ end
 local function primary_read_command()
 	if DisplayServer.is_wayland() then
 		if Shell.has_command("wl-paste") then
-			return string.format("timeout %d wl-paste --primary --no-newline 2>/dev/null", IO_TIMEOUT_S)
+			return string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("wl-paste") .. " --primary --no-newline 2>/dev/null", IO_TIMEOUT_S)
 		end
 		return nil
 	end
 	if DisplayServer.is_x11() then
 		if Shell.has_command("xclip") then
-			return string.format("timeout %d xclip -selection primary -o 2>/dev/null", IO_TIMEOUT_S)
+			return string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xclip") .. " -selection primary -o 2>/dev/null", IO_TIMEOUT_S)
 		end
 		if Shell.has_command("xsel") then
-			return string.format("timeout %d xsel --primary --output 2>/dev/null", IO_TIMEOUT_S)
+			return string.format(SystemCommands.path("timeout") .. " %d " .. SystemCommands.path("xsel") .. " --primary --output 2>/dev/null", IO_TIMEOUT_S)
 		end
 	end
 	return nil

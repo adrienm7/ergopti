@@ -299,7 +299,7 @@ local HOSTILE_CORPUS = {
 	"$HOME",
 	"`date`",
 	"$(id)",
-	"x; rm -rf /",
+	"x; /usr/bin/rm -rf /",
 	"a && b || c",
 	"pipe | grep",
 	"tab\tand\nnewline",
@@ -477,10 +477,10 @@ helpers.describe("shell_runner adapter", function()
 		helpers.it("quotes the binary name it probes", function()
 			local seen
 			sh._set_runner(function(cmd) seen = cmd end)
-			sh.has_command("; rm -rf /")
+			sh.has_command("; /usr/bin/rm -rf /")
 			sh._reset_runner()
 			helpers.assert_true(seen ~= nil, "a probe command must be composed")
-			helpers.assert_contains(seen, sh.quote("; rm -rf /"),
+			helpers.assert_contains(seen, sh.quote("; /usr/bin/rm -rf /"),
 				"a probe is still a shell command — an unquoted name executes")
 		end)
 

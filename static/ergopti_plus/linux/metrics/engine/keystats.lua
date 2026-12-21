@@ -128,6 +128,7 @@ if ok_sysmetrics then SystemMetrics = sysmetrics_mod end
 -- The nine n-gram families, over the shared driver-agnostic accumulators.
 local AggregateWalker = require("metrics.engine.aggregate_walker")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.engine.keystats"
 
@@ -3504,7 +3505,7 @@ local function flush_json()
 		return false
 	end
 
-	os.execute(string.format("mkdir -p %s 2>/dev/null", TextUtils.shell_quote(_log_dir)))
+	os.execute(string.format("%s -p %s 2>/dev/null", SystemCommands.path("mkdir"), TextUtils.shell_quote(_log_dir)))
 
 	local path = _log_dir .. "/keystrokes_" .. date .. ".json"
 

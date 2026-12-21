@@ -19,6 +19,7 @@ local Logger = require("core.logger.engine.shim")
 local ENABLED = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
 local TIME = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
 local Publication = require("hotstrings.engine.dynamic.menu_publication").new()
+local SystemCommands = require("core.process.engine.system_commands")
 
 --- Builds declared controls for the daemon's exact programmable runtime.
 --- @param ctx table Menu context with dynamic owner and refresh callback.
@@ -29,7 +30,7 @@ function M.build(ctx)
 	local function get() return Preferences.get(ENABLED), Preferences.get(TIME) end
 	local function open()
 		if not current() then return false end
-		return Shell.run("xdg-open " .. Shell.quote(native.user_code_source_path()) .. " >/dev/null 2>&1 &") == true
+		return Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(native.user_code_source_path()) .. " >/dev/null 2>&1 &") == true
 	end
 	return Policy.build({ manifest = Manifest, i18n = I18n.get, get = get,
 		master = function() return current() and native.is_enabled() == true end,

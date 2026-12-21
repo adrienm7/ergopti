@@ -19,7 +19,7 @@ local helpers, CAN_STAT = Fixture.helpers, Fixture.CAN_STAT
 local function source_tree()
 	local root = Fixture.make_non_tmp_dir()
 	for _, folder in ipairs({ "/infra", "/modules/deep", "/tests/unit" }) do
-		assert(os.execute("mkdir -p '" .. root .. folder .. "'"))
+		assert(os.execute("/usr/bin/mkdir -p '" .. root .. folder .. "'"))
 	end
 	for _, file in ipairs({ "/infra/a.lua", "/modules/deep/b.lua", "/tests/unit/c.lua", "/data.toml" }) do
 		Fixture.write_file(root .. file, "return {}\n")
@@ -111,7 +111,7 @@ helpers.describe("file_watchers developer source trees", function()
 			local shell = require("core.process.adapters.shell_runner")
 			local query_count = 0
 			local controlled = setmetatable({ exec_checked = function(command, ...)
-				if command:sub(1, 5) == "find " then
+				if command:sub(1, 14) == "/usr/bin/find " then
 					query_count = query_count + 1
 					return refusal.completed, refusal.output, refusal.detail
 				end

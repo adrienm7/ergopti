@@ -31,6 +31,7 @@ local Logger = require("core.logger.engine.shim")
 local FileSystem = require("core.fs.adapters.file_system")
 local Shell = require("core.process.adapters.shell_runner")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.personal_shortcuts"
 local FILE_NAME = "personal_shortcuts.lua"
@@ -112,7 +113,7 @@ function M.ensure(path)
 	if FileSystem.exists(path) then return true end
 	-- The folder is private to the user, as the storage adapter creates it.
 	local directory = NativePath.dirname(path)
-	if directory and directory ~= "" and Shell.run("mkdir -p -m 700 " .. Shell.quote(directory) .. " 2>/dev/null") ~= true then
+	if directory and directory ~= "" and Shell.run(SystemCommands.path("mkdir") .. " -p -m 700 " .. Shell.quote(directory) .. " 2>/dev/null") ~= true then
 		Logger.error(LOG, "The configuration folder '%s' could not be created.", directory)
 		return false
 	end

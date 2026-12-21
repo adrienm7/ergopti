@@ -8,7 +8,10 @@
 	],
 	"pendingReasons": {
 		"shell-script-path-fakes": "A shipped shell script whose unit tests (Lua) or XCTests inject fakes and faults through PATH: converting it to absolute paths also moves those tests to a path-rewriting seam, done file by file with the tests run on the owning OS.",
-		"linux-system-resolver": "NixOS has no /usr/bin or /bin tools and its wrapper adds /nix/store folders to PATH: the Linux driver needs one resolver over root-owned system folders and the Nix store before its commands can be named by absolute paths."
+		"linux-system-resolver": "The Linux driver moves to the trusted resolver (core/process/engine/system_commands.lua) file by file: commands still composed in helpers, data tables and generated scripts are invisible to this gate, so the poisoned PATH runner skips the driver until the last of them names its program through the resolver.",
+		"linux-installer": "Runs from the Linux installer under a bare luajit, before the daemon's trusted resolver can load (libuv is not on its path yet): it converts with the installer scripts, which need a shell-side resolver with the same rules.",
+		"linux-load-time-command": "A command the Linux driver keeps in a module-level constant or table: resolving it while the module loads would stop the daemon on a machine without that optional tool, so it moves to a resolve-at-use form (each run asks the trusted resolver) in a later pass.",
+		"linux-menu-part-pinned": "A Linux tray menu part whose composed root the menu gates pin statement by statement (tools/lib/menu-native-llm-parent-binding.cjs closedModuleExport and the About route check in tools/test/test-menu-manifest.cjs): naming its program through the trusted resolver waits on those gates admitting the resolver's import."
 	},
 	"pendingPrefixes": [
 		{
@@ -18,209 +21,99 @@
 	],
 	"pending": [
 		{
-			"file": "{ergoptia.shared}/core/text/data/identifiers.sh",
+			"file": "{ergoptia.linux}/gestures/engine/system_actions.lua",
 			"count": 1,
-			"reason": "shell-script-path-fakes"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/engine/agent/connectors.lua",
-			"count": 2,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/engine/settings/api_entries.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/apps/cloner.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/apps/cloner_core.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/apps/encryptor.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/apps/ui/bundled_apps.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/clipboard/adapters/wayland_selection_counter.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/core/fs/engine/file_watchers.lua",
-			"count": 2,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/core/logger/engine/bootstrap_log.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/core/logger/engine/sink.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/core/process/adapters/shell_runner.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/core/ui/adapters/system_accessibility.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/diagnostics/engine/reports/crash_reporter.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"count": 2,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/engine/injector.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
+			"reason": "linux-load-time-command"
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
-			"count": 111,
-			"reason": "shell-script-path-fakes"
+			"count": 112,
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/build_native_luv.sh",
 			"count": 11,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/canonical_packs.sh",
 			"count": 15,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/compile_bytecode.lua",
 			"count": 1,
-			"reason": "linux-system-resolver"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"count": 18,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/desktop_entry.sh",
 			"count": 3,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/launch.sh",
-			"count": 27,
-			"reason": "shell-script-path-fakes"
+			"count": 28,
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/layout_registry.sh",
 			"count": 3,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/ownership.sh",
 			"count": 6,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/setup_permissions.sh",
 			"count": 14,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/standalone_launcher.sh",
 			"count": 2,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/start_at_login.sh",
 			"count": 28,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/stop_sessions.sh",
 			"count": 4,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/install/xkb_helpers.sh",
 			"count": 10,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
-			"file": "{ergoptia.linux}/metrics/engine/journal/sqlite_writer.lua",
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
 			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/metrics/engine/keystats.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/metrics/engine/ledger.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/platform/system/screen_capture.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/platform/system/vision/tesseract_ocr.lua",
-			"count": 2,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/engine/actions/auto_click.lua",
-			"count": 3,
-			"reason": "linux-system-resolver"
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/engine/actions/ocr_capture.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
+			"reason": "linux-load-time-command"
 		},
 		{
 			"file": "{ergoptia.linux}/uninstall.sh",
-			"count": 53,
-			"reason": "shell-script-path-fakes"
-		},
-		{
-			"file": "{ergoptia.linux}/updater/engine/installer.lua",
-			"count": 1,
-			"reason": "linux-system-resolver"
+			"count": 54,
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.linux}/updater/ui/menu_about.lua",
 			"count": 1,
-			"reason": "linux-system-resolver"
+			"reason": "linux-menu-part-pinned"
 		},
 		{
 			"file": "{ergoptia.linux}/vendor/fetch_vendor.sh",
 			"count": 22,
-			"reason": "shell-script-path-fakes"
+			"reason": "linux-installer"
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
@@ -285,6 +178,11 @@
 		{
 			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/make_icon.sh",
 			"count": 17,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/data/identifiers.sh",
+			"count": 1,
 			"reason": "shell-script-path-fakes"
 		}
 	]

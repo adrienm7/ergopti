@@ -28,6 +28,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local NativePath = require("core.fs.engine.native_path")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local quote = TextUtils.shell_quote
 
@@ -355,14 +356,14 @@ function M.write(plan)
 	local root = NativePath.dirname(plan.launcher_path)
 	local applications = NativePath.dirname(plan.desktop_path)
 	local function undo()
-		os.execute("rm -rf " .. quote(root))
+		os.execute(SystemCommands.path("rm") .. " -rf " .. quote(root))
 		os.remove(plan.desktop_path)
 	end
 	for _, folder in ipairs({ root, applications }) do
-		if not succeeded("mkdir -p " .. quote(folder)) then undo() return false, "cannot create " .. folder end
+		if not succeeded(SystemCommands.path("mkdir") .. " -p " .. quote(folder)) then undo() return false, "cannot create " .. folder end
 	end
 	for _, folder in ipairs(plan.folders) do
-		if not succeeded("mkdir -p -m 700 " .. quote(folder)) then undo() return false, "cannot create " .. folder end
+		if not succeeded(SystemCommands.path("mkdir") .. " -p -m 700 " .. quote(folder)) then undo() return false, "cannot create " .. folder end
 	end
 	for _, link in ipairs(plan.links) do
 		if succeeded("test -d " .. quote(link.target)) and not succeeded("test -e " .. quote(link.link)) then
@@ -372,7 +373,7 @@ function M.write(plan)
 		end
 	end
 	local ok, err = write_file(plan.launcher_path, plan.launcher_text)
-	if not ok or not succeeded("chmod 755 " .. quote(plan.launcher_path)) then
+	if not ok or not succeeded(SystemCommands.path("chmod") .. " 755 " .. quote(plan.launcher_path)) then
 		undo() return false, "cannot write the launcher: " .. tostring(err)
 	end
 	ok, err = write_file(plan.desktop_path, plan.desktop_text)

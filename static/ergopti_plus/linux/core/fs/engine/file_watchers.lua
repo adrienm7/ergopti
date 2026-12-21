@@ -39,6 +39,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
 local Shell = require("core.process.adapters.shell_runner")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "file_watchers"
 
 
@@ -189,7 +190,7 @@ local function _mtime(path)
 	-- `stat -c %Y` only has whole-second resolution, so two writes within the
 	-- same wall-clock second are indistinguishable and a real edit can be
 	-- missed entirely (file-watcher-mtime-subsecond-collision).
-	local fh = io.popen("date -r " .. TextUtils.shell_quote(path) .. " +%s.%N 2>/dev/null", "r")
+	local fh = io.popen(SystemCommands.path("date") .. " -r " .. TextUtils.shell_quote(path) .. " +%s.%N 2>/dev/null", "r")
 	if fh then
 		local out = fh:read("*a")
 		fh:close()
@@ -218,7 +219,7 @@ local function _list_dir(dir)
 	end
 	-- Fallback: ls -1 (POSIX).
 	local entries = {}
-	local ok, fh = pcall(io.popen, "ls -1 " .. TextUtils.shell_quote(dir) .. " 2>/dev/null", "r")
+	local ok, fh = pcall(io.popen, SystemCommands.path("ls") .. " -1 " .. TextUtils.shell_quote(dir) .. " 2>/dev/null", "r")
 	if ok and fh then
 		for line in fh:lines() do
 			if line ~= "" then entries[#entries + 1] = line end
@@ -486,7 +487,7 @@ end
 local function _source_tree(root, kind)
 	local quoted = TextUtils.shell_quote(root)
 	local predicate = kind == "d" and "-type d -print0" or "-type f -name '*.lua' -print0"
-	local command = "find " .. quoted .. " -mindepth 1 -type d \\( -name tests -o -name '.*' \\) -prune -o "
+	local command = SystemCommands.path("find") .. " " .. quoted .. " -mindepth 1 -type d \\( -name tests -o -name '.*' \\) -prune -o "
 		.. predicate .. " 2>/dev/null"
 	local paths = kind == "d" and { root } or {}
 	-- LF is valid filename data, including in a checkout's absolute root.
@@ -612,7 +613,7 @@ _personal_metadata = function(path)
 		return { dev = attributes.dev, ino = attributes.ino, kind = attributes.type }
 	end
 	local follow = selected_root and "-L " or ""
-	local content, detail = _personal_command("LC_ALL=C stat " .. follow .. "-c '%d:%i:%F' -- " .. Shell.quote(path) .. " 2>/dev/null")
+	local content, detail = _personal_command("LC_ALL=C " .. SystemCommands.path("stat") .. " " .. follow .. "-c '%d:%i:%F' -- " .. Shell.quote(path) .. " 2>/dev/null")
 	if not content then return nil, detail end
 	local device, inode, kind = content:match("^(%d+):(%d+):([^\r\n]+)\n$")
 	if not device then return nil, "personal filesystem metadata is malformed: " .. path end
@@ -627,7 +628,7 @@ local function _personal_list(path)
 		if not called or type(result) ~= "table" then return nil, "personal directory enumeration refused: " .. path end
 		entries = result
 	else
-		local content, detail = _personal_command("ls -1A --zero -- " .. Shell.quote(path) .. " 2>/dev/null")
+		local content, detail = _personal_command(SystemCommands.path("ls") .. " -1A --zero -- " .. Shell.quote(path) .. " 2>/dev/null")
 		if not content then return nil, detail end
 		if content ~= "" and content:sub(-1) ~= "\0" then return nil, "personal directory enumeration has incomplete NUL framing" end
 		entries = {}

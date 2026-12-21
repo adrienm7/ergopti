@@ -15,6 +15,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Native = require("luv")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 local sequence = 0
 
 local function marker_path()
@@ -48,7 +49,7 @@ function M.prepare(paused)
 	local read, _, status = pcall(Files.read_with_status, path)
 	if not read or status ~= "absent" then return nil, "restart pause handoff is pending or unreadable" end
 	local parent = NativePath.dirname(path)
-	local made, acknowledged = pcall(Shell.run, "mkdir -p -- " .. Shell.quote(parent) .. " 2>/dev/null")
+	local made, acknowledged = pcall(Shell.run, SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(parent) .. " 2>/dev/null")
 	if not made or acknowledged ~= true then return nil, "restart pause directory could not be prepared" end
 	sequence = sequence + 1
 	local content = string.format("ERGOPTI_RESTART_PAUSE_V1\npaused=%s\nowner=%d:%.0f:%d\n",

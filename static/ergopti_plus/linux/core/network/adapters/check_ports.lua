@@ -30,6 +30,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "core.network.adapters.check_ports"
 
@@ -63,7 +64,7 @@ local function native()
 		environment = function() return require("core.network.engine.proxy_policy").environment() end,
 		exec = function(command)
 			local Shell = require("core.process.adapters.shell_runner")
-			local ok, output = Shell.exec_checked("timeout " .. M.SETTINGS_TIMEOUT_SECONDS .. " " .. command)
+			local ok, output = Shell.exec_checked(SystemCommands.path("timeout") .. " " .. M.SETTINGS_TIMEOUT_SECONDS .. " " .. command)
 			if not ok then return nil end
 			if command == GNOME_MODE or command == GNOME_PAC then
 				local value, refusal = require("core.text.engine.gvariant_string").decode(output)

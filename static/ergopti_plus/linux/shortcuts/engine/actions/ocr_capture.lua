@@ -38,7 +38,7 @@ function M.region_ports(destination)
 		wayland = require("platform.system.region_capture").is_wayland(),
 		destination = destination,
 		run = function(script, file, callback)
-			local handle, reason = ShellRunner.run_async("sh", { "-c", script, "ergopti-region", file },
+			local handle, reason = ShellRunner.run_async("/bin/sh", { "-c", script, "ergopti-region", file },
 				{ timeout_ms = Timings.ms("screen_vision", "region_select_timeout_ms") }, callback)
 			if not handle then callback({ ok = false, error = tostring(reason) }) end
 		end,

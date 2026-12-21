@@ -42,6 +42,7 @@ local NoReplaceMove = require("core.fs.engine.no_replace_move")
 -- (so nothing is merged, and no link can be mistaken for a second folder).
 local uv_loaded, uv = pcall(require, "luv")
 local quote = require("core.text.engine.utils_core").shell_quote
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "settings.engine.migration.legacy_folder_migration"
 
@@ -89,8 +90,8 @@ function M.native_ports()
 		-- os.rename replaces an existing destination, so a file published after
 		-- the core's check would be lost; renameat2 RENAME_NOREPLACE never does.
 		rename = function(from, to) return NoReplaceMove.move(from, to) end,
-		make_dir = function(path) return succeeds("mkdir -p -- " .. quote(path) .. " 2>/dev/null") end,
-		remove_empty_dir = function(path) return succeeds("rmdir -- " .. quote(path) .. " 2>/dev/null") end,
+		make_dir = function(path) return succeeds(SystemCommands.path("mkdir") .. " -p -- " .. quote(path) .. " 2>/dev/null") end,
+		remove_empty_dir = function(path) return succeeds(SystemCommands.path("rmdir") .. " -- " .. quote(path) .. " 2>/dev/null") end,
 		-- The clone migration reads and rewrites the cloner's own launcher and
 		-- desktop entry; a write goes through a sibling stage renamed over it.
 		read = function(path)

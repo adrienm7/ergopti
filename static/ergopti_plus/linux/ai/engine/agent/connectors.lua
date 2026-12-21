@@ -31,6 +31,7 @@ local Logger = require("core.logger.engine.shim")
 local Agent = require("ai.engine.agent.agent")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.agent.connectors"
 
@@ -94,7 +95,7 @@ local function private_dir()
 	if not base or base == "" then base = os.getenv("TMPDIR") end
 	if not base or base == "" then base = "/tmp" end
 	local created, output = ShellRunner.exec_checked(
-		"mktemp -d " .. ShellRunner.quote(base .. "/ergopti-agent.XXXXXXXX"), { output_dir = base })
+		SystemCommands.path("mktemp") .. " -d " .. ShellRunner.quote(base .. "/ergopti-agent.XXXXXXXX"), { output_dir = base })
 	if not created or type(output) ~= "string" then return nil end
 	local path = output:gsub("\n$", "")
 	return path ~= "" and path or nil
@@ -115,10 +116,10 @@ end
 --- @param dir string
 --- @return table|nil names, string|nil reason
 local function list_executables(dir)
-	if not ShellRunner.run("mkdir -p " .. ShellRunner.quote(dir) .. " 2>/dev/null") then
+	if not ShellRunner.run(SystemCommands.path("mkdir") .. " -p " .. ShellRunner.quote(dir) .. " 2>/dev/null") then
 		return nil, "the tools folder could not be created"
 	end
-	local ok, output, err = ShellRunner.exec_checked("find " .. ShellRunner.quote(dir)
+	local ok, output, err = ShellRunner.exec_checked(SystemCommands.path("find") .. " " .. ShellRunner.quote(dir)
 		.. " -mindepth 1 -maxdepth 1 -type f -perm -u+x -printf '%f\\0' 2>/dev/null")
 	if not ok then return nil, tostring(err) end
 	local names, at = {}, 1
