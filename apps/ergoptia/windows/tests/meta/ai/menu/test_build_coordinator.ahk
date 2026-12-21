@@ -554,12 +554,12 @@ _LMPC_ReceiveRootComposition() {
 		Body := _LMPC_ProjectionScript(A_ScriptDir "\test_framework.ahk", Receipt)
 		; Every top-level builder the real root names needs its stub here: an
 		; unstubbed one leaves an unset name that stops the child before it reports.
-		Builders := _DriverFuncBody("_MI_TopLevelBuilders")
-		Position := 1, Stubs := 0
-		while RegExMatch(Builders, "_MI_Stage\w+", &Builder, Position) {
-			AssertTrue(RegExMatch(Body, "m)^\Q" . Builder[0] . "\E\(") > 0,
-				"the isolated child must stub the top-level builder " . Builder[0])
-			Position := Builder.Pos + Builder.Len, Stubs += 1
+		; Read off the real table this process loaded, not off its source.
+		Stubs := 0
+		for _, Builder in _MI_TopLevelBuilders() {
+			AssertTrue(RegExMatch(Body, "m)^\Q" . Builder.Name . "\E\(") > 0,
+				"the isolated child must stub the top-level builder " . Builder.Name)
+			Stubs += 1
 		}
 		AssertTrue(Stubs > 0, "the real top-level builder table must name its stage builders")
 		AssertTrue(FSWriteCreateDurable(Script, Body))
