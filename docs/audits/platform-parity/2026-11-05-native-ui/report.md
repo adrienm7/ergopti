@@ -1,5 +1,7 @@
 # Native runtime, editor and diagnostics parity audit
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited source: `3aaaae7dd028cdf21e99b7ff5a3e49acce15b46a`. Date: 2026-11-05.
 
 Nine bounded OS × module scopes continue the previous campaigns. Six reviewers worked in six separate detached worktrees of the same revision; three completed worktrees were reused for diagnostics. Root reopened the decisive programs and receipts, replayed safe proofs in independent scratch, and challenged visibility, reachability and intentional contracts. [Worktree ownership](worktrees.json) and [plan](audit-plan.md) retain the source and separation used.
@@ -46,7 +48,7 @@ Nine bounded OS × module scopes continue the previous campaigns. Six reviewers 
 
 Each scope records two whole bounded dry sweeps after its last newly confirmed root. MVB-002 resets the macOS editor sweeps; final A/B each run 19 commands. These sweeps cover the declared scope and do not establish global completeness. Repeated commands are not additional independent cases. Linux diagnostics ends with 32 commands per pass; all passed. Scope reports contain actual registered-case counts and qualifications.
 
-Root independent receipts are in [root replay receipts](root/replays/macos-runtime/logs/root-replay-ledger.json). Decisive programs execute actual business owners; synthetic immediate native ports are named. The macOS editor draft-loss join uses real JavaScript, real Lua parser/writer and actual private-file CAS refusal. Linux state/resolver and diagnostic timers use real libuv where stated. Windows expression/JavaScript proof is source projected; Windows writer controls use genuine Linux PowerShell/.NET. The false-green scanner remaining within its existing baseline is not native certification.
+Root independent receipts are in root replay receipts. Decisive programs execute actual business owners; synthetic immediate native ports are named. The macOS editor draft-loss join uses real JavaScript, real Lua parser/writer and actual private-file CAS refusal. Linux state/resolver and diagnostic timers use real libuv where stated. Windows expression/JavaScript proof is source projected; Windows writer controls use genuine Linux PowerShell/.NET. The false-green scanner remaining within its existing baseline is not native certification.
 
 One root helper-validation invocation was accidentally passed the source-root path instead of the manifest directory and failed ENOENT before inspecting a subject; this setup failure is retained. Decisive WebView probes passed independently with correct arguments. The optional LuaJIT macOS picker run is blocked by table.pack before the subject; the shipped Lua5.4 run passes. Initial Lua-path setup errors and later corrected runs remain in submitted logs.
 
@@ -60,6 +62,6 @@ Run `python3 -B docs/audits/platform-parity/2026-11-05-native-ui/validate.py` fo
 
 Proof runners retain original checkout/toolchain paths. Rebind copies into owned scratch with the pinned source and genuine Lua5.4/LuaJIT/PowerShell/Node toolchain. Some programs create private fixtures and overwrite their own logs: never replay into published immutable evidence. Native suites remain a separate receiving qualification task.
 
-See [delivery validation](delivery-validation.md) and the [independent root receipt index](root/replay-summary.json).
+See [delivery validation](delivery-validation.md) and the independent root receipt index.
 
 Evidence hardened on 2026-12-09: both copies of the Windows WebView refusal probe (`windows-webview/probes/refusal-script.cjs` and `root/replays/windows-webview/probes/refusal-script.cjs`) tokenized single-quoted AutoHotkey strings with a pattern whose two alternatives both matched a backtick, which CodeQL reported as exponential backtracking (js/redos). A backtick is now only an escape, never a plain string character. Replayed on the audited source, the probe's output is byte-identical to the archived one.

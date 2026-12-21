@@ -1,5 +1,7 @@
 # linux-desktop: fixed native system-action transactions
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited SHA: `213d65af24d2aa4845ba47743c9bab6787b61964`.
 
 ## Scope and result
@@ -22,7 +24,7 @@ Regression: Exercise the actual public dispatcher and native owned child boundar
 
 Severity medium; confidence high; G3. Two distinct accepted bindings launch background shells which both read `default`, both derive `prefer-dark`, and both write it. Two sequential toggles instead return to `default`. Per-invocation gesture admission does not serialize independent public calls; no documented coalescing policy was found.
 
-[Immutable-command probe](toggle-race.py) and [actual public-manager probe](toggle-public.py) execute real POSIX shells with a private fake `gsettings`. The fake returns correctly quoted GVariant values and records completion after atomic fixture-state publication. Its read barrier controls overlap; it changes no actual GNOME settings. [Command receipt](toggle-race.json), [public-manager output](toggle-public.txt) and [independent countercheck](independent-toggle-countercheck.md) retain the controls. This does not establish atomicity or immunity on another OS.
+Immutable-command probe and actual public-manager probe execute real POSIX shells with a private fake `gsettings`. The fake returns correctly quoted GVariant values and records completion after atomic fixture-state publication. Its read barrier controls overlap; it changes no actual GNOME settings. Command receipt, public-manager output and [independent countercheck](independent-toggle-countercheck.md) retain the controls. This does not establish atomicity or immunity on another OS.
 
 The owner must coordinate accepted read-modify-write operations or use a genuinely atomic native operation. Regression coverage should join independent public bindings to the native read/write boundary, including sequential and refusal controls without blocking the input daemon. The dispatcher return remains name admission, not terminal success.
 

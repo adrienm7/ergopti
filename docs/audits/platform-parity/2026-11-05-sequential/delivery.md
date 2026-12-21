@@ -1,8 +1,10 @@
 # Delivery and native qualification limits
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 The feature audit remains pinned to `7aecd9a25b35efdcff68898919506dc2f6fd02d0`. The four isolated worktrees were retired cleanly after the sequential reviews. Upstream development continued during validation; the audit was rebased without discarding its Accessibility, field-run, runtime-helper, protocol or CI changes. All 496 retained source claims across 167 paths still match the audited commit; current claimed production files are unchanged. TODO drift is expected integration work.
 
-The final integration replay runs all 33 decisive archived programs against the current checkout, after the upstream changes, using private staging and synthetic data. [Receipt](validation/current-owner-replays.json). Each log records the actual outcome. This does not upgrade Windows source assertions or native-shaped Lua ports into native desktop receiving. Initial [local selected gates](validation/local.json) passed, including 572 JS checks; incoming Accessibility tests passed 30 cases and field-run checks passed 17 cases. The final selected gates are run again before this delivery commit.
+The final integration replay runs all 33 decisive archived programs against the current checkout, after the upstream changes, using private staging and synthetic data. Receipt. Each log records the actual outcome. This does not upgrade Windows source assertions or native-shaped Lua ports into native desktop receiving. Initial local selected gates passed, including 572 JS checks; incoming Accessibility tests passed 30 cases and field-run checks passed 17 cases. The final selected gates are run again before this delivery commit.
 
 ## Source-bound CI attempts
 
@@ -18,10 +20,10 @@ The usual workflow asks for a green all-OS preflight. Full native qualification 
 
 This delivery uses that exception for the documented native/prerequisite gaps. The user's explicit authorization to push `dev` remains in force. The audit changes documentation, retained evidence and audit-only validators; it does not modify production feature behavior or weaken a test, timeout, source pin, receipt requirement or CI workflow. Native CI continues independently. Its failures and pending work remain visible, and do not close any parity TODO or certify global exhaustiveness.
 
-The [CI review snapshot](validation/ci-review.json) retains the actual run IDs, sources, retry outcomes and remaining refusal without rewriting historical receipts.
+The CI review snapshot retains the actual run IDs, sources, retry outcomes and remaining refusal without rewriting historical receipts.
 
 ## Final upstream mirror integration
 
-Before the authorized push, upstream `f4fa559` adds the pinned, byte-identical Debian Lua mirror to the macOS LuaSocket builder as well. That change and its source seal `814f6bc` are preserved. The genuine prerequisite test executes 123 dispatch/refusal controls over three physical path prefixes with zero skips; [output](validation/final-native-mirror-tests.log). The 496 source-claim check and canonical validation still pass after this rebase. The three audited modules' claimed production bytes remain unchanged.
+Before the authorized push, upstream `f4fa559` adds the pinned, byte-identical Debian Lua mirror to the macOS LuaSocket builder as well. That change and its source seal `814f6bc` are preserved. The genuine prerequisite test executes 123 dispatch/refusal controls over three physical path prefixes with zero skips; output. The 496 source-claim check and canonical validation still pass after this rebase. The three audited modules' claimed production bytes remain unchanged.
 
 The historical failed CI attempts predate this macOS mirror fix. Their conclusions are not rewritten. A successful current-source macOS build/launch remains a qualification task; source integration and fixture controls alone do not certify it. The last complete local selected-gate run passes all 572 JS checks on the integrated `bce0b58` code, with the subsequent mirror change covered by its targeted tests. These final prose/evidence updates do not change audit tools or production code.

@@ -1,5 +1,7 @@
 # Word reset and AI-context continuity parity
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited source: `b17e47ed3bb92c106703d3e3482b3c2973f5bc1e`, November 5, 2026.
 
 This module started after all four repeat/recovery reviews closed and the root
@@ -153,13 +155,13 @@ portable decisive programs take the repository root explicitly.
 
 Four worker-hashed shared JSON files changed presentation under repository
 Prettier. Exact originals, current digests and verified JSON-value equality are
-retained through [format-provenance.json](validation/format-provenance.json).
+retained through format-provenance.json.
 Original worker receipts remain unchanged; root evidence hashes use the formatted
 archive rather than pretending the two byte representations match.
 
 ## Delivery validation qualification
 
-The [delivery qualification](validation/delivery/qualification.json) retains the
+The delivery qualification retains the
 original full verification with two subprocess timeouts: the App Cloner physical
 CLI fixture and the managed Ollama independent clock receiver. The exact commands
 subsequently returned exit zero in isolation, without altered assertions or
@@ -177,7 +179,7 @@ The original aggregate also rejected formatting in two audit evidence files;
 those files were subsequently formatted with the pinned repository formatter.
 That correction is recorded separately from the unsuccessful aggregate result.
 
-The subsequent [final candidate receipt](validation/delivery/final-receipt.json) records a successful full
+The subsequent final candidate receipt records a successful full
 format check, both source-claim checks after rebase, and an actual Linux archive
 rerun on integrated candidate `07299374d0176f33188d7fe42c935fe99f92c513`: three cases, fifteen checks, zero
 skipped. It supersedes only the earlier native snapshot qualification, not the

@@ -1,5 +1,7 @@
 # Dead-key composition audit projections
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 This campaign records source `f2c3ea43542c985fb20e5f0887976f1c02525341`,
 dated November 5, 2026. `owner.json` is the root reviewer's adjudicated input;
 the four exact roles are `windows`, `macos`, `linux` and `shared`.
@@ -94,7 +96,7 @@ current feature claims then requires review, not silent receipt regeneration.
 This does not automatically discover every semantic feature or replace the
 repository's live feature inventory generator.
 
-The local gate receipt is [validation/verification.json](validation/verification.json).
+The local gate receipt is validation/verification.json.
 It distinguishes the passing 572-check JS run from its initial formatting failure
 and the successful format/replay rechecks after lossless archival correction.
 The complete initial log remains available as `validation/full-gate.log.gz`.

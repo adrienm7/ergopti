@@ -1,2 +1,0 @@
-parent-refused-and-restart-recovers=true
-PASS scratch fixture retired; no live user paths or driver boot executed

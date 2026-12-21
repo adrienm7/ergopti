@@ -1,5 +1,7 @@
 # Linux updater and reload recovery audit
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited SHA **3a680d9f530a9af686fccc16d3f7611ec7fb034c**, 2026-11-04. Scope: updater manager, installer, archive_transfer, config_backup, ownership_receipt, restarter; infra reload_restart/outcome/timing and immediate daemon/UI callers. Audit only: no production/test edits, network, actual install, systemd, desktop/device, user config or service state changes. One confirmed new root: **LUR-001**, medium severity/high confidence. Two consecutive subsequent bounded dry sweeps completed; native end-to-end qualification remains open.
 
 ## LUR-001: async install retains a blocking unbounded smoke
@@ -76,6 +78,6 @@ Read AGENTS, routed memory README/Linux release and maintainer decisions, advers
 
 ## Root supplemental active-loop control
 
-[smoke-live-loop.lua](probes/smoke-live-loop.lua) strengthens the same LUR-001 observation. The actual installer is invoked from a timer callback inside an already-running libuv loop. Both cases have three real 10ms heartbeat ticks before entry and a resumed tick afterwards. Healthy native call: 90.8ms, maximum tick gap101.0ms, install succeeds. Bounded slow help: **727.7ms**, zero ticks during call, maximum tick gap**738.0ms**, original budget250ms, failure restores the old tree. [Raw output](logs/root-smoke-live-loop.txt) and [parsed measurements](logs/root-live-loop-measurements.json) retain both controls. No keyboard/session latency, user install or actual network was exercised.
+smoke-live-loop.lua strengthens the same LUR-001 observation. The actual installer is invoked from a timer callback inside an already-running libuv loop. Both cases have three real 10ms heartbeat ticks before entry and a resumed tick afterwards. Healthy native call: 90.8ms, maximum tick gap101.0ms, install succeeds. Bounded slow help: **727.7ms**, zero ticks during call, maximum tick gap**738.0ms**, original budget250ms, failure restores the old tree. Raw output and parsed measurements retain both controls. No keyboard/session latency, user install or actual network was exercised.
 
-The first harness attempt failed its pre-entry-heartbeat assertion before executing the installer: synchronous fixture preparation had aged libuv’s cached loop clock, making both new timers overdue on the first turn. The fixture now calls `uv.update_time()` before timer registration, establishing actual ticks before entry. [Initial failure](logs/root-smoke-live-loop-initial.txt) is retained and is not attributed to the product. This is a stronger observation of the existing root, not an additional finding or a fabricated native timing baseline.
+The first harness attempt failed its pre-entry-heartbeat assertion before executing the installer: synchronous fixture preparation had aged libuv’s cached loop clock, making both new timers overdue on the first turn. The fixture now calls `uv.update_time()` before timer registration, establishing actual ticks before entry. Initial failure is retained and is not attributed to the product. This is a stronger observation of the existing root, not an additional finding or a fabricated native timing baseline.
