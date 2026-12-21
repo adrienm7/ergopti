@@ -46,6 +46,20 @@ class issuer_lineage final {
     return std::string(reinterpret_cast<const char*>(bytes.data()));
   }
 
+  // The app and this runtime are updated at different moments, so the runtime
+  // admits the engine's folder of the apps on both sides of the rename: the
+  // current one, then the one every app before it embeds. The list is closed and
+  // names only the folder: the fixed identifier, the bundle's own main executable,
+  // the live process and the shared certificate leaf are proven as before.
+  static constexpr std::array<const char*, 2> engine_folders{"ErgoptiaEngine.app", "Hammerspoon.app"};
+  static bool embedded_engine_main(const std::string& app, const std::string& hs_path) {
+    for (const auto* folder : engine_folders) {
+      const auto main = bundle_executable(app + "/Contents/Frameworks/" + folder, "fr.ergopti.ergoptia.hammerspoon");
+      if (main && *main == hs_path) return true;
+    }
+    return false;
+  }
+
   // The native observation comes from the original held CLI socket, never a
   // deserialized PID. Cleanup never calls this constructor after CLI loss.
   static std::shared_ptr<const issuer_lineage> capture_original(const capture& original) {
@@ -67,10 +81,8 @@ class issuer_lineage final {
     if (main.parent_path().filename() != "MacOS" || main.parent_path().parent_path().filename() != "Contents") return nullptr;
     const auto app = main.parent_path().parent_path().parent_path().string();
     const auto normal_main = bundle_executable(app, "fr.ergopti.ergoptia");
-    const auto embedded = app + "/Contents/Frameworks/Hammerspoon.app";
-    const auto embedded_main = bundle_executable(embedded, "fr.ergopti.ergoptia.hammerspoon");
     const auto module = app + "/Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so";
-    if (!normal_main || *normal_main != *headless_path || !embedded_main || *embedded_main != *hs_path) return nullptr;
+    if (!normal_main || *normal_main != *headless_path || !embedded_engine_main(app, *hs_path)) return nullptr;
     // The unchanged original peer predicate owns the closed CLI route.
     // Join its actual native executable; do not invent a second bundle route.
     const auto cli_leaf = native::live_leaf(original.pid, "fr.ergopti.ergoptia.remap.cli", cli_path->c_str());

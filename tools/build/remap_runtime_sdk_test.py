@@ -56,7 +56,7 @@ class SDKRouteControls(unittest.TestCase):
         )
         if sdk:
             record["sdk_supplier_sha256"] = (
-                "ac608e4d2c8299618d31a3385a049ed89af1af60624b7126a77b0191b4354094"
+                "d8f727413b0f985705a906c4da95e60cb800d95f6885168adb759ba9898d92d2"
             )
         if production:
             record["phases"].insert(
@@ -432,8 +432,8 @@ class SDKRouteControls(unittest.TestCase):
             with self.subTest(sdk=sdk):
                 self.report_package_route(sdk=sdk, refuse_source=True)
 
-    QUEUE_BUILD_SHA = "67c040cc0f244d52f08c6c5eee960cfa720ade776aca359fa163f6f751af924b"
-    PREVIOUS_BUILD_SHA = "37a6f70646610a427a17182c894a11a2e5e5bc8b73a1c26e64fa4ca30feb7889"
+    QUEUE_BUILD_SHA = "5c0e140678c493ceccea0eb364e30659b8479bc0ac5415c741561004f25d9d42"
+    PREVIOUS_BUILD_SHA = "fa3435a513ae34d579739666b170c180889ffc31665a76c7e445cef01cece97a"
 
     def protected_source_fixture(self, root):
         repository = Path(__file__).resolve().parents[2]
@@ -484,7 +484,7 @@ class SDKRouteControls(unittest.TestCase):
             self.assertIs(build._source_factory(), factory)
             self.assertEqual(
                 build.SOURCE_FACTORY_SHA256,
-                "92a484702caa26f1dcda84519bb9208221e7e36d00d07336763feda2ddcc1902",
+                "9873b008cc998aec56ba247348beb32b385daa8235c20203d2cb91625a7457e2",
             )
             self.assertFalse(hasattr(build, "DRIVER_UPDATE_OWNED_SOURCE_PROFILE"))
 
