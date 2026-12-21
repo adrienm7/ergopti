@@ -1026,6 +1026,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-import-step.cjs"],
 			"repro": "npm run test:onboarding-import-step"
+		},
+		{
+			"id": "js-hotstring-palette-search",
+			"ordinal": 875,
+			"name": "hotstring palette search (accent folding, trigger word, exact trigger first, #category pills, pause command, history)",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-palette-search.cjs"],
+			"repro": "npm run test:hotstring-palette-search"
 		}
 	]
 }
