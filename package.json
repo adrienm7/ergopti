@@ -553,6 +553,7 @@
 		"test:action-catalogue-copilot": "node ./tools/test/test-action-catalogue-copilot.cjs",
 		"test:hotstring-quote-word-boundaries-single-source": "node ./tools/test/test-hotstring-quote-word-boundaries-single-source.cjs",
 		"test:site-content": "node ./tools/test/test-site-content.cjs",
+		"test:site-content-catalog": "node ./tools/test/test-site-content-catalog.cjs",
 		"codegen:site-content": "node ./tools/codegen/codegen-site-content.cjs",
 		"codegen:site-layout-metrics": "node ./tools/codegen/codegen-site-layout-metrics.cjs",
 		"site-content:history": "node ./tools/codegen/codegen-site-history.cjs",
