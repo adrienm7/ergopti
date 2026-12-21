@@ -479,7 +479,7 @@ function parseToNodes(text, plain) {
 	if (plain) {
 		text.split(/\{enter\}/).forEach((part, i) => {
 			if (i > 0) nodes.push(makeEnterBreak());
-			if (part) nodes.push(document.createTextNode(part));
+			if (part) nodes.push(...SPACE_MARKS.nodes(part));
 		});
 		return nodes.length > 0 ? nodes : [document.createTextNode('')];
 	}
@@ -487,13 +487,13 @@ function parseToNodes(text, plain) {
 	let last = 0;
 	let m;
 	while ((m = re.exec(text)) !== null) {
-		if (m.index > last) nodes.push(document.createTextNode(text.slice(last, m.index)));
+		if (m.index > last) nodes.push(...SPACE_MARKS.nodes(text.slice(last, m.index)));
 		const tname = normToken(m[1]);
 		if (tname === 'Enter') nodes.push(makeEnterBreak());
 		else nodes.push(makeChip(tname));
 		last = re.lastIndex;
 	}
-	if (last < text.length) nodes.push(document.createTextNode(text.slice(last)));
+	if (last < text.length) nodes.push(...SPACE_MARKS.nodes(text.slice(last)));
 	return nodes;
 }
 
@@ -946,18 +946,18 @@ function dispOutput(s, template) {
 	if (!s) return '';
 	const display = toShown(s);
 	// A template shows as the text it is: its braces are not command chips.
-	if (template) return escapeHtml(display);
+	if (template) return SPACE_MARKS.html(escapeHtml(display));
 	const tokens = /\{([^}]+)\}/g;
 	let out = '';
 	let last = 0;
 	let match;
 	while ((match = tokens.exec(display)) !== null) {
-		out += escapeHtml(display.slice(last, match.index));
+		out += SPACE_MARKS.html(escapeHtml(display.slice(last, match.index)));
 		const canon = normToken(match[1]);
 		out += '<kbd class="tc" data-tok="' + escapeHtml(canon) + '">' + escapeHtml(canon) + '</kbd>';
 		last = tokens.lastIndex;
 	}
-	out += escapeHtml(display.slice(last));
+	out += SPACE_MARKS.html(escapeHtml(display.slice(last)));
 	if (!compactView) {
 		out = out.replace(/<kbd class="tc" data-tok="Enter">Enter<\/kbd>/g, '<br>');
 	}
@@ -1175,7 +1175,9 @@ function render() {
 					escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger) +
 					'" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>';
 				html +=
-					'<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" title="' +
+					'<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="' +
+					LIST_KEYS.SHORTCUTS +
+					'" title="' +
 					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
 					'">' +
 					dispTrig(e.trigger) +
@@ -1471,6 +1473,7 @@ function resetEntryForm() {
 	checkPh();
 	refreshTemplateState();
 	TRIGGER_INSIGHT.showVerdict();
+	TEST_ZONE.reset();
 }
 
 function showAddEntry(si) {
@@ -1513,6 +1516,7 @@ function showEditEntry(si, ei, focusField) {
 	checkPh();
 	refreshTemplateState();
 	TRIGGER_INSIGHT.showVerdict();
+	TEST_ZONE.reset();
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -1687,13 +1691,21 @@ function delEntryStop(e, si, ei) {
 	delEntry(si, ei);
 }
 
-function delEntry(si, ei) {
+/**
+ * Deletes an entry after the user confirms it.
+ * @param {number} si - Section index.
+ * @param {number} ei - Entry index.
+ * @param {Function} [after] - Runs once the entry is gone (the list keyboard
+ *   gives the focus to the next row).
+ */
+function delEntry(si, ei, after) {
 	const trig = toShown(D.sections[si].entries[ei].trigger);
 	showConfirm(
 		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', escapeHtml(trig)),
 		function () {
 			D.sections[si].entries.splice(ei, 1);
 			persist();
+			if (after) after();
 		}
 	);
 }
@@ -2795,5 +2807,7 @@ document.addEventListener('click', function (e) {
 
 document.addEventListener('DOMContentLoaded', function () {
 	TRIGGER_INSIGHT.wire();
+	TEST_ZONE.wire();
+	LIST_KEYS.wire();
 	toLua('ready', {});
 });

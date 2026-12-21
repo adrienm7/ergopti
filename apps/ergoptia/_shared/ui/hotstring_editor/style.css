@@ -1694,3 +1694,35 @@ details.tpl-panel.tpl-disabled summary {
 	margin: 0;
 	white-space: nowrap;
 }
+/* ======= Visible non-breaking spaces (space_marks.js) ======= */
+
+/* The space itself is drawn at no width; its glyph stands in for it. */
+.ws {
+	background: var(--tag-bg);
+	border-radius: 0.2em;
+	color: var(--sub);
+	font-size: 0;
+}
+
+.ws::before {
+	content: attr(data-glyph);
+	font-size: 0.8125rem;
+	padding: 0 0.0625em;
+}
+
+/* ======= Test zone (test_zone.js) ======= */
+
+.test-zone {
+	margin: 0.5rem 0 0.75rem;
+}
+
+.test-input {
+	font: inherit;
+	width: 100%;
+}
+
+/* ======= List keyboard (list_keys.js) ======= */
+
+.list-hint {
+	margin-top: 0.75rem;
+}
