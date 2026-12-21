@@ -181,9 +181,12 @@ _HS_LanguageRows() {
 				continue
 			Total := _HS_GatedCount(IsGated and IsCategoryGated(V1Cat), _CountEnabledForCategory(V1Cat))
 			LanguageTotal += Total
+			; The family rule of the neutral categories (HS_FamilyChecked): the gate
+			; alone drew « Autocorrection (0) » checked in a language whose every
+			; section is off, as the English pack after a restore (hotstrings-restore-ticks).
 			Categories.Push(Map(
 				"label",   GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")",
-				"checked", IsCategoryGated(V1Cat) ? true : false,
+				"checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total),
 				"submenu", SubMenus[V1Cat]))
 		}
 		; The flag is an icon here, as in the language selector: Win32 menus
