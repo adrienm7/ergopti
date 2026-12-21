@@ -1587,12 +1587,6 @@ allowlist.entries.forEach((entry, index) => {
 		errors.push(`allowlist entry ${index} (${entry.file} ${entry.command}) is stale: remove it`);
 });
 
-for (const entry of allowlist.pendingPrefixes) {
-	if (entry.prefix !== '{ergoptia.linux}/')
-		errors.push(`pending prefix ${entry.prefix} is not the Linux driver: list its files instead`);
-	if (typeof allowlist.pendingReasons[entry.reason] !== 'string')
-		errors.push(`pending prefix ${entry.prefix} names an unknown reason '${entry.reason}'`);
-}
 for (const entry of allowlist.pending) {
 	if (!pendingEligible(repoPaths.expand(entry.file)))
 		errors.push(

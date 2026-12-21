@@ -8,17 +8,10 @@
 	],
 	"pendingReasons": {
 		"shell-script-path-fakes": "A shipped shell script whose unit tests (Lua) or XCTests inject fakes and faults through PATH: converting it to absolute paths also moves those tests to a path-rewriting seam, done file by file with the tests run on the owning OS.",
-		"linux-system-resolver": "The Linux driver moves to the trusted resolver (core/process/engine/system_commands.lua) file by file: commands still composed in helpers, data tables and generated scripts are invisible to this gate, so the poisoned PATH runner skips the driver until the last of them names its program through the resolver.",
 		"linux-installer": "Runs from the Linux installer under a bare luajit, before the daemon's trusted resolver can load (libuv is not on its path yet): it converts with the installer scripts, which need a shell-side resolver with the same rules.",
 		"linux-load-time-command": "A command the Linux driver keeps in a module-level constant or table: resolving it while the module loads would stop the daemon on a machine without that optional tool, so it moves to a resolve-at-use form (each run asks the trusted resolver) in a later pass.",
 		"linux-menu-part-pinned": "A Linux tray menu part whose composed root the menu gates pin statement by statement (tools/lib/menu-native-llm-parent-binding.cjs closedModuleExport and the About route check in tools/test/test-menu-manifest.cjs): naming its program through the trusted resolver waits on those gates admitting the resolver's import."
 	},
-	"pendingPrefixes": [
-		{
-			"prefix": "{ergoptia.linux}/",
-			"reason": "linux-system-resolver"
-		}
-	],
 	"pending": [
 		{
 			"file": "{ergoptia.linux}/gestures/engine/system_actions.lua",

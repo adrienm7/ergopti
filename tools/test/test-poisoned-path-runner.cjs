@@ -14,8 +14,7 @@
  * 1. a production source that runs a bare `ls` is caught and fails the run;
  * 2. the same source naming `/bin/ls` reaches the real program;
  * 3. a test's own fixture command keeps the real PATH;
- * 4. a source the static gate lists as pending, or under a pending folder, is
- *    not poisoned;
+ * 4. a source the static gate lists as pending is not poisoned;
  * 5. both runners install the guard before any module loads;
  * 6. the guard names the native function each wrapper hands its calls to, so
  *    a test that requires native process I/O sees through the guard.
@@ -61,17 +60,15 @@ function write(file, text) {
  * module and a test fixture each start one command after the guard installs.
  * @param {string} productionCommand Command the production module runs.
  * @param {string[]} pending Pending file templates (a manifest id in braces, then a path).
- * @param {string[]} prefixes Pending folder templates.
  * @returns {{status: number, stdout: string, stderr: string}}
  */
-function scenario(productionCommand, pending = [], prefixes = []) {
+function scenario(productionCommand, pending = []) {
 	const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'poisoned-path-'));
 	const at = (rel) => path.join(repo, rel);
 	write(
 		at(ALLOWLIST_REL),
 		JSON.stringify({
 			entries: [],
-			pendingPrefixes: prefixes.map((prefix) => ({ prefix, reason: 'x' })),
 			pending: pending.map((file) => ({ file, count: 1, reason: 'x' }))
 		})
 	);
@@ -147,13 +144,6 @@ assert.match(absolute.stdout, /production=true/, '/bin/ls reaches the real progr
 
 const pending = scenario('ls /', ['{ergoptia.macos}/probe_module.lua']);
 assert.equal(pending.status, 0, `a pending source is not poisoned; stderr: ${pending.stderr}`);
-
-const pendingFolder = scenario('ls /', [], ['{ergoptia.macos}/']);
-assert.equal(
-	pendingFolder.status,
-	0,
-	`a source under a pending folder is not poisoned; stderr: ${pendingFolder.stderr}`
-);
 
 for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 	const id = template.slice(1, -1);
