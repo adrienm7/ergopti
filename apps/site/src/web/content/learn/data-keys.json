@@ -236,6 +236,30 @@
 		"analysis.azerty.dead_key_usage.fr_wikipedia_1m": {
 			"description": "AZERTY `dead_key_usage` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_acute": {
+			"description": "Share (%) of the corpus characters that are é (case-folded, accents kept distinct), fr_wikipedia_1m unigram table; same method as corpus.fr_wikipedia_1m.char_share.e.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_grave": {
+			"description": "Same for è.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.a_grave": {
+			"description": "Same for à.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_circumflex": {
+			"description": "Same for ê.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.c_cedilla": {
+			"description": "Same for ç.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.oe": {
+			"description": "Same for the ligature œ (U+0153).",
+			"status": "pending"
 		}
 	}
 }
