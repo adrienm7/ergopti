@@ -230,7 +230,7 @@ entry before writing anything:
 
 ```sh
 npm run new:locale-key -- menu.section.label --en "English text" --fr "Texte français"
-npm run new:hotstring -- french/magickey abbreviations_everyday "abr★" "abréviation" --word --auto-expand
+npm run new:hotstring -- french/magickey abbreviations_everyday "tqt★" "t’inquiète" --word --auto-expand
 npm run new:geometry -- split_3x5_2 "Split 3×5+2" --from split_3x6_3
 npm run new:action -- my_action --group edition --en "My action" --fr "Mon action" --ahk ctrl+shift+k --hs cmd+shift+k --linux ctrl+shift+k
 ```

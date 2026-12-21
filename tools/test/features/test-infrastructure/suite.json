@@ -687,6 +687,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
 			"repro": "npm run test:doctor"
+		},
+		{
+			"id": "js-howto-recipes",
+			"ordinal": 847,
+			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
+			"cmd": "node",
+			"args": ["tools/test/test-howto-recipes.cjs"],
+			"repro": "npm run test:howto-recipes"
 		}
 	]
 }
