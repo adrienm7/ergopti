@@ -404,7 +404,7 @@ const CAPABILITIES = {
 };
 
 // What a Flatpak or an AppImage greys Linux « Install for all users » with
-// (system_install.lua M.REASON_SANDBOX), in place of the pinned capability.
+// (system_install.lua M.capability), in place of the pinned capability.
 const LINUX_SANDBOX_REASON = 'layout_manager.reason_system_install_linux_sandbox';
 
 console.log('Layout manager page');
@@ -757,11 +757,14 @@ check('the capabilities pinned here are the ones each host declares', () => {
 	const systemInstall = read('linux/layouts/engine/registry/system_install.lua');
 	assert.ok(
 		systemInstall.includes(
-			'return { scope = "listed", ids = M.ids(), reason = M.REASON_OTHER_LAYOUT }'
-		)
+			`return { scope = "listed", ids = M.ids(), reason = "${linuxSystem.reason}" }`
+		),
+		'system_install.lua lists its layouts with the pinned reason'
 	);
-	assert.ok(systemInstall.includes(`M.REASON_OTHER_LAYOUT = "${linuxSystem.reason}"`));
-	assert.ok(systemInstall.includes(`M.REASON_SANDBOX = "${LINUX_SANDBOX_REASON}"`));
+	assert.ok(
+		systemInstall.includes(`return { scope = "none", reason = "${LINUX_SANDBOX_REASON}" }`),
+		'system_install.lua greys a sandboxed install with the pinned reason'
+	);
 	// The listed ids are the shipped catalogue's Linux layouts.
 	const catalogue = repoPaths.abs('layouts.registry');
 	const shipped = JSON.parse(fs.readFileSync(path.join(catalogue, 'index.json'), 'utf8')).layouts;
