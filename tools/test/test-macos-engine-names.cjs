@@ -5,7 +5,7 @@
  * MODULE: macOS Embedded Engine Names Gate
  * DESCRIPTION:
  * Proves that the macOS build names the application, never Hammerspoon, in
- * the texts the embedded engine shows: tools/build/macos-engine-names.cjs
+ * the texts the embedded engine shows: the build's macos-engine-names.cjs
  * lists the right edits, and build_macos_app.sh's name_embedded_engine applies
  * them to Info.plist and every localized InfoPlist.strings while it assembles
  * the bundle, before it is signed. The shell function runs here against a
@@ -28,35 +28,37 @@ const path = require('node:path');
 
 const { engineNameEdits } = require('../build/macos-engine-names.cjs');
 const { bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
+const { app } = require('../lib/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const APP = app.display_name;
+const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'build', 'build_macos_app.sh'), 'utf8');
 
 // 1. The edits: names and usage descriptions, never the licence notice.
 assert.deepEqual(
 	engineNameEdits(
 		{
 			CFBundleName: 'Hammerspoon',
-			CFBundleDisplayName: 'Ergoptia',
+			CFBundleDisplayName: APP,
 			NSAppleEventsUsageDescription: 'Hammerspoon sends events to other apps.',
 			NSCameraUsageDescription: 'Camera access.',
 			NSHumanReadableCopyright: 'Includes Hammerspoon: © the Hammerspoon authors',
 			CFBundleVersion: 'Hammerspoon',
 			LSUIElement: true
 		},
-		'Ergoptia'
+		APP
 	),
 	[
-		['CFBundleName', 'Ergoptia'],
-		['NSAppleEventsUsageDescription', 'Ergoptia sends events to other apps.']
+		['CFBundleName', APP],
+		['NSAppleEventsUsageDescription', `${APP} sends events to other apps.`]
 	]
 );
-assert.deepEqual(engineNameEdits({}, 'Ergoptia'), []);
+assert.deepEqual(engineNameEdits({}, APP), []);
 assert.throws(
-	() => engineNameEdits({ NSXUsageDescription: 'Hammerspoon\tx' }, 'Ergoptia'),
+	() => engineNameEdits({ NSXUsageDescription: 'Hammerspoon\tx' }, APP),
 	/one plutil argument/
 );
-assert.throws(() => engineNameEdits([], 'Ergoptia'), /not a dictionary/);
+assert.throws(() => engineNameEdits([], APP), /not a dictionary/);
 assert.throws(() => engineNameEdits({}, ''), /invalid application name/);
 
 // 2. The build applies them while it assembles the bundle, before it signs it.
@@ -118,7 +120,7 @@ else { process.stderr.write('unexpected plutil ' + a.join(' ')); process.exit(9)
 		'set -euo pipefail',
 		`PATH=${JSON.stringify(bashPath(fake))}:"$PATH"`,
 		`REPO_ROOT=${JSON.stringify(bashPath(ROOT))}`,
-		'ERGOPTI_APP_NAME=Ergoptia',
+		`ERGOPTI_APP_NAME=${APP}`,
 		'fail() { echo "FAIL: $*" >&2; exit 1; }',
 		'log() { :; }',
 		fn,
@@ -128,12 +130,12 @@ else { process.stderr.write('unexpected plutil ' + a.join(' ')); process.exit(9)
 	assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
 	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 	assert.deepEqual(read(infoPlist), {
-		CFBundleName: 'Ergoptia',
-		NSAppleEventsUsageDescription: 'Ergoptia needs AppleEvents.',
+		CFBundleName: APP,
+		NSAppleEventsUsageDescription: `${APP} needs AppleEvents.`,
 		NSHumanReadableCopyright: 'Includes Hammerspoon: ©'
 	});
 	assert.deepEqual(read(path.join(resources, 'en.lproj', 'InfoPlist.strings')), {
-		CFBundleDisplayName: 'Ergoptia'
+		CFBundleDisplayName: APP
 	});
 	assert.deepEqual(read(path.join(resources, 'fr.lproj', 'InfoPlist.strings')), {
 		Other: 'Hammerspoon'

@@ -5,7 +5,7 @@
  * MODULE: macOS Embedded Engine Names
  * DESCRIPTION:
  * Lists the edits that make the embedded engine's property lists name the
- * application instead of Hammerspoon. tools/build/build_macos_app.sh converts
+ * application instead of Hammerspoon. build_macos_app.sh, beside it, converts
  * the engine's Info.plist and every localized InfoPlist.strings to JSON with
  * plutil, pipes it here, and applies each printed « key<TAB>value » line with
  * plutil -replace before the bundle is signed.
@@ -68,7 +68,7 @@ if (require.main === module) {
 	const appName = process.argv[2];
 	if (process.argv.length !== 3) {
 		process.stderr.write(
-			'Usage: plutil -convert json -o - <plist> | node tools/build/macos-engine-names.cjs <app name>\n'
+			'Usage: plutil -convert json -o - <plist> | node macos-engine-names.cjs <app name>\n'
 		);
 		process.exit(2);
 	}
