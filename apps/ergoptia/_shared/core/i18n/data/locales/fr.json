@@ -3880,6 +3880,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds en pause : le moteur de remappage d’{@app} n’a pas pu être téléchargé ; vérifier la connexion, puis recharger {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds en pause : le module de capture du clavier manque à cette version d’{@app} ou n’a pas pu démarrer ; mettre à jour ou réinstaller {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds en pause : le moteur de remappage installé sur ce Mac n’est pas celui de cette version d’{@app} (installation plus ancienne ou abîmée) ; le réinstaller avec la ligne ci-dessous",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holds en pause : cette copie d’{@app} n’a pas passé sa propre vérification de signature (app abîmée ou modifiée) ; réinstallez {@app} depuis le téléchargement officiel",
 	"menu.tapholds.open_login_items": "Ouvrir les réglages d’Ouverture…",
 	"menu.tapholds.show_login_items_steps": "Afficher les étapes pour autoriser {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Réglages du clavier enregistrés : ils s’appliqueront dès qu’{@app} sera autorisé dans Ouverture (cliquer pour ouvrir les réglages).",

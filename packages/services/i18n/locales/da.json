@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds er slået fra: {@app}s tastaturomlægningsmotor kunne ikke hentes; tjek forbindelsen, og genindlæs {@app}",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds er slået fra: denne version af {@app} mangler sit modul til tastaturopfangning, eller det kunne ikke starte; opdater eller geninstaller {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds er slået fra: remapping-motoren på denne Mac er ikke den, denne version af {@app} bruger (ældre eller beskadiget installation); geninstaller den med linjen nedenfor",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holds er slået fra: denne kopi af {@app} bestod ikke sin egen signaturkontrol (beskadiget eller ændret app); geninstaller {@app} fra den officielle download",
 	"menu.tapholds.open_login_items": "Åbn indstillinger for Login-emner…",
 	"menu.tapholds.show_login_items_steps": "Vis trinene til at tillade {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Tastaturindstillinger gemt: de træder i kraft, når {@app} er tilladt under Login-emner (klik for at åbne indstillingerne).",

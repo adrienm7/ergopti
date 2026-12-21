@@ -3783,6 +3783,7 @@
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds är av: {@app}s tangentomläggningsmotor kunde inte hämtas; kontrollera anslutningen och läs in {@app} igen",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds är av: den här versionen av {@app} saknar sin modul för tangentbordsinfångning, eller så kunde den inte starta; uppdatera eller installera om {@app}",
 	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds är av: ommappningsmotorn som är installerad på den här Macen är inte den som den här versionen av {@app} använder (äldre eller skadad installation); installera om den med raden nedan",
+	"menu.tapholds.owned_app_identity_refused": "⚠️ Tap-holds är av: den här kopian av {@app} klarade inte sin egen signaturkontroll (skadad eller ändrad app); installera om {@app} från den officiella nedladdningen",
 	"menu.tapholds.open_login_items": "Öppna inställningarna för Inloggningsobjekt…",
 	"menu.tapholds.show_login_items_steps": "Visa stegen för att tillåta {@app}…",
 	"menu.tapholds.saved_until_guardian": "💾 Tangentbordsinställningar sparade: de börjar gälla när {@app} tillåts under Inloggningsobjekt (klicka för att öppna inställningarna).",
