@@ -33,6 +33,10 @@ The no-drift gate regenerates them and fails on any difference.
     `examples` (`trigger`, `output`) in the section's language.
   - `layouts`: the layout registry with `variants`, `layers`, `dead_keys`,
     `licence`, `author` and `platforms`.
+  - `platforms`: per OS, the release `status` declared in
+    `platform_parity.toml` (`platform_status`, null when none: no badge) and
+    the real parity `gaps` the badge links to (`kind`, `path`, `label`,
+    `status`, `reason`, `finding`).
   - `counts`: hotstrings, actions and settings (also per OS), layouts, UI and
     hotstring languages, and the test files of each suite.
   - `gaps`: the label keys without English text and the rows restricted
@@ -53,8 +57,10 @@ The no-drift gate regenerates them and fails on any difference.
   `corpus.<corpus>.bigram_share_with.<letter>` (% of bigram occurrences),
   `examples.top_letters.<corpus>`, `analysis.weights.<metric>`,
   `analysis.grades.<metric>.<grade>`, `analysis.model.<parameter>`,
-  `layout.<id>.version`, `tap_hold.<app slug>.default_delay_ms`,
-  `hotstrings.<app slug>.count` and `counts.<path>`.
+  `layout.<id>.version`, `tap_hold.<app slug>.default_activation_ms`,
+  `platforms.<app slug>.<os>.badge` and `.gaps.count` (an OS whose
+  `platform_status` is declared), `hotstrings.<app slug>.count` and
+  `counts.<path>`.
 
 ## Built at site build (`_history/`, ignored)
 

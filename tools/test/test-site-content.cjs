@@ -23,7 +23,9 @@
  *    of the file it names, character shares summing to 100 %.
  * 4. History: stable tags newest first with their prereleases counted, a
  *    complete record on a full clone, a refusal on a shallow one unless
- *    --allow-incomplete.
+ *    --allow-incomplete; a Learn post dated by the first commit of its
+ *    phrase or an earlier release of its changelog, a phrase no commit
+ *    added refused, and unreadable front matter refused.
  * ==============================================================================
  */
 
@@ -237,6 +239,24 @@ for (const entry of [...model.packages, ...model.apps]) {
 	assert.equal(entry.install.npm === null, !entry.published, `${entry.name}: install command`);
 }
 assert.ok(model.packages.length > 0 && model.apps.length > 0);
+{
+	// The badge is the status platform_parity.toml declares, never typed elsewhere.
+	const parity = require('smol-toml').parse(
+		fs.readFileSync(
+			repoPaths.abs('ergoptia.shared', 'settings/data/features/platform_parity.toml'),
+			'utf8'
+		)
+	);
+	for (const os of ['windows', 'macos', 'linux']) {
+		const platform = model.platforms[os];
+		assert.equal(platform.status, parity.platform_status?.[os]?.status ?? null, `${os}: status`);
+		for (const gap of platform.gaps)
+			assert.ok(
+				gap.reason || gap.finding,
+				`${os} gap ${gap.path}: neither a reason nor a ledger finding`
+			);
+	}
+}
 assert.ok(model.layouts.some((layout) => layout.variants.length > 0));
 
 const metrics = JSON.parse(metricsText);
@@ -276,6 +296,10 @@ for (const corpus of metrics.corpora) {
 	});
 	assert.equal(table.keys[`analysis.${result.layout}.mark.${corpus.id}`].value, result.mark);
 	assert.equal(table.keys['counts.hotstrings'].value, model.counts.hotstrings);
+	for (const [os, platform] of Object.entries(model.platforms)) {
+		const badge = Object.entries(table.keys).find(([key]) => key.endsWith(`.${os}.badge`));
+		assert.equal(badge ? badge[1].value : null, platform.status, `${os}: badge key`);
+	}
 	assert.deepEqual(
 		table.keys[`analysis.${result.layout}.finger_load_li.${corpus.id}`].value,
 		result.finger_shares.li
@@ -317,7 +341,7 @@ for (const corpus of metrics.corpora) {
 {
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'site-history-'));
 	try {
-		const git = (...args) =>
+		const git = (date, ...args) =>
 			execFileSync('git', args, {
 				cwd: scratch,
 				encoding: 'utf8',
@@ -327,18 +351,38 @@ for (const corpus of metrics.corpora) {
 					GIT_AUTHOR_EMAIL: 'test@example.invalid',
 					GIT_COMMITTER_NAME: 'Test',
 					GIT_COMMITTER_EMAIL: 'test@example.invalid',
+					GIT_AUTHOR_DATE: date,
+					GIT_COMMITTER_DATE: date,
 					GIT_CONFIG_NOSYSTEM: '1'
 				}
 			});
-		git('init', '-q');
-		git('config', 'commit.gpgsign', 'false');
-		git('config', 'tag.gpgsign', 'false');
-		fs.writeFileSync(path.join(scratch, 'a.txt'), 'a\n');
-		git('add', 'a.txt');
-		git('commit', '-q', '-m', 'one');
-		for (const tag of ['v1.9.0', 'v1.10.0-dev.1', 'v1.10.0-dev.2', 'v1.10.0', 'v2.0.0-dev.1'])
-			git('tag', tag);
-		const history = siteHistory.buildHistory(false, scratch, ['a.txt']);
+		const FIRST = '2026-01-10T12:00:00+01:00';
+		const SECOND = '2026-03-20T12:00:00+01:00';
+		git(FIRST, 'init', '-q');
+		git(FIRST, 'config', 'commit.gpgsign', 'false');
+		git(FIRST, 'config', 'tag.gpgsign', 'false');
+		fs.writeFileSync(path.join(scratch, 'a.txt'), 'old phrase\n');
+		git(FIRST, 'add', 'a.txt');
+		git(FIRST, 'commit', '-q', '-m', 'one');
+		git(FIRST, 'tag', 'v1.9.0');
+		const posts = path.join(scratch, siteHistory.LEARN, 'en', 'posts');
+		fs.mkdirSync(posts, { recursive: true });
+		fs.writeFileSync(path.join(scratch, 'a.txt'), 'old phrase\nnew phrase\n');
+		const post = (history, changelog) =>
+			`---\ntype: post\nhistory:\n${history}\n${changelog}---\n\nBody.\n`;
+		fs.writeFileSync(
+			path.join(posts, 'phrase-only.md'),
+			post("  - path: a.txt\n    text: 'new phrase'", '')
+		);
+		fs.writeFileSync(
+			path.join(posts, 'with-release.md'),
+			post('  - path: a.txt\n    text: "new phrase"', 'changelog:\n  - "1.9"\n')
+		);
+		git(SECOND, 'add', '.');
+		git(SECOND, 'commit', '-q', '-m', 'two');
+		for (const tag of ['v1.10.0-dev.1', 'v1.10.0-dev.2', 'v1.10.0', 'v2.0.0-dev.1'])
+			git(SECOND, 'tag', tag);
+		const history = siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] });
 		assert.equal(history.complete, true);
 		assert.deepEqual(
 			history.releases.map((release) => [release.version, release.prereleases]),
@@ -348,19 +392,51 @@ for (const corpus of metrics.corpora) {
 			],
 			'stable tags ordered by version, not by name'
 		);
-		assert.match(
-			history.last_updated['a.txt'],
-			/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/
+		assert.equal(history.last_updated['a.txt'], SECOND);
+		assert.equal(
+			history.posts['en/phrase-only'].published,
+			SECOND,
+			'a post is published when its phrase was first committed, in Paris time'
+		);
+		assert.equal(
+			history.posts['en/with-release'].published,
+			FIRST,
+			'an earlier release of its changelog dates it'
+		);
+		fs.writeFileSync(
+			path.join(posts, 'phrase-only.md'),
+			post("  - path: a.txt\n    text: 'never written'", '')
+		);
+		assert.throws(
+			() => siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }),
+			/no commit added « never written »/
+		);
+		fs.rmSync(path.join(posts, 'phrase-only.md'));
+		assert.throws(
+			() => siteHistory.frontMatterHistory('---\nchangelog:\n  - two\n---\n', 'p.md'),
+			/is not a version/
+		);
+		assert.throws(
+			() => siteHistory.frontMatterHistory('---\nhistory:\n  - path: a.txt\n---\n', 'p.md'),
+			/needs both path and text/
 		);
 		const shallow = `${scratch}-shallow`;
 		execFileSync('git', ['clone', '-q', '--depth=1', `file://${scratch}`, shallow], {
 			env: isolatedGitEnv(process.env)
 		});
 		try {
-			assert.throws(() => siteHistory.buildHistory(false, shallow, ['a.txt']), /shallow clone/);
-			const incomplete = siteHistory.buildHistory(true, shallow, ['a.txt']);
+			assert.throws(
+				() => siteHistory.buildHistory({ root: shallow, paths: ['a.txt'] }),
+				/shallow clone/
+			);
+			const incomplete = siteHistory.buildHistory({
+				allowIncomplete: true,
+				root: shallow,
+				paths: ['a.txt']
+			});
 			assert.equal(incomplete.complete, false);
 			assert.deepEqual(incomplete.last_updated, {});
+			assert.deepEqual(incomplete.posts, {}, 'no post date from a shallow clone');
 		} finally {
 			fs.rmSync(shallow, { recursive: true, force: true });
 		}
