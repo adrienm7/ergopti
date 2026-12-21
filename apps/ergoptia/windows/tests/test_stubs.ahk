@@ -199,6 +199,7 @@ global Features := Map(
             "text_expansion_emojis",        Map("enabled", true),
             "text_expansion_symbols",       Map("enabled", true),
             "text_expansion_symbols_typst", Map("enabled", true),
+            "text_expansion_emoji_shortcodes", Map("enabled", true),
         ),
         "dynamic", Map(
             "date",                              Map("enabled", true),

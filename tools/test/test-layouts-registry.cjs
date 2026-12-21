@@ -610,7 +610,8 @@ check('Ergopti owns suffixes with exact historical data and no magic-key replace
 			'text_expansion_git',
 			'-',
 			'text_expansion_symbols',
-			'text_expansion_symbols_typst'
+			'text_expansion_symbols_typst',
+			'text_expansion_emoji_shortcodes'
 		],
 		'the category retains the canonical relative-order anchors for its bound sections'
 	);

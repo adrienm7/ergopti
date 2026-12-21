@@ -356,6 +356,29 @@
 			"uk": "Розширення тексту символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …",
 			"zh": "Typst 符号文本扩展：$eq.not$ = ≠，$PP$ = ℙ，$integral$ = ∫ …"
 		},
+		"hotstrings/magickey.toml#text_expansion_emoji_shortcodes": {
+			"ar": "الرموز التعبيرية بالرمز: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"cs": "Emoji podle kódu: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"da": "Emoji med kode: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"de": "Emojis per Kürzel: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"en": "Emoji by code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"es": "Emojis por código: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"fr": "Émojis par code : :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"he": "אימוג׳י לפי קוד: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"hi": "कोड से इमोजी: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"it": "Emoji per codice: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"ja": "コードで絵文字：:tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"ko": "코드로 이모지: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"nl": "Emoji via code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"no": "Emoji med kode: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"pl": "Emoji według kodu: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"pt": "Emojis por código: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"ru": "Эмодзи по коду: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"sv": "Emoji med kod: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"tr": "Koda göre emoji: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"uk": "Емодзі за кодом: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+			"zh": "按代码输入表情：:tada: = 🎉, :fete: = 🎉, :+1: = 👍"
+		},
 		"layouts/registry/ergopti/hotstrings/distancesreduction.toml": {
 			"ar": "تقليل المسافات",
 			"cs": "Snížení vzdáleností",
@@ -2608,6 +2631,17 @@
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
 												}
 											]
+										},
+										{
+											"path": "hotstrings.magic_key.text_expansion_emoji_shortcodes.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
+												}
+											]
 										}
 									]
 								},
@@ -4815,6 +4849,17 @@
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
 												}
 											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_emoji_shortcodes",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
+												}
+											]
 										}
 									]
 								},
@@ -6429,6 +6474,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_emoji_shortcodes",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
 												}
 											]
 										}

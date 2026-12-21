@@ -1274,6 +1274,15 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.magic_key.text_expansion_symbols_typst"
 
+[[features.hotstrings.magic_key]]
+id = "text_expansion_emoji_shortcodes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_emoji_shortcodes"
+
 
 
 # ========================================================

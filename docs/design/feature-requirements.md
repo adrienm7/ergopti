@@ -107,6 +107,7 @@ two disagree in either direction.
 | `hotstrings.magic_key.text_expansion_git`                     | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.magic_key.text_expansion_symbols`                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.magic_key.text_expansion_symbols_typst`           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.magic_key.text_expansion_emoji_shortcodes`        | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_distancesreduction.suffixes_a`             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.circumflex`                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.diaeresis`                  | —               | `evdev`, `uinput`                      | —                    |

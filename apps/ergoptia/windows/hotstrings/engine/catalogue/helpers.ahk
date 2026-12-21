@@ -32,7 +32,9 @@ _EmojisSymbolsSections() {
 		["french_magickey", "text_expansion_emojis", Features["hotstrings"]["french_magickey"]["text_expansion_emojis"], Map()],
 		["magickey", "text_expansion_symbols", Features["hotstrings"][ConfigLeaf.MAGIC_KEY]["text_expansion_symbols"], Map()],
 		["magickey", "text_expansion_symbols_typst", Features["hotstrings"][ConfigLeaf.MAGIC_KEY]["text_expansion_symbols_typst"],
-			Map("OnlyText", False)]
+			Map("OnlyText", False)],
+		["magickey", "text_expansion_emoji_shortcodes",
+			Features["hotstrings"][ConfigLeaf.MAGIC_KEY]["text_expansion_emoji_shortcodes"], Map()]
 	]
 }
 
