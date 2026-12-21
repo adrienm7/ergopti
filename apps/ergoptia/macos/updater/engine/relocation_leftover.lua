@@ -23,8 +23,9 @@ local Logger = require("core.logger.engine.logger")
 
 local LOG = "relocation_leftover"
 
---- The launcher's child variable (kLeftoverCopyEnvironment, UserOwnedLocationRelocation.swift).
-M.ENVIRONMENT = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
+--- The launcher's child variable (kLeftoverCopyEnvironment, UserOwnedLocationRelocation.swift),
+--- both named by identifiers.json macos_host.
+M.ENVIRONMENT = require("core.text.engine.identifiers").macos_host.leftover_copy_env
 
 --- Shows the notice when the launcher exported a leftover copy.
 --- @param deps table { getenv(name) -> string|nil, notify(title, body, kind) -> boolean, err, i18n }.

@@ -74,6 +74,11 @@ return {
 		interim_virtual_hid_label = "fr.ergopti.runtime.vhid",
 		interim_remap_guardian_label = "fr.ergopti.remap-guardian",
 	},
+	macos_host = {
+		dock_bundle_id = "com.apple.dock",
+		quarantine_attribute = "com.apple.quarantine",
+		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
+	},
 	linux_stage = {
 		infix = "ergopti",
 		appimage_update_suffix = "ergopti-update.part",

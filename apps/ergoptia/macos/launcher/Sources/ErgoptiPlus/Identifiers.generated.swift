@@ -60,6 +60,11 @@ enum Identifiers {
 		static let interimVirtualHidLabel = "fr.ergopti.runtime.vhid"
 		static let interimRemapGuardianLabel = "fr.ergopti.remap-guardian"
 	}
+	enum MacosHost {
+		static let dockBundleId = "com.apple.dock"
+		static let quarantineAttribute = "com.apple.quarantine"
+		static let leftoverCopyEnv = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
+	}
 	/// The product names of the user texts, by {@name} placeholder.
 	enum ProductNames {
 		static let byName: [String: String] = [
