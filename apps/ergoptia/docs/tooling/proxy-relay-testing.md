@@ -1,8 +1,8 @@
-<!-- docs/tooling/proxy-relay-testing.md -->
+<!-- apps/ergoptia/docs/tooling/proxy-relay-testing.md -->
 
 # Building and testing the proxy sign-in relay on Windows
 
-The design is [proxy-auth-relay.md](../../apps/ergoptia/docs/design/proxy-auth-relay.md). This page says
+The design is [proxy-auth-relay.md](../design/proxy-auth-relay.md). This page says
 how to build the Windows binary and how to prove it without a company network.
 
 ## Go toolchain
@@ -31,7 +31,7 @@ refuses a binary whose digest is not the manifest's.
 The binary is amd64 only; Windows on Arm runs it under emulation, as it runs the
 AutoHotkey driver and the PAC worker. Like the other nested vendor binaries it ships
 unsigned: signing nested files needs a second SignPath request
-([signpath-foundation-application.md](signpath-foundation-application.md)).
+([signpath-foundation-application.md](../../../../docs/tooling/signpath-foundation-application.md)).
 
 ## The fake corporate network
 

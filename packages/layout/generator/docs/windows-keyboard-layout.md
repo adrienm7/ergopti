@@ -1,4 +1,4 @@
-<!-- docs/tooling/windows-keyboard-layout.md -->
+<!-- packages/layout/generator/docs/windows-keyboard-layout.md -->
 
 # The Ergopti Windows keyboard layout
 

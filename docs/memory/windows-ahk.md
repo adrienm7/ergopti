@@ -644,7 +644,7 @@ from the same checkout replace the earlier runner through `#SingleInstance
 Force`. Its predecessor can exit0 with an unfinished test plan. Serialize these
 invocations and require a complete manifest before accepting a zero exit, or run
 them under the interpreter's `/force` switch, as
-[the parallel runner](../tooling/windows-ahk-parallel-tests.md) does.
+[the parallel runner](../../apps/ergoptia/docs/tooling/windows-ahk-parallel-tests.md) does.
 
 ### project-ahk-getmenustate-counts-rows-in-the-high-byte
 
@@ -1154,7 +1154,7 @@ a layout mapping it to Kana gives that VK no scan code. RawInput is no alternati
 a key a low-level hook swallows raises no `WM_INPUT` (measured with injected input).
 Action: a consumer that must treat a replayed edge as physical reads `KS_IsHeld`;
 the DLL is published only through `-UpdateTracked` on the pinned toolset
-(`docs/tooling/windows-native-dll.md`).
+(`apps/ergoptia/docs/tooling/windows-native-dll.md`).
 
 ### project-lone-tap-reads-the-key-history
 

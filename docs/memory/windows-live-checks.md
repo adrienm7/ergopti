@@ -4,7 +4,7 @@
 
 How `tools/maintainer/windows-live-checks.cjs` drives a real driver, and what
 cost time while building it. Usage and the manual list are in
-[windows-maintainer-checks](../tooling/windows-maintainer-checks.md).
+[windows-maintainer-checks](../../apps/ergoptia/docs/tooling/windows-maintainer-checks.md).
 
 ### project-live-checks-boot-through-the-smoke-hooks
 

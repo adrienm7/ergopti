@@ -1,4 +1,4 @@
-<!-- docs/tooling/windows-exe-flagged-by-proxy.md -->
+<!-- apps/ergoptia/docs/tooling/windows-exe-flagged-by-proxy.md -->
 
 # ErgoptiPlus.exe v1.0.4 flagged by a corporate proxy (Netskope)
 
@@ -177,7 +177,7 @@ downloads follow the sandbox verdict. The detonation sees what the first launch 
 exe that drops about 330 files, including PowerShell scripts, through a hidden
 `powershell -ExecutionPolicy Bypass` child, then installs a keyboard hook. v1.0.2 passes because
 its hash was cleared (or never re-scored) before. Every release resets this, so the durable fix
-is a signed publisher (item 132, [SignPath application](signpath-foundation-application.md)).
+is a signed publisher (item 132, [SignPath application](../../../../docs/tooling/signpath-foundation-application.md)).
 
 Done on dev: `3d2c78d7b7` (first launch extracts with System32 `tar.exe`, no script host),
 `745f07fa51` (build gate over the compiled exe, js-0454), `61fb29d64d` (SignPath signing wired,
@@ -205,7 +205,7 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
 ## Remaining
 
 - Fix 4 (code signing, item 132): apply to SignPath Foundation and switch it on
-  ([steps](signpath-foundation-application.md)). Fix 3 is done (`/Brepro`, verified above).
+  ([steps](../../../../docs/tooling/signpath-foundation-application.md)). Fix 3 is done (`/Brepro`, verified above).
 - Other hidden PowerShell launchers that AHK could replace, not changed (they were present in the
   builds that pass): the Recycle Bin action (`GESTURE_SYS_EMPTY_TRASH_SCRIPT`, AHK has
   `FileRecycleEmpty`), the screen brightness adapter (WMI, reachable through `ComObjGet`), and the elevated touchpad registry

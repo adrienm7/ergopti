@@ -3209,7 +3209,7 @@ UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
 written from kbd.h, no MSKLC; kalamine may be read for ideas, never copied)
 and built in CI
-(`docs/tooling/windows-keyboard-layout.md`). Action: a new layout feature lands
+(`packages/layout/generator/docs/windows-keyboard-layout.md`). Action: a new layout feature lands
 on the three drivers or names its blocker in the row's reason; change the
 Windows layout through the `.keylayout` and its generator, never the DLL.
 

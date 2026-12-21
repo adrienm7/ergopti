@@ -29,8 +29,11 @@ a task list.
 - [`howto/`](howto/README.md): short contributor recipes (add a language or a
   layout, publish a package, debug a Windows keyboard stall), checked against
   the tree.
-- [`tooling/`](tooling/): maintainer how-tos (RTK, update signing, Windows live
-  checks and diagnostics, SignPath application, antivirus false positives).
+- [`tooling/`](tooling/): repository-wide maintainer how-tos (RTK, CI and
+  releases, update signing, SignPath application, repository paths, field
+  report coverage). The Windows driver's how-tos (live checks, diagnostics,
+  native DLL, antivirus false positives, proxy relay testing) are in
+  [`apps/ergoptia/docs/tooling/`](../apps/ergoptia/docs/tooling/).
 - [`audits/`](audits/): the three 28 October audit handovers, whose evidence
   archives are the only copy, two data files that a test or a tool reads, and
   the [study of the public layout analysers](../packages/analysis/analyzer/docs/layout-analysers/report.md).
