@@ -217,6 +217,10 @@ _TooltipPlaceAnchor(Anchor, W, H, L, Top, R, B, Opts) {
 				if (Anchor.Type = "caret") {
 						X := Anchor.X + Opts.CaretOffsetX
 						Y := Anchor.Y + Anchor.H + Opts.CaretOffsetY
+						; Flip above the caret's line when it does not fit below: the
+						; clamp alone would push the tooltip back over the typed line.
+						if (Y + H > B - Opts.Margin)
+								Y := Anchor.Y - H - Opts.CaretOffsetY
 				} else {
 						X := Anchor.X - W / 2
 						Y := Anchor.Y + Opts.WindowOffsetY
