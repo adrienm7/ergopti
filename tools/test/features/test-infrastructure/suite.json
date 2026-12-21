@@ -671,6 +671,46 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-site-verdict.cjs"],
 			"repro": "npm run test:common-site-verdict"
+		},
+		{
+			"id": "js-contributor-templates",
+			"ordinal": 842,
+			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
+			"cmd": "node",
+			"args": ["tools/test/test-contributor-templates.cjs"],
+			"repro": "npm run test:contributor-templates"
+		},
+		{
+			"id": "js-doctor",
+			"ordinal": 844,
+			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
+			"cmd": "node",
+			"args": ["tools/test/test-doctor.cjs"],
+			"repro": "npm run test:doctor"
+		},
+		{
+			"id": "js-howto-recipes",
+			"ordinal": 847,
+			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
+			"cmd": "node",
+			"args": ["tools/test/test-howto-recipes.cjs"],
+			"repro": "npm run test:howto-recipes"
+		},
+		{
+			"id": "js-shared-config",
+			"ordinal": 849,
+			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
+			"cmd": "node",
+			"args": ["tools/test/test-shared-config.cjs"],
+			"repro": "npm run test:shared-config"
+		},
+		{
+			"id": "js-deprecations",
+			"ordinal": 850,
+			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
+			"cmd": "node",
+			"args": ["tools/test/test-deprecations.cjs"],
+			"repro": "npm run test:deprecations"
 		}
 	]
 }

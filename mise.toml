@@ -1,0 +1,15 @@
+# mise.toml
+#
+# The pinned toolchain of a checkout (engineering platform item 6): `mise
+# install` provides it and `npm run doctor` reports what the host still lacks.
+# Node and Python keep their single pins in .node-version and .python-version,
+# which setup-node, uv and the gates read; mise reads the same files. Lua 5.4
+# runs the shared Lua tests as `lua`, LuaJIT the Linux driver; the Windows
+# driver needs neither.
+
+[settings]
+idiomatic_version_file_enable_tools = ["node", "python"]
+
+[tools]
+lua = "5.4"
+luajit = "2.1"

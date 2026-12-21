@@ -378,6 +378,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-renumber-suite-ordinals.cjs"],
 			"repro": "npm run test:renumber-suite-ordinals"
+		},
+		{
+			"id": "js-supply-chain",
+			"ordinal": 843,
+			"name": "Dependabot watches every lockfile, Scorecard scores main and the release carries a reproducible SBOM",
+			"cmd": "node",
+			"args": ["tools/test/test-supply-chain.cjs"],
+			"repro": "npm run test:supply-chain"
 		}
 	]
 }
