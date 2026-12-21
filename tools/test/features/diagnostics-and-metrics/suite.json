@@ -563,6 +563,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
 			"repro": "npm run test:metrics-wpm-canon"
+		},
+		{
+			"id": "metrics-web-recorder",
+			"ordinal": 843,
+			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
+			"repro": "npm run test:metrics-web-recorder"
 		}
 	]
 }

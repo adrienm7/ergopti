@@ -13,6 +13,7 @@
 	"scripts": {
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
+		"test:metrics-web-recorder": "node --test \"packages/services/metrics/tests/web/unit/*.test.js\"",
 		"test:absolute-command-paths": "node ./tools/test/test-absolute-command-paths.cjs",
 		"test:poisoned-path-runner": "node ./tools/test/test-poisoned-path-runner.cjs",
 		"test:video-product-names": "node ./tools/test/test-video-product-names.cjs",

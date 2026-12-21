@@ -88,3 +88,107 @@ need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
   migration under `catalog/common/db/migrations/`.
 - A dashboard helper script: add it under `src/web/` and declare its
   single-file mount in manifest/paths.json `mounts`.
+
+## Web recorder
+
+The website's emulation records what a visitor types with the same metrics a
+driver captures, so a simulated session shows the speed, the corrections and
+the layout analysis the app would show. Three ES modules under `src/web/`,
+pure (no DOM, no clock, no storage), fed events with the caller's
+timestamps:
+
+- `recorder.js`: `createRecorder({ wpm, ngramsFromText, timings, geometry })`.
+- `live_wpm.js`: `createLiveWpm(timings, wpm)`, the port of
+  `src/common/wpm/live_wpm.lua` (record, retract, the readout).
+- `session_events.js`: `createSessionTracker(timings)`, the port of
+  `src/common/system/session_events.lua`.
+
+The recorder reuses, never restates:
+
+- `wpm`: the metrics canon `METRICS_WPM` of `src/web/metrics_wpm.js`, a
+  classic script. A page loads it with a `<script>` tag before its module
+  and passes `globalThis.METRICS_WPM`; the tests load it in a vm context, as
+  `test-metrics-wpm-canon.cjs` does.
+- `ngramsFromText`: the analyser's counter, `LAYOUT_ANALYSIS.ngramsFromText`
+  (`@ergopti/analyzer`, also a classic script loaded after its
+  `_generated/analysis_data.js`). The recorder keeps the page text and
+  delegates every count to it.
+- `timings`: `RECORDER_TIMINGS` of `_generated/web/recorder_timings.js`, the
+  `[keystats]` timings of `_shared/core/timing/data/constants.toml` written by
+  `node tools/build/gen-metrics-web-recorder-timings.cjs`.
+- `geometry`: the keyviz geometry the page draws (`getGeometry('iso')`…);
+  each key's `hand` and `finger` give the per-finger counts.
+
+```js
+import { getGeometry } from '@ergopti/keyviz';
+import { createRecorder } from './src/web/recorder.js';
+import { RECORDER_TIMINGS } from './_generated/web/recorder_timings.js';
+
+const recorder = createRecorder({
+	wpm: globalThis.METRICS_WPM,
+	ngramsFromText: globalThis.LAYOUT_ANALYSIS.ngramsFromText,
+	timings: RECORDER_TIMINGS,
+	geometry: getGeometry('iso')
+});
+recorder.record({ kind: 'char', code: 'KeyD', text: 'd', at: event.timeStamp });
+recorder.record({ kind: 'backspace', code: 'Backspace', at: later });
+recorder.record({ kind: 'hotstring', code: null, text: replacement, deletes: 3, at: later });
+recorder.record({ kind: 'repeat', code: 'KeyQ', text: 'l', at: later });
+recorder.tick(now); // as a driver's idle watcher, for the session events
+const report = LAYOUT_ANALYSIS.analyse(layout, recorder.ngrams());
+```
+
+An event is `{ kind, at, code, text, deletes }`: `kind` is `char` (a key
+that typed `text`, empty for a pending dead key), `backspace` (erases one
+character), `hotstring` (the driver's output `text` after erasing `deletes`
+characters, `code` null) or `repeat` (the repeat key typing `text`); `code`
+is the physical `KeyboardEvent.code`, `at` milliseconds that never go back.
+Anything else throws.
+
+What it returns:
+
+- `text()`: the page text, corrections and expansions applied.
+- `ngrams()`: `{ chars, bigrams, trigrams, breaks }` of the page text, the
+  shape `analyse()` takes and the store's « final » tables mean. A pause of
+  `max_keystroke_delay_ms` or more cuts the chain, as `walker.lua` does.
+- `liveWpm(at)`: the readout of the WPM widget (produced text over the
+  sliding window, 0 after `wpm_idle_reset_ms`).
+- `summary()`: `keystrokes`, `typedChars`, `backspaces`, `erasedChars`,
+  `perKey`, `perFinger` (`"left.index"`…), `unplaced` (codes off the board),
+  `hotstrings` `{ uses, chars, erased, savedChars }` (`savedChars` is
+  `events_hotstring.net_saved_chars`: output less trigger), `repeats`
+  `{ uses, chars, savedKeystrokes }`, and `wpm`, a typing entry's speed: the
+  keys that typed or erased text over their delays, each capped at
+  `max_keystroke_delay_ms` (Linux `keystats.lua`, macOS `log_manager.lua`).
+- `sessionEvents()`: `session_start`, `idle_start`, `idle_end`,
+  `session_end` with their `at` and `duration_ms`, as `events_session`
+  stores them.
+
+The tests (`node --test "packages/services/metrics/tests/web/unit/*.test.js"`)
+replay the shared corpora `corpus/keystats/wpm_vectors.json`,
+`corpus/keystats/session_events_vectors.json` and
+`corpus/metrics/live_wpm_produced_text_vectors.json`, and check that a French
+corpus typed with typos, corrections and a hotstring scores in `analyse()`
+exactly as the analyser's own count of the final text.
+
+### What the browser cannot run
+
+- App-use capture: the focused application, its window titles, app switches
+  and categories come from the OS. A simulation shows one application (the
+  page) and no switch.
+- Per-application statistics: every count belongs to that one application.
+- The keystats SQLite store: no rows, journals, flushes, migrations,
+  maintenance, Export or Purge. The summary is the data a store row would
+  hold; the dashboards' history views need a store.
+- Persistence across sessions: the recorder lives as long as the page; a
+  reload starts a fresh run. A simulation shows the current run only, never a
+  history.
+- The walker's day tables (hourly activity, bursts, streaks, error cascades,
+  the n-gram families beyond trigrams, the privacy of private windows and
+  trigger ROI): the recorder keeps what a live run shows.
+- Pointer input: the session tracker takes it, but the emulation feeds key
+  presses only, so pointer activity neither keeps a session alive nor ends an
+  idle span.
+- OS timing: the browser's event times stand in for the driver's monotonic
+  clock, and key repeat, input latency and the widget's burst visibility
+  (`wpm/activity.lua`) belong to the OS and the widget.
