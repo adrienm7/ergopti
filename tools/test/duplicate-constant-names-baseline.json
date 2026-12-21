@@ -44,13 +44,6 @@
 		],
 		"divergent": true
 	},
-	"MAX_FRAME_BYTES": {
-		"files": [
-			"macos/ai/engine/api/opaque_network_admission.lua",
-			"windows/metrics/engine/reader/rebuild.ahk"
-		],
-		"divergent": false
-	},
 	"MICRO_IDLE_TIMEOUT_MS": {
 		"files": [
 			"macos/metrics/engine/init.lua",
@@ -73,14 +66,14 @@
 			"linux/core/logger/engine/monotonic.lua",
 			"macos/core/events/clock.lua",
 			"macos/core/logger/engine/boot_profiler.lua",
-			"macos/metrics/engine/perf/hotpath_profiler.lua",
 			"macos/core/logger/engine/key_event_health.lua",
-			"macos/core/logger/engine/keystroke_integrity.lua"
+			"macos/core/logger/engine/keystroke_integrity.lua",
+			"macos/metrics/engine/perf/hotpath_profiler.lua"
 		],
 		"divergent": false
 	},
 	"POLL_INTERVAL_SEC": {
-		"files": ["macos/menu/engine/ui_restore.lua", "macos/keyboard/engine/runtime/onboarding.lua"],
+		"files": ["macos/keyboard/engine/runtime/onboarding.lua", "macos/menu/engine/ui_restore.lua"],
 		"divergent": false
 	},
 	"REQUEST_TIMEOUT_MS": {
