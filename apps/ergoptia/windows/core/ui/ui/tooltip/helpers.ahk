@@ -2216,13 +2216,54 @@ _TooltipCurrentUiaContext() {
 				"Control", Control,
 				"InputEpoch", KS_GetPhysicalInputEpoch(),
 				"ProcName", ProcName,
+				"CaretHint", _TooltipCaretSourceMemory().Learned(ProcName),
 				"Environment", _TooltipReadPositionReceipt(TopHwnd))
+}
+
+; The caret source that last answered for each process ([tooltip]
+; caret_layer_memory_ms): the UIA worker asks it first, so an Electron app does
+; not pay for the sources it never answers.
+; The TTL is an early registry read: the headless runner and the native test
+; children that load these helpers load no timing registry.
+_TooltipCaretSourceMemory() {
+		static Memory := CaretGeomMemory(RegistryEarlyGet("tooltip", "caret_layer_memory_ms"),
+				() => A_TickCount)
+		return Memory
+}
+
+; Records which source located the caret, and makes the coarse fallback
+; visible: a process whose caret no source answered is logged once, so a
+; tooltip placed at the focused element is never a silent wrong placement.
+; @param Context {Map}  The request context (ProcName).
+; @param Rect {Object}  The parsed worker rectangle (Source).
+_TooltipNoteCaretSource(Context, Rect) {
+		static Logged := Map()
+		ProcName := Context.Get("ProcName", "")
+		if (Rect.Source != "element") {
+				_TooltipCaretSourceMemory().Remember(ProcName, Rect.Source)
+				return
+		}
+		_TooltipCaretSourceMemory().Forget(ProcName)
+		if (ProcName == "" || Logged.Has(ProcName))
+				return
+		Logged[ProcName] := true
+		try LoggerInfo("Tooltip", "No caret source answered for {1}; the tooltip follows the focused element's bounds.",
+				ProcName)
 }
 
 _TooltipParseUiaBounds(Status, Result) {
 		if (Status != "ok" || !(Result is Map))
 				return 0
 		Parts := StrSplit(Result.Get("Text", ""), "`n", "`r")
+		; Four coordinates, then the source that answered (uia_worker.ahk
+		; UIASW_WorkerCaretBounds). A payload without one is an element rectangle.
+		Source := "element"
+		if (Parts.Length = 5) {
+				Source := Parts.Pop()
+				if !(Source = "element" || Source = "msaa_caret" || Source = "uia_caret"
+						|| Source = "uia_selection")
+						return 0
+		}
 		if (Parts.Length != 4)
 				return 0
 		Values := []
@@ -2236,7 +2277,7 @@ _TooltipParseUiaBounds(Status, Result) {
 		}
 		if (Values[3] <= Values[1] || Values[4] <= Values[2])
 				return 0
-		return { l: Values[1], t: Values[2], r: Values[3], b: Values[4] }
+		return { l: Values[1], t: Values[2], r: Values[3], b: Values[4], Source: Source }
 }
 
 _TooltipPositionFromUiaBounds(Rect) {
@@ -2244,10 +2285,24 @@ _TooltipPositionFromUiaBounds(Rect) {
 		global _TOOLTIP_MAX_CARET_HEIGHT_PX
 		W := Rect.r - Rect.l
 		H := Rect.b - Rect.t
-		; UIA rects are physical pixels; the shared threshold is layout units.
+		Source := Rect.HasOwnProp("Source") ? Rect.Source : "element"
+		; UIA rects are physical pixels; the shared threshold is layout units. A
+		; caret source taller than a caret is the field, so it falls to the box.
 		if (H < _TOOLTIP_MAX_CARET_HEIGHT_PX * _TooltipDpiScale()) {
+				if (Source = "msaa_caret") {
+						_TooltipCountResolveExit("msaa_caret")
+						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
+				}
+				if (Source = "uia_caret") {
+						_TooltipCountResolveExit("uia_caret_range")
+						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
+				}
+				if (Source = "uia_selection") {
+						_TooltipCountResolveExit("uia_selection")
+						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
+				}
 				_TooltipCountResolveExit("uia_caret")
-				return { Type: "caret", X: Rect.l, Y: Rect.t, H: H }
+				return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
 		}
 		_TooltipCountResolveExit("uia_box")
 		return { Type: "input_box", X: Rect.l + W // 2, Y: Rect.b, H: 0 }
@@ -2267,6 +2322,7 @@ _TooltipOnUiaBoundsTerminal(Status, Context, Result,
 						_TooltipMarkUiaHostile(Context.Get("ProcName", ""))
 				return false
 		}
+		_TooltipNoteCaretSource(Context, Rect)
 		Live := ContextFn.Call()
 		if !(Live is Map) || !UIASW_ContextMatches(Context, Result, Live)
 				|| !Context.Has("Environment") || !Live.Has("Environment")
