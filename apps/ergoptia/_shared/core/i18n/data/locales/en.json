@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Language",
 	"typing_trainer.mode_label": "Errors",
 	"typing_trainer.native_label": "My system already uses this layout",
+	"typing_trainer.native_driver": "The app types this layout: the trainer reads the text it types, hotstrings included.",
 	"typing_trainer.typing_title": "Text to type",
 	"typing_trainer.input_label": "Type the text",
 	"typing_trainer.help": "Type the highlighted character. Escape starts the text again, Enter starts a new one once it is over, Tab leaves the field.",

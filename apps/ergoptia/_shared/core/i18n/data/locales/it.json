@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Lingua",
 	"typing_trainer.mode_label": "Errori",
 	"typing_trainer.native_label": "Il mio sistema usa già questa disposizione",
+	"typing_trainer.native_driver": "L’app digita con questo layout: l’allenatore legge il testo che digita, hotstring comprese.",
 	"typing_trainer.typing_title": "Testo da digitare",
 	"typing_trainer.input_label": "Digita il testo",
 	"typing_trainer.help": "Digita il carattere evidenziato. Esc ricomincia il testo, Invio ne avvia uno nuovo una volta finito, Tab esce dal campo.",

@@ -20,7 +20,10 @@
  * 5. « My system already uses this layout » takes the system's own text.
  * 6. ?layout=bepo trains bépo.
  * 7. In the app's window the host's layout is trained and the corpus tables
- *    come through the host (a stand-in WebView host).
+ *    come through the host (a stand-in WebView host); the page reads the
+ *    driver's text, so a hotstring's or the repeat key's Backspace and text
+ *    give the expected character with no error, and a driver's text without
+ *    a physical key is typed as it is.
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
@@ -265,6 +268,15 @@ async function ergopti(browser, origin) {
 
 	assert.equal(await activeId(page), 'tr-input', 'the new text keeps the keyboard in the field');
 
+	// A driver's text without a physical key (a Windows packet) is typed as it is.
+	const packet = await progress(page);
+	assert.equal(
+		(await driverTypes(page, [packet.current])).done,
+		packet.current,
+		'text without a key is taken as typed'
+	);
+	assert.equal(await page.isDisabled('#tr-native'), false, 'outside the app the toggle is free');
+
 	// « New text »: the field takes the keyboard back once the text is ready.
 	await page.click('#tr-new');
 	await page.locator('#tr-input[data-train-state="ready"]:not(:disabled)').waitFor({
@@ -359,8 +371,58 @@ async function hosted(browser, origin) {
 		'the corpus tables come through the host'
 	);
 	assert.notEqual((await progress(page)).current, '', 'a text is ready to type');
+
+	// The driver types the trained layout: the page reads its text, said and locked.
+	assert.equal(await page.isChecked('#tr-native'), true, 'the system text is read');
+	assert.equal(await page.isDisabled('#tr-native'), true, 'while the driver types the layout');
+	assert.equal(await page.isVisible('#tr-native-note'), false, 'its reason sits in the options');
+	await page.click('.tr-more summary');
+	assert.match(await page.textContent('#tr-native-note'), /hotstrings/, 'the reason is said');
+	// The repeat key or a hotstring as the drivers deliver it: a character the
+	// text does not hold, the driver's Backspace at once, then the right text.
+	const before = await progress(page);
+	const after = await driverTypes(page, ['★', '⌫', before.current]);
+	assert.equal(after.done, before.current, 'the replacement types the expected character');
+	assert.equal(await stat(page, 3), '0', 'a replacement is no error');
+	await page.waitForTimeout(150);
+	assert.equal(
+		await page.locator('#tr-text.tr-flash').count(),
+		0,
+		'a replaced character never flashes'
+	);
+	// A wrong character the driver does not replace stays an error.
+	const wrong = await driverTypes(page, ['★']);
+	assert.equal(wrong.done, before.current, 'the wrong character does not advance');
+	await page.locator('#tr-text.tr-flash').waitFor();
+	assert.equal(await stat(page, 3), '1', 'it counts once nothing replaces it');
 	assert.deepEqual(errors, [], errors.join('\n'));
 	await context.close();
+}
+
+/**
+ * Delivers, in one task as a driver does, text without a physical key (a
+ * Windows packet: no code) and Backspaces (« ⌫ »); returns the progress.
+ */
+async function driverTypes(page, events) {
+	await page.evaluate((list) => {
+		const field = document.getElementById('tr-input');
+		for (const what of list) {
+			const key = what === '⌫' ? 'Backspace' : what;
+			const code = what === '⌫' ? 'Backspace' : '';
+			const down = new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true });
+			if (field.dispatchEvent(down) && what !== '⌫')
+				field.dispatchEvent(
+					new InputEvent('beforeinput', {
+						inputType: 'insertText',
+						data: what,
+						bubbles: true,
+						cancelable: true
+					})
+				);
+			field.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true }));
+		}
+	}, events);
+	return progress(page);
 }
 
 (async () => {

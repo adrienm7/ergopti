@@ -42,8 +42,94 @@ test('insert mode keeps a wrong key until it is erased', () => {
 	const run = session.create('a', { mode: 'insert' });
 	run.type('x', 0);
 	assert.equal(run.snapshot().wrong, 'x');
-	assert.equal(run.erase(), true);
-	assert.equal(run.type('a', 5).finished, true);
+	assert.equal(run.erase(500), true);
+	assert.equal(run.snapshot().errors, 1, "the visitor's correction keeps the error");
+	assert.equal(run.type('a', 600).finished, true);
+	assert.throws(() => session.create('a').erase(), /Backspace needs its time/);
+});
+
+/**
+ * Types what a driver sends into the field: characters, and « ⌫ » for a
+ * Backspace, each with its time.
+ */
+function feed(run, events) {
+	for (const [what, at] of events) {
+		if (what === '⌫') run.erase(at);
+		else run.type(what, at);
+	}
+	return run.snapshot();
+}
+
+for (const mode of session.MODES)
+	test(`${mode}: the repeat key's Backspace and letter give the text without an error`, () => {
+		// Ergopti+: e, l, then ★ repeats the l; the driver erases the ★ and types l.
+		const snap = feed(session.create('elle', { mode }), [
+			['e', 0],
+			['l', 150],
+			['★', 300],
+			['⌫', 303],
+			['l', 304],
+			['e', 450]
+		]);
+		assert.equal(snap.finished, true, 'the text is typed');
+		assert.equal(snap.errors, 0, 'the hotstring is no error');
+		assert.equal(snap.correct, 4);
+		assert.equal(snap.errorsByChar.size, 0);
+	});
+
+for (const mode of session.MODES)
+	test(`${mode}: a hotstring that erases its abbreviation and types the words is no error`, () => {
+		// « pk » then Space: the driver erases « pk » and the Space, types the words.
+		const snap = feed(session.create('parce que x', { mode }), [
+			['p', 0],
+			['k', 120],
+			[' ', 260],
+			['⌫', 270],
+			['⌫', 271],
+			['⌫', 272],
+			...Array.from('parce que ', (char, index) => [char, 290 + index]),
+			['x', 500]
+		]);
+		assert.equal(snap.finished, true);
+		assert.equal(snap.errors, 0);
+	});
+
+test('a hotstring that keeps the right prefix and types the rest is no error', () => {
+	// « c' » then the driver types « est » after it, no Backspace.
+	const snap = feed(session.create("c'est"), [
+		['c', 0],
+		["'", 100],
+		['e', 104],
+		['s', 105],
+		['t', 106]
+	]);
+	assert.equal(snap.finished, true);
+	assert.equal(snap.errors, 0);
+});
+
+test("a visitor's late Backspace is no replacement: the error stays, the text is kept", () => {
+	const run = session.create('ab');
+	run.type('a', 0);
+	run.type('x', 200);
+	assert.equal(run.standing(2), true, 'the wrong key stands');
+	assert.equal(run.erase(500), true, 'its hidden character is erased');
+	assert.equal(run.erase(700), false, 'the correct text is never erased by the visitor');
+	assert.equal(run.erase(710, { repeat: true }), false, 'nor by a held Backspace');
+	const snap = run.snapshot();
+	assert.equal(snap.errors, 1);
+	assert.equal(snap.done, 1);
+});
+
+test('a replacement takes the wrong key back: it no longer stands', () => {
+	const run = session.create('ll');
+	run.type('l', 0);
+	const wrong = run.type('★', 100);
+	assert.equal(wrong.accepted, false);
+	assert.equal(run.standing(wrong.serial), true);
+	run.erase(102);
+	assert.equal(run.standing(wrong.serial), false, 'erased by the driver');
+	assert.equal(run.snapshot().errors, 0);
+	assert.equal(run.type('l', 103).finished, true);
 });
 
 test('statistics use the injected words per minute', () => {

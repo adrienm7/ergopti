@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Jazyk",
 	"typing_trainer.mode_label": "Chyby",
 	"typing_trainer.native_label": "Můj systém už toto rozložení používá",
+	"typing_trainer.native_driver": "Aplikace píše tímto rozložením: trenažér čte text, který píše, včetně hotstringů.",
 	"typing_trainer.typing_title": "Text k opsání",
 	"typing_trainer.input_label": "Napište text",
 	"typing_trainer.help": "Napište zvýrazněný znak. Esc začne text znovu, Enter po dokončení spustí nový, Tab opustí pole.",

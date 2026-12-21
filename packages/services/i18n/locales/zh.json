@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "语言",
 	"typing_trainer.mode_label": "错误",
 	"typing_trainer.native_label": "我的系统已在使用此布局",
+	"typing_trainer.native_driver": "应用正在使用此布局输入：练习器读取它输入的文本，包括热字串。",
 	"typing_trainer.typing_title": "待输入文本",
 	"typing_trainer.input_label": "输入文本",
 	"typing_trainer.help": "输入高亮的字符。Esc 重新开始文本,结束后按 Enter 开始新文本,Tab 离开输入框。",

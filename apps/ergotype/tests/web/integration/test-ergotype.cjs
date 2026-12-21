@@ -179,16 +179,18 @@ assert.throws(() => KEYS.modifiersOf('hyper'), /no level/);
 	assert.equal(snap.wrong, '', 'strict: no wrong character stands');
 	assert.equal(snap.expected, 'a', 'strict: the right key is still expected');
 	assert.equal(snap.errorsByChar.get('a'), 1, 'the error counts on the expected character');
-	assert.equal(session.erase(), false, 'strict: Backspace has nothing to erase');
-	assert.equal(session.type('a', 1100).accepted, true);
-	step = session.type('b', 1300);
+	assert.equal(session.erase(1200), true, 'strict: Backspace erases the hidden wrong key');
+	assert.equal(session.snapshot().errors, 1, "the visitor's Backspace keeps the error");
+	assert.equal(session.erase(1400), false, 'strict: the correct text is never erased');
+	assert.equal(session.type('a', 1500).accepted, true);
+	step = session.type('b', 1700);
 	assert.equal(step.finished, true);
 	snap = session.snapshot();
 	same(
 		[snap.startedAt, snap.endedAt, snap.correct, snap.errors, snap.keystrokes],
-		[1000, 1300, 2, 1, 3]
+		[1000, 1700, 2, 1, 3]
 	);
-	assert.throws(() => session.type('c', 1400), /over/);
+	assert.throws(() => session.type('c', 1800), /over/);
 }
 {
 	const session = SESSION.create('ab', { mode: 'insert' });
@@ -200,11 +202,11 @@ assert.throws(() => KEYS.modifiersOf('hyper'), /no level/);
 		'insert: typed after the error, it is wrong too'
 	);
 	assert.equal(session.snapshot().wrong, 'xa');
-	assert.equal(session.erase(), true);
-	assert.equal(session.erase(), true);
-	assert.equal(session.erase(), false, 'nothing more to erase');
-	session.type('a', 20);
-	assert.equal(session.type('b', 30).finished, true, 'insert: the text ends once it matches');
+	assert.equal(session.erase(500), true);
+	assert.equal(session.erase(700), true);
+	assert.equal(session.erase(900), false, 'nothing more to erase');
+	session.type('a', 1000);
+	assert.equal(session.type('b', 1100).finished, true, 'insert: the text ends once it matches');
 	assert.equal(session.snapshot().errors, 2);
 }
 assert.throws(() => SESSION.create(''), /nothing to type/);

@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Språk",
 	"typing_trainer.mode_label": "Feil",
 	"typing_trainer.native_label": "Systemet mitt bruker allerede dette oppsettet",
+	"typing_trainer.native_driver": "Appen skriver med dette oppsettet: treneren leser teksten den skriver, hotstrings inkludert.",
 	"typing_trainer.typing_title": "Tekst som skal skrives",
 	"typing_trainer.input_label": "Skriv teksten",
 	"typing_trainer.help": "Skriv det uthevede tegnet. Esc starter teksten på nytt, Enter starter en ny når den er ferdig, Tab forlater feltet.",

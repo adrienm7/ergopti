@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Taal",
 	"typing_trainer.mode_label": "Fouten",
 	"typing_trainer.native_label": "Mijn systeem gebruikt deze indeling al",
+	"typing_trainer.native_driver": "De app typt deze indeling: de trainer leest de tekst die ze typt, hotstrings inbegrepen.",
 	"typing_trainer.typing_title": "Te typen tekst",
 	"typing_trainer.input_label": "Typ de tekst",
 	"typing_trainer.help": "Typ het gemarkeerde teken. Esc begint de tekst opnieuw, Enter start een nieuwe zodra hij af is, Tab verlaat het veld.",

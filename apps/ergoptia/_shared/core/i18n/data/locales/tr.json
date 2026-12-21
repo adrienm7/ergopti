@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Dil",
 	"typing_trainer.mode_label": "Hatalar",
 	"typing_trainer.native_label": "Sistemim bu düzeni zaten kullanıyor",
+	"typing_trainer.native_driver": "Uygulama bu düzenle yazıyor: eğitmen, kısayol metinleri dahil yazdığı metni okur.",
 	"typing_trainer.typing_title": "Yazılacak metin",
 	"typing_trainer.input_label": "Metni yazın",
 	"typing_trainer.help": "Vurgulanan karakteri yazın. Esc metni yeniden başlatır, Enter bittiğinde yenisini başlatır, Tab alandan çıkar.",

@@ -18,7 +18,11 @@
  * 1. Emulation by default: keys are read where they are (KeyboardEvent
  *    code) through the chosen layout (the engine's keys.js over the « Essayer » typist),
  *    so the layout need not be installed. « My system already uses this
- *    layout » types what the system gives instead (the input's own text).
+ *    layout » types what the system gives instead (the input's own text), as
+ *    the app's window does when it trains the layout its driver types: the
+ *    driver's hotstrings and repeat key then replace text as anywhere else
+ *    (maintainer, 2026-12-21). A driver's text sent without a physical key
+ *    is taken as typed in emulation too.
  * 2. Errors are impossible by default (strict mode, the engine's session.js): a
  *    wrong key flashes and counts, and the right one is still expected. The
  *    insert mode is a setting.
@@ -185,7 +189,8 @@
 				<label for="tr-mode" data-i18n="typing_trainer.mode_label"></label>
 				<select id="tr-mode"></select>
 			</p>
-			<p class="tr-check"><input id="tr-native" type="checkbox" /><label for="tr-native" data-i18n="typing_trainer.native_label"></label></p>
+			<p class="tr-check"><input id="tr-native" type="checkbox" aria-describedby="tr-native-note" /><label for="tr-native" data-i18n="typing_trainer.native_label"></label></p>
+			<p id="tr-native-note" class="tr-muted" data-i18n="typing_trainer.native_driver" hidden></p>
 			<p class="tr-check"><input id="tr-ignore-case" type="checkbox" /><label for="tr-ignore-case" data-i18n="typing_trainer.ignore_case_label"></label></p>
 			<p class="tr-check"><input id="tr-ignore-accents" type="checkbox" /><label for="tr-ignore-accents" data-i18n="typing_trainer.ignore_accents_label"></label></p>
 			<p class="tr-check"><input id="tr-nbsp" type="checkbox" /><label for="tr-nbsp" data-i18n="typing_trainer.nbsp_label"></label></p>
@@ -457,6 +462,11 @@
 			// The key just pressed, lit on the board until shortly after its release.
 			hit: null,
 			hitTimer: null,
+			// The physical keys held now, so a key lit late is put out on release.
+			held: new Set(),
+			// The layout the app's driver types ('' for the system's), or null
+			// outside the app; the page reads the driver's text when it trains it.
+			hostLayout: null,
 			// The board redraw waiting for the next frame (scheduleBoard).
 			boardPending: false,
 			boardStroke: null,
@@ -563,7 +573,7 @@
 			if (!ofLanguage.some((corpus) => corpus.id === state.textId))
 				state.textId = ofLanguage.length ? ofLanguage[0].id : null;
 			if (state.textId) $('tr-text-source').value = state.textId;
-			$('tr-native').checked = state.native;
+			drawNative();
 			for (const [name, id] of Object.entries(EQUIVALENCE_FIELDS))
 				$(id).checked = state.equivalences[name];
 			$('tr-keyboard-position').replaceChildren(
@@ -615,6 +625,32 @@
 			drawText();
 		}
 
+		// ----- Input -----
+
+		/**
+		 * Whether the page takes the text the system types rather than reading
+		 * the keys through the layout: the visitor's « my system already uses
+		 * this layout », or the app's window training the layout its driver
+		 * types, where the driver's own text (its hotstrings, the repeat key)
+		 * is what reaches the field and the keys would be read twice.
+		 */
+		function readsText() {
+			return state.native || drivenByHost();
+		}
+
+		/** Whether the app's driver types the trained layout. */
+		function drivenByHost() {
+			return Boolean(state.hostLayout) && state.hostLayout === state.layoutId;
+		}
+
+		/** The system toggle: checked and locked, with its reason, while the driver types. */
+		function drawNative() {
+			const forced = drivenByHost();
+			$('tr-native').checked = readsText();
+			$('tr-native').disabled = forced;
+			$('tr-native-note').hidden = !forced;
+		}
+
 		// ----- Layout -----
 
 		/** The site's look, unless the accessibility menu asked for high contrast. */
@@ -655,6 +691,7 @@
 			state.input = KEYS.emulatedInput(layout, TYPIST);
 			select.value = id;
 			fillFingers();
+			drawNative();
 			const geometry = boardOf(layout);
 			state.boardStroke = null;
 			const config = {
@@ -817,7 +854,7 @@
 			);
 			if (typed === undefined) return null;
 			const strokes = state.strokes.get(typed);
-			const waiting = !state.native && state.input.pending() !== null;
+			const waiting = !readsText() && state.input.pending() !== null;
 			return waiting && strokes.length > 1 ? strokes[1] : strokes[0];
 		}
 
@@ -885,7 +922,7 @@
 		function boardDrawing() {
 			return BOARD.drawing({
 				stroke: state.boardStroke,
-				pending: state.native || !state.input ? null : state.input.pending(),
+				pending: readsText() || !state.input ? null : state.input.pending(),
 				name: state.layout.name,
 				ids: boardIds(),
 				hit: state.hit
@@ -1094,14 +1131,28 @@
 
 		// ----- Typing -----
 
+		/**
+		 * A wrong character is said once REPLACE_MS passed without a driver's
+		 * Backspace taking it back: the repeat key and a hotstring type a
+		 * character the text does not hold and replace it at once.
+		 */
+		function sayWrong(session, result, code) {
+			setTimeout(() => {
+				if (state.session !== session || !session.standing(result.serial)) return;
+				hit(code, false);
+				flash(result.expected);
+				if (code && !state.held.has(code)) release();
+				drawNext(session.snapshot());
+			}, SESSION.REPLACE_MS);
+		}
+
 		function typeChars(text, code) {
 			for (const char of text) {
 				if (!state.session || state.session.snapshot().finished) return;
-				const result = state.session.type(char, performance.now());
-				const wrong =
-					!result.accepted || (state.mode === 'insert' && state.session.snapshot().wrong);
-				hit(code, !wrong);
-				if (wrong) flash(result.expected);
+				const session = state.session;
+				const result = session.type(char, performance.now());
+				if (session.standing(result.serial)) sayWrong(session, result, code);
+				else hit(code, true);
 				if (!state.ticking) state.ticking = setInterval(drawStats, LIVE_STATS_MS);
 				if (result.finished) {
 					stopTicking();
@@ -1115,8 +1166,9 @@
 			drawStats();
 		}
 
-		function erase() {
-			if (state.session && state.session.erase()) {
+		/** Backspace, the visitor's or a driver's (the session tells them apart). */
+		function erase(repeat) {
+			if (state.session && state.session.erase(performance.now(), { repeat })) {
 				drawText();
 				drawStats();
 			}
@@ -1146,14 +1198,14 @@
 				if (event.code === 'AltRight' || event.code === 'AltLeft') event.preventDefault();
 				return;
 			}
-			if (state.native) {
-				if (event.code === 'Backspace') {
-					event.preventDefault();
-					erase();
-				}
-				// The system's own text arrives as beforeinput.
+			if (event.code === 'Backspace' && readsText()) {
+				event.preventDefault();
+				erase(event.repeat);
 				return;
 			}
+			// The system's own text arrives as beforeinput; so does a driver's
+			// text sent without a physical key (Windows sends it as a packet).
+			if (readsText() || !event.code || event.code === 'Unidentified') return;
 			event.preventDefault();
 			if (finished) return;
 			const result = state.input.press({
@@ -1162,32 +1214,40 @@
 				altgr: state.altRight || event.altKey || event.getModifierState('AltGraph'),
 				caps: event.getModifierState('CapsLock')
 			});
-			if (result.kind === 'erase') erase();
+			if (result.kind === 'erase') erase(event.repeat);
 			else if (result.kind === 'text') typeChars(result.text, event.code);
 			else if (result.kind === 'wait') drawText();
 		});
 		field.addEventListener('keyup', (event) => {
+			state.held.delete(event.code);
 			if (event.code === 'AltRight') state.altRight = false;
 			if (state.hit && state.hit.code === event.code) release();
 		});
 		field.addEventListener('blur', () => {
 			state.altRight = false;
+			state.held.clear();
 		});
-		// The system's text (« my system already uses this layout »); nothing stays in the field.
-		// The physical key of the system's text, for the board to light it up.
+		// The system's text (« my system already uses this layout », or the
+		// app's driver typing the trained layout, its hotstrings included);
+		// nothing stays in the field. The physical key of the system's text, for
+		// the board to light it up; none for a driver's text without a key.
 		let lastCode = null;
 		field.addEventListener('keydown', (event) => {
-			lastCode = event.code;
+			lastCode = event.code === 'Unidentified' ? '' : event.code;
+			if (lastCode) state.held.add(lastCode);
 		});
+		// The text a system or a driver inserts: typed, or pasted (the Linux
+		// driver pastes the text it cannot type).
+		const TEXT_INPUTS = new Set(['insertText', 'insertFromPaste', 'insertReplacementText']);
 		field.addEventListener('beforeinput', (event) => {
 			if (event.inputType === 'insertCompositionText') return;
 			event.preventDefault();
-			if (state.native && event.inputType === 'insertText' && event.data)
-				typeChars(event.data, lastCode);
+			if (!TEXT_INPUTS.has(event.inputType) || !event.data) return;
+			if (readsText() || !lastCode) typeChars(event.data, lastCode || null);
 		});
 		field.addEventListener('compositionend', (event) => {
 			field.value = '';
-			if (state.native && event.data) typeChars(event.data, lastCode);
+			if (readsText() && event.data) typeChars(event.data, lastCode || null);
 		});
 
 		// ----- Settings -----
@@ -1221,6 +1281,7 @@
 			if (state.session) start(state.session.snapshot().text);
 		});
 		$('tr-native').addEventListener('change', () => {
+			if (drivenByHost()) throw new Error('typing trainer: the driver types this layout');
 			state.native = $('tr-native').checked;
 			savePrefs();
 			if (state.session) start(state.session.snapshot().text);
@@ -1353,6 +1414,7 @@
 		const post = makeHostBridge(BRIDGE);
 		listenToHost(post, (data) => {
 			const wanted = typeof data.layout === 'string' ? data.layout : '';
+			state.hostLayout = wanted;
 			choose(byId.has(wanted) ? wanted : state.layoutId);
 		});
 		post('ready');

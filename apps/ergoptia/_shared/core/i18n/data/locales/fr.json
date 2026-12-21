@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Langue",
 	"typing_trainer.mode_label": "Erreurs",
 	"typing_trainer.native_label": "Le système utilise déjà cette disposition",
+	"typing_trainer.native_driver": "L’application tape cette disposition : l’entraîneur lit le texte qu’elle tape, hotstrings compris.",
 	"typing_trainer.typing_title": "Texte à taper",
 	"typing_trainer.input_label": "Taper le texte",
 	"typing_trainer.help": "Taper le caractère surligné. Échap recommence le texte, Entrée en lance un nouveau une fois fini, Tab quitte le champ.",

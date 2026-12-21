@@ -14,3 +14,8 @@
 - The exercise settings (layout, import, drill, language) stand on one line,
   or on clean lines when the window is narrow: the import button beside the
   layout list, every control of a line on the same foot.
+- The driver's hotstrings work in the trainer: in the app's window training
+  the layout the driver types, the page reads the driver's text, and a
+  hotstring's or the repeat key's Backspaces and text (« el★ » gives « ell »)
+  that yield the expected text count no error; the system toggle shows why it
+  is locked. Text sent without a physical key is typed as it is.

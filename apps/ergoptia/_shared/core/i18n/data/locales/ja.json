@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "言語",
 	"typing_trainer.mode_label": "エラー",
 	"typing_trainer.native_label": "システムですでにこの配列を使用している",
+	"typing_trainer.native_driver": "アプリがこの配列で入力しています。トレーナーはホットストリングを含め、入力された文字をそのまま読み取ります。",
 	"typing_trainer.typing_title": "入力するテキスト",
 	"typing_trainer.input_label": "テキストを入力",
 	"typing_trainer.help": "ハイライトされた文字を入力してください。Esc でテキストを最初からやり直し、終了後に Enter で新しいテキストを開始し、Tab で入力欄を離れます。",

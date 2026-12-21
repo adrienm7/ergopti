@@ -1567,6 +1567,7 @@
 	"typing_trainer.language_label": "Språk",
 	"typing_trainer.mode_label": "Fel",
 	"typing_trainer.native_label": "Mitt system använder redan denna layout",
+	"typing_trainer.native_driver": "Appen skriver med den här layouten: tränaren läser texten den skriver, hotstrings inräknade.",
 	"typing_trainer.typing_title": "Text att skriva",
 	"typing_trainer.input_label": "Skriv texten",
 	"typing_trainer.help": "Skriv det markerade tecknet. Esc börjar om texten, Retur startar en ny när den är klar, Tabb lämnar fältet.",

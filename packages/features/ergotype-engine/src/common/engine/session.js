@@ -24,6 +24,12 @@
  *    any accepted character is.
  * 5. Fail fast: an empty text, an unknown mode or option, or a character
  *    after the end throws.
+ * 6. Hotstrings: the session keeps the field as a driver sees it, so the
+ *    Backspaces and text of a hotstring or of the repeat key (« el★ » gives
+ *    « ell ») replace what they erase; a Backspace that follows the previous
+ *    input within REPLACE_MS is a driver's and takes back what the erased
+ *    characters counted, so a hotstring that yields the text is no error
+ *    (maintainer, 2026-12-21).
  * ==============================================================================
  */
 
@@ -49,6 +55,12 @@ var TYPING_TRAINER_SESSION = (function () {
 	const NO_BREAK_SPACES = Object.freeze(['\u00a0', '\u202f']);
 	const APOSTROPHES = Object.freeze(["'", '\u2019']);
 	const COMBINING_MARKS = /\p{M}/gu;
+	// A Backspace this soon after the previous character or Backspace is a
+	// driver's, not the visitor's: a hotstring or the repeat key erasing what
+	// it replaces. The drivers send their Backspaces and text at once (Linux
+	// paces a terminal's at 20 ms); a person who sees a typo and erases it
+	// takes far longer, and a held Backspace says it repeats.
+	const REPLACE_MS = 60;
 
 	// ============================
 	// ======= 2/ Equivalences ====
@@ -103,7 +115,7 @@ var TYPING_TRAINER_SESSION = (function () {
 	 * @param {string} text - The text to type.
 	 * @param {{mode?: 'strict'|'insert', equivalences?: object}} [options] - The error
 	 *   mode and some of EQUIVALENCES.
-	 * @returns {object} type, erase, snapshot.
+	 * @returns {object} type, erase, standing, snapshot.
 	 */
 	function create(text, options) {
 		if (typeof text !== 'string' || text === '') throw new Error('typing trainer: nothing to type');
@@ -116,56 +128,103 @@ var TYPING_TRAINER_SESSION = (function () {
 			if (!acceptedFor.has(expected)) acceptedFor.set(expected, accepted(expected, settings));
 			return acceptedFor.get(expected).includes(char);
 		};
-		// What stands typed: the correct prefix, then (insert mode) the wrong characters.
+		// The field as a driver sees it, one entry per character typed and not
+		// erased: right ones, then (insert mode) the wrong ones shown; in strict
+		// mode a wrong one is hidden but stays, so a driver's Backspace count
+		// (a hotstring's) erases what it typed and not the text before.
+		const field = [];
 		let done = 0;
-		const wrong = [];
+		let serial = 0;
+		let lastAt = null;
 		const counts = { correct: 0, errors: 0, keystrokes: 0 };
 		const errorsByChar = new Map();
 		let startedAt = null;
 		let endedAt = null;
 
 		const finished = () => endedAt !== null;
+		const shownWrong = () => field.filter((entry) => !entry.right && !entry.hidden);
 
-		function start(at) {
-			if (typeof at !== 'number') throw new Error('typing trainer: a keystroke needs its time');
+		function stamp(at, what) {
+			if (typeof at !== 'number') throw new Error(`typing trainer: ${what} needs its time`);
 			if (startedAt === null) startedAt = at;
+		}
+
+		function countError(expected, step) {
+			counts.errors += step;
+			const count = (errorsByChar.get(expected) || 0) + step;
+			if (count === 0) errorsByChar.delete(expected);
+			else errorsByChar.set(expected, count);
 		}
 
 		/**
 		 * Types one character.
 		 * @param {string} char - One character.
 		 * @param {number} at - The time, in milliseconds.
-		 * @returns {{accepted: boolean, expected: string, finished: boolean}}
+		 * @returns {{accepted: boolean, expected: string, finished: boolean, serial: number}}
+		 *   serial names the character for standing().
 		 */
 		function type(char, at) {
 			if (finished()) throw new Error('typing trainer: the exercise is over');
 			if (Array.from(char).length !== 1)
 				throw new Error('typing trainer: type one character at a time');
-			start(at);
+			stamp(at, 'a keystroke');
+			lastAt = at;
 			counts.keystrokes += 1;
 			const expected = target[done];
-			const right = wrong.length === 0 && matches(char, expected);
+			const right = shownWrong().length === 0 && matches(char, expected);
+			serial += 1;
+			field.push({ serial, char, right, expected, hidden: !right && mode === 'strict' });
 			if (right) {
 				done += 1;
 				counts.correct += 1;
 				if (done === target.length) endedAt = at;
-			} else {
-				counts.errors += 1;
-				errorsByChar.set(expected, (errorsByChar.get(expected) || 0) + 1);
-				if (mode === 'insert') wrong.push(char);
-			}
-			return { accepted: right || mode === 'insert', expected, finished: finished() };
+			} else countError(expected, 1);
+			return { accepted: right || mode === 'insert', expected, finished: finished(), serial };
 		}
 
 		/**
-		 * Backspace: erases the last wrong character (insert mode); in strict mode
-		 * nothing wrong stands, and the correct text is kept.
+		 * Backspace. One that follows the previous character or Backspace within
+		 * REPLACE_MS is a driver's replacement (a hotstring, the repeat key): it
+		 * erases the last character typed, right or wrong, and takes back what it
+		 * counted, so a hotstring that yields the text is no error. Any other is
+		 * the visitor's: it erases the last wrong character typed (shown in insert
+		 * mode, hidden in strict mode), its error still counted, and never the
+		 * correct text.
+		 * @param {number} at - The time, in milliseconds.
+		 * @param {{repeat?: boolean}} [how] - repeat: a held key's repetition, always the visitor's.
 		 * @returns {boolean} Whether something was erased.
 		 */
-		function erase() {
-			if (finished() || wrong.length === 0) return false;
-			wrong.pop();
+		function erase(at, how) {
+			if (typeof at !== 'number') throw new Error('typing trainer: a Backspace needs its time');
+			const replacing =
+				!(how && how.repeat) && lastAt !== null && at - lastAt <= REPLACE_MS && at >= lastAt;
+			lastAt = at;
+			if (finished() || field.length === 0) return false;
+			const last = field[field.length - 1];
+			if (!replacing) {
+				if (last.right) return false;
+				field.pop();
+				return true;
+			}
+			field.pop();
+			if (last.right) {
+				done -= 1;
+				counts.correct -= 1;
+			} else countError(last.expected, -1);
+			counts.keystrokes -= 1;
 			return true;
+		}
+
+		/**
+		 * Whether a wrong character still stands as an error: false once a
+		 * driver's replacement took it back. The page waits REPLACE_MS before
+		 * it flashes a wrong key, then asks.
+		 * @param {number} id - The serial type() returned.
+		 * @returns {boolean}
+		 */
+		function standing(id) {
+			const entry = field.find((item) => item.serial === id);
+			return Boolean(entry) && !entry.right;
 		}
 
 		/** The state the page draws and the statistics read. */
@@ -174,7 +233,9 @@ var TYPING_TRAINER_SESSION = (function () {
 				mode,
 				text,
 				done,
-				wrong: wrong.join(''),
+				wrong: shownWrong()
+					.map((entry) => entry.char)
+					.join(''),
 				expected: done < target.length ? target[done] : null,
 				finished: finished(),
 				startedAt,
@@ -186,8 +247,16 @@ var TYPING_TRAINER_SESSION = (function () {
 			};
 		}
 
-		return { type, erase, snapshot };
+		return { type, erase, standing, snapshot };
 	}
 
-	return Object.freeze({ MODES, DEFAULT_MODE, EQUIVALENCES, equivalences, accepted, create });
+	return Object.freeze({
+		MODES,
+		DEFAULT_MODE,
+		EQUIVALENCES,
+		REPLACE_MS,
+		equivalences,
+		accepted,
+		create
+	});
 })();
