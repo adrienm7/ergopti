@@ -150,13 +150,15 @@ _THRD_KeyRowsReturnData() {
 	_THRD_KeyRowsRefuses(Mutant, "the declared command must construct the renderer action")
 	; Replay metadata accompanies the same reliable native callback. Neither an
 	; old three-argument registration nor another declaration's identity suffices.
+	; Each mutant names the action row's own identity: a greyed row registers
+	; its replay_id too, and the greyed-reason note builds the same identity.
 	for Vector in [
 		["_MR_RenderRows", 'RegisterMenuItem(TargetMenu, Label, Row["action"], Row.Get("replay_id", ""), Row.Get("checked_fn", 0))',
 			'RegisterMenuItem(TargetMenu, Label, Row["action"])',
 			"the shared renderer must register the row action with reliable dispatch"],
-		["_MR_RenderRows", 'Row.Get("replay_id", "")', 'Row.Get("foreign", "")',
+		["_MR_RenderRows", 'Row["action"], Row.Get("replay_id", "")', 'Row["action"], Row.Get("foreign", "")',
 			"the shared renderer must register the row action with reliable dispatch"],
-		["_MR_CommandRowData", "_MR_ReplayIdentity(ManifestKey, Id)", '_MR_ReplayIdentity("foreign", Id)',
+		["_MR_CommandRowData", '"replay_id", _MR_ReplayIdentity(ManifestKey, Id)', '"replay_id", _MR_ReplayIdentity("foreign", Id)',
 			"the declared command must construct the renderer action"]
 	] {
 		Mutant := Owners.Clone()
