@@ -373,7 +373,7 @@ M.HANDLERS = {
 			.. " cannot be cleared by a command.", table.concat(M.NOTIFICATION_CLIENTS, ", "))
 	end,
 	hotstring_palette = function()
-		require("hotstrings.ui.hotstring_palette.bridge").open()
+		require("hotstrings.ui.hotstring_palette").open()
 	end,
 	open_emoji_picker = function(deps)
 		local command = M.first_installed(M.EMOJI_PICKERS, ShellRunner.has_command)

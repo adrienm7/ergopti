@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
+const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
 const source = fs.readFileSync(path.join(shared, 'ui/hotstring_palette/search.js'), 'utf8');
 const corpus = JSON.parse(
 	fs.readFileSync(path.join(shared, 'tests/corpus/hotstring_palette/search_vectors.json'), 'utf8')

@@ -365,7 +365,7 @@ local BRIDGE_MODULES = {
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
 	hotstring_editor      = "hotstrings.ui.hotstring_editor.bridge",
-	hotstring_palette     = "hotstrings.ui.hotstring_palette.bridge",
+	hotstring_palette     = "hotstrings.ui.hotstring_palette",
 	-- Keyed by the DIRECTORY name. It read "hotstrings_config" until 2026-08-05,
 	-- which gave that name a working bridge and no page: resolve_app_dir() looks
 	-- for _shared/ui/<name>/index.html and there is no _shared/ui/hotstrings_config,

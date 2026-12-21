@@ -30,7 +30,7 @@ local M = {}
 M.APP_ID = "hotstring_palette"
 M.BRIDGE_NAME = "hotstring_palette_bridge"
 -- The page's limits (search.js HISTORY_LIMIT and PAUSE_MAX_MINUTES), pinned
--- equal by tools/test/test-hotstring-palette-limits-single-source.cjs.
+-- equal by the palette limits single-source test.
 M.HISTORY_LIMIT = 20
 M.PAUSE_MAX_MINUTES = 1440
 -- The longest past search kept, in bytes: a search is a few words.

@@ -1,5 +1,5 @@
 {
-	"description": "Golden vectors for the hotstring palette search (_shared/ui/hotstring_palette/search.js), the one search the three hosts show. Replayed by tools/test/test-hotstring-palette-search.cjs.",
+	"description": "Golden vectors for the hotstring palette search (_shared/ui/hotstring_palette/search.js), the one search the three hosts show. Replayed by the hotstring palette search test.",
 	"rule": "A query is split on blanks; a word starting with # filters by category id or label from its start, every other word must be found, folded (case, accents, ligatures), in the trigger, the trigger's word (its letters and digits), the output, the category label or a keyword. A query whose single word is the trigger or its word lists that entry first; every other match keeps the host's order. An empty query lists the personal entries first.",
 	"entries": [
 		{

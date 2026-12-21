@@ -4,8 +4,7 @@
 --- MODULE: Timed Pause (Shared)
 --- DESCRIPTION:
 --- Pauses the driver for a number of minutes, then resumes it, for the macOS
---- and Linux drivers: « pause 15 » in the hotstring palette and the tray's
---- « Pause for » rows. The driver owns its pause and its timers; this module
+--- and Linux drivers: « pause 15 » in the hotstring palette. The driver owns its pause and its timers; this module
 --- owns when the pause ends.
 ---
 --- FEATURES & RATIONALE:
@@ -22,11 +21,9 @@
 local M = {}
 
 -- The bounds of a timed pause, in minutes: the palette's (search.js
--- PAUSE_MAX_MINUTES), pinned by tools/test/test-hotstring-palette-limits-single-source.cjs.
+-- PAUSE_MAX_MINUTES), pinned by the palette limits single-source test.
 M.MIN_MINUTES = 1
 M.MAX_MINUTES = 1440
--- The tray's « Pause for » rows, in minutes.
-M.MENU_MINUTES = { 1, 5, 15, 60 }
 
 local REQUIRED_PORTS = { "is_paused", "pause", "resume", "schedule", "cancel", "on_resumed" }
 

@@ -19,7 +19,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const script = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/hotstring_editor/script.js');
+const script = path.join(
+	require('../lib/repo-paths.cjs').abs('ergoptia.shared'),
+	'ui/hotstring_editor/script.js'
+);
 const source = fs.readFileSync(script, 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(marker > 0, 'the editor script keeps its event wiring section');

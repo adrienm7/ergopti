@@ -14,7 +14,7 @@
 ; ==============================================================================
 
 ; The bounds of a timed pause, in minutes: the palette's (search.js
-; PAUSE_MAX_MINUTES), pinned by tools/test/test-hotstring-palette-limits-single-source.cjs.
+; PAUSE_MAX_MINUTES), pinned by the palette limits single-source test.
 global TIMED_PAUSE_MIN_MINUTES := 1
 global TIMED_PAUSE_MAX_MINUTES := 1440
 
