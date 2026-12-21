@@ -36,25 +36,7 @@
 		"tenting",
 		"microbreak",
 		"guillemets",
-		"narrow-no-break-space",
-		"tap-hold",
-		"mod-tap",
-		"layer-tap",
-		"home-row-mods",
-		"tapping-term",
-		"permissive-hold",
-		"hold-on-other-key-press",
-		"combo",
-		"one-shot-key",
-		"caps-word",
-		"repeat-key",
-		"magic-key",
-		"trigger-character",
-		"abbreviation",
-		"text-expansion",
-		"snippet",
-		"autocorrection",
-		"key-remapping"
+		"narrow-no-break-space"
 	],
 	"posts": []
 }
