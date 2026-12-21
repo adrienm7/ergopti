@@ -728,6 +728,66 @@
 		"analysis.workman.mark.en_tatoeba_all": {
 			"description": "workman mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.lp": {
+			"description": "Default ideal share (%) of finger lp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lp (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.rp": {
+			"description": "Default ideal share (%) of finger rp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rp (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_lp.fr_wikipedia_1m": {
+			"description": "Ergopti finger lp's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_rp.fr_wikipedia_1m": {
+			"description": "Ergopti finger rp's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.lr": {
+			"description": "Default ideal share (%) of finger lr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lr (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.rr": {
+			"description": "Default ideal share (%) of finger rr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rr (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_lr.fr_wikipedia_1m": {
+			"description": "Ergopti finger lr's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_rr.fr_wikipedia_1m": {
+			"description": "Ergopti finger rr's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.lm": {
+			"description": "Default ideal share (%) of finger lm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lm (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.rm": {
+			"description": "Default ideal share (%) of finger rm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rm (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_rm.fr_wikipedia_1m": {
+			"description": "Ergopti finger rm's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.li": {
+			"description": "Default ideal share (%) of finger li, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.li (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.model.ideal_finger_load.ri": {
+			"description": "Default ideal share (%) of finger ri, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.ri (configuration, not a measurement).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_load_ri.fr_wikipedia_1m": {
+			"description": "Ergopti finger ri's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
+			"status": "pending"
+		},
+		"analysis.ergopti.finger_imbalance.fr_wikipedia_1m": {
+			"description": "Ergopti `finger_imbalance` (%) from analyse() on the French Wikipedia corpus, ISO, default ideal load.",
+			"status": "pending"
 		}
 	}
 }
