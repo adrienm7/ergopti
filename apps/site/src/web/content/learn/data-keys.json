@@ -796,6 +796,22 @@
 		"analysis.ergopti_plus.sfb.en_wikipedia_1m": {
 			"description": "Ergopti+ `sfb` (%) on the English Wikipedia corpus, ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.hands_down_neu.sfb.en_wikipedia_1m": {
+			"description": "Hands Down Neu (library id hands_down_neu) `sfb` (%) on the English Wikipedia corpus, ErgoDox board (same board as hands_down_gold so the two compare).",
+			"status": "pending"
+		},
+		"analysis.hands_down_gold.sfb.en_wikipedia_1m": {
+			"description": "Hands Down Gold (library id hands_down_gold, T on a thumb key) `sfb` (%) on the English Wikipedia corpus, ErgoDox board (a board with thumb keys; on ISO the layout is incomplete).",
+			"status": "pending"
+		},
+		"analysis.hands_down_neu.hand_imbalance.en_wikipedia_1m": {
+			"description": "Hands Down Neu `hand_imbalance` (%) on the English Wikipedia corpus, ErgoDox board.",
+			"status": "pending"
+		},
+		"analysis.hands_down_gold.hand_imbalance.en_wikipedia_1m": {
+			"description": "Hands Down Gold `hand_imbalance` (%) on the English Wikipedia corpus, ErgoDox board.",
+			"status": "pending"
 		}
 	}
 }
