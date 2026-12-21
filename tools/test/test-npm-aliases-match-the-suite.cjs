@@ -115,6 +115,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit check the editor's trigger verdicts, suggestions
 	// and conflicts filter in their own step of Core / js.
 	'tools/test/browser/hotstring-editor-trigger-insight.playwright.cjs',
+	// Real Chromium and WebKit fire the test zone, mark the non-breaking spaces
+	// and drive the list keyboard in their own step of Core / js.
+	'tools/test/browser/hotstring-editor-test-zone.playwright.cjs',
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;
