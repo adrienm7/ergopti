@@ -18,9 +18,9 @@ class Identifiers {
 		static AHK := "Ergoptia.ahk"
 		static EXE := "Ergoptia.exe"
 		static BUNDLE := "Ergoptia.app"
+		static ENGINE_BUNDLE := "ErgoptiaEngine.app"
+		static ENGINE_EXECUTABLE := "ErgoptiaEngine"
 		static DISPLAY_NAME := "Ergoptia"
-		static ENGINE_BUNDLE := "Hammerspoon.app"
-		static ENGINE_EXECUTABLE := "Hammerspoon"
 	}
 	class BundleIds {
 		static LAUNCHER := "fr.ergopti.ergoptia"

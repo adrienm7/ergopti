@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const { shared } = require('../paths.cjs');
+const products = require('./products.cjs');
 
 const SOURCE = shared('core', 'text', 'data', 'identifiers.json');
 const GROUPS = ['app', 'bundle_ids', 'service_labels', 'hosts'];
@@ -34,6 +35,8 @@ for (const group of GROUPS) {
 		if (typeof value !== 'string' || value === '')
 			throw new Error(`identifiers.json: ${group}.${key} is not a non-empty string.`);
 }
+// The name the user reads is declared in the products manifest alone.
+identifiers.app.display_name = products.name('app', 'display');
 for (const value of Object.values(identifiers)) Object.freeze(value);
 
 module.exports = Object.freeze(identifiers);

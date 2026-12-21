@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. One source per value: the copyright holder, the first year and the license
  *    come from LICENSE, the website from CNAME, the repository from
- *    _shared/updater/data/defaults.json, the product name from identifiers.json
+ *    _shared/updater/data/defaults.json, the product name through lib/identifiers.cjs
  *    and the rest from _shared/core/text/data/app_metadata.json, so no build
  *    retypes a notice that would then drift from the license it states.
  * 2. The copyright's end year is the year of the commit being built (Paris
@@ -42,7 +42,7 @@ const { stageOf } = require('../platform-stages.cjs');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SOURCE = shared('core', 'text', 'data', 'app_metadata.json');
 const DEFAULTS = shared('updater', 'data', 'defaults.json');
-const IDENTIFIERS = shared('core', 'text', 'data', 'identifiers.json');
+const identifiers = require('./identifiers.cjs');
 const TIME_ZONE = 'Europe/Paris';
 const STRING_FIELDS = [
 	'publisher',
@@ -102,7 +102,6 @@ function readMetadata(root = ROOT) {
 	const domain = fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
 	if (!/^[a-z0-9.-]+\.[a-z]+$/.test(domain)) fail(`CNAME is not a bare domain: "${domain}".`);
 	const { github } = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));
-	const identifiers = JSON.parse(fs.readFileSync(IDENTIFIERS, 'utf8'));
 	const linuxStage = stageOf('linux').notice;
 	const repository = `https://${identifiers.hosts.github}/${github.owner}/${github.repo}`;
 	return Object.freeze({

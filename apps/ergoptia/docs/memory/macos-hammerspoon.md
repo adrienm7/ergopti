@@ -1004,7 +1004,7 @@ installer grants the input devices first, so neither has a gate.
 
 ### project-macos-accessibility-grant-names-the-app
 
-The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
+The launcher opens the embedded runtime (`Contents/Frameworks/ErgoptiaEngine.app`)
 through Launch Services from inside its own bundle. On a first install
 (2026-11-23) macOS's prompt offered a "Hammerspoon" entry; turning it on did
 not trust the driver, which started only once `Ergoptia.app` itself was
@@ -1018,8 +1018,8 @@ runtime; the stale-entry reset still targets the runtime's identifier only.
 ### project-macos-engine-folder-is-not-checked-by-the-shipped-runtime
 
 The embedded engine's folder and executable are `identifiers.json`
-`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
-`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
+`app.engine_bundle` and `app.engine_executable` (`ErgoptiaEngine.app` and
+`ErgoptiaEngine`; `Hammerspoon.app` in every app before 2.0.0), read by the launcher, the build scripts and the Lua runtime.
 Two native copies cannot read them: `installed_physical_source.mm`, which ships
 inside the app and moves with it, and `OwnedRuntimeMaintenanceLineage.hpp`,
 which belongs to the runtime's SDK source profile

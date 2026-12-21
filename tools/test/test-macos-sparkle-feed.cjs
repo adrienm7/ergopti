@@ -2322,6 +2322,8 @@ try {
 			'LICENSE',
 			'CNAME',
 			'tools/lib/product/app-metadata.cjs',
+			repoPaths.rel('tools.lib', 'product/identifiers.cjs'),
+			repoPaths.rel('tools.lib', 'product/products.cjs'),
 			'tools/lib/paths.cjs',
 			repoPaths.rel('tools.lib', 'platform-stages.cjs'),
 			PLATFORMS_REL,
