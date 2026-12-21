@@ -33,7 +33,7 @@
  * ==============================================================================
  */
 
-/* global HOTSTRING_IMPORT, HotstringEditorPort */
+/* global HOTSTRING_IMPORT, REMAP_IMPORT, REMAP_IMPORT_CATALOG, HotstringEditorPort */
 // eslint-disable-next-line no-unused-vars
 var HotstringImportWizard = (function () {
 	'use strict';
@@ -326,7 +326,15 @@ var HotstringImportWizard = (function () {
 		try {
 			const source = HOTSTRING_IMPORT.makeSource(name, entries);
 			const detected = HOTSTRING_IMPORT.detect(source);
-			sources.push({ source, format: detected.length ? detected[0].id : null });
+			const remap = REMAP_IMPORT.detect(source);
+			// A remap file is reported, never imported as hotstrings: it ranks
+			// first when it is recognized better than as a hotstring source.
+			const remapFirst = remap.length && (!detected.length || remap[0].score > detected[0].score);
+			sources.push({
+				source,
+				format: !remapFirst && detected.length ? detected[0].id : null,
+				remap: remapFirst ? remap[0].id : null
+			});
 		} catch (_) {
 			announce(t('import.read_error', { name }));
 		}
@@ -340,9 +348,11 @@ var HotstringImportWizard = (function () {
 
 	/** Reparses every source with its format and redraws the preview. */
 	function refresh() {
-		const results = sources.map(({ source, format }) =>
-			format ? HOTSTRING_IMPORT.parse(source, format) : HOTSTRING_IMPORT.parse(source)
-		);
+		const results = sources
+			.filter((entry) => !entry.remap)
+			.map(({ source, format }) =>
+				format ? HOTSTRING_IMPORT.parse(source, format) : HOTSTRING_IMPORT.parse(source)
+			);
 		const previous = planned;
 		planned = HOTSTRING_IMPORT.plan(results, HotstringEditorPort.data(), {
 			defaultCategory: defaultCategory()
@@ -366,7 +376,13 @@ var HotstringImportWizard = (function () {
 
 	function draw() {
 		const container = document.getElementById('import-groups');
-		container.replaceChildren(...planned.groups.map((group, index) => drawGroup(group, index)));
+		const hotstringSources = sources.filter((entry) => !entry.remap);
+		container.replaceChildren(
+			...planned.groups.map((group, index) =>
+				drawGroup(group, sources.indexOf(hotstringSources[index]))
+			),
+			...sources.filter((entry) => entry.remap).map((entry) => drawRemapGroup(entry))
+		);
 		const count = planned.groups.reduce(
 			(total, group) =>
 				total +
@@ -482,6 +498,87 @@ var HotstringImportWizard = (function () {
 				])
 			);
 		return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+	}
+
+	/** A remap file: what Ergoptia's tap-hold can reproduce, and why not the rest. */
+	function drawRemapGroup(entry) {
+		const report = REMAP_IMPORT.parse(
+			entry.source,
+			REMAP_IMPORT.catalogue(REMAP_IMPORT_CATALOG),
+			entry.remap
+		);
+		const fragment = REMAP_IMPORT.fragment(report.items);
+		const head = el(
+			'tr',
+			{},
+			['key', 'kind', 'result'].map((column) =>
+				el('th', { scope: 'col', text: t('import.remap.col.' + column) })
+			)
+		);
+		const rows = report.items.map((item) =>
+			el('tr', { className: `import-row ${item.maps ? 'new' : 'duplicate'}` }, [
+				el('th', { scope: 'row' }, [el('code', { text: item.key || item.where })]),
+				el('td', { text: t('import.remap_kind.' + item.kind) }),
+				el('td', {
+					text: item.maps
+						? t('import.remap.maps', {
+								setting: Object.entries(item.setting)
+									.map(([field, value]) => `${field} = "${value}"`)
+									.join(', ')
+							})
+						: t('import.remap_reason.' + item.reason)
+				})
+			])
+		);
+		const parts = [
+			el('header', { className: 'import-group-head' }, [
+				el('h3', { text: `${entry.source.name} — ${t('import.remap.title')}` }),
+				el('button', {
+					type: 'button',
+					className: 'btn btn-sm btn-s',
+					text: t('import.remove_source'),
+					'aria-label': `${t('import.remove_source')} ${entry.source.name}`,
+					on: {
+						click: () => {
+							sources.splice(sources.indexOf(entry), 1);
+							refresh();
+						}
+					}
+				})
+			]),
+			el('p', { text: fragment ? t('import.remap.intro') : t('import.remap.none') }),
+			el(
+				'div',
+				{
+					className: 'import-table-wrap',
+					tabindex: '0',
+					role: 'region',
+					'aria-label': entry.source.name
+				},
+				[
+					el('table', { className: 'import-table' }, [
+						el('thead', {}, [head]),
+						el('tbody', {}, rows)
+					])
+				]
+			)
+		];
+		if (fragment)
+			parts.push(
+				el('pre', { className: 'import-report', tabindex: '0', 'aria-label': 'tap_hold.toml' }, [
+					fragment
+				]),
+				el('button', {
+					type: 'button',
+					className: 'btn btn-sm btn-s',
+					text: t('import.remap.copy_fragment'),
+					on: {
+						click: () =>
+							navigator.clipboard.writeText(fragment).then(() => announce(t('import.remap.copied')))
+					}
+				})
+			);
+		return el('section', { className: 'import-group', 'aria-label': entry.source.name }, parts);
 	}
 
 	function rowsTable(group, groupIndex) {

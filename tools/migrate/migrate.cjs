@@ -11,7 +11,9 @@
  *
  * USAGE:
  *   npm run migrate -- --detect                 list the tools found on this computer
- *   npm run migrate -- <path>…                  preview the import (writes nothing)
+ *   npm run migrate -- <path>…                  preview the import (writes nothing);
+ *                                               a remap file (Karabiner, Kanata…) gets
+ *                                               its tap-hold report and settings
  *   npm run migrate -- <path>… --write          import, keeping a backup
  *   npm run migrate -- --undo                   undo the last import
  * OPTIONS:
@@ -91,6 +93,23 @@ function printGroup(group, Import, out) {
 	for (const warning of group.warnings) out(`  ? ${warning.code}: ${warning.where}`);
 }
 
+/** Prints a remap file's report and the tap_hold.toml settings that reproduce it. */
+function printRemaps(report, Remap, out) {
+	out(
+		`\n${report.source} — remaps (${report.format}): nothing is written; tap_hold.toml belongs to the drivers' writers.`
+	);
+	for (const item of report.items) {
+		const result = item.maps ? JSON.stringify(item.setting) : `cannot: ${item.reason}`;
+		out(`  ${item.maps ? '✓' : '✗'} ${item.key || '?'} (${item.kind}) → ${result}  ${item.where}`);
+	}
+	const fragment = Remap.fragment(report.items);
+	out(
+		fragment
+			? `\nSettings to copy into tap_hold.toml (or set from the Tap-Hold menu):\n\n${fragment}`
+			: '\nNone of these remaps has an Ergoptia equivalent.'
+	);
+}
+
 /**
  * Runs the command line.
  * @param {string[]} argv - The arguments after the script.
@@ -99,7 +118,7 @@ function printGroup(group, Import, out) {
  */
 function main(argv, out) {
 	const { options, paths } = parseArguments(argv);
-	const Import = Loader.load();
+	const { Import, Remap, catalog: remapCatalog } = Loader.loadAll();
 	const catalogue = JSON.parse(
 		fs.readFileSync(shared('hotstrings', 'data', 'import_sources.json'), 'utf8')
 	);
@@ -116,6 +135,8 @@ function main(argv, out) {
 	if (options.formats) {
 		for (const format of Import.formats)
 			out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name}`);
+		for (const format of Remap.formats)
+			out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name} (remaps)`);
 		return 0;
 	}
 	const target =
@@ -135,13 +156,20 @@ function main(argv, out) {
 	}
 	const before = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
 	const model = File.readModel(before);
-	const results = paths.map((given) => {
+	const chosen = typeof options.format === 'string' ? options.format : undefined;
+	const results = [];
+	for (const given of paths) {
 		const { name, entries } = Loader.readEntries(path.resolve(given));
-		return Import.parse(
-			Import.makeSource(name, entries),
-			typeof options.format === 'string' ? options.format : undefined
-		);
-	});
+		const source = Import.makeSource(name, entries);
+		const remapChosen = chosen && Remap.formats.some((format) => format.id === chosen);
+		const remap = chosen ? (remapChosen ? [{ id: chosen, score: 1 }] : []) : Remap.detect(source);
+		const hotstring = chosen ? [] : Import.detect(source);
+		// A remap file is reported, never imported as hotstrings.
+		if (remap.length && (!hotstring.length || remap[0].score > hotstring[0].score))
+			printRemaps(Remap.parse(source, remapCatalog, remap[0].id), Remap, out);
+		else results.push(Import.parse(source, chosen));
+	}
+	if (!results.length) return 0;
 	const planned = Import.plan(results, model, {
 		defaultCategory: typeof options.category === 'string' ? options.category : DEFAULT_CATEGORY
 	});

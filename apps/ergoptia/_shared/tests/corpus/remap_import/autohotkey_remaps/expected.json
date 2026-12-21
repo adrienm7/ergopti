@@ -1,0 +1,45 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": ""
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"kind": "remap",
+			"where": "remaps.ahk:2"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "none",
+				"hold_modifier": "ctrl"
+			},
+			"key": "alt_gr",
+			"tap": "right_ctrl",
+			"kind": "remap",
+			"where": "remaps.ahk:3"
+		},
+		{
+			"maps": false,
+			"reason": "shortcut",
+			"setting": null,
+			"key": "j",
+			"kind": "shortcut",
+			"where": "remaps.ahk:4"
+		},
+		{
+			"maps": false,
+			"reason": "macro",
+			"setting": null,
+			"key": "f1",
+			"kind": "macro",
+			"where": "remaps.ahk:5"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"\"\n\n[tap_hold.keys.alt_gr]\ntap_action = \"none\"\nhold_modifier = \"ctrl\"\n"
+}

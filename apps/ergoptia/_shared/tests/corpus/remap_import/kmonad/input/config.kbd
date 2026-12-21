@@ -1,0 +1,8 @@
+;; A hand-made KMonad configuration.
+(defcfg
+  input  (device-file "/dev/input/by-id/usb-keyboard-event-kbd")
+  output (uinput-sink "KMonad")
+)
+(defsrc caps ret)
+(defalias ce (tap-hold-next-release 200 esc lctl))
+(deflayer base @ce (tap-hold 200 ret rctl))

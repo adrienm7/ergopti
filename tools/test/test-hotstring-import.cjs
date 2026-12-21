@@ -16,7 +16,9 @@
  *    records, warnings, look-alikes). A child of input/ named *.d is zipped
  *    first, so the archive path is covered without a binary fixture.
  * 2. Coverage: every registered format has a corpus folder and a catalogue
- *    row; every catalogue row of kind hotstrings has a reader.
+ *    row; every catalogue row has a reader of its kind. The remap readers
+ *    replay _shared/tests/corpus/remap_import/<format>/ and the judge keeps
+ *    Ergoptia's tap-hold rules (catalogue keys, hold picker, nav layer).
  * 3. Plan: new, duplicate and conflict rows, the three resolutions, category
  *    reuse by folded name, conflicts inside one import; revert() takes the
  *    whole import back and never a row the user edited since.
@@ -49,7 +51,8 @@ const fflate = loadCjsModule(shared('ui', 'vendor', 'fflate.umd.js'));
 
 const CORPUS = shared('tests', 'corpus', 'hotstring_import');
 const UPDATE = process.argv.includes('--update');
-const Import = Loader.load();
+const { Import, Remap, catalog: remapCatalog } = Loader.loadAll();
+const REMAP_CORPUS = shared('tests', 'corpus', 'remap_import');
 const plain = (value) => JSON.parse(JSON.stringify(value));
 // The library runs in its own vm realm: compare values, not prototypes.
 const same = (actual, expected, message) =>
@@ -149,6 +152,71 @@ for (const row of catalogue.sources.filter((row) => row.kind === 'hotstrings'))
 		Import.formats.some((format) => format.id === row.id),
 		`${row.id}: catalogue row without a reader`
 	);
+for (const row of catalogue.sources.filter((row) => row.kind === 'shortcuts'))
+	assert.ok(
+		Remap.formats.some((format) => format.id === row.id),
+		`${row.id}: catalogue row without a remap reader`
+	);
+for (const format of Remap.formats)
+	assert.ok(
+		catalogue.sources.some((row) => row.id === format.id && row.kind === 'shortcuts'),
+		`${format.id}: no catalogue row`
+	);
+checks++;
+
+// Remaps: every corpus folder is detected as its format and judged as its
+// expected.json says (what maps, the settings, the reason of the rest).
+const remapFolders = fs
+	.readdirSync(REMAP_CORPUS)
+	.filter((name) => fs.statSync(path.join(REMAP_CORPUS, name)).isDirectory());
+for (const format of Remap.formats)
+	assert.ok(remapFolders.includes(format.id), `${format.id}: no remap corpus folder`);
+for (const formatId of remapFolders) {
+	const { name, entries } = Loader.readEntries(path.join(REMAP_CORPUS, formatId, 'input'));
+	const source = Import.makeSource(name, entries);
+	const detected = Remap.detect(source)[0];
+	assert.ok(
+		detected && detected.id === formatId,
+		`${formatId}: remap file detected as ${detected && detected.id}`
+	);
+	const report = Remap.parse(source, remapCatalog);
+	const result = { items: report.items, fragment: Remap.fragment(report.items) };
+	const expectedFile = path.join(REMAP_CORPUS, formatId, 'expected.json');
+	if (UPDATE) fs.writeFileSync(expectedFile, JSON.stringify(result, null, '\t') + '\n');
+	same(
+		result,
+		JSON.parse(fs.readFileSync(expectedFile, 'utf8')),
+		`${formatId}: remap report differs from expected.json`
+	);
+}
+// The judge holds Ergoptia's rules: a letter never gets a tap-hold, the nav
+// layer is the only layer, and a modifier outside the hold picker is refused.
+const judged = (item) => Remap.judge(Object.assign({ where: '' }, item), remapCatalog);
+assert.equal(
+	judged({ key: 'a', tap: 'a', hold: { modifiers: ['shift'] }, kind: 'tap_hold' }).reason,
+	'key_not_in_catalog'
+);
+assert.equal(
+	judged({ key: 'space', tap: 'space', hold: { layer: 'symbols' }, kind: 'tap_hold' }).reason,
+	'layer_not_available'
+);
+assert.equal(
+	judged({ key: 'caps_lock', tap: 'escape', hold: { modifiers: ['hyper'] }, kind: 'tap_hold' })
+		.reason,
+	'hold_not_available'
+);
+same(
+	judged({
+		key: 'caps_lock',
+		tap: 'escape',
+		hold: { modifiers: ['shift', 'ctrl'] },
+		kind: 'tap_hold'
+	}).setting,
+	{
+		tap_action: 'escape',
+		hold_modifier: 'ctrl+shift'
+	}
+);
 checks++;
 
 // ====================================

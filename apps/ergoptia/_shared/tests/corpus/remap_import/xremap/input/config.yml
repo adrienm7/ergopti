@@ -1,0 +1,16 @@
+modmap:
+  - name: Caps
+    remap:
+      CapsLock:
+        held: Ctrl_L
+        alone: Esc
+      Esc: CapsLock
+  - name: Only Firefox
+    application:
+      only: firefox
+    remap:
+      Alt_R: Ctrl_R
+keymap:
+  - name: Emacs
+    remap:
+      C-b: left

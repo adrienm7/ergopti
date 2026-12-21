@@ -1,0 +1,75 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_modifier": "ctrl"
+			},
+			"key": "escape",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "keymap.c#1"
+		},
+		{
+			"maps": false,
+			"reason": "key_not_in_catalog",
+			"setting": null,
+			"key": "a",
+			"tap": "a",
+			"hold": {
+				"modifiers": ["shift"]
+			},
+			"kind": "tap_hold",
+			"where": "keymap.c#2"
+		},
+		{
+			"maps": false,
+			"reason": "layer_not_available",
+			"setting": null,
+			"key": "space",
+			"tap": "space",
+			"hold": {
+				"layer": "1"
+			},
+			"kind": "tap_hold",
+			"where": "keymap.c#4"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_modifier": "ctrl"
+			},
+			"key": "enter",
+			"tap": "enter",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "keymap.c#5"
+		},
+		{
+			"maps": false,
+			"reason": "layer_not_available",
+			"setting": null,
+			"key": "MO(2)",
+			"kind": "layer_key",
+			"where": "keymap.c#6"
+		},
+		{
+			"maps": false,
+			"reason": "combo",
+			"setting": null,
+			"key": "jk_combo",
+			"kind": "combo",
+			"where": "keymap.c:combo"
+		}
+	],
+	"fragment": "[tap_hold.keys.escape]\ntap_action = \"\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.enter]\ntap_action = \"\"\nhold_modifier = \"ctrl\"\n"
+}

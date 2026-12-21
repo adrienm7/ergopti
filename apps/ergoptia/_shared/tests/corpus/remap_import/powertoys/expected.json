@@ -1,0 +1,41 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": ""
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"kind": "remap",
+			"where": "default.json#remapKeys1"
+		},
+		{
+			"maps": false,
+			"reason": "macro",
+			"setting": null,
+			"key": "context_menu",
+			"kind": "macro",
+			"where": "default.json#remapKeys2"
+		},
+		{
+			"maps": false,
+			"reason": "shortcut",
+			"setting": null,
+			"key": "left_ctrl+j",
+			"kind": "shortcut",
+			"where": "default.json#remapShortcuts1"
+		},
+		{
+			"maps": false,
+			"reason": "app_specific",
+			"setting": null,
+			"key": "left_ctrl+k",
+			"kind": "shortcut",
+			"where": "default.json#remapShortcuts2"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"\"\n"
+}

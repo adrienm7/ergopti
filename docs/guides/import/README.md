@@ -27,6 +27,22 @@ command line. One parser does both (`_shared/ui/hotstring_import/`, contract in
 - [AutoKey (Linux)](autokey.md)
 - [Any spreadsheet (CSV / TSV)](csv.md)
 
+## Key remaps
+
+Remaps are not hotstrings: the dialog and the command line report, for each
+remap of these files, what Ergoptia's tap-hold settings can reproduce and why
+the rest cannot, with the `[tap_hold.keys.<key>]` settings to copy.
+
+- [Karabiner-Elements (macOS)](karabiner.md)
+- [Kanata](kanata.md)
+- [KMonad](kmonad.md)
+- [keyd (Linux)](keyd.md)
+- [xremap (Linux)](xremap.md)
+- [AutoHotkey remaps and hotkeys (Windows)](autohotkey_remaps.md)
+- [PowerToys Keyboard Manager (Windows)](powertoys.md)
+- [QMK keymaps](qmk.md)
+- [ZMK keymaps](zmk.md)
+
 ## The import dialog
 
 1. Tray menu > Hotstrings > Personal > **Importer depuis une autre

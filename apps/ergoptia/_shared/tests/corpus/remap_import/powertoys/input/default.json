@@ -1,0 +1,7 @@
+{
+	"remapKeys": { "inProcess": [{ "originalKeys": "20", "newRemapKeys": "27" }, { "originalKeys": "93", "newRemapKeys": "162;67" }] },
+	"remapShortcuts": {
+		"global": [{ "originalKeys": "162;74", "newRemapKeys": "40" }],
+		"appSpecific": [{ "originalKeys": "162;75", "newRemapKeys": "38", "targetApp": "code" }]
+	}
+}
