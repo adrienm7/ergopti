@@ -168,6 +168,16 @@
 		{ "ref": "debug_menu/detailed_log:maybe", "platform": "hs", "code": "syntax" },
 		{ "ref": "configuration_menu/reading_spacing=", "platform": "hs", "code": "syntax" },
 		{ "ref": "debug_menu/open_logs\u0007", "platform": "hs", "code": "syntax" },
+		{
+			"ref": "debug_menu/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"platform": "ahk",
+			"code": "unknown_item"
+		},
+		{
+			"ref": "debug_menu/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"platform": "linux",
+			"code": "syntax"
+		},
 		{ "ref": "debug_menu/missing", "platform": "hs", "code": "unknown_item" },
 		{ "ref": "missing_menu/open_logs", "platform": "hs", "code": "unknown_item" },
 		{ "ref": "debug_menu/tests", "platform": "hs", "code": "not_bindable" },

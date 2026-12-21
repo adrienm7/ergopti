@@ -43,6 +43,7 @@
 	// A tray row of a menu_command step: « <menu_key>/<row> » of menu_manifest.json,
 	// the grammar of _shared/menu/engine/item_ref.lua without its mode or value.
 	const MENU_ITEM_PATTERN = /^[a-z][a-z0-9_]*\/[A-Za-z0-9_][A-Za-z0-9_.]*$/;
+	// Pinned to [limits] menu_item_ref_bytes: a page cannot read the registry.
 	const MENU_ITEM_MAX_BYTES = 256;
 	const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 	const BASE64_QUANTUM = 4;

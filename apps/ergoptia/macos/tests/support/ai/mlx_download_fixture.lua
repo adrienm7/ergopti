@@ -44,6 +44,9 @@ end
 
 local function with_fixture(plan, callback)
 	plan = plan or {}
+	-- The admission phase reads the registry when a task starts; the fake hs
+	-- below has no hs.fs to find it with.
+	helpers.provide_timings()
 	local saved_hs = _G.hs
 	local saved_open = io.open
 	local saved_execute = os.execute

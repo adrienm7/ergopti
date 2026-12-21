@@ -30,6 +30,9 @@ local MIXIN_MODULES = {
 --- Runs one call without touching the host filesystem or shell.
 --- @param callback function Scenario receiving the in-memory files and commands.
 local function with_native_boundaries(callback)
+	-- The admission phase reads the registry when a task starts, after io.open
+	-- below stops reading the host files.
+	helpers.provide_timings()
 	local saved_open = io.open
 	local saved_execute = os.execute
 	local saved_remove = os.remove

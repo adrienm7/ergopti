@@ -2016,6 +2016,23 @@ layer_file_bytes = 65536
 # Lua: _shared/layouts/engine/layout/number_row_native.lua.
 number_row_level_text_bytes = 1024
 
+# Longest menu item reference a binding or a workflow step may name, in UTF-8
+# bytes (« <menu_key>/<row> » plus a mode or a value); a longer one is refused as
+# syntax. Lua: _shared/menu/engine/item_ref.lua. AHK: menu/engine/item_ref.ahk.
+# JS: _shared/ui/workflow_model.js, a pinned copy.
+menu_item_ref_bytes = 256
+
+# Longest phase line the trusted network wrapper prints before its child runs
+# (a fixed prefix and a short refusal code); a longer one marks the admission
+# invalid. HS: ai/engine/api/opaque_network_admission.lua.
+opaque_admission_frame_bytes = 256
+
+# Bound of one window class (an application id) a Linux focus reporter sends:
+# an oversized one is refused, never truncated into a different identity.
+# LX: platform/focus/compositor_focus.lua, a pinned copy: its focus workers
+# run as bare children without the registry.
+focus_window_class_bytes = 256
+
 # Largest release-list response the update check reads, and so the largest
 # stored copy it reuses. LX: updater/engine/manager.lua (transport cap).
 # Lua: _shared/updater/engine/list_cache.lua (stored copy bound).
