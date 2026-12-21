@@ -371,7 +371,7 @@ _LCH_RefreshRefusal(Selected, Use := false) {
 			return false
 		}
 		Options := Map("local_dir", Deps["local_dir"], "selected", Deps["selected"],
-			"packs", () => [], "reload", RefuseReload)
+			"packs", () => [], "scan", () => [], "reload", RefuseReload)
 		Deps["after"] := (LayoutId, Action, Completed) => _LayMgrWeb_After(LayoutId, Action, Completed, Options)
 		AssertTrue(LayoutComposer_Handle("composer_save",
 			Map("declaration", _LCH_Declaration(), "keylayout", _LCH_Text(), "use", Use), Deps))
