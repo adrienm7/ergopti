@@ -788,6 +788,14 @@
 		"analysis.ergopti.finger_imbalance.fr_wikipedia_1m": {
 			"description": "Ergopti `finger_imbalance` (%) from analyse() on the French Wikipedia corpus, ISO, default ideal load.",
 			"status": "pending"
+		},
+		"analysis.ergopti_plus.sfb.fr_wikipedia_1m": {
+			"description": "Ergopti+ `sfb` (%) from analyse() on the French Wikipedia corpus, ISO, default settings (with its repeat/magic keys as the generator models them).",
+			"status": "pending"
+		},
+		"analysis.ergopti_plus.sfb.en_wikipedia_1m": {
+			"description": "Ergopti+ `sfb` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
