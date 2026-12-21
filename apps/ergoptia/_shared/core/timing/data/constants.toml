@@ -302,6 +302,14 @@ dequeue_poll_ms = 100
 # LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_SEC.
 preview_render_throttle_ms = 30
 
+# How long a process keeps the caret source that last located its caret: that
+# source is asked first on the next tooltip, so an Electron app does not pay
+# for the sources it never answers. Expired entries are swept on each write.
+# AHK: core/ui/ui/tooltip/helpers.ahk _TooltipCaretSourceMemory (early read).
+# HS:  core/ui/ui/tooltip/renderer.lua, the AX caret cascade.
+# LX:  core/ui/ui/tooltip/preview.lua, the AT-SPI caret rung.
+caret_layer_memory_ms = 30000
+
 # The hotstring and LLM tooltip durations, their decrement and their floor are
 # declared once, in _shared/core/ui/data/tooltip/constants.toml [timing], which every
 # driver reads. They are not repeated here: the copies this section used to hold

@@ -572,6 +572,7 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_dequeue_contract.ahk
 #Include unit/core/ui/tooltip/test_position_cache_receipt.ahk
 #Include unit/core/ui/tooltip/test_position_refinement.ahk
+#Include unit/core/ui/tooltip/test_caret_sources.ahk
 #Include unit/ai/tooltip/test_grace.ahk
 #Include unit/ai/tooltip/test_render.ahk
 #Include unit/ai/tooltip/test_layout.ahk
