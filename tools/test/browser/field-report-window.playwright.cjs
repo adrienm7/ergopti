@@ -13,7 +13,9 @@
  *    the user's language when the strings land after the step;
  * 3. at the end the counts, the verdict and the folder are shown, Stop is
  *    gone and the three end buttons are enabled with the open-folder label the
- *    host named;
+ *    host named; the run's report.json is named, and under a step that did
+ *    not pass its failed lines show, every line behind a disclosure that stays
+ *    open across renders;
  * 4. buttons send action names only, never a path or a URL; action results
  *    reach the live region; the Linux bridge response reaches the same entry
  *    point.
@@ -163,6 +165,57 @@ async function main() {
 		for (const id of ['btn-open', 'btn-copy', 'btn-issue'])
 			assert.ok(!(await disabled(id)), id + ' is enabled at the end');
 		assert.equal(await page.locator('#btn-open').innerText(), en['field_report.open_finder']);
+		assert.ok(await page.locator('#report-file').isHidden(), 'no aggregate, no line for it');
+
+		// Under a step that did not pass, its own lines say why: its failed lines
+		// first, every line behind a disclosure when there are more
+		const composerLines = [
+			'[OK] install',
+			'[X] enable : refused',
+			'[OK] remove',
+			'❌ restore : left behind'
+		];
+		await page.evaluate(
+			(lines) =>
+				window.receiveFieldReport({
+					type: 'done',
+					passed: false,
+					interrupted: false,
+					counts: { pass: 1, fail: 1 },
+					folder: '/tmp/fr/app-1',
+					report_file: '/tmp/fr/app-1/report.json',
+					details: { field_network: ['[OK] proxy'], field_composer: lines }
+				}),
+			composerLines
+		);
+		assert.equal(
+			await page.locator('#report-file').innerText(),
+			label('field_report.report_file', '/tmp/fr/app-1/report.json')
+		);
+		assert.equal(
+			await page.locator('#steps > li.pass .step-details').count(),
+			0,
+			'a passed step stays one line'
+		);
+		assert.deepEqual(
+			await page.locator('#steps > li.fail > .step-details li').allInnerTexts(),
+			['[X] enable : refused', '❌ restore : left behind'],
+			'the failed lines show first'
+		);
+		const more = page.locator('#steps > li.fail > details.step-more');
+		assert.equal(
+			await more.locator('summary').innerText(),
+			label('field_report.details_all', composerLines.length)
+		);
+		assert.equal(await more.getAttribute('open'), null, 'every line waits behind its disclosure');
+		await more.locator('summary').click();
+		assert.deepEqual(await more.locator('li').allInnerTexts(), composerLines);
+		await page.evaluate((strings) => window.i18n_apply(strings), en);
+		assert.notEqual(
+			await page.locator('#steps > li.fail > details.step-more').getAttribute('open'),
+			null,
+			'an opened disclosure stays open across renders'
+		);
 
 		for (const [id, action] of [
 			['btn-open', 'open_folder'],

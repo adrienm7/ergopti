@@ -306,6 +306,8 @@
 	"field_report.action_failed": "यह काम नहीं किया; लॉग देखें।",
 	"field_report.announce": "चरण %s / %s, %s: %s",
 	"field_report.folder": "यहाँ सहेजा गया: %s",
+	"field_report.report_file": "पूरी रिपोर्ट: %s",
+	"field_report.details_all": "सभी विवरण दिखाएँ (%s)",
 	"field_report.state.pending": "प्रतीक्षा में",
 	"field_report.state.running": "चल रहा है",
 	"field_report.state.pass": "सफल",

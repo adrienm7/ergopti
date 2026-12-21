@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Dat is niet gelukt; zie het logboek.",
 	"field_report.announce": "Stap %s van %s, %s: %s",
 	"field_report.folder": "Opgeslagen in: %s",
+	"field_report.report_file": "Volledig rapport: %s",
+	"field_report.details_all": "Alle details tonen (%s)",
 	"field_report.state.pending": "wacht",
 	"field_report.state.running": "bezig",
 	"field_report.state.pass": "geslaagd",

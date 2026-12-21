@@ -306,6 +306,8 @@
 	"field_report.action_failed": "Det fungerade inte; se loggen.",
 	"field_report.announce": "Steg %s av %s, %s: %s",
 	"field_report.folder": "Sparad i: %s",
+	"field_report.report_file": "Fullständig rapport: %s",
+	"field_report.details_all": "Visa alla detaljer (%s)",
 	"field_report.state.pending": "väntar",
 	"field_report.state.running": "pågår",
 	"field_report.state.pass": "godkänt",

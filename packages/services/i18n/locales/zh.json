@@ -306,6 +306,8 @@
 	"field_report.action_failed": "操作未成功；请查看日志。",
 	"field_report.announce": "第 %s/%s 步，%s：%s",
 	"field_report.folder": "保存于：%s",
+	"field_report.report_file": "完整报告：%s",
+	"field_report.details_all": "显示全部详情（%s）",
 	"field_report.state.pending": "等待中",
 	"field_report.state.running": "运行中",
 	"field_report.state.pass": "通过",

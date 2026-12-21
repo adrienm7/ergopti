@@ -7,8 +7,9 @@
  * The window Débogage's « Lancer le field report (tous les tests) » opens on
  * the three drivers: the steps of the driver's own field run as they go
  * (pending, running, then their verdict), the steps not run here with their
- * reason, then the verdict counts, the folder of the result files and the
- * buttons to open it, copy the report or create a GitHub issue.
+ * reason, then the verdict counts, the folder of the result files, the
+ * run's aggregate report.json and the buttons to show it, copy the report or
+ * create a GitHub issue.
  *
  * FEATURES & RATIONALE:
  * 1. One entry point for the host, window.receiveFieldReport(message), with a
@@ -22,6 +23,10 @@
  *    opens only its own results folder; the page never names a path or a URL.
  * 4. Closing the window during the run asks the host to stop it: the host
  *    closes the run as interrupted.
+ * 5. Under each step that did not pass, its own report lines say why, so one
+ *    look at the window (or one screenshot) names the failure (maintainer,
+ *    2026-12-21): its failed lines first, at most SHOWN_LINES of them, and
+ *    every line behind a disclosure when there are more.
  * ==============================================================================
  */
 
@@ -142,12 +147,67 @@
 	 * @param {string} name
 	 * @param {string} state The class of the line (a state, or not_run).
 	 * @param {string} label The state's words.
+	 * @returns {HTMLLIElement} The line, for the details beneath it.
 	 */
 	function stepLine(name, state, label) {
 		var item = document.createElement('li');
 		item.className = 'step ' + state;
 		item.textContent = name + ' — ' + label;
 		document.getElementById('steps').appendChild(item);
+		return item;
+	}
+
+	// How many of a step's report lines show without opening its details
+	var SHOWN_LINES = 2;
+
+	// The marks a failed report line starts with: the Lua report's and the
+	// AutoHotkey one's (field_check/field_report.lua, field_report.ahk)
+	var FAILED_MARKS = ['❌', '[X]'];
+
+	/**
+	 * A list of report lines.
+	 * @param {Array<string>} lines
+	 * @returns {HTMLUListElement}
+	 */
+	function lineList(lines) {
+		var list = document.createElement('ul');
+		list.className = 'step-details';
+		lines.forEach(function (line) {
+			var item = document.createElement('li');
+			item.textContent = line;
+			list.appendChild(item);
+		});
+		return list;
+	}
+
+	/**
+	 * Shows under a step that did not pass why: its failed lines first (else its
+	 * first lines), then every line behind a disclosure when there are more.
+	 * @param {HTMLLIElement} item The step's line.
+	 * @param {string} id The step's id.
+	 */
+	function stepDetails(item, id) {
+		var lines = run.done && run.done.details ? run.done.details[id] : null;
+		if (!Array.isArray(lines) || lines.length === 0) return;
+		var failed = lines.filter(function (line) {
+			return FAILED_MARKS.some(function (mark) {
+				return line.indexOf(mark) === 0;
+			});
+		});
+		var shown = (failed.length > 0 ? failed : lines).slice(0, SHOWN_LINES);
+		item.appendChild(lineList(shown));
+		if (lines.length <= shown.length) return;
+		var more = document.createElement('details');
+		more.className = 'step-more';
+		more.open = run.expanded[id] === true;
+		more.addEventListener('toggle', function () {
+			run.expanded[id] = more.open;
+		});
+		var label = document.createElement('summary');
+		label.textContent = t('field_report.details_all', lines.length);
+		more.appendChild(label);
+		more.appendChild(lineList(lines));
+		item.appendChild(more);
 	}
 
 	/** Draws the step list from the run. */
@@ -155,7 +215,8 @@
 		document.getElementById('steps').textContent = '';
 		if (!run) return;
 		run.steps.forEach(function (step) {
-			stepLine(step.title || step.id, step.state, stateLabel(step.state));
+			var item = stepLine(step.title || step.id, step.state, stateLabel(step.state));
+			if (step.state !== 'pass') stepDetails(item, step.id);
 		});
 		run.not_run.forEach(function (step) {
 			var reason = REASON_KEYS[step.reason];
@@ -196,6 +257,9 @@
 			counts.appendChild(item);
 		});
 		document.getElementById('folder').textContent = t('field_report.folder', done.folder);
+		var file = document.getElementById('report-file');
+		file.hidden = !done.report_file;
+		file.textContent = done.report_file ? t('field_report.report_file', done.report_file) : '';
 	}
 
 	/** Renders the window from the run, in the user's language. */
@@ -277,7 +341,9 @@
 					}),
 					not_run: message.not_run || [],
 					open_key: message.open_key,
-					done: null
+					done: null,
+					// The steps whose every line the person opened, kept across renders
+					expanded: {}
 				};
 				statusLine = null;
 				render();

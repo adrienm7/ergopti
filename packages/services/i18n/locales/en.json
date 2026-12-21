@@ -306,6 +306,8 @@
 	"field_report.action_failed": "That did not work; see the log.",
 	"field_report.announce": "Step %s of %s, %s: %s",
 	"field_report.folder": "Saved in: %s",
+	"field_report.report_file": "Full report: %s",
+	"field_report.details_all": "Show all details (%s)",
 	"field_report.state.pending": "waiting",
 	"field_report.state.running": "running",
 	"field_report.state.pass": "passed",

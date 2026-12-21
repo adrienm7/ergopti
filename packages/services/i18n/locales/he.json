@@ -306,6 +306,8 @@
 	"field_report.action_failed": "זה לא הצליח; ראה את היומן.",
 	"field_report.announce": "שלב %s מתוך %s, %s: %s",
 	"field_report.folder": "נשמר ב: %s",
+	"field_report.report_file": "הדוח המלא: %s",
+	"field_report.details_all": "הצגת כל הפרטים (%s)",
 	"field_report.state.pending": "ממתין",
 	"field_report.state.running": "רץ",
 	"field_report.state.pass": "עבר",
