@@ -435,6 +435,24 @@ migration tests move its folders to the dummy one. Action: never add a
 hard-coded old name or a « remove after » plan to a migration; add the new
 location to the generated tables instead.
 
+## User texts never name the runtime a driver is built on (2026-12-21)
+
+Decided by the maintainer on 2026-12-21 (« retirer toute mention à
+AutoHotkey et à Hammerspoon pour vraiment tout mettre sous la forme »
+de l'application): a menu, dialog, notification or reason names the
+application, never AutoHotkey or Hammerspoon. Mechanism: locale values write
+`{@app}`, or the OS name where a reason compares the drivers;
+`tools/test/test-user-facing-runtime-names.cjs` refuses any other locale value
+or menu literal naming a runtime, outside a reasoned allowlist (another
+AutoHotkey program the user runs, a System Settings entry the user must find);
+Windows registers the application's AppUserModelID
+(`platform/system/app_identity.ahk`) and the macOS build names the application
+in the embedded engine's property lists (`tools/build/macos-engine-names.cjs`).
+Developer texts (logs, comments, identifiers, diagnostics' runtime version)
+keep the runtime names. The website's comparison column and platform badges
+were left for the maintainer. Action: a new user text names `{@app}`; a name
+the user needs goes to the allowlist with its reason.
+
 ## Product names are placeholders, never typed in a translation (2026-12-17)
 
 Decided by the maintainer on 2026-12-17 (« un nom ne se traduit pas »): a

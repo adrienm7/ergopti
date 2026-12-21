@@ -1273,6 +1273,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-poisoned-path-runner.cjs"],
 			"repro": "npm run test:poisoned-path-runner"
+		},
+		{
+			"id": "user-facing-runtime-names",
+			"always": true,
+			"ordinal": 838,
+			"name": "no locale value or menu literal names AutoHotkey or Hammerspoon outside a reasoned allowlist",
+			"cmd": "node",
+			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
+			"repro": "npm run test:user-facing-runtime-names"
 		}
 	]
 }

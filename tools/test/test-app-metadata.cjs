@@ -148,6 +148,11 @@ check(() => {
 check(() => {
 	const entry = metadata.desktopEntry({ exec: 'ergopti --tray', icon: 'ergopti' }, meta);
 	assert.match(entry, /^\[Desktop Entry\]\n/);
+	assert.match(
+		entry,
+		new RegExp(`^Name=${meta.productName}$`, 'm'),
+		'the menus name the application'
+	);
 	assert.match(entry, new RegExp(`^Comment=${meta.summary}$`, 'm'));
 	assert.match(entry, /^Categories=Utility;$/m);
 	assert.match(entry, /^Keywords=(?:[a-z]+;)+$/m);
@@ -166,6 +171,7 @@ check(() => {
 		`<developer_name>${meta.holder}</developer_name>`,
 		'<content_rating type="oars-1.1"/>',
 		'<category>Utility</category>',
+		`<name>${meta.productName}</name>`,
 		'<launchable type="desktop-id">x.desktop</launchable>'
 	])
 		assert.ok(xml.includes(element), `the metainfo must carry ${element}`);

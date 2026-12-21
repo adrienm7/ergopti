@@ -38,7 +38,11 @@ function identity(endYear) {
 	return {
 		ProductName: meta.productName,
 		CompanyName: meta.publisher,
-		FileDescription: `${meta.productName}: ${meta.summary}`,
+		// Windows shows the file description, not the product name, wherever it
+		// names a running exe: Task Manager's process and Startup lists, and a
+		// notification whose application identity is not registered. A sentence
+		// there read as the application's name, so it is the name alone.
+		FileDescription: meta.productName,
 		LegalCopyright: metadata.copyrightNotice(endYear, meta),
 		OriginalFilename: app.exe,
 		InternalName: app.name,

@@ -231,6 +231,39 @@ disarm_bundle_sparkle() {
 	done
 }
 
+# Names the application in every text the embedded engine shows: its
+# Info.plist and each localized InfoPlist.strings (which overrides the
+# Info.plist names in its language) get the application's CFBundleName and
+# CFBundleDisplayName, and « Hammerspoon » in their permission prompts'
+# usage descriptions becomes the application name
+# (macos-engine-names.cjs, beside this script, lists the edits).
+name_embedded_engine() {
+	local hs_app="$1"
+	local file edits key value
+	local files=("$hs_app/Contents/Info.plist")
+	while IFS= read -r -d '' file; do
+		files+=("$file")
+	done < <(find "$hs_app/Contents/Resources" -name InfoPlist.strings -print0)
+	for file in "${files[@]}"; do
+		edits="$(plutil -convert json -o - "$file" \
+			| node "$REPO_ROOT/tools/build/macos-engine-names.cjs" "$ERGOPTI_APP_NAME")" \
+			|| fail "The engine names in $file could not be listed."
+		# plutil cannot write the OpenStep text a .strings file may hold; the
+		# bundle reads an XML property list in its place.
+		if [ -n "$edits" ] && [ "${file##*/}" = InfoPlist.strings ]; then
+			plutil -convert xml1 "$file" || fail "$file could not be converted to XML."
+		fi
+		while IFS=$'\t' read -r key value; do
+			[ -n "$key" ] || continue
+			plutil -replace "$key" -string "$value" "$file" \
+				|| fail "$file refused the application name in $key."
+			[ "$(plutil -extract "$key" raw -o - "$file")" = "$value" ] \
+				|| fail "$file did not keep the application name in $key."
+		done <<< "$edits"
+		log "Named the application in the embedded engine's $(basename "$file")"
+	done
+}
+
 # Reject an unknown developer switch value and a developer build that would
 # ship: a release or a published archive must only ever carry the payload Lua.
 check_dev_source_configuration() {
@@ -548,6 +581,8 @@ assemble_app() {
 	# the user authorizes one app, never a « Hammerspoon » they did not install.
 	plutil -replace CFBundleName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	plutil -replace CFBundleDisplayName -string "$ERGOPTI_APP_NAME" "$hs_plist"
+	# Its permission prompts and localized names say so too.
+	name_embedded_engine "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
 	# It also shows under that name in Get Info: it states the application's
 	# copyright and keeps Hammerspoon's own, which its MIT licence requires.
 	local hs_copyright

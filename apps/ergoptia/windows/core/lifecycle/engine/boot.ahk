@@ -178,6 +178,25 @@ global IconPathDisabled := _LogoDir . "\logo_simple_disabled.ico"
 ; AutoHotkey icon (TRAY-05).
 TrayApplyStateIcon(false, IconPath)
 
+; The name and icon Windows shows for the application's notifications, before
+; the first one (platform/system/app_identity.ahk). A failure is logged: the
+; notification still shows, under the executable's name. An isolated profile
+; leaves the user's registry alone, as it does the login shortcut.
+if (_AppIdentityProcessError != "")
+	LoggerError("Boot", "The application identity of this process was refused: {1}. Windows names its notifications after the executable.",
+		_AppIdentityProcessError)
+if (_DriverStartupSmokeDir != "") {
+	LoggerInfo("Boot", "Isolated profile: the application identity is not registered.")
+} else {
+	try {
+		if AppIdentity_RegisterDriver(IconPath)
+			LoggerInfo("Boot", "Application identity '{1}' registered with its name and icon.", AppIdentity_Id())
+	} catch as _AppIdentityErr {
+		LoggerError("Boot", "The application identity could not be registered: {1}. Windows names the notifications after the executable.",
+			_AppIdentityErr.Message)
+	}
+}
+
 ; Auto-create driver and shared subfolders under _ConfigDir on first launch.
 ; autohotkey/ holds driver-specific files; hotstrings/ holds the shared TOML
 ; files so a Mac+PC setup can keep both side by side without name collision.

@@ -197,7 +197,9 @@ function desktopEntry({ exec, icon, autostart = false }, meta = readMetadata()) 
 	return [
 		'[Desktop Entry]',
 		'Type=Application',
-		'Name=Ergopti',
+		// The name the application menus and the autostart list show: the
+		// application's, never the layout's.
+		`Name=${meta.productName}`,
 		`Comment=${meta.summary}`,
 		`Exec=${exec}`,
 		`Icon=${icon}`,
@@ -222,7 +224,7 @@ function appstreamMetainfo({ id, desktopId, note }, meta = readMetadata()) {
 		'<?xml version="1.0" encoding="UTF-8"?>',
 		'<component type="desktop-application">',
 		`  <id>${xml(id)}</id>`,
-		'  <name>Ergopti</name>',
+		`  <name>${xml(meta.productName)}</name>`,
 		`  <summary>${xml(meta.summary)}</summary>`,
 		`  <metadata_license>${xml(meta.metadataLicense)}</metadata_license>`,
 		`  <project_license>${xml(meta.license)}</project_license>`,

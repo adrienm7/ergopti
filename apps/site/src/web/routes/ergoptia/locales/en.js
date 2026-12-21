@@ -70,12 +70,9 @@ export default {
 	'Télécharger pour macOS': 'Download for macOS',
 	'Télécharger pour Linux (alpha)': 'Download for Linux (alpha)',
 	'Télécharger pour Windows': 'Download for Windows',
-	'Afficher les fenêtres au style Windows (AutoHotkey)':
-		'Show the windows in Windows style (AutoHotkey)',
-	'Afficher les fenêtres au style macOS (Hammerspoon)':
-		'Show the windows in macOS style (Hammerspoon)',
-	'Afficher les fenêtres au style Linux (daemon Lua, alpha)':
-		'Show the windows in Linux style (Lua daemon, alpha)',
+	'Afficher les fenêtres au style Windows': 'Show the windows in Windows style',
+	'Afficher les fenêtres au style macOS': 'Show the windows in macOS style',
+	'Afficher les fenêtres au style Linux (alpha)': 'Show the windows in Linux style (alpha)',
 	'Découvrir les fonctionnalités': 'Discover the features',
 
 	// ── Promises ─────────────────────────────────────────────────────────────

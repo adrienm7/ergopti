@@ -237,6 +237,22 @@
 			"args": ["tools/test/test-macos-background-bundles.cjs"],
 			"repro": "node tools/test/test-macos-background-bundles.cjs",
 			"requires": ["python3"]
+		},
+		{
+			"id": "windows-app-identity",
+			"ordinal": 837,
+			"name": "the Windows entry sets the application's AppUserModelID before any window and registers its name and icon before any notification",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-app-identity.cjs"],
+			"repro": "npm run test:windows-app-identity"
+		},
+		{
+			"id": "macos-engine-names",
+			"ordinal": 839,
+			"name": "the macOS build names the application, never Hammerspoon, in the embedded engine's names and permission prompts",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-engine-names.cjs"],
+			"repro": "npm run test:macos-engine-names"
 		}
 	]
 }

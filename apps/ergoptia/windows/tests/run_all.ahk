@@ -396,6 +396,7 @@ InstallHotstringHooks()
 
 ; ── Adapter contract: include all port adapters so contract vector tests can call them ──
 #Include ../platform/system/notifier.ahk
+#Include ../platform/system/app_identity.ahk
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
@@ -484,6 +485,7 @@ InstallSendNoOps()
 #Include unit/platform/system/test_adapter_contract_vectors.ahk
 #Include unit/platform/system/test_adapter_contract_vectors_system.ahk
 #Include unit/platform/system/test_notifier_send.ahk
+#Include unit/platform/system/test_app_identity.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
