@@ -409,6 +409,7 @@ return {
 	"tests.meta.corpus.test_corpus_keystats_token_encoding",
 	"tests.meta.corpus.test_corpus_ledger_rows",
 	"tests.meta.corpus.test_corpus_vault_codec",
+	"tests.meta.corpus.test_corpus_vault_keyring",
 	"tests.meta.corpus.test_corpus_keystats_wpm_canon",
 	"tests.meta.corpus.test_corpus_locale_resolution",
 	"tests.meta.corpus.test_corpus_logger_behaviour",

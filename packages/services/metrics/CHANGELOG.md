@@ -11,5 +11,10 @@
 - Added the pure codec of the metrics vault (`src/common/privacy/vault_codec.lua`):
   the version 2 envelope that names its key and carries an HMAC, key ids, and
   the recovery code. No driver writes version 2 envelopes yet.
+- Added the metrics vault keyring (`src/common/privacy/vault_keyring.lua`): a
+  random folder key wrapped in `vault.key` by the recovery code and by each
+  device's own key. Once a keyring is attached, the shared typed-text cipher
+  seals version 2, refuses a value whose MAC fails, and refuses to store typed
+  text while the vault is locked on the device.
 - Created from the shared metrics engine, its data and its dashboard helpers,
   served to the app at their old paths by generated mounts.
