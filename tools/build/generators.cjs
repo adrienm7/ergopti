@@ -353,6 +353,18 @@ const GENERATORS = [
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
+		// The browser keylayout emulation's tables: keycodes, rows, [layout] defaults, catalogue.
+		script: 'build/gen-layouts-web-emulation-data.cjs',
+		precommitInputs: [
+			'{ergoptia}/_shared/layouts/data/mac_keycodes.json',
+			'{ergoptia}/_shared/layouts/data/keycodes/physical_keys.json',
+			'{ergoptia}/_shared/settings/data/features/manifest.toml',
+			'{layouts}/catalog/common/index.json',
+			'{tools}/build/gen-layouts-web-emulation-data.cjs'
+		],
+		outputs: ['{layouts}/_generated/web/emulation_data.js']
+	},
+	{
 		script: 'codegen/codegen-layout-analysis-data-js.cjs',
 		// 13 s of the 19 s the registry takes: the pre-commit regeneration runs it
 		// only when one of its sources is staged.

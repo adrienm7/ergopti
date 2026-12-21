@@ -957,6 +957,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
 			"repro": "npm run test:site-hotstring-overlays"
+		},
+		{
+			"id": "layouts-web-emulation",
+			"ordinal": 856,
+			"name": "the browser's keylayout emulation types every shared keystroke and [layout] option vector as the drivers do, its legends are what a key types from rest, and every registry layout compiles",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/layout/layouts/tests/web/unit/keylayout_emulation.test.js"],
+			"repro": "npm test --workspace @ergopti/layouts"
 		}
 	]
 }
