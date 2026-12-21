@@ -306,7 +306,7 @@ I18n_LocaleRows() {
 		Rows.Push(Map(
 			"label",   Loc.Name,
 			"checked", (Loc.Code == _I18nLocale) ? true : false,
-			"icon",    I18nFlagIconPath(Loc.Code),
+			"icon",    I18nFlagMenuIcon(Loc.Code),
 			"action",  _MakeLocaleSetter(Loc.Code)))
 	}
 	return Rows
@@ -339,6 +339,61 @@ I18nFlagIconPath(Code) {
 		HasFlag := FileExist(Path)
 	}
 	return HasFlag ? Path : ""
+}
+
+; The flag a language row carries in a Win32 menu: its bitmap loaded once per
+; session at the menu's small-icon size, then reused as "HBITMAP:*<handle>" (the
+; "*" keeps the handle ours: the menu draws a copy), as the Applications rows
+; reuse their icons. A path made AutoHotkey open, decode and scale the file
+; again for every row of every build: the twenty rows of the language selector
+; were a slow leaf (« Slow Menu.populate_leaf … list=locales; rows=20 »,
+; maintainer's log 2026-12-21), and each hotstring language pack reloaded its
+; flag at every Hotstrings submenu build. A display scale change gives a new
+; size, so a new entry.
+; @param Code {String} Locale code.
+; @param LoadFn {Func|Integer} Test seam (Path, Options) -> bitmap handle.
+; @returns {String} "HBITMAP:*<handle>", or "" when the locale ships no flag or
+;   it cannot be loaded (logged once; the row is still shown).
+I18nFlagMenuIcon(Code, LoadFn := 0) {
+	Cache := I18nFlagMenuIconCache()
+	Size := SysGet(49) ; SM_CXSMICON: the width AutoHotkey gives a menu icon.
+	Key := Code . "@" . Size
+	if Cache.Has(Key)
+		return Cache[Key]
+	Path := I18nFlagIconPath(Code)
+	Icon := ""
+	if (Path != "") {
+		try {
+			; Height -1 keeps the flag's proportions, as Menu.SetIcon does with a path.
+			Handle := (HasMethod(LoadFn, "Call") ? LoadFn : _I18nLoadFlagBitmap).Call(Path, "w" . Size . " h-1")
+			if !Handle
+				throw Error("no image could be read from " . Path)
+			Icon := "HBITMAP:*" . Handle
+		} catch as Err {
+			LoggerError("i18n", "The flag of locale '{1}' could not be loaded; its rows are shown without one: {2}",
+				Code, Err.Message)
+		}
+	}
+	Cache[Key] := Icon
+	return Icon
+}
+
+/**
+ * The session cache of I18nFlagMenuIcon, by locale and icon size. Created with
+ * the first lookup, so it needs no initialization.
+ * @returns {Map}
+ */
+I18nFlagMenuIconCache() {
+	static Cache := Map()
+	return Cache
+}
+
+; Loads a flag file as a bitmap handle at the requested size.
+_I18nLoadFlagBitmap(Path, Options) {
+	Handle := LoadPicture(Path, Options, &ImageType)
+	if Handle && ImageType != 0
+		throw Error(Path . " was read as image type " . ImageType . ", not as a bitmap")
+	return Handle
 }
 
 ; Populates ``LangMenu`` from the manifest's language_menu/locales row. The menu

@@ -401,6 +401,9 @@ Its only user, the personal shortcuts frame, became a plain `list` row on
 2026-12-20, so no menu declares a frame any more. Action: a new frame bumps
 `Guard.Foreign` only for a call that can run foreign code; a menu without a
 frame should not reintroduce one where a `list` row with `status_rows` serves.
+A row icon given as a file path is opened, decoded and scaled again by every
+build: flags are loaded once per session (`I18nFlagMenuIcon`, `"HBITMAP:*"`),
+as the Applications icons are (`BundledApps_MenuIcon`, `"HICON:*"`).
 
 ### project-boot-cost-is-counted-not-timed
 

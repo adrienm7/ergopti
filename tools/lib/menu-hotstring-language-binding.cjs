@@ -1561,7 +1561,7 @@ function hotstringLanguagePublication(sources, manifest, platform, target) {
 					],
 					['if !(Items is Array) || !(' + bound + ' is Map)', 1],
 					[
-						'Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows", Map(), Map("hotstring_language_name", HotstringsLanguageName.Bind(Pack["locale"]), "hotstring_language_count", (*) => FmtCount(LanguageTotal), "hotstring_language_icon", I18nFlagIconPath.Bind(Pack["locale"])), Map("hotstring_language_children", Items))',
+						'Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows", Map(), Map("hotstring_language_name", HotstringsLanguageName.Bind(Pack["locale"]), "hotstring_language_count", (*) => FmtCount(LanguageTotal), "hotstring_language_icon", I18nFlagMenuIcon.Bind(Pack["locale"])), Map("hotstring_language_children", Items))',
 						1
 					],
 					['Rows.Push(Parent)', 1],
