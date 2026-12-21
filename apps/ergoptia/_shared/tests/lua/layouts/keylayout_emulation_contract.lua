@@ -252,7 +252,7 @@ function M.register(helpers, shared)
 			local default_for = require("menu.engine.manifest_reader").default_for
 			local chosen
 			local function rows_for(layout, status)
-				return Menu.choice_rows({ t = function(key) return key end,
+				return Menu.choice_rows({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 					settings = Settings.resolve({ layout = layout }, default_for),
 					status = status or { active = true }, snapshot = index_snapshot(), fold = text_fold(),
 					choose = function(choice) chosen = choice end, open_picker = function() chosen = "others" end,
@@ -293,13 +293,105 @@ function M.register(helpers, shared)
 			helpers.assert_eq(chosen, false, "a switch row toggles its value")
 		end)
 
+		-- (saved-layout-picker) 2026-12-21: « Ma disposition (d'après Ergopti) »,
+		-- saved from the layout editor, was missing from the picker.
+		helpers.it("(saved-layout-picker) « Others… » lists the saved layouts by title, read at each opening", function()
+			local Menu = require("layouts.engine.emulation.menu")
+			local listed, stored = {
+				{ file = "ergopti_custom.toml", name = "Ma disposition (d’après Ergopti)", emulable = true, composed = true },
+				{ file = "old.toml", name = "Ancienne", emulable = false, reason = "not_compiled", composed = false },
+			}, {}
+			local reads = 0
+			local saved = { composer_id = "composed",
+				list = function() reads = reads + 1; return listed end,
+				choose = function(file) stored[#stored + 1] = file; return true end }
+			local picker, chosen = nil, {}
+			-- The reasons are translated; the other keys stay as the other cases read them.
+			local function t(key) return key:find("^emulation_picker") and ("t:" .. key) or key end
+			local rows = Menu.choice_rows({ t = t, saved = saved,
+				settings = { id = "composed", recents = {} }, status = { active = true },
+				snapshot = { index = { layouts = { { id = "bepo", name = "bépo" } } }, installed = {} }, fold = text_fold(),
+				choose = function(choice) chosen[#chosen + 1] = choice; return true end,
+				open_picker = function(options) picker = options end,
+				others_rows = function(open) return { { label = "others", action = open } } end })
+			helpers.assert_eq(reads, 0, "the menu reads no file until the picker opens")
+			local items = rows[1].items
+			items[#items].action()
+			local choices = picker.choices()
+			local ids = {}
+			for _, choice in ipairs(choices) do ids[#ids + 1] = choice.id end
+			helpers.assert_eq(table.concat(ids, ","),
+				"ergopti,ergopti_plus,saved:old.toml,saved:ergopti_custom.toml,bepo",
+				"after the built-in variants, by title; the composed layout is named by its saved source")
+			helpers.assert_eq(choices[4].label, "Ma disposition (d’après Ergopti)", "named by its title")
+			helpers.assert_true(choices[4].current, "the saved source the composed layout types is in force")
+			helpers.assert_eq(choices[3].disabled, true, "a source this driver cannot emulate is greyed")
+			helpers.assert_eq(choices[3].reason, "t:emulation_picker.reason.not_compiled", "with why")
+			listed[#listed + 1] = { file = "new.toml", name = "Nouvelle", emulable = true, composed = false }
+			helpers.assert_eq(#picker.choices(), #choices + 1, "a layout saved since the last opening is listed")
+			helpers.assert_eq(picker.choose("saved:ergopti_custom.toml"), true)
+			helpers.assert_eq(table.concat(stored, ","), "ergopti_custom.toml", "a saved source is emulated by its file")
+			helpers.assert_eq(#chosen, 0, "never written as a registry id")
+			picker.choose("bepo")
+			helpers.assert_eq(table.concat(chosen, ","), "bepo", "a registry layout is chosen as before")
+			listed[1].reason, listed[1].emulable = "who knows", false
+			local ok = pcall(picker.choices)
+			helpers.assert_true(not ok, "an unknown reason is a defect, never a silent row")
+			ok = pcall(Menu.choice_rows, { t = function(key) return key end, settings = {}, snapshot = {},
+				choose = function() end, open_picker = function() end, others_rows = function() return {} end })
+			helpers.assert_true(not ok, "a menu without the saved sources port is refused")
+		end)
+
+		helpers.it("(saved-layout-picker) the picker session never chooses a greyed layout", function()
+			local Session = require("layouts.engine.emulation.picker_session")
+			local chosen = {}
+			local session = Session.new({ choices = function()
+				return { { id = "saved:old.toml", label = "Old", current = false, disabled = true, reason = "why" },
+					{ id = "bepo", label = "bépo", current = false } }
+			end, choose = function(id) chosen[#chosen + 1] = id; return true end })
+			local state = session:handle("ready")
+			helpers.assert_eq(state.choices[1].reason, "why", "the page receives the reason")
+			local reply, close = session:handle({ action = "choose", session = state.session, id = "saved:old.toml" })
+			helpers.assert_nil(reply)
+			helpers.assert_eq(close, false)
+			helpers.assert_eq(#chosen, 0, "a greyed layout is never chosen")
+			local _, closed = session:handle({ action = "choose", session = state.session, id = "bepo" })
+			helpers.assert_true(closed, "an emulable one is")
+		end)
+
+		helpers.it("(saved-layout-picker) the saved sources port stores, then chooses the composed layout", function()
+			local Port = require("layouts.engine.emulation.saved_port")
+			local stored, chosen = {}, {}
+			local answer = { true, nil, nil, "composed" }
+			local registry = {
+				composer_settings = function() return { id = "composed" } end,
+				saved_sources = function() return { { file = "a.toml" } } end,
+				emulate_saved_source = function(file, on_done)
+					stored[#stored + 1] = file
+					if answer then on_done(answer[1], answer[2], answer[3], answer[4]) end
+					return true
+				end,
+			}
+			local port = Port.new(registry, function(id) chosen[#chosen + 1] = id; return true end)
+			helpers.assert_eq(port.composer_id, "composed")
+			helpers.assert_eq(port.list()[1].file, "a.toml")
+			helpers.assert_eq(port.choose("a.toml"), true)
+			helpers.assert_eq(table.concat(chosen, ","), "composed", "the composed layout becomes the emulated one")
+			answer = { false, "write_failed", "disk full" }
+			helpers.assert_eq(port.choose("a.toml"), false, "a source that could not be stored is not chosen")
+			helpers.assert_eq(#chosen, 1)
+			answer = nil
+			helpers.assert_true(not pcall(port.choose, "a.toml"), "a store that never answers is a defect")
+			helpers.assert_true(not pcall(Port.new, {}, function() end), "a registry without the operations is refused")
+		end)
+
 		helpers.it("(emu-01) « Others… » orders the layouts as the shared vectors", function()
 			local Menu = require("layouts.engine.emulation.menu")
 			local vectors = Json.decode(read_all(shared("tests/corpus/layouts/emulation_order_vectors.json")))
 			helpers.assert_true(#vectors.cases > 0, "the order vectors hold cases")
 			for _, case in ipairs(vectors.cases) do
 				local ids = {}
-				for _, choice in ipairs(Menu.picker_choices({ t = function(key) return key end, settings = {},
+				for _, choice in ipairs(Menu.picker_choices({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" }, settings = {},
 						snapshot = { index = { layouts = case.layouts }, installed = {} }, fold = text_fold() })) do
 					if choice.id ~= "ergopti" and choice.id ~= "ergopti_plus" then ids[#ids + 1] = choice.id end
 				end

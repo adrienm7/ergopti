@@ -10,7 +10,10 @@
  * ignores case and accents, the arrows and Enter choose from the field, a
  * click chooses a row, Escape clears the search and then cancels, a choice is
  * sent once with its session, a stale host message is refused and a refusal
- * re-enables the choice. Every string the page names exists in the 21 locales.
+ * re-enables the choice. A layout saved from the layout editor that this
+ * system cannot emulate is listed greyed with the host's reason and never
+ * sent. Every string the page names, and every reason the hosts send, exists
+ * in the 21 locales.
  * ==============================================================================
  */
 
@@ -258,12 +261,46 @@ assert.equal(elements['btn-choose'].disabled, false, 'and the choice can be made
 fire(main, 'click', { target: rows()[1].children[0] });
 assert.deepEqual(sent(2), { action: 'choose', session: SESSION, id: 'ergol' });
 
+// (saved-layout-greyed) The layouts saved from the layout editor are listed under
+// their name; one this system cannot emulate is greyed with the host's reason,
+// read by the arrows but never sent (2026-12-21: « Ma disposition » was missing).
+sandbox.receiveEmulationPicker({
+	session: SESSION,
+	choices: [
+		{ id: 'saved:ergopti_custom.toml', label: 'Ma disposition (d’après Ergopti)', current: false },
+		{ id: 'saved:old.toml', label: 'Old', current: false, disabled: true, reason: 'Save it again.' }
+	]
+});
+key('Home', elements.choices);
+assert.equal(
+	activeLabel(),
+	'Ma disposition (d’après Ergopti)',
+	'a saved layout is named by its title'
+);
+assert.equal(elements['btn-choose'].disabled, false, 'an emulable saved layout can be chosen');
+key('ArrowDown');
+assert.equal(
+	rows()[1].attributes['aria-disabled'],
+	'true',
+	'a greyed layout says it is unavailable'
+);
+assert.ok(rows()[1].className.includes('disabled'), 'and is drawn greyed');
+assert.ok(rows()[1].textContent.includes('Save it again.'), 'with the reason the host sent');
+assert.equal(elements['btn-choose'].disabled, true, 'the greyed layout cannot be chosen');
+key('Enter');
+fire(main, 'click', { target: rows()[1].children[0] });
+assert.equal(messages.length, 3, 'neither Enter nor a click sends a greyed layout');
+type('ma disposition');
+key('Enter');
+assert.deepEqual(sent(3), { action: 'choose', session: SESSION, id: 'saved:ergopti_custom.toml' });
+
 // Escape with an empty search cancels, as Cancel does.
 sandbox.receiveEmulationPicker({ session: SESSION, choices: [{ id: 'bepo', label: 'BÉPO' }] });
+type('');
 escape();
-assert.deepEqual(sent(3), { action: 'cancel', session: SESSION });
-fire(elements['btn-cancel'], 'click');
 assert.deepEqual(sent(4), { action: 'cancel', session: SESSION });
+fire(elements['btn-cancel'], 'click');
+assert.deepEqual(sent(5), { action: 'cancel', session: SESSION });
 
 // Every key the page names exists in every locale.
 const keys = new Set([
@@ -274,6 +311,18 @@ const keys = new Set([
 	)
 ]);
 assert.ok(keys.size >= 7, 'the page names its strings');
+// The reasons the hosts grey a saved layout with (menu.lua SAVED_REASONS and
+// layout.ahk _LAY_SavedReasons), the same keys on every driver.
+const menuLua = fs.readFileSync(path.join(shared, 'layouts/engine/emulation/menu.lua'), 'utf8');
+const layoutAhk = fs.readFileSync(
+	path.resolve(__dirname, '../../apps/ergoptia/windows/layouts/ui/menu/layout.ahk'),
+	'utf8'
+);
+const reasonKeys = (text) =>
+	Array.from(text.matchAll(/"(emulation_picker\.reason\.[a-z_]+)"/g), (match) => match[1]).sort();
+assert.equal(reasonKeys(menuLua).length, 3, 'macOS and Linux name three reasons');
+assert.deepEqual(reasonKeys(layoutAhk), reasonKeys(menuLua), 'Windows names the same reasons');
+for (const name of reasonKeys(menuLua)) keys.add(name);
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
 	const locale = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const name of keys)

@@ -187,6 +187,9 @@ local function _build_layouts(ctx)
 			fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read,
 				require("core.fs.engine.paths").shared),
 			choose = choose_emulation,
+			-- The layouts saved from the layout editor, read at each opening of the
+			-- picker; one is emulated through the composer's slot, then chosen.
+			saved = require("layouts.engine.emulation.saved_port").new(Registry, choose_emulation),
 			-- « Others… »: every layout, searchable, in the shared picker window.
 			open_picker = require("layouts.ui.emulation_picker").open,
 			others_rows = function(open)

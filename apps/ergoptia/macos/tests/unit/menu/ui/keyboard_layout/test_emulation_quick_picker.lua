@@ -51,7 +51,7 @@ end
 --- @return table row
 local function choice_row(writer, state, opened)
 	return EmulationRows.choice_rows({
-		t = function(key) return key end,
+		t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 		settings = writer.settings(state),
 		snapshot = { index = INDEX },
 		fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
@@ -179,7 +179,7 @@ helpers.describe("emulation picker window (macOS, emulation-quick-picker)", func
 	helpers.it("offers every layout, applies an offered choice and closes", function()
 		with_window(function(window, context)
 			local chosen = {}
-			local choices = EmulationRows.picker_choices({ t = function(key) return key end,
+			local choices = EmulationRows.picker_choices({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 				settings = { id = "bepo", recents = {} }, snapshot = { index = INDEX },
 					fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared) })
 			helpers.assert_eq(window.open({ choices = function() return choices end,

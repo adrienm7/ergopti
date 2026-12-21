@@ -74,11 +74,13 @@ _EQP_PickerChoices() {
 	Select := (Id) => (Selected.Push(Id), true)
 	Others := (Choices, ChooseFn) => Opened.Push([Choices, ChooseFn])
 	Features := Map("layout", Map("emulated_layout", "bepo", "emulated_layout_recents", ["bepo"]))
-	Items := _LAY_EmulationChoiceRows(Features, Select, Index, Installed, (Message) => 0, 0, "", 0, Others)[1]["items"]
+	Saved := () => []
+	Items := _LAY_EmulationChoiceRows(Features, Select, Index, Installed, (Message) => 0, 0, "", 0, Others,
+		Saved)[1]["items"]
 	Items[Items.Length]["action"].Call()
 	Ids := []
 	Current := ""
-	for Choice in Opened[1][1] {
+	for Choice in Opened[1][1].Call() {
 		Ids.Push(Choice["id"])
 		if Choice["current"]
 			Current := Choice["id"]
@@ -91,6 +93,60 @@ _EQP_PickerChoices() {
 }
 Test("layout to emulate: « Others… » hands the picker every layout and the menu's choice (emulation-quick-picker)",
 	_EQP_PickerChoices)
+
+; (saved-layout-picker) 2026-12-21: « Ma disposition (d'après Ergopti) », saved
+; from the layout editor, was missing from the picker. The saved layouts are
+; read when the picker opens, listed by title after the built-in variants (a
+; greyed row with why for one Windows cannot emulate), and one is emulated
+; through the composer, never selected as a registry id.
+_EQP_PickerSavedLayouts() {
+	ComposerId := LayoutRegistry_Composer()["id"]
+	Index := Map("layouts", [Map("id", "bepo", "name", "BÉPO")])
+	Installed := Map("bepo", Map("name", "BÉPO"))
+	Selected := [], Emulated := [], Opened := []
+	Select := (Id) => (Selected.Push(Id), true)
+	Others := (ChoicesFn, ChooseFn) => Opened.Push([ChoicesFn, ChooseFn])
+	Listed := [Map("file", "ergopti_custom.toml", "name", "Ma disposition (d’après Ergopti)", "emulable", true,
+		"reason", "", "composed", true), Map("file", "old.toml", "name", "Ancienne", "emulable", false,
+		"reason", "not_compiled", "composed", false)]
+	Reads := 0
+	Saved := () => (Reads += 1, Listed)
+	Emulate := (File) => (Emulated.Push(File), true)
+	Features := Map("layout", Map("emulated_layout", ComposerId, "emulated_layout_recents", [ComposerId]))
+	Items := _LAY_EmulationChoiceRows(Features, Select, Index, Installed, (Message) => 0, 0, "", 0, Others,
+		Saved, Emulate)[1]["items"]
+	AssertEqual(0, Reads, "the menu reads no file until the picker opens")
+	Items[Items.Length]["action"].Call()
+	Choices := Opened[1][1].Call()
+	Ids := []
+	for Choice in Choices
+		Ids.Push(Choice["id"])
+	AssertEqual(ERGOPTI_LAYOUT_ID . "," . ERGOPTI_PLUS_LAYOUT_ID . ",saved:old.toml,saved:ergopti_custom.toml,bepo",
+		_EQP_Join(Ids), "after the built-in variants, by title; the composed layout is named by its saved source")
+	AssertEqual("Ma disposition (d’après Ergopti)", Choices[4]["label"], "named by its title")
+	AssertTrue(Choices[4]["current"], "the saved source the composed layout types is in force")
+	AssertTrue(Choices[3].Get("disabled", false), "a source Windows cannot emulate is greyed")
+	AssertEqual(t("emulation_picker.reason.not_compiled"), Choices[3]["reason"], "with why")
+	Listed.Push(Map("file", "new.toml", "name", "Nouvelle", "emulable", true, "reason", "", "composed", false))
+	AssertEqual(Choices.Length + 1, Opened[1][1].Call().Length, "a layout saved since the last opening is listed")
+	AssertTrue(Opened[1][2].Call("saved:ergopti_custom.toml"))
+	AssertEqual("ergopti_custom.toml", _EQP_Join(Emulated), "a saved source is emulated by its file")
+	AssertEqual(0, Selected.Length, "never selected as a registry id")
+	Session := EmulationPickerSession(Opened[1][1], Opened[1][2])
+	Ready := Session.Handle("ready")
+	AssertContains(Ready["reply"], '"disabled":true', "the page receives the greyed row")
+	AssertFalse(Session.Handle(Map("action", "choose", "session", Session.Token, "id", "saved:old.toml"))["close"],
+		"a greyed layout is never chosen")
+	AssertEqual(1, Emulated.Length)
+	Listed[1]["reason"] := "who knows", Listed[1]["emulable"] := false
+	Raised := false
+	try Opened[1][1].Call()
+	catch
+		Raised := true
+	AssertTrue(Raised, "an unknown reason is a defect, never a silent row")
+}
+Test("layout to emulate: « Others… » lists the saved layouts by title, read at each opening (saved-layout-picker)",
+	_EQP_PickerSavedLayouts)
 
 _EQP_GroupRows() {
 	Index := Map("layouts", [Map("id", "bepo", "name", "BÉPO"), Map("id", "ergol", "name", "Ergo-L"),
@@ -139,7 +195,7 @@ Test("layout to emulate: a selection leads the recent layouts (emulation-quick-p
 _EQP_PickerSession() {
 	Chosen := []
 	Answer := true
-	Session := EmulationPickerSession([Map("id", "ergol", "label", "Ergo-L", "current", false)],
+	Session := EmulationPickerSession(() => [Map("id", "ergol", "label", "Ergo-L", "current", false)],
 		(Id) => (Chosen.Push(Id), Answer))
 	Ready := Session.Handle("ready")
 	AssertContains(Ready["reply"], '"session":"' . Session.Token . '"')
@@ -158,7 +214,7 @@ _EQP_PickerSession() {
 		"an applied choice closes the window")
 	AssertEqual("ergol,ergol", _EQP_Join(Chosen))
 	AssertFalse(Session.Handle(Map("action", "cancel", "session", Session.Token))["close"], "a closed session answers nothing")
-	Fresh := EmulationPickerSession([], (Id) => true)
+	Fresh := EmulationPickerSession(() => [], (Id) => true)
 	AssertTrue(Fresh.Handle(Map("action", "cancel", "session", ""))["close"], "Cancel before the choices arrived closes")
 }
 Test("emulation picker: the page contract admits only an offered choice of its session (emulation-quick-picker)",
@@ -168,9 +224,9 @@ Test("emulation picker: the page contract admits only an offered choice of its s
 _EQP_PickerOpens() {
 	Requested := []
 	Open := (Opts) => (Requested.Push(Opts), {})
-	AssertTrue(EmulationPicker_Open([], (Id) => true, Open))
+	AssertTrue(EmulationPicker_Open(() => [], (Id) => true, Open))
 	AssertTrue(Requested[1]["RunsWhilePaused"], "the emulated layout is chosen while paused, as from the menu")
 	AssertTrue(HasMethod(Requested[1]["OnReady"], "Call") && HasMethod(Requested[1]["OnMessage"], "Call"))
-	AssertFalse(EmulationPicker_Open([], (Id) => true, (Opts) => ""), "a refused window is reported")
+	AssertFalse(EmulationPicker_Open(() => [], (Id) => true, (Opts) => ""), "a refused window is reported")
 }
 Test("emulation picker: opens through the shared WebView host (emulation-quick-picker)", _EQP_PickerOpens)

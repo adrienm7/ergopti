@@ -402,7 +402,10 @@ function M.handle_source(deps, action, payload)
 		deps.log("warn", "Refused a layout editor save without its file name and text.")
 		return false
 	end
-	registry.source_save({ filename = payload.filename, text = payload.text }, function(ok, code, detail, filename)
+	-- A source carries what the page compiled from it for the emulation picker
+	-- (layouts/engine/composer/source_store.lua checks it).
+	local save = { filename = payload.filename, text = payload.text, compiled = payload.compiled }
+	registry.source_save(save, function(ok, code, detail, filename)
 		deps.push("sourceResult", { ok = ok == true, code = code, detail = detail and tostring(detail),
 			filename = filename })
 	end)

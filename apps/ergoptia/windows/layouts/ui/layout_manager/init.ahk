@@ -781,8 +781,12 @@ LayoutManager_HandleEditorAction(Action, Payload, Deps) {
 			LoggerWarn("LayoutManager", "Refused a layout editor save without its file name and text.")
 			return false
 		}
-		Result := SourceStore_Save(SourceStore_SharedSettings(), _LayMgrWeb_ConfigDir(Deps),
-			Map("filename", Payload["filename"], "text", Payload["text"]), Deps.Get("source_ports", 0))
+		Save := Map("filename", Payload["filename"], "text", Payload["text"])
+		; What the page compiled from a source for the emulation picker (source_store.ahk).
+		if Payload.Has("compiled")
+			Save["compiled"] := Payload["compiled"]
+		Result := SourceStore_Save(SourceStore_SharedSettings(), _LayMgrWeb_ConfigDir(Deps), Save,
+			Deps.Get("source_ports", 0))
 		Result["ok"] := LayMgrJsonBool_Of(Result["ok"])
 		_LayMgrWeb_PushPayload(Deps, "sourceResult", Result)
 		return true

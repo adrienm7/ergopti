@@ -88,6 +88,16 @@ main {
 .name {
 	overflow-wrap: anywhere;
 }
+/* A saved layout this system cannot emulate: shown with why, never chosen. */
+#choices li.disabled {
+	cursor: default;
+}
+#choices li.disabled:not(.active) .name {
+	color: var(--muted);
+}
+.reason {
+	font-size: 12px;
+}
 .current {
 	flex: none;
 	font-size: 12px;
