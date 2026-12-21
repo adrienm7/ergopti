@@ -45,7 +45,8 @@ helpers.describe("native metrics fixture SQLite admission", function()
 		for _, name in ipairs({ "fs_mkdtemp", "os_getenv", "os_setenv", "os_unsetenv", "fs_open", "fs_write", "fs_close", "kill", "walk" }) do
 			helpers.assert_eq(debug.getinfo(uv[name], "S").what, "C", "the regression requires the actual native " .. name)
 		end
-		helpers.assert_eq(debug.getinfo(io.popen, "S").what, "C", "the real native child pipe must execute")
+		local native_popen = require("tests.lua.core.runner_poisoned_path").native(io.popen)
+		helpers.assert_eq(debug.getinfo(native_popen, "S").what, "C", "the real native child pipe must execute")
 		local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-sqlite-witness-XXXXXX"))
 		local original_path = assert(uv.os_getenv("PATH"), "the test runner must declare PATH")
 		local original_tmp = uv.os_getenv("TMPDIR")
