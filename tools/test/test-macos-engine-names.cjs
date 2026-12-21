@@ -67,7 +67,7 @@ assert.ok(start > 0, 'build_macos_app.sh defines name_embedded_engine');
 const fn = SCRIPT.slice(start, SCRIPT.indexOf('\n}\n', start) + 3);
 const assemble = SCRIPT.slice(SCRIPT.indexOf('assemble_app() {'));
 const call = assemble.indexOf(
-	'name_embedded_engine "$APP_PATH/Contents/Frameworks/Hammerspoon.app"'
+	'name_embedded_engine "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"'
 );
 assert.ok(call > 0, 'assemble_app names the embedded engine');
 assert.ok(

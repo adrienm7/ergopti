@@ -976,6 +976,19 @@ Action: the boot wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
+### project-macos-engine-folder-is-pinned-in-the-installed-runtime
+
+The embedded engine's folder and executable are `identifiers.json`
+`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
+`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
+Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
+(compiled into the owned remap runtime, a separately signed release asset whose
+source is pinned in `core_sdk/sdk_source.py`) and
+`installed_physical_source.mm`. Action: rename the engine only together with a
+rebuilt and republished runtime; the `engine_bundle` kind of
+`identifier-literal-baseline.json` lists every typed copy left. Keep the bundle
+identifier: TCC grants, preferences and the stale-entry reset key on it.
+
 ### project-hs-input-source-single-owner
 
 `hs.keycodes.inputSourceChanged` is a setter, so one broker owns it and

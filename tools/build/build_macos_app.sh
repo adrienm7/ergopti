@@ -562,16 +562,28 @@ assemble_app() {
 
 	# Move the downloaded Hammerspoon into Frameworks/. We move (not copy) to
 	# keep the build dir small and to avoid duplicating ~250 MB.
-	mv "$BUILD_DIR/Hammerspoon.app" "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	mv "$BUILD_DIR/Hammerspoon.app" "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 
 	# Rewrite the embedded Hammerspoon's bundle id so its NSUserDefaults land
 	# under the dedicated child identity used by the launcher's CFPreferences.
 	# Without this rewrite a stock Hammerspoon install on the same machine
 	# would share its preferences with our embedded instance and overwrite
 	# the config-dir override on every launch.
-	local hs_plist="$APP_PATH/Contents/Frameworks/Hammerspoon.app/Contents/Info.plist"
+	local hs_plist="$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE/Contents/Info.plist"
 	[ -f "$hs_plist" ] || fail "embedded Hammerspoon Info.plist missing."
 	plutil -replace CFBundleIdentifier -string "$HAMMERSPOON_BUNDLE_ID" "$hs_plist"
+	# The engine's folder and executable carry the names identifiers.json declares
+	# (app.engine_bundle, app.engine_executable), which the launcher and the Lua
+	# runtime read: Activity Monitor and the privacy lists name the process by them.
+	local upstream_executable
+	upstream_executable="$(plutil -extract CFBundleExecutable raw "$hs_plist")" \
+		|| fail "embedded Hammerspoon Info.plist has no CFBundleExecutable."
+	if [ "$upstream_executable" != "$ERGOPTI_APP_ENGINE_EXECUTABLE" ]; then
+		local engine_macos="$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE/Contents/MacOS"
+		mv "$engine_macos/$upstream_executable" "$engine_macos/$ERGOPTI_APP_ENGINE_EXECUTABLE" \
+			|| fail "The embedded engine executable could not be renamed to $ERGOPTI_APP_ENGINE_EXECUTABLE."
+		plutil -replace CFBundleExecutable -string "$ERGOPTI_APP_ENGINE_EXECUTABLE" "$hs_plist"
+	fi
 	# The engine never has a Dock tile of its own: stated here rather than
 	# inherited from the upstream plist, so a Hammerspoon release that drops the
 	# key cannot bring a tile back (check_background_bundles proves it).
@@ -582,7 +594,7 @@ assemble_app() {
 	plutil -replace CFBundleName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	plutil -replace CFBundleDisplayName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	# Its permission prompts and localized names say so too.
-	name_embedded_engine "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	name_embedded_engine "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	# It also shows under that name in Get Info: it states the application's
 	# copyright and keeps Hammerspoon's own, which its MIT licence requires.
 	local hs_copyright
@@ -692,7 +704,7 @@ build_icon() {
 	# the privacy lists, and that was Hammerspoon's hammer (field report
 	# 2026-11-23). It now carries ErgoptiPlus' icon: CFBundleIconName would
 	# make macOS read Hammerspoon's asset catalogue first, so it goes.
-	local hs_app="$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	local hs_app="$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	local hs_plist="$hs_app/Contents/Info.plist"
 	[ -f "$hs_plist" ] || fail "embedded Hammerspoon Info.plist missing."
 	cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"
@@ -1001,7 +1013,7 @@ codesign_app() {
 	local installed_source="$driver_root/$INSTALLED_SOURCE_MODULE"
 	[ -f "$installed_source" ] || fail "Installed physical source module missing: $installed_source"
 	sign_code --identifier "$ERGOPTI_SIGNING_ID_INSTALLED_PHYSICAL_SOURCE" "$installed_source"
-	sign_code --deep "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	sign_code --deep "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 
 	codesign_native_runtime
 
@@ -1095,7 +1107,7 @@ main() {
 	setup_signing_identity
 	codesign_app
 	verify_app_signature "$APP_PATH"
-	verify_app_signature "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	verify_app_signature "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	check_background_bundles
 	# The archive producer refuses a developer app; none is ever published.
 	if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then
