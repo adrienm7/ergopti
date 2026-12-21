@@ -147,6 +147,35 @@ once the user chose Install, with no ready-to-install prompt. Windows and Linux 
       needs a consent token the launcher can verify (for example a nonce Lua gets from the launcher), not a new URL
       verb. Decided by the agent on 2026-12-18, to review by the maintainer.
 
+## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
+
+Research of 2026-12-21. Nothing is implemented. The maintainer chose all three items and deferred them.
+
+- **Ledger row parity first.** The typing ledger (`by_device/<id>/data.sql`) is written differently on each OS.
+  The maintainer requires total parity, and says it should already hold.
+  - Windows writes a row every 200 ms (`hook_flush_period_ms`): about 400 bytes a keystroke, 10 GB a year at
+    100k keys a day.
+  - macOS cuts rows on Enter, Tab, Esc or navigation, but writes about 95 bytes of meta per key. `r` and `d` repeat
+    the char and the delay, and false booleans are written.
+  - Linux cuts rows on the 5 s tick.
+  - The fix: define one segmentation rule and one compact meta schema in `packages/services/metrics`, used by all
+    three drivers. Readers keep reading old rows as an explicit format version.
+  - Add a cross-driver parity test and a bytes-per-keystroke bound.
+  - Update the sizes in `keystats_spec.md`; its "5-10 MB/month, Git-friendly" claim is obsolete.
+- **Always-on encryption vault** (option « Coffre + code »), replacing `features.metrics.encrypt`. Today's key is
+  derived from the machine id, so it does not protect a stolen disk and is lost on a reinstall.
+  - Keys: one random folder key wrapped by a recovery code shown once, plus a random key per device. Both are held
+    in the OS secure store: DPAPI, Keychain, secret-tool.
+  - Envelope: a v2 envelope with a key id and an HMAC.
+  - Menu: « Afficher un nouveau code de secours… », « Transférer mes statistiques vers un nouvel ordinateur… »
+    (compressed, then encrypted) and « Importer… ».
+  - Word candidates and hotstring history are encrypted too, and still collected.
+  - Migration: a v1 or plaintext → v2 migration. macOS must also rewrite its `data.sql`.
+  - macOS needs native AES in the launcher, in place of one `openssl` process per value with the key in argv.
+  - Effort: about 5 to 8 weeks.
+- **Backup:** « Garder une copie de mes statistiques dans… », pointing at a synced folder (OneDrive, iCloud,
+  Dropbox). Today, metrics are excluded from every backup.
+
 ## Open since the 2026-11-17 pass
 
 - [ ] **Re-record the Real scene clips after a visible UI change (maintainer decision, 2026-12-20).** The promotional
