@@ -236,6 +236,8 @@
 		"test:structure-optional-includes": "node ./tools/test/test-structure-optional-includes.cjs",
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
+		"test:css-quality-ratchet": "node ./tools/test/test-css-quality-ratchet.cjs",
+		"test:code-quality-ratchet": "node ./tools/test/test-code-quality-ratchet.cjs",
 		"test:i18n-app-name": "node ./tools/test/test-i18n-app-name.cjs",
 		"test:i18n-product-placeholders": "node ./tools/test/test-i18n-product-placeholders.cjs",
 		"test:i18n-no-raw-reasons": "node ./tools/test/test-i18n-no-raw-reasons.cjs",
@@ -1033,6 +1035,7 @@
 		"tocbot": "^4.30.0"
 	},
 	"devDependencies": {
+		"@babel/parser": "7.29.9",
 		"@guidepup/guidepup": "0.40.0",
 		"@guidepup/setup": "0.29.3",
 		"@stryker-mutator/core": "^9.6.1",
@@ -1048,6 +1051,7 @@
 		"lint-staged": "^16.1.5",
 		"playwright": "1.58.2",
 		"pm2": "^7.1.4",
+		"postcss": "8.5.35",
 		"prettier": "^3.6.2",
 		"prettier-plugin-css-order": "^2.1.2",
 		"prettier-plugin-svelte": "^3.4.0",

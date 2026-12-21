@@ -928,7 +928,7 @@
 		},
 		{
 			"id": "site-seo-builders",
-			"ordinal": 849,
+			"ordinal": 850,
 			"name": "the site SEO builders emit self canonicals, reciprocal hreflang, valid JSON-LD, every crawler in robots.txt and refuse invalid input",
 			"cmd": "node",
 			"args": ["tools/test/test-site-seo-builders.cjs"],
@@ -936,7 +936,7 @@
 		},
 		{
 			"id": "site-seo-gate",
-			"ordinal": 850,
+			"ordinal": 852,
 			"name": "the site SEO gate passes a generated site and reports each broken rule (links, orphans, JSON-LD, outline, alt, hreflang, sitemaps, llms.txt, budget)",
 			"cmd": "node",
 			"args": ["tools/test/test-site-seo-gate.cjs"],
