@@ -1,4 +1,4 @@
---- tests/unit/layouts/ui/test_ergotype_window.lua
+--- tests/unit/layouts/test_ergotype_window.lua
 
 --- ==============================================================================
 --- MODULE: Typing Trainer Window (macOS) — Message Routing

@@ -1004,7 +1004,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_composer_check.ahk
 #Include unit/layouts/engine/registry/test_source_store.ahk
 #Include unit/layouts/engine/registry/test_composer_source.ahk
-#Include unit/layouts/ui/test_typing_trainer_window.ahk
+#Include unit/layouts/test_typing_trainer_window.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
