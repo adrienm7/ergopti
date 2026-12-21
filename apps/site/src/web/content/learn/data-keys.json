@@ -340,6 +340,54 @@
 		"analysis.ergopti.sfs.en_wikipedia_1m": {
 			"description": "ergopti `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.qwerty.scissors.en_wikipedia_1m": {
+			"description": "qwerty `scissors` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.half_scissors.en_wikipedia_1m": {
+			"description": "qwerty `half_scissors` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.pinky_ring.en_wikipedia_1m": {
+			"description": "qwerty `pinky_ring` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.scissors.en_wikipedia_1m": {
+			"description": "colemak_dh `scissors` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.half_scissors.en_wikipedia_1m": {
+			"description": "colemak_dh `half_scissors` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.pinky_ring.en_wikipedia_1m": {
+			"description": "colemak_dh `pinky_ring` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.scissors.fr_wikipedia_1m": {
+			"description": "azerty `scissors` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.half_scissors.fr_wikipedia_1m": {
+			"description": "azerty `half_scissors` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.pinky_ring.fr_wikipedia_1m": {
+			"description": "azerty `pinky_ring` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.scissors.fr_wikipedia_1m": {
+			"description": "ergopti `scissors` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.half_scissors.fr_wikipedia_1m": {
+			"description": "ergopti `half_scissors` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.pinky_ring.fr_wikipedia_1m": {
+			"description": "ergopti `pinky_ring` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
