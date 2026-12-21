@@ -911,20 +911,28 @@
 			"repro": "npm run test:ergotype"
 		},
 		{
-			"id": "layout-analysis-properties",
-			"ordinal": 842,
-			"name": "layout analysis metrics hold under a left-right mirror, a row swap and a reversed text, partition every key bigram and trigram, equal a plain re-count of the Keyboard Layouts Doc definitions and stay near the Ergo-L analyser's published QWERTY values",
+			"id": "js-i18n-missing",
+			"ordinal": 845,
+			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
 			"cmd": "node",
-			"args": ["tools/test/test-layout-analysis-properties.cjs"],
-			"repro": "npm run test:layout-analysis-properties"
+			"args": ["tools/test/test-i18n-missing.cjs"],
+			"repro": "npm run test:i18n-missing"
 		},
 		{
 			"id": "site-learn-content",
-			"ordinal": 843,
+			"ordinal": 846,
 			"name": "every Learn article, glossary term and post has a parsed front-matter with its slug, a plain summary, an https source with an access date and a review date, its links, demo hooks and data keys resolve, its article headings are questions, and the checker refuses each broken fixture",
 			"cmd": "node",
 			"args": ["tools/test/test-site-learn-content.cjs"],
 			"repro": "npm run test:site-learn-content"
+		},
+		{
+			"id": "layout-analysis-properties",
+			"ordinal": 852,
+			"name": "layout analysis metrics hold under a left-right mirror, a row swap and a reversed text, partition every key bigram and trigram, equal a plain re-count of the Keyboard Layouts Doc definitions and stay near the Ergo-L analyser's published QWERTY values",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-analysis-properties.cjs"],
+			"repro": "npm run test:layout-analysis-properties"
 		}
 	]
 }

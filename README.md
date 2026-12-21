@@ -12,6 +12,7 @@ the free, local-first typing-automation suite that works on any layout.**
 [![npm](https://img.shields.io/badge/npm-%40ergopti-cb3837)](https://www.npmjs.com/org/ergopti)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-ergopti.fr-31beff)](https://ergopti.fr)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/adrienm7/ergopti/badge)](https://scorecard.dev/viewer/?uri=github.com/adrienm7/ergopti)
 
 **[ergopti.fr](https://ergopti.fr)**: demo, documentation and online emulator ·
 **[ergopti.fr/ergoptia](https://ergopti.fr/ergoptia)**: the Ergoptia tour

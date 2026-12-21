@@ -98,6 +98,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
 			"repro": "npm run test:windows-keyboard-layout-builder"
+		},
+		{
+			"id": "js-module-graph",
+			"ordinal": 849,
+			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
+			"cmd": "node",
+			"args": ["tools/test/test-module-graph.cjs"],
+			"repro": "npm run test:module-graph"
 		}
 	]
 }

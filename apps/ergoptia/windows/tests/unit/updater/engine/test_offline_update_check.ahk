@@ -162,3 +162,17 @@ _TOUC_Unproven(Request, Shown, Lines) {
 }
 Test("offline update check: a failure without evidence stays an error (offline-update-check)",
 	() => _TOUC_Case(_TOUC_Unproven))
+
+; The Versions window logged WARNING « Release sources exhausted » for an
+; offline PC (maintainer report 2026-12-18): its log level now follows the
+; failed source's canonical report, which only a missing network makes INFO.
+_TOUC_VersionsWindow(Request, Shown, Lines) {
+	AssertTrue(_CLW_NetworkOffline({NetworkReport: _TOUC_WinHttpReport("12007")}),
+		"an unresolved host proves the PC offline")
+	AssertTrue(!_CLW_NetworkOffline({NetworkReport: _TOUC_WinHttpReport("12002")}),
+		"a timeout is an unavailable service, still a warning")
+	AssertTrue(!_CLW_NetworkOffline({NetworkReport: 0}), "a failure without a report proves nothing")
+	AssertTrue(!_CLW_NetworkOffline({}), "a source that kept no report proves nothing")
+}
+Test("offline update check: the Versions window logs an offline PC at INFO (offline-versions-window)",
+	() => _TOUC_Case(_TOUC_VersionsWindow))

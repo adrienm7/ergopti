@@ -10,9 +10,10 @@
 --- duplication.
 ---
 --- FEATURES & RATIONALE:
---- 1. Native fetch proxy: adapters.http_client (hs.http over NSURLSession, which
----    applies the system proxy and PAC settings, with the adapter's own redirect
----    policy) is used instead of the WebKit fetch() API.
+--- 1. Native fetch proxy: the launcher's HTTP worker
+---    (core/network/adapters/managed_http_worker.lua, NSURLSession with the
+---    system proxy and PAC route, a native failure receipt) is used instead of
+---    the WebKit fetch() API.
 ---    The Lua backend injects the result via evaluateJavaScript("injectReleases(…)")
 ---    so the JS never touches the network directly.
 --- 1b. Bounded sources: every request carries a deadline, and a failed GitHub
@@ -61,7 +62,7 @@ local Paths      = require("core.fs.engine.paths")
 local ui_builder = require("core.ui.ui.builder")
 local i18n       = require("core.i18n.engine.i18n")
 local FileSystem = require("core.fs.adapters.file_system")
-local HttpClient = require("core.network.adapters.http_client")
+local ManagedHttpWorker = require("core.network.adapters.managed_http_worker")
 local Json       = require("core.text.engine.json")
 local JsonCodec  = require("core.fs.adapters.json_codec")
 local ReleaseSources = require("updater.engine.release_sources")
@@ -73,6 +74,11 @@ local VersionOrder = require("updater.engine.version_core")
 local NetworkFailure = require("core.network.engine.failure")
 
 local LOG = "changelog_window"
+
+-- The canonical managed-network contract: the release fetch and the install
+-- session classify their native failure receipts with it.
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 local _sources = nil
 local _channels = nil
@@ -125,41 +131,57 @@ local function registry_channel(channel, purpose)
 	return nil
 end
 
---- Bounded GET through the HttpClient adapter. NSURLSession still honours the
---- system proxy, but the adapter, not the opaque native auto-follow, owns the
---- redirects: an HTTPS response never downgrades to HTTP and every hop stays
---- inside one request. The outer deadline guarantees one terminal answer even
---- when a proxy holds the socket.
+--- Bounded GET through the launcher's native HTTP worker
+--- (core/network/adapters/managed_http_worker.lua), as the manual update check
+--- does: the worker resolves the system proxy and PAC route itself, bounds the
+--- request with its own watchdog, and names a failed transfer with a native
+--- receipt. release_sources classifies that receipt, so an offline Mac shows the
+--- network notice and logs at INFO, not as a fault (maintainer report 2026-12-18).
+--- The worker follows no redirect: a 3xx is a failed source, so the API falls
+--- back to the feed, as for the manual check. The outer deadline still
+--- guarantees one terminal answer if the worker's exit is never reported.
 --- @param url string
 --- @param headers table
---- @param timeout_ms number
---- @param callback function Receives status, body, err exactly once.
+--- @param timeout_ms number A whole number of seconds, in milliseconds.
+--- @param callback function Receives status, body, err and the failure receipt exactly once.
 local function http_get(url, headers, timeout_ms, callback)
 	local settled = false
-	local client = HttpClient.new({ timeout_ms = timeout_ms })
-	local function settle(status, body, err)
+	local function settle(status, body, err, receipt)
 		if settled then return end
 		settled = true
-		callback(status, body, err)
+		callback(status, body, err, receipt)
+	end
+	local seconds = math.tointeger(timeout_ms / 1000)
+	if not seconds or seconds <= 0 then
+		Logger.error(LOG, "The release request budget %s is not a whole number of seconds.", tostring(timeout_ms))
+		settle(0, "", "invalid request budget")
+		return
 	end
 	-- The deadline is armed before the request so a request that raises or never
 	-- answers still ends; an unarmed deadline is itself a terminal failure.
-	if not DeferredWork.after(timeout_ms / 1000, function()
-		settle(0, "", "timeout")
-		client.cancel()
-	end, "changelog.fetch_deadline")
-	then
+	if not DeferredWork.after(timeout_ms / 1000, function() settle(0, "", "timeout") end,
+		"changelog.fetch_deadline") then
 		settle(0, "", "deadline unavailable")
+		return
+	end
+	local built, client = pcall(ManagedHttpWorker.new, {
+		timeout_sec = seconds,
+		classify = function(receipt) return failure_contract().classify(receipt, {}) end,
+	})
+	if not built then
+		Logger.error(LOG, "The release transport could not be built: %s.", tostring(client))
+		settle(0, "", "transport unavailable")
 		return
 	end
 	local ok, accepted = pcall(client.get, url, headers, function(result)
 		if result.status == 0 then
-			settle(0, "", "network error: " .. tostring(result.error))
+			settle(0, "", "network error: " .. tostring(result.error),
+				type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 		else
 			settle(result.status, result.body, nil)
 		end
 	end)
-	if not ok or accepted == false then settle(0, "", "request refused") end
+	if not ok or accepted ~= true then settle(0, "", "request refused") end
 end
 
 M._http_get = http_get
@@ -469,7 +491,7 @@ local function fetch_and_inject(channel)
 
 		eval(string.format("injectReleases(%s,%s)", json, js_str(channel)),
 			request_generation, #releases)
-	end)
+	end, function(receipt) return failure_contract().classify(receipt, {}) end)
 end
 
 
@@ -534,9 +556,6 @@ end
 --- The install session, over the configuration backup, the release installer
 --- and the controlled quit.
 --- @return table session
-local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
-	function(path) return FileSystem.read(path) end)
-
 local function install_session()
 	if _install_session then return _install_session end
 	_install_session = ReleaseInstall.new({
