@@ -56,9 +56,16 @@ const LEARN = repoPaths.rel('site', 'content/learn');
 const CHANGELOG_VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 
 /** The sources whose last change the site quotes beside the modules. */
+/** The legal pages, each of which shows the date of its last change. */
+const LEGAL = repoPaths.rel('site', 'content/legal');
+
 const SOURCES = Object.freeze([
 	// The other modules' competitors.json files sit in folders already listed.
 	`${repoPaths.expand('{ergoptia}')}/competitors.json`,
+	...['en', 'fr'].flatMap((language) =>
+		['notice', 'privacy', 'licences'].map((page) => `${LEGAL}/${language}/${page}.md`)
+	),
+	repoPaths.rel('site', 'content/data/catalog'),
 	repoPaths.rel('layouts.registry'),
 	repoPaths.rel('ergoptia.hotstrings_catalogue')
 ]);
@@ -219,9 +226,9 @@ function postDates(root, releaseRows) {
 			);
 			const evidence = [];
 			for (const entry of history) {
+				// Newest first, the oldest read last: --reverse makes --follow lose the renames.
 				const date = git(root, [
 					'log',
-					'--reverse',
 					'--follow',
 					'--date=iso-strict-local',
 					'--format=%ad',
@@ -229,7 +236,9 @@ function postDates(root, releaseRows) {
 					entry.text,
 					'--',
 					entry.path
-				]).split('\n')[0];
+				])
+					.split('\n')
+					.at(-1);
 				if (!date) throw new Error(`${rel}: no commit added « ${entry.text} » to ${entry.path}`);
 				evidence.push({ path: entry.path, text: entry.text, date });
 			}
