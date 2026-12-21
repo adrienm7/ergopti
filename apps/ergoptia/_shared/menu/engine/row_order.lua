@@ -13,7 +13,7 @@
 ---    up last instead of vanishing.
 --- ==============================================================================
 
-local Data = require("menu.engine.row_order_data")
+local Data = require("menu.engine._generated.row_order_data")
 
 local M = {}
 

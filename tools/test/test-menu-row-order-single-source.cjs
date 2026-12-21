@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The display-order rules of the menus live once, in
  * _shared/menu/data/row_order.json, and reach the Lua drivers through the
- * generated menu.row_order_data. Windows reads the same rules through
+ * generated menu.engine._generated.row_order_data. Windows reads the same rules through
  * windows/_generated/menu_row_order.ahk. This gate refuses a second copy of any
  * rule in a driver or in shared Lua, whether spelled as an ordered list of names
  * or as a name -> position table.

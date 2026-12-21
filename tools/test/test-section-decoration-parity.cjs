@@ -109,8 +109,8 @@ function generated(label, file, pattern) {
 		);
 }
 generated(
-	'shared: menu/section_header_data.lua carries the format of section_header.json',
-	'apps/ergoptia/_shared/menu/engine/section_header_data.lua',
+	'shared: menu/engine/_generated/section_header_data.lua carries the format of section_header.json',
+	'apps/ergoptia/_shared/menu/engine/_generated/section_header_data.lua',
 	/prefix = "([^"]*)",\s*suffix = "([^"]*)"/
 );
 generated(
@@ -121,7 +121,7 @@ generated(
 check(
 	'shared: menu/labels.lua decorate_section frames with the generated format',
 	'apps/ergoptia/_shared/menu/engine/labels.lua',
-	/require\("menu\.engine\.section_header_data"\)[\s\S]*function M\.decorate_section\(text\)\s*return SectionHeader\.prefix \.\. text \.\. SectionHeader\.suffix/
+	/require\("menu\.engine\._generated\.section_header_data"\)[\s\S]*function M\.decorate_section\(text\)\s*return SectionHeader\.prefix \.\. text \.\. SectionHeader\.suffix/
 );
 check(
 	'macOS: infra/i18n.lua M.decorate_section delegates to shared Labels.decorate_section',
