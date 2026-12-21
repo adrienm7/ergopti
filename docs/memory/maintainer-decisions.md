@@ -62,7 +62,11 @@ once in `/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`,
 folders those resolve to, takes only a regular executable that is
 root-owned and not group- or other-writable in a root-owned folder, never
 reads the user's PATH for the lookup, and logs an error and stops the
-caller when no trusted copy exists. Inside a Flatpak sandbox
+caller when no trusted copy exists. A trusted folder's link may resolve
+into `/usr/lib`, `/usr/lib64` or `/usr/libexec` (Ubuntu's Rust coreutils
+link `/usr/bin/mkdir` to `/usr/lib/cargo/bin/coreutils/mkdir`, which made
+every real command of the hosted runner fail on 2026-12-21); there every
+folder from the file's own up to `/` must pass the same ownership check. Inside a Flatpak sandbox
 (`/.flatpak-info` present, maintainer decision 2026-12-21) ownership proves
 nothing, since the runtime and the application are read-only bind mounts
 the sandbox remaps: the resolver then searches `/app/bin` and `/usr/bin`,
@@ -76,7 +80,9 @@ double whose `path()` answers `/usr/bin/<name>` and whose `has()` answers
 from the host's own trusted lookup; `helpers.with_available_programs`
 declares which programs a fixture has, and a fixture that runs a private
 stand-in swaps that one answer for its name instead of prepending a
-folder to PATH.
+folder to PATH. The double answers `notify-send` with the test sentinel
+(`tests/support/notify_send_guard.lua`), since the resolver would never
+find a sentinel that only PATH holds.
 
 Action: name a new command by its absolute path (on Linux, through the
 resolver); never add a bare name, a `-l` shell or a PATH-extending
