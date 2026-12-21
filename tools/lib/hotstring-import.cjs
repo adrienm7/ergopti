@@ -38,6 +38,15 @@ function formatScripts() {
 		.map((name) => `hotstring_import/adapters/${name}`);
 }
 
+/** The remap readers, in file-name order. */
+function remapScripts() {
+	return fs
+		.readdirSync(path.join(UI, 'remap_import', 'adapters'))
+		.filter((name) => name.endsWith('.js'))
+		.sort()
+		.map((name) => `remap_import/adapters/${name}`);
+}
+
 /** Every script the import needs, relative to _shared/ui, in page order. */
 function scripts() {
 	return [
@@ -47,7 +56,10 @@ function scripts() {
 		'hotstring_template.js',
 		'_generated/hotstring_import_sources.js',
 		'hotstring_import/core.js',
-		...formatScripts()
+		...formatScripts(),
+		'_generated/remap_import_catalog.js',
+		'remap_import/core.js',
+		...remapScripts()
 	];
 }
 
@@ -63,6 +75,25 @@ function load() {
 		});
 	}
 	return vm.runInContext('HOTSTRING_IMPORT', context);
+}
+
+/**
+ * Loads the library with the remap readers.
+ * @returns {{Import: Object, Remap: Object, catalog: Object}} Both modules and the remap rules.
+ */
+function loadAll() {
+	const context = vm.createContext({ TextDecoder, TextEncoder, console });
+	for (const relative of scripts()) {
+		vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {
+			filename: relative
+		});
+	}
+	const Remap = vm.runInContext('REMAP_IMPORT', context);
+	return {
+		Import: vm.runInContext('HOTSTRING_IMPORT', context),
+		Remap,
+		catalog: Remap.catalogue(vm.runInContext('REMAP_IMPORT_CATALOG', context))
+	};
 }
 
 /**
@@ -93,4 +124,4 @@ function readEntries(target) {
 	return { name, entries };
 }
 
-module.exports = { load, scripts, formatScripts, readEntries, UI };
+module.exports = { load, loadAll, scripts, formatScripts, remapScripts, readEntries, UI };

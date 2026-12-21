@@ -197,6 +197,113 @@
 			"kind": "hotstrings",
 			"extensions": ["csv", "tsv", "txt"],
 			"locations": {}
+		},
+		{
+			"id": "karabiner",
+			"name": "Karabiner-Elements",
+			"kind": "shortcuts",
+			"extensions": ["json"],
+			"locations": {
+				"macos": [
+					{
+						"base": "HOME",
+						"segments": [".config", "karabiner", "karabiner.json"]
+					}
+				]
+			}
+		},
+		{
+			"id": "kanata",
+			"name": "Kanata",
+			"kind": "shortcuts",
+			"extensions": ["kbd"],
+			"locations": {
+				"linux": [
+					{
+						"base": "XDG_CONFIG_HOME",
+						"fallback": [".config"],
+						"segments": ["kanata"]
+					}
+				],
+				"macos": [
+					{
+						"base": "HOME",
+						"segments": [".config", "kanata"]
+					}
+				]
+			}
+		},
+		{
+			"id": "kmonad",
+			"name": "KMonad",
+			"kind": "shortcuts",
+			"extensions": ["kbd"],
+			"locations": {
+				"linux": [
+					{
+						"base": "XDG_CONFIG_HOME",
+						"fallback": [".config"],
+						"segments": ["kmonad"]
+					}
+				]
+			}
+		},
+		{
+			"id": "keyd",
+			"name": "keyd",
+			"kind": "shortcuts",
+			"extensions": ["conf"],
+			"locations": {}
+		},
+		{
+			"id": "xremap",
+			"name": "xremap",
+			"kind": "shortcuts",
+			"extensions": ["yml", "yaml"],
+			"locations": {
+				"linux": [
+					{
+						"base": "XDG_CONFIG_HOME",
+						"fallback": [".config"],
+						"segments": ["xremap"]
+					}
+				]
+			}
+		},
+		{
+			"id": "autohotkey_remaps",
+			"name": "AutoHotkey remaps and hotkeys",
+			"kind": "shortcuts",
+			"extensions": ["ahk", "ah2"],
+			"locations": {}
+		},
+		{
+			"id": "powertoys",
+			"name": "PowerToys Keyboard Manager",
+			"kind": "shortcuts",
+			"extensions": ["json"],
+			"locations": {
+				"windows": [
+					{
+						"base": "LOCALAPPDATA",
+						"segments": ["Microsoft", "PowerToys", "Keyboard Manager", "default.json"]
+					}
+				]
+			}
+		},
+		{
+			"id": "qmk",
+			"name": "QMK",
+			"kind": "shortcuts",
+			"extensions": ["c"],
+			"locations": {}
+		},
+		{
+			"id": "zmk",
+			"name": "ZMK",
+			"kind": "shortcuts",
+			"extensions": ["keymap"],
+			"locations": {}
 		}
 	]
 }

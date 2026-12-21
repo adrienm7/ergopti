@@ -74,11 +74,25 @@ copyrighted content, an `expected.json` per format; `*.d` folders are zipped
 at test time), and checks the plan, revert, the command line's file edit, the
 diagnostics and the editor's script order.
 
+## Remaps
+
+`_shared/ui/remap_import/` reads the key remaps of Karabiner-Elements,
+Kanata, KMonad, keyd, xremap, AutoHotkey (remaps and hotkeys), PowerToys
+Keyboard Manager and the base layer of QMK and ZMK keymaps into one model
+(key, tap, hold, kind) and judges each item against Ergoptia's tap-hold
+rules, generated into `_shared/ui/_generated/remap_import_catalog.js` from
+`_shared/tap_hold/data/defaults.toml` (the key catalogue, the hold picker's
+modifiers and layers) and `_shared/shortcuts/data/actions/actions.toml` (the
+tap actions). An item maps to a `[tap_hold.keys.<id>]` section or carries a
+closed reason (`key_not_in_catalog`, `tap_not_an_action`,
+`hold_not_available`, `layer_not_available`, `shortcut`, `combo`, `macro`,
+`app_specific`, `mouse`, `unreadable`). Nothing is written: each driver's
+writer owns `tap_hold.toml`, so the dialog and the command line give the
+fragment to copy or to set from the Tap-Hold menu. A firmware keymap names a
+key by what it taps, so a mod-tap maps only when it taps a catalogue key.
+
 ## Not done yet
 
-- Remaps and shortcuts (Karabiner-Elements, Kanata, KMonad, keyd, xremap,
-  AutoHotkey hotkeys, PowerToys Keyboard Manager, QMK/ZMK) are a second
-  importer with their own model.
 - Auto-detection of installed tools runs in `npm run migrate -- --detect`;
   the dialog lists each tool's default folder for the user to drop, as a page
   cannot read the disk without the driver.
