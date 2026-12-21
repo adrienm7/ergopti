@@ -7791,7 +7791,7 @@
 	"menu.tapholds.key_hold_after_tap": "Dokun, sonra basılı tut → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 dokunuş, sonra basılı tut → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 dokunuş, sonra basılı tut → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS'ta henüz yok: orada tap-hold'lar Karabiner kurallarıdır ve Karabiner bekleyen dokunuşu bir sonraki tuşta, aynı tuşa ikinci basışı başka bir tuştan ayırmadan bırakır; tap dance orada kendi kurallarını gerektirir.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS'ta yok: orada tap-hold'lar Karabiner kurallarıdır. Karabiner bekleyen dokunuşu bir sonraki tuşta bırakır. Aynı tuşu başka bir tuştan ayıramaz, bu yüzden dokunuşları sayamaz.",
 	"menu.metrics.vault_show_code": "Yeni bir kurtarma kodu göster…",
 	"menu.metrics.vault_transfer": "İstatistiklerimi yeni bir bilgisayara aktar…",
 	"menu.metrics.vault_import": "İçe aktar…",

@@ -637,8 +637,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
@@ -649,8 +649,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
@@ -661,8 +661,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
@@ -673,8 +673,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
@@ -685,8 +685,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
@@ -697,8 +697,8 @@
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
-				"en": "Not on macOS yet: its tap-holds are Karabiner rules, and Karabiner drops a waiting tap at the next key press without telling a second press of the same key from another key, so a tap dance needs rules of its own there.",
-				"fr": "Pas encore sur macOS : ses tap-holds sont des règles Karabiner, et Karabiner abandonne un tap en attente à la touche suivante sans distinguer un second appui sur la même touche d’une autre touche ; un tap dance y demande des règles dédiées."
+				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
+				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
 			}
 		}
 	},
