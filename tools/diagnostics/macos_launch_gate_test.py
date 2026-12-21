@@ -17,6 +17,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import macos_engine
 import hs_delayed_timer_probe as timer_probe
 import macos_app_dirs as app_dirs
 import hs_karabiner_config_probe as karabiner_probe
@@ -1592,7 +1593,7 @@ class RelocationTests(unittest.TestCase):
             running = f"{mount}/d/Ergoptia.app"
             table = (
                 f"  12 {running}/Contents/MacOS/Ergoptia\n"
-                f"  13 {running}/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon\n"
+                f"  13 {macos_engine.engine_executable(Path(running))}\n"
             )
             self.assertEqual(moved.find_running(opened, table), Path(running))
             # The bundle as downloaded is not a translocation.
@@ -1711,7 +1712,7 @@ class NativeQualificationRunTests(unittest.TestCase):
             home, app, output = root / "home", root / "Ergoptia.app", root / "evidence"
             output.mkdir()
             launcher = app / "Contents/MacOS/Ergoptia"
-            child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+            child = macos_engine.engine_executable(app)
             for executable in (launcher, child):
                 executable.parent.mkdir(parents=True, exist_ok=True)
                 executable.write_text("inert exact executable")

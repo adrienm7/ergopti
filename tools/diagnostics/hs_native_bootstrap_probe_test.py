@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import macos_engine
 import hs_native_bootstrap_probe as probe
 import hs_delayed_timer_probe_test as timer_cases
 import hs_karabiner_config_probe_test as karabiner_cases
@@ -30,7 +31,7 @@ class NativeFixture:
         self.output.mkdir()
         self.executable = probe.executable_path(self.app)
         self.launcher = self.app / "Contents/MacOS/Ergoptia"
-        self.embedded = self.app / "Contents/Frameworks/Hammerspoon.app"
+        self.embedded = macos_engine.engine_bundle(self.app)
         self.executable.parent.mkdir(parents=True)
         self.executable.write_text("native boundary fixture; not a Darwin proof")
         with (self.embedded / "Contents/Info.plist").open("wb") as handle:

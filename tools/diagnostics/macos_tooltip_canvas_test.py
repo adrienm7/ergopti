@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import macos_engine
 import macos_tooltip_canvas as probe
 import macos_tooltip_canvas_observer as observer
 
@@ -725,13 +726,15 @@ class NativeScriptOverlayControls(unittest.TestCase):
             shutil.copytree(arguments[1], arguments[2])
         return subprocess.CompletedProcess(arguments, 0, b"signature boundary fixture", b"")
 
+    def overlay_executable(self):
+        # The overlay embeds the official signed runtime, which keeps its executable's name.
+        overlay = self.root / "script-native-overlay.app"
+        return macos_engine.engine_bundle(overlay) / "Contents/MacOS/Hammerspoon"
+
     def summary(self):
         import hs_native_bootstrap_probe as bootstrap
 
-        executable = (
-            self.root
-            / "script-native-overlay.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
-        )
+        executable = self.overlay_executable()
         identity = {
             "schema_version": 1,
             "contract": bootstrap.CONTRACT,
@@ -794,6 +797,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
                 self.output / "script-scope",
                 "org.hammerspoon.Hammerspoon",
                 census,
+                executable=self.overlay_executable(),
             )
             constructor.return_value.observe.assert_called_once_with("script_scope")
             return result

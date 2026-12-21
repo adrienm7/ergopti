@@ -87,6 +87,7 @@ import uuid
 
 import macos_app_dirs as app_dirs
 import macos_app_relocation as relocation
+import macos_engine
 from hs_delayed_timer_probe import (
     AppleScriptPreference,
     INSTALLED_EXECUTABLE,
@@ -925,7 +926,10 @@ def collect(output, state, home, executables):
     unified_logs = collect_unified_logs(
         output,
         (
-            ("unified.log", 'process == "Ergoptia" OR process == "Hammerspoon"'),
+            (
+                "unified.log",
+                f'process == "Ergoptia" OR process == "{macos_engine.EXECUTABLE_NAME}"',
+            ),
             (
                 "appleevents-system.log",
                 'process == "tccd" OR process == "appleeventsd" '
@@ -939,7 +943,9 @@ def collect(output, state, home, executables):
     ):
         if folder.is_dir():
             for report in folder.iterdir():
-                if report.is_file() and ("Hammerspoon" in report.name or "Ergoptia" in report.name):
+                if report.is_file() and (
+                    macos_engine.EXECUTABLE_NAME in report.name or "Ergoptia" in report.name
+                ):
                     (output / "crash-reports").mkdir(exist_ok=True)
                     shutil.copyfile(report, output / "crash-reports" / report.name)
     return {"errors": errors, "windows": windows, "unified_logs": unified_logs}
@@ -1109,7 +1115,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
     defer_transport = qualification is not None
     home = Path.home()
     launcher = app / "Contents/MacOS/Ergoptia"
-    child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+    child = macos_engine.engine_executable(app)
     if not launcher.is_file() or not child.is_file():
         raise RuntimeError("Installed application is missing its executables")
     launcher_log = logs_folder(home) / LAUNCHER_LOG_NAME
@@ -1139,7 +1145,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
         candidates = moved.candidates(opened)
         report["opened_bundle"] = str(opened)
         launcher = opened / "Contents/MacOS/Ergoptia"
-        child = opened / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+        child = macos_engine.engine_executable(opened)
     observation["launcher_helpers"] = helper_spellings(
         [bundle / "Contents/MacOS/Ergoptia" for bundle in candidates], home
     )
@@ -1175,7 +1181,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
             report["running_bundle"] = str(bundle) if bundle is not None else None
             if bundle is not None:
                 launcher = bundle / "Contents/MacOS/Ergoptia"
-                child = bundle / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+                child = macos_engine.engine_executable(bundle)
                 observation["launcher_helpers"] = helper_spellings(
                     [launcher] + [b / "Contents/MacOS/Ergoptia" for b in candidates], home
                 )
