@@ -14,6 +14,8 @@ PROBE = r"""
 local root, catalog, mode = arg[1], arg[2], arg[3]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
   .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require('tests.support.core.system_commands_init')
 require('core.lifecycle.engine.compat.utf8').install()
 local paths = require('core.fs.engine.paths')
 local original = paths.shared
