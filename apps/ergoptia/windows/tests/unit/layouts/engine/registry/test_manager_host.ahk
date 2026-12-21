@@ -263,30 +263,85 @@ _LMH_JoinLog(Log) {
 	return Joined
 }
 
-; An uninstall of the chosen layout keeps the stored choice and reloads, so the
-; emulation stops; the boot that follows never reinstalls it (keylayout boot test).
+; An uninstall of the chosen layout keeps the stored choice and reloads its
+; emulation in place when the extension packs on disk did not change, so the
+; layout manager stays open; the tray follows (layout-change-in-place).
 _LMH_UninstallKeepsChoice() {
 	Directory := _LMH_TempDir()
 	try {
 		LocalDir := LayoutRegistry_LocalDir(Directory)
 		DirCreate(LocalDir)
-		Reloads := 0, Result := "pending"
+		Reloads := 0, Emulations := [], Rebuilds := 0, Result := "pending"
 		Reload(Success, Owner, Refused) {
 			Reloads += 1
 			Success.Call()
 			return true
 		}
-		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [], "reload", Reload)
+		ReloadEmulation(Id) {
+			Emulations.Push(Id)
+			return true
+		}
+		Rebuild(*) {
+			Rebuilds += 1
+		}
+		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [],
+			"scan", (*) => [], "reload", Reload, "reload_emulation", ReloadEmulation, "rebuild", Rebuild)
 		AssertTrue(_LayMgrWeb_After("ergol", "uninstall", (Ok) => Result := Ok, Options))
-		AssertEqual(1, Reloads, "the emulation reloads without the uninstalled layout")
+		AssertEqual(0, Reloads, "unchanged packs never reload the driver")
+		AssertEqual(1, Emulations.Length, "the emulation reloads without the uninstalled layout")
+		AssertEqual("ergol", Emulations[1])
+		AssertEqual(1, Rebuilds, "the tray names the layout's new state")
 		AssertEqual(true, Result)
 		Body := _DriverFuncBody("_LayMgrWeb_After")
 		Assert(Body != "", "_LayMgrWeb_After must exist")
 		AssertFalse(InStr(Body, "LAYOUT_EMULATED_LAYOUT") > 0, "the uninstall never rewrites the stored choice")
 	} finally DirDelete(Directory, true)
 }
-Test("layout manager: uninstalling the chosen layout keeps the choice and reloads (keep-emulated-layout)",
+Test("layout manager: uninstalling the chosen layout keeps the choice and reloads its emulation in place (keep-emulated-layout)",
 	_LMH_UninstallKeepsChoice)
+
+; A boot that cannot reload the emulation in place (nothing or another layout
+; registered at boot, the composed layout) falls back to the driver reload; a
+; changed pack list reloads the driver even for a layout that is not selected.
+_LMH_LayoutChangeFallsBackToReload() {
+	Reloads := 0, Emulations := 0, Rebuilds := 0, Result := "pending"
+	Reload(Success, Owner, Refused) {
+		Reloads += 1
+		Success.Call()
+		return true
+	}
+	Pack(Dir) => ({id: "ergol", name: "Ergo-L", dir: Dir, toml_files: [{path: Dir . "\hotstrings\a.toml"}], bound_files: []})
+	Options := Map("selected", (*) => "ergol", "packs", (*) => [], "scan", (*) => [], "reload", Reload,
+		"reload_emulation", (Id) => (Emulations += 1, false), "rebuild", (*) => Rebuilds += 1)
+	AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+	AssertEqual(1, Emulations)
+	AssertEqual(1, Reloads, "a refused in-place reload falls back to the driver reload")
+	AssertEqual(0, Rebuilds)
+	AssertEqual(true, Result)
+	Options["selected"] := (*) => "other"
+	Options["packs"] := (*) => [Pack("C:\x\gen1")]
+	Options["scan"] := (*) => [Pack("C:\x\gen2")]
+	Result := "pending"
+	AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+	AssertEqual(2, Reloads, "a new installed generation of the packs reloads the driver")
+	AssertEqual(1, Emulations, "a changed pack list never tries the emulation alone")
+	AssertEqual(true, Result)
+	Options["scan"] := (*) => [Pack("C:\X\GEN1")]
+	Result := "pending"
+	AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+	AssertEqual(2, Reloads, "the same packs, folders and files need no reload")
+	AssertEqual(true, Result)
+	Options["scan"] := (*) => _LMH_ThrowScan()
+	Result := "pending"
+	AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+	AssertEqual(3, Reloads, "an unreadable pack catalogue reloads, and the boot reports it")
+}
+Test("layout manager: a layout change the process cannot apply reloads the driver (layout-change-in-place)",
+	_LMH_LayoutChangeFallsBackToReload)
+
+_LMH_ThrowScan() {
+	throw Error("damaged manifest")
+}
 
 
 

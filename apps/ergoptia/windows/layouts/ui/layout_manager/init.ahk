@@ -939,32 +939,54 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 	return [ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT, Id), Recents]
 }
 
-; The successor discovers committed extension roots even for nonselected layouts.
-; A launch acknowledgement is deliberately separate from terminal completion.
+; Applies what an installed, updated or removed layout changes, in place when it
+; can, as macOS and Linux do (maintainer decision, 2026-11-25: a layout install
+; keeps the layout manager open). The extension packs found on disk now are
+; compared with the boot's (_HotstringExtensionPacks), on the pack ids, folders
+; and files as macOS compares its generations (extension_packs.same): an
+; unchanged catalogue needs no reload, the case of an Ergopti layout whose pack
+; ships with the app. A changed one still reloads the driver: on Windows the
+; packs seed the feature map before the boot configuration applies and the
+; bound categories route once at boot (HotstringExtensions_Prepare), so there is
+; no live applier, and the successor discovers the committed roots, even for a
+; layout that is not selected. A changed emulated layout reloads its emulation
+; in place and the tray follows; a boot that cannot (KeylayoutEmulation_ReloadInPlace)
+; reloads the driver. A launch acknowledgement is deliberately separate from
+; terminal completion.
 _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
-	global Features, _ConfigDir, _HotstringExtensionPacks
+	global _HotstringExtensionPacks
 	if !IsSet(Options)
 		Options := Map()
-	LocalDir := Options.Has("local_dir") ? Options["local_dir"] : LayoutRegistry_LocalDir(_ConfigDir)
 	Selected := Options.Get("selected", KeylayoutEmulation_SelectedId).Call() == Id
-	Packs := Options.Has("packs") ? Options["packs"].Call() : _HotstringExtensionPacks
-	NeedsRefresh := Selected
-	for Pack in Packs {
-		if Pack.id == Id
-			NeedsRefresh := true
-	}
-	Installed := LayoutCatalogue_ReadInstalled(LocalDir)
-	if Installed.Has(Id) && Installed[Id].Has("extension")
-		NeedsRefresh := true
-	if !NeedsRefresh {
-		OnDone.Call(true)
-		return true
+	Committed := Options.Has("packs") ? Options["packs"].Call() : _HotstringExtensionPacks
+	try {
+		PacksChanged := !LayoutManager_SamePacks(Committed, Options.Get("scan", _LayMgrWeb_ScanPacks).Call())
+	} catch as Err {
+		; The boot that follows reads the packs again and reports the damaged one.
+		LoggerError("LayoutManager", "The extension packs could not be read again after the '{1}' layout changed ({2}); reloading.",
+			Id, Err.Message)
+		PacksChanged := true
 	}
 	; The stored choice is kept (decided on 2026-11-12, as macOS and Linux): the
-	; reload stops the emulation, the menu names the layout « cannot be emulated »,
-	; and installing it again resumes it. The boot never reinstalls it.
+	; emulation stops, the menu names the layout « cannot be emulated », and
+	; installing it again resumes it. Neither path ever reinstalls it.
 	if Selected && Action == "uninstall"
 		LoggerInfo("LayoutManager", "The emulated '{1}' layout was uninstalled; it stays chosen and is no longer emulated.", Id)
+	if !PacksChanged {
+		if !Selected {
+			OnDone.Call(true)
+			return true
+		}
+		if Options.Get("reload_emulation", KeylayoutEmulation_ReloadInPlace).Call(Id) {
+			Options.Get("rebuild", RebuildTrayMenu).Call()
+			LoggerSuccess("LayoutManager", "The '{1}' layout's change was applied without a reload.", Id)
+			OnDone.Call(true)
+			return true
+		}
+		LoggerInfo("LayoutManager", "The emulation of '{1}' cannot change in this process; reloading.", Id)
+	} else {
+		LoggerInfo("LayoutManager", "The extension packs on disk changed with the '{1}' layout; reloading.", Id)
+	}
 	Refused(Reason) {
 		LoggerError("LayoutManager", "Runtime refresh refused after catalogue publication: {1}.", Reason)
 		OnDone.Call(false)
@@ -976,6 +998,40 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 		return false
 	}
 	return true
+}
+
+; The packs the extension roots hold now, as the next boot discovers them.
+_LayMgrWeb_ScanPacks() => HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots())
+
+/**
+ * Whether two discovered pack lists hold the same packs, folders and files, the
+ * signature macOS compares (extension_packs.same): an installed generation is a
+ * new folder, so an update reads as a change too.
+ * @param {Array} A Packs from HotstringExtensions_Scan.
+ * @param {Array} B Packs from HotstringExtensions_Scan.
+ * @returns {Boolean}
+ */
+LayoutManager_SamePacks(A, B) {
+	if !(A is Array) || !(B is Array)
+		throw TypeError("Comparing extension packs requires two pack lists.")
+	return _LayMgrWeb_PackSignature(A) == _LayMgrWeb_PackSignature(B)
+}
+
+; The scan lists packs from a Map, so the signature sorts them by id.
+_LayMgrWeb_PackSignature(Packs) {
+	Rows := []
+	for Pack in Packs {
+		Row := Pack.id . "`t" . StrLower(Pack.dir)
+		for PackFile in Pack.toml_files
+			Row .= "`tt:" . StrLower(PackFile.path)
+		for PackFile in (Pack.HasOwnProp("bound_files") ? Pack.bound_files : [])
+			Row .= "`tb:" . StrLower(PackFile.path)
+		Rows.Push(Row)
+	}
+	Joined := ""
+	for Row in Rows
+		Joined .= Row . "`n"
+	return Sort(Joined)
 }
 
 _LayMgrWeb_DefaultDeps() {
