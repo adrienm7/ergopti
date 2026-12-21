@@ -33,6 +33,7 @@ local Calendar = require("metrics.engine.calendar")
 
 local Logger   = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
+local RowFormat = require("metrics.engine.journal.row_format")
 -- Whether the keyboard is quiet: the tick touches <config> only then.
 local InputActivity = require("core.events.input_activity")
 local Perf = require("core.logger.engine.perf_counters")
@@ -164,6 +165,9 @@ local _flushed_app_totals = {}
 -- Raw events remain the audit source of truth. They are buffered per app until
 -- flush, then written in the exact events_* tables used by macOS and Windows.
 local _pending_typing_events = {}
+-- Keystroke metadata tables, encoded as JSON objects even when empty: the
+-- shared row schema's "{}" for a plain key, never an array "[]".
+local _meta_objects = setmetatable({}, { __mode = "k" })
 local _pending_hotstring_events = {}
 -- Shortcut firings, buffered like their hotstring siblings. macOS has recorded
 -- these since its keystats existed; this driver recorded nothing, so every
@@ -1002,9 +1006,11 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 		record_app_key(resolved_app, ch, timestamp_ms, clock)
 		local crossed = _typing_boundary[resolved_app] ~= nil and _typing_boundary[resolved_app] ~= _capture_boundary
 		_typing_boundary[resolved_app] = _capture_boundary
-		local pending = ensure_pending(resolved_app, clock, crossed)
-		local delay = 0
 		local previous_at = _typing_last_key_at[resolved_app]
+		local gap_ms = (type(previous_at) == "number" and type(timestamp_ms) == "number")
+			and timestamp_ms - previous_at or nil
+		local pending = ensure_pending(resolved_app, clock, crossed, gap_ms)
+		local delay = 0
 		if not crossed and type(previous_at) == "number" and type(timestamp_ms) == "number" then
 			delay = math.max(0, math.min(timestamp_ms - previous_at, MAX_TYPING_INTERVAL_MS))
 		end
@@ -1018,7 +1024,14 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 		-- This matches Windows/macOS: only synthetic entries carry s=1/true.
 		local meta = {}
 		if type(scancode) == "number" and scancode > 0 then meta.sk = math.floor(scancode) end
-		pending.events[#pending.events + 1] = { ch, delay, meta }
+		-- The ledger spells Enter and Tab as the markers Windows and macOS
+		-- record ("\n" stays in the row's text), and the shared row rule
+		-- closes the row they end.
+		local token = RowFormat.canonical_token(ch)
+		pending.events[#pending.events + 1] = { token, delay, meta }
+		_meta_objects[meta] = true
+		pending.last_key_ms = timestamp_ms
+		if RowFormat.closes_row(token) or RowFormat.is_full(#pending.events) then pending.closed = true end
 		-- Kept alongside the event rather than inside it: the three-element shape
 		-- is the portable events_json contract the macOS and Windows projectors
 		-- parse, and a fourth element would have to be understood by both. The
@@ -1229,16 +1242,21 @@ function M.end_typing_burst()
 	LiveWpm.record_break(_live, Monotonic.now_ms())
 end
 
-ensure_pending = function(app_id, clock, after_exclusion)
+ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
 	assert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")
 	local pending = _pending_typing_events[app_id]
 	if not pending then pending = { runs = {} }; _pending_typing_events[app_id] = pending end
 	local run = pending.runs[#pending.runs]
-	if after_exclusion or not run or run.date ~= clock.date or run.layout ~= clock.layout then
+	-- A run is one events_typing row: the shared row rule closes it after a
+	-- boundary marker or when full (run.closed), and before a keystroke that
+	-- follows a silence of its idle cut, as Windows and macOS cut theirs.
+	if after_exclusion or not run or run.closed or run.date ~= clock.date or run.layout ~= clock.layout
+		or RowFormat.cuts_before(#run.events, gap_ms) then
 		-- A run that follows an exclusion settles the walk before it, so its
 		-- first key continues no sequence typed before the hidden span.
+		if run then run.closed = true end
 		run = { date = clock.date, ts = clock.ts, layout = clock.layout, after_exclusion = after_exclusion == true,
-			text = {}, events = {}, times = {}, wall_times = {} }
+			opened_ms = clock.mono_ms, text = {}, events = {}, times = {}, wall_times = {} }
 		pending.runs[#pending.runs + 1] = run
 	end
 	return run
@@ -1303,13 +1321,16 @@ local function append_synthetic_events(app_id, text, source, deletes, is_private
 		return
 	end
 	for _, codepoint in utf8.codes(text) do
-		local char = recorded_char(utf8.char(codepoint), is_private)
+		-- An emitted line break is the [ENTER] marker the physical key records.
+		local char = RowFormat.canonical_token(recorded_char(utf8.char(codepoint), is_private))
 		pending.events[#pending.events + 1] = { char, 0, { s = 1, st = source } }
 		pending.times[#pending.events] = at
 		pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND
 		add_synthetic_ngram(dated, char, source)
 		add_synthetic_ngram(_app_stats[app_id], char, source)
 	end
+	local last = pending.events[#pending.events]
+	if last and (RowFormat.closes_row(last[1]) or RowFormat.is_full(#pending.events)) then pending.closed = true end
 end
 
 --- Records a completed static-hotstring expansion for metrics parity.
@@ -3042,7 +3063,7 @@ local function capture_flush()
 					layout = pending.layout,
 					text = table.concat(pending.text),
 					wpm = SharedMetrics.compute_wpm_from_events(#pending.events, total_time_ms),
-					events_json = _to_json(pending.events),
+					events_json = _to_json(pending.events, _meta_objects),
 					mouse_clicks = mouse and mouse.clicks or 0,
 					mouse_scrolls = mouse and mouse.scrolls or 0,
 					mouse_distance_px = distance,
@@ -3394,7 +3415,8 @@ local function restore_flush_buffers(buffers)
 		local newer = _pending_typing_events[app]
 		if newer then
 			local tail, head = older.runs[#older.runs], newer.runs[1]
-			if tail and head and tail.date == head.date and tail.layout == head.layout and not head.after_exclusion then
+			if tail and head and not tail.closed and tail.date == head.date and tail.layout == head.layout
+				and not head.after_exclusion then
 				for _, field in ipairs({ "text", "events", "times", "wall_times" }) do
 					tail[field] = prepend(tail[field], head[field])
 				end
@@ -3440,14 +3462,52 @@ local function warn_flush_unavailable()
 	end
 end
 
-local function dispatch_flush()
+--- Takes each application's open row out of a periodic flush, so the 5 s tick
+--- no longer cuts a row in two: a row is flushed once the shared row rule
+--- closed it or it has been idle for the cut. An explicit flush, and the final
+--- one at stop, take every row.
+--- @param periodic boolean Whether the flush is the periodic tick's.
+--- @return table held Open run by application id.
+local function hold_open_runs(periodic)
+	local held = {}
+	if not periodic or _flush_stopping then return held end
+	local now_ms = Monotonic.now_ms()
+	for app_id, stream in pairs(_pending_typing_events) do
+		local runs = stream.runs
+		for index = 1, #runs - 1 do runs[index].closed = true end
+		local last = runs[#runs]
+		if last and not last.closed then
+			local since = last.last_key_ms or last.opened_ms
+			if type(since) == "number" and not RowFormat.is_idle(now_ms - since) then
+				held[app_id] = table.remove(runs)
+			else
+				last.closed = true
+			end
+		end
+	end
+	return held
+end
+
+--- Puts held open runs back at the end of their applications' streams.
+--- @param held table Result of hold_open_runs().
+local function reinstall_open_runs(held)
+	for app_id, run in pairs(held) do
+		local stream = _pending_typing_events[app_id]
+		if not stream then stream = { runs = {} }; _pending_typing_events[app_id] = stream end
+		stream.runs[#stream.runs + 1] = run
+	end
+end
+
+local function dispatch_flush(periodic)
 	if SqliteWriter.flush_transport_available() ~= true then
 		_last_flush_committed = false
 		warn_flush_unavailable()
 		return false
 	end
+	local held = hold_open_runs(periodic == true)
 	local captured, snapshot, reason = pcall(capture_flush)
 	if not captured or not snapshot then
+		reinstall_open_runs(held)
 		Logger.error(LOG, "SQLite flush preparation refused; pending source remains retained.")
 		return false
 	end
@@ -3458,6 +3518,7 @@ local function dispatch_flush()
 		and #payload.raw.network == 0 and #payload.raw.clipboard == 0 and #payload.raw.roi == 0
 		and #payload.raw.window_topo == 0 and #payload.raw.av == 0
 		and #payload.upserts == 0 then
+		reinstall_open_runs(held)
 		_last_flush_committed = true
 		prune_calendar(snapshot.calendar)
 		return true
@@ -3467,6 +3528,7 @@ local function dispatch_flush()
 	local state = { snapshot = snapshot }
 	_flush_state = state -- Reserve before any reentrant external allocation.
 	_pending_typing_events, _pending_hotstring_events = {}, {}
+	reinstall_open_runs(held)
 	_pending_shortcut_events, _pending_app_switch_events = {}, {}
 	_pending_llm_events = {}
 	_raw_pending.network, _raw_pending.window_topo, _raw_pending.av = {}, {}, {}
@@ -3530,8 +3592,9 @@ local function flush_json()
 end
 
 --- The flush body: retries a retained snapshot, else dispatches a new one.
+--- @param periodic boolean Whether open rows stay pending (the periodic tick).
 --- @return boolean
-local function flush_dispatch()
+local function flush_dispatch(periodic)
 	if _flush_state then
 		local operation = _flush_state.operation
 		if operation and operation:is_retryable() then
@@ -3540,7 +3603,7 @@ local function flush_dispatch()
 		end
 		return M.pump_flush()
 	end
-	if sqlite_available() then return dispatch_flush() end
+	if sqlite_available() then return dispatch_flush(periodic) end
 	_last_flush_committed = false
 	-- The summary lives in <config>/logs: written while the keyboard is quiet,
 	-- and at stop(), never between two keys (it holds session totals, so a
@@ -3551,8 +3614,9 @@ end
 
 --- Dispatches or retries one immutable flush snapshot; false never means saved.
 --- Counted and, at DEBUG, timed.
+--- @param options table|nil { periodic = true } keeps each open typing row pending.
 --- @return boolean True only after durable COMMIT and native cleanup ACK.
-function M.flush()
+function M.flush(options)
 	if _flush_stopping then return false end
 	Roi.sync(true)
 	local clock = observe_calendar()
@@ -3579,9 +3643,17 @@ function M.flush()
 	end
 	local started = Perf.clock()
 	Perf.count("keystats.flushes")
-	local result = flush_dispatch()
+	local result = flush_dispatch(type(options) == "table" and options.periodic == true)
 	Perf.span("keystats.flush", started)
 	return result
+end
+
+--- The periodic tick's flush: rows the shared row rule has not closed stay
+--- pending, so the tick never cuts a row in two (Windows and macOS keep theirs
+--- open the same way).
+--- @return boolean
+function M.flush_periodic()
+	return M.flush({ periodic = true })
 end
 
 --- Quiesces producers and waits for exact native retirement, independently of
