@@ -304,6 +304,42 @@
 		"analysis.maltron.repeat.en_news_1m": {
 			"description": "maltron `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
 			"status": "pending"
+		},
+		"analysis.dvorak.sfb.en_wikipedia_1m": {
+			"description": "dvorak `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.sfs.en_wikipedia_1m": {
+			"description": "dvorak `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.sfb.en_wikipedia_1m": {
+			"description": "colemak `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.sfs.en_wikipedia_1m": {
+			"description": "colemak `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.semimak_jq.sfb.en_wikipedia_1m": {
+			"description": "semimak_jq `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `semimak_jq`).",
+			"status": "pending"
+		},
+		"analysis.semimak_jq.sfs.en_wikipedia_1m": {
+			"description": "semimak_jq `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `semimak_jq`).",
+			"status": "pending"
+		},
+		"analysis.sturdy.sfb.en_wikipedia_1m": {
+			"description": "sturdy `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
+			"status": "pending"
+		},
+		"analysis.sturdy.sfs.en_wikipedia_1m": {
+			"description": "sturdy `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
+			"status": "pending"
+		},
+		"analysis.ergopti.sfs.en_wikipedia_1m": {
+			"description": "ergopti `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
