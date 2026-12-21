@@ -111,6 +111,8 @@
 		"test:config-template-shared": "node ./tools/test/test-config-template-shared.cjs",
 		"test:magic-key-rules": "node ./tools/test/test-magic-key-rules.cjs",
 		"test:cascade-arrow-bounds": "node ./tools/test/test-cascade-arrow-bounds.cjs",
+		"test:site-seo-builders": "node ./tools/test/test-site-seo-builders.cjs",
+		"test:site-seo-gate": "node ./tools/test/test-site-seo-gate.cjs",
 		"test:hotstring-template-vectors": "node ./tools/test/test-hotstring-template-vectors.cjs",
 		"test:hotstring-template-picker": "node ./tools/test/test-hotstring-template-picker.cjs",
 		"test:hotstring-template-windows-gate": "node ./tools/test/test-hotstring-template-windows-gate.cjs",

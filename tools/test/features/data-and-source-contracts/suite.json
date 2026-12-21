@@ -1285,7 +1285,7 @@
 		},
 		{
 			"id": "js-new-scaffolds",
-			"ordinal": 847,
+			"ordinal": 848,
 			"name": "npm run new:locale-key, new:hotstring, new:geometry and new:action plan files every gate accepts and refuse invalid requests",
 			"cmd": "node",
 			"args": ["tools/test/test-new-scaffolds.cjs"],
@@ -1294,7 +1294,7 @@
 		{
 			"id": "js-0568",
 			"always": true,
-			"ordinal": 848,
+			"ordinal": 849,
 			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
 			"cmd": "node",
 			"args": ["tools/test/test-competitors.cjs"],
@@ -1303,7 +1303,7 @@
 		{
 			"id": "css-quality-ratchet",
 			"always": true,
-			"ordinal": 849,
+			"ordinal": 850,
 			"name": "every stylesheet only moves toward the quality bar (no hard-coded colour, px, !important, ID selector, heavy selector or unlayered rule; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-css-quality-ratchet.cjs"],
@@ -1312,7 +1312,7 @@
 		{
 			"id": "code-quality-ratchet",
 			"always": true,
-			"ordinal": 851,
+			"ordinal": 852,
 			"name": "every JavaScript, TypeScript and Lua file only moves toward the quality bar (file and function length, complexity, clones, import cycles, dead exports; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-code-quality-ratchet.cjs"],
