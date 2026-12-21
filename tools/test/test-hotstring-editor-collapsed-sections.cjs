@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const SCRIPT = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/hotstring_editor/script.js');
 // The page loads the shared DOM helpers (escapeHtml) before its own script.
@@ -36,6 +37,7 @@ function element() {
 		style: {},
 		textContent: '',
 		classList: { add() {}, remove() {} },
+		setAttribute() {},
 		addEventListener() {},
 		focus() {}
 	};
@@ -58,7 +60,12 @@ function loadEditor(data) {
 	const context = vm.createContext({
 		console,
 		// The « saved » notice waits for the reader's next key or click.
-		document: { getElementById: byId, querySelectorAll: () => [], addEventListener() {} },
+		document: {
+			getElementById: byId,
+			querySelectorAll: () => [],
+			addEventListener() {},
+			documentElement: { lang: 'en' }
+		},
 		makeHostBridge: () => () => {},
 		setTimeout: () => 1,
 		clearTimeout() {},
@@ -69,6 +76,8 @@ function loadEditor(data) {
 	// before the data.
 	context._i18n_strings = new Proxy({}, { get: (_, key) => String(key) });
 	vm.runInContext(fs.readFileSync(DOM_UTILS, 'utf8'), context, { filename: DOM_UTILS });
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	vm.runInContext(
 		`

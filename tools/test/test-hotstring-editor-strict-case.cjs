@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = repoPaths.abs('lab.ui', 'hotstring_editor/script.js');
@@ -62,6 +63,8 @@ function runModel(seed, editIndex, caseChecked = true, identityMode = false) {
 	});
 	context.window = context;
 
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	vm.runInContext(
 		`
@@ -236,6 +239,8 @@ test('moving entries sorts Unicode triggers without stripping their letters', ()
 		clearTimeout() {}
 	});
 	context.window = context;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	vm.runInContext(
 		`
@@ -274,6 +279,8 @@ test('opening and saving output retains explicit trailing Enter tokens', () => {
 		clearTimeout() {}
 	});
 	context.window = context;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	context.original = 'Café\t"漢字"\r\nline{Enter}{Enter}';
 	vm.runInContext('result = serializeEditor({childNodes: parseToNodes(original)})', context);
@@ -353,6 +360,8 @@ test('rendered token text escapes entities exactly once', () => {
 	});
 	context.window = context;
 	vm.runInContext(fs.readFileSync(repoPaths.abs('lab.ui', 'dom_utils.js'), 'utf8'), context);
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	const rendered = context.dispOutput('before {a&b} and {x<😀} after');
 	assert.match(rendered, /data-tok="a&amp;b">a&amp;b<\/kbd>/);
@@ -382,6 +391,8 @@ test('editing literal brace content preserves its spelling and symbols', () => {
 		clearTimeout() {}
 	});
 	context.window = context;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	context.original = 'x {a&b} {x<😀} {foo}';
 	vm.runInContext('result = serializeEditor({childNodes: parseToNodes(original)})', context);
