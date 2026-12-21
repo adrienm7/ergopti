@@ -149,51 +149,8 @@
 		},
 		"send_input_api": {
 			"core/ui/adapters/terminal_output_sendinput.ahk": {
-				"reason": "The explicit terminal output primitive types an authenticated prediction through the Win32 SendInput call and checks what it inserted.",
-				"sites": [
-					"LLM_NavEventOwner_TerminalOutputPacketEmitter",
-					"LLM_NavEventOwner_TerminalOutputPacketEmitter #2",
-					"_LLM_TerminalOutputPacketOwned",
-					"_LLM_TerminalOutputPacketOwned #2",
-					"_LLM_TerminalOutputPacketIdentity",
-					"_LLM_TerminalOutputPacketIdentity #2",
-					"_LLM_TerminalOutputPacketBytes",
-					"_LLM_TerminalOutputPacketBytes #2",
-					"_LLM_TerminalOutputPacketNative",
-					"_LLM_TerminalOutputPacketNative #2"
-				]
-			},
-			"diagnostics/engine/field_run/input_probe.ahk": {
-				"reason": "The opt-in Debug input probe measures SendInput against SendEvent and the hook order SendInput sets.",
-				"sites": [
-					"global INPUT_PROBE_MODES",
-					"InputProbe_HookRecord",
-					"_IP_Send",
-					"_IP_Send #2",
-					"_IP_SendThroughFunnel",
-					"_IP_SendThroughFunnel #2",
-					"_IP_HookInject",
-					"_IP_HookInject #2",
-					"InputProbe_RunHookOrder"
-				]
-			},
-			"hotstrings/engine/matcher/send.ahk": {
-				"reason": "Hotstring output and its paste chord are sent atomically with SendInput.",
-				"sites": [
-					"_SendFinalResultUnchecked",
-					"_SendFinalResultUnchecked #2",
-					"SendInstant",
-					"SendInstant #2",
-					"SendInstant #3"
-				]
-			},
-			"platform/input/text_sender.ahk": {
-				"reason": "The text sender is the driver's one SendInput owner: typed text, key presses, erases and paste chords.",
-				"sites": ["global _AHK_SendBatch", "_TextSenderSendBatch", "TextSend", "TextSend #2"]
-			},
-			"settings/engine/io.ahk": {
-				"reason": "A script shortcut slot without its script sends its declared fallback keys.",
-				"sites": ["RunScriptShortcutAction"]
+				"reason": "The explicit terminal output primitive types an authenticated prediction through the Win32 SendInput call and checks how many packets it inserted, which Send does not report; every other batch send is Send in the Input mode (TextSender_SendBatch).",
+				"sites": ["_LLM_TerminalOutputPacketNative"]
 			}
 		},
 		"powershell_mentions": {

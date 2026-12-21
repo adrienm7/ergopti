@@ -88,7 +88,7 @@ _EBA_AssertEndCharRidesTheSameBurst() {
 	Assert(InStr(Src, 'EndCharPart := Plan["tail"]') > 0,
 		"the end-char must be resolved by the injection plan into EndCharPart for the burst to concatenate")
 
-	Assert(!InStr(Src, "SendInput(EndChar"),
+	Assert(!InStr(Src, "TextSender_SendBatch(EndChar"),
 		"the end-char must NEVER be sent on its own. Enter and Tab act on arrival — a separate "
 		. "send races the replacement, and the host submits the line as it was before the "
 		. "expansion (the macOS terminator-before-expansion defect)")

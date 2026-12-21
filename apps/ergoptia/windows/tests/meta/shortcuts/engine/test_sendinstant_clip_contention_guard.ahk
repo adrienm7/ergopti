@@ -108,7 +108,7 @@ _SICG_InjectingBranchesReportSuccess() {
 	; make the whole assertion pass vacuously.
 	Injections := 0
 	Pos := 1
-	while (Pos := InStr(Body, 'SendInput(Prefix . "{Text}" . Text)', , Pos)) {
+	while (Pos := InStr(Body, 'TextSender_SendBatch(Prefix . "{Text}" . Text)', , Pos)) {
 		Injections += 1
 		Tail := SubStr(Body, Pos, 200)
 		Assert(InStr(Tail, "return true") > 0,

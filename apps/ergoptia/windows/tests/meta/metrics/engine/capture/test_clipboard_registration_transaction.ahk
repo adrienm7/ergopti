@@ -61,7 +61,7 @@ _KLCRT_EmulatedPasteReachesTheObserver() {
 		"the emulation's Ctrl paste must emit through _RemapEmit, as RemapKey's Ctrl variant of V does")
 	EmitBody := _DriverFuncBody("_RemapEmit")
 	Assert(EmitBody != "", "_RemapEmit must exist")
-	Assert(InStr(EmitBody, "SendEvent(") > 0 && !InStr(EmitBody, "SendInput("),
+	Assert(InStr(EmitBody, "SendEvent(") > 0 && !InStr(EmitBody, "SendInput(") && !InStr(EmitBody, "TextSender_SendBatch("),
 		"_RemapEmit must send by SendEvent, which the script's own InputHooks observe")
 }
 Test("keystats: the layout emulation's own Ctrl+V reaches the paste observer",

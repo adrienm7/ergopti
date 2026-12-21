@@ -448,9 +448,9 @@ _SendFinalResultUnchecked(Text, OnlyText) {
 				Sent := _SendVerdictSucceeded(Hook("SendFinalResult", Text, OnlyText))
 		} else {
 				if OnlyText
-						SendInput("{Text}" Text)
+						TextSender_SendBatch("{Text}" Text)
 				else
-						SendInput(Text)
+						TextSender_SendBatch(Text)
 				Sent := true
 		}
 		; SendInput lifts the script's own hook, so the auto-off InputHook never
@@ -564,7 +564,7 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 			try {
 				if !_SendInstantTargetCurrent(Target)
 					return false
-				SendInput(Prefix . "{Text}" . Text)
+				TextSender_SendBatch(Prefix . "{Text}" . Text)
 			} finally Critical(SendCritical)
 			_SendInstantReport(Text)
 			return true
@@ -590,7 +590,7 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 			try {
 				if !_SendInstantTargetCurrent(Target)
 					return false
-				SendInput(Prefix . "{Text}" . Text)
+				TextSender_SendBatch(Prefix . "{Text}" . Text)
 			} finally Critical(SendCritical)
 			_SendInstantReport(Text)
 			return true
@@ -654,7 +654,7 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 			; The publication receipt never adopts a copy made after its return.
 			if CB_GetSequenceNumber() != OwnedSequence
 				throw Error("clipboard ownership changed before paste")
-			SendInput(Prefix . "^v")
+			TextSender_SendBatch(Prefix . "^v")
 		} finally Critical(SendCritical)
 		_SendInstantReport(Text)
 		return true
