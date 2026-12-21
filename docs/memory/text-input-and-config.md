@@ -847,6 +847,21 @@ the overrides before config.toml exists, so offsets stay pending until
 `HotstringsOverridesBoot`. Pinned by `base_delay_vectors.json`, replayed by all
 three drivers.
 
+### project-hotstring-restore-plans-only-inventoried-gates
+
+The « Restaurer les valeurs conseillées » of the Hotstrings menu writes a static
+manifest row when a `[scopes.hotstrings]` prefix covers it, but a dynamic
+identity (`category_enabled.<group>` without a row of its own,
+`hotstrings.groups.*`, `hotstrings.modules.*`) only when the driver's runtime
+inventory names it. Windows names the category gates in
+`_HotstringsScopeCategoryGatePaths`, from the same menu groups and language
+packs `HotstringsSeedLanguageCategoryGates` seeds; until 2026-12-21 it listed
+the language packs alone, and `category_enabled.french_distancesreduction`
+stayed off after a restore. The Lua drivers inventory every loaded category.
+Action: a new hotstring category needs no scope edit, but a new kind of gate
+goes through that inventory; `test-hotstrings-restore-recommended-ticks.cjs`
+holds what a restore must leave ticked.
+
 ### project-wizard-rerun-keeps-user-keys
 
 A wizard rerun reads each folder's existing tap-hold keys: user-owned keys are
