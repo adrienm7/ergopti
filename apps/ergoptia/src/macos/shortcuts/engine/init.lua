@@ -316,10 +316,6 @@ function M.start_sequences()
 		end,
 		active = function() return Bindings.is_started() end,
 		action_label = function(action) return require("gestures.engine.actions").get_label(action) end,
-		lone_tap_max_ms = function()
-			local Keyboard = package.loaded["keyboard.engine"]
-			return Keyboard and Keyboard.get_lone_modifier_tap_max_ms and Keyboard.get_lone_modifier_tap_max_ms() or nil
-		end,
 	})
 	if not started then
 		require("core.logger.engine.logger").error(LOG, "Shortcut sequences not started: %s", tostring(refusal))
