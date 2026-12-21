@@ -1100,6 +1100,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
 			"repro": "npm run test:shortcut-sequences-corpus"
+		},
+		{
+			"id": "shortcut-sequences-recorder",
+			"ordinal": 931,
+			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],
+			"repro": "npm run test:shortcut-sequences-recorder"
 		}
 	]
 }
