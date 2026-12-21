@@ -563,6 +563,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
 			"repro": "npm run test:metrics-wpm-canon"
+		},
+		{
+			"id": "js-ledger-row-format",
+			"ordinal": 842,
+			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
+			"cmd": "node",
+			"args": ["tools/test/test-ledger-row-format.cjs"],
+			"repro": "node tools/test/test-ledger-row-format.cjs"
 		}
 	]
 }
