@@ -24,6 +24,7 @@ apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/menu-gaps.json
 apps/site/src/web/routes/ergoptia/input-inventory.json
+apps/site/src/web/routes/ergoptia/film-captions.json
 apps/ergoptia/_shared/core/ports/contracts.json
 apps/ergoptia/_shared/metrics/data/metrics_general_category_aliases.json
 apps/ergoptia/_shared/tests/corpus/keystats/roi_lowercase_vectors.json
@@ -52,6 +53,9 @@ docs/design/owned-runtimes.md
 **/_shared/ui/layout_composer/
 **/_shared/ui/layer_editor/
 **/_shared/ui/layout_try/
+**/_shared/ui/ergotype/
+**/_shared/ui/keyviz.css
+**/_shared/ui/metrics_wpm.js
 **/_shared/ai/adapters/
 **/_shared/ai/data/
 **/_shared/ai/engine/
