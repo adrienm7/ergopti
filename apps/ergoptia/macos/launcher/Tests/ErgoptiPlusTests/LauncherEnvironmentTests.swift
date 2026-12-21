@@ -119,6 +119,24 @@ final class LauncherEnvironmentTests: XCTestCase {
 		XCTAssertNil(environment["ERGOPTI_LOG_TOKEN"])
 	}
 
+	/// Only this launcher's update consent token reaches the child: an inherited one is dropped.
+	func testUpdateConsentTokenIsTheLaunchersOwn() {
+		let inherited = launcherChildEnvironment(
+			base: [kUpdateConsentTokenEnvironment: "inherited"],
+			launcherPid: 4242,
+			launcherBundleId: Identifiers.BundleIds.launcher
+		)
+		XCTAssertNil(inherited[kUpdateConsentTokenEnvironment])
+
+		let own = launcherChildEnvironment(
+			base: [kUpdateConsentTokenEnvironment: "inherited"],
+			launcherPid: 4242,
+			launcherBundleId: Identifiers.BundleIds.launcher,
+			updateConsentToken: "fresh"
+		)
+		XCTAssertEqual(own[kUpdateConsentTokenEnvironment], "fresh")
+	}
+
 	/// A bundled Python helper must never write a __pycache__ into the signed bundle.
 	func testChildPythonHelpersWriteNoBytecode() {
 		for inherited in [nil, "", "0"] as [String?] {

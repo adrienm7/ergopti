@@ -97,7 +97,8 @@ func launcherChildEnvironment(
 	launcherBundleId: String?,
 	loggerEndpoint: LoggerDatagramEndpoint? = nil,
 	keyboardGeometry: KeyboardGeometryMap? = nil,
-	developerSourceRoot: String? = nil
+	developerSourceRoot: String? = nil,
+	updateConsentToken: String? = nil
 ) -> [String: String] {
 	var environment = base
 	// Only a developer build names a clone root; an inherited value would make
@@ -132,6 +133,11 @@ func launcherChildEnvironment(
 	environment.removeValue(forKey: kLoggerDatagramPortEnvironment)
 	environment.removeValue(forKey: kLoggerDatagramTokenEnvironment)
 	environment.removeValue(forKey: kKeyboardGeometryEnvironment)
+	// Only this launcher's own token may let an install skip Sparkle's prompt.
+	environment.removeValue(forKey: kUpdateConsentTokenEnvironment)
+	if let updateConsentToken {
+		environment[kUpdateConsentTokenEnvironment] = updateConsentToken
+	}
 	if let launcherBundleId, !launcherBundleId.isEmpty {
 		environment["ERGOPTI_LAUNCHER_BUNDLE_ID"] = launcherBundleId
 	}
@@ -622,7 +628,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	)
 	// Retained here: Sparkle keeps its delegate weakly.
 	private let updateChannelFeed = UpdateChannelFeed()
-	private let updaterCommandRouter = UpdaterCommandRouter()
+	// One token per launcher process: a reloaded or restarted child keeps it, and no other process receives it.
+	private let updaterCommandRouter = UpdaterCommandRouter(
+		consentToken: UpdateConsentToken.generate(),
+		log: { LauncherLog.write($0) }
+	)
 	private let launcherIdentityReader: (String?) -> (device: String, inode: String)?
 	private let applicationLauncher: (
 		URL,
@@ -932,7 +942,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	/// Routes the private menu commands to the retained Sparkle controller.
 	func application(_ application: NSApplication, open urls: [URL]) {
 		for url in urls where updaterCommandRouter.route(url) {
-			LauncherLog.write("accepted native updater command \(url.path)")
+			LauncherLog.write("accepted native updater command \(UpdaterCommandRouter.loggedPath(url))")
 		}
 	}
 
@@ -1182,13 +1192,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			fail("Native keyboard geometry could not be captured.")
 			return
 		}
+		// Part of the launcher authority the runtime requires whole (launcher_environment.lua).
+		guard let updateConsentToken = updaterCommandRouter.childConsentToken else {
+			loggerWorker?.stop()
+			loggerWorker = nil
+			childActivity.release()
+			fail("The update consent token could not be drawn from the system random generator.")
+			return
+		}
 		var env = launcherChildEnvironment(
 			base: ProcessInfo.processInfo.environment,
 			launcherPid: ProcessInfo.processInfo.processIdentifier,
 			launcherBundleId: Bundle.main.bundleIdentifier,
 			loggerEndpoint: activeLoggerWorker.endpoint,
 			keyboardGeometry: keyboardGeometry,
-			developerSourceRoot: luaSource.developerRoot
+			developerSourceRoot: luaSource.developerRoot,
+			updateConsentToken: updateConsentToken
 		)
 		env["ERGOPTI_LAUNCHER_VERSION"]       = bundleVersionString()
 		env["ERGOPTI_CONFIG_DIR"]             = bundledConfigDir()

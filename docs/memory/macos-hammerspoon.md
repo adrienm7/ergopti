@@ -1533,6 +1533,17 @@ silently. Action: keep the flag false in the bundle, prove
 `UpdateConsentPolicy` on the live updater before `start()`, and present updates
 through `CatalogUpdateUserDriver`; the standard driver is English-only.
 
+### project-sparkle-install-command-needs-the-consent-token
+
+Any process may open the `ergoptiplus://` scheme, so
+`/install/<channel>/<tag>/<token>` skips Sparkle's prompt only when the token
+equals the one the launcher drew for its own process
+(`UpdateConsentToken`, child variable `ERGOPTI_UPDATE_CONSENT_TOKEN`); a
+well-formed but wrong token becomes a plain check that asks. Action: never add
+a URL verb that consents without it, keep the variable in
+`launcher_environment.lua`'s managed keys so no helper inherits it, and log
+command paths through `UpdaterCommandRouter.loggedPath`.
+
 ### project-sparkle-installer-progress-is-outside-the-user-driver
 
 One Sparkle 2.9.2 window escapes `CatalogUpdateUserDriver`: after "Install
