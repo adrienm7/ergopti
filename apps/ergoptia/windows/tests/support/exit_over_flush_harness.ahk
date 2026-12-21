@@ -190,6 +190,9 @@ GestureSystemUnwatchMenu(*) {
 TrayMenuFont_Uninstall(*) {
 	return true
 }
+TrayMenuStyle_Shutdown(*) {
+	return true
+}
 Updater_ShutdownTrayNotifyHandler(*) {
 	return true
 }

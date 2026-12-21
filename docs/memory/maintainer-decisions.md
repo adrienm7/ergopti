@@ -4631,3 +4631,14 @@ and Ergotype covers fresh typing measurements. The driver pause (Suspend) still 
 `KL_CaptureHeld` on Windows, the script pause on macOS and `set_script_paused` on Linux. Pinned by
 `tools/test/test-metrics-collection-controls.cjs`. Action: do not re-add a user collection pause or a session reset;
 point a user who wants either to the Métriques switch or to Ergotype.
+
+## Native menus get the Windows 11 finish, not a custom menu (2026-12-21)
+
+The maintainer chose the native finish for the Windows menus over a « liquid glass » look: every popup menu of the
+process (`#32768`) gets small rounded corners and a theme-coloured border on Windows 11, and the menus follow the
+system's dark mode (`tray/adapters/menu_style.ahk`). An acrylic or Mica backdrop on a native menu needs in-process
+hooks on the theme colours and on GDI text (GDI drops alpha), and a custom Gui or WebView2 menu would rebuild the
+dispatcher, the deferred submenus and the menu loop's hook accounting, lose the native screen-reader menu roles, and
+a WebView tray could be refused (`project-webview-windows-refuse-never-substitute`). macOS needs nothing (NSMenu is
+already rounded, translucent and dark-aware); Linux cannot (the shell draws dbusmenu in its theme). Action: do not
+propose a translucent or custom tray menu again without a new request from the maintainer.

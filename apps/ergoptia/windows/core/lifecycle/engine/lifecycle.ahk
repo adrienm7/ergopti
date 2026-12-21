@@ -1676,6 +1676,12 @@ Ergopti_OnShutdown(reason, code) {
 		try TrayMenuFont_Uninstall()
 		catch as Err
 			try LoggerError("Lifecycle", "Tray menu font teardown failed: {1}.", Err.Message)
+		try {
+			if !TrayMenuStyle_Shutdown()
+				LoggerError("Lifecycle", "Native menu style teardown failed.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "Native menu style teardown failed: {1}.", Err.Message)
+		}
 		; Every other window-message handler goes too: the open tray menu's loop
 		; keeps dispatching whatever reaches the script's windows while the
 		; variables are freed (MenuPopulation_Shutdown).

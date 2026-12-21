@@ -1536,6 +1536,7 @@ global _AhkSubDir := ""
 #Include unit/tray/test_notify_icon.ahk
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
+#Include unit/tray/test_menu_style.ahk
 #Include unit/metrics/engine/system/test_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk

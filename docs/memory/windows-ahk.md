@@ -754,6 +754,16 @@ completions.
 Background downloads are observable work and must not begin or publish UI while
 paused. Recheck suspension at dispatch and completion boundaries.
 
+### project-ahk-native-menus-are-square-until-styled
+
+AutoHotkey builds plain `CreatePopupMenu` menus (`MNS_CHECKORBMP`, a `MIM_BACKGROUND` with its default brush, 32-bit
+`MIIM_BITMAP` icons); Windows 11 draws such a popup square and light whatever the desktop theme, with or without
+owner-drawn rows. `tray/adapters/menu_style.ahk` sets `DWMWA_WINDOW_CORNER_PREFERENCE` and `DWMWA_BORDER_COLOR` on each
+`#32768` window from an `EVENT_SYSTEM_MENUPOPUPSTART` hook: a preference set at the window's creation is lost before
+the menu shows. Dark menus come from uxtheme ordinals 135 (`SetPreferredAppMode`) and 136 (`FlushMenuThemes`), and an
+owner-drawn row then paints with `DarkMode_ImmersiveStart::Menu`. Action: a new menu surface needs no styling of its
+own; check its look on Windows 11 in dark mode, which a hosted runner cannot show.
+
 ### project-ahk-menu-dispatcher-drop
 
 Raw AHK tray callbacks have historically dropped clicks on this driver. Every
