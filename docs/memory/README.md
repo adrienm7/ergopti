@@ -36,6 +36,10 @@ and makes stale details harder to notice.
 - [Rejected proposals](rejected_proposals.md) — measured ideas that should not
   be raised again without changed evidence.
 
+Procedures (how to verify, commit, integrate, release or read a field
+report) live in the skills under `.agents/skills/`; this index holds the
+knowledge those procedures rely on. Route a "how do I" question to a skill.
+
 ## Maintenance
 
 Store only non-obvious, durable knowledge that is not already evident in code,
