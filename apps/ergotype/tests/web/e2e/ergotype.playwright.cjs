@@ -13,9 +13,11 @@
  *    the text; a wrong key does not, flashes and counts one error.
  * 3. Finishing the text shows the result in a status line; Enter starts a
  *    new text; Tab leaves the field (WCAG 2.1.2).
- * 4. « My system already uses this layout » takes the system's own text.
- * 5. ?layout=bepo trains bépo.
- * 6. In the app's window the host's layout is trained and the corpus tables
+ * 4. The field holds the keyboard on open, after a new text and when the
+ *    window comes back, unless a control is in use.
+ * 5. « My system already uses this layout » takes the system's own text.
+ * 6. ?layout=bepo trains bépo.
+ * 7. In the app's window the host's layout is trained and the corpus tables
  *    come through the host (a stand-in WebView host).
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
@@ -138,6 +140,9 @@ async function typeChar(page, char) {
 	}
 }
 
+/** The id of the element that holds the keyboard. */
+const activeId = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
+
 const stat = (page, index) => page.locator('#tr-stats .tr-stat dd').nth(index).textContent();
 
 async function ergopti(browser, origin) {
@@ -149,6 +154,7 @@ async function ergopti(browser, origin) {
 		'the 100 most frequent words by default'
 	);
 	assert.equal(await page.locator('label[for="tr-input"]').count(), 1, 'the field has a label');
+	assert.equal(await activeId(page), 'tr-input', 'the field takes the keyboard on open');
 	await page.locator('#tr-board .keyviz-board svg').waitFor();
 	// The board's marks are redrawn after the text paints: wait for them.
 	await page.locator('#tr-board .tr-next-key').waitFor();
@@ -203,6 +209,24 @@ async function ergopti(browser, origin) {
 		finished
 	);
 	assert.equal(await page.textContent('#tr-results'), '', 'Enter starts a new text');
+
+	assert.equal(await activeId(page), 'tr-input', 'the new text keeps the keyboard in the field');
+
+	// « New text »: the field takes the keyboard back once the text is ready.
+	await page.click('#tr-new');
+	await page.locator('#tr-input[data-train-state="ready"]:not(:disabled)').waitFor({
+		state: 'attached'
+	});
+	await page.waitForFunction(() => document.activeElement.id === 'tr-input');
+	// The window back in front gives the field the keyboard, not a control in use.
+	await page.evaluate(() => {
+		document.activeElement.blur();
+		window.dispatchEvent(new FocusEvent('focus'));
+	});
+	assert.equal(await activeId(page), 'tr-input', 'the window coming back focuses the field');
+	await page.focus('#tr-drill');
+	await page.evaluate(() => window.dispatchEvent(new FocusEvent('focus')));
+	assert.equal(await activeId(page), 'tr-drill', 'a control in use keeps the keyboard');
 
 	// Tab leaves the field.
 	await page.focus('#tr-input');

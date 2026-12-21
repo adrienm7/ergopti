@@ -30,7 +30,9 @@
  *    readers of layout_formats.js, and the corpus module's tables and
  *    public-domain texts (corpus_files.js), each text shown with its source
  *    and licence.
- * 5. Keyboard first: the typing field is a native input named by its label;
+ * 5. Keyboard first: the typing field is a native input named by its label,
+ *    focused as soon as a text is ready and when the window comes back, so
+ *    typing starts at once (maintainer, 2026-12-21);
  *    the drawn keyboard is a visual aid, inert and hidden from assistive
  *    technology, since the « Next » line says the character, finger and level;
  *    Tab leaves it (WCAG 2.1.2); Escape restarts the exercise; Enter starts
@@ -463,7 +465,10 @@
 			// Right Alt held: the AltGr level on a system layout without AltGr.
 			altRight: false,
 			// Each new exercise gets its own number, so a late load is dropped.
-			generation: 0
+			generation: 0,
+			// The field takes the keyboard once ready: on open, and after a
+			// button or Enter asked for a new text while it was disabled.
+			focusWanted: true
 		};
 
 		const field = $('tr-input');
@@ -755,8 +760,22 @@
 		function setReady(ready) {
 			field.disabled = !ready;
 			field.dataset.trainState = ready ? 'ready' : 'loading';
-			// The focus never moves by itself on load: the visitor clicks the text or tabs to it.
 			field.setAttribute('aria-busy', String(!ready));
+			if (ready) focusField();
+		}
+
+		/**
+		 * Puts the keyboard in the typing field, so typing starts at once
+		 * (maintainer, 2026-12-21): on open, when the window comes back to the
+		 * front, and after a new text asked for by a button or Enter. A control
+		 * the visitor is using keeps the focus.
+		 */
+		function focusField() {
+			if (field.disabled) return;
+			const active = document.activeElement;
+			const free = !active || active === document.body || active === field;
+			if (state.focusWanted || free) field.focus();
+			state.focusWanted = false;
 		}
 
 		function stopTicking() {
@@ -1082,7 +1101,10 @@
 			}
 			if (event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter') {
 				event.preventDefault();
-				if (finished) newExercise();
+				if (finished) {
+					state.focusWanted = true;
+					newExercise();
+				}
 				return;
 			}
 			if (event.code === 'AltRight') state.altRight = true;
@@ -1197,12 +1219,19 @@
 			savePrefs();
 		});
 		$('tr-restart').addEventListener('click', () => {
+			// start() makes the field ready again, which focuses it.
+			state.focusWanted = true;
 			if (state.session) start(state.session.snapshot().text);
-			field.focus();
 		});
 		$('tr-new').addEventListener('click', () => {
+			// The field is disabled until the new text is ready, which focuses it.
+			state.focusWanted = true;
 			newExercise();
-			field.focus();
+		});
+		// The window back in front (the app's tray row or shortcut raises it):
+		// the keyboard goes back to the field unless a control holds it.
+		window.addEventListener('focus', () => {
+			if (state.session) focusField();
 		});
 
 		// ----- Imports and the editor's layouts -----
