@@ -883,7 +883,7 @@
 	{
 		"path": "gestures_menu.system_gesture_settings",
 		"visibility": "hide",
-		"labels": { "fr": "Réglages des gestes du système…", "en": "System gesture settings…" },
+		"labels": { "fr": "Réglages des gestes système…", "en": "System gesture settings…" },
 		"platforms": { "windows": false, "macos": true, "linux": true },
 		"reasons": {
 			"windows": {
