@@ -1063,6 +1063,7 @@ return {
 	"tests.meta.harness.test_module_groups",
 	"tests.meta.harness.test_driver_module_predicate",
 	"tests.meta.harness.test_native_child_cpath",
+	"tests.meta.harness.test_core_tool_paths",
 	"tests.meta.harness.test_os_execute_status",
 	"tests.unit.diagnostics.engine.control.test_field_todo_coverage",
 	"tests.unit.diagnostics.engine.field_check.test_values_translated",

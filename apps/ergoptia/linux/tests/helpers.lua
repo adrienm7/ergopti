@@ -106,6 +106,10 @@ system_commands_double = system_commands_double or (function()
 			return substitutes[name] or answer(name)
 		end,
 		_reset = function() end,
+		--- Test seam: the host's own path of a program, whatever a fixture declares.
+		--- @param name string Program name.
+		--- @return string path
+		_host_path = function(name) return answer(name) end,
 		--- Test seam: whether a fixture's availability is still set.
 		--- @return boolean
 		_availability_set = function() return available ~= nil end,
@@ -886,6 +890,15 @@ function M.in_module_family(name, family, members_only)
 	return name:sub(1, #stem) == stem
 end
 
+
+--- The path this host has a program at: what a fixture runs by itself, and what
+--- a test expects production's resolver to have named. Alpine keeps mkdir, rm,
+--- sleep and the other core tools in /bin, where /usr/bin/<name> does not exist.
+--- @param name string Program name, such as "mkdir".
+--- @return string path Absolute path.
+function M.program(name)
+	return system_commands_double._host_path(name)
+end
 
 --- Runs fn while the trusted resolver's double reports only some programs
 --- present, the way a host without those tools answers path() and has().
