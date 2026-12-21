@@ -175,6 +175,21 @@ _SMB_ObservedCleanupAttempt(Failures, Owner, Operation) {
 	}
 }
 
+; Test-owned teardown invokes every genuine cleanup operation, even after a failed
+; verification or restore. It never reads or replaces a pending primary Error.
+_SMB_FrameRunAllCleanup(OriginalFailure, Cleanup*) {
+	CleanupFailure := false
+	for Operation in Cleanup {
+		try Operation.Call()
+		catch Any as Failure {
+			if !CleanupFailure
+				CleanupFailure := Failure
+		}
+	}
+	if !OriginalFailure && CleanupFailure
+		throw CleanupFailure
+}
+
 _SMB_ObservedNativeBuilder(Native, Outcome) {
 	global _SMB_ObservedState
 	_SMB_ObservedState["calls"] += 1
