@@ -31,20 +31,20 @@ the site, only the link forms below.
 
 Every file starts with `---`, the YAML block, and `---`. Common keys:
 
-| Key             | Required | Meaning                                                                               |
-| --------------- | -------- | ------------------------------------------------------------------------------------- |
-| `type`          | yes      | `article`, `term` or `post`; must match the folder.                                   |
-| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                           |
-| `locale`        | yes      | The locale folder (`en`).                                                             |
-| `title`         | yes      | The page title. An article's title is the question it answers.                        |
-| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                    |
-| `description`   | yes      | The meta description, at most 160 characters.                                         |
-| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date. |
-| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources.             |
-| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                        |
-| `related`       | no       | Article and post slugs as `article:<slug>` or `post:<slug>`; each must exist.         |
-| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                        |
-| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                   |
+| Key             | Required | Meaning                                                                                                                      |
+| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `type`          | yes      | `article`, `term` or `post`; must match the folder.                                                                          |
+| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                                                                  |
+| `locale`        | yes      | The locale folder (`en`).                                                                                                    |
+| `title`         | yes      | The page title, at most 65 characters (an article's or a post's at least 10). An article's title is the question it answers. |
+| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                                                           |
+| `description`   | yes      | The meta description, 50 to 160 characters.                                                                                  |
+| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date.                                        |
+| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources.                                                    |
+| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                                                               |
+| `related`       | no       | Article and post slugs as `article:<slug>` or `post:<slug>`; each must exist.                                                |
+| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                                                               |
+| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                                                          |
 
 A `term` also has:
 
