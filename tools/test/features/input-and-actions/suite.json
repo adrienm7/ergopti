@@ -1068,6 +1068,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-words.cjs"],
 			"repro": "npm run test:hotstring-english-words"
+		},
+		{
+			"id": "tap-dance-fields-single-source",
+			"ordinal": 928,
+			"name": "the tap-dance fields are spelled once, and both corpus replays pin its size",
+			"cmd": "node",
+			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
+			"repro": "node tools/test/test-tap-dance-fields-single-source.cjs"
 		}
 	]
 }

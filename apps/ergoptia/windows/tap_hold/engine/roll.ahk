@@ -123,9 +123,12 @@ TapHoldRollUndecided() {
 	; meanwhile reached the application between the burst's Backspaces: « asa »,
 	; Space, « a » typed « aASA » with no space (asa-space-tap-interleave). Such a
 	; key waits too, and the tap's thread sends it again after the output.
+	; A tap dance under way is interrupted by the next key, before that key
+	; is sent again (TapHoldRollOtherKey, tap_dance.ahk).
 	return KeyCombinationChordIsBusy()
 		|| (State["key"] != "" && TapHoldOwnerCurrent(State["owner"]))
 		|| State["tapping"] != ""
+		|| TapDanceBusy()
 }
 
 ; Whether the tap of KeyId is being typed by the roll owner now: the keys
@@ -468,6 +471,9 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 		}
 	} finally Critical(PreviousCritical)
 	if !Undecided {
+		; The dance's counted taps, or its hold, go before the key struck now.
+		if TapDanceBusy()
+			TapDanceInterrupt()
 		if Late
 			return
 		if TapHoldOwnerCurrent(Observer) && !A_IsSuspended
