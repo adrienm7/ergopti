@@ -575,6 +575,14 @@
 			"repro": "npm run test:keyboard-walk"
 		},
 		{
+			"id": "keyboards-use-keyviz",
+			"ordinal": 690,
+			"name": "every keyboard the Lab, the site, the app's pages and the videos display is drawn by keyviz, no page drawing keys of its own",
+			"cmd": "node",
+			"args": ["tools/test/test-keyboards-use-keyviz.cjs"],
+			"repro": "npm run test:keyboards-use-keyviz"
+		},
+		{
 			"id": "heat-scale",
 			"ordinal": 691,
 			"name": "the Studio's heat figures read one blue-to-red scale, readable with its ink on every point in both themes, with key edges and legends",

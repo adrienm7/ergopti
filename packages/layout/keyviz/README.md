@@ -151,8 +151,8 @@ npm test --workspace @ergopti/keyviz
 `tests/common/unit/` tests the DOM-free code of `src/common/` with the `.keylayout` fixtures of
 `tests/common/unit/fixtures/`; `tests/web/unit/` tests the browser board's DOM-free rules. Both run under Node on every
 platform, with no browser. Outside the package, `tools/test/test-keyviz-boundary.cjs` holds its import
-boundary and `tools/test/test-keyviz-keylayout-parity.cjs` checks it reads the shipped layouts as the web composer
-does.
+boundary, `tools/test/test-keyviz-keylayout-parity.cjs` checks it reads the shipped layouts as the web composer
+does, and `tools/test/test-keyboards-use-keyviz.cjs` checks that every keyboard Ergopti displays is drawn by keyviz.
 
 ## How to add…
 
