@@ -1746,7 +1746,7 @@ id = "extensions_shortcuts"
 # The Copilot key of recent PC keyboards has no scan code of its own: its
 # firmware sends Left Win, Left Shift, then F23 (SC06E), and most keyboards
 # hold F23 down until the key is let go, so Windows reads its tap and its hold
-# (keyboard/engine/keys/copilot.ahk swallows the Win+Shift it comes with). Some
+# (keyboard/engine/keys/copilot/copilot.ahk swallows the Win+Shift it comes with). Some
 # keyboards send the whole chord, release included, at once: no hold can be
 # read there, which the Copilot key's own submenu says under its rows.
 [[menu.tap_hold_copilot_key_tail]]

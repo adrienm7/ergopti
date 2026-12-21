@@ -247,7 +247,7 @@ hold_modifier = "alt"
 # the keyboard (a Copilot key often replaces Right Ctrl or Menu). The Copilot
 # key has no scan code of its own: its firmware sends Left Win, Left Shift and
 # F23, and only the Windows driver reads that chord as one key
-# (keyboard/engine/keys/copilot.ahk); the Linux engine resolves one evdev key
+# (keyboard/engine/keys/copilot/copilot.ahk); the Linux engine resolves one evdev key
 # per tap-hold, so its menu says why the key is missing there, and macOS has no
 # Copilot key. A Mac keyboard has no Menu key either. `combinations = false`
 # keeps a key out of « Combinaisons de touches »: no pair hotkey exists for it

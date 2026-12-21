@@ -118,7 +118,7 @@ check('Windows presses F23 under Win and Shift, the Copilot key chord', () => {
 });
 
 check('the Copilot key replays this action instead of spelling the chord again', () => {
-	const source = read(SP, 'windows', 'keyboard', 'engine', 'keys', 'copilot_chord.ahk');
+	const source = read(SP, 'windows', 'keyboard', 'engine', 'keys', 'copilot', 'copilot_chord.ahk');
 	const body = source.match(/^CopilotReplayChord\([^)]*\) \{[\s\S]*?^\}/m);
 	assert.ok(body, 'copilot_chord.ahk defines CopilotReplayChord');
 	assert.ok(body[0].includes('GestureEmitActionsData()'), 'the replay reads the catalogue row');

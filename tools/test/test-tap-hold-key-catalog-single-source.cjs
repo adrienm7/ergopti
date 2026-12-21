@@ -233,9 +233,15 @@ const codes = linuxEngine.match(/M\.KEY_CODES\s*=\s*\{([\s\S]*?)\}/);
 const linuxKeys = codes ? [...codes[1].matchAll(/([a-z_]+)\s*=\s*\d+/g)].map((m) => m[1]) : [];
 sameKeys('linux', linuxKeys, 'linux/tap_hold/engine/engine.lua KEY_CODES', false);
 
-// Windows: every key a keyboard/engine/keys hotkey reads a tap or a hold for.
+// Windows: every key a keyboard/engine/keys hotkey reads a tap or a hold for,
+// a key's own sub-folder (keys/copilot/) included.
 const windowsKeys = new Set();
-for (const file of fs.readdirSync(WINDOWS_KEYS).filter((f) => f.endsWith('.ahk'))) {
+const windowsKeyFiles = fs
+	.readdirSync(WINDOWS_KEYS, { recursive: true })
+	.filter((f) => f.endsWith('.ahk'));
+if (!windowsKeyFiles.some((f) => f.includes(path.sep)))
+	errors.push('the Windows key scan reads no sub-folder of keyboard/engine/keys');
+for (const file of windowsKeyFiles) {
 	const src = stripLineComments(read(path.join(WINDOWS_KEYS, file)), '.ahk');
 	for (const m of src.matchAll(
 		/TapHold(?:TapAction|HoldModifier|HoldLayer)\(TapHold,\s*"([a-z_]+)"\)/g
@@ -243,7 +249,7 @@ for (const file of fs.readdirSync(WINDOWS_KEYS).filter((f) => f.endsWith('.ahk')
 		windowsKeys.add(m[1]);
 	}
 }
-sameKeys('ahk', [...windowsKeys], 'windows/keyboard/engine/keys/*.ahk', false);
+sameKeys('ahk', [...windowsKeys], 'windows/keyboard/engine/keys/**/*.ahk', false);
 
 // ==========================================
 // ==========================================

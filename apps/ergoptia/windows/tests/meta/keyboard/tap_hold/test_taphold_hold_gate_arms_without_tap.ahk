@@ -98,7 +98,7 @@ _THG_KeySourceFiles() {
 		"alt_gr", "altgr.ahk|altgr_criteria.ahk", "right_ctrl", "rctrl.ahk",
 		"right_shift", "rshift.ahk", "enter", "enter.ahk",
 		"backspace", "backspace.ahk", "delete", "delete.ahk",
-		"copilot", "copilot.ahk", "context_menu", "context_menu.ahk")
+		"copilot", "copilot\copilot.ahk", "context_menu", "context_menu.ahk")
 }
 
 _THG_KeyModifierResolvers() {
