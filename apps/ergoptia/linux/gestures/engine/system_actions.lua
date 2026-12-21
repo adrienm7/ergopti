@@ -434,7 +434,7 @@ M.HANDLERS = {
 		local words = {}
 		for index, path in ipairs(paths) do words[index] = quote(path) end
 		Logger.info(LOG, "Making %d selected item(s) executable.", #paths)
-		deps.run_background("chmod +x " .. table.concat(words, " "))
+		deps.run_background(SystemCommands.path("chmod") .. " +x " .. table.concat(words, " "))
 	end,
 	-- The session's terminal, started detached in the folder: it outlives the
 	-- action, so it is not a one-shot background command.

@@ -27,29 +27,74 @@ local M = {}
 -- home. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
 -- Production code names programs through the trusted resolver. Here a double
--- answers /usr/bin/<name> for every name, whatever the host has, so command
--- texts are the same on every machine; its init accepts the daemon entry's
--- own call, which the boot tests run in-process. The real lookup is covered by
+-- answers path() with /usr/bin/<name> whatever the host has, so command texts
+-- are the same on every machine, and has() with the host's own trusted
+-- lookup; M.with_available_programs declares which programs a fixture has.
+-- Its init accepts the daemon entry's own call, which the boot tests run
+-- in-process. The real lookup is covered by
 -- tests/unit/core/process/test_system_commands.lua.
 local system_commands_double = package.preload["core.process.engine.system_commands"]
 	and package.preload["core.process.engine.system_commands"]()
 -- A private reload of these helpers keeps the double already installed: a
 -- second table would read as a double the reloading module left behind.
-system_commands_double = system_commands_double or {
-	init = function(deps)
-		if type(deps) ~= "table" then error("system_commands.init: deps must be a table", 2) end
-	end,
-	production_deps = function() return {} end,
-	resolve = function(name)
-		if type(name) ~= "string" or not name:match("^[%w][%w._+%-]*$") then
-			error("system_commands.resolve: invalid program name " .. tostring(name), 2)
+system_commands_double = system_commands_double or (function()
+	-- Which names a fixture reports present; nil means the host's own answer.
+	local available = nil
+	-- A real resolver over the host's file system, for has(): a fixture that
+	-- runs sqlite3 or python3 needs to know whether the host has it, as the
+	-- daemon would. Command texts still read /usr/bin/<name> on every host.
+	-- Built once, with its own copies of the native functions, so a fixture
+	-- that replaces luv's file calls cannot answer or refuse for the host.
+	local host = assert(loadfile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/tests/helpers%.lua$")
+		.. "/core/process/engine/system_commands.lua"))()
+	do
+		local luv = require("luv")
+		local fs_realpath, fs_stat = luv.fs_realpath, luv.fs_stat
+		local deps = host.production_deps()
+		deps.realpath = function(path) return (fs_realpath(path)) end
+		deps.stat = function(path)
+			local stat = fs_stat(path)
+			if type(stat) ~= "table" then return nil end
+			return { type = stat.type, uid = stat.uid, mode = stat.mode }
 		end
-		return "/usr/bin/" .. name
-	end,
-	has = function() return true end,
-	path = function(name) return "/usr/bin/" .. name end,
-	_reset = function() end,
-}
+		host.init(deps)
+	end
+	local function host_has(name) return host.has(name) end
+	-- has() needs a fixture's explicit true; path() and resolve() refuse only
+	-- its explicit false, so the commands a fixture never mentions keep their
+	-- /usr/bin texts.
+	local function present(name)
+		if available == nil then return host_has(name) end
+		return available(name, "has") == true
+	end
+	local function declared_absent(name) return available ~= nil and available(name, "path") == false end
+	return {
+		init = function(deps)
+			if type(deps) ~= "table" then error("system_commands.init: deps must be a table", 2) end
+		end,
+		production_deps = function() return {} end,
+		resolve = function(name)
+			if type(name) ~= "string" or not name:match("^[%w][%w._+%-]*$") then
+				error("system_commands.resolve: invalid program name " .. tostring(name), 2)
+			end
+			if declared_absent(name) then return nil, "absent in this fixture" end
+			return "/usr/bin/" .. name
+		end,
+		has = function(name) return present(name) end,
+		path = function(name)
+			if declared_absent(name) then error("system_commands: no trusted " .. tostring(name) .. ": absent in this fixture", 2) end
+			return "/usr/bin/" .. name
+		end,
+		_reset = function() end,
+		--- Test seam: whether a fixture's availability is still set.
+		--- @return boolean
+		_availability_set = function() return available ~= nil end,
+		--- Test seam: which names are present; nil restores the host's answer.
+		--- @param predicate function|nil (name, question) -> true (present), false (absent) or nil
+		---   (unstated); question is "has" for a probe, "path" for a command being built.
+		_set_available = function(predicate) available = predicate end,
+	}
+end)()
 -- Loaded and preloaded: the runner purges driver modules between test files,
 -- and a purged name must come back as this double, never the uninitialised
 -- module.
@@ -649,6 +694,15 @@ function M.measure_module(name, callback)
 	local ok, result = _timing.measure("module", name, callback, name)
 	_current_module = previous
 	fail_leaked_doubles(name, before)
+	-- A fixture that failed before clearing the resolver's availability would
+	-- answer every later module's probes with its own tools.
+	if system_commands_double._availability_set() then
+		system_commands_double._set_available(nil)
+		local err = "left the trusted resolver's program availability set; clear it before the module ends"
+		_suite_results.failed = _suite_results.failed + 1
+		_suite_results.failures[#_suite_results.failures + 1] = { name = name, err = err, kind = "module", module = name }
+		print("  FAIL " .. name .. " — " .. err)
+	end
 	fail_stale_tray_root(name, before)
 	return ok, result
 end
@@ -798,5 +852,22 @@ function M.in_module_family(name, family, members_only)
 	return name:sub(1, #stem) == stem
 end
 
+
+--- Runs fn while the trusted resolver's double reports only some programs
+--- present, the way a host without those tools answers path() and has().
+--- @param available table|function name -> true (present) or false (absent), or a predicate
+---   answering the same; an unstated name is absent for has() and keeps its path().
+--- @param fn function
+--- @return any ... Every value fn returned.
+function M.with_available_programs(available, fn)
+	local predicate = type(available) == "function" and available
+		or function(name) return available[name] end
+	system_commands_double._set_available(predicate)
+	-- LuaJIT has neither table.pack nor table.unpack.
+	local results = (function(...) return { n = select("#", ...), ... } end)(pcall(fn))
+	system_commands_double._set_available(nil)
+	if not results[1] then error(results[2], 0) end
+	return (table.unpack or unpack)(results, 2, results.n)
+end
 
 return M

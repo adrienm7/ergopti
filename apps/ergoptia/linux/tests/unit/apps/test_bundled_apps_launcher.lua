@@ -105,7 +105,9 @@ helpers.describe("Linux bundled apps launcher", function()
 
 	helpers.it("(bap-008-encryptor-entries) opens .enc by default and keeps « Open with » for any file", function()
 		local deps, state = fake_deps()
-		helpers.assert_true(Apps.launch(Apps.APPS[2], deps))
+		-- Both registration tools are present on this desktop.
+		helpers.assert_true(helpers.with_available_programs({ ["update-mime-database"] = true, ["xdg-mime"] = true },
+			function() return Apps.launch(Apps.APPS[2], deps) end))
 		local visible = state.files["/home/u/.local/share/applications/ergopti-encryptor.desktop"]
 		helpers.assert_contains(visible, "MimeType=application/x-ergopti-encrypted;\n")
 		helpers.assert_true(not visible:find("octet%-stream"), "the visible entry is no opener of any file")
@@ -119,8 +121,8 @@ helpers.describe("Linux bundled apps launcher", function()
 		-- Only the .enc type is given a default opener.
 		local register = state.spawned[1]
 		helpers.assert_eq(register[1], "/bin/sh")
-		helpers.assert_contains(register[2][2], "xdg-mime default 'ergopti-encryptor.desktop' 'application/x-ergopti-encrypted'")
-		helpers.assert_contains(register[2][2], "update-mime-database '/home/u/.local/share/mime'")
+		helpers.assert_contains(register[2][2], "/usr/bin/xdg-mime default 'ergopti-encryptor.desktop' 'application/x-ergopti-encrypted'")
+		helpers.assert_contains(register[2][2], "/usr/bin/update-mime-database '/home/u/.local/share/mime'")
 		helpers.assert_true(not register[2][2]:find("octet"), "no default for any file")
 		helpers.assert_eq(state.spawned[2][1], "/opt/runtime/bin/luajit", "then the app starts")
 	end)

@@ -35,6 +35,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local FileSystem = require("core.fs.adapters.file_system")
 local Unicode = require("core.lifecycle.engine.compat.utf8")
 local Parameter = require("shortcuts.engine.actions.user_action_parameter")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.engine.user_actions"
 
@@ -211,7 +212,7 @@ end
 function M.detached_command(argv)
 	local quoted = {}
 	for index, value in ipairs(argv) do quoted[index] = ShellRunner.quote(value) end
-	return "setsid " .. table.concat(quoted, " ") .. " </dev/null >/dev/null 2>&1 &"
+	return SystemCommands.path("setsid") .. " " .. table.concat(quoted, " ") .. " </dev/null >/dev/null 2>&1 &"
 end
 
 --- Starts a detached program without waiting for it: the shell returns as soon

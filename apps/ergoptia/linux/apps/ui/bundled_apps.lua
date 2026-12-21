@@ -195,9 +195,16 @@ local function install_desktop_entry(app, executable, words, deps)
 	if not written then return false end
 	-- Both tools are optional: without them the type is known at the next
 	-- session's database rebuild and the desktop picks the only opener of it.
-	local register = "command -v update-mime-database >/dev/null 2>&1 && update-mime-database " .. quote(mime_root)
-		.. "; command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "
-		.. quote(app.desktop_entry .. ".desktop") .. " " .. quote(format.mime_type)
+	local steps = {}
+	if SystemCommands.has("update-mime-database") then
+		steps[#steps + 1] = SystemCommands.path("update-mime-database") .. " " .. quote(mime_root)
+	end
+	if SystemCommands.has("xdg-mime") then
+		steps[#steps + 1] = SystemCommands.path("xdg-mime") .. " default "
+			.. quote(app.desktop_entry .. ".desktop") .. " " .. quote(format.mime_type)
+	end
+	if #steps == 0 then return true end
+	local register = table.concat(steps, "; ")
 	return deps.spawn("/bin/sh", { "-c", register }, {}, function(code)
 		if code ~= 0 then Logger.warn(LOG, "The %s file type was registered with status %s.", app.name, tostring(code)) end
 	end)

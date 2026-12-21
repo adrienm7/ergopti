@@ -537,6 +537,9 @@ const PROGRAMS = {
 	niri: optionalTool('Niri window identity'),
 	lswt: optionalTool('wlr-foreign-toplevel window identity (labwc, Wayfire, river)', DRIVER_HOST),
 	'update-desktop-database': optionalTool('desktop menu cache refresh after an App Cloner clone'),
+	'update-mime-database': optionalTool(
+		'MIME database refresh after a bundled app registers its file type'
+	),
 	'xdg-mime': why(
 		`queries the daily note's text editor; supplied by xdg-utils, installed with xdg-open by install.sh and declared by ${DEB_RECIPE} Depends and ${RPM_RECIPE} Requires`,
 		DRIVER,
@@ -682,7 +685,10 @@ const PROGRAMS = {
 		HOST
 	),
 	'systemd-run': packageManager('starts the update watcher of the container desktop proofs', HOST),
-	setsid: packageManager('detaches the relay of the container desktop proofs', HOST),
+	setsid: optionalTool(
+		'detaches the uninstall worker on a desktop without systemd (probed first, the removal refused without it) and the relay of the container desktop proofs',
+		DRIVER_HOST
+	),
 	pgrep: packageManager('finds the daemons of the container desktop proofs', HOST),
 	awk: packageManager('reads the process table in the container desktop proofs', HOST),
 	pulseaudio: inUbuntuJob('pulseaudio', 'sound server'),
@@ -1444,6 +1450,8 @@ const LUA_LAUNCHERS = {
 	'core.process.adapters.runner': { run: 'program' },
 	'core.process.adapters.program_runner': { spawn: 'program', available: 'probe' },
 	'core.process.adapters.owned_process': { start: 'program' },
+	// The trusted resolver's probe, which has_command answers through too.
+	'core.process.engine.system_commands': { has: 'probe' },
 	luv: { spawn: 'program' }
 };
 

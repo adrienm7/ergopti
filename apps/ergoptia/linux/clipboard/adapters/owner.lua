@@ -23,6 +23,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "clipboard.adapters.owner"
 
@@ -95,7 +96,8 @@ function M.write(targets)
 	local Worker = require("clipboard.adapters.owner_worker")
 	local runtime_dir = os.getenv("XDG_RUNTIME_DIR")
 	local made, path = Shell.exec_checked(runtime_dir and runtime_dir ~= ""
-		and "mktemp -p " .. Shell.quote(runtime_dir) .. " ergopti-clipboard.XXXXXX" or "mktemp")
+		and SystemCommands.path("mktemp") .. " -p " .. Shell.quote(runtime_dir) .. " ergopti-clipboard.XXXXXX"
+		or SystemCommands.path("mktemp"))
 	path = made and path:match("^(/[^\n]+)\n?$") or nil
 	if not path then
 		Logger.error(LOG, "No private file for the clipboard snapshot.")

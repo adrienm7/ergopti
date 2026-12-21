@@ -29,6 +29,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local Interpreter = require("core.process.interpreter")
 local Paths = require("core.fs.engine.paths")
 local Timings = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
 
@@ -51,7 +52,7 @@ function M.read(timeout_ms, deps)
 	local executable = Interpreter.from_arguments(arg) or "luajit"
 	local seconds = math.max(1, math.ceil(timeout_ms / 1000))
 	-- The child requires no driver module, so it takes the walk limits as arguments.
-	local command = string.format("timeout -s KILL %ds %s %s %d %d 2>/dev/null", seconds,
+	local command = string.format("%s -s KILL %ds %s %s %d %d 2>/dev/null", SystemCommands.path("timeout"), seconds,
 		ShellRunner.quote(executable),
 		ShellRunner.quote(Paths.driver_root() .. "/platform/focus/browser_url_worker.lua"),
 		Timings.count("hotstrings", "atspi_browser_walk_max_depth"),

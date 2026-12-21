@@ -536,8 +536,9 @@ helpers.describe("linux actions: workspace switch", function()
 			can_fallback = unavailable_emitter.can_fallback,
 		}
 		Display._set_for_test(Display.X11, "xfce")
+		-- Every tool the probes ask for is present for the trusted resolver.
+		require("core.process.engine.system_commands")._set_available(function() return true end)
 		Shell._set_runner(function(cmd)
-			if cmd:find("command -v 'wmctrl'", 1, true) then return true end
 			if cmd:find("/usr/bin/wmctrl -d", 1, true) then return listing end
 			if cmd:find("/usr/bin/wmctrl -s", 1, true) then switched[#switched + 1] = cmd; return true end
 			return nil
@@ -550,6 +551,7 @@ helpers.describe("linux actions: workspace switch", function()
 		end)
 		os.execute = real
 		Shell._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 		Display._set_for_test(nil, nil)
 		package.loaded["gestures.engine.combo_emitter"] = saved
 		package.loaded["platform.input.uinput_writer"] = saved_writer

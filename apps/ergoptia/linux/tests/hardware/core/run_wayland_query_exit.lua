@@ -18,6 +18,7 @@ local SystemCommands = require("tests.support.core.system_commands_init")
 local private_clients = {}
 package.loaded["core.process.engine.system_commands"] = setmetatable({
 	path = function(name) return private_clients[name] or SystemCommands.path(name) end,
+	has = function(name) return private_clients[name] ~= nil or SystemCommands.has(name) end,
 }, { __index = SystemCommands })
 local Shell = require("core.process.adapters.shell_runner")
 local Display = require("core.ui.engine.display_server")
@@ -35,7 +36,7 @@ local cases = {
 }
 local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-focus-exit-XXXXXX"))
 local previous = {}
-for _, name in ipairs({ "PATH", "DISPLAY", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "DBUS_SESSION_BUS_ADDRESS", "AT_SPI_BUS_ADDRESS" }) do
+for _, name in ipairs({ "DISPLAY", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "DBUS_SESSION_BUS_ADDRESS", "AT_SPI_BUS_ADDRESS" }) do
 	previous[#previous + 1] = { name = name, value = uv.os_getenv(name) }
 end
 local function write_client(case, payload, status)
@@ -67,8 +68,6 @@ local ok, failure = xpcall(function()
 	end
 	assert(index, "unknown private compositor fixture")
 	local case = cases[index]
-	-- has_command still probes PATH for a compositor client's presence.
-	assert(uv.os_setenv("PATH", directory .. ":/usr/bin:/bin"))
 	assert(uv.os_unsetenv("DISPLAY"))
 	assert(uv.os_setenv("WAYLAND_DISPLAY", "owned-no-compositor-socket"))
 	assert(uv.os_setenv("XDG_SESSION_TYPE", "wayland"))

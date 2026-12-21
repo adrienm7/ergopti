@@ -82,9 +82,13 @@ local function with_snapshot(saved, body, targets, owner, unowned)
 				return 47
 			end,
 		}
+		-- The trusted resolver finds xclip, and only it among the backends.
+		require("core.process.engine.system_commands")._set_available(function(name, question)
+			if question == "has" then return name == "xclip" end
+			return nil
+		end)
 		shell._set_runner(function(command)
 			assert(not command:find("\0", 1, true), "the real guard must run before the transport seam")
-			if command == "command -v " .. shell.quote("xclip") .. " >/dev/null 2>&1" then return true end
 			local clipboard = "/usr/bin/timeout 1 /usr/bin/xclip -selection clipboard -o 2>/dev/null"
 			local primary = "/usr/bin/timeout 1 /usr/bin/xclip -selection primary -o 2>/dev/null"
 			local uri = "/usr/bin/timeout 1 /usr/bin/xclip -selection clipboard -t text/uri-list -o 2>/dev/null"
@@ -156,6 +160,7 @@ local function with_snapshot(saved, body, targets, owner, unowned)
 		end
 	end, debug.traceback)
 	if shell then shell._reset_runner() end
+	require("core.process.engine.system_commands")._set_available(nil)
 	if logger then logger.set_sink(nil) end
 	package.cpath, package.preload.ffi = old_cpath, old_ffi_preload
 	for name in pairs(package.loaded) do if loaded[name] == nil then package.loaded[name] = nil end end

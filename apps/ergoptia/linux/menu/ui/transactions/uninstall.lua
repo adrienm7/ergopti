@@ -162,7 +162,7 @@ function M.run(opts)
 		.. " " .. quote(opts.missing_program)
 	if erase then command = command .. erase_arguments(locations, i18n.get("dialog.uninstall.erase_incomplete")) end
 	if run(SystemCommands.path("systemctl") .. " --user show-environment >/dev/null 2>&1") then
-		local launcher = "systemd-run --user --collect --quiet --service-type=exec --unit="
+		local launcher = SystemCommands.path("systemd-run") .. " --user --collect --quiet --service-type=exec --unit="
 			.. quote("ergopti-uninstall-" .. pid .. "-" .. started)
 		for _, key in ipairs({ "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS" }) do
 			local value = getenv(key)
@@ -170,13 +170,13 @@ function M.run(opts)
 		end
 		command = launcher .. " " .. command
 	else
-		if not run("command -v setsid >/dev/null 2>&1") then
+		if not SystemCommands.has("setsid") then
 			opts.fail(opts.failure)
 			return false
 		end
 		-- There is no service control group to escape on this desktop. setsid
 		-- keeps removal alive when the tray's session leader exits.
-		command = "setsid " .. command .. " </dev/null >/dev/null 2>&1 &"
+		command = SystemCommands.path("setsid") .. " " .. command .. " </dev/null >/dev/null 2>&1 &"
 	end
 	if not run(command) then
 		opts.fail(opts.failure)

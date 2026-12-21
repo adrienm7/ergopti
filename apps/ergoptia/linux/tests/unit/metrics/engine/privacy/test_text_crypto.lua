@@ -506,13 +506,15 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 	for index, input in ipairs({ "", "a\n\n", "ERGOPTI_STDIN\nERGOPTI_STDIN_X\n$(false)\n", string.rep("'a", 22000) }) do
 		helpers.it("supervises the entire exact-stdin pipeline without interpreting its bytes " .. index .. " (openssl-stdin-producer)", function()
 			local shell, captured = Shell(), nil
+			-- Every tool the probes ask for is present for the trusted resolver.
+			require("core.process.engine.system_commands")._set_available(function() return true end)
 			shell._set_runner(function(command)
-				if command:find("command -v", 1, true) then return true end
 				captured = command
 				return native_receipt(command, "Synthetic output", 0)
 			end)
 			local ok, result = pcall(require("core.network.engine.openssl_command").exec, "openssl fixture", input)
 			shell._reset_runner()
+			require("core.process.engine.system_commands")._set_available(nil)
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, "Synthetic output")
 			local outer = captured and captured:match("^/usr/bin/bash %-o pipefail /dev/fd/3 <<'([%w_]+)'")

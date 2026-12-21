@@ -74,9 +74,13 @@ local function in_session(session, body)
 		end
 		return real_getenv(name)
 	end
+	-- session.tools names the tools the trusted resolver finds.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(tool, question)
+		if question ~= "has" then return nil end
+		return (session.tools or {})[tool] == true
+	end)
 	Shell._set_runner(function(cmd)
-		local tool = cmd:match("^command %-v '([^']+)'")
-		if tool then return (session.tools or {})[tool] == true end
 		commands[#commands + 1] = cmd
 		for needle, answer in pairs(session.answers or {}) do
 			if cmd:find(needle, 1, true) then return answer end
@@ -90,6 +94,7 @@ local function in_session(session, body)
 		body(Switcher, commands, pressed, function(combo) pressed[#pressed + 1] = combo end, settle)
 	end)
 	Shell._reset_runner()
+	SystemCommands._set_available(nil)
 	Shell._reset_async_runner()
 	Shell.HAS_ASYNC = real_has_async
 	os.getenv = real_getenv

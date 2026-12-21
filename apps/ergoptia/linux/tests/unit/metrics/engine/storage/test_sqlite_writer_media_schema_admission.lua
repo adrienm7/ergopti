@@ -155,6 +155,8 @@ helpers.describe("linux-sqlite-writer-receipts", function()
 			assert(file:close())
 			local terminal_status = 0
 			os.execute = function() return 0 end
+			-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+			require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 			io.popen = function(command)
 				return {
 					read = function(_, mode)
@@ -175,6 +177,7 @@ helpers.describe("linux-sqlite-writer-receipts", function()
 				helpers.assert_true(writer.exec_sql("INSERT INTO receipt VALUES (1);"), "refusal cannot poison the next write")
 			end, debug.traceback)
 			os.execute, io.popen = previous_execute, previous_popen
+			require("core.process.engine.system_commands")._set_available(nil)
 			writer.close_db()
 			os.remove(path)
 			if not ok then error(err, 0) end
@@ -304,6 +307,8 @@ helpers.describe("sqlite_writer", function()
       local seed = io.open(tmp, "w")
       if seed then seed:write("x") seed:close() end
       os.execute = function() return 0 end
+      -- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+      require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
       io.popen = function(command)
         return {
           read = function(_, mode)
@@ -329,6 +334,8 @@ helpers.describe("sqlite_writer", function()
       end)
 
       os.execute, io.popen = real_execute, real_popen
+
+      require("core.process.engine.system_commands")._set_available(nil)
       cmd_mod.build = real_build
       sw2.close_db()
       os.remove(tmp)
@@ -694,6 +701,8 @@ helpers.describe("linux-sqlite-raw-batch-transactions", function()
 					return previous_build(selected, sql, options)
 				end
 				os.execute = function() return 0 end
+				-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+				require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 				io.popen = function()
 					local output = body .. "\nERGOPTI_SQL_EXIT_STATUS=" .. code .. "\n"
 					return { read = function() return output end, close = function() return true end }
@@ -709,6 +718,7 @@ helpers.describe("linux-sqlite-raw-batch-transactions", function()
 				end, debug.traceback)
 				command.build = previous_build
 				os.execute, io.popen = previous_execute, previous_popen
+				require("core.process.engine.system_commands")._set_available(nil)
 				Cipher.set_enabled(previous_cipher)
 				if Writer then Writer.close_db() end
 				os.remove(path)
@@ -730,6 +740,8 @@ it("SQLite device migration refuses an unreadable schema instead of rebuilding",
 		return build(selected, sql, options)
 	end
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function()
 		local status = current:find("SELECT sql FROM sqlite_master", 1, true) and 7 or 0
 		return { read = function() return "\nERGOPTI_SQL_EXIT_STATUS=" .. status .. "\n" end,
@@ -738,6 +750,7 @@ it("SQLite device migration refuses an unreadable schema instead of rebuilding",
 	local Writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
 	local called, opened = pcall(Writer.open_db, path)
 	command.build, os.execute, io.popen = build, execute, popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	Writer.close_db(); os.remove(path)
 	helpers.assert_true(called)
 	helpers.assert_eq(opened, false, "unknown schema must not be treated as an old schema")
@@ -766,6 +779,8 @@ for _, fault in ipairs({ "seek_throw", "close_throw" }) do
 			end }, detail, code
 		end
 		os.execute = function() return 0 end
+		-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+		require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 		io.popen = function(command)
 			local content = command:find("SELECT sql FROM sqlite_master", 1, true)
 				and "CREATE TABLE devices (os CHECK (os IN ('linux')));\n" or ""
@@ -776,6 +791,7 @@ for _, fault in ipairs({ "seek_throw", "close_throw" }) do
 		failing = false
 		local retry = called and opened == false and Writer.open_db(path)
 		Reader.open, os.execute, io.popen = open, execute, popen
+		require("core.process.engine.system_commands")._set_available(nil)
 		Writer.close_db(); os.remove(path)
 		helpers.assert_true(called, "inspection exceptions must become explicit refusal")
 		helpers.assert_eq(opened, false)
@@ -796,6 +812,8 @@ for _, receipt in ipairs({ "0", "1", "error", "extra_check" }) do
 			return build(selected, sql, options)
 		end
 		os.execute = function() return 0 end
+		-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+		require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 		io.popen = function()
 			local body, status = "", 0
 			if current:find("SELECT sql FROM sqlite_master", 1, true) then
@@ -816,6 +834,7 @@ for _, receipt in ipairs({ "0", "1", "error", "extra_check" }) do
 		local Writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
 		local called, opened = pcall(Writer.open_db, path)
 		command.build, os.execute, io.popen = build, execute, popen
+		require("core.process.engine.system_commands")._set_available(nil)
 		Writer.close_db(); os.remove(path)
 		helpers.assert_true(called)
 		helpers.assert_eq(opened, receipt == "0", "only a proven known schema may be migrated")

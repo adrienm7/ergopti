@@ -26,9 +26,13 @@ local function in_session(session, body)
 		if name == "HYPRLAND_INSTANCE_SIGNATURE" or name == "SWAYSOCK" then return (session.env or {})[name] end
 		return real_getenv(name)
 	end
+	-- session.tools names the tools the trusted resolver finds.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(tool, question)
+		if question ~= "has" then return nil end
+		return (session.tools or {})[tool] == true
+	end)
 	Shell._set_runner(function(cmd)
-		local tool = cmd:match("^command %-v '([^']+)'")
-		if tool then return (session.tools or {})[tool] == true end
 		commands[#commands + 1] = cmd
 		for needle, answer in pairs(session.answers or {}) do
 			if cmd:find(needle, 1, true) then
@@ -41,6 +45,7 @@ local function in_session(session, body)
 	package.loaded[MODULE] = nil
 	local ok, err = pcall(function() body(require(MODULE), commands) end)
 	Shell._reset_runner()
+	SystemCommands._set_available(nil)
 	os.getenv = real_getenv
 	Display._set_for_test(nil, nil)
 	if not ok then error(err, 0) end

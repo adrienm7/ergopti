@@ -43,7 +43,18 @@ local function with_recorded_shell(body, answer)
 		if answer then return answer(tostring(cmd)) end
 		return true
 	end
+	-- A probe asks the trusted resolver: it is recorded as the `command -v`
+	-- line it stands for, and `answer` decides it as it decides a command.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(name, question)
+		if question ~= "has" then return nil end
+		local probe = "command -v '" .. name .. "'"
+		commands[#commands + 1] = probe
+		if answer then return answer(probe) == true end
+		return true
+	end)
 	local ok, err = pcall(body, commands)
+	SystemCommands._set_available(nil)
 	os.execute = real
 	if not ok then error(err, 0) end
 end
@@ -362,7 +373,7 @@ helpers.describe("Linux system actions", function()
 				Gestures.execute_action("open_terminal_here", "tap_3")
 				local run = launched(commands)
 				helpers.assert_eq(#run, 1)
-				helpers.assert_true(run[1]:match("^cd %-%- '/home/ana/My dir' && setsid '[%w%-]+' </dev/null >/dev/null 2>&1 &$")
+				helpers.assert_true(run[1]:match("^cd %-%- '/home/ana/My dir' && /usr/bin/setsid '[%w%-]+' </dev/null >/dev/null 2>&1 &$")
 					~= nil, run[1])
 			end)
 			helpers.assert_eq(notices, {})
@@ -528,7 +539,7 @@ helpers.describe("Linux system actions", function()
 			with_recorded_shell(function(commands)
 				Gestures.execute_action("make_executable_selection", "tap_3")
 				local run = launched(commands)
-				helpers.assert_eq(unwrap(run[1]), "chmod +x '/home/ana/run.sh' '/home/ana/it'\\''s here.sh'")
+				helpers.assert_eq(unwrap(run[1]), "/usr/bin/chmod +x '/home/ana/run.sh' '/home/ana/it'\\''s here.sh'")
 			end)
 		end)
 	end)

@@ -72,7 +72,8 @@ local function without_tools(body)
 		return real_getenv(name)
 	end
 	Shell._set_runner(function() return false end)
-	local ok, err = pcall(body)
+	-- No tool is present: the trusted resolver finds none, whatever the host has.
+	local ok, err = pcall(helpers.with_available_programs, function() return nil end, body)
 	Shell._reset_runner()
 	os.getenv = real_getenv
 	if not ok then error(err, 0) end
@@ -288,8 +289,9 @@ helpers.describe("action picker items (Linux)", function()
 		local M = recording_manager()
 		local function rows(nautilus)
 			Display._set_for_test(Display.X11, "xfce")
-			Shell._set_runner(function(command) return nautilus or not command:find("nautilus", 1, true) end)
-			local ok, items = pcall(M.get_picker_items)
+			Shell._set_runner(function() return true end)
+			local ok, items = pcall(helpers.with_available_programs,
+				function(name) return nautilus or name ~= "nautilus" end, M.get_picker_items)
 			Shell._reset_runner()
 			Display._set_for_test(nil, nil)
 			helpers.assert_true(ok, tostring(items))
