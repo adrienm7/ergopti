@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
+const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
 const page = path.join(shared, 'ui/hotstring_palette');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(page, 'script.js'), 'utf8');

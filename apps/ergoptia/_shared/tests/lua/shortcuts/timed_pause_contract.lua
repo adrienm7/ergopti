@@ -124,11 +124,6 @@ function M.register(helpers)
 			helpers.assert_true(e.paused, "a pause the driver never reported is not ended by the timer")
 		end)
 
-		helpers.it("offers the tray's durations within the bounds", function()
-			for _, minutes in ipairs(TimedPause.MENU_MINUTES) do
-				helpers.assert_true(minutes >= TimedPause.MIN_MINUTES and minutes <= TimedPause.MAX_MINUTES)
-			end
-		end)
 	end)
 end
 

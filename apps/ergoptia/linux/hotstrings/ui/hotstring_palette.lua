@@ -1,4 +1,4 @@
---- hotstrings/ui/hotstring_palette/bridge.lua
+--- hotstrings/ui/hotstring_palette.lua
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Hotstring Palette

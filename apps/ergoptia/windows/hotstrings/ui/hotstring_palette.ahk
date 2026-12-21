@@ -10,8 +10,8 @@
 ; personal editor on the hotstring; « pause 15 » pauses for that long. The
 ; macOS and Linux hosts answer the same messages through
 ; _shared/hotstrings/engine/catalogue/palette_session.lua, whose limits and
-; « Share » line this port keeps (pinned by
-; tools/test/test-hotstring-palette-limits-single-source.cjs and the shared
+; « Share » line this port keeps (pinned by the palette limits
+; single-source test and the shared
 ; vectors _shared/tests/corpus/hotstring_palette/share_vectors.json).
 ; ==============================================================================
 

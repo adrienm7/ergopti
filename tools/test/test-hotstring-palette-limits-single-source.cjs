@@ -20,8 +20,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const app = path.resolve(__dirname, '../../apps/ergoptia');
-const read = (relative) => fs.readFileSync(path.join(app, relative), 'utf8');
+const repoPaths = require('../lib/repo-paths.cjs');
+const ROOTS = {
+	_shared: repoPaths.abs('ergoptia.shared'),
+	windows: repoPaths.abs('ergoptia.windows')
+};
+/** Reads a source by its driver-tree path (_shared/… or windows/…). */
+const read = (relative) => {
+	const [tree, ...rest] = relative.split('/');
+	return fs.readFileSync(path.join(ROOTS[tree], ...rest), 'utf8');
+};
 
 const context = vm.createContext({});
 vm.runInContext(
