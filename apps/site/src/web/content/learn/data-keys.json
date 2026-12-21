@@ -1000,6 +1000,14 @@
 		"analysis.ergopti.compact_fit.fr_wikipedia_1m": {
 			"description": "ergopti `compact_fit` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "pending"
+		},
+		"analysis.azerty_afnor.sfb.fr_wikipedia_1m": {
+			"description": "azerty_afnor `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty_afnor.mark.fr_wikipedia_1m": {
+			"description": "azerty_afnor `mark` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
 		}
 	}
 }
