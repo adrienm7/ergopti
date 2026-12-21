@@ -49,6 +49,7 @@ IDS = {
     "layouts.kbdedit": "packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts",
     "site.routes": "apps/site/src/web/routes",
     "site.lib": "apps/site/src/web/lib",
+    "site.learn": "apps/site/src/web/content/learn",
     "site.app_html": "apps/site/src/web/app.html",
     "site.cname": "apps/site/src/web/static/CNAME",
     "site.favicon": "apps/site/src/web/static/favicon.ico",

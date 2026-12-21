@@ -1,0 +1,75 @@
+# .github/dependabot.yml
+#
+# Weekly dependency updates, one entry per lockfile and one group per entry,
+# so each module's bumps arrive as one pull request against dev (main only
+# moves by fast-forward from dev). Every lockfile directory of the repository
+# has its entry; tools/test/test-supply-chain.cjs refuses a lockfile that has
+# none and an entry whose lockfile is gone. Test fixtures are not dependencies,
+# and a lockfile a generator mounts is updated at its source, never in the mount.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      workspaces:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /apps/video
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      video:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /packages/features/hotstrings-web
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      hotstrings-web:
+        patterns: ['*']
+  - package-ecosystem: uv
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      tools:
+        patterns: ['*']
+  - package-ecosystem: uv
+    directory: /apps/ergoptia/macos
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      macos:
+        patterns: ['*']
+  - package-ecosystem: uv
+    directory: /packages/services/ai/src/macos/engine/runtimes/mtplx_python
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      ai-mtplx:
+        patterns: ['*']
+  - package-ecosystem: swift
+    directory: /apps/ergoptia/macos/launcher
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      macos-launcher:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      ci:
+        patterns: ['*']

@@ -72,6 +72,10 @@ local _install_session = nil
 local _pending_observer = nil
 local _daemon_state = nil
 local _page_epoch, _page_document = nil, nil
+-- The canonical managed-network contract: the install session and the release
+-- fetch classify their native failure receipts with it.
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 --- Returns whether a URL belongs to the repository's HTTPS surface: the root
 --- itself, or a path, query or fragment below it, never a longer name.
@@ -201,14 +205,15 @@ end
 --- @param url string
 --- @param headers table
 --- @param timeout_ms number
---- @param callback function Receives status, body, err.
+--- @param callback function Receives status, body, err and the failed
+---   transfer's native receipt (release_sources classifies it).
 local function default_http_get(url, headers, timeout_ms, callback)
 	local HttpClient = require("core.network.adapters.http_client")
 	local completed = false
-	local function finish(status, body, err)
+	local function finish(status, body, err, receipt)
 		if completed then return end
 		completed = true
-		callback(status, body, err)
+		callback(status, body, err, receipt)
 	end
 	local started = HttpClient.get(url, headers, {
 		owner = HTTP_OWNER,
@@ -221,7 +226,8 @@ local function default_http_get(url, headers, timeout_ms, callback)
 		failure_log_level = "info",
 	}, function(result)
 		result = type(result) == "table" and result or {}
-		finish(result.status, result.body, result.ok == true and nil or result.error)
+		finish(result.status, result.body, result.ok == true and nil or result.error,
+			result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 	end)
 	if started == false then finish(nil, nil, "HTTP request refused") end
 end
@@ -305,7 +311,8 @@ function M.start_fetch(channel)
 			return
 		end
 		if result.error then
-			Logger.done(LOG, "Release fetch ended with an error (channel=%s).", channel)
+			Logger.done(LOG, "Release fetch ended %s (channel=%s).", result.offline and "offline" or "with an error",
+				channel)
 			if not fetch_current() then return end
 			_last_list = nil
 			push({ action = "releases_error", channel = channel, error_key = result.error_key })
@@ -317,7 +324,7 @@ function M.start_fetch(channel)
 		local payload = { action = "releases", channel = channel }
 		if result.kind == "feed" then payload.feed = result.body else payload.json = result.body end
 		push(payload)
-	end)
+	end, function(receipt) return failure_contract().classify(receipt, {}) end)
 	return generation
 end
 
@@ -482,9 +489,6 @@ local function trusted_page_epoch(context)
 		or host.document_owner_current(context.document_owner) ~= true then return nil end
 	return host.current_epoch(APP_NAME) == context.epoch and host.is_visible(APP_NAME) == true and context.epoch or nil
 end
-
-local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
-	function(path) return FileSystem.read(path) end)
 
 --- Captures actual admitted document and pause owners, privately.
 local function failure_owner()

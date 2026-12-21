@@ -1,0 +1,66 @@
+---
+name: quality-bar
+description: Apply the maintainer's repository-wide quality bar (best solution, engineering principles, UI styling, accessibility, performance, robustness). Use when designing, writing, or reviewing any code, UI, CSS, or tooling in this repository.
+---
+
+# Repository quality bar
+
+The maintainer's rules for the whole repository (decided 2026-12-21): the
+drivers, the shared engines and packages, the app windows and WebViews, the
+Lab, the website and the tooling. Each rule that can be checked belongs in a
+gate; where existing code does not meet it yet, the gate is a ratchet that only
+moves toward the rule, never away from it.
+
+## Choosing a solution
+
+- Choose the best solution for users, performance, accessibility and
+  maintainability, even when it takes much longer to build. Quality includes
+  the speed of the result once built. Record a real trade-off in an ADR.
+- Reuse an established, well-maintained package before writing one; never add
+  a third-party service, tracker, or network dependency without the
+  maintainer's decision.
+
+## Engineering principles
+
+- SOLID, DRY (one source of truth for every value, string, token, route and
+  datum), KISS, YAGNI, separation of concerns, single responsibility,
+  composition over inheritance, explicit dependencies (no hidden globals), pure
+  functions for data transforms, depend on interfaces not internals.
+- No magic values, no silent fallbacks, fail fast with a clear error
+  (`AGENTS.md`). Small files and functions, consistent naming, documented and
+  typed public APIs.
+- Gates to keep green and ratcheted: duplication, complexity and file length,
+  import boundaries and cycles, dead code and unused exports, types, lint, the
+  repository convention lint.
+
+## Content and data
+
+- Separate content from presentation: user-facing text, structure and data
+  live in data or content files (i18n catalogues, manifests, TOML), never
+  inside rendering code, so a non-coder can change them.
+- Nothing is typed by hand that the repository already knows: numbers, lists,
+  names (products.json), defaults and metrics come from their single source or
+  a generator.
+
+## Styling (every CSS: app windows, WebViews, Lab, website)
+
+- No hard-coded colour: only custom properties. One or two base hues; every
+  shade, gradient, border, shadow and dark-theme value is derived from them, so
+  changing one value re-themes everything. Contrast stays AAA for any base hue.
+- No `px`: rem, em, %, ch, viewport units and clamp(), breakpoints included.
+- Zero `!important`. A simple cascade: explicit `@layer` order, flat low
+  specificity, no ID selectors, no dependence on file order, no dead CSS. One
+  token file per UI surface is the single source of its scales.
+
+## Accessibility, performance and robustness
+
+- WCAG 2.2 AAA for every user interface, native menus and dialogs included as
+  far as each OS allows; responsive and fully keyboard-operable.
+- Performance is measured and budgeted (startup, hot paths, page loads); a
+  budget only moves toward faster. Use skill `perf-profiling` before changing
+  a hot path.
+- Assume strange setups: no JavaScript, blockers, old browsers or OS
+  versions, no GPU, little RAM, slow or no network, missing images or fonts.
+  Degrade to a plain but correct result, never to a broken one.
+
+Website specifics (hosting, locales, page budgets) are in skill `website`.
