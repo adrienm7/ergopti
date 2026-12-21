@@ -705,6 +705,22 @@ child directly. The launcher may install only the pinned, checksum-verified
 user-local binary and never modifies persistent `PATH` or global hooks. CI
 must retain the raw-command fallback and never download RTK.
 
+### project-structure-step-runner
+
+The phase 2 structure migration is complete (S01 to S38 on dev); its
+`tools/audit/structure/` engine (`apply-step.cjs`, `run-phase2.cjs`,
+`repin.cjs`, `edits.cjs`) stays for later moves. `apply-step --apply` and the
+runner refuse to write without `ERGOPTI_STRUCTURE_PHASE=2`. Fix the tooling,
+never the stepped output, each fix with a regression test that fails on the
+previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a
+derived value needs an `edits.cjs` `DERIVED_PINS` entry recorded before the
+step (`repin.cjs --derive-out`). Sources read through
+`tools/lib/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
+hashed as the expanded view. Stop every process in a worktree before reusing
+it: a stale measurement once wrote into a tree a step was being applied to.
+After a dev merge, regenerate `docs/design/structure-plan/move-map.tsv` with
+`npm run audit:structure-plan`, or a file that moved on dev keeps its old row.
+
 ### project-external-skills-are-reviewed-dependencies
 
 Do not bulk-install a skill pack or use an unreviewed skill-store auto-update.

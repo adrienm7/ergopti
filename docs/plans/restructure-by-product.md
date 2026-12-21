@@ -8,7 +8,8 @@ Plan only; nothing here is implemented. Measured on `origin/dev` at
 2026-12-14 in `da790b60b9`: layout « Ergopti » / « Ergopti+ » unchanged, app
 « Ergoptia » on every OS, editor/analyser/installer « Ergopti Lab » at `/lab`,
 identifier root `fr.ergopti`) and on the phase 2 structure migration
-([structure-migration-resume.md](structure-migration-resume.md)), whose
+(complete; its lessons are in
+[workflow memory](../memory/workflow-and-verification.md#project-structure-step-runner)), whose
 `tools/audit/structure/` engine already moves files and rewrites their
 references.
 

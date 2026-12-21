@@ -304,7 +304,7 @@ the source of truth still resolves.
   link.
 - **D5. Repository folders?** Recommended: role names, `static/app/` and
   `static/layouts/ergopti_fr/`, after the structure migration's S35 to S38
-  land (`docs/plans/structure-migration-resume.md`). Alternative:
+  land (they have: phase 2 is complete). Alternative:
   `static/ergopti/` for the app, which requires moving the layout out first
   and lets any stale path resolve to the wrong product.
 - **D6. User configuration keys and values of the layout?** Recommended: one
