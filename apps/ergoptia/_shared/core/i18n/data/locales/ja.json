@@ -7661,5 +7661,5 @@
 	"menu.tapholds.key_hold_after_tap": "タップしてからホールド → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2回タップしてからホールド → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3回タップしてからホールド → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS ではまだ使えません：macOS のタップホールドは Karabiner のルールで、Karabiner は次のキー入力で待機中のタップを破棄し、同じキーの2回目の押下と別のキーを区別しないため、専用のルールが必要です。"
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS では使えません。macOS のタップホールドは Karabiner のルールです。Karabiner は次のキーで待機中のタップを破棄します。同じキーと別のキーを区別できないため、タップを数えられません。"
 }
