@@ -18,7 +18,7 @@ The generator writes what an operating system installs from a layout:
 
 The layout data lives in `@ergopti/layouts`, the source format in
 `@ergopti/format`. The Linux XKB generator stays with the Linux layout
-installer it ships with (`static/ergopti/linux`, which the pasted install
+installer it ships with (`packages/layout/layouts/catalog/platforms/linux`, which the pasted install
 command clones) until the app batch, and the browser model's target compilers
 join in a later step (restructure plan section 9.8).
 

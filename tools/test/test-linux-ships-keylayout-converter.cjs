@@ -122,7 +122,7 @@ function stagedHelpers(scratch) {
 	const result = bash([
 		'set -euo pipefail',
 		`source ${shellQuote(bashPath(HELPERS))}`,
-		`stage_xkb_helpers ${shellQuote(bashPath(path.join(ROOT, 'static/ergopti/linux')))} ${shellQuote(bashPath(destination))}`
+		`stage_xkb_helpers ${shellQuote(bashPath(path.join(ROOT, 'packages/layout/layouts/catalog/platforms/linux')))} ${shellQuote(bashPath(destination))}`
 	]);
 	assert.strictEqual(result.status, 0, `stage_xkb_helpers failed: ${result.stderr}`);
 	return listFiles(destination);

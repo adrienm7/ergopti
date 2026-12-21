@@ -316,10 +316,10 @@ try {
 		'package.json',
 		helperRelative
 	];
-	// install.sh stages the XKB helpers from the checkout's static/ergopti/linux
+	// install.sh stages the XKB helpers from the checkout's packages/layout/layouts/catalog/platforms/linux
 	// (install/xkb_helpers.sh), which the first-install copy carries along.
 	for (const folder of ['xkb_generation', 'xkb_installation']) {
-		const base = `static/ergopti/linux/${folder}`;
+		const base = `packages/layout/layouts/catalog/platforms/linux/${folder}`;
 		for (const entry of fs.readdirSync(path.join(ROOT, base), { recursive: true })) {
 			const relative = `${base}/${entry}`;
 			if (fs.statSync(path.join(ROOT, relative)).isFile()) inputs.push(relative);

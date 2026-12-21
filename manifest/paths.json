@@ -71,7 +71,7 @@
 		"i18n.package": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
-		"ergopti.linux": "{ergopti}/linux",
+		"ergopti.linux": "{layouts}/catalog/platforms/linux",
 		"ergopti.linux.xkb_generation": "{generator}/src/linux/xkb_generation",
 		"ergopti.linux.xkb_installation": "{ergoptia.linux}/layouts/adapters/xkb_installation",
 		"layouts.windows_installers": "{layouts}/catalog/platforms/windows",
@@ -561,7 +561,8 @@
 			"until": "D8"
 		},
 		"ergopti.linux": {
-			"frozen": ["static/ergopti/linux"],
+			"frozen": [],
+			"dropped": ["static/ergopti/linux"],
 			"until": "D8"
 		}
 	},
@@ -606,6 +607,7 @@
 		"layouts.macos_archive": ["static/ergopti/macos/0_old"],
 		"ergoptia": ["static/ergopti_plus"],
 		"ergopti.linux.xkb_generation": ["static/ergopti/linux/xkb_generation"],
-		"ergopti.linux.xkb_installation": ["static/ergopti/linux/xkb_installation"]
+		"ergopti.linux.xkb_installation": ["static/ergopti/linux/xkb_installation"],
+		"ergopti.linux": ["static/ergopti/linux"]
 	}
 }

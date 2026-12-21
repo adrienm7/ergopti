@@ -4134,6 +4134,30 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
+			"app": 1
+		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
 		},
@@ -4298,30 +4322,6 @@
 		},
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"app": 2
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
-			"app": 1
-		},
-		"static/ergopti/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
-			"app": 1
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
 			"app": 1

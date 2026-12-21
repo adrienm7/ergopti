@@ -206,7 +206,7 @@ rename plan's D8 window (two stable releases or 60 days) closes, after which
 Maintainer decision of 2026-12-20: the D8 window is not waited for. The
 registry mirrors at `src/shared/layouts/registry` and
 `static/layouts/registry` are removed now (listed as `dropped` in the
-contract), and `static/ergopti/linux` moves without a mirror, so `static/`
+contract), and `packages/layout/layouts/catalog/platforms/linux` moves without a mirror, so `static/`
 and `src/` leave the repository at once. Installed v1.2.0 and v1.2.1-dev apps
 lose the remote layout catalogue until they update, and the Linux `curl`
 command pasted from the site before the move stops working; the site shows
@@ -670,7 +670,7 @@ movable by the rename drill:
      WebView2 virtual host and both bundles name, so it needs the Windows
      and macOS lanes of the rename drill green before it lands, and was not
      done in one pass without a Windows or macOS host to check it.
-   - Part 3, next: `static/ergopti/linux`, which the leftovers batch kept
+   - Part 3, next: `packages/layout/layouts/catalog/platforms/linux`, which the leftovers batch kept
      for after this one. The Linux installer reads its `xkb_installation`
      and `xkb_generation` folders (through `paths.env` since part 1), and
      users paste its `install.sh`. Its XKB generator goes to
@@ -690,7 +690,7 @@ installers and sources in `catalog/platforms/windows/`, the macOS bundles in
 entries. The registry mirrors `src/shared/layouts/registry` and
 `static/layouts/registry` were then removed by the maintainer's decision of
 2026-12-20 (section 1.6), which took `src/` and `static/layouts` with them.
-`static/ergopti/linux` (the installer reads the XKB files beside it, and the
+`packages/layout/layouts/catalog/platforms/linux` (the installer reads the XKB files beside it, and the
 Linux driver reaches it by relative path) moves after the app batch, and
 `static/ergopti_plus/old` (the site's kalamine version list and the keylayout
 parity test still read it) goes with the app.

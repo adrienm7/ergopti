@@ -4,7 +4,7 @@ This is the regression fence for issue #84: a symbols file referencing a key
 type that its version's types file never defines compiles into no keymap at
 all, which users experience as entire layers (Shift, AltGr) being dead.
 
-The test walks every version directory under static/ergopti/linux and asserts:
+The test walks every version directory under packages/layout/layouts/catalog/platforms/linux and asserts:
 
 - every ``type[...] = "..."`` reference resolves to a type defined by that
   version's ``xkb_types.txt``;

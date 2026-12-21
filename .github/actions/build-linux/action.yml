@@ -89,10 +89,10 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        latest_dir=$(ls -d static/ergopti/linux/v*_* | sort -V | tail -1)
+        latest_dir=$(ls -d packages/layout/layouts/catalog/platforms/linux/v*_* | sort -V | tail -1)
         dir_name=$(basename "$latest_dir")
         mkdir -p build/linux/xkb
-        (cd static/ergopti/linux && zip -r "../../../build/linux/xkb/Ergopti_xkb.zip" "$dir_name")
+        (cd packages/layout/layouts/catalog/platforms/linux && zip -r "../../../build/linux/xkb/Ergopti_xkb.zip" "$dir_name")
         echo "Packaged XKB: $dir_name → Ergopti_xkb.zip"
 
     # A tarball, because the release used to publish install.sh, one wrapper

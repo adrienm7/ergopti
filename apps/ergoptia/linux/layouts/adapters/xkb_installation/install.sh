@@ -38,7 +38,7 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/adrienm7/ergopti.git"
-TARGET_DIR="static/ergopti/linux"
+TARGET_DIR="packages/layout/layouts/catalog/platforms/linux"
 INSTALLER_REL_PATH="xkb_installation"
 SCRIPT_NAME_LEGACY="xkb_files_installer_legacy.py"
 SCRIPT_NAME_CLEAN="xkb_files_installer_clean.py"

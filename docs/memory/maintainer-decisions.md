@@ -4581,7 +4581,7 @@ alone; give it the Dock's own frame or the corner.
 
 Asked whether `static/` and `src/` may go before the D8 window (two stable releases or 60 days), the maintainer
 answered « Tout supprimer maintenant »: the layout registry mirrors at `src/shared/layouts/registry` and
-`static/layouts/registry` are removed, and `static/ergopti/linux` moves without a mirror. Installed v1.2.0 and
+`static/layouts/registry` are removed, and `packages/layout/layouts/catalog/platforms/linux` moves without a mirror. Installed v1.2.0 and
 v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linux `curl` command pasted before the move
 stops working. `manifest/paths.json` lists the removed paths as `dropped` in their contract, which
 `tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:

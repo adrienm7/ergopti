@@ -590,7 +590,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       install and activate: `M.uninstall` exists, but the native dialog has two buttons, so offering Activate or
       Uninstall needs a three-way dialog rather than a second question chained after Cancel.
 - [ ] **Generate the `v2_2_2` XKB folder for « Install for all users »** (2026-12-20). The catalogue's Ergopti is
-      2.2.2 while `static/ergopti/linux` holds `v2_2_0` and `v2_2_1`, so the pkexec install
+      2.2.2 while `packages/layout/layouts/catalog/platforms/linux` holds `v2_2_0` and `v2_2_1`, so the pkexec install
       (`layouts/engine/registry/system_install.lua` `VERSION`) installs 2.2.1. Generate it with
       `xkb_generation/generate_xkb_files.py`, then bump `VERSION` with its test.
 - [ ] **[CI] Confirm the luv 1.44.2 pin of the Linux private runtime** (root cause of the intermittent double free
@@ -741,7 +741,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       froze the `src/shared/layouts/registry` path the v1.2.1-dev prereleases read), then `format` (aef418e7f8: the
       loader and the format specification; the browser model joins it once packages reach the app bundles) and
       `generator` (412a12fc60: the Windows KLC generator and the keyboard layout DLL writer, then 9df76c7961: the macOS
-      keylayout generator; the Linux XKB generator stays with the installer in `static/ergopti/linux` until the app
+      keylayout generator; the Linux XKB generator stays with the installer in `packages/layout/layouts/catalog/platforms/linux` until the app
       batch), then the first services package, `i18n` (`packages/services/i18n`, its driver code mounted byte-identical
       at the old paths, bb8f69ba), then `ai` (`packages/services/ai`, its menus and windows left in the app as views,
       cb48bbb3), and `updater` (`packages/services/updater`, its windows left in the app, 96a47cdd). The old M4 to M7
