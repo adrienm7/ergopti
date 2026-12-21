@@ -113,6 +113,7 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../platform/input/key_state.ahk
 #Include ../../keyboard/engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
+#Include ../../tap_hold/engine/tap_dance.ahk
 ; The number row (test_e2e_number_row.ahk): the modules the number-row hotkeys
 ; of layouts/engine/layout.ahk read and run, in run_all.ahk's order. None of
 ; them registers a hotkey at load; layout.ahk itself, which does, stays out.
