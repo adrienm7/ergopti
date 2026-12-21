@@ -27,9 +27,9 @@ local function load(tree, path_env, mountinfo)
 		error = function(_, message, ...) errors[#errors + 1] = string.format(message, ...) end,
 		info = function(_, message, ...) infos[#infos + 1] = string.format(message, ...) end,
 	}, { __index = function() return function() end end })
-	-- The real module, by its file: the harness preloads a double under its name.
-	local SystemCommands = assert(loadfile(helpers.driver_root and (helpers.driver_root() .. "/core/process/engine/system_commands.lua")
-		or "core/process/engine/system_commands.lua"))()
+	-- The real module, by the file its name resolves to: the harness preloads a
+	-- double under that name, so require would return the double.
+	local SystemCommands = assert(loadfile(assert(helpers.driver_module_path("core.process.engine.system_commands"))))()
 	SystemCommands._reset()
 	local stats = 0
 	SystemCommands.init({
