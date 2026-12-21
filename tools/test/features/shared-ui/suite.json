@@ -957,6 +957,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
 			"repro": "npm run test:site-hotstring-overlays"
+		},
+		{
+			"id": "tray-paused-icon-shape",
+			"ordinal": 860,
+			"name": "the paused tray logo differs from the running one by its outline, not only its colour",
+			"cmd": "node",
+			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],
+			"repro": "node tools/test/test-tray-paused-icon-shape.cjs"
 		}
 	]
 }
