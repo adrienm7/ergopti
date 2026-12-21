@@ -37,6 +37,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
+const { KEY, LEAF } = require('../lib/_generated/config_keys.cjs');
 
 // ============================
 // ======= 1/ Sources =========
@@ -216,9 +217,9 @@ function collect() {
 		preset[id] = binding;
 	}
 
-	const lone = tapHoldFeature(manifest, 'lone_modifier_tap_max_ms');
-	const loneBounds = bounds(schema, 'tap_holds.lone_modifier_tap_max_ms');
-	const oneShotBounds = bounds(schema, 'tap_holds.sticky_timeout_ms');
+	const lone = tapHoldFeature(manifest, LEAF.LONE_MODIFIER_TAP_MAX_MS);
+	const loneBounds = bounds(schema, KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS);
+	const oneShotBounds = bounds(schema, KEY.TAP_HOLDS_STICKY_TIMEOUT_MS);
 	if (!lone.preset_values.includes(lone.default))
 		fail('the lone tap default is not a preset value');
 

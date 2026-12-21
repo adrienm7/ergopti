@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
@@ -38,16 +39,16 @@ const OUT = repoPaths.abs('layouts', '_generated', 'web', 'emulation_data.js');
 
 // The [layout] switches the emulation decides with, by the setting name it takes.
 const LAYOUT_SETTINGS = Object.freeze({
-	base: 'ergopti_base',
-	alt_gr: 'ergopti_alt_gr',
-	number_row: 'direct_access_digits',
-	edges: 'number_row_reorder_edges'
+	base: LEAF.ERGOPTI_BASE,
+	alt_gr: LEAF.ERGOPTI_ALT_GR,
+	number_row: LEAF.DIRECT_ACCESS_DIGITS,
+	edges: LEAF.NUMBER_ROW_REORDER_EDGES
 });
 const ROW_SWITCHES = Object.freeze([
-	'emulate_number_row',
-	'emulate_top_row',
-	'emulate_home_row',
-	'emulate_bottom_row'
+	LEAF.EMULATE_NUMBER_ROW,
+	LEAF.EMULATE_TOP_ROW,
+	LEAF.EMULATE_HOME_ROW,
+	LEAF.EMULATE_BOTTOM_ROW
 ]);
 // The registry fields a page needs to list and load a layout.
 const CATALOGUE_FIELDS = Object.freeze([
