@@ -2474,8 +2474,10 @@ const CHECKS = [
 					`with the gestures on the row reads "${row.path[1]}", disabled: ${row.disabled}`
 				);
 			const title = locale['menu.gestures.info_title_windows'];
+			// A choice question, not a message box: it offers the auto-configure
+			// and tutorial rows as buttons beside OK, which it presses.
 			const seen = fields(
-				await session.run('click_read_dialog', [escapeRegExp(title), ...row.path])
+				await session.run('click_read_window', [escapeRegExp(title), ...row.path])
 			);
 			const problems = [];
 			if (!seen.title.includes(title))
@@ -2483,6 +2485,13 @@ const CHECKS = [
 			const reason = squash(locale['menu.gestures.recommended_reason_windows']);
 			if (!squash(seen.text).includes(reason))
 				problems.push(`the dialog shows "${seen.text}", not the Windows reason`);
+			for (const key of [
+				'button.ok',
+				'menu.gestures.auto_configure',
+				'menu.gestures.manual_tutorial'
+			])
+				if (!squash(seen.text).includes(squash(locale[key])))
+					problems.push(`the dialog has no "${locale[key]}" button`);
 			const dialogs = await session.run('dialogs');
 			if (dialogs !== 'dialogs=') problems.push(`a dialog stays open after OK: ${dialogs}`);
 			const errors = session.loggedErrors();

@@ -12,7 +12,7 @@ local M = {}
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
-local show_info = require("menu.ui.builder.dialogs").show_info
+local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_parameterized_action
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
@@ -103,9 +103,15 @@ local function _build_gestures(ctx)
 	providers["system_gesture_status"] = function() return require("gestures.ui.conflicts").rows(ge) end
 	-- The recommended-defaults rule and why Linux recommends no swipe, behind
 	-- the menu's « Infos… » row: several sentences do not fit a menu row.
+	-- The text tells to remove the desktop's own assignment, so the dialog
+	-- offers the system gesture settings row's own command beside OK, the
+	-- default. Windows offers its auto-configure and tutorial rows there
+	-- instead; Linux has neither, since it reads the touchpad itself.
 	gesture_commands[require("settings.engine.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = function()
-		show_info(i18n_safe("menu.gestures.info_title_linux"), plain_markup(i18n_safe("menu.gestures.recommended_note")
-			.. "\n\n" .. i18n_safe("menu.gestures.recommended_reason_linux")))
+		local open = ask_yes_no(i18n_safe("menu.gestures.info_title_linux"), plain_markup(i18n_safe("menu.gestures.recommended_note")
+			.. "\n\n" .. i18n_safe("menu.gestures.recommended_reason_linux")),
+			i18n_safe("menu.gestures.system_settings"), i18n_safe("button.ok"), true)
+		if open == true then gesture_commands[require("settings.engine.keys").COMMAND.SYSTEM_GESTURE_SETTINGS]() end
 		return true
 	end
 	gesture_commands[require("settings.engine.keys").COMMAND.SYSTEM_GESTURE_SETTINGS] = function() return require("gestures.ui.conflicts").open_settings() end

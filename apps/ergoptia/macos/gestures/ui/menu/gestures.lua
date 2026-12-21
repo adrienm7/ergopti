@@ -521,13 +521,21 @@ function M.build(ctx)
 
 	--- Shows the recommended-defaults rule and the macOS reason behind the
 	--- menu's « Infos… » row: several sentences do not fit a menu row.
+	--- The text tells to turn macOS gestures off in Trackpad settings, so the
+	--- alert offers the system gesture settings row's own command
+	--- beside OK, the default. Windows offers its auto-configure and tutorial
+	--- rows there instead; macOS has neither, since it reads the trackpad itself.
 	--- @return boolean shown
 	local function cmd_recommended_info()
-		dialog.block_alert(WindowTitles.compose(i18n.get("menu.gestures.info_title_macos")),
+		local settings = i18n.get("menu.gestures.system_settings")
+		local clicked = dialog.block_alert(WindowTitles.compose(i18n.get("menu.gestures.info_title_macos")),
 			i18n.get("menu.gestures.recommended_note") .. "\n\n"
 				.. i18n.get("menu.gestures.recommended_reason_macos") .. "\n\n"
 				.. i18n.get("menu.gestures.recommended_reason_macos_two_fingers"),
-			i18n.get("button.ok"), nil, "informational")
+			i18n.get("button.ok"), settings, "informational")
+		if clicked == settings and gestures.open_system_gestures() ~= true then
+			Logger.error(LOG, "Trackpad settings could not open from the gesture info dialog.")
+		end
 		return true
 	end
 

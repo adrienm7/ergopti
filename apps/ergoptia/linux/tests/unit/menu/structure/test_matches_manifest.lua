@@ -1814,25 +1814,41 @@ helpers.describe("Gestures Infos row opens the explanation in a dialog", functio
 
 		-- build_fixture_menu restores the global i18n_safe the builder defines once
 		-- the tray is built; a click runs later, as in production, so it needs one.
-		local commands = {}
-		local real_execute, real_i18n_safe = os.execute, rawget(_G, "i18n_safe")
+		-- The dialog answers OK (exit 1, the default) first, then its settings
+		-- button (exit 0), which runs the system gesture settings row's command.
+		local commands, opened = {}, 0
+		local conflicts = require("gestures.ui.conflicts")
+		local real_execute, real_i18n_safe, real_open = os.execute, rawget(_G, "i18n_safe"), conflicts.open_settings
+		local answer = nil
 		os.execute = function(command)
 			commands[#commands + 1] = command
+			if answer == "ok" then return nil, "exit", 1 end
 			return true
 		end
+		conflicts.open_settings = function() opened = opened + 1; return true end
 		rawset(_G, "i18n_safe", function(key) return i18n.get(key) end)
+		answer = "ok"
 		local ok, err = pcall(info.fn)
+		local after_ok = opened
+		answer = "settings"
+		local ok_settings, err_settings = pcall(info.fn)
 		os.execute = real_execute
+		conflicts.open_settings = real_open
 		rawset(_G, "i18n_safe", real_i18n_safe)
 		helpers.assert_true(ok, tostring(err))
-		helpers.assert_eq(#commands, 1, "one click opens one dialog")
-		helpers.assert_true(commands[1]:find("dialog_host.lua' --info", 1, true) ~= nil, "the existing info dialog: " .. commands[1])
+		helpers.assert_true(ok_settings, tostring(err_settings))
+		helpers.assert_eq(#commands, 2, "each click opens one dialog")
+		helpers.assert_eq(after_ok, 0, "OK opens nothing")
+		helpers.assert_eq(opened, 1, "the settings button opens the desktop's touchpad settings, as its row does")
+		helpers.assert_true(commands[1]:find("dialog_host.lua' --question", 1, true) ~= nil, "a question with two buttons: " .. commands[1])
 		-- shell_quote closes and reopens the quotes around an apostrophe.
 		local unquoted = commands[1]:gsub("'\\''", "'")
 		-- Titled after the Linux gestures, behind the product name, not the
 		-- « Gestes » notification title; the shared note is split into paragraphs.
 		local title = require("core.ui.engine.window_titles").compose(i18n.get("menu.gestures.info_title_linux"))
-		for _, expected in ipairs({ note, reason, "--title='" .. title .. "'" }) do
+		for _, expected in ipairs({ note, reason, "--title='" .. title .. "'",
+			"--ok-label='" .. i18n.get("menu.gestures.system_settings") .. "'",
+			"--cancel-label='" .. i18n.get("button.ok") .. "'", "--default-cancel" }) do
 			helpers.assert_true(unquoted:find(expected, 1, true) ~= nil, "the dialog shows: " .. expected)
 		end
 		helpers.assert_true(note:find("\n\n", 1, true) ~= nil, "the shared note is split into paragraphs")

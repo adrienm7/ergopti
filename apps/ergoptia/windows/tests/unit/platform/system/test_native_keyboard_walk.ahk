@@ -228,6 +228,13 @@ _NKWT_GestureTutorial() {
 }
 Test("a11y keyboard walk: the manual gesture setup window (a11y-keyboard-2026-11-18)", _NKWT_GestureTutorial)
 
+; The Gestures « Infos… » dialog: its OK and setup buttons are reached by Tab.
+_NKWT_GestureInfo() {
+	_NKWT_AssertWindowsWalk("gesture info dialog",
+		() => GestureShowRecommendedInfo((*) => 0, (*) => 0, ChoiceQuestion_AskAmong))
+}
+Test("a11y keyboard walk: the gesture info dialog and its setup buttons", _NKWT_GestureInfo)
+
 _NKWT_ComposerCheck() {
 	_NKWT_AssertWindowsWalk("layout composer check report",
 		() => _ComposerCheck_ShowWindow(t("menu.debug.composer_check"), "report"))

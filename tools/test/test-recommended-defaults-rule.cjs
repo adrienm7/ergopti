@@ -151,10 +151,12 @@ const DIALOG_OWNERS = [
 		file: 'windows/gestures/ui/menu/gestures.ahk',
 		// A startup UI command: the dialog opens at once, even before input
 		// initialization completes after a reload.
+		// The dialog offers the auto-configure and tutorial rows' own commands
+		// as buttons, so its asker is a choice question, not a message box.
 		register:
-			/^\s*MenuCommand\.GESTURE_RECOMMENDED_INFO,\s*MenuStartupUiCommand\(\(\*\) => GestureShowRecommendedInfo\(\), MenuStartupDiagnosticsReady\),\s*$/m,
-		body: /\nGestureShowRecommendedInfo\(\) \{\n([\s\S]*?)\n\}/,
-		helper: 'Ui_MsgBox(',
+			/^\s*MenuCommand\.GESTURE_RECOMMENDED_INFO,\s*MenuStartupUiCommand\(\(\*\) => GestureShowRecommendedInfo\(AutoConfigure, ManualTutorial, ChoiceQuestion_AskAmong\),\s*MenuStartupDiagnosticsReady\),\s*$/m,
+		body: /\nGestureShowRecommendedInfo\(AutoConfigure, ManualTutorial, Ask\) \{\n([\s\S]*?)\n\}/,
+		helper: 'Ask(',
 		// The dialog text is built by one named helper: the Windows reason,
 		// then the whole reason of every greyed slot (whose row shows its head).
 		text: {
@@ -176,7 +178,9 @@ const DIALOG_OWNERS = [
 		file: 'linux/menu/ui/builder/builder.lua',
 		register: /COMMAND\.GESTURE_RECOMMENDED_INFO\] = function\(\)\n([\s\S]*?)\n\tend\n/,
 		body: /COMMAND\.GESTURE_RECOMMENDED_INFO\] = function\(\)\n([\s\S]*?)\n\tend\n/,
-		helper: 'show_info(',
+		// A question, not a plain message: its second button is the system
+		// gesture settings row's command, OK the default.
+		helper: 'ask_yes_no(',
 		keys: ['menu.gestures.recommended_note', 'menu.gestures.recommended_reason_linux'],
 		absent: []
 	}
@@ -294,7 +298,7 @@ const windowsMutations = [
 	{
 		name: 'foreign handler',
 		from: binding,
-		to: binding.replace('GestureShowRecommendedInfo()', 'GestureShowManualTutorialDialog()'),
+		to: binding.replace('GestureShowRecommendedInfo(', 'GestureShowManualTutorialDialog('),
 		failure: 'registers the Infos command'
 	},
 	{ name: 'missing binding', from: binding, to: '', failure: 'registers the Infos command' },
@@ -314,12 +318,12 @@ const windowsMutations = [
 		name: 'missing native dialog',
 		from: windowsInfo.helper,
 		to: 'DiscardedInfoDialog(',
-		failure: 'Infos uses Ui_MsgBox'
+		failure: 'Infos uses Ask'
 	},
 	{
 		name: 'foreign text helper',
-		from: 'Ui_MsgBox(GestureRecommendedInfoText()',
-		to: 'Ui_MsgBox(GestureOtherInfoText()',
+		from: 'Ask(t("menu.gestures.info_title_windows"), GestureRecommendedInfoText()',
+		to: 'Ask(t("menu.gestures.info_title_windows"), GestureOtherInfoText()',
 		failure: 'Infos shows its built text'
 	},
 	{

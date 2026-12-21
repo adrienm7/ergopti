@@ -273,12 +273,36 @@ _LiveConfirm(Seen, Hwnd) {
  * an error. Arguments: the caption pattern, then the row's path.
  */
 LiveCmdClickReadDialog(Args) {
+	return _LiveClickRead(Args, LiveDialogMatching)
+}
+
+/**
+ * Clicks a row that must open one of the driver's own windows (a choice
+ * question with labelled buttons), reports its caption and every text it
+ * shows, buttons included, and presses its first button. Arguments: the
+ * caption pattern, then the row's path.
+ */
+LiveCmdClickReadWindow(Args) {
+	return _LiveClickRead(Args, _LiveGuiMatching)
+}
+
+; The first AutoHotkey window of this process whose caption matches Pattern.
+_LiveGuiMatching(Pattern) {
+	for Hwnd in WinGetList("ahk_class AutoHotkeyGUI ahk_pid " . ProcessExist()) {
+		if RegExMatch(WinGetTitle("ahk_id " . Hwnd), Pattern)
+			return Hwnd
+	}
+	return 0
+}
+
+; Clicks the row, reads the window Find(Pattern) returns, and presses Button1.
+_LiveClickRead(Args, Find) {
 	Pattern := Args[1]
 	Path := Args.Clone()
 	Path.RemoveAt(1)
 	Row := LiveRowByPath(Path)
 	Seen := {Title: "", Text: ""}
-	State := LiveDriveWindow(() => LiveDialogMatching(Pattern), _LiveReadDialog.Bind(Seen), 15000)
+	State := LiveDriveWindow(() => Find(Pattern), _LiveReadDialog.Bind(Seen), 15000)
 	LiveClickRow(Row)
 	LiveAwaitDrive(State, "the dialog of '" . Row.Caption . "'")
 	LivePump(300)
@@ -860,6 +884,7 @@ LiveRegister("rowinfo", LiveCmdRowInfo)
 LiveRegister("click_repeat", LiveCmdClickRepeat)
 LiveRegister("click_confirming", LiveCmdClickConfirming)
 LiveRegister("click_read_dialog", LiveCmdClickReadDialog)
+LiveRegister("click_read_window", LiveCmdClickReadWindow)
 LiveRegister("reload_request_during_reload", LiveCmdReloadRequestDuringReload)
 LiveRegister("pump", LiveCmdPump)
 LiveRegister("answer_inputbox", LiveCmdAnswerInputBox)

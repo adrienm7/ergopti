@@ -857,7 +857,30 @@ helpers.describe("Gestures: the Infos row opens the explanation in a dialog", fu
 					.. text("menu.gestures.recommended_reason_macos") .. "\n\n"
 					.. text("menu.gestures.recommended_reason_macos_two_fingers"))
 				helpers.assert_eq(alerts[1][5], "informational")
+				-- OK first, the default; the second button is the system gesture
+				-- settings row, and OK opens nothing.
+				helpers.assert_eq(alerts[1][3], text("button.ok"))
+				helpers.assert_eq(alerts[1][4], text("menu.gestures.system_settings"))
 			end)
 		end)
 	end
+	helpers.it("runs the system gesture settings row's command from its button", function()
+		local answer = nil
+		local dialog = { block_alert = function() return answer end }
+		with_mode_fixture({ dialog = dialog }, function(f)
+			local opened = 0
+			f.gestures.open_system_gestures = function() opened = opened + 1; return true end
+			local item, info = f.build(), nil
+			for _, row in ipairs(item.submenu) do
+				if row.title == f.strings["menu.gestures.recommended_info"] then info = row end
+			end
+			helpers.assert_true(info ~= nil, "the Infos row is rendered")
+			answer = f.strings["button.ok"]
+			info.fn()
+			helpers.assert_eq(opened, 0, "OK opens nothing")
+			answer = f.strings["menu.gestures.system_settings"]
+			info.fn()
+			helpers.assert_eq(opened, 1, "the settings button opens Trackpad settings, as its row does")
+		end)
+	end)
 end)
