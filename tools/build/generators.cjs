@@ -353,6 +353,19 @@ const GENERATORS = [
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
+		// The browser keyboard features' CapsWord, magic-key and word-character rules.
+		script: 'build/gen-keyboard-web-rules.cjs',
+		outputs: [
+			'{packages}/features/keyboard-web/_generated/web/keyboard_data.js',
+			'{packages}/features/keyboard-web/_generated/web/text_rules.js'
+		]
+	},
+	{
+		// The recommended layer file, resolved by the reference layer loader.
+		script: 'build/gen-keyboard-web-layers.cjs',
+		outputs: ['{packages}/features/keyboard-web/_generated/web/nav_layers.js']
+	},
+	{
 		// The browser tap-hold engine's catalogue, preset and timings.
 		script: 'build/gen-tap-hold-web-data.cjs',
 		outputs: ['{packages}/features/tap-hold/_generated/web/tap_hold_data.js']

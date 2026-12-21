@@ -1,0 +1,258 @@
+// tools/build/gen-keyboard-web-rules.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Keyboard Web Rules Generator
+ * DESCRIPTION:
+ * Writes the data and the shared text rules @ergopti/keyboard-web runs in the
+ * browser, which reads no TOML, no Lua and no classic script:
+ *   _generated/web/keyboard_data.js  the hotstring delimiter catalogue, the
+ *       [shortcuts.caps_word] defaults and pointer kinds, the delay's value
+ *       declaration, CapsWord's fixed exit keys, the magic key's layout
+ *       families and the manifest defaults of the magic and repeat keys;
+ *   _generated/web/text_rules.js  the hotstring word-character rule and the
+ *       magic key's layout default, taken from the analyzer's JavaScript twin
+ *       of the drivers' rules (shortcut_typing.js), never rewritten.
+ *
+ * FEATURES & RATIONALE:
+ * 1. One source each: Terminators.spec.js, manifest.toml, value_schema.json,
+ *    caps_word_auto_off.lua (FIXED_EXIT_KEYS), magic_key.json and
+ *    shortcut_typing.js. Nothing is copied by hand.
+ * 2. Reuse, not rewrite: the two functions are the analyzer's own source text,
+ *    so the browser and the Studio cannot drift apart; a function that closes
+ *    over anything is refused at generation time.
+ * 3. Fail fast: a missing feature, an empty pointer section, a malformed
+ *    declaration or a function that does not stand alone stops the build.
+ *
+ * USAGE:
+ *     node tools/build/gen-keyboard-web-rules.cjs
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
+const { parseManifest, readLuaTable } = require('../lib/feature-requirements.cjs');
+
+// ============================
+// ======= 1/ Constants =======
+// ============================
+
+const PACKAGE_DIR = repoPaths.abs('packages', 'features', 'keyboard-web');
+const OUT_DATA = path.join(PACKAGE_DIR, '_generated', 'web', 'keyboard_data.js');
+const OUT_RULES = path.join(PACKAGE_DIR, '_generated', 'web', 'text_rules.js');
+
+const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
+const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
+const VALUE_SCHEMA_PATH = shared('settings', 'data', 'value_schema', 'value_schema.json');
+const POLICY_PATH = shared('keyboard', 'engine', 'caps_word_auto_off.lua');
+const MAGIC_KEY_PATH = repoPaths.abs('hotstrings.catalog', 'common', 'magic_key.json');
+const TYPING_PATH = repoPaths.abs(
+	'analyzer',
+	'src',
+	'common',
+	'shortcut_typing',
+	'shortcut_typing.js'
+);
+
+const CAPS_WORD_SECTION = 'shortcuts.caps_word';
+const POINTER_SECTION = 'shortcuts.caps_word.pointer';
+const IDLE_KEY = `${CAPS_WORD_SECTION}.idle_timeout_seconds`;
+const TRIGGER_CHAR_KEY = 'hotstrings.trigger_char';
+const REPEAT_KEY = 'hotstrings.repeat_key_enabled';
+// The analyzer's names of the two rules, and the names this package exports.
+const REUSED_RULES = [
+	{ from: 'isWordChar', as: 'isHotstringWordChar' },
+	{ from: 'layoutMagicChar', as: 'layoutMagicChar' }
+];
+
+// ===========================
+// ======= 2/ Readers ========
+// ===========================
+
+/** Repository-relative POSIX path of an absolute one, for the headers. */
+function rel(file) {
+	return path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/');
+}
+
+/**
+ * The built-in delimiter catalogue, separators kept, as Terminators.spec.js
+ * declares it (a CommonJS file inside an ES package, read as codegen does).
+ * @returns {object[]}
+ */
+function readTerminators() {
+	const mod = { exports: {} };
+	// eslint-disable-next-line no-new-func
+	new Function('require', 'module', 'exports', fs.readFileSync(TERMINATORS_PATH, 'utf8'))(
+		require,
+		mod,
+		mod.exports
+	);
+	const defs = mod.exports.TERMINATOR_DEFS;
+	if (!Array.isArray(defs) || defs.length === 0) throw new Error('no TERMINATOR_DEFS');
+	return defs.map((def) => {
+		if (def.type === 'separator') return { separator: true };
+		const { key, chars, label_key: labelKey, default_enabled: on, consume } = def;
+		if (typeof key !== 'string' || !Array.isArray(chars) || chars.length === 0)
+			throw new Error(`delimiter ${JSON.stringify(def)} lacks its key or characters`);
+		if (typeof labelKey !== 'string' || typeof on !== 'boolean' || typeof consume !== 'boolean')
+			throw new Error(`delimiter ${key} lacks its label, default or consume flag`);
+		return { key, chars, label_key: labelKey, default_enabled: on, consume };
+	});
+}
+
+/**
+ * The manifest features by their dotted path.
+ * @returns {Map<string, object>}
+ */
+function readFeatures() {
+	const parsed = parseManifest(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+	const byPath = new Map();
+	for (const entry of parsed.entries || []) byPath.set(`${entry.path_prefix}.${entry.id}`, entry);
+	return byPath;
+}
+
+/** One manifest feature, or a thrown error naming it. */
+function feature(features, key) {
+	const entry = features.get(key);
+	if (!entry || entry.default === undefined) throw new Error(`manifest has no default for ${key}`);
+	return entry;
+}
+
+/**
+ * The CapsWord settings: defaults, the pointer kinds in manifest order, the
+ * delay's value declaration and the fixed exit keys.
+ * @returns {object}
+ */
+function readCapsWord(features) {
+	const pointerKinds = [];
+	const pointer = {};
+	for (const [key, entry] of features) {
+		if (entry.path_prefix !== POINTER_SECTION) continue;
+		if (entry.type !== 'boolean' || typeof entry.default !== 'boolean')
+			throw new Error(`${key} must be a boolean feature with a default`);
+		pointerKinds.push(entry.id);
+		pointer[entry.id] = entry.default;
+	}
+	if (pointerKinds.length === 0) throw new Error(`the manifest declares no ${POINTER_SECTION}`);
+	const schema = JSON.parse(fs.readFileSync(VALUE_SCHEMA_PATH, 'utf8'));
+	const declaration = schema.settings && schema.settings[IDLE_KEY];
+	if (!declaration || typeof declaration.min !== 'number' || typeof declaration.max !== 'number')
+		throw new Error(`value_schema.json declares no bounded ${IDLE_KEY}`);
+	const fixedExitKeys = readLuaTable(fs.readFileSync(POLICY_PATH, 'utf8'), 'FIXED_EXIT_KEYS');
+	if (!Array.isArray(fixedExitKeys) || fixedExitKeys.length === 0)
+		throw new Error('caps_word_auto_off.lua has no FIXED_EXIT_KEYS list');
+	return {
+		defaults: {
+			idle_timeout_seconds: feature(features, IDLE_KEY).default,
+			terminators: feature(features, `${CAPS_WORD_SECTION}.terminators`).default,
+			pointer
+		},
+		pointer_kinds: pointerKinds,
+		idle_declaration: {
+			type: declaration.type,
+			min: declaration.min,
+			max: declaration.max,
+			special: (declaration.special || []).map((item) => item.value)
+		},
+		fixed_exit_keys: fixedExitKeys
+	};
+}
+
+/** The magic key's data and the manifest defaults of the magic and repeat keys. */
+function readMagicKey(features) {
+	const data = JSON.parse(fs.readFileSync(MAGIC_KEY_PATH, 'utf8'));
+	if (typeof data.marker !== 'string' || !Array.isArray(data.layout_families))
+		throw new Error('magic_key.json lacks its marker or layout families');
+	const repeat = feature(features, REPEAT_KEY);
+	return {
+		marker: data.marker,
+		layout_families: data.layout_families,
+		trigger_char_default: feature(features, TRIGGER_CHAR_KEY).default,
+		repeat_key_enabled_default: repeat.default,
+		repeat_key_enabled_recommended: repeat.recommended
+	};
+}
+
+/**
+ * The source text of the reused analyzer rules, checked to stand alone: each
+ * is evaluated in an empty context and must still answer.
+ * @returns {string[]} One `export const` declaration per rule.
+ */
+function readRules() {
+	const typing = require(TYPING_PATH);
+	return REUSED_RULES.map(({ from, as }) => {
+		const fn = typing[from];
+		if (typeof fn !== 'function') throw new Error(`shortcut_typing.js exports no ${from}`);
+		const source = fn.toString();
+		const lone = vm.runInNewContext(`(${source})`, Object.create(null));
+		if (typeof lone !== 'function' || lone.length !== fn.length)
+			throw new Error(`${from} does not evaluate on its own`);
+		// The analyzer indents it one level inside its closure.
+		const body = source.replace(/\n\t/g, '\n');
+		return `export const ${as} = ${body};`;
+	});
+}
+
+// ===========================
+// ======= 3/ Rendering ======
+// ===========================
+
+/** The standard generated-file header. */
+function header(out, sources) {
+	return (
+		`// ${rel(out)}\n\n` +
+		'// ==========================================\n' +
+		'// AUTO-GENERATED — do not edit manually\n' +
+		sources.map((source) => `// Source: ${rel(source)}\n`).join('') +
+		'// Run: node tools/build/gen-keyboard-web-rules.cjs\n' +
+		'// ==========================================\n\n'
+	);
+}
+
+/**
+ * Builds both outputs in memory.
+ * @returns {Record<string, string>} Absolute output path -> file text.
+ */
+function build() {
+	const features = readFeatures();
+	const data =
+		header(OUT_DATA, [
+			TERMINATORS_PATH,
+			MANIFEST_PATH,
+			VALUE_SCHEMA_PATH,
+			POLICY_PATH,
+			MAGIC_KEY_PATH
+		]) +
+		'// The hotstring delimiter catalogue in menu order ({ separator: true } between\n' +
+		'// groups), as Terminators.spec.js declares it.\n' +
+		`export const TERMINATORS = ${JSON.stringify(readTerminators(), null, '\t')};\n\n` +
+		'// [shortcuts.caps_word]: defaults, pointer kinds in manifest order, the\n' +
+		'// delay declaration of value_schema.json and the fixed exit keys.\n' +
+		`export const CAPS_WORD = ${JSON.stringify(readCapsWord(features), null, '\t')};\n\n` +
+		'// magic_key.json and the manifest defaults of hotstrings.trigger_char and\n' +
+		'// hotstrings.repeat_key_enabled.\n' +
+		`export const MAGIC_KEY = ${JSON.stringify(readMagicKey(features), null, '\t')};\n`;
+	const rules =
+		header(OUT_RULES, [TYPING_PATH]) +
+		'// The analyzer twin of the drivers rules, its source text verbatim.\n' +
+		'// isHotstringWordChar: _shared/core/text/engine/utils_core.lua\n' +
+		'// is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.\n\n' +
+		readRules().join('\n\n') +
+		'\n';
+	return { [OUT_DATA]: data, [OUT_RULES]: rules };
+}
+
+module.exports = { build, OUT_DATA, OUT_RULES };
+
+if (require.main === module) {
+	for (const [out, text] of Object.entries(build())) {
+		fs.mkdirSync(path.dirname(out), { recursive: true });
+		fs.writeFileSync(out, text, 'utf8');
+		console.log(`[gen] ${rel(out)}`);
+	}
+}
