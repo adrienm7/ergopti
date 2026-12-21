@@ -19,12 +19,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
 const {
 	planMoves,
 	folderRenames,
 	physicalRenames,
 	rewritePaths,
-	fixRelative
+	fixRelative,
+	strayUnderFormer
 } = require('../maintainer/move-folder.cjs');
 
 const fake = {
@@ -148,6 +150,28 @@ assert.equal(
 	),
 	'FileRead(A_ScriptDir . "\\..\\x\\engine\\dispatcher.ahk")'
 );
+
+// A file a later merge adds under a moved folder's old path is found, while a
+// former path that holds a current id (moved into its parent) is not stray.
+{
+	const manifest = {
+		schema: 1,
+		roots: { zz_app: 'zz/new_app', zz_kept: 'zz/old_app/kept' },
+		anchors: {},
+		former: { zz_app: ['zz/old_app'], zz_gone: ['zz/gone'] }
+	};
+	assert.deepEqual(
+		strayUnderFormer(['zz/new_app/a.lua', 'zz/gone/b.ahk', 'zz/old_app/kept/c.json'], manifest),
+		[{ file: 'zz/gone/b.ahk', id: 'zz_gone', former: 'zz/gone' }]
+	);
+	// The repository holds no file under a former path.
+	const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
+	assert.deepEqual(
+		strayUnderFormer(tracked, repoPaths.manifest).map(({ file }) => file),
+		[],
+		'move these files with their folder (tools/maintainer/move-folder.cjs)'
+	);
+}
 
 // A dry run on a throwaway target writes nothing.
 const manifestBefore = fs.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.MANIFEST_REL));

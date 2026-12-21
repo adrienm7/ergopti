@@ -255,6 +255,30 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 	);
 }
 
+/**
+ * The tracked files that still sit under a former path of the manifest: a
+ * branch merged after a move can add a file under the old folder, which Git
+ * leaves there when it does not detect the folder rename. A former path that
+ * still holds a current root or anchor (an id moved into its parent) is skipped.
+ * @param {string[]} files Repository-relative tracked files.
+ * @param {object} manifest The parsed paths manifest.
+ * @returns {{file: string, id: string, former: string}[]} Each stray file.
+ */
+function strayUnderFormer(files, manifest) {
+	const current = Object.values(repoPaths.resolveIds(manifest));
+	const formers = Object.entries(manifest.former || {}).flatMap(([id, olds]) =>
+		[].concat(olds).map((former) => ({ id, former }))
+	);
+	const live = (former) =>
+		current.some((value) => value === former || value.startsWith(`${former}/`));
+	const stray = [];
+	for (const { id, former } of formers) {
+		if (live(former)) continue;
+		for (const file of files) if (file.startsWith(`${former}/`)) stray.push({ file, id, former });
+	}
+	return stray;
+}
+
 function git(args, options = {}) {
 	const out = spawnSync('git', args, {
 		cwd: ROOT,
@@ -387,5 +411,6 @@ module.exports = {
 	physicalRenames,
 	mapPath,
 	rewritePaths,
-	fixRelative
+	fixRelative,
+	strayUnderFormer
 };
