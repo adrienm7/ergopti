@@ -954,6 +954,18 @@
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-copilot.cjs"],
 			"repro": "npm run test:action-catalogue-copilot"
+		},
+		{
+			"id": "tap-hold-web",
+			"ordinal": 845,
+			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/features/tap-hold/tests/web/unit/decision_corpus.test.js",
+				"packages/features/tap-hold/tests/web/unit/engine.test.js"
+			],
+			"repro": "npm test --workspace @ergopti/tap-hold"
 		}
 	]
 }

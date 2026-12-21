@@ -353,6 +353,11 @@ const GENERATORS = [
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
+		// The browser tap-hold engine's catalogue, preset and timings.
+		script: 'build/gen-tap-hold-web-data.cjs',
+		outputs: ['{packages}/features/tap-hold/_generated/web/tap_hold_data.js']
+	},
+	{
 		// The shipped hotstring catalogue as lazy per-family JSON for the browser.
 		script: 'build/gen-hotstrings-web-catalogue.cjs',
 		outputs: [
