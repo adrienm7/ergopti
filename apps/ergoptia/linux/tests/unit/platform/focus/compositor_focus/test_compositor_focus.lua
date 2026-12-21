@@ -455,9 +455,11 @@ local function wayland_window_info(desktop)
 	package.loaded["core.ui.engine.display_server"] = display
 	local shell = helpers.load_module("core.process.adapters.shell_runner")
 	local commands = {}
+	-- No compositor client is installed: the trusted resolver finds none.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function() return nil end)
 	shell._set_runner(function(command)
 		commands[#commands + 1] = command
-		if command:find("command -v", 1, true) then return false end
 		return ""
 	end)
 	local window_info = helpers.load_module("platform.focus.window_info")
@@ -465,6 +467,7 @@ local function wayland_window_info(desktop)
 	return window_info, commands, function()
 		window_info._reset_state()
 		shell._reset_runner()
+		SystemCommands._set_available(nil)
 	end
 end
 

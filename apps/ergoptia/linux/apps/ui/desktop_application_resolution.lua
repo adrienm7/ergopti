@@ -4,6 +4,7 @@
 local M = {}
 local Shell = require("core.process.adapters.shell_runner")
 local Modal = require("core.ui.ui.modal")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- Gio may read arbitrary XDG desktop entries. A blocked native read must not
 -- keep the keyboard grab or the daemon indefinitely.
@@ -24,7 +25,7 @@ function M.resolve(id)
 	if not got or type(executable) ~= "string" or executable:sub(1, 1) ~= "/" then return nil, "unavailable" end
 	-- Foreground mode signals only the worker: group-wide SIGKILL would also
 	-- kill timeout itself before it can wait for and reap that worker.
-	local command = "timeout --foreground --kill-after=" .. KILL_GRACE_SECONDS .. "s " .. LOOKUP_SECONDS .. "s "
+	local command = SystemCommands.path("timeout") .. " --foreground --kill-after=" .. KILL_GRACE_SECONDS .. "s " .. LOOKUP_SECONDS .. "s "
 		.. Shell.quote(executable) .. " " .. Shell.quote(root .. "/apps/ui/desktop_application_resolution_worker.lua")
 		.. " " .. Shell.quote(id) .. " 2>/dev/null"
 	-- exec_checked waits for timeout and the worker to retire before returning;

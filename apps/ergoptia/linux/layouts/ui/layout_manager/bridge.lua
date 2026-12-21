@@ -20,6 +20,7 @@ local Paths         = require("core.fs.engine.paths")
 local FileSystem    = require("core.fs.adapters.file_system")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 local LayoutChange  = require("layouts.ui.layout_manager.change")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.layout_manager"
 
@@ -227,7 +228,7 @@ local function new_handler(spec)
 					return
 				end
 				if not current() then return false end
-				shell.run("xdg-open " .. shell.quote(url) .. " >/dev/null 2>&1 &")
+				shell.run(SystemCommands.path("xdg-open") .. " " .. shell.quote(url) .. " >/dev/null 2>&1 &")
 			end,
 			close = function()
 				if not current() then return false end

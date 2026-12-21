@@ -14,9 +14,10 @@
  * 1. a production source that runs a bare `ls` is caught and fails the run;
  * 2. the same source naming `/bin/ls` reaches the real program;
  * 3. a test's own fixture command keeps the real PATH;
- * 4. a source the static gate lists as pending, or under a pending folder, is
- *    not poisoned;
- * 5. both runners install the guard before any module loads.
+ * 4. a source the static gate lists as pending is not poisoned;
+ * 5. both runners install the guard before any module loads;
+ * 6. the guard names the native function each wrapper hands its calls to, so
+ *    a test that requires native process I/O sees through the guard.
  * ==============================================================================
  */
 
@@ -59,17 +60,15 @@ function write(file, text) {
  * module and a test fixture each start one command after the guard installs.
  * @param {string} productionCommand Command the production module runs.
  * @param {string[]} pending Pending file templates (a manifest id in braces, then a path).
- * @param {string[]} prefixes Pending folder templates.
  * @returns {{status: number, stdout: string, stderr: string}}
  */
-function scenario(productionCommand, pending = [], prefixes = []) {
+function scenario(productionCommand, pending = []) {
 	const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'poisoned-path-'));
 	const at = (rel) => path.join(repo, rel);
 	write(
 		at(ALLOWLIST_REL),
 		JSON.stringify({
 			entries: [],
-			pendingPrefixes: prefixes.map((prefix) => ({ prefix, reason: 'x' })),
 			pending: pending.map((file) => ({ file, count: 1, reason: 'x' }))
 		})
 	);
@@ -102,7 +101,11 @@ function scenario(productionCommand, pending = [], prefixes = []) {
 		main,
 		[
 			`package.path = ${JSON.stringify(path.join(at(SHARED_REL), '?.lua'))} .. ";" .. package.path`,
+			'local native_popen, native_execute = io.popen, os.execute',
 			`assert(require("tests.lua.core.runner_poisoned_path").install(${JSON.stringify(at(repoPaths.expand('{ergoptia}')))}))`,
+			'local Poisoned = require("tests.lua.core.runner_poisoned_path")',
+			'io.write("native=", tostring(io.popen ~= native_popen and Poisoned.native(io.popen) == native_popen',
+			'\tand Poisoned.native(os.execute) == native_execute and Poisoned.native(print) == print), "\\n")',
 			`local production = dofile(${JSON.stringify(at(PROBE_REL))})`,
 			`local fixture = dofile(${JSON.stringify(fixture)})`,
 			'io.write("production=", tostring(#production() > 0), "\\n")',
@@ -129,6 +132,11 @@ assert.match(bare.stderr, /1 production command\(s\) named a program without its
 assert.match(bare.stderr, new RegExp(`^ {2}ls {2}from ${esc(PROBE_REL)}:1 `, 'm'));
 assert.match(bare.stdout, /production=false/, 'the poisoned ls must not list the folder');
 assert.match(bare.stdout, /fixture=true/, "a test fixture's own command keeps the real PATH");
+assert.match(
+	bare.stdout,
+	/native=true/,
+	'the guard must name the native io.popen and os.execute it wraps, for tests that require native process I/O'
+);
 
 const absolute = scenario('/bin/ls /');
 assert.equal(absolute.status, 0, `/bin/ls must pass; stderr: ${absolute.stderr}`);
@@ -136,13 +144,6 @@ assert.match(absolute.stdout, /production=true/, '/bin/ls reaches the real progr
 
 const pending = scenario('ls /', ['{ergoptia.macos}/probe_module.lua']);
 assert.equal(pending.status, 0, `a pending source is not poisoned; stderr: ${pending.stderr}`);
-
-const pendingFolder = scenario('ls /', [], ['{ergoptia.macos}/']);
-assert.equal(
-	pendingFolder.status,
-	0,
-	`a source under a pending folder is not poisoned; stderr: ${pendingFolder.stderr}`
-);
 
 for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 	const id = template.slice(1, -1);
@@ -163,5 +164,5 @@ for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 }
 
 console.log(
-	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it)'
+	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it, natives named)'
 );

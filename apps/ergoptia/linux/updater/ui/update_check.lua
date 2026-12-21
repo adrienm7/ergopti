@@ -37,6 +37,7 @@ local Logger       = require("core.logger.engine.shim")
 local CheckSession = require("updater.engine.check_session")
 local Installation = require("core.lifecycle.engine.installation")
 local Identifiers  = require("core.text.engine.identifiers")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.update_check"
 
@@ -338,7 +339,7 @@ local function new_session(updater)
 				Logger.error(LOG, "xdg-open is unavailable: the release link cannot be opened.")
 				return false
 			end
-			return Shell.run("xdg-open " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
+			return Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
 		end,
 		-- The menu's own "today's log" opener: the path comes from the sink that
 		-- writes it

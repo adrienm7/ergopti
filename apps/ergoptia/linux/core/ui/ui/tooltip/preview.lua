@@ -90,6 +90,7 @@ local _expiry = nil
 local _expiry_token = nil
 local _revision = 0
 local _surface_guard = require("core.ui.ui.tooltip.surface_guard")
+local SystemCommands = require("core.process.engine.system_commands")
 local _on_expire = nil
 -- The rows this preview drew while it holds the shared window, nil once it is
 -- hidden or covered. The window itself cannot say whose rows it shows: the AI
@@ -164,7 +165,7 @@ end
 --- @return table { x, y, w, h }
 function M.screen_frame()
 	if DisplayServer.is_x11() then
-		local out = Shell.exec_line("xdotool getdisplaygeometry 2>/dev/null")
+		local out = Shell.exec_line(SystemCommands.path("xdotool") .. " getdisplaygeometry 2>/dev/null")
 		local w, h = tostring(out or ""):match("^(%d+)%s+(%d+)$")
 		if w and h then
 			return { x = 0, y = 0, w = tonumber(w), h = tonumber(h) }
@@ -193,7 +194,7 @@ function M.resolve_anchor()
 	-- the bus is actually there.
 	if Shell.has_command("gdbus") then
 		local out = Shell.exec_line(
-			"gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus "
+			SystemCommands.path("gdbus") .. " call --session --dest org.a11y.Bus --object-path /org/a11y/bus "
 			.. "--method org.a11y.Bus.GetAddress 2>/dev/null")
 		if out and out ~= "" and not out:find("Error", 1, true) then
 			-- The bus exists. A full caret query needs an AT-SPI client binding
@@ -205,7 +206,7 @@ function M.resolve_anchor()
 
 	-- 2. The focused window's frame, X11 only.
 	if DisplayServer.is_x11() then
-		local geometry = Shell.exec("xdotool getactivewindow getwindowgeometry --shell 2>/dev/null")
+		local geometry = Shell.exec(SystemCommands.path("xdotool") .. " getactivewindow getwindowgeometry --shell 2>/dev/null")
 		local x = tonumber(geometry:match("X=(%-?%d+)"))
 		local y = tonumber(geometry:match("Y=(%-?%d+)"))
 		local w = tonumber(geometry:match("WIDTH=(%d+)"))

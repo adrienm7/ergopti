@@ -34,6 +34,7 @@ local UserCode = require("hotstrings.engine.dynamic.user_code")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local KEY = require("settings.engine.keys").KEY
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.dynamic.manager"
 
@@ -158,7 +159,7 @@ local function _seed_missing_source(path)
 	-- the exclusive create then failed with ENOENT, and the editor had no source.
 	local Shell = require("core.process.adapters.shell_runner")
 	local directory = require("core.fs.engine.native_path").dirname(path)
-	if not directory or not Shell.run("mkdir -p -- " .. Shell.quote(directory) .. " 2>/dev/null") then
+	if not directory or not Shell.run(SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(directory) .. " 2>/dev/null") then
 		Logger.error(LOG, "Could not create the configuration folder for personal_info.toml — the editor has no source.")
 		return false
 	end

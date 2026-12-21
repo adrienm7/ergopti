@@ -95,7 +95,7 @@ function M.append(code, opts)
 	-- Required here, not at load: Main loads this module before the session
 	-- lock retains the launcher's lock, and text_utils pulls compat.utf8 and the
 	-- rest of the shared tree that must load after it.
-	os.execute("mkdir -p " .. require("core.text.engine.utils_core").shell_quote(dir) .. " 2>/dev/null")
+	os.execute(require("core.process.engine.system_commands").path("mkdir") .. " -p " .. require("core.text.engine.utils_core").shell_quote(dir) .. " 2>/dev/null")
 	local handle = require("core.fs.engine.regular_file_writer").open(path, "a")
 	if not handle then return false, "bootstrap log not writable" end
 	local wrote = handle:write(os.date("%Y-%m-%d %H:%M:%S"), " [", M.severity(code), "] [bootstrap] ", message, "\n")

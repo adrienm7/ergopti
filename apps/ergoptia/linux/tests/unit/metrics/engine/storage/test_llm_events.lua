@@ -102,6 +102,8 @@ local function write(events)
 		return previous_build(selected, sql, options)
 	end
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function()
 		local output = body .. "\nERGOPTI_SQL_EXIT_STATUS=0\n"
 		return { read = function() return output end, close = function() return true end }
@@ -114,6 +116,7 @@ local function write(events)
 	end, debug.traceback)
 	command.build = previous_build
 	os.execute, io.popen = previous_execute, previous_popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	Cipher.set_enabled(previous_cipher)
 	if writer then writer.close_db() end
 	os.remove(path)

@@ -29,6 +29,7 @@ local M = {}
 local Errors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.system.screen_capture"
 
@@ -193,7 +194,7 @@ local function private_dir()
 	-- mktemp prints one protocol newline after the complete literal path.
 	-- exec_line would cut at CR/LF inside a valid Linux directory name.
 	local created, output = ShellRunner.exec_checked(
-		"mktemp -d " .. ShellRunner.quote(base .. "/ergopti-screen.XXXXXXXX"), { output_dir = base })
+		SystemCommands.path("mktemp") .. " -d " .. ShellRunner.quote(base .. "/ergopti-screen.XXXXXXXX"), { output_dir = base })
 	if not created or type(output) ~= "string" then return nil end
 	local path = output:gsub("\n$", "")
 	return path ~= "" and path or nil

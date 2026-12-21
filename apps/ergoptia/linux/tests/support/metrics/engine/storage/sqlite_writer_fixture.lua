@@ -37,6 +37,8 @@ local function with_writer_read_receipts(body, status, test, startup_status)
 	local file = assert(io.open(path, "w"))
 	assert(file:write("existing native database fixture") and file:close())
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function(command)
 		local content, code
 		if command:find("SELECT sql FROM sqlite_master", 1, true) then
@@ -67,6 +69,7 @@ local function with_writer_read_receipts(body, status, test, startup_status)
 		test(writer)
 	end, debug.traceback)
 	os.execute, io.popen = previous_execute, previous_popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	writer.close_db()
 	os.remove(path)
 	if not ok then error(err, 0) end
@@ -81,6 +84,8 @@ local function with_category_commands(refusal, test, retain_startup)
 	assert(file:write("existing native database fixture") and file:close())
 	local commands = {}
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function(command)
 		local content, status = "", 0
 		if command:find("SELECT sql FROM sqlite_master", 1, true) then
@@ -104,6 +109,7 @@ local function with_category_commands(refusal, test, retain_startup)
 		test(writer, commands)
 	end, debug.traceback)
 	os.execute, io.popen = previous_execute, previous_popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	writer.close_db()
 	os.remove(path)
 	if not ok then error(reason, 0) end
@@ -133,6 +139,8 @@ local function with_meta_value_output(value, status, test)
 	local file = assert(io.open(path, "w"))
 	assert(file:write("existing native database fixture") and file:close())
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function(command)
 		local content, code = "", status
 		if command:find("SELECT sql FROM sqlite_master", 1, true) then
@@ -157,6 +165,7 @@ local function with_meta_value_output(value, status, test)
 		test(writer)
 	end, debug.traceback)
 	os.execute, io.popen = previous_execute, previous_popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	writer.close_db()
 	os.remove(path)
 	if not ok then error(reason, 0) end

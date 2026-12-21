@@ -141,6 +141,22 @@ const SHELL_PREFIX_WORDS = new Set([
 	'time'
 ]);
 
+// Programs that run another program named by a later word, through PATH:
+// the operands each takes before that program, after its options.
+const WRAPPER_OPERANDS = new Map([
+	['timeout', 1],
+	['flock', 1],
+	['env', 0],
+	['nice', 0],
+	['nohup', 0],
+	['xargs', 0],
+	['setsid', 0],
+	['stdbuf', 0],
+	['sudo', 0],
+	['pkexec', 0],
+	['ionice', 0]
+]);
+
 // External programs the shipped shell scripts and command strings run. A word
 // in this list in command position must be absolute; a word not in it is a
 // function the script defines or a builtin.
@@ -374,6 +390,30 @@ const KNOWN_EXTERNALS = new Set([
 	'install_name_tool'
 ]);
 
+// Desktop and session tools of the Linux driver.
+for (const name of [
+	'xwininfo',
+	'xrandr',
+	'wmctrl',
+	'xinput',
+	'swaymsg',
+	'hyprctl',
+	'gtk-launch',
+	'secret-tool',
+	'tesseract',
+	'grim',
+	'slurp',
+	'wtype',
+	'dconf',
+	'kdialog',
+	'zenity',
+	'yad',
+	'canberra-gtk-play',
+	'paplay',
+	'aplay'
+])
+	KNOWN_EXTERNALS.add(name);
+
 // Windows programs a PowerShell script or AHK command might name bare.
 const WINDOWS_EXTERNALS = new Set([
 	'attrib',
@@ -536,6 +576,8 @@ function lineOf(text, offset) {
 function shellCommandWords(text) {
 	const words = [];
 	let atCommand = true;
+	// Operands left before a wrapper's program (timeout's duration), or -1.
+	let wrapped = -1;
 	// 0: not in a case; 1: before `in`; 2: reading a pattern; 3: in an arm body.
 	let caseState = 0;
 	let i = 0;
@@ -568,6 +610,7 @@ function shellCommandWords(text) {
 				continue;
 			}
 			if (caseState !== 2) atCommand = true;
+			wrapped = -1;
 			i++;
 			continue;
 		}
@@ -598,6 +641,7 @@ function shellCommandWords(text) {
 				continue;
 			} // pattern alternatives
 			atCommand = true;
+			wrapped = -1;
 			i++;
 			continue;
 		}
@@ -699,6 +743,22 @@ function shellCommandWords(text) {
 			continue;
 		}
 		if (caseState === 2) continue;
+		if (wrapped >= 0) {
+			// After a wrapper: its options and assignments, then its operands,
+			// then the program it runs, which is a command word too.
+			if (word.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(word)) continue;
+			if (wrapped > 0) {
+				wrapped--;
+				continue;
+			}
+			wrapped = -1;
+			// A wrapped program is looked up on PATH even when a shell has a
+			// builtin of that name (xargs kill runs the PATH kill).
+			words.push({ word, offset: start, wrapped: true });
+			if (WRAPPER_OPERANDS.has(word.replace(/^.*\//, '')))
+				wrapped = WRAPPER_OPERANDS.get(word.replace(/^.*\//, ''));
+			continue;
+		}
 		if (!atCommand) continue;
 		if (/^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=/.test(word) && !quoted) continue; // assignment prefix
 		if (SHELL_PREFIX_WORDS.has(word)) continue;
@@ -714,6 +774,8 @@ function shellCommandWords(text) {
 		}
 		words.push({ word, offset: start });
 		atCommand = false;
+		const base = word.replace(/^.*\//, '');
+		if (WRAPPER_OPERANDS.has(base)) wrapped = WRAPPER_OPERANDS.get(base);
 	}
 	return words;
 }
@@ -802,9 +864,10 @@ function checkShellText(file, source, base, text, fragment) {
 	const at = (offset) => (typeof base === 'number' ? base + offset : sourceOffset(base, offset));
 	const words = shellCommandWords(text);
 	const functions = shellFunctions(source);
-	for (const { word, offset } of fragment ? words.slice(0, 1) : words) {
+	for (const { word, offset, wrapped } of fragment ? words.slice(0, 1) : words) {
 		if (functions.has(word)) continue;
-		if (!commandWordAllowed(word, false))
+		const builtinRun = wrapped && SHELL_BUILTINS.has(word) && !['exec', 'command'].includes(word);
+		if (builtinRun || !commandWordAllowed(word, false))
 			report(file, lineOf(source, at(offset)), word, 'bare command name in a shell command');
 	}
 	for (const { word, offset } of loginShellUses(text)) {
@@ -933,6 +996,19 @@ const LUA_SHELL_CALLS = [
 	'ShellRunner.with_stdin',
 	'ShellRunner.with_exact_stdin'
 ];
+// Linux spellings of the shell-command calls.
+const LINUX_SHELL_CALLS = [
+	'ShellRunner.run',
+	'Shell.run',
+	'Shell.exec',
+	'Shell.exec_checked',
+	'Shell.exec_line',
+	'Shell.exec_stdin',
+	'Runner.run',
+	'Runner.exec',
+	'Runner.exec_checked',
+	'Runner.exec_line'
+];
 // Calls whose first argument is an executable path.
 const LUA_EXEC_CALLS = [
 	'hs.task.new',
@@ -986,6 +1062,17 @@ function concatChain(tokens, start) {
 		if (t.type === 'string') {
 			strings.push(t);
 			k++;
+		} else if (resolverCall(tokens, k)) {
+			// The trusted resolver's answer is an absolute path: keep it as one
+			// word, so a wrapper it names (timeout, xargs) still shows its program.
+			const call = resolverCall(tokens, k);
+			strings.push({
+				type: 'string',
+				value: `/trusted/${call.name}`,
+				offset: t.offset,
+				resolved: true
+			});
+			k = call.end;
 		} else if (t.type === 'name' || t.type === 'number') {
 			let name = t.value;
 			k++;
@@ -1006,9 +1093,9 @@ function concatChain(tokens, start) {
 						break;
 					}
 				}
-				// string.format("template", ...) contributes its template.
-				if (name === 'string.format' && tokens[callStart + 1]?.type === 'string')
-					strings.push(tokens[callStart + 1]);
+				// string.format(template, ...) contributes its template, itself
+				// possibly a concatenation.
+				if (name === 'string.format') strings.push(...concatChain(tokens, callStart + 1).strings);
 			} else {
 				names.push(name);
 			}
@@ -1029,6 +1116,35 @@ function concatChain(tokens, start) {
 }
 
 /**
+ * Recognises `require("core.process.engine.system_commands").path("name")`
+ * (or a local alias `SystemCommands.path("name")`) starting at `k`.
+ * @param {object[]} tokens All tokens.
+ * @param {number} k Index of the first token.
+ * @returns {{name: string, end: number}|null} The program and the index after the call.
+ */
+function resolverCall(tokens, k) {
+	let j = k;
+	if (
+		tokens[j]?.value === 'require' &&
+		tokens[j + 1]?.value === '(' &&
+		tokens[j + 2]?.value === 'core.process.engine.system_commands' &&
+		tokens[j + 3]?.value === ')'
+	)
+		j += 4;
+	else if (tokens[j]?.value === 'SystemCommands') j += 1;
+	else return null;
+	if (
+		tokens[j]?.value !== '.' ||
+		tokens[j + 1]?.value !== 'path' ||
+		tokens[j + 2]?.value !== '(' ||
+		tokens[j + 3]?.type !== 'string' ||
+		tokens[j + 4]?.value !== ')'
+	)
+		return null;
+	return { name: tokens[j + 3].value, end: j + 5 };
+}
+
+/**
  * Joins the literals of one concatenation into a single command text, a
  * placeholder word standing for each value between them, so a quote opened in
  * one literal and closed in the next keeps its meaning. Offsets map back to
@@ -1042,7 +1158,9 @@ function joinedChain(strings) {
 	let value = '';
 	const parts = [];
 	strings.forEach((token, index) => {
-		if (index > 0) value += '${VALUE}';
+		// A value stands between two literals; the resolver's answer is itself
+		// the text.
+		if (index > 0 && !token.resolved && !strings[index - 1].resolved) value += '${VALUE}';
 		parts.push({ start: value.length, token });
 		value += token.value;
 	});
@@ -1121,6 +1239,7 @@ function checkLua(abs) {
 	const tokens = luaTokens(source);
 	const assigned = literalAssignments(tokens);
 	const executableNames = new Set();
+	const linux = file.startsWith(`${repoPaths.rel('ergoptia.linux')}/`);
 	for (let k = 0; k < tokens.length; k++) {
 		// A dotted call name ending here.
 		if (tokens[k].type !== 'name') continue;
@@ -1132,7 +1251,9 @@ function checkLua(abs) {
 		}
 		if (k > 0 && (tokens[k - 1].value === '.' || tokens[k - 1].value === ':')) continue;
 		const open = j + 1;
-		const isShell = LUA_SHELL_CALLS.includes(name);
+		// The Linux ShellRunner.run takes a shell command (macOS takes a program
+		// and its arguments), and Linux code often holds the adapter as Shell.
+		const isShell = LUA_SHELL_CALLS.includes(name) || (linux && LINUX_SHELL_CALLS.includes(name));
 		const isExec = LUA_EXEC_CALLS.includes(name);
 		if (!isShell && !isExec) continue;
 		let args;
@@ -1201,6 +1322,10 @@ function checkLua(abs) {
 		}
 		if (/(^|\s)-(l|i|il|li)\s+-c(\s|$)/.test(t.value)) {
 			report(file, lineOf(source, t.offset), t.value.trim(), 'login or interactive shell flag');
+		}
+		// A long string that starts like a shell script is one, wherever it goes.
+		if (t.long && /^\s*(#!\/bin\/(ba)?sh|set -[a-z]+\b)/.test(t.value)) {
+			checkShellText(file, source, t.offset, t.value, false);
 		}
 		// Every embedded script: Python argv and shell login flags.
 		if (t.long || t.value.includes('\n')) {
@@ -1462,12 +1587,6 @@ allowlist.entries.forEach((entry, index) => {
 		errors.push(`allowlist entry ${index} (${entry.file} ${entry.command}) is stale: remove it`);
 });
 
-for (const entry of allowlist.pendingPrefixes) {
-	if (entry.prefix !== '{ergoptia.linux}/')
-		errors.push(`pending prefix ${entry.prefix} is not the Linux driver: list its files instead`);
-	if (typeof allowlist.pendingReasons[entry.reason] !== 'string')
-		errors.push(`pending prefix ${entry.prefix} names an unknown reason '${entry.reason}'`);
-}
 for (const entry of allowlist.pending) {
 	if (!pendingEligible(repoPaths.expand(entry.file)))
 		errors.push(

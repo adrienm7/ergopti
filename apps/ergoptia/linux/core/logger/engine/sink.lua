@@ -296,7 +296,7 @@ end
 --- @return boolean True when the directory exists afterwards.
 local function ensure_dir(dir)
 	-- `mkdir -p` is idempotent, so this is safe to call on every install.
-	local ok = os.execute("mkdir -p " .. M.shell_quote(dir) .. " 2>/dev/null")
+	local ok = os.execute(require("core.process.engine.system_commands").path("mkdir") .. " -p " .. M.shell_quote(dir) .. " 2>/dev/null")
 	-- The actual log handles prove writability at install/repoint. A fixed probe
 	-- here deleted unrelated files and followed unrelated symlinks.
 	return ok == true or ok == 0
@@ -669,7 +669,7 @@ function M.prepare_dir(dir)
 	-- opened and removed; .write_probe may already belong to somebody else.
 	local created, probe_path = pcall(function()
 		local completed, path = require("core.process.adapters.shell_runner").exec_checked(
-			"mktemp -- " .. M.shell_quote(dir .. "/.ergopti-log-probe-XXXXXXXXXX") .. " 2>/dev/null",
+			require("core.process.engine.system_commands").path("mktemp") .. " -- " .. M.shell_quote(dir .. "/.ergopti-log-probe-XXXXXXXXXX") .. " 2>/dev/null",
 			{ output_dir = dir })
 		if not completed then return nil end
 		-- Preserve any literal line breaks in dir; only mktemp's final LF frames it.

@@ -1646,6 +1646,7 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 			modules[name] = {}
 		end
 		modules["core.lifecycle.engine.shutdown.session_lock"] = { protect = function() return true end }
+		modules["core.process.engine.system_commands"] = require("core.process.engine.system_commands")
 		-- Main lets config.toml's [script] rows win before the error window starts.
 		modules["settings.engine.scope.script_scope"] = { adopt_configured = function() return {} end }
 		-- Main writes a pre-sink fatal record only when startup is refused.

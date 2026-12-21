@@ -256,7 +256,7 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 			helpers.assert_true(not User.TERMINAL_SCRIPT:find("s3cr3t", 1, true))
 			helpers.assert_eq(User.run_command({ command = SECRET, mode = "terminal", output = "none" }, 500), true)
 			local quote = require("core.text.engine.utils_core").shell_quote
-			helpers.assert_eq(world.shell[1], "setsid " .. quote("x-terminal-emulator") .. " " .. quote("-e") .. " "
+			helpers.assert_eq(world.shell[1], "/usr/bin/setsid " .. quote("x-terminal-emulator") .. " " .. quote("-e") .. " "
 				.. quote("/bin/sh") .. " " .. quote("-c") .. " " .. quote(User.TERMINAL_SCRIPT)
 				.. " " .. quote("ergopti") .. " " .. quote(SECRET) .. " </dev/null >/dev/null 2>&1 &")
 			assert_command_never_logged(world)
@@ -303,8 +303,8 @@ helpers.describe("open_path opens an existing file or folder (Linux)", function(
 			helpers.assert_eq(User.open_path({ path = "/home/me/It's $HOME" }), false)
 			local quote = require("core.text.engine.utils_core").shell_quote
 			helpers.assert_eq(world.shell, {
-				"setsid " .. quote("xdg-open") .. " " .. quote("/home/me/It's $HOME") .. " </dev/null >/dev/null 2>&1 &",
-				"setsid " .. quote("gio") .. " " .. quote("open") .. " " .. quote("/home/me/It's $HOME")
+				"/usr/bin/setsid " .. quote("xdg-open") .. " " .. quote("/home/me/It's $HOME") .. " </dev/null >/dev/null 2>&1 &",
+				"/usr/bin/setsid " .. quote("gio") .. " " .. quote("open") .. " " .. quote("/home/me/It's $HOME")
 					.. " </dev/null >/dev/null 2>&1 &",
 			})
 			helpers.assert_eq(world.notices, { "user_actions.opener_unavailable" })

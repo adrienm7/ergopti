@@ -167,10 +167,12 @@ helpers.describe("Linux menu uninstall", function()
 			log.commands[#log.commands + 1] = command
 			return command:find(" --check", 1, true) ~= nil
 		end
-		helpers.assert_eq(Uninstall.run(opts), false)
+		-- Without systemd the detached worker needs setsid, which the trusted resolver lacks.
+		local result = helpers.with_available_programs({ setsid = false }, function() return Uninstall.run(opts) end)
+		helpers.assert_eq(result, false)
 		helpers.assert_eq(log.quit, 0)
 		helpers.assert_eq(log.failures, 1)
-		helpers.assert_eq(log.commands[3], "command -v setsid >/dev/null 2>&1")
+		helpers.assert_eq(#log.commands, 2, "nothing is launched once setsid is known missing")
 	end)
 end)
 

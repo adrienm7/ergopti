@@ -47,6 +47,7 @@ local RuntimeLog = require("diagnostics.engine.runtime_log")
 local Perf = require("core.logger.engine.perf_counters")
 local PhaseStats = require("metrics.engine.perf.phase_stats")
 local NumberPolicy = require("core.text.engine.number_policy")
+local SystemCommands = require("core.process.engine.system_commands")
 local OwnedProcess = nil
 local ok_luv, luv = pcall(require, "luv")
 if not ok_luv then luv = nil end
@@ -251,17 +252,20 @@ function M.exec_checked(cmd, options)
 		-- admits the trailer, even when LuaJIT drops the outer shell's exit code.
 		-- An owner with a selected runtime directory can stage its receipt there,
 		-- independently of a different TMPDIR that may be unavailable.
+		-- Each program of the frame by its trusted path, never the PATH one.
+		local function tool(name) return SystemCommands.path(name) end
 		local wrapper = table.concat({
-			output_dir and 'output=$(mktemp -p "$2") || exit 125' or "output=$(mktemp) || exit 125",
-			"trap 'rm -f -- \"$output\"' EXIT HUP INT TERM",
-			"sh -c \"$1\" >\"$output\"",
+			output_dir and 'output=$(' .. tool("mktemp") .. ' -p "$2") || exit 125'
+				or "output=$(" .. tool("mktemp") .. ") || exit 125",
+			"trap '" .. tool("rm") .. " -f -- \"$output\"' EXIT HUP INT TERM",
+			"/bin/sh -c \"$1\" >\"$output\"",
 			"status=$?",
-			"byte_count=$(wc -c <\"$output\") || exit 125",
+			"byte_count=$(" .. tool("wc") .. " -c <\"$output\") || exit 125",
 			"printf '%s %s\\n' \"$status\" \"$byte_count\"",
-			"cat -- \"$output\" || exit 125",
+			tool("cat") .. " -- \"$output\" || exit 125",
 			"printf '%s' " .. M.quote(CHECKED_CAPTURE_TRAILER),
 		}, "\n")
-		local framed_command = "sh -c " .. M.quote(wrapper)
+		local framed_command = "/bin/sh -c " .. M.quote(wrapper)
 			.. " ergopti-exec-checked " .. M.quote(cmd)
 		if output_dir then framed_command = framed_command .. " " .. M.quote(output_dir) end
 		-- libc/Lua may prefix a popen error with the entire composed command,
@@ -334,58 +338,25 @@ end
 -- ========================================
 -- ========================================
 
---- Reports whether an executable is resolvable on PATH.
---- @param binary string Executable name, e.g. "xclip".
---- @param external_only boolean|nil True when the caller requires an external tool.
---- @return boolean True when the binary exists and is executable.
+--- Reports whether a program the driver would run is available.
+--- A name answers through the trusted resolver, never PATH: a menu must not
+--- offer a tool that path() then refuses (decision-absolute-command-paths).
+--- Only an external program can be found that way, so a shell builtin is
+--- never reported, whatever external_only says.
+--- @param binary string Program name, e.g. "xclip", or an absolute path.
+--- @param external_only boolean|nil Kept for the callers that state it; every answer is external.
+--- @return boolean True when the program exists and is executable.
 function M.has_command(binary, external_only)
 	if type(binary) ~= "string" or binary == "" or binary:find("\0", 1, true) then return false end
-	if _test_runner then return M.run("command -v " .. M.quote(binary) .. " >/dev/null 2>&1") end
-	if external_only == true and luv
-		and type(luv.fs_access) == "function" and type(luv.fs_stat) == "function" then
-		-- A picker checks many external tools while the keyboard loop waits.
-		-- Native access avoids one shell child per capability. Read PATH and the
-		-- filesystem on every request: installations and permissions can change.
-		local function executable(path)
-			if not luv.fs_access(path, "X") then return false end
-			local attributes = luv.fs_stat(path)
-			return attributes ~= nil and attributes.type == "file"
-		end
-		if binary:find("/", 1, true) then return executable(binary) end
-		local path = os.getenv("PATH")
-		if path ~= nil then
-			for directory in (path .. ":"):gmatch("(.-):") do
-				if executable((directory == "" and "." or directory) .. "/" .. binary) then return true end
-			end
-			return false
-		end
-		-- An unset PATH uses the shell's system default; an empty PATH above
-		-- deliberately searches only the current directory.
+	if binary:sub(1, 1) == "/" then
+		-- An absolute path the caller already owns: only its file is checked.
+		if not (luv and type(luv.fs_access) == "function" and type(luv.fs_stat) == "function") then return false end
+		if not luv.fs_access(binary, "X") then return false end
+		local attributes = luv.fs_stat(binary)
+		return attributes ~= nil and attributes.type == "file"
 	end
-	if external_only == true then
-		-- The shell initializes its own default when PATH was not inherited.
-		-- Inspect external files explicitly: command -v also admits builtins
-		-- such as ".", and empty PATH components must still search cwd.
-		return M.run(table.concat({
-			-- Keep the process diagnostic's first word independent of caller bytes.
-			"command :",
-			"ergopti_probe_binary=" .. M.quote(binary),
-			'case "$ergopti_probe_binary" in',
-			'  */*) [ -f "$ergopti_probe_binary" ] && [ -x "$ergopti_probe_binary" ]; exit $? ;;',
-			"esac",
-			"ergopti_probe_path=$PATH",
-			"while :; do",
-			'  ergopti_probe_directory=${ergopti_probe_path%%:*}',
-			'  ergopti_probe_candidate=${ergopti_probe_directory:-.}/$ergopti_probe_binary',
-			'  if [ -f "$ergopti_probe_candidate" ] && [ -x "$ergopti_probe_candidate" ]; then exit 0; fi',
-			'  case "$ergopti_probe_path" in',
-			'    *:*) ergopti_probe_path=${ergopti_probe_path#*:} ;;',
-			"    *) exit 1 ;;",
-			"  esac",
-			"done",
-		}, "\n"))
-	end
-	return M.run("command -v " .. M.quote(binary) .. " >/dev/null 2>&1")
+	if not binary:match("^[%w][%w._+%-]*$") then return false end
+	return SystemCommands.has(binary)
 end
 
 
@@ -431,7 +402,8 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its byte-exact heredoc attached.
 function M.with_exact_stdin(cmd, input, token_base)
-	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN)
+	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN,
+		SystemCommands.path("head") .. " -c")
 end
 
 --- Runs a command with EXACTLY the bytes of `input` on its standard input.

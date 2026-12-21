@@ -20,6 +20,7 @@
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
 
@@ -77,7 +78,7 @@ function M.ports()
 		store = function(path, name)
 			local ShellRunner = require("core.process.adapters.shell_runner")
 			local folder = require("settings.engine.paths").config(require("hotstrings.engine.expander.game_chat_look").FOLDER)
-			if ShellRunner.run("mkdir -p -m 700 " .. ShellRunner.quote(folder)) ~= true then return false end
+			if ShellRunner.run(SystemCommands.path("mkdir") .. " -p -m 700 " .. ShellRunner.quote(folder)) ~= true then return false end
 			local bytes = require("core.fs.adapters.file_system").read(path)
 			return type(bytes) == "string" and require("core.fs.adapters.file_system").write(folder .. "/" .. name, bytes)
 		end,

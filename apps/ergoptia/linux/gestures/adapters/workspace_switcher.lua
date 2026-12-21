@@ -50,6 +50,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local json = require("core.text.engine.json")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.adapters.workspace_switcher"
 
@@ -90,7 +91,7 @@ M.QDBUS_BINARIES = QDBUS_BINARIES
 --- @param cmd string The tool invocation, without the timeout prefix.
 --- @return string output
 local function query(cmd)
-	local ok, output, err = Shell.exec_checked("timeout " .. TOOL_TIMEOUT_S .. " " .. cmd .. " 2>/dev/null")
+	local ok, output, err = Shell.exec_checked(SystemCommands.path("timeout") .. " " .. TOOL_TIMEOUT_S .. " " .. cmd .. " 2>/dev/null")
 	if not ok then error(cmd .. " failed: " .. tostring(err), 0) end
 	return output
 end
@@ -99,7 +100,7 @@ end
 --- @param cmd string The tool invocation, without the timeout prefix.
 --- @return boolean switched
 local function run(cmd)
-	return Shell.run("timeout " .. TOOL_TIMEOUT_S .. " " .. cmd .. " >/dev/null 2>&1")
+	return Shell.run(SystemCommands.path("timeout") .. " " .. TOOL_TIMEOUT_S .. " " .. cmd .. " >/dev/null 2>&1")
 end
 
 --- Decodes a JSON answer, raising on anything that is not the expected shape.
@@ -220,8 +221,8 @@ end
 local BACKENDS = {
 	wmctrl = {
 		name = "wmctrl",
-		read = function() return M.parse_wmctrl(query("wmctrl -d")) end,
-		switch = function(_, id) return run("wmctrl -s " .. Shell.quote(id)) end,
+		read = function() return M.parse_wmctrl(query(SystemCommands.path("wmctrl") .. " -d")) end,
+		switch = function(_, id) return run(SystemCommands.path("wmctrl") .. " -s " .. Shell.quote(id)) end,
 	},
 	kwin = {
 		name = "KWin",
@@ -238,20 +239,20 @@ local BACKENDS = {
 	sway = {
 		name = "sway",
 		read = function()
-			return M.parse_sway(decode(query("swaymsg -t get_workspaces -r"), "swaymsg -t get_workspaces"))
+			return M.parse_sway(decode(query(SystemCommands.path("swaymsg") .. " -t get_workspaces -r"), SystemCommands.path("swaymsg") .. " -t get_workspaces"))
 		end,
 		switch = function(_, id)
-			return run("swaymsg -- " .. Shell.quote("workspace " .. sway_quoted(id)))
+			return run(SystemCommands.path("swaymsg") .. " -- " .. Shell.quote("workspace " .. sway_quoted(id)))
 		end,
 	},
 	hyprland = {
 		name = "Hyprland",
 		read = function()
 			return M.parse_hyprland(
-				decode(query("hyprctl -j activeworkspace"), "hyprctl activeworkspace"),
-				decode(query("hyprctl -j workspaces"), "hyprctl workspaces"))
+				decode(query(SystemCommands.path("hyprctl") .. " -j activeworkspace"), SystemCommands.path("hyprctl") .. " activeworkspace"),
+				decode(query(SystemCommands.path("hyprctl") .. " -j workspaces"), SystemCommands.path("hyprctl") .. " workspaces"))
 		end,
-		switch = function(_, id) return run("hyprctl dispatch workspace " .. Shell.quote(tostring(id))) end,
+		switch = function(_, id) return run(SystemCommands.path("hyprctl") .. " dispatch workspace " .. Shell.quote(tostring(id))) end,
 	},
 }
 
@@ -306,7 +307,7 @@ local CURRENT_WORKSPACE = {
 	sway = {
 		argv = function() return "swaymsg", { "-t", "get_workspaces", "-r" } end,
 		parse = function(text)
-			for _, workspace in ipairs(decode(text, "swaymsg -t get_workspaces")) do
+			for _, workspace in ipairs(decode(text, SystemCommands.path("swaymsg") .. " -t get_workspaces")) do
 				if workspace.focused == true then
 					if type(workspace.name) ~= "string" or workspace.name == "" then
 						error("sway reports a focused workspace without a name", 0)
@@ -320,7 +321,7 @@ local CURRENT_WORKSPACE = {
 	hyprland = {
 		argv = function() return "hyprctl", { "-j", "activeworkspace" } end,
 		parse = function(text)
-			local active = decode(text, "hyprctl activeworkspace")
+			local active = decode(text, SystemCommands.path("hyprctl") .. " activeworkspace")
 			if type(active.id) ~= "number" then error("Hyprland reports no active workspace", 0) end
 			return active.id
 		end,

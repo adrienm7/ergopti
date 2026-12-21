@@ -71,15 +71,27 @@ end
 --- @param mode string "relay" or "systemd".
 --- @param s table Scenario.
 --- @param tail table Launcher argv (relay) or unit (systemd).
---- @param env string|nil Shell prefix (PATH override).
 --- @return boolean exited_zero
-local function watch(mode, s, tail, env)
+local function watch(mode, s, tail)
 	local original = Restarter.WATCH_SCRIPT
 	Restarter.WATCH_SCRIPT = original:gsub('%[ "%$ready_ticks" %-gt %d+ %]', '[ "$ready_ticks" -gt 5 ]')
 	local command = Restarter.watch_command(mode, { root = s.root, token = s.token, log = s.log }, tail)
 	Restarter.WATCH_SCRIPT = original
-	local ok = os.execute((env or "") .. command .. " >/dev/null 2>&1")
+	local ok = os.execute(command .. " >/dev/null 2>&1")
 	return ok == true or ok == 0
+end
+
+--- Runs fn while the trusted resolver names a private stand-in for one program.
+--- @param name string Program name, such as "systemctl".
+--- @param stand_in string Absolute path of the private executable.
+--- @param fn function
+local function with_program(name, stand_in, fn)
+	local resolver = require("core.process.engine.system_commands")
+	local path = resolver.path
+	resolver.path = function(asked) if asked == name then return stand_in end; return path(asked) end
+	local ok, err = pcall(fn)
+	resolver.path = path
+	if not ok then error(err, 0) end
 end
 
 local function runs(s)
@@ -238,7 +250,7 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 		assert(os.execute("mkdir -p " .. quote(s.dir .. "/bin")))
 		write(s.dir .. "/bin/systemctl", "#!/bin/sh\necho \"$*\" >> " .. quote(calls) .. "\n")
 		assert(os.execute("chmod +x " .. quote(s.dir .. "/bin/systemctl")))
-		watch("systemd", s, { Restarter.UNIT }, "PATH=" .. quote(s.dir .. "/bin") .. ":\"$PATH\" ")
+		with_program("systemctl", s.dir .. "/bin/systemctl", function() watch("systemd", s, { Restarter.UNIT }) end)
 		helpers.assert_eq(read(s.root .. "/marker"), "old")
 		helpers.assert_eq(read(calls), "--user stop " .. Restarter.UNIT .. "\n"
 			.. "--user unset-environment ERGOPTI_UPDATER_BOOT_READY\n"
@@ -255,9 +267,9 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 			run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "systemd")
 		Restarter.cancel("systemd", { run = function() return true end })
-		local prefix = "systemd-run --user --collect --quiet --unit='"
+		local prefix = "/usr/bin/systemd-run --user --collect --quiet --unit='"
 		helpers.assert_eq(ran[2]:sub(1, #prefix), prefix)
-		local handed = ran[2]:match("^systemd%-run [^']+'[^']+' (.*)$")
+		local handed = ran[2]:match("^/usr/bin/systemd%-run [^']+'[^']+' (.*)$")
 		helpers.assert_true(handed ~= nil, ran[2])
 		local token = ran[1]:match("ERGOPTI_UPDATER_BOOT_READY=(.-)'$")
 		local expected = Restarter.watch_command("systemd",
@@ -273,15 +285,15 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 			run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "systemd")
 		helpers.assert_eq(#ran, 3, table.concat(ran, "\n"))
-		helpers.assert_contains(ran[1], "systemctl --user set-environment 'ERGOPTI_UPDATER_BOOT_READY=")
+		helpers.assert_contains(ran[1], "/usr/bin/systemctl --user set-environment 'ERGOPTI_UPDATER_BOOT_READY=")
 		helpers.assert_contains(ran[2], "systemd-run --user --collect --quiet --unit='ergopti-update-watch-")
 		helpers.assert_contains(ran[2], "update-watch systemd '/opt/ergopti/lib'")
-		helpers.assert_eq(ran[3], Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block restart " .. Restarter.UNIT)
+		helpers.assert_eq(ran[3], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart " .. Restarter.UNIT)
 		-- A Quit replaces the restart: the watcher is stopped first, so it restores nothing.
 		local cancelled = {}
 		helpers.assert_eq(Restarter.cancel("systemd", { run = function(cmd) cancelled[#cancelled + 1] = cmd; return true end }), true)
-		helpers.assert_contains(cancelled[1], "systemctl --user stop 'ergopti-update-watch-")
-		helpers.assert_eq(cancelled[#cancelled], Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block stop " .. Restarter.UNIT)
+		helpers.assert_contains(cancelled[1], "/usr/bin/systemctl --user stop 'ergopti-update-watch-")
+		helpers.assert_eq(cancelled[#cancelled], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block stop " .. Restarter.UNIT)
 	end)
 
 	helpers.it("(update-successor-watch) keeps the watcher when systemd TERMs the restart's own client", function()
@@ -294,15 +306,20 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 		assert(os.execute("chmod +x " .. quote(s.dir .. "/bin/systemctl")))
 		local function run(cmd)
 			if cmd:find("systemd-run", 1, true) then return true end
-			local ok = os.execute("PATH=" .. quote(s.dir .. "/bin") .. ":\"$PATH\"; export PATH; " .. cmd)
+			local ok = os.execute(cmd)
 			return ok == true or ok == 0
 		end
-		local how = Restarter.restart({ wrapper = "/opt/ergopti/bin/ergopti", args = {}, cgroup = UNIT_CGROUP,
-			successor = { root = s.root, log = s.log }, run = run })
+		local how
+		with_program("systemctl", s.dir .. "/bin/systemctl", function()
+			how = Restarter.restart({ wrapper = "/opt/ergopti/bin/ergopti", args = {}, cgroup = UNIT_CGROUP,
+				successor = { root = s.root, log = s.log }, run = run })
+		end)
 		helpers.assert_eq(how, "systemd", "a TERMed client still queued the restart")
 		helpers.assert_true(not (read(s.dir .. "/calls") or ""):find("unset-environment", 1, true),
 			"the watcher must stay armed")
-		helpers.assert_eq(Restarter.cancel("systemd", { run = run }), true, "a TERMed stop client still queued the stop")
+		local stopped
+		with_program("systemctl", s.dir .. "/bin/systemctl", function() stopped = Restarter.cancel("systemd", { run = run }) end)
+		helpers.assert_eq(stopped, true, "a TERMed stop client still queued the stop")
 		cleanup(s)
 	end)
 
@@ -312,8 +329,8 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 			successor = { root = "/opt/ergopti/lib", log = "/tmp/watch.log" },
 			run = function(cmd) ran[#ran + 1] = cmd; return not cmd:find("restart", 1, true) end })
 		helpers.assert_nil(how)
-		helpers.assert_contains(ran[4], "systemctl --user stop 'ergopti-update-watch-")
-		helpers.assert_eq(ran[5], "systemctl --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
+		helpers.assert_contains(ran[4], "/usr/bin/systemctl --user stop 'ergopti-update-watch-")
+		helpers.assert_eq(ran[5], "/usr/bin/systemctl --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 	end)
 
 	helpers.it("(update-successor-watch) a relay starts the launcher under the watcher only after an update", function()

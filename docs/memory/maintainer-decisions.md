@@ -17,7 +17,8 @@ helper scripts and installers start names its program by an absolute path:
 `/bin/ls`, `/bin/rm`, `/usr/bin/find`, `/usr/bin/defaults`,
 `/usr/bin/plutil`, `/usr/sbin/lsof` on macOS; a `%SystemRoot%\System32`
 path (`ShellRunner_SystemProgramCommand` in AHK, `$env:SystemRoot` in
-PowerShell) on Windows; a `/usr/bin` path on Linux. That covers
+PowerShell) on Windows; on Linux, the path the trusted resolver answers
+(below). That covers
 `hs.task.new` executables, the first word of every command an `io.popen`,
 `os.execute` or `hs.execute` shell runs, the argv of the Python scripts the
 Lua embeds (`subprocess`/`run_child` lists), AHK `Run`/`RunWait` and
@@ -44,17 +45,44 @@ gate covers its `Run` calls. Its
 cannot be absolute, each with its reason, such as Git for Windows in the
 source-run crash worker) and `pending`: files whose conversion is a later
 pass, each with its exact count of findings, so a new bare name fails and a
-fixed one must lower the count. Two reasons are pending, and both are open
-work, not exceptions: shipped shell scripts whose Lua tests or XCTests
-inject fakes through PATH (moving them means a path-rewriting test seam,
-the precedent being the App Cloner test that rewrites `/usr/libexec/PlistBuddy`
-in a script copy), and the Linux Lua driver, because NixOS has no `/usr/bin`
-or `/bin` tools and its wrapper puts `/nix/store` folders on PATH: Linux
-needs one resolver over root-owned system folders plus the Nix store
-before `/usr/bin` literals are safe there. Action: name a new command by
-its absolute path; never add a bare name, a `-l` shell or a PATH-extending
+fixed one must lower the count. Every pending reason is open work, not an
+exception: shipped shell scripts whose Lua tests or XCTests inject fakes
+through PATH (moving them means a path-rewriting test seam, the precedent
+being the App Cloner test that rewrites `/usr/libexec/PlistBuddy` in a
+script copy), the Linux installer scripts, which run before the daemon's
+resolver can load, and Linux commands kept in module-level constants or
+tables, which move to a resolve-at-use form.
+
+Linux (maintainer decision 2026-12-20): NixOS has no `/usr/bin` or `/bin`
+tools and its wrapper puts `/nix/store` folders on PATH, so a `/usr/bin`
+literal is not safe there. The driver names every program through
+`core/process/engine/system_commands.lua`: `path(name)` looks the name up
+once in `/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`,
+`/run/current-system/sw/bin`, `/run/wrappers/bin` and the `/nix/store`
+folders those resolve to, takes only a regular executable that is
+root-owned and not group- or other-writable in a root-owned folder, never
+reads the user's PATH for the lookup, and logs an error and stops the
+caller when no trusted copy exists. Inside a Flatpak sandbox
+(`/.flatpak-info` present, maintainer decision 2026-12-21) ownership proves
+nothing, since the runtime and the application are read-only bind mounts
+the sandbox remaps: the resolver then searches `/app/bin` and `/usr/bin`,
+keeps a resolved file only under `/app` or `/usr`, on a mount that
+`/proc/self/mountinfo` reports `ro`, executable and not group- or
+other-writable, and logs at init which rule admits programs.
+`ShellRunner.has_command` answers through the same resolver, so a menu
+never offers a tool that `path()` then refuses. The daemon's entry, each
+worker and each child Lua process own its single `init`. Unit tests get a
+double whose `path()` answers `/usr/bin/<name>` and whose `has()` answers
+from the host's own trusted lookup; `helpers.with_available_programs`
+declares which programs a fixture has, and a fixture that runs a private
+stand-in swaps that one answer for its name instead of prepending a
+folder to PATH.
+
+Action: name a new command by its absolute path (on Linux, through the
+resolver); never add a bare name, a `-l` shell or a PATH-extending
 `export PATH=...:$PATH` line; a test that needs a fake rewrites the absolute
-path in a copy instead of prepending a folder to PATH.
+path in a copy, or swaps the resolver's answer, instead of prepending a
+folder to PATH.
 
 ## The repository is split into apps and packages (2026-12-17)
 

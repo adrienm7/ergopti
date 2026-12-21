@@ -31,6 +31,7 @@ local M = {}
 local Logger      = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Timings     = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "core.ui.adapters.system_accessibility"
 
@@ -100,7 +101,7 @@ end
 local function refresh()
 	if _pending > 0 then return end
 	for _, entry in ipairs(M.KEYS) do
-		local handle, refusal = ShellRunner.run_async("gsettings", { "get", entry.schema, entry.key },
+		local handle, refusal = ShellRunner.run_async(SystemCommands.path("gsettings"), { "get", entry.schema, entry.key },
 			{ timeout_ms = READ_TIMEOUT_MS }, function(result)
 				_pending = _pending - 1
 				local parse = entry.scale and M.parse_scale or M.parse_boolean

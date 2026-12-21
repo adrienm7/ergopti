@@ -103,6 +103,7 @@ local _proc = { stat = PROC_STAT_PATH, meminfo = MEMINFO_PATH }
 
 -- How often CPU and memory are sampled, the interval macOS and Windows use.
 local SYSTEM_LOAD_POLL_MS = require("core.timing.engine.timings").ms("keystats", "system_load_poll_ms")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- The current-desktop source (read() -> number|string|nil), or nil with the i18n
 -- key of why virtual-desktop changes are not measured.
@@ -120,7 +121,7 @@ local _desktop = { read = nil, reason = "platform_reason.desktop_changes_need_wo
 --- Battery charge as a percentage.
 --- @return number|nil nil on a machine with no battery, which is not a failure.
 local function read_battery()
-	local out = Shell.exec_line("cat " .. BATTERY_GLOB .. " 2>/dev/null | head -1")
+	local out = Shell.exec_line(SystemCommands.path("cat") .. " " .. BATTERY_GLOB .. " 2>/dev/null | " .. SystemCommands.path("head") .. " -1")
 	local value = tonumber(out)
 	if not value or value < 0 or value > 100 then return nil end
 	return value
@@ -156,7 +157,7 @@ end
 local function read_network()
 	if Shell.has_command("nmcli") then
 		local out = Shell.exec_line(
-			"LC_ALL=C nmcli --colors no -t -f active,ssid dev wifi 2>/dev/null | grep '^yes:' | head -1")
+			"LC_ALL=C nmcli --colors no -t -f active,ssid dev wifi 2>/dev/null | " .. SystemCommands.path("grep") .. " '^yes:' | " .. SystemCommands.path("head") .. " -1")
 		if out and out ~= "" then return out, "nmcli" end
 	end
 	if Shell.has_command("iwgetid") then
@@ -172,7 +173,7 @@ end
 local function read_locked()
 	if not Shell.has_command("loginctl") then return nil end
 	local out = Shell.exec_line(
-		"loginctl show-session $(loginctl show-user $USER -p Display --value) "
+		SystemCommands.path("loginctl") .. " show-session $(" .. SystemCommands.path("loginctl") .. " show-user $USER -p Display --value) "
 		.. "-p LockedHint --value 2>/dev/null")
 	if out == "yes" then return true end
 	if out == "no" then return false end
@@ -202,7 +203,7 @@ end
 local AUDIO_READERS = {
 	{ source = "pulseaudio", command = "pactl", read = function()
 		if not Shell.has_command("pactl") then return nil end
-		local state = (Shell.exec_line("LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null") or "")
+		local state = (Shell.exec_line("LC_ALL=C " .. SystemCommands.path("pactl") .. " get-sink-mute @DEFAULT_SINK@ 2>/dev/null") or "")
 			:match("^Mute:%s*(%a+)%s*$")
 		if state == "yes" then return true end
 		if state == "no" then return false end

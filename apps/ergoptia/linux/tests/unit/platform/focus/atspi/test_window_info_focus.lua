@@ -61,14 +61,25 @@ local NIRI_WINDOW = [[
 local function stub_shell(routes)
 	local Shell = helpers.load_module("core.process.adapters.shell_runner")
 	local log = {}
+	-- A `command -v '<tool>'` route declares whether the trusted resolver finds
+	-- the tool; an unrouted tool is absent, the honest default.
+	local present = {}
+	for _, route in ipairs(routes) do
+		local tool = route[1]:match("^command %-v '([^']+)'$")
+		if tool then present[tool] = route[2] == true end
+	end
+	-- log.probed records each tool the resolver is asked about.
+	log.probed = {}
+	require("core.process.engine.system_commands")._set_available(function(name)
+		log.probed[name] = true
+		return present[name]
+	end)
 	Shell._set_runner(function(cmd)
 		log[#log + 1] = cmd
 		for _, route in ipairs(routes) do
 			if cmd:find(route[1], 1, true) then return route[2] end
 		end
-		-- Unrouted `command -v` probes answer "absent"; unrouted queries answer
-		-- nothing. Both are the honest default for a tool that is not installed.
-		if cmd:find("command -v", 1, true) then return false end
+		-- An unrouted query answers nothing, as a tool that is not installed.
 		return ""
 	end)
 	return log
@@ -93,6 +104,7 @@ end
 local function restore()
 	local Shell = helpers.load_module("core.process.adapters.shell_runner")
 	Shell._reset_runner()
+	require("core.process.engine.system_commands")._set_available(nil)
 end
 
 
@@ -149,7 +161,7 @@ helpers.describe("window_info: X11", function()
 			if cmd:find("getwindowname", 1, true) then return "Untitled\n" end
 			if cmd:find("getwindowpid", 1, true) then return "1337\n" end
 			if cmd:find("/proc/1337/comm", 1, true) then return "firefox\n" end
-			if cmd:find("xdotool getactivewindow 2", 1, true) then return id .. "\n" end
+			if cmd:find("/usr/bin/xdotool getactivewindow 2", 1, true) then return id .. "\n" end
 			return ""
 		end)
 		local wi = helpers.load_module("platform.focus.window_info")
@@ -174,7 +186,7 @@ helpers.describe("window_info: X11", function()
 			if cmd:find("getwindowname", 1, true) then return "Untitled\n" end
 			if cmd:find("getwindowpid", 1, true) then return "1337\n" end
 			if cmd:find("/proc/1337/comm", 1, true) then return comm .. "\n" end
-			if cmd:find("xdotool getactivewindow 2", 1, true) then return id .. "\n" end
+			if cmd:find("/usr/bin/xdotool getactivewindow 2", 1, true) then return id .. "\n" end
 			return ""
 		end)
 		local wi = helpers.load_module("platform.focus.window_info")
@@ -197,7 +209,7 @@ helpers.describe("window_info: X11", function()
 			if cmd:find("getwindowname", 1, true) then return "Untitled\n" end
 			if cmd:find("getwindowpid", 1, true) then return "1337\n" end
 			if cmd:find("/proc/1337/comm", 1, true) then return comm end
-			if cmd:find("xdotool getactivewindow 2", 1, true) then return "0x1\n" end
+			if cmd:find("/usr/bin/xdotool getactivewindow 2", 1, true) then return "0x1\n" end
 			return ""
 		end)
 		local wi = helpers.load_module("platform.focus.window_info")
@@ -211,10 +223,10 @@ helpers.describe("window_info: X11", function()
 
 	helpers.it("reports the title and the owning process", function()
 		local wi = under("x11", "xfce", {
-			{ "xdotool getwindowname", "Ergopti — Mozilla Firefox\n" },
+			{ "/usr/bin/xdotool getwindowname", "Ergopti — Mozilla Firefox\n" },
 			{ "getwindowpid", "1337\n" },
 			{ "/proc/1337/comm", "firefox\n" },
-			{ "xdotool getactivewindow 2", "0x3400007\n" },
+			{ "/usr/bin/xdotool getactivewindow 2", "0x3400007\n" },
 		})
 		local info = wi.getFocused()
 		helpers.assert_eq(info.windowTitle, "Ergopti — Mozilla Firefox",
@@ -227,10 +239,10 @@ helpers.describe("window_info: X11", function()
 
 	helpers.it("avoids repeated process lookups while the focus does not change", function()
 		local wi, log = under("x11", "xfce", {
-			{ "xdotool getwindowname", "Same Window\n" },
+			{ "/usr/bin/xdotool getwindowname", "Same Window\n" },
 			{ "getwindowpid", "1337\n" },
 			{ "/proc/1337/comm", "firefox\n" },
-			{ "xdotool getactivewindow 2", "0x3400007\n" },
+			{ "/usr/bin/xdotool getactivewindow 2", "0x3400007\n" },
 		})
 		wi.getFocused()
 		local after_first = #log
@@ -279,11 +291,10 @@ helpers.describe("window_info: X11", function()
 		package.loaded["core.ui.engine.display_server"] = ds
 		local comm = "firefox"
 		Shell._set_runner(function(cmd)
-			if cmd:find("xdotool getwindowname", 1, true) then return title .. "\n" end
+			if cmd:find("/usr/bin/xdotool getwindowname", 1, true) then return title .. "\n" end
 			if cmd:find("getwindowpid", 1, true) then return "1337\n" end
 			if cmd:find("/proc/1337/comm", 1, true) then return comm .. "\n" end
-			if cmd:find("xdotool getactivewindow 2", 1, true) then return "0x1\n" end
-			if cmd:find("command -v", 1, true) then return false end
+			if cmd:find("/usr/bin/xdotool getactivewindow 2", 1, true) then return "0x1\n" end
 			return ""
 		end)
 		local wi = helpers.load_module("platform.focus.window_info")
@@ -329,7 +340,7 @@ helpers.describe("window_info: X11", function()
 
 	helpers.it("answers empty when there is no focused window", function()
 		local wi = under("x11", "xfce", {
-			{ "xdotool getwindowname", "" },
+			{ "/usr/bin/xdotool getwindowname", "" },
 		})
 		local info = wi.getFocused()
 		helpers.assert_eq(info.windowTitle, "", "no window means no title")
@@ -374,7 +385,7 @@ helpers.describe("window_info: Wayland", function()
 			end,
 		}
 		local ok, failure = pcall(function()
-			local window = under("wayland", "sway", {})
+			local window = under("wayland", "sway", { { "command -v 'swaymsg'", true } })
 			require("core.process.adapters.shell_runner")._set_runner(function() error("controlled unexpected compositor query error") end)
 			helpers.assert_nil(window.focused_identity(), "an unexpected native query failure cannot authorize output through a different lookup")
 			helpers.assert_eq(captures, 0)
@@ -583,14 +594,13 @@ helpers.describe("window_info: Wayland", function()
 		-- wasted work.
 		local wi, log = under("wayland", "sway", {})
 		wi.getFocused()
-		local probes = {}
 		for _, command in ipairs(log) do
 			for _, query in ipairs({ "swaymsg -t", "hyprctl activewindow", "niri msg", "lswt -j" }) do
 				helpers.assert_true(not command:find(query, 1, true), "an absent client was queried: " .. command)
 			end
-			local binary = command:match("^command %-v '([%w]+)'")
-			if binary then probes[binary] = true end
 		end
+		local probes = {}
+		for _, binary in ipairs({ "swaymsg", "hyprctl", "niri", "lswt" }) do probes[binary] = log.probed[binary] end
 		helpers.assert_eq(probes, { swaymsg = true, hyprctl = true, niri = true, lswt = true },
 			"every Wayland client is probed before its query")
 		restore()
@@ -615,7 +625,7 @@ helpers.describe("window_info: Wayland", function()
 		wi.getFocused()
 		for _, cmd in ipairs(log) do
 			helpers.assert_true(cmd:find("xdotool", 1, true) == nil,
-				"xdotool under Wayland answers for XWayland clients only, so it would "
+				"/usr/bin/xdotool under Wayland answers for XWayland clients only, so it would "
 					.. "identify some windows and not others: " .. cmd)
 		end
 		restore()
@@ -744,7 +754,7 @@ helpers.describe("window_info: X11 window list (linux-x11-window-list-app-ids)",
 	helpers.it("(linux-x11-window-list-app-ids) names every window by its process in one query", function()
 		local wi, log = under("x11", "xfce", {
 			{ "command -v 'wmctrl'", true },
-			{ "wmctrl -lp", WMCTRL_LIST },
+			{ "/usr/bin/wmctrl -lp", WMCTRL_LIST },
 		})
 		local reads = {}
 		wi._set_proc_comm_reader_for_test(function(pid)
@@ -762,9 +772,8 @@ helpers.describe("window_info: X11 window list (linux-x11-window-list-app-ids)",
 		helpers.assert_eq(infos[4].appId, "", "a client without a pid has no process to name")
 		helpers.assert_eq(infos[4].windowTitle, "Pid-less client")
 		helpers.assert_eq(reads, { 1337, 4242 }, "each process is read once, from /proc")
-		local spawned = 0
+		local spawned = #log
 		for _, command in ipairs(log) do
-			if not command:find("command -v", 1, true) then spawned = spawned + 1 end
 			helpers.assert_true(not command:find("getwindowname", 1, true) and not command:find("/proc/", 1, true),
 				"no per-window command on the menu path: " .. command)
 		end
@@ -784,15 +793,14 @@ helpers.describe("window_info: X11 window list (linux-x11-window-list-app-ids)",
 		helpers.assert_eq(second, {})
 		helpers.assert_eq(#warnings, 1, "the missing tool is logged once")
 		helpers.assert_true(warnings[1]:find("wmctrl", 1, true) ~= nil, warnings[1])
-		for _, command in ipairs(log) do
-			helpers.assert_true(command:find("command -v", 1, true) ~= nil, "nothing but the probe runs: " .. command)
-		end
+		helpers.assert_eq(#log, 0, "a missing tool runs nothing: the resolver answers the probe")
+		helpers.assert_eq(log.probed, { wmctrl = true }, "the probe asks the resolver for wmctrl")
 	end)
 
 	helpers.it("(linux-x11-window-list-app-ids) reports a failed query instead of an empty desktop", function()
 		local wi = under("x11", "xfce", {
 			{ "command -v 'wmctrl'", true },
-			{ "wmctrl -lp", { ok = false, output = "", error = "Cannot get client list properties." } },
+			{ "/usr/bin/wmctrl -lp", { ok = false, output = "", error = "Cannot get client list properties." } },
 		})
 		local errors = {}
 		local Logger = require("core.logger.engine.shim")
@@ -817,7 +825,7 @@ end)
 for _, fault in ipairs({ "read_throw", "close_false", "close_throw" }) do
 	helpers.it("window list refuses an incomplete process name " .. fault, function()
 		local wi = under("x11", "xfce", {
-			{ "command -v 'wmctrl'", true }, { "wmctrl -lp", WMCTRL_LIST },
+			{ "command -v 'wmctrl'", true }, { "/usr/bin/wmctrl -lp", WMCTRL_LIST },
 		})
 		local original, closes = io.open, 0
 		io.open = function(path, mode)

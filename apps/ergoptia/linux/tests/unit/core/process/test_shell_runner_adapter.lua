@@ -21,46 +21,58 @@ local helpers = require("tests.helpers")
 local sh      = helpers.fresh_module("core.process.adapters.shell_runner")
 
 helpers.describe("linux-picker-native-capabilities", function()
-	helpers.it("linux-picker-native-capabilities: checks executable access without spawning and observes filesystem changes", function()
+	helpers.it("linux-picker-native-capabilities: checks an absolute path natively and never reads PATH for a name", function()
 		local native = require("luv")
 		local shell = helpers.fresh_module("core.process.adapters.shell_runner")
 		local directory = assert(native.fs_mkdtemp("/tmp/ergopti-capability-XXXXXX"))
-		local binary = directory .. "/literal '$(touch SHOULD_NOT_EXIST)'"
+		local name = "ergopti-capability-probe"
+		local binary = directory .. "/" .. name
 		local descriptor = assert(native.fs_open(binary, "w", 448))
 		assert(native.fs_write(descriptor, "#!/bin/sh\nexit 0\n"))
 		assert(native.fs_close(descriptor))
-		local original_path, original_cwd, original_execute = os.getenv("PATH"), native.cwd(), os.execute
+		local original_path, original_execute = os.getenv("PATH"), os.execute
 		local calls = 0
 		os.execute = function(...) calls = calls + 1; return original_execute(...) end
 		local ok, err = xpcall(function()
 			assert(native.os_setenv("PATH", directory))
-			helpers.assert_true(shell.has_command("literal '$(touch SHOULD_NOT_EXIST)'", true))
-			assert(native.os_setenv("PATH", "/absent-capability-path"))
-			helpers.assert_eq(shell.has_command("literal '$(touch SHOULD_NOT_EXIST)'", true), false, "PATH changes revoke earlier availability")
-			assert(native.os_setenv("PATH", directory))
-			helpers.assert_true(shell.has_command("literal '$(touch SHOULD_NOT_EXIST)'", true), "PATH additions are immediately visible")
-			helpers.assert_eq(shell.has_command("missing-capability", true), false)
-			helpers.assert_eq(shell.has_command(".", true), false, "directories cannot be executed as tools")
+			helpers.assert_eq(shell.has_command(name, true), false, "a program only on PATH is never available")
+			helpers.assert_true(shell.has_command(binary, true), "an absolute path is checked where it is")
 			assert(native.fs_chmod(binary, 292))
 			helpers.assert_eq(shell.has_command(binary, true), false, "read permission does not confer execution")
 			assert(native.fs_chmod(binary, 73))
 			helpers.assert_true(shell.has_command(binary, true), "execute-only tools remain available")
-			assert(native.chdir(directory))
-			assert(native.os_setenv("PATH", ":/absent-capability-path:"))
-			helpers.assert_true(shell.has_command("literal '$(touch SHOULD_NOT_EXIST)'", true), "empty PATH components mean current directory")
+			helpers.assert_eq(shell.has_command(directory, true), false, "a folder is no tool")
 			assert(native.fs_unlink(binary))
-			helpers.assert_eq(shell.has_command("literal '$(touch SHOULD_NOT_EXIST)'", true), false, "removal cannot reuse an earlier answer")
-			helpers.assert_eq(calls, 0, "a native capability query must never fork a shell")
+			helpers.assert_eq(shell.has_command(binary, true), false, "removal cannot reuse an earlier answer")
+			helpers.assert_eq(calls, 0, "a capability query must never fork a shell")
 		end, debug.traceback)
 		os.execute = original_execute
-		assert(native.chdir(original_cwd))
 		if original_path then assert(native.os_setenv("PATH", original_path)) else assert(native.os_unsetenv("PATH")) end
 		native.fs_unlink(binary)
 		assert(native.fs_rmdir(directory))
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("linux-picker-native-capabilities: absent luv preserves external lookup with empty and unset PATH", function()
+	helpers.it("linux-picker-native-capabilities: a name answers through the trusted resolver, never the runner", function()
+		local shell = helpers.fresh_module("core.process.adapters.shell_runner")
+		local calls, asked = 0, {}
+		shell._set_runner(function() calls = calls + 1; return true end)
+		local present, absent, builtin = helpers.with_available_programs(function(name)
+			asked[#asked + 1] = name
+			return name == "xdotool"
+		end, function()
+			return shell.has_command("xdotool", true), shell.has_command("missing-capability", true),
+				shell.has_command("command")
+		end)
+		shell._reset_runner()
+		helpers.assert_eq(present, true)
+		helpers.assert_eq(absent, false)
+		helpers.assert_eq(builtin, false, "a shell builtin has no trusted program behind it")
+		helpers.assert_eq(asked, { "xdotool", "missing-capability", "command" })
+		helpers.assert_eq(calls, 0, "no shell probe runs")
+	end)
+
+	helpers.it("linux-picker-native-capabilities: without luv an absolute path is not vouched for", function()
 		local native = require("luv")
 		local previous_preload, previous_shell = package.preload["luv"], package.loaded["core.process.adapters.shell_runner"]
 		package.loaded["luv"] = nil
@@ -70,66 +82,9 @@ helpers.describe("linux-picker-native-capabilities", function()
 		package.loaded["core.process.adapters.shell_runner"] = previous_shell
 		assert(loaded, shell)
 		helpers.assert_eq(shell.HAS_ASYNC, false, "the subject must have captured the genuinely absent binding")
-		local directory = assert(native.fs_mkdtemp("/tmp/ergopti-capability-shell-XXXXXX"))
-		local name = "literal '$(touch SHOULD_NOT_EXIST)'"
-		local binary = directory .. "/" .. name
-		local external_command = directory .. "/command"
-		local descriptor = assert(native.fs_open(binary, "w", 448))
-		assert(native.fs_write(descriptor, "#!/bin/sh\nexit 0\n"))
-		assert(native.fs_close(descriptor))
-		local original_path, original_cwd = os.getenv("PATH"), native.cwd()
-		local ok, err = xpcall(function()
-			assert(native.os_setenv("PATH", directory))
-			helpers.assert_true(shell.has_command(name, true))
-			helpers.assert_true(shell.has_command(binary, true))
-			helpers.assert_eq(shell.has_command("command", true), false)
-			helpers.assert_eq(shell.has_command(".", true), false)
-			assert(native.chdir(directory))
-			for _, path in ipairs({ "", ":/absent-capability-path:" }) do
-				assert(native.os_setenv("PATH", path))
-				helpers.assert_true(shell.has_command(name, true), "empty components retain cwd semantics without luv")
-			end
-			assert(native.fs_chmod(binary, 292))
-			helpers.assert_eq(shell.has_command(name, true), false)
-			assert(native.fs_chmod(binary, 73))
-			helpers.assert_true(shell.has_command(name, true), "execute-only tools require no read permission")
-			-- Some distributions ship an external wrapper for a shell builtin.
-			-- Availability depends on the executable, not a blacklist of names.
-			local command_fd = assert(native.fs_open(external_command, "w", 448))
-			assert(native.fs_write(command_fd, "#!/bin/sh\nexit 0\n"))
-			assert(native.fs_close(command_fd))
-			assert(native.os_setenv("PATH", directory))
-			for _, owner in ipairs({ sh, shell }) do
-				helpers.assert_true(owner.has_command("command", true), "an actual external builtin wrapper is executable")
-			end
-			assert(native.os_unsetenv("PATH"))
-			-- Both native and missing-luv modules must defer to the actual shell's
-			-- initialized default, while excluding builtins without executable files.
-			for _, owner in ipairs({ sh, shell }) do
-				helpers.assert_true(owner.has_command("sh", true))
-				helpers.assert_eq(owner.has_command(".", true), false)
-			end
-		end, debug.traceback)
-		assert(native.chdir(original_cwd))
-		if original_path then assert(native.os_setenv("PATH", original_path)) else assert(native.os_unsetenv("PATH")) end
-		assert(native.fs_unlink(binary))
-		native.fs_unlink(external_command)
-		assert(native.fs_rmdir(directory))
-		if not ok then error(err, 0) end
-	end)
-
-	helpers.it("linux-picker-native-capabilities: keeps shell builtins and the controlled runner contract", function()
-		local shell = helpers.fresh_module("core.process.adapters.shell_runner")
-		helpers.assert_true(shell.has_command("command"), "generic queries retain shell builtin semantics")
-		local calls = 0
-		shell._set_runner(function() calls = calls + 1; return false end)
-		local absent = shell.has_command("sh", true)
-		shell._set_runner(function() calls = calls + 1; return true end)
-		local present = shell.has_command("missing-capability", true)
-		shell._reset_runner()
-		helpers.assert_eq(absent, false)
-		helpers.assert_eq(present, true)
-		helpers.assert_eq(calls, 2)
+		helpers.assert_eq(shell.has_command("/bin/sh", true), false)
+		helpers.assert_eq(helpers.with_available_programs({ sh = true }, function() return shell.has_command("sh", true) end), true,
+			"a name still answers through the resolver")
 	end)
 end)
 
@@ -299,7 +254,7 @@ local HOSTILE_CORPUS = {
 	"$HOME",
 	"`date`",
 	"$(id)",
-	"x; rm -rf /",
+	"x; /usr/bin/rm -rf /",
 	"a && b || c",
 	"pipe | grep",
 	"tab\tand\nnewline",
@@ -474,14 +429,15 @@ helpers.describe("shell_runner adapter", function()
 
 
 	helpers.describe("has_command()", function()
-		helpers.it("quotes the binary name it probes", function()
+		helpers.it("refuses a name that is no program name without composing a command", function()
 			local seen
 			sh._set_runner(function(cmd) seen = cmd end)
-			sh.has_command("; rm -rf /")
+			local available = sh.has_command("; /usr/bin/rm -rf /")
 			sh._reset_runner()
-			helpers.assert_true(seen ~= nil, "a probe command must be composed")
-			helpers.assert_contains(seen, sh.quote("; rm -rf /"),
-				"a probe is still a shell command — an unquoted name executes")
+			helpers.assert_eq(available, false)
+			helpers.assert_nil(seen, "no probe command is ever composed")
+			helpers.assert_eq(sh.has_command("."), false)
+			helpers.assert_eq(sh.has_command("x\0y"), false)
 		end)
 
 		helpers.it("returns false for a binary that cannot exist", function()

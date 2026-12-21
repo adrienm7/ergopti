@@ -19,17 +19,25 @@ Verify before you trust anything here, and rewrite it when you find it wrong.
 
 ## What still holds
 
-### No login shell; absolute command paths wait for a resolver
+### No login shell; every program through the trusted resolver
 
 A user's aliases and PATH must never change what the daemon runs
 (`decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`).
 Never run `sh`/`bash` with `-l` or `-i`; user actions and workflow steps run
-`/bin/sh -c`. `/usr/bin/<tool>` literals are not yet safe here: NixOS has no
-`/usr/bin` or `/bin` tools and its wrapper adds `/nix/store` folders to PATH,
-so the Linux Lua sources and shell scripts are `pending` in
-`tools/test/absolute-command-paths-allowlist.json` until one resolver over
-root-owned system folders and the Nix store lands. Never add a new bare
-name to a pending file: the gate counts them.
+`/bin/sh -c`. A `/usr/bin/<tool>` literal is not safe here (NixOS has none):
+name a program with `require("core.process.engine.system_commands").path(name)`
+when the command is built, never at module load, where a missing optional
+tool would stop the daemon. Only `/bin/sh` and `/usr/bin/env` may be
+literal. A capability probe is `ShellRunner.has_command(name)` (or
+`SystemCommands.has`), which asks the same resolver; never a `command -v`
+of your own. Inside a Flatpak the resolver trusts read-only `/app` and
+`/usr` mounts instead of root ownership. A new process (a worker, a child
+`luajit -e`) owns its resolver's `init`. A test declares the programs a
+fixture has with `helpers.with_available_programs`, or swaps the resolver's
+answer for a stand-in; it never prepends a folder to PATH or answers a
+`command -v` line, which production no longer runs. The installer scripts and module-level command tables are
+still `pending` in `tools/test/absolute-command-paths-allowlist.json`; never
+add a new bare name to a pending file: the gate counts them.
 
 ### CI runs LuaJIT and exercises both event backends
 

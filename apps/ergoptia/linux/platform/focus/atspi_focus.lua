@@ -19,6 +19,7 @@ local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local ProcessLimits = require("ai.engine.policy.process_limits")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.focus.atspi_focus"
 local STATE_ACTIVE = 1
@@ -555,10 +556,12 @@ local function read_snapshot(include_context)
 	local query = include_context and "_get_native_context_snapshot" or "_get_native_snapshot"
 	local child_code = "local d=os.getenv('ERGOPTI_LITERAL_DRIVER_ROOT'); "
 		.. "if d and d~='' then assert(loadfile(d..'/core/lifecycle/engine/literal_module_loader.lua'))().install(d,assert(os.getenv('ERGOPTI_LITERAL_SHARED_ROOT')),os.getenv('ERGOPTI_RUNTIME_PREFIX'),os.getenv('ERGOPTI_LITERAL_DIRECT')=='1' and 'child-direct' or (os.getenv('ERGOPTI_LITERAL_DAEMON')=='1' and 'daemon' or nil)) end; "
+		-- The child is a process of its own: it owns its trusted command resolver.
+		.. "local c=require('core.process.engine.system_commands'); c.init(c.production_deps()); "
 		.. "local m=require('platform.focus.atspi_focus'); local j=require('core.text.engine.json'); "
 		.. "local s,ok=m." .. query .. "(); if ok then io.write('FOCUS:'..j.encode(s)) else os.exit(2) end"
-	local command = string.format("env LUA_PATH=%s timeout -s KILL %ds %s -e %s 2>/dev/null",
-		ShellRunner.quote(package.path), timeout_seconds,
+	local command = string.format("%s LUA_PATH=%s %s -s KILL %ds %s -e %s 2>/dev/null",
+		SystemCommands.path("env"), ShellRunner.quote(package.path), SystemCommands.path("timeout"), timeout_seconds,
 		ShellRunner.quote(executable), ShellRunner.quote(child_code))
 	local runner = _command_runner_for_test or ShellRunner.exec_checked
 	local ok, output = runner(command)

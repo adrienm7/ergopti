@@ -20,6 +20,7 @@ local Version = require("updater.engine.version_core")
 local Snapshot = require("diagnostics.engine.snapshot")
 local NativePath = require("core.fs.engine.native_path")
 local NoReplaceMove = require("core.fs.engine.no_replace_move")
+local SystemCommands = require("core.process.engine.system_commands")
 local Ownership = require("updater.engine.ownership_receipt")
 local ProgramRunner = require("core.process.adapters.program_runner")
 local uv_loaded, uv = pcall(require, "luv")
@@ -32,10 +33,14 @@ local OWNED_CHILD_ADMISSION_POLL_MS = 50
 -- The receipt owner the running (previous) installation ships; it hashes the
 -- whole staged payload, which takes seconds on a real tree.
 local OWNERSHIP_OWNER = "/linux/install/ownership.sh"
--- The owned child runs the bash owner through the POSIX shell, so bash is found
--- on PATH exactly as the synchronous `bash owner` command finds it.
+-- The owned child runs the bash owner through the POSIX shell; bash is the
+-- trusted system copy, never one a user's PATH puts first.
 local POSIX_SHELL = "/bin/sh"
-local EXEC_BASH = 'exec bash "$0" "$@"'
+--- The script that hands the owner to bash.
+--- @return string
+local function exec_bash()
+	return "exec " .. SystemCommands.path("bash") .. ' "$0" "$@"'
+end
 
 
 
@@ -284,8 +289,8 @@ end
 
 local function archive_is_canonical(archive_path)
 	local quoted = shell_quote(archive_path)
-	local names = capture_command("tar -tzf " .. quoted .. " 2>/dev/null")
-	local verbose = capture_command("tar -tvzf " .. quoted .. " 2>/dev/null")
+	local names = capture_command(SystemCommands.path("tar") .. " -tzf " .. quoted .. " 2>/dev/null")
+	local verbose = capture_command(SystemCommands.path("tar") .. " -tvzf " .. quoted .. " 2>/dev/null")
 	return archive_listings_canonical(names, verbose)
 end
 
@@ -293,7 +298,7 @@ local DEFAULT_OPS = {}
 
 function DEFAULT_OPS.make_work_dir(parent)
 	local template = parent .. "/" .. WORK_PREFIX .. "XXXXXX"
-	local output = capture_command("mktemp -d " .. shell_quote(template) .. " 2>/dev/null")
+	local output = capture_command(SystemCommands.path("mktemp") .. " -d " .. shell_quote(template) .. " 2>/dev/null")
 	if not output then return nil end
 	local path = normalise_path(output:gsub("%s+$", ""))
 	if not path or not is_direct_child(path, parent)
@@ -308,7 +313,7 @@ function DEFAULT_OPS.validate_archive(archive_path)
 end
 
 function DEFAULT_OPS.extract(archive_path, work_dir)
-	return run_command("tar -xzf " .. shell_quote(archive_path)
+	return run_command(SystemCommands.path("tar") .. " -xzf " .. shell_quote(archive_path)
 		.. " -C " .. shell_quote(work_dir)
 		.. " --no-same-owner --no-same-permissions 2>/dev/null")
 end
@@ -340,7 +345,7 @@ function DEFAULT_OPS.record_ownership(root, previous)
 	return record_ownership_with(function(owner, arguments)
 		local quoted = {}
 		for index, argument in ipairs(arguments) do quoted[index] = shell_quote(argument) end
-		return run_command("bash " .. shell_quote(owner) .. " " .. table.concat(quoted, " "))
+		return run_command(SystemCommands.path("bash") .. " " .. shell_quote(owner) .. " " .. table.concat(quoted, " "))
 	end, root, previous)
 end
 
@@ -355,7 +360,7 @@ function DEFAULT_OPS.backup_is_owned(path, current)
 end
 
 function DEFAULT_OPS.mkdir(path)
-	return run_command("mkdir -- " .. shell_quote(path) .. " 2>/dev/null")
+	return run_command(SystemCommands.path("mkdir") .. " -- " .. shell_quote(path) .. " 2>/dev/null")
 end
 
 function DEFAULT_OPS.is_file(path)
@@ -381,11 +386,11 @@ function DEFAULT_OPS.move(source, destination)
 end
 
 function DEFAULT_OPS.remove_tree(path)
-	return run_command("rm -rf -- " .. shell_quote(path) .. " 2>/dev/null")
+	return run_command(SystemCommands.path("rm") .. " -rf -- " .. shell_quote(path) .. " 2>/dev/null")
 end
 
 function DEFAULT_OPS.remove_file(path)
-	return run_command("rm -f -- " .. shell_quote(path) .. " 2>/dev/null")
+	return run_command(SystemCommands.path("rm") .. " -f -- " .. shell_quote(path) .. " 2>/dev/null")
 end
 
 function DEFAULT_OPS.smoke(wrapper)
@@ -839,7 +844,7 @@ function M.install_owned(options, callback)
  end
  ops.record_ownership = function(root, previous)
   return record_ownership_with(function(owner, arguments)
-   local argv = { "-c", EXEC_BASH, owner }
+   local argv = { "-c", exec_bash(), owner }
    for _, argument in ipairs(arguments) do argv[#argv + 1] = argument end
    local result = await(function(done) return start_owned_child(POSIX_SHELL, argv, owned_current, done) end)
    return type(result) == "table" and result.ok == true

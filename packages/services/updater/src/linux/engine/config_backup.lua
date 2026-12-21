@@ -33,6 +33,7 @@ local NativeDirectory = require("core.fs.engine.native_directory")
 local Writer      = require("core.text.engine.toml_codec.writer")
 local Binding     = require("updater.engine.config_backup_binding")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "updater.engine.config_backup"
 
@@ -111,11 +112,11 @@ local function file_ports()
 			return nil, tostring(detail or status)
 		end,
 		make_dir = function(path)
-			if Shell.run("mkdir -p -- " .. Shell.quote(path)) then return true end
+			if Shell.run(SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(path)) then return true end
 			return nil, "mkdir failed"
 		end,
 		make_dir_exclusive = function(path)
-			if Shell.run("mkdir -- " .. Shell.quote(path)) then return true end
+			if Shell.run(SystemCommands.path("mkdir") .. " -- " .. Shell.quote(path)) then return true end
 			return nil, "mkdir failed"
 		end,
 		create = function(path, content)

@@ -11,6 +11,15 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here). The
+-- driver names each compositor client by its resolved path, never through
+-- PATH, so the private clients are that one answer for their names.
+local SystemCommands = require("tests.support.core.system_commands_init")
+local private_clients = {}
+package.loaded["core.process.engine.system_commands"] = setmetatable({
+	path = function(name) return private_clients[name] or SystemCommands.path(name) end,
+	has = function(name) return private_clients[name] ~= nil or SystemCommands.has(name) end,
+}, { __index = SystemCommands })
 local Shell = require("core.process.adapters.shell_runner")
 local Display = require("core.ui.engine.display_server")
 local FAILURE_STATUS = 73
@@ -27,7 +36,7 @@ local cases = {
 }
 local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-focus-exit-XXXXXX"))
 local previous = {}
-for _, name in ipairs({ "PATH", "DISPLAY", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "DBUS_SESSION_BUS_ADDRESS", "AT_SPI_BUS_ADDRESS" }) do
+for _, name in ipairs({ "DISPLAY", "WAYLAND_DISPLAY", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "DBUS_SESSION_BUS_ADDRESS", "AT_SPI_BUS_ADDRESS" }) do
 	previous[#previous + 1] = { name = name, value = uv.os_getenv(name) }
 end
 local function write_client(case, payload, status)
@@ -36,6 +45,7 @@ local function write_client(case, payload, status)
 		"printf '%s\\n' ", Shell.quote(payload), "\nexit ", tostring(status), "\n"))
 	assert(file:close())
 	assert(uv.fs_chmod(directory .. "/" .. case.binary, 448))
+	private_clients[case.binary] = directory .. "/" .. case.binary
 end
 local checks = 0
 local function verify_focus(window, expected)
@@ -58,7 +68,6 @@ local ok, failure = xpcall(function()
 	end
 	assert(index, "unknown private compositor fixture")
 	local case = cases[index]
-	assert(uv.os_setenv("PATH", directory .. ":/usr/bin:/bin"))
 	assert(uv.os_unsetenv("DISPLAY"))
 	assert(uv.os_setenv("WAYLAND_DISPLAY", "owned-no-compositor-socket"))
 	assert(uv.os_setenv("XDG_SESSION_TYPE", "wayland"))
@@ -67,7 +76,7 @@ local ok, failure = xpcall(function()
 	assert(uv.os_setenv("AT_SPI_BUS_ADDRESS", "unix:path=" .. directory .. "/no-accessibility-bus"))
 	assert(Display.refresh() == Display.WAYLAND)
 	local window = require("platform.focus.window_info")
-	local command = case.binary .. " " .. case.arguments
+	local command = directory .. "/" .. case.binary .. " " .. case.arguments
 	write_client(case, case.payload, 0)
 	local status = os.execute(command .. " >/dev/null 2>&1")
 	assert(status == true or status == 0, "the real private positive client must succeed")

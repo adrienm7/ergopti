@@ -39,8 +39,12 @@ local KEY_Q, KEY_A = 16, 30
 local function load_kde(active)
 	package.loaded["layouts.adapters.xkb_capture"] = nil
 	local Shell = helpers.load_module("core.process.adapters.shell_runner")
+	-- The trusted resolver finds gdbus only while the daemon has a layout to report.
+	require("core.process.engine.system_commands")._set_available(function(name, question)
+		if question ~= "has" then return nil end
+		return name == "gdbus" and active ~= nil
+	end)
 	Shell._set_runner(function(cmd)
-		if cmd:match("^command %-v") then return cmd:find("gdbus", 1, true) ~= nil and active ~= nil end
 		if cmd:find("dump-keymap-wayland", 1, true) then return TWO_GROUPS end
 		if cmd:find("org.kde.KeyboardLayouts.getLayout", 1, true) then return active or "" end
 		return ""
@@ -51,6 +55,7 @@ end
 
 local function cleanup(Shell)
 	Shell._reset_runner()
+	require("core.process.engine.system_commands")._set_available(nil)
 	require("core.ui.engine.display_server")._set_for_test(nil, nil)
 	local capture = package.loaded["layouts.adapters.xkb_capture"]
 	if capture and capture.clear then capture.clear() end

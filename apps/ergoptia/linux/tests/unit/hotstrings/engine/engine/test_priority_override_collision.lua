@@ -105,7 +105,7 @@ helpers.describe("hotstring priority overrides", function()
 				quote = function(value) return "'" .. value .. "'" end,
 				run = function(command)
 					created_config_dir = command
-						== "mkdir -p '/virtual-home/.config/" .. APP_FOLDER .. "' 2>/dev/null"
+						== "/usr/bin/mkdir -p '/virtual-home/.config/" .. APP_FOLDER .. "' 2>/dev/null"
 					return created_config_dir
 				end,
 			}
@@ -298,7 +298,7 @@ helpers.describe("hotstring override leaf ownership", function()
 	local function with_owner(content, action, before_init, engine)
 		local root = assert(os.tmpname())
 		assert(os.remove(root))
-		local made = os.execute("mkdir -p '" .. root .. "'")
+		local made = os.execute("/usr/bin/mkdir -p '" .. root .. "'")
 		assert(made == true or made == 0)
 		local path = root .. "/hotstrings_overrides.toml"
 		local choices = root .. "/config.toml"

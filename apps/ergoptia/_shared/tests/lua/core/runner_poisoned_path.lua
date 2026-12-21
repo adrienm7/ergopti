@@ -15,11 +15,11 @@
 --- 1. Only production spawns are poisoned: the first Lua frame above the call
 ---    must be a driver or shared source outside a tests folder. A test's own
 ---    fixture commands keep the real PATH.
---- 2. Files the static gate lists as pending, and the folders its
----    pendingPrefixes name (the Linux driver, until its NixOS-safe resolver),
----    in the gate's absolute-command-paths-allowlist.json are skipped, and so is
----    a call whose parent process names a pending script: their conversion is
----    a later pass, and the gate counts them.
+--- 2. Files the static gate lists as pending in its
+---    absolute-command-paths-allowlist.json are skipped. A call
+---    counts only when the production command's own shell, or a Python helper
+---    it started, ran the fake: a test's fake program, or a pending script,
+---    runs its own commands.
 --- 3. The fakes are POSIX shell scripts; the Windows test mode has no /bin/sh
 ---    and is not poisoned (the AHK driver resolves System32 programs itself).
 --- 4. install() runs once, after the runner's home isolation and before any
@@ -78,14 +78,12 @@ end
 --- The pending sources of the static gate, repository-relative.
 --- @param repo_root string
 --- @return table set
---- @return table prefixes
 local function pending_files(repo_root)
 	local raw = read(repo_root .. "/" .. RepoPaths.ids["tools.test"] .. "/absolute-command-paths-allowlist.json")
 	if raw == nil then error("runner_poisoned_path: the absolute command path allowlist is missing", 2) end
-	local set, prefixes = {}, {}
+	local set = {}
 	for file in raw:gmatch('"file"%s*:%s*"([^"]+)"') do set[expand(file)] = true end
-	for prefix in raw:gmatch('"prefix"%s*:%s*"([^"]+)"') do prefixes[#prefixes + 1] = expand(prefix) end
-	return set, prefixes
+	return set
 end
 
 --- Whether the code that started a child is a production source to poison.
@@ -94,21 +92,20 @@ end
 --- @param pending table Pending repository-relative files.
 --- @return string|nil caller Repository-relative production source, or nil.
 local function production_caller(drivers_root, repo_root, pending)
-	for level = 3, 12 do
+	for level = 3, 24 do
 		local info = debug.getinfo(level, "S")
 		if info == nil then return nil end
 		local source = info.source or ""
 		if source:sub(1, 1) == "@" then
 			local path = source:sub(2)
-			-- The runner's own wrappers sit between the call and its caller.
-			if not path:find("/tests/lua/core/runner_", 1, true) then
+			-- The runner's own wrappers and the drivers' process adapters sit
+			-- between the call and the code that asked for it.
+			if not path:find("/tests/lua/core/runner_", 1, true)
+				and not path:find("/core/process/adapters/shell_runner%.lua$") then
 				if path:sub(1, #drivers_root + 1) ~= drivers_root .. "/" then return nil end
 				if path:find("/tests/", #drivers_root, true) then return nil end
 				local relative = path:sub(#repo_root + 2)
 				if pending[relative] then return nil end
-				for _, prefix in ipairs(pending.prefixes) do
-					if relative:sub(1, #prefix) == prefix then return nil end
-				end
 				return relative .. ":" .. tostring(debug.getinfo(level, "l").currentline)
 			end
 		end
@@ -142,11 +139,15 @@ function M.calls()
 	local text = read(_installed.log) or ""
 	for line in text:gmatch("[^\n]+") do
 		local name, caller, parent = line:match("^([^\t]*)\t([^\t]*)\t(.*)$")
-		local from_pending = false
-		for file in pairs(_installed.pending) do
-			if type(file) == "string" and file:match("%.sh$") and parent and parent:find(file:match("[^/]+$"), 1, true) then from_pending = true end
-		end
-		if name and not from_pending then calls[#calls + 1] = { name = name, caller = caller, parent = parent } end
+		-- Only a program the production command's own shell (or one of its
+		-- Python helpers) started counts: a fake program a test hands to
+		-- production may run whatever it likes, and a pending script is counted
+		-- by the static gate.
+		-- A command text runs in `sh -c` (nested ones included); a script file
+		-- runs as `sh <file>` and is left out.
+		local direct = parent ~= nil and (parent:match("^%S*sh %-c") ~= nil or parent:match("^%S*sh %-%a*c ") ~= nil
+			or parent:match("^%S*python[%d.]*%s") ~= nil)
+		if name and direct then calls[#calls + 1] = { name = name, caller = caller, parent = parent } end
 	end
 	return calls
 end
@@ -162,21 +163,31 @@ function M.install(drivers_root)
 	local repo_root = drivers_root:sub(1, #drivers_root - #suffix)
 	local base = os.tmpname()
 	os.remove(base)
-	local pending, prefixes = pending_files(repo_root)
-	pending.prefixes = prefixes
-	local state = { dir = base .. "-poisoned-bin", log = base .. "-poisoned-calls.log", pending = pending }
+	local pending = pending_files(repo_root)
+	local pending_scripts = {}
+	for file in pairs(pending) do
+		if file:match("%.sh$") then pending_scripts[#pending_scripts + 1] = file:match("[^/]+$") end
+	end
+	local state = { dir = base .. "-poisoned-bin", log = base .. "-poisoned-calls.log", pending = pending,
+		pending_scripts = pending_scripts }
 	write_fakes(state.dir, state.log)
 	--- The command with the fakes first on PATH when production started it.
 	local function poisoned(command)
 		if type(command) ~= "string" then return command end
 		local caller = production_caller(drivers_root, repo_root, state.pending)
 		if caller == nil then return command end
+		-- A pending script keeps its PATH: it runs its own bare names until its
+		-- conversion, and the static gate counts them.
+		for _, script in ipairs(state.pending_scripts) do
+			if command:find("/" .. script, 1, true) then return command end
+		end
 		return "ERGOPTI_POISON_CALLER=" .. quote(caller) .. "; PATH=" .. quote(state.dir)
 			.. ":\"$PATH\"; export PATH ERGOPTI_POISON_CALLER; " .. command
 	end
 	local popen, execute, exit = io.popen, os.execute, os.exit
 	io.popen = function(command, ...) return popen(poisoned(command), ...) end
 	os.execute = function(command, ...) return execute(poisoned(command), ...) end
+	state.wrappers = { [io.popen] = popen, [os.execute] = execute }
 	os.exit = function(code, ...)
 		local calls = M.calls()
 		execute("/bin/rm -rf " .. quote(state.dir) .. " " .. quote(state.log))
@@ -193,6 +204,16 @@ function M.install(drivers_root)
 	end
 	_installed = state
 	return true
+end
+
+--- The native function a process entry point runs: itself when nothing wraps
+--- it, or the one this runner's wrapper hands every call to. A test that
+--- requires native process I/O checks this, so the guard does not read as a
+--- fake that replaced io.popen or os.execute.
+--- @param fn function io.popen or os.execute as the test sees it.
+--- @return function native
+function M.native(fn)
+	return _installed and _installed.wrappers[fn] or fn
 end
 
 --- Test seam: the installed state (fake folder, log), or nil.

@@ -35,6 +35,7 @@ local TemplateEntry = require("hotstrings.engine.template.entry")
 local Providers = require("hotstrings.engine.template.providers")
 local Counters = require("hotstrings.engine.template.counters")
 local Executor = require("hotstrings.engine.template.executor")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
 
@@ -104,7 +105,7 @@ local function default_sink()
 				Logger.warn(LOG, "canberra-gtk-play is unavailable — a template beep is skipped.")
 				return false
 			end
-			return Shell.run("canberra-gtk-play -i bell >/dev/null 2>&1 &") == true
+			return Shell.run(SystemCommands.path("canberra-gtk-play") .. " -i bell >/dev/null 2>&1 &") == true
 		end,
 		open = function(url)
 			local Shell = require("core.process.adapters.shell_runner")
@@ -112,7 +113,7 @@ local function default_sink()
 				Logger.error(LOG, "xdg-open is unavailable — a template address cannot be opened.")
 				return false
 			end
-			return Shell.run("xdg-open " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
+			return Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
 		end,
 		workflow = function(id)
 			local ok, reason = require("shortcuts.engine.workflows").run({ id = id })

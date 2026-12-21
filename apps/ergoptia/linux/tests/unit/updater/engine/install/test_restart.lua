@@ -31,7 +31,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local ran = {}
 		local cancelled = Restarter.cancel("systemd", { run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(cancelled, true)
-		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block stop ergopti-hotstrings.service" })
+		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block stop ergopti-hotstrings.service" })
 		local refused, detail = Restarter.cancel("systemd", { run = function() return false end })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "systemctl")
@@ -43,7 +43,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local path = Restarter.cancel_path(4242, "1337", BOOT_ID)
 		helpers.assert_eq(path, require("core.fs.adapters.storage").path() .. ".relay-cancel-4242-1337-" .. BOOT_ID)
 		helpers.assert_eq(Restarter.cancel("relay", { run = run, pid = 4242, start_tick = "1337", boot_id = BOOT_ID }), true)
-		helpers.assert_eq(ran, { "touch '" .. path .. "'" })
+		helpers.assert_eq(ran, { "/usr/bin/touch '" .. path .. "'" })
 		local refused, detail = Restarter.cancel("relay", { run = function() return false end, pid = 4242, start_tick = "1337", boot_id = BOOT_ID })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "marker")
@@ -165,7 +165,7 @@ helpers.describe("updater restart: starting the installed version", function()
 
 	helpers.it("(quit-wins-over-reload) a relay command checks the cancellation marker after the wait", function()
 		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, "/run/user/1/ergopti/relay-cancel-4242", "1337")
-		local wait, check, launch = command:find("sleep 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
+		local wait, check, launch = command:find("/usr/bin/sleep 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
 		helpers.assert_true(wait and check and launch and wait < check and check < launch,
 			"the marker is read after the old daemon exited and before the launcher starts")
 		helpers.assert_nil(Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337"):find("relay-cancel", 1, true),
@@ -239,7 +239,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local how = Restarter.restart({ wrapper = "/home/u/.local/bin/ergopti-hotstrings", args = { "--tray" },
 			cgroup = UNIT_CGROUP, run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "systemd")
-		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block restart ergopti-hotstrings.service")
+		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart ergopti-hotstrings.service")
 	end)
 
 	helpers.it("otherwise relaunches the installed launcher once this process has exited", function()
@@ -247,7 +247,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local how = Restarter.restart({ wrapper = "/home/u/.local/bin/ergopti-hotstrings", args = { "--tray", "--verbose" },
 			cgroup = TERMINAL_CGROUP, pid = 4242, start_tick = "1337", boot_id = BOOT_ID, run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "relay", "the caller must now exit")
-		helpers.assert_true(ran[1]:find("^setsid sh %-c ") ~= nil, "detached from the dying daemon")
+		helpers.assert_true(ran[1]:find("^/usr/bin/setsid /bin/sh %-c ") ~= nil, "detached from the dying daemon")
 		helpers.assert_true(ran[1]:find("kill -0 4242", 1, true) ~= nil,
 			"waits for the old daemon, which still holds the keyboard grab")
 		helpers.assert_true(ran[1]:find("/home/u/.local/bin/ergopti-hotstrings", 1, true) ~= nil
@@ -270,14 +270,16 @@ helpers.describe("updater restart: starting the installed version", function()
 			fake:write("#!/bin/sh\nexit 73\n")
 			fake:close()
 			helpers.assert_true(Shell.run("chmod 700 " .. Shell.quote(folder .. "/setsid")))
+			-- The trusted resolver names the failing stand-in; nothing reads PATH.
+			local resolver = require("core.process.engine.system_commands")
+			local path = resolver.path
+			resolver.path = function(name) if name == "setsid" then return folder .. "/setsid" end; return path(name) end
 			local called, failure = xpcall(function()
 				local how = Restarter.restart({ wrapper = "/unreached/launcher", args = {},
-					cgroup = TERMINAL_CGROUP, pid = Restarter.own_pid(),
-					run = function(command)
-						return Shell.run("PATH=" .. Shell.quote(folder) .. ":\"$PATH\" " .. command)
-					end })
+					cgroup = TERMINAL_CGROUP, pid = Restarter.own_pid(), run = Shell.run })
 				helpers.assert_nil(how, "a failed native setsid must not authorize the daemon to exit")
 			end, debug.traceback)
+			resolver.path = path
 			os.remove(folder .. "/setsid")
 			os.remove(folder)
 			if not called then error(failure, 0) end

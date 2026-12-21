@@ -223,6 +223,9 @@ content = ['["\x27]xdotool[ "\x27]']
 [detection.linux.xdotool.owners]
 "gestures/" = ["gestures.*"]
 "shortcuts/adapters/window_switch.lua" = ["gestures.*"]
+# The window switch's worker process takes the snapshot and raises the
+# chosen window for shortcuts/adapters/window_switch.lua.
+"shortcuts/adapters/window_switch_worker.lua" = ["gestures.*"]
 # The active file manager window behind the open_terminal_here and
 # new_text_file_here gesture actions (gestures/engine/system_actions.lua).
 "core/fs/adapters/file_manager_folder.lua" = ["gestures.*"]
