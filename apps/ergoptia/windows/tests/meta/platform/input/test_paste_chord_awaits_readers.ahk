@@ -29,9 +29,9 @@ _PCAR_RequireGate(Name, Check, Chord) {
 
 _PCAR_TextSendGated() {
 	_PCAR_RequireGate("_TextSendClipboard", "CB_GetSequenceNumber() != OwnedSequence",
-		'_AHK_SendInput.Bind(_TextSenderErasePrefix(Opts) . "^v")')
+		'_AHK_SendBatch.Bind(_TextSenderErasePrefix(Opts) . "^v")')
 	Body := _StripFullLineComments(_DriverFuncBody("_TextSendClipboard"))
-	Assert(InStr(Body, '_TextSenderSendInput("^v", "clipboard paste")') > InStr(Body, "if !CB_AwaitPasteReaders()"),
+	Assert(InStr(Body, '_TextSenderSendBatch("^v", "clipboard paste")') > InStr(Body, "if !CB_AwaitPasteReaders()"),
 		"the ordinary TextSend paste must also follow the wait")
 }
 Test("paste chord: TextSend waits out woken clipboard readers (paste-chord-readers)", _PCAR_TextSendGated)

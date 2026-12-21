@@ -897,7 +897,7 @@ _TH_SyntheticKeyLabel(Key) {
 }
 
 ; Whether key Name is down, logically (Mode "") or physically (Mode "P"). A
-; global holding a function, as _AHK_SendInput is, so tests can stand in for
+; global holding a function, as _AHK_SendBatch is, so tests can stand in for
 ; the keyboard state.
 global _TapHoldKeyIsDown := (Name, Mode) => (Mode == "") ? GetKeyState(Name) : GetKeyState(Name, Mode)
 
@@ -2128,7 +2128,7 @@ _TapCopyWarnUser(Generation) {
 }
 
 ; Whether modifier Name is logically down. A global holding a function, as
-; _AHK_SendInput is, so tests can stand in for the keyboard state.
+; _AHK_SendBatch is, so tests can stand in for the keyboard state.
 global _TapHoldModifierIsHeld := (Name) => GetKeyState(Name)
 
 ; Send a tap-hold key's keystroke tap (Tab, Enter, an arrow, a shortcut) as the

@@ -11,7 +11,7 @@ if !(A_Args[2] == "plain" || A_Args[2] == "ctrl" || A_Args[2] == "shift" || A_Ar
 global _SharedDir := A_Args[3], _TapHoldOneShotCache := 0, _TH_SyntheticEpoch := 0
 global ScriptInformation := Map("MagicKey", Chr(0x2605)), OneShotShiftEnabled := false
 global ONE_SHOT_SHIFT_TIMEOUT_SEC := 2, _SendHook := 0, TEXT_SENDER_SEND_LEVEL := 0
-global _EMIT_SUPPRESSING_HOOKS := [], _AHK_SendInput := SendInput
+global _EMIT_SUPPRESSING_HOOKS := [], _AHK_SendBatch := SendInput
 global _OSPC := {Mode: A_Args[2], Window: 0, A: 0, B: 0, Hook: 0, ReadyAt: 0, Attempts: 0,
 	ControlSent: 0, FollowingSent: 0, PendingAfterControl: -1, NativeKeys: [], FocusSteps: [], Escapes: 0,
 	Backspaces: [], CtrlAttempted: false, ShiftAttempted: false, Outputs: [], Rings: [], Logs: [], Failure: 0, Armed: false,
@@ -22,7 +22,7 @@ global _TH_SyntheticHeldKeys := Map(), _TH_SyntheticReleasePendingKeys := Map(),
 global _TH_ModifierOwners := Map(), _TH_OwnedModifiers := Map(), _TH_AltGrLCtrlOwners := Map()
 global _TapCopyPending := 0, _TapCopyGeneration := 0
 global _TapHoldKeyIsDown := (Name, Mode) => Mode == "" ? GetKeyState(Name) : GetKeyState(Name, Mode)
-_AHK_SendInput := _OSPC_ModifierInput
+_AHK_SendBatch := _OSPC_ModifierInput
 if _OSPC.Mode == "kana-control-refuse" || _OSPC.Mode == "kana-control-throw"
 	_SendHook := _OSPC_ControlRefusal
 LoggerIsDebugEnabled() => false

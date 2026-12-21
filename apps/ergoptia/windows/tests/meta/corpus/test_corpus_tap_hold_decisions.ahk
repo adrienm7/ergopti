@@ -8,7 +8,7 @@
 ; TapHoldOwnRoll, TapHoldRollOtherKey), the real activity tracker fed through
 ; HookDispatcher, the key history (A_PriorKey) of the events played, the real
 ; TapHoldDispatchTap, TapHoldEmitKeyTap and the synthetic-key ledger. What
-; reaches _AHK_SendInput is read as the keystrokes an application receives.
+; reaches _AHK_SendBatch is read as the keystrokes an application receives.
 ;
 ; FEATURES & RATIONALE:
 ; 1. A hotkey interrupts the thread of the key it was struck under, and that
@@ -335,7 +335,7 @@ _CTHD_HoldPickerOrder() {
 
 ; Replays one vector with the driver's state swapped for the replay's own.
 _CTHD_Replay(Vector) {
-	global TapHold, _AHK_SendInput, _TapHoldModifierIsHeld, _TapHoldKeyIsDown, _TapHoldPriorKeyRead
+	global TapHold, _AHK_SendBatch, _TapHoldModifierIsHeld, _TapHoldKeyIsDown, _TapHoldPriorKeyRead
 	global _TH_TapHoldTrackState, _TH_SyntheticHeldKeys, _TH_SyntheticUserHeldKeys
 	global TAP_MIN_DURATION_MS, ONE_SHOT_SHIFT_TIMEOUT_SEC, TAP_HOLD_LONE_TAP_MAX_MS
 	World := _CTHD_World(Vector)
@@ -350,7 +350,7 @@ _CTHD_Replay(Vector) {
 		if Binding.Has("tap")
 			Keys[Key]["tap_action"] := Binding["tap"]
 	}
-	Saved := { TapHold: TapHold, Send: _AHK_SendInput, Held: _TapHoldModifierIsHeld, IsDown: _TapHoldKeyIsDown,
+	Saved := { TapHold: TapHold, Send: _AHK_SendBatch, Held: _TapHoldModifierIsHeld, IsDown: _TapHoldKeyIsDown,
 		Track: _TH_TapHoldTrackState, Synth: _TH_SyntheticHeldKeys, User: _TH_SyntheticUserHeldKeys,
 		TapMin: TAP_MIN_DURATION_MS, OneShot: ONE_SHOT_SHIFT_TIMEOUT_SEC, Wheel: HookDispatcher._last_wheel_tick,
 		Lone: TAP_HOLD_LONE_TAP_MAX_MS, Prior: _TapHoldPriorKeyRead }
@@ -363,7 +363,7 @@ _CTHD_Replay(Vector) {
 	ONE_SHOT_SHIFT_TIMEOUT_SEC := TimingsGetSec("tap_hold", "one_shot_shift_timeout_ms")
 	; A vector names its lone tap window; absent, it is the strict tap-hold.
 	TapHoldSetLoneTapMaxMs(Vector.Has("lone_tap_max_ms") ? Vector["lone_tap_max_ms"] : 0)
-	_AHK_SendInput := (Payload) => World.OnSend(Payload)
+	_AHK_SendBatch := (Payload) => World.OnSend(Payload)
 	_TapHoldModifierIsHeld := (Name) => World.Logical.Has(Name)
 	_TapHoldKeyIsDown := (Name, Mode) => (Mode == "") ? World.Logical.Has(Name) : _CTHD_PhysicalName(World, Name)
 	; The default tap gate of a modifier hold reads the key history (issue #115):
@@ -374,7 +374,7 @@ _CTHD_Replay(Vector) {
 			World.PlayNext()
 	} finally {
 		TapHold := Saved.TapHold
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_TapHoldModifierIsHeld := Saved.Held
 		_TapHoldKeyIsDown := Saved.IsDown
 		_TapHoldPriorKeyRead := Saved.Prior

@@ -512,14 +512,14 @@ _IP_Send(Keys, Mode, Atomic) {
 ; @param Keys {String}
 ; @param Mode {String}
 _IP_SendThroughFunnel(Keys, Mode) {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	PreviousCritical := Critical("On")
-	Saved := _AHK_SendInput
-	_AHK_SendInput := (Payload) => (Mode == "SendInput" ? SendInput(Payload) : SendEvent(Payload))
+	Saved := _AHK_SendBatch
+	_AHK_SendBatch := (Payload) => (Mode == "SendInput" ? SendInput(Payload) : SendEvent(Payload))
 	try
-		return _TextSenderSendInput(Keys, "input probe", true)
+		return _TextSenderSendBatch(Keys, "input probe", true)
 	finally {
-		_AHK_SendInput := Saved
+		_AHK_SendBatch := Saved
 		Critical(PreviousCritical)
 	}
 }
