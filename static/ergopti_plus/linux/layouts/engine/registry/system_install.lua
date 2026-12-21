@@ -95,10 +95,10 @@ local PKEXEC_DISMISSED, PKEXEC_REFUSED = 126, 127
 
 -- The password prompt waits for the user and the script compiles the keymap
 -- several times: ten minutes, where a stuck child still ends.
-M.TIMEOUT_MS = 600000
+M.INSTALL_TIMEOUT_MS = 600000
 
 -- install.sh reports every step; its output is kept for the log.
-M.MAX_OUTPUT_BYTES = 262144
+M.INSTALL_OUTPUT_BYTES = 262144
 
 -- The last characters of a child's output a failure detail carries.
 local DETAIL_TAIL = 600
@@ -212,13 +212,13 @@ function M.run(deps, spec, codes, done)
 		-- The session decides the method (Xorg reads only the legacy tree): asked
 		-- here, as the user, since pkexec hides the session from install.sh.
 		-- A legacy verdict exits 1, so the printed method is what counts.
-		deps.run(M.SHELL, { detect }, { timeout_ms = M.TIMEOUT_MS }, function(probe)
+		deps.run(M.SHELL, { detect }, { timeout_ms = M.INSTALL_TIMEOUT_MS }, function(probe)
 			local method = M.parse_method(probe.stdout)
 			if not method then
 				done(false, codes.system_install, "the installation method could not be detected: " .. output_tail(probe))
 				return
 			end
-			local options = { timeout_ms = M.TIMEOUT_MS, max_output_bytes = M.MAX_OUTPUT_BYTES }
+			local options = { timeout_ms = M.INSTALL_TIMEOUT_MS, max_output_bytes = M.INSTALL_OUTPUT_BYTES }
 			local privileged = { M.SHELL }
 			for _, arg in ipairs(M.script_args(script, spec, method, interpreter, "--skip-activation")) do
 				privileged[#privileged + 1] = arg

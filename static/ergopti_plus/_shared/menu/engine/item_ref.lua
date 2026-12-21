@@ -52,7 +52,7 @@ M.SWITCH_TYPES = { check = true, toggle = true, feature = true }
 M.MODES = { on = true, off = true, toggle = true }
 
 --- Longest accepted reference, in bytes.
-M.MAX_BYTES = 256
+M.MAX_REF_BYTES = 256
 
 --- Closed refusal codes of a reference that cannot name a runnable row. Each
 --- has the locale key `menu_command.error.<code>`.
@@ -80,7 +80,7 @@ M.REFUSALS = { "hidden", "not_shown", "per_entry", "greyed" }
 --- @return table|nil ref { menu_key, row, mode|nil, value|nil }
 --- @return string|nil code "syntax" when refused.
 function M.parse(text)
-	if type(text) ~= "string" or #text == 0 or #text > M.MAX_BYTES or text:find("%c") then
+	if type(text) ~= "string" or #text == 0 or #text > M.MAX_REF_BYTES or text:find("%c") then
 		return nil, "syntax"
 	end
 	local menu_key, rest = text:match("^([a-z][a-z0-9_]*)/(.+)$")
