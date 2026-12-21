@@ -177,6 +177,7 @@ function M.install(drivers_root)
 	local popen, execute, exit = io.popen, os.execute, os.exit
 	io.popen = function(command, ...) return popen(poisoned(command), ...) end
 	os.execute = function(command, ...) return execute(poisoned(command), ...) end
+	state.wrappers = { [io.popen] = popen, [os.execute] = execute }
 	os.exit = function(code, ...)
 		local calls = M.calls()
 		execute("/bin/rm -rf " .. quote(state.dir) .. " " .. quote(state.log))
@@ -193,6 +194,16 @@ function M.install(drivers_root)
 	end
 	_installed = state
 	return true
+end
+
+--- The native function a process entry point runs: itself when nothing wraps
+--- it, or the one this runner's wrapper hands every call to. A test that
+--- requires native process I/O checks this, so the guard does not read as a
+--- fake that replaced io.popen or os.execute.
+--- @param fn function io.popen or os.execute as the test sees it.
+--- @return function native
+function M.native(fn)
+	return _installed and _installed.wrappers[fn] or fn
 end
 
 --- Test seam: the installed state (fake folder, log), or nil.

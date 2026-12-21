@@ -16,7 +16,9 @@
  * 3. a test's own fixture command keeps the real PATH;
  * 4. a source the static gate lists as pending, or under a pending folder, is
  *    not poisoned;
- * 5. both runners install the guard before any module loads.
+ * 5. both runners install the guard before any module loads;
+ * 6. the guard names the native function each wrapper hands its calls to, so
+ *    a test that requires native process I/O sees through the guard.
  * ==============================================================================
  */
 
@@ -102,7 +104,11 @@ function scenario(productionCommand, pending = [], prefixes = []) {
 		main,
 		[
 			`package.path = ${JSON.stringify(path.join(at(SHARED_REL), '?.lua'))} .. ";" .. package.path`,
+			'local native_popen, native_execute = io.popen, os.execute',
 			`assert(require("tests.lua.core.runner_poisoned_path").install(${JSON.stringify(at(repoPaths.expand('{ergoptia}')))}))`,
+			'local Poisoned = require("tests.lua.core.runner_poisoned_path")',
+			'io.write("native=", tostring(io.popen ~= native_popen and Poisoned.native(io.popen) == native_popen',
+			'\tand Poisoned.native(os.execute) == native_execute and Poisoned.native(print) == print), "\\n")',
 			`local production = dofile(${JSON.stringify(at(PROBE_REL))})`,
 			`local fixture = dofile(${JSON.stringify(fixture)})`,
 			'io.write("production=", tostring(#production() > 0), "\\n")',
@@ -129,6 +135,11 @@ assert.match(bare.stderr, /1 production command\(s\) named a program without its
 assert.match(bare.stderr, new RegExp(`^ {2}ls {2}from ${esc(PROBE_REL)}:1 `, 'm'));
 assert.match(bare.stdout, /production=false/, 'the poisoned ls must not list the folder');
 assert.match(bare.stdout, /fixture=true/, "a test fixture's own command keeps the real PATH");
+assert.match(
+	bare.stdout,
+	/native=true/,
+	'the guard must name the native io.popen and os.execute it wraps, for tests that require native process I/O'
+);
 
 const absolute = scenario('/bin/ls /');
 assert.equal(absolute.status, 0, `/bin/ls must pass; stderr: ${absolute.stderr}`);
@@ -163,5 +174,5 @@ for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 }
 
 console.log(
-	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it)'
+	'poisoned PATH runner: OK (bare name caught, absolute path passes, fixtures and pending files untouched, both runners install it, natives named)'
 );

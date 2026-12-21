@@ -162,7 +162,8 @@ helpers.describe("linux test runner: UTF-8 timing frames", function()
 		local root = helpers.driver_root()
 		local command = "cd " .. quote(root)
 			.. " && luajit tests/run.lua --only onboarding-linux-trigger 2>&1"
-		helpers.assert_eq(debug.getinfo(io.popen, "S").what, "C", "the capture must use native process I/O")
+		local native_popen = require("tests.lua.core.runner_poisoned_path").native(io.popen)
+		helpers.assert_eq(debug.getinfo(native_popen, "S").what, "C", "the capture must use native process I/O")
 		-- A private load cannot inherit another fixture's _set_runner seam.
 		local Shell = helpers.fresh_module("core.process.adapters.shell_runner")
 		local Errors = require("diagnostics.engine.adapter_errors")
