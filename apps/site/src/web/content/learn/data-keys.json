@@ -128,6 +128,10 @@
 		"tap_hold.ergoptia.default_delay_ms": {
 			"description": "Generated value `tap_hold.ergoptia.default_delay_ms`; see the article that uses it.",
 			"status": "pending"
+		},
+		"examples.top_letters.fr_wikipedia_1m": {
+			"description": "The five most frequent letters (case folded, accents kept as distinct letters) of the fr_wikipedia_1m built-in corpus, as a short list such as 'e, a, s, i, n', from the engine's ngramsFromText chars table; used in glossary/character-frequency.md",
+			"status": "pending"
 		}
 	}
 }
