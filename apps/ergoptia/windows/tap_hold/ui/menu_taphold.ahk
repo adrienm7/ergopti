@@ -249,18 +249,18 @@ _TH_KeyRows(Hand) {
 			? Round(TapHoldDuration(Desired, KeyId) * 1000) . " ms"
 			: StrReplace(t("menu.tapholds.key_tap_delay_inherited"), "%s", GlobalCaption)
 		KeyRows := MenuRenderer_TemplateRows("tap_hold_key_rows",
-			Map(MenuCommand.TAP_HOLD_KEY_NATIVE, _TH_MakeDisableFn(KeyId),
+			_TH_WithDanceCommands(Map(MenuCommand.TAP_HOLD_KEY_NATIVE, _TH_MakeDisableFn(KeyId),
 				MenuCommand.TAP_HOLD_KEY_TAP, _TH_MakeTapPickerFn(KeyId, KeyLabel, TapLbl),
 				MenuCommand.TAP_HOLD_KEY_HOLD_ACTION, _TH_MakeHoldPickerFn(KeyId, KeyLabel),
 				MenuCommand.TAP_HOLD_KEY_DELAY, _TH_MakeDelayPickerFn(KeyId),
-				MenuCommand.TAP_HOLD_KEY_DELAY_USE_GLOBAL, _TH_MakeDelayResetFn(KeyId)),
-			Map("tap_hold_key_configured", ((Value) => Value).Bind(IsConfigured),
+				MenuCommand.TAP_HOLD_KEY_DELAY_USE_GLOBAL, _TH_MakeDelayResetFn(KeyId)), KeyId, KeyLabel),
+			_TH_WithDanceCaptions(Map("tap_hold_key_configured", ((Value) => Value).Bind(IsConfigured),
 				"tap_hold_key_tap_caption", ((Value) => Value).Bind(TapLbl),
 				"tap_hold_key_hold_caption", ((Value) => Value).Bind(HoldLbl),
 				"tap_hold_key_delay_caption", ((Value) => Value).Bind(DelayCaption),
 				"tap_hold_key_global_delay_caption", ((Value) => Value).Bind(GlobalCaption),
 				"tap_hold_key_delay_is_global", ((Value) => Value).Bind(!HasOwnDelay),
-				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)),
+				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)), KeyId),
 			Map())
 		if !(KeyRows is Array)
 			continue
@@ -474,6 +474,31 @@ class _TH_TapPickerFnObj {
 	}
 }
 
+class _TH_DancePickerFnObj {
+	KeyId := ""
+	KeyLabel := ""
+	Field := ""
+	IsHold := false
+	Call(*) {
+		global TapHold
+		Entry := (IsSet(TapHold) && TapHold["keys"].Has(this.KeyId)) ? TapHold["keys"][this.KeyId] : Map()
+		Current := (Entry.Has(this.Field) && Entry[this.Field] is String) ? Entry[this.Field] : ""
+		Title := t("tap_hold.picker.title_prefix") . this.KeyLabel
+		_KeyId := this.KeyId, _Field := this.Field
+		; A hold slot also takes a hold-picker id, typed in the shared file; the
+		; picker offers the actions, and « none » empties the slot.
+		ShowActionPicker(Title, Current, (Id) => _TH_ApplyDanceSlot(_KeyId, _Field, Id), true,
+			GestureBindingId("tap_hold", _KeyId))
+	}
+}
+
+; Writes one tap-dance slot and follows it live.
+_TH_ApplyDanceSlot(KeyId, Field, ActionId) {
+	if !WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)
+		return false
+	return _TH_FollowTapHoldMenu("tap_set", KeyId)
+}
+
 class _TH_DelayPickerFnObj {
 	KeyId := ""
 	PromptFn := 0
@@ -576,6 +601,50 @@ _TH_MakeTapPickerFn(KeyId, KeyLabel, TapLbl) {
 	obj.KeyId    := KeyId
 	obj.KeyLabel := KeyLabel
 	return ObjBindMethod(obj, "Call")
+}
+
+; The tap-dance slots of the key rows: each command, its field and whether it
+; is a hold (tap_hold_key_dance_tail in menu.toml).
+_TH_DanceSlots() {
+	return [[MenuCommand.TAP_HOLD_KEY_DOUBLE_TAP, TapDanceTapFields()[1], false],
+		[MenuCommand.TAP_HOLD_KEY_TRIPLE_TAP, TapDanceTapFields()[2], false],
+		[MenuCommand.TAP_HOLD_KEY_QUADRUPLE_TAP, TapDanceTapFields()[3], false],
+		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_TAP, TapDanceHoldFields()[1], true],
+		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP, TapDanceHoldFields()[2], true],
+		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP, TapDanceHoldFields()[3], true]]
+}
+
+; Adds the tap-dance slot pickers to a key's commands.
+_TH_WithDanceCommands(Commands, KeyId, KeyLabel) {
+	for _, Slot in _TH_DanceSlots()
+		Commands[Slot[1]] := _TH_MakeDancePickerFn(KeyId, KeyLabel, Slot[2], Slot[3])
+	return Commands
+}
+
+; Adds the tap-dance slot captions to a key's state getters.
+_TH_WithDanceCaptions(Getters, KeyId) {
+	for _, Slot in _TH_DanceSlots()
+		Getters[Slot[1] . "_caption"] := ((Value) => Value).Bind(_TH_DanceSlotLabel(KeyId, Slot[2]))
+	return Getters
+}
+
+; Build a bound callback that opens the action picker on one tap-dance slot.
+_TH_MakeDancePickerFn(KeyId, KeyLabel, Field, IsHold) {
+	obj := _TH_DancePickerFnObj()
+	obj.KeyId := KeyId, obj.KeyLabel := KeyLabel, obj.Field := Field, obj.IsHold := IsHold
+	return ObjBindMethod(obj, "Call")
+}
+
+; What one tap-dance slot of KeyId does now, as its menu row shows it.
+_TH_DanceSlotLabel(KeyId, Field) {
+	global TapHold
+	if !IsSet(TapHold) || !(TapHold is Map) || !TapHold["keys"].Has(KeyId)
+		return "—"
+	Entry := TapHold["keys"][KeyId]
+	if !Entry.Has(Field) || !(Entry[Field] is String) || Trim(Entry[Field]) == ""
+		return "—"
+	Value := Trim(Entry[Field])
+	return GESTURE_ACTIONS.Has(Value) ? GestureActionDisplayLabel(Value, GestureBindingId("tap_hold", KeyId)) : Value
 }
 
 ; Build a bound callback that opens the action picker modal for the hold slot.

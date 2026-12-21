@@ -8,6 +8,10 @@
 		{
 			"type": "include",
 			"section": "tap_hold_key_delay_tail"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_dance_tail"
 		}
 	],
 	"tail_section": "tap_hold_key_delay_tail",
@@ -32,7 +36,7 @@
 	],
 	"platforms": {
 		"ahk": {
-			"key_rows": 7,
+			"key_rows": 15,
 			"delay_index": 6
 		},
 		"hs": {
@@ -40,7 +44,7 @@
 			"delay_index": 6
 		},
 		"linux": {
-			"key_rows": 7,
+			"key_rows": 15,
 			"delay_index": 6
 		}
 	}

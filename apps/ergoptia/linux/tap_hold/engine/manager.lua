@@ -1199,6 +1199,13 @@ function M.tap_actions()
 	return TableUtil.sorted_keys(_tap_action_set())
 end
 
+--- The tap-dance fields of counts 2 to 4 (shared_file.toml [tap_dance]).
+--- @return table { taps = { [n] = field }, holds = { [n] = field }, all }
+function M.tap_dance_fields()
+	_require_init()
+	return _loaded.tap_dance_fields
+end
+
 --- Whether `action` is an id a tap can be set to.
 --- @param action string
 --- @return boolean
