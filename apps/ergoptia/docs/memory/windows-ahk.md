@@ -1150,7 +1150,7 @@ a layout mapping it to Kana gives that VK no scan code. RawInput is no alternati
 a key a low-level hook swallows raises no `WM_INPUT` (measured with injected input).
 Action: a consumer that must treat a replayed edge as physical reads `KS_IsHeld`;
 the DLL is published only through `-UpdateTracked` on the pinned toolset
-(`apps/ergoptia/docs/tooling/windows-native-dll.md`).
+(`docs/tooling/windows-native-dll.md`).
 
 ### project-lone-tap-reads-the-key-history
 
