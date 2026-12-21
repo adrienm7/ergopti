@@ -4321,6 +4321,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (hoofdletters tot het einde van het woord)",
 	"sg_actions.center_mouse": "🖱 Muis op het scherm centreren",
 	"sg_actions.clear_clipboard": "📋 Klembord leegmaken",
+	"sg_actions.hotstring_palette": "🔎 Hotstrings zoeken",
 	"sg_actions.clear_notifications": "🔕 Meldingen wissen",
 	"sg_actions.close_window": "◱ × Venster sluiten",
 	"sg_actions.copy": "⎘ Kopiëren",

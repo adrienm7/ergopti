@@ -225,6 +225,9 @@ global GESTURE_ACTIONS := Map(
 		"take_note", {
 				Fn: (BindingId := "") => GestureTakeNote(BindingId),
 		},
+		"hotstring_palette", {
+				Fn: (*) => HotstringPalette_Open(),
+		},
 		"activity_simulation", {
 				Fn: (*) => (
 						IsSet(ToggleActivitySimulation) ? ToggleActivitySimulation() : LoggerWarn("gestures", "Activity Simulation is disabled in shortcuts config.")

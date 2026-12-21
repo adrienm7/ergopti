@@ -4321,6 +4321,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (versaler till ordets slut)",
 	"sg_actions.center_mouse": "🖱 Centrera musen på skärmen",
 	"sg_actions.clear_clipboard": "📋 Töm urklipp",
+	"sg_actions.hotstring_palette": "🔎 Sök hotstrings",
 	"sg_actions.clear_notifications": "🔕 Rensa aviseringar",
 	"sg_actions.close_window": "◱ × Stäng fönster",
 	"sg_actions.copy": "⎘ Kopiera",

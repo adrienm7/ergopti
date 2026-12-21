@@ -4321,6 +4321,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (mayúsculas hasta el final de la palabra)",
 	"sg_actions.center_mouse": "🖱 Centrar el ratón en la pantalla",
 	"sg_actions.clear_clipboard": "📋 Vaciar el portapapeles",
+	"sg_actions.hotstring_palette": "🔎 Buscar hotstrings",
 	"sg_actions.clear_notifications": "🔕 Borrar las notificaciones",
 	"sg_actions.close_window": "◱ × Cerrar ventana",
 	"sg_actions.copy": "⎘ Copiar",
