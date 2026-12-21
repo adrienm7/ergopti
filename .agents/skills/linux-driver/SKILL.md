@@ -28,10 +28,14 @@ Never run `sh`/`bash` with `-l` or `-i`; user actions and workflow steps run
 name a program with `require("core.process.engine.system_commands").path(name)`
 when the command is built, never at module load, where a missing optional
 tool would stop the daemon. Only `/bin/sh` and `/usr/bin/env` may be
-literal. A new process (a worker, a child `luajit -e`) owns its resolver's
-`init`. A test fixture that runs a stand-in swaps the resolver's answer for
-that name; it never prepends a folder to PATH, which the production command
-no longer reads. The installer scripts and module-level command tables are
+literal. A capability probe is `ShellRunner.has_command(name)` (or
+`SystemCommands.has`), which asks the same resolver; never a `command -v`
+of your own. Inside a Flatpak the resolver trusts read-only `/app` and
+`/usr` mounts instead of root ownership. A new process (a worker, a child
+`luajit -e`) owns its resolver's `init`. A test declares the programs a
+fixture has with `helpers.with_available_programs`, or swaps the resolver's
+answer for a stand-in; it never prepends a folder to PATH or answers a
+`command -v` line, which production no longer runs. The installer scripts and module-level command tables are
 still `pending` in `tools/test/absolute-command-paths-allowlist.json`; never
 add a new bare name to a pending file: the gate counts them.
 
