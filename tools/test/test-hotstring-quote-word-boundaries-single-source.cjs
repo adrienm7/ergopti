@@ -4,15 +4,18 @@
  * ==============================================================================
  * MODULE: Hotstring Quote Word Boundaries Single Source
  * DESCRIPTION:
- * A word-start (`is_word`) trigger fires after a curly double quote on every
- * OS. Windows spells those quotes as HOTSTRINGS_QUOTE_WORD_BOUNDARIES
+ * A word-start (`is_word`) trigger fires after a curly double quote, the French
+ * opening guillemet and a no-break space (U+00A0, U+202F) on every OS
+ * (decision-guillemet-and-no-break-space-open-a-word). Windows spells those
+ * characters as HOTSTRINGS_QUOTE_WORD_BOUNDARIES
  * (hotstrings/engine/matcher/engine_main.ahk) and macOS and Linux as
  * HOTSTRING_QUOTE_WORD_BOUNDARIES in _shared/core/text/engine/utils_core.lua,
  * which is_hotstring_word_char consults. Until 2026-12-21 only Windows had
  * the set, so "“coeur" became "“cœur" there and stayed as typed on the two
- * Lua drivers. This gate holds both copies to one set of non-ASCII quotes;
- * the shared hotstring corpus (vectors.json, word_boundary_after_curly_*)
- * pins the behaviour itself.
+ * Lua drivers. The browser engine (hotstrings-web matcher.ts) and the layout
+ * analyser (shortcut_typing.js) port the rule, and had kept the older one. This
+ * gate holds the four copies to one set of non-ASCII characters; the shared
+ * hotstring corpus (vectors.json, word_boundary_after_*) pins the behaviour.
  * ==============================================================================
  */
 
@@ -22,7 +25,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const repoPaths = require('../lib/repo-paths.cjs');
+
 const plus = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
+
+/** The set every engine holds: U+00A0, U+00AB, U+201C, U+201D and U+202F. */
+const DECIDED = [0xa0, 0xab, 0x201c, 0x201d, 0x202f];
 const read = (...parts) => fs.readFileSync(path.join(plus, ...parts), 'utf8');
 
 /** The non-ASCII codepoints of the Windows constant, in hexadecimal. */
@@ -51,10 +59,35 @@ function sharedQuotes() {
 	return codes.sort((a, b) => a - b);
 }
 
+/** The codepoints a JavaScript port lists as \\uXXXX escapes in its constant. */
+function scriptQuotes(file, declaration) {
+	const source = fs.readFileSync(file, 'utf8');
+	const line = declaration.exec(source);
+	assert.ok(line, `${path.basename(file)} declares QUOTE_WORD_BOUNDARIES`);
+	return [...line[1].matchAll(/\\u([0-9A-Fa-f]{4})/g)]
+		.map((match) => parseInt(match[1], 16))
+		.sort((a, b) => a - b);
+}
+
 const windows = windowsQuotes();
 const shared = sharedQuotes();
+const web = scriptQuotes(
+	repoPaths.abs('hotstrings_web', 'src/web/matcher.ts'),
+	/^const QUOTE_WORD_BOUNDARIES = '([^']+)';$/m
+);
+const analyser = scriptQuotes(
+	repoPaths.abs('analyzer', 'src/common/shortcut_typing/shortcut_typing.js'),
+	/^\tconst QUOTE_WORD_BOUNDARIES = new Set\(\[([^\]]+)\]\);$/m
+);
+assert.deepEqual(windows, DECIDED, 'Windows opens a word after the decided characters');
 assert.deepEqual(shared, windows, 'the Lua quote word boundaries are the Windows ones');
+assert.deepEqual(web, windows, 'the browser engine quote word boundaries are the Windows ones');
+assert.deepEqual(
+	analyser,
+	windows,
+	'the layout analyser quote word boundaries are the Windows ones'
+);
 console.log(
-	`[OK] ${shared.length} quote word boundaries agree on Windows, macOS and Linux: ` +
+	`[OK] ${shared.length} quote word boundaries agree on Windows, macOS, Linux, the web engine and the analyser: ` +
 		shared.map((code) => `U+${code.toString(16).toUpperCase().padStart(4, '0')}`).join(', ')
 );

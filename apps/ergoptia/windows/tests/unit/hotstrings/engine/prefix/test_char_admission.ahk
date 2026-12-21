@@ -885,7 +885,13 @@ _PCA_AsciiWordOpening() {
 			AssertEqual("teh", _PrefixWordTail("earlier" . Boundary . "teh"),
 				"preview-word-opening: the current word starts after the same ASCII symbol")
 		}
-		for WordChar in ["a", "A", "7", "_", "@", "é", "★", Chr(0x1F601)]
+		for Boundary in [Chr(0x201C), Chr(0x201D), Chr(0xAB), Chr(0xA0), Chr(0x202F)] {
+			AssertTrue(_HSE_WordBoundaryAllows(Boundary . "teh", { Length: 3, InWord: false }),
+				"a quote, an opening guillemet and a no-break space open a word: " . Ord(Boundary))
+			AssertEqual("teh", _PrefixWordTail("earlier" . Boundary . "teh"),
+				"the preview starts the current word after the same character: " . Ord(Boundary))
+		}
+		for WordChar in ["a", "A", "7", "_", "@", "é", "★", Chr(0xBB), Chr(0x1F601)]
 			AssertEqual("earlier" . WordChar . "teh", _PrefixWordTail("earlier" . WordChar . "teh"),
 				"word characters and the Unicode magic selector keep the preceding text")
 	} finally {
