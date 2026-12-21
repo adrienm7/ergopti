@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout}-layout ikke aktiveret",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout}-layout ikke afinstalleret",
 	"layouts.linux_manager_offer_install": "Layoutadministratorens vindue kan ikke åbnes på dette system. {@app} kan stadig installere {@layout}-layoutet og aktivere det nu.",
-	"layouts.linux_manager_offer_activate": "Layoutadministratorens vindue kan ikke åbnes på dette system. {@layout}-layoutet er installeret: {@app} kan aktivere det nu.",
+	"layouts.linux_manager_offer_installed": "Layoutadministratorens vindue kan ikke åbnes på dette system. {@layout}-layoutet er installeret: {@app} kan aktivere eller afinstallere det nu.",
 	"layouts.linux_manager_use_tray": "Layoutadministratorens vindue kan ikke åbnes på dette system. Installér WebKitGTK og lgi for at installere, aktivere eller fjerne layoutet {@layout}.",
 	"layouts.rows_not_applied": "Valget for talrækken er gemt, men det aktive tastaturlayout kunne ikke opdateres.",
 	"platform_reason.number_row_source_unavailable": "Ikke tilgængelig: Symboler først kræver et aktivt emuleret layout med gyldige tal- og symbolniveauer på alle positioner i talrækken.",

@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout}-indeling niet geactiveerd",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout}-indeling niet verwijderd",
 	"layouts.linux_manager_offer_install": "Het venster van de indelingsbeheerder kan op dit systeem niet openen. {@app} kan de {@layout}-indeling toch nu installeren en activeren.",
-	"layouts.linux_manager_offer_activate": "Het venster van de indelingsbeheerder kan op dit systeem niet openen. De {@layout}-indeling is geïnstalleerd: {@app} kan haar nu activeren.",
+	"layouts.linux_manager_offer_installed": "Het venster van de indelingsbeheerder kan op dit systeem niet openen. De {@layout}-indeling is geïnstalleerd: {@app} kan haar nu activeren of verwijderen.",
 	"layouts.linux_manager_use_tray": "Het venster van de indelingsbeheerder kan op dit systeem niet openen. Installeer WebKitGTK en lgi om de indeling {@layout} te installeren, te activeren of te verwijderen.",
 	"layouts.rows_not_applied": "De keuze voor de cijferrij is opgeslagen, maar de actieve toetsenbordindeling kon niet worden bijgewerkt.",
 	"platform_reason.number_row_source_unavailable": "Niet beschikbaar: Symbolen eerst vereist een actieve geëmuleerde indeling met geldige cijfer- en symboolniveaus op elke positie van de cijferrij.",

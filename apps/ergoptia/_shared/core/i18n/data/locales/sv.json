@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout}-layout inte aktiverad",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout}-layout inte avinstallerad",
 	"layouts.linux_manager_offer_install": "Layouthanterarens fönster kan inte öppnas på det här systemet. {@app} kan ändå installera {@layout}-layouten och aktivera den nu.",
-	"layouts.linux_manager_offer_activate": "Layouthanterarens fönster kan inte öppnas på det här systemet. {@layout}-layouten är installerad: {@app} kan aktivera den nu.",
+	"layouts.linux_manager_offer_installed": "Layouthanterarens fönster kan inte öppnas på det här systemet. {@layout}-layouten är installerad: {@app} kan aktivera eller avinstallera den nu.",
 	"layouts.linux_manager_use_tray": "Layouthanterarens fönster kan inte öppnas på det här systemet. Installera WebKitGTK och lgi för att installera, aktivera eller ta bort layouten {@layout}.",
 	"layouts.rows_not_applied": "Valet för siffraden är sparat, men den aktiva tangentbordslayouten kunde inte uppdateras.",
 	"platform_reason.number_row_source_unavailable": "Inte tillgängligt: Symboler först kräver en aktiv emulerad layout med giltiga siffer- och symbolnivåer på varje plats i sifferraden.",

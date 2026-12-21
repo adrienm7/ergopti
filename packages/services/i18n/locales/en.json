@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout} layout not activated",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout} layout not uninstalled",
 	"layouts.linux_manager_offer_install": "The layout manager window cannot open on this system. {@app} can still install the {@layout} layout and activate it now.",
-	"layouts.linux_manager_offer_activate": "The layout manager window cannot open on this system. The {@layout} layout is installed: {@app} can activate it now.",
+	"layouts.linux_manager_offer_installed": "The layout manager window cannot open on this system. The {@layout} layout is installed: {@app} can activate or uninstall it now.",
 	"layouts.linux_manager_use_tray": "The layout manager window cannot open on this system. Install WebKitGTK and lgi to install, activate or remove the {@layout} layout.",
 	"layouts.rows_not_applied": "The number-row choice is saved, but the running keyboard layout could not be updated.",
 	"platform_reason.number_row_source_unavailable": "Unavailable: Symbols first requires an active emulated layout with valid digit and symbol levels at every number-row position.",

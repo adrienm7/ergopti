@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout}-oppsett ikke aktivert",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout}-oppsett ikke avinstallert",
 	"layouts.linux_manager_offer_install": "Vinduet til oppsettbehandleren kan ikke åpnes på dette systemet. {@app} kan likevel installere {@layout}-oppsettet og aktivere det nå.",
-	"layouts.linux_manager_offer_activate": "Vinduet til oppsettbehandleren kan ikke åpnes på dette systemet. {@layout}-oppsettet er installert: {@app} kan aktivere det nå.",
+	"layouts.linux_manager_offer_installed": "Vinduet til oppsettbehandleren kan ikke åpnes på dette systemet. {@layout}-oppsettet er installert: {@app} kan aktivere eller avinstallere det nå.",
 	"layouts.linux_manager_use_tray": "Vinduet til oppsettbehandleren kan ikke åpnes på dette systemet. Installer WebKitGTK og lgi for å installere, aktivere eller fjerne oppsettet {@layout}.",
 	"layouts.rows_not_applied": "Valget for tallraden er lagret, men det aktive tastaturoppsettet kunne ikke oppdateres.",
 	"platform_reason.number_row_source_unavailable": "Utilgjengelig: Symboler først krever et aktivt emulert oppsett med gyldige tall- og symbolnivåer på hver plass i tallrekken.",

@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Distribución {@layout} no activada",
 	"layouts.linux_ergopti_uninstall_failed_label": "Distribución {@layout} no desinstalada",
 	"layouts.linux_manager_offer_install": "La ventana del gestor de distribuciones no puede abrirse en este sistema. {@app} puede igualmente instalar la distribución {@layout} y activarla ahora.",
-	"layouts.linux_manager_offer_activate": "La ventana del gestor de distribuciones no puede abrirse en este sistema. La distribución {@layout} está instalada: {@app} puede activarla ahora.",
+	"layouts.linux_manager_offer_installed": "La ventana del gestor de distribuciones no puede abrirse en este sistema. La distribución {@layout} está instalada: {@app} puede activarla o desinstalarla ahora.",
 	"layouts.linux_manager_use_tray": "La ventana del gestor de distribuciones no puede abrirse en este sistema. Instale WebKitGTK y lgi para instalar, activar o quitar la distribución {@layout}.",
 	"layouts.rows_not_applied": "La elección de la fila de números está guardada, pero no se pudo actualizar la disposición de teclado en uso.",
 	"platform_reason.number_row_source_unavailable": "No disponible: Símbolos primero requiere una distribución emulada activa con niveles válidos de números y símbolos en cada posición de la fila.",

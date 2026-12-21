@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout} 布局未启用",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout} 布局未卸载",
 	"layouts.linux_manager_offer_install": "布局管理器窗口无法在此系统上打开。{@app} 仍可立即安装并启用 {@layout} 布局。",
-	"layouts.linux_manager_offer_activate": "布局管理器窗口无法在此系统上打开。{@layout} 布局已安装:{@app} 可以立即启用它。",
+	"layouts.linux_manager_offer_installed": "布局管理器窗口无法在此系统上打开。{@layout} 布局已安装:{@app} 可以立即启用或卸载它。",
 	"layouts.linux_manager_use_tray": "布局管理器窗口无法在此系统上打开。请安装 WebKitGTK 和 lgi，以安装、启用或移除 {@layout} 布局。",
 	"layouts.rows_not_applied": "数字行的选择已保存，但无法更新当前使用的键盘布局。",
 	"platform_reason.number_row_source_unavailable": "不可用: 符号优先需要启用模拟布局，且数字行的每个位置都必须具有有效的数字和符号层级。",

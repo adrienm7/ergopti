@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Układ {@layout} nieaktywowany",
 	"layouts.linux_ergopti_uninstall_failed_label": "Układ {@layout} nieodinstalowany",
 	"layouts.linux_manager_offer_install": "Okno menedżera układów nie może się otworzyć w tym systemie. {@app} może jednak teraz zainstalować układ {@layout} i go aktywować.",
-	"layouts.linux_manager_offer_activate": "Okno menedżera układów nie może się otworzyć w tym systemie. Układ {@layout} jest zainstalowany: {@app} może go teraz aktywować.",
+	"layouts.linux_manager_offer_installed": "Okno menedżera układów nie może się otworzyć w tym systemie. Układ {@layout} jest zainstalowany: {@app} może go teraz aktywować lub odinstalować.",
 	"layouts.linux_manager_use_tray": "Okno menedżera układów nie może się otworzyć w tym systemie. Zainstaluj WebKitGTK i lgi, aby zainstalować, włączyć lub usunąć układ {@layout}.",
 	"layouts.rows_not_applied": "Wybór rzędu cyfr został zapisany, ale nie udało się zaktualizować aktywnego układu klawiatury.",
 	"platform_reason.number_row_source_unavailable": "Niedostępne: Symbole najpierw wymagają aktywnego emulowanego układu z prawidłowymi poziomami cyfr i symboli na każdej pozycji rzędu.",

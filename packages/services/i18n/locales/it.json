@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Layout {@layout} non attivato",
 	"layouts.linux_ergopti_uninstall_failed_label": "Layout {@layout} non disinstallato",
 	"layouts.linux_manager_offer_install": "La finestra del gestore dei layout non può aprirsi su questo sistema. {@app} può comunque installare il layout {@layout} e attivarlo ora.",
-	"layouts.linux_manager_offer_activate": "La finestra del gestore dei layout non può aprirsi su questo sistema. Il layout {@layout} è installato: {@app} può attivarlo ora.",
+	"layouts.linux_manager_offer_installed": "La finestra del gestore dei layout non può aprirsi su questo sistema. Il layout {@layout} è installato: {@app} può attivarlo o disinstallarlo ora.",
 	"layouts.linux_manager_use_tray": "La finestra del gestore dei layout non può aprirsi su questo sistema. Installa WebKitGTK e lgi per installare, attivare o rimuovere il layout {@layout}.",
 	"layouts.rows_not_applied": "La scelta della riga dei numeri è salvata, ma non è stato possibile aggiornare il layout di tastiera in uso.",
 	"platform_reason.number_row_source_unavailable": "Non disponibile: Simboli prima richiede un layout emulato attivo con livelli validi di numeri e simboli in ogni posizione della riga.",

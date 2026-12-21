@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "פריסת {@layout} לא הופעלה",
 	"layouts.linux_ergopti_uninstall_failed_label": "ההתקנה של פריסת {@layout} לא הוסרה",
 	"layouts.linux_manager_offer_install": "חלון מנהל הפריסות לא יכול להיפתח במערכת זו. {@app} עדיין יכולה להתקין את פריסת {@layout} ולהפעיל אותה עכשיו.",
-	"layouts.linux_manager_offer_activate": "חלון מנהל הפריסות לא יכול להיפתח במערכת זו. פריסת {@layout} מותקנת: {@app} יכולה להפעיל אותה עכשיו.",
+	"layouts.linux_manager_offer_installed": "חלון מנהל הפריסות לא יכול להיפתח במערכת זו. פריסת {@layout} מותקנת: {@app} יכולה להפעיל אותה או להסיר אותה עכשיו.",
 	"layouts.linux_manager_use_tray": "חלון מנהל הפריסות לא יכול להיפתח במערכת זו. יש להתקין את WebKitGTK ואת lgi כדי להתקין, להפעיל או להסיר את הפריסה {@layout}.",
 	"layouts.rows_not_applied": "בחירת שורת הספרות נשמרה, אך לא ניתן היה לעדכן את פריסת המקלדת הפעילה.",
 	"platform_reason.number_row_source_unavailable": "לא זמין: העדפת סמלים דורשת פריסה מדומה פעילה עם רמות תקינות לספרות ולסמלים בכל מיקום בשורת הספרות.",

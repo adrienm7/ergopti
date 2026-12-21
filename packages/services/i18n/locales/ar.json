@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "تخطيط {@layout} غير مفعّل",
 	"layouts.linux_ergopti_uninstall_failed_label": "لم يُلغَ تثبيت تخطيط {@layout}",
 	"layouts.linux_manager_offer_install": "لا يمكن فتح نافذة مدير التخطيطات على هذا النظام. لا يزال بإمكان {@app} تثبيت تخطيط {@layout} وتفعيله الآن.",
-	"layouts.linux_manager_offer_activate": "لا يمكن فتح نافذة مدير التخطيطات على هذا النظام. تخطيط {@layout} مثبّت: يمكن لـ {@app} تفعيله الآن.",
+	"layouts.linux_manager_offer_installed": "لا يمكن فتح نافذة مدير التخطيطات على هذا النظام. تخطيط {@layout} مثبّت: يمكن لـ {@app} تفعيله أو إلغاء تثبيته الآن.",
 	"layouts.linux_manager_use_tray": "لا يمكن فتح نافذة مدير التخطيطات على هذا النظام. ثبّت WebKitGTK وlgi لتثبيت التخطيط {@layout} أو تفعيله أو إزالته.",
 	"layouts.rows_not_applied": "تم حفظ اختيار صف الأرقام، لكن تعذّر تحديث تخطيط لوحة المفاتيح الجاري استخدامه.",
 	"platform_reason.number_row_source_unavailable": "غير متاح: تتطلب أولوية الرموز تخطيطًا محاكى نشطًا بمستويات صالحة للأرقام والرموز في كل موضع من صف الأرقام.",

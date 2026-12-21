@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout} düzeni etkinleştirilmedi",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout} düzeni kaldırılmadı",
 	"layouts.linux_manager_offer_install": "Düzen yöneticisi penceresi bu sistemde açılamıyor. {@app} yine de {@layout} düzenini şimdi yükleyip etkinleştirebilir.",
-	"layouts.linux_manager_offer_activate": "Düzen yöneticisi penceresi bu sistemde açılamıyor. {@layout} düzeni yüklü: {@app} onu şimdi etkinleştirebilir.",
+	"layouts.linux_manager_offer_installed": "Düzen yöneticisi penceresi bu sistemde açılamıyor. {@layout} düzeni yüklü: {@app} onu şimdi etkinleştirebilir veya kaldırabilir.",
 	"layouts.linux_manager_use_tray": "Düzen yöneticisi penceresi bu sistemde açılamıyor. {@layout} düzenini yüklemek, etkinleştirmek veya kaldırmak için WebKitGTK ve lgi yükleyin.",
 	"layouts.rows_not_applied": "Rakam sırası seçimi kaydedildi, ancak çalışan klavye düzeni güncellenemedi.",
 	"platform_reason.number_row_source_unavailable": "Kullanılamıyor: Önce simgeler için sayı satırının her konumunda geçerli rakam ve simge düzeyleri bulunan etkin bir öykünülmüş düzen gerekir.",

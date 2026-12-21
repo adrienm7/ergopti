@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Rozložení {@layout} není aktivováno",
 	"layouts.linux_ergopti_uninstall_failed_label": "Rozložení {@layout} není odinstalováno",
 	"layouts.linux_manager_offer_install": "Okno správce rozložení se v tomto systému nemůže otevřít. {@app} přesto může rozložení {@layout} nyní nainstalovat a aktivovat.",
-	"layouts.linux_manager_offer_activate": "Okno správce rozložení se v tomto systému nemůže otevřít. Rozložení {@layout} je nainstalované: {@app} je může nyní aktivovat.",
+	"layouts.linux_manager_offer_installed": "Okno správce rozložení se v tomto systému nemůže otevřít. Rozložení {@layout} je nainstalované: {@app} je může nyní aktivovat nebo odinstalovat.",
 	"layouts.linux_manager_use_tray": "Okno správce rozložení se v tomto systému nemůže otevřít. Nainstalujte WebKitGTK a lgi, abyste mohli rozložení {@layout} nainstalovat, aktivovat nebo odebrat.",
 	"layouts.rows_not_applied": "Volba číselné řady je uložena, ale aktivní rozložení klávesnice se nepodařilo aktualizovat.",
 	"platform_reason.number_row_source_unavailable": "Nedostupné: Symboly nejprve vyžadují aktivní emulované rozložení s platnými úrovněmi číslic a symbolů na každé pozici číselné řady.",

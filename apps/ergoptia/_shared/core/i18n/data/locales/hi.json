@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout} लेआउट सक्रिय नहीं हुआ",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout} लेआउट अनइंस्टॉल नहीं हुआ",
 	"layouts.linux_manager_offer_install": "लेआउट प्रबंधक की विंडो इस सिस्टम पर नहीं खुल सकती। {@app} फिर भी अभी {@layout} लेआउट इंस्टॉल करके उसे सक्रिय कर सकता है।",
-	"layouts.linux_manager_offer_activate": "लेआउट प्रबंधक की विंडो इस सिस्टम पर नहीं खुल सकती। {@layout} लेआउट इंस्टॉल है: {@app} उसे अभी सक्रिय कर सकता है।",
+	"layouts.linux_manager_offer_installed": "लेआउट प्रबंधक की विंडो इस सिस्टम पर नहीं खुल सकती। {@layout} लेआउट इंस्टॉल है: {@app} उसे अभी सक्रिय या अनइंस्टॉल कर सकता है।",
 	"layouts.linux_manager_use_tray": "लेआउट प्रबंधक की विंडो इस सिस्टम पर नहीं खुल सकती। {@layout} लेआउट को इंस्टॉल, सक्रिय या हटाने के लिए WebKitGTK और lgi इंस्टॉल करें।",
 	"layouts.rows_not_applied": "अंकों की पंक्ति की पसंद सहेज ली गई है, लेकिन चालू कीबोर्ड लेआउट अपडेट नहीं हो सका।",
 	"platform_reason.number_row_source_unavailable": "अनुपलब्ध: चिह्न पहले के लिए सक्रिय अनुकरण लेआउट चाहिए, जिसकी अंक पंक्ति के हर स्थान पर मान्य अंक और चिह्न स्तर हों।",

@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Layout {@layout} não ativado",
 	"layouts.linux_ergopti_uninstall_failed_label": "Layout {@layout} não desinstalado",
 	"layouts.linux_manager_offer_install": "A janela do gestor de layouts não pode abrir neste sistema. O {@app} pode mesmo assim instalar o layout {@layout} e ativá-lo agora.",
-	"layouts.linux_manager_offer_activate": "A janela do gestor de layouts não pode abrir neste sistema. O layout {@layout} está instalado: o {@app} pode ativá-lo agora.",
+	"layouts.linux_manager_offer_installed": "A janela do gestor de layouts não pode abrir neste sistema. O layout {@layout} está instalado: o {@app} pode ativá-lo ou desinstalá-lo agora.",
 	"layouts.linux_manager_use_tray": "A janela do gestor de layouts não pode abrir neste sistema. Instale o WebKitGTK e o lgi para instalar, ativar ou remover o esquema {@layout}.",
 	"layouts.rows_not_applied": "A escolha da fila de números está guardada, mas não foi possível atualizar a disposição de teclado em uso.",
 	"platform_reason.number_row_source_unavailable": "Indisponível: Símbolos primeiro requer uma disposição emulada ativa com níveis válidos de números e símbolos em todas as posições da fila.",

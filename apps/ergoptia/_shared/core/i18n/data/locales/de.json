@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout}-Layout nicht aktiviert",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout}-Layout nicht deinstalliert",
 	"layouts.linux_manager_offer_install": "Das Fenster der Layoutverwaltung kann auf diesem System nicht geöffnet werden. {@app} kann das {@layout}-Layout trotzdem jetzt installieren und aktivieren.",
-	"layouts.linux_manager_offer_activate": "Das Fenster der Layoutverwaltung kann auf diesem System nicht geöffnet werden. Das {@layout}-Layout ist installiert: {@app} kann es jetzt aktivieren.",
+	"layouts.linux_manager_offer_installed": "Das Fenster der Layoutverwaltung kann auf diesem System nicht geöffnet werden. Das {@layout}-Layout ist installiert: {@app} kann es jetzt aktivieren oder deinstallieren.",
 	"layouts.linux_manager_use_tray": "Das Fenster der Layoutverwaltung kann auf diesem System nicht geöffnet werden. Installieren Sie WebKitGTK und lgi, um das Layout {@layout} zu installieren, zu aktivieren oder zu entfernen.",
 	"layouts.rows_not_applied": "Die Auswahl für die Ziffernreihe ist gespeichert, aber die laufende Tastaturbelegung konnte nicht aktualisiert werden.",
 	"platform_reason.number_row_source_unavailable": "Nicht verfügbar: Symbole zuerst erfordert ein aktives emuliertes Layout mit gültigen Ziffern- und Symbolebenen an jeder Position der Ziffernreihe.",

@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "Disposition {@layout} non activée",
 	"layouts.linux_ergopti_uninstall_failed_label": "Disposition {@layout} non désinstallée",
 	"layouts.linux_manager_offer_install": "La fenêtre du gestionnaire de dispositions ne peut pas s’ouvrir sur ce système. {@app} peut tout de même installer la disposition {@layout} et l’activer maintenant.",
-	"layouts.linux_manager_offer_activate": "La fenêtre du gestionnaire de dispositions ne peut pas s’ouvrir sur ce système. La disposition {@layout} est installée : {@app} peut l’activer maintenant.",
+	"layouts.linux_manager_offer_installed": "La fenêtre du gestionnaire de dispositions ne peut pas s’ouvrir sur ce système. La disposition {@layout} est installée : {@app} peut l’activer ou la désinstaller maintenant.",
 	"layouts.linux_manager_use_tray": "La fenêtre du gestionnaire de dispositions ne peut pas s’ouvrir sur ce système. Installer WebKitGTK et lgi permet d’installer, d’activer ou de retirer la disposition {@layout}.",
 	"layouts.rows_not_applied": "Le choix de la rangée des nombres est enregistré, mais la disposition de clavier en cours n’a pas pu être mise à jour.",
 	"platform_reason.number_row_source_unavailable": "Indisponible : les symboles en premier nécessitent une disposition émulée active avec des niveaux chiffre et symbole valides sur toute la rangée.",

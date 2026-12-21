@@ -5769,7 +5769,7 @@
 	"layouts.linux_ergopti_activate_failed_label": "{@layout} 配列は未有効",
 	"layouts.linux_ergopti_uninstall_failed_label": "{@layout} 配列は未アンインストール",
 	"layouts.linux_manager_offer_install": "このシステムでは配列マネージャーのウィンドウを開けません。それでも {@app} は今すぐ {@layout} 配列をインストールして有効にできます。",
-	"layouts.linux_manager_offer_activate": "このシステムでは配列マネージャーのウィンドウを開けません。{@layout} 配列はインストール済みです。{@app} は今すぐ有効にできます。",
+	"layouts.linux_manager_offer_installed": "このシステムでは配列マネージャーのウィンドウを開けません。{@layout} 配列はインストール済みです。{@app} は今すぐ有効にするか、アンインストールできます。",
 	"layouts.linux_manager_use_tray": "このシステムでは配列マネージャーのウィンドウを開けません。{@layout} 配列をインストール、有効化、削除するには WebKitGTK と lgi をインストールしてください。",
 	"layouts.rows_not_applied": "数字列の選択は保存されましたが、実行中のキーボードレイアウトを更新できませんでした。",
 	"platform_reason.number_row_source_unavailable": "利用不可: 記号を優先するには、エミュレーション配列が有効である必要があります。その配列は、数字列のすべての位置に有効な数字と記号のレベルを持っていなければなりません。",
