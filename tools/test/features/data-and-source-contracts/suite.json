@@ -1281,7 +1281,7 @@
 			"name": "no locale value or menu literal names AutoHotkey or Hammerspoon outside a reasoned allowlist",
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
-			"repro": "node tools/test/test-user-facing-runtime-names.cjs"
+			"repro": "npm run test:user-facing-runtime-names"
 		}
 	]
 }
