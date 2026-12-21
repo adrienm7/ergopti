@@ -244,7 +244,8 @@ def route_kind_observation_projection(source):
 STRUCTURE_MOVE_INVERSE = (
     (
         "Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json",
-        "Contents/Resources/apps/ergoptia/_shared/modules/network/proxy_policy.json",
+        # The historical pin's own place, from before the folder move too.
+        "Contents/Resources/static/ergopti_plus/_shared/modules/network/proxy_policy.json",
     ),
 )
 
