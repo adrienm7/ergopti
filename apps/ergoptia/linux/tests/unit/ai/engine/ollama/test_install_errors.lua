@@ -123,6 +123,42 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 		helpers.assert_eq(op.result.error, "archive_download_failed")
 		helpers.assert_eq(op.result.detail, "curl exited with code 6 curl_exit=6")
 		helpers.assert_eq(Messages.classifier().classify(op.result.error .. " " .. op.result.detail), "network")
+		-- The receipt itself travels, for the managed-network contract (maintainer
+		-- report 2026-12-18: the install window classified an empty one)
+		helpers.assert_eq(op.result.failure_receipt.curl_exit, 6)
+		helpers.assert_eq(Messages.for_installer(op.result), "ollama.install_error.network",
+			"the install window names the installer's own class")
+	end)
+
+	helpers.it("ollama-install-errors: a failure receipt names a missing network, no receipt names none", function()
+		local offline = Messages.network_report({ ok = false, failure_receipt = { stage = "connect", backend = "curl",
+			failure_provenance = "verified", curl_exit = 6, http_status = 0, proxy_mode = "direct",
+			tls_verification = "enforced" } })
+		helpers.assert_eq(offline.kind, "offline")
+		helpers.assert_eq(offline.cause, "unreachable")
+		local certificate = Messages.network_report({ ok = false, failure_receipt = { stage = "tls", backend = "curl",
+			failure_provenance = "verified", curl_exit = 60, tls_verification = "enforced" } })
+		helpers.assert_eq(certificate.kind, "error", "a refused certificate stays an error")
+		helpers.assert_eq(Messages.network_report({ ok = false }), nil)
+		helpers.assert_eq(Messages.network_report({ ok = false, failure_receipt = {} }), nil)
+		helpers.assert_eq(Messages.for_installer({ ok = false, error = "install_disk_full", detail = "free=1" }),
+			"ollama.install_error.disk_full")
+		helpers.assert_eq(Messages.for_installer({ ok = false }), "ollama.runtime_repair_failed")
+	end)
+
+	helpers.it("ollama-install-errors: the repair notice of a missing network is calm", function()
+		local path = assert(package.searchpath("ai.engine.prediction.engine", package.path))
+		local handle = assert(io.open(path, "rb"))
+		local source = handle:read("*a")
+		handle:close()
+		local notice = source:match('request:on_result%(function%(result%)(.-)\n\t\t\t\tend%)')
+		helpers.assert_true(notice ~= nil, "the repair result observer is found")
+		helpers.assert_true(notice:find('install_error_messages").network_report, result)', 1, true) ~= nil,
+			"the observer classifies the failure receipt")
+		helpers.assert_true(notice:find('local log_failure = offline and Logger.info or Logger.error', 1, true) ~= nil,
+			"a missing network is logged at INFO")
+		helpers.assert_true(notice:find('level = offline and "info" or "error"', 1, true) ~= nil,
+			"a missing network is a calm notice")
 	end)
 
 	helpers.it("ollama-install-errors: a full disk during the download is a full disk, not the network", function()

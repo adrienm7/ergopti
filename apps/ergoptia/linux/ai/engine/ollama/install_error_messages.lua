@@ -44,6 +44,42 @@ function M.for_result(result)
 	return classifier.message_key(class), class
 end
 
+--- The locale key and class of the archive installer's own failed result,
+--- before the repair controller wraps it: its closed reason and native detail
+--- are the evidence, as runtime_repair.lua joins them (OLL-05).
+--- @param result table { ok = false, error, detail? } of archive_installer.lua.
+--- @return string key
+--- @return string|nil class nil when the installer names no reason.
+function M.for_installer(result)
+	if type(result) ~= "table" or type(result.error) ~= "string" or result.error == "" then
+		return "ollama.runtime_repair_failed", nil
+	end
+	local evidence = result.error
+	if type(result.detail) == "string" and result.detail ~= "" then evidence = evidence .. " " .. result.detail end
+	return M.for_result({ ok = false, error = result.error, install_failure = evidence })
+end
+
+-- The canonical managed-network contract, read once.
+local _network_contract = nil
+
+--- The managed-network report of a failed install's typed transfer receipt
+--- (curl's, threaded by archive_installer.lua), or nil without one: its kind
+--- says whether the network is missing, which is no fault (maintainer report
+--- 2026-12-18). Never read from the evidence text.
+--- @param result table A failed install or repair result.
+--- @return table|nil report { cause, kind, message_key, ... }
+function M.network_report(result)
+	local receipt = type(result) == "table" and result.failure_receipt or nil
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	if not _network_contract then
+		local Paths = require("core.fs.engine.paths")
+		_network_contract = require("core.network.engine.failure").canonical_loader(
+			function(rel) return Paths.shared(rel) end,
+			function(path) return require("core.fs.adapters.file_system").read(path) end)
+	end
+	return _network_contract().classify(receipt, {})
+end
+
 --- The locale key, presentation class and log level of a failed model pull
 --- whose class has its own presentation (a full disk, OLL-14; a missing
 --- network, logged at INFO since it is no fault).

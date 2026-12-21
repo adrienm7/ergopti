@@ -52,7 +52,9 @@ function M.new(engine, profiles)
 		archive_factory = require("updater.engine.archive_output"),
 		admission = require("ai.engine.ollama.install_admission"),
 		install_phase = require("ai.engine.ollama.install_phase"), process = process,
-		-- The shared page's ollama_install kind: bytes, then the outcome's class.
+		-- The shared page's ollama_install kind: bytes, then the outcome's class,
+		-- and the failed transfer's own curl receipt, which the page classifies
+		-- with the managed-network contract (a missing network is a calm notice).
 		install_window = function(asset)
 			local window = require("updater.ui.download_window.install_progress").open("ollama_install",
 				"Ollama " .. tostring(asset.version), "ollama.install_subtitle")
@@ -62,7 +64,8 @@ function M.new(engine, profiles)
 				finished = function(result)
 					local ok = type(result) == "table" and result.ok == true
 					window.finished(ok, require("core.i18n.engine.i18n").get(ok and "download_window.done_success"
-						or (require("ai.engine.ollama.install_error_messages").for_result(result))))
+						or (require("ai.engine.ollama.install_error_messages").for_installer(result))),
+						not ok and type(result) == "table" and result.failure_receipt or nil)
 				end,
 			}
 		end,
