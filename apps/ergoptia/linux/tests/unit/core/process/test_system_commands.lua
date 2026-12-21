@@ -121,6 +121,48 @@ helpers.describe("trusted system command resolver (linux-system-commands)", func
 		helpers.assert_contains(reason, "outside the trusted folders")
 	end)
 
+	--- Ubuntu's Rust coreutils: /usr/bin/mkdir links into /usr/lib/cargo.
+	local function cargo_tree()
+		local tree = system_tree()
+		for _, folder in ipairs({ "/", "/usr", "/usr/lib", "/usr/lib/cargo", "/usr/lib/cargo/bin",
+			"/usr/lib/cargo/bin/coreutils" }) do
+			tree[folder] = { type = DIR, uid = 0, mode = 493 }
+		end
+		tree["/usr/bin/mkdir"] = { type = FILE, target = "/usr/lib/cargo/bin/coreutils/mkdir" }
+		tree["/usr/lib/cargo/bin/coreutils/mkdir"] = { type = FILE, uid = 0, mode = 493 }
+		return tree
+	end
+
+	helpers.it("follows a system link into a root-owned distribution program tree", function()
+		local SystemCommands = load(cargo_tree())
+		helpers.assert_eq(SystemCommands.path("mkdir"), "/usr/lib/cargo/bin/coreutils/mkdir")
+	end)
+
+	helpers.it("refuses a program tree with any folder a user can write, up to the root", function()
+		for _, folder in ipairs({ "/usr/lib/cargo/bin/coreutils", "/usr/lib/cargo", "/usr", "/" }) do
+			local tree = cargo_tree()
+			tree[folder].mode = 511
+			local SystemCommands = load(tree)
+			local path, reason = SystemCommands.resolve("mkdir")
+			helpers.assert_eq(path, nil, folder .. " is writable by others")
+			helpers.assert_contains(reason, "(" .. folder .. ")")
+		end
+		local tree = cargo_tree()
+		tree["/usr/lib/cargo"].uid = 1000
+		helpers.assert_eq((load(tree).resolve("mkdir")), nil, "a user-owned folder of the chain is refused")
+	end)
+
+	helpers.it("refuses a link into a tree outside the distribution program trees", function()
+		local tree = cargo_tree()
+		tree["/usr/local"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/usr/local/lib"] = { type = DIR, uid = 0, mode = 493 }
+		tree["/usr/local/lib/mkdir"] = { type = FILE, uid = 0, mode = 493 }
+		tree["/usr/bin/mkdir"].target = "/usr/local/lib/mkdir"
+		local path, reason = load(tree).resolve("mkdir")
+		helpers.assert_eq(path, nil)
+		helpers.assert_contains(reason, "outside the trusted folders")
+	end)
+
 	helpers.it("refuses a folder a user can write", function()
 		local tree = system_tree()
 		tree["/usr/bin"].mode = 511

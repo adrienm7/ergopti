@@ -25,6 +25,7 @@
 local hs = hs
 
 local Logger         = require("core.logger.engine.logger")
+local ModalJavascript = require("core.ui.adapters.modal_javascript")
 local ShellRunner    = require("core.process.adapters.shell_runner")
 local TimerScheduler = require("core.events.timer_scheduler")
 local RunningApplication = require("platform.focus.running_application")
@@ -256,7 +257,7 @@ end
 --- @return string text The text typed ("" when cancelled).
 function M.symbol_prompt(title, message, allow_empty, ok_label, cancel_label)
 	focus_hammerspoon()
-	local ok, result = Logger.run_modal(hs.osascript.javascript,
+	local ok, result = ModalJavascript.run(
 		M.symbol_prompt_script(title, message, allow_empty, ok_label, cancel_label))
 	if ok ~= true or type(result) ~= "string" then
 		error("dialog_util.symbol_prompt: the native symbol prompt failed", 2)

@@ -59,6 +59,17 @@ helpers.describe("notify-send spawn guard (nui-003-spawn-guard)", function()
 		helpers.assert_eq(Guard.spawned(), nil, "the probe wrote to its own file, not the run's record")
 	end)
 
+	helpers.it("answers notify-send through the trusted resolver with the sentinel", function()
+		if type(jit) ~= "table" then return end
+		-- Production names programs through the resolver, which never reads PATH:
+		-- a host notify-send it found would be the real one.
+		local SystemCommands = require("core.process.engine.system_commands")
+		local sentinel = assert(Guard.dir()) .. "/notify-send"
+		helpers.assert_eq(SystemCommands.has("notify-send"), true, "the probe sees the sentinel")
+		helpers.assert_eq(SystemCommands.path("notify-send"), sentinel, "the resolver answers the sentinel")
+		helpers.assert_eq((SystemCommands.resolve("notify-send")), sentinel, "resolve() answers the sentinel")
+	end)
+
 	helpers.it("resolves every case's notifier to the recording seam", function()
 		local notifier = require("platform.system.notifier")
 		helpers.assert_true(notifier == NoticeRecorder.notifier(), "a case's notifier is the recorder")

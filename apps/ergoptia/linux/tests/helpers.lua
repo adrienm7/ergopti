@@ -40,6 +40,10 @@ local system_commands_double = package.preload["core.process.engine.system_comma
 system_commands_double = system_commands_double or (function()
 	-- Which names a fixture reports present; nil means the host's own answer.
 	local available = nil
+	-- Name -> the test-owned program the host answer gives instead: the
+	-- notify-send sentinel, which lives outside the trusted folders, so no host
+	-- lookup could ever find it while a host notify-send would be the real one.
+	local substitutes = {}
 	-- A real resolver over the host's file system, for has(): a fixture that
 	-- runs sqlite3 or python3 needs to know whether the host has it, as the
 	-- daemon would. Command texts still read /usr/bin/<name> on every host.
@@ -64,7 +68,7 @@ system_commands_double = system_commands_double or (function()
 	-- its explicit false, so the commands a fixture never mentions keep their
 	-- /usr/bin texts.
 	local function present(name)
-		if available == nil then return host_has(name) end
+		if available == nil then return substitutes[name] ~= nil or host_has(name) end
 		return available(name, "has") == true
 	end
 	local function declared_absent(name) return available ~= nil and available(name, "path") == false end
@@ -78,12 +82,12 @@ system_commands_double = system_commands_double or (function()
 				error("system_commands.resolve: invalid program name " .. tostring(name), 2)
 			end
 			if declared_absent(name) then return nil, "absent in this fixture" end
-			return "/usr/bin/" .. name
+			return substitutes[name] or "/usr/bin/" .. name
 		end,
 		has = function(name) return present(name) end,
 		path = function(name)
 			if declared_absent(name) then error("system_commands: no trusted " .. tostring(name) .. ": absent in this fixture", 2) end
-			return "/usr/bin/" .. name
+			return substitutes[name] or "/usr/bin/" .. name
 		end,
 		_reset = function() end,
 		--- Test seam: whether a fixture's availability is still set.
@@ -93,6 +97,16 @@ system_commands_double = system_commands_double or (function()
 		--- @param predicate function|nil (name, question) -> true (present), false (absent) or nil
 		---   (unstated); question is "has" for a probe, "path" for a command being built.
 		_set_available = function(predicate) available = predicate end,
+		--- Test seam: answers a program with a test-owned file wherever the host
+		--- answer would apply, so a guard sentinel is what a case runs.
+		--- @param name string Program name.
+		--- @param path string Absolute path of the substitute.
+		_substitute = function(name, path)
+			if type(name) ~= "string" or type(path) ~= "string" or path:sub(1, 1) ~= "/" then
+				error("system_commands double: a substitute needs a name and an absolute path", 2)
+			end
+			substitutes[name] = path
+		end,
 	}
 end)()
 -- Loaded and preloaded: the runner purges driver modules between test files,
@@ -108,7 +122,11 @@ require("tests.support.core.session_language").install()
 -- still reaches notify-send hits a sentinel that fails the run
 -- (tests/support/notify_send_guard.lua).
 local NotifySendGuard = require("tests.support.notify_send_guard")
-NotifySendGuard.install()
+if NotifySendGuard.install() then
+	-- The resolver never reads PATH, so the sentinel first on PATH is only what
+	-- children run once the resolver itself answers notify-send with it.
+	system_commands_double._substitute("notify-send", NotifySendGuard.dir() .. "/notify-send")
+end
 -- No fixture may open a real dialog either: a dialog host started from a test
 -- records its case and exits without a window, which fails the run
 -- (tests/support/dialog_host_guard.lua).
