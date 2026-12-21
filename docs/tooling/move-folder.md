@@ -34,7 +34,14 @@ The dry run (the default) prints each move and the files it would rewrite.
 6. rewrites the old path in the `literal_holders` (every Markdown file and a
    few frozen data files), or in every
    tracked text file outside history with `--rewrite-literals` (for a root
-   whose consumers are not all derived yet);
+   whose consumers are not all derived yet).
+   It leaves a line that pins a past path exactly as written: one that ends
+   with the comment `move-folder: history` (after `#`, `//`, `--` or `;`), and
+   every line of a block opened by a `move-folder: history-begin` comment and
+   closed by a `move-folder: history-end` comment. Mark the historical side
+   of an inverse table or a whole-source hash pin this way; an unclosed or
+   nested block stops the move. JSON cannot carry the comment: its pins stay
+   owned by their reseal tools;
 7. runs every generator (`npm run gen`), unless `--no-gen`;
 8. stages exactly the moved, rewritten and generated paths and commits nothing.
 

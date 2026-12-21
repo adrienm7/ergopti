@@ -245,7 +245,9 @@ STRUCTURE_MOVE_INVERSE = (
     (
         "Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json",
         # The historical pin's own place, from before the folder move too.
+        # move-folder: history-begin
         "Contents/Resources/static/ergopti_plus/_shared/modules/network/proxy_policy.json",
+        # move-folder: history-end
     ),
 )
 
