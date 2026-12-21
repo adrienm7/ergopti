@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The site's own choices for the keyboards it draws with @ergopti/keyviz: which
  * .keylayout each layout and version reads, Ergopti's ErgoDox arrangement,
- * the tap-hold keys of the plus variant, the navigation layer read from its data, the
+ * the tap-hold keys of the plus variant and the navigation layer read from their data, the
  * frequency colours, the character names of the magnifier, and the words of the
  * drawings, read from the shared locale catalogue. Everything a key shows comes from
  * a .keylayout or from data files: this module names keys by code and legend
@@ -49,6 +49,7 @@ import repoPaths from '#manifest/paths.json';
 import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
 import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
+import { tapHoldKeys } from '#lib/keyboard/tapHoldLegends.js';
 
 // ============================
 // ======= 1/ Constants =======
@@ -74,6 +75,8 @@ const ERGOPTI_ID = 'ergopti';
 // The drivers' shared data sits beside the shared web UI the Lab serves.
 const SHARED_DATA = publicRoot('lab.ui').replace(/\/ui$/, '');
 const NAV_LAYER_URL = `${SHARED_DATA}/layouts/data/layers.recommended.toml`;
+// The drivers' tap-hold defaults, which the plus variant's tap-hold keys show.
+const TAP_HOLD_URL = `${SHARED_DATA}/tap_hold/data/defaults.toml`;
 // The drawings speak the site's language: French.
 const LOCALE_URL = `${SHARED_DATA}/core/i18n/data/locales/fr.json`;
 // The Unicode names table of the layout editor, which the magnifier reads.
@@ -187,29 +190,6 @@ const ERGODOX_KEYS = Object.freeze({
 });
 
 /**
- * The keys of the plus variant that tap one thing and hold another, by geometry: the
- * drivers' defaults (_shared/tap_hold/data/defaults.toml) as the site shows them.
- */
-const PLUS_TAP_HOLD = Object.freeze({
-	iso: Object.freeze({
-		CapsLock: Object.freeze({ hold: 'control', tap: 'enter' }),
-		ShiftLeft: Object.freeze({ hold: 'shift', tap: 'copy' }),
-		ControlLeft: Object.freeze({ hold: 'control', tap: 'paste' }),
-		ControlRight: Object.freeze({ hold: 'shift', tap: 'one_shot' }),
-		AltLeft: Object.freeze({ hold: 'layer', tap: 'backspace' }),
-		AltRight: Object.freeze({ hold: 'alt_graph', tap: 'tab' }),
-		Tab: Object.freeze({ hold: 'alt', tap: 'alt_tab' })
-	}),
-	ergodox: Object.freeze({
-		L_T0: Object.freeze({ hold: 'control', tap: 'paste' }),
-		L_T1: Object.freeze({ hold: 'layer', tap: 'backspace' }),
-		R_T0: Object.freeze({ hold: 'shift', tap: 'one_shot' }),
-		R_T3: Object.freeze({ hold: 'alt', tap: 'alt_tab' }),
-		R_T4: Object.freeze({ hold: 'alt_graph', tap: 'tab' })
-	})
-});
-
-/**
  * The store layer values that predate the layer state, to the keyviz layer
  * they name; any other value is a keyviz layer state id (layerStateId).
  */
@@ -313,6 +293,7 @@ const modelCache = new Map();
 let registryPromise = null;
 let localePromise = null;
 let namesPromise = null;
+let tapHoldPromise = null;
 
 /** The site's locale catalogue, fetched once. */
 export function loadKeyboardLocale() {
@@ -453,6 +434,15 @@ function loadRegistry() {
 	return registryPromise;
 }
 
+/** The plus variant's tap-hold keys by geometry (tapHoldLegends.js), fetched once. */
+function loadTapHold() {
+	tapHoldPromise ??= fetch(asset(TAP_HOLD_URL)).then(async (response) => {
+		if (!response.ok) throw new Error(`The tap-hold defaults: HTTP ${response.status}`);
+		return tapHoldKeys(await response.text());
+	});
+	return tapHoldPromise;
+}
+
 /** The model of a registry entry. */
 function registryModel(entry) {
 	return loadModel(`${REGISTRY_URL}/${entry.file}`, entry.keycode_convention);
@@ -460,10 +450,10 @@ function registryModel(entry) {
 
 /**
  * The models of a drawn layout: standard, and its plus variant when it has one
- * (the registry variant of the same geometry).
+ * (the registry variant of the same geometry) with its tap-hold keys.
  * @param {string} version - An Ergopti version of versionsList.
  * @param {string} layout - A layoutsList id, a registry id.
- * @returns {Promise<{name: string, standard: object, plus: object|null}>}
+ * @returns {Promise<{name: string, standard: object, plus: object|null, tapHold: object|null}>}
  * @throws {Error} On a layout or version without a source.
  */
 export async function loadLayoutModels(version, layout) {
@@ -471,23 +461,25 @@ export async function loadLayoutModels(version, layout) {
 	const entry = registry.get(layout);
 	if (!entry) throw new Error(`No registry layout ${layout}`);
 	if (layout !== ERGOPTI_ID)
-		return { name: entry.name, standard: await registryModel(entry), plus: null };
+		return { name: entry.name, standard: await registryModel(entry), plus: null, tapHold: null };
 	if (Object.hasOwn(ARCHIVED, version)) {
 		const path = `${publicRoot('layouts.macos_archive')}/${ARCHIVED[version]}`;
 		return {
 			name: `Ergopti v${version}`,
 			standard: await loadModel(path, ARCHIVED_CONVENTION),
-			plus: null
+			plus: null,
+			tapHold: null
 		};
 	}
 	if (!entry.version.startsWith(`${version}.`))
 		throw new Error(`Ergopti ${version} is neither archived nor the registry's ${entry.version}`);
 	const plusId = entry.variants.find((id) => registry.get(id)?.geometry === entry.geometry);
-	const [standard, plus] = await Promise.all([
+	const [standard, plus, tapHold] = await Promise.all([
 		registryModel(entry),
-		plusId ? registryModel(registry.get(plusId)) : Promise.resolve(null)
+		plusId ? registryModel(registry.get(plusId)) : Promise.resolve(null),
+		plusId ? loadTapHold() : Promise.resolve(null)
 	]);
-	return { name: `Ergopti v${version}`, standard, plus };
+	return { name: `Ergopti v${version}`, standard, plus, tapHold };
 }
 
 /**
@@ -640,7 +632,7 @@ function frequencyLegend(labels) {
 
 /**
  * The keyviz configuration of one drawing.
- * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
+ * @param {{name: string, standard: object, plus: object|null, tapHold: object|null}} models - From loadLayoutModels.
  * @param {{plus: string, type: string, layer: string, color: string}} config - Its store;
  *   color is a COLORS key.
  * @param {object|null} nav - The navigation overlay, when loaded.
@@ -664,7 +656,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		options.remap = ERGODOX_REMAP;
 		Object.assign(keys, ERGODOX_KEYS);
 	}
-	if (plus) Object.assign(keys, PLUS_TAP_HOLD[type]);
+	if (plus && models.tapHold) Object.assign(keys, models.tapHold[type]);
 
 	const layerState = storeLayerState(config.layer);
 	const { layer, deadKey } = layerState;
