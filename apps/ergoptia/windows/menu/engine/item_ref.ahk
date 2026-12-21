@@ -200,6 +200,10 @@ MenuItemRef_Identity(Resolved) {
 /** Records the reason of a greyed row the renderer drew, by its identity. */
 MenuItemRef_NoteGreyed(Identity, ReasonKey) {
 	global _MenuItemRefGreyedReasons
+	; The declaration and MenuItemRef_ClearGreyed own this Map; anything else
+	; would drop the reasons a refused reference must show.
+	if !(_MenuItemRefGreyedReasons is Map)
+		throw TypeError("The greyed-row reasons of the tray are not a Map.", -1)
 	if Identity is String && Identity != "" && ReasonKey is String && ReasonKey != ""
 		_MenuItemRefGreyedReasons[Identity] := ReasonKey
 }
