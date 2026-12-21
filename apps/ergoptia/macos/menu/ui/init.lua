@@ -1134,6 +1134,21 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return false
 	end
 
+	--- The tray's Reload: refused by a running global action or by the
+	--- coordinator, it says so, as Windows' and Linux's generic reload refusal
+	--- do, instead of leaving the old settings in place in silence (NUI-002).
+	--- The Reload row and the Tap-Holds fix of a missing remap runtime run it.
+	--- @return boolean accepted
+	local function reload_from_menu()
+		local accepted = do_reload("menu")
+		if accepted ~= true then
+			local told, told_err = pcall(notifications.notify, i18n.get("init.reload_refused_title"),
+				i18n.get("init.reload_refused_body"), "error")
+			if not told then Logger.warn(LOG, "Reload refusal notification failed: %s.", tostring(told_err)) end
+		end
+		return accepted
+	end
+
 	local actions = {
 		start_at_login            = function()
 			return require("onboarding.ui.menu_start_at_login").request("toggle", function()
@@ -1161,18 +1176,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		open_paths                = function()
 			return DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), MenuPaths.open_editor, "menu.open_paths")
 		end,
-		reload                    = function()
-			local accepted = do_reload("menu")
-			if accepted ~= true then
-				-- Refused by a running global action or by the coordinator: say so,
-				-- as Windows' and Linux's generic reload refusal do, instead of
-				-- leaving the old settings in place in silence (NUI-002).
-				local told, told_err = pcall(notifications.notify, i18n.get("init.reload_refused_title"),
-					i18n.get("init.reload_refused_body"), "error")
-				if not told then Logger.warn(LOG, "Reload refusal notification failed: %s.", tostring(told_err)) end
-			end
-			return accepted
-		end,
+		reload                    = reload_from_menu,
 		quit                      = function()
 			-- What Quit does is decided by the one admission both drivers share
 			-- (_shared/core/lifecycle/engine/shutdown/quit_admission.lua): it wins over a reload in flight (the
@@ -1737,6 +1741,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		commit_script_action     = script_action_owner.assign,
 		notify_feature           = notify_feature,
 		do_reload                = do_reload,
+		-- The tray's Reload, the way out of a greyed Tap-Holds submenu.
+		reload_from_menu         = reload_from_menu,
 		applyTriggerChar         = applyTriggerChar,
 		get_group_name           = Preferences.get_group_name,
 		keymap                   = keymap,

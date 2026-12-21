@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings without the password-field check: macOS Accessibility does not say which field of this application has focus; hotstrings still expand, except in password managers and private windows, while metrics and AI stay off here",
 	"menu.llm.unavailable": "AI unavailable",
 	"menu.category_off_reason": "Category off: tick the first row of this menu to use it",
+	"menu.capability.remap_runtime_unavailable": "Unavailable: {@app}’s remapping engine is not running on this computer",
 	"menu.shortcuts.unavailable": "(shortcuts unavailable)",
 	"menu.gestures.unavailable": "(gestures unavailable)",
 	"menu.metrics.session_stats": "Session statistics",

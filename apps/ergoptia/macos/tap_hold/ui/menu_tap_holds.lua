@@ -1251,104 +1251,142 @@ function M._explained_owned_reasons()
 	return reasons
 end
 
---- The disabled row that explains why the owned runtime does not run, then
---- the one row that fixes it when this menu holds that fix: the install, the
---- service repair or the driver update.
---- @param karabiner table Remap facade.
---- @return table rows Empty unless the owner reports a block the user can act on.
---- @return boolean offers_fix True when a fix row follows the explanation.
-local function owned_runtime_block_rows(karabiner)
-	if type(karabiner.owned_runtime_status) ~= "function" then return {}, false end
-	local ok, status = pcall(karabiner.owned_runtime_status)
-	-- A refused quit of the user's Karabiner settles as failed, the other blocks as unavailable.
-	if not ok or type(status) ~= "table" or (status.state ~= "unavailable" and status.state ~= "failed") then
-		return {}, false
+--- Shows a confirmation the owned runtime's fix opens, never the fix itself.
+--- @param label string What is shown, for the log.
+--- @param open function Opens the confirmation; returns true when shown.
+--- @return boolean shown
+local function show_fix(label, open)
+	Logger.info(LOG, "Showing the %s from the Tap-Holds menu.", label)
+	local shown_ok, shown = xpcall(open, debug.traceback)
+	if not shown_ok then
+		Logger.error(LOG, "The %s could not be shown: %s.", label, tostring(shown))
+		return false
 	end
-	local rows_fn = BLOCK_ROWS[status.reason]
-	if not rows_fn then return {}, false end
-	local rows = rows_fn() or {}
-	local explanation_count = #rows
-	if status.reason == require("keyboard.adapters.runtime.vhid").REASON_INCOMPATIBLE
-		and type(karabiner.update_virtual_hid_driver) == "function" then
-		-- ADR 011's driver-only update: the row opens a confirmation, never the update itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_vhid_update_rows", {
+	return shown == true
+end
+
+--- The fix rows this menu can offer, by kind. Each row declares `fixes =
+--- ["remap_runtime"]`, so the renderer keeps it live while the capability
+--- greys the rest of the submenu. A kind whose facade is absent offers none.
+local FIX_ROWS = {
+	-- ADR 011's driver-only update: the row opens a confirmation.
+	vhid_update = function(karabiner)
+		if type(karabiner.update_virtual_hid_driver) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_vhid_update_rows", {
 			[ConfigKeys.COMMAND.TAP_HOLD_VHID_UPDATE] = function()
-				Logger.info(LOG, "Showing the VirtualHIDDevice driver update from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
+				return show_fix("VirtualHIDDevice driver update", function()
 					return require("keyboard.ui.virtual_hid_update").open(karabiner)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The VirtualHIDDevice driver update could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
+				end)
 			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	if (rows_fn == NOT_INSTALLED or rows_fn == IDENTITY_REFUSED) and type(karabiner.install_owned_runtime) == "function" then
-		-- WP8's first install: the row opens a confirmation, never the install itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_owned_install_rows", {
+		}) or {}
+	end,
+	-- WP8's first install, the only door to it (maintainer, 2026-12-19): an
+	-- earlier attempt that did not end is explained, with « Retry » and the log path.
+	install = function(karabiner)
+		if type(karabiner.install_owned_runtime) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_owned_install_rows", {
 			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_INSTALL] = function()
-				Logger.info(LOG, "Showing the owned runtime install from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
+				return show_fix("owned runtime install", function()
 					local Dialog = require("ai.ui.owned_runtime_install")
-					-- The only door to the install: no launch offers it (maintainer, 2026-12-19). An earlier
-					-- attempt that did not end is explained here, with « Retry » and the log path.
 					local journal = type(karabiner.owned_install_journal) == "function"
 						and karabiner.owned_install_journal() or nil
 					local attempt = journal and journal.read() or nil
 					if Dialog.attempt_text(attempt) then return Dialog.open_after_attempt(karabiner, attempt, nil, journal) end
 					return Dialog.open(karabiner, nil, journal)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The owned runtime install could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
+				end)
 			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	if rows_fn == SERVICE_STOPPED and type(karabiner.repair_owned_runtime) == "function" then
-		-- « Réparer le service » (MRT-004): the row opens a confirmation, never the repair itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_owned_repair_rows", {
+		}) or {}
+	end,
+	-- « Réparer le service » (MRT-004).
+	repair = function(karabiner)
+		if type(karabiner.repair_owned_runtime) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_owned_repair_rows", {
 			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_REPAIR] = function()
-				Logger.info(LOG, "Showing the owned runtime service repair from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
+				return show_fix("owned runtime service repair", function()
 					return require("ai.ui.owned_runtime_install").open_repair(karabiner)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The owned runtime service repair could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
+				end)
 			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	return rows, #rows > explanation_count
+		}) or {}
+	end,
+}
+
+--- The fix of every owned-runtime block the Tap-Holds title shows red, as
+--- data (maintainer, 2026-12-20: a greyed menu always keeps a way out). The
+--- install, the repair and the driver update each resolve only the blocks
+--- their facade admits (keyboard/engine/init.lua OWNED_INSTALL_REASONS,
+--- OWNED_REPAIR_REASONS, the incompatible driver). Every other red block is
+--- resolved by the launch it calls for: a capture refused (a second capture of
+--- this Lua VM, or a build without its module, which the update a launch
+--- checks for brings), lost or timed out, a download that failed, a probe that
+--- could not read the system, a Karabiner that could not be closed. Those take
+--- the tray's own Reload, offered here. test_owned_runtime holds this table to
+--- every red reason of tap_holds_status.
+local BLOCK_FIXES = {
+	runtime_not_installed = "install",
+	virtual_hid_absent = "install",
+	capture_identity_refused = "install",
+	runtime_job_not_loaded = "repair",
+	virtual_hid_incompatible = "vhid_update",
+	artifact_unpinned = "reload",
+	capture_unpinned = "reload",
+	launchd_unreadable = "reload",
+	system_extension_listing_failed = "reload",
+	close_other_unsupported = "reload",
+	close_other_failed = "reload",
+	other_karabiner_still_running = "reload",
+	coexistence_probe_failed = "reload",
+	owned_configuration_missing = "reload",
+	artifact_fetch_failed = "reload",
+	capture_start_refused = "reload",
+	capture_lost = "reload",
+	capture_start_timeout = "reload",
+	readiness_timer_refused = "reload",
+	virtual_hid_unreadable = "reload",
+}
+
+--- The block-to-fix table, for the test that holds it to the red reasons.
+--- @return table fixes Reason -> fix kind.
+function M._block_fixes()
+	local fixes = {}
+	for reason, kind in pairs(BLOCK_FIXES) do fixes[reason] = kind end
+	return fixes
 end
 
---- Greys every row of a finished Tap-Holds submenu but the block and its fix,
---- without its tick, its click or its submenu: while the owned runtime waits
---- for that fix no setting here can take effect, and a ticked switch or a live
---- key row read as tap-holds that work (maintainer, 2026-11-23). The block
---- explanation says why, as the karabiner_off_hint row leads the key rows
---- greyed with « Ergopti uses Karabiner » off. The finished rows are only
---- read: the shared renderer draws each greyed row from row data.
---- @param block_rows table Row data of the block and its fix.
---- @param children table Finished submenu rows, left untouched.
---- @return table rows The gated submenu.
-local function grey_all_but_runtime_fix(block_rows, children)
-	local kept = {}
-	for _, row in ipairs(block_rows) do kept[row.label] = true end
-	local rows = {}
-	for _, child in ipairs(children) do
-		if child.title == "-" or kept[child.title] then
-			rows[#rows + 1] = child
-		elseif type(child.title) == "string" then
-			rows[#rows + 1] = ManifestMenu.render_rows({ { label = child.title, disabled = true } },
-				"tap_hold_owned_block")[1]
-		end
+--- The tray's Reload, as the fix of a block a launch resolves.
+--- @param reload function|nil The tray's reload action (menu builder actions).
+--- @return table rows Empty without the action.
+local function reload_rows(reload)
+	if type(reload) ~= "function" then return {} end
+	local rows = ManifestMenu.template_rows("tap_hold_runtime_reload_rows", {
+		[ConfigKeys.COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
+			Logger.info(LOG, "Reloading from the Tap-Holds menu to start the remap runtime again.")
+			return reload()
+		end,
+	}) or {}
+	-- Read by ui.menu.click_gate: a click during a reload joins it, as the tray's own row does.
+	for _, row in ipairs(rows) do row.joins_reload = true end
+	return rows
+end
+
+--- The disabled row that explains why the owned runtime does not run, then
+--- the fix BLOCK_FIXES names for it; when that fix's facade is absent, the
+--- tray's Reload instead, so a greyed submenu always keeps one live row.
+--- @param karabiner table Remap facade.
+--- @param reload function|nil The tray's reload action.
+--- @return table rows Empty unless the owner reports a block.
+local function owned_runtime_block_rows(karabiner, reload)
+	if type(karabiner.owned_runtime_status) ~= "function" then return {} end
+	local ok, status = pcall(karabiner.owned_runtime_status)
+	-- A refused quit of the user's Karabiner settles as failed, the other blocks as unavailable.
+	if not ok or type(status) ~= "table" or (status.state ~= "unavailable" and status.state ~= "failed") then
+		return {}
 	end
+	local rows_fn, fix = BLOCK_ROWS[status.reason], BLOCK_FIXES[status.reason]
+	local rows = rows_fn and rows_fn() or {}
+	if fix == nil then return rows end
+	local fixes = FIX_ROWS[fix] and FIX_ROWS[fix](karabiner) or {}
+	if #fixes == 0 then fixes = reload_rows(reload) end
+	for _, row in ipairs(fixes) do rows[#rows + 1] = row end
 	return rows
 end
 
@@ -1364,10 +1402,11 @@ end
 --- never touches the remap engine itself, which the driver keeps running on
 --- its own: off only stops generating the per-key rules, like a pause.
 ---
---- While Ergopti's own runtime waits for a fix this menu offers (install it,
---- repair its service, update its driver), that block and its fix row are the
---- only live rows: every other row is greyed and unticked, the parent row
---- included, since nothing else can work until then.
+--- While Ergopti's own runtime is missing (a block its title shows red), the
+--- manifest's `requires = ["remap_runtime"]` greys every row but the fix this
+--- menu offers (install it, repair its service, update its driver), through
+--- the shared renderer; the parent row is unticked here, since nothing set
+--- under it can work until then.
 --- @param ctx table Global UI context (must contain ctx.karabiner).
 --- @return table|nil A provider row carrying the rendered submenu, or nil.
 function M.build(ctx)
@@ -1384,8 +1423,11 @@ function M.build(ctx)
 	local enabled = karabiner.get_enabled()
 	local tap_holds_on = type(karabiner.get_tap_holds_enabled) == "function"
 		and karabiner.get_tap_holds_enabled() == true
-	-- Read once: the gate and the rows it keeps live must name the same block.
-	local block_rows, blocked_on_fix = owned_runtime_block_rows(karabiner)
+	-- The tray's Reload (menu/ui/init.lua reload_from_menu), refusal notice included.
+	local reload = ctx.reload_from_menu
+	local block_rows = owned_runtime_block_rows(karabiner, reload)
+	-- The renderer greys the submenu from the same probe (menu/engine/capabilities.lua).
+	local remap_missing = require("menu.engine.capabilities").read("remap_runtime") == false
 
 	-- The key lists build their trees on demand, inside the renderer's isolated
 	-- provider call: an unreadable key catalogue then costs the key rows and is
@@ -1441,18 +1483,14 @@ function M.build(ctx)
 	render_ctx.commands = commands
 	render_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
-	-- Behind a block with its fix the switch reads on for the renderer: its
-	-- category-off rule would otherwise tell the user to tick the first row,
-	-- which the gate greys, and grey the fix row. The gate unticks it below.
-	render_ctx.state_getters["tapholds_enabled"] = function() return tap_holds_on or blocked_on_fix end
+	render_ctx.state_getters["tapholds_enabled"] = function() return tap_holds_on end
 
 	-- `submenu`, not `items`: ManifestMenu.build returns rows it has ALREADY
 	-- materialised. Handed over as `items`, the tray render dropped every one of
 	-- them and the submenu opened empty on the real menu bar.
 	local children = ManifestMenu.build("tap_holds_menu", "TapHolds", nil, nil, render_ctx, providers)
-	if blocked_on_fix then children = grey_all_but_runtime_fix(block_rows, children) end
 	local row = receive(children, {
-		tapholds_enabled = function() return (tap_holds_on and not blocked_on_fix) or nil end,
+		tapholds_enabled = function() return (tap_holds_on and not remap_missing) or nil end,
 	})
 
 	-- The AI title's dot (maintainer, 2026-11-23), read again live by the watch:
@@ -1466,7 +1504,12 @@ function M.build(ctx)
 	end
 	local status = read_status()
 	if row then TitleStatus.decorate(row, status) end
-	if type(update_menu) == "function" then _status_watch.watch(status, read_status, update_menu) end
+	-- The watch also follows the capability, so a runtime that comes back or goes
+	-- away while paused, when the title has no dot, still rebuilds the greying.
+	local function read_watched()
+		return tostring(read_status()) .. "|" .. tostring(require("menu.engine.capabilities").read("remap_runtime"))
+	end
+	if type(update_menu) == "function" then _status_watch.watch(read_watched(), read_watched, update_menu) end
 	return row
 end
 

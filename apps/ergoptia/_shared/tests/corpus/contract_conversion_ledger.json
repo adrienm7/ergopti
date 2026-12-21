@@ -1345,6 +1345,13 @@
 			]
 		},
 		{
+			"contract": "apps/ergoptia/_shared/tests/lua/menu/capability_gate_contract.lua",
+			"lua_sites": 0,
+			"note": "A helper module for the capability gate: it registers no case of its own; each Lua driver's test_capability_gate registers the one case that replays it over its bound renderer and its probe registry, which no JSON corpus can hold.",
+			"data_driven": [],
+			"stays_in_lua": []
+		},
+		{
 			"contract": "apps/ergoptia/_shared/tests/lua/menu/caption_layout_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],

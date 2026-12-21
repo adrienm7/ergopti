@@ -384,7 +384,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/_shared/tests/corpus/contract_conversion_ledger.json": {
-			"app": 49
+			"app": 50
 		},
 		"apps/ergoptia/_shared/tests/corpus/diagnostics/error_report_vectors.json": {
 			"app": 3

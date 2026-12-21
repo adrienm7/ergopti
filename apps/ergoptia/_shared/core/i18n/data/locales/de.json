@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings ohne Passwortfeld-Prüfung: Die macOS-Bedienungshilfen melden nicht, welches Feld dieser App den Fokus hat; Hotstrings werden weiter erweitert, außer in Passwortmanagern und privaten Fenstern, Statistiken und KI bleiben hier aus",
 	"menu.llm.unavailable": "KI nicht verfügbar",
 	"menu.category_off_reason": "Kategorie aus: Aktivieren Sie die erste Zeile dieses Menüs, um es zu verwenden",
+	"menu.capability.remap_runtime_unavailable": "Nicht verfügbar: {@app}s Remapping-Engine läuft auf diesem Computer nicht",
 	"menu.shortcuts.unavailable": "(Kürzel nicht verfügbar)",
 	"menu.gestures.unavailable": "(Gesten nicht verfügbar)",
 	"menu.metrics.session_stats": "Sitzungsstatistik",

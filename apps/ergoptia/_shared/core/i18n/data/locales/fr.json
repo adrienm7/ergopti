@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings sans contrôle des champs de mot de passe : l’accessibilité de macOS ne dit pas quel champ de cette application est actif ; les hotstrings s’étendent toujours, sauf dans les gestionnaires de mots de passe et les fenêtres privées, et les statistiques et l’IA restent coupées ici",
 	"menu.llm.unavailable": "IA indisponible",
 	"menu.category_off_reason": "Catégorie désactivée : cocher la première ligne de ce menu pour l’utiliser",
+	"menu.capability.remap_runtime_unavailable": "Indisponible : le moteur de remappage d’{@app} ne tourne pas sur cet ordinateur",
 	"menu.shortcuts.unavailable": "(raccourcis indisponibles)",
 	"menu.gestures.unavailable": "(gestes indisponibles)",
 	"menu.metrics.session_stats": "Statistiques de session",

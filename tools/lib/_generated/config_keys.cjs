@@ -630,6 +630,7 @@ module.exports = Object.freeze({
 		TAP_HOLD_OWNED_INSTALL: "tap_hold_owned_install",
 		TAP_HOLD_OWNED_REPAIR: "tap_hold_owned_repair",
 		TAP_HOLD_RESETS_WORD: "tap_hold_resets_word",
+		TAP_HOLD_RUNTIME_RELOAD: "tap_hold_runtime_reload",
 		TAP_HOLD_VHID_UPDATE: "tap_hold_vhid_update",
 		TITLECASE_SELECTION: "titlecase_selection",
 		TYPING_TRAINER: "typing_trainer",

@@ -369,10 +369,36 @@ local function _build_tap_holds(ctx)
 	local providers = {
 		["tap_hold_global_delay"] = function()
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
-			return { {
+			local rows = {}
+			-- While the capture cannot remap, the renderer greys this submenu
+			-- (requires = ["remap_runtime"]); the tray's Reload stays as its way
+			-- out (tap_hold_runtime_reload_rows declares `fixes`).
+			if require("menu.engine.capabilities").read("remap_runtime") == false
+				and type(ctx.on_reload) == "function" then
+				for _, row in ipairs(ManifestMenu.template_rows("tap_hold_runtime_reload_rows", {
+					[require("settings.engine.keys").COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
+						-- The daemon owns the reload, as for the tray's Reload row: a
+						-- refusal that is not a reload already in flight is said.
+						Logger.info(LOG, "Reload requested from the Tap-Holds menu to start the capture again…")
+						local ok, accepted = pcall(ctx.on_reload)
+						local pending = ok and accepted == false and type(ctx.reload_in_flight) == "function"
+							and ctx.reload_in_flight() == true
+						if not ok or (accepted == false and not pending) then
+							Logger.error(LOG, "Reload request was refused: %s.", tostring(accepted))
+							require("settings.ui.reload_refusal").notify()
+						end
+					end,
+				}, {}, {}) or {}) do
+					-- Read by ui/menu/rebuild_owner, as on the tray's own Reload row.
+					row.joins_reload = true
+					rows[#rows + 1] = row
+				end
+			end
+			rows[#rows + 1] = {
 				label = string.format(i18n_safe("menu.tapholds.tap_hold_title"), global_ms .. " ms"),
 				action = function() return ask_global_delay(global_ms) end,
-			} }
+			}
+			return rows
 		end,
 		["tap_hold_one_shot_delay"] = function()
 			local current_ms = th.one_shot_timeout_ms()

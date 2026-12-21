@@ -11,12 +11,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local SourceFile = require("tests.support.source_file")
 
---- init.lua without its comments, so prose naming the API is not counted.
+--- The boot entry point without its comments, so prose naming the API is not
+--- counted. It is found by the deferral owner it defines, not by a file path.
 --- @return string code
 local function init_code()
-	local source = SourceFile.read(helpers.driver_root() .. "init.lua")
+	local source = helpers.read_driver_source("local function schedule_boot_deferral")
+	helpers.assert_true(source ~= nil, "the boot entry point must define schedule_boot_deferral")
 	source = source:gsub("%-%-%[(=*)%[.-%]%1%]", "")
 	return (source:gsub("%-%-[^\n]*", ""))
 end

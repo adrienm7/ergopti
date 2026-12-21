@@ -752,6 +752,17 @@ const OPENS_SUBMENU = {
 			kind: 'compose',
 			native_sources: { hs: 'macos/tap_hold/ui/menu_tap_holds.lua' }
 		},
+		// The way out of a red block no install, repair or driver update resolves,
+		// and of a Linux capture that stopped: the tray's own Reload.
+		{
+			menu: 'tap_hold_runtime_reload_rows',
+			platforms: ['hs', 'linux'],
+			kind: 'compose',
+			native_sources: {
+				hs: 'macos/tap_hold/ui/menu_tap_holds.lua',
+				linux: 'linux/tap_hold/ui/menu_tap_holds.lua'
+			}
+		},
 		{
 			menu: 'tap_hold_owned_other_running_rows',
 			platforms: ['hs'],

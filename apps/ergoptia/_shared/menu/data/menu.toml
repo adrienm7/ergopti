@@ -201,6 +201,23 @@ i18n = "healthcheck.state.unavailable"
 disabled_when = ["personal_directory_ready"]
 disabled_reason_key = "menu.hotstrings.personal_directory_unavailable"
 
+# What a feature needs from its OS to work at all, declared once per feature on
+# its enable row (`requires`): while the driver's probe answers that the
+# capability is unavailable, both renderers grey every row of that submenu
+# with « label — head of reason_key », the switch included and unticked, except
+# the rows declaring `fixes` for it, the way out. A driver registers one probe
+# per capability its `platforms` name (the menu-capability-gating check);
+# the probe is read at every build, so the next open or refresh follows it.
+#
+# remap_runtime: the engine that remaps keys. macOS: Ergopti's own Karabiner
+# runtime (ADR 011), unavailable while its owner reports a block the Tap-Holds
+# title shows red. Linux: the daemon's evdev capture, which remaps only while
+# it runs grabbed. Windows has no such engine to lose: its tap-holds and chords
+# are AutoHotkey hooks of the driver process itself.
+[menu.capabilities.remap_runtime]
+reason_key = "menu.capability.remap_runtime_unavailable"
+platforms = ["hs", "linux"]
+
 [menu.gesture_slots]
 2 = ["tap_2", "swipe_2_left", "swipe_2_right", "swipe_2_up", "swipe_2_down", "swipe_2_left_up", "swipe_2_right_up", "swipe_2_left_down", "swipe_2_right_down"]
 3 = ["tap_3", "swipe_3_left", "swipe_3_right", "swipe_3_up", "swipe_3_down", "swipe_3_left_up", "swipe_3_right_up", "swipe_3_left_down", "swipe_3_right_down"]
@@ -1808,6 +1825,7 @@ id = "tap_hold_vhid_update"
 i18n = "menu.tapholds.vhid_update"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
 
 [[menu.tap_hold_vhid_not_active_rows]]
 type = "label"
@@ -1832,6 +1850,7 @@ id = "tap_hold_owned_install"
 i18n = "menu.tapholds.owned_install"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
 
 # An already published runtime whose service is not loaded (MRT-004): the
 # first install refuses an existing runtime by design, so this block offers
@@ -1849,6 +1868,28 @@ id = "tap_hold_owned_repair"
 i18n = "menu.tapholds.owned_repair"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
+
+# The way out of a red block no install, repair or driver update resolves:
+# the launch it calls for (a capture refused, lost or timed out, a download
+# that failed, a Karabiner that could not be closed), and on Linux a keyboard
+# capture that stopped. The tray's own Reload, offered where the greyed
+# features are; the Tap-Holds gate test holds every red block to a fix.
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload_macos"
+platforms = ["hs"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
+
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload"
+platforms = ["linux"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
 
 [[menu.tap_hold_owned_other_running_rows]]
 type = "label"
@@ -1979,6 +2020,8 @@ checked_when = ["key_combinations_enabled"]
 category = "KeyCombinations"
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+# Every chord runs on the remap engine ([menu.capabilities.remap_runtime]).
+requires = ["remap_runtime"]
 
 [[menu.key_combinations_group]]
 type = "command"
@@ -3406,6 +3449,8 @@ i18n = "menu.tapholds.enable"
 checked_when = ["tapholds_enabled"]
 category = "TapHolds"
 submenu_off_reason_key = "menu.category_off_reason"
+# Every tap-hold runs on the remap engine ([menu.capabilities.remap_runtime]).
+requires = ["remap_runtime"]
 # macOS switches the feature, not its remap engine: off stops generating the
 # per-key rules while keeping every assignment, like a pause. The engine has
 # its own switch, « Ergopti uses Karabiner » (on by default); while it is off

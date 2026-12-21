@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings uten kontroll av passordfelt: tilgjengelighet i macOS oppgir ikke hvilket felt i denne appen som har fokus; hotstrings utvides fortsatt, unntatt i passordbehandlere og private vinduer, mens statistikk og KI forblir av her",
 	"menu.llm.unavailable": "KI utilgjengelig",
 	"menu.category_off_reason": "Kategori av: merk av den første raden i denne menyen for å bruke den",
+	"menu.capability.remap_runtime_unavailable": "Utilgjengelig: {@app}s tastaturomleggingsmotor kjører ikke på denne datamaskinen",
 	"menu.shortcuts.unavailable": "(snarveier utilgjengelige)",
 	"menu.gestures.unavailable": "(bevegelser utilgjengelige)",
 	"menu.metrics.session_stats": "Øktstatistikk",

@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ पासवर्ड-फ़ील्ड जाँच के बिना Hotstrings: macOS की सुलभता यह नहीं बताती कि इस ऐप का कौन-सा फ़ील्ड फ़ोकस में है; Hotstrings अब भी विस्तृत होती हैं, पासवर्ड मैनेजर और निजी विंडो को छोड़कर, जबकि आँकड़े और AI यहाँ बंद रहते हैं",
 	"menu.llm.unavailable": "AI उपलब्ध नहीं",
 	"menu.category_off_reason": "श्रेणी बंद: इस मेनू का उपयोग करने के लिए इसकी पहली पंक्ति चुनें",
+	"menu.capability.remap_runtime_unavailable": "अनुपलब्ध: {@app} का की-रीमैपिंग इंजन इस कंप्यूटर पर नहीं चल रहा है",
 	"menu.shortcuts.unavailable": "(शॉर्टकट उपलब्ध नहीं)",
 	"menu.gestures.unavailable": "(जेस्चर उपलब्ध नहीं)",
 	"menu.metrics.session_stats": "सत्र आँकड़े",

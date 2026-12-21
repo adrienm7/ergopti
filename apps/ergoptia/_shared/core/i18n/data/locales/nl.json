@@ -3061,6 +3061,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings zonder wachtwoordveldcontrole: de toegankelijkheid van macOS meldt niet welk veld van deze app de focus heeft; hotstrings worden nog steeds uitgebreid, behalve in wachtwoordbeheerders en privévensters, terwijl statistieken en AI hier uit blijven",
 	"menu.llm.unavailable": "AI niet beschikbaar",
 	"menu.category_off_reason": "Categorie uit: vink de eerste rij van dit menu aan om het te gebruiken",
+	"menu.capability.remap_runtime_unavailable": "Niet beschikbaar: de remapping-engine van {@app} draait niet op deze computer",
 	"menu.shortcuts.unavailable": "(sneltoetsen niet beschikbaar)",
 	"menu.gestures.unavailable": "(gebaren niet beschikbaar)",
 	"menu.metrics.session_stats": "Sessiestatistieken",
