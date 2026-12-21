@@ -793,9 +793,6 @@ helpers.describe("model manager generation fences", function()
 		local saved_os_remove = os.remove
 		local saved_os_rename = os.rename
 		local ok, err = xpcall(function()
-			-- The admission phase reads the registry when the task starts, and
-			-- this fixture's hs has no hs.fs to find it with.
-			helpers.provide_timings()
 			local timers = {}
 			local tasks = {}
 			local fake_files = {}
