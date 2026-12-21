@@ -654,6 +654,18 @@ such a child a filtered command (`pgrep -l -f <pattern>`, `ps -p <pids>`, a
 pipe into awk inside `/bin/sh -c`), never a whole-machine listing. The Linux
 process runner refuses output past 64 KiB (`process_limits.max_output_bytes`).
 
+### project-hs-task-without-streaming-has-no-live-stdin
+
+`hs.task:start` closes the standard input of a task that has neither a
+streaming callback nor input queued by `setInput` (`libtask.m` 1.1.1,
+`task_launch`), and closes it after writing when input was queued. A child
+that lives until its input ends therefore leaves at once: the permission drag
+icon exited with 0 « the standard input closed » 0.1 s after every launch and
+flashed a Dock tile per relaunch (`drag-icon-stdin-open`). Give such a child
+an `on_chunk` in `ShellRunner.spawn`; `set_input` refuses input after the
+launch of a non-streaming task. A streaming task hands stderr to `on_chunk`,
+so read an exit reason there, not only in the completion callback.
+
 ### project-hs-webview-becomes-key-only-with-text-entry
 
 A Hammerspoon webview window becomes key only while it allows text entry
