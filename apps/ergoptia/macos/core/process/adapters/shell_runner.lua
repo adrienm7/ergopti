@@ -359,6 +359,8 @@ end
 --- @param on_chunk    function|nil Streaming callback: fn(task, stdout_chunk, stderr_chunk).
 ---        When nil, total terminal stdout plus stderr is capped at 4 MiB before
 ---        consumer delivery. Potentially unbounded producers must use streaming.
+---        So must a child that lives on its standard input: Hammerspoon closes
+---        the input of a non-streaming task at its launch.
 --- @param environment table|nil Explicit child values, copied and verified without
 ---   modifying the Hammerspoon environment or admitting launcher-only authority.
 --- @param private boolean|nil Uses payload-free native task logging.
@@ -573,6 +575,13 @@ function M.spawn(executable, args, on_done, on_chunk, environment, private, owne
 		end
 		if type(data) ~= "string" or data == "" then
 			Logger.error(LOG, "spawn.set_input(): input must be a non-empty string for %s.", tostring(executable))
+			return false
+		end
+		-- libtask.m closes the input of a non-streaming task at its launch, or once
+		-- the input queued before it is written: nothing written later is ever read.
+		if type(on_chunk) ~= "function" and _lifecycle ~= "prepared" then
+			Logger.error(LOG, "spawn.set_input(): %s has no streaming callback, so its input closed at its launch.",
+				tostring(executable))
 			return false
 		end
 		local ok, result = pcall(function() return _task:setInput(data) end)
