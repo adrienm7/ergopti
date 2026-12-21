@@ -679,6 +679,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-contributor-templates.cjs"],
 			"repro": "npm run test:contributor-templates"
+		},
+		{
+			"id": "js-doctor",
+			"ordinal": 844,
+			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
+			"cmd": "node",
+			"args": ["tools/test/test-doctor.cjs"],
+			"repro": "npm run test:doctor"
 		}
 	]
 }

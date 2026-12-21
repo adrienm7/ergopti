@@ -455,6 +455,8 @@
 		"lint:commit-scopes": "node ./tools/lint/check-commit-scopes.cjs",
 		"new:driver": "node ./tools/codegen/new-driver.js",
 		"new:module": "node ./tools/maintainer/new-module.cjs",
+		"test:doctor": "node ./tools/test/test-doctor.cjs",
+		"doctor": "node ./tools/dev/doctor.cjs",
 		"test:supply-chain": "node ./tools/test/test-supply-chain.cjs",
 		"build:sbom": "node ./tools/build/build-sbom.cjs",
 		"test:contributor-templates": "node ./tools/test/test-contributor-templates.cjs",

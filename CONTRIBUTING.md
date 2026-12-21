@@ -45,6 +45,9 @@ hotstrings generator** anymore — see
 > **Note for Windows users:** Do not add inline comments (`#`) when copy-pasting commands in `cmd.exe` as it can cause `npm` to crash.
 
 ```bash
+# 0. Install the pinned toolchain (mise.toml: Node, Python, Lua, LuaJIT)
+mise install
+
 # 1. Install JS dependencies (also sets up Husky hooks)
 npm install
 
@@ -54,6 +57,10 @@ uv sync
 # 3. Start the dev server (the website)
 npm run dev
 ```
+
+`npm run doctor` then lists whatever this host still lacks for the gates (the
+pinned versions, a working `python3` rather than the Microsoft Store stub,
+`pwsh`, symlink rights, the Git hooks), each with its fix.
 
 ---
 
