@@ -114,6 +114,9 @@ body:has(> main.typing-trainer) {
 	gap: var(--tr-space-3);
 }
 
+/* One row of fields whose controls share a line, the labels above them: the
+   import button stands beside the layout list, its own field without a label
+   above, so every control of a line has the same foot whatever wraps. */
 .tr-group {
 	align-items: end;
 	border: 0;
@@ -171,7 +174,7 @@ body:has(> main.typing-trainer) {
 }
 
 .tr-field-wide {
-	flex: 1 1 18em;
+	flex: 1 1 14em;
 }
 
 /* Every pointer target keeps theme.css's 44 px minimum (WCAG 2.5.5). */

@@ -14,7 +14,8 @@
  *    the text; a wrong key does not, flashes and counts one error.
  * 3. Finishing the text shows the result in a status line; Enter starts a
  *    new text; Tab leaves the field (WCAG 2.1.2).
- * 4. The field holds the keyboard on open, after a new text and when the
+ * 4. The exercise settings stand on one line, or two clean lines when narrow.
+ *    The field holds the keyboard on open, after a new text and when the
  *    window comes back, unless a control is in use.
  * 5. « My system already uses this layout » takes the system's own text.
  * 6. ?layout=bepo trains bépo.
@@ -141,6 +142,35 @@ async function typeChar(page, char) {
 	}
 }
 
+/**
+ * The exercise settings (layout, import, drill, language) stand in clean
+ * lines: the controls of a line share their top and foot, as their labels do.
+ */
+async function settingsAligned(page, what, lines) {
+	const fields = await page.evaluate(() =>
+		[...document.querySelectorAll('.tr-settings > fieldset > .tr-field')]
+			.filter((field) => !field.hidden)
+			.map((field) => {
+				const control = field.querySelector('select, .tr-file').getBoundingClientRect();
+				const label = field.querySelector('label:not(.tr-file)');
+				return {
+					top: Math.round(control.top),
+					bottom: Math.round(control.bottom),
+					label: label ? Math.round(label.getBoundingClientRect().top) : null
+				};
+			})
+	);
+	assert.equal(fields.length, 4, 'layout, import, drill and language');
+	const rows = new Map();
+	for (const field of fields) rows.set(field.bottom, [...(rows.get(field.bottom) || []), field]);
+	assert.equal(rows.size, lines, `${what}: ${JSON.stringify(fields)}`);
+	for (const row of rows.values()) {
+		assert.equal(new Set(row.map((field) => field.top)).size, 1, `${what}: the controls align`);
+		const labels = new Set(row.map((field) => field.label).filter((top) => top !== null));
+		assert.ok(labels.size <= 1, `${what}: the labels align`);
+	}
+}
+
 /** The id of the element that holds the keyboard. */
 const activeId = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
 
@@ -156,6 +186,10 @@ async function ergopti(browser, origin) {
 	);
 	assert.equal(await page.locator('label[for="tr-input"]').count(), 1, 'the field has a label');
 	assert.equal(await activeId(page), 'tr-input', 'the field takes the keyboard on open');
+	await settingsAligned(page, 'one line at 1200 px', 1);
+	await page.setViewportSize({ width: 560, height: 1000 });
+	await settingsAligned(page, 'two lines at 560 px', 2);
+	await page.setViewportSize({ width: 1200, height: 1000 });
 	await page.locator('#tr-board .keyviz-board svg').waitFor();
 	// The board's marks are redrawn after the text paints: wait for them.
 	await page.locator('#tr-board .tr-next-key').waitFor();

@@ -156,6 +156,8 @@
 		<p class="tr-field tr-field-wide">
 			<label for="tr-layout" data-i18n="typing_trainer.layout_label"></label>
 			<select id="tr-layout"></select>
+		</p>
+		<p class="tr-field">
 			<label class="tr-file tr-secondary"><strong data-i18n="typing_trainer.import"></strong><input id="tr-import-file" type="file" /></label>
 		</p>
 		<p class="tr-field">
