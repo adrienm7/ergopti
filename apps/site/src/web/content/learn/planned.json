@@ -54,19 +54,7 @@
 		"text-expansion",
 		"snippet",
 		"autocorrection",
-		"key-remapping",
-		"qmk",
-		"zmk",
-		"keyboard-firmware",
-		"iso-keyboard",
-		"ansi-keyboard",
-		"jis-keyboard",
-		"ortholinear-keyboard",
-		"columnar-stagger",
-		"row-stagger",
-		"split-keyboard",
-		"thumb-cluster",
-		"compact-keyboard"
+		"key-remapping"
 	],
 	"posts": []
 }
