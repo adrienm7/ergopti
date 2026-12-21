@@ -7,7 +7,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=13" />
+		<link rel="stylesheet" href="style.css?v=14" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
@@ -84,6 +84,7 @@
 					style="display: none"
 					data-i18n="editor.hotstrings.no_results"
 				></p>
+				<p class="hint list-hint" data-i18n="editor.hotstrings.list_keys_hint"></p>
 			</div>
 			<!-- Says where a section moved by the keyboard now stands. -->
 			<p id="move-status" class="theme-sr-only" role="status"></p>
@@ -264,6 +265,21 @@
 						<code id="tpl-preview-text"></code>
 					</p>
 				</div>
+				<!-- Fires the hotstring as the form stands, before saving (test_zone.js). -->
+				<details class="test-zone" id="test-zone">
+					<summary data-i18n="editor.hotstrings.test_zone_summary"></summary>
+					<p class="hint" id="test-hint" data-i18n="editor.hotstrings.test_zone_hint"></p>
+					<label for="test-input" data-i18n="editor.hotstrings.test_zone_label"></label>
+					<textarea
+						id="test-input"
+						class="test-input"
+						rows="2"
+						spellcheck="false"
+						autocomplete="off"
+						aria-describedby="test-hint"
+					></textarea>
+					<p id="test-status" class="theme-sr-only" role="status"></p>
+				</details>
 				<!-- Every variable, filter and action of the template language, built from
 				     the registry (hotstring_template_picker.js): nothing is listed here. -->
 				<p class="tpl-pending hint" id="tpl-pending" role="note" hidden></p>
@@ -496,6 +512,9 @@
 		<script src="trigger_insight.js?v=1"></script>
 		<script src="../hotstring_import.js"></script>
 		<script src="library_import.js?v=1"></script>
-		<script src="script.js?v=7"></script>
+		<script src="space_marks.js?v=1"></script>
+		<script src="test_zone.js?v=1"></script>
+		<script src="list_keys.js?v=1"></script>
+		<script src="script.js?v=8"></script>
 	</body>
 </html>
