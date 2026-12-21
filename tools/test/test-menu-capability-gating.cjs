@@ -191,12 +191,12 @@ const luaSources = {
 	linux: sources(repoPaths.abs('ergoptia.linux'), '.lua')
 };
 const sharedLua = sources(repoPaths.abs('ergoptia.shared'), '.lua');
-// The Lua probe owners name a capability through the table generated from
-// menu.toml (tools/codegen/codegen-menu-capabilities.cjs), not as a literal.
+// The Lua probe owners name a capability through the table that
+// codegen-menu-capabilities.cjs generates from menu.toml, not as a literal.
 const CAPABILITY_NAMES = new Map(
 	[
 		...fs
-			.readFileSync(shared('menu/engine/_generated/capability_names.lua'), 'utf8')
+			.readFileSync(shared('menu', 'engine', '_generated', 'capability_names.lua'), 'utf8')
 			.matchAll(/^\t([A-Z][A-Z0-9_]*) = "([a-z][a-z0-9_]*)",$/gm)
 	].map(([, constant, name]) => [name, constant])
 );
