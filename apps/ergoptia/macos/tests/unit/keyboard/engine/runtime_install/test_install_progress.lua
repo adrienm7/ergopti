@@ -406,6 +406,84 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		Presenter.detach()
 	end)
 
+	-- Field report 2026-12-21: the log ended at the install's outcome; the in-place admission that follows, and the
+	-- driver approval it may wait for, showed only in the menu bar and the Tap-Holds title (install-admission-log).
+	helpers.it("keeps the in-place admission in the install's step log (install-admission-log)", function()
+		local function run(statuses)
+			local installer_, events = installer(function()
+				return 0, "OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired\n"
+			end, { daemon_present = true })
+			local scheduled = {}
+			local dialog_util = { block_alert = function(_, _, first) return first end }
+			local deferred = { after = function(_, fn) scheduled[#scheduled + 1] = fn; return true end }
+			package.loaded["ai.ui.owned_runtime_install"] = nil
+			package.loaded["core.ui.engine.dialog_util"] = dialog_util
+			package.loaded["core.timing.engine.deferred_work"] = deferred
+			local Offer = require("ai.ui.owned_runtime_install")
+			local looks, at_readmit = 0, nil
+			local remap = {
+				install_owned_runtime = function(on_done) installer_.install(on_done); return true end,
+				readmit_owned_runtime = function() return true end,
+				owned_runtime_status = function()
+					looks = looks + 1
+					return statuses[math.min(looks, #statuses)]
+				end,
+				OWNED_INSTALL_REASONS = { capture_identity_refused = true, runtime_not_installed = true },
+			}
+			local journal = { read = function() return nil end, clear = function() return true end,
+				write = function() return true end }
+			Offer.open(remap, function() at_readmit = trail(events) end, journal)
+			local guard = 0
+			while #scheduled > 0 and guard < 1000 do
+				guard = guard + 1
+				-- The result dialog is closed, so a failure's « Retry » is never taken.
+				dialog_util.block_alert = function() return nil end
+				table.remove(scheduled, 1)()
+			end
+			package.loaded["core.ui.engine.dialog_util"] = nil
+			package.loaded["core.timing.engine.deferred_work"] = nil
+			package.loaded["ai.ui.owned_runtime_install"] = nil
+			return events, at_readmit
+		end
+		local events, at_readmit = run({ { state = "starting" }, { state = "ready" } })
+		helpers.assert_eq(at_readmit, { "step:install", "step:activate" }, "the install's session is still open")
+		helpers.assert_eq(trail(events), { "step:install", "step:activate", "done:activate" })
+		helpers.assert_eq(events[#events].origin, "admission", "the admission ends the install's session")
+		local notes = note_trail(events)
+		helpers.assert_eq(notes[#notes - 1], "owner_admission:running")
+		helpers.assert_eq(notes[#notes], "owner_admission:done")
+		events = run({ { state = "starting" }, { state = "unavailable", reason = "capture_identity_refused" } })
+		helpers.assert_eq(trail(events), { "step:install", "step:activate", "failed:activate" })
+		helpers.assert_eq(events[#events].reason, "install_not_admitted")
+		notes = note_trail(events)
+		helpers.assert_eq(notes[#notes], "owner_admission:failed", "the refusal lands on the admission's line")
+	end)
+
+	helpers.it("lets the driver approval take over the admission's session, in one step log (install-admission-log)", function()
+		local Progress, events = fresh_progress()
+		local StepLog = require("keyboard.engine.runtime.install_step_log")
+		local log = StepLog.new(function() return 0 end)
+		Progress.subscribe(log.apply)
+		helpers.assert_eq(Progress.hand_over("install", "admission"), false, "no session, nothing handed")
+		Progress.step("install", "activate")
+		helpers.assert_eq(Progress.hand_over("install", "admission"), true)
+		helpers.assert_eq(Progress.current().origin, "admission")
+		helpers.assert_eq(Progress.finish("install", "done"), false, "the install's own end is then ignored")
+		Progress.note("admission", Progress.NOTES.OWNER_ADMISSION, "running")
+		helpers.assert_eq(Progress.step("approval", "approval"), false, "no take-over before the yield")
+		helpers.assert_eq(Progress.yield_to("admission", "approval"), true)
+		helpers.assert_eq(Progress.step("approval", "approval", nil, function() end), true)
+		helpers.assert_eq(Progress.current().origin, "approval")
+		helpers.assert_eq(Progress.finish("admission", "done"), false, "the admission's end is the approval's now")
+		helpers.assert_eq(Progress.finish("approval", "done"), true)
+		helpers.assert_eq(trail(events), { "step:activate", "step:approval", "done:approval" })
+		local kinds = {}
+		for _, line in ipairs(log.lines()) do kinds[#kinds + 1] = line.kind .. ":" .. tostring(line.name) .. ":" .. line.state end
+		helpers.assert_eq(kinds, { "step:activate:done", "note:owner_admission:done", "step:approval:done",
+			"outcome:nil:done" }, "one log from the activation to the approval")
+		helpers.assert_eq(Progress.ORIGIN, require("keyboard.engine.runtime_install_names").ORIGIN)
+	end)
+
 	helpers.it("reads its step notes from the shared names, which refuse a typo", function()
 		local Progress = fresh_progress()
 		local Names = require("keyboard.engine.runtime_install_names")

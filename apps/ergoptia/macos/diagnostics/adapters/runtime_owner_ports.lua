@@ -44,6 +44,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local FieldCheckPorts = require("diagnostics.adapters.field_check_ports")
 local NativePath = require("core.fs.engine.native_path")
 local Logger = require("core.logger.engine.logger")
+local Origin = require("keyboard.engine.runtime_install_names").ORIGIN
 
 local LOG = "remap.runtime_owner_ports"
 
@@ -152,7 +153,7 @@ function M.fetch_artifact(callback)
 		-- The first-start fetch runs by itself at launch: an offline Mac must
 		-- still start without a modal dialog (the boot contract the E2E boot
 		-- holds). The progress window and the Tap-Holds menu name the failure.
-		progress = reporter("artifact_fetch", false),
+		progress = reporter(Origin.ARTIFACT_FETCH, false),
 	})
 	fetcher.ensure(manifest.runtime, callback)
 end
@@ -171,7 +172,7 @@ local function driver_updater()
 		network_command = function(curl_args)
 			return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
 		end,
-		progress = reporter("driver_update", false),
+		progress = reporter(Origin.DRIVER_UPDATE, false),
 	})
 	return vhid_updater
 end
@@ -206,7 +207,7 @@ local function installer()
 		diagnose_launcher = function(token)
 			require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(token)
 		end,
-		progress = reporter("install", false),
+		progress = reporter(Origin.INSTALL, false),
 	})
 	return runtime_installer
 end
@@ -310,7 +311,7 @@ local function approval()
 		open_settings = function(url) return hs.urlevent.openURL(url) end,
 		reload = function() hs.reload() end,
 		version = M.virtual_hid_extension_version,
-		progress = reporter("approval", true),
+		progress = reporter(Origin.APPROVAL, true),
 	})
 	return approval_watch
 end

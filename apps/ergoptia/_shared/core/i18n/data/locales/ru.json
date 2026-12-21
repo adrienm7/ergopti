@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Удаление предыдущей установки",
 	"karabiner.install_progress.note.files_copied": "Копирование файлов движка",
 	"karabiner.install_progress.note.services_started": "Запуск служб движка",
+	"karabiner.install_progress.note.owner_admission": "Проверка и запуск установленного движка",
 	"karabiner.install_progress.retry": "Повторить",
 	"karabiner.install_progress.tray_tip": "{@app} — установка движка переназначения, шаг {1} из {2}: {3}",
 	"keepawake.started": "☕ Режим бодрствования активен",

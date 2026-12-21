@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "正在移除先前的安装",
 	"karabiner.install_progress.note.files_copied": "正在复制引擎文件",
 	"karabiner.install_progress.note.services_started": "正在启动引擎服务",
+	"karabiner.install_progress.note.owner_admission": "正在检查并启动已安装的引擎",
 	"karabiner.install_progress.retry": "重试",
 	"karabiner.install_progress.tray_tip": "{@app} — 正在安装重映射引擎，第 {1} 步，共 {2} 步：{3}",
 	"keepawake.started": "☕ 防休眠已启用",

@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "De eerdere installatie verwijderen",
 	"karabiner.install_progress.note.files_copied": "De engine-bestanden kopiëren",
 	"karabiner.install_progress.note.services_started": "De engine-diensten starten",
+	"karabiner.install_progress.note.owner_admission": "De geïnstalleerde engine controleren en starten",
 	"karabiner.install_progress.retry": "Opnieuw proberen",
 	"karabiner.install_progress.tray_tip": "{@app} — remapping-engine wordt geïnstalleerd, stap {1} van {2}: {3}",
 	"keepawake.started": "☕ Slaapstand-preventie actief",

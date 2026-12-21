@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Entfernen der früheren Installation",
 	"karabiner.install_progress.note.files_copied": "Kopieren der Engine-Dateien",
 	"karabiner.install_progress.note.services_started": "Starten der Engine-Dienste",
+	"karabiner.install_progress.note.owner_admission": "Prüfen und Starten der installierten Engine",
 	"karabiner.install_progress.retry": "Erneut versuchen",
 	"karabiner.install_progress.tray_tip": "{@app} — Remapping-Engine wird installiert, Schritt {1} von {2}: {3}",
 	"keepawake.started": "☕ Anti-Ruhemodus aktiv",

@@ -2613,6 +2613,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Retrait de l’installation précédente",
 	"karabiner.install_progress.note.files_copied": "Copie des fichiers du moteur",
 	"karabiner.install_progress.note.services_started": "Démarrage des services du moteur",
+	"karabiner.install_progress.note.owner_admission": "Vérification et démarrage du moteur installé",
 	"karabiner.install_progress.retry": "Réessayer",
 	"karabiner.install_progress.tray_tip": "{@app} — installation du moteur de remappage, étape {1} sur {2} : {3}",
 	"keepawake.started": "☕ Anti-veille actif",

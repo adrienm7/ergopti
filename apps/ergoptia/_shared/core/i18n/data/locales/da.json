@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Fjerner den tidligere installation",
 	"karabiner.install_progress.note.files_copied": "Kopierer motorens filer",
 	"karabiner.install_progress.note.services_started": "Starter motorens tjenester",
+	"karabiner.install_progress.note.owner_admission": "Kontrollerer og starter den installerede motor",
 	"karabiner.install_progress.retry": "Prøv igen",
 	"karabiner.install_progress.tray_tip": "{@app} — installerer omkortlægningsmotoren, trin {1} af {2}: {3}",
 	"keepawake.started": "☕ Hold-vågen aktiv",

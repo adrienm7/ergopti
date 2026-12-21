@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Видалення попередньої інсталяції",
 	"karabiner.install_progress.note.files_copied": "Копіювання файлів рушія",
 	"karabiner.install_progress.note.services_started": "Запуск служб рушія",
+	"karabiner.install_progress.note.owner_admission": "Перевірка й запуск встановленого рушія",
 	"karabiner.install_progress.retry": "Повторити",
 	"karabiner.install_progress.tray_tip": "{@app} — встановлення рушія перепризначення, крок {1} з {2}: {3}",
 	"keepawake.started": "☕ Режим неспання активний",

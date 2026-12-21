@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Usuwanie wcześniejszej instalacji",
 	"karabiner.install_progress.note.files_copied": "Kopiowanie plików silnika",
 	"karabiner.install_progress.note.services_started": "Uruchamianie usług silnika",
+	"karabiner.install_progress.note.owner_admission": "Sprawdzanie i uruchamianie zainstalowanego silnika",
 	"karabiner.install_progress.retry": "Spróbuj ponownie",
 	"karabiner.install_progress.tray_tip": "{@app} — instalowanie silnika przemapowania, krok {1} z {2}: {3}",
 	"keepawake.started": "☕ Zapobieganie uśpieniu aktywne",

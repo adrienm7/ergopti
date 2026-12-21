@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "Odstraňování dřívější instalace",
 	"karabiner.install_progress.note.files_copied": "Kopírování souborů jádra",
 	"karabiner.install_progress.note.services_started": "Spouštění služeb jádra",
+	"karabiner.install_progress.note.owner_admission": "Kontrola a spuštění nainstalovaného jádra",
 	"karabiner.install_progress.retry": "Zkusit znovu",
 	"karabiner.install_progress.tray_tip": "{@app} — instalace přemapovacího jádra, krok {1} z {2}: {3}",
 	"keepawake.started": "☕ Proti spánku aktivní",

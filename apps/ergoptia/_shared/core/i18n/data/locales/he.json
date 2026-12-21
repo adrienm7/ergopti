@@ -2618,6 +2618,7 @@
 	"karabiner.install_progress.note.old_runtime_retired": "מסיר את ההתקנה הקודמת",
 	"karabiner.install_progress.note.files_copied": "מעתיק את קובצי המנוע",
 	"karabiner.install_progress.note.services_started": "מפעיל את שירותי המנוע",
+	"karabiner.install_progress.note.owner_admission": "בודק ומפעיל את המנוע המותקן",
 	"karabiner.install_progress.retry": "ניסיון חוזר",
 	"karabiner.install_progress.tray_tip": "{@app} — מתקין את מנוע המיפוי מחדש, שלב {1} מתוך {2}: {3}",
 	"keepawake.started": "☕ מניעת שינה פעילה",
