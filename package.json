@@ -208,6 +208,7 @@
 		"test:shortcut-inventory": "node ./tools/test/test-shortcut-inventory-matches-sources.cjs",
 		"test:slot-roles-single-source": "node ./tools/test/test-slot-roles-single-source.cjs",
 		"test:shortcut-sequences-corpus": "node ./tools/test/test-shortcut-sequences-corpus.cjs",
+		"test:shortcut-sequences-recorder": "node ./tools/test/test-shortcut-sequences-recorder.cjs",
 		"test:key-names-single-source": "node ./tools/test/test-key-names-single-source.cjs",
 		"test:keylayout-single-parser": "node ./tools/test/test-keylayout-single-parser.cjs",
 		"test:shell-identifiers-sourcing": "node ./tools/test/test-shell-identifiers-sourcing.cjs",
