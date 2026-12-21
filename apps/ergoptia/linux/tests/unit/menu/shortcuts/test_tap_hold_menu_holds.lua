@@ -549,7 +549,7 @@ helpers.describe("declared complete per-key head", function()
 
 	helpers.it("retains actual picker and hold writer behind shared order (tap-hold-key-head)", function()
 		with_head(nil, function(rows, calls, picked, i18n)
-			helpers.assert_eq(#rows, 7, "four declared head rows, a separator, the delay row and its reset")
+			helpers.assert_eq(#rows, 15, "four declared head rows, a separator, the delay row and its reset, then the tap-dance separator, header and six slots")
 			helpers.assert_eq(rows[1].title, i18n.get("tap_hold.action.disable"))
 			helpers.assert_eq(rows[2].title, "-")
 			helpers.assert_true(type(rows[3].fn) == "function" and rows[3].menu == nil)
@@ -591,7 +591,7 @@ helpers.describe("declared complete per-key head", function()
 
 	helpers.it("hides declared tap row without dropping hold payload (tap-hold-key-head)", function()
 		with_head(function(rows) rows[3].platforms = { "ahk" } end, function(rows, calls, picked, i18n)
-			helpers.assert_eq(#rows, 6)
+			helpers.assert_eq(#rows, 14)
 			helpers.assert_eq(rows[2].title, "-")
 			helpers.assert_eq(rows[3].title, string.format(i18n.get("tap_hold.picker.hold"), i18n.get("key_name.shift")))
 			rows[3].fn()
@@ -701,6 +701,11 @@ helpers.describe("declared complete per-key delay tail", function()
 						tap_hold_key_delay = function() calls[#calls + 1] = "set" end,
 						tap_hold_key_delay_use_global = function() calls[#calls + 1] = "reset"; return true end,
 					}
+					-- The tap-dance slots, drawn on Windows and Linux after the delay.
+					for _, slot in ipairs({ "double_tap", "triple_tap", "quadruple_tap", "hold_after_tap",
+						"hold_after_double_tap", "hold_after_triple_tap" }) do
+						commands["tap_hold_key_" .. slot] = function() calls[#calls + 1] = slot; return true end
+					end
 					local getters = {
 						tap_hold_key_configured = function() return true end,
 						tap_hold_key_tap_caption = function() return "copy 100%" end,
@@ -710,6 +715,10 @@ helpers.describe("declared complete per-key delay tail", function()
 						tap_hold_key_delay_is_global = function() return inherited end,
 						tap_hold_key_delay_has_override = function() return not inherited end,
 					}
+					for _, slot in ipairs({ "double_tap", "triple_tap", "quadruple_tap", "hold_after_tap",
+						"hold_after_double_tap", "hold_after_triple_tap" }) do
+						getters["tap_hold_key_" .. slot .. "_caption"] = function() return "—" end
+					end
 					local rows = assert(renderer.template_rows(corpus.complete_section, commands, getters, {
 						tap_hold_key_hold = {},
 					}))
@@ -759,7 +768,7 @@ helpers.describe("declared complete per-key delay tail", function()
 			group.platforms = { "hs" }
 			section, Manager = build({}, {})
 			key = assert(find(key_rows(section), i18n.get("key_name.left_shift")))
-			helpers.assert_eq(#key.menu, 6, "shared absence policy hides the delay row, not the separator and the reset")
+			helpers.assert_eq(#key.menu, 14, "shared absence policy hides the delay row, not the separator and the reset")
 		end)
 		group.i18n, group.caption_getter, group.platforms = caption, getter, platforms
 		if Manager then restore(Manager) end
