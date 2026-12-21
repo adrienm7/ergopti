@@ -1290,6 +1290,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-content.cjs"],
 			"repro": "npm run test:site-content"
+		},
+		{
+			"id": "site-content-catalog",
+			"ordinal": 843,
+			"name": "every comparison fact of the website catalogue names its source and date, nulls carry a note, and each positioning note names a known product",
+			"cmd": "node",
+			"args": ["tools/test/test-site-content-catalog.cjs"],
+			"repro": "npm run test:site-content-catalog"
 		}
 	]
 }
