@@ -455,6 +455,8 @@
 		"lint:commit-scopes": "node ./tools/lint/check-commit-scopes.cjs",
 		"new:driver": "node ./tools/codegen/new-driver.js",
 		"new:module": "node ./tools/maintainer/new-module.cjs",
+		"test:module-graph": "node ./tools/test/test-module-graph.cjs",
+		"gen:architecture-svg": "node ./tools/codegen/gen-architecture-svg.cjs",
 		"test:howto-recipes": "node ./tools/test/test-howto-recipes.cjs",
 		"test:new-scaffolds": "node ./tools/test/test-new-scaffolds.cjs",
 		"new:action": "node ./tools/maintainer/new-action.cjs",
