@@ -77,6 +77,12 @@ Facts, sources and dates live in [competitors.json](competitors.json); edit it, 
 run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+  - On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.
 - **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).
+- **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+  Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).
+  - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.
+- **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).
+  - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.
 
 <!-- competitors:end -->
