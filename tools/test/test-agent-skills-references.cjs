@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const {
 	auditSkills,
 	DESCRIPTION_MAX_CHARS,
@@ -78,7 +79,11 @@ try {
 		'.agents/skills/long/SKILL.md',
 		skill('long', 'x'.repeat(DESCRIPTION_MAX_CHARS + 1), 'Body.')
 	);
-	const git = spawnSync('git', ['init', '-q'], { cwd: fixture, encoding: 'utf8' });
+	const git = spawnSync('git', ['init', '-q'], {
+		cwd: fixture,
+		encoding: 'utf8',
+		env: isolatedGitEnv()
+	});
 	assert.equal(git.status, 0, git.stderr);
 
 	const problems = auditSkills(fixture);

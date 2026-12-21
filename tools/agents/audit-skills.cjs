@@ -34,6 +34,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
 const SKILLS_DIR = path.join('.agents', 'skills');
@@ -141,8 +142,10 @@ function pathExists(root, file, relative) {
 }
 
 function trackedFiles(root) {
+	// A hook's GIT_DIR would list the hook's repository instead of `root`.
 	const listed = spawnSync('git', ['ls-files', '-co', '--exclude-standard'], {
 		cwd: root,
+		env: isolatedGitEnv(),
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024
 	});
