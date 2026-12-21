@@ -116,15 +116,15 @@ French.
 French writes accents on vowels and a cedilla under c. The acute é is by far the most common. In the
 French Wikipedia corpus that Ergopti's analyser uses, the shares of all characters are:
 
-| Character | Name                | Share of characters                                     |
-| --------- | ------------------- | ------------------------------------------------------- |
-| e         | plain e, for scale  | {{data:corpus.fr_wikipedia_1m.char_share.e}}            |
-| é         | e with acute accent | {{data:corpus.fr_wikipedia_1m.char_share.e_acute}}      |
-| è         | e with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.e_grave}}      |
-| à         | a with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.a_grave}}      |
-| ê         | e with circumflex   | {{data:corpus.fr_wikipedia_1m.char_share.e_circumflex}} |
-| ç         | c with cedilla      | {{data:corpus.fr_wikipedia_1m.char_share.c_cedilla}}    |
-| œ         | the o-e ligature    | {{data:corpus.fr_wikipedia_1m.char_share.oe}}           |
+| Character | Name                | Share of characters                          |
+| --------- | ------------------- | -------------------------------------------- |
+| e         | plain e, for scale  | {{data:corpus.fr_wikipedia_1m.char_share.e}} |
+| é         | e with acute accent | {{data:corpus.fr_wikipedia_1m.char_share.é}} |
+| è         | e with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.è}} |
+| à         | a with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.à}} |
+| ê         | e with circumflex   | {{data:corpus.fr_wikipedia_1m.char_share.ê}} |
+| ç         | c with cedilla      | {{data:corpus.fr_wikipedia_1m.char_share.ç}} |
+| œ         | the o-e ligature    | {{data:corpus.fr_wikipedia_1m.char_share.œ}} |
 
 These values come from a [corpus](term:corpus), a large sample of real text, so they change a
 little with the kind of text. See [character frequency](term:character-frequency) for how they are

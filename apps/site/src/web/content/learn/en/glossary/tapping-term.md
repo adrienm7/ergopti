@@ -36,7 +36,7 @@ QMK and ZMK both default to 200 ms (`TAPPING_TERM` in QMK,
 tapping term" keys let you adjust it live, then copy the value into your
 configuration. [Kanata](term:kanata) takes the timeout as a number in each
 `tap-hold` action. [Ergoptia](page:ergoptia-features) uses one global delay,
-{{data:tap_hold.ergoptia.default_delay_ms}} ms by default, which you can
+{{data:tap_hold.ergoptia.default_activation_ms}} ms by default, which you can
 change globally or per key.
 
 Signs that it is off, from the QMK documentation:
