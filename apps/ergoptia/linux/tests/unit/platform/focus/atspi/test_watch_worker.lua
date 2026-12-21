@@ -124,6 +124,38 @@ helpers.describe("resident focus worker: causal publication", function()
 		helpers.assert_eq(state.messages[1].role, 61)
 	end)
 
+	helpers.it("(focus-role-event) a role change of the focused control revokes its receipt and republishes", function()
+		local state = Fixture.new()
+		state.publish()
+		helpers.assert_eq(state.messages[#state.messages].role, 61)
+		local before = #state.messages
+		state.role_change("A", 40)
+		helpers.assert_eq(state.messages[before + 1].kind, "unknown", "the old ordinary receipt is withdrawn at once")
+		helpers.assert_true(state.scheduled, "a fresh answer is scheduled")
+		state.publish()
+		local fresh = state.messages[#state.messages]
+		helpers.assert_eq(fresh.kind, "snapshot")
+		helpers.assert_eq(fresh.role, 40, "the same object now answers as a password field")
+		helpers.assert_eq(fresh.path, "/field/A", "the control keeps its identity")
+	end)
+
+	helpers.it("(focus-role-event) ignores the role change of a control that is not focused", function()
+		local state = Fixture.new()
+		state.publish()
+		local before = #state.messages
+		state.role_change("B", 61)
+		helpers.assert_eq(#state.messages, before, "another control's role leaves the receipt alone")
+		helpers.assert_eq(state.events_freed, 1, "the native event is still freed")
+	end)
+
+	helpers.it("(focus-role-event) subscribes to the role property event", function()
+		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
+		local source = file:read("*a"); file:close()
+		local events = assert(source:match("local events = (%b{})"), "the worker lists its AT-SPI events")
+		helpers.assert_true(events:find('"object:property-change:accessible-role"', 1, true) ~= nil, events)
+		helpers.assert_true(events:find('"object:state-changed:focused"', 1, true) ~= nil, events)
+	end)
+
 	helpers.it("(focus-publication) ignores child names and preserves an unchanged ordinary positive", function()
 		local state = Fixture.new()
 		state.during_check = state.child_name

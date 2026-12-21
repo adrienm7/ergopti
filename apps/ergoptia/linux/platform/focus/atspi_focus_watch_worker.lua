@@ -15,6 +15,10 @@ end
 --- role, native identity and monotonic lifecycle receipts, never accessible text.
 --- A selection request ("S<n>", sent only when a replacement fires in a browser)
 --- adds the focused field's selected length, a count read from offsets.
+--- Besides focus, activation and the active frame's name, the focused control's
+--- role change is an event: a field turned into a password field on the same
+--- object sends no focus event (a GTK entry hidden with set_visibility), and a
+--- physical key reads this worker's last receipt without asking again.
 --- ==============================================================================
 
 local M = {}
@@ -155,7 +159,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local loop, listener, timer = nil, nil, nil
 	local event_callback, timer_callback = nil, nil
 	local events = { "object:state-changed:focused", "window:activate", "window:deactivate",
-		"object:property-change:accessible-name" }
+		"object:property-change:accessible-name", "object:property-change:accessible-role" }
 	local registered = {}
 
 	local accessibility = nil
@@ -263,6 +267,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				-- active frame policy. Compare native objects, never label text.
 				if kind == "object:property-change:accessible-name"
 					and (not handles or handles.window ~= native.source) then return end
+				-- The receipt carries the focused control's role: only that
+				-- control's role change can make it stale. Without a retained
+				-- control a scan is already pending.
+				if kind == "object:property-change:accessible-role"
+					and (not handles or handles.focus ~= native.source) then return end
 				focus_generation = focus_generation + 1
 				emit("unknown"); schedule()
 			end)
