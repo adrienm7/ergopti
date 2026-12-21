@@ -925,6 +925,19 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/features/hotstrings/tests/web/unit/*.test.js"],
 			"repro": "npm run test:hotstrings-web-catalogue"
+		},
+		{
+			"id": "emulator-web",
+			"ordinal": 849,
+			"name": "the web emulator routes physical keys through every real adapter (layout, tap-hold, navigation layer, CapsWord, repeat key, shipped hotstrings, metrics) as a visitor types",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--experimental-strip-types",
+				"--no-warnings",
+				"--test",
+				"packages/features/emulator/tests/web/integration/emulator.test.js"
+			],
+			"repro": "npm test --workspace @ergopti/emulator"
 		}
 	]
 }
