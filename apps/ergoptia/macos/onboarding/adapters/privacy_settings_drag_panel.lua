@@ -150,14 +150,14 @@ function M.show(app_path, x, y)
 		function(code, _, stderr)
 			if _panel == panel then _panel = nil end
 			-- A streaming task hands over what it says as it says it, so the exit alone may carry no reason.
-			local reason = (type(stderr) == "string" and stderr ~= "" and stderr or panel.said):gsub("%s+$", "")
-			if reason == "" then reason = "the role gave no reason" end
+			local detail = (type(stderr) == "string" and stderr ~= "" and stderr or panel.said):gsub("%s+$", "")
+			if detail == "" then detail = "the role gave no reason" end
 			-- A reset() since this launch started a new breaker generation; this exit is not its.
-			if panel.breaker == _breaker then guard.exited(panel.hiding == true, reason) end
+			if panel.breaker == _breaker then guard.exited(panel.hiding == true, detail) end
 			if panel.hiding then
 				Logger.info(LOG, "The drag icon of %s exited with %s.", app_path, tostring(code))
 			else
-				Logger.error(LOG, "The drag icon of %s exited by itself with %s: %s.", app_path, tostring(code), reason)
+				Logger.error(LOG, "The drag icon of %s exited by itself with %s: %s.", app_path, tostring(code), detail)
 			end
 		end,
 		-- Streaming is what keeps the icon's standard input open (FEATURES 4).
