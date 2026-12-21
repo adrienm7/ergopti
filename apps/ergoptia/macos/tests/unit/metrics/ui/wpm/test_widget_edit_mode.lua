@@ -163,7 +163,14 @@ helpers.describe("WPM widget: edit position and size", function()
 	helpers.it("the menu row's tick reads the widget's edit state", function()
 		local src = helpers.read_driver_source("local function cmd_reset_wpm_position")
 		helpers.assert_true(src:find("wpm_widget_editing", 1, true) ~= nil, "the state getter is declared")
-		helpers.assert_true(src:find("cmd_edit_wpm_widget", 1, true) ~= nil
-			and src:find('"edit_wpm_widget"', 1, true) ~= nil, "the edit row has its command")
+		helpers.assert_true(src:find("toggle_editing = cmd_edit_wpm_widget", 1, true) ~= nil,
+			"the widget port's editing toggle is the edit command")
+		local wired = false
+		for _, wire in ipairs(require("metrics.engine.view.menu_commands").WIRING) do
+			if wire.id == "edit_wpm_widget" then
+				wired = wire.group == "wpm_widget" and wire.port == "toggle_editing"
+			end
+		end
+		helpers.assert_true(wired, "the edit row has its command")
 	end)
 end)

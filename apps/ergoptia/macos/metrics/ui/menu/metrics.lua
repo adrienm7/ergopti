@@ -715,29 +715,33 @@ function M.build(ctx)
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.state_getters = STATE_GETTERS
-	render_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.METRICS_TOGGLE] = toggle_metrics,
-		[require("settings.engine.keys").COMMAND.WPM_WIDGET] = cmd_wpm_widget,
-		[require("settings.engine.keys").COMMAND.WIDGET_COLORS] = cmd_widget_colors,
-		[require("settings.engine.keys").COMMAND.INCLUDE_REALTIME] = cmd_include_realtime,
-		[require("settings.engine.keys").COMMAND.FILTER_PRIVATE] = cmd_filter_private,
-		[require("settings.engine.keys").COMMAND.FILTER_SECURE]  = cmd_filter_secure,
-		[require("settings.engine.keys").COMMAND.FILTER_SYSAUTH] = cmd_filter_sysauth,
-		["encryption"]     = cmd_encryption,
-		[require("settings.engine.keys").COMMAND.RESET_WPM_POSITION] = cmd_reset_wpm_position,
-		[require("settings.engine.keys").COMMAND.EDIT_WPM_WIDGET] = cmd_edit_wpm_widget,
-		[require("settings.engine.keys").COMMAND.SHOW_TYPING]    = cmd_show_typing,
-		[require("settings.engine.keys").COMMAND.SHOW_APPS]      = cmd_show_apps,
-		[require("settings.engine.keys").COMMAND.WPM_MENUBAR]    = cmd_wpm_menubar,
-		[require("settings.engine.keys").COMMAND.MENUBAR_COLORS] = cmd_menubar_colors,
-	}
 	-- The restore alone: the maintainer retired the Metrics clear on 2026-09-30.
 	-- The Configuration clear still composes the metrics scope owner.
 	-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
+	local function restore_metrics_scope()
 		if type(ctx.apply_preference_scope) ~= "function" then return false end
 		return ctx.apply_preference_scope("metrics", "recommended")
 	end
+	-- This driver's ports; the command ids they answer are wired once, in
+	-- _shared/metrics/engine/view/menu_commands.lua.
+	local wpm_widget_port = {
+		toggle = cmd_wpm_widget,
+		toggle_colors = cmd_widget_colors,
+		toggle_graph = cmd_include_realtime,
+		reset_position = cmd_reset_wpm_position,
+		toggle_editing = cmd_edit_wpm_widget,
+	}
+	local wpm_menubar_port = { toggle = cmd_wpm_menubar, toggle_colors = cmd_menubar_colors }
+	local filter_port = { private = cmd_filter_private, secure = cmd_filter_secure, sysauth = cmd_filter_sysauth }
+	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
+		collection = { toggle = toggle_metrics },
+		scope = { restore = restore_metrics_scope },
+		encryption = { toggle = cmd_encryption },
+		filters = filter_port,
+		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
+		wpm_widget = wpm_widget_port,
+		wpm_readout = wpm_menubar_port,
+	})
 
 	local menu = ManifestMenu.build("metrics_menu", "Metrics", dyn_handlers, nil, render_ctx, list_providers)
 
