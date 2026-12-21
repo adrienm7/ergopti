@@ -1,0 +1,18 @@
+{
+	"_comment": "What the site's layout comparison measures: the analyzer runs these layouts on these corpora at build time (lib/server/layoutMetrics.server.js). Layout ids are the analyzer library's, corpus ids those of packages/analysis/analyzer/catalog/common/corpora.json, metric ids the engine's METRICS.",
+	"keyboard": "iso",
+	"corpora": ["fr_wikipedia_1m", "en_wikipedia_1m"],
+	"layouts": ["ergopti", "ergol", "optimot", "bepo", "colemak_dh", "azerty", "qwerty"],
+	"metrics": [
+		"sfb",
+		"sfs",
+		"distance",
+		"home_row",
+		"roll_in",
+		"roll_out",
+		"redirect",
+		"scissors",
+		"pinky_load",
+		"hand_change"
+	]
+}

@@ -1,0 +1,217 @@
+{
+	"_comment": "The site's French catalogue, the reference locale: every other locale file has exactly these keys (tools/test/test-site-i18n-catalogue.cjs). Product names are written {@app}, {@layout}, {@lab}, {@trainer}; runtime values {name}. A value that depends on a count is an object of Intl plural categories (one, other).",
+	"site": {
+		"name": "{@layout}",
+		"description": "{@layout}, la disposition de clavier optimisée pour le français et l’anglais, {@app}, l’application qui l’installe et la prolonge, et des outils libres pour mesurer, apprendre et créer.",
+		"skip": "Aller au contenu",
+		"menu": "Menu",
+		"menu_close": "Fermer le menu",
+		"theme": {
+			"label": "Thème",
+			"system": "Automatique",
+			"light": "Clair",
+			"dark": "Sombre"
+		}
+	},
+	"nav": {
+		"label": "Navigation principale",
+		"home": "Accueil",
+		"layout": "Disposition",
+		"app": "Application",
+		"lab": "Lab",
+		"trainer": "Entraînement",
+		"compare": "Comparer",
+		"developers": "Développeurs",
+		"download": "Télécharger"
+	},
+	"footer": {
+		"label": "Pied de page",
+		"products": "Produits",
+		"resources": "Ressources",
+		"project": "Projet",
+		"source": "Code source",
+		"changelog": "Nouveautés",
+		"accessibility": "Accessibilité",
+		"license": "Projet libre sous licence MIT.",
+		"community": "Communauté"
+	},
+	"common": {
+		"learn_more": "En savoir plus",
+		"open": "Ouvrir",
+		"download": "Télécharger",
+		"install": "Installer",
+		"try": "Essayer",
+		"copy": "Copier",
+		"copied": "Copié",
+		"version": "Version {version}",
+		"yes": "Oui",
+		"partial": "En partie",
+		"no": "Non",
+		"best_value": "meilleure valeur",
+		"source": "Source",
+		"checked": "Vérifié le {date}"
+	},
+	"facts": {
+		"analyzer_layouts": {
+			"one": "{count} disposition dans l’analyseur",
+			"other": "{count} dispositions dans l’analyseur"
+		},
+		"hotstrings": {
+			"one": "{count} abréviation prête à l’emploi",
+			"other": "{count} abréviations prêtes à l’emploi"
+		},
+		"hotstring_sections": {
+			"one": "{count} famille",
+			"other": "{count} familles"
+		},
+		"settings": {
+			"one": "{count} réglage, documenté",
+			"other": "{count} réglages, tous documentés"
+		},
+		"locales": {
+			"one": "{count} langue d’interface",
+			"other": "{count} langues d’interface"
+		},
+		"corpora": {
+			"one": "{count} corpus de textes",
+			"other": "{count} corpus de textes"
+		},
+		"metrics": {
+			"one": "{count} mesure",
+			"other": "{count} mesures"
+		}
+	},
+	"platforms": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux",
+		"web": "Navigateur"
+	},
+	"metrics": {
+		"score": {
+			"label": "Score global",
+			"unit": "indice, QWERTY = 100"
+		},
+		"sfb": { "label": "Même doigt, deux lettres", "unit": "% des bigrammes" },
+		"sfs": { "label": "Même doigt, une lettre sautée", "unit": "% des trigrammes" },
+		"distance": { "label": "Distance parcourue", "unit": "mm par caractère" },
+		"home_row": { "label": "Rangée de repos", "unit": "% des frappes" },
+		"roll_in": { "label": "Roulements vers l’intérieur", "unit": "% des bigrammes" },
+		"roll_out": { "label": "Roulements vers l’extérieur", "unit": "% des bigrammes" },
+		"redirect": { "label": "Changements de sens", "unit": "% des trigrammes" },
+		"scissors": { "label": "Ciseaux", "unit": "% des bigrammes" },
+		"pinky_load": { "label": "Charge des auriculaires", "unit": "% des frappes" },
+		"hand_change": { "label": "Alternance des mains", "unit": "% des bigrammes" },
+		"better": {
+			"lower": "moins est mieux",
+			"higher": "plus est mieux",
+			"none": "indicatif"
+		}
+	},
+	"corpora": {
+		"fr_wikipedia_1m": "Wikipédia en français, un million de phrases",
+		"en_wikipedia_1m": "Wikipédia en anglais, un million de phrases"
+	},
+	"compare": {
+		"title": "Comparer",
+		"lead": "Les mesures des dispositions sont calculées par notre analyseur à chaque construction du site, sur le même corpus pour toutes. Aucun chiffre n’est saisi à la main.",
+		"layouts": {
+			"title": "Dispositions",
+			"caption": "Mesures de l’analyseur sur {corpus}, clavier {keyboard}",
+			"metric": "Mesure",
+			"method": "Corpus de la Leipzig Corpora Collection (CC BY 4.0). Analyseur {@layout}, {metrics} mesures, {layouts} dispositions."
+		},
+		"software": {
+			"title": "Logiciels de clavier",
+			"lead": "{@app} face aux outils de remappage et d’expansion de texte les plus utilisés. Chacun a ses forces ; {@app} s’appuie d’ailleurs sur AutoHotkey et Hammerspoon.",
+			"caption": "Fonctions par logiciel",
+			"feature": "Fonction",
+			"features": {
+				"windows": "Windows",
+				"macos": "macOS",
+				"linux": "Linux",
+				"installs_layout": "Installe une disposition de clavier",
+				"tap_hold": "Touches à double fonction (tap-hold)",
+				"text_expansion": "Abréviations (expansion de texte)",
+				"ready_catalogue": "Catalogue d’abréviations prêt à l’emploi",
+				"local_ai": "Complétion par IA locale",
+				"typing_metrics": "Statistiques de frappe",
+				"no_code": "Réglages sans écrire de code",
+				"local_no_account": "Local, sans compte",
+				"free_open": "Gratuit et libre"
+			},
+			"notes": {
+				"ergoptia": {
+					"linux": "Version alpha."
+				},
+				"karabiner": {
+					"ready_catalogue": "Galerie de règles de remappage de la communauté.",
+					"no_code": "Les modifications simples ont une interface ; les règles complexes s’écrivent en JSON."
+				},
+				"kanata": {
+					"text_expansion": "Par des macros et des séquences dans le fichier de configuration."
+				},
+				"autohotkey": {
+					"tap_hold": "Possible par script.",
+					"ready_catalogue": "Scripts partagés par la communauté, dont une liste d’autocorrection."
+				},
+				"espanso": {
+					"ready_catalogue": "Paquets à installer depuis son hub."
+				},
+				"textexpander": {
+					"ready_catalogue": "Bibliothèques publiques d’abréviations.",
+					"typing_metrics": "Statistiques du temps gagné par les abréviations."
+				}
+			}
+		},
+		"trainers": {
+			"title": "Entraîneurs de frappe",
+			"lead": "{@trainer} face aux entraîneurs les plus utilisés, d’après notre revue de 52 outils. Là où {@trainer} n’a pas encore une fonction, le tableau le dit.",
+			"caption": "Fonctions par entraîneur",
+			"feature": "Fonction",
+			"features": {
+				"layout_library": "Grande bibliothèque de dispositions",
+				"layout_import": "Importer sa propre disposition",
+				"ergopti_available": "{@layout} disponible",
+				"keyboard_shown": "Clavier affiché, touche suivante marquée",
+				"french_texts": "Textes en français",
+				"adaptive_lessons": "Leçons adaptées à vos erreurs",
+				"progress_history": "Historique des progrès",
+				"no_account": "Sans compte",
+				"open_source": "Libre"
+			},
+			"notes": {
+				"keybr": {
+					"layout_library": "Une centaine de dispositions."
+				},
+				"tenfastfingers": {
+					"no_account": "Un compte garde l’historique."
+				}
+			}
+		}
+	},
+	"developers": {
+		"title": "Développeurs",
+		"lead": "Chaque module du projet, documenté depuis son propre code : son manifeste, son README, ses fonctions publiques et ses dernières modifications.",
+		"packages": "Paquets",
+		"apps": "Applications",
+		"version": "Version",
+		"license": "Licence",
+		"entry": "Point d’entrée",
+		"exports": "Exports",
+		"platforms": "Plateformes",
+		"depends_on": "Dépend de",
+		"tests": "Tests",
+		"source": "Voir le code",
+		"api": "Fonctions publiques",
+		"api_count": {
+			"one": "{count} nom exporté",
+			"other": "{count} noms exportés"
+		},
+		"parameters": "Paramètres",
+		"returns": "Renvoie",
+		"changes": "Dernières modifications",
+		"not_published": "Pas encore publié sur npm : utilisez-le depuis le dépôt, comme espace de travail npm.",
+		"where": "Où modifier"
+	}
+}

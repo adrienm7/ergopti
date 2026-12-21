@@ -1,0 +1,215 @@
+{
+	"_comment": "The software comparison of the site's comparison page. Each feature row gives every tool one of yes, partial or no; notes say what « partial » means for that tool, in the i18n catalogue under compare.software.notes.<tool>.<feature>. Our own column comes first. Review every row against each tool's documentation at each release and update checked. Labels and notes live in the site's i18n catalogue (compare.software.*).",
+	"checked": "2026-12-21",
+	"tools": [
+		{ "id": "ergoptia", "name": "{@app}", "self": true, "license": "MIT", "url": "/ergoptia" },
+		{
+			"id": "karabiner",
+			"name": "Karabiner-Elements",
+			"license": "Unlicense",
+			"url": "https://karabiner-elements.pqrs.org"
+		},
+		{
+			"id": "kanata",
+			"name": "Kanata",
+			"license": "LGPL-3.0",
+			"url": "https://github.com/jtroo/kanata"
+		},
+		{
+			"id": "kmonad",
+			"name": "KMonad",
+			"license": "MIT",
+			"url": "https://github.com/kmonad/kmonad"
+		},
+		{ "id": "keyd", "name": "keyd", "license": "MIT", "url": "https://github.com/rvaiya/keyd" },
+		{
+			"id": "autohotkey",
+			"name": "AutoHotkey",
+			"license": "GPL-2.0",
+			"url": "https://www.autohotkey.com"
+		},
+		{
+			"id": "powertoys",
+			"name": "PowerToys",
+			"license": "MIT",
+			"url": "https://learn.microsoft.com/windows/powertoys/"
+		},
+		{ "id": "espanso", "name": "Espanso", "license": "GPL-3.0", "url": "https://espanso.org" },
+		{
+			"id": "textexpander",
+			"name": "TextExpander",
+			"license": "proprietary",
+			"url": "https://textexpander.com"
+		}
+	],
+	"features": [
+		{
+			"id": "windows",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "no",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "no",
+				"autohotkey": "yes",
+				"powertoys": "yes",
+				"espanso": "yes",
+				"textexpander": "yes"
+			}
+		},
+		{
+			"id": "macos",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "yes",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "no",
+				"autohotkey": "no",
+				"powertoys": "no",
+				"espanso": "yes",
+				"textexpander": "yes"
+			}
+		},
+		{
+			"id": "linux",
+			"values": {
+				"ergoptia": "partial",
+				"karabiner": "no",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "yes",
+				"autohotkey": "no",
+				"powertoys": "no",
+				"espanso": "yes",
+				"textexpander": "no"
+			}
+		},
+		{
+			"id": "installs_layout",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "no",
+				"kanata": "no",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "no",
+				"powertoys": "no",
+				"espanso": "no",
+				"textexpander": "no"
+			}
+		},
+		{
+			"id": "tap_hold",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "yes",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "yes",
+				"autohotkey": "partial",
+				"powertoys": "no",
+				"espanso": "no",
+				"textexpander": "no"
+			}
+		},
+		{
+			"id": "text_expansion",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "no",
+				"kanata": "partial",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "yes",
+				"powertoys": "no",
+				"espanso": "yes",
+				"textexpander": "yes"
+			}
+		},
+		{
+			"id": "ready_catalogue",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "partial",
+				"kanata": "no",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "partial",
+				"powertoys": "no",
+				"espanso": "partial",
+				"textexpander": "partial"
+			}
+		},
+		{
+			"id": "local_ai",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "no",
+				"kanata": "no",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "no",
+				"powertoys": "no",
+				"espanso": "no",
+				"textexpander": "no"
+			}
+		},
+		{
+			"id": "typing_metrics",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "no",
+				"kanata": "no",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "no",
+				"powertoys": "no",
+				"espanso": "no",
+				"textexpander": "partial"
+			}
+		},
+		{
+			"id": "no_code",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "partial",
+				"kanata": "no",
+				"kmonad": "no",
+				"keyd": "no",
+				"autohotkey": "no",
+				"powertoys": "yes",
+				"espanso": "no",
+				"textexpander": "yes"
+			}
+		},
+		{
+			"id": "local_no_account",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "yes",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "yes",
+				"autohotkey": "yes",
+				"powertoys": "yes",
+				"espanso": "yes",
+				"textexpander": "no"
+			}
+		},
+		{
+			"id": "free_open",
+			"values": {
+				"ergoptia": "yes",
+				"karabiner": "yes",
+				"kanata": "yes",
+				"kmonad": "yes",
+				"keyd": "yes",
+				"autohotkey": "yes",
+				"powertoys": "yes",
+				"espanso": "yes",
+				"textexpander": "no"
+			}
+		}
+	]
+}
