@@ -7960,7 +7960,7 @@
 	"menu.tapholds.key_hold_after_tap": "Klepnutí, pak držení → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 klepnutí, pak držení → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 klepnutí, pak držení → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Zatím ne v macOS: tam jsou tap-holdy pravidla Karabineru, který čekající klepnutí zahodí při další klávese a nerozliší druhé stisknutí téže klávesy od jiné klávesy; tap dance tam potřebuje vlastní pravidla.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Ne v macOS: tam jsou tap-holdy pravidla Karabineru. Karabiner zahodí čekající klepnutí při další klávese. Nerozliší tutéž klávesu od jiné, a proto nemůže klepnutí počítat.",
 	"menu.metrics.vault_show_code": "Zobrazit nový záchranný kód…",
 	"menu.metrics.vault_transfer": "Přenést moje statistiky do nového počítače…",
 	"menu.metrics.vault_import": "Importovat…",

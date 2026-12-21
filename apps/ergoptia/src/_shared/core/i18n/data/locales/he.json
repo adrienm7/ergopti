@@ -7960,7 +7960,7 @@
 	"menu.tapholds.key_hold_after_tap": "הקשה ואז החזקה ← %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 הקשות ואז החזקה ← %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 הקשות ואז החזקה ← %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "עדיין לא ב-macOS: שם ה-tap-holds הם כללי Karabiner, ו-Karabiner זונח הקשה ממתינה במקש הבא בלי להבחין בין לחיצה שנייה על אותו מקש למקש אחר; tap dance דורש שם כללים משלו.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "לא ב-macOS: שם ה-tap-holds הם כללי Karabiner. ‏Karabiner זונח הקשה ממתינה במקש הבא. הוא לא מבחין בין אותו מקש למקש אחר, ולכן אינו יכול לספור הקשות.",
 	"menu.metrics.vault_show_code": "הצגת קוד שחזור חדש…",
 	"menu.metrics.vault_transfer": "העברת הסטטיסטיקות שלי למחשב חדש…",
 	"menu.metrics.vault_import": "ייבוא…",

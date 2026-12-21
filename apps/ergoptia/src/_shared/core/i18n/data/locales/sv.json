@@ -7960,7 +7960,7 @@
 	"menu.tapholds.key_hold_after_tap": "Tryck, sedan håll → %s",
 	"menu.tapholds.key_hold_after_double_tap": "2 tryck, sedan håll → %s",
 	"menu.tapholds.key_hold_after_triple_tap": "3 tryck, sedan håll → %s",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Inte på macOS än: där är tap-holds Karabiner-regler, och Karabiner släpper ett väntande tryck vid nästa tangent utan att skilja ett andra tryck på samma tangent från en annan tangent; en tap dance kräver egna regler där.",
+	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Inte på macOS: där är tap-holds Karabiner-regler. Karabiner släpper ett väntande tryck vid nästa tangent. Det skiljer inte samma tangent från en annan tangent och kan därför inte räkna tryck.",
 	"menu.metrics.vault_show_code": "Visa en ny återställningskod…",
 	"menu.metrics.vault_transfer": "Överför min statistik till en ny dator…",
 	"menu.metrics.vault_import": "Importera…",
