@@ -1,8 +1,10 @@
 # Delivery applicability overlay
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited runtime source: `3a680d9f530a9af686fccc16d3f7611ec7fb034c`. Initial reviewed delivery base: `6d3c8ac5e2993a36c4ee0a1a67dfa3b207318edf`. Final reviewed base: `8eb5378b125b282c56284625f0b4459d4cdd1383`.
 
-Dev advanced by 15 commits during the revision-pinned proof/gate execution. The audit commit was rebased, preserving incoming code and TODO work. Independent immutable Git reviews for [Windows](delivery-delta-windows.md), [macOS](delivery-delta-macos.md) and [Linux/shared](delivery-delta-linux.md) retain **all 17 finding mechanisms**. No old native receipt is relabeled as a replay on the new revision. Root independently checked the complete Linux/shared implementation trees ([Git tree identities](validation/delivery-tree-identities.json)); the Windows change is the runtime-move loop rather than the causal locator/recovery helpers. macOS migration/updater/coordinator/bootstrap causal blobs are unchanged.
+Dev advanced by 15 commits during the revision-pinned proof/gate execution. The audit commit was rebased, preserving incoming code and TODO work. Independent immutable Git reviews for [Windows](delivery-delta-windows.md), [macOS](delivery-delta-macos.md) and [Linux/shared](delivery-delta-linux.md) retain **all 17 finding mechanisms**. No old native receipt is relabeled as a replay on the new revision. Root independently checked the complete Linux/shared implementation trees (Git tree identities); the Windows change is the runtime-move loop rather than the causal locator/recovery helpers. macOS migration/updater/coordinator/bootstrap causal blobs are unchanged.
 
 ## Superseded behavior and added scope
 

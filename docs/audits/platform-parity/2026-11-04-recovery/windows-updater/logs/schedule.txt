@@ -1,1 +1,0 @@
-[32m[OK] Update-check schedule contract: 524 checks passed.[0m

@@ -1,5 +1,7 @@
 # CapsWord parity: public activation, output and automatic termination
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited source: `f2a7dba5fc580aad61e6a0ed16ede84406aed2b0`, November 5, 2026.
 
 Four reviewers worked on the same bounded module in separate pinned worktrees:
@@ -141,11 +143,11 @@ they are not relabelled as native modifier proof. Canonical qualifiers and the
 supplemental results distinguish the two fixtures.
 
 Worker hash claims retain their exact original bytes. Repository formatting
-changes are documented in [format-provenance.json](validation/format-provenance.json).
+changes are documented in format-provenance.json.
 The Linux standalone wording correction is explicitly editorial, with its
 submitted report preserved; it is not claimed semantically equivalent to the
 corrected archive. See [custody notes](validation/custody-notes.md) and the
-[custody summary](validation/custody-summary.json).
+custody summary.
 
 ## Scope limits and replay
 
@@ -178,7 +180,7 @@ parameters; a checked declaration does not certify these runtime edge cases.
 
 ## Integrated delivery qualification
 
-The [final delivery receipt](validation/delivery/receipt.json) names the exact
+The final delivery receipt names the exact
 integrated candidate, full selected-gate outcome, separate53-process CapsWord
 replay and177 source-claim check. It records the three-OS preflight status
 without treating a queued/running workflow as green. Its source candidate
