@@ -3729,7 +3729,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Mantener 1 + pulsar 2 — ",
 	"menu.shortcuts.enable": "Activar los atajos",
 	"menu.shortcuts.personal": "Atajos personales",
-	"menu.shortcuts.edit_personal_file": "Editar el archivo…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Editar el archivo…",
 	"menu.shortcuts.personal_empty": "Ningún atajo personal: se añade uno registrándolo en el archivo",
 	"menu.shortcuts.right_opt_back": "Opt der. + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Opt der. + Esc → %s",

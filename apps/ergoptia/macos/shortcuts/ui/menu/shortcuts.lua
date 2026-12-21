@@ -236,6 +236,42 @@ local _BUILTIN_SYMBOLS = (function()
 	return out
 end)()
 
+--- How many pairs of « Combinaisons de touches » have a tap, a hold or a
+--- chord set: the ticked pair rows of tap_hold/ui/menu_tap_holds.lua, read
+--- through the same remap facade, counted in the group's title. Under symmetry
+--- a reverse-order pair shows the chord of the order that owns it.
+--- @param karabiner table|nil The remap facade; absent, nothing is set.
+--- @return integer
+local function key_combination_count(karabiner)
+	if type(karabiner) ~= "table" then return 0 end
+	local function set(getter, id)
+		if type(getter) ~= "function" then return false end
+		local ok, value = pcall(getter, id)
+		return ok and type(value) == "string" and value ~= "none"
+	end
+	local by_keys, listed = {}, {}
+	for _, combo_def in ipairs(karabiner.MOD_COMBOS or {}) do
+		local keys = not combo_def.menu_hidden and type(combo_def.from) == "table" and combo_def.from.simultaneous
+		if type(keys) == "table" and keys[1] and keys[2] then
+			by_keys[tostring(keys[1].key_code) .. "\0" .. tostring(keys[2].key_code)] = combo_def
+			listed[#listed + 1] = { combo = combo_def, first = keys[1].key_code, second = keys[2].key_code }
+		end
+	end
+	local symmetric = type(karabiner.get_combo_symmetric) == "function" and karabiner.get_combo_symmetric() == true
+	local non_canonical = karabiner.NON_CANONICAL_COMBOS or {}
+	local count = 0
+	for _, entry in ipairs(listed) do
+		local cid, chord_id = entry.combo.id, entry.combo.id
+		local owner = symmetric and non_canonical[cid] and by_keys[tostring(entry.second) .. "\0" .. tostring(entry.first)]
+		if owner then chord_id = owner.id end
+		if set(karabiner.get_combo_tap_action, cid) or set(karabiner.get_combo_hold_action, cid)
+			or set(karabiner.get_combo_combo_action, chord_id) then
+			count = count + 1
+		end
+	end
+	return count
+end
+
 --- Builds the "Symboles encadrant la sélection" submenu and wires the live getter.
 --- @param ctx table Menu context.
 --- @param state table Mutable state table (uses state.wrap_symbol_states, state.custom_wrap_symbols).
@@ -243,6 +279,25 @@ end)()
 --- through the live getter, so a change applies on resume.
 --- @param shortcuts table The shortcuts module (for set_wrap_pairs_getter).
 --- @return table hs.menubar submenu items list.
+--- How many symbols wrap a selection now: the catalogue symbols switched on
+--- plus every user-added custom pair (a custom pair has no off state), the
+--- rows the wrap-symbol submenu ticks. « Symboles encadrants (n) » shows it.
+--- @param state table The menu state (wrap_symbol_states, custom_wrap_symbols).
+--- @return integer
+local function wrap_symbol_count(state)
+	local sym_states = type(state.wrap_symbol_states) == "table" and state.wrap_symbol_states or {}
+	local count = 0
+	for _, group in ipairs(text_acts.WRAP_GROUPS or {}) do
+		for _, pair in ipairs(group.pairs or {}) do
+			if WrapPair.is_enabled(pair, sym_states) then count = count + 1 end
+		end
+	end
+	for _, cs in ipairs(type(state.custom_wrap_symbols) == "table" and state.custom_wrap_symbols or {}) do
+		if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then count = count + 1 end
+	end
+	return count
+end
+
 local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	local sym_states   = type(state.wrap_symbol_states)  == "table" and state.wrap_symbol_states  or {}
 	local custom_syms  = type(state.custom_wrap_symbols) == "table" and state.custom_wrap_symbols or {}
@@ -865,6 +920,24 @@ function M.build(ctx)
 			return require("tap_hold.ui.menu_tap_holds").build_key_combinations(ctx)
 		end,
 		[require("settings.engine.keys").LEAF.SCRIPT_CONTROL] = script_control_group,
+		-- « Raccourcis personnels », declared by personal_shortcuts_group: one
+		-- switch per part the personal file registered
+		-- (shortcuts/engine/personal_features.lua), or the greyed hint when it
+		-- registered none. « ↳ Éditer le fichier… » is its child row here.
+		["personal_shortcuts"] = function()
+			return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
+				["personal_shortcut_parts"] = function()
+					local Personal = require("shortcuts.engine.personal_features")
+					local rows = {}
+					for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+						rows[#rows + 1] = { label = part.label, checked = part.checked,
+							action = function() return Personal.toggle(part.name) end }
+					end
+					if #rows > 0 then return rows end
+					return ManifestMenu.status_rows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+				end,
+			})
+		end,
 		-- « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 		["caps_word_auto_off"] = function() return require("keyboard.ui.menu_caps_word").build(ctx) end,
 		-- « Anti-veille », in the « Actions et automatisations » section since
@@ -883,19 +956,6 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
-		-- « — Raccourcis personnels — »: one switch per part the personal file
-		-- registered (shortcuts/engine/personal_features.lua), or one greyed
-		-- hint row when it registered none.
-		["personal_shortcuts"] = function()
-			local Personal = require("shortcuts.engine.personal_features")
-			local rows = {}
-			for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-				rows[#rows + 1] = { label = part.label, checked = part.checked,
-					action = function() return Personal.toggle(part.name) end }
-			end
-			if #rows > 0 then return rows end
-			return ManifestMenu.status_rows("shortcuts_menu", "personal_shortcuts", "none_registered")
-		end,
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.
@@ -907,6 +967,8 @@ function M.build(ctx)
 			for _, row in ipairs(top_items) do rows[#rows + 1] = row end
 			local frame = ManifestMenu.template_rows("shortcut_wrap_frame", {}, {
 				shortcut_wrap_hs_ready = function() return state.shortcuts == true end,
+				shortcut_count_present = function() return true end,
+				shortcut_wrap_total = function() return wrap_symbol_count(state) end,
 			}, { shortcut_wrap_symbols_hs = function()
 				return build_wrap_symbols_submenu(ctx, state, shortcuts)
 			end })
@@ -969,6 +1031,26 @@ function M.build(ctx)
 		local karabiner = ctx.karabiner
 		return type(karabiner) == "table" and type(karabiner.get_key_combinations_enabled) == "function"
 			and karabiner.get_key_combinations_enabled() == true
+	end
+	-- The counts the three submenus of that group show in parentheses
+	-- (caption_count_policy, maintainer 2026-12-21): what each has set.
+	sc_ctx.state_getters["shortcut_count_present"] = function() return true end
+	sc_ctx.state_getters["key_combinations_total"] = function() return key_combination_count(ctx.karabiner) end
+	sc_ctx.state_getters["script_control_total"] = function()
+		local script_control, count = ctx.script_control, 0
+		if type(script_control) ~= "table" or type(script_control.script_chord_slots) ~= "function" then return 0 end
+		local actions = type(state.script_control_shortcuts) == "table" and state.script_control_shortcuts or {}
+		for _, slot in ipairs(script_control.script_chord_slots()) do
+			if (actions[slot.id] or "none") ~= "none" then count = count + 1 end
+		end
+		return count
+	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = function()
+		local Personal, count = require("shortcuts.engine.personal_features"), 0
+		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+			if part.checked == true then count = count + 1 end
+		end
+		return count
 	end
 
 	-- Each stage is a named phase, as the keyboard layout row's are: one rebuild

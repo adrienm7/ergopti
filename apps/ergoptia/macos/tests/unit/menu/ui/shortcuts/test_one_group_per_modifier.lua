@@ -46,7 +46,9 @@ end
 --- @return table|nil
 local function find(rows, title)
 	for _, entry in ipairs(rows) do
-		if entry.title == title then return entry end
+		-- A modifier group's title ends with its count: « Raccourcis Ctrl (n) ».
+		if entry.title == title or (type(entry.title) == "string"
+			and entry.title:sub(1, #title + 2) == title .. " (") then return entry end
 	end
 	return nil
 end
@@ -134,7 +136,7 @@ helpers.describe("the Shortcuts submenu has one group per modifier", function()
 			if entry.title == "Wrap" then at = index end
 		end
 		helpers.assert_true(at ~= nil, "the wrap-text toggle is labelled by its behaviour alone")
-		helpers.assert_eq(rows[at + 1].title, "menu.shortcuts.wrap_symbols",
+		helpers.assert_true(tostring(rows[at + 1].title):find("Wrapping symbols (", 1, true) == 1,
 			"the wrapping symbols follow the toggle with no separator between them")
 		for _, entry in ipairs(rows) do
 			helpers.assert_true(type(entry.title) ~= "string" or not entry.title:find("altgr", 1, true),

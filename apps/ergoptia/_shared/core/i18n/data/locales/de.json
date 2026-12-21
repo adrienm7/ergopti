@@ -3729,7 +3729,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "1 halten + 2 tippen — ",
 	"menu.shortcuts.enable": "Tastenkürzel aktivieren",
 	"menu.shortcuts.personal": "Persönliche Shortcuts",
-	"menu.shortcuts.edit_personal_file": "Datei bearbeiten…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Datei bearbeiten…",
 	"menu.shortcuts.personal_empty": "Keine persönlichen Tastenkürzel: ein Kürzel wird hinzugefügt, indem es in der Datei registriert wird",
 	"menu.shortcuts.right_opt_back": "Rechte Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Rechte Opt + Esc → %s",

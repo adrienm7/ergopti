@@ -3729,7 +3729,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "按住 1 + 点按 2 — ",
 	"menu.shortcuts.enable": "启用快捷键",
 	"menu.shortcuts.personal": "个人快捷键",
-	"menu.shortcuts.edit_personal_file": "编辑文件…",
+	"menu.shortcuts.edit_personal_file": "  ↳ 编辑文件…",
 	"menu.shortcuts.personal_empty": "没有个人快捷键：在文件中注册即可添加",
 	"menu.shortcuts.right_opt_back": "右 Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "右 Opt + Esc → %s",

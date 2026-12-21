@@ -1669,6 +1669,13 @@ platforms = ["ahk", "hs", "linux"]
 [[menu.shortcuts_menu]]
 type = "---"
 
+# Each of the three submenus of this group names in parentheses how many of
+# its entries the user has set (maintainer, 2026-12-21): the assigned pairs,
+# the assigned script chords, the personal parts switched on. The count is
+# the one « Hotstrings (3 459) » shows, with its thousands separator, and
+# reads the same state the submenu's ticks do, so a change shows at the next
+# menu build. Each modifier group of keyboard_slots above counts its
+# assigned shortcuts the same way, in its row's label.
 [[menu.shortcuts_menu]]
 type = "group"
 id = "key_combinations"
@@ -1676,6 +1683,7 @@ i18n = "menu.shortcuts.key_combinations"
 checked_when = ["key_combinations_enabled"]
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+caption_count_policy = { value_getter = "key_combinations_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 # « Raccourcis de gestion du script »: the script chords, a group whose title
 # is ticked while its first-row switch is on. Its rows are
 # script_control_group, the same on the three drivers.
@@ -1684,30 +1692,26 @@ type = "group"
 id = "script_control"
 i18n = "menu.shortcuts.script_shortcuts"
 checked_when = ["script_control_enabled"]
+caption_count_policy = { value_getter = "script_control_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
-# « — Raccourcis personnels — » (maintainer, 2026-12-20): the parts the
-# user's personal file registers, one switch each, then « Éditer le
-# fichier… ». The file stays free code on the three drivers
+# « Raccourcis personnels » (maintainer, 2026-12-20; a submenu since
+# 2026-12-21): the parts the user's personal file registers, one switch each,
+# in the same group as the two submenus above so the Shortcuts menu stays
+# short. The file stays free code on the three drivers
 # (personal_shortcuts.ahk on Windows, personal_shortcuts.lua elsewhere); it
 # registers named parts with RegisterPersonalFeature on Windows and the shared
 # shortcuts/engine/personal_features.lua on macOS and Linux, and each switch is
-# saved under [shortcuts.personal]. The list's rows are runtime data (the
-# user's own parts), with one greyed hint row when the file registers none.
+# saved under [shortcuts.personal]. Its rows are personal_shortcuts_group.
 [[menu.shortcuts_menu]]
-type = "---"
-
-[[menu.shortcuts_menu]]
-type = "section_header"
-i18n = "menu.shortcuts.personal"
-
-[[menu.shortcuts_menu]]
-type = "list"
+type = "group"
 id = "personal_shortcuts"
-# The greyed hint each driver shows when its personal file registers no part.
-status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
+i18n = "menu.shortcuts.personal"
+caption_count_policy = { value_getter = "personal_shortcuts_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
-# Opens the personal file in the system's editor, creating it from its
-# template when it does not exist yet.
+# « ↳ Éditer le fichier… », the child row of the submenu above (its label
+# carries the same « ↳ » as « ↳ Symboles encadrant la sélection »). It opens
+# the personal file in the system's editor, creating it from its template when
+# it does not exist yet, and stays reachable whether or not a part exists.
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
@@ -2140,6 +2144,15 @@ type = "list"
 id = "key_combination_slots"
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+
+# The « Raccourcis personnels » submenu: one switch per part the personal file
+# registered, in registration order, or one greyed hint row when it registered
+# none. The rows are runtime data (the user's own parts).
+[[menu.personal_shortcuts_group]]
+type = "list"
+id = "personal_shortcut_parts"
+# The greyed hint each driver shows when its personal file registers no part.
+status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
 
 # « Raccourcis de gestion du script », the maintainer's first group of every
 # submenu (2026-09-30): the switch of the chords, the restore of their preset,
@@ -4470,10 +4483,13 @@ platforms = ["ahk"]
 unavailable = "hide"
 
 # The shared frame owns fixed wrap-parent presentation; symbol rows remain native data.
+# Its caption counts the symbols that wrap now, user-added ones included, as
+# the Hotstrings row counts its entries (maintainer request of 2026-12-21).
 [[menu.shortcut_wrap_frame]]
 type = "group"
 id = "shortcut_wrap_symbols_ahk"
 i18n = "menu.shortcuts.wrap_symbols_title"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 platforms = ["ahk"]
 unavailable = "hide"
 
@@ -4481,6 +4497,7 @@ unavailable = "hide"
 type = "group"
 id = "shortcut_wrap_symbols_hs"
 i18n = "menu.shortcuts.wrap_symbols"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 disabled_when = ["shortcut_wrap_hs_ready"]
 platforms = ["hs"]
 unavailable = "hide"
@@ -4489,6 +4506,7 @@ unavailable = "hide"
 type = "group"
 id = "shortcut_wrap_symbols_linux"
 i18n = "menu.shortcuts.wrap_symbols"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 platforms = ["linux"]
 unavailable = "hide"
 

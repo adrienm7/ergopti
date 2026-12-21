@@ -617,7 +617,15 @@ helpers.describe("menu certification: published available component rows are ren
 								label = caption .. row.caption_joiner .. label
 							else label = string.format(label, caption) end
 						end
-						if not titles[label] then
+						local shown = titles[label] == true
+						if not shown and row.caption_count_policy ~= nil then
+							-- « Raccourcis personnels (n) »: the renderer appends the
+							-- count its policy reads, so the title starts with the label.
+							for title in pairs(titles) do
+								if title:sub(1, #label + 2) == label .. " (" then shown = true; break end
+							end
+						end
+						if not shown then
 							missing[#missing + 1] = menu_key .. "/" .. (row.id or row.i18n)
 						end
 					end

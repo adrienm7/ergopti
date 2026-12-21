@@ -313,7 +313,9 @@ helpers.describe("the real macOS tray: every category switch is reachable", Capt
 				helpers.assert_nil(group.menu, "a greyed group opens nothing")
 				return
 			end
-			helpers.assert_eq(group.title, label)
+			-- « Combinaisons de touches (n) »: the title counts the pairs it sets.
+			helpers.assert_true(group.title:match("^" .. label:gsub("%p", "%%%0") .. " %(%d+%)$") ~= nil,
+				"the group title counts its pairs, got " .. tostring(group.title))
 			helpers.assert_eq(group.checked == true, posture, "the group title shows its switch")
 			local first = type(group.menu) == "table" and group.menu[1] or nil
 			helpers.assert_true(first ~= nil, "the group is not empty")

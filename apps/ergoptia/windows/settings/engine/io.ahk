@@ -2802,6 +2802,22 @@ _ScriptShortcutScopeSwap(Candidate) {
 		return true
 }
 
+/**
+ * How many script chord slots run an action: the slots whose row names one, the
+ * count of the « Raccourcis de gestion du script (n) » title.
+ * @returns {Integer}
+ */
+ScriptShortcutAssignedCount() {
+		global SCRIPT_SHORTCUT_SLOTS, ScriptShortcutAssignments, GESTURE_ACTIONS
+		Count := 0
+		for Slot in SCRIPT_SHORTCUT_SLOTS {
+				Current := ScriptShortcutAssignments.Has(Slot) ? ScriptShortcutAssignments[Slot] : "none"
+				if (Current != "none") && GESTURE_ACTIONS.Has(Current)
+						Count += 1
+		}
+		return Count
+}
+
 ; The four slot rows of « Raccourcis de gestion du script », each opening the
 ; shared action picker.
 ; @return {Array} Renderer rows.
@@ -3613,6 +3629,7 @@ KeyboardSlotRows() {
 				Prefix := GroupInfo["prefix"]
 				; The group opens with its restore and clear, declared by
 				; keyboard_group_scope_controls like on the two other drivers.
+				Assigned := 0
 				Items := MenuRenderer_TemplateRows("keyboard_group_scope_controls", Map(
 						MenuCommand.SCOPE_RESTORE, _KeyboardSlotGroupScopeCommand.Bind(Prefix, "recommended"),
 						MenuCommand.SCOPE_CLEAR, _KeyboardSlotGroupScopeCommand.Bind(Prefix, "clear")),
@@ -3622,6 +3639,7 @@ KeyboardSlotRows() {
 				for Slot, Action in KeyboardShortcutAssignments {
 						if KeyboardSlotGroupOf(Slot) != Prefix or (Action == "none")
 								continue
+						Assigned += 1
 						; The ★ key's slot is an ordinary Win row that also says why
 						; its chord is inactive (no key types ★ directly, paused…).
 						if Slot == StarSlot()["id"] {
@@ -3639,7 +3657,10 @@ KeyboardSlotRows() {
 						"label", _KeyboardSlotGroupText(GroupInfo, "add_key"),
 						"action", ((_p) => (*) => ShowKeyboardSlotPicker(_p))(Prefix)
 				))
-				Rows.Push(Map("label", _KeyboardSlotGroupText(GroupInfo, "group_key"), "items", Items))
+				; « Raccourcis Alt (n) »: the group names how many of its slots run
+				; an action, counted as « Hotstrings (3 459) » is (maintainer, 2026-12-21).
+				Rows.Push(Map("label", _KeyboardSlotGroupText(GroupInfo, "group_key") . " (" . FmtCount(Assigned) . ")",
+						"items", Items))
 		}
 		return Rows
 }

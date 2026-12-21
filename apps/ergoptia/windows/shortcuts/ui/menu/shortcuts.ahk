@@ -41,8 +41,6 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 		; `type = "list"` now, so the renderer draws the separator, the header and
 		; one row per extension from this data.
 		"extensions_shortcuts",       () => _SC_ExtensionRows(),
-		; « — Raccourcis personnels — »: one switch per registered part.
-		"personal_shortcuts",         () => _PersonalShortcutRows(),
 	)
 
 	; `command` rows: a static label, a click, and the renderer builds the row.
@@ -72,16 +70,30 @@ _SC_GroupBuilders() {
 		; « Anti-veille », in the « Actions et automatisations » section since
 		; 2026-12-20 (maintainer), built unchanged by shortcuts/engine/auto_click.ahk.
 		"keep_awake",         _MI_BuildKeepAwakeMenu,
-		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
+		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu(),
+		"personal_shortcuts", () => _SC_PersonalShortcutsSubmenu())
 }
 
-; The checked_when getters of the Shortcuts submenu: its switch and the ticks
-; of the key-combinations and script-control group titles.
+; « Raccourcis personnels », declared by personal_shortcuts_group: one switch per
+; part personal_shortcuts.ahk registered, or the greyed hint when it registered
+; none. « ↳ Éditer le fichier… » is its child row in the Shortcuts menu itself.
+_SC_PersonalShortcutsSubmenu() {
+	return MenuRenderer_Build("personal_shortcuts_group", "Shortcuts", "", "",
+		Map("personal_shortcut_parts", () => _PersonalShortcutRows()), Map(), Map())
+}
+
+; The state getters of the Shortcuts submenu: its switch, the ticks of the
+; key-combinations and script-control group titles, and the counts the three
+; submenus of that group show in parentheses (caption_count_policy).
 _SC_Getters() {
 	return Map(
 		"shortcuts_enabled", () => IsCategoryGated("Shortcuts"),
 		"key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),
-		"script_control_enabled", () => ScriptShortcutChordsAreOn())
+		"script_control_enabled", () => ScriptShortcutChordsAreOn(),
+		"key_combinations_total", () => KeyCombinationAssignedCount(),
+		"script_control_total", () => ScriptShortcutAssignedCount(),
+		"personal_shortcuts_total", () => PersonalShortcutEnabledCount(),
+		"shortcut_count_present", () => true)
 }
 
 ; The « Combinaisons de touches » group: its own first-row switch (the
@@ -323,7 +335,11 @@ _ExtMenuItemCount(MenuObj) {
 ; shared `list` row now; the tree behind it is still this driver's native Menu,
 ; handed over through the renderer's `submenu` field.
 _SC_WrapSymbolRows() {
-	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(),
+	; « ↳ Symboles encadrant la sélection (n) »: the frame's count policy reads
+	; the symbols that wrap now, user-added ones included.
+	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(
+		"shortcut_wrap_total", () => WrapSymbols_EnabledCount(),
+		"shortcut_count_present", () => true),
 		Map("shortcut_wrap_symbols_ahk", _WS_BuildSymbolRows))
 	return Rows is Array ? Rows : []
 }

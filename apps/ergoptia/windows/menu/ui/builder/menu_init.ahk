@@ -20,7 +20,7 @@
 
 
 
-; The rows of « — Raccourcis personnels — »: one switch per part the user's
+; The rows of the « Raccourcis personnels » submenu: one switch per part the user's
 ; personal_shortcuts.ahk registered with RegisterPersonalFeature, saved under
 ; [shortcuts.personal], or one greyed hint row when it registered none
 ; (maintainer, 2026-12-20; the same rows on macOS and Linux). Reads the
@@ -44,7 +44,18 @@ _PersonalShortcutRows() {
 	}
 	if PersonalRows.Length > 0
 		return PersonalRows
-	return MenuRenderer_StatusRows("shortcuts_menu", "personal_shortcuts", "none_registered")
+	return MenuRenderer_StatusRows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+}
+
+; How many registered personal parts are switched on: the ticked rows of the
+; submenu, counted in its « Raccourcis personnels (n) » title.
+PersonalShortcutEnabledCount() {
+	Count := 0
+	for _, Path in PersonalShortcutScopePaths() {
+		if MenuFeatureRowChecked(Path)
+			Count += 1
+	}
+	return Count
 }
 
 

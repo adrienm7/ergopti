@@ -219,7 +219,8 @@ helpers.describe("tray (linux): keyboard slot groups need a key catalogue", func
 			for _, group in ipairs(kbd.SLOT_GROUPS) do
 				local label, found = kbd.get_group_label(group), nil
 				for _, row in ipairs(rows or {}) do
-					if row.title == label then found = row end
+					-- « Raccourcis Ctrl (n) »: the heading counts its assigned slots.
+					if type(row.title) == "string" and row.title:sub(1, #label + 2) == label .. " (" then found = row end
 				end
 				helpers.assert_true(found ~= nil and type(found.menu) == "table" and #found.menu > 0,
 					"slot group '" .. label .. "' must be drawn with its slots")

@@ -399,8 +399,9 @@ function checkChoiceProjection() {
 			const rows = menu[key];
 			return Array.isArray(rows) ? rows.filter((row) => row.type === 'section_header') : [];
 		});
-		// 5 Shortcuts, 2 Metrics, 3 Layout, 4 Hotstrings and 2 Tap-Hold headers.
-		assert.equal(legacyHeaders.length, 16, 'all existing id-less headers survive compilation');
+		// 4 Shortcuts (the personal one became a submenu on 2026-12-21), 2 Metrics,
+		// 3 Layout, 4 Hotstrings and 2 Tap-Hold headers.
+		assert.equal(legacyHeaders.length, 15, 'all existing id-less headers survive compilation');
 		assert(
 			legacyHeaders.every((row) => !Object.hasOwn(row, 'id')),
 			'the header primitive cannot impose identities on existing records'
@@ -5659,10 +5660,12 @@ console.log(
 	'Fixed LLM parents: three canonical groups, actual three-driver child owners, complete hand hierarchies and thirteen source-identity refusals.'
 );
 
-// « — Raccourcis personnels — » (maintainer, 2026-12-20): the parts the personal
-// file registers, as one list on the three drivers, its declared empty hint,
-// then « Éditer le fichier… ». The Windows-only frame that drew them as a
-// submenu is retired.
+// « Raccourcis personnels » (maintainer, 2026-12-20; a submenu since
+// 2026-12-21): the parts the personal file registers, as one list in their own
+// submenu on the three drivers, with its declared empty hint. The submenu row
+// shares one group with « Combinaisons de touches » and « Raccourcis de gestion
+// du script », and « ↳ Éditer le fichier… » is its child row just under it, with
+// the « ↳ » of « ↳ Symboles encadrant la sélection ».
 {
 	const assert = require('node:assert/strict');
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
@@ -5672,26 +5675,51 @@ console.log(
 		'the Windows-only personal frame is retired'
 	);
 	const rows = menu.shortcuts_menu;
+	assert.equal(
+		rows.some((row) => row.type === 'section_header' && row.i18n === 'menu.shortcuts.personal'),
+		false,
+		'the « — Raccourcis personnels — » section title is gone'
+	);
 	const at = rows.findIndex((row) => row.id === 'personal_shortcuts');
-	assert.ok(at > 2, 'shortcuts_menu declares the personal parts');
+	assert.ok(at > 2, 'shortcuts_menu declares the personal submenu');
 	assert.deepEqual(
-		rows.slice(at - 2, at + 2).map((row) => [row.type, row.id ?? row.i18n ?? null]),
+		rows.slice(at - 2, at + 2).map((row) => [row.type, row.id ?? null]),
 		[
-			['---', null],
-			['section_header', 'menu.shortcuts.personal'],
-			['list', 'personal_shortcuts'],
+			['group', 'key_combinations'],
+			['group', 'script_control'],
+			['group', 'personal_shortcuts'],
 			['command', 'edit_shortcuts']
 		],
-		'the section opens with its title and ends with the file editor'
+		"three submenus in one group, then the file editor as the last one's child row"
 	);
-	for (const row of rows.slice(at - 1, at + 2))
-		assert.equal(row.platforms, undefined, `${row.id ?? row.i18n} is on every driver`);
+	for (const row of rows.slice(at, at + 2))
+		assert.equal(row.platforms, undefined, `${row.id} is on every driver`);
+	assert.equal(rows[at].i18n, 'menu.shortcuts.personal');
 	assert.equal(rows[at + 1].i18n, 'menu.shortcuts.edit_personal_file');
-	assert.deepEqual(rows[at].status_rows, {
-		none_registered: [{ type: 'label', i18n: 'menu.shortcuts.personal_empty' }]
-	});
+	assert.deepEqual(menu.personal_shortcuts_group, [
+		{
+			type: 'list',
+			id: 'personal_shortcut_parts',
+			status_rows: {
+				none_registered: [{ type: 'label', i18n: 'menu.shortcuts.personal_empty' }]
+			}
+		}
+	]);
+	const childPrefix = (text) => text.slice(0, text.indexOf('↳') + 1);
+	for (const code of ['en', 'fr']) {
+		const locale = JSON.parse(
+			readSourceFile(repoPaths.abs('i18n.package', 'locales', `${code}.json`))
+		);
+		const edit = locale['menu.shortcuts.edit_personal_file'];
+		assert.ok(edit.includes('↳'), `${code}: the file editor is drawn as a child row`);
+		assert.equal(
+			childPrefix(edit),
+			childPrefix(locale['menu.shortcuts.wrap_symbols_title']),
+			`${code}: the child prefix is the wrap symbols row's`
+		);
+	}
 	console.log(
-		'Personal shortcuts: one section on the three drivers, its empty hint and the file editor.'
+		'Personal shortcuts: one submenu beside the script shortcuts, its empty hint and the file editor as its child row.'
 	);
 }
 

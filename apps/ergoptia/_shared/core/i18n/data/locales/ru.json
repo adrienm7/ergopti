@@ -3729,7 +3729,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Удерживать 1 + нажать 2 — ",
 	"menu.shortcuts.enable": "Включить сочетания",
 	"menu.shortcuts.personal": "Личные сочетания",
-	"menu.shortcuts.edit_personal_file": "Изменить файл…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Изменить файл…",
 	"menu.shortcuts.personal_empty": "Нет личных сочетаний: сочетание добавляется регистрацией в файле",
 	"menu.shortcuts.right_opt_back": "Правый Opt + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Правый Opt + Esc → %s",

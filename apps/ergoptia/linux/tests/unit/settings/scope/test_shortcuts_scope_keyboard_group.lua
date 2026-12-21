@@ -111,11 +111,18 @@ helpers.describe("Linux keyboard group scope", function()
 					end
 					return found
 				end
-				-- A modifier group is titled by its template filled with its modifiers.
+				-- A modifier group is titled by its template filled with its modifiers,
+				-- then how many of its slots run an action (maintainer, 2026-12-21).
 				local function heading(key)
 					local keyboard = require("shortcuts.engine.keyboard_shortcuts")
 					for _, group in ipairs(keyboard.SLOT_GROUPS) do
-						if group.group_key == key then return keyboard.get_group_label(group) end
+						if group.group_key == key then
+							local assigned = 0
+							for _, slot in ipairs(keyboard.available_slots(group.prefix)) do
+								if (keyboard.get_action(slot) or "none") ~= "none" then assigned = assigned + 1 end
+							end
+							return keyboard.get_group_label(group) .. " (" .. tostring(assigned) .. ")"
+						end
 					end
 					return i18n.get(key)
 				end

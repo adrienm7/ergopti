@@ -3839,7 +3839,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Maintenir 1 + taper 2 — ",
 	"menu.shortcuts.enable": "Activer les raccourcis",
 	"menu.shortcuts.personal": "Raccourcis personnels",
-	"menu.shortcuts.edit_personal_file": "Éditer le fichier…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Éditer le fichier…",
 	"menu.shortcuts.personal_empty": "Aucun raccourci personnel : en ajouter un en l’enregistrant dans le fichier",
 	"menu.shortcuts.right_opt_back": "Opt droit + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Opt droit + Échap → %s",

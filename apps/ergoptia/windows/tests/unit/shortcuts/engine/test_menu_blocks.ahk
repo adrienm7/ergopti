@@ -174,13 +174,165 @@ _SMB_PersonalShortcutRows() {
 Test("personal shortcuts: one switch per registered part, or the greyed hint (personal-shortcuts-section)",
 	_SMB_PersonalShortcutRows)
 
+; « Raccourcis personnels » became a submenu on 2026-12-21 (maintainer): the
+; inline section with its title mixed the parts with « Éditer le fichier… ». The
+; submenu row now follows « Combinaisons de touches » and « Raccourcis de gestion
+; du script » in one group, with no separator, and « ↳ Éditer le fichier… » is
+; its child row just under it, prefixed like « ↳ Symboles encadrant la
+; sélection ». The submenu holds the part switches only, ticked from their
+; saved switch.
+_SMB_PersonalShortcutsSubmenu() {
+	global _PersonalShortcutsRegistry, Features, CategoryEnabled
+	Root := _MR_GetManifestRoot()
+	Rows := Root["shortcuts_menu"]
+	At := 0
+	for Index, Row in Rows {
+		AssertFalse(Row.Get("type", "") == "section_header" && Row.Get("i18n", "") == "menu.shortcuts.personal",
+			"the « — Raccourcis personnels — » section title is gone")
+		if Row.Get("id", "") == "script_control"
+			At := Index
+	}
+	AssertTrue(At > 1 && At + 2 <= Rows.Length, "shortcuts_menu declares the script-control group")
+	AssertEqual("key_combinations", Rows[At - 1].Get("id", ""), "the three submenus share one group")
+	AssertEqual("group", Rows[At + 1]["type"], "« Raccourcis personnels » is a submenu row")
+	AssertEqual("personal_shortcuts", Rows[At + 1]["id"])
+	AssertEqual("menu.shortcuts.personal", Rows[At + 1]["i18n"])
+	AssertEqual("command", Rows[At + 2]["type"], "the file editor follows the submenu row")
+	AssertEqual("edit_shortcuts", Rows[At + 2]["id"])
+	Wrap := t("menu.shortcuts.wrap_symbols_title"), Edit := t("menu.shortcuts.edit_personal_file")
+	AssertTrue(InStr(Edit, "↳") > 0, "the file editor is drawn as a child row")
+	AssertEqual(SubStr(Wrap, 1, InStr(Wrap, "↳")), SubStr(Edit, 1, InStr(Edit, "↳")),
+		"the child prefix is the one of « ↳ Symboles encadrant la sélection »")
+	Group := Root["personal_shortcuts_group"]
+	AssertEqual(1, Group.Length, "the submenu holds the part switches only")
+	AssertEqual("personal_shortcut_parts", Group[1]["id"])
+	Builders := _SC_GroupBuilders()
+	Assert(Builders.Has("personal_shortcuts"), "the Shortcuts menu builds the personal submenu")
+
+	SavedRegistry := IsSet(_PersonalShortcutsRegistry) ? _PersonalShortcutsRegistry : unset
+	SavedFeatures := Features, SavedCategories := CategoryEnabled
+	State := MasterGateState(), SavedState := State.Clone()
+	Built := ""
+	try {
+		State["initialized"] := false
+		CategoryEnabled := Map("Shortcuts", true)
+		Features := Map("shortcuts", Map("personal", Map()))
+		_PersonalShortcutsRegistry := Map("__Order", [])
+		Built := Builders["personal_shortcuts"]()
+		Assert(Built is Menu, "the submenu is built without any part")
+		AssertEqual(1, TrayMenuItemCount(Built), "the empty submenu shows the one hint")
+		AssertEqual(t("menu.shortcuts.personal_empty"), _CTC_LabelAt(Built, 0))
+		_CTC_ReleaseMenu(Built), Built := ""
+		Features := Map("shortcuts", Map("personal", Map("lock_screen", true)))
+		RegisterPersonalFeature("lock_screen", false, "Lock the workstation")
+		RegisterPersonalFeature("music")
+		Built := Builders["personal_shortcuts"]()
+		AssertEqual(2, TrayMenuItemCount(Built), "one switch per part, nothing else")
+		AssertEqual("Lock the workstation", _CTC_LabelAt(Built, 0))
+		AssertEqual("music", _CTC_LabelAt(Built, 1))
+		AssertTrue(_CTC_IsChecked(Built, 0), "a part saved on is drawn ticked")
+		AssertFalse(_CTC_IsChecked(Built, 1), "a part never switched on is drawn off")
+		; « Raccourcis personnels (1) »: the title counts the parts switched on.
+		AssertTrue(_MR_ReadTranslatedCountCaption(Rows[At + 1], _SC_Getters(), &Caption),
+			"the personal title reads its count")
+		AssertEqual(t("menu.shortcuts.personal") . " (1)", Caption)
+	} finally {
+		if Built is Menu
+			_CTC_ReleaseMenu(Built)
+		_PersonalShortcutsRegistry := IsSet(SavedRegistry) ? SavedRegistry : unset
+		Features := SavedFeatures, CategoryEnabled := SavedCategories
+		State.Clear()
+		for Key, Value in SavedState
+			State[Key] := Value
+	}
+}
+Test("personal shortcuts: a submenu beside the script shortcuts, its file editor a child row (personal-shortcuts-submenu)",
+	_SMB_PersonalShortcutsSubmenu)
+
+; « Combinaisons de touches (n) » and « Raccourcis de gestion du script (n) »
+; (maintainer, 2026-12-21): each title counts what its submenu has set, the
+; pairs with a tap, hold or chord and the chords that run an action, with the
+; thousands separator « Hotstrings (3 459) » shows.
+_SMB_ShortcutGroupCounts() {
+	global ScriptShortcutAssignments, SCRIPT_SHORTCUT_SLOTS, GESTURE_ACTIONS
+	Rows := _MR_GetManifestRoot()["shortcuts_menu"]
+	Declared := Map()
+	for _, Row in Rows
+		if Row.Get("type", "") == "group"
+			Declared[Row["id"]] := Row
+	for _, Id in ["key_combinations", "script_control", "personal_shortcuts"]
+		Assert(Declared.Has(Id) && Declared[Id].Has("caption_count_policy"), Id . " declares its count")
+	Getters := _SC_Getters()
+	Ticked := 0
+	for _, Hand in ["left", "right"]
+		for _, Key in KeyCombinationRows(Hand)
+			for _, Pair in Key["items"]
+				Ticked += Pair["checked"] ? 1 : 0
+	AssertEqual(Ticked, Getters["key_combinations_total"].Call(), "the count is the ticked pair rows")
+	AssertTrue(_MR_ReadTranslatedCountCaption(Declared["key_combinations"], Getters, &Caption),
+		"the key-combination title reads its count")
+	AssertEqual(t("menu.shortcuts.key_combinations") . " (" . FmtCount(Ticked) . ")", Caption)
+
+	Had := IsSet(ScriptShortcutAssignments), Saved := Had ? ScriptShortcutAssignments : 0
+	try {
+		Action := ""
+		for Id in GESTURE_ACTIONS {
+			if Id != "none" {
+				Action := Id
+				break
+			}
+		}
+		AssertTrue(Action != "" && SCRIPT_SHORTCUT_SLOTS.Length >= 2, "the probe needs an action and two chords")
+		ScriptShortcutAssignments := Map(SCRIPT_SHORTCUT_SLOTS[1], Action, SCRIPT_SHORTCUT_SLOTS[2], "none")
+		AssertTrue(_MR_ReadTranslatedCountCaption(Declared["script_control"], Getters, &Caption),
+			"the script-shortcut title reads its count")
+		AssertEqual(t("menu.shortcuts.script_shortcuts") . " (1)", Caption, "a chord set to none is not counted")
+	} finally {
+		if Had
+			ScriptShortcutAssignments := Saved
+		else
+			ScriptShortcutAssignments := unset
+	}
+}
+Test("shortcut groups: key combinations and script shortcuts count what they set (shortcut-group-counts)",
+	_SMB_ShortcutGroupCounts)
+
+; « ↳ Symboles encadrant la sélection (n) » (maintainer, 2026-12-21): the title
+; counts the symbols that wrap now, the catalogue symbols switched on plus the
+; ones the user added, so switching one off or adding one moves the count.
+_SMB_WrapFrameCountsEnabledSymbols() {
+	global _WS_BUILTIN_GROUPS, _WS_Disabled, _WS_Custom
+	SavedDisabled := _WS_Disabled, SavedCustom := _WS_Custom
+	try {
+		_WS_Disabled := Map(), _WS_Custom := []
+		Expected := 0
+		for _, Group in _WS_BUILTIN_GROUPS
+			for _, Pair in Group["pairs"]
+				Expected += WrapSymbols_IsEnabled(Pair["left"]) ? 1 : 0
+		Assert(Expected > 0, "the catalogue enables some symbols by default")
+		Title := (N) => t("menu.shortcuts.wrap_symbols_title") . " (" . FmtCount(N) . ")"
+		AssertEqual(Title(Expected), _SC_WrapSymbolRows()[1]["label"], "the default symbols are counted")
+		First := _WS_BUILTIN_GROUPS[1]["pairs"][1]["left"]
+		Assert(WrapSymbols_IsEnabled(First), "the probe symbol is on by default")
+		_WS_Disabled := Map(First, true)
+		AssertEqual(Title(Expected - 1), _SC_WrapSymbolRows()[1]["label"], "a symbol switched off leaves the count")
+		_WS_Custom := [Map("left", "§", "right", "§")]
+		AssertEqual(Title(Expected), _SC_WrapSymbolRows()[1]["label"], "a user-added symbol is counted")
+	} finally {
+		_WS_Disabled := SavedDisabled, _WS_Custom := SavedCustom
+	}
+}
+Test("shortcut wrap frame: the title counts the enabled and user-added symbols (wrap-symbol-count)",
+	_SMB_WrapFrameCountsEnabledSymbols)
+
 _SMB_WrapFrameUsesCurrentDeclaration() {
 	Root := _MR_GetManifestRoot()
 	Original := Root["shortcut_wrap_frame"]
 	try {
 		Current := _SC_WrapSymbolRows()
 		AssertEqual(1, Current.Length)
-		AssertEqual(t("menu.shortcuts.wrap_symbols_title"), Current[1]["label"])
+		AssertEqual(t("menu.shortcuts.wrap_symbols_title") . " (" . FmtCount(WrapSymbols_EnabledCount()) . ")",
+			Current[1]["label"])
 		Assert(Current[1]["items"] is Array && Current[1]["items"].Length > 0,
 			"the actual canonical wrap catalogue and controls remain reachable")
 		Root.Delete("shortcut_wrap_frame")

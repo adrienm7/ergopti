@@ -3729,7 +3729,7 @@
 	"menu.shortcuts.key_combinations_hold_tap_title_prefix": "Manter 1 + tocar 2 — ",
 	"menu.shortcuts.enable": "Ativar os atalhos",
 	"menu.shortcuts.personal": "Atalhos pessoais",
-	"menu.shortcuts.edit_personal_file": "Editar o ficheiro…",
+	"menu.shortcuts.edit_personal_file": "  ↳ Editar o ficheiro…",
 	"menu.shortcuts.personal_empty": "Nenhum atalho pessoal: adiciona-se um registando-o no ficheiro",
 	"menu.shortcuts.right_opt_back": "Opt direito + ⌫ → %s",
 	"menu.shortcuts.right_opt_escape": "Opt direito + Esc → %s",

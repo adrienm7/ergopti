@@ -810,6 +810,8 @@ const OPENS_SUBMENU = {
 	},
 	// « Raccourcis de gestion du script », the script chords of the three drivers.
 	script_control: 'script_control_group',
+	// « Raccourcis personnels », the personal file's part switches on the three drivers.
+	personal_shortcuts: 'personal_shortcuts_group',
 	// « CapsWord : désactivation automatique », the same submenu on the three drivers.
 	caps_word_auto_off: 'caps_word_auto_off_group',
 	accented_letters: 'accented_letters_group',
@@ -5707,7 +5709,9 @@ if (unreasoned.length < UNREASONED_BASELINE) {
 // renders its four rows through the shared renderer on both.
 // hs 25 → 26, linux 25 → 26: the « Dictionnaire » group (hotstrings_dictionary_group)
 // renders its two switches and its language list through the shared renderer.
-const RENDERED_THROUGH_SHARED = { hs: 26, linux: 26 };
+// hs 26 → 27, linux 26 → 27: the « Raccourcis personnels » submenu
+// (personal_shortcuts_group) renders its part switches through the shared renderer.
+const RENDERED_THROUGH_SHARED = { hs: 27, linux: 27 };
 
 const DRIVER_ROOTS = {
 	hs: path.join(SP, 'macos'),
