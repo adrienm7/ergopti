@@ -1050,6 +1050,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
 			"repro": "npm run test:hotstring-editor-palette-intent"
+		},
+		{
+			"id": "js-hotstring-palette-limits-single-source",
+			"ordinal": 845,
+			"name": "the hotstring palette's history size, pause bounds and private mask are the page's on the Lua hosts and Windows",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],
+			"repro": "npm run test:hotstring-palette-limits-single-source"
 		}
 	]
 }
