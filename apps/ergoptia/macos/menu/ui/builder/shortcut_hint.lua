@@ -43,6 +43,7 @@ local Logger = require("core.logger.engine.logger")
 local CanvasBadge = require("menu.ui.builder.canvas_badge")
 local ChordLabels = require("menu.ui.script_chord_labels")
 local StyledTitle = require("core.ui.adapters.styled_title")
+local Timings = require("core.timing.engine.timings")
 local TrayHints = require("menu.engine.tray_shortcut_hints")
 local i18n = require("core.i18n.engine.i18n")
 
@@ -56,11 +57,8 @@ local DISABLED_COLOR = { list = "System", name = "disabledControlTextColor" }
 local HINT_SEPARATOR = "\t"
 
 -- The narrowest space, in points, a hinted row leaves between its label and
--- its hint, about what NSMenu leaves before a native key equivalent.
-local HINT_MIN_GAP = 24
-
--- The NSTextTab alignment that ends the hint on the stop (hs.styledtext).
-local TAB_STOP_TYPE = "right"
+-- its hint ([ui] menu_shortcut_hint_min_gap_points).
+local HINT_MIN_GAP = Timings.count("ui", "menu_shortcut_hint_min_gap_points")
 
 --- The key the chords are pressed with now, nil when the owner cannot say.
 --- @param script_control table|nil The script control owner (ctx.script_control).
@@ -105,7 +103,9 @@ function M.title(label, hint, disabled, font, stop)
 	assert(type(stop) == "number" and stop > 0, "shortcut hint: a title needs its tab stop")
 	-- A paragraph takes its tab stops from its first character; both spans
 	-- carry them so neither half can be drawn with the default stops.
-	local paragraph = { tabStops = { { location = stop, tabStopType = TAB_STOP_TYPE } } }
+	-- "right" is hs.styledtext's name of a right-aligned NSTextTab: the hint
+	-- ends on the stop.
+	local paragraph = { tabStops = { { location = stop, tabStopType = "right" } } }
 	local body = { font = font, paragraphStyle = paragraph }
 	if disabled then body.color = DISABLED_COLOR end
 	return StyledTitle.compose({

@@ -1489,6 +1489,11 @@ menu_badge_measure_delay_ms = 250
 menu_badge_close_poll_ms = 400
 menu_badge_close_poll_limit = 1500
 
+# macOS: the narrowest space, in points, a tray row leaves between its label and
+# its right-aligned shortcut hint (Suspend, Reload, Quit), about what NSMenu
+# leaves before a native key equivalent. HS: menu/ui/builder/shortcut_hint.lua.
+menu_shortcut_hint_min_gap_points = 24
+
 # macOS: delay after a webview finished navigating before queued JavaScript is
 # flushed, belt and braces beside the page's own ready message.
 # HS: ui/model_browser, ui/changelog.
