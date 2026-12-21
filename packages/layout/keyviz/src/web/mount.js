@@ -83,6 +83,29 @@ export function nearestKey(keys, from, direction) {
 	return best;
 }
 
+/**
+ * The first or the last key of a key's row: the keys whose centre sits within
+ * half the key's height of its own, the leftmost or the rightmost of them.
+ * @param {object[]} keys - View keys.
+ * @param {object} from - The current key.
+ * @param {'start'|'end'} edge
+ * @returns {object} The key itself when it is the row's edge.
+ */
+export function rowEdge(keys, from, edge) {
+	if (edge !== 'start' && edge !== 'end') throw new Error(`keyviz: no row edge ${edge}`);
+	const origin = centre(from);
+	let best = from;
+	for (const key of keys) {
+		const point = centre(key);
+		if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
+		if (edge === 'start' ? point.x < centre(best).x : point.x > centre(best).x) best = key;
+	}
+	return best;
+}
+
+// Home and End move along the row, as in a grid (WAI-ARIA APG).
+const ROW_EDGES = Object.freeze({ Home: 'start', End: 'end' });
+
 const ARROWS = Object.freeze({
 	ArrowLeft: 'left',
 	ArrowRight: 'right',
@@ -167,6 +190,9 @@ function inkMeter(root) {
  * @param {object} config.geometry - A geometry.
  * @param {object} [config.options] - buildViewModel options.
  * @param {Function} [config.onKey] - Called with {key, view} for every activated key.
+ * @param {boolean} [config.layerKeys] - Whether activating a dead key or a modifier
+ *   changes the shown layer (true by default); false for a board whose keys the page
+ *   selects (an editor, a board of toggles), its onKey alone acting.
  * @param {Function} [config.onMove] - With it the reader may drag a key onto another:
  *   called with {from, to, copy} (key ids; copy when Ctrl or Alt is held at the drop).
  * @param {string} [config.focusKey] - The key the board's tab stop starts on (and moves
@@ -247,7 +273,6 @@ export function mountKeyviz(container, config) {
 	tableHost.className = 'keyviz-table-host';
 	details.append(summary, tableHost);
 	root.append(toolbar, deadPanel, board, magnifier, status, legend);
-	if (typeof config.onMove === 'function') root.dataset.movable = 'true';
 	if (config.table !== false) root.append(details);
 	container.replaceChildren(root);
 
@@ -313,6 +338,9 @@ export function mountKeyviz(container, config) {
 			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
+		// A page may let the reader move keys only while it edits (update({onMove})).
+		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
+		else delete root.dataset.movable;
 		board.innerHTML = renderSvg(view, { focusId, id, look, ink });
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
@@ -371,8 +399,11 @@ export function mountKeyviz(container, config) {
 		if (!key) return;
 		focusId = keyId;
 		let action = null;
-		if (key.deadState) action = { deadKey: key.deadState };
-		else if (key.modifier) action = { modifier: key.modifier };
+		// A board whose keys the page selects (layerKeys: false) leaves its layers alone.
+		if (state.layerKeys !== false) {
+			if (key.deadState) action = { deadKey: key.deadState };
+			else if (key.modifier) action = { modifier: key.modifier };
+		}
 		if (action) apply(nextLayerState(state.model, state.layerState, action, overlays()), true);
 		if (state.onKey) state.onKey({ key, view });
 	}
@@ -458,9 +489,11 @@ export function mountKeyviz(container, config) {
 		const target = event.target.closest('[data-key-id]');
 		if (!target) return;
 		const keyId = target.getAttribute('data-key-id');
-		if (Object.hasOwn(ARROWS, event.key)) {
+		if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
 			const from = view.keys.find((key) => key.id === keyId);
-			const next = nearestKey(view.keys, from, ARROWS[event.key]);
+			const next = Object.hasOwn(ARROWS, event.key)
+				? nearestKey(view.keys, from, ARROWS[event.key])
+				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
 			if (next) {
 				move(next.id);
 				showMagnifier(next.id);

@@ -41,7 +41,7 @@ modules, and the Unicode character names to the page that mounts it.
 The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is `@ergopti/keyviz/keyviz.css`.
 Nothing else of the package may be imported from outside it. `src/web/index.js` re-exports everything of
 `src/common/index.js`, the DOM-free part (reading, geometries, view model, SVG and table rendering, the legend and
-magnifier panels), and adds the browser board (`mountKeyviz`, `nearestKey`) and its exports (`boardSvgText`,
+magnifier panels), and adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`) and its exports (`boardSvgText`,
 `boardPngBlob`, `fileStem`).
 
 ```js
@@ -86,8 +86,9 @@ const keyboard = mountKeyviz(element, {
 A page marks keys of its own through `options.keys`, by key id: `classes`, CSS custom properties in `style` (a heat
 colour its stylesheet reads), an accessible `name` and `description` that say what the key means on that page, a
 `pressed` state that makes the key a toggle button, and a `badge` of up to three characters in its corner (hidden from
-assistive technology: the page says it in words). An editor passes `onMove({from, to, copy})` to let the reader drag a
-key onto another, and `focusKey` to say which key holds the board's tab stop:
+assistive technology: the page says it in words), and a `tooltip` a hovering pointer shows. An editor passes
+`onMove({from, to, copy})` to let the reader drag a key onto another, `focusKey` to say which key holds the board's tab
+stop, and `layerKeys: false` when every key is the page's to choose, dead keys and modifiers included:
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -118,6 +119,7 @@ const view = buildViewModel(model, getGeometry('ansi'), {
 	labels: { layers: { shift: 'Maj' } } // your words; English by default
 });
 const svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look
+const shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons
 const table = renderTable(view);
 ```
 

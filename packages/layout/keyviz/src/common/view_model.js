@@ -147,14 +147,15 @@ function slotLayers(model, options) {
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
  * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
- *   hold, classes, hidden, style, name, description, pressed, badge}; a caption is a free
+ *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
  *   text such as the layout's name; `style` gives the key's group CSS custom
  *   properties (`--name` to a string or number: a heat value the page's stylesheet
  *   turns into a colour); `name` and `description` replace the key's accessible
  *   name and description (what the key means on the page, such as its value on a
  *   heat map); `pressed` makes the key a toggle button pressed or not (a key the
  *   page selects); `badge` is a short mark drawn in the key's top left corner (the
- *   order a key is typed in), hidden from assistive technology: the page says it.
+ *   order a key is typed in), hidden from assistive technology: the page says it;
+ *   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
  * @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
  *   Shift output is its capital shows the capital alone.
  * @param {string[]} [options.hands] - Only the keys of these hands (and keys
@@ -226,7 +227,8 @@ export function buildViewModel(model, geometry, options = {}) {
 			deadState: null,
 			classes: [...(custom.classes ?? [])],
 			style: custom.style ? { ...custom.style } : null,
-			badge: custom.badge ?? null
+			badge: custom.badge ?? null,
+			tooltip: custom.tooltip ?? null
 		};
 		// The dead key being shown keeps its own legends, so a second press closes it.
 		const normal = source !== undefined ? model.keys[source] : undefined;
@@ -348,7 +350,7 @@ function checkCustomKey(id, custom) {
 				throw new Error(`${where}.style gives ${name} the invalid value « ${value} »`);
 		}
 	}
-	for (const field of ['name', 'description'])
+	for (const field of ['name', 'description', 'tooltip'])
 		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
 			throw new Error(`${where}.${field} must be a non-empty text`);
 	if (custom.pressed !== undefined && typeof custom.pressed !== 'boolean')

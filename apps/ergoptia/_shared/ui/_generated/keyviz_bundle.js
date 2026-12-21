@@ -915,8 +915,8 @@ var KEYVIZ = (function(exports) {
 	* 1. A closed schema: validateGeometry refuses an unknown field, so a geometry
 	*    cannot smuggle a label in; text lives in the layout and in legends.js.
 	* 2. The ISO Enter is one L-shaped outline: `bottom` gives the lower row's x
-	*    and width, and keyOutline draws it as one closed path (the outline the
-	*    layout editor's key_shape.js draws, kept in step by a repository test).
+	*    and width, and keyOutline draws it as one closed path (every Lab board,
+	*    the layout editor's included, draws it here).
 	* 3. Keys of one geometry never overlap and never share an id or a code;
 	*    rotated keys (thumb clusters) are exempt from the overlap check.
 	* ==============================================================================
@@ -3468,14 +3468,15 @@ var KEYVIZ = (function(exports) {
 	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
 	*   its base); null shows no output there.
 	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
-	*   hold, classes, hidden, style, name, description, pressed, badge}; a caption is a free
+	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
 	*   text such as the layout's name; `style` gives the key's group CSS custom
 	*   properties (`--name` to a string or number: a heat value the page's stylesheet
 	*   turns into a colour); `name` and `description` replace the key's accessible
 	*   name and description (what the key means on the page, such as its value on a
 	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
 	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
-	*   order a key is typed in), hidden from assistive technology: the page says it.
+	*   order a key is typed in), hidden from assistive technology: the page says it;
+	*   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
 	* @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
 	*   Shift output is its capital shows the capital alone.
 	* @param {string[]} [options.hands] - Only the keys of these hands (and keys
@@ -3534,7 +3535,8 @@ var KEYVIZ = (function(exports) {
 				deadState: null,
 				classes: [...custom.classes ?? []],
 				style: custom.style ? { ...custom.style } : null,
-				badge: custom.badge ?? null
+				badge: custom.badge ?? null,
+				tooltip: custom.tooltip ?? null
 			};
 			const normal = source !== void 0 ? model.keys[source] : void 0;
 			const opensActive = deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
@@ -3650,7 +3652,11 @@ var KEYVIZ = (function(exports) {
 				if (typeof text !== "string" || !CUSTOM_VALUE.test(text)) throw new Error(`${where}.style gives ${name} the invalid value « ${value} »`);
 			}
 		}
-		for (const field of ["name", "description"]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
+		for (const field of [
+			"name",
+			"description",
+			"tooltip"
+		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
 		if (custom.pressed !== void 0 && typeof custom.pressed !== "boolean") throw new Error(`${where}.pressed must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
@@ -4138,10 +4144,10 @@ var KEYVIZ = (function(exports) {
 			key.style ? `style="${escapeXml(styleText(key.style))}"` : "",
 			`transform="${transforms.join(" ")}"`
 		].filter(Boolean);
-		const pressed = key.deadState ? key.active : key.toggle ? key.active : null;
+		const pressed = drawing.keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
 		const button = [
 			"class=\"keyviz-button\"",
-			"role=\"button\"",
+			`role="${drawing.keyRole}"`,
 			`tabindex="${key.id === focusId ? 0 : -1}"`,
 			`aria-label="${escapeXml(key.name)}"`,
 			key.description ? `aria-description="${escapeXml(key.description)}"` : "",
@@ -4239,13 +4245,16 @@ var KEYVIZ = (function(exports) {
 			return `<text class="${legendClasses.join(" ")}" x="${n(tx)}" y="${n(ty)}" font-size="${n(fit.size)}" text-anchor="middle" dominant-baseline="central"${length}${upright}>${legendContent(entry.text)}</text>`;
 		});
 		const badge = key.badge ? `<g class="keyviz-badge" aria-hidden="true"><circle cx="${n(BADGE.inset * unit)}" cy="${n(BADGE.inset * unit)}" r="${n(BADGE.radius * unit)}"/><text x="${n(BADGE.inset * unit)}" y="${n(BADGE.inset * unit)}" font-size="${n(BADGE.size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(key.badge)}</text></g>` : "";
-		return `<g ${attributes.join(" ")}><g ${button.join(" ")}>${shape}${top}${mark}</g><g class="keyviz-legends" aria-hidden="true">${texts.join("")}</g>${badge}</g>`;
+		const tooltip = key.tooltip ? `<title>${escapeXml(key.tooltip)}</title>` : "";
+		return `<g ${attributes.join(" ")}><g ${button.join(" ")}>${tooltip}${shape}${top}${mark}</g><g class="keyviz-legends" aria-hidden="true">${texts.join("")}</g>${badge}</g>`;
 	}
+	const KEY_ROLES = Object.freeze(["button", "img"]);
 	/**
 	* The keyboard as one SVG element.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, ink?: Function}} [options] -
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
 	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
+	*   the role of the keys (`button` by default, `img` for a board that only shows),
 	*   and, in a browser, `ink(text,
 	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
 	*   em box's middle, which places the classic look's stacked marks on their ink.
@@ -4257,8 +4266,10 @@ var KEYVIZ = (function(exports) {
 			...options.look === "classic" ? CLASSIC_DRAWING : {},
 			...options,
 			id: options.id ?? "keyviz",
-			look: checkLook(options.look ?? LOOKS[0])
+			look: checkLook(options.look ?? LOOKS[0]),
+			keyRole: options.keyRole ?? KEY_ROLES[0]
 		};
+		if (!KEY_ROLES.includes(drawing.keyRole)) throw new Error(`keyviz: a key is a ${KEY_ROLES.join(" or ")}, not « ${drawing.keyRole} »`);
 		const { unit } = drawing;
 		const margin = drawing.margin * unit;
 		const width = n(view.geometry.width * unit + 2 * margin);
@@ -4629,6 +4640,29 @@ var KEYVIZ = (function(exports) {
 		}
 		return best;
 	}
+	/**
+	* The first or the last key of a key's row: the keys whose centre sits within
+	* half the key's height of its own, the leftmost or the rightmost of them.
+	* @param {object[]} keys - View keys.
+	* @param {object} from - The current key.
+	* @param {'start'|'end'} edge
+	* @returns {object} The key itself when it is the row's edge.
+	*/
+	function rowEdge(keys, from, edge) {
+		if (edge !== "start" && edge !== "end") throw new Error(`keyviz: no row edge ${edge}`);
+		const origin = centre(from);
+		let best = from;
+		for (const key of keys) {
+			const point = centre(key);
+			if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
+			if (edge === "start" ? point.x < centre(best).x : point.x > centre(best).x) best = key;
+		}
+		return best;
+	}
+	const ROW_EDGES = Object.freeze({
+		Home: "start",
+		End: "end"
+	});
 	const ARROWS = Object.freeze({
 		ArrowLeft: "left",
 		ArrowRight: "right",
@@ -4704,6 +4738,9 @@ var KEYVIZ = (function(exports) {
 	* @param {object} config.geometry - A geometry.
 	* @param {object} [config.options] - buildViewModel options.
 	* @param {Function} [config.onKey] - Called with {key, view} for every activated key.
+	* @param {boolean} [config.layerKeys] - Whether activating a dead key or a modifier
+	*   changes the shown layer (true by default); false for a board whose keys the page
+	*   selects (an editor, a board of toggles), its onKey alone acting.
 	* @param {Function} [config.onMove] - With it the reader may drag a key onto another:
 	*   called with {from, to, copy} (key ids; copy when Ctrl or Alt is held at the drop).
 	* @param {string} [config.focusKey] - The key the board's tab stop starts on (and moves
@@ -4783,7 +4820,6 @@ var KEYVIZ = (function(exports) {
 		tableHost.className = "keyviz-table-host";
 		details.append(summary, tableHost);
 		root.append(toolbar, deadPanel, board, magnifier, status, legend);
-		if (typeof config.onMove === "function") root.dataset.movable = "true";
 		if (config.table !== false) root.append(details);
 		container.replaceChildren(root);
 		const keyElement = (keyId) => board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
@@ -4840,6 +4876,8 @@ var KEYVIZ = (function(exports) {
 			if (!view.keys.some((key) => key.id === focusId)) focusId = view.keys.find((key) => !key.classes.includes("keyviz-blank"))?.id ?? null;
 			const look = currentLook();
 			root.dataset.look = look;
+			if (typeof state.onMove === "function") root.dataset.movable = "true";
+			else delete root.dataset.movable;
 			board.innerHTML = renderSvg(view, {
 				focusId,
 				id,
@@ -4893,8 +4931,10 @@ var KEYVIZ = (function(exports) {
 			if (!key) return;
 			focusId = keyId;
 			let action = null;
-			if (key.deadState) action = { deadKey: key.deadState };
-			else if (key.modifier) action = { modifier: key.modifier };
+			if (state.layerKeys !== false) {
+				if (key.deadState) action = { deadKey: key.deadState };
+				else if (key.modifier) action = { modifier: key.modifier };
+			}
 			if (action) apply(nextLayerState(state.model, state.layerState, action, overlays()), true);
 			if (state.onKey) state.onKey({
 				key,
@@ -4971,9 +5011,9 @@ var KEYVIZ = (function(exports) {
 			const target = event.target.closest("[data-key-id]");
 			if (!target) return;
 			const keyId = target.getAttribute("data-key-id");
-			if (Object.hasOwn(ARROWS, event.key)) {
+			if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
 				const from = view.keys.find((key) => key.id === keyId);
-				const next = nearestKey(view.keys, from, ARROWS[event.key]);
+				const next = Object.hasOwn(ARROWS, event.key) ? nearestKey(view.keys, from, ARROWS[event.key]) : rowEdge(view.keys, from, ROW_EDGES[event.key]);
 				if (next) {
 					move(next.id);
 					showMagnifier(next.id);
@@ -5257,6 +5297,7 @@ var KEYVIZ = (function(exports) {
 	exports.renderMagnifier = renderMagnifier;
 	exports.renderSvg = renderSvg;
 	exports.renderTable = renderTable;
+	exports.rowEdge = rowEdge;
 	exports.selectIndex = selectIndex;
 	exports.textEms = textEms;
 	exports.validateGeometry = validateGeometry;

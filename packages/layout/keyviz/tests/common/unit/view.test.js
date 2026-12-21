@@ -243,3 +243,39 @@ test('a badge marks a key in its corner, hidden from assistive technology', () =
 		/badge must be/
 	);
 });
+
+test('a tooltip is the title of the key, its name unchanged', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		keys: { KeyE: { tooltip: 'e: 4 % <SFB>', name: 'e, row 2' } }
+	});
+	assert.equal(keyOf(view, 'KeyE').tooltip, 'e: 4 % <SFB>');
+	assert.equal(keyOf(view, 'KeyR').tooltip, null);
+	const svg = renderSvg(view);
+	assert.match(
+		svg,
+		/data-key-id="KeyE".*?aria-label="e, row 2"[^>]*><title>e: 4 % &lt;SFB&gt;<\/title>/
+	);
+	assert.equal(svg.match(/<title>/g).length, 1);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { KeyE: { tooltip: '' } } }),
+		/tooltip must be a non-empty text/
+	);
+});
+
+test('a board that only shows draws its keys as images, with no toggle', () => {
+	const view = buildViewModel(AZERTY, ISO, { keys: { KeyE: { pressed: true } } });
+	const buttons = renderSvg(view);
+	assert.match(
+		buttons,
+		/data-key-id="KeyE"[^>]*><g class="keyviz-button" role="button"[^>]*aria-pressed="true"/
+	);
+	const images = renderSvg(view, { keyRole: 'img' });
+	assert.doesNotMatch(images, /role="button"|aria-pressed/);
+	assert.match(images, /data-key-id="KeyE"[^>]*><g class="keyviz-button" role="img" tabindex="-1"/);
+	assert.equal(
+		images.match(/role="img" tabindex="0"/g).length,
+		1,
+		'one key is the board’s Tab stop'
+	);
+	assert.throws(() => renderSvg(view, { keyRole: 'link' }), /not « link »/);
+});

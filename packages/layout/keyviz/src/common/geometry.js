@@ -13,8 +13,8 @@
  * 1. A closed schema: validateGeometry refuses an unknown field, so a geometry
  *    cannot smuggle a label in; text lives in the layout and in legends.js.
  * 2. The ISO Enter is one L-shaped outline: `bottom` gives the lower row's x
- *    and width, and keyOutline draws it as one closed path (the outline the
- *    layout editor's key_shape.js draws, kept in step by a repository test).
+ *    and width, and keyOutline draws it as one closed path (every Lab board,
+ *    the layout editor's included, draws it here).
  * 3. Keys of one geometry never overlap and never share an id or a code;
  *    rotated keys (thumb clusters) are exempt from the overlap check.
  * ==============================================================================
