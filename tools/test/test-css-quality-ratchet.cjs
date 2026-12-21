@@ -9,25 +9,26 @@
  * files and the <style> blocks of HTML and Svelte) to the styling rules of
  * skill quality-bar: no hard-coded colour, no px, no !important, no ID
  * selector, flat specificity and every rule inside an explicit @layer.
- * tools/lib/css-quality.cjs defines each kind; the per-file counts sit in
- * tools/lint/css-quality-baseline.json and may only go down, and a new file
+ * {tools.lib}/quality/css.cjs defines each kind; the per-file counts sit in
+ * {tools.lint}/css-quality-baseline.json and may only go down, and a new file
  * starts at zero.
  *
  * Exempt: generated outputs (their generator owns the values and is held to
  * the rule instead), vendored third-party sheets, font bundles and the Claude
  * skill mirror.
  *
- * USAGE: node tools/test/test-css-quality-ratchet.cjs [--shrink|--report|--self-test]
+ * USAGE: node {tools.test}/test-css-quality-ratchet.cjs [--shrink|--report|--self-test]
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { compare, runCli } = require('../lib/literal-ratchet.cjs');
-const css = require('../lib/css-quality.cjs');
+const css = require('../lib/quality/css.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'css-quality-baseline.json');
 
@@ -77,7 +78,8 @@ if (require.main === module)
 		name: 'css quality',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Per stylesheet departures from the styling rules of skill quality-bar (tools/lib/css-quality.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.',
+			'Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run ' +
+			`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename))} --shrink and commit this file with it.`,
 		riseHint:
 			'read colours from the surface token file, use rem/em/%, drop !important and ID selectors, keep selectors at or under (0,2,1) and put rules inside an @layer',
 		exemptGlobs: ['**/vendor/**', '**/_generated/**', '**/fonts/**', '**/icomoon/**', '.claude/**'],

@@ -1,4 +1,4 @@
-// tools/lib/css-quality.cjs
+// tools/lib/quality/css.cjs
 
 /**
  * ==============================================================================
@@ -149,70 +149,80 @@ function splitSelectors(list) {
 const addSpecificity = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const heavier = (a, b) => (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
 
-/**
- * Computes the specificity of one complex selector (Selectors Level 4).
- * @param {string} selector
- * @returns {[number, number, number]} (ids, classes/attributes/pseudo-classes, types/pseudo-elements)
- */
-function specificity(selector) {
-	let total = [0, 0, 0];
-	const s = selector.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, '""');
-	let i = 0;
-	while (i < s.length) {
-		const c = s[i];
-		if (c === '#') {
-			total = addSpecificity(total, [1, 0, 0]);
-			i = skipIdent(s, i + 1);
-		} else if (c === '.') {
-			total = addSpecificity(total, [0, 1, 0]);
-			i = skipIdent(s, i + 1);
-		} else if (c === '[') {
-			total = addSpecificity(total, [0, 1, 0]);
-			i = s.indexOf(']', i) + 1 || s.length;
-		} else if (c === ':') {
-			const element = s[i + 1] === ':';
-			const nameStart = i + (element ? 2 : 1);
-			const nameEnd = skipIdent(s, nameStart);
-			const name = s.slice(nameStart, nameEnd).toLowerCase();
-			let next = nameEnd;
-			let args = null;
-			if (s[nameEnd] === '(') {
-				args = balancedArguments(s, nameEnd);
-				next = nameEnd + args.length + 2;
-			}
-			if (element || ['before', 'after', 'first-line', 'first-letter'].includes(name)) {
-				total = addSpecificity(total, [0, 0, 1]);
-			} else if (name === 'where') {
-				// :where() never adds weight.
-			} else if (['is', 'not', 'has', 'matches'].includes(name) && args !== null) {
-				let max = [0, 0, 0];
-				for (const part of splitSelectors(args)) {
-					const w = specificity(part);
-					if (heavier(w, max)) max = w;
-				}
-				total = addSpecificity(total, max);
-			} else if (['global', 'local'].includes(name) && args !== null) {
-				// Svelte's :global() scopes nothing; its argument carries the weight.
-				total = addSpecificity(total, specificity(args));
-			} else {
-				total = addSpecificity(total, [0, 1, 0]);
-			}
-			i = next;
-		} else if (/[a-zA-Z_-]/.test(c) || c.charCodeAt(0) > 127) {
-			total = addSpecificity(total, [0, 0, 1]);
-			i = skipIdent(s, i);
-		} else {
-			i++;
-		}
-	}
-	return total;
-}
+const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
+const ARGUMENT_WEIGHTED = new Set(['is', 'not', 'has', 'matches']);
 
 function skipIdent(s, i) {
 	while (i < s.length && (/[\w-]/.test(s[i]) || s.charCodeAt(i) > 127 || s[i] === '\\')) {
 		i += s[i] === '\\' ? 2 : 1;
 	}
 	return i;
+}
+
+/** The weight of the heaviest selector of a list. */
+function heaviestOf(list) {
+	let max = [0, 0, 0];
+	for (const part of splitSelectors(list)) {
+		const w = specificity(part);
+		if (heavier(w, max)) max = w;
+	}
+	return max;
+}
+
+/**
+ * The weight of a pseudo-class or pseudo-element.
+ * @param {string} name Lower-cased name.
+ * @param {boolean} element Written with `::`.
+ * @param {string|null} args Its argument, or null.
+ * @returns {[number, number, number]}
+ */
+function pseudoWeight(name, element, args) {
+	if (element || LEGACY_PSEUDO_ELEMENTS.has(name)) return [0, 0, 1];
+	if (name === 'where') return [0, 0, 0];
+	if (args === null) return [0, 1, 0];
+	if (ARGUMENT_WEIGHTED.has(name)) return heaviestOf(args);
+	// Svelte's :global() and :local() scope nothing; their argument carries the weight.
+	if (name === 'global' || name === 'local') return specificity(args);
+	return [0, 1, 0];
+}
+
+/** Reads the pseudo at index i: its weight and the index after it. */
+function readPseudo(s, i) {
+	const element = s[i + 1] === ':';
+	const nameStart = i + (element ? 2 : 1);
+	const nameEnd = skipIdent(s, nameStart);
+	const name = s.slice(nameStart, nameEnd).toLowerCase();
+	const args = s[nameEnd] === '(' ? balancedArguments(s, nameEnd) : null;
+	const next = args === null ? nameEnd : nameEnd + args.length + 2;
+	return { weight: pseudoWeight(name, element, args), next };
+}
+
+/** Reads the simple selector at index i: its weight and the index after it. */
+function readSimple(s, i) {
+	const c = s[i];
+	if (c === '#') return { weight: [1, 0, 0], next: skipIdent(s, i + 1) };
+	if (c === '.') return { weight: [0, 1, 0], next: skipIdent(s, i + 1) };
+	if (c === '[') return { weight: [0, 1, 0], next: s.indexOf(']', i) + 1 || s.length };
+	if (c === ':') return readPseudo(s, i);
+	if (/[a-zA-Z_-]/.test(c) || c.charCodeAt(0) > 127)
+		return { weight: [0, 0, 1], next: skipIdent(s, i) };
+	return { weight: [0, 0, 0], next: i + 1 };
+}
+
+/**
+ * Computes the specificity of one complex selector (Selectors Level 4).
+ * @param {string} selector
+ * @returns {[number, number, number]} (ids, classes/attributes/pseudo-classes, types/pseudo-elements)
+ */
+function specificity(selector) {
+	const s = selector.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, '""');
+	let total = [0, 0, 0];
+	for (let i = 0; i < s.length; ) {
+		const { weight, next } = readSimple(s, i);
+		total = addSpecificity(total, weight);
+		i = next;
+	}
+	return total;
 }
 
 /**
@@ -297,12 +307,4 @@ function scanFile(rel, text) {
 	return total;
 }
 
-module.exports = {
-	KINDS,
-	SPECIFICITY_CEILING,
-	scanCss,
-	scanFile,
-	specificity,
-	countColours,
-	styleBlocks
-};
+module.exports = { scanCss, scanFile, specificity };
