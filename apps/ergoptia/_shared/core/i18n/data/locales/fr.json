@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (majuscules jusqu’à la fin du mot)",
 	"sg_actions.center_mouse": "🖱 Centrer la souris sur l’écran",
 	"sg_actions.clear_clipboard": "📋 Vider le presse-papiers",
+	"sg_actions.hotstring_palette": "🔎 Rechercher un hotstring",
 	"sg_actions.clear_notifications": "🔕 Effacer les notifications",
 	"sg_actions.close_window": "◱ × Fermer la fenêtre",
 	"sg_actions.copy": "⎘ Copier",

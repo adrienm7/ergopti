@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (kelimenin sonuna kadar büyük harf)",
 	"sg_actions.center_mouse": "🖱 Fareyi ekranın ortasına getir",
 	"sg_actions.clear_clipboard": "📋 Panoyu temizle",
+	"sg_actions.hotstring_palette": "🔎 Hotstring ara",
 	"sg_actions.clear_notifications": "🔕 Bildirimleri temizle",
 	"sg_actions.close_window": "◱ × Pencereyi kapat",
 	"sg_actions.copy": "⎘ Kopyala",

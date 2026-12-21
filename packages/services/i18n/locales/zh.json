@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord（大写到单词结尾）",
 	"sg_actions.center_mouse": "🖱 将鼠标移到屏幕中央",
 	"sg_actions.clear_clipboard": "📋 清空剪贴板",
+	"sg_actions.hotstring_palette": "🔎 搜索hotstring",
 	"sg_actions.clear_notifications": "🔕 清除通知",
 	"sg_actions.close_window": "◱ × 关闭窗口",
 	"sg_actions.copy": "⎘ 复制",

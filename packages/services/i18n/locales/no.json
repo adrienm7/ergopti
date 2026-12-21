@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (store bokstaver til slutten av ordet)",
 	"sg_actions.center_mouse": "🖱 Sentrer musen på skjermen",
 	"sg_actions.clear_clipboard": "📋 Tøm utklippstavlen",
+	"sg_actions.hotstring_palette": "🔎 Søk i hotstrings",
 	"sg_actions.clear_notifications": "🔕 Fjern varsler",
 	"sg_actions.close_window": "◱ × Lukk vindu",
 	"sg_actions.copy": "⎘ Kopier",

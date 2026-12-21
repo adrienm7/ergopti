@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (velká písmena do konce slova)",
 	"sg_actions.center_mouse": "🖱 Vystředit myš na obrazovce",
 	"sg_actions.clear_clipboard": "📋 Vymazat schránku",
+	"sg_actions.hotstring_palette": "🔎 Hledat hotstringy",
 	"sg_actions.clear_notifications": "🔕 Vymazat oznámení",
 	"sg_actions.close_window": "◱ × Zavřít okno",
 	"sg_actions.copy": "⎘ Kopírovat",

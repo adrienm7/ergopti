@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (Großbuchstaben bis zum Wortende)",
 	"sg_actions.center_mouse": "🖱 Maus auf dem Bildschirm zentrieren",
 	"sg_actions.clear_clipboard": "📋 Zwischenablage leeren",
+	"sg_actions.hotstring_palette": "🔎 Hotstrings suchen",
 	"sg_actions.clear_notifications": "🔕 Mitteilungen löschen",
 	"sg_actions.close_window": "◱ × Fenster schließen",
 	"sg_actions.copy": "⎘ Kopieren",

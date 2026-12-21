@@ -4454,6 +4454,7 @@
 	"sg_actions.caps_word": "⇪★ CapsWord (शब्द के अंत तक बड़े अक्षर)",
 	"sg_actions.center_mouse": "🖱 माउस को स्क्रीन के बीच में लाएँ",
 	"sg_actions.clear_clipboard": "📋 क्लिपबोर्ड साफ़ करें",
+	"sg_actions.hotstring_palette": "🔎 hotstring खोजें",
 	"sg_actions.clear_notifications": "🔕 सूचनाएँ साफ़ करें",
 	"sg_actions.close_window": "◱ × विंडो बंद करें",
 	"sg_actions.copy": "⎘ कॉपी करें",

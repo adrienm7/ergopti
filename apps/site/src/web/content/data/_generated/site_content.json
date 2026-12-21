@@ -27516,6 +27516,28 @@
 			}
 		},
 		{
+			"path": "sg_actions.hotstring_palette",
+			"kind": "single",
+			"label": "🔎 Search hotstrings",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -33349,11 +33371,11 @@
 		"hotstrings": 3824,
 		"hotstring_sections": 75,
 		"hotstring_families": 10,
-		"actions": 302,
+		"actions": 303,
 		"actions_per_os": {
-			"windows": 259,
-			"macos": 271,
-			"linux": 248
+			"windows": 260,
+			"macos": 272,
+			"linux": 249
 		},
 		"settings": 378,
 		"settings_per_os": {
