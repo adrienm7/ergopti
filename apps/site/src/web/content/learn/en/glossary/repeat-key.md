@@ -43,7 +43,7 @@ to type anything after a given key, which is the basis of the
 On the [Ergopti](page:ergopti) layout, the ★ key does this job in software
 through [Ergoptia](page:ergoptia-hotstrings): when no abbreviation is waiting
 to expand, ★ doubles the previous letter. Ergoptia can also emulate a layout's
-own repeat key on Windows, macOS and Linux, since no native layout file
+own repeat key on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, since no native layout file
 (KLC, `.keylayout`, XKB) can describe one.
 
 The trade-off: a repeat key needs a free, easy key, usually on the thumbs, and

@@ -51,7 +51,7 @@ documentation shows why rules usually fire on whole words only: `ther` →
 "there" would also turn "other" into "othere".
 
 [Ergoptia](page:ergoptia-hotstrings) ships autocorrections for French and
-English on Windows, macOS and Linux, such as English contractions with a
+English on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, such as English contractions with a
 typographic apostrophe (`i'm` gives "I’m"). They wait for an ordinary ending
 character, while its abbreviations end with ★.
 

@@ -42,7 +42,7 @@ QMK notes a limit worth knowing: firmware sees keycodes, not characters, so on
 a non-US operating-system layout it may shift the wrong keys. Software that
 reads the typed text does not have that problem.
 
-[Ergoptia](page:ergoptia-features) offers CapsWord on Windows, macOS and Linux
+[Ergoptia](page:ergoptia-features) offers CapsWord on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}
 as an action you can put on a key or a tap-hold. It ends on a word delimiter of
 the hotstring catalogue, after an idle delay, or on a mouse or touchpad click,
 each of which you can configure.

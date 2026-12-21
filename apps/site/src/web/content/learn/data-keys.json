@@ -260,6 +260,10 @@
 		"corpus.fr_wikipedia_1m.char_share.oe": {
 			"description": "Same for the ligature œ (U+0153).",
 			"status": "pending"
+		},
+		"platforms.ergoptia.linux.badge": {
+			"description": "Ergoptia's Linux maturity from the code's platform parity matrix (apps/ergoptia/_shared/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
+			"status": "pending"
 		}
 	}
 }

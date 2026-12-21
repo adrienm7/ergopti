@@ -37,7 +37,7 @@ built on that Alternate Repeat Key: in Magic Sturdy the key types `L` after
 the last character again".
 
 [Ergopti](page:ergopti)'s ★ key works in software through
-[Ergoptia](page:ergoptia-hotstrings), on Windows, macOS and Linux. It ends an
+[Ergoptia](page:ergoptia-hotstrings), on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It ends an
 abbreviation (`ty★` gives "thank you"), doubles the previous letter when no
 abbreviation matches, and on Ergopti replaces `j`: `,a` gives "ja". Its
 character is configurable. Ergoptia can also emulate a layout's own magic key,
