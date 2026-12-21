@@ -307,7 +307,7 @@ preview_render_throttle_ms = 30
 # for the sources it never answers. Expired entries are swept on each write.
 # AHK: core/ui/ui/tooltip/helpers.ahk _TooltipCaretSourceMemory (early read).
 # HS:  core/ui/ui/tooltip/renderer.lua, the AX caret cascade.
-# LX:  core/ui/ui/tooltip/preview.lua, the AT-SPI caret rung.
+# Linux has one caret source (AT-SPI caret-move events) and no order to keep.
 caret_layer_memory_ms = 30000
 
 # The hotstring and LLM tooltip durations, their decrement and their floor are
