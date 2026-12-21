@@ -1,4 +1,4 @@
---- tests/unit/gestures/engine/actions/test_search_web_clipboard_restore_retry.lua
+--- tests/unit/gestures/engine/actions/clipboard/test_search_web_clipboard_restore_retry.lua
 
 --- ==============================================================================
 --- MODULE: Gesture search clipboard restore retry
