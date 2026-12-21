@@ -273,8 +273,12 @@ _SMB_ShortcutGroupCounts() {
 		"the key-combination title reads its count")
 	AssertEqual(t("menu.shortcuts.key_combinations") . " (" . FmtCount(Ticked) . ")", Caption)
 
+	; The unit runner does not load feature_state.ahk, which declares the script
+	; chords: the probe declares two of them for its run.
 	Had := IsSet(ScriptShortcutAssignments), Saved := Had ? ScriptShortcutAssignments : 0
+	HadSlots := IsSet(SCRIPT_SHORTCUT_SLOTS), SavedSlots := HadSlots ? SCRIPT_SHORTCUT_SLOTS : 0
 	try {
+		SCRIPT_SHORTCUT_SLOTS := ["script_altgr_enter", "script_altgr_backspace"]
 		Action := ""
 		for Id in GESTURE_ACTIONS {
 			if Id != "none" {
@@ -282,7 +286,7 @@ _SMB_ShortcutGroupCounts() {
 				break
 			}
 		}
-		AssertTrue(Action != "" && SCRIPT_SHORTCUT_SLOTS.Length >= 2, "the probe needs an action and two chords")
+		AssertTrue(Action != "", "the probe needs an action")
 		ScriptShortcutAssignments := Map(SCRIPT_SHORTCUT_SLOTS[1], Action, SCRIPT_SHORTCUT_SLOTS[2], "none")
 		AssertTrue(_MR_ReadTranslatedCountCaption(Declared["script_control"], Getters, &Caption),
 			"the script-shortcut title reads its count")
@@ -292,6 +296,10 @@ _SMB_ShortcutGroupCounts() {
 			ScriptShortcutAssignments := Saved
 		else
 			ScriptShortcutAssignments := unset
+		if HadSlots
+			SCRIPT_SHORTCUT_SLOTS := SavedSlots
+		else
+			SCRIPT_SHORTCUT_SLOTS := unset
 	}
 }
 Test("shortcut groups: key combinations and script shortcuts count what they set (shortcut-group-counts)",
@@ -301,9 +309,13 @@ Test("shortcut groups: key combinations and script shortcuts count what they set
 ; counts the symbols that wrap now, the catalogue symbols switched on plus the
 ; ones the user added, so switching one off or adding one moves the count.
 _SMB_WrapFrameCountsEnabledSymbols() {
-	global _WS_BUILTIN_GROUPS, _WS_Disabled, _WS_Custom
+	global _WS_BUILTIN_PAIRS, _WS_BUILTIN_GROUPS, _WS_DEFAULT_OFF, _WS_SHOW_CODEPOINT, _WS_Disabled, _WS_Custom
 	SavedDisabled := _WS_Disabled, SavedCustom := _WS_Custom
+	SavedCatalogue := {pairs: _WS_BUILTIN_PAIRS, groups: _WS_BUILTIN_GROUPS, off: _WS_DEFAULT_OFF,
+		codepoint: _WS_SHOW_CODEPOINT}
 	try {
+		; The unit runner starts with no catalogue: count over the shipped one.
+		_WS_LoadBuiltinCatalogue()
 		_WS_Disabled := Map(), _WS_Custom := []
 		Expected := 0
 		for _, Group in _WS_BUILTIN_GROUPS
@@ -320,6 +332,8 @@ _SMB_WrapFrameCountsEnabledSymbols() {
 		AssertEqual(Title(Expected), _SC_WrapSymbolRows()[1]["label"], "a user-added symbol is counted")
 	} finally {
 		_WS_Disabled := SavedDisabled, _WS_Custom := SavedCustom
+		_WS_BUILTIN_PAIRS := SavedCatalogue.pairs, _WS_BUILTIN_GROUPS := SavedCatalogue.groups
+		_WS_DEFAULT_OFF := SavedCatalogue.off, _WS_SHOW_CODEPOINT := SavedCatalogue.codepoint
 	}
 }
 Test("shortcut wrap frame: the title counts the enabled and user-added symbols (wrap-symbol-count)",
