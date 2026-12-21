@@ -55,7 +55,7 @@ trip:
 | `test:priority-parity`                              | resolution priority identical across drivers                                                                       |
 | `test:manifest-parity`, `test:manifest-equivalence` | feature/menu manifests agree                                                                                       |
 | `test:*-single-source`                              | one constant, one home (LLM defaults, temperature, max-tokens, Ollama port, versions, WPM, keycodes, buffer caps…) |
-| `test:no-fallback-literals`                         | no hardcoded fallback shadowing a configured value                                                                 |
+| `test:no-fallbacks`                                 | no hardcoded fallback shadowing a configured value                                                                 |
 | `test:git-mv-resilience`, `test:doc-paths`          | path references survive moves                                                                                      |
 
 The `*-single-source` family is the template: when you introduce a new shared
