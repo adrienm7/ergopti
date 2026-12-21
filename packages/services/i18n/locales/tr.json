@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Giriş kaynağına göre renk",
 	"menu.metrics.disabled_in_label": "%d uygulamada%s devre dışı",
 	"menu.metrics.encrypt_toggle": "Yazılan metni şifrele (artık geri okunamaz; yalnızca toplamlar kalır)",
-	"menu.metrics.exclude_apps": "Uygulamaları keystats'dan dışla…",
+	"menu.metrics.exclude_apps": "Uygulamaları yok say…",
 	"menu.metrics.filter_private": "Gizli taramayı yoksay",
 	"menu.metrics.filter_secure": "Şifre alanlarını yoksay",
 	"menu.metrics.filter_sysauth": "Sistem kimlik doğrulamasını yok say",

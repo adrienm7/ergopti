@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Kleur per invoerbron",
 	"menu.metrics.disabled_in_label": "Uitgeschakeld in %d toepassing%s",
 	"menu.metrics.encrypt_toggle": "Getypte tekst versleutelen (niet meer terug te lezen; alleen totalen blijven)",
-	"menu.metrics.exclude_apps": "Toepassingen uitsluiten van keystats…",
+	"menu.metrics.exclude_apps": "Toepassingen negeren…",
 	"menu.metrics.filter_private": "Privébrowsen negeren",
 	"menu.metrics.filter_secure": "Wachtwoordvelden negeren",
 	"menu.metrics.filter_sysauth": "Systeemauthenticatie negeren",

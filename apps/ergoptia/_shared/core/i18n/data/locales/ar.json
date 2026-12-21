@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ تلوين حسب مصدر الإدخال",
 	"menu.metrics.disabled_in_label": "مُعطَّل في %d تطبيق%s",
 	"menu.metrics.encrypt_toggle": "تشفير النص المكتوب (لا يمكن قراءته بعد ذلك؛ تبقى المجاميع فقط)",
-	"menu.metrics.exclude_apps": "استثناء تطبيقات من مسجّل لوحة المفاتيح…",
+	"menu.metrics.exclude_apps": "تجاهل بعض التطبيقات…",
 	"menu.metrics.filter_private": "تجاهل التصفح الخاص",
 	"menu.metrics.filter_secure": "تجاهل حقول كلمة المرور",
 	"menu.metrics.filter_sysauth": "تجاهل مصادقة النظام",

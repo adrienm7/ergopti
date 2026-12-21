@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Barva dle zdroje vstupu",
 	"menu.metrics.disabled_in_label": "Zakázáno v %d aplikaci/aplikacích",
 	"menu.metrics.encrypt_toggle": "Šifrovat psaný text (už ho nelze přečíst; zůstanou jen součty)",
-	"menu.metrics.exclude_apps": "Vyloučit aplikace z klávesového záznamu…",
+	"menu.metrics.exclude_apps": "Ignorovat aplikace…",
 	"menu.metrics.filter_private": "Ignorovat soukromé prohlížení",
 	"menu.metrics.filter_secure": "Ignorovat pole pro hesla",
 	"menu.metrics.filter_sysauth": "Ignorovat systémové ověřování",

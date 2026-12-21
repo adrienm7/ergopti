@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ צבע לפי מקור קלט",
 	"menu.metrics.disabled_in_label": "מושבת ב-%d יישום%s",
 	"menu.metrics.encrypt_toggle": "הצפנת טקסט מוקלד (אי אפשר לקרוא אותו שוב; נשארים רק סכומים)",
-	"menu.metrics.exclude_apps": "החרג יישומים מ-keystats…",
+	"menu.metrics.exclude_apps": "התעלם מיישומים…",
 	"menu.metrics.filter_private": "התעלם מגלישה פרטית",
 	"menu.metrics.filter_secure": "התעלם משדות סיסמה",
 	"menu.metrics.filter_sysauth": "התעלמות מאימות מערכת",

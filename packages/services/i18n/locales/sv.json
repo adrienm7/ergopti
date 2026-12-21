@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Färga efter inmatningskälla",
 	"menu.metrics.disabled_in_label": "Inaktiverad i %d applikation%s",
 	"menu.metrics.encrypt_toggle": "Kryptera skriven text (den kan inte längre läsas; bara summor finns kvar)",
-	"menu.metrics.exclude_apps": "Exkludera program från tangenttryckloggning…",
+	"menu.metrics.exclude_apps": "Ignorera program…",
 	"menu.metrics.filter_private": "Ignorera privat surfning",
 	"menu.metrics.filter_secure": "Ignorera lösenordsfält",
 	"menu.metrics.filter_sysauth": "Ignorera systemautentisering",

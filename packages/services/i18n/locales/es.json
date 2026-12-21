@@ -3616,7 +3616,7 @@
 	"menu.metrics.colors_by_source": "    ↳ Color por fuente de entrada",
 	"menu.metrics.disabled_in_label": "Desactivado en %d aplicación%s",
 	"menu.metrics.encrypt_toggle": "Cifrar el texto escrito (ya no se puede releer; solo quedan los totales)",
-	"menu.metrics.exclude_apps": "Excluir aplicaciones del keystats…",
+	"menu.metrics.exclude_apps": "Ignorar aplicaciones…",
 	"menu.metrics.filter_private": "Ignorar navegación privada",
 	"menu.metrics.filter_secure": "Ignorar campos de contraseña",
 	"menu.metrics.filter_sysauth": "Ignorar la autenticación del sistema",
