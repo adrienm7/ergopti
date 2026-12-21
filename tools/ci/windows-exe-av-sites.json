@@ -356,13 +356,17 @@
 				"reason": "Spotlight loads GDI+ to draw its overlay.",
 				"sites": ["LoadModule", "_SpotlightSessionAcquireGdi"]
 			},
+			"metrics/ui/wpm/gdiplus_ownership.ahk": {
+				"reason": "The WPM overlay loads GDI+ to draw.",
+				"sites": ["LoadModule", "_WPMGdipAcquire"]
+			},
 			"platform/system/screen_capture.ahk": {
 				"reason": "The screenshot gesture loads GDI+ to encode the capture.",
 				"sites": ["_GestureScreenshotWithGdiplus"]
 			},
-			"metrics/ui/wpm/gdiplus_ownership.ahk": {
-				"reason": "The WPM overlay loads GDI+ to draw.",
-				"sites": ["LoadModule", "_WPMGdipAcquire"]
+			"tray/adapters/menu_style.ahk": {
+				"reason": "The native tray menu style loads uxtheme to follow the system dark mode (ordinals 135 and 136).",
+				"sites": ["_TrayMenuStyle_AllowDark"]
 			},
 			"tray/adapters/notify_icon.ahk": {
 				"reason": "The WPM readout loads the driver's own native DLL, whose worker thread publishes the notification icon off the input path.",

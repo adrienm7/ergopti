@@ -116,6 +116,7 @@
 			"apps/ergoptia/_shared/tests/corpus/diagnostics/day_log_vectors.json",
 			"apps/ergoptia/_shared/tests/corpus/diagnostics/redaction_vectors.json",
 			"apps/ergoptia/_shared/tests/corpus/shortcuts/open_target_vectors.json",
+			"apps/ergoptia/_shared/tests/corpus/menus/debug_parent.json",
 			"apps/ergoptia/_shared/tests/corpus/menus/linux_tray_header_original.json",
 			"apps/ergoptia/linux/platform/desktop_focus/gnome/metadata.json",
 			"apps/ergoptia/linux/platform/desktop_focus/kwin/metadata.json",
