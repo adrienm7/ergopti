@@ -675,7 +675,7 @@
 		},
 		{
 			"id": "js-contributor-templates",
-			"ordinal": 848,
+			"ordinal": 850,
 			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
 			"cmd": "node",
 			"args": ["tools/test/test-contributor-templates.cjs"],
@@ -683,7 +683,7 @@
 		},
 		{
 			"id": "js-doctor",
-			"ordinal": 853,
+			"ordinal": 855,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
@@ -691,7 +691,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 887,
+			"ordinal": 882,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -699,7 +699,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 890,
+			"ordinal": 885,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -707,7 +707,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 891,
+			"ordinal": 886,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -716,7 +716,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 892,
+			"ordinal": 887,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
@@ -724,7 +724,7 @@
 		},
 		{
 			"id": "js-parallel-runners",
-			"ordinal": 893,
+			"ordinal": 888,
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
 			"args": ["tools/test/test-parallel-runners.cjs"],
@@ -732,7 +732,7 @@
 		},
 		{
 			"id": "js-lua-shards",
-			"ordinal": 894,
+			"ordinal": 889,
 			"name": "the sharded Lua suites run every listed file and name each red one",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-shards.cjs"],
@@ -740,7 +740,7 @@
 		},
 		{
 			"id": "js-derived-cache",
-			"ordinal": 895,
+			"ordinal": 890,
 			"name": "a cached computation is reused only for the exact inputs that made it",
 			"cmd": "node",
 			"args": ["tools/test/test-derived-cache.cjs"],
@@ -748,7 +748,7 @@
 		},
 		{
 			"id": "js-gate-evidence",
-			"ordinal": 896,
+			"ordinal": 891,
 			"name": "a gate that passed is reused only on the exact commit, history, host and files",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-evidence.cjs"],
@@ -756,7 +756,7 @@
 		},
 		{
 			"id": "js-browser-scenarios",
-			"ordinal": 897,
+			"ordinal": 892,
 			"name": "page test scenarios all run, one per browser, and every fault is reported",
 			"cmd": "node",
 			"args": ["tools/test/test-browser-scenarios.cjs"],
@@ -764,7 +764,7 @@
 		},
 		{
 			"id": "js-ahk-wine-suite",
-			"ordinal": 908,
+			"ordinal": 903,
 			"name": "a Linux host runs the Windows suite under Wine, and the ledger of what Wine cannot pass only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-wine-suite.cjs"],
@@ -772,7 +772,7 @@
 		},
 		{
 			"id": "js-0570",
-			"ordinal": 921,
+			"ordinal": 916,
 			"name": "AHK reserved words (no variable named after a word AutoHotkey refuses at load, which ends the whole suite)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reserved-words.cjs"],
@@ -780,7 +780,7 @@
 		},
 		{
 			"id": "js-ci-part-plan",
-			"ordinal": 925,
+			"ordinal": 920,
 			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-part-plan.cjs"],
@@ -788,7 +788,7 @@
 		},
 		{
 			"id": "ahk-reload-while-typing",
-			"ordinal": 931,
+			"ordinal": 926,
 			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],

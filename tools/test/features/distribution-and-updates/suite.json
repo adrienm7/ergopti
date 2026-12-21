@@ -759,7 +759,7 @@
 		},
 		{
 			"id": "site-compact-scripts",
-			"ordinal": 878,
+			"ordinal": 873,
 			"name": "the site publishes the shared pages' scripts without comments and spacing, with the same global names, texts and analysis results, and lighter",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compact-scripts.cjs"],
@@ -767,7 +767,7 @@
 		},
 		{
 			"id": "site-locale-packs",
-			"ordinal": 880,
+			"ordinal": 875,
 			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
 			"cmd": "node",
 			"args": ["tools/test/test-site-locale-packs.cjs"],
@@ -775,7 +775,7 @@
 		},
 		{
 			"id": "site-layout-library",
-			"ordinal": 906,
+			"ordinal": 901,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
 			"args": ["tools/test/test-site-layout-library.cjs"],
@@ -783,7 +783,7 @@
 		},
 		{
 			"id": "site-library-ranking",
-			"ordinal": 907,
+			"ordinal": 902,
 			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
 			"cmd": "node",
 			"args": ["tools/test/test-site-library-ranking.cjs"],
@@ -791,7 +791,7 @@
 		},
 		{
 			"id": "js-scratch-copies",
-			"ordinal": 936,
+			"ordinal": 931,
 			"name": "test:scratch-copies",
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],
