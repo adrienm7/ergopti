@@ -148,7 +148,15 @@ async function focusedStop() {
 			css.boxShadow,
 			css.borderColor,
 			css.backgroundColor,
-			css.textDecorationLine
+			css.textDecorationLine,
+			// An SVG control (a keyviz key) draws its ring as the stroke of the
+			// shapes it holds.
+			node instanceof SVGElement
+				? Array.from(node.children, (child) => {
+						const shape = getComputedStyle(child);
+						return shape.stroke + shape.strokeWidth;
+					}).join(',')
+				: ''
 		].join('|');
 	};
 	// A ring drawn on the wrapper (:focus-within) is the field's indicator too.
@@ -172,8 +180,11 @@ async function focusedStop() {
 		await settle();
 		known.set(kind, indicated);
 	}
-	// The element's place in document order, from a list kept until the DOM
-	// changes: a page of thousands of elements is not listed at every stop.
+	// The element's place in document order among the elements that can take
+	// the focus, from a list kept until the DOM changes: a page of thousands of
+	// elements is not listed at every stop. Only those count, so a drawing that
+	// adds marks while a control has the focus (a keyviz board's badges) moves
+	// no stop.
 	if (!window.__elementOrder) {
 		window.__elementOrder = { places: null };
 		new MutationObserver(() => {
@@ -182,9 +193,15 @@ async function focusedStop() {
 	}
 	if (!window.__elementOrder.places)
 		window.__elementOrder.places = new Map(
-			Array.from(document.querySelectorAll('*')).map((node, index) => [node, index])
+			Array.from(
+				document.querySelectorAll(
+					'a[href], area[href], button, input, select, textarea, summary, iframe, [controls], [tabindex], [contenteditable]'
+				)
+			).map((node, index) => [node, index])
 		);
 	const order = window.__elementOrder.places.get(element);
+	if (order === undefined)
+		throw new Error(`a Tab stop outside the focusable list: ${element.outerHTML.slice(0, 120)}`);
 	const label = (
 		element.getAttribute('aria-label') ||
 		element.getAttribute('title') ||
@@ -373,6 +390,8 @@ async function proveHoverCheck(browser) {
 			<button id="native">Native</button>
 			<svg id="titles" role="img" aria-label="Days"><rect width="1" height="1"><title>Monday — 3</title></rect></svg>
 			<svg id="listed" role="img" aria-label="Days" data-keyboard-equivalent="#days"><rect width="1" height="1"><title>Monday — 3</title></rect></svg>
+			<svg id="keys" role="group" aria-label="Board"><g role="button" tabindex="0" aria-label="A"><title>A: 3</title><rect width="1" height="1"/></g></svg>
+			<svg id="unnamed" role="group" aria-label="Board"><g role="button" tabindex="0"><title>B: 3</title><rect width="1" height="1"/></g></svg>
 			<details><summary id="days">Values</summary><p>Monday — 3</p></details></main>`);
 		await page.evaluate(() => {
 			const show = () => {};
@@ -384,8 +403,12 @@ async function proveHoverCheck(browser) {
 		});
 		assert.deepEqual(
 			await hoverProblems(page),
-			['mouse only (hover): span#hover «Hover me»', 'svg#titles has values in hover titles only'],
-			'the hover check refuses hover-only content and passes what follows the focus'
+			[
+				'mouse only (hover): span#hover «Hover me»',
+				'svg#titles has values in hover titles only',
+				'svg#unnamed has values in hover titles only'
+			],
+			'the hover check refuses hover-only content and passes what follows the focus, a named key included'
 		);
 	} finally {
 		await context.close();
