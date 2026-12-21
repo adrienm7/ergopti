@@ -1896,6 +1896,12 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_changed then invalidate_observed_context() end
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before the
+		-- emulation and the hotstrings decode them; an ordinary key costs one
+		-- lookup, and nothing at all while the feature never started.
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences and sequences.on_key_down(keyCode, e:getFlags(),
+			e:getProperty(eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
 	end
 	-- An Ergopti field that records a trigger, a key or a shortcut has the
 	-- focus (M.set_recording_field): the key reaches it raw, with neither the
@@ -2686,6 +2692,9 @@ shift_tap = eventtap.new(
 			local kc = e:getKeyCode()
 			local f  = e:getFlags()
 			M.observe_modifier_edge(f)
+			-- A modifier pressed and released alone is a step of the shortcut sequences.
+			local sequences = package.loaded["shortcuts.engine.sequences"]
+			if sequences then pcall(sequences.on_flags_changed, kc, f) end
 			-- Its own pcall: a watch failure must never pass for a shift-side one.
 			if _tap_copy and CoreState.processing_paused ~= true and SyntheticInput.admission_open() then
 				local _, stamp = EventClock.lateness_ms(e)

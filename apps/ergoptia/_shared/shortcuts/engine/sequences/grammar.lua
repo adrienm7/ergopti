@@ -6,7 +6,7 @@
 --- Parses and builds the trigger ids of the double-tap and chord-sequence
 --- shortcuts (ADR 013): double-primary_c, double-shift, seq-primary_k-s,
 --- seq-leader-w-v. The vocabulary is generated from
---- _shared/shortcuts/data/sequences/sequences.json (sequences_data.lua).
+--- _shared/shortcuts/data/shortcut_sequences.json (sequences_data.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Pure and closed: an unknown kind, step or key, a misplaced leader, a bare
@@ -15,7 +15,7 @@
 --- 2. A step is a neutral slot (slot_roles), a lone modifier role, a key, or
 ---    the leader token; the slot grammar stays the one of slot_roles.lua.
 --- 3. The AutoHotkey port (windows/shortcuts/engine/sequences/grammar.ahk) and
----    the page script (_shared/ui/shortcut_sequences/core.js) replay the same
+---    the page script (_shared/ui/shortcut_sequences.js) replay the same
 ---    vectors (_shared/tests/corpus/shortcuts/sequence_vectors.json).
 --- ==============================================================================
 

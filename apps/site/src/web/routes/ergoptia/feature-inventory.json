@@ -3726,6 +3726,96 @@
 		}
 	},
 	{
+		"path": "shortcuts.sequence_settings.double_tap_window_ms",
+		"family": "setting",
+		"labels": {
+			"fr": "Délai permis entre les deux appuis d’un double appui",
+			"en": "Time allowed between the two presses of a double tap"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.sequence_settings.next_key_timeout_ms",
+		"family": "setting",
+		"labels": {
+			"fr": "Délai pour appuyer sur la touche suivante d’une séquence",
+			"en": "Time to press the next key of a sequence"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.sequence_settings.leader",
+		"family": "setting",
+		"labels": {
+			"fr": "Touche meneuse (leader)",
+			"en": "Leader key"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.sequence_settings.unknown_continuation",
+		"family": "setting",
+		"labels": {
+			"fr": "Quand une séquence reçoit une touche inconnue",
+			"en": "When a sequence gets a key it does not know"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.sequence_settings.show_hints",
+		"family": "setting",
+		"labels": {
+			"fr": "Lister les touches suivantes possibles pendant qu’une séquence attend",
+			"en": "List the possible next keys while a sequence waits"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.sequence_settings.hint_delay_ms",
+		"family": "setting",
+		"labels": {
+			"fr": "Délai avant d’afficher les touches suivantes possibles",
+			"en": "Delay before the possible next keys are listed"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "shortcuts.tap_keys.number_row_left",
 		"family": "feature",
 		"labels": {

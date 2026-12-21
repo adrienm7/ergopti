@@ -130,6 +130,12 @@ const LUA_REDACTORS = [
  */
 const JUDGED = [
 	{
+		file: 'shortcuts/engine/sequences/runtime.ahk',
+		match: 'Shortcut sequence {1} not bound: {2} {3}.',
+		verdict: 'not-personal',
+		why: 'the "trigger" is a shortcut sequence id (double-shift, seq-primary_k-s): a chord the user binds, never a hotstring trigger or replacement.'
+	},
+	{
 		file: 'gestures/engine/system_actions.ahk',
 		match: 'The Recycle Bin could not be emptied: its PowerShell worker exited with {1}: {2}',
 		verdict: 'not-personal',

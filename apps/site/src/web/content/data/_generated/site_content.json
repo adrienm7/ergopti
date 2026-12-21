@@ -19097,6 +19097,230 @@
 			]
 		},
 		{
+			"path": "shortcuts.sequence_settings",
+			"label": "Double taps and sequences",
+			"label_key": "menu.shortcuts.sequences",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.sequence_settings.double_tap_window_ms",
+					"id": "double_tap_window_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 300,
+					"recommended": 300,
+					"active_by_default": false,
+					"label": "Time allowed between the two presses of a double tap",
+					"label_key": "menu.shortcuts.sequences.double_tap_window",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.next_key_timeout_ms",
+					"id": "next_key_timeout_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 1500,
+					"recommended": 1500,
+					"active_by_default": false,
+					"label": "Time to press the next key of a sequence",
+					"label_key": "menu.shortcuts.sequences.step_timeout",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.leader",
+					"id": "leader",
+					"family": "setting",
+					"type": "string",
+					"default": "",
+					"recommended": "",
+					"active_by_default": false,
+					"label": "Leader key",
+					"label_key": "menu.shortcuts.sequences.leader",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.unknown_continuation",
+					"id": "unknown_continuation",
+					"family": "setting",
+					"type": "enum",
+					"default": "pass",
+					"recommended": "pass",
+					"enum_values": [
+						"pass",
+						"report"
+					],
+					"active_by_default": false,
+					"label": "When a sequence gets a key it does not know",
+					"label_key": "menu.shortcuts.sequences.unknown_continuation",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.show_hints",
+					"id": "show_hints",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "List the possible next keys while a sequence waits",
+					"label_key": "menu.shortcuts.sequences.show_hints",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.hint_delay_ms",
+					"id": "hint_delay_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 400,
+					"recommended": 400,
+					"active_by_default": false,
+					"label": "Delay before the possible next keys are listed",
+					"label_key": "menu.shortcuts.sequences.hint_delay",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
 			"path": "category_enabled",
 			"label": null,
 			"label_key": "menu.category_enabled",
@@ -42273,13 +42497,13 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 380,
+		"settings": 386,
 		"settings_per_os": {
-			"windows": 267,
-			"macos": 344,
-			"linux": 325
+			"windows": 273,
+			"macos": 350,
+			"linux": 331
 		},
-		"settings_modules": 38,
+		"settings_modules": 39,
 		"layouts": 6,
 		"ui_languages": [
 			"ar",
@@ -42309,10 +42533,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 910,
-			"windows_ahk_files": 2078,
-			"macos_lua_files": 2455,
-			"linux_lua_files": 1105,
+			"js_checks": 911,
+			"windows_ahk_files": 2079,
+			"macos_lua_files": 2456,
+			"linux_lua_files": 1106,
 			"shared_lua_files": 2
 		}
 	},

@@ -266,6 +266,12 @@ two disagree in either direction.
 | `shortcuts.keyboard.primary_shift_v`                          | —               | n/a                                    | —                    |
 | `shortcuts.keyboard.primary_g`                                | n/a             | `evdev`, `uinput`                      | n/a                  |
 | `shortcuts.keyboard.meta_space`                               | n/a             | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.double_tap_window_ms`            | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.next_key_timeout_ms`             | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.leader`                          | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.unknown_continuation`            | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.show_hints`                      | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.hint_delay_ms`                   | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_left`                          | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_right_1`                       | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_right_2`                       | —               | `evdev`, `uinput`                      | —                    |

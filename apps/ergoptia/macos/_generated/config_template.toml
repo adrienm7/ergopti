@@ -675,6 +675,16 @@ secondary_star = "open_hotstrings_editor"
 
 
 
+[shortcuts.sequence_settings]
+double_tap_window_ms = 300
+next_key_timeout_ms = 1500
+leader = ""
+unknown_continuation = "pass"
+show_hints = true
+hint_delay_ms = 400
+
+
+
 [shortcuts.tap_keys]
 number_row_left = "none"
 number_row_right_1 = "none"

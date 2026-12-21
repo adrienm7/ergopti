@@ -299,6 +299,41 @@ local function recover_layout_rebind()
 	return committed
 end
 
+--- Starts the double-tap and chord-sequence shortcuts (ADR 013). A
+--- configuration that cannot be read is logged and leaves them unbound; the
+--- other shortcuts go on, so the transaction still commits.
+--- @return boolean started Always true: the child owns no native resource.
+function M.start_sequences()
+	local Sequences = require("shortcuts.engine.sequences")
+	Sequences.stop()
+	local started, refusal = pcall(Sequences.start, {
+		execute = function(action, binding) return require("gestures.engine.actions").execute_single(action, binding) end,
+		press = function(key, modifiers) return require("platform.input.text_sender").pressKey(key, modifiers) end,
+		notify = function(title, message) return require("core.ui.engine.notifications").notify(title, message) end,
+		app = function()
+			local front = hs.application.frontmostApplication()
+			return front and front:bundleID() or nil
+		end,
+		active = function() return Bindings.is_started() end,
+		action_label = function(action) return require("gestures.engine.actions").get_label(action) end,
+		lone_tap_max_ms = function()
+			local Keyboard = package.loaded["keyboard.engine"]
+			return Keyboard and Keyboard.get_lone_modifier_tap_max_ms and Keyboard.get_lone_modifier_tap_max_ms() or nil
+		end,
+	})
+	if not started then
+		require("core.logger.engine.logger").error(LOG, "Shortcut sequences not started: %s", tostring(refusal))
+	end
+	return true
+end
+
+--- Stops the double-tap and chord-sequence shortcuts.
+--- @return boolean settled
+function M.stop_sequences()
+	require("shortcuts.engine.sequences").stop()
+	return true
+end
+
 --- Starts the user-facing shortcut layer: the static Bindings AND the
 --- configurable keyboard shortcuts. Symmetric with stop() and resume_bindings()
 --- — both manage KeyboardShortcuts, so the initial start must too (otherwise the
@@ -321,6 +356,8 @@ function M.start()
 		end, stop = KeyboardShortcuts.stop},
 		{name = "layer_wheel", start = function() return LayerWheel.start() end,
 			stop = LayerWheel.stop},
+		{name = "shortcut_sequences", start = function() return M.start_sequences() end,
+			stop = M.stop_sequences},
 	})
 	if committed ~= true and recovering_rebind then
 		add_binding_pause_claim(REBIND_RECOVERY_CLAIM)
@@ -338,6 +375,7 @@ function M.stop()
 		{name = "script_control", stop = ScriptControl.stop},
 		{name = "keyboard_shortcuts", stop = KeyboardShortcuts.stop},
 		{name = "layer_wheel", stop = LayerWheel.stop},
+		{name = "shortcut_sequences", stop = M.stop_sequences},
 	})
 	return settled
 end

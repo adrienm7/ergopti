@@ -3,7 +3,7 @@
 	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set: consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
 	"defaults": {
 		"double_window_ms": 300,
-		"step_timeout_ms": 1500,
+		"step_wait_ms": 1500,
 		"unknown": "pass"
 	},
 	"grammar": {
