@@ -361,10 +361,7 @@ var KEYVIZ = (function(exports) {
 			if (open === -1) break;
 			const tag = matchTag(body, open);
 			if (!tag) {
-				if (walkedTagStart(body, open)) {
-					const line = body.slice(0, open).split("\n").length;
-					throw new KeylayoutError("keylayout_malformed_tag", `line ${line}`);
-				}
+				if (walkedTagStart(body, open)) throw new KeylayoutError("keylayout_malformed_tag", `line ${body.slice(0, open).split("\n").length}`);
 				position = open + 1;
 				continue;
 			}
@@ -1095,10 +1092,10 @@ var KEYVIZ = (function(exports) {
 	* @returns {{minX: number, minY: number, width: number, height: number}} In key units.
 	*/
 	function geometryBounds(geometry) {
-		let minX = Infinity;
-		let minY = Infinity;
-		let maxX = -Infinity;
-		let maxY = -Infinity;
+		let minX = 1e400;
+		let minY = 1e400;
+		let maxX = -1e400;
+		let maxY = -1e400;
 		for (const key of geometry.keys) {
 			const w = key.w ?? 1;
 			const h = key.h ?? 1;
@@ -4631,7 +4628,7 @@ var KEYVIZ = (function(exports) {
 	function nearestKey(keys, from, direction) {
 		const origin = centre(from);
 		let best = null;
-		let bestScore = Infinity;
+		let bestScore = 1e400;
 		for (const key of keys) {
 			if (key === from) continue;
 			const point = centre(key);

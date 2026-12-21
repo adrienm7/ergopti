@@ -945,7 +945,8 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 ; compared with the boot's (_HotstringExtensionPacks), on the pack ids, folders
 ; and files as macOS compares its generations (extension_packs.same): an
 ; unchanged catalogue needs no reload, the case of an Ergopti layout whose pack
-; ships with the app. A changed one still reloads the driver: on Windows the
+; ships with the app. Only a layout that had loaded packs or whose installed
+; record names an extension can change them, so no other layout scans. A changed one still reloads the driver: on Windows the
 ; packs seed the feature map before the boot configuration applies and the
 ; bound categories route once at boot (HotstringExtensions_Prepare), so there is
 ; no live applier, and the successor discovers the committed roots, even for a
@@ -954,13 +955,22 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 ; reloads the driver. A launch acknowledgement is deliberately separate from
 ; terminal completion.
 _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
-	global _HotstringExtensionPacks
+	global _ConfigDir, _HotstringExtensionPacks
 	if !IsSet(Options)
 		Options := Map()
+	LocalDir := Options.Has("local_dir") ? Options["local_dir"] : LayoutRegistry_LocalDir(_ConfigDir)
 	Selected := Options.Get("selected", KeylayoutEmulation_SelectedId).Call() == Id
 	Committed := Options.Has("packs") ? Options["packs"].Call() : _HotstringExtensionPacks
+	HadPacks := false
+	for Pack in Committed {
+		if Pack.id == Id
+			HadPacks := true
+	}
+	Installed := LayoutCatalogue_ReadInstalled(LocalDir)
+	MayChangePacks := HadPacks || (Installed.Has(Id) && Installed[Id].Has("extension"))
 	try {
-		PacksChanged := !LayoutManager_SamePacks(Committed, Options.Get("scan", _LayMgrWeb_ScanPacks).Call())
+		PacksChanged := MayChangePacks
+			&& !LayoutManager_SamePacks(Committed, Options.Get("scan", _LayMgrWeb_ScanPacks).Call())
 	} catch as Err {
 		; The boot that follows reads the packs again and reports the damaged one.
 		LoggerError("LayoutManager", "The extension packs could not be read again after the '{1}' layout changed ({2}); reloading.",
