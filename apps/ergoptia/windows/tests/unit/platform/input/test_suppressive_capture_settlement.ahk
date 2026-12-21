@@ -297,13 +297,14 @@ for _SICS_DecodeName in ["BMP", "punctuation", "open-brace", "close-brace", "sup
 _SICS_PrewarmBeforeConfiguredAdmission() {
 	global _DriverDir
 	BootOwner := "", Entry := "", BootOwners := 0, EntryOwners := 0
-	Loop Files, _DriverDir . "\*.ahk", "FR" {
-		if !_DriverIsProductionSource(A_LoopFileFullPath)
-			continue
-		Source := FileRead(A_LoopFileFullPath, "UTF-8")
+	; The census resolves the root as the file paths spell it: _DriverDir keeps
+	; its ".." segments, so its length would cut the include path anywhere.
+	Census := _DriverProductionSourceCensus(_DriverDir)
+	for Path in Census.Paths {
+		Source := FileRead(Path, "UTF-8")
 		Code := _DriverMaskNonCode(&Source)
 		if RegExMatch(Code, "m)^TapHoldsLoadTimings\(\)\s*\n_SIHO_ScalarEndKeys\(\)\s*\nLLMApiLoadTimings\(\)") {
-			BootOwner := A_LoopFileFullPath
+			BootOwner := Path
 			BootOwners += 1
 		}
 		if RegExMatch(Code, "m)^global TapHold := LoadTapHoldToml\(") {
@@ -313,8 +314,14 @@ _SICS_PrewarmBeforeConfiguredAdmission() {
 	}
 	AssertEqual(1, BootOwners, "one actual shared-timings boot owner must warm the scalar cache")
 	AssertEqual(1, EntryOwners, "the configured tap-hold admission must have one entry owner")
-	RelativeOwner := StrReplace(SubStr(BootOwner, StrLen(_DriverDir) + 2), "\", "/")
-	Boot := InStr(Entry, "#Include " . RelativeOwner, true)
+	Root := RTrim(Census.Root, "\") . "\"
+	AssertEqual(Root, SubStr(BootOwner, 1, StrLen(Root)), "the boot owner must lie under the census root")
+	RelativeOwner := StrReplace(SubStr(BootOwner, StrLen(Root) + 1), "\", "/")
+	; An empty or cut path would match the first #Include of any entry point.
+	AssertTrue(RegExMatch(RelativeOwner, "^[A-Za-z0-9_]+(/[A-Za-z0-9_]+)*\.ahk$") > 0,
+		"the boot owner must have a whole driver-relative path, got " . RelativeOwner)
+	; _StripFullLineComments leaves every line ending in a lone LF.
+	Boot := RegExMatch(Entry, "m`n)^#Include[ \t]+\Q" . RelativeOwner . "\E[ \t]*$")
 	Admission := InStr(Entry, "global TapHold := LoadTapHoldToml(", true)
 	AssertTrue(Boot > 0 && Admission > Boot, "the actual boot owner must run before configured static tap-hold criteria become eligible")
 }
