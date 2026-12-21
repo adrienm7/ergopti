@@ -81,8 +81,9 @@
 			name.dir = 'auto';
 			name.textContent = choice.label;
 			if (choice.disabled && typeof choice.reason === 'string') {
-				// The name, then why it cannot be emulated, read together.
-				var reason = document.createElement('span');
+				// The name, then why it cannot be emulated, read together; the reason is
+				// a side note on the row, which small means.
+				var reason = document.createElement('small');
 				reason.className = 'reason';
 				reason.textContent = choice.reason;
 				name.appendChild(document.createElement('br'));
