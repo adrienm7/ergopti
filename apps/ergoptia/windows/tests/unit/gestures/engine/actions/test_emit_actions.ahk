@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_emit_actions.ahk
+﻿; tests/unit/gestures/engine/actions/test_emit_actions.ahk
 
 ; ==============================================================================
 ; MODULE: Gesture Emit-Action Registration

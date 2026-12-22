@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_terminal_chords.ahk
+﻿; tests/unit/gestures/engine/actions/test_terminal_chords.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Chords
