@@ -59,6 +59,7 @@ related_terms:
   - autohotkey
   - hammerspoon
 related:
+  - article:how-to-import-snippets
   - article:what-are-home-row-mods
   - article:what-are-keyboard-layers
   - article:how-to-type-french-on-a-keyboard
