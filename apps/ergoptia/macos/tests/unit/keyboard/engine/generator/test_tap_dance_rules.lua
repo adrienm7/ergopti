@@ -48,14 +48,17 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 	--- @param config table Key id → binding, as config.lua hands it.
 	--- @param order table Key ids in catalogue order.
 	--- @param lone_ms number|nil The lone modifier tap window.
+	--- @param pair table|nil { first, second, tap = action id }, one key combination.
 	--- @return table engine
-	local function engine_of(config, order, lone_ms)
+	local function engine_of(config, order, lone_ms, pair)
 		local definitions = {}
 		for _, key in ipairs(order) do definitions[#definitions + 1] = key_def(key) end
 		local built, err = Generator.build_karabiner_json({
-			tap_hold_config = config, mod_combos_config = {}, tap_hold_timeout_ms = TERM_MS,
+			tap_hold_config = config, mod_combos_config = pair and { pair = { combo = "none", tap = pair.tap, hold = "none" } } or {},
+			tap_hold_timeout_ms = TERM_MS,
 			simultaneous_threshold_ms = 100, combo_symmetric = false, lone_modifier_tap_max_ms = lone_ms or 0,
-		}, actions, definitions, {}, {}, helpers.driver_root() .. "keyboard/data/", TOKEN)
+		}, actions, definitions, pair and { { id = "pair", label = "Pair", from = { simultaneous = {
+			{ key_code = pair[1] }, { key_code = pair[2] } }, modifiers = { optional = { "any" } } } } } or {}, {}, helpers.driver_root() .. "keyboard/data/", TOKEN)
 		helpers.assert_nil(err)
 		return Model.new(built.profiles[1].complex_modifications.rules, {
 			variables = { [Generator.mode_variable_name(TOKEN)] = 1 },
@@ -339,6 +342,21 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 			tap(engine, "left_shift", 60)
 			engine:advance(10 * TERM_MS)
 			helpers.assert_eq(typed(engine), { "a+left_shift", "2" })
+		end)
+
+		helpers.it("tap-dance-instants a pair struck under the key is its use: no tap of it follows", function()
+			local engine = engine_of({ caps_lock = { tap = "tap_1", hold = "hold_2", [DOUBLE] = "tap_2", [AFTER_ONE] = "hold_2" } },
+				{ "caps_lock", "escape" }, nil, { "caps_lock", "escape", tap = "tap_4" })
+			engine:down("caps_lock")
+			engine:advance(60)
+			engine:down("escape")
+			engine:advance(60)
+			engine:up("escape", true)
+			engine:advance(60)
+			engine:up("caps_lock", true)
+			engine:advance(10 * TERM_MS)
+			helpers.assert_eq(typed(engine), { "4" })
+			helpers.assert_eq(engine:pressed(), {})
 		end)
 
 		helpers.it("tap-dance-instants a layer held after a tap is released with its key", function()
