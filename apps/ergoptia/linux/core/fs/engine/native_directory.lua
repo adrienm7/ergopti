@@ -192,6 +192,18 @@ function M.entries(path)
 	return entries
 end
 
+--- The visible names of a directory, as `ls -1 2>/dev/null` answers them: no
+--- hidden name, and a refused directory read as empty.
+--- @param path string Directory path.
+--- @return table names
+function M.visible_names(path)
+	local names = {}
+	for _, entry in ipairs(M.entries(path) or {}) do
+		if entry.name:sub(1, 1) ~= "." then names[#names + 1] = entry.name end
+	end
+	return names
+end
+
 --- Walks a tree as `find -P <root> [-maxdepth <max_depth>]` does: visit(path,
 --- kind, depth) runs for the root (depth 0) and then for every entry below it,
 --- depth-first in pre-order. A directory at max_depth is visited but not
