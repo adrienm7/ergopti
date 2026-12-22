@@ -71,6 +71,70 @@ _TooltipReadPositionReceipt(Hwnd, MonitorFn?, WorkAreaFn?, DpiFn?) {
 	)
 }
 
+; Each monitor's rectangle in physical pixels and in this process's units. The
+; process is system DPI aware (AutoHotkey's manifest), so on a monitor of another
+; scale than the primary one Windows gives it scaled coordinates, while the caret
+; sources answer physical pixels. The physical half is read under a per-monitor
+; thread context held for these calls only.
+; @returns {Array} { Physical, Driver }; empty on a Windows before 10 1607, or
+;   when the monitors changed between the two reads: one space is then assumed.
+_TooltipMonitorSpaces() {
+	static DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE := -3
+	PreviousCritical := Critical("On")
+	try {
+		Driver := _TooltipMonitorRects()
+		PreviousContext := 0
+		try PreviousContext := DllCall("User32\SetThreadDpiAwarenessContext",
+			"Ptr", DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, "Ptr")
+		if !PreviousContext
+			return []
+		try Physical := _TooltipMonitorRects()
+		finally DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", PreviousContext, "Ptr")
+	} finally {
+		Critical(PreviousCritical)
+	}
+	if (Physical.Length != Driver.Length)
+		return []
+	Spaces := []
+	for Index, Rect in Physical
+		Spaces.Push({ Physical: Rect, Driver: Driver[Index] })
+	return Spaces
+}
+
+_TooltipMonitorRects() {
+	Rects := []
+	Loop MonitorGetCount() {
+		MonitorGet(A_Index, &L, &Top, &R, &B)
+		Rects.Push({ X: L, Y: Top, W: R - L, H: B - Top })
+	}
+	return Rects
+}
+
+; How long a cached position may be reused. One the caret feed wrote has no age:
+; while the same feed is live and the window has not moved, the caret did not
+; move either, or its event would have replaced the entry. Any other entry is a
+; sample, and keeps the caller's bound.
+; @param Cache {Map|Integer} The cached position.
+; @param Hwnd {Integer} The foreground window.
+; @param SampleMs {Integer} The bound of a sampled position.
+_TooltipPositionLifetime(Cache, Hwnd, SampleMs) {
+	static EVENT_FED_MS := 0x7FFFFFFF
+	if !IsObject(Cache) || Cache.Get("feed", "") == "" || Cache["feed"] !== UIASW_CaretFeed()
+			|| Cache["origin"] == "" || Cache["origin"] !== _TooltipWindowOrigin(Hwnd)
+		return SampleMs
+	return EVENT_FED_MS
+}
+
+; The place and size of a window as one comparable text, "" when unreadable: a
+; window that moves takes its caret along without a caret event.
+_TooltipWindowOrigin(Hwnd) {
+	try {
+		WinGetPos(&X, &Y, &W, &H, "ahk_id " . Hwnd)
+		return X . "," . Y . "," . W . "," . H
+	}
+	return ""
+}
+
 _TooltipPositionReceiptsEqual(Left, Right) {
 	if !IsObject(Left) or !IsObject(Right)
 		return false

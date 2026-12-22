@@ -285,7 +285,8 @@ _TooltipPreparePreviewPosition(Request) {
 	CachedPosition := _TooltipPositionCache
 	CacheNowTick := A_TickCount
 	if _TooltipPositionCacheCanReuse(CachedPosition, Context["Hwnd"],
-			Context["Environment"], CacheNowTick, TOOLTIP_POSITION_CACHE_MS,
+			Context["Environment"], CacheNowTick,
+			_TooltipPositionLifetime(CachedPosition, Context["Hwnd"], TOOLTIP_POSITION_CACHE_MS),
 			Context["Control"])
 		return false
 	Owner := TooltipPreviewPositionRequest(Request)
@@ -306,6 +307,7 @@ TooltipPositionWarmStart() {
 	if _TooltipPositionWarmStarted
 		return false
 	_TooltipPositionWarmStarted := true
+	UIASW_FollowCaret(_TooltipOnCaretPush, RegistryEarlyGet("tooltip", "caret_follow_min_interval_ms"))
 	TooltipRSetPositionWarm(true)
 	return true
 }
@@ -313,6 +315,7 @@ TooltipPositionWarmStart() {
 TooltipPositionWarmStop() {
 	global _TooltipPositionWarmStarted
 	_TooltipPositionWarmStarted := false
+	UIASW_UnfollowCaret()
 	TooltipRSetPositionWarm(false)
 	_TooltipCancelPositionRefinement()
 }
@@ -339,7 +342,8 @@ _TooltipPositionWarmPump(ContextFn := _TooltipCurrentUiaContext,
 		CachedPosition := _TooltipPositionCache
 		CacheNowTick := A_TickCount
 		if _TooltipPositionCacheCanReuse(CachedPosition, Context["Hwnd"],
-				Context["Environment"], CacheNowTick, TOOLTIP_POSITION_CACHE_MS // 2,
+				Context["Environment"], CacheNowTick,
+				_TooltipPositionLifetime(CachedPosition, Context["Hwnd"], TOOLTIP_POSITION_CACHE_MS // 2),
 				Context["Control"])
 			return
 		ScheduleFn.Call(Context)
