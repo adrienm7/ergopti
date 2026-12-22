@@ -22,7 +22,7 @@ const Features = require('./change-features.cjs');
 const Verdict = require('./change-verdict.cjs');
 const { hostJobs } = require('./job-slots.cjs');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
-const { moduleOf, redModulesOfLog, runLuaShards } = require('./lua-shards.cjs');
+const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
 
 /**
  * Where a file of the change sits in the base, through the base's own paths
@@ -129,8 +129,8 @@ function runBaseChecks(baseRoot, ids) {
  * @param {object} checkout baseCheckout(), checked out.
  * @param {string} driver macos or linux.
  * @param {string[][]} lists Repo-relative test files of the change.
- * @returns {Promise<{red: string[], unknown: boolean}[]>} One result per list;
- *   one the base cannot run whole is unknown there.
+ * @returns {Promise<{red: string[], unknown: boolean}[]>} What is red in the last
+ *   file of each list; a list the base cannot run whole is unknown there.
  */
 async function runBaseLuaLists(checkout, driver, lists) {
 	const unknown = { red: [], unknown: true };
@@ -155,10 +155,11 @@ async function runBaseLuaLists(checkout, driver, lists) {
 		if (!runnable[index]) return unknown;
 		const shard = ran.shift();
 		if (shard.status === null) return unknown;
-		const named = redModulesOfLog(shard.output);
-		const red = files.filter((_, at) => named.has(moduleOf(shard.files[at])));
+		const failures = failuresOfLog(shard.output);
+		const last = shard.files.at(-1);
 		// A lone file's exit status is its verdict even when no line names it.
-		return { red: files.length === 1 && shard.status !== 0 ? [...files] : red, unknown: false };
+		const isRed = failures.has(moduleOf(last)) || (files.length === 1 && shard.status !== 0);
+		return { red: isRed ? redNames(last, failures) : [], unknown: false };
 	});
 }
 
@@ -229,23 +230,32 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 				unknown: ran.unknown
 			};
 		},
-		async lua(gate, lists) {
-			const unitOf = (files) => files.join('\n');
-			const asked = lists.filter((files) => known().get(gate, unitOf(files)) === null);
-			const ran =
-				asked.length > 0 && checkout.root()
-					? await runBaseLuaLists(checkout, driverOfGate[gate], asked)
-					: asked.map(() => ({ red: [], unknown: true }));
-			// The verdict on a list is about its last file, the one that was red.
-			remember(
-				gate,
-				asked.filter((_, index) => !ran[index].unknown).map(unitOf),
-				asked.filter((files, index) => ran[index].red.includes(files.at(-1))).map(unitOf)
+		async lua(gate, questions) {
+			// The verdict is about a test of the last file, after the ones before it.
+			const unitOf = (files, name) => [...files, name].join('\n');
+			const outcome = ({ files }, name) => known().get(gate, unitOf(files, name));
+			const asked = questions.filter((question) =>
+				question.names.some((name) => outcome(question, name) === null)
 			);
-			return lists.map((files) => {
-				const outcome = known().get(gate, unitOf(files));
-				return { red: outcome === 'red' ? [files.at(-1)] : [], unknown: outcome === null };
-			});
+			if (asked.length > 0 && checkout.root()) {
+				const ran = await runBaseLuaLists(
+					checkout,
+					driverOfGate[gate],
+					asked.map(({ files }) => files)
+				);
+				asked.forEach(({ files, names }, index) => {
+					if (ran[index].unknown) return;
+					remember(
+						gate,
+						names.map((name) => unitOf(files, name)),
+						ran[index].red.map((name) => unitOf(files, name))
+					);
+				});
+			}
+			return questions.map((question) => ({
+				red: question.names.filter((name) => outcome(question, name) === 'red'),
+				unknown: question.names.some((name) => outcome(question, name) === null)
+			}));
 		},
 		gate(gate, info) {
 			const unit = (info.files || [Evidence.WHOLE]).join('\n');

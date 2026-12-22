@@ -56,6 +56,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { openShare } = require('./lib/check-shares.cjs');
+const { checkoutWithPythonCaches, installedPayload } = require('./lib/python-cache-checkout.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
 // The application's XDG folder, which install.sh seeds under the config root.
 const APP_FOLDER = require('../lib/products.cjs').name('app', 'folder');
@@ -268,12 +269,16 @@ function runInstaller(scenario) {
 				? ['--prefix', bashPath(path.join(home, scenario.prefixName))]
 				: [];
 	if (scenario.noService) installArgs.push('--no-service');
-	const result = spawnSync(bashExecutable(), [bashPath(INSTALLER), ...installArgs], {
-		env,
-		cwd: scenario.fromHome ? home : undefined,
-		encoding: 'utf8',
-		timeout: 60000
-	});
+	const result = spawnSync(
+		bashExecutable(),
+		[bashPath(scenario.installer ?? INSTALLER), ...installArgs],
+		{
+			env,
+			cwd: scenario.fromHome ? home : undefined,
+			encoding: 'utf8',
+			timeout: 60000
+		}
+	);
 	const calls = fs.existsSync(callLog)
 		? fs.readFileSync(callLog, 'utf8').split('\n').filter(Boolean)
 		: [];
@@ -1168,21 +1173,23 @@ sandboxCase(() => {
 // old tree, so they stayed behind unowned: the tree then failed its own receipt
 // (Ownership.verify) and, once it was <root>.old, the next update could not
 // retire it. A retired file the user changed is kept, as uninstall keeps it.
+// The source holds Python caches, which are neither installed nor owned.
 sandboxCase(() => {
+	const checkout = checkoutWithPythonCaches(INSTALLER);
 	const retired = ['linux/retired/old_module.lua', '_shared/retired/old_data.json'];
 	const edited = 'linux/retired/edited.lua';
 	const run = runInstaller({
+		installer: checkout.installer,
 		desktopProvided: true,
 		noService: true,
 		seed(home) {
 			const library = path.join(home, '.local/lib/ergopti');
 			const rows = [];
 			for (const relative of [...retired, edited]) {
-				const file = path.join(library, relative);
-				fs.mkdirSync(path.dirname(file), { recursive: true });
-				fs.writeFileSync(file, `shipped by the previous version: ${relative}\n`);
-				const digest = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-				rows.push(`${digest}\t${relative}`);
+				const text = `shipped by the previous version: ${relative}\n`;
+				fs.mkdirSync(path.dirname(path.join(library, relative)), { recursive: true });
+				fs.writeFileSync(path.join(library, relative), text);
+				rows.push(`${createHash('sha256').update(text).digest('hex')}\t${relative}`);
 			}
 			fs.appendFileSync(path.join(library, edited), 'a line the user added\n');
 			fs.writeFileSync(path.join(library, '.ergopti-owned-files'), `${rows.join('\n')}\n`);
@@ -1191,30 +1198,21 @@ sandboxCase(() => {
 	try {
 		assert.equal(run.status, 0, run.output);
 		const library = path.join(run.home, '.local/lib/ergopti');
-		for (const relative of retired)
-			assert.equal(
-				fs.existsSync(path.join(library, relative)),
-				false,
-				`retired and unchanged: ${relative}`
-			);
+		const kept = retired.filter((relative) => fs.existsSync(path.join(library, relative)));
+		assert.deepEqual(kept, [], 'a retired and unchanged file is removed');
 		assert.ok(fs.existsSync(path.join(library, edited)), 'a retired file the user changed is kept');
 		const receipt = fs.readFileSync(path.join(library, '.ergopti-owned-files'), 'utf8');
 		verifyOwnership(run, receipt, path.join(run.home, '.local'), false);
 		const owned = new Set(receipt.split('\n').map((row) => row.split('\t')[1]));
-		const unowned = [];
-		const walk = (relative) => {
-			for (const entry of fs.readdirSync(path.join(library, relative), { withFileTypes: true })) {
-				const child = `${relative}/${entry.name}`;
-				if (entry.isDirectory()) walk(child);
-				else if (!owned.has(child) && child !== edited) unowned.push(child);
-			}
-		};
-		walk('linux');
-		walk('_shared');
+		const installed = installedPayload(library);
+		const unowned = installed.filter((file) => !owned.has(file) && file !== edited);
 		assert.deepEqual(unowned, [], 'every payload file of the reinstalled tree is in its receipt');
+		const every = [...installed, ...owned].join('\n');
+		assert.doesNotMatch(every, /__pycache__/, 'no cache is installed');
 	} catch (error) {
 		errors.push(`install-reinstall-retired-files: ${error.message}`);
 	} finally {
+		checkout.cleanup();
 		run.cleanup();
 	}
 });

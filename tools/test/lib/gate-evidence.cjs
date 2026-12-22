@@ -20,7 +20,9 @@
  *    so a pass holds for a change whose files were all in the verified one.
  * 4. The host is its platform, runtime, user and every PATH folder with its
  *    modification time: installing or removing a tool starts afresh, so a base
- *    red for want of a tool never excuses a red once the tool is there.
+ *    red for want of a tool never excuses a red once the tool is there. The
+ *    folders Git and npm add around a hook or a script are left out: the
+ *    pre-push hook once took the machine that had just passed for another one.
  * 5. Records older than MAX_AGE_MS are ignored: some checks read the date.
  * 6. The store lives in the Git common directory, never in the tree.
  * ==============================================================================
@@ -54,6 +56,24 @@ function git(cwd, args) {
 	}).trim();
 }
 
+// What npm puts in front of PATH for a script, once per level of nesting. The
+// packages come from the lockfile, which the commit under test already names.
+const NPM_FOLDER = /[\\/](?:node_modules[\\/]\.bin|node-gyp-bin)[\\/]*$/;
+
+/**
+ * The PATH folders the host itself provides, each once, in order.
+ * @param {string} value PATH.
+ * @returns {Array<[string, number]>} Folder and modification time.
+ */
+function hostFolders(value) {
+	// Git puts its own programs in front of PATH for a hook.
+	const own = path.resolve(git(os.tmpdir(), ['--exec-path']));
+	return [...new Set(value.split(path.delimiter).filter(Boolean))]
+		.filter((folder) => !NPM_FOLDER.test(folder) && path.resolve(folder) !== own)
+		.map((folder) => [folder, fs.statSync(folder, { throwIfNoEntry: false })?.mtimeMs])
+		.filter(([, changedAt]) => changedAt !== undefined);
+}
+
 /**
  * The identity of this host's tools.
  * @param {Record<string, string|undefined>} [environment] Where PATH is read.
@@ -61,16 +81,13 @@ function git(cwd, args) {
  */
 function hostFingerprint(environment = process.env) {
 	const name = Object.keys(environment).find((key) => key.toUpperCase() === 'PATH');
-	const folders = (name ? environment[name] : '')
-		.split(path.delimiter)
-		.map((folder) => [folder, fs.statSync(folder, { throwIfNoEntry: false })?.mtimeMs ?? null]);
 	const facts = [
 		process.platform,
 		process.arch,
 		os.release(),
 		process.version,
 		typeof process.getuid === 'function' ? process.getuid() : null,
-		folders
+		hostFolders(name ? environment[name] : '')
 	];
 	return crypto.createHash('sha256').update(JSON.stringify(facts)).digest('hex');
 }

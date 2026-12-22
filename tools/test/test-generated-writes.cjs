@@ -132,6 +132,20 @@ async function partialReads(preload) {
 		const source = fs.readFileSync(path.join(__dirname, '..', consumer), 'utf8');
 		assert.match(source, /\brunGenerator\(g\.script\)/, `${consumer} must use the launcher`);
 	}
+	// The domain build runs its generators through npm: they inherit the preload.
+	const { generatorEnvironment } = require('../build/run-generator.cjs');
+	const inherited = path.join(folder, 'inherited.txt');
+	fs.writeFileSync(inherited, 'same');
+	fs.utimesSync(inherited, LONG_AGO, LONG_AGO);
+	const code = `require('fs').writeFileSync(${JSON.stringify(inherited)}, 'same')`;
+	const child = spawnSync(process.execPath, ['-e', code], {
+		env: generatorEnvironment({ ...process.env, NODE_OPTIONS: '--no-deprecation' }),
+		encoding: 'utf8'
+	});
+	assert.equal(child.status, 0, child.stderr);
+	assert.equal(fs.statSync(inherited).mtimeMs, LONG_AGO.getTime());
+	const domain = fs.readFileSync(path.join(__dirname, '..', 'build', 'build-domain.cjs'), 'utf8');
+	assert.match(domain, /env: generatorEnvironment\(\)/, 'build-domain.cjs must pass it on');
 	console.log('[OK] generated files are replaced whole, and only when they change.');
 })().catch((error) => {
 	console.error(error);

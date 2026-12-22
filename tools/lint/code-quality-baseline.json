@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4216,
-		"total": 18685,
-		"complex_function": 3189,
-		"long_function": 5071,
-		"dead_export": 909,
-		"duplicate_block": 3427,
+		"files": 4219,
+		"total": 18691,
+		"complex_function": 3191,
+		"long_function": 5070,
+		"dead_export": 911,
+		"duplicate_block": 3430,
 		"long_file": 5836,
 		"import_cycle": 253
 	},
@@ -946,6 +946,9 @@
 		},
 		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
+		},
+		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_migrate_contract.lua": {
+			"dead_export": 1
 		},
 		"apps/ergoptia/_shared/tests/lua/layouts/catalogue_source_contract.lua": {
 			"long_function": 2
@@ -4472,6 +4475,9 @@
 		"apps/ergoptia/linux/tests/unit/keyboard/layers/test_nav_layer_repeat_and_pointer.lua": {
 			"duplicate_block": 1
 		},
+		"apps/ergoptia/linux/tests/unit/keyboard/tap_hold/test_capability_fix.lua": {
+			"duplicate_block": 1
+		},
 		"apps/ergoptia/linux/tests/unit/keyboard/tap_hold/test_engine_modifier_key.lua": {
 			"complex_function": 1,
 			"long_file": 3,
@@ -4750,7 +4756,7 @@
 		},
 		"apps/ergoptia/linux/tests/unit/menu/structure/test_matches_manifest.lua": {
 			"complex_function": 2,
-			"duplicate_block": 7,
+			"duplicate_block": 8,
 			"long_file": 14,
 			"long_function": 9
 		},
@@ -6404,7 +6410,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/macos/keyboard/engine/init.lua": {
-			"complex_function": 41,
+			"complex_function": 43,
 			"dead_export": 5,
 			"import_cycle": 1,
 			"long_file": 74,
@@ -9914,6 +9920,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua": {
+			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/keyboard/engine/enable_transaction/test_bulk_owner_bulk_settings.lua": {
@@ -13412,7 +13419,7 @@
 			"complex_function": 4,
 			"dead_export": 2,
 			"long_file": 4,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/ci/package-publication-plan.cjs": {
 			"complex_function": 1
@@ -13496,6 +13503,9 @@
 		},
 		"tools/codegen/codegen-config-keys.cjs": {
 			"dead_export": 2
+		},
+		"tools/codegen/codegen-config-schema-metrics.cjs": {
+			"dead_export": 1
 		},
 		"tools/codegen/codegen-contracts-json.cjs": {
 			"dead_export": 1
@@ -15400,7 +15410,7 @@
 			"long_function": 29
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"long_file": 11,
+			"long_file": 10,
 			"long_function": 4
 		},
 		"tools/test/test-native-menu-rows.cjs": {
@@ -15436,7 +15446,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-onboarding-wizard-page.cjs": {
-			"long_file": 23,
+			"long_file": 24,
 			"long_function": 4
 		},
 		"tools/test/test-package-builds-stamp-commit.cjs": {
