@@ -668,6 +668,8 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 ; locale.ahk (string loading + t()) precedes i18n.ahk (locale management), which calls into it.
 #Include core/i18n/engine/locale.ahk
 #Include _generated/gesture_emit_actions.ahk
+#Include _generated/terminal_chords.ahk
+#Include gestures/engine/terminal_chords.ahk
 #Include _generated/action_catalogue.ahk
 #Include _generated/locale_table.ahk
 #Include core/i18n/engine/i18n.ahk

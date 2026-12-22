@@ -398,6 +398,8 @@ TestQualificationRegisterParser(JsonParse)
 #Include ../hotstrings/engine/magic_key_rules.ahk
 #Include ../core/i18n/engine/locale.ahk
 #Include ../_generated/gesture_emit_actions.ahk
+#Include ../_generated/terminal_chords.ahk
+#Include ../gestures/engine/terminal_chords.ahk
 #Include ../_generated/action_catalogue.ahk
 #Include ../_generated/locale_table.ahk
 #Include ../core/i18n/engine/i18n.ahk
@@ -807,6 +809,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_recovery.ahk
 #Include unit/updater/engine/test_swap_cleanup.ahk
 #Include unit/gestures/engine/test_emit_actions.ahk
+#Include unit/gestures/engine/test_terminal_chords.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
 #Include unit/gestures/engine/test_incremental_direction_matrix.ahk
 #Include unit/shortcuts/engine/test_auto_click_matcher.ahk
