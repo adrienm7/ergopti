@@ -54,7 +54,9 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
+const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
+const { addExamples, addLocaleStart, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -352,25 +354,6 @@ function createProjection(features, scopes) {
 	return { project, scopeOf, perPlatform };
 }
 
-/**
- * True for a TOML table decoded into a plain object.
- * @param {*} value Candidate.
- * @returns {boolean} Whether it is a plain object.
- */
-function isPlainObject(value) {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * Deep structural equality over TOML values.
- * @param {*} left First value.
- * @param {*} right Second value.
- * @returns {boolean} Equality.
- */
-function sameValue(left, right) {
-	return JSON.stringify(left) === JSON.stringify(right);
-}
-
 // ==========================================
 // ==========================================
 // ======= 3/ Labels ========================
@@ -629,17 +612,6 @@ function refuseSeparatorsInLabels(platforms, labels) {
 // ======= 4/ Pages =========================
 // ==========================================
 // ==========================================
-
-/**
- * The configuration scope a page writes: its own, or the one it names when it
- * asks a single question of a scope that has its page already.
- * @param {string} id Page id.
- * @param {object} page Declaration.
- * @returns {string} Scope id.
- */
-function scopeOfPage(id, page) {
-	return page.scope === undefined ? id : page.scope;
-}
 
 /**
  * Validates the page declaration's shape and label keys.
@@ -1487,44 +1459,6 @@ function controlsFor(id, page, platform, features, projection, labels) {
 		addExamples(control, declared, labels, where);
 		return control;
 	});
-}
-
-/**
- * Lets a control start from the wizard's language: from the choice of that
- * language, or from the declared fallback when the language has none.
- * @param {object} control Control descriptor.
- * @param {object} declared Its declaration.
- * @param {string} where Error context.
- */
-function addLocaleStart(control, declared, where) {
-	if (declared.locale_fallback === undefined) return;
-	if (!control.choices.some((choice) => choice.value === declared.locale_fallback))
-		throw new Error(`${where} locale_fallback is none of its choices`);
-	control.locale_fallback = declared.locale_fallback;
-}
-
-/**
- * Gives each choice the example its data file holds for that value: a text as
- * typed, and what the feature makes of it. The feature's own tests type it.
- * @param {object} control Control descriptor.
- * @param {object} declared Its declaration.
- * @param {object} labels Label helpers.
- * @param {string} where Error context.
- */
-function addExamples(control, declared, labels, where) {
-	if (declared.examples === undefined) return;
-	const { data, typed_key, shown_key } = declared.examples;
-	control.example_labels = {
-		typed_key: labels.requireKey(typed_key, where),
-		shown_key: labels.requireKey(shown_key, where)
-	};
-	const { languages } = JSON.parse(fs.readFileSync(shared(...data.split('/')), 'utf8'));
-	for (const choice of control.choices) {
-		const example = languages[choice.value] && languages[choice.value].example;
-		if (!example || typeof example.typed !== 'string' || typeof example.shown !== 'string')
-			throw new Error(`${where}: ${data} has no example for ${choice.value}`);
-		choice.example = { typed: example.typed, shown: example.shown };
-	}
 }
 
 /**
