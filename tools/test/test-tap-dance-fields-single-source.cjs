@@ -117,7 +117,9 @@ if (luaCount !== cases || ahkCount !== cases)
 	);
 
 const bound = [
-	...read(windows('tap_hold/engine/tap_dance_keys.ahk')).matchAll(/TapDanceKeyDown\("([a-z_]+)"\)/g)
+	...read(windows('keyboard/adapters/tap_dance_keys.ahk')).matchAll(
+		/TapDanceKeyDown\("([a-z_]+)"\)/g
+	)
 ].map((match) => match[1]);
 const named = read(windows('tap_hold/engine/tap_dance.ahk')).match(
 	/static Names := Map\(([\s\S]*?)\)\n/

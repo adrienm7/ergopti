@@ -11,17 +11,29 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. The earliest unambiguous moment: a release waits for another tap only
-;    while a later count has an action; the last count without a hold fires
-;    at its key-down. A key without a tap-dance slot is never eligible here
-;    (TapDanceKeyEligible), so its own hotkeys run as before, with no wait.
+;    while a later count has an action. A key without a tap-dance slot is never
+;    eligible here (TapDanceKeyEligible), so its own hotkeys run as before, with
+;    no wait.
 ; 2. One term, the key's tap-hold threshold (TapHoldDuration): a longer press
 ;    is that count's hold, a longer gap ends the dance.
-; 3. Another key never waits. While a dance is busy, the static block of
-;    roll_keys.ahk takes the character keys (TapHoldRollUndecided), runs
-;    TapDanceInterrupt and sends the key again: struck in the gap, the counted
-;    taps are typed first; struck under the key, a typing key types its tap and
-;    any other key takes its hold.
-; 4. The tap-dance hotkeys (tap_dance_keys.ahk) are created before every key
+; 3. Another key never waits, and is held back only when something must be typed
+;    before it (TapDanceHoldsKeysBack): the taps counted before a key struck in
+;    the gap, the tap of a typing key struck under. The static block of
+;    roll_keys.ahk takes that key, runs TapDanceInterrupt and sends it again.
+;    A chord under a Shift or a Ctrl already down goes straight through, and
+;    the activity tracker tells the dance of it (TapDanceOnActivity), as of a
+;    click, the wheel, a modifier and any key the block does not name.
+; 4. A Shift or Ctrl key whose every hold is itself stays physical: its press
+;    reaches the system (the pass-through hotkeys) and the dance only counts, so
+;    Shift+key is what it was before and AltGr keeps its fake LCtrl.
+; 5. What a dance presses belongs to the tap-hold ledger (TapHoldNewOwner):
+;    suspend, reload and exit release it with every other synthetic key, and
+;    TapDanceReleaseAll forgets the dances then. A dance whose key is down stays
+;    eligible until that key comes up, whatever changed meanwhile, so its
+;    release is never missed.
+; 6. One event at a time (_TapDanceStep): an event that interrupts the action
+;    of the previous one waits for it, so no press is judged on a half-run state.
+; 7. The tap-dance hotkeys (keyboard/adapters/tap_dance_keys.ahk) are created before every key
 ;    file's own, so the earliest-created eligible variant is this one.
 ; ==============================================================================
 
@@ -43,25 +55,15 @@
 ; nor on Copilot, a Win+Shift+F23 chord: neither is one key a hotkey pair can
 ; count (tap_dance_keys.ahk lists the keys it can).
 
-; Whether a tap-dance slot field holds a slot: a non-empty string.
-_TapDanceSlot(Entry, Field) {
-	return Entry.Has(Field) && Entry[Field] is String && Trim(Entry[Field]) != ""
-}
-
-; Whether KeyId has a tap-dance slot in the loaded configuration.
+; Whether KeyId has a tap-dance slot in the configuration in force.
 ; @returns {Boolean}
 TapDanceHas(TapHold, KeyId) {
-	if !TapHoldIsActive(TapHold, KeyId)
-		return false
-	Entry := TapHold["keys"][KeyId]
-	for _, Field in TapDanceTapFields()
-		if _TapDanceSlot(Entry, Field)
-			return true
-	for _, Field in TapDanceHoldFields()
-		if _TapDanceSlot(Entry, Field)
-			return true
-	return false
+	return TapHoldIsActive(TapHold, KeyId) && TapDanceEntryHasSlot(TapHold["keys"][KeyId])
 }
+
+; Whether a tap dance can be set on KeyId here (tap_dance_keys.ahk).
+; @returns {Boolean}
+TapDanceSupports(KeyId) => _TapDanceKeyNames().Has(KeyId)
 
 
 
@@ -278,238 +280,458 @@ class TapDanceMachine {
 ; =====================================
 ; =====================================
 
-; The dance of each key, rebuilt when its configuration changes, and the key
-; whose dance is under way. Reached through this accessor only.
+; The dance of each key, the key whose dance is under way, the one timer, and
+; the events waiting for the one being run. Reached through this accessor only.
 _TapDanceState() {
-	static State := Map("dances", Map(), "active", "", "timer", 0)
+	static State := Map("dances", Map(), "active", "", "timer", 0, "queue", [], "running", false)
 	return State
+}
+
+; Test seams, globals holding a function so tests can stand in for the clock,
+; the key state and what a dance sends: a tap's action, a hold and its end.
+global _TapDanceTickNow := () => A_TickCount
+global _TapDanceKeyIsUp := (Key) => KS_IsUp(Key)
+global _TapDancePressKeys := (Keys, Owner) => TapHoldSyntheticKeyDown(Keys, Owner)
+global _TapDanceReleaseKeys := (Keys, Owner) => _TapHoldReleaseOwnedModifier(Keys, Owner)
+global _TapDanceTapSink := _TapDanceSendTap
+global _TapDancePressTouched := _TapDanceReadPressTouched
+
+; The AHK key name each key's own tap types: the keys a dance can be set on.
+_TapDanceKeyNames() {
+	static Names := Map("escape", "Escape", "tab", "Tab", "caps_lock", "CapsLock", "left_shift", "LShift",
+		"left_ctrl", "LCtrl", "win", "LWin", "left_alt", "LAlt", "space", "Space", "right_ctrl", "RCtrl",
+		"context_menu", "AppsKey", "right_shift", "RShift", "enter", "Enter", "backspace", "BackSpace",
+		"delete", "Delete")
+	return Names
+}
+
+TapDanceNativeKeyName(KeyId) => _TapDanceKeyNames()[KeyId]
+
+; Whether KeyId is itself a modifier: held with nothing configured, it still is.
+_TapDanceIsModifierKey(KeyId) {
+	static Modifiers := Map("left_shift", true, "right_shift", true, "left_ctrl", true, "right_ctrl", true,
+		"left_alt", true, "win", true)
+	return Modifiers.Has(KeyId)
+}
+
+; Whether the physical press of KeyId may reach the system: a Shift or a Ctrl,
+; whose lone release opens nothing (a lone Alt or Win opens a menu).
+_TapDanceMayPassThrough(KeyId) {
+	static Keys := Map("left_shift", true, "right_shift", true, "left_ctrl", true, "right_ctrl", true)
+	return Keys.Has(KeyId)
 }
 
 ; The configuration fingerprint a key's machine was built from.
 _TapDanceFingerprint(TapHold, KeyId) {
 	Entry := TapHold["keys"][KeyId]
-	Text := TapHoldDuration(TapHold, KeyId) . "|" . TapHoldTapAction(TapHold, KeyId)
+	Text := TapHoldDuration(TapHold, KeyId) . "|" . TapHoldTapMaxMs(KeyId, TapHoldDuration(TapHold, KeyId))
+		. "|" . TapMinDurationMs() . "|" . TapHoldTapAction(TapHold, KeyId)
 		. "|" . TapHoldHoldModifier(TapHold, KeyId) . "|" . TapHoldHoldLayer(TapHold, KeyId)
-	for _, Field in TapDanceTapFields()
-		Text .= "|" . (_TapDanceSlot(Entry, Field) ? Entry[Field] : "")
-	for _, Field in TapDanceHoldFields()
-		Text .= "|" . (_TapDanceSlot(Entry, Field) ? Entry[Field] : "")
+	for Fields in [TapDanceTapFields(), TapDanceHoldFields()]
+		for Field in Fields
+			Text .= "|" . (TapDanceSlotValue(Entry, Field))
 	return Text
 }
 
-; What a tap-dance hold holds: Map("mods", [AHK key names]), Map("layer", id)
-; or Map("action", id).
+; What a hold holds: Map("mods", [AHK key names]), Map("layer", id) or
+; Map("action", id), with "id", what two equal holds share.
 _TapDanceHoldSpec(KeyId, Value) {
 	Value := Trim(Value)
 	if (Value == "nav")
-		return Map("layer", Value)
+		return Map("layer", Value, "id", "layer:" . Value)
 	Parts := _TapHoldHoldModifierParts(Value, &Invalid)
 	if (Invalid.Length == 0 && Parts.Length > 0) {
 		Resolved := ResolveHoldModifierKey(Value, KeyId)
-		return Map("mods", Resolved is Array ? Resolved : [Resolved])
+		return _TapDanceModifierSpec(Resolved is Array ? Resolved : [Resolved])
 	}
-	return Map("action", Value)
+	return Map("action", Value, "id", "action:" . Value)
 }
 
-; The dance of KeyId for the configuration in force, built on first use.
+_TapDanceModifierSpec(Keys) {
+	Sorted := ""
+	for Key in Keys
+		Sorted .= (Sorted == "" ? "" : "`n") . Key
+	return Map("mods", Keys, "id", "mods:" . Sort(Sorted))
+}
+
+; The key's ordinary hold, count 1's, or "": what its configuration holds, or
+; the modifier it is when nothing is configured.
+_TapDanceOrdinaryHold(TapHold, KeyId) {
+	if (TapHoldHoldLayer(TapHold, KeyId) != "")
+		return Map("layer", TapHoldHoldLayer(TapHold, KeyId), "id", "layer:" . TapHoldHoldLayer(TapHold, KeyId))
+	if (TapHoldHoldModifier(TapHold, KeyId) != "")
+		return _TapDanceHoldSpec(KeyId, TapHoldHoldModifier(TapHold, KeyId))
+	return _TapDanceIsModifierKey(KeyId) ? _TapDanceModifierSpec([TapDanceNativeKeyName(KeyId)]) : ""
+}
+
+; Whether every hold of a dance is the key itself, so its press can stay
+; physical (4. of the header).
+_TapDanceHoldsOnlyItself(KeyId, HoldSlots) {
+	if !_TapDanceMayPassThrough(KeyId)
+		return false
+	Itself := _TapDanceModifierSpec([TapDanceNativeKeyName(KeyId)])["id"]
+	for , Spec in HoldSlots
+		if (Spec["id"] != Itself)
+			return false
+	return HoldSlots.Has(1)
+}
+
+; The dance of KeyId for the configuration in force, built on first use. A
+; dance under way is finished as it began: its key-up belongs to it.
 _TapDanceFor(TapHold, KeyId) {
 	global TAPHOLD_ROLL_KEYS
-	State := _TapDanceState()
+	Dances := _TapDanceState()["dances"]
+	if Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId])
+		return Dances[KeyId]
 	Print := _TapDanceFingerprint(TapHold, KeyId)
-	if State["dances"].Has(KeyId) && State["dances"][KeyId]["print"] == Print
-		return State["dances"][KeyId]
+	if Dances.Has(KeyId) && Dances[KeyId]["print"] == Print
+		return Dances[KeyId]
 	Entry := TapHold["keys"][KeyId]
 	Taps := Map(1, true), Holds := Map(), TapSlots := Map(), HoldSlots := Map()
 	for Index, Field in TapDanceTapFields() {
-		if _TapDanceSlot(Entry, Field)
-			Taps[Index + 1] := true, TapSlots[Index + 1] := Trim(Entry[Field])
+		if (TapDanceSlotValue(Entry, Field) != "")
+			Taps[Index + 1] := true, TapSlots[Index + 1] := TapDanceSlotValue(Entry, Field)
 	}
 	for Index, Field in TapDanceHoldFields() {
-		if _TapDanceSlot(Entry, Field)
-			Holds[Index + 1] := true, HoldSlots[Index + 1] := _TapDanceHoldSpec(KeyId, Entry[Field])
+		if (TapDanceSlotValue(Entry, Field) != "")
+			HoldSlots[Index + 1] := _TapDanceHoldSpec(KeyId, TapDanceSlotValue(Entry, Field))
 	}
-	if (TapHoldHoldLayer(TapHold, KeyId) != "")
-		Holds[1] := true, HoldSlots[1] := Map("layer", TapHoldHoldLayer(TapHold, KeyId))
-	else if (TapHoldHoldModifier(TapHold, KeyId) != "")
-		Holds[1] := true, HoldSlots[1] := _TapDanceHoldSpec(KeyId, TapHoldHoldModifier(TapHold, KeyId))
+	if IsObject(Ordinary := _TapDanceOrdinaryHold(TapHold, KeyId))
+		HoldSlots[1] := Ordinary
+	for Count, Spec in HoldSlots
+		Holds[Count] := Spec["id"]
 	Interrupt := TAPHOLD_ROLL_KEYS.Has(KeyId) ? "tap" : "hold"
-	TermMs := Round(TapHoldDuration(TapHold, KeyId) * 1000)
+	HeldAsModifier := Interrupt == "hold" && HoldSlots.Has(1) && HoldSlots[1].Has("mods")
+	Duration := TapHoldDuration(TapHold, KeyId)
 	Dance := Map("print", Print, "key", KeyId, "taps", TapSlots, "holds", HoldSlots,
-		"machine", TapDanceMachine(Taps, Holds, TermMs, Interrupt, TapDanceMaxCount()),
-		"eager", Interrupt == "hold" && HoldSlots.Has(1) && HoldSlots[1].Has("mods"),
-		"eager_down", false, "held", "")
-	State["dances"][KeyId] := Dance
+		"machine", TapDanceMachine(Taps, Holds, Round(Duration * 1000), Interrupt, TapDanceMaxCount(),
+			TapDanceIsAtOnce(KeyId), HeldAsModifier ? Round(TapHoldTapMaxMs(KeyId, Duration)) : 0,
+			HeldAsModifier ? TapMinDurationMs() : 0),
+		; A modifier hold that takes the other key's press is pressed at key-down,
+		; whatever its count, as the key's ordinary hold is.
+		"eager", Interrupt == "hold", "passthrough", _TapDanceHoldsOnlyItself(KeyId, HoldSlots),
+		"eager_down", false, "held", "", "touched", false, "lent", 0)
+	Dances[KeyId] := Dance
 	return Dance
 }
 
-; Whether the tap-dance hotkey of KeyId takes this event: the key has a slot,
-; and the navigation layer is off unless this very dance is under way.
+; Whether the key of a dance is down, or has lent its press to AltGr.
+_TapDanceIsUnderWay(Dance) => Dance["machine"].KeyDown() || Dance["lent"]
+
+; Whether the tap-dance hotkey of KeyId takes this event. A press under way is
+; the dance's to the end. A new one is when the key has a slot, no layer holds
+; the keyboard and, for a typing key, no modifier is held (Alt+Tab,
+; Ctrl+Backspace are the key itself, as for a tap-hold key).
+; @param PassThrough {Boolean} Which of the two hotkeys asks: the one that lets
+;        the physical press through, or the one that takes it.
 ; @returns {Boolean}
-TapDanceKeyEligible(KeyId) {
-	global TapHold, LayerEnabled
-	if A_IsSuspended || !TapDanceHas(TapHold, KeyId)
+TapDanceKeyEligible(KeyId, PassThrough := false) {
+	global TapHold, LayerEnabled, TAPHOLD_ROLL_KEYS
+	if A_IsSuspended || !IsSet(TAPHOLD_ROLL_KEYS)
 		return false
-	State := _TapDanceState()
-	if State["dances"].Has(KeyId) && State["dances"][KeyId]["machine"].KeyDown()
-		return true
-	return !LayerEnabled
+	Dances := _TapDanceState()["dances"]
+	if !(Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId])) {
+		if LayerEnabled || !TapDanceHas(TapHold, KeyId)
+			return false
+		if TAPHOLD_ROLL_KEYS.Has(KeyId) && TapHoldRollHeldModifiers()
+			return false
+	}
+	return _TapDanceFor(TapHold, KeyId)["passthrough"] == PassThrough
 }
 
-; Whether a dance is under way: the keys struck now interrupt it.
+; Whether the next key must wait for what the dance under way types first. A
+; chord under a modifier already held, and the keys after a decided press, go
+; straight through.
 ; @returns {Boolean}
-TapDanceBusy() {
-	Active := _TapDanceState()["active"]
-	return Active != "" && Active["machine"].Busy()
+TapDanceHoldsKeysBack() {
+	Dance := _TapDanceState()["active"]
+	if (Dance == "")
+		return false
+	Machine := Dance["machine"]
+	if (Machine.Phase == "gap")
+		return !Machine.AtOnce
+	return Machine.Phase == "down" && !(Dance["eager_down"] && Machine.Count == 1)
 }
 
-; Runs one tap action of a dance key: "" types the key itself, "none" nothing.
-_TapDanceRunTap(KeyId, ActionId) {
+; Runs one event: "down", "up", "other" or "tick". Events are queued and run in
+; order by the first thread that posts one, so one that interrupts an action
+; under way waits for it.
+_TapDanceStep(Dance, Op) {
+	State := _TapDanceState()
+	PreviousCritical := Critical("On")
+	State["queue"].Push([Dance, Op, _TapDanceTickNow.Call()])
+	First := !State["running"]
+	State["running"] := true
+	Critical(PreviousCritical)
+	if !First
+		return
+	Finished := false
+	try {
+		loop {
+			PreviousCritical := Critical("On")
+			if (State["queue"].Length == 0) {
+				State["running"] := false
+				Finished := true
+			} else {
+				Event := State["queue"].RemoveAt(1)
+			}
+			Critical(PreviousCritical)
+			if Finished
+				break
+			_TapDanceRunEvent(Event*)
+		}
+	} finally {
+		; An action that threw must not leave every later key unheard.
+		if !Finished
+			State["queue"] := [], State["running"] := false
+	}
+}
+
+_TapDanceRunEvent(Dance, Op, At) {
+	State := _TapDanceState()
+	Machine := Dance["machine"]
+	if A_IsSuspended
+		return
+	if (Dance["touched"] && Op != "other")
+		_TapDanceRunEvent(Dance, "other", At)
+	switch Op {
+		case "down":
+			if (State["active"] != "" && State["active"] != Dance)
+				_TapDanceRunEvent(State["active"], "other", At)
+			IsPress := !Machine.KeyDown()
+			State["active"] := Dance
+			Decisions := Machine.Down(At)
+			if (IsPress && Machine.Phase == "down" && Dance["eager"] && Dance["holds"].Has(Machine.Count)
+					&& Dance["holds"][Machine.Count].Has("mods")) {
+				_TapDancePressHold(Dance, Dance["holds"][Machine.Count])
+				Dance["eager_down"] := true
+			}
+			_TapDanceRun(Dance, Decisions)
+			; LCtrl struck under CapsLock or LAlt is part of their chord.
+			if (IsPress && Dance["key"] == "left_ctrl"
+					&& !(_TapDanceKeyIsUp.Call("SC03A") && _TapDanceKeyIsUp.Call("SC038")))
+				_TapDanceRunEvent(Dance, "other", At)
+		case "up":
+			if (Machine.KeyDown() && Machine.Interrupt == "hold" && _TapDancePressTouched.Call(Dance))
+				_TapDanceRunEvent(Dance, "other", At)
+			Decisions := Machine.Up(At)
+			; Released with a later count waiting, or a brush: the modifier goes up.
+			if (Decisions.Length == 0)
+				_TapDanceReleaseEagerHold(Dance)
+			_TapDanceRun(Dance, Decisions)
+		case "other":
+			Dance["touched"] := false
+			_TapDanceRun(Dance, Machine.OtherDown(At))
+		case "tick":
+			_TapDanceRun(Dance, Machine.Tick(At))
+		default:
+			throw ValueError("Unknown tap-dance event.", -1, Op)
+	}
+	_TapDanceArmTimer()
+}
+
+; Whether another key, a click or the wheel was used during the press ending
+; now: the activity tracker, then AutoHotkey's key history, which also sees the
+; keys a hotkey of the driver took (TapHoldShouldCancelHeldTap).
+_TapDanceReadPressTouched(Dance) {
+	Machine := Dance["machine"]
+	HoldKeys := Dance["holds"].Has(1) && Dance["holds"][1].Has("mods") ? Dance["holds"][1]["mods"] : []
+	GuardMs := Max(250, 1.1 * Max(Machine.TermMs, Machine.LoneTapMs))
+	return TapHoldShouldCancelHeldTap(Dance["key"], GuardMs, HoldKeys) != ""
+}
+
+; Runs a tap: "" is the key itself, "none" nothing. The first count goes through
+; the shared tap dispatch (CapsWord, the word reset, hotstring end keys), its
+; own guard left out: the machine has decided it is a tap.
+_TapDanceSendTap(Dance, Slot, ActionId) {
+	KeyId := Dance["key"]
 	if (ActionId == "none")
 		return
-	if (ActionId == "") {
-		TextPressKey(TapDanceNativeKeyName(KeyId), "Blind")
+	if AiActionBlocked(ActionId)
+		ActionId := ""
+	; A pass-through press already was the key itself.
+	if (ActionId == "" && Dance["passthrough"])
 		return
-	}
-	TapHoldInvokeAction(KeyId, ActionId)
-}
-
-; The AHK key name a key's own tap types.
-TapDanceNativeKeyName(KeyId) {
-	static Names := Map("escape", "Escape", "tab", "Tab", "caps_lock", "CapsLock", "left_shift", "LShift",
-		"left_ctrl", "LCtrl", "win", "LWin", "left_alt", "LAlt", "space", "Space", "right_ctrl", "RCtrl",
-		"context_menu", "AppsKey", "right_shift", "RShift", "enter", "Enter", "backspace", "BackSpace",
-		"delete", "Delete")
-	return Names[KeyId]
+	TapFn := ActionId == ""
+		? TextPressKey.Bind(TapDanceNativeKeyName(KeyId), "Blind")
+		: TapHoldInvokeAction.Bind(KeyId, ActionId)
+	if (Slot == 1)
+		TapHoldDispatchTap(KeyId, TapFn, true)
+	else
+		TapFn.Call()
 }
 
 _TapDancePressHold(Dance, Spec) {
-	Held := Map("mods", [], "layer", false)
-	if Spec.Has("mods") {
-		for _, ModKey in Spec["mods"] {
-			SendEvent("{Blind}{" . ModKey . " down}")
-			Held["mods"].Push(ModKey)
-		}
-	}
-	if Spec.Has("layer")
-		Held["layer"] := ActivateLayer()
+	Held := Map("mods", "", "layer", false, "owner", TapHoldNewOwner())
 	Dance["held"] := Held
+	if Spec.Has("mods") {
+		if !Dance["passthrough"] && _TapDancePressKeys.Call(Spec["mods"], Held["owner"])
+			Held["mods"] := Spec["mods"]
+	} else if Spec.Has("layer") {
+		Held["layer"] := ActivateLayer(Held["owner"])
+	}
 }
 
 _TapDanceReleaseHold(Dance) {
 	Held := Dance["held"]
+	Dance["held"] := ""
 	if (Held == "")
 		return
-	Dance["held"] := ""
-	Index := Held["mods"].Length
-	while (Index >= 1) {
-		SendEvent("{Blind}{" . Held["mods"][Index] . " up}")
-		Index -= 1
-	}
+	if (Held["mods"] != "")
+		_TapDanceReleaseKeys.Call(Held["mods"], Held["owner"])
 	if Held["layer"]
-		DisableLayer()
+		DisableLayer(Held["owner"])
 }
 
-; Runs a machine's decisions.
+; Lets go of a modifier taken at key-down whose press turned out a tap.
+_TapDanceReleaseEagerHold(Dance) {
+	if !Dance["eager_down"]
+		return
+	Dance["eager_down"] := false
+	_TapDanceReleaseHold(Dance)
+}
+
+; Runs a machine's decisions, in order.
 _TapDanceRun(Dance, Decisions) {
 	global TapHold
-	for _, Decision in Decisions {
-		Kind := Decision["kind"], Count := Decision["count"]
-		if (Kind == "tap") {
-			if Dance["eager_down"] {
-				Dance["eager_down"] := false
+	for Decision in Decisions {
+		Count := Decision["count"]
+		switch Decision["kind"] {
+			case "tap":
+				_TapDanceReleaseEagerHold(Dance)
+				Plan := Dance["machine"].TapPlan(Count)
+				ActionId := Plan[1] == 1 ? TapHoldTapAction(TapHold, Dance["key"]) : Dance["taps"][Plan[1]]
+				Loop Plan[2]
+					_TapDanceTapSink.Call(Dance, Plan[1], ActionId)
+			case "hold":
+				if Dance["eager_down"] {
+					Dance["eager_down"] := false
+				} else if Dance["holds"][Count].Has("action") {
+					_TapDanceTapSink.Call(Dance, Count, Dance["holds"][Count]["action"])
+				} else {
+					_TapDancePressHold(Dance, Dance["holds"][Count])
+				}
+			case "release":
 				_TapDanceReleaseHold(Dance)
-			}
-			Plan := Dance["machine"].TapPlan(Count)
-			ActionId := Plan[1] == 1 ? TapHoldTapAction(TapHold, Dance["key"]) : Dance["taps"][Plan[1]]
-			Loop Plan[2]
-				_TapDanceRunTap(Dance["key"], ActionId)
-		} else if (Kind == "hold") {
-			if Dance["eager_down"] {
-				Dance["eager_down"] := false
-				continue
-			}
-			Spec := Dance["holds"][Count]
-			if Spec.Has("action")
-				TapHoldInvokeAction(Dance["key"], Spec["action"])
-			else
-				_TapDancePressHold(Dance, Spec)
-		} else {
-			_TapDanceReleaseHold(Dance)
 		}
 	}
-	_TapDanceArmTimer(Dance)
 }
 
-; Arms the one timer at the machine's deadline, or clears it.
-_TapDanceArmTimer(Dance) {
+; Arms the one timer at the active machine's deadline, or clears it.
+_TapDanceArmTimer() {
 	State := _TapDanceState()
+	Dance := State["active"]
+	if (Dance != "" && !Dance["machine"].Busy())
+		State["active"] := Dance := ""
+	Due := Dance == "" ? "" : Dance["machine"].Deadline()
 	if State["timer"]
-		SetTimer(State["timer"], 0), State["timer"] := 0
-	Due := Dance["machine"].Deadline()
-	if !Dance["machine"].Busy() && State["active"] == Dance
-		State["active"] := ""
-	if (Due == "")
-		return
-	State["timer"] := _TapDanceTick
-	SetTimer(_TapDanceTick, -Max(1, Due - A_TickCount))
+		TimerCancel(State["timer"])
+	State["timer"] := Due == "" ? 0 : TimerAfter(Max(1, Due - _TapDanceTickNow.Call()) / 1000, _TapDanceTick)
 }
 
 _TapDanceTick() {
 	State := _TapDanceState()
 	State["timer"] := 0
-	Active := State["active"]
-	if (Active == "" || A_IsSuspended)
-		return
-	_TapDanceRun(Active, Active["machine"].Tick(A_TickCount))
+	if (State["active"] != "")
+		_TapDanceStep(State["active"], "tick")
 }
 
-; The tap-dance key goes down (its hotkey, tap_dance_keys.ahk).
+; The tap-dance key goes down (its hotkeys, keyboard/adapters/tap_dance_keys.ahk).
 TapDanceKeyDown(KeyId) {
 	global TapHold
-	State := _TapDanceState()
 	Dance := _TapDanceFor(TapHold, KeyId)
-	if (State["active"] != "" && State["active"] != Dance)
-		TapDanceInterrupt()
-	State["active"] := Dance
-	Machine := Dance["machine"]
-	Decisions := Machine.Down(A_TickCount)
-	if (Dance["eager"] && Machine.Phase == "down" && Machine.Count == 1) {
-		_TapDancePressHold(Dance, Dance["holds"][1])
-		Dance["eager_down"] := true
-	}
-	_TapDanceRun(Dance, Decisions)
+	if Dance["lent"]
+		return
+	if (KeyId == "left_ctrl" && !Dance["machine"].KeyDown())
+		_TH_TakeAltGrPress("left_ctrl") ; a mark an unfinished press left
+	_TapDanceStep(Dance, "down")
 }
 
 ; The tap-dance key comes up.
 TapDanceKeyUp(KeyId) {
-	global TapHold
-	Dance := _TapDanceFor(TapHold, KeyId)
-	Machine := Dance["machine"]
-	Decisions := Machine.Up(A_TickCount)
-	if (Dance["eager_down"] && Machine.Phase == "gap") {
-		Dance["eager_down"] := false
-		_TapDanceReleaseHold(Dance)
+	Dances := _TapDanceState()["dances"]
+	if !Dances.Has(KeyId)
+		return
+	Dance := Dances[KeyId]
+	if Dance["lent"] {
+		Owner := Dance["lent"]
+		Dance["lent"] := 0
+		if IsObject(Owner)
+			TapHoldSyntheticKeyUp("LCtrl", Owner)
+	} else {
+		_TapDanceStep(Dance, "up")
 	}
-	_TapDanceRun(Dance, Decisions)
+	if (KeyId == "left_ctrl")
+		TapHoldRecordLCtrlPress()
 }
 
 ; Another key goes down while a dance is under way: its decisions run first.
 TapDanceInterrupt() {
-	Active := _TapDanceState()["active"]
-	if (Active == "")
-		return
-	_TapDanceRun(Active, Active["machine"].OtherDown(A_TickCount))
+	Dance := _TapDanceState()["active"]
+	if (Dance != "")
+		_TapDanceStep(Dance, "other")
 }
 
-; Forgets every dance (suspension, reload): a hold under way goes up.
+; Something was used while a dance is under way: a key that reached the system,
+; a click, the wheel, or a key whose own tap-hold took it. Marked at once, and
+; judged in a thread of its own, never in the hook callback that saw it.
+; @param KeyId {String} The tap-hold key id of that key, "" for anything else.
+TapDanceOnActivity(KeyId := "") {
+	Dance := _TapDanceState()["active"]
+	if (Dance == "" || KeyId == Dance["key"] || !Dance["machine"].Busy())
+		return
+	Dance["touched"] := true
+	TimerAfter(0.001, _TapDanceJudgeActivity.Bind(Dance))
+}
+
+_TapDanceJudgeActivity(Dance) {
+	; A later event of the dance may have judged it already.
+	if Dance["touched"]
+		_TapDanceStep(Dance, "other")
+}
+
+; Another tap-hold key was struck and its hotkey took it, so no hook sees it:
+; what the dance types goes before that key's own hold.
+TapDanceOnSuppressedKey(KeyId) {
+	if TapDanceHoldsKeysBack()
+		TapDanceInterrupt()
+	else
+		TapDanceOnActivity(KeyId)
+}
+
+; The left_ctrl press under way turned out to be AltGr's fake LCtrl: the taps
+; counted before it run, what the dance pressed goes up, and AltGr gets an
+; LCtrl of its own when the dance had taken the physical one.
+; @param AsAltGr {Boolean} True when the AltGr key is AltGr.
+; @returns {Boolean} True when a dance held that press.
+TapDanceLendLCtrlToAltGr(AsAltGr) {
+	Dances := _TapDanceState()["dances"]
+	if !Dances.Has("left_ctrl") || !Dances["left_ctrl"]["machine"].KeyDown()
+		return false
+	Dance := Dances["left_ctrl"]
+	if Dance["passthrough"] {
+		TapDanceOnActivity("alt_gr")
+		return true
+	}
+	_TapDanceStep(Dance, "other")
+	Dance["machine"].Cancel()
+	Dance["eager_down"] := false
+	_TapDanceReleaseHold(Dance)
+	Owner := TapHoldNewOwner()
+	Dance["lent"] := (AsAltGr && TapHoldSyntheticKeyDown("LCtrl", Owner)) ? Owner : true
+	return true
+}
+
+; Forgets every dance: suspend, reload, exit. The ledger has released or is
+; releasing what they pressed (TapHoldReleaseSyntheticKeys calls this), so
+; nothing is sent here.
 TapDanceReleaseAll() {
 	State := _TapDanceState()
-	for _, Dance in State["dances"] {
+	for , Dance in State["dances"] {
 		Dance["machine"].Cancel()
-		Dance["eager_down"] := false
-		_TapDanceReleaseHold(Dance)
+		Dance["eager_down"] := false, Dance["held"] := "", Dance["touched"] := false, Dance["lent"] := 0
 	}
 	if State["timer"]
-		SetTimer(State["timer"], 0), State["timer"] := 0
-	State["active"] := ""
+		TimerCancel(State["timer"])
+	State["timer"] := 0, State["active"] := "", State["queue"] := []
 }
