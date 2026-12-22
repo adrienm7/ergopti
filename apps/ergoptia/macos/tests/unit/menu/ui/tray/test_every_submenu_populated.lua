@@ -113,6 +113,9 @@ local function build_tray(observe_layout, catalogue)
 		end
 		if type(key) == "string" and key:find("^platform_reason%.") then return "Reason for " .. key end
 		if key == "menu.global.config_folder" then return CONFIG_FOLDER end
+		-- An unresolved caption prefix refuses its row, and the whole Personal
+		-- submenu with it: the import row went undrawn here unnoticed.
+		if key == "menu.hotstrings.default_category_prefix" then return "Default category: " end
 		return echo(key)
 	end
 	if catalogue then
