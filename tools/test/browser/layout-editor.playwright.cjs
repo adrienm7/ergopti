@@ -3168,8 +3168,26 @@ async function exerciseKeyboardOnly(browser, origin) {
 		'0',
 		'the focused key is the Tab stop'
 	);
-	// Enter chooses the key; the render keeps the focus on it.
+	// The key colours change while a key is focused (an analysis ends, another
+	// value is chosen): the focus stays on it, where it once went back to Escape.
 	await page.keyboard.press('ArrowUp');
+	const heat = await page.evaluate(() => {
+		window.__keyDrawings = 0;
+		new MutationObserver(() => window.__keyDrawings++).observe(
+			document.querySelector('#le-board .keyviz-board'),
+			{ childList: true }
+		);
+		const select = document.getElementById('la-panel-heat');
+		const before = select.value;
+		select.value = 'presses';
+		select.dispatchEvent(new Event('change'));
+		return before;
+	});
+	await page.waitForFunction(() => window.__keyDrawings > 0);
+	assert.equal(await focused(), 'KeyQ', 'new key colours keep the focus');
+	await page.selectOption('#la-panel-heat', heat);
+	await page.focus('#le-board [data-code="KeyQ"] > .keyviz-button');
+	// Enter chooses the key; the render keeps the focus on it.
 	await page.keyboard.press('Enter');
 	await page.waitForSelector('#le-board [data-code="KeyQ"].le-selected');
 	assert.equal(await focused(), 'KeyQ', 'the chosen key keeps the focus');
