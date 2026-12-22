@@ -145,7 +145,7 @@ step that does not exist.
 ## Windows
 
 The Windows counterpart is not built here: « To confirm on the Windows PC »
-keeps its live checks (`docs/tooling/windows-maintainer-checks.md`). Its
+keeps its live checks (`apps/ergoptia/docs/tooling/windows-maintainer-checks.md`). Its
 follow-up is the same three pieces: field-point tags, collector-side guided
 steps (`tools/dev/field-guided.py` reads a declaration and counts, so a
 PowerShell collector can call it), and `field-todo-summary.py --os windows`.

@@ -179,7 +179,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:feature-requirements');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['docs/design/feature-requirements.md']
+		generated: [repoPaths.rel('ergoptia.docs', 'design/feature-requirements.md')]
 	},
 	{
 		name: 'codegen:llm-profiles-data:ahk — regenerate llm_profiles_data.ahk',

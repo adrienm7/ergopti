@@ -6,23 +6,29 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const acorn = require('acorn');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { luaBlocks, memoizeBySource, scriptTokens } = require('../lib/script-source.cjs');
 
 const source = fs.readFileSync(
 	path.join(__dirname, '../lib/menu-native-llm-parent-binding.cjs'),
 	'utf8'
 );
 const tree = acorn.parse(source, { ecmaVersion: 'latest' });
-const factories = tree.body.filter(
-	(node) => node.type === 'FunctionDeclaration' && node.id.name === 'luaPublicationParser'
-);
-assert.equal(factories.length, 1, 'inspect the unique actual lexical query factory');
+// The factory and the shared lexer it hands out, as the module declares them.
+const declarations = ['lexPublication', 'luaPublicationParser'].map((name) => {
+	const found = tree.body.filter(
+		(node) =>
+			(node.type === 'FunctionDeclaration' && node.id.name === name) ||
+			(node.type === 'VariableDeclaration' && node.declarations.some((one) => one.id.name === name))
+	);
+	assert.equal(found.length, 1, `inspect the unique actual ${name}`);
+	return source.slice(found[0].start, found[0].end);
+});
 const parserFactory = new Function(
 	'scriptTokens',
-	"'use strict';\n" +
-		source.slice(factories[0].start, factories[0].end) +
-		'\nreturn luaPublicationParser;'
-)(scriptTokens);
+	'luaBlocks',
+	'memoizeBySource',
+	"'use strict';\n" + declarations.join('\n') + '\nreturn luaPublicationParser;'
+)(scriptTokens, luaBlocks, memoizeBySource);
 const parser = parserFactory();
 const nested = parser.lex('x = 1\nfunction f()\n x = 2\nend\nx = 3');
 assert.ok(nested, 'real lexical unit is balanced');
@@ -59,10 +65,14 @@ assert.deepEqual(parser.positions(parser.lex('emit("😀é")\r\nx = 1'), 'emit("
 assert.deepEqual(parser.positions(parser.lex('owner.x = 1\nowner:x()\nx = 2'), 'x'), [10]);
 assert.deepEqual(parser.positions(parser.lex('--[[ x = 1 ]]\nx = 2'), 'x'), [0]);
 
+// The shared unit is frozen, so its reads are counted on a copy that has
+// answered nothing yet.
+const cold = (text) => ({ ...parser.lex(text), statementPositions: new Map() });
+
 // A cold query must inspect its possible starts, not every unrelated token.
 // The clock profile identified the scan; count actual reads without a flaky
 // wall-time threshold or changing any value observed by the matcher.
-const sparse = parser.lex('unrelated = 1\n'.repeat(1000) + 'needle = "wanted"\n');
+const sparse = cold('unrelated = 1\n'.repeat(1000) + 'needle = "wanted"\n');
 let sparseReads = 0;
 sparse.tokens = new Proxy(sparse.tokens, {
 	get(target, property, receiver) {
@@ -78,7 +88,7 @@ assert.equal(sparseReads, 0, 'a missing first token needs no source token scan')
 
 // Install a read-only observation port before the first query. The real unit's
 // token values remain intact; no global prototypes or parser operations change.
-const unit = parser.lex('x = 1\nfunction f()\n x = 2\nend\nx = 3');
+const unit = cold('x = 1\nfunction f()\n x = 2\nend\nx = 3');
 let reads = 0;
 unit.tokens = new Proxy(unit.tokens, {
 	get(target, property, receiver) {

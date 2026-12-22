@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Reload as a Daemon Restart, Through the systemd User Unit Path
 --- DESCRIPTION:
---- The systemd half of docs/design/driver-control-pending-record.md, between real
+--- The systemd half of {ergoptia.docs}/design/driver-control-pending-record.md, between real
 --- processes. The daemon runs inside a real cgroup named after the unit
 --- (ergopti-hotstrings.service), so updater/engine/restarter.lua reads a real
 --- /proc/self/cgroup and takes the unit path: it runs

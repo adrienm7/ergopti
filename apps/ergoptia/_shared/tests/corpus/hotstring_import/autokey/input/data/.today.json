@@ -1,0 +1,10 @@
+{
+	"type": "phrase",
+	"description": "Today",
+	"abbreviation": {
+		"abbreviations": ["tdy"],
+		"ignoreCase": true,
+		"immediate": true,
+		"triggerInside": true
+	}
+}

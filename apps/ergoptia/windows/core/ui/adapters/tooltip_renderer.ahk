@@ -133,6 +133,31 @@ TooltipRWindowSetRedraw(Hwnd, Enabled) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", WM_SETREDRAW, "Ptr", Enabled ? true : false, "Ptr", 0)
 }
 
+; The place and size of a window as one comparable text, "" when unreadable: a
+; window that moves takes its caret along without a caret event.
+TooltipRWindowOrigin(Hwnd) {
+	try {
+		WinGetPos(&X, &Y, &W, &H, "ahk_id " . Hwnd)
+		return X . "," . Y . "," . W . "," . H
+	}
+	return ""
+}
+
+; Runs one read under a per-monitor DPI thread context, held for it only, so it
+; answers physical pixels in this system DPI aware process.
+; @param ReadFn {Func} The read.
+; @returns {Any} What it answers, or 0 on a Windows before 10 1607.
+TooltipRReadPhysical(ReadFn) {
+	static DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE := -3
+	PreviousContext := 0
+	try PreviousContext := DllCall("User32\SetThreadDpiAwarenessContext",
+		"Ptr", DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, "Ptr")
+	if !PreviousContext
+		return 0
+	try return ReadFn.Call()
+	finally DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", PreviousContext, "Ptr")
+}
+
 ; Moves and resizes a window without activating it or changing its z-order.
 ; @param Hwnd {Integer} The window.
 ; @param X {Integer} Physical screen X.

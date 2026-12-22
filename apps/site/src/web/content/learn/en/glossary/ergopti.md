@@ -20,7 +20,7 @@ sources:
     url: https://github.com/adrienm7/ergopti
     publisher: GitHub
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Ergopti started in early 2022. Its author, a long-time [BÉPO](term:bepo)
@@ -40,7 +40,8 @@ before them, as French typography expects; AltGr gives them bare, for code
 and English.
 
 Its site is open about trade-offs: for example, `E` is on the middle finger,
-not the index, to avoid same-finger pairs. Results on
+not the index, so as not to overload the index, which already covers six
+keys. Results on
 [benchmarks](page:ergopti-benchmarks) depend on the corpus.
 
 Ergopti is under the MIT licence. [Ergoptia](page:ergoptia), a separate app,

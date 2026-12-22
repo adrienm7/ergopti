@@ -71,6 +71,53 @@ _TooltipReadPositionReceipt(Hwnd, MonitorFn?, WorkAreaFn?, DpiFn?) {
 	)
 }
 
+; Each monitor's rectangle in physical pixels and in this process's units. The
+; process is system DPI aware (AutoHotkey's manifest), so on a monitor of another
+; scale than the primary one Windows gives it scaled coordinates, while the caret
+; sources answer physical pixels. The physical half is read under a per-monitor
+; thread context held for these calls only.
+; @returns {Array} { Physical, Driver }; empty on a Windows before 10 1607, or
+;   when the monitors changed between the two reads: one space is then assumed.
+_TooltipMonitorSpaces() {
+	PreviousCritical := Critical("On")
+	try {
+		Driver := _TooltipMonitorRects()
+		Physical := TooltipRReadPhysical(_TooltipMonitorRects)
+	} finally {
+		Critical(PreviousCritical)
+	}
+	if !IsObject(Physical) || Physical.Length != Driver.Length
+		return []
+	Spaces := []
+	for Index, Rect in Physical
+		Spaces.Push({ Physical: Rect, Driver: Driver[Index] })
+	return Spaces
+}
+
+_TooltipMonitorRects() {
+	Rects := []
+	Loop MonitorGetCount() {
+		MonitorGet(A_Index, &L, &Top, &R, &B)
+		Rects.Push({ X: L, Y: Top, W: R - L, H: B - Top })
+	}
+	return Rects
+}
+
+; How long a cached position may be reused. One the caret feed wrote has no age:
+; while the same feed is live and the window has not moved, the caret did not
+; move either, or its event would have replaced the entry. Any other entry is a
+; sample, and keeps the caller's bound.
+; @param Cache {Map|Integer} The cached position.
+; @param Hwnd {Integer} The foreground window.
+; @param SampleMs {Integer} The bound of a sampled position.
+_TooltipPositionLifetime(Cache, Hwnd, SampleMs) {
+	static NEVER_STALE := 0x7FFFFFFF
+	if !IsObject(Cache) || Cache.Get("feed", "") == "" || Cache["feed"] !== UIASW_CaretFeed()
+			|| Cache["origin"] == "" || Cache["origin"] !== TooltipRWindowOrigin(Hwnd)
+		return SampleMs
+	return NEVER_STALE
+}
+
 _TooltipPositionReceiptsEqual(Left, Right) {
 	if !IsObject(Left) or !IsObject(Right)
 		return false

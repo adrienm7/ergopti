@@ -27,6 +27,10 @@ sources:
     url: https://en.wikipedia.org/wiki/Dead_key
     publisher: Wikipedia
     accessed: 2026-12-21
+  - title: French (Legacy, AZERTY) keyboard layout
+    url: https://kbdlayout.info/kbdfr
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 

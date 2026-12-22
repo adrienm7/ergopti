@@ -1009,6 +1009,36 @@ replayed by every driver); the source that answered is asked first for
 Windows driver thread (they block the keyboard hook on a busy target): add a
 source to the worker, not to `_TooltipResolvePosition`.
 
+### project-tooltip-caret-follow
+
+A visible tooltip follows the caret from the system's own events, at most once
+per `[tooltip] caret_follow_min_interval_ms`, and never from a key callback.
+Windows: the UIA worker owns the `SetWinEventHook` calls (out of context, scoped
+to the process that holds the focus) and pushes the rectangle over WM_COPYDATA
+(`UIASW_FollowCaret`, versioned; the driver posts its subscription and never
+waits). A position written by a live feed has no age (`_TooltipPositionLifetime`):
+the 200 ms idle gate and the 600 ms cache bound only applications that announce
+no caret. macOS: `ax_caret_observer.lua` watches AXSelectedTextChanged on the
+focused field, one observer at a time. Linux: the event loop asks
+`watch.take_caret_move()` after its keys, X11 only. Move the existing windows;
+never redraw, restart an expiry or announce from a follow.
+
+### project-caret-out-of-process-limits
+
+What another process can read of the caret, from vendor documentation
+(2026-12-22). TSF (`ITfContextView::GetTextExt`) is reached by text services,
+which are COM in-process servers, so a separate driver has no route to it. IMM
+documents no cross-process use of an input context. IBus hands
+`set_cursor_location` to its engine and panel, and Fcitx 5 accepts
+`SetCursorRect` only from the client that owns the context and declares neither a
+getter nor a signal for it. Wayland's text-input and input-method protocols carry
+surface-local rectangles, and one input method per seat. Java Access Bridge does
+answer (`getCaretLocation`), but only once the user has run
+`jabswitch -enable`; no driver uses it, so a Swing editor keeps the element or
+window fallback. During an IME composition the tooltip therefore relies on the
+caret the application itself exposes. Do not add an IME or IBus reader without a
+new documented route.
+
 ### project-llm-tooltip-chords-are-exact
 
 Maintainer rule (2026-09-30), every OS: while predictions are shown, the exact
@@ -1207,8 +1237,7 @@ and `~/Library/Caches/Ergoptia/`; the default configuration folder is the one
 exception, `~/.config/ergoptia` named `{xdg_app}` in the TOML, maintainer decision
 2026-12-01, moved at boot from an old support folder's `config` by the macOS
 legacy folder migration only when `ConfigDirPath` is absent or resolves to the
-new default: a custom path sees nothing happen, see
-`docs/tooling/one-folder-name-handoff.md`), Windows `%LOCALAPPDATA%\Ergoptia\` (the managed
+new default: a custom path sees nothing happen), Windows `%LOCALAPPDATA%\Ergoptia\` (the managed
 Ollama runtime is `ollama\` inside it, with its own protected DACL;
 `Open-OllamaManagedRoot` admits it only below a direct LocalAppData child that
 grants no write, delete or re-permission right to another principal, held open
@@ -1218,8 +1247,8 @@ never a new spelling; `test-legacy-folder-names.cjs` reads every tracked text
 file and rejects an old spelling outside the migration tables, and a root
 followed by the name in another case or with "Plus" (a prefix list of scanned
 folders once let a stale old config path live in `static/ergopti/`). The macOS
-owned Karabiner runtime keeps
-`ErgoptiPlus` (`[owned_runtime.macos]`) until its rebuild. Each driver has one
+owned Karabiner runtime takes the same name, compiled into its artifact
+(`[owned_runtime.macos]`), so a rename needs a runtime rebuild. Each driver has one
 resolver consumers call at the moment of use: macOS `Logger.logs_dir()` /
 `today_log_path()` / `today_errors_path()` / `crash_reports_dir()`, Windows
 `LoggerLogsDir()` and siblings, Linux `logger_sink.log_dir()` and siblings.

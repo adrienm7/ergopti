@@ -30,7 +30,7 @@
 ---    steps prove whether the direct path works. A driver without that port
 ---    refuses such downloads, so the failure stays a failure.
 --- 6. A plain http relay the route plan selects is probed for a sign-in the
----    daemon cannot give (docs/design/proxy-auth-relay.md): proxy_relay names
+---    daemon cannot give ({ergoptia.docs}/design/proxy-auth-relay.md): proxy_relay names
 ---    not_needed, required_<scheme>, relay_not_installed, or the relay's
 ---    closed refusal.
 --- ==============================================================================

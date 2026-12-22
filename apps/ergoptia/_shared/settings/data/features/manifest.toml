@@ -58,7 +58,7 @@
 #                               Karabiner generator's state fields and remap
 #                               facade callers, and the source signatures of
 #                               requirements.toml) and fails on any difference;
-#                               docs/design/feature-requirements.md is the
+#                               {ergoptia.docs}/design/feature-requirements.md is the
 #                               generated table.
 #       family                  Required. "feature" changes the keyboard or the
 #                               behaviour: its default is neutral (false, "none",
@@ -191,7 +191,7 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.personal"
 platforms = ["ahk", "hs", "linux"]
 
-# The offline dictionary layer: docs/design/dictionary-autocorrect.md.
+# The offline dictionary layer: {ergoptia.docs}/design/dictionary-autocorrect.md.
 [sections.hotstrings.dictionary]
 description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
@@ -1683,7 +1683,7 @@ description_key = "menu.hotstrings.personal.test"
 # ===== 3.2.8 hotstrings.dictionary =====
 # =======================================
 
-# The offline, deterministic dictionary layer (docs/design/dictionary-autocorrect.md),
+# The offline, deterministic dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md),
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
 # always win. Both switches start off (maintainer request of 2026-12-06). The
 # engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
@@ -5193,7 +5193,7 @@ restore_exclude = []
 clear_exclude = ["gestures.enabled"]
 
 # Config only on Linux for now: the rows are not applied yet and number-row
-# emulation is planned (docs/design/linux-number-row-runtime.md). The Linux
+# emulation is planned ({ergoptia.docs}/design/linux-number-row-runtime.md). The Linux
 # owner (layouts/engine/keyboard_layout_scope.lua) restores or clears these rows in
 # config.toml. macOS applies the same rows to its menu state.
 [scopes.keyboard_layout]

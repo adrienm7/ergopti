@@ -17,7 +17,11 @@
 ; 2. The gate each hotkey body adds to Result["tap"] lives in a file the suite
 ;    cannot include (it declares hotkeys). It is read from that source here, so
 ;    changing a gate in production changes this replay.
-; 3. Not driven: the native InputHook of OneShotShift, which cannot run here
+; 3. AutoHotkey fires a hotkey without the * wildcard only while no modifier is
+;    held, the ones the driver sends included, and lets the key through
+;    otherwise. Space, Enter and the other typing keys are declared so, which is
+;    what keeps Ctrl+Space whole. The replay reads that prefix from the sources.
+; 4. Not driven: the native InputHook of OneShotShift, which cannot run here
 ;    without real keystrokes. The next character is handed to the result table
 ;    and the title-casing OneShotShift applies, both pinned to its source, and
 ;    the native timeout is read from the same shared timing.
@@ -37,7 +41,7 @@
 
 ; The vector count, pinned as _shared/tests/lua/keyboard/tap_hold_decision_contract.lua
 ; pins it, so a truncated corpus fails instead of shrinking the contract.
-global _CTHD_VECTOR_COUNT := 41
+global _CTHD_VECTOR_COUNT := 45
 
 _CTHD_Corpus() {
 	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\decision_vectors.json", "UTF-8"))
@@ -67,20 +71,48 @@ _CTHD_ModifierTable() {
 	return Modifiers
 }
 
+; The hotkey files of the tap-hold keys, without their comments, read once.
+_CTHD_KeysSource() {
+	static Source := _StripFullLineComments(_DriverDirsConcat("keyboard/engine/keys"))
+	return Source
+}
+
+; Whether the hold-modifier hotkeys of Key fire while a modifier is held: their
+; declaration carries the * wildcard. Other files bind the same scan codes (key
+; combinations, the swallower of the key's own auto-repeat), so only the hotkeys
+; whose #HotIf reads this key's hold modifier count.
+_CTHD_FiresUnderModifiers(Key) {
+	static Answers := Map()
+	static HoldCriteria := Map("caps_lock", "_CapsLockHasHoldModifier()", "left_shift", "_LShiftHoldModKey()",
+		"right_shift", "_RShiftHoldModKey()", "space", 'TapHoldHoldModifier(TapHold, "space") != ""')
+	if Answers.Has(Key)
+		return Answers[Key]
+	Label := Format("SC{:03X}", _CTHD_KeyTable()[Key].Sc) . "::"
+	Eligible := false, Declared := 0, Wildcard := 0
+	Loop Parse, _CTHD_KeysSource(), "`n", "`r" {
+		Line := Trim(A_LoopField)
+		if (SubStr(Line, 1, 6) = "#HotIf")
+			Eligible := InStr(Line, "#HotIf " . HoldCriteria[Key], true) == 1
+		else if (Eligible && RegExMatch(Line, "^([~$*]*)" . Label, &Found)) {
+			Declared += 1
+			Wildcard += InStr(Found[1], "*") > 0
+		}
+	}
+	AssertTrue(Declared > 0, Key . " must declare its hold-modifier hotkey")
+	AssertTrue(Wildcard == 0 || Wildcard == Declared, Key . ": its hold-modifier hotkeys must agree on the * wildcard")
+	return Answers[Key] := Wildcard > 0
+}
+
 ; The gate a hotkey body adds to Result["tap"] for one key: the source line.
 _CTHD_GateSource(Key) {
-	global _DriverDir
-	if (Key == "caps_lock") {
-		Source := FileRead(_DriverDir . "\keyboard\engine\keys\capslock.ahk", "UTF-8")
-		Start := InStr(Source, "#HotIf _CapsLockHasHoldModifier()", true)
-		Finish := InStr(Source, "`n#HotIf", true, Start + 1)
-		AssertTrue(Start > 0 && Finish > Start, "the CapsLock hold-modifier hotkey must exist")
-		Body := SubStr(Source, Start, Finish - Start)
-	} else {
-		Name := Map("left_shift", "_LShiftHandleHold", "right_shift", "_RShiftHandleHold")[Key]
-		Body := _DriverFuncBody(Name)
-		AssertTrue(Body != "", Name . " must exist")
-	}
+	Source := _CTHD_KeysSource()
+	; Where the hotkey body starts, and the line that follows its end.
+	Bounds := Map("caps_lock", ["`n#HotIf _CapsLockHasHoldModifier()", "`n#HotIf"],
+		"left_shift", ["`n_LShiftHandleHold(", "`n}"], "right_shift", ["`n_RShiftHandleHold(", "`n}"])[Key]
+	Start := InStr(Source, Bounds[1], true)
+	Finish := InStr(Source, Bounds[2], true, Start + 1)
+	AssertTrue(Start > 0 && Finish > Start, "the hold-modifier hotkey of " . Key . " must exist")
+	Body := SubStr(Source, Start, Finish - Start)
 	AssertTrue(RegExMatch(Body, 'm)^\s*if \(?Result\["tap"\].*$', &Found) > 0, "the hotkey of " . Key . " must gate its tap on the owner's verdict")
 	return Found[0]
 }
@@ -233,7 +265,10 @@ class _CTHD_World {
 	}
 
 	OnPress(Key, Info) {
-		if this.Bindings.Has(Key) {
+		if (this.Bindings.Has(Key) && this.Logical.Count > 0 && !_CTHD_FiresUnderModifiers(Key)) {
+			; No hotkey is eligible: the key reaches the application under the modifiers.
+			this.Stroke(Key)
+		} else if this.Bindings.Has(Key) {
 			this.OwnPress(Key, Info)
 		} else if Info.HasOwnProp("Native") {
 			this.Logical[Info.Native] := true
@@ -429,6 +464,13 @@ _CTHD_CountIsPinned() {
 	AssertEqual(_CTHD_VECTOR_COUNT, _CTHD_Corpus()["vectors"].Length, "decision_vectors.json changed size: update the count with the corpus")
 }
 Test("tap_hold decision corpus: holds the pinned number of vectors", _CTHD_CountIsPinned)
+
+_CTHD_WildcardsReadFromTheSource() {
+	AssertFalse(_CTHD_FiresUnderModifiers("space"), "Space stays itself under a held modifier, so Ctrl+Space keeps its Ctrl")
+	for Key in ["caps_lock", "left_shift", "right_shift"]
+		AssertTrue(_CTHD_FiresUnderModifiers(Key), Key . " keeps its tap-hold under a held modifier")
+}
+Test("tap_hold decision corpus: the replay reads which hotkeys fire under a held modifier", _CTHD_WildcardsReadFromTheSource)
 
 _CTHD_OneShotSourcePinned() {
 	Body := _DriverFuncBody("OneShotShift")

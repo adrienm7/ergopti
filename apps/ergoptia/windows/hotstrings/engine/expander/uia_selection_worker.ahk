@@ -57,6 +57,8 @@ global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT := RegistryEarlyGet("adapters", "uia_work
 global UIASW_SPAWN_IDLE_MS := RegistryEarlyGet("adapters", "uia_worker_spawn_idle_ms")
 global UIASW_MAX_RESULT_BYTES := 40000
 global UIASW_READY_MAX_BYTES := 64
+; A pushed caret is eleven short numbers and a source name.
+global UIASW_CARET_PUSH_MAX_BYTES := RegistryLimitsCount("limits", "caret_push_bytes")
 global UIASW_TERMINATION_RETRY_MS := 250
 
 class UIASWState {
@@ -80,6 +82,11 @@ class UIASWState {
 	; No provider text or foreground-window metadata is ever stored here.
 	static start_diagnostic := "never started"
 	static handlers_registered := false
+	; The caret feed: its consumer (0 when nobody follows), the rate bound the
+	; worker applies, and the subscription a push must name.
+	static follow_fn := 0
+	static follow_interval_ms := 0
+	static follow_generation := 0
 	; A refused async tree-kill request remains reachable here until a later retry
 	; is accepted. Clearing the primary worker slot before that receipt exists can
 	; admit a replacement while the old provider process is still alive forever.
@@ -94,6 +101,7 @@ class UIASWState {
 	; Test seams. Production leaves all at 0.
 	static spawn_fn := 0
 	static post_fn := 0
+	static follow_post_fn := 0
 	static open_process_fn := 0
 	static terminate_process_fn := 0
 	static close_process_fn := 0
@@ -634,6 +642,8 @@ UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 	if IsObject(StartDeadlineFn)
 		try SetTimer(StartDeadlineFn, 0)
+	; A new worker knows no subscription.
+	_UIASW_PostFollow()
 	return 1
 }
 
@@ -742,6 +752,86 @@ UIASW_RequestBounds(Context, OnTerminal) {
 UIASW_RequestUrl(Context, OnTerminal, DeadlineMs) {
 	global UIASW_URL_REQUEST_CODE
 	return _UIASW_Request(Context, OnTerminal, UIASW_URL_REQUEST_CODE, DeadlineMs)
+}
+
+/**
+ * Follows the caret: each time the system announces that it moved, the worker
+ * sends its rectangle, at most once per IntervalMs. The subscription outlives a
+ * worker: one that replaces it is subscribed when it is ready. It starts none.
+ * @param {Func} OnPush - Receives a Map { Hwnd, Control, Text }, on the driver's
+ *   thread; Text is a bounds payload, "" when the field has no caret.
+ * @param {Integer} IntervalMs - [tooltip] caret_follow_min_interval_ms.
+ */
+UIASW_FollowCaret(OnPush, IntervalMs) {
+	if !HasMethod(OnPush, "Call")
+		throw TypeError("A caret subscription needs a consumer.")
+	if !(IntervalMs is Integer) || IntervalMs <= 0
+		throw ValueError("A caret subscription needs a positive interval.", -1, IntervalMs)
+	UIASWState.follow_fn := OnPush
+	UIASWState.follow_interval_ms := IntervalMs
+	UIASWState.follow_generation += 1
+	_UIASW_PostFollow()
+}
+
+; Ends the caret subscription; a push already under way is refused.
+UIASW_UnfollowCaret() {
+	if !IsObject(UIASWState.follow_fn)
+		return false
+	UIASWState.follow_fn := 0
+	UIASWState.follow_generation += 1
+	_UIASW_PostFollow()
+	return true
+}
+
+; Tells the ready worker the current subscription. A refused post is reported:
+; the tooltip then keeps the idle-time probes it uses without a feed.
+_UIASW_PostFollow() {
+	if !UIASW_IsReady() || !UIASWState.follow_generation
+		return false
+	Post := IsObject(UIASWState.follow_post_fn) ? UIASWState.follow_post_fn : UIAW_PostFollow
+	Posted := Post.Call(UIASWState.worker_hwnd, UIASWState.follow_generation,
+		IsObject(UIASWState.follow_fn) ? UIASWState.follow_interval_ms : 0)
+	if !Posted
+		try LoggerWarn("Layout", "The UIA probe worker did not take the caret subscription.")
+	return !!Posted
+}
+
+/**
+ * Names the caret feed that is live now, for a cached caret to carry: while the
+ * name is the same, no event since means the caret did not move.
+ * @returns {String} "" when nothing feeds the caret.
+ */
+UIASW_CaretFeed() {
+	if !IsObject(UIASWState.follow_fn) || !UIASW_IsReady()
+		return ""
+	return UIASWState.worker_generation . ":" . UIASWState.follow_generation
+}
+
+; Reads one pushed caret and hands it to its consumer.
+; @returns {Integer} 1 when it was taken, 0 when it is malformed or not current.
+_UIASW_OnCaretPush(WorkerHwnd, Payload) {
+	global UIASW_FOLLOW_PROTOCOL_VERSION
+	Consumer := UIASWState.follow_fn
+	if A_IsSuspended || !IsObject(Consumer) || !UIASW_IsReady()
+			|| WorkerHwnd != UIASWState.worker_hwnd
+		return 0
+	Parts := StrSplit(Payload, "`n", , 5)
+	if (Parts.Length != 5)
+		return 0
+	loop 4 {
+		if !RegExMatch(Parts[A_Index], "^-?\d{1,19}$")
+			return 0
+	}
+	if (Integer(Parts[1]) != UIASW_FOLLOW_PROTOCOL_VERSION
+			|| Integer(Parts[2]) != UIASWState.follow_generation)
+		return 0
+	try Consumer.Call(Map("Hwnd", Integer(Parts[3]), "Control", Integer(Parts[4]),
+		"Text", Parts[5]))
+	catch as Err {
+		try LoggerError("Layout", "The caret follower failed: {1}.", Err.Message)
+		return 0
+	}
+	return 1
 }
 
 ; Whether a probe can be requested now: a ready worker with no pending request.
@@ -875,6 +965,7 @@ UIASW_OnWorkerExit(WorkerGeneration, ExitCode, Stdout, Stderr) {
 
 UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 	global UIASW_MAX_RESULT_BYTES, UIASW_READY_MAX_BYTES
+	global UIASW_CARET_PUSH_TAG, UIASW_CARET_PUSH_MAX_BYTES
 	if (ReceiverHwnd != A_ScriptHwnd || !CopyDataPtr)
 		return 0
 	CopyTag := NumGet(CopyDataPtr, 0, "UPtr")
@@ -892,6 +983,14 @@ UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 			return 0
 		return UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration,
 			Msg, ReceiverHwnd)
+	}
+	if (CopyTag = UIASW_CARET_PUSH_TAG) {
+		if ByteCount > UIASW_CARET_PUSH_MAX_BYTES
+			return 0
+		try Pushed := StrGet(DataPtr, (ByteCount // 2) - 1, "UTF-16")
+		catch
+			return 0
+		return _UIASW_OnCaretPush(WorkerHwnd, Pushed)
 	}
 	if ByteCount > UIASW_MAX_RESULT_BYTES
 		return 0

@@ -13,12 +13,35 @@
 /* ==================================== */
 /* ==================================== */
 
-*,
-*::before,
-*::after {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
+/* The import dialog's sheet stands in its own layer, above this reset. */
+@layer editor.reset, editor.import;
+
+@layer editor.reset {
+	:root {
+		--header-position: sticky;
+		--page-overflow: visible;
+		--entries-flex: 1;
+		--entries-overflow: auto;
+	}
+
+	/* A window this short (a 400 % zoom) has no room for a fixed header above the
+	   entries and a bulk bar below them: the header scrolls away with the list. */
+	@media (max-height: 20rem) {
+		:root {
+			--header-position: static;
+			--page-overflow: auto;
+			--entries-flex: none;
+			--entries-overflow: visible;
+		}
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
 }
 
 html,
@@ -97,6 +120,7 @@ body {
 	flex: 1 1 auto;
 	flex-direction: column;
 	min-height: 0;
+	overflow-y: var(--page-overflow);
 }
 
 .hdr {
@@ -104,9 +128,11 @@ body {
 	background: var(--surface);
 	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
+	/* A high zoom puts the buttons under the title rather than over it. */
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	padding: 0.625rem 1rem;
-	position: sticky;
+	position: var(--header-position);
 	top: 0;
 	z-index: 20;
 	-webkit-app-region: drag;
@@ -117,14 +143,15 @@ body {
 }
 
 .hdr h1 {
-	flex: 1;
+	/* Wide enough for its words: past that the buttons wrap below it. */
+	flex: 1 1 12rem;
 	font-size: 0.875rem;
 	font-weight: 600;
 }
 
 .content {
-	flex: 1;
-	overflow-y: auto;
+	flex: var(--entries-flex);
+	overflow-y: var(--entries-overflow);
 	padding: 0.875rem 1rem;
 }
 
@@ -610,7 +637,7 @@ body {
 	margin-bottom: 2.5rem;
 	max-width: 96vw;
 	padding: 1.25rem;
-	width: 35rem;
+	width: var(--modal-width, 35rem);
 }
 
 .modal h2 {

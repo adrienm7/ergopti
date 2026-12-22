@@ -34,7 +34,7 @@ function M.select_region(path, on_done, native)
 end
 
 --- The display scale of the screen a region was just drawn on, recorded with a
---- library image of the anti-sleep auto-clicker (docs/design/screen-vision.md).
+--- library image of the anti-sleep auto-clicker ({ergoptia.docs}/design/screen-vision.md).
 --- Unknown is an answer: nil when the native cannot say.
 --- @param native table|nil Injected native, the Hammerspoon adapter by default.
 --- @return number|nil scale A positive scale factor, 2 on Retina.

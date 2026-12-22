@@ -148,31 +148,20 @@ helpers.describe("Generator — same_output uses deep structural equality (karab
 		)
 	end)
 
-	helpers.it("source defines a deep_equal function", function()
+	helpers.it("source compares with the shared deep_equal", function()
 		-- Selected by a declaration unique to keyboard/engine/runtime/generator.lua rather than by
 		-- path, so moving or splitting the module cannot turn this invariant
 		-- into a path error.
 		local src = helpers.read_driver_source("local function build_chord_combo_rule")
 		helpers.assert_true(src ~= nil, "keyboard/engine/runtime/generator.lua source must be locatable")
 		helpers.assert_true(
-			src:find("local function deep_equal", 1, true) ~= nil,
-			"generator.lua must define a local deep_equal function (karabiner-generator-json-dedup)"
+			src:find("local deep_equal = TableUtil.deep_equal", 1, true) ~= nil,
+			"generator.lua must compare with the shared deep_equal (karabiner-generator-json-dedup)"
 		)
 	end)
 
 	helpers.it("deep_equal returns true for structurally identical tables regardless of iteration order", function()
-		-- Inline the logic extracted from generator.lua to verify correctness
-		local function deep_equal(a, b)
-			if type(a) ~= type(b) then return false end
-			if type(a) ~= "table" then return a == b end
-			for k, v in pairs(a) do
-				if not deep_equal(v, b[k]) then return false end
-			end
-			for k in pairs(b) do
-				if a[k] == nil then return false end
-			end
-			return true
-		end
+		local deep_equal = require("core.text.engine.table_util").deep_equal
 
 		local a = { key_code = "a", modifiers = { mandatory = {"cmd"} } }
 		local b = { modifiers = { mandatory = {"cmd"} }, key_code = "a" }
@@ -180,17 +169,7 @@ helpers.describe("Generator — same_output uses deep structural equality (karab
 	end)
 
 	helpers.it("deep_equal returns false when one table has an extra key", function()
-		local function deep_equal(a, b)
-			if type(a) ~= type(b) then return false end
-			if type(a) ~= "table" then return a == b end
-			for k, v in pairs(a) do
-				if not deep_equal(v, b[k]) then return false end
-			end
-			for k in pairs(b) do
-				if a[k] == nil then return false end
-			end
-			return true
-		end
+		local deep_equal = require("core.text.engine.table_util").deep_equal
 
 		local a = { key_code = "a" }
 		local b = { key_code = "a", extra = true }

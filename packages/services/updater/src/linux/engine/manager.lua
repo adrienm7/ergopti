@@ -1376,6 +1376,12 @@ function M.check_for_updates(channel, callback)
 		end
 		local result = CheckResult.failure(base, reason or "unexpected", fetch_error or "empty body",
 			M._check_evidence(evidence))
+		-- When the background checks last succeeded: an unreadable record was
+		-- logged by its reader and leaves the answer without it.
+		local record = M._load_check_state()
+		if record then
+			CheckResult.with_health(result, Schedule.check_health(record, M._now(), M.get_check_interval(), TIMING))
+		end
 		-- An offline PC is no fault: INFO keeps the errors file for real ones
 		if result.state == "offline" then
 			Logger.info(LOG, "Check failed: offline, GitHub unreachable (HTTP %d): %s.", status or 0,

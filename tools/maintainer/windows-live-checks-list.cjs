@@ -1720,7 +1720,7 @@ const CHECKS = [
 	},
 	{
 		id: 'ai-off-variant-switch-on',
-		// docs/design/windows-ai-parse-split.md, step 5: the full driver selects the
+		// {ergoptia.docs}/design/windows-ai-parse-split.md, step 5: the full driver selects the
 		// variant for the next start, the variant shows the IA submenu greyed but
 		// for its switch, and the switch saves and reloads into the full graph.
 		title: 'AI-off variant: the AI switch saves enabled = true and reloads into the full graph',

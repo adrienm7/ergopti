@@ -292,17 +292,20 @@ assert.ok(
 );
 
 // 4. The design document names everything the registry defines.
-const doc = fs.readFileSync(path.join(REPO_ROOT, 'docs/design/hotstring-templates.md'), 'utf8');
+const doc = fs.readFileSync(
+	path.join(REPO_ROOT, 'packages/features/hotstrings/docs/hotstring-templates.md'),
+	'utf8'
+);
 for (const variable of registry.variables) {
 	assert.ok(
 		new RegExp(`\\b${variable.id}\\b`).test(doc),
-		`docs/design/hotstring-templates.md does not mention {${variable.id}}`
+		`packages/features/hotstrings/docs/hotstring-templates.md does not mention {${variable.id}}`
 	);
 }
 for (const filter of registry.filters) {
 	assert.ok(
 		new RegExp(`\\b${filter.id}\\b`).test(doc),
-		`docs/design/hotstring-templates.md does not mention |${filter.id}`
+		`packages/features/hotstrings/docs/hotstring-templates.md does not mention |${filter.id}`
 	);
 }
 for (const reason of ['executor_missing', 'template_with_action', 'template_not_boolean']) {

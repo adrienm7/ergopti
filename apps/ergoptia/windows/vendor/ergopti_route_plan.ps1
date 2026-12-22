@@ -331,7 +331,7 @@ function Test-ErgoptiRelayTunnel {
 }
 
 # The local sign-in relay's command line and answers, the twin of the shared
-# core/network/engine/proxy_auth_relay_core.lua (docs/design/proxy-auth-relay.md): pure policy, with
+# core/network/engine/proxy_auth_relay_core.lua ({ergoptia.docs}/design/proxy-auth-relay.md): pure policy, with
 # reasons and statuses that never carry a URL, host, header or token.
 
 # The upstream the relay may sign in to, '' when it does not apply: only a plain

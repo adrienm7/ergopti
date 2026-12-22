@@ -110,7 +110,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       languages, a choice there restyles the wizard at once and ticks the same menu row. The menu itself keeps the
       system font (native menus cannot take a bundled font).
 - [ ] <!-- field-point: layout_emulation_w1_w4 --> Layout emulation W1 to W4 of
-      `docs/design/layout-option-emulation.md` on real GNOME and KDE sessions, including mutter and KWin reloading a
+      `packages/layout/editor/docs/layout-option-emulation.md` on real GNOME and KDE sessions, including mutter and KWin reloading a
       `~/.config/xkb` layout (107); KDE is not proved even in a container
       ([receipts](docs/audits/linux-container-proofs/2026-11-10-layouts/README.md)). With Neo 2 emulated
       (2026-11-20), Caps Lock holds Mod3 and AltGr Mod4, also with a user tap-hold or remap on either key: the
@@ -285,7 +285,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       xdg-email is missing) with its subject, body and recipients, and nothing is sent. The runner has no
       calendar or mail client, so the unit lane checks only the argument vectors.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([handoff](docs/tooling/one-folder-name-handoff.md)): with 1.2.0 data in `~/.config/ergopti`,
+      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `~/.config/ergopti`,
       `~/.local/state/ergopti` and `~/.local/share/ergopti` (and an old `ergopti_plus` folder if any), start 1.2.1:
       the data is in the `ergoptia` folders, the `ergopti` and `ergopti_plus` folders are gone, a name both held keeps
       the `ergopti` copy (the other is under `ergoptia/before-folder-migration/`), the daemon log lists each move, and
@@ -392,7 +392,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: appimage_self_update --> **AppImage self-update** on a real AppImage and a real release: FUSE, `$APPIMAGE`, the new daemon reports its pid, rollback to `<file>.old` and `<file>.failed-<pid>`. Also the display scale read (`GDK_SCALE`, `Xft.dpi`; GNOME text scaling moves `Xft.dpi`): a wrong read means a screen template that never matches, with no fallback after a miss; say whether one is needed.
 - [ ] <!-- field-point: feed_only_update_install --> **[RELEASE] Feed-only update install:** once `public_key_spki_base64` is provisioned, step 4 of [update-signing](docs/tooling/update-signing.md): the Versions window's feed-only list installs the channel's newest release, the log says the signature verified, an older row is refused (TODO-tests-windows.md has the Windows half).
 - [ ] <!-- field-point: game_keys_held --> **Game keys held (Arch, KDE Plasma Wayland; [decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)):** with the emulation over us or fr, a held key in Unciv or an SDL game moves until release with no runaway repeat, a repeat stops with the key; an application listed « physical » with the Ergopti XKB layout installed switches to it while focused and back after, and its tap-holds are skipped while it has the focus. The row is greyed without the installed layout.
-- [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](docs/design/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`engine:current_buffer()`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
+- [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](packages/layout/format/docs/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`engine:current_buffer()`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 - [ ] <!-- field-point: repeat_magic_text_bound --> **Repeat or magic rule text of 256 characters:** typed through the uinput burst: the whole text arrives; if input drops, lower `types_max` in `analysis_model.json`.
 
 ## Layout matrix plan (code work)

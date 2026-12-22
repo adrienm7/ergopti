@@ -18,7 +18,7 @@
 ---    and a deadline. The successor claims it once ready and completes it, or
 ---    refuses it with the reason of its own boot; a record past its deadline
 ---    is reported as timeout, never as completed
----    (docs/design/driver-control-pending-record.md).
+---    ({ergoptia.docs}/design/driver-control-pending-record.md).
 --- ==============================================================================
 
 local M = {}

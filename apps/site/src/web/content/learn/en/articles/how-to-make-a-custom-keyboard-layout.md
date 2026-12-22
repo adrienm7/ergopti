@@ -13,19 +13,19 @@ sources:
   - title: Microsoft Keyboard Layout Creator (MSKLC) Version 1.4
     url: https://www.microsoft.com/en-us/download/details.aspx?id=102134
     publisher: Microsoft
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Dead keys are not intuitive (Michael S. Kaplan, 17 December 2004)
     url: https://archives.miloush.net/michkap/archive/2004/12/17/323257.html
     publisher: Sorting It All Out (archive)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Technical Note TN2056: Installing and Using Custom Keyboard Layouts'
     url: https://developer.apple.com/library/archive/technotes/tn2056/_index.html
     publisher: Apple Developer
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ukelele
     url: https://software.sil.org/ukelele/
     publisher: SIL International
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Use input sources to type in other languages on Mac
     url: https://support.apple.com/guide/mac-help/use-input-sources-to-type-in-other-languages-mchlp1406/mac
     publisher: Apple Support
@@ -61,7 +61,7 @@ sources:
   - title: keyd README
     url: https://raw.githubusercontent.com/rvaiya/keyd/master/README.md
     publisher: rvaiya/keyd on GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: QMK Firmware documentation
     url: https://docs.qmk.fm/
     publisher: QMK
@@ -70,7 +70,31 @@ sources:
     url: https://zmk.dev/
     publisher: ZMK
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: 'Utility Spotlight: Tweak Your Keyboard (MSKLC Build DLL and Setup Package)'
+    url: https://technet.microsoft.com/magazine/hh967419.aspx
+    publisher: Microsoft TechNet Magazine
+    accessed: 2026-12-22
+  - title: sway-input(5) manual source
+    url: https://raw.githubusercontent.com/swaywm/sway/master/sway/sway-input.5.scd
+    publisher: Sway on GitHub
+    accessed: 2026-12-22
+  - title: Hyprland example configuration
+    url: https://raw.githubusercontent.com/hyprwm/Hyprland/main/example/hyprland.lua
+    publisher: Hyprland on GitHub
+    accessed: 2026-12-22
+  - title: Use alternative keyboard layouts (GNOME Help)
+    url: https://help.gnome.org/users/gnome-help/stable/keyboard-layouts.html
+    publisher: GNOME
+    accessed: 2026-12-22
+  - title: The KDE Keyboard Control Module
+    url: https://docs.kde.org/stable_kf6/en/plasma-desktop/kcontrol/keyboard/index.html
+    publisher: KDE
+    accessed: 2026-12-22
+  - title: Unicode (QMK)
+    url: https://docs.qmk.fm/features/unicode
+    publisher: QMK
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - keyboard-layout
   - klc-file
@@ -147,8 +171,8 @@ Its main limits:
 
 1. **Age.** Its download page lists only Windows 10 and older systems.
 2. **Chained dead keys.** Windows can chain dead keys, where one dead key leads to another.
-   Michael Kaplan, who wrote at length about MSKLC's internals, explained in 2004 that "this feature is not currently
-   supported by MSKLC".
+   Michael S. Kaplan wrote on his blog Sorting It All Out, in 2004, that "this feature is not
+   currently supported by MSKLC".
 
 ### Other Windows tools
 
@@ -176,8 +200,8 @@ Each key code maps to an output, roughly like this:
 TN2056 lists the folders: `/Library/Keyboard Layouts/` for every user of the Mac, or
 `~/Library/Keyboard Layouts/` for you alone. Several layouts and their icons can travel together in
 a `.bundle` folder, which also allows translated names. The note says you must log out and in again
-before the layout appears. TN2056 is archived (last revised in 2009), but the format it describes
-is still the one macOS reads.
+before the layout appears. TN2056 is archived (last revised in 2009). The format it describes is
+still the one that Ukelele, below, saves for current macOS versions.
 
 Then open **System Settings > Keyboard > Text Input > Edit**, click **+**, and pick your layout.
 Custom layouts often appear under the language you declared, or under "Others".
@@ -258,7 +282,9 @@ licensed.
 
 Firmware has one big limit for languages like French. The keyboard still sends key codes, and the
 computer's layout turns them into characters. So firmware can move keys and add layers, but to type
-é you usually still need a system layout that has é, or a dead key on the computer side. Our
+é you usually still need a system layout that has é, or a dead key on the computer side. QMK can
+also send Unicode characters, but its documentation says each operating system then needs its own
+setup, so it does not work on any computer you plug into. Our
 article on [ortholinear and split keyboards](article:what-are-ortholinear-and-split-keyboards)
 covers these boards.
 

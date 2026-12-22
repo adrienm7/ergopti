@@ -7,7 +7,7 @@
  * Ensures every canonical feature has an explicit Linux status, absence reason,
  * implementation state, owner, and proof tier without treating declaration as
  * runtime or hardware evidence. It also gates the three-OS parity table
- * (docs/platform-parity-table.md, tools/lib/platform-parity.cjs): fresh output,
+ * ({ergoptia.docs}/platform-parity-table.md, tools/lib/platform-parity.cjs): fresh output,
  * a reason in the 21 locales for every unavailable or degraded cell, an owner
  * for every available one, and no feature row drawn where its feature is not.
  * ============================================================================
@@ -223,7 +223,7 @@ const behaviorCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, CATALOGUE),
 const behaviorRows = projectBehaviors(behaviorCatalogue, ROOT, inventoryLocales);
 const behaviorOutputs = [
 	'apps/site/src/web/routes/ergoptia/behavior-inventory.json',
-	'docs/behavior-inventory.md'
+	repoPaths.rel('ergoptia.docs', 'behavior-inventory.md')
 ];
 for (const file of behaviorOutputs) assert.strictEqual(beforeInventory[file], afterInventory[file]);
 assert.ok(behaviorRows.length >= 2);
@@ -419,7 +419,7 @@ const expandedInventory = inventory.render(
 );
 for (const file of [
 	'apps/site/src/web/routes/ergoptia/action-inventory.json',
-	'docs/feature-inventory.md'
+	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
 ]) {
 	assert.notStrictEqual(
 		beforeInventory[file],
@@ -452,7 +452,7 @@ const expandedMenuInventory = inventory.render(
 );
 for (const file of [
 	'apps/site/src/web/routes/ergoptia/menu-gaps.json',
-	'docs/feature-inventory.md'
+	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
 ]) {
 	assert.notStrictEqual(
 		beforeInventory[file],
@@ -478,7 +478,7 @@ const hiddenMenuInventory = inventory.render(
 );
 for (const file of [
 	'apps/site/src/web/routes/ergoptia/menu-gaps.json',
-	'docs/feature-inventory.md'
+	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
 ]) {
 	assert.notStrictEqual(
 		beforeInventory[file],
@@ -639,7 +639,7 @@ duplicateGroupMember.evidence_groups.duplicate = {
 };
 assert.throws(() => build(duplicateGroupMember), /belongs to more than one evidence group/);
 
-// ======= The three-OS parity table (docs/platform-parity-table.md) =======
+// ======= The three-OS parity table ({ergoptia.docs}/platform-parity-table.md) =======
 // One build serves the freshness check and the mutations: each mutation breaks
 // one rule of tools/lib/platform-parity.cjs and must be named by the gate.
 const parityTable = require('../codegen/codegen-platform-parity.cjs');
@@ -647,9 +647,9 @@ const Parity = require('../lib/platform-parity.cjs');
 const parityBuild = parityTable.build();
 assert.deepStrictEqual(parityBuild.errors, [], 'the platform parity rules must hold');
 assert.strictEqual(
-	fs.readFileSync(path.join(ROOT, 'docs/platform-parity-table.md'), 'utf8'),
+	fs.readFileSync(repoPaths.abs('ergoptia.docs', 'platform-parity-table.md'), 'utf8'),
 	parityTable.format(parityTable.render(parityBuild.table, parityBuild)),
-	'docs/platform-parity-table.md is stale; run node tools/codegen/codegen-platform-parity.cjs'
+	'{ergoptia.docs}/platform-parity-table.md is stale; run node tools/codegen/codegen-platform-parity.cjs'
 );
 // The table and the Linux evidence above read the same catalogue.
 assert.strictEqual(

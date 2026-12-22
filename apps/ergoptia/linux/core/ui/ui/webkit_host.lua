@@ -51,6 +51,7 @@ M.APP_BRIDGES = {
 	field_report             = "field_report", -- config-key-literal-ok: a bridge name
 	healthcheck              = "healthcheck",
 	hotstring_editor         = "hsEditor",
+	hotstring_palette        = "hotstring_palette_bridge",
 	hotstrings_config_window = "hotstrings_config_bridge",
 	metrics_apps             = "metrics_apps_bridge",
 	metrics_typing           = "metrics_typing_bridge",

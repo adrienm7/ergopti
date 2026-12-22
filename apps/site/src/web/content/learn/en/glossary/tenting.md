@@ -16,18 +16,23 @@ sources:
   - title: The Effects of Split Keyboard Geometry on Upper Body Postures
     url: https://stacks.cdc.gov/view/cdc/216459
     publisher: Rempel et al., Ergonomics (2009), via CDC Stacks
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: 'The effect of three alternative keyboard designs on forearm pronation, wrist extension, and ulnar deviation: a meta-analysis'
+    url: https://doi.org/10.5014/ajot.60.1.40
+    publisher: Baker and Cidboy, American Journal of Occupational Therapy (2006)
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 On a flat keyboard, your palms face the desk, which means the forearm bones
 are rotated: a position called pronation. Tenting tilts each half of a
 [split keyboard](term:split-keyboard) up toward the middle, so the hands
-rotate partway back toward a relaxed, thumbs-up position. Some researchers
+rotate partway back toward a relaxed, thumbs-up position. A 2006 review of six
+studies found that adjustable tented keyboards clearly reduced pronation. Some researchers
 call a tented keyboard "gabled", after the shape of a roof.
 
 Tenting is one of several settings of a split board, along with the opening

@@ -381,3 +381,69 @@ _TCS_MsaaComesFirst() {
 		"without a remembered source MSAA is asked, then UIA's caret, then its selection")
 }
 Test("tooltip caret: MSAA is asked before UIA (caret-tooltip)", _TCS_MsaaComesFirst)
+
+; The cascade over a scripted source reader, inside the script window's frame.
+; @param Answers {Map} Source name to its rectangle; a missing one throws.
+; @param Hint {String} The source that last answered.
+; @returns {Object} { Payload, Asked }.
+_TCS_Cascade(Answers, Hint := "") {
+	Window := Gui("-Caption +ToolWindow")
+	Asked := []
+	try {
+		Window.Show("Hide x100 y100 w600 h400")
+		DetectHiddenWindows(true)
+		Element := { BoundingRectangle: { l: 100, t: 100, r: 700, b: 500 } }
+		Read(Layer, *) {
+			Asked.Push(Layer)
+			if !Answers.Has(Layer)
+				throw Error("The provider refused " . Layer)
+			return Answers[Layer]
+		}
+		return { Payload: UIASW_WorkerCaretBounds(Element, Window.Hwnd, Hint, Read), Asked: Asked }
+	} finally Window.Destroy()
+}
+
+_TCS_WorkerAsksTheCaretItself() {
+	Caret := { X: 300, Y: 200, W: 0, H: 18 }
+	Got := _TCS_Cascade(Map("msaa_caret", Caret))
+	AssertEqual("300`n200`n301`n218`nmsaa_caret", Got.Payload, "the caret's own rectangle, tagged with its source")
+	AssertEqual(1, Got.Asked.Length, "the first source that answers ends the cascade")
+	Got := _TCS_Cascade(Map("uia_caret", Caret, "msaa_caret", Caret), "uia_caret")
+	AssertEqual("uia_caret", Got.Asked[1], "the remembered source is asked first")
+	Got := _TCS_Cascade(Map("msaa_caret", { X: 9000, Y: 200, W: 0, H: 18 }, "uia_caret", 0,
+		"uia_selection", Caret))
+	AssertEqual(3, Got.Asked.Length, "an implausible or absent rectangle falls through")
+	Assert(InStr(Got.Payload, "uia_selection") > 0)
+	Got := _TCS_Cascade(Map())
+	AssertEqual("100`n100`n700`n500`nelement", Got.Payload,
+		"a provider that refuses every source leaves the element, tagged as such")
+}
+Test("tooltip caret: the UIA worker asks MSAA and UIA for the caret before the element (caret-tooltip)",
+	_TCS_WorkerAsksTheCaretItself)
+
+; A text range over fixed character boxes: a caret at Start = End.
+class _TCS_Range {
+	__New(Text, Boxes, Start, End) {
+		this.Text := Text, this.Boxes := Boxes, this.Start := Start, this.End := End
+	}
+	Clone() => _TCS_Range(this.Text, this.Boxes, this.Start, this.End)
+	GetText(Max) => SubStr(this.Text, this.Start + 1, Min(Max, this.End - this.Start))
+	MoveEndpointByUnit(Endpoint, Unit, Count) {
+		Moved := Max(0, Min(StrLen(this.Text), this.%Endpoint% + Count)) - this.%Endpoint%
+		this.%Endpoint% += Moved
+		return Moved
+	}
+	GetBoundingRectangles() => this.Start == this.End ? [] : [this.Boxes[this.Start + 1]]
+}
+
+_TCS_CollapsedRangeUsesItsNeighbours() {
+	Names := { TextPatternRangeEndpoint: { Start: "Start", End: "End" }, TextUnit: { Character: 0 } }
+	Boxes := [{ x: 10, y: 50, w: 8, h: 18 }, { x: 0, y: 0, w: 0, h: 0 }, { x: 10, y: 70, w: 9, h: 18 }]
+	Caret := UIASW_WorkerRangeCaret(_TCS_Range("ab", [Boxes[1], { x: 18, y: 50, w: 7, h: 18 }], 2, 2), Names)
+	AssertEqual(25, Caret.X, "at the end of the text, the previous character's right edge")
+	Caret := UIASW_WorkerRangeCaret(_TCS_Range("a`nb", Boxes, 2, 2), Names)
+	AssertEqual(10, Caret.X, "after a line break, the next character's left edge")
+	AssertEqual(70, Caret.Y, "never the box of the line above")
+}
+Test("tooltip caret: a collapsed range without bounds uses its neighbours, never a line break (caret-tooltip)",
+	_TCS_CollapsedRangeUsesItsNeighbours)

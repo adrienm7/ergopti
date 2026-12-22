@@ -247,4 +247,18 @@ function M.failure(opts, reason, detail, evidence)
 	}
 end
 
+--- Adds the update checks' health to a failed answer, so the window says when
+--- a check last succeeded and, after a week of failures, what may block them.
+--- A successful answer is returned unchanged: it is its own proof.
+--- @param result table A classify or failure answer; it is modified.
+--- @param health table|nil updater.schedule check_health, nil when the record
+---   could not be read (the answer then says nothing about it).
+--- @return table result
+function M.with_health(result, health)
+	if not M.FAILURE_STATES[result.state] or health == nil then return result end
+	result.last_success_at = health.last_success_at
+	result.stale = health.stale == true
+	return result
+end
+
 return M

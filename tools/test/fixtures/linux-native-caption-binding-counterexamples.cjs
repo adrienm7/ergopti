@@ -62,6 +62,11 @@ module.exports = function (sources, manifest, menuSources) {
 		[removalCaptureLines[2], removalCaptureLines[1], removalCaptureLines[0]].join('\n'),
 		'captured removal getters cannot borrow future lexical declarations'
 	]);
+	cases.push([
+		'ctx.webview.show("changelog")',
+		'Foreign.show("changelog")',
+		'the release notes opener the About rows share stays the reviewed one'
+	]);
 	const removalCaptures = [
 		[
 			'uninstall_caption_factory',

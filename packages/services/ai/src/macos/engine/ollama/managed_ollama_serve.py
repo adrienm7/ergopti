@@ -432,7 +432,7 @@ class ServeOwner:
     def _decide_relay(self, snapshot):
         """Ask the sign-in relay's probe about the captured route, before any seal.
 
-        docs/design/proxy-auth-relay.md, "macOS managed daemon". A refusal
+        apps/ergoptia/docs/design/proxy-auth-relay.md, "macOS managed daemon". A refusal
         removes every proxy from the snapshot, as start_without_proxy_after_refusal
         does for the stock daemon; "required" is answered at release_key time.
         """
@@ -816,7 +816,7 @@ def main():
     parser.add_argument("--acquire-readiness", action="store_true")
     parser.add_argument("--owned-stdin", action="store_true")
     parser.add_argument("--log-directory")
-    # The sign-in relay (docs/design/proxy-auth-relay.md): all six or none.
+    # The sign-in relay (apps/ergoptia/docs/design/proxy-auth-relay.md): all six or none.
     parser.add_argument("--proxy-relay-receipt")
     parser.add_argument("--proxy-relay-authority")
     for name in ("dial", "handshake", "idle", "probe"):

@@ -70,15 +70,16 @@ for (const token of scriptTokens(LUA, '.lua'))
 assert.notDeepEqual(shape(scriptTokens(LUA, '.ahk')), expectedLua);
 assert.deepEqual(shape(scriptTokens(LUA, '.lua')), expectedLua);
 
-// A caller that edits what it received cannot change what the next caller sees.
+// A caller cannot change what the next caller sees: every edit throws.
 const edited = scriptTokens(LUA, '.lua');
-edited[0].value = 'edited';
-edited[1].lineBefore = true;
-edited.splice(0, 3);
+assert.throws(() => (edited[0].value = 'edited'), TypeError);
+assert.throws(() => (edited[1].lineBefore = true), TypeError);
+assert.throws(() => edited.splice(0, 3), TypeError);
+assert.throws(() => edited.push({}), TypeError);
 const fresh = scriptTokens(LUA, '.lua');
 assert.deepEqual(shape(fresh), expectedLua, 'a cached scan is not shared with an editing caller');
 assert.equal(Object.hasOwn(fresh[1], 'lineBefore'), false);
-assert.notEqual(fresh[0], scriptTokens(LUA, '.lua')[0], 'each call receives its own tokens');
+assert.equal(fresh, scriptTokens(LUA, '.lua'), 'one source is scanned and copied once');
 
 // Comment masking reads the same cached scan and keeps every offset.
 const masked = stripComments(LUA, '.lua');

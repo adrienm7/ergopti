@@ -29,8 +29,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const { GENERATORS, allOutputs } = require('./generators.cjs');
+const { runGenerator } = require('./run-generator.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -52,7 +52,7 @@ for (const g of GENERATORS) {
 		continue;
 	}
 	try {
-		execFileSync('node', [abs], { cwd: ROOT, stdio: 'pipe' });
+		runGenerator(g.script);
 		console.log(`  \x1b[32mok\x1b[0m  ${g.script}`);
 	} catch (err) {
 		console.error(`  \x1b[31mFAILED\x1b[0m  ${g.script}`);

@@ -54,7 +54,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
    explicit, default-on option only. With the option off, the owned runtime does
    not fight another grabber: it reports an explicit, named unavailable state.
    Confirmed by the maintainer on 2026-10-27 under the owned-runtimes rule
-   (`docs/design/owned-runtimes.md`): Tap-Hold on quits the user's Karabiner;
+   (`apps/ergoptia/docs/design/owned-runtimes.md`): Tap-Hold on quits the user's Karabiner;
    Tap-Hold off never activates the owned runtime beside theirs.
    **Revised by the maintainer on 2026-10-31**, superseding the Tap-Hold
    trigger and the option: the rule follows Ergopti running. While Ergopti runs
@@ -152,7 +152,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   `runtime = "shared"`, and the Configuration rows that switched and cleaned
   the user's Karabiner-Elements are deleted. The flip lands on its own commit
   so it can wait for the native install and acceptance
-  (`docs/tooling/next-release-handoff.md`).
+  (`apps/ergoptia/docs/tooling/owned-karabiner-runtime.md`).
 - An incompatible VirtualHIDDevice (only one version can be active system-wide)
   blocks owned mode in an explicit named unavailable state with an explanation.
   The decided policy offers a driver-only update requiring explicit confirmation:
@@ -183,7 +183,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 - The plan and its work packages: the HS-274 delivery plan quoted above, in
   Git at `49c62d77a1` (section 6 records these answers); the open work
   packages are item 31 of `TODO.md`.
-- The realigned invariants: `docs/memory/macos-hammerspoon.md`
+- The realigned invariants: `apps/ergoptia/docs/memory/macos-hammerspoon.md`
   (`project-hs-owned-remap-runtime`, `project-hs-karabiner-exact-lease-isolation`,
   `project-hs-fork-admission-in-both-launch-modes`).
 - The dual-mode description: `static/ergopti_plus/macos/keyboard/engine/README.md`
@@ -217,5 +217,5 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   (Quartz fields and user data cannot tell a remapped key from a physical one)
   and `hs274-hid-device.c` (root does not grant the entitlement an ordinary
   `IOHIDUserDevice` acquisition needs). Their findings stand in the
-  alternatives above and in `docs/memory/macos-hammerspoon.md`; the code is in
+  alternatives above and in `apps/ergoptia/docs/memory/macos-hammerspoon.md`; the code is in
   Git history before that date.

@@ -9,11 +9,11 @@ sources:
   - title: Hotstrings
     url: https://www.autohotkey.com/docs/v2/Hotstrings.htm
     publisher: AutoHotkey
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Matches basics
     url: https://espanso.org/docs/matches/basics/
     publisher: Espanso
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Variables
     url: https://espanso.org/docs/matches/variables/
     publisher: Espanso
@@ -25,7 +25,7 @@ sources:
   - title: Secure Input
     url: https://espanso.org/docs/troubleshooting/secure-input/
     publisher: Espanso
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Replace text and punctuation in documents on Mac
     url: https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mh35735/mac
     publisher: Apple
@@ -38,6 +38,14 @@ sources:
     url: https://textexpander.com/
     publisher: TextExpander
     accessed: 2026-12-21
+  - title: Preventing Snippet expansion
+    url: https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion
+    publisher: TextExpander
+    accessed: 2026-12-22
+  - title: Configuration options
+    url: https://espanso.org/docs/configuration/options/
+    publisher: Espanso
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 related_terms:
   - hotstring
@@ -51,6 +59,7 @@ related_terms:
   - autohotkey
   - hammerspoon
 related:
+  - article:how-to-import-snippets
   - article:what-are-home-row-mods
   - article:what-are-keyboard-layers
   - article:how-to-type-french-on-a-keyboard
@@ -221,6 +230,26 @@ one, ask:
   does with your keystrokes.
 - **Where are your snippets stored?** Do not put passwords or bank details in a
   snippet file that is synced or shared.
+
+## Why does a hotstring sometimes not fire?
+
+A text expander only knows what it has seen you type, so it can lose track.
+
+- **You clicked or moved the cursor.** AutoHotkey resets its recogniser on a
+  mouse click, and when the active window changes. TextExpander says that a
+  click or the arrow keys stop an abbreviation from expanding.
+- **Secure Input is stuck (macOS).** Espanso's documentation says this mode can
+  stay on when it should not, most often because of a password manager in the
+  background. Closing and reopening the password manager is one workaround.
+
+## Why does an expansion come out wrong?
+
+A program can put the text in two ways: by simulating key presses, or through
+the clipboard. Espanso has both and picks one automatically, by default using
+the clipboard for long replacements. Each has trade-offs, so if text arrives
+garbled or incomplete in one application, try the other backend. Espanso can
+also undo an expansion when you press Backspace right after it, though not on
+every platform.
 
 ## What are Ergoptia's hotstrings?
 

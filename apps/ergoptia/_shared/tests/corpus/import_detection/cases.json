@@ -1,0 +1,125 @@
+{
+	"description": "Which import sources a driver finds on a computer: the shared Lua module (macOS, Linux), the Windows module and the migrate command line replay the cases of their OS over the shipped catalogue (import_sources.json). A case gives the environment and every path that exists; expected lists the tools in catalogue order with the path to choose, the containing folder for a location ending in *.",
+	"cases": [
+		{
+			"id": "linux_xdg_default",
+			"system": "linux",
+			"env": { "HOME": "/home/ana" },
+			"paths": [
+				"/home/ana/.config/espanso/match",
+				"/home/ana/.config/kanata",
+				"/home/ana/.config/autokey"
+			],
+			"expected": [
+				{ "id": "espanso", "path": "/home/ana/.config/espanso/match" },
+				{ "id": "kanata", "path": "/home/ana/.config/kanata" }
+			]
+		},
+		{
+			"id": "linux_xdg_moved",
+			"system": "linux",
+			"env": { "HOME": "/home/ana", "XDG_CONFIG_HOME": "/data/conf/" },
+			"paths": ["/home/ana/.config/espanso/match", "/data/conf/autokey/data"],
+			"expected": [{ "id": "autokey", "path": "/data/conf/autokey/data" }]
+		},
+		{
+			"id": "linux_relative_xdg_is_ignored",
+			"system": "linux",
+			"env": { "HOME": "/home/ana", "XDG_CONFIG_HOME": "conf" },
+			"paths": ["/home/ana/.config/xremap", "conf/xremap"],
+			"expected": [{ "id": "xremap", "path": "/home/ana/.config/xremap" }]
+		},
+		{
+			"id": "linux_pattern_names_the_folder_once",
+			"system": "linux",
+			"env": { "HOME": "/home/ana" },
+			"paths": [
+				"/home/ana/.config/libreoffice/4/user/autocorr/acor_en-US.dat",
+				"/home/ana/.config/libreoffice/4/user/autocorr/acor_fr-FR.dat"
+			],
+			"expected": [{ "id": "autocorrect", "path": "/home/ana/.config/libreoffice/4/user/autocorr" }]
+		},
+		{
+			"id": "linux_pattern_without_a_match",
+			"system": "linux",
+			"env": { "HOME": "/home/ana" },
+			"paths": ["/home/ana/.config/libreoffice/4/user/autocorr/notes.txt"],
+			"expected": []
+		},
+		{
+			"id": "linux_no_home",
+			"system": "linux",
+			"env": {},
+			"paths": ["/.config/espanso/match"],
+			"expected": []
+		},
+		{
+			"id": "macos_spaces_and_a_file",
+			"system": "macos",
+			"env": { "HOME": "/Users/ana" },
+			"paths": [
+				"/Users/ana/Library/Application Support/Alfred/Alfred.alfredpreferences/snippets",
+				"/Users/ana/Library/Application Support/espanso/match",
+				"/Users/ana/.config/karabiner/karabiner.json"
+			],
+			"expected": [
+				{
+					"id": "alfred",
+					"path": "/Users/ana/Library/Application Support/Alfred/Alfred.alfredpreferences/snippets"
+				},
+				{ "id": "espanso", "path": "/Users/ana/Library/Application Support/espanso/match" },
+				{ "id": "karabiner", "path": "/Users/ana/.config/karabiner/karabiner.json" }
+			]
+		},
+		{
+			"id": "macos_nothing_installed",
+			"system": "macos",
+			"env": { "HOME": "/Users/ana" },
+			"paths": ["/Users/ana/Library/Application Support/Alfred"],
+			"expected": []
+		},
+		{
+			"id": "windows_roaming_and_local",
+			"system": "windows",
+			"env": {
+				"APPDATA": "C:\\Users\\ana\\AppData\\Roaming",
+				"LOCALAPPDATA": "C:\\Users\\ana\\AppData\\Local\\"
+			},
+			"paths": [
+				"C:\\Users\\ana\\AppData\\Roaming\\espanso\\match",
+				"C:\\Users\\ana\\AppData\\Roaming\\beeftext\\comboList.json",
+				"C:\\Users\\ana\\AppData\\Local\\Microsoft\\PowerToys\\Keyboard Manager\\default.json"
+			],
+			"expected": [
+				{ "id": "espanso", "path": "C:\\Users\\ana\\AppData\\Roaming\\espanso\\match" },
+				{ "id": "beeftext", "path": "C:\\Users\\ana\\AppData\\Roaming\\beeftext\\comboList.json" },
+				{
+					"id": "powertoys",
+					"path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\PowerToys\\Keyboard Manager\\default.json"
+				}
+			]
+		},
+		{
+			"id": "windows_network_profile_pattern",
+			"system": "windows",
+			"env": { "APPDATA": "\\\\server\\profiles\\ana" },
+			"paths": [
+				"\\\\server\\profiles\\ana\\LibreOffice\\4\\user\\autocorr\\acor_fr-FR.dat",
+				"\\\\server\\profiles\\ana\\LibreOffice\\4\\user\\autocorr\\notes.txt"
+			],
+			"expected": [
+				{
+					"id": "autocorrect",
+					"path": "\\\\server\\profiles\\ana\\LibreOffice\\4\\user\\autocorr"
+				}
+			]
+		},
+		{
+			"id": "windows_unset_and_relative_bases",
+			"system": "windows",
+			"env": { "APPDATA": "Roaming" },
+			"paths": ["Roaming\\espanso\\match"],
+			"expected": []
+		}
+	]
+}

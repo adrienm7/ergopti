@@ -484,6 +484,7 @@ async function run() {
 				schema_version: 1,
 				suite: 'js',
 				mode: 'feature',
+				jobs: 1,
 				feature: check.feature,
 				planned_count: 1,
 				inventory_sha256: inventory.digest,

@@ -17,7 +17,7 @@
 ;    so a user without the emulation pays nothing per key.
 ; 2. One pass under Critical: no hotkey thread runs between two flips. A flip
 ;    that throws turns the variants already flipped back and reports a refusal,
-;    which the caller settles with a reload (docs/design/live-tray-registrations.md).
+;    which the caller settles with a reload ({ergoptia.docs}/design/live-tray-registrations.md).
 ; 3. The side tables follow the flip: RemappedList publishes the emulation's
 ;    letters while it is on and an empty set while it is off, as a boot with the
 ;    switch in either position would.

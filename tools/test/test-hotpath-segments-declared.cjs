@@ -97,6 +97,8 @@ const INVENTORY = {
 		'the offline dictionary prefix search that offers a completion after a letter of the word being typed',
 	'Tooltip.Build': 'building the tooltip GUI rows',
 	'Tooltip.ResolvePos': 'resolving where the tooltip goes, including the UIA path',
+	'Tooltip.CaretFollow':
+		'moving a shown tooltip to the caret position the feed pushed, on every caret move',
 	'Tooltip.Present':
 		'the composite present: clamp, prepare, corners, border, reveal (sub-attributed by HotPath_BreakdownMark)',
 	'Tooltip.DequeuePresent':

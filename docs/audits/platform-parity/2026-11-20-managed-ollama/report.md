@@ -43,7 +43,7 @@ Checked and kept:
   extraction (Windows `ollama_managed_acquisition.ps1`, Linux
   `install_files.lua` `extract_command`). macOS installs Ergopti's own build
   of the same tag, pinned by `managed_ollama_runtime.json` and its generated
-  catalogue (`docs/memory/macos-hammerspoon.md`,
+  catalogue (`apps/ergoptia/docs/memory/macos-hammerspoon.md`,
   `project-managed-ollama-catalogue-is-a-release-output`).
 - **Signatures.** macOS verifies the code signature
   (`managed_ollama_runtime.py`, `codesign --verify --strict`) because it
@@ -68,7 +68,7 @@ Checked and kept:
 
 Each fix has a regression red on the old code. The pull classes are replayed
 from one corpus,
-[`ollama_pull_error_vectors.json`](../../../../static/ergopti_plus/_shared/tests/corpus/llm/ollama_pull_error_vectors.json),
+[`ollama_pull_error_vectors.json`](../../../../apps/ergoptia/_shared/tests/corpus/llm/ollama_pull_error_vectors.json),
 by `windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ahk` and
 `linux/tests/unit/ai/engine/ollama/test_model_download.lua`.
 
