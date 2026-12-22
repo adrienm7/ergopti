@@ -1157,9 +1157,8 @@ launcher's `--installed-physical-source` role (ADR 011 decision 8), never by a
 Lua-spawned process: the Lua owner spawns nothing and is READY only when the
 capture admits its first stream, and a managed capture session is single-use
 per Lua VM (a restart takes a reload); root binaries run only from a root-owned
-`/Library/Application Support/Ergoptia/…` copy (the one folder that keeps
-the old name, `[owned_runtime.macos]` of `app_dirs.toml`, until the runtime is
-rebuilt), never from the
+`/Library/Application Support/Ergoptia/…` copy (its name is compiled
+into the runtime, `[owned_runtime.macos]` of `app_dirs.toml`), never from the
 user-writable app bundle; upstream `same_team_id` trusts every peer of an
 unsigned daemon, so the fork must pin the Ergopti certificate leaf before it is
 distributed. A selected stream never falls back to Quartz or the ledger when it

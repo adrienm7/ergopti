@@ -70,7 +70,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: offline_update_check --> **Offline update check is a calm notice (maintainer report 2026-12-18):** (1) Cut the network (airplane mode or unplug), then tray › « Rechercher les mises à jour »: the window shows « Pas de connexion Internet » and « Impossible de vérifier les mises à jour sans connexion Internet. Réessayez une fois connecté. », with neither « Signaler » nor « Ouvrir le journal du jour », and no second network-failure window opens. (2) `Ergoptia_errors_<date>.log` gains no line; the day's log has one INFO line « One-click check: offline, GitHub unreachable (network cause unreachable (winhttp_direct_host_unreachable)) ». (3) Leave the network off past a background check: no balloon, no dialog. (4) Behind the company proxy with the proxy unreachable: the proxy sentence shows, still without Report. (5) Reconnect and check again: the normal answer.
 - [ ] <!-- field-point: one_folder_name --> **App-named folders (1.2.1, maintainer decision 2026-12-16)**
-      ([handoff](docs/tooling/one-folder-name-handoff.md)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
+      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
       the configuration, logs, cache and `ollama` are in `%LOCALAPPDATA%\Ergoptia`, `%LOCALAPPDATA%\Ergopti` is gone
       (or holds only `app_cloner`, the clones' profiles, whose shortcuts still open), a name an older `ergopti_plus`
       folder also held keeps the `Ergopti` copy (the other is under `Ergoptia\before-folder-migration\`), and the log

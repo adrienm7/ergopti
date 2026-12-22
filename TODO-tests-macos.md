@@ -301,7 +301,7 @@ Hands needed:
       548 `hs.keycodes.map` lookups) and the slow-callback attributions name the half of the 230 ms cold phase to
       reduce.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([handoff](docs/tooling/one-folder-name-handoff.md)): after the first launch of 1.2.1,
+      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
       `~/Library/Application Support/Ergoptia/` holds `paths.toml` and `RemapRuntime/`, `~/Library/Logs/Ergoptia/` the
       logs, `~/.config/ergoptia/` the configuration (or the custom `ConfigDirPath`, untouched), and the `Ergopti`,
       `ErgoptiPlus` and `ergopti_plus` folders of Application Support, Logs, Caches and `~/.config` are gone (a clash
@@ -327,7 +327,7 @@ Hands needed:
       hotstring and AI previews are opaque within a second; note what else should follow Reduce motion.
 - [ ] <!-- field-point: owned_runtime_wp9 --> Owned Karabiner runtime, the WP9 pass
       ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
-      [handoff](docs/tooling/next-release-handoff.md)): the handoff checklist on a physical Mac, on the CI-signed dev
+      [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)): its checklist on a physical Mac, on the CI-signed dev
       build (never the ad hoc developer app), once a signed dev build is authorized; the shared-mode deletion follows
       it.
 - [ ] <!-- field-point: migrations_registry_parse --> Boot cost of `migrations.toml`
