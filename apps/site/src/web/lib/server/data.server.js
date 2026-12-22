@@ -10,7 +10,15 @@
  * ==============================================================================
  */
 
-import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';
+import {
+	buildViewModel,
+	getGeometry,
+	layerStateChoices,
+	layerStateOptions,
+	mergeLabels,
+	parseKeylayout,
+	renderSvg
+} from '@ergopti/keyviz';
 import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
 import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
@@ -188,13 +196,15 @@ export function homeRow() {
 /**
  * The layout as a picture: a static SVG with no focus stop and no name of its
  * own, for a figure that describes it.
- * @param {{single?: string, slots?: string[]}} layers One layer alone, or the four corners' layers.
+ * @param {object} layers What it shows, as keyviz's view model takes it: one layer
+ *   alone, the four corners' layers, or what a dead key gives.
+ * @param {string} [id] Its own name, for a page with several drawings of the layout.
  * @returns {string} SVG.
  */
-export function board(layers) {
+export function board(layers, id = 'board') {
 	const view = buildViewModel(model, getGeometry('iso'), layers);
 	return (
-		renderSvg(view, { keyRole: 'img' })
+		renderSvg(view, { keyRole: 'img', id })
 			.replace(/<desc[\s\S]*?<\/desc>/g, '')
 			.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
 			// Attributes any stylesheet overrides: without one, a key is an outline, not a black block.
@@ -202,4 +212,40 @@ export function board(layers) {
 			.replace(/class="keyviz-(?:shadow|top|dead-hatch)"/g, '$& fill="none"')
 			.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
 	);
+}
+
+// A shortcut layer types no character of the layout.
+const UNDRAWN_LAYERS = ['command'];
+// The state of a dead key in the file: « s1_circumflex » is the circumflex.
+const DEAD_STATE = /^s\d+_(\w+)$/;
+
+/**
+ * Every layer the layout's file holds, in the order a list shows them: the key
+ * alone, each modifier, each dead key, then all on one drawing.
+ * @returns {{id: string, dead: string|null, state: object}[]} `id` names the drawing's
+ *   file, `dead` what a dead key makes, by the name the layout's file gives it.
+ */
+export function boardLayers() {
+	const choices = layerStateChoices(model, mergeLabels(), {}, (terminator) => terminator)
+		.filter(({ id }) => !UNDRAWN_LAYERS.includes(id))
+		.map(({ id, state }) => {
+			const dead = state.deadKey === null ? null : DEAD_STATE.exec(state.deadKey)[1].toLowerCase();
+			return { id: dead === null ? id.replaceAll('_', '-') : `dead-${dead}`, dead, state };
+		});
+	const [all, ...others] = choices;
+	// The file numbers its dead keys: that is their order.
+	const dead = others
+		.filter((choice) => choice.dead)
+		.sort((a, b) => a.state.deadKey.localeCompare(b.state.deadKey, 'en'));
+	return [...others.filter((choice) => !choice.dead), ...dead, all];
+}
+
+/**
+ * The drawing of one of the layout's layers.
+ * @param {string} id An id of boardLayers.
+ * @returns {string|undefined} SVG, or nothing when the layout has no such layer.
+ */
+export function layerBoard(id) {
+	const layer = boardLayers().find((candidate) => candidate.id === id);
+	return layer && board(layerStateOptions(layer.state), `board-${id}`);
 }
