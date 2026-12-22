@@ -8,11 +8,11 @@
 	import FeatureTable from '#lib/components/site/FeatureTable.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Section from '#lib/components/site/Section.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{id: string, features: string[], entries: object[]}} */
 	let { id, features, entries } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 </script>
 
 <PageTitle

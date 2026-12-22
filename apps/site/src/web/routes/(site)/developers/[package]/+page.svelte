@@ -2,19 +2,18 @@
 
 <script>
 	import '#lib/design/reading.css';
-	import { resolve } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
 <article class="wrap reference">
 	<header>
-		<p class="crumb"><a href={resolve(ROUTES.developers)}>{t('nav.developers')}</a></p>
+		<p class="crumb"><a {...link(ROUTES.developers)}>{t('nav.developers')}</a></p>
 		<h1>{data.name}</h1>
 		<p class="lead">{data.description}</p>
 		<p>

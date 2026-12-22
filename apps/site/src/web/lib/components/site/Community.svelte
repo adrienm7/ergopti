@@ -4,10 +4,10 @@
 
 <script>
 	import Section from '#lib/components/site/Section.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { DISCORD, ISSUES, REPOSITORY } from '#lib/navigation.js';
 
-	const { t } = translator();
+	const { t } = pageTranslator();
 	const PLACES = {
 		github: { source: REPOSITORY, report: `${ISSUES}/new/choose` },
 		discord: { join: DISCORD }

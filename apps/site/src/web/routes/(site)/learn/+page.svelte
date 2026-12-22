@@ -1,15 +1,14 @@
 <!-- apps/site/src/web/routes/(site)/learn/+page.svelte -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import Opening from '#lib/components/site/Opening.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import Stories from '#lib/components/site/Stories.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -27,7 +26,7 @@
 
 <Section kicker={t('learn.blog')} title={t('learn.posts')} lead={t('learn.blog_lead')}>
 	<Stories pages={data.posts} />
-	<p class="next-page"><a class="more" href={resolve(ROUTES.blog)}>{t('learn.all_posts')}</a></p>
+	<p class="next-page"><a class="more" {...link(ROUTES.blog)}>{t('learn.all_posts')}</a></p>
 </Section>
 
 <Section
@@ -37,7 +36,6 @@
 	lead={t('learn.glossary_lead')}
 >
 	<p class="next-page">
-		<a class="more" href={resolve(ROUTES.glossary)}>{t('learn.all_terms', { count: data.terms })}</a
-		>
+		<a class="more" {...link(ROUTES.glossary)}>{t('learn.all_terms', { count: data.terms })}</a>
 	</p>
 </Section>

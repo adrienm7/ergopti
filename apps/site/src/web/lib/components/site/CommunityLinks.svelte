@@ -3,10 +3,10 @@
 <!-- GitHub and Discord by their marks and their names: plain links, nothing loaded from either. -->
 
 <script>
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { COMMUNITY } from '#lib/navigation.js';
 
-	const { t } = translator();
+	const { t } = pageTranslator();
 </script>
 
 <ul class="community-links">
