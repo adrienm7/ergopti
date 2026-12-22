@@ -72,6 +72,8 @@ local function remap_double()
 			from = { simultaneous = { { key_code = "left_shift" }, { key_code = "right_shift" } } } } },
 		NON_CANONICAL_COMBOS = {},
 		get_enabled = function() return true end,
+		get_tap_holds_enabled = function() return true end,
+		get_dance_slot = function() return "none" end,
 		get_combo_symmetric = function() return false end,
 		get_tap_action = function() return "none" end,
 		get_hold_action = function() return "ctrl" end,
@@ -688,7 +690,8 @@ helpers.describe("the real macOS tray: a toggle rebuilds its own branch alone", 
 			local menu = builder.generate(ctx, mods, actions)
 			local found = {}
 			for _, row in ipairs(menu) do
-				if type(row.title) == "string" then found[row.title] = rows.branch_of(row.title) end
+				-- The Tap-Holds title ends with its status dot while the switch is on.
+				if type(row.title) == "string" then found[row.title:match("^%S+") or row.title] = rows.branch_of(row.title) end
 			end
 			helpers.assert_eq(found["menu.tapholds.title"], "tap_holds")
 			helpers.assert_eq(found["menu.gestures.title"], "gestures")

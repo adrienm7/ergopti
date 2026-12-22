@@ -31,6 +31,8 @@ require("tests.lua.core.runner_home").isolate()
 --- their key followed by the modifiers they are filled with.
 M.I18N_PLACEHOLDER_FORMATS = {
 	["menu.llm.server_port_label"] = "%s server port: %s",
+	["menu.tapholds.key_dance_tap"] = "Tap ×%s → %s",
+	["menu.tapholds.key_dance_hold"] = "Tap ×%s then hold → %s",
 	["menu.shortcuts.alt_add"] = "menu.shortcuts.alt_add {1}",
 	["menu.shortcuts.ctrl_add"] = "menu.shortcuts.ctrl_add {1}",
 	["menu.shortcuts.ctrl_shift_add"] = "menu.shortcuts.ctrl_shift_add {1}",
