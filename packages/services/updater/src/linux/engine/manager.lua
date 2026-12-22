@@ -58,7 +58,7 @@ local NoReplaceMove = require("core.fs.engine.no_replace_move")
 local Version   = require("updater.engine.version_core")
 local Parser    = require("updater.engine.release_parser")
 local CheckResult = require("updater.engine.check_result")
-local MinimumSystem = require("updater.engine.minimum_system")
+local HostSystem = require("updater.engine.host_system")
 local RateLimit = require("updater.engine.rate_limit")
 local Channels  = require("updater.engine.channels")
 local Schedule  = require("updater.engine.schedule")
@@ -974,23 +974,12 @@ local function _release_carries_linux(chunk)
 end
 
 M._release_carries_linux = _release_carries_linux
-
-local _webkit_version = nil
-
---- The running WebKitGTK version; it cannot change under this process, so one
---- successful read serves every release of every list.
---- @return string|nil version Nil without WebKitGTK: nothing is then withheld.
-function M.webkit_version()
-	_webkit_version = _webkit_version or require("core.ui.engine.gui_stack").webkit_version()
-	return _webkit_version
-end
+M.webkit_version = HostSystem.version
 
 --- Why this system cannot run a release, from the minimum its notes state.
 --- @param chunk string Raw release object JSON.
 --- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
-function M.system_refusal(chunk)
-	return MinimumSystem.refusal(Parser.parse_notes(chunk), MinimumSystem.WEBKITGTK, M.webkit_version())
-end
+function M.system_refusal(chunk) return HostSystem.refusal(chunk, M.webkit_version()) end
 
 --- Logs, at info level, the newer releases of a channel a check passed over
 --- because they carry no Linux artifact.
@@ -1006,10 +995,9 @@ end
 --- Returns the JSON object of a channel's latest release in the release list,
 --- chosen by the registry's tag rule and semver order (GitHub lists by publish
 --- date, so a later stable must not hide a higher dev build or the reverse).
---- An API list offers the newest release that carries a Linux artifact
---- (CHANNELS.pick_latest_with); a feed list names tags only, so it keeps the
---- channel's newest tag, announced and never installed. Neither offers a release
---- this system cannot run.
+--- An API list offers the newest release that carries a Linux artifact; a feed
+--- list names tags only, so it keeps the channel's newest tag, announced and never
+--- installed. Neither offers a release this system cannot run.
 --- @param body string Raw releases array JSON.
 --- @param channel string Registry channel id.
 --- @param check_only boolean|nil The list comes from the public Atom feed.
