@@ -94,6 +94,7 @@
 		"test:layout-context-keys": "node ./tools/test/test-layout-context-keys.cjs",
 		"test:layout-context-keys-all-sources": "node ./tools/test/test-layout-context-keys-all-sources.cjs",
 		"test:layout-analysis-views": "node ./tools/test/test-layout-analysis-views.cjs",
+		"test:lab-page-turns": "node ./tools/test/test-lab-page-turns.cjs",
 		"test:shortcut-typing": "node ./tools/test/test-shortcut-typing.cjs",
 		"test:layout-optimizer": "node ./tools/test/test-layout-optimizer.cjs",
 		"test:layout-optimizer-page": "node ./tools/test/test-layout-optimizer-page.cjs",

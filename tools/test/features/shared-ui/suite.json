@@ -1058,6 +1058,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],
 			"repro": "npm run test:hotstring-palette-limits-single-source"
+		},
+		{
+			"id": "lab-page-turns",
+			"ordinal": 899,
+			"name": "the Lab scores the layout library in slices bounded by time that stop and go on, so the editor's panel ranks 819 layouts without freezing the page",
+			"cmd": "node",
+			"args": ["tools/test/test-lab-page-turns.cjs"],
+			"repro": "npm run test:lab-page-turns"
 		}
 	]
 }
