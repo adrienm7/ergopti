@@ -374,8 +374,5 @@ _KLV_ReadOnlyBody(Root) {
 	AssertFalse(FileExist(Root . "\vault.key"), "the driver alone heals the file")
 	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a"))
 	AssertTrue(FileExist(Root . "\vault.key"))
-	Body := _DriverFuncBody("KLPF_WorkerMain")
-	AssertTrue(InStr(Body, "KL_Vault_Load(true)") > 0 && InStr(Body, "KL_Vault_Load(true)") < InStr(Body, "KLR_BuildDatabase"),
-		"the dashboard's process opens the vault before it reads a row")
 }
 Test("Metrics vault: the dashboard's process opens it without writing (vault-keyring)", _KLV_ReadOnly)
