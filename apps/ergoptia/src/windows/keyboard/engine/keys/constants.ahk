@@ -357,6 +357,9 @@ global _TH_LastTapHoldCancelReason := ""
 TapHoldTrackKeyDownByScancode(vk, sc) {
 	global _TH_TapHoldTrackState, _TH_TapHoldScToKeyId, _TH_TapHoldVkToKeyId
 	keyId := TapHoldResolveKeyIdFromVkSc(vk, sc)
+	; A key-down, never a key-up: letting go of a letter is not using a key.
+	if IsSet(TapDanceOnActivity)
+		TapDanceOnActivity(keyId)
 	if (keyId == "")
 		return
 	now := A_TickCount
@@ -409,7 +412,10 @@ global TAPHOLD_CANCEL_BY_OTHER_KEY := "another key during hold"
 ; Ctrl+V, Ctrl+wheel, and mouse activity must all prevent Ctrl's tap action
 ; from firing when Ctrl is released.
 TapHoldTrackActivityCancel(ExceptKeyId := "", Reason := "other input") {
-	global _TH_TapHoldTrackState
+	global _TH_TapHoldTrackState, TAPHOLD_CANCEL_BY_OTHER_KEY
+	; A key is told at its key-down (TapHoldTrackKeyDownByScancode).
+	if (Reason != TAPHOLD_CANCEL_BY_OTHER_KEY && IsSet(TapDanceOnActivity))
+		TapDanceOnActivity()
 	for keyId, state in _TH_TapHoldTrackState {
 		if (state.Has("down") and state["down"] and keyId != ExceptKeyId) {
 			state["canceled_by_activity"] := true
@@ -485,6 +491,8 @@ _TH_RestartOneShotOnTap(KeyId, State) {
 TapHoldTrackScrollCancel() {
 	global _TH_TapHoldTrackState, _TH_LastTapHoldWheelCancelTick
 	_TH_LastTapHoldWheelCancelTick := A_TickCount
+	if IsSet(TapDanceOnActivity)
+		TapDanceOnActivity()
 	active := 0
 	activeList := ""
 	for keyId, state in _TH_TapHoldTrackState {
@@ -663,6 +671,10 @@ TapHoldPressIsOwned(KeyId) {
 ; Claim KeyId's physical press for one owner, before its first wait.
 _TapHoldClaimPress(KeyId) {
 	global _TH_OwnedPresses
+	; The tracker never sees a suppressed key: a tap dance under way is told here,
+	; and what it types goes before this key's hold.
+	if IsSet(TapDanceOnSuppressedKey)
+		TapDanceOnSuppressedKey(KeyId)
 	_TH_OwnedPresses[KeyId] := _TH_OwnedPresses.Get(KeyId, 0) + 1
 }
 
@@ -1340,6 +1352,9 @@ TapHoldReleaseSyntheticKeys() {
 	; Deferred copy retries are synthetic input owners too: revoke them before
 	; the first yielding key-release operation of suspend or shutdown.
 	TapCopyCheckStop()
+	; The dances forget their presses; the ledger below releases them.
+	if IsSet(TapDanceReleaseAll)
+		TapDanceReleaseAll()
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	global _TH_SyntheticEpoch, _TH_OwnedModifiers, _TH_ModifierOwners, _TH_AltGrLCtrlOwners
 	global LayerEnabled, _TH_LayerOwner, NumberOfRepetitions, _TH_TabAltOwner
@@ -1719,8 +1734,10 @@ TapHoldTapProvenance() {
 ; must use this helper too; otherwise only GESTURE_ACTIONS-based taps are safe.
 ; @param KeyId {String} Canonical tap-hold key id.
 ; @param TapFn {Func} Zero-argument callback that emits the tap output.
+; @param Proven {Boolean} True when the caller has already decided the press is
+;        a tap (a tap dance): the activity guard is not asked again.
 ; @return {Boolean} True when TapFn ran, false when the tap was suppressed.
-TapHoldDispatchTap(KeyId, TapFn) {
+TapHoldDispatchTap(KeyId, TapFn, Proven := false) {
 	global TapHold, _TapHoldTapInDispatch
 	Owner := TapHoldNewOwner()
 	try {
@@ -1731,7 +1748,7 @@ TapHoldDispatchTap(KeyId, TapFn) {
 		LimitMs := TapHoldDuration(TapHold, KeyId) * 1100
 		if (LimitMs < 250)
 			LimitMs := 250
-		CancelReason := TapHoldShouldCancelTap(KeyId, LimitMs)
+		CancelReason := Proven ? "" : TapHoldShouldCancelTap(KeyId, LimitMs)
 		if !TapHoldOwnerCurrent(Owner) || A_IsSuspended
 			return false
 		; The keys struck around the tap of a typing key are text, not a chord:
@@ -2422,6 +2439,11 @@ TapHoldAltGrTakesItsLCtrl(AsAltGr) {
 		if !TapHoldOwnerCurrent(Companion) || A_IsSuspended
 			return true
 		_TH_AltGrPresses["left_ctrl"] := true
+	} finally Critical(PreviousCritical)
+	if IsSet(TapDanceLendLCtrlToAltGr) && TapDanceLendLCtrlToAltGr(AsAltGr)
+		return true
+	PreviousCritical := Critical("On")
+	try {
 		if !_TH_OwnedModifiers.Has("left_ctrl") || !_TH_ModifierOwners.Has("left_ctrl")
 			return true
 		Parent := _TH_ModifierOwners["left_ctrl"]
