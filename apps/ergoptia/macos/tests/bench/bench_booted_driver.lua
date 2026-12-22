@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: macOS Booted Driver Benchmark
 --- DESCRIPTION:
---- Boots the real init.lua of a staged Ergoptia.app with the recommended preset,
+--- Boots the real init.lua of a staged application with the recommended preset,
 --- through the installed-application scenario harness (tests/e2e/boot), then runs
 --- one probe of tests/bench/probes on the live driver and prints its figures.
 ---
