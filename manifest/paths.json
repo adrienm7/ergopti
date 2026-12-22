@@ -518,6 +518,30 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/metrics",
 			"from": ["{metrics}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine",
+			"from": ["{metrics}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/adapters",
+			"from": ["{metrics}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/metrics/engine",
+			"from": ["{metrics}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/metrics/adapters",
+			"from": ["{metrics}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/metrics/engine",
+			"from": ["{metrics}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/metrics/adapters",
+			"from": ["{metrics}/src/linux/adapters"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
