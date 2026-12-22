@@ -70,45 +70,29 @@ answers it: on macOS 11 the Studio's « Paste a layout… » cannot open, since
 
 ## The plan
 
-### In v1.3: keep a macOS 11 Mac on v1.3
+### In v1.3: keep a macOS 11 Mac on v1.3 (done, 2026-12-22)
 
-Today nothing would. Read from the code on 2026-12-22, on a Mac below 12.3:
+Until then nothing would have: every driver offered and installed the newest
+release whatever system it needs, and the Sparkle feed named no minimum. Since
+the check runs in the installed version, it has to ship in v1.3 at the latest;
+how it works is in
+[the shared architecture notes](../../memory/shared-architecture.md)
+(`project-each-release-states-its-minimum-system`).
 
-- The automatic check, the About row and the update window take the channel's
-  newest release from GitHub and never compare its floor with the system
-  (`updater/engine/auto_check.lua`): they would offer the next release for ever.
-- The Versions window downloads and installs any release it lists
-  (`updater/engine/release_installer.lua`) without reading the new app's
-  `LSMinimumSystemVersion`: macOS would refuse to open what it installed.
-- The appcast holds one item, names no minimum system, and each release
-  overwrites it (`tools/build/macos-release-publication.cjs`).
-
-The first two run in the installed version, so they can only be fixed in v1.3:
-
-1. The installer refuses, before replacing anything, an app whose
-   `LSMinimumSystemVersion` is above the running macOS, and says so.
-2. Each release publishes its minimum macOS where the check already reads, and
-   the check, the About row and both windows offer the newest release this Mac can
-   run. A release that names none counts as macOS 11.
-3. The appcast item carries `sparkle:minimumSystemVersion`, taken from the same
-   single constant. Sparkle 2 filters such an item out before it picks one
-   ([SUAppcastDriver.m][8]).
-
-Regression tests: a macOS 11 host offered nothing above v1.3, a macOS 12.3 host
-offered the newest, and an app above the host's system refused with the installed
-one untouched. If v1.3 ships without this, a macOS 11 user has to refuse each
-offer by hand.
+It cannot reach the versions already published: up to the last release before
+it, a computer below the new floors is offered the next release, and has to take
+v1.3 instead by hand. The release note must say so.
 
 ### In the next release: raise the floors, one commit each
 
-1. **macOS 12.3.** `LSMinimumSystemVersion` and the compile target
-   (`tools/build/build_macos_app.sh`), `Package.swift`, the cask's
+1. **macOS 12.3.** `minimum_system.json`, which the bundle, its compile target,
+   the release notes and the appcast read; then `Package.swift`, the cask's
    `:big_sur`, the curl floor (`core/network/adapters/system_curl.lua`) and the
    generated README and site texts. The cask can only name a macOS release, so
    it says Monterey and the app itself refuses 12.0 to 12.2. The channel's
-   appcast keeps the v1.3 item beside the new one, for a Mac that skipped v1.3.
-2. **WebView2 99.** `WEBVIEW_MIN_RUNTIME_VERSION` (`availability.ahk`) and its
-   test; the refusal message already names the version.
+   appcast then keeps the v1.3 item beside the new one by itself.
+2. **WebView2 99.** `minimum_system.json`, `WEBVIEW_MIN_RUNTIME_VERSION`
+   (`availability.ahk`) and its test; the refusal message already names the version.
 3. **WebKitGTK 2.36.** Linux only asks for the 4.1 API today
    (`core/ui/engine/gui_stack.lua`), so an older library is not refused: add the
    version check with a reason that names the package to update.
@@ -125,7 +109,7 @@ offer by hand.
 No page was opened in a WebView2 87, a macOS 11 or a WebKitGTK 2.32: the
 breakages were read from the code, and reproduced in a current Chromium with the
 missing functions removed. The Ubuntu package page did not answer. The update path
-of a macOS 11 Mac was read, not run.
+of a macOS 11 Mac is covered by the Lua suites, not run on one.
 
 [1]: https://caniuse.com/css-cascade-layers
 [2]: https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution

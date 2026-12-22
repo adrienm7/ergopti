@@ -13,8 +13,8 @@ release after v1.3, which stays the last one for macOS 11 (and 12.0 to 12.2).
 The higher step (`color-mix()`, `oklch()`) was not chosen. Action: until v1.3 is
 released, keep WebView2 87, macOS 11 and WebKitGTK 2.32, and put no raised floor
 or `@layer` on dev; then follow the plan in
-`docs/audits/quality-bar-2026-12-21/webview-floors.md`, whose first step has to
-ship in v1.3 itself.
+`docs/audits/quality-bar-2026-12-21/webview-floors.md`. v1.3 has to carry the
+minimum-system check, or its macOS 11 users are offered the next release.
 
 ## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
 
