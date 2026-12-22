@@ -325,6 +325,21 @@ logic that Node tests need (the layer editor's `layer_model.js`) is a classic
 script defining one top-level `var`; the tests run the page's scripts in one
 `vm` context, as the browser does, and read that global from it.
 
+### project-app-window-css-needs-an-unsized-root-and-build-time-colours
+
+The shared app windows (`_shared/ui/*/style.css`, `theme.css`) are written in
+rem against the browser's 16 px root, and the WebView floors (WebView2 87,
+macOS 11 WebKit, WebKitGTK 2.32) lack `@layer`, `oklch()`, `color-mix()` and
+`:where()` on WebView2 87 (theme.css already uses it there). On 2026-12-22 five dialog sheets' `html, body {
+font-size: 13px }` made the root 13 px on every page linking them and drew
+44 px targets at 36 px; only the browser accessibility suite saw it.
+Action: size text on `body`, never on `html` or `:root`
+(`test-css-px-to-rem.cjs` refuses it); derive colours from the base hues of
+`_shared/core/ui/data/web_theme_scale.toml` through
+`codegen-web-theme-scale.cjs`, which writes plain hex; do not ship a modern
+colour function or `@layer` to the app windows until the floors move (a
+maintainer decision, see `docs/audits/quality-bar-2026-12-21/inventory.md`).
+
 ### project-shared-pages-read-host-capabilities
 
 A shared page never compares a platform or driver name
