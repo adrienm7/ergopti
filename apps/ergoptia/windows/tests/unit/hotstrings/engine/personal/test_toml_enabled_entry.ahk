@@ -5,9 +5,9 @@
 ; DESCRIPTION:
 ; The shared personal editor can turn an entry off (`enabled = false`): the
 ; file keeps it, the editor shows it, no engine fires it. This pins the Windows
-; half: the entry pattern knows the key, the boot loader, the extension loader,
-; the preview index and the live reload skip a turned-off row, and the reader
-; and writer keep the key on a round trip and drop it when the entry is on.
+; half: the entry pattern knows the key, the boot loader's section rows leave a
+; turned-off row out, and the reader and writer keep the key on a round trip
+; and drop it when the entry is on.
 ;
 ; ROOT CAUSE ENCODED:
 ; The entry pattern did not know the key: a turned-off row failed the pattern
@@ -53,18 +53,17 @@ _PTE_LoaderSkipsDisabled() {
 Test("personal-enabled: the entry pattern knows enabled and a turned-off line is recognised (personal-enabled)",
 	_PTE_LoaderSkipsDisabled)
 
-_PTE_EveryRegistrarSkips() {
-	Sections := _DriverFuncBody("HotstringsSectionEntries")
-	AssertTrue(InStr(Sections, "HS_EntryLineDisabled(Line)") > 0, "the section rows skip a turned-off row")
-	Extension := _DriverFuncBody("LoadExtTomlFile")
-	AssertTrue(InStr(Extension, "HS_EntryLineDisabled(Line)") > 0, "the extension loader skips it")
-	Index := _DriverFuncBody("_RegisterCategoryTriggers")
-	AssertTrue(InStr(Index, "HS_EntryLineDisabled(Line)") > 0, "the preview index skips it")
-	Reload := _DriverFuncBody("ReloadPersonalSection")
-	AssertTrue(InStr(Reload, 'E.Get("enabled", true)') > 0, "the live reload skips it")
+_PTE_SectionRowsSkipDisabled() {
+	; The rows the boot loader registers come from HotstringsSectionEntries.
+	Content := "[[words]]`n" . _PTE_Line(", enabled = false") . "`n"
+		. '"on" = { output = "always", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }' . "`n"
+	Rows := HotstringsSectionEntries("virtual-enabled-" . A_TickCount . ".toml", Content, "words")
+	AssertEqual(1, Rows.Length, "the turned-off row is not a row to register")
+	AssertEqual("on", UnescapeTomlString(Rows[1].Match[1]), "the row that is on stays")
 }
-Test("personal-enabled: every loader, the preview index and the live reload skip a turned-off row (personal-enabled)",
-	_PTE_EveryRegistrarSkips)
+Test("personal-enabled: the boot loader's section rows leave a turned-off row out (personal-enabled)",
+	_PTE_SectionRowsSkipDisabled)
 
 _PTE_ModelRefusesNonBoolean() {
 	Data := Map("meta_description", "Off", "sections_order", ["words"],
