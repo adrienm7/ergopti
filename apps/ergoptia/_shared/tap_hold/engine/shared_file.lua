@@ -438,6 +438,18 @@ end
 -- =================================
 -- =================================
 
+--- The tap-dance slots of one model key, as leaves of the file.
+local function dance_to_leaves(leaves, base, entry, ctx)
+	local fields = ctx.spec.tap_dance
+	for _, field in ipairs(fields.all) do
+		local value = entry[field]
+		if value ~= nil and value ~= NONE then
+			local held = TapDanceFields.classify(fields, field) == "hold" and ctx.hold_of_action[value] or nil
+			leaves[base .. "." .. field] = held and held.value or action_to_file(ctx, value)
+		end
+	end
+end
+
 --- Flattens a model into shared leaf paths. A hold is one group: changing it
 --- rewrites all three hold fields. A scalar or array where a table belongs is
 --- one opaque leaf at that path.
@@ -484,14 +496,7 @@ local function flatten(model, ctx, is_table, with_config)
 					carry(base, entry, setmetatable({}, { __index = function(_, field)
 						return MODEL_KEY_FIELDS[field] or is_dance_field(ctx, field)
 					end }), KEY_FIELDS)
-					for _, field in ipairs(ctx.spec.tap_dance.all) do
-						local value = entry[field]
-						if value ~= nil and value ~= NONE then
-							local held = TapDanceFields.classify(ctx.spec.tap_dance, field) == "hold"
-								and ctx.hold_of_action[value] or nil
-							leaves[base .. "." .. field] = held and held.value or action_to_file(ctx, value)
-						end
-					end
+					dance_to_leaves(leaves, base, entry, ctx)
 					leaves[base .. ".tap_action"] = entry.tap ~= NONE and action_to_file(ctx, entry.tap) or nil
 					if entry.timeout_ms ~= nil then
 						leaves[base .. ".time_activation_seconds"] = type(entry.timeout_ms) == "number"

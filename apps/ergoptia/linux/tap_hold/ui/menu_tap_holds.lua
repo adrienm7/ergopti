@@ -104,6 +104,7 @@ local function _build_tap_holds(ctx)
 	local Writer = require("tap_hold.engine.writer")
 	local HoldOptions = require("tap_hold.engine.hold_options")
 	local KeyCatalog = require("tap_hold.engine.key_catalog")
+	local DanceRows = require("tap_hold.ui.dance_rows")
 
 	local function changed(ok)
 		if not ok then SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end) end
@@ -206,50 +207,6 @@ local function _build_tap_holds(ctx)
 			return false
 		end
 		return true
-	end
-
-	--- Opens the shared action picker on one tap-dance slot of a key: a tap
-	--- slot lists what a tap can be, a hold slot what a hold can be and then
-	--- every tap action (run once when the hold starts). The picker's « none »
-	--- row empties the slot, so the key no longer waits for that count.
-	--- @param catalog_entry table The key's entry of the manager's key_catalog().
-	--- @param field string The slot's field (shared_file.toml [tap_dance]).
-	--- @param is_hold boolean Whether the slot is a hold.
-	--- @param current string The slot's value now, "" when empty.
-	--- @return boolean opened
-	local function pick_dance(catalog_entry, field, is_hold, current)
-		local guard, setter = edit_guard("set_dance_slot")
-		if not guard then changed(false); return false end
-		local key_id = catalog_entry.id
-		local ok_picker, Picker = pcall(require, "shortcuts.ui.action_picker.bridge")
-		if not ok_picker or type(Picker.open) ~= "function" then
-			Logger.error(LOG, "Action picker is unavailable for the tap dance of '%s'.", key_id)
-			return false
-		end
-		local items = {}
-		if is_hold then items = HoldOptions.picker_items(options, i18n_safe, "linux") end
-		local actions = {}
-		for _, id in ipairs(th.tap_actions()) do
-			actions[#actions + 1] = { type = "action", id = id, label = _tap_hold_action_label(id, ctx.gestures) }
-		end
-		table.sort(actions, function(left, right) return left.label < right.label end)
-		for _, item in ipairs(actions) do items[#items + 1] = item end
-		if guard() ~= true then changed(false); return false end
-		return Picker.open({
-			presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
-			presentation_suffix = _tap_hold_key_label(catalog_entry),
-			current = current == "" and (is_hold and "none" or "__native__") or current,
-			allow_native = not is_hold,
-			native_label = i18n_safe("tap_hold.tap.none"),
-			items = items,
-		}, function(option)
-			if guard() ~= true then changed(false); return false end
-			local value = (option == "__native__" or option == "none") and "" or option
-			local called, persisted = pcall(setter, key_id, field, value, guard)
-			local accepted = called and persisted == true
-			changed(accepted)
-			return accepted
-		end) == true
 	end
 
 	--- Commits a typed delay once its asynchronous prompt answers: the guard is
@@ -357,43 +314,9 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
-	--- What a tap-dance slot does now, as its row shows it.
-	--- @param value string The slot's value, "" when empty.
-	--- @param is_hold boolean Whether the slot is a hold.
-	--- @return string
-	local function dance_slot_label(value, is_hold)
-		if value == "" then return "—" end
-		if is_hold then
-			for _, option in ipairs(options) do
-				if option.kind ~= "none" and option.id == value then return HoldOptions.label(option, i18n_safe, "linux") end
-			end
-		end
-		return _tap_hold_action_label(value, ctx.gestures)
-	end
-
-	--- The tap-dance rows of a key: one per number of taps, then one per number
-	--- of taps before a hold, as many as the shared maximum allows.
-	--- @param catalog_entry table The key's entry of the manager's key_catalog().
-	--- @param entry table The key's fields in force.
-	--- @param active boolean Whether the key is configured and on.
-	--- @return table
-	local function dance_slot_rows(catalog_entry, entry, active)
-		local Keys = require("settings.engine.keys")
-		local fields = th.tap_dance_fields()
-		local rows = {}
-		local function add(command, field, is_hold, taps)
-			local value = active and type(entry[field]) == "string" and entry[field] or ""
-			rows[#rows + 1] = assert(ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
-				[command] = function() return pick_dance(catalog_entry, field, is_hold, value) end,
-			}, {
-				["tap_hold_dance_taps"] = function() return tostring(taps) end,
-				["tap_hold_dance_slot_caption"] = function() return dance_slot_label(value, is_hold) end,
-			}), "the tap-dance slot rows are not declared")
-		end
-		for count = 2, fields.max_count do add(Keys.COMMAND.TAP_HOLD_DANCE_TAP, fields.taps[count], false, count) end
-		for count = 2, fields.max_count do add(Keys.COMMAND.TAP_HOLD_DANCE_HOLD, fields.holds[count], true, count - 1) end
-		return rows
-	end
+	-- What the tap-dance rows need of this menu.
+	local view = { manager = th, options = options, changed = changed, edit_guard = edit_guard, i18n = i18n_safe,
+		action_label = function(action) return _tap_hold_action_label(action, ctx.gestures) end, key_label = _tap_hold_key_label }
 
 	--- The rows of one hand: its keys in the shared catalogue's order, each
 	--- with its disable, tap, hold and delay rows. The manifest draws the two
@@ -417,7 +340,6 @@ local function _build_tap_holds(ctx)
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local ms = own_delay and math.floor((tonumber(entry.time_activation_seconds) or 0) * 1000 + 0.5) or global_ms
 
-			local Keys = require("settings.engine.keys")
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() pick_tap(catalog_entry, tap) end,
@@ -440,9 +362,10 @@ local function _build_tap_holds(ctx)
 				["tap_hold_key_lacks_dance"] = function() return false end,
 				["tap_hold_key_dance_is_risky"] = function() return th.tap_dance_fields().risky[key_id] == true end,
 			}, {
-				["tap_hold_key_dance_slots"] = function() return dance_slot_rows(catalog_entry, entry, active) end,
+				["tap_hold_key_dance_slots"] = function() return DanceRows.build(view, catalog_entry, entry, active) end,
 			})
 			if key_rows then
+
 				rows[#rows + 1] = {
 					label = _tap_hold_key_label(catalog_entry) .. "  :  "
 						.. (configured and (tap_label .. "  /  " .. hold_label) or "—"),

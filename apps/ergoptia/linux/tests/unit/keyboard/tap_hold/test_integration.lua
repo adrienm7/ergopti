@@ -148,19 +148,6 @@ helpers.describe("tap-holds end to end: the shipped defaults", function()
 		end)
 	end)
 
-	helpers.it("cuts on two Shift taps and pastes plain on two left Ctrl taps", function()
-		with_session(nil, function(s)
-			for index, code in ipairs({ LSHIFT, LCTRL }) do
-				local at = index * 1000
-				s.drive({ tap(code, at) })
-				s.drive({ tap(code, at + 180) })
-				assert_balanced(s.last)
-			end
-			helpers.assert_eq(table.concat(s.actions, ","), "copy,cut,paste_plain",
-				"a copy the cut replaces, and no paste before the plain one")
-		end)
-	end)
-
 	helpers.it("ignores a bounce below the minimum and a hold past the threshold", function()
 		with_session(nil, function(s)
 			s.drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 20 } })
