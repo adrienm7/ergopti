@@ -1167,14 +1167,7 @@ function createKarabinerLabels(labels) {
  * @returns {{tap: object[], hold: object[]}} Segments.
  */
 function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, context) {
-	/** The counts of its tap dance, after the single tap: « Copy / ×2 Cut ». */
-	const dance = (slots, label) =>
-		[...TapDanceFields.load().taps]
-			.filter(([, field]) => typeof slots[field] === 'string' && slots[field] !== '')
-			.flatMap(([taps, field]) => [
-				{ text: ` / ×${taps} ` },
-				...label(slots[field], `${context} ×${taps}`)
-			]);
+	const dance = (slots, label) => TapDanceFields.tapSegments(slots, label, context);
 	if (platform === 'hs') {
 		const slots = defaults.hs_tap_hold[key];
 		return {
