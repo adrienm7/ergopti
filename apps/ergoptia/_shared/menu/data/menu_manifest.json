@@ -1404,6 +1404,18 @@
 			]
 		},
 		{
+			"type": "check",
+			"id": "dock_icon_with_windows",
+			"i18n": "menu.configuration.dock_icon_with_windows",
+			"checked_when": [
+				"dock_icon_with_windows_enabled"
+			],
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "---"
 		},
 		{

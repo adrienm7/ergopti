@@ -43,6 +43,7 @@ local EXPECTED = {
 	"— menu.configuration.header_accessibility —",
 	"menu.configuration.reading_font: menu.configuration.reading_font.default",
 	"menu.configuration.reading_spacing: menu.configuration.reading_spacing.default",
+	"menu.configuration.dock_icon_with_windows",
 	"-",
 	"— menu.configuration.header_quit —",
 	"menu.configuration.confirm_quit",
@@ -61,6 +62,7 @@ local LIVE = {
 	["menu.global.config_folder"] = "open_paths",
 	["menu.global.setup_wizard"]  = "show_setup_wizard",
 	["menu.configuration.confirm_quit"] = "toggle_confirm_quit",
+	["menu.configuration.dock_icon_with_windows"] = "toggle_dock_icon",
 }
 
 --- Actions that record which one ran.
@@ -122,7 +124,7 @@ helpers.describe("configuration submenu (macOS): its rows, in order", function()
 				expected[#expected + 1] = action
 			end
 		end
-		helpers.assert_eq(#expected, 6, "all six rows must be drawn and wired")
+		helpers.assert_eq(#expected, 7, "all seven rows must be drawn and wired")
 		helpers.assert_eq(table.concat(fired, ", "), table.concat(expected, ", "))
 	end)
 
@@ -169,7 +171,7 @@ helpers.describe("configuration submenu (macOS): a pause gates what rewrites the
 			end
 		end
 		helpers.assert_eq(gated, 0, "no Configuration row greys while paused")
-		helpers.assert_eq(live, 6, "all live rows must be drawn")
+		helpers.assert_eq(live, 7, "all live rows must be drawn")
 		helpers.assert_eq(#fired, 0, "building the menu must not run any action")
 	end)
 end)
@@ -253,7 +255,8 @@ local function configuration_parent_fixture(body)
 	local callbacks, actions = {}, {}
 	local getter_observer = { calls = 0 }
 	for key, label in pairs({ reset_defaults = "recommended", clear_to_system = "clear", clean_unused_keys = "cleanup",
-		open_paths = "paths_editor", show_setup_wizard = "setup_wizard", toggle_confirm_quit = "confirm_quit" }) do
+		open_paths = "paths_editor", show_setup_wizard = "setup_wizard", toggle_confirm_quit = "confirm_quit",
+		toggle_dock_icon = "dock_icon_with_windows" }) do
 		local value = label
 		actions[key] = function() callbacks[#callbacks + 1] = value; return false end
 	end

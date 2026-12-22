@@ -10326,6 +10326,34 @@
 					}
 				},
 				{
+					"path": "script.dock_icon_with_windows",
+					"id": "dock_icon_with_windows",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Show an icon in the Dock while a window is open",
+					"label_key": "menu.configuration.dock_icon_with_windows",
+					"platforms": {
+						"windows": {
+							"available": false,
+							"reason": "Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves."
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": false,
+							"reason": "Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves."
+						}
+					},
+					"requires": {
+						"macos": []
+					}
+				},
+				{
 					"path": "script.alt_gr_is_kana_remap",
 					"id": "alt_gr_is_kana_remap",
 					"family": "setting",
@@ -33407,10 +33435,10 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 379,
+		"settings": 380,
 		"settings_per_os": {
 			"windows": 266,
-			"macos": 343,
+			"macos": 344,
 			"linux": 324
 		},
 		"settings_modules": 38,
@@ -33445,7 +33473,7 @@
 		"tests": {
 			"js_checks": 898,
 			"windows_ahk_files": 2073,
-			"macos_lua_files": 2433,
+			"macos_lua_files": 2434,
 			"linux_lua_files": 1075,
 			"shared_lua_files": 2
 		}

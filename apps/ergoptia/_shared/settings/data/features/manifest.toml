@@ -454,6 +454,20 @@ type = "boolean"
 description_key = "menu.configuration.confirm_quit"
 platforms = ["ahk", "hs", "linux"]
 
+# Whether the app has a Dock icon while one of its windows is open (Configuration
+# menu). Off by default: the app lives in the menu bar. macOS only, to be tried
+# on a real Mac before it is recommended.
+[[features.script]]
+id = "dock_icon_with_windows"
+requires = { macos = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.dock_icon_with_windows"
+platforms = ["hs"]
+reason_key = "platform_reason.dock_icon_is_macos"
+
 # "auto" reads the AltGr family from the layout; true and false force it when
 # that probe is wrong. It is a parameter, not an activation: it tells the driver
 # which key the layout's AltGr is and changes no input by itself, so an empty

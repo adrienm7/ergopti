@@ -415,9 +415,9 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			header("menu.configuration.header_accessibility"),
 		}
 		helpers.assert_eq(table.concat(drawn, " | ", 1, #expected), table.concat(expected, " | "))
-		-- Then the reading choices, captioned with their value, and the Quit group.
+		-- Then the reading choices, captioned with their value, the Dock row and the Quit group.
 		local reading = { "menu.configuration.reading_font", "menu.configuration.reading_spacing" }
-		local closing = { "-", header("menu.configuration.header_quit"), i18n.get("menu.configuration.confirm_quit") }
+		local closing = { i18n.get("menu.configuration.dock_icon_with_windows"), "-", header("menu.configuration.header_quit"), i18n.get("menu.configuration.confirm_quit") }
 		helpers.assert_eq(#drawn, #expected + #reading + #closing, "nothing else follows the network rows")
 		helpers.assert_eq(table.concat(drawn, " | ", #drawn - #closing + 1), table.concat(closing, " | "))
 		for offset, key in ipairs(reading) do

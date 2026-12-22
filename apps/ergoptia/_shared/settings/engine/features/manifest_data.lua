@@ -81,6 +81,9 @@ M.features = {
 		path = "script.confirm_quit", id = "confirm_quit", section = "script", default = false, type = "boolean", description_key = "menu.configuration.confirm_quit", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
+		path = "script.dock_icon_with_windows", id = "dock_icon_with_windows", section = "script", default = false, type = "boolean", description_key = "menu.configuration.dock_icon_with_windows", platforms = { "hs" }, recommended = false, family = "setting", reason_key = "platform_reason.dock_icon_is_macos",
+	},
+	{
 		path = "script.alt_gr_is_kana_remap", section = "script", reason_key = "platform_reason.alt_gr_is_kana_remap", platforms = { "ahk" },
 	},
 	{

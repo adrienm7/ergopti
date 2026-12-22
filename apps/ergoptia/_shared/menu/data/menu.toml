@@ -1213,6 +1213,18 @@ path = "script.reading_spacing"
 show_current_choice = true
 current_choice_label_value = true
 
+# In this group because Cmd+Tab then reaches the app's windows from the keyboard.
+# macOS alone has a Dock the app stays out of: the taskbar of Windows and a
+# Linux desktop's bar already list each open window. Hidden elsewhere
+# (hidden_row_reasons.json).
+[[menu.configuration_menu]]
+type = "check"
+id = "dock_icon_with_windows"
+i18n = "menu.configuration.dock_icon_with_windows"
+checked_when = ["dock_icon_with_windows_enabled"]
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.configuration_menu]]
 type = "---"
 
