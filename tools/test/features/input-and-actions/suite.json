@@ -1023,7 +1023,7 @@
 		},
 		{
 			"id": "hotstring-import-choices",
-			"ordinal": 897,
+			"ordinal": 899,
 			"name": "the shared hotstring import brings each new row on, turned off or not at all as the user chose, advises on triggers that would never fire, keeps the editor's order and reads the editor's own export back",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-choices.cjs"],
