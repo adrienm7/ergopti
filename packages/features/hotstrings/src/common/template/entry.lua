@@ -17,9 +17,12 @@
 ---    `executor = false`; its template entries are refused with
 ---    `executor_missing` instead of typing their braces.
 --- 3. An action entry types nothing, so it cannot also be a template.
+--- 4. An entry with several results (results.lua) compiles each of them here.
 ---
 --- Pure: no logger, no I/O (the loader owns both), runs on Lua 5.4 and LuaJIT.
 --- ==============================================================================
+
+local Results = require("hotstrings.engine.template.results")
 
 local M = {}
 
@@ -61,14 +64,24 @@ end
 --- @param options table { os = "windows"|"macos"|"linux", executor = boolean }
 --- @return table|nil admitted nil when the entry is refused; `{}` for a plain
 ---   entry, `{ template = compiled }` for a template entry.
---- @return table|nil refusal { reason, pos, name } when refused.
+--- @return table|nil refusal { reason, pos, name, result } when refused; `result` is the
+---   place of the broken text in an entry with several.
 function M.admit(engine, entry, options)
 	assert(type(options) == "table" and type(options.os) == "string", "template admission needs the driver's os")
-	if entry.template == nil or entry.template == false then return {} end
+	if entry.template == nil or entry.template == false then
+		if Results.has_several(entry) then return nil, { reason = Results.REFUSALS.alternatives_without_template } end
+		return {}
+	end
 	if entry.template ~= true then return nil, { reason = M.REFUSALS.template_not_boolean } end
 	if entry.action ~= nil then return nil, { reason = M.REFUSALS.template_with_action } end
-	local compiled = engine.compile(entry.output, { os = options.os })
-	if not compiled.ok then return nil, { reason = compiled.reason, pos = compiled.pos, name = compiled.name } end
+	local compiled, refusal
+	if Results.has_several(entry) then
+		compiled, refusal = Results.compile(engine, entry, { os = options.os })
+		if not compiled then return nil, refusal end
+	else
+		compiled = engine.compile(entry.output, { os = options.os })
+		if not compiled.ok then return nil, { reason = compiled.reason, pos = compiled.pos, name = compiled.name } end
+	end
 	if options.executor ~= true then return nil, { reason = M.REFUSALS.executor_missing } end
 	return { template = compiled }
 end

@@ -201,6 +201,14 @@ function M.url(text, position)
 	return clean
 end
 
+--- Reads the `#category` of a draw: any text of one line after the `#`.
+function M.category_of(registry, text, name, position)
+	local category = Util.trim(text:sub(2))
+	if text:sub(1, 1) ~= "#" or category == "" or category:find("%c")
+		or Util.length(category) > registry.limits.category_max_chars then M.fail("bad_argument", position, name) end
+	return category
+end
+
 --- Splits a raw list argument into literal options.
 function M.choices(text, separator, position)
 	local options = {}
