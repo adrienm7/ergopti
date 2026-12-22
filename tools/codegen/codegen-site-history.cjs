@@ -197,9 +197,9 @@ function postDates(root, releaseRows) {
 			);
 			const evidence = [];
 			for (const entry of history) {
+				// Newest first, the oldest read last: --reverse makes --follow lose the renames.
 				const date = git(root, [
 					'log',
-					'--reverse',
 					'--follow',
 					'--date=iso-strict-local',
 					'--format=%ad',
@@ -207,7 +207,9 @@ function postDates(root, releaseRows) {
 					entry.text,
 					'--',
 					entry.path
-				]).split('\n')[0];
+				])
+					.split('\n')
+					.at(-1);
 				if (!date) throw new Error(`${rel}: no commit added « ${entry.text} » to ${entry.path}`);
 				evidence.push({ path: entry.path, text: entry.text, date });
 			}
