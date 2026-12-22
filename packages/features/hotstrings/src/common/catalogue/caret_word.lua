@@ -6,7 +6,7 @@
 --- The word the caret is inside, or touches at its start or its end, from the
 --- text on both sides of it. A new hotstring starts with it when nothing is
 --- selected. The Windows driver mirrors the rule in
---- hotstrings/engine/catalogue/caret_word.ahk; one corpus holds the three
+--- hotstrings/engine/expander/caret_word.ahk; one corpus holds the three
 --- (_shared/tests/corpus/hotstrings/caret_word_vectors.json).
 ---
 --- FEATURES & RATIONALE:

@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/template_results_contract.lua
+--- _shared/tests/lua/hotstrings/template/template_results_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Results Contract

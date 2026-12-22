@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/import_detection_contract.lua
+--- _shared/tests/lua/hotstrings/editor/import_detection_contract.lua
 
 --- Finding the installed import sources: the shared module replays the cases of
 --- _shared/tests/corpus/import_detection/cases.json for one driver's OS over the
@@ -9,7 +9,8 @@ local Logger = require("core.logger.engine.shim")
 local Detection = require("hotstrings.engine.catalogue.import_detection")
 local NativePath = require("core.fs.engine.native_path")
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
-local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
+local shared = source
+for _ = 1, 5 do shared = NativePath.dirname(assert(shared)) end
 
 local function read(relative)
 	local handle = assert(io.open(shared .. "/" .. relative, "rb"))

@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/typography_replay.lua
+--- _shared/tests/lua/hotstrings/typography/typography_replay.lua
 
 --- Types a text of _shared/tests/corpus/hotstrings/typography_vectors.json into
 --- the shared typography rules the way a driver does: one character at a time,

@@ -291,11 +291,9 @@ Test("tap-hold shared file: a Mac thumb key is the PC key at its place (tap-hold
 	_THSF_MacThumbKeysFollowThePosition)
 
 ; The set decides the wording of one warning about a Mac modifier: two TOML files
-; were read for it at every start, before the first key was served.
+; were read for it at every start, before the first key was served
+; (test-bench-ahk-startup-paths.cjs checks that no start reads it).
 _THSF_MacOnlySetIsReadOnDemand() {
-	Source := _DriverSourceNoComments()
-	Assert(RegExMatch(Source, "m)^_TapHoldReadMacOnlyModifiers\(\) \{"), "the reader exists")
-	AssertEqual(0, RegExMatch(Source, "m)^global .*_TapHoldReadMacOnlyModifiers\("), "no start reads the set")
 	AssertTrue(_TapHoldHoldModifierIsMacOnly("cmd"), "a Mac modifier is still told apart")
 	AssertFalse(_TapHoldHoldModifierIsMacOnly("shift"), "a modifier this keyboard has is not")
 	AssertFalse(_TapHoldHoldModifierIsMacOnly("nonsense"), "an unknown one is not a Mac modifier either")

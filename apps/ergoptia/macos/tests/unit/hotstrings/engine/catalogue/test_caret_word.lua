@@ -7,4 +7,4 @@
 --- is selected (_shared/tests/corpus/hotstrings/caret_word_vectors.json).
 --- ==============================================================================
 
-require("tests.lua.hotstrings.caret_word_contract").run(require("tests.helpers"))
+require("tests.lua.hotstrings.editor.caret_word_contract").run(require("tests.helpers"))

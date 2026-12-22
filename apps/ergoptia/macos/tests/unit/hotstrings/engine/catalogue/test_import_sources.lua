@@ -5,7 +5,7 @@
 local helpers = require("tests.helpers")
 
 helpers.describe("hotstrings.engine.catalogue.import_sources", function()
-	require("tests.lua.hotstrings.import_detection_contract")(helpers, "macos")
+	require("tests.lua.hotstrings.editor.import_detection_contract")(helpers, "macos")
 
 	helpers.it("(import-detection) tests existence and lists names, never opening a file of the user's", function()
 		local home = "/Users/ana"

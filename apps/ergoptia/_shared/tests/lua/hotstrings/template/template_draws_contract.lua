@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/template_draws_contract.lua
+--- _shared/tests/lua/hotstrings/template/template_draws_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Draws And Choices Contract

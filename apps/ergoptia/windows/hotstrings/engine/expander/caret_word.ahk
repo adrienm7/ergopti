@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/catalogue/caret_word.ahk
+﻿; hotstrings/engine/expander/caret_word.ahk
 
 ; ==============================================================================
 ; MODULE: Word at the Caret (Windows)

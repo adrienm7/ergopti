@@ -312,7 +312,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/scope.ahk
 #Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
-#Include ../hotstrings/engine/catalogue/caret_word.ahk
+#Include ../hotstrings/engine/expander/caret_word.ahk
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk

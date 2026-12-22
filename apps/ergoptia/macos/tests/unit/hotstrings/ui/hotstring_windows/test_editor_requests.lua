@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.hotstrings.editor_requests_contract").run(helpers)
+require("tests.lua.hotstrings.editor.editor_requests_contract").run(helpers)
 
 helpers.describe("macOS clipboard shown to the user", function()
 	--- Reads a pasteboard whose items list `types`, one answer per listing.

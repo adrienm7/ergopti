@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/editor_requests_contract.lua
+--- _shared/tests/lua/hotstrings/editor/editor_requests_contract.lua
 
 --- ==============================================================================
 --- MODULE: Personal Hotstring Editor Requests Contract

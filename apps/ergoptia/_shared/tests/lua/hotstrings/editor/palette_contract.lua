@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/palette_contract.lua
+--- _shared/tests/lua/hotstrings/editor/palette_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Colour Palette Contract

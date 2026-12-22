@@ -58,6 +58,20 @@ assert.equal(
 	'the logs folder is the one the driver writes below %LOCALAPPDATA%'
 );
 assert.notEqual(path.dirname(pathsFile), fixture, 'paths.toml is inside the application folder');
+
+// The set of Mac-only modifiers words one warning: two TOML files were read for it
+// at every start. The loader reads it at the first question
+// (tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk asks one).
+const tapHoldLoader = fs.readFileSync(
+	repoPaths.abs('ergoptia.windows', 'tap_hold', 'engine', 'loader.ahk'),
+	'utf8'
+);
+assert.match(tapHoldLoader, /^_TapHoldReadMacOnlyModifiers\(\) \{/m, 'the reader exists');
+assert.doesNotMatch(
+	tapHoldLoader,
+	/^global .*_TapHoldReadMacOnlyModifiers\(/m,
+	'no start reads the Mac-only modifiers'
+);
 console.log('[OK] startup benchmark fixture paths follow app_dirs.toml.');
 
 // perf-bench-warm-caches-2026-11-17: the cold first boot of a private copy is

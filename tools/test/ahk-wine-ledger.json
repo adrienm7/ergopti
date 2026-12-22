@@ -298,7 +298,7 @@
 				"managed remote: actual full-URL PAC keeps ordered closed-proxy, SSPI relay and DIRECT fallback": "powershell"
 			},
 			"test_managed_remote_transport.ahk": {
-				"managed remote native: actual system CA and static/PAC transport preserve strict TLS and exact cleanup": "powershell"
+				"managed remote native: actual system CA and static\/PAC transport preserve strict TLS and exact cleanup": "powershell"
 			},
 			"test_managed_routes_native.ahk": {
 				"managed network: real canonical native PAC preserves full URL, order, fresh bytes and current-user SSPI": "powershell"
@@ -1282,9 +1282,6 @@
 				"updater curl capture: held native namespace prevents rename and preserves partial retirement retry": "powershell",
 				"updater curl capture: public handle-rename receiving distinguishes empty controls from held descendants": "powershell",
 				"updater curl capture: transplanted original file identities cannot borrow a foreign directory": "powershell"
-			},
-			"test_last_check_vectors.ahk": {
-				"updater: the last check is shown on this PC's clock (last-check-local-time)": "zone-exports"
 			},
 			"test_managed_failure.ahk": {
 				"Updater managed failure: actual owned filesystem refusal (updater-managed-failure)": "powershell"

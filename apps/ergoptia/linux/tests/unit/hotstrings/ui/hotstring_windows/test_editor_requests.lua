@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 
-require("tests.lua.hotstrings.editor_requests_contract").run(helpers)
+require("tests.lua.hotstrings.editor.editor_requests_contract").run(helpers)
 
 local HINT = "x-kde-passwordManagerHint\n"
 

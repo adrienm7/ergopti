@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/caret_word_contract.lua
+--- _shared/tests/lua/hotstrings/editor/caret_word_contract.lua
 
 --- ==============================================================================
 --- MODULE: Word at the Caret Contract
