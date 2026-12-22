@@ -7,7 +7,7 @@ term: Trigger character
 aliases: [ending character, end character, terminator, expansion key]
 category: text-expansion
 demo: hotstring-demo
-summary: A trigger character is the character, such as a space, a punctuation mark or a dedicated key like ★, that tells a text expander the abbreviation is finished and may now expand.
+summary: A trigger character is the character that tells a text expander the abbreviation is finished and may now expand. It can be a space, a punctuation mark or a dedicated key like ★.
 description: What a trigger character is, the difference between ending characters and a dedicated trigger key, and how they prevent false expansions.
 related_terms: [hotstring, abbreviation, text-expansion, magic-key, autocorrection]
 sources:
