@@ -16,17 +16,11 @@
 	--muted: var(--theme-dialog-muted);
 	--background: var(--theme-dialog-background);
 	--border: var(--theme-dialog-border);
-	--accent: var(--theme-dialog-accent);
+	--accent: var(--theme-accent);
+	--accent-fill: var(--theme-dialog-accent);
 	--accent-text: var(--theme-dialog-accent-text);
 	--ok: var(--theme-dialog-ok);
 	--fail: var(--theme-dialog-fail);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--accent: var(--theme-hue-9ccaff);
-		--accent-text: var(--theme-grey-0b0b0b);
-	}
 }
 
 html,
@@ -202,8 +196,8 @@ button {
 }
 
 button.primary {
-	background: var(--accent);
-	border-color: var(--accent);
+	background: var(--accent-fill);
+	border-color: var(--accent-fill);
 	color: var(--accent-text);
 }
 

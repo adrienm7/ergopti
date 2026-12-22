@@ -82,7 +82,6 @@
 	/* The colours a single page or script spelled before the palette held every page
 	   colour (PAR-81). Named after their value, like the hues above: no system colour
 	   holds them, and the name keeps a reader from mistaking one for a role. */
-	--theme-grey-0b0b0b: #0b0b0b;
 	--theme-grey-131313: #131313;
 	--theme-grey-242424: #242424;
 	--theme-grey-f1f1f1: #f1f1f1;
