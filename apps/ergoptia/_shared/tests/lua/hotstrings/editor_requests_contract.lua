@@ -4,15 +4,13 @@
 --- MODULE: Personal Hotstring Editor Requests Contract
 --- DESCRIPTION:
 --- Runs on macOS and Linux over the shared answer to what the personal
---- hotstring editor asks its host (hotstrings/engine/editor/requests.lua).
+--- hotstring editor asks its host (hotstrings/engine/catalogue/editor_requests.lua).
 --- ==============================================================================
 
 local M = {}
 
-function M.run(helpers)
-	package.loaded["hotstrings.engine.editor.requests"] = nil
-	local Requests = require("hotstrings.engine.editor.requests")
-
+--- The clipboard text of a new hotstring.
+local function clipboard(helpers, Requests)
 	--- Sends one request to a host whose clipboard answers `text`, `reason`.
 	local function ask(action, data, text, reason)
 		local pushed, reads = {}, 0
@@ -43,7 +41,7 @@ function M.run(helpers)
 		helpers.it("refuses a request without its limit before reading anything", function()
 			for _, data in ipairs({ {}, { max_chars = "9" }, { max_chars = 0 }, false }) do
 				local pushed, _, reads = ask("new_clipboard", data, "secret")
-				helpers.assert_eq(pushed[1][2], { ok = false, reason = "bad_request" })
+				helpers.assert_eq(pushed[1][2], { ok = false, reason = "invalid_request" })
 				helpers.assert_eq(reads, 0)
 			end
 		end)
@@ -54,7 +52,10 @@ function M.run(helpers)
 			helpers.assert_eq(#pushed, 0)
 		end)
 	end)
+end
 
+--- An export saved where the user chooses.
+local function export(helpers, Requests)
 	helpers.describe("personal hotstring editor: export", function()
 		--- Exports `data` for a user who picks `path` and a disk that answers `written`.
 		local function export(data, path, written)
@@ -79,7 +80,7 @@ function M.run(helpers)
 			local answer, _, file = export(FILE, nil, true)
 			helpers.assert_eq(file, nil)
 			helpers.assert_eq(answer[2], { ok = false, reason = "cancelled" })
-			helpers.assert_eq(export(FILE, "/x", false)[2], { ok = false, reason = "write_failed" })
+			helpers.assert_eq(export(FILE, "/x", false)[2], { ok = false, reason = "save_failed" })
 		end)
 
 		helpers.it("never lets the proposed name be a folder", function()
@@ -90,12 +91,15 @@ function M.run(helpers)
 		helpers.it("refuses an export without its name or its content", function()
 			for _, data in ipairs({ {}, { name = "a.json" }, { name = "", content = "x" }, { name = 1, content = "x" } }) do
 				local answer, proposed = export(data, "/x", true)
-				helpers.assert_eq(answer[2], { ok = false, reason = "bad_request" })
+				helpers.assert_eq(answer[2], { ok = false, reason = "invalid_request" })
 				helpers.assert_eq(proposed, nil, "no dialog opens")
 			end
 		end)
 	end)
+end
 
+--- The files the host picks for the import dialog.
+local function picked_files(helpers, Requests)
 	helpers.describe("personal hotstring editor: files picked by the host", function()
 		local function pick(ports)
 			local answer = nil
@@ -121,7 +125,10 @@ function M.run(helpers)
 			helpers.assert_eq(pick({}), { "importFiles", { ok = false, reason = "unsupported" } })
 		end)
 	end)
+end
 
+--- The editor's drafts and versions.
+local function own_file(helpers, Requests)
 	helpers.describe("personal hotstring editor: its own file", function()
 		--- Sends a store request to a disk that answers `content`, `status`.
 		local function store(action, data, content, status)
@@ -155,6 +162,12 @@ function M.run(helpers)
 			end
 		end)
 	end)
+end
+
+function M.run(helpers)
+	package.loaded["hotstrings.engine.catalogue.editor_requests"] = nil
+	local Requests = require("hotstrings.engine.catalogue.editor_requests")
+	for _, contract in ipairs({ clipboard, export, picked_files, own_file }) do contract(helpers, Requests) end
 end
 
 return M

@@ -49,7 +49,8 @@ local Storage = require("core.fs.adapters.storage")
 local MagicKey = require("hotstrings.engine.magic_key")
 local Json = require("core.text.engine.json")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
-local EditorRequests = require("hotstrings.engine.editor.requests")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
+local RequestPorts = require("hotstrings.ui.hotstring_editor.request_ports")
 
 local LOG = "bridge.hsEditor"
 local APP_NAME = "hotstring_editor"
@@ -631,18 +632,17 @@ local function i18n_label(key)
 	return (type(value) == "string" and value ~= "") and value or key
 end
 
---- Shows a message inside the editor window.
----
---- The page defines showAlert (script.js:183) and that is the only channel this
---- driver has into it — there is no native notification path here, and a failure
---- that reaches only the log is a failure the user never learns about.
---- @param message string Already translated.
+--- Calls one function of the page that sent a message, if it is still open.
+--- @param context table|nil Trusted routing context of that message.
+--- @param method string A function the page may define on window.
+--- @param value any What it receives.
+--- @param failure string What the log says when the page cannot be reached.
 --- @return boolean
-function M.show_alert(message, context)
+local function call_page(context, method, value, failure)
 	local ok_json, json_mod = pcall(require, "core.text.engine.json")
 	local ok_mgr, Manager = pcall(require, "core.ui.ui.webview_manager")
 	if not ok_json or not ok_mgr or type(Manager.eval_js) ~= "function" then
-		Logger.error(LOG, "%s", tostring(message))
+		Logger.error(LOG, "%s", failure)
 		return false
 	end
 	local epoch = type(context) == "table" and context.epoch or nil
@@ -664,13 +664,24 @@ function M.show_alert(message, context)
 			and Manager.page_current == page_current
 	end
 	if not current() then return false end
-	local ok_enc, encoded = pcall(json_mod.encode, tostring(message))
+	local ok_enc, encoded = pcall(json_mod.encode, value)
 	if not ok_enc then
-		Logger.error(LOG, "%s", tostring(message))
+		Logger.error(LOG, "%s", failure)
 		return false
 	end
 	if not current() then return false end
-	return Manager.eval_js(APP_NAME, "if(window.showAlert)showAlert(" .. encoded .. ")")
+	return Manager.eval_js(APP_NAME, "if(window." .. method .. ")" .. method .. "(" .. encoded .. ")")
+end
+
+--- Shows a message inside the editor window.
+---
+--- The page defines showAlert (script.js:183) and that is the only channel this
+--- driver has into it — there is no native notification path here, and a failure
+--- that reaches only the log is a failure the user never learns about.
+--- @param message string Already translated.
+--- @return boolean
+function M.show_alert(message, context)
+	return call_page(context, "showAlert", tostring(message), tostring(message))
 end
 
 --- Pushes the payload into the page by calling its own entry point.
@@ -734,48 +745,6 @@ end
 -- ======= 5/ Dispatch =====================
 -- =========================================
 -- =========================================
-
---- What the shared request handler reads and answers through.
---- @param state table Daemon state.
---- @return table ports
-local function request_ports(state)
-	return {
-		push = function(function_name, payload)
-			local ok, encoded = pcall(Json.encode, payload)
-			if not ok then
-				Logger.error(LOG, "Could not encode the %s answer.", function_name)
-				return false
-			end
-			return require("core.ui.ui.webview_manager").eval_js(APP_NAME,
-				"if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
-		end,
-		read_clipboard = function() return require("clipboard.adapters.clipboard").read_for_display() end,
-		save_path = function(default_name)
-			local start = require("settings.engine.paths").home() .. "/" .. default_name
-			local path, why = require("apps.ui.chooser").pick_path(require("core.process.adapters.shell_runner"),
-				i18n_label("editor.hotstrings.export"), false, start, nil, { save = true, filter = "*.json" })
-			if not path then Logger.info(LOG, "No export file chosen: %s.", tostring(why)) end
-			return path
-		end,
-		write_file = function(path, text)
-			return require("core.fs.adapters.file_system").write(path, text) == true
-		end,
-		read_store = function()
-			local path = personal_path(state)
-			if not path then return nil, "error" end
-			return require("core.fs.adapters.file_system").read_with_status(EditorRequests.store_path(path))
-		end,
-		write_store = function(text)
-			local path = personal_path(state)
-			if not path then return false end
-			-- write() truncates in place; this publication replaces the file whole.
-			local FileSystem = require("core.fs.adapters.file_system")
-			local target = EditorRequests.store_path(path)
-			local content, status = FileSystem.read_with_status(target)
-			return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
-		end,
-	}
-end
 
 --- Handles an incoming JS message.
 --- @param payload any String or table from host_bridge.js.
@@ -869,8 +838,13 @@ function M.on_message(payload, state, context)
 		return { ok = accepted == true, epoch = effective_epoch or epoch }
 	end
 
-	if EditorRequests.handle(request_ports(), action, data) then return nil end
-	if EditorRequests.handle(request_ports(state), action, data) then return nil end
+	if EditorRequests.handle(RequestPorts.new({
+		push = function(name, answer)
+			return call_page(context, name, answer, "The " .. name .. " answer could not reach the hotstring editor.")
+		end,
+		personal_path = function() return personal_path(state) end,
+		save_title = function() return i18n_label("editor.hotstrings.export") end,
+	}), action, data) then return nil end
 
 	if action == "close" then
 		-- Sent only by the shortcut auto-close. It must retire the exact window

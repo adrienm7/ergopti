@@ -94,7 +94,7 @@ helpers.describe("Linux hotstring editor bridge: requests", function()
 			bridge.on_message({ action = "new_clipboard", data = { max_chars = 10 } }, {}, {})
 			helpers.assert_eq(#scripts, 1)
 			helpers.assert_eq(scripts[1][1], "hotstring_editor")
-			helpers.assert_true(scripts[1][2]:find("window.newEntryClipboard(", 1, true) ~= nil)
+			helpers.assert_true(scripts[1][2]:find("newEntryClipboard({", 1, true) ~= nil)
 			helpers.assert_true(scripts[1][2]:find('a\\"b', 1, true) ~= nil, "the text travels as JSON")
 		end, debug.traceback)
 		for _, name in ipairs(names) do package.loaded[name] = previous[name] end
