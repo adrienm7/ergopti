@@ -1,18 +1,17 @@
 <!-- apps/site/src/web/routes/(site)/compare/+page.svelte -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import Catalogue from '#lib/components/site/Catalogue.svelte';
 	import CompareNav from '#lib/components/site/CompareNav.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Ranking from '#lib/components/site/Ranking.svelte';
 	import Scroller from '#lib/components/site/Scroller.svelte';
 	import Section from '#lib/components/site/Section.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, number } = translator();
+	const { t, number, link } = pageTranslator();
 	const language = (table) => t(`compare.layouts.languages.${table.language}`);
 </script>
 
@@ -36,7 +35,7 @@
 		{/each}
 	</ul>
 	<p class="next-page">
-		<a class="more" href={resolve(ROUTES.scoring)}>{t('compare.layouts.how')}</a>
+		<a class="more" {...link(ROUTES.scoring)}>{t('compare.layouts.how')}</a>
 	</p>
 </Section>
 

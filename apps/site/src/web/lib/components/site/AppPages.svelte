@@ -3,12 +3,11 @@
 <!-- The pages about the app, with the current one marked. -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES, isAt } from '#lib/navigation.js';
 
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 	const PAGES = ['app', 'expansion', 'ai', 'settings', 'help'];
 	const name = (id) => t(id === 'app' ? 'products.app' : `${id}.name`);
 </script>
@@ -17,9 +16,8 @@
 	<ul>
 		{#each PAGES as id (id)}
 			<li>
-				<a
-					href={resolve(ROUTES[id])}
-					aria-current={isAt(page.route.id, ROUTES[id]) ? 'page' : undefined}>{name(id)}</a
+				<a {...link(ROUTES[id])} aria-current={isAt(page.route.id, ROUTES[id]) ? 'page' : undefined}
+					>{name(id)}</a
 				>
 			</li>
 		{/each}

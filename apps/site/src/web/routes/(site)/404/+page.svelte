@@ -3,11 +3,10 @@
 <!-- Written as 404.html, the page GitHub Pages answers any unknown address with. -->
 
 <script>
-	import { resolve } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 </script>
 
 <svelte:head>
@@ -20,8 +19,8 @@
 	<h1>{t('notfound.heading')}</h1>
 	<p class="lead">{t('notfound.lead')}</p>
 	<div class="actions">
-		<a class="button" href={resolve(ROUTES.home)}>{t('notfound.home')}</a>
-		<a class="more" href={resolve(ROUTES.learn)}>{t('notfound.learn')}</a>
+		<a class="button" {...link(ROUTES.home)}>{t('notfound.home')}</a>
+		<a class="more" {...link(ROUTES.learn)}>{t('notfound.learn')}</a>
 	</div>
 </div>
 

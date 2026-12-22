@@ -4,11 +4,11 @@
 
 <script>
 	import Scroller from '#lib/components/site/Scroller.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{label: string, features: string[], entries: object[]}} */
 	let { label, features, entries } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 	const shown = (value) => {
 		if (value === true) return t('compare.table.yes');
 		if (value === false) return t('compare.table.no');

@@ -15,6 +15,10 @@
 			"theme_dark": "Dark"
 		}
 	},
+	"languages": {
+		"en": "English",
+		"fr": "Français"
+	},
 	"board": {
 		"layer": "Layer",
 		"failed": "This layer did not load. Check the connection and choose it again.",
@@ -61,18 +65,7 @@
 		}
 	},
 	"legal": {
-		"updated": {
-			"en": "Last changed on",
-			"fr": "Dernière modification le"
-		},
-		"languages": {
-			"en": "Read it in English",
-			"fr": "Lire en français"
-		},
-		"draft": {
-			"en": "Draft. The publisher has not confirmed this page yet.",
-			"fr": "Brouillon. L’éditeur n’a pas encore confirmé cette page."
-		}
+		"updated": "Last changed on"
 	},
 	"community": {
 		"title": "Get help, take part.",
