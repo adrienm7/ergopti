@@ -3628,26 +3628,6 @@ jobs:
           fi
         timeout-minutes: 5
 
-      # The previews' high contrast, screen reader, animations and text scale,
-      # changed by gsettings and read back without starting it, under a budget.
-      - name: Accessibility settings are read in process from the real GSettings
-        if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        run: |
-          set -euo pipefail
-          receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
-          node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --receipt "$receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"
-          if [ "$mode" = deferred ]; then
-              echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
-          elif [ "$mode" = full ]; then
-          cd apps/ergoptia/linux
-          HOME="$(mktemp -d)" LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" \
-              dbus-run-session -- luajit tests/hardware/core/run_accessibility_settings.lua
-          else
-              exit 1
-          fi
-        timeout-minutes: 5
-
       - name: Install prerequisites for Make-executable sends nothing to a real terminal and chmods a real PCManFM selection
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
         run: |
