@@ -7,7 +7,7 @@
  * Counts a visit with GoatCounter: the page's path, its title and the site the
  * visitor came from. No cookie, nothing kept in the browser, no third-party
  * script. A page carries this file only while the site has a GoatCounter code
- * (tools/site-seo/lib/statistics.js).
+ * (statistics.js of the site-seo tool).
  *
  * FEATURES & RATIONALE:
  * 1. Nothing is sent before the page is loaded and the browser idle.
