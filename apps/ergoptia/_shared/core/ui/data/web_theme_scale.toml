@@ -265,6 +265,13 @@ back = ["page", "card"]
 veil = [0.1, 0.16]
 min = 7
 
+# The windows lay a stronger tint under a button's label, the most on hover.
+[[categories.contract]]
+fore = "ink"
+back = ["canvas"]
+veil = [0.1, 0.28]
+min = 7
+
 [[categories.contract]]
 fore = "title"
 back = ["page", "card"]
