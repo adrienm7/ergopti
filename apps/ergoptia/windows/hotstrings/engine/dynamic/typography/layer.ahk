@@ -21,7 +21,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\typography.ahk
-#Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\..\..\_generated\config_keys.ahk
 
 ; The layer once TypographyLayer_Init ran, 0 before.
 global _TypographyLayer := 0
