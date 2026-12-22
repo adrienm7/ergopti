@@ -1050,11 +1050,40 @@ function entryMatches(e) {
 }
 
 window.onSearch = function (v) {
+	const shown = searchQuery;
 	searchQuery = (v || '').toLowerCase().trim();
 	const clr = document.getElementById('search-clear');
 	if (clr) clr.style.display = searchQuery ? 'flex' : 'none';
-	render();
+	// One more letter only takes rows away.
+	if (shown && searchQuery.indexOf(shown) !== -1) narrowSearch();
+	else render();
 };
+
+/**
+ * Takes the rows a longer query no longer matches out of the list shown for
+ * the shorter one it holds, and the sections left with none: what render()
+ * would draw, without building again the rows that stay.
+ */
+function narrowSearch() {
+	let shownSections = 0;
+	document.querySelectorAll('#secs-container > .sec-card').forEach((card) => {
+		let left = 0;
+		card.querySelectorAll('.entry-row').forEach((row) => {
+			const box = row.querySelector('.entry-cb');
+			if (entryMatches(D.sections[box.dataset.si].entries[box.dataset.ei])) {
+				// A row drawn again comes back unselected.
+				box.checked = false;
+				left++;
+			} else row.remove();
+		});
+		if (left === 0) card.remove();
+		else {
+			card.querySelector('.sec-cnt').textContent = '(' + left + ')';
+			shownSections++;
+		}
+	});
+	document.getElementById('no-results').style.display = shownSections === 0 ? 'block' : 'none';
+}
 
 window.clearSearch = function () {
 	const inp = document.getElementById('search-input');
