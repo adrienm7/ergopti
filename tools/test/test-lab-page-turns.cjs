@@ -5,7 +5,7 @@
  * TEST: Lab Page Turns
  * DESCRIPTION:
  * The Lab's long computations run on the page's thread in short slices
- * (layout_analysis/page_turn.js), and the editor's analysis panel ranks the
+ * (_shared/ui/page_turn.js), and the editor's analysis panel ranks the
  * layout library through them.
  *
  * ROOT CAUSE:
@@ -37,8 +37,8 @@ function load() {
 	const clock = { now: 0 };
 	const sandbox = { performance: { now: () => clock.now }, MessageChannel, Promise };
 	vm.createContext(sandbox);
-	vm.runInContext(fs.readFileSync(path.join(PAGE_DIR, 'page_turn.js'), 'utf8'), sandbox);
-	return { clock, turn: vm.runInContext('LAYOUT_ANALYSIS_TURN', sandbox) };
+	vm.runInContext(fs.readFileSync(shared('ui', 'page_turn.js'), 'utf8'), sandbox);
+	return { clock, turn: vm.runInContext('ERGOPTI_PAGE_TURN', sandbox) };
 }
 
 /** Runs count items of a cost in ms; the slices hold the items done in each. */
