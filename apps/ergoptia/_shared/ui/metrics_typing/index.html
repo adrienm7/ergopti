@@ -212,7 +212,7 @@
 					</div>
 				</section>
 
-				<section class="stat-card card-global" id="global_card">
+				<section class="global_card stat-card card-global" id="global_card">
 					<h2><span data-i18n="ui_typing.h2_speed"></span> <span id="wpm_trend"></span></h2>
 					<p class="stat-value stat-value-stack" id="wpm_val" style="margin: 5px 0">0</p>
 					<ul class="stat-details" id="global_details">
@@ -1204,6 +1204,7 @@
 										<input
 											type="text"
 											id="search_input"
+											class="search_input"
 											onclick="event.stopPropagation()"
 											onkeyup="handle_search()"
 										/>
@@ -1367,6 +1368,7 @@
 				<input
 					type="text"
 					id="app_search"
+					class="app_search"
 					data-i18n-placeholder="ui_typing.modal_search_app"
 					onkeyup="render_app_list()"
 				/>
@@ -1381,7 +1383,7 @@
 		</div>
 
 		<!-- Find-in-page bar (hidden by default, revealed via Cmd+F) -->
-		<search id="find_bar" aria-labelledby="find_label">
+		<search id="find_bar" class="find_bar" aria-labelledby="find_label">
 			<label
 				id="find_label"
 				for="find_input"
@@ -1391,6 +1393,7 @@
 			<input
 				type="text"
 				id="find_input"
+				class="find_input"
 				autocomplete="off"
 				data-i18n-placeholder="ui_typing.search_placeholder"
 			/>
