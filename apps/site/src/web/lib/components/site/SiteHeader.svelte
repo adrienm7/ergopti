@@ -15,13 +15,15 @@ shown.
 	import { translator } from '#lib/i18n/index.js';
 	import { HEADER, ROUTES } from '#lib/navigation.js';
 
+	/** @type {{lang?: string}} The frame's language, on a page in another one. */
+	let { lang } = $props();
 	const { t } = translator();
 	const isCurrent = (route) =>
 		page.url.pathname === route || page.url.pathname.startsWith(`${route}/`);
 </script>
 
 <CommunityIcons />
-<header class="top">
+<header class="top" {lang}>
 	<div class="wrap top-row">
 		<a class="brand" href={resolve(ROUTES.home)} aria-label={t('site.home')}>
 			<img src={asset('img/logo/logo_simple.svg')} alt="" width="24" height="24" />
