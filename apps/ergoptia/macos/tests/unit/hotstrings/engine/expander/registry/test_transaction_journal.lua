@@ -128,3 +128,43 @@ helpers.describe("registry transactions: journal of in-place edits (hs-perf-regi
 			"a new in-place edit must call Groups.note_mapping_change first, then join this list")
 	end)
 end)
+
+helpers.describe("registry: one sort per group enabled (hs-perf-enable-sorts)", function()
+	--- Counts the sorts of the whole corpus one call makes.
+	local function sorts_of(call)
+		local sort, sorted = table.sort, 0
+		table.sort = function(list, order)
+			if type(list[1]) == "table" and list[1].match_mode then sorted = sorted + 1 end
+			return sort(list, order)
+		end
+		local ok, result = pcall(call)
+		table.sort = sort
+		if not ok then error(result, 0) end
+		return sorted, result
+	end
+
+	helpers.it("sorts again only when a post-load hook ran", function()
+		local state, registry = fresh_registry()
+		local path = helpers.shared("hotstrings/data/catalogue/magickey.toml")
+		registry.is_section_enabled = function() return true end
+		helpers.assert_true(registry.load_toml("pack", path))
+		local count = #state.mappings
+		helpers.assert_true(registry.disable_group("pack"))
+		local sorted, enabled = sorts_of(function() return registry.enable_group("pack") end)
+		helpers.assert_true(enabled)
+		helpers.assert_eq(#state.mappings, count)
+		helpers.assert_eq(sorted, 1, "the load already sorted what it added")
+
+		helpers.assert_true(registry.disable_group("pack"))
+		registry.set_post_load_hook("pack", function()
+			registry.set_group_context("pack")
+			registry.add("hooked", "HOOKED", { priority = 99 })
+			registry.set_group_context(nil)
+		end)
+		sorted, enabled = sorts_of(function() return registry.enable_group("pack") end)
+		helpers.assert_true(enabled)
+		helpers.assert_eq(sorted, 2, "what the hook added must be ranked too")
+		local bucket = registry.mappings_for_tail("d", "hooked")
+		helpers.assert_true(bucket ~= nil and bucket[1].repl:lower() == "hooked", "and its trigger indexed")
+	end)
+end)
