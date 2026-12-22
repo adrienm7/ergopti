@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "Клавіша-лідер",
 	"menu.shortcuts.sequences.unknown_continuation": "Коли послідовність отримує невідому клавішу",
 	"menu.shortcuts.sequences.show_hints": "Показувати можливі наступні клавіші, поки послідовність чекає",
+	"menu.shortcuts.sequences.double_shift": "Подвійне натискання Shift",
 	"menu.shortcuts.sequences.hint_delay": "Затримка перед показом можливих наступних клавіш",
 	"shortcut_sequences.waiting": "{keys} … очікування наступної клавіші (Esc — скасувати)",
 	"shortcut_sequences.unknown": "{keys} — не комбінація клавіш.",

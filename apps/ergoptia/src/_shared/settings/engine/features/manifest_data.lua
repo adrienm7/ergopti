@@ -52,6 +52,7 @@ M.sections = {
 	["shortcuts.tap_keys"] = { description_key = "menu.shortcuts.header_tap_keys", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.caps_word"] = { description_key = "menu.caps_word.auto_off", platforms = { "ahk", "hs", "linux" }, subsections = { "pointer" } },
 	["shortcuts.caps_word.pointer"] = { description_key = "menu.caps_word.pointer_header", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["shortcuts.sequences"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.sequence_settings"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["category_enabled"] = { description_key = "menu.category_enabled", platforms = { "ahk" }, subsections = {  } },
 	["layout"] = { description_key = "menu.layout", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -810,6 +811,9 @@ M.features = {
 	},
 	{
 		path = "shortcuts.keyboard.meta_space", id = "meta_space", section = "shortcuts.keyboard", default = "none", type = "action", description_key = "menu.shortcuts.keyboard.super_space", platforms = { "ahk", "linux" }, recommended = "none", family = "feature", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
+	},
+	{
+		path = "shortcuts.sequences.double-shift", id = "double-shift", section = "shortcuts.sequences", default = "hotstring_palette", type = "action", description_key = "menu.shortcuts.sequences.double_shift", platforms = { "ahk", "hs", "linux" }, recommended = "hotstring_palette", family = "feature", cleared = "none",
 	},
 	{
 		path = "shortcuts.sequence_settings.double_tap_window_ms", id = "double_tap_window_ms", section = "shortcuts.sequence_settings", default = 300, type = "number", description_key = "menu.shortcuts.sequences.double_tap_window", platforms = { "ahk", "hs", "linux" }, recommended = 300, family = "setting", preset_values = { 200, 300, 400, 500 },

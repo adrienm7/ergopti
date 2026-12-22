@@ -79,8 +79,11 @@ and the Linux daemon's own evdev stream.
    `[shortcuts.sequences]`: a value is an action id, or an inline table
    `{ action, swallow, scope, apps }` for a swallowed first press or a
    per-application scope. Group names live in `[shortcuts.sequence_groups]`,
-   keyed by the prefix (`"seq-leader-w" = "Windows"`). No trigger is bound by
-   default.
+   keyed by the prefix (`"seq-leader-w" = "Windows"`). `double-shift` opens
+   the hotstring search out of the box (maintainer decision of 2026-12-22), a
+   manifest row of `[shortcuts.sequences]`; `"none"` switches a trigger off.
+   A shipped trigger is read after the user's own, so a conflict refuses the
+   shipped one.
 
 ## Consequences
 

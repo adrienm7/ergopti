@@ -110,6 +110,27 @@ _SEQC_Grammar() {
 }
 Test("shortcut sequences: the shared grammar vectors parse on Windows", _SEQC_Grammar)
 
+; The bindings the runtime reads from a config table over the manifest rows. The
+; Map a config table is enumerates its keys in order, as the Lua reader sorts them.
+_SEQC_ReadBindings() {
+	Vectors := _SEQC_Corpus()["bindings"]
+	AssertTrue(Vectors.Length >= 5, "the binding inventory is kept")
+	for Vector in Vectors {
+		Read := ShortcutSequencesReadBindings(Map(ConfigKey.SHORTCUTS_SEQUENCES, Vector["table"]), Vector["rows"])
+		Seen := []
+		for Binding in Read
+			Seen.Push([Binding["trigger"], Binding["action"]])
+		AssertEqual(_SEQC_Canon(Vector["expected"]), _SEQC_Canon(Seen), Vector["id"])
+		if !Vector.Has("problems")
+			continue
+		Named := []
+		for Problem in ShortcutSequenceCheck(Read, Map())["problems"]
+			Named.Push([Problem["trigger"], Problem["kind"], Problem["other"]])
+		AssertEqual(_SEQC_Canon(Vector["problems"]), _SEQC_Canon(Named), Vector["id"] . ": problems")
+	}
+}
+Test("shortcut sequences: the shared binding vectors read the same on Windows", _SEQC_ReadBindings)
+
 _SEQC_Checks() {
 	Checks := _SEQC_Corpus()["checks"]
 	AssertTrue(Checks.Length >= 9, "the conflict inventory is kept")

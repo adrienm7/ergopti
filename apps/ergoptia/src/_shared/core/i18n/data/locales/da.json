@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "Ledertast",
 	"menu.shortcuts.sequences.unknown_continuation": "Når en sekvens får en ukendt tast",
 	"menu.shortcuts.sequences.show_hints": "Vis mulige næste taster, mens en sekvens venter",
+	"menu.shortcuts.sequences.double_shift": "Dobbelttryk på Skift",
 	"menu.shortcuts.sequences.hint_delay": "Forsinkelse før de mulige næste taster vises",
 	"shortcut_sequences.waiting": "{keys} … venter på næste tast (Esc annullerer)",
 	"shortcut_sequences.unknown": "{keys} er ikke en genvej.",

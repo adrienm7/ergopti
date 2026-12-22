@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "Leader-Taste",
 	"menu.shortcuts.sequences.unknown_continuation": "Wenn eine Tastenfolge eine unbekannte Taste erhält",
 	"menu.shortcuts.sequences.show_hints": "Mögliche nächste Tasten anzeigen, während eine Tastenfolge wartet",
+	"menu.shortcuts.sequences.double_shift": "Doppeltes Drücken der Umschalttaste",
 	"menu.shortcuts.sequences.hint_delay": "Verzögerung, bevor die möglichen nächsten Tasten erscheinen",
 	"shortcut_sequences.waiting": "{keys} … wartet auf die nächste Taste (Esc bricht ab)",
 	"shortcut_sequences.unknown": "{keys} ist kein Tastenkürzel.",

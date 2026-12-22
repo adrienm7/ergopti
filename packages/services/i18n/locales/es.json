@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "Tecla líder",
 	"menu.shortcuts.sequences.unknown_continuation": "Cuando una secuencia recibe una tecla desconocida",
 	"menu.shortcuts.sequences.show_hints": "Mostrar las teclas siguientes posibles mientras una secuencia espera",
+	"menu.shortcuts.sequences.double_shift": "Doble pulsación de Mayús",
 	"menu.shortcuts.sequences.hint_delay": "Retraso antes de mostrar las teclas siguientes posibles",
 	"shortcut_sequences.waiting": "{keys} … esperando la siguiente tecla (Esc cancela)",
 	"shortcut_sequences.unknown": "{keys} no es un atajo.",

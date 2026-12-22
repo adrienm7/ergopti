@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "리더 키",
 	"menu.shortcuts.sequences.unknown_continuation": "시퀀스가 알 수 없는 키를 받으면",
 	"menu.shortcuts.sequences.show_hints": "시퀀스가 기다리는 동안 다음에 누를 수 있는 키 표시",
+	"menu.shortcuts.sequences.double_shift": "Shift 키 두 번 누르기",
 	"menu.shortcuts.sequences.hint_delay": "다음에 누를 수 있는 키를 표시하기 전 지연",
 	"shortcut_sequences.waiting": "{keys} … 다음 키를 기다리는 중 (Esc로 취소)",
 	"shortcut_sequences.unknown": "{keys}은(는) 단축키가 아닙니다.",

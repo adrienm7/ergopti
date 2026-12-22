@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "Touche meneuse (leader)",
 	"menu.shortcuts.sequences.unknown_continuation": "Quand une séquence reçoit une touche inconnue",
 	"menu.shortcuts.sequences.show_hints": "Lister les touches suivantes possibles pendant qu’une séquence attend",
+	"menu.shortcuts.sequences.double_shift": "Double appui sur Maj",
 	"menu.shortcuts.sequences.hint_delay": "Délai avant d’afficher les touches suivantes possibles",
 	"shortcut_sequences.waiting": "{keys} … en attente de la touche suivante (Échap annule)",
 	"shortcut_sequences.unknown": "{keys} n’est pas un raccourci.",

@@ -90,6 +90,19 @@ the launcher verifies (a nonce), proved in macOS CI, never a new URL verb. The
 AZERTY `.keylayout` the site's keyboards need is generated in the repository, not
 vendored. Action: do not reopen the site naming; build the other three as decided.
 
+## Double Shift searches the hotstrings out of the box (2026-12-22)
+
+Decided by the maintainer on 2026-12-22: Shift tapped twice alone runs
+`hotstring_palette` from a fresh install on the three drivers. The row
+`shortcuts.sequences.double-shift` is `active_by_default` with a
+`rule_exception`, like the script-management chords, and `cleared = "none"`:
+a clear or the editor's switch writes `"none"`, since deleting the key brings
+the default back. The shared reader (`shortcuts/engine/sequences/config.lua`,
+`ShortcutSequencesReadBindings` on Windows) appends the manifest's rows after
+the user's own bindings, so a conflict refuses the shipped trigger and never
+the user's. Action: add another shipped trigger as a manifest row, never in a
+driver.
+
 ## A guillemet and a no-break space open a word (2026-12-21)
 
 ### decision-guillemet-and-no-break-space-open-a-word

@@ -47,25 +47,50 @@ global SHORTCUT_SEQUENCES_KEY_OF_NAME := Map("space", "space", "enter", "enter",
 ; =====================================
 ; =====================================
 
+; The action of a trigger that is switched off, as in every binding table.
+global SHORTCUT_SEQUENCES_NO_ACTION := "none"
+
+/**
+ * Reads the bindings: the user's own, then the triggers the manifest binds out
+ * of the box and the user's table does not name, so a conflict refuses the
+ * default and never the user's choice. Port of config.lua bindings().
+ * @param {Map} Cache The parsed config.toml.
+ * @param {Array} Rows The manifest rows { id, default }; the manifest's own when absent.
+ * @returns {Array} Maps { trigger, action, swallow?, scope?, apps?, shipped? }.
+ */
+ShortcutSequencesReadBindings(Cache, Rows := 0) {
+	global SHORTCUT_SEQUENCES_NO_ACTION
+	if !(Rows is Array)
+		Rows := ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)
+	Raw := (Cache is Map) ? Cache.Get(ConfigKey.SHORTCUTS_SEQUENCES, "") : ""
+	if !(Raw is Map)
+		Raw := Map()
+	Bindings := []
+	for Trigger, Value in Raw {
+		if (Value is String) && SubStr(Trim(Value), 1, 1) == "{"
+			Value := TOML_ParseInlineTable(Trim(Value), TomlCoerceValueExt)
+		if Value is Map {
+			Binding := Map("trigger", Trigger, "action", Value.Get("action", ""), "swallow", Value.Get("swallow", false) == true)
+			if Value.Has("scope") {
+				Binding["scope"] := Value["scope"]
+				Binding["apps"] := Value.Get("apps", [])
+			}
+		} else {
+			Binding := Map("trigger", Trigger, "action", Value is String ? Value : "")
+		}
+		if Binding["action"] != SHORTCUT_SEQUENCES_NO_ACTION
+			Bindings.Push(Binding)
+	}
+	for Row in Rows {
+		if !Raw.Has(Row["id"]) && Row["default"] != SHORTCUT_SEQUENCES_NO_ACTION
+			Bindings.Push(Map("trigger", Row["id"], "action", Row["default"], "shipped", true))
+	}
+	return Bindings
+}
+
 ; The engine options read from the configuration cache, each absent value from its source.
 _ShortcutSequencesOptions(Cache) {
-	Bindings := []
-	if (Cache is Map) && Cache.Has(ConfigKey.SHORTCUTS_SEQUENCES) && (Cache[ConfigKey.SHORTCUTS_SEQUENCES] is Map) {
-		for Trigger, Value in Cache[ConfigKey.SHORTCUTS_SEQUENCES] {
-			if (Value is String) && SubStr(Trim(Value), 1, 1) == "{"
-				Value := TOML_ParseInlineTable(Trim(Value), TomlCoerceValueExt)
-			if Value is Map {
-				Binding := Map("trigger", Trigger, "action", Value.Get("action", ""), "swallow", Value.Get("swallow", false) == true)
-				if Value.Has("scope") {
-					Binding["scope"] := Value["scope"]
-					Binding["apps"] := Value.Get("apps", [])
-				}
-				Bindings.Push(Binding)
-			} else {
-				Bindings.Push(Map("trigger", Trigger, "action", Value is String ? Value : ""))
-			}
-		}
-	}
+	Bindings := ShortcutSequencesReadBindings(Cache)
 	Groups := Map()
 	if (Cache is Map) && Cache.Has(ConfigKey.SHORTCUTS_SEQUENCE_GROUPS) && (Cache[ConfigKey.SHORTCUTS_SEQUENCE_GROUPS] is Map) {
 		for Prefix, Label in Cache[ConfigKey.SHORTCUTS_SEQUENCE_GROUPS] {

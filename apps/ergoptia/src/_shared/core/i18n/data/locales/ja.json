@@ -7961,6 +7961,7 @@
 	"menu.shortcuts.sequences.leader": "リーダーキー",
 	"menu.shortcuts.sequences.unknown_continuation": "シーケンスが未知のキーを受け取ったとき",
 	"menu.shortcuts.sequences.show_hints": "シーケンスの待機中に次に押せるキーを一覧表示",
+	"menu.shortcuts.sequences.double_shift": "Shiftキーの2回押し",
 	"menu.shortcuts.sequences.hint_delay": "次に押せるキーを表示するまでの遅延",
 	"shortcut_sequences.waiting": "{keys} … 次のキーを待っています（Esc で取り消し）",
 	"shortcut_sequences.unknown": "{keys} はショートカットではありません。",
