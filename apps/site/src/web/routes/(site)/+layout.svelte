@@ -23,6 +23,11 @@
 </svelte:head>
 
 <a class="skip" href="#content">{t('site.skip')}</a>
+{#if data.original}
+	<p class="copy" data-pagefind-ignore="all">
+		{t('site.copy.text')} <a href={data.original}>{t('site.copy.link')}</a>
+	</p>
+{/if}
 <SiteHeader />
 <main id="content" tabindex="-1" data-pagefind-body>
 	{@render children()}
