@@ -20,6 +20,7 @@ require("tests.lua.shortcuts.sequences_contract")(helpers, {
 	Grammar = require("shortcuts.engine.sequences.grammar"),
 	Engine = require("shortcuts.engine.sequences.engine"),
 	MultiTap = require("keyboard.engine.multi_tap"),
+	Config = require("shortcuts.engine.sequences.config"),
 }, {
 	driver = "macos",
 	corpus = read_shared("tests/corpus/shortcuts/sequence_vectors.json"),

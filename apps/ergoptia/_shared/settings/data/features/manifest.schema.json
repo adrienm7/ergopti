@@ -210,7 +210,8 @@
 			"properties": {
 				"id": {
 					"type": "string",
-					"pattern": "^[a-z][a-z0-9_]*$"
+					"pattern": "^(?:[a-z][a-z0-9_]*|(?:double|seq)-[a-z0-9_-]+)$",
+					"description": "Snake case, or a trigger id of the shortcut sequences (ADR 013), whose steps are joined by \"-\"."
 				},
 				"default": {
 					"description": "Primitive (bool/number/string/array) OR table. Mutually optional with default_per_platform — exactly one of them must be set."

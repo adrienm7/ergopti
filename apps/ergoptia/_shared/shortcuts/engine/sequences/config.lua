@@ -18,6 +18,10 @@
 ---    line never disables the others and is still named in the log.
 --- 3. Bindings are sorted by trigger, so which of two conflicting bindings is
 ---    kept does not depend on the TOML decoder's table order.
+--- 4. A trigger the manifest binds out of the box (double-shift) is added when
+---    the user's table does not name it, after the user's own bindings, so a
+---    conflict refuses the default and never the user's choice. "none" switches
+---    a trigger off.
 --- ==============================================================================
 
 local Keys = require("settings.engine.keys")
@@ -25,6 +29,9 @@ local Keys = require("settings.engine.keys")
 local M = {}
 
 local KEY, LEAF = Keys.KEY, Keys.LEAF
+
+-- The action of a trigger that is switched off, as in every binding table.
+M.NO_ACTION = "none"
 
 --- The parameter-store identity of a sequence binding (keyboard__<slot> twin).
 --- @param trigger string
@@ -62,14 +69,47 @@ local function refuse(key, value, expected)
 	error("shortcut sequences: " .. key .. " must be " .. expected .. ", got " .. tostring(value), 0)
 end
 
+--- Reads the bindings: the user's own, sorted by trigger, then the triggers the
+--- manifest binds out of the box and the user's table does not name.
+--- @param decoded table The decoded config.toml.
+--- @param manifest_rows function (section) -> array of { id, default }.
+--- @return table bindings Array of { trigger, action, swallow?, scope?, shipped? }.
+function M.bindings(decoded, manifest_rows)
+	local raw = section(decoded, KEY.SHORTCUTS_SEQUENCES) or {}
+	if type(raw) ~= "table" then refuse(KEY.SHORTCUTS_SEQUENCES, raw, "a table") end
+	local bindings, triggers = {}, {}
+	for trigger in pairs(raw) do triggers[#triggers + 1] = tostring(trigger) end
+	table.sort(triggers)
+	for _, trigger in ipairs(triggers) do
+		local value = raw[trigger]
+		local binding = { trigger = trigger }
+		if type(value) == "string" then
+			binding.action = value
+		elseif type(value) == "table" then
+			binding.action, binding.swallow = value.action, value.swallow == true
+			if value.scope ~= nil and value.scope ~= "all" then
+				binding.scope = { mode = value.scope, apps = value.apps }
+			end
+		end
+		if binding.action ~= M.NO_ACTION then bindings[#bindings + 1] = binding end
+	end
+	for _, row in ipairs(manifest_rows(KEY.SHORTCUTS_SEQUENCES)) do
+		if raw[row.id] == nil and row.default ~= M.NO_ACTION then
+			bindings[#bindings + 1] = { trigger = row.id, action = row.default, shipped = true }
+		end
+	end
+	return bindings
+end
+
 --- Builds the engine options from a decoded configuration.
 --- @param decoded table The decoded config.toml ({} when absent).
---- @param deps table { manifest_default = function(dotted_key) -> value, driver = string, slots = { slot ids } }.
+--- @param deps table { manifest_default = function(dotted_key) -> value,
+---   manifest_rows = function(section) -> array of { id, default }, driver = string, slots = { slot ids } }.
 --- @return table options Engine.new options, plus hints_on, hint_wait_ms and groups.
 function M.options(decoded, deps)
 	assert(type(decoded) == "table", "shortcut sequences: decoded configuration required")
-	assert(type(deps) == "table" and type(deps.manifest_default) == "function",
-		"shortcut sequences: manifest reader required")
+	assert(type(deps) == "table" and type(deps.manifest_default) == "function"
+		and type(deps.manifest_rows) == "function", "shortcut sequences: manifest reader required")
 	local settings = section(decoded, KEY.SHORTCUTS_SEQUENCE_SETTINGS) or {}
 	if type(settings) ~= "table" then refuse(KEY.SHORTCUTS_SEQUENCE_SETTINGS, settings, "a table") end
 
@@ -88,26 +128,7 @@ function M.options(decoded, deps)
 		return value
 	end
 
-	local bindings, triggers = {}, {}
-	local raw = section(decoded, KEY.SHORTCUTS_SEQUENCES) or {}
-	if type(raw) ~= "table" then refuse(KEY.SHORTCUTS_SEQUENCES, raw, "a table") end
-	for trigger in pairs(raw) do triggers[#triggers + 1] = tostring(trigger) end
-	table.sort(triggers)
-	for _, trigger in ipairs(triggers) do
-		local value = raw[trigger]
-		if type(value) == "string" then
-			bindings[#bindings + 1] = { trigger = trigger, action = value }
-		elseif type(value) == "table" then
-			local scope = nil
-			if value.scope ~= nil and value.scope ~= "all" then
-				scope = { mode = value.scope, apps = value.apps }
-			end
-			bindings[#bindings + 1] = { trigger = trigger, action = value.action,
-				swallow = value.swallow == true, scope = scope }
-		else
-			bindings[#bindings + 1] = { trigger = trigger, action = nil }
-		end
-	end
+	local bindings = M.bindings(decoded, deps.manifest_rows)
 
 	local groups = {}
 	local raw_groups = section(decoded, KEY.SHORTCUTS_SEQUENCE_GROUPS) or {}
