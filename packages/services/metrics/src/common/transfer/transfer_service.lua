@@ -10,13 +10,6 @@
 
 local M = {}
 
-local Backup = require("metrics.engine.transfer.backup_job")
-local Commands = require("metrics.engine.view.vault_commands")
-local Keyring = require("metrics.engine.privacy.vault_keyring")
-local Transfer = require("metrics.engine.transfer.transfer_job")
-local FileHead = require("core.fs.engine.file_head")
-local Random = require("core.crypto.engine.random_source")
-
 local HOST_PORTS = {
 	"keyring", "tool", "run", "work_folder", "remove_work", "write", "metrics_dir", "log", "config_dir", "list",
 	"size", "read_state", "write_state", "clock", "is_sealed", "date",
@@ -36,6 +29,13 @@ function M.new(host)
 	for _, name in ipairs(HOST_PORTS) do
 		assert(type(host[name]) == "function", "the transfer service needs the port " .. name)
 	end
+	-- Loaded by the first command: drawing the menu only asks whether a vault exists
+	local Backup = require("metrics.engine.transfer.backup_job")
+	local Commands = require("metrics.engine.view.vault_commands")
+	local Keyring = require("metrics.engine.privacy.vault_keyring")
+	local Transfer = require("metrics.engine.transfer.transfer_job")
+	local FileHead = require("core.fs.engine.file_head")
+	local Random = require("core.crypto.engine.random_source")
 	local dialogs = host.dialogs
 	local function metrics_dir() return (host.metrics_dir():gsub("/+$", "")) end
 
