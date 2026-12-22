@@ -736,7 +736,7 @@ body {
    instead of shrinking further. Each key's state is a class on keyviz's key
    (editor_page.js board), drawn on its cap. */
 .le-board .keyviz-root {
-	--keyviz-key-min: 42px;
+	--keyviz-key-min: 2.625rem;
 }
 
 .le-board .le-mapped {
