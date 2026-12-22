@@ -32,7 +32,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "eed5be955fae51cd6b333463752c3b54c35eafc2431239dc3b60a62f49ffe4b6"
+					"sha256": "8b7db807d312104dbb60ac36f3354643d9a4089e08c9dfca0cdb952cdfa8115b"
 				}
 			],
 			"linux": [
@@ -92,7 +92,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.undo_on_backspace",
-					"sha256": "eed5be955fae51cd6b333463752c3b54c35eafc2431239dc3b60a62f49ffe4b6"
+					"sha256": "8b7db807d312104dbb60ac36f3354643d9a4089e08c9dfca0cdb952cdfa8115b"
 				}
 			],
 			"linux": [
@@ -137,7 +137,7 @@
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "eed5be955fae51cd6b333463752c3b54c35eafc2431239dc3b60a62f49ffe4b6"
+					"sha256": "8b7db807d312104dbb60ac36f3354643d9a4089e08c9dfca0cdb952cdfa8115b"
 				},
 				{
 					"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",

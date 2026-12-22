@@ -87,12 +87,25 @@ function M.executor()
 	return _executor
 end
 
+--- Takes the result an entry types now: the entry itself, or one drawn from several.
+--- @param compiled table The mapping's compiled template.
+--- @return table taken
+--- @return function typed Call it once the text landed.
+function M.take(compiled)
+	return require("hotstrings.engine.template.results").take(compiled, math.random)
+end
+
 --- Checks a compiled template against what macOS can press, when its entry loads.
 --- @param compiled table A successful template compile result.
 --- @return boolean admitted
 --- @return table|nil refusal { reason, name }
 function M.admit(compiled)
-	return require("hotstrings.engine.template.executor").admit(compiled, keys())
+	local Executor = require("hotstrings.engine.template.executor")
+	for _, result in ipairs(compiled.results or { compiled }) do
+		local admitted, refusal = Executor.admit(result, keys())
+		if not admitted then return false, refusal end
+	end
+	return true
 end
 
 --- Installs a prepared executor (the unit tests).

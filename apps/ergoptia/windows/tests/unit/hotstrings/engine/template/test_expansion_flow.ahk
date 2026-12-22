@@ -95,6 +95,28 @@ _TEF_SuccessOrder() {
 Test("hotstring template expansion: gate, prefetch, render, output, then commit (template-expansion)",
 	_TEF_SuccessOrder)
 
+_TEF_RandomResult() {
+	Compiled := HsTplAdmitEntry("one", 1, false, , ["two {clipboard}", "three"], "random")
+	Value := "ready"
+	Type() {
+		Log := _TEF_Log()
+		Sources := Map("clipboard", (Argument, Request, Answer) => Answer.Call(Map("value", Value)))
+		Expansion := HsTplExpansion(Compiled, Map("erase", 4, "tail", "", "held", "", "private", false),
+			_TEF_Ports(Log, Sources))
+		Expansion.Run()
+		return [Expansion.Outcome, _TEF_Join(Log)]
+	}
+	; The random source answers its lower bound: the first result that is not the last.
+	AssertTrue(InStr(Type()[2], "burst:{Backspace 4}one|") > 0, "the first draw")
+	Value := ""
+	AssertEqual("refused:empty_value", Type()[1], "the drawn result is refused as any template")
+	Value := "ready"
+	AssertTrue(InStr(Type()[2], "burst:{Backspace 4}two ready|") > 0, "a refused draw was not remembered")
+	AssertTrue(InStr(Type()[2], "burst:{Backspace 4}one|") > 0, "never the same twice in a row")
+}
+Test("hotstring template expansion: one of several results, never the same twice in a row (template-expansion)",
+	_TEF_RandomResult)
+
 _TEF_PasswordIsPrivate() {
 	Log := _TEF_Log()
 	Expansion := _TEF_Start("{password:8}", Log, _TEF_Ports(Log))

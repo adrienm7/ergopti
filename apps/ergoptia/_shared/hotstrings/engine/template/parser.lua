@@ -51,8 +51,7 @@ local RAW_ARGUMENT = { text = true, name_value = true, condition = true, choices
 
 -- =============================================
 -- =============================================
--- ======= 1/ Variables and filters ============
--- =============================================
+-- ======= 1/ Variables and filters =====-- =============================================
 -- =============================================
 
 --- Parses one filter segment `name[:argument]`.
@@ -148,6 +147,8 @@ local function parse_variable(registry, body, position, state)
 			if not registry.pi_field[node.field] then fail("bad_argument", position, name) end
 		elseif kind == "relpath" then node.path = Arguments.relative_path(registry, argument, position)
 		elseif kind == "date_format" then node.date = Arguments.date_format(registry, name, argument, position)
+		elseif kind == "category" or (kind == "random_range" and argument:sub(1, 1) == "#") then
+			node.category = Arguments.category_of(registry, Util.unescape_tag(argument), name, position)
 		elseif kind == "random_range" then
 			local low, high = argument:match("^(%d+)%-(%d+)$")
 			if not low then fail("bad_argument", position, name) end
@@ -205,6 +206,7 @@ local function parse_condition(registry, text, position, state)
 		value = Util.literal(text:sub(operator_at + 1))
 	end
 	local subject = parse_variable(registry, left, position, state)
+	if subject.category then fail("not_whole_output", position, subject.name) end
 	local variable = registry.var[subject.name]
 	if not (FILTERABLE_FAMILY[variable.family] or subject.name == "get") then fail("bad_condition", position, subject.name) end
 	for _, filter in ipairs(subject.filters) do
@@ -231,12 +233,21 @@ local function is_action(node)
 	return false
 end
 
+--- The draw a template is as a whole: `{random:#category}` or `{palette:#category}`
+--- types another hotstring, so nothing may stand around it.
+local function whole_draw(nodes, found)
+	if not found then return nil end
+	if #nodes ~= 1 or nodes[1] ~= found or #found.filters > 0 then fail("not_whole_output", found.pos, found.name) end
+	return { from = found.name, category = found.category }
+end
+
 --- Parses a template.
 --- @param registry table From `registry.index`.
 --- @param template string The entry's `output`.
 --- @param options table|nil { os = "windows"|"macos"|"linux" } checks availability when given.
---- @return table result { ok = true, nodes, secret } or { ok = false, reason, pos, name };
----   `secret` is true when the template draws a password.
+--- @return table result { ok = true, nodes, secret, draw } or { ok = false, reason, pos, name };
+---   `secret` is true when the template draws a password, `draw` is { from, category } when
+---   the whole output is `{random:#category}` or `{palette:#category}`.
 function M.parse(registry, template, options)
 	local state = { os = options and options.os, locals = {} }
 	local ok, result = pcall(function()
@@ -317,6 +328,7 @@ function M.parse(registry, template, options)
 					end
 				else
 					local node = parse_variable(registry, body, position, state)
+					if node.category then state.draw = state.draw or node end
 					if node.name == "cursor" then
 						if cursor_position then fail("duplicate_cursor", position) end
 						for _, open in ipairs(stack) do
@@ -335,9 +347,10 @@ function M.parse(registry, template, options)
 		flush()
 		if #stack > 1 then fail("unclosed_block", stack[#stack].pos, stack[#stack].kind) end
 		if TableUtil.count(state.locals) > registry.limits.locals_max then fail("too_many_locals", 1) end
+		state.whole = whole_draw(root, state.draw)
 		return root
 	end)
-	if ok then return { ok = true, nodes = result, secret = state.secret == true } end
+	if ok then return { ok = true, nodes = result, secret = state.secret == true, draw = state.whole } end
 	if type(result) == "table" and result.refusal then return result.refusal end
 	error(result, 0)
 end

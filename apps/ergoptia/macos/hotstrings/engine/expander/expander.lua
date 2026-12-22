@@ -1224,7 +1224,8 @@ end
 --- @return boolean consumed Whether the key that completed the trigger is consumed.
 local function fire_template(m, spec)
 	local executor = TemplateRuntime.executor()
-	local compiled = m.template
+	-- An entry with several results in random mode types one of them.
+	local compiled, mark_typed = TemplateRuntime.take(m.template)
 	local private = executor.is_private(compiled)
 
 	-- Whether the expansion is still wanted: the guard compares the driver's state
@@ -1273,6 +1274,7 @@ local function fire_template(m, spec)
 			return false
 		end
 		execution.settled()
+		mark_typed()
 		-- The trigger and the text are never persisted: the output may hold a
 		-- password or an address the expansion read from the desktop.
 		if keystats and type(keystats.log_private_hotstring) == "function" then

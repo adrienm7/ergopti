@@ -266,6 +266,24 @@ HsTplIsWebUrl(Source) {
 	return RegExMatch(Source, "^https?://[^ \t\n\x0B\f\r]+\z") > 0
 }
 
+; Reads the #category of a draw: any text of one line after the #.
+_HsTplCategory(Registry, Source, Name, Position) {
+	Category := HsTplTrim(SubStr(Source, 2))
+	if (SubStr(Source, 1, 1) != "#" || Category == "" || RegExMatch(Category, "[\x00-\x1F\x7F]")
+		|| HsTplLength(Category) > Registry.Limits["category_max_chars"])
+		throw HsTplRefusal("bad_argument", Position, Name)
+	return Category
+}
+
+; The draw a whole output is; a draw with anything around it is refused.
+_HsTplWholeDraw(Nodes, Found) {
+	if !IsObject(Found)
+		return ""
+	if (Nodes.Length != 1 || Nodes[1] != Found || Found.filters.Length > 0)
+		throw HsTplRefusal("not_whole_output", Found.pos, Found.name)
+	return { from: Found.name, category: Found.category }
+}
+
 ; Splits a raw list argument into literal options.
 _HsTplChoices(Source, Separator) {
 	Options := []
@@ -362,7 +380,7 @@ _HsTplParseFilter(Registry, Segment, Position, State) {
 ; A fresh variable node; every field the renderer reads exists.
 _HsTplVariableNode(Name, Position) {
 	return { t: "var", name: Name, pos: Position, filters: [], n: "", field: "", path: "", date: "", min: "",
-		max: "", name_arg: "", expression: "", options: "", chord: "", text: "", ms: "", workflow: "", url: "" }
+		max: "", name_arg: "", expression: "", options: "", chord: "", text: "", ms: "", workflow: "", url: "", category: "" }
 }
 
 ; Parses name[:argument][|filter...] into a variable node.
@@ -443,6 +461,8 @@ _HsTplParseArgument(Registry, Node, Kind, Argument, Position, State) {
 		Node.path := _HsTplRelativePath(Registry, Argument, Position)
 	} else if (Kind == "date_format") {
 		Node.date := _HsTplDateArgument(Registry, Name, Argument, Position)
+	} else if (Kind == "category" || (Kind == "random_range" && SubStr(Argument, 1, 1) == "#")) {
+		Node.category := _HsTplCategory(Registry, HsTplUnescapeTag(Argument), Name, Position)
 	} else if (Kind == "random_range") {
 		if !RegExMatch(Argument, "^([0-9]+)-([0-9]+)\z", &Found)
 			throw HsTplRefusal("bad_argument", Position, Name)
@@ -504,6 +524,8 @@ _HsTplParseCondition(Registry, Source, Position, State) {
 		Expected := HsTplLiteral(SubStr(Source, OperatorAt + 1))
 	}
 	Subject := _HsTplParseVariable(Registry, Left, Position, State)
+	if (Subject.category != "")
+		throw HsTplRefusal("not_whole_output", Position, Subject.name)
 	if !(_HsTplFilterable(Registry.Var[Subject.name]["family"]) || Subject.name == "get")
 		throw HsTplRefusal("bad_condition", Position, Subject.name)
 	for Filter in Subject.filters {
@@ -595,6 +617,8 @@ _HsTplParseTag(Registry, State, Body, Position) {
 		return
 	}
 	Node := _HsTplParseVariable(Registry, Body, Position, State)
+	if (Node.category != "" && !IsObject(State.Draw))
+		State.Draw := Node
 	if (Node.name == "cursor") {
 		if State.Cursor
 			throw HsTplRefusal("duplicate_cursor", Position)
@@ -611,9 +635,10 @@ _HsTplParseTag(Registry, State, Body, Position) {
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {String} Template The entry's output.
 ; @param {String} Os "windows", "macos" or "linux" checks availability; "" skips it.
-; @returns {Map} ok = true with nodes and secret (a password is drawn), or ok = false with reason, pos and name.
+; @returns {Map} ok = true with nodes, secret (a password is drawn)
+;   and draw ({ from, category } when the whole output is a #category draw), or ok = false with reason, pos and name.
 HsTplParse(Registry, Template, Os := "") {
-	State := { Os: Os, Locals: Map(), Cursor: false, Pending: "", Secret: false }
+	State := { Os: Os, Locals: Map(), Cursor: false, Pending: "", Secret: false, Draw: "" }
 	try {
 		if (HsTplLength(Template) > Registry.Limits["template_max_chars"])
 			throw HsTplRefusal("template_too_long", 1)
@@ -672,7 +697,7 @@ HsTplParse(Registry, Template, Os := "") {
 		}
 		if (State.Locals.Count > Registry.Limits["locals_max"])
 			throw HsTplRefusal("too_many_locals", 1)
-		return Map("ok", true, "nodes", Root, "secret", State.Secret)
+		return Map("ok", true, "nodes", Root, "secret", State.Secret, "draw", _HsTplWholeDraw(Root, State.Draw))
 	} catch HsTplRefusal as Refusal {
 		Result := Map("ok", false, "reason", Refusal.Reason, "pos", Refusal.Pos)
 		if Refusal.HasName

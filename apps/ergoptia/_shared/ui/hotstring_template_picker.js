@@ -128,6 +128,8 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 		function previewOf(template, os) {
 			const compiled = engine.compile(template, { os });
 			if (!compiled.ok) return { ok: false, ...compiled };
+			// A draw types another hotstring: there is nothing to render here.
+			if (compiled.draw) return { ok: true, ops: [], text: '[#' + compiled.draw.category + ']' };
 			const result = engine.render(compiled, sampleEnv(os));
 			if (!result.ok) return { ok: false, ...result };
 			return { ok: true, ops: result.ops, text: describeOps(result.ops) };

@@ -34,7 +34,7 @@ function templateScripts() {
 /**
  * Runs the page's template scripts in a new context.
  * @param {object} [globals] More globals of the context.
- * @returns {{context: object, registry: object, Template: object, Picker: object}}
+ * @returns {{context: object, registry: object, Template: object, Results: object, Picker: object}}
  */
 function loadTemplatePage(globals = {}) {
 	const context = vm.createContext({ ...PAGE_GLOBALS, ...globals });
@@ -47,6 +47,7 @@ function loadTemplatePage(globals = {}) {
 		context,
 		registry: read('HOTSTRING_TEMPLATE_REGISTRY'),
 		Template: read('HOTSTRING_TEMPLATE'),
+		Results: read('HOTSTRING_TEMPLATE_RESULTS'),
 		Picker: read('HOTSTRING_TEMPLATE_PICKER')
 	};
 }

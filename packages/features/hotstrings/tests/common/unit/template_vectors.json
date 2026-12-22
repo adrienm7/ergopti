@@ -594,6 +594,72 @@
 			"reason": "bad_argument",
 			"pos": 1,
 			"name_hint": "random"
+		},
+		{
+			"name": "draw-from-a-category",
+			"template": "{random:#greetings}",
+			"ok": true
+		},
+		{
+			"name": "palette-on-a-category",
+			"template": "{palette:#Mes signatures}",
+			"ok": true
+		},
+		{
+			"name": "palette-needs-a-hash",
+			"template": "{palette:greetings}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "palette"
+		},
+		{
+			"name": "palette-needs-a-name",
+			"template": "{palette:# }",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "palette"
+		},
+		{
+			"name": "palette-needs-a-category",
+			"template": "{palette}",
+			"reason": "missing_argument",
+			"pos": 1,
+			"name_hint": "palette"
+		},
+		{
+			"name": "draw-with-text-before",
+			"template": "Hi {random:#greetings}",
+			"reason": "not_whole_output",
+			"pos": 4,
+			"name_hint": "random"
+		},
+		{
+			"name": "draw-with-text-after",
+			"template": "{palette:#greetings}!",
+			"reason": "not_whole_output",
+			"pos": 1,
+			"name_hint": "palette"
+		},
+		{
+			"name": "draw-with-a-filter",
+			"template": "{random:#greetings|upper}",
+			"reason": "not_whole_output",
+			"pos": 1,
+			"name_hint": "random"
+		},
+		{
+			"name": "draw-in-a-condition",
+			"template": "{if:random:#greetings}a{/if}",
+			"reason": "not_whole_output",
+			"pos": 1,
+			"name_hint": "random"
+		},
+		{
+			"name": "draw-in-a-repeat",
+			"template": "{repeat:2}{random:#greetings}{/repeat}",
+			"reason": "not_whole_output",
+			"pos": 11,
+			"name_hint": "random"
 		}
 	],
 	"render": [

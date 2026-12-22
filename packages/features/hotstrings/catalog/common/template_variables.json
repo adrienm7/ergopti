@@ -21,7 +21,9 @@
 		"workflow_id_max_chars": 64,
 		"calc_integer_max": 1000000000000000,
 		"number_max_digits": 15,
-		"number_max_decimals": 10
+		"number_max_decimals": 10,
+		"results_max": 20,
+		"category_max_chars": 80
 	},
 	"pending_executors": {},
 	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
@@ -50,6 +52,7 @@
 			"arg": "none",
 			"required": false,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -68,6 +71,7 @@
 			"arg": "none",
 			"required": false,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "partial",
 				"macos": "partial",
@@ -86,6 +90,7 @@
 			"arg": "none",
 			"required": false,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "partial",
 				"macos": "partial",
@@ -140,6 +145,7 @@
 			"arg": "int_1_25",
 			"required": true,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "partial",
 				"macos": "no",
@@ -266,6 +272,7 @@
 			"arg": "pi_field",
 			"required": true,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -284,6 +291,7 @@
 			"arg": "relpath",
 			"required": true,
 			"text": true,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -554,6 +562,7 @@
 			"arg": "none",
 			"required": false,
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -573,6 +582,7 @@
 			"required": false,
 			"arg_default": "8",
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -592,6 +602,7 @@
 			"required": false,
 			"arg_default": "8",
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -611,6 +622,7 @@
 			"required": false,
 			"arg_default": "20",
 			"text": false,
+			"preview": "name",
 			"secret": true,
 			"os": {
 				"windows": "yes",
@@ -631,6 +643,7 @@
 			"required": false,
 			"arg_default": "1-100",
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -649,6 +662,7 @@
 			"arg": "name",
 			"required": true,
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -703,6 +717,7 @@
 			"arg": "choices_pipe",
 			"required": true,
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -721,6 +736,7 @@
 			"arg": "choices_comma",
 			"required": true,
 			"text": false,
+			"preview": "name",
 			"os": {
 				"windows": "yes",
 				"macos": "yes",
@@ -732,6 +748,24 @@
 			"insert": "{random_choice:Hi,Hello,Hey}",
 			"select": "Hi,Hello,Hey",
 			"example": "{random_choice:Hi,Hello}"
+		},
+		{
+			"id": "palette",
+			"family": "generators",
+			"arg": "category",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{palette:#CATEGORY}",
+			"insert": "{palette:#magickey}",
+			"select": "magickey",
+			"example": "{palette:#magickey}"
 		},
 		{
 			"id": "key",
@@ -1999,7 +2033,8 @@
 		"duplicate_cursor",
 		"cursor_not_last",
 		"unavailable_on_os",
-		"too_many_locals"
+		"too_many_locals",
+		"not_whole_output"
 	],
 	"render_refusals": [
 		"empty_value",
@@ -3485,5 +3520,6 @@
 				"secondary": 3
 			}
 		}
-	}
+	},
+	"pick_modes": ["choose", "random"]
 }

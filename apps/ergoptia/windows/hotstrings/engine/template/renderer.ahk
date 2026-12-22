@@ -158,6 +158,8 @@ _HsTplLorem(Context, Count) {
 
 ; The unfiltered value of a variable node.
 _HsTplRawValue(Context, Node) {
+	if (Node.category != "")
+		throw ValueError("a draw is resolved by the driver, never rendered")
 	Name := Node.name
 	Env := Context.Env
 	if _HsTplIsProviderName(Name)
@@ -217,6 +219,10 @@ _HsTplRawValue(Context, Node) {
 ; @param {Object} Sink Set to the last filter when it is paste or open, else "".
 ; @returns {String}
 _HsTplEvaluate(Context, Node, Lenient, &Sink := "") {
+	Sink := ""
+	; A preview names what it must not read or draw.
+	if (Context.Preview && Context.Registry.Var[Node.name].Get("preview", "") == "name")
+		return "‹" . Node.name . "›"
 	IsText := Context.Registry.Var[Node.name]["text"]
 	Raw := _HsTplRawValue(Context, Node)
 	Value := Raw
@@ -388,7 +394,8 @@ HsTplRenderNodes(Registry, Nodes, Env) {
 		|| !HasMethod(Env.Provider))
 		throw ValueError("template env needs Os and Provider")
 	Context := { Registry: Registry, Env: Env, Limits: Registry.Limits, Ops: [], Pending: "", Chars: 0,
-		Lang: Env.HasProp("Lang") && Env.Lang != "" ? Env.Lang : Registry.Data["default_language"], Locals: Map(), Counters: Map(), Commits: [], Waited: 0, Cursor: false, After: "" }
+		Lang: Env.HasProp("Lang") && Env.Lang != "" ? Env.Lang : Registry.Data["default_language"], Preview: Env.HasProp("Preview") && Env.Preview,
+		Locals: Map(), Counters: Map(), Commits: [], Waited: 0, Cursor: false, After: "" }
 	try {
 		_HsTplRenderList(Context, Nodes)
 		_HsTplFlushText(Context)
@@ -405,11 +412,13 @@ HsTplRenderNodes(Registry, Nodes, Env) {
 
 ; The provider calls parsed nodes need, so a driver can resolve them (as
 ; asynchronously as it must) before the synchronous render.
+; @param {Object} Registry From HsTplRegistry; read only for a preview.
 ; @param {Array} Nodes
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
+; @param {Boolean} Preview True lists only what a preview may read.
 ; @returns {Array} Maps { name, argument } in first-use order ("" when no argument).
-HsTplRequirementsOf(Nodes, &Acts := false) {
-	Walk := { Seen: Map(), List: [], Acts: false }
+HsTplRequirementsOf(Registry, Nodes, &Acts := false, Preview := false) {
+	Walk := { Seen: Map(), List: [], Acts: false, Hidden: Preview ? Registry.Var : "" }
 	_HsTplVisit(Walk, Nodes)
 	Acts := Walk.Acts
 	return Walk.List
@@ -427,6 +436,8 @@ _HsTplVisitVariable(Walk, Node) {
 	static Acting := Map("key", 1, "enter", 1, "tab", 1, "paste", 1, "open", 1, "workflow", 1, "notify", 1,
 		"beep", 1)
 	Name := Node.name
+	if (IsObject(Walk.Hidden) && Walk.Hidden[Name].Get("preview", "") == "name")
+		return
 	if _HsTplIsProviderName(Name)
 		_HsTplNeed(Walk, Name)
 	else if (Name == "domain")

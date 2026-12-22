@@ -22,8 +22,9 @@
  * 3. A preview never reads the user's clipboard or screen: the editor passes
  *    sample values.
  *
- * 4. The text, number and date functions are the sibling scripts
- *    hotstring_template_text.js, _numbers.js and _dates.js, loaded before this one.
+ * 4. The text, number and date functions and the entries with several results are
+ *    the sibling scripts hotstring_template_text.js, _numbers.js, _dates.js and
+ *    _results.js, loaded before this one.
  *
  * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
  * ==============================================================================
@@ -832,6 +833,27 @@ var HOTSTRING_TEMPLATE = (function () {
 			return clean;
 		}
 
+		/** The `#category` of a draw: any text of one line after the `#`. */
+		function categoryOf(text, name, pos) {
+			const category = trim(text.slice(1));
+			if (
+				text[0] !== '#' ||
+				category === '' ||
+				/[\x00-\x1f\x7f]/.test(category) ||
+				length(category) > limits.category_max_chars
+			)
+				fail('bad_argument', pos, name);
+			return category;
+		}
+
+		/** The draw a whole output is; a draw with anything around it is refused. */
+		function wholeDraw(nodes, found) {
+			if (!found) return null;
+			if (nodes.length !== 1 || nodes[0] !== found || found.filters.length > 0)
+				fail('not_whole_output', found.pos, found.name);
+			return { from: found.name, category: found.category };
+		}
+
 		function choices(text, separator, pos) {
 			const options = split(text, separator).map(literal);
 			if (options.length < 1) fail('bad_argument', pos);
@@ -929,6 +951,8 @@ var HOTSTRING_TEMPLATE = (function () {
 					if (!piFields.has(node.field)) fail('bad_argument', pos, name);
 				} else if (kind === 'relpath') node.path = relativePath(argument, pos);
 				else if (kind === 'date_format') node.date = dateFormat(name, argument, pos);
+				else if (kind === 'category' || (kind === 'random_range' && argument[0] === '#'))
+					node.category = categoryOf(unescapeTag(argument), name, pos);
 				else if (kind === 'random_range') {
 					const range = /^(\d+)-(\d+)$/.exec(argument);
 					if (!range) fail('bad_argument', pos, name);
@@ -991,6 +1015,7 @@ var HOTSTRING_TEMPLATE = (function () {
 				value = literal(text.slice(operatorAt + 1));
 			}
 			const subject = parseVariable(left, pos, state);
+			if (subject.category !== undefined) fail('not_whole_output', pos, subject.name);
 			const variable = variables.get(subject.name);
 			if (!(FILTERABLE_FAMILY.has(variable.family) || subject.name === 'get'))
 				fail('bad_condition', pos, subject.name);
@@ -1087,6 +1112,7 @@ var HOTSTRING_TEMPLATE = (function () {
 							}
 						} else {
 							const node = parseVariable(body, pos, state);
+							if (node.category !== undefined && !state.draw) state.draw = node;
 							if (node.name === 'cursor') {
 								if (cursorPosition !== null) fail('duplicate_cursor', pos);
 								for (const open of stack) {
@@ -1109,7 +1135,7 @@ var HOTSTRING_TEMPLATE = (function () {
 					fail('unclosed_block', open.pos, open.kind);
 				}
 				if (state.locals.size > limits.locals_max) fail('too_many_locals', 1);
-				return { ok: true, nodes: root, secret: state.secret };
+				return { ok: true, nodes: root, secret: state.secret, draw: wholeDraw(root, state.draw) };
 			} catch (failure) {
 				if (failure && failure.refusal) return failure.refusal;
 				throw failure;
@@ -1335,6 +1361,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const rawValue = (node) => {
 				const name = node.name;
+				if (node.category !== undefined) throw new Error('a draw is resolved by the driver');
 				if (PROVIDER_VARIABLES.has(name)) return provider(name);
 				if (name === 'domain') return domainOf(provider('url'));
 				if (name === 'clipboard_history') return provider(name, String(node.n));
@@ -1373,6 +1400,9 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const evaluate = (node, lenient) => {
 				const variable = variables.get(node.name);
+				// A preview names what it must not read or draw.
+				if (env.preview && variable.preview === 'name')
+					return { value: `‹${node.name}›`, sink: null };
 				const raw = rawValue(node);
 				let value = raw;
 				let sink = null;
@@ -1461,7 +1491,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			}
 		}
 
-		function requirements(compiled) {
+		function requirements(compiled, preview) {
 			const seen = new Set();
 			const list = [];
 			let acts = false;
@@ -1474,6 +1504,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const visitVariable = (node) => {
 				const name = node.name;
+				if (preview && variables.get(name).preview === 'name') return;
 				if (PROVIDER_VARIABLES.has(name)) need(name);
 				else if (name === 'domain') need('url');
 				else if (name === 'clipboard_history') need(name, String(node.n));
@@ -1498,7 +1529,23 @@ var HOTSTRING_TEMPLATE = (function () {
 			return { providers: list, acts };
 		}
 
-		return Object.freeze({ registry: data, limits, compile, render, requirements });
+		/** One line that shows what a template would type now, or its refusal. */
+		function preview(compiled, env) {
+			const result = render(compiled, { ...env, preview: true });
+			return result.ok
+				? { ok: true, text: HOTSTRING_TEMPLATE_RESULTS.describe(result.ops) }
+				: result;
+		}
+
+		return Object.freeze({
+			registry: data,
+			limits,
+			compile,
+			render,
+			preview,
+			requirements: (compiled) => requirements(compiled, false),
+			previewRequirements: (compiled) => requirements(compiled, true).providers
+		});
 	}
 
 	return Object.freeze({ create, providerKey: (name, argument) => name + ':' + (argument || '') });

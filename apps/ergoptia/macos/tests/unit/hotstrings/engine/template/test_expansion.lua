@@ -84,9 +84,12 @@ local function world(options)
 	end
 
 	local function add(trigger, output, flags)
-		local compiled = fixture.engine.compile(output, { os = "macos" })
-		assert(compiled.ok, "template does not compile: " .. tostring(compiled.reason))
 		flags = flags or {}
+		local admitted, refusal = require("hotstrings.engine.template.entry").admit(fixture.engine,
+			{ output = output, template = true, alternatives = flags.alternatives, pick = flags.pick },
+			{ os = "macos", executor = true })
+		assert(admitted, "template does not compile: " .. tostring(refusal and refusal.reason))
+		local compiled = admitted.template
 		state.current_group = "group_" .. trigger
 		Registry.add(trigger, output, {
 			template = compiled, auto_expand = flags.auto == true, is_word = false, is_case_sensitive = true,
@@ -159,10 +162,29 @@ helpers.describe("macOS template expansion: the entry in the registry (template-
 		local ok, refusal = Runtime.admit(w.fixture.compile("secret{key:f23}"))
 		helpers.assert_eq(ok, false)
 		helpers.assert_eq(refusal.reason, "unsupported_key")
+		local several = { ok = true, results = { w.fixture.compile("a"), w.fixture.compile("{key:f23}") } }
+		helpers.assert_eq((Runtime.admit(several)), false, "a key of any result is found")
+		helpers.assert_eq((Runtime.admit({ ok = true, results = { w.fixture.compile("a") } })), true)
 	end)
 end)
 
 helpers.describe("macOS template expansion: through the expander (template-expansion)", function()
+	helpers.it("types one of two results, then the other, in random mode (template-expansion)", function()
+		local w = world()
+		w.add("hey", "Hello", { auto = true, alternatives = { "Hi" }, pick = "random" })
+		local seen = {}
+		for turn = 1, 4 do
+			w.view.screen = ""
+			w.type_text("hey")
+			w.fixture.timer.run_all()
+			seen[turn] = w.view.screen
+		end
+		helpers.assert_true(seen[1] == "Hello" or seen[1] == "Hi", "one of the results: " .. seen[1])
+		helpers.assert_eq(seen[2], seen[1] == "Hello" and "Hi" or "Hello", "never the same twice in a row")
+		helpers.assert_eq(seen[3], seen[1])
+		helpers.assert_eq(seen[4], seen[2])
+	end)
+
 	helpers.it("types the sheet link from the clipboard, replacing the trigger as one transaction (template-expansion)", function()
 		local w = world({ desktop = { clipboard_text = function() return "https://docs.google.com/spreadsheets/d/1AbC/edit" end } })
 		w.add("@sheet", "https://docs.google.com/spreadsheets/d/{clipboard|between:/d/,/}/", { auto = true })
