@@ -12,7 +12,7 @@ export const layout = writable(layoutsList[0].id);
 
 // The parsed layouts of the chosen layout and version (siteKeyboard.js loadLayoutModels).
 export const layoutModels = writable();
-export const discordLink = 'https://discord.gg/ptxRzBqcQP';
+export { DISCORD as discordLink } from '#lib/navigation.js';
 
 export const presentation = writable({
 	emplacement: 'keyboard_presentation',
