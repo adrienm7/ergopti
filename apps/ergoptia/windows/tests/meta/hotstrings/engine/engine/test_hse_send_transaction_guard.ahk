@@ -183,7 +183,7 @@ _AHK04M_SendInstantPreparesCleanupBeforeInjection() {
 	Body := _StripFullLineComments(_DriverFuncBody("SendInstant"))
 	Assert(Body != "", "SendInstant must exist in the driver source")
 	Arm := InStr(Body, "SetTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)")
-	Inject := InStr(Body, 'SendInput(Prefix . "^v")')
+	Inject := InStr(Body, 'TextSender_SendBatch(Prefix . "^v")')
 	Cancel := InStr(Body, "SetTimer(RestoreCallback, 0)")
 	Assert(Arm > 0 and Inject > Arm,
 		"SendInstant must arm clipboard cleanup before its irreversible erase/paste injection")

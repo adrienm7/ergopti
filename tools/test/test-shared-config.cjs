@@ -10,7 +10,7 @@
  * 1. Prettier has one configuration, .prettierrc: no module keeps its own
  *    file or a `prettier` key in its package.json.
  * 2. ESLint and Biome have no configuration: the conventions linter
- *    (tools/lint/lint-conventions.js) and Prettier are the repository's
+ *    (lint-conventions.js) and Prettier are the repository's
  *    linters, so a module-level one would split the rules.
  * 3. Every tsconfig.json extends tsconfig.base.json by its correct relative
  *    path and repeats none of the options the base sets.
@@ -25,8 +25,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { repositoryFiles } = require('../lib/modules.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const BASE_REL = 'tsconfig.base.json';
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const files = repositoryFiles(ROOT).filter((rel) => fs.existsSync(path.join(ROOT, rel)));

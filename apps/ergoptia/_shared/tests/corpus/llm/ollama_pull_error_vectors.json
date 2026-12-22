@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"_comment": "OLL-01 of the 2026-11-20 managed Ollama campaign (docs/audits/platform-parity/2026-11-20-managed-ollama/report.md). Each case is one Ollama pull error message and the class _shared/ai/data/ollama_pull_errors.json gives it. Replayed by windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ahk (LLM_OllamaPullErrorClass, after the CLI's `Error: ` prefix) and linux/tests/unit/ai/engine/ollama/test_model_download.lua (the /api/pull error field). The macOS worker's table is pinned to the data file by the Windows test.",
+	"_comment": "OLL-01 of the 2026-11-20 managed Ollama campaign (docs/audits/platform-parity/2026-11-20-managed-ollama/report.md). Each case is one Ollama pull error message and the class _shared/ai/data/ollama_pull_errors.json gives it. Replayed by windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ahk (LLM_OllamaPullErrorClass, after the CLI's `Error: ` prefix) and linux/tests/unit/ai/engine/ollama/test_model_pull_errors.lua (the /api/pull error field). The macOS worker's table is pinned to the data file by the Windows test.",
 	"cases": [
 		{
 			"id": "digest_mismatch",

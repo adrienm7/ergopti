@@ -1113,25 +1113,26 @@ _HS_PersonalRows(Options := unset) {
 			(_Targets, Enabled) => _HS_SelectionNotice(t("menu.hotstrings.personal_header"), Enabled,
 				HS_TogglePersonalAllSections(Enabled, Options)), PersonalMenu)
 		PersonalActiveCount := 0
-		PersonalAllEnabled  := true
-		PersonalSectionCount := 0
 		for _, SecName2 in TomlData["sections_order"] {
 			if (SecName2 == "-" or !TomlData["sections"].Has(SecName2))
 				continue
-			PersonalSectionCount++
 			PV2Id    := StrLower(SecName2)
 			PEnabled := Features["hotstrings"].Has("personal")
 				and Features["hotstrings"]["personal"].Has(PV2Id)
 				and (Features["hotstrings"]["personal"][PV2Id] is Map) and Features["hotstrings"]["personal"][PV2Id].Has("enabled") and Features["hotstrings"]["personal"][PV2Id]["enabled"]
 			if PEnabled
 				PersonalActiveCount += TomlData["sections"][SecName2]["entries"].Length
-			if !ReadFeatureStateV2("hotstrings.personal." . PV2Id).Get("enabled", false)
-				PersonalAllEnabled := false
 		}
-		PersonalTitle := GetCategoryTitle("Personal") . " (" . FmtCount(PersonalActiveCount) . ")"
+		; Counted and ticked by the rule of every other category (HS_FamilyChecked):
+		; the row read checked only while every section was on, so a file with one
+		; section of two on read « Personnels (12) » unticked beside a partly ticked
+		; « Autocorrection » that read checked. Linux and macOS draw the shared rule
+		; (personal-family-check).
+		PersonalTotal := _HS_GatedCount(IsGated and IsCategoryGated("Personal"), PersonalActiveCount)
+		PersonalTitle := GetCategoryTitle("Personal") . " (" . FmtCount(PersonalTotal) . ")"
 		Rows.Push(Map(
 			"label",   PersonalTitle,
-			"checked", (PersonalAllEnabled and PersonalSectionCount > 0) ? true : false,
+			"checked", HS_FamilyChecked(IsCategoryGated("Personal"), PersonalTotal),
 			"submenu", PersonalMenu))
 	}
 

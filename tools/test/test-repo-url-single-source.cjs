@@ -20,8 +20,9 @@
  * HOSTS AND IDENTIFIERS (PAR-83):
  * The same rule covers the other typed identifiers declared once in
  * _shared/core/text/data/identifiers.json: the external hosts (GitHub, Ollama, Hugging
- * Face), the bundle ids, the service labels and the Ergoptia.ahk/.exe/.app
- * names. Their code-line copies per file are held to
+ * Face), the bundle ids, the service labels, the Ergoptia.ahk/.exe/.app
+ * names and the folder of the embedded macOS engine (app.engine_bundle).
+ * Their code-line copies per file are held to
  * tools/lint/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
  * _shared/core/text/engine/identifiers.lua, the shell scripts _shared/core/text/data/identifiers.sh
@@ -319,6 +320,12 @@ const KIND_PATTERNS = {
 		[identifiers.app.ahk, identifiers.app.exe, identifiers.app.bundle]
 			.map((name) => `(?<![A-Za-z0-9_-])${escapeRegex(name)}(?![A-Za-z0-9])`)
 			.join('|'),
+		'g'
+	),
+	// The folder of the macOS engine embedded in Contents/Frameworks: renaming
+	// it is one identifiers.json value, so every typed copy left is counted.
+	engine_bundle: new RegExp(
+		`(?<![A-Za-z0-9_-])${escapeRegex(identifiers.app.engine_bundle)}(?![A-Za-z0-9])`,
 		'g'
 	)
 };

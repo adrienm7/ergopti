@@ -17,6 +17,8 @@ return {
 		exe = "Ergoptia.exe",
 		bundle = "Ergoptia.app",
 		display_name = "Ergoptia",
+		engine_bundle = "Hammerspoon.app",
+		engine_executable = "Hammerspoon",
 	},
 	bundle_ids = {
 		launcher = "fr.ergopti.ergoptia",
@@ -62,6 +64,7 @@ return {
 		launcher_quit_request = "fr.ergopti.ergoptia.quit-request",
 		former_identity_notice_setting = "former_identity_notice",
 		former_bundle_rename_failure_setting = "former_bundle_rename_failure",
+		engine_rename_notice_setting = "engine_rename_notice",
 	},
 	macos_former = {
 		bundle = "ErgoptiPlus.app",
@@ -106,7 +109,7 @@ return {
 		dbusmenu_interface = "com.canonical.dbusmenu",
 		notification_persistence = "persistence",
 		uinput_udev_rule_file = "99-ergopti-uinput.rules",
-		xkb_system_version = "v2_2_1",
+		xkb_system_version = "v2_2_2",
 	},
 	linux_host_environment = {
 		names_env = "ERGOPTI_HOST_ENV_NAMES",

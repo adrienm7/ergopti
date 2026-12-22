@@ -1,13 +1,11 @@
 {
-	"$schema": "../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "ergoptia",
 	"ergopti": [
 		{
 			"key": "tap-hold",
 			"support": "yes",
 			"fact": "Tap-hold keys, layers and shortcuts are built into the app on Windows, macOS and Linux.",
-			"source": "apps/ergoptia/_shared/tap_hold"
+			"source": "{ergoptia.shared}/tap_hold"
 		}
 	],
 	"competitors": [
@@ -144,7 +142,7 @@
 				}
 			],
 			"differences": [
-				"QMK needs a programmable keyboard and a firmware build; Ergoptia runs on any keyboard.",
+				"QMK needs a programmable keyboard and a firmware build; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.",
 				"Buffers every event until the tap-hold decision.",
 				"Exact behaviour at exactly the term boundary is not documented."
@@ -277,7 +275,7 @@
 				}
 			],
 			"differences": [
-				"ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.",
+				"ZMK needs a programmable, usually wireless, keyboard; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.",
 				"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms."
 			]
@@ -791,10 +789,10 @@
 			"better": ["Reloads its configuration live from a watched JSON file."],
 			"taken": [],
 			"differences": [
-				"Ergoptia installs a remapping engine only on the user's click (maintainer decision of 2026-12-19).",
+				"{@app} installs a remapping engine only on the user's click (maintainer decision of 2026-12-19).",
 				"It offers primitives rather than a tap-hold decision model.",
 				"to_if_alone sends down and up together, so a tapped key cannot auto-repeat.",
-				"Ergoptia's macOS driver builds on Karabiner rules plus Hammerspoon."
+				"{@app}'s macOS driver builds on Karabiner rules plus Hammerspoon."
 			]
 		},
 		{
@@ -956,12 +954,12 @@
 			"taken": [],
 			"differences": [
 				"The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.",
-				"It is a scripting platform, and Ergoptia's macOS driver itself runs on it."
+				"It is a scripting platform, and {@app}'s macOS driver itself runs on it."
 			]
 		},
 		{
 			"id": "circut",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["app polish", "onboarding"],
 			"features": [],
 			"better": ["Didactic onboarding and keyboard-only UI across the whole app."],
@@ -976,7 +974,7 @@
 		},
 		{
 			"id": "autohotkey",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["remapping", "tap-hold"],
 			"features": [
 				{
@@ -1019,7 +1017,7 @@
 			"better": [],
 			"taken": [],
 			"differences": [
-				"It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
+				"It is {@app}'s own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
 			]
 		}
 	]

@@ -923,23 +923,10 @@ local function failure_detail(result)
 	return tostring(type(result) == "table" and result.error or "transport failed")
 end
 
-local network_contract = require("core.network.engine.failure").canonical_loader(
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
 	function(rel) return Paths.shared(rel) end,
 	function(path) return require("core.fs.adapters.file_system").read(path) end)
-
---- The managed-network report of a failed transfer's native receipt, or nil
---- without one. The receipt stays private; only the log reads the report.
---- @param receipt any
---- @return table|nil report { cause, message_key, kind, ... }
-function M._network_report(receipt)
-	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
-	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
-	if not ok then
-		Logger.error(LOG, "A remote failure receipt could not be classified: %s.", tostring(report))
-		return nil
-	end
-	return report
-end
 
 --- Retains actual transport evidence privately for the current caller.
 --- Application refusals and successful malformed replies create no evidence.
@@ -1150,7 +1137,7 @@ function M.chat(entry, model, messages, opts, on_chunk, on_done)
 	end
 	local function fail(detail, receipt)
 		local description = require("ai.engine.settings.error_log").describe(detail)
-		local report = M._network_report(receipt)
+		local report = NetworkFailure.report(network_contract, receipt, Logger, LOG, "remote API")
 		-- An offline PC is no fault (maintainer report 2026-12-18): INFO keeps the errors file for real ones
 		if report and report.kind == "offline" then
 			Logger.info(LOG, "Remote request found no network (cause %s): %s.", tostring(report.cause), description)

@@ -172,6 +172,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			{ "failed", "capture_start_refused", "menu.tapholds.owned_capture_refused" },
 			-- Field report 2026-12-14: a runtime an earlier build installed failed the identity proof.
 			{ "failed", "capture_identity_refused", "menu.tapholds.owned_identity_refused" },
+			-- The same proof refused the app itself: its reinstall is named, never the runtime's.
+			{ "failed", "capture_app_identity_refused", "menu.tapholds.owned_app_identity_refused" },
 		}
 		for _, case in ipairs(expected) do
 			local rows = rows_for({ state = case[1], reason = case[2] })

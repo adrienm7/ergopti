@@ -9,7 +9,7 @@ global TEXT_SENDER_SEND_LEVEL := 0
 global HSE_ArrowResetsWord := true, HSE_ShortcutResetsWord := true, HSE_TapHoldResetsWord := true
 global _RMP := {Mode: A_Args[1], Key: A_Args[3], Window: 0, Edit: 0, Payloads: [], Finishes: [], Interrupts: 0,
 	Done: false, InterruptDone: false, Failure: 0, InitialEpoch: _TH_SyntheticEpoch, RetiredEpoch: -1}
-global _AHK_SendInput := _RMP_Send
+global _AHK_SendBatch := _RMP_Send
 _RMP_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)

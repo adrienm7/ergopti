@@ -1,7 +1,5 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "hotstrings",
 	"ergopti": [
 		{
 			"key": "free",
@@ -13,13 +11,13 @@
 			"key": "cross-platform",
 			"support": "yes",
 			"fact": "One hotstring catalogue for Windows, macOS and Linux, with shared vectors every engine replays.",
-			"source": "packages/features/hotstrings/module.json"
+			"source": "{hotstrings}/module.json"
 		},
 		{
 			"key": "autocorrection",
 			"support": "yes",
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
-			"source": "apps/ergoptia/_shared/dictionary"
+			"source": "{ergoptia.shared}/dictionary"
 		}
 	],
 	"competitors": [
@@ -160,8 +158,8 @@
 				}
 			],
 			"differences": [
-				"Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.",
-				"Circut is macOS-only; Ergoptia covers Windows, macOS and Linux."
+				"Circut has no streaks or gamification, no AI, no account and no cloud of its own; {@app} ships local AI and typing metrics, so compare honestly on those axes.",
+				"Circut is macOS-only; {@app} covers Windows, macOS and Linux."
 			]
 		},
 		{
@@ -302,7 +300,7 @@
 			],
 			"differences": [
 				"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.",
-				"Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.",
+				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalogue entry.",
 				"The output of an expansion never triggers another match.",
 				"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.",
 				"Non-US layouts must be declared in keyboard_layout on Linux."
@@ -693,7 +691,7 @@
 			"taken": [],
 			"differences": [
 				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.",
-				"It never types the output, unlike Ergoptia which types keystrokes."
+				"It never types the output, unlike {@app} which types keystrokes."
 			],
 			"areas": ["text expansion"]
 		},
@@ -1154,7 +1152,7 @@
 				"The ending-character set is global rather than per entry.",
 				"Abbreviations are limited to 40 characters, and the first matching definition wins.",
 				"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.",
-				"It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver."
+				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver."
 			],
 			"areas": ["text expansion", "remapping"]
 		},

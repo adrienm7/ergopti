@@ -37,7 +37,8 @@ skills and durable technical knowledge in routed memory.
   then only the topics it routes for the current surface.
 - Reusable procedures live canonically in `.agents/skills/`. Select skills by
   their descriptions and load only matching `SKILL.md` bodies and references.
-  `.claude/skills/` is a generated mirror; never edit it directly.
+  `.claude/skills/` is a generated mirror; never edit it directly: edit
+  `.agents/skills/`, then run `npm run sync:agent-skills`.
 - Use the project launcher documented in
   [docs/tooling/rtk.md](docs/tooling/rtk.md) when command output is read by a
   human or LLM. Invoke the child directly when stdout feeds a pipe,

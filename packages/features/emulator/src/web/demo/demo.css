@@ -1,0 +1,93 @@
+/* packages/features/emulator/src/web/demo/demo.css */
+
+/*
+ * The demo's look, from design tokens only: a page embedding the demo maps
+ * these custom properties to its own tokens; the defaults are the browser's
+ * system colours, so the demo follows the visitor's light or dark theme. The
+ * layers keep the demo under any unlayered rule of that page.
+ */
+
+@layer emulator.tokens, emulator.page, emulator.components;
+
+@layer emulator.tokens {
+	:root {
+		color-scheme: light dark;
+		--emu-bg: Canvas;
+		--emu-text: CanvasText;
+		--emu-accent: AccentColor;
+		--emu-muted: GrayText;
+		--emu-field-bg: Field;
+		--emu-field-text: FieldText;
+		--emu-space: 1rem;
+		--emu-radius: 0.5rem;
+		--emu-border: 0.0625rem solid var(--emu-muted);
+		--emu-measure: 60ch;
+	}
+}
+
+@layer emulator.page {
+	body {
+		background: var(--emu-bg);
+		color: var(--emu-text);
+		font:
+			100% / 1.5 system-ui,
+			sans-serif;
+		margin: 0;
+	}
+}
+
+@layer emulator.components {
+	.emu {
+		display: grid;
+		gap: var(--emu-space);
+		margin: 0 auto;
+		max-width: var(--emu-measure);
+		padding: var(--emu-space);
+	}
+
+	.emu-controls {
+		align-items: end;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--emu-space);
+	}
+
+	.emu-controls fieldset {
+		border: var(--emu-border);
+		border-radius: var(--emu-radius);
+	}
+
+	.emu-field {
+		display: grid;
+		gap: calc(var(--emu-space) / 4);
+	}
+
+	.emu-field textarea {
+		background: var(--emu-field-bg);
+		border: var(--emu-border);
+		border-radius: var(--emu-radius);
+		color: var(--emu-field-text);
+		font: inherit;
+		padding: calc(var(--emu-space) / 2);
+	}
+
+	.emu-field textarea:focus-visible {
+		outline: 0.125rem solid var(--emu-accent);
+	}
+
+	.emu-sample {
+		color: var(--emu-muted);
+	}
+
+	.emu-metrics dl {
+		display: grid;
+		gap: calc(var(--emu-space) / 4) var(--emu-space);
+		grid-template-columns: auto 1fr;
+	}
+
+	.emu-events ol {
+		font-family: ui-monospace, monospace;
+		max-height: 20em;
+		overflow: auto;
+	}
+}

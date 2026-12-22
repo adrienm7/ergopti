@@ -1,12 +1,21 @@
 // apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift
 
 import Foundation
+import Security
 import XCTest
 @testable import ErgoptiPlus
 
 /// One updater command URL text under the router's scheme.
 private func command(_ rest: String) -> String {
 	kUpdaterCommandScheme + "://" + rest
+}
+
+/// This launch's consent token in the tests: well formed, and known to the router.
+private let consentTokenText = String(repeating: "0123456789abcdef", count: LauncherLimits.updateConsentTokenCharacters / 16)
+
+/// An install command URL text carrying a consent token.
+private func install(_ channelAndTag: String, token: String = consentTokenText) -> String {
+	command("updater/install/" + channelAndTag + "/" + token)
 }
 
 /// Ordered record of what the router asked for, shared by both spies.
@@ -70,9 +79,16 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let selector = ChannelSelectorSpy(journal)
 		let consent = InstallConsentSpy(journal)
 		retainedSpies = [checker, selector, consent]
-		let router = UpdaterCommandRouter(knownChannels: ["main", "dev"])
+		let router = makeRouter(journal)
 		router.bind(checker, channelSelector: selector, installConsent: consent)
 		return router
+	}
+
+	/// A router of two channels holding the tests' consent token; its log lines go to the journal.
+	private func makeRouter(_ journal: Journal) -> UpdaterCommandRouter {
+		UpdaterCommandRouter(knownChannels: ["main", "dev"],
+							 consentToken: UpdateConsentToken(value: consentTokenText),
+							 log: { journal.record("log:" + $0) })
 	}
 
 	func testExactCommandChecksOnce() throws {
@@ -99,25 +115,80 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let journal = Journal()
 		let router = boundRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/install/dev/v1.2.1-dev.7")))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: install("dev/v1.2.1-dev.7")))))
 		XCTAssertEqual(journal.events, ["select:dev", "consent:1.2.1-dev.7", "check"])
+	}
+
+	/// TODO of 2026-12-18: any process may open the scheme, so an install
+	/// without this launch's token must not skip Sparkle's prompt.
+	func testInstallWithAnotherTokenOnlyChecksAndSparkleAsks() throws {
+		let journal = Journal()
+		let router = boundRouter(journal)
+		let forged = String(repeating: "f", count: LauncherLimits.updateConsentTokenCharacters)
+
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: install("dev/v1.2.1-dev.7", token: forged)))))
+		XCTAssertEqual(journal.events.filter { !$0.hasPrefix("log:") }, ["select:dev", "consent:none", "check"])
+		XCTAssertEqual(journal.events.filter { $0.hasPrefix("log:") }.count, 1, "the refused consent is logged")
+		XCTAssertFalse(journal.events.contains { $0.contains(forged) || $0.contains(consentTokenText) },
+			"no token reaches the log")
+	}
+
+	func testInstallWithoutALauncherTokenAlwaysAsks() throws {
+		let journal = Journal()
+		let checker = UpdateCheckerSpy(journal)
+		let selector = ChannelSelectorSpy(journal)
+		let consent = InstallConsentSpy(journal)
+		retainedSpies = [checker, selector, consent]
+		let router = UpdaterCommandRouter(knownChannels: ["dev"], consentToken: nil, log: { _ in })
+		router.bind(checker, channelSelector: selector, installConsent: consent)
+
+		XCTAssertNil(router.childConsentToken)
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: install("dev/v1.2.1")))))
+		XCTAssertEqual(journal.events, ["select:dev", "consent:none", "check"])
+	}
+
+	func testLoggedPathHidesTheToken() throws {
+		let url = try XCTUnwrap(URL(string: install("dev/v1.2.1")))
+		XCTAssertEqual(UpdaterCommandRouter.loggedPath(url), "/install/dev/v1.2.1/<token>")
+		let check = try XCTUnwrap(URL(string: command("updater/check/dev")))
+		XCTAssertEqual(UpdaterCommandRouter.loggedPath(check), "/check/dev")
+	}
+
+	func testGeneratedTokensAreWellFormedAndFresh() throws {
+		let first = try XCTUnwrap(UpdateConsentToken.generate())
+		let second = try XCTUnwrap(UpdateConsentToken.generate())
+		XCTAssertTrue(UpdateConsentToken.isWellFormed(first.value))
+		XCTAssertNotEqual(first.value, second.value)
+		XCTAssertNil(UpdateConsentToken.generate(fill: { _ in errSecAllocate }), "a failed draw yields no token")
+		XCTAssertNil(UpdateConsentToken(value: "abc"))
+		XCTAssertNil(UpdateConsentToken(value: consentTokenText.uppercased()))
+		XCTAssertTrue(first.admits(first.value))
+		XCTAssertFalse(first.admits(second.value))
+		XCTAssertFalse(first.admits(String(first.value.dropLast())))
 	}
 
 	func testInstallRejectsAnythingButARegistryChannelAndAReleaseTag() throws {
 		let journal = Journal()
 		let router = boundRouter(journal)
 		let rejected: [String] = [
-			command("updater/install/dev/1.2.1"),
-			command("updater/install/dev/v"),
-			command("updater/install/dev/vX"),
-			command("updater/install/dev/v1.2/"),
-			command("updater/install/dev/v1%2E2"),
-			command("updater/install/dev/v1_2"),
-			command("updater/install/beta/v1.2.1"),
-			command("updater/install/v1.2.1"),
-			command("updater/install/dev/v1.2.1/again"),
-			command("updater/install/dev/v1.2.1?x=1"),
-			command("updater/install/dev/v") + String(repeating: "1", count: 64),
+			install("dev/1.2.1"),
+			install("dev/v"),
+			install("dev/vX"),
+			install("dev/v1.2/"),
+			install("dev/v1%2E2"),
+			install("dev/v1_2"),
+			install("beta/v1.2.1"),
+			install("v1.2.1"),
+			install("dev/v1.2.1/again"),
+			install("dev/v1.2.1") + "?x=1",
+			install("dev/v1.2.1") + "/",
+			install("dev/v" + String(repeating: "1", count: 64)),
+			// The token is exact lowercase hexadecimal of the registry length.
+			command("updater/install/dev/v1.2.1"),
+			install("dev/v1.2.1", token: String(consentTokenText.dropLast())),
+			install("dev/v1.2.1", token: consentTokenText + "0"),
+			install("dev/v1.2.1", token: consentTokenText.uppercased()),
+			install("dev/v1.2.1", token: String(consentTokenText.dropLast()) + "g"),
 		]
 
 		for rawURL in rejected {
@@ -178,7 +249,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let checker = UpdateCheckerSpy(journal)
 		let selector = ChannelSelectorSpy(journal)
 		let consent = InstallConsentSpy(journal)
-		let router = UpdaterCommandRouter(knownChannels: ["main", "dev"])
+		let router = makeRouter(journal)
 		let command = try XCTUnwrap(URL(string: command("updater/check/dev")))
 
 		XCTAssertTrue(router.route(command))
@@ -193,9 +264,9 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let checker = UpdateCheckerSpy(journal)
 		let selector = ChannelSelectorSpy(journal)
 		let consent = InstallConsentSpy(journal)
-		let router = UpdaterCommandRouter(knownChannels: ["main", "dev"])
+		let router = makeRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/install/dev/v1.2.1-dev.7")))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: install("dev/v1.2.1-dev.7")))))
 		XCTAssertEqual(journal.events, [])
 		router.bind(checker, channelSelector: selector, installConsent: consent)
 		XCTAssertEqual(journal.events, ["select:dev", "consent:1.2.1-dev.7", "check"])
@@ -207,7 +278,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let selector = ChannelSelectorSpy(journal)
 		let consent = InstallConsentSpy(journal)
 		retainedSpies = [checker, selector, consent]
-		let router = UpdaterCommandRouter()
+		let router = UpdaterCommandRouter(consentToken: UpdateConsentToken.generate(), log: { _ in })
 		router.bind(checker, channelSelector: selector, installConsent: consent)
 
 		for channel in kUpdateChannelFeeds.keys.sorted() {

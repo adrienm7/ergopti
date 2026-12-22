@@ -486,7 +486,11 @@ without a reason in the commit. Reputation comes only from signing (SignPath).
 The compiled script carries code and strings, not comments or `#Include`
 lines, so a comment mentioning `SendInput` costs nothing while an identifier
 does; `test-windows-exe-av-surface.cjs` replays every script ceiling on the
-sources stripped that way. Build every PowerShell argv with
+sources stripped that way. A batch send is `TextSender_SendBatch` (Send in the
+Input mode for that call only, since the driver's default mode is Event), never
+a `SendInput()` call or a wrapper named after it: the compiled script names
+`SendInput` once, in the terminal key packets' native call, which needs the
+inserted count Send does not return. Build every PowerShell argv with
 `ShellRunner_WinPsArgs` or `ShellRunner_WinPsArgv`
 (`core/process/adapters/shell_runner.ahk`), the only spelling of the
 execution policy: `RemoteSigned`, never `Bypass` (both ceilings are 0), so a

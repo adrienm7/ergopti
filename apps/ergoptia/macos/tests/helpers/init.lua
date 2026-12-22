@@ -42,6 +42,8 @@ M.I18N_PLACEHOLDER_FORMATS = {
 	["menu.shortcuts.script_shortcuts"] = "Script management shortcuts",
 	["menu.shortcuts.personal"] = "Personal shortcuts",
 	["menu.shortcuts.wrap_symbols"] = "Wrapping symbols",
+	["menu.keep_awake.title"] = "☕ Keep awake",
+	["menu.caps_word.title"] = "Caps Word",
 }
 
 --- The shared timing registry, built from the real file on first use. A fixture that virtualises

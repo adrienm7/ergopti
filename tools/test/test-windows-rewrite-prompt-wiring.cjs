@@ -292,12 +292,12 @@ for (const field of [
 
 const sender = read('platform/input/text_sender.ahk');
 check(
-	bodyOf(sender, 'TextSend').includes('_AHK_SendInput.Bind(ErasePrefix . "{Text}" . Text)'),
+	bodyOf(sender, 'TextSend').includes('_AHK_SendBatch.Bind(ErasePrefix . "{Text}" . Text)'),
 	'the direct sender must send the erasure and the text as one SendInput batch'
 );
 check(
 	bodyOf(sender, '_TextSendClipboard').includes(
-		'_AHK_SendInput.Bind(_TextSenderErasePrefix(Opts) . "^v")'
+		'_AHK_SendBatch.Bind(_TextSenderErasePrefix(Opts) . "^v")'
 	),
 	'the clipboard sender must send the erasure and the paste as one SendInput batch'
 );

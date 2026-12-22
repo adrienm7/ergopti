@@ -48,7 +48,13 @@ const ROOT_DIRS = Object.freeze([
 ]);
 
 /** The files a module root may hold. */
-const ROOT_FILES = Object.freeze(['CHANGELOG.md', 'README.md', MODULE_FILE, 'package.json']);
+const ROOT_FILES = Object.freeze([
+	'CHANGELOG.md',
+	'README.md',
+	'competitors.json',
+	MODULE_FILE,
+	'package.json'
+]);
 
 /** Tool configuration a module root may hold beside the template's files. */
 const TOOL_CONFIG_FILE = /^(tsconfig\.json|[a-z]+\.config\.(js|cjs|mjs|ts))$/;

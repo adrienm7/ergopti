@@ -70,18 +70,18 @@ _SIA_Join(Items) {
 ; received, each payload suffixed with "|critical" when it was sent inside the
 ; synthetic transaction.
 _SIA_FireKey(Action, Value) {
-	global GestureActionParameters, _AHK_SendInput
+	global GestureActionParameters, _AHK_SendBatch
 	Binding := GestureBindingId("tap_key", "number_row_right_2")
 	SavedParameters := GestureActionParameters
-	SavedSend := _AHK_SendInput
+	SavedSend := _AHK_SendBatch
 	Sent := []
 	try {
 		GestureActionParameters := Map(GestureActionParameterKey(Binding, Action), Value)
-		_AHK_SendInput := (Keys) => (Sent.Push(Keys . (A_IsCritical ? "|critical" : "")), 0)
+		_AHK_SendBatch := (Keys) => (Sent.Push(Keys . (A_IsCritical ? "|critical" : "")), 0)
 		GestureInvokeAction(Action, Binding)
 	} finally {
 		GestureActionParameters := SavedParameters
-		_AHK_SendInput := SavedSend
+		_AHK_SendBatch := SavedSend
 	}
 	return _SIA_Join(Sent)
 }
@@ -165,7 +165,7 @@ _SNK_ChildSource() {
 		Code .= "#Include " . Owner . "`n"
 	}
 	for Name in ["TextPressKey", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderKeystroke",
-		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendInput", "_TextSenderAtSendLevel",
+		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendBatch", "_TextSenderAtSendLevel",
 		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent", "HSE_FeedReset", "_PrefixHasIncompleteFragment",
 		"_PrefixCommitInputContext", "_PrefixSetBuffer", "_PrefixCaptureTooltipOwner", "_PrefixFinishInputContext",
 		"_PrefixInputCommitStillCurrent", "_PrefixTooltipOwnerStillCurrent", "_ResetPrefixBuffer", "_NotifySuggestionDismissed",

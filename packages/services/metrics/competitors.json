@@ -1,13 +1,11 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "metrics",
 	"ergopti": [
 		{
 			"key": "privacy-controls",
 			"support": "yes",
 			"fact": "Metrics stay on the machine and can be switched off from the Métriques switch.",
-			"source": "packages/services/metrics"
+			"source": "{metrics}"
 		}
 	],
 	"competitors": [

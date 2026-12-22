@@ -817,6 +817,7 @@
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
+			"always": true,
 			"repro": "npm run test:hotstring-bare-colon-catalogue"
 		},
 		{
@@ -954,6 +955,55 @@
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-copilot.cjs"],
 			"repro": "npm run test:action-catalogue-copilot"
+		},
+		{
+			"id": "hotstring-quote-word-boundaries-single-source",
+			"ordinal": 842,
+			"name": "a curly double quote opens a word for word-start hotstrings on Windows, macOS and Linux alike",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-quote-word-boundaries-single-source.cjs"],
+			"repro": "npm run test:hotstring-quote-word-boundaries-single-source"
+		},
+		{
+			"id": "tap-hold-web",
+			"ordinal": 847,
+			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/features/tap-hold/tests/web/unit/decision_corpus.test.js",
+				"packages/features/tap-hold/tests/web/unit/engine.test.js"
+			],
+			"repro": "npm test --workspace @ergopti/tap-hold"
+		},
+		{
+			"id": "keyboard-web-corpora",
+			"ordinal": 848,
+			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
+			"repro": "node tools/test/test-keyboard-web-corpora.cjs"
+		},
+		{
+			"id": "keyboard-web-generated",
+			"ordinal": 850,
+			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keyboard-web-generated.cjs"],
+			"repro": "node tools/test/test-keyboard-web-generated.cjs"
+		},
+		{
+			"id": "keyboard-web-unit",
+			"ordinal": 852,
+			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/features/keyboard-web/tests/web/unit/caps_word.test.js",
+				"packages/features/keyboard-web/tests/web/unit/nav_layer.test.js",
+				"packages/features/keyboard-web/tests/web/unit/repeat_key.test.js"
+			],
+			"repro": "npm test --workspace @ergopti/keyboard-web"
 		}
 	]
 }

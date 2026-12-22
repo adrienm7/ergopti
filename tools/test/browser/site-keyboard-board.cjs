@@ -46,6 +46,39 @@ async function ergoptiModel() {
 	return parseKeylayout(text, { convention: 'iso' });
 }
 
+/**
+ * The plus variant's hotstring overlays the site draws, derived by the site's
+ * own module from the plus .keylayout and the extension's hotstring files.
+ */
+async function plusOverlays() {
+	const path = require('node:path');
+	const { pathToFileURL } = require('node:url');
+	const { parseKeylayout } = await import('@ergopti/keyviz');
+	const overlays = await import(
+		pathToFileURL(repoPaths.abs('site.lib', 'keyboard', 'hotstringOverlays.js')).href
+	);
+	const registry = repoPaths.abs('layouts.registry');
+	const index = JSON.parse(fs.readFileSync(path.join(registry, 'index.json'), 'utf8'));
+	const ergopti = index.layouts.find((entry) => entry.id === 'ergopti');
+	const plus = index.layouts.find(
+		(entry) => ergopti.variants.includes(entry.id) && entry.geometry === ergopti.geometry
+	);
+	const model = parseKeylayout(fs.readFileSync(path.join(registry, plus.file), 'utf8'), {
+		convention: plus.keycode_convention
+	});
+	const extension = path.join(registry, path.dirname(ergopti.file));
+	const bindings = overlays.extensionBindings(
+		fs.readFileSync(path.join(extension, 'manifest.toml'), 'utf8')
+	);
+	const files = Object.fromEntries(
+		bindings.map((id) => [
+			id,
+			fs.readFileSync(path.join(extension, 'hotstrings', `${id}.toml`), 'utf8')
+		])
+	);
+	return overlays.hotstringOverlayKeys(model, files);
+}
+
 /** Waits until the layer select of a drawing holds a value. */
 async function expectLayer(page, id, value, why) {
 	await page.waitForFunction(
@@ -106,6 +139,37 @@ async function walkTo(page, board, keyId) {
 		await page.keyboard.press(key);
 	}
 	assert.fail(`The arrows reach ${keyId}`);
+}
+
+/**
+ * The plus variant on the presentation drawing: its tap-hold keys (from the
+ * drivers' defaults) and its « Virgule » and « Suffixes (À) » layers (from the
+ * extension's hotstrings) are offered and drawn, and turning the variant off
+ * takes the board back to its keycap view.
+ */
+async function exercisePlusLayers(page) {
+	const board = '#keyboard_presentation';
+	const layer = page.locator('#keyboard-layer-presentation');
+	const plus = page.locator('#controls_presentation .keyboard-control-plus button');
+	const tapHold = page.locator(`${board} [data-key-id="CapsLock"].keyviz-tap-hold`);
+	const derived = await plusOverlays();
+	await layer.selectOption('Visuel');
+	await plus.click();
+	await tapHold.waitFor({ state: 'attached' });
+	for (const id of Object.keys(derived)) {
+		await layer.selectOption(id);
+		await expectLayer(page, 'presentation', id, `The ${id} layer is offered with the plus variant`);
+		for (const [code, entry] of Object.entries(derived[id]).slice(0, 3))
+			await expectLegend(page, board, code, entry.symbol, `${code} shows its ${id} hotstring`);
+	}
+	await plus.click();
+	await expectLayer(page, 'presentation', 'Visuel', 'Without the plus variant its layers close');
+	await tapHold.waitFor({ state: 'detached' });
+	assert.equal(
+		await layer.locator(`option[value="${Object.keys(derived)[0]}"]`).count(),
+		0,
+		'The standard layout offers no hotstring layer'
+	);
 }
 
 /**
@@ -730,6 +794,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await exerciseStackedInk(page);
 	await exerciseDeadHatch(page);
 	await exerciseBoardClicks(page, model);
+	await exercisePlusLayers(page);
 	await exerciseBoardTools(page);
 	await exerciseDeadKeyAcrossVersions(page);
 	await visit(page, origin, basePath, '/ergopti/presentation');

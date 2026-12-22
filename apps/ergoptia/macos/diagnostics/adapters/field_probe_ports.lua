@@ -1080,7 +1080,10 @@ function M.new()
 		-- The icon the running engine's bundle declares (engine dialogs show it)
 		engine_icon_facts = function()
 			local bundle = tostring(hs.processInfo.bundlePath or "")
-			if not bundle:match("/Ergoptia%.app/Contents/Frameworks/Hammerspoon%.app$") then
+			local Identifiers = require("core.text.engine.identifiers")
+			local engine_suffix = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle
+			local suffix = "/" .. Identifiers.app.bundle .. engine_suffix
+			if bundle:sub(-#suffix) ~= suffix then
 				return { embedded = false }
 			end
 			local ok, info = pcall(hs.plist.read, bundle .. "/Contents/Info.plist")
@@ -1089,7 +1092,7 @@ function M.new()
 			local icns = type(icon_file) == "string" and icon_file ~= ""
 				and hs.fs.attributes(bundle .. "/Contents/Resources/" .. icon_file:gsub("%.icns$", "") .. ".icns", "mode")
 			-- The reference is the icon Ergoptia.app itself declares, so no name is typed twice
-			local app = bundle:gsub("/Contents/Frameworks/Hammerspoon%.app$", "")
+			local app = bundle:sub(1, #bundle - #engine_suffix)
 			local app_ok, app_info = pcall(hs.plist.read, app .. "/Contents/Info.plist")
 			local app_icon_file = app_ok and type(app_info) == "table" and app_info.CFBundleIconFile or nil
 			return { embedded = true, readable = true, icon_file = icon_file, app_icon_file = app_icon_file,

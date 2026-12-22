@@ -626,14 +626,14 @@ end)
 -- ===========================================
 -- ===========================================
 
-helpers.describe("keystats idle persistence uses the timing registry", function()
-	helpers.it("flushes a typing run only after the configured auto-flush threshold", function()
+helpers.describe("keystats idle persistence uses the shared row rule", function()
+	helpers.it("flushes a typing row once idle for the shared cut (ledger-row-format)", function()
+		local cut = require("metrics.engine.journal.row_format").IDLE_CUT_MS
 		with_fixture({
-			now_ms = 1000,
+			now_ms = 800 + cut - 1,
 			timings = {
-				micro_idle_timeout_ms = 100,
-				auto_flush_idle_ms = 200,
-				session_timeout_ms = 500,
+				micro_idle_timeout_ms = cut * 6,
+				session_timeout_ms = cut * 60,
 				system_load_poll_ms = 100000,
 			},
 		}, function(watchers, fixture, state)
@@ -643,12 +643,12 @@ helpers.describe("keystats idle persistence uses the timing registry", function(
 
 			watchers.check_idle()
 			helpers.assert_eq(fixture.flush_calls, 0,
-				"the exact threshold must retain the active typing run")
+				"a row idle for less than the cut stays open")
 
-			fixture.now_ms = 1001
+			fixture.now_ms = 800 + cut
 			watchers.check_idle()
 			helpers.assert_eq(fixture.flush_calls, 1,
-				"the registry value must drive the live auto-flush boundary")
+				"the shared cut drives the live idle flush")
 			helpers.assert_eq(state.session_last_active, 800,
 				"auto-flush must not falsely terminate the active session")
 		end)

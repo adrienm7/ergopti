@@ -1,0 +1,24 @@
+// packages/features/keyboard-web/_generated/web/text_rules.js
+
+// ==========================================
+// AUTO-GENERATED — do not edit manually
+// Source: packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js
+// Run: node tools/build/gen-keyboard-web-rules.cjs
+// ==========================================
+
+// The analyzer twin of the drivers rules, its source text verbatim.
+// isHotstringWordChar: _shared/core/text/engine/utils_core.lua
+// is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.
+
+export const isHotstringWordChar = function isWordChar(c) {
+	if (!c) return false;
+	if (c.codePointAt(0) > 127) return true;
+	return c === '@' || /^[A-Za-z0-9_]$/.test(c);
+};
+
+export const layoutMagicChar = function layoutMagicChar(baseOf, magicKey) {
+	for (const family of magicKey.families)
+		if (Object.entries(family.base).every(([code, c]) => baseOf(code) === c))
+			return family.default_char;
+	return magicKey.fallback;
+};

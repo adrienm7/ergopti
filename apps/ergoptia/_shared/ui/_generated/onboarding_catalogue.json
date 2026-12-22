@@ -356,6 +356,52 @@
 			"uk": "Розширення тексту символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …",
 			"zh": "Typst 符号文本扩展：$eq.not$ = ≠，$PP$ = ℙ，$integral$ = ∫ …"
 		},
+		"hotstrings/magickey.toml#text_expansion_emoji_shortcodes": {
+			"ar": "الرموز التعبيرية بالرمز: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"cs": "Emoji podle kódu: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"da": "Emoji med kode: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"de": "Emojis per Kürzel: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"en": "Emoji by code: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"es": "Emojis por código: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"fr": "Émojis par code : :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"he": "אימוג׳י לפי קוד: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"hi": "कोड से इमोजी: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"it": "Emoji per codice: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"ja": "コードで絵文字：:tada:→🎉, :fete:→🎉, :+1:→👍",
+			"ko": "코드로 이모지: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"nl": "Emoji via code: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"no": "Emoji med kode: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"pl": "Emoji według kodu: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"pt": "Emojis por código: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"ru": "Эмодзи по коду: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"sv": "Emoji med kod: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"tr": "Koda göre emoji: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"uk": "Емодзі за кодом: :tada:→🎉, :fete:→🎉, :+1:→👍",
+			"zh": "按代码输入表情：:tada:→🎉, :fete:→🎉, :+1:→👍"
+		},
+		"hotstrings/magickey.toml#text_expansion_superscripts": {
+			"ar": "الأرقام العلوية والسفلية: m^2→m², CO:sub2:→CO₂",
+			"cs": "Horní a dolní indexy: m^2→m², CO:sub2:→CO₂",
+			"da": "Hævet og sænket skrift: m^2→m², CO:sub2:→CO₂",
+			"de": "Hoch- und Tiefstellung: m^2→m², CO:sub2:→CO₂",
+			"en": "Superscripts and subscripts: m^2→m², CO:sub2:→CO₂",
+			"es": "Superíndices y subíndices: m^2→m², CO:sub2:→CO₂",
+			"fr": "Exposants et indices : m^2→m², CO:ind2:→CO₂",
+			"he": "כתב עילי ותחתי: m^2→m², CO:sub2:→CO₂",
+			"hi": "सुपरस्क्रिप्ट और सबस्क्रिप्ट: m^2→m², CO:sub2:→CO₂",
+			"it": "Apici e pedici: m^2→m², CO:sub2:→CO₂",
+			"ja": "上付き・下付き文字：m^2→m², CO:sub2:→CO₂",
+			"ko": "위 첨자와 아래 첨자: m^2→m², CO:sub2:→CO₂",
+			"nl": "Superscript en subscript: m^2→m², CO:sub2:→CO₂",
+			"no": "Hevet og senket skrift: m^2→m², CO:sub2:→CO₂",
+			"pl": "Indeksy górne i dolne: m^2→m², CO:sub2:→CO₂",
+			"pt": "Sobrescritos e subscritos: m^2→m², CO:sub2:→CO₂",
+			"ru": "Верхние и нижние индексы: m^2→m², CO:sub2:→CO₂",
+			"sv": "Upphöjt och nedsänkt: m^2→m², CO:sub2:→CO₂",
+			"tr": "Üst ve alt simgeler: m^2→m², CO:sub2:→CO₂",
+			"uk": "Верхні та нижні індекси: m^2→m², CO:sub2:→CO₂",
+			"zh": "上标和下标：m^2→m², CO:sub2:→CO₂"
+		},
 		"layouts/registry/ergopti/hotstrings/distancesreduction.toml": {
 			"ar": "تقليل المسافات",
 			"cs": "Snížení vzdáleností",
@@ -2608,6 +2654,28 @@
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
 												}
 											]
+										},
+										{
+											"path": "hotstrings.magic_key.text_expansion_emoji_shortcodes.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.magic_key.text_expansion_superscripts.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_superscripts"
+												}
+											]
 										}
 									]
 								},
@@ -4815,6 +4883,28 @@
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
 												}
 											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_emoji_shortcodes",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_superscripts",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_superscripts"
+												}
+											]
 										}
 									]
 								},
@@ -6429,6 +6519,28 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/magickey.toml#text_expansion_symbols_typst"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_emoji_shortcodes",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_emoji_shortcodes"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_superscripts",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_superscripts"
 												}
 											]
 										}

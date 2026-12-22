@@ -65,6 +65,10 @@ local PROGRESS_LABELS = {
 -- into the localized cause (a full disk, the network, a corrupted download),
 -- _shared/ai/data/ollama_install_errors.json (OLL-05).
 local INSTALL_FAILURE_PATTERN = "^OLLAMA_INSTALL_FAILURE (%S.*)$"
+-- The closed network fact a failed download printed before its evidence
+-- (native:<reason> or curl:<exit>), classified with the managed-network
+-- contract: a missing network is no fault (maintainer report 2026-12-18).
+local INSTALL_NETWORK_PATTERN = "^OLLAMA_INSTALL_NETWORK ([%w_:]+)$"
 
 -- Exit codes that carry a closed cause without printing a marker. 64 (EX_USAGE)
 -- is the launcher's managed PTY worker or the managed runtime receiver refusing
@@ -106,6 +110,8 @@ local _native_pty_preflight_owner = nil
 local _task_running         = false  -- reentrancy guard: prevents duplicate concurrent tasks
 -- Last install failure evidence the running script printed, read at its terminal.
 local _observed_install_failure = nil
+-- Last network fact the running script printed, read at its terminal.
+local _observed_network_fact = nil
 
 -- GC root for the live bootstrap hs.task. The handle below is a FUNCTION-local, so
 -- it goes out of scope as soon as the spawning function returns while the
@@ -185,8 +191,11 @@ local function forward_chunk(chunk, is_current, owns_ui)
 	for line in chunk:gmatch("([^\n\r]+)") do
 		local percent = line:match(DOWNLOAD_PROGRESS_PATTERN)
 		local install_failure = line:match(INSTALL_FAILURE_PATTERN)
+		local network_fact = line:match(INSTALL_NETWORK_PATTERN)
 		if install_failure then
 			_observed_install_failure = install_failure
+		elseif network_fact then
+			_observed_network_fact = network_fact
 		elseif percent then
 			if not is_current() then return false end
 			if owns_ui() then pcall(llm_progress.set_progress, tonumber(percent)) end
@@ -762,12 +771,14 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	--- where the installer names the stage it reached and the failing child.
 	--- @param exit_code integer Exit status reported to the task callback.
 	--- @param signal_name string|nil Signal behind the status.
-	local function log_failure_evidence(exit_code, signal_name)
+	--- @param calm boolean|nil True when the network is missing, which is no fault: INFO.
+	local function log_failure_evidence(exit_code, signal_name, calm)
 		local lines = diagnostic_tail.lines()
 		local first = math.max(1, #lines - FAILURE_LOG_LINES + 1)
 		local kept = {}
 		for index = first, #lines do kept[#kept + 1] = lines[index] end
-		Logger.error(LOG,
+		local log_evidence = calm and Logger.info or Logger.error
+		log_evidence(LOG,
 			"Ollama bootstrap ended with exit=%d (%s, path=%s); output received: streamed stdout=%d stderr=%d bytes, final stdout=%d stderr=%d bytes; last %d line(s): %s",
 			tonumber(exit_code) or -1,
 			signal_name and ("signal " .. signal_name) or "no signal",
@@ -781,10 +792,11 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		diagnostic_tail.push(stderr, "stderr")
 		if not forward_stream(nil, stdout, stderr, true) then return false end
 
-		local function publish_failure(message, failure_code, failure_domain)
+		local function publish_failure(message, failure_code, failure_domain, calm)
 			if not owner_is_current() then return false end
 			local failure_label = failure_domain == "daemon" and "daemon start" or "bootstrap"
-			Logger.error(LOG, "Ollama %s failed (exit=%d) — %s", failure_label,
+			local log_outcome = calm and Logger.info or Logger.error
+			log_outcome(LOG, "Ollama %s failed (exit=%d) — %s", failure_label,
 				tonumber(failure_code) or -1, message:gsub("\n", " | "))
 			local active_ok, active = pcall(llm_progress.is_active)
 			if not owner_is_current() then return false end
@@ -827,16 +839,21 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 
 		if exit_code ~= 0 then
 			local signal_name = ExitSignal.name(exit_code)
-			log_failure_evidence(exit_code, signal_name)
+			-- A download whose network fact proves the network missing is no fault
+			-- (maintainer report 2026-12-18): INFO, the window still names the cause.
+			local offline = InstallErrorMessages.network_is_missing(_observed_network_fact, Logger, LOG)
+			log_failure_evidence(exit_code, signal_name, offline)
 			local install_key, install_class
 			if _observed_install_failure then
 				install_key, install_class = InstallErrorMessages.for_evidence(_observed_install_failure)
-				Logger.error(LOG, "Ollama install failed with class %s: %s.", install_class, _observed_install_failure)
+				local log_install = offline and Logger.info or Logger.error
+				log_install(LOG, "Ollama install failed with class %s (network fact %s): %s.", install_class,
+					tostring(_observed_network_fact), _observed_install_failure)
 			end
 			local failure_key = install_key
 				or developer_catalogue_failure(exit_code, diagnostic_tail.lines())
 				or EXIT_FAILURE_MESSAGES[exit_code]
-			if failure_key then return publish_failure(i18n.get(failure_key), exit_code) end
+			if failure_key then return publish_failure(i18n.get(failure_key), exit_code, nil, offline and install_key ~= nil) end
 			-- A signalled installer prints no cause of its own: name the signal
 			-- instead of its last line, which only says how far it got.
 			if signal_name then
@@ -1020,6 +1037,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	end
 
 	_observed_install_failure = nil
+	_observed_network_fact = nil
 	local task_executable, task_arguments = python_bin,
 		{ "-u", pty_wrapper_path, "/bin/bash", script_path, resolved_bin or "", install_dir or "", python_bin }
 	if native_pty ~= nil then task_executable, task_arguments = native_pty.executable, native_pty.arguments end

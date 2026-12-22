@@ -2326,8 +2326,8 @@ private func registerModernRemapGuardianOnce(
 		report(legacy
 			? "remap guardian legacy LaunchAgent healthy"
 			: "remap guardian legacy LaunchAgent not healthy; if launchctl reports last exit code 78, "
-				+ "Background Task Management disallows it: allow ErgoptiPlus in System Settings > "
-				+ "General > Login Items & Extensions, then quit and reopen ErgoptiPlus")
+				+ "Background Task Management disallows it: allow \(Identifiers.App.displayName) in System Settings > "
+				+ "General > Login Items & Extensions, then quit and reopen \(Identifiers.App.displayName)")
 		return legacy ? .ready : .unavailable
 	}
 }
