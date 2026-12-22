@@ -17,4 +17,4 @@ Le site est hébergé par GitHub Pages : **{host.name}**, {host.address}.
 
 ## Contenu
 
-Le code et les textes du site sont sous [licence MIT](site:repository/blob/main/LICENSE), sauf ce que détaille la [page des licences](/fr/legal/licences). Les mesures et les comparaisons sont faites avec soin, mais sans garantie. Si une information sur un autre produit est fausse, [dites-le](site:issues) : nous la corrigeons.
+Le code et les textes du site sont sous [licence MIT](site:repository/blob/main/LICENSE), sauf ce que détaille la [page des licences](/fr/legal/licences). Les mesures et les comparaisons sont faites avec soin, mais sans garantie. Si une information sur un autre produit est fausse, [dites-le](site:issues) : nous la corrigerons.
