@@ -25,6 +25,7 @@
 ; sub-modules below. Functions and globals are hoisted into the global
 ; namespace, so load order is irrelevant.
 ;   engine/channels.ahk    -- Update-channel registry interpreter (generated data).
+;   engine/minimum_system.ahk -- Oldest system each release runs on.
 ;   engine/schedule.ahk    -- Automatic-check schedule port (generated timing).
 ;   engine/core.ahk        -- Config, version compare, release fetch + parse.
 ;   engine/changelog.ahk   -- Menu actions, one-click update, changelog window.
@@ -34,6 +35,7 @@
 
 #Include ../_generated/update_channels.ahk
 #Include engine/channels.ahk
+#Include engine/minimum_system.ahk
 #Include ../_generated/update_schedule.ahk
 #Include engine/schedule.ahk
 #Include engine/core.ahk

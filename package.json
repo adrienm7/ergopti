@@ -590,6 +590,8 @@
 		"test:metrics-category-ids": "node ./tools/test/test-metrics-category-ids.cjs",
 		"test:metrics-apps-publication-order": "node ./tools/test/test-metrics-apps-publication-order.cjs",
 		"test:metrics-filter-cache": "node ./tools/test/test-metrics-filter-cache.cjs",
+		"test:changelog-minimum-system": "node ./tools/test/test-changelog-minimum-system.cjs",
+		"test:minimum-system": "node ./tools/test/test-minimum-system.cjs",
 		"test:metrics-formatter-reuse": "node ./tools/test/test-metrics-formatter-reuse.cjs",
 		"test:native-menu-flags": "node ./tools/test/test-native-menu-flags.cjs",
 		"test:native-missing-acl-is-empty": "node ./tools/test/test-native-missing-acl-is-empty.cjs",

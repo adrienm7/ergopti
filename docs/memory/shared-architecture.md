@@ -349,6 +349,24 @@ where the ID did not. Tints are `rgba(var(--scale-<role>-rgb), a)`: the
 generator writes the channels because no floor engine derives them. A new
 measure's hue is one line under `categories` in `web_theme_scale.toml`.
 
+### project-each-release-states-its-minimum-system
+
+The updater runs in the installed version, so a floor raised later only holds if
+that version already checks it. Each release's notes carry one line,
+« Minimum system: macOS 11.0, WebView2 87.0.664.8, WebKitGTK 2.32 », written by
+`tools/build/release-minimum-system.cjs` from
+`packages/services/updater/catalog/common/minimum_system.json`; the GitHub API
+and the Atom feed both give it back. Before it offers or installs a release, a
+driver compares the entry of its own system (`minimum_system.lua`, its page and
+AHK ports, one vector file): the check offers the newest release this computer
+can run and names the one it withheld. A release without the line, and a system
+whose version cannot be read, are treated as before. Sparkle reads the same floor
+in the appcast, which keeps the newest earlier item of each lower minimum: with
+the newest item alone, an older Mac would get no update at all.
+Action: raise a floor in that file only; `test-minimum-system.cjs` names each
+native declaration that must follow. Never rename the label or a system's name:
+every version already installed reads them.
+
 ### project-app-window-scripts-run-on-the-declared-floors
 
 `Object.hasOwn`, `Array.at`, `structuredClone` and a regular expression
