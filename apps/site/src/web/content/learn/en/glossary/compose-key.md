@@ -7,7 +7,7 @@ term: Compose key
 aliases: [Multi key, Compose Character key]
 category: input
 demo: compose-key-demo
-summary: A Compose key is a key that starts a short sequence of ordinary keys, such as Compose then ~ then n, which the system turns into one special character like ñ.
+summary: A Compose key is a key that starts a short sequence of ordinary keys, such as Compose then ~ then n. The system turns the sequence into one special character like ñ.
 description: What the Compose key is, where it comes from, how Linux defines its sequences, and how it differs from a dead key.
 related_terms: [dead-key, altgr, keysym, xkb, modifier-key]
 sources:
