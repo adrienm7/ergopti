@@ -20,6 +20,8 @@ handle:close()
 -- Control: the server really holds the name xkbcomp cannot print back.
 assert(printed:find("\\037777777", 1, true), "the fixture layout name is not the corrupted one")
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 assert(KeyboardLayout.refresh(), "the keymap of a layout with a non-ASCII name was refused")
 local generation, reason = require("layouts.adapters.xkb_capture").source_generation()

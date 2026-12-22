@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 -- Every failure a protected boundary swallows must reach the runner output:
 -- a raised recorder or callback otherwise only leaves "done" unset.
 require("core.logger.engine").set_sink(function(line, variant)

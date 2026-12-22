@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local Clock = require("core.logger.engine.monotonic")
@@ -74,6 +76,21 @@ local function await_role(role)
 	unavailable("native focus did not establish the expected role within five seconds")
 end
 
+--- Waits for the worker's own report of a protected field, sending it no query:
+--- a key reads the last receipt, so only this report can withhold the next one.
+--- @return boolean notified
+local function await_notice()
+	local deadline = Clock.now_ms() + 5000
+	while Clock.now_ms() <= deadline do
+		uv.run("nowait")
+		Watch.pump()
+		local receipt = Watch.snapshot()
+		if receipt and receipt.role == 40 then return true end
+		uv.sleep(1)
+	end
+	unavailable("the native worker did not report the protected field within five seconds")
+end
+
 --- Retires the exact helper and every native handle before leaving the worker.
 local function retire()
 	Watch.stop()
@@ -126,6 +143,8 @@ local ok, error_message = xpcall(function()
 			await_role(command == "normal" and 61 or 40)
 			Guard.blocks_text()
 			report({ established = true })
+		elseif command == "notice" then
+			report({ notified = await_notice() })
 		elseif command == "sample" then
 			local before = Keystats._pending_buffer_count_for_test()
 			local allowed = 0

@@ -13,6 +13,10 @@
 ; The worker process loads no registry: the values it needs are generated here,
 ; so its start parses one small file and reads none.
 #Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
+; DllCall unloads a library it had to load as soon as it returns, and the
+; accessible object Oleacc hands out runs Oleacc's own code: kept loaded, or the
+; next call on that object reads freed memory and ends the process.
+#DllLoad "Oleacc.dll"
 
 
 

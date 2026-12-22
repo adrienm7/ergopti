@@ -18,6 +18,8 @@
 package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
 
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Json = require("core.text.engine.json")
 local Focus = require("platform.focus.compositor_focus")
 

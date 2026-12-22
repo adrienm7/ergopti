@@ -10,6 +10,8 @@
 --- `wmctrl -lp` answers and that `/proc/<pid>/comm` names the owner.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local DisplayServer = require("core.ui.engine.display_server")
 assert(DisplayServer.is_x11(), "the window list receipt needs an X11 display")

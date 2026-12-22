@@ -94,6 +94,8 @@ end
 if not ok_webkit or not WebKit then abort("WebKit2GTK is not available to lgi.") end
 
 local Gtk = lgi.require("Gtk", "3.0")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local WebkitHost = require("core.ui.ui.webkit_host")
 local WebviewManager = require("core.ui.ui.webview_manager")
 local Locale = require("core.i18n.engine.locale")

@@ -22,6 +22,8 @@ local uv = require("luv")
 assert(type(uv.getuid()) == "number" and uv.getuid() > 0, "actual non-root native user identity")
 assert(uv.fs_lstat("/").uid == 0, "actual trusted root inode owner")
 print("NATIVE_IDENTITY uid=" .. tostring(uv.getuid()) .. " root_uid=" .. tostring(uv.fs_lstat("/").uid))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Logger = require("core.logger.engine.shim")
 for _, level in ipairs({ "error", "warn", "info" }) do
 	local original = Logger[level]

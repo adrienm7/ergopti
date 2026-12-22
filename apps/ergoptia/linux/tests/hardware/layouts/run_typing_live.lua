@@ -118,6 +118,8 @@ local function await(start)
 	return result or { false, "timeout" }
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
 local CONFIG_PATH = SCRATCH .. "/config/" .. APP_FOLDER .. "/config.toml"
 

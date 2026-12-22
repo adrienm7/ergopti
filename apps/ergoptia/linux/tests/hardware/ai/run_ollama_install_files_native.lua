@@ -15,6 +15,8 @@ assert(driver and shared and native_driver and native_shared and root and fixtur
 package.path = native_driver .. "/?.lua;" .. native_shared .. "/?.lua;"
 	.. driver .. "/?.lua;" .. shared .. "/?.lua;" .. package.path
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Files = require("ai.engine.ollama.install_files")
 local Process = require("core.process.adapters.owned_process")
 local Installer = require("ai.engine.ollama.archive_installer")
