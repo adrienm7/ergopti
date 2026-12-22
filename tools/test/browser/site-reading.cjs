@@ -188,6 +188,14 @@ function measureReading(options) {
 		const text = (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 		return parts.join(' > ') + ' « ' + text + ' »';
 	};
+	// A row the browser leaves out while it is out of view (content-visibility:
+	// auto) keeps a placeholder's height: its text, measured there, ends past
+	// its row and the box around it, which no reader ever sees, since the row is
+	// laid out as it comes into view. Every such row is laid out for the measure.
+	const leftOut = Array.from(document.querySelectorAll('*'))
+		.filter((element) => getComputedStyle(element).contentVisibility === 'auto')
+		.map((element) => ({ element, inline: element.style.contentVisibility }));
+	for (const { element } of leftOut) element.style.contentVisibility = 'visible';
 	const visible = (element) =>
 		element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
 		element.getClientRects().length > 0;
@@ -258,21 +266,27 @@ function measureReading(options) {
 	if (options.checks.includes('text-clipped')) {
 		const clipped = [];
 		const tolerance = options.clipTolerance;
+		const sides = (rect) =>
+			['left', 'top', 'right', 'bottom'].map((side) => Math.round(rect[side])).join(' ');
 		for (const element of textElements) {
 			const rects = lineRects(element);
-			let hit = false;
+			let hit = null;
+			let cutter = null;
 			// Up to the first box that scrolls: past it, the text is reached by scrolling.
 			for (const box of clippers(element)) {
 				const hidesX = /hidden|clip/.test(box.x);
 				const hidesY = /hidden|clip/.test(box.y);
-				hit = rects.some(
+				cutter = box;
+				hit = rects.find(
 					(rect) =>
 						(hidesX && (rect.left < box.left - tolerance || rect.right > box.right + tolerance)) ||
 						(hidesY && (rect.top < box.top - tolerance || rect.bottom > box.bottom + tolerance))
 				);
 				if (hit || /auto|scroll/.test(box.x + box.y)) break;
 			}
-			if (hit) clipped.push(describe(element));
+			// Where the line and the box stand: a clipping seen once on a runner is
+			// not always reproduced elsewhere.
+			if (hit) clipped.push(`${describe(element)}, line ${sides(hit)} in ${sides(cutter)}`);
 		}
 		found['text-clipped'] = clipped;
 	}
@@ -572,6 +586,7 @@ function measureReading(options) {
 			}
 		found['reflow'] = wide;
 	}
+	for (const { element, inline } of leftOut) element.style.contentVisibility = inline;
 	return found;
 }
 

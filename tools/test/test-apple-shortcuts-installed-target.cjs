@@ -22,15 +22,15 @@ const ROOT = fs.realpathSync(path.resolve(__dirname, '../..'));
 const DIRECTORY = 'tools/diagnostics/apple_shortcuts_installed_target';
 const FILES = {
 	'collect_installed_target.py': '9e44dcfae877bb8987b7d96513a3daeaaeae3d1e7380014efd0c0065952447c2',
-	'installed_target_reader.py': '080eec4c55817e972f78e920cbcbbad02d0939618281aca23b845ec512fa976e',
+	'installed_target_reader.py': 'd55059b1591d1d370c4dd4c11a7a6be806ebc2e123c2f03c44377d9c7d4751a5',
 	'test_collector_source_binding.py':
 		'9290c8666a3cfe120ec25026764785a32892d5324058c463c45c919039cc012b',
 	'resolve_installed_target.swift':
 		'8a6c93b202dbfd38d8c404b5f55ae60f63ecacc82b7c240f6d9fcaffcef4fc92',
 	'test_installed_target_reader.py':
-		'979c1275edea97836eb52596b95a9aa48668a4d79683354a1813ad3b73a69c04',
+		'29a47a172d0d77f13f3bff4fd10e8a0735a52f2a9950d3489c8644b3bdd8a74c',
 	'run_controls.py': '1cab447dc669760333269989bef113c3d9520b52088d9cdec4bf97a94021ceb0',
-	'portable_cases.json': 'c63e79e2d060b034289289231ad5e191b56846d6fda9b65478c3ef03210165fa'
+	'portable_cases.json': 'f6f4f3a6bc475d353fa351dfdf288c4e2f267f5b6cb28f5227ef6efcdc19182b'
 };
 const DEPENDENCIES = {
 	'tools/diagnostics/macos_owned_process.py':
@@ -38,9 +38,11 @@ const DEPENDENCIES = {
 	'tools/diagnostics/apple_shortcuts_probe/run_probe.py':
 		'b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e'
 };
-// These names/order come from the original independently frozen 19+15 corpus.
+// These names/order come from the original independently frozen corpus (19+15)
+// and the two folder controls added since.
 const GROUPS = {
 	reader: [
+		'test_installed_target_reader.InstalledTargetReaderTests.test_ancestor_folder_replaced_while_reading_refused',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_binary_plist_explicit_ns_declaration',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_both_explicit_identical_declarations',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_bundle_ancestor_symlink_refused',
@@ -51,6 +53,7 @@ const GROUPS = {
 		'test_installed_target_reader.InstalledTargetReaderTests.test_fifo_and_empty_dictionary_refused',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_malformed_and_duplicate_plist_refused',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_missing_exact_declared_dictionary',
+		'test_installed_target_reader.InstalledTargetReaderTests.test_neighbour_written_above_bundle_while_reading_accepted',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_no_declared_dictionary_even_when_file_exists',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_no_extension_guess',
 		'test_installed_target_reader.InstalledTargetReaderTests.test_original_deadline_not_refreshed',
@@ -302,7 +305,9 @@ if (WINDOWS) {
 		for (const raw of outcomes) {
 			assert.equal(raw.error, null, 'raw child error: ' + JSON.stringify(raw));
 			assert.equal(raw.signal, null, 'raw child signal: ' + JSON.stringify(raw));
-			assert.equal(raw.exit, 0, 'raw child exit: ' + JSON.stringify(raw));
+			// The child's own words: without them a red names no cause.
+			const said = fs.readFileSync(path.join(evidence, raw.group + '.stderr'), 'utf8');
+			assert.equal(raw.exit, 0, 'raw child exit: ' + JSON.stringify(raw) + '\n' + said);
 			const packet = JSON.parse(retained(evidence, raw.group + '.json').bytes.toString('utf8'));
 			assert.deepEqual(
 				Object.keys(packet).sort(),
@@ -342,8 +347,8 @@ if (WINDOWS) {
 			JSON.stringify(
 				{
 					schema: 1,
-					status: 'PORTABLE_34_PASSED',
-					counts: { reader: 19, loader_output: 15 },
+					status: 'PORTABLE_36_PASSED',
+					counts: { reader: 21, loader_output: 15 },
 					native_observation: false,
 					source_current: true,
 					projection_current: true
@@ -352,7 +357,7 @@ if (WINDOWS) {
 				'\t'
 			) + '\n'
 		);
-		process.stdout.write('Installed target portable controls: 19+15 passed; native=UNRUN\n');
+		process.stdout.write('Installed target portable controls: 21+15 passed; native=UNRUN\n');
 	} catch (error) {
 		write(
 			path.join(evidence, 'refusal.json'),

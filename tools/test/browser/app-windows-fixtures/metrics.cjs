@@ -279,7 +279,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				enter: (page) =>
 					page.evaluate(() => {
 						window.metrics_rebuild.show_progress({ state: 'running', percent: 42, eta_s: 95 });
-						window.setTypingMetricsFreshness({ state: 'failed', generated_at: 1794900000 }, 2);
+						window.setTypingMetricsFreshness({ state: 'failed', generated_at: 1794900000000 }, 2);
 					})
 			},
 			{
