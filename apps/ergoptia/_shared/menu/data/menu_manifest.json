@@ -1686,12 +1686,44 @@
 			"type": "group",
 			"id": "keep_awake",
 			"i18n": "menu.keep_awake.title",
-			"independent_of_category": true
+			"independent_of_category": true,
+			"caption_count_policy": {
+				"value_getter": "keep_awake_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "group",
 			"id": "caps_word_auto_off",
-			"i18n": "menu.caps_word.title"
+			"i18n": "menu.caps_word.title",
+			"caption_count_policy": {
+				"value_getter": "caps_word_auto_off_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "---"

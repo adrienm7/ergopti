@@ -32,6 +32,9 @@ local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
+local Caret = require("core.ui.engine.tooltip.caret")
+local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 
 local LOG = "core.ui.ui.tooltip.preview"
 
@@ -174,12 +177,31 @@ function M.screen_frame()
 	return FALLBACK_SCREEN
 end
 
+-- The rung the last anchor came from, so a fall from the caret to a coarser
+-- rung is logged once when it happens rather than on every render.
+local _anchor_rung = nil
+
+--- Logs the rung that placed the preview when it changes.
+--- @param rung string "caret", "window" or "screen".
+local function note_anchor_rung(rung)
+	if rung == _anchor_rung then return end
+	_anchor_rung = rung
+	if rung == "caret" then
+		Logger.debug(LOG, "Preview placed at the focused field's caret (AT-SPI).")
+	else
+		Logger.info(LOG, "No caret rectangle for the focused field; the preview is placed by the %s.", rung)
+	end
+end
+
 --- Resolves where the caret is, as well as this session can.
 ---
 --- A cascade, and every rung is weaker than the one above:
----   1. AT-SPI2 — the accessibility bus. The only interface that reports a real
----      caret position, and it is off by default on several desktops, so it is
----      tried and not relied on.
+---   1. the caret — the AT-SPI focus worker reads the focused field's caret
+---      rectangle on each "object:text-caret-moved" event, so this rung costs no
+---      D-Bus call on the render path and follows the caret as it moves. X11
+---      only: under Wayland a toolkit does not know where its window is, so its
+---      "screen" extents are window-relative and would place the tooltip in the
+---      wrong place.
 ---   2. the focused window's frame — no caret, but the right window. The
 ---      tooltip goes at the bottom of it, inset, which is where a status line
 ---      would be.
@@ -189,18 +211,13 @@ end
 --- window geometry to another process, by design.
 --- @return table|nil anchor
 function M.resolve_anchor()
-	-- 1. AT-SPI2. GetTextAtOffset on the focused accessible would give the caret
-	-- rectangle; asking costs a D-Bus round trip, so it is only attempted when
-	-- the bus is actually there.
-	if Shell.has_command("gdbus") then
-		local out = Shell.exec_line(
-			SystemCommands.path("gdbus") .. " call --session --dest org.a11y.Bus --object-path /org/a11y/bus "
-			.. "--method org.a11y.Bus.GetAddress 2>/dev/null")
-		if out and out ~= "" and not out:find("Error", 1, true) then
-			-- The bus exists. A full caret query needs an AT-SPI client binding
-			-- rather than a one-shot call, so this rung reports only that the
-			-- capability is present; the window rung below still runs.
-			Logger.debug(LOG, "AT-SPI2 bus present; caret geometry not queried through gdbus alone.")
+	-- 1. The focused field's caret, as the resident AT-SPI worker last read it.
+	if DisplayServer.is_x11() then
+		local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
+		local max_height = _style and _style.positioning.max_caret_height or nil
+		if caret and max_height and Caret.is_plausible(caret, nil, max_height) then
+			note_anchor_rung("caret")
+			return { type = "caret", x = caret.x, y = caret.y, h = caret.h }
 		end
 	end
 
@@ -212,6 +229,7 @@ function M.resolve_anchor()
 		local w = tonumber(geometry:match("WIDTH=(%d+)"))
 		local h = tonumber(geometry:match("HEIGHT=(%d+)"))
 		if x and y and w and h then
+			note_anchor_rung("window")
 			return {
 				type = "window",
 				x = x + w / 2,
@@ -222,6 +240,7 @@ function M.resolve_anchor()
 	end
 
 	-- 3. Nothing. The layout module centres on the screen for a nil anchor.
+	note_anchor_rung("screen")
 	return nil
 end
 

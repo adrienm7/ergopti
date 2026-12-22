@@ -121,7 +121,7 @@
 				}
 			],
 			"differences": [
-				"Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.",
+				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalogue entry.",
 				"The output of an expansion never triggers another match.",
 				"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.",
 				"Non-US layouts must be declared in keyboard_layout on Linux."
@@ -250,7 +250,7 @@
 				"The ending-character set is global rather than per entry.",
 				"Abbreviations are limited to 40 characters, and the first matching definition wins.",
 				"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.",
-				"It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver."
+				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver."
 			]
 		},
 		{
@@ -595,7 +595,7 @@
 			"taken": [],
 			"differences": [
 				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.",
-				"It never types the output, unlike Ergoptia which types keystrokes."
+				"It never types the output, unlike {@app} which types keystrokes."
 			]
 		},
 		{

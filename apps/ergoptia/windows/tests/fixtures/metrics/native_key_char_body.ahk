@@ -136,19 +136,21 @@ _KID_Exercise() {
 		_KSD_Require(Keystats._retry_snapshots.Length == 0 || Keystats.buffer_events.Length == 0,
 			"One keystroke cannot reach both a closed row and an open one.")
 		Tokens := ""
-		for Event in Row.Events
+		Recorded := KeystatsRecordedRows()
+		_KSD_Require(Recorded.Broken == "", "The accepted keystroke must follow the shared row rule: " . Recorded.Broken)
+		for Event in Recorded.Events
 			Tokens .= (Tokens == "" ? "" : ",") . (Event[1] == "`n" ? "LF" : Event[1] == "`t" ? "TABCHAR" : Event[1])
 		FileAppend("RECEIPT native-keystats mode=" . _KID.Mode . " receiver_down=" . _KID.NativeDown
 			. " hook_down=" . _KID.TargetDown . " char_calls=" . _KID.CharCalls . " char_units=" . _KID.CharUnits
-			. " buffered_events=" . Row.Events.Length . " text_units=" . StrLen(Row.Text)
+			. " buffered_events=" . Recorded.Events.Length . " text_units=" . StrLen(Recorded.Text)
 			. " tokens=" . Tokens . " privacy_hits=" . Keystats.health_privacy_hits . " errors=" . _KSD.Errors . "`n", "*", "UTF-8")
 		_KSD_Require(Keystats.health_privacy_hits == 0 && KLHook.capture_queue.Length == 0 && !KLHook.capture_owner,
 			"The actual accepted-input drain must finish without privacy drops or retained work.")
-		_KSD_Require(Row.Events.Length == 1,
+		_KSD_Require(Recorded.Events.Length == 1,
 			"One delivered native keystroke must produce exactly one canonical typing event.")
 		ExpectedToken := _KID.Mode == "letter" ? "a" : _KID.Mode == "enter" ? "[ENTER]" : _KID.Mode == "tab" ? "[TAB]" : "[BS]"
-		_KSD_Require(Row.Events[1][1] == ExpectedToken, "The accepted native keystroke must retain its canonical text/marker identity.")
-		_KSD_Require(Row.Text == (_KID.Mode == "backspace" ? "" : ExpectedText),
+		_KSD_Require(Recorded.Events[1][1] == ExpectedToken, "The accepted native keystroke must retain its canonical text/marker identity.")
+		_KSD_Require(Recorded.Text == (_KID.Mode == "backspace" ? "" : ExpectedText),
 			"The canonical typing buffer cannot duplicate native Enter or Tab text.")
 	} finally {
 		_KID.Active := false

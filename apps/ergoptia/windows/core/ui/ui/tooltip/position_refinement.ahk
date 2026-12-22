@@ -145,6 +145,7 @@ class TooltipPositionRefinement {
 			this.Cancel()
 			return false
 		}
+		_TooltipNoteCaretSource(Context, Rect)
 		Anchor := _TooltipPositionFromUiaBounds(Rect)
 		Pos := _TooltipPlaceOnScreen(Anchor, this.Surface.Rows[1].W,
 			this.Surface.Rows[1].H)

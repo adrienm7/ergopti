@@ -728,7 +728,7 @@
 			"differences": [
 				"It offers primitives rather than a tap-hold decision model.",
 				"to_if_alone sends down and up together, so a tapped key cannot auto-repeat.",
-				"Ergoptia's macOS driver builds on Karabiner rules plus Hammerspoon."
+				"{@app}'s macOS driver builds on Karabiner rules plus Hammerspoon."
 			]
 		},
 		{
@@ -884,11 +884,11 @@
 			],
 			"better": [],
 			"taken": [],
-			"differences": ["It is a scripting platform, and Ergoptia's macOS driver itself runs on it."]
+			"differences": ["It is a scripting platform, and {@app}'s macOS driver itself runs on it."]
 		},
 		{
 			"id": "autohotkey",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["remapping", "tap-hold"],
 			"features": [
 				{
@@ -937,7 +937,7 @@
 			"better": [],
 			"taken": [],
 			"differences": [
-				"It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
+				"It is {@app}'s own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
 			]
 		}
 	]

@@ -1524,20 +1524,26 @@ i18n = "menu.shortcuts.user_workflows"
 # Every driver has the mode, so the group is declared for all three. It does
 # not depend on the Shortcuts switch, so it stays live while Shortcuts is off
 # (maintainer, 2026-12-20: it was always live in Configuration).
+# Its caption counts the presets its list holds, the user's own included, as
+# the other Shortcuts submenus count their entries (maintainer, 2026-12-21).
 [[menu.shortcuts_menu]]
 type = "group"
 id = "keep_awake"
 i18n = "menu.keep_awake.title"
 independent_of_category = true
+caption_count_policy = { value_getter = "keep_awake_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
 # « Caps Word »: what ends CapsWord on its own, the same submenu on the three
 # drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
 # désactivation automatique » among the modifier groups until 2026-12-20, when
-# the maintainer moved it here with the other settings of actions.
+# the maintainer moved it here with the other settings of actions. Its caption
+# counts the delimiters and pointer kinds that end CapsWord now, the rows its
+# submenu ticks (maintainer, 2026-12-21); the delay choice is not counted.
 [[menu.shortcuts_menu]]
 type = "group"
 id = "caps_word_auto_off"
 i18n = "menu.caps_word.title"
+caption_count_policy = { value_getter = "caps_word_auto_off_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
 [[menu.shortcuts_menu]]
 type = "---"

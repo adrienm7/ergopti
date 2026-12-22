@@ -155,7 +155,7 @@ return {
 			["core/ui/ui/builder.lua"] = 19,
 			["core/ui/ui/tooltip/hotstring.lua"] = 7,
 			["core/ui/ui/tooltip/llm.lua"] = 26,
-			["core/ui/ui/tooltip/renderer.lua"] = 15,
+			["core/ui/ui/tooltip/renderer.lua"] = 14,
 			["diagnostics/ui/console_window.lua"] = 2,
 			["diagnostics/ui/error_dialog.lua"] = 6,
 			["diagnostics/ui/field_check/init.lua"] = 1,

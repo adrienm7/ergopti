@@ -17,6 +17,14 @@
 		{
 			"task": "Add a case every hotstring engine must replay",
 			"path": "tests/common/unit/vectors.json"
+		},
+		{
+			"task": "Change how the browser maps the shipped catalogue onto hotstrings-web",
+			"path": "src/web/catalogue.js"
+		},
+		{
+			"task": "See which families and sections the browser projection holds",
+			"path": "_generated/web/catalogue/index.json"
 		}
 	]
 }

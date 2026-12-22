@@ -17,13 +17,10 @@
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
-const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
 const vectors = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'tests/corpus/keystats/vault_vectors.json'),
-		'utf8'
-	)
+	fs.readFileSync(shared('tests', 'corpus', 'keystats', 'vault_vectors.json'), 'utf8')
 );
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 

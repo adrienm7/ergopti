@@ -26,7 +26,7 @@
  *    the commit it reflects, read from Git rather than typed. Facts older
  *    than STALE_AFTER_DAYS before the commit date are reported.
  * 5. Offline: only the form of each link is checked here, because CI has no
- *    network; tools/maintainer/check-competitor-links.cjs fetches them on
+ *    network; {tools.maintainer}/check-competitor-links.cjs fetches them on
  *    demand.
  * 6. Pure core: validateCompetitors() takes file contents, so the gate's
  *    self-tests plant broken files without touching the tree.
@@ -40,6 +40,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('./repo-paths.cjs');
 const modules = require('./modules.cjs');
+const productNames = require('./products.cjs');
 
 /** The file every user-facing module folder holds. */
 const COMPETITORS_FILE = 'competitors.json';
@@ -55,14 +56,14 @@ const README_BEGIN = '<!-- competitors:begin (generated from competitors.json) -
 const README_END = '<!-- competitors:end -->';
 
 /** The command that rewrites every README section. */
-const REGENERATE = 'node tools/codegen/codegen-competitors-readme.cjs';
+const REGENERATE = `node ${repoPaths.rel('tools.codegen', 'codegen-competitors-readme.cjs')}`;
 
 /**
- * Module folders with no module.json that still face users. The Ergoptia app
+ * Module folders with no module.json that still face users. The desktop app
  * is not a module yet (restructure in progress) but owns tap-hold, remapping,
  * gestures and the launcher, which have competitors of their own.
  */
-const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.rel('ergoptia')]);
+const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.expand('{ergoptia}')]);
 
 /**
  * Modules with no competitor of their own, by name, with the reason. A user
@@ -74,9 +75,14 @@ const INTERNAL_MODULES = Object.freeze({
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
-	'hotstrings-web':
-		'The browser adapter of the hotstrings engine; packages/features/hotstrings compares.',
-	'ergotype-engine': 'The engine of the Ergotype app; apps/ergotype compares.',
+	'hotstrings-web': 'The browser adapter of the hotstrings engine; {hotstrings} compares.',
+	emulator:
+		'The website demo that joins the web adapters; the modules it emulates and the app compare.',
+	'keyboard-web':
+		'The browser adapter of CapsWord, the navigation layer and the repeat keys; {ergoptia} compares.',
+	'tap-hold':
+		'The tap-hold decisions of the drivers and the browser; {ergoptia} compares with the remappers.',
+	'ergotype-engine': 'The engine of the typing trainer; {ergotype} compares.',
 	video: 'The promotional video sources; no user installs them.'
 });
 
@@ -156,6 +162,21 @@ function duplicates(values) {
 }
 
 /**
+ * Fills the `{id}` path templates and `{@name}` product placeholders of a
+ * parsed file, so no file types a repository path or a product name and every
+ * reader sees the resolved text.
+ * @param {unknown} value A parsed value.
+ * @returns {unknown} A copy with every string filled.
+ * @throws {Error} On an unknown path id or product placeholder.
+ */
+function resolveText(value) {
+	if (typeof value === 'string') return productNames.fillText(repoPaths.expand(value));
+	if (Array.isArray(value)) return value.map(resolveText);
+	if (value === null || typeof value !== 'object') return value;
+	return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolveText(v)]));
+}
+
+/**
  * Validates every competitors.json and the rules that span files.
  * @param {{dir: string, text: string | null}[]} sources Each module folder
  * that must or may hold a file, with its content (null when absent).
@@ -189,9 +210,14 @@ function validateCompetitors(sources, { schema, required }) {
 			problems.push(...errors.map((e) => `${label}: ${e}`));
 			continue;
 		}
-		const folder = path.posix.basename(dir);
-		if (file.module !== folder)
-			problems.push(`${label}: module « ${file.module} » must be its folder name « ${folder} »`);
+		let resolved;
+		try {
+			resolved = resolveText(file);
+		} catch (error) {
+			problems.push(`${label}: ${error.message}`);
+			continue;
+		}
+		file = resolved;
 		for (const id of duplicates(file.competitors.map((c) => c.id)))
 			problems.push(`${label}: competitor « ${id} » is listed twice`);
 		for (const key of duplicates((file.ergopti || []).map((f) => f.key)))
@@ -205,7 +231,7 @@ function validateCompetitors(sources, { schema, required }) {
 			if (entry.product_ref === dir)
 				problems.push(`${label}: ${entry.id} references its own file; hold the product block`);
 		}
-		files.push({ dir, module: file.module, file });
+		files.push({ dir, module: path.posix.basename(dir), file });
 	}
 
 	const owners = new Map();

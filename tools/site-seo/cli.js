@@ -8,15 +8,16 @@
  * workflow.
  *
  * USAGE:
- *   node tools/site-seo/cli.js generate <out> [--base=/dev] [--releases=file.json] [--csp]
- *   node tools/site-seo/cli.js gate <out> [--base=/dev]
- *   node tools/site-seo/cli.js budget <out> [--base=/dev]
- *   node tools/site-seo/cli.js indexnow --current=<sitemap.xml> --previous=<sitemap.xml>|none [--dry-run]
+ *   node {tools}/site-seo/cli.js generate <out> [--base=/dev] [--releases=file.json] [--csp]
+ *   node {tools}/site-seo/cli.js gate <out> [--base=/dev]
+ *   node {tools}/site-seo/cli.js budget <out> [--base=/dev]
+ *   node {tools}/site-seo/cli.js indexnow --current=<sitemap.xml> --previous=<sitemap.xml>|none [--dry-run]
  * ==============================================================================
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import repoPaths from '../lib/repo-paths.cjs';
 import { loadConfig } from './lib/config.js';
 import { runBrowserBudget } from './lib/browser-budget.js';
 import { runGate } from './lib/gate.js';
@@ -110,7 +111,9 @@ async function main() {
 		console.log(`site-seo IndexNow: accepted (${status}).`);
 		return 0;
 	}
-	console.error('usage: node tools/site-seo/cli.js generate|gate|indexnow …');
+	console.error(
+		`usage: node ${repoPaths.rel('tools', 'site-seo', 'cli.js')} generate|gate|budget|indexnow …`
+	);
 	return 2;
 }
 

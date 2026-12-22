@@ -19,8 +19,8 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const read = (relative) =>
-	fs.readFileSync(path.join(repoPaths.abs('ergoptia.shared'), '..', relative), 'utf8');
+const APP = path.join(repoPaths.REPO_ROOT, repoPaths.expand('{ergoptia}'));
+const read = (relative) => fs.readFileSync(path.join(APP, relative), 'utf8');
 
 const catalog = JSON.parse(
 	fs.readFileSync(repoPaths.abs('metrics', 'catalog', 'common', 'ledger_rows.json'), 'utf8')
@@ -49,7 +49,7 @@ for (const marker of [...catalog.boundary_markers, ...Object.values(catalog.cont
 
 /**
  * Collects the metadata keys one source writes, by the pattern its driver uses.
- * @param {string} relative Driver source path under the drivers' root.
+ * @param {string} relative Driver source path under {ergoptia}.
  * @param {RegExp} pattern Global pattern whose first group is a key.
  * @returns {string[]} The keys found.
  */

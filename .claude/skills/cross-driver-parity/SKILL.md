@@ -1,6 +1,6 @@
 ---
 name: cross-driver-parity
-description: Preserve behavior and single sources across Windows, macOS, Linux, and web. Use when a change affects more than one driver.
+description: Preserve behaviour and single sources across the Windows, macOS, Linux and web drivers (shared tree, single-source tests, parity suites, generated manifests, absolute command paths, intentional asymmetries). Use when a change affects more than one driver or a shared constant, or for "parité entre les OS", "même comportement sur les trois OS", "cross-platform parity".
 ---
 
 # Cross-driver parity
@@ -55,7 +55,7 @@ trip:
 | `test:priority-parity`                              | resolution priority identical across drivers                                                                       |
 | `test:manifest-parity`, `test:manifest-equivalence` | feature/menu manifests agree                                                                                       |
 | `test:*-single-source`                              | one constant, one home (LLM defaults, temperature, max-tokens, Ollama port, versions, WPM, keycodes, buffer caps…) |
-| `test:no-fallback-literals`                         | no hardcoded fallback shadowing a configured value                                                                 |
+| `test:no-fallbacks`                                 | no hardcoded fallback shadowing a configured value                                                                 |
 | `test:git-mv-resilience`, `test:doc-paths`          | path references survive moves                                                                                      |
 
 The `*-single-source` family is the template: when you introduce a new shared

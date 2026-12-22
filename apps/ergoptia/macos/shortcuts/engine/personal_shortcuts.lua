@@ -65,7 +65,8 @@ local TEMPLATE = [[
 --- Toggle-gated parts: register a part with a name and a description, then
 --- run it only while personal.enabled(name) is true. Each registered part
 --- appears as a switch in the menu under « Raccourcis » → « Raccourcis
---- personnels », saved in config.toml, as on Windows and Linux.
+--- personnels », saved in config.toml, as on Windows and Linux. Every
+--- personal part starts off: tick it there to run it.
 --- ==============================================================================
 
 -- local personal = require("shortcuts.engine.personal_features")
