@@ -43,6 +43,7 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
+local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
 local CapsWordOutput   = require("keyboard.engine.capsword_output")
 local ConfigKeys = require("settings.engine.keys")
@@ -1224,10 +1225,6 @@ end
 --- @return boolean consumed Whether the key that completed the trigger is consumed.
 local function fire_template(m, spec)
 	local executor = TemplateRuntime.executor()
-	-- An entry with several results in random mode types one of them.
-	local compiled, mark_typed = TemplateRuntime.take(m.template)
-	local private = executor.is_private(compiled)
-
 	-- Whether the expansion is still wanted: the guard compares the driver's state
 	-- with what it was when the trigger was typed (hotstrings/engine/template/runtime.lua).
 	local current = TemplateRuntime.guard(_state, km_utils)
@@ -1242,7 +1239,7 @@ local function fire_template(m, spec)
 	end
 
 	--- Erases the trigger and executes the rendered operations as one transaction.
-	local function replace(rendered, event_on_screen)
+	local function replace(rendered, event_on_screen, private, mark_typed)
 		local execution = executor.begin(rendered, { current = current, finished = function() end })
 		local injection = InjectionPlan.build({
 			path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
@@ -1283,29 +1280,52 @@ local function fire_template(m, spec)
 		return true
 	end
 
-	if not executor.is_deferred(compiled) then
-		local rendered
-		executor.resolve(compiled, function(result) rendered = result end)
-		if not rendered or not rendered.ok then return false end
-		return replace(rendered, spec.is_ignored == true)
-	end
-
-	-- A slow provider: the trigger stays on screen while the values arrive.
+	-- The held key that completed the trigger, as it is typed back.
 	local kept = ActionEntry.plan({
 		path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
 		event_on_screen = spec.is_ignored == true, nbsp_stripped = spec.nbsp_stripped, event_text = spec.event_text,
 		terminator = spec.terminator, consume_terminator = spec.consume_term, output = "", erase_trigger = false,
 	})
-	local typed_back = M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
-		forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
-	if not typed_back then return false end
+	local function type_back(private)
+		return M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
+			forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
+	end
+
+	if TemplateChooser.handles(m.template) then
+		local place = km_utils.capture_text_destination()
+		return TemplateChooser.run(m.template, {
+			executor = executor, palette = TemplateRuntime.palette(), random = TemplateRuntime.random, vocabulary = km_utils.send_vocabulary,
+			replace = function(rendered, private, typed) return replace(rendered, spec.is_ignored == true, private, typed) end,
+			type_back = function() type_back(true) end,
+			forget = forget_buffer,
+			resume = function()
+				if place and not km_utils.is_back_at(place) then return false end
+				current = TemplateRuntime.guard(_state, km_utils)
+				return current()
+			end,
+			wanted = function() return (current()) end,
+		})
+	end
+
+	-- An entry with several results in random mode types one of them.
+	local compiled, mark_typed = TemplateRuntime.take(m.template)
+	local private = executor.is_private(compiled)
+	if not executor.is_deferred(compiled) then
+		local rendered
+		executor.resolve(compiled, function(result) rendered = result end)
+		if not rendered or not rendered.ok then return false end
+		return replace(rendered, spec.is_ignored == true, private, mark_typed)
+	end
+
+	-- A slow provider: the trigger stays on screen while the values arrive.
+	if not type_back(private) then return false end
 	executor.resolve(compiled, function(result)
 		local wanted, why = current()
 		if not wanted then
 			Logger.warn(LOG, "A template hotstring was cancelled before it ran: %s.", why)
 			return
 		end
-		if result.ok then replace(result, true) end
+		if result.ok then replace(result, true, private, mark_typed) end
 	end)
 	return true
 end

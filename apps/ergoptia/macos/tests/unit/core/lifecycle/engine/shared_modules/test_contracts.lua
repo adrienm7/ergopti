@@ -23,6 +23,7 @@ require("tests.lua.hotstrings.caret_steps_contract").register(helpers, helpers.s
 require("tests.lua.hotstrings.caret_steps_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/caret_steps_vectors.json"), require("keyboard.engine.wrap_symbol_input").count, "macOS wrap symbol input")
 require("tests.lua.hotstrings.template_vectors_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/template_vectors.json"), helpers.shared("hotstrings/data/template_variables.json"), "macOS")
 require("tests.lua.hotstrings.template_results_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/template_results_vectors.json"), helpers.shared("hotstrings/data/template_variables.json"), "macOS")
+require("tests.lua.hotstrings.template_draws_contract").register(helpers, helpers.shared("hotstrings/data/template_variables.json"), helpers.shared("shortcuts/data/actions/send_keys.json"))
 require("tests.lua.core.os_random_contract").register(helpers, "macOS")
 require("tests.lua.hotstrings.template_entry_contract").register(helpers, helpers.shared("hotstrings/data/template_variables.json"))
 require("tests.lua.core.text_migration_driver_contract").register(helpers)

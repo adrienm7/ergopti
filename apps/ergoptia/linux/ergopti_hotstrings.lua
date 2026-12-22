@@ -1934,7 +1934,11 @@ local function main()
 				-- providers, the secure-field gate and the operation transaction.
 				-- A refusal types nothing and leaves the trigger as it is.
 				injector._begin_injection()
-				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination)
+				-- A text chosen in a window lands later: the line is then unknown.
+				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination,
+					{ palette = function() return require("hotstrings.ui.hotstring_palette") end,
+						place = function(size) return require("core.ui.ui.tooltip.placement").at_caret(size) end,
+						landed = function() _undoable = nil; engine:reset(false) end })
 				queued_input = injector._end_injection()
 				expansion_committed = ok_run and outcome.ok == true
 				if not ok_run then

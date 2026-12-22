@@ -84,7 +84,8 @@ HSP_BuildCatalogue(RegistryByGroup, DisabledGroups) {
 			Entries.Push(Map("id", Id, "trigger", Trigger, "output", Private ? HSP_PRIVATE_MASK : Typed,
 				"category", Category, "category_label", _HSP_CategoryLabel(Category),
 				"personal", Category == "personal" || (Spec.HasOwnProp("PersonalSource") && Spec.PersonalSource != "")))
-			Records[Id] := Map("trigger", Trigger, "output", Typed, "send", Spec.Repl, "only_text", OnlyText)
+			Records[Id] := Map("trigger", Trigger, "output", Typed, "send", Spec.Repl, "only_text", OnlyText,
+				"section", Section, "private", Private)
 		}
 	}
 	return Map("entries", Entries, "records", Records)
@@ -259,19 +260,18 @@ _HSP_Pair(Key, Value) {
 }
 
 /**
- * Opens the palette, or brings forward the one already open.
- * @param {String} Query The opening filter (« #category »), or "".
- * @param {Func} OpenFn Test seam: OpenFn(Opts) with WebViewHost.TryOpen's result.
- * @returns {Boolean} Whether a window is open.
+ * The hotstrings the palette lists now.
+ * @returns {Map} { entries, records } from HSP_BuildCatalogue.
  */
-HotstringPalette_Open(Query := "", OpenFn := 0) {
+HotstringPalette_Catalogue() {
 	global HSE_RegistryByGroup, HSE_DisabledGroups
-	if !HasMethod(OpenFn, "Call")
-		OpenFn := (Opts) => WebViewHost.TryOpen("hotstring_palette", Opts)
-	; The window the user typed in, retained before the palette takes the focus.
-	Previous := WIGetForegroundHwnd()
-	Ports := Map(
-		"entries", () => HSP_BuildCatalogue(HSE_RegistryByGroup, HSE_DisabledGroups),
+	return HSP_BuildCatalogue(HSE_RegistryByGroup, HSE_DisabledGroups)
+}
+
+; The ports of one palette session, for the window the user typed in.
+_HSP_Ports(Previous, Query) {
+	return Map(
+		"entries", HotstringPalette_Catalogue,
 		"insert", (Record) => _HSP_InsertLater(Previous, Record),
 		"copy", (Text) => CB_Write(Text),
 		"share", (Line) => CB_Write(Line),
@@ -282,7 +282,19 @@ HotstringPalette_Open(Query := "", OpenFn := 0) {
 		"clipboard", HSP_ClipboardPreview,
 		"keys", () => Map("modifier", "ctrl", "modifier_label", HSP_MODIFIER_LABEL),
 		"query", Query)
-	Session := HotstringPaletteSession(Ports)
+}
+
+/**
+ * Opens the palette, or brings forward the one already open.
+ * @param {String} Query The opening filter (« #category »), or "".
+ * @param {Func} OpenFn Test seam: OpenFn(Opts) with WebViewHost.TryOpen's result.
+ * @returns {Boolean} Whether a window is open.
+ */
+HotstringPalette_Open(Query := "", OpenFn := 0) {
+	if !HasMethod(OpenFn, "Call")
+		OpenFn := (Opts) => WebViewHost.TryOpen("hotstring_palette", Opts)
+	; The window the user typed in, retained before the palette takes the focus.
+	Session := HotstringPaletteSession(_HSP_Ports(WIGetForegroundHwnd(), Query))
 	LoggerInfo("HotstringPalette", "Opening the hotstring palette.")
 	; A search window opens while paused, as the editor does (EDD-1).
 	Host := OpenFn.Call(Map("RunsWhilePaused", true,
@@ -319,17 +331,24 @@ _HSP_InsertLater(Previous, Record) {
 	return true
 }
 
-; Activates the window the user came from, then types the hotstring there.
-_HSP_Insert(Previous, Record) {
-	if !WMHandleExists(Previous) {
+; Activates the window the user came from.
+; @returns {Boolean} Whether it is active.
+_HSP_ActivatePrevious(Previous) {
+	if !Previous || !WMHandleExists(Previous) {
 		LoggerWarn("HotstringPalette", "The window the palette was opened from closed before the insertion.")
-		return
+		return false
 	}
 	WMActivate(Previous)
-	if !WMWaitActive(Previous, TimingsGet("ui", "hotstring_palette_insert_delay_ms") / 1000) {
-		LoggerWarn("HotstringPalette", "The window the palette was opened from did not come back: nothing typed.")
+	if WMWaitActive(Previous, TimingsGet("ui", "hotstring_palette_insert_delay_ms") / 1000)
+		return true
+	LoggerWarn("HotstringPalette", "The window the palette was opened from did not come back: nothing typed.")
+	return false
+}
+
+; Types the hotstring in the window the user came from.
+_HSP_Insert(Previous, Record) {
+	if !_HSP_ActivatePrevious(Previous)
 		return
-	}
 	LoggerInfo("HotstringPalette", "Typing the hotstring chosen in the palette.")
 	SendFinalResult(Record["only_text"] ? Record["output"] : Record["send"], Record["only_text"], true)
 }

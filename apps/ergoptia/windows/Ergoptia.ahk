@@ -605,6 +605,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/config.ahk
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstring_palette.ahk
+#Include hotstrings/ui/hotstring_choice.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk

@@ -22,8 +22,8 @@ local M = {}
 
 local REQUIRED_LISTS = {
 	"variables", "filters", "keys", "date_tokens", "offset_units", "lorem_words", "pi_fields",
-	"provider_reasons", "parse_refusals", "render_refusals", "modifier_order", "twelve_hour_tokens",
-	"offset_weekdays", "word_separators", "number_marks",
+	"provider_reasons", "parse_refusals", "render_refusals", "draw_refusals", "modifier_order",
+	"twelve_hour_tokens", "offset_weekdays", "word_separators", "number_marks",
 }
 local REQUIRED_TABLES = {
 	"limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "slug_fold", "date_styles",

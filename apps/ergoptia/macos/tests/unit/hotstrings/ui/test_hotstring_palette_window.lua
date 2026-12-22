@@ -30,6 +30,10 @@ local function with_window(run)
 		get_meta_description = function() return nil end,
 	}
 	local stubs = {
+		["core.ui.ui.tooltip.renderer"] = {
+			resolve_placement = function() return { type = "caret", x = 50, y = 60, h = 10 }, { x = 0, y = 0, w = 1000, h = 800 } end,
+			compute_position = function(anchor) return { x = anchor.x, y = anchor.y } end,
+		},
 		["hotstrings.engine.expander.utils"] = {
 			emit_text = function(text) context.typed[#context.typed + 1] = text; return #text end,
 			tokens_from_repl = function(repl) return { repl } end,
@@ -48,12 +52,14 @@ local function with_window(run)
 	}
 	local digits = { [18] = "&", [19] = "é", [20] = "\"", [21] = "'", [23] = "(", [22] = "§", [26] = "è", [28] = "!", [25] = "ç" }
 	SessionWindow.with_window("hotstrings.ui.hotstring_palette", {
-		size = { width = 600, height = 480 },
+		size = { width = 600, height = 480, min_width = 400, min_height = 320 },
 		stubs = stubs,
 		hs = {
 			keycodes = { map = digits },
+			processInfo = { processID = 42 },
 			application = { frontmostApplication = function()
-				return { activate = function() context.activated = context.activated + 1 end }
+				return { activate = function() context.activated = context.activated + 1 end,
+					pid = function() return context.front_pid or 42 end }
 			end },
 		},
 	}, context, function(window)
@@ -109,6 +115,60 @@ helpers.describe("hotstring palette window (macOS)", function()
 			state = last_state(context)
 			context.callbacks[#context.callbacks]({ body = { action = "share", session = state.session, id = state.entries[1].id } })
 			helpers.assert_eq(context.copied, '"brb" = { output = "be right back" }')
+		end)
+	end)
+end)
+
+helpers.describe("hotstring palette window (macOS): a template that waits", function()
+	helpers.it("(template-choices) shows a short list at the caret and reports the choice once the application is back", function()
+		with_window(function(window, context)
+			local settled = {}
+			local request = { lines = { "Hello", "Hey" }, chosen = function(index) settled[#settled + 1] = index end,
+				cancelled = function() settled[#settled + 1] = "cancelled" end }
+			helpers.assert_eq(window.choose(request), true)
+			helpers.assert_eq(context.options.frame, { x = 50, y = 60, w = 400, h = 320 }, "the preview's place, at the smallest size")
+			helpers.assert_eq(window.choose(request), false, "one list at a time")
+			context.callbacks[1]({ body = "ready" })
+			local state = last_state(context)
+			helpers.assert_eq(state.mode, "choose")
+			context.callbacks[1]({ body = { action = "insert", session = state.session, id = "r2" } })
+			helpers.assert_eq(context.views[1].deleted, 1)
+			helpers.assert_eq(context.activated, 1)
+			helpers.assert_eq(#settled, 0)
+			context.timers[1].fn()
+			helpers.assert_eq(settled, { 2 })
+		end)
+	end)
+
+	helpers.it("(template-choices) a user who left for another application is not brought back", function()
+		with_window(function(window, context)
+			local settled = {}
+			window.choose({ lines = { "a", "b" }, chosen = function() end, cancelled = function() settled[#settled + 1] = "cancelled" end })
+			context.front_pid = 7
+			context.callbacks[1]({ body = { action = "cancel", session = "" } })
+			helpers.assert_eq(context.activated, 0)
+			context.timers[1].fn()
+			helpers.assert_eq(settled, { "cancelled" })
+		end)
+	end)
+
+	helpers.it("(template-choices) the palette of a category hands its record over, or says none was chosen", function()
+		with_window(function(window, context)
+			local entries, records = window.catalogue()
+			local settled = {}
+			local options = { catalogue = { entries = { entries[1] }, records = records },
+				chosen = function(record) settled[#settled + 1] = record.trigger end,
+				cancelled = function() settled[#settled + 1] = "cancelled" end }
+			window.open(options)
+			context.callbacks[1]({ body = "ready" })
+			local state = last_state(context)
+			helpers.assert_eq(#state.entries, 1)
+			context.callbacks[1]({ body = { action = "insert", session = state.session, id = state.entries[1].id } })
+			window.open(options)
+			context.callbacks[2]({ body = { action = "cancel", session = "" } })
+			for _, timer in ipairs(context.timers) do timer.fn() end
+			helpers.assert_eq(settled, { "brb", "cancelled" })
+			helpers.assert_eq(#context.typed, 0, "the template types it, with the trigger erased")
 		end)
 	end)
 end)
