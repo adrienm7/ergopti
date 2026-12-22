@@ -475,18 +475,21 @@ end
 local function child_command(ctx, action)
 	local machine = ctx.machine or "standard"
 	local settings_file = ctx.root .. "/settings.lua"
-	local fh = assert(io.open(settings_file, "w"))
-	fh:write("return {\n")
-	for key, value in pairs(ctx.settings or {}) do
-		fh:write(string.format("\t[%q] = %s,\n", key, type(value) == "string" and string.format("%q", value)
-			or tostring(value)))
+	-- Kept settings are written by the scenario's first boot, then by each child.
+	if not (ctx.keep_settings and read(settings_file)) then
+		local fh = assert(io.open(settings_file, "w"))
+		fh:write("return {\n")
+		for key, value in pairs(ctx.settings or {}) do
+			fh:write(string.format("\t[%q] = %s,\n", key, type(value) == "string" and string.format("%q", value)
+				or tostring(value)))
+		end
+		fh:write("}\n")
+		fh:close()
 	end
-	fh:write("}\n")
-	fh:close()
 	return table.concat({
 		"cd " .. q(ctx.root) .. " &&",
 		"HOME=" .. q(ctx.home), "TMPDIR=" .. q(ctx.root .. "/tmp"),
-		"XDG_CONFIG_HOME=", "XDG_STATE_HOME=", "XDG_DATA_HOME=", "XDG_CACHE_HOME=",
+		"ERGOPTI_BOOT_KEEP_SETTINGS=" .. (ctx.keep_settings and "1" or ""), "XDG_CONFIG_HOME=", "XDG_STATE_HOME=", "XDG_DATA_HOME=", "XDG_CACHE_HOME=",
 		q(ctx.interpreter), q(ctx.driver .. "/tests/e2e/boot/boot_child.lua"),
 		q(ctx.driver), q(ctx.app_root), q(ctx.root .. "/machine"), q(ctx.home), q(action), q(ctx.arch),
 		q(settings_file), q(machine),
@@ -672,9 +675,10 @@ end
 --- Runs every scenario through `check`, on every architecture.
 --- @param check table { pass(label), fail(label, expected, actual), skip(label) }
 --- @param options table { driver, interpreter, scenario?, source_repo?, steps?,
----        architectures?, on_output? }: `steps` replaces the selected scenarios' own
+---        architectures?, on_output?, keep_settings? }: `steps` replaces the selected scenarios' own
 ---        steps and `on_output(action, arch, output)` receives each child's output
----        (the benchmarks, tests/bench).
+---        (the benchmarks, tests/bench); `keep_settings` hands each boot the
+---        preferences the previous one stored.
 function M.run(check, options)
 	if ON_WINDOWS then
 		check.skip("installed-application boot scenarios need a POSIX shell, cp, ls and find")
@@ -705,7 +709,7 @@ function M.run(check, options)
 			local ctx = {
 				root = root, home = root .. "/home", repo = repo, driver = options.driver, app_root = app_root,
 				interpreter = options.interpreter, world = world, arch = arch, problems = {},
-				machine = scenario.machine,
+				machine = scenario.machine, keep_settings = options.keep_settings,
 			}
 			run("mkdir -p " .. q(ctx.home) .. " " .. q(root .. "/tmp"))
 			if scenario.setup then scenario.setup(ctx) end
