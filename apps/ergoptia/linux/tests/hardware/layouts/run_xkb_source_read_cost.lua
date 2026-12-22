@@ -13,8 +13,11 @@
 --- WHAT IT PINS:
 --- 1. Reads without a keymap change cost well under the download they used to
 ---    repeat: the median of a batch stays below READ_BUDGET_MS.
---- 2. The reuse never outlives the keymap: after setxkbmap the old identity is
+--- 2. Such a read asks the server once: it costs less than
+---    READ_BUDGET_ROUND_TRIPS bare round trips.
+--- 3. The reuse never outlives the keymap: after setxkbmap the old identity is
 ---    refused and the new one admitted, the guarantee the download gave.
+--- 4. A group locked by another client is in the very next read.
 ---
 --- HOW TO RUN IT (run_perf_budget_container.py does it in CI):
 ---   xvfb-run -a luajit tests/hardware/layouts/run_xkb_source_read_cost.lua
@@ -27,11 +30,13 @@ local luv = require("luv")
 require("tests.support.core.system_commands_init")
 local Runtime = require("_generated.native_runtime")
 
--- A read is two state round trips and two synchronizing drains once the text
--- is reused (about 0.15 ms on an idle Xvfb); the download it no longer repeats
--- cost 0.6 ms alone. The budget sits between the two with room for a slow CI
--- runner, so the old per-read download fails it.
+-- The download a read no longer repeats cost 0.6 ms alone. The budget sits well
+-- below it with room for a slow CI runner, so the old per-read download fails it.
 local READ_BUDGET_MS = 0.45
+-- Once the text is reused, a read is one state round trip, where it was two and
+-- two synchronizing ones until 2026-12-22. It is held to a bare round trip timed
+-- beside it, so a slow machine slows both: 2.0 now, 5.9 before.
+local READ_BUDGET_ROUND_TRIPS = 3
 local READS_PER_BATCH = 50
 local BATCHES = 9
 
@@ -89,6 +94,40 @@ table.sort(medians)
 local median = medians[math.ceil(#medians / 2)]
 check(median < READ_BUDGET_MS, string.format("a read of an unchanged keymap costs %.3f ms (budget %.2f ms)",
 	median, READ_BUDGET_MS))
+
+ffi.cdef("int XkbLockGroup(struct _XDisplay *display, unsigned int device, unsigned int group);")
+local x11 = ffi.load(Runtime.x11)
+local other = x11.XOpenDisplay(nil)
+assert(other ~= nil, "no second X connection")
+local ratios = {}
+for _ = 1, BATCHES do
+	local started = luv.hrtime()
+	for _ = 1, READS_PER_BATCH do x11.XSync(other, 0) end
+	local bare = luv.hrtime() - started
+	started = luv.hrtime()
+	for _ = 1, READS_PER_BATCH do assert(Probe.read(us, 1), "a read refused an unchanged keymap") end
+	ratios[#ratios + 1] = (luv.hrtime() - started) / bare
+end
+table.sort(ratios)
+local ratio = ratios[math.ceil(#ratios / 2)]
+check(ratio < READ_BUDGET_ROUND_TRIPS, string.format("such a read costs %.1f bare round trips (budget %d)",
+	ratio, READ_BUDGET_ROUND_TRIPS))
+
+local CORE_KEYBOARD = 0x100
+assert(os.execute("setxkbmap us,fr") == 0, "setxkbmap refused two groups")
+local both = server_keymap()
+Probe.read(both, 2)
+local first = Probe.read(both, 2)
+check(first ~= nil and first.group == 0, "a two-group keymap starts in its first group")
+x11.XkbLockGroup(other, CORE_KEYBOARD, 1)
+x11.XSync(other, 0)
+local second, group_reason = Probe.read(both, 2)
+check(second ~= nil and second.group == 1, "a group another client locks is in the very next read (" .. tostring(group_reason) .. ")")
+check(second ~= nil and first ~= nil and second.generation > first.generation and not first.observed_current(),
+	"and the receipt of the first group is no longer current")
+x11.XkbLockGroup(other, CORE_KEYBOARD, 0)
+x11.XSync(other, 0)
+x11.XCloseDisplay(other)
 
 local switched = os.execute("setxkbmap fr")
 check(switched == true or switched == 0, "setxkbmap changed the server's layout")

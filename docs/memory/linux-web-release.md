@@ -794,7 +794,9 @@ idle Xvfb, about 1.1 ms per typed character with the round trips). It now
 reuses the text it last downloaded while no XkbNewKeyboardNotify or
 XkbMapNotify has been drained on the same connection; the drains before and
 after the read synchronize with `XSync`, so a change in between still refuses
-the read. Action: any new keymap event kind that can change the keymap bumps
+the read. While the text is reused, one `XkbGetState` replaces the four round
+trips: the server sends every earlier notification ahead of a reply, so the
+queue drained after it (`read_at_one_reply`) is complete. Action: any new keymap event kind that can change the keymap bumps
 `_keymap_events`; prove changes with `tests/hardware/layouts/run_xkb_source_read_cost.lua`
 (cost budget and a `setxkbmap` invalidation).
 
