@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "Typografie tijdens het typen corrigeren?",
 	"onboarding.typography.typed": "Getypte tekst",
 	"onboarding.typography.shown": "Resultaat",
-	"onboarding.typography.rules_fr": "Franse regels",
-	"onboarding.typography.rules_en": "Engelse regels",
 	"onboarding.typography.hotstrings_off": "Hotstrings staan uit in een eerdere stap: de typografie wordt pas gecorrigeerd als hotstrings aanstaan.",
 	"onboarding.warning_label": "Waarschuwing",
 	"onboarding.welcome.heading": "Taal",

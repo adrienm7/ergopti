@@ -81,9 +81,10 @@ helpers.describe("typography settings", function()
 		active.action()
 		switches["hotstrings.typography.apostrophe"]().action()
 		local items = Rows.language_rows(ports)[1].items
-		helpers.assert_eq({ items[1].label, items[1].checked, items[2].label, items[2].checked },
+		helpers.assert_eq(#items, 21, "every interface language, in the order of the menus")
+		helpers.assert_eq({ items[5].label, items[5].checked, items[3].label, items[3].checked },
 			{ "<fr>", true, "<en>", false })
-		items[2].action()
+		items[3].action()
 		helpers.assert_eq(written, { "active=true", "apostrophe=false", "language=en" })
 	end)
 end)

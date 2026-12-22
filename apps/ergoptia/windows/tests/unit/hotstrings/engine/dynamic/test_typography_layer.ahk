@@ -189,10 +189,10 @@ TestTypographyLayer_SettingsAndMenu() {
 		AssertTrue(MenuFeatureRowChecked(ConfigKey.HOTSTRINGS_TYPOGRAPHY_ACTIVE))
 		Written := []
 		Row := TypographyMenuRows((Path, Value) => Written.Push(Path . "=" . Value))[1]
-		AssertEqual(2, Row["items"].Length)
-		AssertFalse(Row["items"][1]["checked"], "French is not the language in force")
-		AssertTrue(Row["items"][2]["checked"], "English is")
-		Row["items"][1]["action"].Call()
+		AssertEqual(21, Row["items"].Length, "every interface language, in the order of the menus")
+		AssertFalse(Row["items"][5]["checked"], "French is not the language in force")
+		AssertTrue(Row["items"][3]["checked"], "English is")
+		Row["items"][5]["action"].Call()
 		AssertEqual("hotstrings.typography.language=fr", Written[1])
 		AssertThrows(TypographyLayer_Init, "a second initialisation is refused")
 	}

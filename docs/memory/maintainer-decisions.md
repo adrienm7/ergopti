@@ -4730,4 +4730,5 @@ The maintainer chose to keep typography while typing (`docs/design/typography.md
 the first-run wizard, in one click with an example, on Windows, macOS and Linux. Code typed outside an editor may
 change in 0.5 to 2.3 % of its lines: accepted for an optional feature, provided the setting says so, which its menu
 label and the wizard page do. Action: do not turn it on for anyone who did not choose it, and keep that sentence when
-the texts are rewritten.
+the texts are rewritten. The same day the maintainer asked for
+the rules of all 21 interface languages: the wizard starts from the ones of its own language.

@@ -445,7 +445,7 @@ M.features = {
 		path = "hotstrings.typography.dashes", id = "dashes", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.dashes", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "hotstrings.typography.language", id = "language", section = "hotstrings.typography", default = "fr", type = "string", description_key = "menu.hotstrings.typography.language", platforms = { "ahk", "hs", "linux" }, recommended = "fr", family = "setting", enum_values = { "fr", "en" },
+		path = "hotstrings.typography.language", id = "language", section = "hotstrings.typography", default = "fr", type = "string", description_key = "menu.hotstrings.typography.language", platforms = { "ahk", "hs", "linux" }, recommended = "fr", family = "setting", enum_values = { "da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko" },
 	},
 	{
 		path = "llm.enabled", id = "enabled", section = "llm", default = false, type = "boolean", description_key = "menu.llm.enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",

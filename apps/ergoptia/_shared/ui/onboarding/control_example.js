@@ -10,9 +10,9 @@
  *
  * FEATURES & RATIONALE:
  * 1. The example shows whatever the answer: it is what the answer is about.
- * 2. A control with a locale_fallback starts from the wizard's language until
- *    its setting is configured or the user chooses; a feature already on keeps
- *    the value in force.
+ * 2. A language control is a list of every interface language. It starts from
+ *    the wizard's until its setting is configured or the user chooses; a feature
+ *    already on keeps the value in force.
  * 3. The texts come from the feature's own data, through the generated
  *    catalogue, and the feature's tests type them.
  * ==============================================================================
@@ -35,7 +35,7 @@ var OnboardingControlExample = {
 	},
 
 	/**
-	 * Starts the page's locale-bound controls from the wizard's language, again
+	 * Starts the page's language controls from the wizard's language, again
 	 * after a language change, until the user chooses.
 	 * @param {object} page
 	 * @param {object} state Page state; `followed` holds the values set here.
@@ -45,16 +45,47 @@ var OnboardingControlExample = {
 	followLocale: function (page, state, locale, current) {
 		var self = this;
 		(page.controls || []).forEach(function (control) {
-			if (!control.locale_fallback || self.configured(page, control, current)) return;
+			if (control.kind !== 'language' || self.configured(page, control, current)) return;
 			state.followed = state.followed || {};
 			var last = state.followed[control.id];
 			if (last !== undefined && state.controls[control.id] !== last) return;
-			var known = control.choices.some(function (choice) {
-				return choice.value === locale;
-			});
-			state.followed[control.id] = known ? locale : control.locale_fallback;
-			state.controls[control.id] = state.followed[control.id];
+			state.followed[control.id] = locale;
+			state.controls[control.id] = locale;
 		});
+	},
+
+	/**
+	 * Adds the list of a language control: the languages under their own names.
+	 * @param {HTMLElement} group
+	 * @param {string} text The label.
+	 * @param {object} control
+	 * @param {object} state Page state.
+	 * @param {boolean} disabled
+	 */
+	addList: function (group, text, control, state, disabled) {
+		var list = document.createElement('select');
+		list.id = 'control-' + control.id;
+		list.disabled = disabled;
+		control.choices.forEach(function (choice) {
+			var option = document.createElement('option');
+			option.value = choice.value;
+			option.textContent = choice.name;
+			list.appendChild(option);
+		});
+		list.value = state.controls[control.id];
+		var self = this;
+		// Only the example is redrawn: the list keeps the focus while arrows walk it.
+		list.addEventListener('change', function () {
+			state.controls[control.id] = list.value;
+			self.draw(self.translator, self.page, state);
+		});
+		var label = document.createElement('label');
+		label.className = 'question-label';
+		label.htmlFor = list.id;
+		label.textContent = text;
+		group.classList.add('language-list');
+		group.appendChild(label);
+		group.appendChild(list);
 	},
 
 	/**
@@ -84,6 +115,8 @@ var OnboardingControlExample = {
 	 * @param {object} state
 	 */
 	draw: function (t, page, state) {
+		this.translator = t;
+		this.page = page;
 		var box = document.getElementById('page-example');
 		box.innerHTML = '';
 		var self = this;

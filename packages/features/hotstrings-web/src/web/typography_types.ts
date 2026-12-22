@@ -11,6 +11,11 @@ export interface TypographyProfile {
 	inner_close: string;
 	sign_spaces: Record<string, string>;
 	leading_apostrophe: string;
+	dash: string;
+	/** No space separates a quotation from the text before it (Chinese, Japanese). */
+	glued_quotes: boolean;
+	/** The mark also stands inside a word (Hebrew acronyms). */
+	quote_in_word: boolean;
 	/** What the first-run wizard shows: a text as typed, then the result. */
 	example: { typed: string; shown: string };
 }
@@ -21,7 +26,6 @@ export interface TypographyData {
 	letters: [number, number][];
 	apostrophe: string;
 	ellipsis: string;
-	dash: string;
 	no_break: string;
 	signs: string;
 	before_opening: string;
@@ -80,6 +84,9 @@ export interface TypographyState {
 	readonly data: TypographyData;
 	readonly settings: TypographySettings;
 	readonly profile: TypographyProfile;
+	/** What a quote can follow, the language's own quotes each on their side. */
+	readonly beforeOpening: string;
+	readonly beforeClosing: string;
 	provisional: Provisional | null;
 	/** The user puts spaces inside the quotes just opened. */
 	spacedQuote: boolean;

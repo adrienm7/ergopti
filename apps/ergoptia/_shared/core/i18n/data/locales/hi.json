@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "टाइप करते समय टाइपोग्राफ़ी सुधारें?",
 	"onboarding.typography.typed": "टाइप किया गया पाठ",
 	"onboarding.typography.shown": "परिणाम",
-	"onboarding.typography.rules_fr": "फ़्रेंच नियम",
-	"onboarding.typography.rules_en": "अंग्रेज़ी नियम",
 	"onboarding.typography.hotstrings_off": "hotstrings पिछले चरण में बंद हैं: टाइपोग्राफ़ी उन्हें चालू करने के बाद ही सुधरेगी।",
 	"onboarding.warning_label": "चेतावनी",
 	"onboarding.welcome.heading": "भाषा",

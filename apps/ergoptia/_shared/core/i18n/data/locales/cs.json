@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "Opravovat typografii při psaní?",
 	"onboarding.typography.typed": "Napsaný text",
 	"onboarding.typography.shown": "Výsledek",
-	"onboarding.typography.rules_fr": "Francouzská pravidla",
-	"onboarding.typography.rules_en": "Anglická pravidla",
 	"onboarding.typography.hotstrings_off": "Hotstrings jsou v předchozím kroku vypnuté: typografie se začne opravovat až po zapnutí hotstrings.",
 	"onboarding.warning_label": "Upozornění",
 	"onboarding.welcome.heading": "Jazyk",

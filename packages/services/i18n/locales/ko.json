@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "입력하는 동안 타이포그래피를 교정할까요?",
 	"onboarding.typography.typed": "입력한 텍스트",
 	"onboarding.typography.shown": "결과",
-	"onboarding.typography.rules_fr": "프랑스어 규칙",
-	"onboarding.typography.rules_en": "영어 규칙",
 	"onboarding.typography.hotstrings_off": "이전 단계에서 hotstrings가 꺼져 있습니다. 타이포그래피는 hotstrings를 켜야 교정됩니다.",
 	"onboarding.warning_label": "주의",
 	"onboarding.welcome.heading": "언어",

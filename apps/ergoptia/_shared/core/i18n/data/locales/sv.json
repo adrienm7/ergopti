@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "Rätta typografin under skrivning?",
 	"onboarding.typography.typed": "Skriven text",
 	"onboarding.typography.shown": "Resultat",
-	"onboarding.typography.rules_fr": "Franska regler",
-	"onboarding.typography.rules_en": "Engelska regler",
 	"onboarding.typography.hotstrings_off": "Hotstrings är avstängda i ett tidigare steg: typografin rättas först när hotstrings är på.",
 	"onboarding.warning_label": "Varning",
 	"onboarding.welcome.heading": "Språk",
