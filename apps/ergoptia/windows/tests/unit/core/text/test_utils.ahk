@@ -195,3 +195,79 @@ _SU_DecodesNulAtEitherBoundary() {
 	AssertEqual("", UriDecode(""), "an exact zero-byte decode remains empty")
 }
 Test("UriDecode: leading and trailing NUL remain explicit (uri-decoded-nul)", _SU_DecodesNulAtEitherBoundary)
+
+
+
+
+
+; ====================================================
+; ====================================================
+; ======= Surrogate check of every text source =======
+; ====================================================
+; ====================================================
+
+; The definition the native proof stands for, one unit at a time.
+; @returns {String} "" for valid text, else the fault it holds first.
+_SNP_Fault(Units) {
+	Index := 1
+	while Index <= Units.Length {
+		Code := Units[Index]
+		if Code == 0
+			return "scalar"
+		if Code >= 0xD800 && Code <= 0xDBFF {
+			if Index == Units.Length || Units[Index + 1] < 0xDC00 || Units[Index + 1] > 0xDFFF
+				return "surrogate"
+			Index += 1
+		} else if Code >= 0xDC00 && Code <= 0xDFFF
+			return "surrogate"
+		Index += 1
+	}
+	return ""
+}
+
+_SNP_Check(Units) {
+	; Two units before and after, so that a read past either end would be seen.
+	Text := Buffer((Units.Length + 4) * 2, 0)
+	NumPut("UShort", 0xD800, Text, 2)
+	for Index, Unit in Units
+		NumPut("UShort", Unit, Text, 4 + (Index - 1) * 2)
+	NumPut("UShort", 0xDC00, Text, 4 + Units.Length * 2)
+	for Source in [Text, Text.Ptr] {
+		Got := ""
+		try SourceTextRequireUnicodeScalars(Source, 4, Units.Length)
+		catch ValueError as Err
+			Got := InStr(Err.Message, "surrogate") ? "surrogate" : "scalar"
+		Label := ""
+		for Unit in Units
+			Label .= Format("{:04X} ", Unit)
+		AssertEqual(_SNP_Fault(Units), Got, "[" . RTrim(Label) . "] from a " . Type(Source))
+	}
+}
+
+_SNP_NativeProofKeepsTheVerdict() {
+	; Every sequence of up to three of the units that matter, then a longer text.
+	Alphabet := [0x41, 0xE9, 0x0, 0xD7FF, 0xD800, 0xDBFF, 0xDC00, 0xDFFF, 0xE000, 0xFFFF]
+	_SNP_Check([])
+	for First in Alphabet {
+		_SNP_Check([First])
+		for Second in Alphabet {
+			_SNP_Check([First, Second])
+			for Third in Alphabet
+				_SNP_Check([First, Second, Third])
+		}
+	}
+	Long := []
+	loop 3000
+		Long.Push(Mod(A_Index, 7) ? 0x61 : 0xE8)
+	_SNP_Check(Long)
+	Long[2999] := 0xD83D
+	_SNP_Check(Long)
+	; A range outside its Buffer is refused, never read.
+	AssertThrows(() => SourceTextRequireUnicodeScalars(Buffer(4, 0x41), 0, 3), "a range past the end of its Buffer")
+	; A key rendered bare is ASCII; any other is still checked before it is quoted.
+	AssertEqual("abc_1-Z", TOML_RenderKey("abc_1-Z"))
+	AssertEqual('"é.b"', TOML_RenderKey("é.b"))
+	AssertThrows(() => TOML_RenderKey("a" . Chr(0xD83D)), "a key with a lone surrogate")
+}
+Test("text source: the native proof refuses what the scan refuses (scalar-native-proof)",
+	_SNP_NativeProofKeepsTheVerdict)
