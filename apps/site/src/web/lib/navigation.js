@@ -20,6 +20,7 @@ export const ROUTES = Object.freeze({
 	layout: '/ergopti',
 	app: APP,
 	expansion: `${APP}/text-expansion`,
+	variables: `${APP}/text-expansion/variables`,
 	ai: `${APP}/ai`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,
@@ -43,15 +44,7 @@ export const ROUTES = Object.freeze({
 });
 
 /** The header's pages, in order. */
-export const HEADER = Object.freeze([
-	'layout',
-	'app',
-	'lab',
-	'learn',
-	'compare',
-	'developers',
-	'search'
-]);
+export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare', 'search']);
 
 /** The footer's pages, in order. */
 export const FOOTER = Object.freeze([
@@ -60,6 +53,7 @@ export const FOOTER = Object.freeze([
 	'playground',
 	'download',
 	...HEADER.slice(3),
+	'developers',
 	'changelog',
 	'accessibility'
 ]);

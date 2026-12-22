@@ -1,0 +1,4 @@
+{
+	"$comment": "The measured figures the home page shows in cards, beside the counts. One entry per figure: `id` (its words are home.figures.<id> of the catalogue), `value` and `unit`, `conditions` (the machine, the system, the file measured) and `measured` (the date). An empty list shows none: a figure is never typed without its measure.",
+	"figures": []
+}

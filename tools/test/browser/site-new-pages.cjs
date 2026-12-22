@@ -33,7 +33,6 @@ const NEW_HEADER = Object.freeze([
 	['lab', ROUTE.lab],
 	['learn', '/learn'],
 	['compare', '/compare'],
-	['developers', '/developers'],
 	['search', '/search']
 ]);
 const HOME_CARDS = Object.freeze([
@@ -59,7 +58,11 @@ const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
 /** The visit counter's, which the development site does not have. */
 const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 /** The pages of the header that have a script of their own. */
-const PAGE_SCRIPTS = Object.freeze({ '/search': ['search.js'], [ROUTE.layout]: ['board.js'] });
+const PAGE_SCRIPTS = Object.freeze({
+	'/': ['find.js'],
+	'/search': ['search.js'],
+	[ROUTE.layout]: ['board.js']
+});
 const STILL_MS = 1500;
 
 /** The header menu a route must have: the new pages' or the former frame's. */
@@ -192,7 +195,7 @@ async function expectDrawnLayout(page) {
 /** Home: the title, the board drawn from the layout's file and the four tools. */
 async function exerciseHome(page, origin, basePath) {
 	const t = await siteWords();
-	await expectNewPage(page, origin, basePath, t, '/');
+	await expectNewPage(page, origin, basePath, t, '/', PAGE_SCRIPTS['/']);
 	assert.equal(await page.locator('h1').textContent(), t('home.hero.title'));
 	await expectDrawnLayout(page);
 	const boxes = await homeCards(page, origin, basePath, t);
