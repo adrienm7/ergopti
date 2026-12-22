@@ -44,7 +44,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
+					"sha256": "cd37f3e6f8dc8ebb3d0a29d8bff00517dfbb00170f4636ce6be732d304ef5429"
 				}
 			]
 		}
@@ -87,7 +87,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
@@ -99,7 +99,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
+					"sha256": "cd37f3e6f8dc8ebb3d0a29d8bff00517dfbb00170f4636ce6be732d304ef5429"
 				}
 			]
 		}
@@ -142,7 +142,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				}
 			],
 			"linux": [
@@ -154,7 +154,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
+					"sha256": "cd37f3e6f8dc8ebb3d0a29d8bff00517dfbb00170f4636ce6be732d304ef5429"
 				}
 			]
 		}
@@ -194,7 +194,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				}
 			],
 			"linux": [
@@ -249,7 +249,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				}
 			],
 			"linux": [
@@ -348,7 +348,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
+					"sha256": "38c2387f2bc7f09daeb101f46438052336a2371c9dc45a9f9da4fc0cad7ff18d"
 				}
 			],
 			"linux": [
@@ -360,7 +360,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
+					"sha256": "cd37f3e6f8dc8ebb3d0a29d8bff00517dfbb00170f4636ce6be732d304ef5429"
 				}
 			]
 		}

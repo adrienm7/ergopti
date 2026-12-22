@@ -1900,9 +1900,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_changed then invalidate_observed_context() end
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
-		-- A double tap or a chord sequence (ADR 013) claims its steps before the
-		-- emulation and the hotstrings decode them; an ordinary key costs one
-		-- lookup, and nothing at all while the feature never started.
+		-- A double tap or a chord sequence (ADR 013) claims its steps before anything decodes them.
 		local sequences = package.loaded["shortcuts.engine.sequences"]
 		if sequences and sequences.on_key_down(keyCode, e:getFlags(),
 			e:getProperty(eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
@@ -3183,6 +3181,7 @@ end
 local function build_tap_copy()
 	local TapCopy = require("hotstrings.engine.expander.tap_copy")
 	local CopyCheck = require("tap_hold.engine.copy_check")
+	local deployed_tap = require("tap_hold.engine.deployed_tap")
 	local Clipboard = require("clipboard.adapters.clipboard")
 	local log_name = "keymap.tap_copy"
 	local function log(level, fmt, ...) Logger[level](log_name, fmt, ...) end
@@ -3218,18 +3217,8 @@ local function build_tap_copy()
 		defer = SyntheticInput.defer_after_callback,
 		event_flags = function(event) return event:getFlags() end,
 		event_chars = function(event) return event:getCharacters(true) end,
-		-- The tap timeout Karabiner was given for the key: the lone tap window
-		-- when it applies (Generator.last_tap_timeouts), else its delay.
-		key_config = function(key_id)
-			local Remap = require("keyboard.engine")
-			if Remap.get_tap_holds_enabled() ~= true then return nil, nil end
-			local deployed = require("keyboard.engine.runtime.generator").last_tap_timeouts() or {}
-			return Remap.get_tap_action(key_id),
-				deployed[key_id] or Remap.get_tap_timeout(key_id) or Remap.get_tap_hold_timeout()
-		end,
-		tap_wait_ms = function(key_id)
-			return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0
-		end,
+		key_config = function(key_id) return deployed_tap(require("keyboard.engine"), require("keyboard.engine.runtime.generator"), key_id) end,
+		tap_wait_ms = function(key_id) return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0 end,
 		log = log,
 		checker = checker,
 	})
