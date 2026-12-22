@@ -303,9 +303,17 @@ body {
 /* ============================= */
 /* ============================= */
 
+/* A row out of view keeps its place, its name for assistive technology and the
+   page's own search, but is not laid out or painted: a catalogue of 3,400
+   entries laid out whole took most of each key of the search. The height holds
+   until a row is first seen, then its own is remembered where the engine can
+   (`auto`); an older engine lays every row out as before. */
 .entry-row {
 	align-items: stretch;
 	border-bottom: 0.0625rem solid var(--row-sep);
+	contain-intrinsic-size: 3.6rem;
+	contain-intrinsic-size: auto 3.6rem;
+	content-visibility: auto;
 	cursor: pointer;
 	display: flex;
 	transition: background 0.1s;
