@@ -7604,6 +7604,5 @@
 	"menu.tapholds.key_dance_tap": "Toque ×%s → %s",
 	"menu.tapholds.key_dance_hold": "Toque ×%s y luego mantener → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Se pulsa a menudo varias veces seguidas: estas acciones pueden ejecutarse por accidente",
-	"menu.tapholds.key_dance_several_keys": "No en esta tecla: Windows la envía como varias teclas a la vez, así que sus toques no se pueden contar",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "No en macOS: allí los tap-holds son reglas de Karabiner. Karabiner descarta un toque en espera en la siguiente pulsación. No distingue la misma tecla pulsada de nuevo de otra tecla, así que no puede contar toques."
+	"menu.tapholds.key_dance_several_keys": "No en esta tecla: Windows la envía como varias teclas a la vez, así que sus toques no se pueden contar"
 }

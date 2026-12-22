@@ -15,12 +15,15 @@
 ---    tag are read, so the user's own rules never count as a mismatch.
 --- 2. Every Tap Manipulator: each managed manipulator with `to_if_alone` on a
 ---    tap-hold key must carry the expected `to_if_alone_timeout`, and its
----    held-down threshold, when present, the same value.
+---    held-down threshold, when present, the same value. The later presses of a
+---    tap dance carry the key's own delay, which the lone tap window of the
+---    first press never lengthens.
 --- 3. Named Results: the report carries counts and the first mismatching key id,
 ---    never a rule text.
 --- ==============================================================================
 
 local Report = require("diagnostics.engine.field_check.report")
+local TapDanceRules = require("keyboard.engine.runtime.tap_dance_rules")
 
 local M = {}
 
@@ -32,7 +35,8 @@ local HELD_PARAMETER = "basic.to_if_held_down_threshold_milliseconds"
 --- Compares the managed tap manipulators of a decoded configuration with the
 --- expected delays.
 --- @param config table Decoded karabiner.json.
---- @param expected table Map key_code -> { id, ms } of every tap-hold key.
+--- @param expected table Map key_code -> { id, ms, term_ms } of every tap-hold key:
+---   `ms` the first press's tap timeout, `term_ms` the key's own delay.
 --- @param tag string The managed tag every managed rule description opens with.
 --- @return table result { checked, mismatches = { { id, expected, actual } } }.
 function M.compare(config, expected, tag)
@@ -53,9 +57,13 @@ function M.compare(config, expected, tag)
 						local parameters = type(manipulator.parameters) == "table" and manipulator.parameters or {}
 						local actual = parameters[TAP_PARAMETER]
 						local held = parameters[HELD_PARAMETER]
-						if actual ~= key.ms or (held ~= nil and held ~= key.ms) then
+						local wanted = key.ms
+						if TapDanceRules.is_later_press(manipulator) then
+							wanted = assert(key.term_ms, "the key's own delay is required for a tap dance")
+						end
+						if actual ~= wanted or (held ~= nil and held ~= wanted) then
 							result.mismatches[#result.mismatches + 1] = {
-								id = key.id, expected = key.ms, actual = actual ~= key.ms and actual or held,
+								id = key.id, expected = wanted, actual = actual ~= wanted and actual or held,
 							}
 						end
 					end

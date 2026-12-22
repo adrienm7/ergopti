@@ -53,7 +53,7 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 			end,
 			shared_root = function() return "/probe/_shared" end,
 		}
-		local rollover_path = nil
+		local rollover_path, beside = nil, {}
 		local saved_catalog = package.loaded["tap_hold.engine.key_catalog"]
 		package.loaded["tap_hold.engine.key_catalog"] = {
 			load_rollover = function(path, platform)
@@ -61,6 +61,13 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 				helpers.assert_eq(platform, "hs")
 				return { spacebar = true }
 			end,
+			-- The tap-dance fields come from the document beside the defaults.
+			read_toml = function(path)
+				beside[#beside + 1] = path
+				return { tap_dance = { max_tap_count = 2, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}",
+					at_once_keys = {}, risky_keys = {} } }
+			end,
+			for_platform = function() return {} end,
 		}
 		local parsed_path = nil
 		package.loaded["core.text.engine.toml.reader"] = {
@@ -96,6 +103,8 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 		-- error text attached, which says more than "it crashed".
 		helpers.assert_eq(ok, true, "the resolved reader fixture must complete defaults initialization")
 		helpers.assert_eq(rollover_path, parsed_path, "both readers must use the same resolved defaults path")
+		helpers.assert_eq(beside, { "/probe/_shared/tap_hold/data/shared_file.toml", parsed_path },
+			"the tap-dance fields are read from the same resolved folder")
 		local ctx = ok and "" or (" — load raised: " .. tostring(err))
 		helpers.assert_eq("tap_hold/data/defaults.toml", asked_for,
 			"defaults.lua must ask core.fs.engine.paths for the shared-relative path, not walk up itself" .. ctx)

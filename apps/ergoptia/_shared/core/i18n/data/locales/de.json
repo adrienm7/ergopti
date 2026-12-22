@@ -7604,6 +7604,5 @@
 	"menu.tapholds.key_dance_tap": "Tap ×%s → %s",
 	"menu.tapholds.key_dance_hold": "Tap ×%s, dann Hold → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Oft mehrmals hintereinander gedrückt: Diese Aktionen können versehentlich ausgelöst werden",
-	"menu.tapholds.key_dance_several_keys": "Nicht auf dieser Taste: Windows sendet sie als mehrere Tasten zugleich, ihre Taps lassen sich nicht zählen",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Nicht unter macOS: Tap-Holds sind dort Karabiner-Regeln. Karabiner verwirft einen wartenden Tap beim nächsten Tastendruck. Es unterscheidet dieselbe Taste nicht von einer anderen und kann daher keine Taps zählen."
+	"menu.tapholds.key_dance_several_keys": "Nicht auf dieser Taste: Windows sendet sie als mehrere Tasten zugleich, ihre Taps lassen sich nicht zählen"
 }

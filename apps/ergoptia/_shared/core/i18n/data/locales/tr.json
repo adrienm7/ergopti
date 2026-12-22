@@ -7604,6 +7604,5 @@
 	"menu.tapholds.key_dance_tap": "Dokunuş ×%s → %s",
 	"menu.tapholds.key_dance_hold": "Dokunuş ×%s, sonra basılı tut → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Sık sık art arda basılan tuş: bu eylemler yanlışlıkla çalışabilir",
-	"menu.tapholds.key_dance_several_keys": "Bu tuşta yok: Windows onu aynı anda birkaç tuş olarak gönderir, bu yüzden dokunuşları sayılamaz",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS'ta yok: orada tap-hold'lar Karabiner kurallarıdır. Karabiner bekleyen dokunuşu bir sonraki tuşta bırakır. Aynı tuşu başka bir tuştan ayıramaz, bu yüzden dokunuşları sayamaz."
+	"menu.tapholds.key_dance_several_keys": "Bu tuşta yok: Windows onu aynı anda birkaç tuş olarak gönderir, bu yüzden dokunuşları sayılamaz"
 }

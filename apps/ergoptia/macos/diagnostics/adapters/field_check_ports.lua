@@ -196,7 +196,8 @@ local function tap_hold_threshold_facts()
 		local key_code = type(key.from) == "table" and key.from.key_code
 		if type(key_code) == "string" then
 			local own = Remap.get_tap_timeout(key.id)
-			facts.expected[key_code] = { id = key.id, ms = deployed[key.id] or ((own and own > 0) and own or global) }
+			local term_ms = (own and own > 0) and own or global
+			facts.expected[key_code] = { id = key.id, ms = deployed[key.id] or term_ms, term_ms = term_ms }
 		end
 	end
 	local runtime = KePaths.selected_runtime()

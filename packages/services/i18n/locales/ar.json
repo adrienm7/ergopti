@@ -7604,6 +7604,5 @@
 	"menu.tapholds.key_dance_tap": "نقر ×%s ← %s",
 	"menu.tapholds.key_dance_hold": "نقر ×%s ثم ضغط مطوّل ← %s",
 	"menu.tapholds.key_dance_risk": "⚠ مفتاح يُضغط كثيرًا عدة مرات متتالية: قد تعمل هذه الإجراءات عن غير قصد",
-	"menu.tapholds.key_dance_several_keys": "غير متاح لهذا المفتاح: يرسله Windows كعدة مفاتيح معًا، فلا يمكن عدّ نقراته",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "ليس على macOS: هناك تكون tap-holds قواعد Karabiner. يتخلى Karabiner عن النقرة المنتظرة عند المفتاح التالي. لا يميّز المفتاح نفسه من مفتاح آخر، لذا لا يستطيع عدّ النقرات."
+	"menu.tapholds.key_dance_several_keys": "غير متاح لهذا المفتاح: يرسله Windows كعدة مفاتيح معًا، فلا يمكن عدّ نقراته"
 }
