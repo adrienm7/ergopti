@@ -5,7 +5,7 @@
  * MODULE: Insertion Policy Single-Source Guard
  * DESCRIPTION:
  * The three drivers type, pace or paste an expansion from one list of
- * applications: packages/features/hotstrings/catalog/common/insertion_policy.json.
+ * applications: insertion_policy.json of the hotstrings catalogue.
  * Before it, Windows, macOS and Linux each had their own terminal list and
  * threshold, and none knew an application where Enter sends a message.
  *
@@ -25,6 +25,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	render,
 	select,
@@ -33,9 +34,9 @@ const {
 	AHK_OUTPUT
 } = require('../codegen/codegen-insertion-policy.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const driver = (rel) => read(`apps/ergoptia/${rel}`);
+const driver = (rel) => read(repoPaths.rel('ergoptia', rel));
 
 const source = JSON.parse(read(SOURCE));
 const data = select(source);
@@ -100,7 +101,7 @@ for (const entry of data.hosts.filter((item) => item.line_breaks === 'soft')) {
 
 // 3. The vectors and the drivers.
 const vectors = JSON.parse(
-	read('packages/features/hotstrings/tests/common/unit/insertion_policy_vectors.json')
+	read(repoPaths.rel('hotstrings', 'tests/common/unit/insertion_policy_vectors.json'))
 ).vectors;
 for (const platform of ['windows', 'macos', 'linux']) {
 	const apps = vectors.filter((v) => v.platform === platform).map((v) => v.app.toLowerCase());

@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"description": "How the text of an expansion reaches the application in front, on the three systems: typed, typed one key at a time (paced), or pasted once. The first matching host wins, an unknown application gets `default`. Identities ignore case: process names on Windows, bundle ids on macOS (display names for a build without one), WM classes or Wayland app_ids on Linux (whole, or their last component). `paste_above`: the codepoints above which a text is pasted, `never` for a host whose clipboard cannot be trusted. `line_breaks`: `paste` pastes a text with a line break inside and keeps an Enter that ends a single line; `soft` treats every Enter of an output as a line break, because Enter sends there; `enter` presses it. `typed_break`: the chord that types a line break when no paste is possible, one value or one per system. `paced`: wait `key_delay_ms` after each key and `pre_paste_ms` between the erase and the paste. Projected by tools/codegen/codegen-insertion-policy.cjs; replayed by tests/common/unit/insertion_policy_vectors.json.",
+	"description": "How the text of an expansion reaches the application in front, on the three systems: typed, typed one key at a time (paced), or pasted once. The first matching host wins, an unknown application gets `default`. Identities ignore case: process names on Windows, bundle ids on macOS (display names for a build without one), WM classes or Wayland app_ids on Linux (whole, or their last component). `paste_above`: the codepoints above which a text is pasted, `never` for a host whose clipboard cannot be trusted. `line_breaks`: `paste` pastes a text with a line break inside and keeps an Enter that ends a single line; `soft` treats every Enter of an output as a line break, because Enter sends there; `enter` presses it. `typed_break`: the chord that types a line break when no paste is possible, one value or one per system. `paced`: wait `key_delay_ms` after each key and `pre_paste_ms` between the erase and the paste. Projected by `npm run codegen:insertion-policy`; replayed by insertion_policy_vectors.json.",
 	"key_delay_ms": 10,
 	"pre_paste_ms": 30,
 	"default": {
@@ -122,7 +122,7 @@
 			"line_breaks": "enter",
 			"typed_break": "enter",
 			"evidence": [
-				"Windows 11's editor garbles typed text whatever the pace: docs/memory/text-input-and-config.md, project-windows-notepad-garbles-typed-text. The Windows driver edits it through its native messages, so nothing is pasted there."
+				"Windows 11's editor garbles typed text whatever the pace: the text input memory, project-windows-notepad-garbles-typed-text. The Windows driver edits it through its native messages, so nothing is pasted there."
 			]
 		},
 		{
@@ -215,7 +215,7 @@
 			"line_breaks": "enter",
 			"typed_break": "enter",
 			"evidence": [
-				"Enter runs the line, and Ctrl+V does not paste in most terminals. Their erases are paced by [debounce] terminal_hotstring_key_delay_ms: docs/memory/text-input-and-config.md, project-typing-order-and-atomicity."
+				"Enter runs the line, and Ctrl+V does not paste in most terminals. Their erases are paced by [debounce] terminal_hotstring_key_delay_ms: the text input memory, project-typing-order-and-atomicity."
 			]
 		}
 	]
