@@ -7,7 +7,7 @@ term: Home position
 aliases: [home keys, resting position, hand position]
 category: typing
 demo: keyboard-geometry-switcher
-summary: The home position is the place where each finger rests on the keyboard before and after a keystroke, usually the eight home-row keys plus the thumbs on the space bar.
+summary: The home position is the place where each finger rests on the keyboard before and after a keystroke. It is usually the eight home-row keys, plus the thumbs on the space bar.
 description: What the home position of the hands is in touch typing, and how layout mods can change it.
 related_terms: [home-row, touch-typing, angle-mod, wide-mod, thumb-cluster]
 sources:

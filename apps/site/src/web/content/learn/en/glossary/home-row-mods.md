@@ -7,7 +7,7 @@ term: Home-row mods
 aliases: [HRM, HRMs, home row modifiers]
 category: input
 demo: home-row-mods-demo
-summary: Home-row mods are mod-tap keys on the home row, so each resting key types its letter when tapped and acts as Shift, Ctrl, Alt or the OS key when held.
+summary: Home-row mods are mod-tap keys on the home row. Each resting key types its letter when tapped and acts as Shift, Ctrl, Alt or the OS key when held.
 description: What home-row mods are, why people use them, why they misfire, and the settings QMK and ZMK offer to tame them.
 related_terms: [mod-tap, tap-hold, home-row, tapping-term, permissive-hold, modifier-key]
 sources:
