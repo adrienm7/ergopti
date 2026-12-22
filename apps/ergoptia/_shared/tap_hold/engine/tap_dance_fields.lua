@@ -19,6 +19,9 @@
 
 local M = {}
 
+--- The action id of a slot that does nothing, as the model writes it.
+M.NONE = "none"
+
 local PLACEHOLDER = "{n}"
 
 --- The field of `taps` taps in a template.
