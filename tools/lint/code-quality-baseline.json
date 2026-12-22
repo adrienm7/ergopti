@@ -12019,8 +12019,7 @@
 		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
 			"complex_function": 1,
-			"dead_export": 2,
-			"duplicate_block": 1
+			"dead_export": 2
 		},
 		"apps/site/src/web/lib/js/getGitHubRelease.js": {
 			"complex_function": 1
@@ -12041,13 +12040,6 @@
 		},
 		"apps/site/src/web/routes/ergoptia/locales/en.js": {
 			"long_file": 3
-		},
-		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"duplicate_block": 1,
-			"long_file": 1
-		},
-		"apps/site/src/web/routes/ergoptia/state.svelte.js": {
-			"dead_export": 1
 		},
 		"apps/video/src/common/lib/data.ts": {
 			"dead_export": 3
@@ -13835,7 +13827,7 @@
 		},
 		"tools/lib/platform-parity.cjs": {
 			"complex_function": 2,
-			"dead_export": 4,
+			"dead_export": 3,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -14059,9 +14051,9 @@
 			"long_function": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"dead_export": 9,
+			"dead_export": 8,
 			"duplicate_block": 1,
-			"long_file": 8,
+			"long_file": 7,
 			"long_function": 1
 		},
 		"tools/test/browser/studio-controls.cjs": {
