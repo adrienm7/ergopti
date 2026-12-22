@@ -1010,6 +1010,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-walks.cjs"],
 			"repro": "npm run test:layout-analysis-walks"
+		},
+		{
+			"id": "lab-strings",
+			"ordinal": 878,
+			"name": "the Lab fills its strings from templates parsed once: every placeholder, a value as text, a missing value visible, a fraction without decimals refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lab-strings.cjs"],
+			"repro": "npm run test:lab-strings"
 		}
 	]
 }
