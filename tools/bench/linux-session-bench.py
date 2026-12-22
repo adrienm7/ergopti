@@ -20,6 +20,8 @@ outside the daemon, at the boundary a user feels:
 - a layout switch is not driven: the daemon applies one from its menu only (a
   system setxkbmap changes nothing it reports); its own layout.switch span is
   read from the log like the other spans;
+- typing with every shipped trigger enabled, two overlapping keys, and the
+  wake-ups of an untouched daemon (linux_full_catalogue.py);
 - the daemon's own spans (PerfCounters evidence line at shutdown).
 
 Usage (root, in a private mount namespace, as the container proofs run):
@@ -48,6 +50,7 @@ HARDWARE = ROOT / "apps/ergoptia/linux/tests/hardware"
 sys.path.insert(0, str(HARDWARE))
 
 import container_session as cs  # noqa: E402
+import linux_full_catalogue  # noqa: E402
 
 KEYBOARD = "Ergopti Bench Keyboard"
 EV_KEY = 1
@@ -227,8 +230,12 @@ def wait_quiet(session, cursor, quiet=0.25, timeout=3.0):
 DAEMON_DRIVER = None
 
 
-def start_daemon(session):
-    """Spawns the daemon; returns (spawn to ready ms, Popen)."""
+PINNED_TRIGGERS = str(cs.DRIVER / "tests/e2e/fixtures/daemon_keys.toml")
+
+
+def start_daemon(session, every_trigger=False):
+    """Spawns the daemon on the pinned triggers, or on the user's own choices
+    when `every_trigger`; returns the spawn to ready time in milliseconds."""
     session.log.write_text("")
     entry, cwd = "ergopti_hotstrings.lua", cs.DRIVER
     if DAEMON_DRIVER is not None:
@@ -240,8 +247,7 @@ def start_daemon(session):
             entry,
             "--verbose",
             *session.daemon_flags,
-            "--config",
-            str(cs.DRIVER / "tests/e2e/fixtures/daemon_keys.toml"),
+            *([] if every_trigger else ["--config", PINNED_TRIGGERS]),
         ],
         cwd=cwd,
         env=dict(session.env, **session.daemon_env),
@@ -410,6 +416,7 @@ def median_of(report, name):
 # Each fails on the code before the 2026-11-11 pass where the pass changed it.
 def budget_rows(report):
     slow_ms = registry_ms("logger", "hotpath_slow_ms")
+    full = report.get("full_catalogue", {})
     reopens = [
         entry["reopen"]["median"]
         for entry in report.get("tray_submenus", {}).values()
@@ -456,6 +463,21 @@ def budget_rows(report):
             12,
             "GLib descriptors in the idle wait",
         ),
+        # 3.2 to 3.6 ms before 2026-12-22 (a round trip to the accessibility worker
+        # on each character), 0.4 after.
+        (
+            "typing, every trigger on: character callback (mean)",
+            full.get("daemon_spans", {}).get("input.char", {}).get("mean_ms"),
+            1.5,
+            "a key claims its own admission and waits for nothing",
+        ),
+        # A count per second, 133 before 2026-12-22, about 25 after.
+        (
+            "idle daemon: wake-ups per second",
+            full.get("idle", {}).get("wakes_per_s"),
+            60,
+            "the quiet wait of the event loop",
+        ),
         (
             "tray: root re-open (median)",
             median_of(report, "tray_root_reopen_ms"),
@@ -486,8 +508,8 @@ def judge_budgets(report):
     for what, value, budget, basis in budget_rows(report):
         ok = value is not None and value <= budget
         held = held and ok
-        # The one count among the durations is named by its label.
-        unit = "" if what.startswith("boot: layout resolves") else " ms"
+        # The counts among the durations are named by their labels.
+        unit = "" if what.startswith(("boot: layout resolves", "idle daemon: wake-ups")) else " ms"
         print(
             "  %s %s: %s%s (budget %s%s, %s)"
             % ("ok  " if ok else "FAIL", what, value, unit, budget, unit, basis)
@@ -629,6 +651,11 @@ def main():
             report["tray_error"] = tray_report
         stop_daemon(session)
         report["daemon_spans_tray"] = daemon_spans(session.log_text())
+
+        # Last: it changes the session's own trigger choices.
+        report["full_catalogue"] = linux_full_catalogue.run(
+            session, sys.modules[__name__], args.keys
+        )
     except cs.ProofFailure as failure:
         print("FAIL " + str(failure))
         return 1
