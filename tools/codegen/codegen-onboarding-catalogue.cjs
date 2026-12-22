@@ -57,6 +57,7 @@ const KeyNames = require('../lib/key-names.cjs');
 const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
 const { addExamples, languageChoices, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
+const { attachPractice } = require('../lib/onboarding-practice.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -1572,6 +1573,7 @@ function buildCatalogue() {
 			)
 		};
 	}
+	attachPractice(platforms, manifest.onboarding.practice);
 	// One answer per path: two rows writing one key would race in the batch.
 	// Answers are Booleans or strings: AutoHotkey's JSON reader has no Boolean
 	// type, so a numeric answer could not be told from a switch there.

@@ -18,10 +18,13 @@
 
 'use strict';
 
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
+const { fillCatalogue } = require('../../lib/products.cjs');
+const { LOCALE_COUNT } = require('./locale-set.cjs');
 
 const PAGE = shared('ui', 'onboarding');
 const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
@@ -202,4 +205,58 @@ function loadPage() {
 	};
 }
 
-module.exports = { html, loadPage };
+const LOCALES = shared('core', 'i18n', 'data', 'locales');
+
+/** One locale's strings, as a host sends them. */
+const locale = (code) =>
+	fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, `${code}.json`), 'utf8')));
+
+/**
+ * Holds every locale to a step's texts, with the placeholders of the English ones.
+ * @param {Array<string>} keys Locale keys the step reads.
+ * @returns {number} Locales checked.
+ */
+function assertStepTexts(keys) {
+	const holes = (text) => (text.match(/\{\w+\}/g) || []).sort();
+	const english = locale('en');
+	const codes = fs
+		.readdirSync(LOCALES)
+		.filter((name) => name.endsWith('.json'))
+		.map((name) => name.slice(0, -'.json'.length));
+	assert.equal(codes.length, LOCALE_COUNT);
+	for (const code of codes) {
+		const strings = locale(code);
+		for (const key of keys) {
+			assert.ok(strings[key], `${code}: ${key} is missing`);
+			assert.deepEqual(holes(strings[key]), holes(english[key]), `${code}: ${key} placeholders`);
+		}
+	}
+	return codes.length;
+}
+
+/**
+ * Opens the wizard as a platform's host does, on a machine that never ran it.
+ * @param {string} platform Driver name.
+ * @param {object} strings The locale's strings.
+ * @param {object} [extra] Extra initData fields.
+ * @returns {object} Page handle, its messages emptied.
+ */
+function openPage(platform, strings, extra) {
+	const page = loadPage();
+	page.window.initData({
+		locale: 'en',
+		strings,
+		default_config_dir: '/fixture/',
+		empty_config_dir: '/fixture/',
+		config_dir: '',
+		current: {},
+		metrics_path: '/fixture/metrics',
+		platform,
+		capabilities: { gesture_registration: platform === 'windows' },
+		...extra
+	});
+	page.messages.splice(0);
+	return page;
+}
+
+module.exports = { html, loadPage, openPage, locale, assertStepTexts };

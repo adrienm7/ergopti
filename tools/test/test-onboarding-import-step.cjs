@@ -29,14 +29,10 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
-const { loadPage } = require('./lib/onboarding-page.cjs');
+const { openPage, locale, assertStepTexts } = require('./lib/onboarding-page.cjs');
 
-const LOCALES = shared('core', 'i18n', 'data', 'locales');
 const PLATFORMS = ['windows', 'macos', 'linux'];
 const DRIVERS = {
 	windows: 'ergoptia.windows',
@@ -45,8 +41,6 @@ const DRIVERS = {
 };
 const read = (driver, ...segments) =>
 	fs.readFileSync(repoPaths.abs(DRIVERS[driver], ...segments), 'utf8');
-const locale = (code) =>
-	fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, `${code}.json`), 'utf8')));
 const EN = locale('en');
 const SOURCES = JSON.parse(
 	fs.readFileSync(shared('hotstrings', 'data', 'import_sources.json'), 'utf8')
@@ -57,29 +51,6 @@ const nameOf = (id) => SOURCES.find((source) => source.id === id).name;
 
 const HOTSTRINGS_MASTER = { windows: true, macos: true, linux: false };
 const isHidden = (page, id) => page.el(id).classList.contains('hidden');
-
-/** Opens the wizard as a platform's host does. */
-function openWizard(platform, extra) {
-	const page = loadPage();
-	page.window.initData(
-		Object.assign(
-			{
-				locale: 'en',
-				strings: EN,
-				default_config_dir: '/fixture/',
-				empty_config_dir: '/fixture/',
-				config_dir: '',
-				current: {},
-				metrics_path: '/fixture/metrics',
-				platform,
-				capabilities: { gesture_registration: platform === 'windows' }
-			},
-			extra || {}
-		)
-	);
-	page.messages.splice(0);
-	return page;
-}
 
 /** Presses Next until the import step shows; returns how many steps came before it. */
 function reachImport(page, onStep) {
@@ -113,7 +84,7 @@ function choose(page, yes) {
 // ====================================
 
 for (const platform of PLATFORMS) {
-	const page = openWizard(platform);
+	const page = openPage(platform, EN);
 	const steps = page.el('step-bar').children.length;
 	assert.equal(reachImport(page), steps - 1, `${platform}: the import offer is the last step`);
 	assert.equal(page.el('btn-next').textContent, EN['onboarding.finish']);
@@ -123,7 +94,7 @@ for (const platform of PLATFORMS) {
 	assert.equal(page.el('import-yes').checked, false);
 	assert.equal(answers(page).import_now, false, `${platform}: skipped, the wizard just finishes`);
 
-	const accepted = openWizard(platform);
+	const accepted = openPage(platform, EN);
 	reachImport(accepted);
 	choose(accepted, true);
 	accepted.click('btn-back');
@@ -151,7 +122,7 @@ for (const platform of PLATFORMS) {
 
 const names = (page, id) => page.el(id).children.map((item) => item.textContent);
 {
-	const page = openWizard('linux', {
+	const page = openPage('linux', EN, {
 		import_detected: [
 			{ id: 'kanata', path: '/srv/ana/.config/kanata' },
 			{ id: 'espanso', path: '/srv/ana/.config/espanso/match' },
@@ -173,20 +144,20 @@ const names = (page, id) => page.el(id).children.map((item) => item.textContent)
 	);
 }
 for (const nothing of [undefined, null, [], {}, [null, { id: 7 }]]) {
-	const page = openWizard('macos', { import_detected: nothing });
+	const page = openPage('macos', EN, { import_detected: nothing });
 	reachImport(page);
 	assert.equal(isHidden(page, 'import-detected'), true, 'no tool found: no empty list');
 	assert.equal(answers(page).import_now, false);
 }
 for (const platform of PLATFORMS) {
-	const declined = openWizard(platform);
+	const declined = openPage(platform, EN);
 	reachImport(declined);
 	assert.equal(
 		isHidden(declined, 'import-hotstrings-off'),
 		!HOTSTRINGS_MASTER[platform],
 		`${platform}: a No to the hotstrings is recalled where it gates the imported ones`
 	);
-	const on = openWizard(platform);
+	const on = openPage(platform, EN);
 	reachImport(on, (page) => {
 		if (page.el('page-title').textContent !== EN['menu.hotstrings.title']) return;
 		if (isHidden(page, 'page-question')) return;
@@ -262,20 +233,8 @@ const stepSource = ['import_step_view.js', 'import_step.js']
 const used = [...stepSource.matchAll(/\bt\('([\w.]+)'\)/g)].map((match) => match[1]);
 assert.ok(used.length >= 9, 'the step reads its texts from the locales');
 used.push('import.onboarding.open_failed');
-const codes = fs
-	.readdirSync(LOCALES)
-	.filter((name) => name.endsWith('.json'))
-	.map((name) => name.slice(0, -5));
-assert.equal(codes.length, LOCALE_COUNT);
-const holes = (text) => (text.match(/\{\w+\}/g) || []).sort();
-for (const code of codes) {
-	const strings = locale(code);
-	for (const key of used) {
-		assert.ok(strings[key], `${code}: ${key} is missing`);
-		assert.deepEqual(holes(strings[key]), holes(EN[key]), `${code}: ${key} placeholders`);
-	}
-}
+const checked = assertStepTexts(used);
 
 console.log(
-	`ok - onboarding import step: ${PLATFORMS.length} platforms, ${codes.length} locales, ${used.length} texts`
+	`ok - onboarding import step: ${PLATFORMS.length} platforms, ${checked} locales, ${used.length} texts`
 );

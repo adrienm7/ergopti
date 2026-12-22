@@ -141,6 +141,26 @@
 					<ul class="tool-names" id="import-supported-list"></ul>
 				</details>
 			</section>
+
+			<!-- One hotstring to try before finishing (practice_step.js). -->
+			<section class="step hidden" id="step-practice">
+				<h1 id="practice-title"></h1>
+				<p class="desc" id="practice-desc"></p>
+				<p class="practice-try">
+					<label class="question-label" for="practice-input" id="practice-label"></label>
+					<input
+						type="text"
+						id="practice-input"
+						aria-describedby="practice-desc"
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+					/>
+					<button type="button" class="secondary" id="practice-insert"></button>
+				</p>
+				<p class="practice-result" id="practice-result" role="status" aria-live="polite"></p>
+				<p class="hint" id="practice-note"></p>
+			</section>
 		</main>
 
 		<footer class="btns">
@@ -153,6 +173,8 @@
 		<script src="import_step_view.js?v=1"></script>
 		<script src="import_step.js?v=1"></script>
 		<script src="control_example.js?v=2"></script>
-		<script src="script.js?v=18"></script>
+		<script src="practice_step_view.js?v=1"></script>
+		<script src="practice_step.js?v=1"></script>
+		<script src="script.js?v=19"></script>
 	</body>
 </html>

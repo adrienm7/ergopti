@@ -3826,7 +3826,14 @@
 							"default": false
 						}
 					}
-				]
+				],
+				"practice": {
+					"page": "hotstrings",
+					"path": "hotstrings.magic_key.text_expansion_brands.enabled",
+					"trigger": "gg★",
+					"marker": "★",
+					"output": "Google"
+				}
 			},
 			"macos": {
 				"manifest_platform": "hs",
@@ -6397,7 +6404,14 @@
 							"default": false
 						}
 					}
-				]
+				],
+				"practice": {
+					"page": "hotstrings",
+					"path": "hotstrings.modules.magickey.text_expansion_brands",
+					"trigger": "gg★",
+					"marker": "★",
+					"output": "Google"
+				}
 			},
 			"linux": {
 				"manifest_platform": "linux",
@@ -8374,7 +8388,14 @@
 							"default": false
 						}
 					}
-				]
+				],
+				"practice": {
+					"page": "hotstrings",
+					"path": "hotstrings.modules.magickey.text_expansion_brands",
+					"trigger": "gg★",
+					"marker": "★",
+					"output": "Google"
+				}
 			}
 		}
 	};
