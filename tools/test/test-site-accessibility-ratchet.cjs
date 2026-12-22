@@ -744,6 +744,7 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
+		'/ergopti/presentation': repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)${APP}/ai/+page.svelte`),
 		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
 			'site.routes',
@@ -763,7 +764,9 @@ function checkUnfoldedDisclosures() {
 		const source = fs.readFileSync(path.join(ROOT, sources[route]), 'utf8');
 		assert.match(
 			source,
-			new RegExp('<details[^>]*class="([^"]* )?' + className + '[ "]'),
+			new RegExp(
+				'<details[^>]*class="([^"]* )?' + className + '[ "]|\\.className = \'' + className + "'"
+			),
 			route + ' draws no ' + selector
 		);
 	}

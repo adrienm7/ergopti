@@ -20,4 +20,6 @@
 	--keyviz-text-secondary: var(--theme-chart-heat-ink);
 	--keyviz-text-option: var(--theme-chart-heat-ink);
 	--keyviz-dead: var(--theme-chart-heat-ink);
+	/* A light hatch: a dark one under the dark ink takes it below 7:1. */
+	--keyviz-dead-hatch: var(--theme-chart-heat-1);
 }

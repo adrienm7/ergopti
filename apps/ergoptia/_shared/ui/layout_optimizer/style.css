@@ -109,7 +109,7 @@ body:has(> main.layout-optimizer) {
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .layout-optimizer p.lo-muted {
-	max-width: 60ch;
+	max-width: 55ch;
 }
 
 .lo-error {
@@ -694,10 +694,10 @@ body:has(> main.layout-optimizer) {
 }
 
 /* A keyviz board (layout_analysis/board/keyviz_board.js): its keys shrink
-   with the page down to the 24 px targets of WCAG 2.5.8 before it scrolls; a
+   with the page down to a cap of 2.75 rem (WCAG 2.5.5) before it scrolls; a
    pinned key is keyviz's pressed toggle (aria-pressed). */
 .lo-board .keyviz-root {
-	--keyviz-key-min: 24px;
+	--keyviz-key-min: 2.875rem;
 }
 
 /* A dashed edge as well as its colour, so the mark is not colour alone. */

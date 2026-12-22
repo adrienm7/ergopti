@@ -78,6 +78,8 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
+	// The drawing's table, which a reader unfolds instead of reading the board.
+	'/ergopti/presentation': 'details.keyviz-details',
 	'/ergoptia/ai': 'details.providers',
 	'/ergoptia/text-expansion/french-autocorrection': 'details.part',
 	'/ergoptia/hotstrings': 'details.rep-group'

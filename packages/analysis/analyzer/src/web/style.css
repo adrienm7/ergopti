@@ -108,7 +108,7 @@ body:has(> main.layout-analysis) {
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .layout-analysis p.la-muted {
-	max-width: 60ch;
+	max-width: 55ch;
 	/* A number grouped by no-break spaces must not widen a phone's page. */
 	overflow-wrap: anywhere;
 }
@@ -877,10 +877,10 @@ body:has(> main.layout-analysis) {
 	width: 100%;
 }
 
-/* A figure's keys shrink with its card down to the 24 px targets of WCAG
-   2.5.8 before the board scrolls; its table holds every value. */
+/* A figure's keys shrink with its card down to a cap of 2.75 rem, the target
+   of WCAG 2.5.5, before the board scrolls; its table holds every value. */
 .la-heatmap .keyviz-root {
-	--keyviz-key-min: 24px;
+	--keyviz-key-min: 2.875rem;
 }
 
 /* A key against another layout (a key on the heat scale is board/keyviz_board.css's):

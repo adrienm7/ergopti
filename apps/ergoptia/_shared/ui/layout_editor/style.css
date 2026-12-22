@@ -731,12 +731,12 @@ body {
 }
 
 /* A keyviz board (layout_analysis/board/keyviz_board.js): its keys fill the
-   width available up to the script's max-width, and shrink to a 42 px pitch
-   (a cap of 37 px, its legend readable) before the board scrolls sideways
+   width available up to the script's max-width, and shrink to a 2.875 rem pitch
+   (a cap of 2.75 rem, the target of WCAG 2.5.5) before the board scrolls sideways
    instead of shrinking further. Each key's state is a class on keyviz's key
    (editor_page.js board), drawn on its cap. */
 .le-board .keyviz-root {
-	--keyviz-key-min: 42px;
+	--keyviz-key-min: 2.875rem;
 }
 
 .le-board .le-mapped {
