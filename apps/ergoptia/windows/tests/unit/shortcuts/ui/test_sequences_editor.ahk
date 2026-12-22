@@ -180,3 +180,12 @@ _SQE_WriterReturnsTheRefusal() {
 	}
 }
 Test("shortcut sequence editor: the window's writer returns a refused commit and reloads nothing", _SQE_WriterReturnsTheRefusal)
+
+; A window can close before it was given its options (a failed opening).
+_SQE_CloseWithoutOptions() {
+	Host := WebViewHost()
+	Host.AppId := "sequence-editor-bare-host"
+	Host.Close()
+	AssertTrue(Host.ResetDone, "it is torn down like any other")
+}
+Test("shortcut sequence editor: a window closed before its options is torn down without an error", _SQE_CloseWithoutOptions)

@@ -864,7 +864,7 @@ class WebViewHost {
 						WebViewHost._Instances.Delete(this.AppId)
 				; Told once, however the window closed (its page, the title bar, a
 				; reload): an owner gives back what it held for the page.
-				if FirstClose && this.Opts.Has("OnClosed")
+				if FirstClose && this.HasOwnProp("Opts") && this.Opts.Has("OnClosed")
 						this.Opts["OnClosed"].Call()
 		}
 
