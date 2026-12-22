@@ -87,6 +87,10 @@ end
 -- skips Hammerspoon's wrapper, which costs 300 us per call on the main thread.
 local direct_require_installed = require("core.lifecycle.engine.direct_require").install(_G)
 
+-- Before the catalogue and the modules fill the heap: Lua's default pacing holds
+-- a few key presses for most of each collection cycle.
+require("core.lifecycle.engine.collector_pacing").apply()
+
 
 
 
