@@ -38,6 +38,7 @@
 		"test:linux:nix-native": "node ./tools/test/run-linux-nix-native.cjs",
 		"test:linux:nix-source": "node ./tools/test/test-linux-nix-native.cjs",
 		"test:compact-lua-payload": "node ./tools/test/test-compact-lua-payload.cjs",
+		"test:recompress-zip": "node ./tools/test/test-recompress-zip.cjs",
 		"test:linux-bundle-payload": "node ./tools/test/test-linux-bundle-payload.cjs",
 		"test:linux-managed-phase-late-term": "node ./tools/test/test-linux-managed-phase-late-term.cjs",
 		"predev": "node ./tools/dev/write-branch.js && node ./tools/build/build-site-static.cjs",

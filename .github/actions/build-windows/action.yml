@@ -171,6 +171,12 @@ runs:
       run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
       shell: bash
 
+    # The exe stores the archive as it is: a better deflate of the same members is
+    # 0.8 MB less to download and extracts with the same System32 tar.exe.
+    - name: Recompress the static bundle
+      run: python tools/build/recompress_zip.py apps/ergoptia/windows/build/static_bundle.zip
+      shell: bash
+
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL
       shell: pwsh
       run: |
