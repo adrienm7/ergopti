@@ -443,12 +443,12 @@ WriteTapDanceSlot(KeyId, Field, Value, WriterFn := 0, ReplaceFn := 0,
 _TH_BuildTapDanceCandidate(KeyId, Field, Value, Candidate) {
 	if !_TH_CandidateEntry(Candidate, KeyId, &Entry)
 		return false
-	if (Value == "") {
-		if Entry.Has(Field)
-			Entry.Delete(Field)
-	} else {
+	; An empty slot is absent, except over inherited defaults: absent, the shipped
+	; slot would come back.
+	if (Value != "" || Candidate.Get("inherit_defaults", false))
 		Entry[Field] := Value
-	}
+	else if Entry.Has(Field)
+		Entry.Delete(Field)
 	_TH_RebindEnables(Entry)
 	return 1
 }

@@ -55,6 +55,7 @@ local Migration = require("tap_hold.engine.migration")
 local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
+local DanceFields = require("tap_hold.engine.tap_dance_fields")
 
 -- The shared value schema declarations of the global and per-key delays.
 local GLOBAL_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS
@@ -186,6 +187,26 @@ end
 
 -- The key and field pairs already told, as told_unknown_holds.
 local told_dance_limits = {}
+
+--- Tells the user that a tap dance is set on a key often pressed several times
+--- in a row. Replaced in tests.
+--- @param key_id string Tap-hold key id.
+function M.notify_risky_dance(key_id)
+	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "linux", { level = "warning" }, Logger, LOG)
+end
+
+-- The keys already told, as told_unknown_holds.
+local told_risky_dances = {}
+
+--- Warns of a key whose taps can add up by accident. The log keeps it at every
+--- load; the notice comes once per run.
+local function warn_risky_dance(file, key_id)
+	Logger.warn(LOG, "'%s': the tap dance of '%s' can run by accident — that key is often pressed several times in a row.",
+		file, key_id)
+	if told_risky_dances[key_id] then return end
+	told_risky_dances[key_id] = true
+	M.notify_risky_dance(key_id)
+end
 
 --- Refuses a tap-dance field no dance counts, naming the limit: the rest of
 --- the key applies.
@@ -332,6 +353,20 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 		key.time_activation_seconds = global_seconds
 	end
 	return key
+end
+
+--- Drops the shipped tap dance of a key whose tap or hold the user changed: it
+--- was chosen for the shipped ones, so a Left Shift that types Enter on a tap
+--- does not cut on two.
+--- @param merged table The shipped fields of the key, edited in place.
+--- @param override table The user's fields.
+local function drop_inherited_dance(merged, override)
+	local changed = false
+	for _, field in ipairs(STRING_FIELDS) do
+		if override[field] ~= nil and override[field] ~= (merged[field] or "") then changed = true end
+	end
+	if not changed then return end
+	for _, field in ipairs(M.tap_dance_fields().all) do merged[field] = nil end
 end
 
 --- Reads the shared defaults, failing fast when the shipped file is unusable.
@@ -562,6 +597,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			user_fields[key_id] = {}
 			-- A modifier hold and a layer hold exclude each other: the user's
 			-- choice of one drops the default's other.
+			drop_inherited_dance(merged, override)
 			if override.hold_modifier ~= nil then merged.hold_layer = nil end
 			if override.hold_layer ~= nil then merged.hold_modifier = nil end
 			for field, value in pairs(override) do
@@ -572,7 +608,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
-				elseif require("tap_hold.engine.tap_dance_fields").classify(M.tap_dance_fields(), field) then
+				elseif DanceFields.classify(M.tap_dance_fields(), field) then
 					refuse_dance_field(user_file, key_id, field)
 				else
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, tostring(field) },
@@ -602,6 +638,11 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			if set_by_user[field] then return user_file, true end
 			return defaults_path, false
 		end, global_seconds)
+		local fields_of_dance = M.tap_dance_fields()
+		if fields_of_dance.risky[key_id] and keys[key_id].enabled ~= false
+			and DanceFields.has_slot(fields_of_dance, keys[key_id]) then
+			warn_risky_dance(user_file, key_id)
+		end
 	end
 
 	return {

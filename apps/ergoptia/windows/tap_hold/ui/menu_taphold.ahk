@@ -260,7 +260,10 @@ _TH_KeyRows(Hand) {
 				"tap_hold_key_delay_caption", ((Value) => Value).Bind(DelayCaption),
 				"tap_hold_key_global_delay_caption", ((Value) => Value).Bind(GlobalCaption),
 				"tap_hold_key_delay_is_global", ((Value) => Value).Bind(!HasOwnDelay),
-				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)),
+				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay),
+				"tap_hold_key_takes_dance", ((Value) => Value).Bind(TapDanceSupports(KeyId)),
+				"tap_hold_key_lacks_dance", ((Value) => Value).Bind(!TapDanceSupports(KeyId)),
+				"tap_hold_key_dance_is_risky", ((Value) => Value).Bind(TapDanceIsRisky(KeyId))),
 			Map("tap_hold_key_dance_slots", _TH_DanceSlotRows.Bind(KeyId, KeyLabel)))
 		if !(KeyRows is Array)
 			continue

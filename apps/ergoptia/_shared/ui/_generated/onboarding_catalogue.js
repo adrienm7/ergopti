@@ -1433,6 +1433,12 @@
 													[
 														{
 															"key": "sg_actions.copy"
+														},
+														{
+															"text": " / ×2 "
+														},
+														{
+															"key": "sg_actions.cut"
 														}
 													],
 													[
@@ -1463,6 +1469,12 @@
 													[
 														{
 															"key": "sg_actions.paste"
+														},
+														{
+															"text": " / ×2 "
+														},
+														{
+															"key": "sg_actions.paste_plain"
 														}
 													],
 													[
@@ -5720,6 +5732,12 @@
 													[
 														{
 															"key": "sg_actions.copy"
+														},
+														{
+															"text": " / ×2 "
+														},
+														{
+															"key": "sg_actions.cut"
 														}
 													],
 													[
@@ -5750,6 +5768,12 @@
 													[
 														{
 															"key": "sg_actions.paste"
+														},
+														{
+															"text": " / ×2 "
+														},
+														{
+															"key": "sg_actions.paste_plain"
 														}
 													],
 													[
