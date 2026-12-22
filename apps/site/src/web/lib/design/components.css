@@ -576,6 +576,11 @@
 		font-weight: 700;
 	}
 
+	/* A bar draws itself from its foot (js/motion.js). */
+	.track > span {
+		transform-origin: left;
+	}
+
 	.ranking .ours :where(.track) span {
 		background: var(--accent);
 	}
