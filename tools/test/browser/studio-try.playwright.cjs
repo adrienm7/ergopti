@@ -24,6 +24,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { exercisePartialDrawing } = require('./keyviz-partial-drawing.cjs');
 const { shared } = require('../../lib/paths.cjs');
 
 const TYPES = {
@@ -172,6 +173,11 @@ async function main() {
 	const origin = `http://127.0.0.1:${server.address().port}`;
 	const browser = await chromium.launch();
 	try {
+		const { page, errors, context } = await open(browser, origin, '?lang=en');
+		await exercisePartialDrawing(page);
+		assert.deepEqual(errors, [], 'page errors');
+		await context.close();
+		console.log('ok - the board draws again only the keys that changed');
 		await ergopti(browser, origin);
 		console.log('ok - Ergopti types, dead keys and AltGr included');
 		await chosen(browser, origin);

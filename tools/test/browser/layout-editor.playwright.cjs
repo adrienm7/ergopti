@@ -3175,7 +3175,7 @@ async function exerciseKeyboardOnly(browser, origin) {
 		window.__keyDrawings = 0;
 		new MutationObserver(() => window.__keyDrawings++).observe(
 			document.querySelector('#le-board .keyviz-board'),
-			{ childList: true }
+			{ childList: true, subtree: true }
 		);
 		const select = document.getElementById('la-panel-heat');
 		const before = select.value;
