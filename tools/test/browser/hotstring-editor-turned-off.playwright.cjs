@@ -16,37 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
-const editors = require('./app-windows-fixtures/editors.cjs');
-
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
-const TARGET = editors.find((window) => window.id === 'hotstring_editor');
-const ENGINES = [
-	{ engine: 'chromium', family: 'windows' },
-	{ engine: 'webkit', family: 'macos' }
-];
-
-/** Opens the filled editor in English. */
-async function openEditor(browser, origin, family) {
-	const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript(installFakeHost, {
-		bridge: TARGET.bridge,
-		family,
-		locale: 'en',
-		host: null
-	});
-	await page.goto(origin + PAGE);
-	await TARGET.fill(page);
-	await page.locator(TARGET.ready).first().waitFor();
-	return { page, errors };
-}
+const { checkEditor, saveForm } = require('../lib/hotstring-editor-browser.cjs');
 
 /** Types a new entry whose trigger the library already has and saves it. */
 async function saveDuplicate(page) {
@@ -60,7 +30,7 @@ async function saveDuplicate(page) {
 	await page.keyboard.type('sig★');
 	await page.click('#e-out');
 	await page.keyboard.type('Autre');
-	await page.click('#entry-modal button[onclick="saveEntry(false)"]');
+	await saveForm(page);
 	await page.locator('#confirm-modal.on').waitFor();
 }
 
@@ -79,97 +49,62 @@ const lastSave = (page) =>
 		return rows.filter((r) => r[0] === 'sig★');
 	});
 
-async function checkEngine(playwright, origin, { engine, family }) {
-	const browser = await playwright[engine].launch({
-		headless: true,
-		...(engine === 'chromium' && process.env.CHROMIUM_EXECUTABLE
-			? { executablePath: process.env.CHROMIUM_EXECUTABLE }
-			: {})
-	});
-	const label = `${engine}/${family}`;
-	try {
-		// « Save turned off »: the new row is off, the old one untouched.
-		let { page, errors } = await openEditor(browser, origin, family);
-		await saveDuplicate(page);
-		await page.click('#confirm-alt-1');
-		await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
-		let rows = (await lastSave(page)).sort();
-		assert.deepEqual(
-			rows,
-			[
-				['sig★', 'Autre', false],
-				['sig★', 'Cordialement,\nCamille Martin', 'absent']
-			].sort(),
-			`${label}: saved turned off`
-		);
-		assert.equal(await page.locator('.entry-row.off').count(), 1, `${label}: one row is off`);
-		assert.match(await page.textContent('.entry-row.off .e-tags'), /Off/);
-		assert.equal(
-			await page.locator('#conflicts-filter').isHidden(),
-			true,
-			`${label}: an off row loses nothing`
-		);
-		assert.deepEqual(errors, [], `${label}: no page error`);
-		await page.close();
+checkEditor('turned-off entries', async ({ openEditor, label }) => {
+	// « Save turned off »: the new row is off, the old one untouched.
+	let page = await openEditor();
+	await saveDuplicate(page);
+	await page.click('#confirm-alt-1');
+	await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
+	let rows = (await lastSave(page)).sort();
+	assert.deepEqual(
+		rows,
+		[
+			['sig★', 'Autre', false],
+			['sig★', 'Cordialement,\nCamille Martin', 'absent']
+		].sort(),
+		`${label}: saved turned off`
+	);
+	assert.equal(await page.locator('.entry-row.off').count(), 1, `${label}: one row is off`);
+	assert.match(await page.textContent('.entry-row.off .e-tags'), /Off/);
+	assert.equal(
+		await page.locator('#conflicts-filter').isHidden(),
+		true,
+		`${label}: an off row loses nothing`
+	);
 
-		// « Turn the other off »: the new row is on, the old one off.
-		({ page, errors } = await openEditor(browser, origin, family));
-		await saveDuplicate(page);
-		await page.click('#confirm-alt-2');
-		await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
-		rows = (await lastSave(page)).sort();
-		assert.deepEqual(
-			rows,
-			[
-				['sig★', 'Autre', 'absent'],
-				['sig★', 'Cordialement,\nCamille Martin', false]
-			].sort(),
-			`${label}: the other one turned off`
-		);
+	// « Turn the other off »: the new row is on, the old one off.
+	page = await openEditor();
+	await saveDuplicate(page);
+	await page.click('#confirm-alt-2');
+	await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
+	rows = (await lastSave(page)).sort();
+	assert.deepEqual(
+		rows,
+		[
+			['sig★', 'Autre', 'absent'],
+			['sig★', 'Cordialement,\nCamille Martin', false]
+		].sort(),
+		`${label}: the other one turned off`
+	);
 
-		// Unticking « On » in the form says so and asks nothing.
-		await page.click('.btn-add');
-		await page.locator('#entry-modal.on').waitFor();
-		// The form puts the focus on the trigger a moment after it opens.
-		await page.waitForFunction(
-			() => document.activeElement && document.activeElement.id === 'e-trig'
-		);
-		await page.click('#e-trig');
-		await page.keyboard.type('adr★x');
-		await page.click('#cb-enabled');
-		assert.equal(await page.getAttribute('#trig-verdict', 'data-verdict'), 'off');
-		await page.click('#e-out');
-		await page.keyboard.type('Ailleurs');
-		await page.click('#entry-modal button[onclick="saveEntry(false)"]');
-		await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
-		assert.equal(
-			await page.locator('#confirm-modal.on').count(),
-			0,
-			`${label}: no question for an off entry`
-		);
-		assert.deepEqual(errors, [], `${label}: no page error`);
-		await page.close();
-		console.log(`  ✓  ${label}`);
-	} finally {
-		await browser.close();
-	}
-}
-
-(async () => {
-	const playwright = require('playwright');
-	const server = await serveStatic(APP_SERVE_ROOT, 0);
-	try {
-		const origin = `http://127.0.0.1:${server.address().port}`;
-		const only = process.env.ERGOPTI_HOTSTRING_EDITOR_BROWSERS;
-		for (const target of ENGINES) {
-			if (only && !only.split(',').includes(target.engine)) continue;
-			await checkEngine(playwright, origin, target);
-		}
-		console.log('hotstring editor turned-off entries: ok');
-	} finally {
-		server.close();
-	}
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
+	// Unticking « On » in the form says so and asks nothing.
+	await page.click('.btn-add');
+	await page.locator('#entry-modal.on').waitFor();
+	// The form puts the focus on the trigger a moment after it opens.
+	await page.waitForFunction(
+		() => document.activeElement && document.activeElement.id === 'e-trig'
+	);
+	await page.click('#e-trig');
+	await page.keyboard.type('adr★x');
+	await page.click('#cb-enabled');
+	assert.equal(await page.getAttribute('#trig-verdict', 'data-verdict'), 'off');
+	await page.click('#e-out');
+	await page.keyboard.type('Ailleurs');
+	await saveForm(page);
+	await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
+	assert.equal(
+		await page.locator('#confirm-modal.on').count(),
+		0,
+		`${label}: no question for an off entry`
+	);
 });
