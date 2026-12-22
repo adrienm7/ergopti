@@ -103,8 +103,34 @@
 		stroke-opacity: var(--hatch-strength);
 	}
 
+	/* The playground's layers lie on each other: each is painted once, and a key only composites another. */
+	.board .layers {
+		display: grid;
+	}
+
+	.board .layer {
+		grid-area: 1 / 1;
+		opacity: 0;
+		will-change: opacity;
+	}
+
+	.board .is-shown {
+		/* On top, it takes the touches; an inherited property would restyle every key. */
+		opacity: 1;
+		z-index: 1;
+	}
+
 	.board .keyviz-legend {
 		font-weight: 550;
+	}
+
+	/* A key held down on the playground. */
+	.board .is-down:where(.keyviz-key) :where(.keyviz-cap) {
+		fill: var(--action);
+	}
+
+	.board .is-down:where(.keyviz-key) :where(.keyviz-legend) {
+		fill: var(--on-action);
 	}
 
 	/* Ink, not muted: the halo reaches under it and would take muted text below 7:1. */
