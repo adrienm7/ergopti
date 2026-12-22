@@ -48,6 +48,7 @@ local function with_fixture(options, callback)
 	-- Every one-shot timer the manager scheduled, for a test to deliver.
 	local timers = {}
 	local error_records = {}
+	local info_records = {}
 	local http_callback
 	local terminate_mode = options.terminate_mode or "self"
 
@@ -58,7 +59,9 @@ local function with_fixture(options, callback)
 		start = noop,
 		success = noop,
 		done = noop,
-		info = noop,
+		info = function(_, fmt, ...)
+			info_records[#info_records + 1] = select("#", ...) > 0 and string.format(fmt, ...) or tostring(fmt)
+		end,
 		warn = noop,
 		error = function(_, fmt, ...)
 			error_records[#error_records + 1] = select("#", ...) > 0 and string.format(fmt, ...) or tostring(fmt)
@@ -279,6 +282,7 @@ local function with_fixture(options, callback)
 			notification_records = notification_records,
 			timers = timers,
 			error_records = error_records,
+			info_records = info_records,
 			http_callback = function() return http_callback end,
 			set_terminate_mode = function(mode) terminate_mode = mode end,
 		})

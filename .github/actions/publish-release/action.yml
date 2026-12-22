@@ -97,6 +97,17 @@ runs:
             exit 1
         fi
 
+    # The release's software bill of materials (tools/build/build-sbom.cjs),
+    # built from the committed lockfiles and vendor manifest, so it needs no
+    # network. It fails the job before the preflight when it cannot write
+    # the file, so no release is published without it.
+    - name: Write the release SBOM
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SBOM_ASSET: ergoptia-sbom.cdx.json
+      run: node tools/build/build-sbom.cjs --version "$VERSION" --out "release-assets/$SBOM_ASSET"
+
     # Before the first side effect. The asset half is the real guard: the
     # release attaches whatever the lanes uploaded, so a lane that skipped a
     # file would publish, tag and all, a release whose notes link to nothing,

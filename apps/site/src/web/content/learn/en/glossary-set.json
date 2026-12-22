@@ -1,0 +1,6 @@
+{
+	"$comment": "Metadata of this locale's glossary, for the DefinedTermSet JSON-LD and the glossary index page.",
+	"name": "Keyboard layout and typing glossary",
+	"description": "Plain definitions of the terms used for keyboard layouts, typing ergonomics, keyboard hardware, operating-system layouts and text expansion.",
+	"locale": "en"
+}

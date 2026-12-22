@@ -22,6 +22,9 @@ a task list.
   back, read by agents and developers before touching an area.
 - [`design/`](design/): how a feature works or is planned (layout composer,
   developer mode, shortcuts model, Windows input hooks and state transitions).
+- [`howto/`](howto/README.md): short contributor recipes (add a language or a
+  layout, publish a package, debug a Windows keyboard stall), checked against
+  the tree.
 - [`tooling/`](tooling/): maintainer how-tos (RTK, update signing, Windows live
   checks and diagnostics, SignPath application, antivirus false positives).
 - [`audits/`](audits/): the three 28 October audit handovers, whose evidence

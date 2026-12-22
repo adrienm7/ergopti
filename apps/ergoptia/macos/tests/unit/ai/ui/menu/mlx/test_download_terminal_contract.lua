@@ -191,6 +191,40 @@ helpers.describe("HS-024 MLX download terminal owner", function()
 		end)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac got an ERROR line and an error
+	-- notice although nothing had failed. The launcher's network report now picks
+	-- the surface from its kind.
+	for _, case in ipairs({
+		{ kind = "offline", cause = "unreachable", level = "info" },
+		{ kind = "error", cause = "certificate", level = "error" },
+	}) do
+		helpers.it("offline-model-download: a " .. case.cause .. " MLX launcher failure is announced at " .. case.level, function()
+			local real = require("ai.engine.api.opaque_network_admission")
+			local port = setmetatable({
+				new = function()
+					local admission = real.new()
+					return setmetatable({ finish = function() return { synthetic = true } end }, { __index = admission })
+				end,
+				report = function()
+					return { cause = case.cause, kind = case.kind, message_key = "network.failure." .. case.cause }
+				end,
+			}, { __index = real })
+			with_fixture({ network_admission = port }, function(fixture)
+				helpers.assert_eq(fixture.controls.pull(), true)
+				fixture.controls.latest("launcher"):complete(1, "", "")
+				local record = fixture.records.notifications[#fixture.records.notifications]
+				helpers.assert_not_nil(record, "the failure is announced")
+				helpers.assert_eq(record[2], "network.failure." .. case.cause)
+				helpers.assert_eq(record[3], case.level)
+				local logged_error = false
+				for _, line in ipairs(fixture.records.errors) do
+					if line:find("MLX download launcher failed", 1, true) then logged_error = true end
+				end
+				helpers.assert_eq(logged_error, case.level == "error", "only a fault is an ERROR")
+			end)
+		end)
+	end
+
 	-- The two launcher refusals shared exit 1 and the import probe discarded the
 	-- interpreter's error (>/dev/null 2>&1): neither the code nor the output named why.
 	helpers.it("gives each launcher refusal its own exit and keeps the import error (mlx-launcher-cause-2026-11-15)", function()

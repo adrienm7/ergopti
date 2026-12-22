@@ -67,16 +67,56 @@ helpers.describe("changelog: bounded release sources", function()
 		end)
 	end)
 
-	helpers.it("treats a negative hs.http status as a network failure", function()
+	helpers.it("treats a failed transfer without a receipt as a network failure", function()
 		with_changelog(function(window, state, post)
 			start(window, post, "main")
-			state.callbacks[1](-1, "The Internet connection appears to be offline.", {})
+			state.callbacks[1](0, "native unavailable (exit 74)", {})
 			helpers.assert_eq(#state.urls_requested, 2)
-			state.callbacks[2](-1, "offline", {})
+			state.callbacks[2](0, "native unavailable (exit 74)", {})
 			helpers.assert_eq(#state.evaluations, 1)
 			helpers.assert_true(state.evaluations[1]:find('injectError("changelog_window.error_network")', 1, true) ~= nil)
 		end)
 	end)
+
+	-- Maintainer report 2026-12-18: an offline Mac logged WARNING « Release
+	-- sources exhausted », which reaches the errors file, although no part of the
+	-- app had failed. The worker's receipt now proves the network missing.
+	for _, case in ipairs({
+		{ reason = "offline", offline = true },
+		{ reason = "connect", offline = true },
+		{ reason = "certificate", offline = false },
+	}) do
+		helpers.it("offline-versions-window: a " .. case.reason .. " receipt logs at "
+			.. (case.offline and "INFO" or "WARNING"), function()
+			with_changelog(function(window, state, post)
+				local Protocol = require("core.network.engine.managed_http_protocol")
+				local logger = package.loaded["core.logger.engine.logger"]
+				local lines = { info = {}, warn = {} }
+				logger.info = function(_, message, ...) lines.info[#lines.info + 1] = string.format(message, ...) end
+				logger.warn = function(_, message, ...) lines.warn[#lines.warn + 1] = string.format(message, ...) end
+				start(window, post, "main")
+				helpers.assert_eq(state.worker_options[1].timeout_sec, 15, "the worker gets the source budget")
+				helpers.assert_eq(type(state.worker_options[1].classify), "function",
+					"the worker gets the managed-network classifier")
+				local receipt = Protocol.failure_receipt(case.reason)
+				state.callbacks[1](0, "native " .. case.reason .. " (exit 74)", {}, receipt)
+				state.callbacks[2](0, "native " .. case.reason .. " (exit 74)", {}, receipt)
+				helpers.assert_eq(#state.evaluations, 1)
+				helpers.assert_true(state.evaluations[1]:find('injectError("changelog_window.error_network")', 1, true)
+					~= nil, "the page shows its network sentence")
+				local warned = false
+				for _, line in ipairs(lines.warn) do
+					if line:find("Release sources exhausted", 1, true) then warned = true end
+				end
+				helpers.assert_eq(warned, not case.offline, "only a fault is a WARNING")
+				local calm = false
+				for _, line in ipairs(lines.info) do
+					if line:find("the network is offline", 1, true) then calm = true end
+				end
+				helpers.assert_eq(calm, case.offline, "an offline Mac is logged at INFO")
+			end)
+		end)
+	end
 
 	helpers.it("reports a GitHub rate limit when the feed cannot replace it", function()
 		with_changelog(function(window, state, post)
@@ -103,27 +143,25 @@ helpers.describe("changelog: bounded release sources", function()
 end)
 
 
-helpers.describe("changelog: the adapter owns redirects (changelog-redirects-2026-10-23)", function()
-	helpers.it("requests with the native auto-follow disabled", function()
+helpers.describe("changelog: the worker follows no redirect (changelog-redirects-2026-10-23)", function()
+	helpers.it("requests through the launcher's worker, never hs.http", function()
 		with_changelog(function(window, state, post)
 			start(window, post, "main")
-			helpers.assert_eq(state.urls_requested[1].auto_follow, false,
-				"an HTTPS request must follow its redirects through the adapter's policy")
+			helpers.assert_eq(state.urls_requested[1].transport, "managed_http_worker")
 		end)
 	end)
 
-	helpers.it("follows an HTTPS redirect to another HTTPS origin within the same fetch", function()
+	helpers.it("an HTTPS redirect is a failed source and the feed is tried next", function()
 		with_changelog(function(window, state, post)
 			start(window, post, "main")
 			state.callbacks[1](301, "", { Location = "https://api.example.org/releases" })
 			helpers.assert_eq(#state.urls_requested, 2)
-			helpers.assert_eq(state.urls_requested[2].url, "https://api.example.org/releases")
-			state.callbacks[2](200, "[]", {})
-			helpers.assert_eq(#state.evaluations, 1, "the redirected answer must reach the page")
+			helpers.assert_eq(state.urls_requested[2].url, FEED_URL,
+				"the worker hands a 3xx back, as for the manual check")
 		end)
 	end)
 
-	helpers.it("refuses a redirect from HTTPS to HTTP and falls back to the feed", function()
+	helpers.it("a redirect from HTTPS to HTTP is never followed", function()
 		with_changelog(function(window, state, post)
 			start(window, post, "main")
 			state.callbacks[1](302, "", { Location = "http://insecure.example.org/releases" })
