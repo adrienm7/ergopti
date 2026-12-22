@@ -852,7 +852,7 @@ shared list, and on Windows the block of `tap_hold_roll_keys.ahk`;
 
 `_shared/tap_hold/engine/tap_dance.lua` decides a key that counts its taps;
 `TapDanceMachine` (`windows/tap_hold/engine/tap_dance.ahk`) ports it and both
-replay `_shared/tests/corpus/tap_dance/vectors.json`. Four traps of the hosts
+replay `_shared/tests/corpus/tap_dance/vectors.json`. Five traps of the hosts
 around it, each a bug found once:
 
 - An action the dance counted before a key must leave before that key. The Linux
@@ -866,6 +866,9 @@ around it, each a bug found once:
   hotkey of its own in `keyboard/adapters/tap_dance_keys.ahk`.
 - A press under way belongs to its dance until its key-up, whatever the
   configuration says meanwhile, or the modifier it holds stays down.
+- A key combination takes its second key before the dance sees it. Both hosts
+  tell the dance (`combination_interrupt`, `_KeyCombinationTakeFirstKey`), or the
+  first key's tap follows the pair's action.
 
 macOS runs no machine: Karabiner's rules decide
 (`project-karabiner-tap-dance-is-ordered-rules`), and its generator test plays the
