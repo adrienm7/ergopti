@@ -565,6 +565,15 @@ local function handle_message(msg, owner)
 		return
 	end
 
+	if action == "metrics.backup_now" then
+		-- Answered later: the copy runs in children of the driver
+		local webview = _webview
+		require("metrics.adapters.transfer_host").service().backup.now(function(result)
+			submit_data(owner, webview, "metricsBackupResult", result)
+		end)
+		return
+	end
+
 	if action == "close" then
 		-- Only the shortcut auto-close sends this, right after its save. Closing on
 		-- a refused save would destroy the only copy of the draft (audit MVB-002):

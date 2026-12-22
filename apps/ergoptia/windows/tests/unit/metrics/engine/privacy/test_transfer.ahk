@@ -206,6 +206,7 @@ _KLT_BackupBody(Root) {
 	MetricsDir := Root . "\old\config\metrics", Cloud := Root . "\cloud é"
 	Run := () => KL_Backup_Now(MetricsDir, _ConfigDir)
 	AssertEqual("no-backup-folder", Run()["reason"])
+	AssertEqual('{"ok":false,"folder":"","copied":[],"reason":"no-backup-folder"}', KL_Backup_ResultJson(Run()))
 	AssertTrue(KL_Backup_SetFolder(Cloud . "\"))
 	AssertEqual("vault-locked", Run()["reason"])
 	KL_Vault_Create(&Reason)
