@@ -20,7 +20,7 @@
  *    variable counts.
  * 2. Self-tests on the shipped shape before it may pass a tree.
  *
- * USAGE:  node tools/test/test-ahk-reserved-words.cjs
+ * USAGE:  node {tools.test}/test-ahk-reserved-words.cjs
  * ==============================================================================
  */
 
@@ -28,8 +28,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const WINDOWS = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'windows');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
 // Each word was measured on v2.0.26 with /validate. The documentation also lists
 // `class`, which the interpreter accepts as a local variable.
 const RESERVED =
@@ -105,7 +106,7 @@ for (const name of files) {
 	for (const { line, word } of findings(fs.readFileSync(path.join(WINDOWS, name), 'utf8'))) {
 		failures += 1;
 		console.error(
-			`[ERROR] apps/ergoptia/windows/${name}:${line}: '${word}' is a reserved word; AutoHotkey refuses to load it as a variable`
+			`[ERROR] ${repoPaths.rel('ergoptia.windows')}/${name}:${line}: '${word}' is a reserved word; AutoHotkey refuses to load it as a variable`
 		);
 	}
 }

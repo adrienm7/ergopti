@@ -100,7 +100,14 @@ local _menu_faces = {}
 
 -- Builds the native owner module of one preference (script_choice.lua); each
 -- preference's module file calls it once and returns the result as itself.
-M.new_owner = require("settings.engine.scope.script_choice").new
+function M.new_owner(path, name)
+	return require("settings.engine.scope.script_choice").new(path, name, {
+		new_scope = require("settings.engine.scope.owner").new,
+		find_entry = require("menu.engine.manifest_reader").find_entry_by_path,
+		storage = function() return require("core.fs.adapters.storage") end,
+		script_scope = function() return require("settings.engine.scope.script_scope") end,
+	})
+end
 
 --- The current choices, by a11y_prefs.js name.
 --- @return table preferences { font = "...", spacing = "..." }.

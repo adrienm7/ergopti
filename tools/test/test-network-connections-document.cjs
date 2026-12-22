@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Network Connections Document Guard
  * DESCRIPTION:
- * Holds docs/network-connections.md, the page the Configuration menu opens, to
+ * Holds the network-connections document, the page the Configuration menu opens, to
  * the hosts the code declares: a host added to the data without a word to the
  * user is a promise broken in silence.
  *
@@ -16,7 +16,7 @@
  *    which says it may change; its domain must be named.
  * 3. Self-tests on a missing host before it may pass a tree.
  *
- * USAGE:  node tools/test/test-network-connections-document.cjs
+ * USAGE:  node {tools.test}/test-network-connections-document.cjs
  * ==============================================================================
  */
 
@@ -24,10 +24,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
-const DOCUMENT = 'docs/network-connections.md';
+const SHARED = repoPaths.abs('ergoptia.shared');
+const DOCUMENT = repoPaths.rel('docs', 'network-connections.md');
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(SHARED, relative), 'utf8'));
 const hostOf = (url) => url.replace(/^https:\/\//, '').split('/')[0];
 
@@ -77,7 +77,10 @@ if (missing('see xa.example', ['a.example']).length !== 1)
 
 const hosts = declaredHosts();
 if (hosts.length < 50) throw new Error(`only ${hosts.length} declared hosts found`);
-const absent = missing(fs.readFileSync(path.join(ROOT, DOCUMENT), 'utf8'), hosts);
+const absent = missing(
+	fs.readFileSync(repoPaths.abs('docs', 'network-connections.md'), 'utf8'),
+	hosts
+);
 for (const host of absent)
 	console.error(`[ERROR] ${DOCUMENT} does not name ${host}, which the shared data declares`);
 if (absent.length > 0) process.exit(1);

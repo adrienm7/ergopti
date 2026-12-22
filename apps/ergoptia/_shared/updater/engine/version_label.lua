@@ -95,7 +95,7 @@ function M.format(kind, version, commit, translate)
 end
 
 -- The locale key of the row once a newer release was found.
-M.PENDING_KEY = "menu.about.version_pending"
+local PENDING_KEY = "menu.about.version_pending"
 
 --- Adds the release a check found to the version row, so the line naming the
 --- build also says that it is no longer the newest.
@@ -105,7 +105,7 @@ M.PENDING_KEY = "menu.about.version_pending"
 --- @return string label
 function M.with_pending(label, tag, translate)
 	if type(tag) ~= "string" or tag == "" then return label end
-	return fill(translate(M.PENDING_KEY), { label = label, tag = tag })
+	return fill(translate(PENDING_KEY), { label = label, tag = tag })
 end
 
 return M

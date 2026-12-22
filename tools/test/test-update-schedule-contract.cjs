@@ -102,6 +102,21 @@ function sameRecord(a, b) {
 // ==========================================
 // ==========================================
 
+/** Replays the vectors of a week of failed checks. */
+function checkHealthVectors(schedule, timing, vectors) {
+	for (const v of vectors.health || []) {
+		const got = schedule.checkHealth(v.state, v.now, v.interval, timing);
+		expect(
+			got.stale === v.expect.stale,
+			`health ${v.id}: stale ${got.stale}, expected ${v.expect.stale}`
+		);
+		expect(
+			got.lastSuccessAt === v.expect.last_success_at,
+			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
+		);
+	}
+}
+
 function checkVectors(schedule, timing, vectors) {
 	for (const [group, minimum] of Object.entries(MIN_VECTORS)) {
 		expect(
@@ -153,17 +168,7 @@ function checkVectors(schedule, timing, vectors) {
 			`record ${v.id}: recordCheck must not mutate the state it is given`
 		);
 	}
-	for (const v of vectors.health || []) {
-		const got = schedule.checkHealth(v.state, v.now, v.interval, timing);
-		expect(
-			got.stale === v.expect.stale,
-			`health ${v.id}: stale ${got.stale}, expected ${v.expect.stale}`
-		);
-		expect(
-			got.lastSuccessAt === v.expect.last_success_at,
-			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
-		);
-	}
+	checkHealthVectors(schedule, timing, vectors);
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
@@ -253,24 +258,9 @@ function checkTimingValidation(schedule, timing) {
 				t.jitter_percent = 150;
 			}
 		],
-		[
-			'an empty backoff',
-			(t) => {
-				t.failure_backoff_sec = [];
-			}
-		],
-		[
-			'a zero re-evaluation period',
-			(t) => {
-				t.reevaluate_sec = 0;
-			}
-		],
-		[
-			'no stale-success period',
-			(t) => {
-				delete t.stale_success_sec;
-			}
-		]
+		['an empty backoff', (t) => Object.assign(t, { failure_backoff_sec: [] })],
+		['a zero re-evaluation period', (t) => Object.assign(t, { reevaluate_sec: 0 })],
+		['no stale-success period', (t) => delete t.stale_success_sec]
 	];
 	for (const [name, mutate] of cases) {
 		const candidate = clone();

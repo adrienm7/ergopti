@@ -23,7 +23,7 @@
  * An empty or multi-line value, a key one locale lacks, or a placeholder left
  * unfilled stops the generator before anything is written.
  *
- * USAGE:  node tools/codegen/codegen-second-launch.cjs
+ * USAGE:  node {tools.codegen}/codegen-second-launch.cjs
  * ==============================================================================
  */
 
@@ -33,10 +33,10 @@ const fs = require('fs');
 const path = require('path');
 const { fillCatalogue, manifest } = require('../lib/products.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const OUTPUT = path.join(SP, 'windows', '_generated', 'second_launch.ahk');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const LOCALES_DIR = repoPaths.abs('i18n', 'data', 'locales');
+const OUTPUT = repoPaths.abs('ergoptia.windows', '_generated', 'second_launch.ahk');
 const PREFIX = 'second_launch.';
 const SOURCE_LOCALE = 'en';
 
@@ -69,7 +69,7 @@ function literal(text) {
 }
 
 const order = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('i18n', 'data', 'locale_order.json'), 'utf8')
 ).order;
 const names = Object.keys(messagesOf(SOURCE_LOCALE)).sort();
 if (names.length === 0) throw new Error(`${SOURCE_LOCALE}.json has no ${PREFIX} message`);
@@ -110,6 +110,12 @@ SecondLaunchEntryScripts() {
 	return ${list(releases.map((entry) => `${entry.file_stem}.ahk`))}
 }
 
+; The name of each sentence, for the code that picks one. The prefix keeps clear
+; of the members every class has, such as Clone.
+class SecondLaunchText {
+${names.map((name) => `\tstatic REASON_${name.toUpperCase()} := "${name}"`).join('\n')}
+}
+
 /**
  * One sentence in one language, or in English for a language without catalogue.
  * @param {String} Language ISO 639 code, such as NativeSystemUiLanguageCode's.
@@ -127,4 +133,4 @@ ${rows.join(',\n')})
 }
 `;
 fs.writeFileSync(OUTPUT, ahk);
-console.log(`[OK] ${path.relative(ROOT, OUTPUT)} (${order.length} locale(s))`);
+console.log(`[OK] ${path.relative(repoPaths.REPO_ROOT, OUTPUT)} (${order.length} locale(s))`);

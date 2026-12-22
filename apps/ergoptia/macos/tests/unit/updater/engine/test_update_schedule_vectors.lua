@@ -115,6 +115,20 @@ helpers.describe("updater.engine.schedule — shared vectors (macOS)", function(
 		end
 	end)
 
+	helpers.it("refuses a preset list without the never preset", function()
+		local broken = read_json("defaults.json").timing
+		table.remove(broken.check_interval_presets)
+		local ok, err = Schedule.validate_timing(broken)
+		helpers.assert_true(ok ~= true, "a preset list without never must be refused")
+		helpers.assert_contains(tostring(err), "never")
+	end)
+end)
+
+helpers.describe("updater.engine.schedule — health vectors", function()
+	local vectors = read_json("schedule_vectors.json")
+	local timing = read_json("defaults.json").timing
+	local Schedule = load_schedule()
+
 	helpers.it("reports a week of failed checks like the other drivers", function()
 		helpers.assert_true(#vectors.health >= 8, "the health vectors must be present")
 		for _, v in ipairs(vectors.health) do
@@ -124,13 +138,5 @@ helpers.describe("updater.engine.schedule — shared vectors (macOS)", function(
 			helpers.assert_eq(health.stale, v.expect.stale, "health vector " .. v.id .. " stale")
 			helpers.assert_eq(health.last_success_at, v.expect.last_success_at, "health vector " .. v.id .. " last success")
 		end
-	end)
-
-	helpers.it("refuses a preset list without the never preset", function()
-		local broken = read_json("defaults.json").timing
-		table.remove(broken.check_interval_presets)
-		local ok, err = Schedule.validate_timing(broken)
-		helpers.assert_true(ok ~= true, "a preset list without never must be refused")
-		helpers.assert_contains(tostring(err), "never")
 	end)
 end)

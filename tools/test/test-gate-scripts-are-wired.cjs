@@ -115,7 +115,8 @@ const suiteScripts = new Set(
 const suitePaths = new Set(
 	suiteChecks
 		.filter((check) => ['node', '$NODE_EXECUTABLE'].includes(check.cmd))
-		.map((check) => check.args[0])
+		// A Node option (--max-old-space-size) may come before the script.
+		.map((check) => check.args.find((arg) => !arg.startsWith('--')))
 );
 const ciScripts = new Set([...workflowSrc.matchAll(/npm run ([a-z0-9:_-]+)/g)].map((m) => m[1]));
 const hookScripts = new Set([...hookSrc.matchAll(/npm run ([a-z0-9:_-]+)/g)].map((m) => m[1]));

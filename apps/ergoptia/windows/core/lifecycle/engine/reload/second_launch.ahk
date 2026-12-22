@@ -28,15 +28,7 @@
 #Requires AutoHotkey v2.0
 
 ; WaitForSingleObject's "still owned" answer.
-global SECOND_LAUNCH_WAIT_TIMEOUT := 0x102
-; How long one wait on the mutex lasts before the owner is looked at again. An
-; owner still booting publishes its session a few seconds after it took the mutex.
-global SECOND_LAUNCH_POLL_MS := 200
-; What the user is told (the second_launch.* sentence of that name).
-global SECOND_LAUNCH_UNIDENTIFIED := "unidentified"
-global SECOND_LAUNCH_DENIED := "denied"
-global SECOND_LAUNCH_STILL_RUNNING := "still_running"
-global SECOND_LAUNCH_LOCK_FAILED := "lock_failed"
+global SECOND_LAUNCH_STILL_OWNED := 0x102
 
 
 
@@ -120,8 +112,8 @@ SecondLaunch_OwnerRefusal(Facts) {
 SecondLaunch_TakeOver(Ports, BudgetMs) {
 	Started := Ports["now"].Call(), Asked := Map(), Refusal := ""
 	loop {
-		Wait := Ports["wait"].Call(SECOND_LAUNCH_POLL_MS)
-		if Wait != SECOND_LAUNCH_WAIT_TIMEOUT {
+		Wait := Ports["wait"].Call(RegistryEarlyGet("ui", "second_launch_poll_ms"))
+		if Wait != SECOND_LAUNCH_STILL_OWNED {
 			if Asked.Count
 				Ports["log"].Call("The running copy released the single-owner mutex; this launch takes over.")
 			return Map("wait", Wait, "reason", "")
@@ -129,7 +121,7 @@ SecondLaunch_TakeOver(Ports, BudgetMs) {
 		if Ports["now"].Call() - Started >= BudgetMs {
 			; An owner asked to quit is what the user can act on, even when the
 			; session it withdrew no longer names it.
-			Reason := Asked.Count ? SECOND_LAUNCH_STILL_RUNNING : SECOND_LAUNCH_UNIDENTIFIED
+			Reason := Asked.Count ? SecondLaunchText.REASON_STILL_RUNNING : SecondLaunchText.REASON_UNIDENTIFIED
 			if !Asked.Count
 				Ports["log"].Call("The running copy was not identified (" . Refusal . ").")
 			return Map("wait", Wait, "reason", Reason)
@@ -146,7 +138,7 @@ SecondLaunch_TakeOver(Ports, BudgetMs) {
 		} finally Ports["close"].Call(Owner)
 		if Answer == "denied" {
 			Ports["log"].Call("The running copy (pid " . Owner["pid"] . ") refused the close request.")
-			return Map("wait", Wait, "reason", SECOND_LAUNCH_DENIED)
+			return Map("wait", Wait, "reason", SecondLaunchText.REASON_DENIED)
 		}
 		if Answer == "asked"
 			Ports["log"].Call("Another copy runs (pid " . Owner["pid"] . "); asked it to quit so this launch restarts the application.")

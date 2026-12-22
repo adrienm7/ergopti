@@ -428,6 +428,11 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local ShutdownCoordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local shutdown_runtime = prediction_engine and prediction_engine.shutdown_runtime
 local shutdown_webviews = webview_manager and webview_manager.shutdown
+if webview_manager then
+	webview_manager.own_window_key = function(event)
+		return require("diagnostics.ui.report_shortcut").on_key_press(event)
+	end
+end
 local runtime_shutdown_ack = not prediction_engine
 local shutdown = ShutdownCoordinator.new({
 	pre_wait = {
