@@ -1272,13 +1272,14 @@ KLPF_WorkerMain() {
 				KLWConst.SESSION_GAP_MS := Integer(A_Args[flag + 9])
 				KLWConst.AUTO_REPEAT_MAX_DELAY_MS := Integer(A_Args[flag + 10])
 				KLWConst.HOLD_THRESHOLD_MS := Integer(A_Args[flag + 11])
+				phase := "projection"
+				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && mode != "studio")
+						KLPF_WorkerRefuse("unsupported dashboard/mode pair")
 				; This process reads the rows the driver sealed
 				phase := "vault"
 				KL_Vault_Init(metrics_dir, AppFoldersRoot())
 				KL_Vault_Load(true)
 				phase := "projection"
-				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && mode != "studio")
-						KLPF_WorkerRefuse("unsupported dashboard/mode pair")
 				if mode != "range" && mode != "studio" && A_Args.Length >= flag + 13 {
 						Snapshot := JsonParse(A_Args[flag + 13])
 						if !KLR_ForegroundSnapshotValid(Snapshot)
