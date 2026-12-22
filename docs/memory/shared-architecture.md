@@ -340,6 +340,13 @@ Action: size text on `body`, never on `html` or `:root`
 colour function or `@layer` to the app windows until the floors move, which the
 maintainer set for the release after v1.3 (`maintainer-decisions.md`).
 
+On 2026-12-22 the hotstring editor, the palette and parts of three other windows
+were written inside `@layer`, because the CSS ratchet asked for it everywhere:
+an older engine drops the block with every rule in it, so those windows lose
+their look, not one declaration. Action: `test-app-windows-engine-floor.cjs` now
+refuses `@layer` in an app window's sheet and reads the pages' inline scripts,
+and the ratchet asks for layers on the website only.
+
 The Lab, trainer, analyzer and optimizer pages follow the same rule, and the
 website shows them in frames, so their root stays 16 px there too. `keyviz.css`
 does not: the website loads it into its own pages, whose root is 14 to 18 px, so
