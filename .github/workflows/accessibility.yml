@@ -77,6 +77,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The site dates its pages from the Git history and refuses a shallow clone.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -167,6 +170,9 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The site dates its pages from the Git history and refuses a shallow clone.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -220,6 +226,9 @@ jobs:
       GNOME_ACCESSIBILITY: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The site dates its pages from the Git history and refuses a shallow clone.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
