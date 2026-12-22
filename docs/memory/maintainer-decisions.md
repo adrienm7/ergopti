@@ -15,9 +15,12 @@ Decided by the maintainer on 2026-12-22.
   past it is refused when the file is read, and
   `test-tap-dance-fields-single-source.cjs` refuses another copy.
 - Shipped: Left Shift taps Copy, taps twice Cut, holds Shift; Left Ctrl taps
-  Paste, taps twice Paste without formatting, holds Ctrl. The single tap of
-  those two keys therefore waits one key delay (201 ms after the release at the
-  shipped 200 ms, measured on the Linux engine; it was 0 ms). Each slot is
+  Paste, taps twice Paste without formatting, holds Ctrl.
+- Left Shift's Copy waits for nothing: a Cut after it leaves what Cut alone
+  leaves, so it runs at its release. `[tap_dance.superseded_by]` declares such
+  pairs, for any key; a clipboard history may keep one more entry. Left Ctrl's
+  Paste waits one key delay, 201 ms after the release at the shipped 200 ms
+  (it was 0 ms), since pasting twice shows. Each slot is
   switched off in the key's own submenu, which gives the immediate tap back. A
   file written before this keeps what it says; « Restore recommended values »
   brings the double taps.
@@ -27,9 +30,9 @@ Decided by the maintainer on 2026-12-22.
 - An action of several taps on a key often pressed several times in a row
   (`risky_keys`) is allowed and told: a line above the choice in the menu, a
   WARNING at each load, one notice per run. The shipped defaults raise none.
-- macOS ships Left Shift with the same double tap; its lone copy runs two key
-  delays after the key-down (400 ms), the first instant no second tap can
-  count. Left Control still taps Cut and Fn, at the place of Left Ctrl, taps
+- macOS ships Left Shift with the same double tap and the same immediate copy. A
+  tap that must wait there runs two key delays after its key-down (400 ms), the
+  first instant no second tap can count. Left Control still taps Cut and Fn, at the place of Left Ctrl, taps
   Paste once only (`[hs_tap_hold]`): Karabiner's catalogue has no paste without
   formatting. Both wait for the maintainer, with the other differences of PAR-17.
 

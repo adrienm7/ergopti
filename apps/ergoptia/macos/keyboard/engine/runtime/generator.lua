@@ -55,6 +55,7 @@ local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
 local TapDanceRules = require("keyboard.engine.runtime.tap_dance_rules")
+local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
 local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -1710,6 +1711,14 @@ local function build_tap_dance_rule(key_def, tap_action, hold_action, dance, tim
 		first_hold = { id = "none", label = hold_action.label, karabiner_to = { native } }
 	end
 	local at_once = Defaults.tap_dance_at_once_keys[key_def.id] == true
+	local tap_ids, hold_ids = { [1] = tap_action.id }, {}
+	for count, action in pairs(dance.taps) do tap_ids[count] = action.id end
+	-- Two holds are the same when they press the same keys, whatever their ids.
+	for count, action in pairs(dance.holds) do
+		hold_ids[count] = same_output(action.karabiner_to, first_hold.karabiner_to or {}) and "ordinary" or action.id
+	end
+	if #(first_hold.karabiner_to or {}) > 0 then hold_ids[1] = "ordinary" end
+	local early = TapDanceFields.early_taps(Defaults.tap_dance_fields, tap_ids, hold_ids)
 	--- The tap of a press: its own, or the single tap as many times.
 	local function tap_of(count)
 		if count > 1 and dance.taps[count] then return dance.taps[count] end
@@ -1747,7 +1756,8 @@ local function build_tap_dance_rule(key_def, tap_action, hold_action, dance, tim
 				TapDanceRules.press(manipulator, {
 					names = names, count = count, term_ms = timing.term_ms, waits = waits,
 					has_hold = has_hold, holds_at_term = manipulator.to_if_held_down ~= nil, at_once = at_once,
-					earlier_tap = ordinary and tap_events(count - 1) or nil,
+					early = early[count] == true,
+					earlier_tap = ordinary and not early[count - 1] and tap_events(count - 1) or nil,
 					first_tap_from_ms = timing.tap_min_ms,
 				})
 				if manipulator.to_if_alone then

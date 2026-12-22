@@ -23,7 +23,7 @@
 
 ; The case count, pinned as _shared/tests/lua/keyboard/tap_dance_contract.lua
 ; pins it.
-global _CTD_CASE_COUNT := 37
+global _CTD_CASE_COUNT := 40
 
 _CTD_Corpus() {
 	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_dance\vectors.json", "UTF-8"))
@@ -40,8 +40,11 @@ _CTD_Machine(Dance) {
 		Holds[Count] := "hold_" . Count
 	for _, Count in Dance.Get("same_hold", [])
 		Holds[Count] := Holds[1]
+	Early := Map()
+	for _, Count in Dance.Get("early", [])
+		Early[Count] := true
 	return TapDanceMachine(Taps, Holds, Dance["term_ms"], Dance["interrupt"], TapDanceMaxCount(),
-		Dance.Get("at_once", false), Dance.Get("lone_tap_ms", 0), Dance.Get("tap_min_ms", 0))
+		Dance.Get("at_once", false), Dance.Get("lone_tap_ms", 0), Dance.Get("tap_min_ms", 0), Early)
 }
 
 _CTD_Spell(Decisions) {
@@ -104,7 +107,8 @@ Test("tap dance: a count without a tap of its own types the single tap that many
 ; The spec derives every field from the one maximum, and a count past it is
 ; told from an unknown field (_shared/tap_hold/engine/tap_dance_fields.lua).
 _CTD_FieldsDeriveFromTheMaximum() {
-	Section := Map("max_tap_count", 7, "tap_field", "tap_action_{n}", "hold_field", "hold_after_taps_{n}")
+	Section := Map("max_tap_count", 7, "tap_field", "tap_action_{n}", "hold_field", "hold_after_taps_{n}",
+		"at_once_keys", [], "risky_keys", [], "superseded_by", Map())
 	Spec := TapDanceDeriveSpec(Section)
 	AssertEqual(6, Spec["taps"].Length, "one tap field per count from 2")
 	AssertEqual("tap_action_2,tap_action_7", Spec["taps"][1] . "," . Spec["taps"][6], "the tap fields")
