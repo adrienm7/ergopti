@@ -406,7 +406,8 @@ entry hidden into a password field keeps its object and sends no focus event),
 and its heartbeats keep that receipt's lease. Chromium and Electron answer a
 fresh query in about 20 ms, the whole `focus_barrier_timeout_ms`, so each key
 used to wait it twice. Action: never call `watch.barrier()` from a key
-callback; a new field property the receipt carries needs its own worker event
+callback, a key's `capture_text_owner(nil, true)` included (it waited on every
+character until 2026-12-22); a new field property the receipt carries needs its own worker event
 first.
 
 `barrier()` stays for the off-key callers: the focus refresh (20 ms default),
@@ -736,7 +737,12 @@ daemon's idle tick used to spin one whole core (measured 99.997 % of a core,
 180 000 ticks a second, nothing to do). The tick now ends in
 `EvdevReader.wait_any_readable` (one `poll(2)` over every open keyboard,
 pointer and touchpad descriptor, at most 8 ms) supplied as `idleWait` by the
-daemon, and a fixed 1 ms `nanosleep` when the wait declines (nil). The wait
+daemon, and a fixed 1 ms `nanosleep` when the wait declines (nil). After
+`idle_quiet_after_ms` without input the wait grows to `idle_quiet_wait_ms`, cut
+to the next libuv timer, deferred callback and GLib timer (133 wake-ups a
+second down to 24, 2026-12-22): work that only the tick carries on and that no
+descriptor or timer announces must answer true from `onIdle` (or nothing from
+an idle handler) while it is needed, or it runs four times a second. The wait
 answers nil, never false, when it cannot sleep, and a hook with an event read
 but not yet dispatched answers true at once. A source that is open but never
 drained would turn the wait into a spin: open a descriptor only for a consumer

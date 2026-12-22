@@ -435,6 +435,7 @@ return {
 	"tests.meta.boot.test_error_dialog_wiring",
 	"tests.unit.platform.system.runtime.test_event_loop_adapter",
 	"tests.unit.platform.system.runtime.test_event_loop_idle_wait",
+	"tests.unit.platform.system.runtime.test_event_loop_quiet_wait",
 	"tests.unit.core.logger.test_perf_counters",
 	"tests.unit.core.lifecycle.test_bytecode_package",
 	"tests.unit.core.logger.test_perf_spans",

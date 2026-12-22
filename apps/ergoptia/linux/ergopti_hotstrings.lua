@@ -4332,7 +4332,8 @@ local function main()
 			end
 			-- The floating WPM widget owns its window's event delivery; it must not
 			-- depend on the tray having been started.
-			RuntimeGuard.call("WPM surface pump", require("metrics.adapters.wpm_surface").pump)
+			local wpm_surface = require("metrics.adapters.wpm_surface")
+			RuntimeGuard.call("WPM surface pump", wpm_surface.pump)
 			privacy_owners.watch.pump()
 			RuntimeGuard.call("metrics SQLite flush acknowledgement", keystats.pump_flush)
 			-- Consume owned results promptly; fresh dispatch/retry stays periodic.
@@ -4356,6 +4357,9 @@ local function main()
 				local owner = privacy_owners.menu_rebuild
 				RuntimeGuard.call("tray menu rebuild", owner.pump, owner.stop)
 			end
+			-- Without the tray no GTK descriptor is polled: a widget on screen
+			-- is dragged and redrawn by these ticks alone.
+			return tray_menu == nil and wpm_surface.is_visible()
 		end,
 		onPeriodic = on_periodic,
 		periodSec = 0.25,

@@ -1783,6 +1783,22 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+
+# Linux: the longest the event loop sleeps between two looks while the user is
+# there. Input, sockets and desktop events end the sleep at once: this bounds
+# only what no descriptor announces, at a rate above 120 Hz.
+# LX: core/events/loop.lua, tray/adapters/appindicator.lua.
+idle_wait_ms = 8
+
+# Linux: once no keyboard, mouse or touchpad event has come for
+# idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
+# an idle machine woke 125 times a second. Longer than every window a key leaves
+# open on the loop (tap-holds, one-shot Shift). The wait is the periodic tick's
+# interval, and always ends at the next timer or event.
+# LX: core/events/loop.lua, whose idle_wait.lua applies them.
+idle_quiet_after_ms = 5000
+idle_quiet_wait_ms = 250
+
 # macOS: the longest release tag an update command carries (« v », a digit,
 # then URL-safe characters), a count of characters, not a duration.
 # HS: updater/adapters/update_launcher.lua. Swift: UpdaterCommandRouter.isReleaseTag

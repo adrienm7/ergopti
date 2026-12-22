@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "0e8091c96f5cc023dfcbdcc2a131d55e8ddbb49081822d9a71aeb384be4ec8b7"
+			"sha256": "e136a28f9a6d5ba99898d8be8de0f3bc330e08741a31d3e88f937c9fe35caa2f"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -92,7 +92,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "e1e1824936aba6382c9c65dad8c23d79a59e570f8baed5852d7f34c1290bd9b5"
+			"sha256": "cd8eb8e60af5ea9827bf771236713bbed4606e1e3bbf2cef32b305f81b44c32c"
 		},
 		{
 			"id": "windows-layout-emulation",
