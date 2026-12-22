@@ -69,6 +69,9 @@ const TREE_IDS = new Map([
 	['linux', `${APP_ID}.linux`]
 ]);
 
+/** The folder that holds the application's trees side by side, repository-relative. */
+const TREES_REL = path.posix.dirname(repoPaths.rel(`${APP_ID}.shared`));
+
 /**
  * Resolves a path of the application whose first segment may name one of its
  * trees (`_shared`, `windows`, `macos`, `linux`, `extensions`): the manifest says
@@ -94,6 +97,7 @@ module.exports = {
 	shared,
 	sharedRel,
 	appPath,
+	TREES_REL,
 	MENU_SOURCE_REL,
 	FEATURES_MANIFEST_REL
 };

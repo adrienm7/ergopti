@@ -17,6 +17,7 @@
 'use strict';
 
 const ctx = require('./context.cjs');
+const { TREES_REL } = require('../../../lib/paths.cjs');
 
 /** The workflow editor page and the step catalogue its key families come from. */
 const WORKFLOWS_PAGE = ctx.repoRel('lab.ui', 'user_workflows/script.js');
@@ -27,7 +28,7 @@ const KEEP_AWAKE_LIBRARY_HOSTS = [
 ];
 const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/_shared/shortcuts/data/keep_awake_library.json';
 
-const ROOT = 'apps/ergoptia/';
+const ROOT = `${TREES_REL}/`;
 const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
 const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
 const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';

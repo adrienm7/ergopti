@@ -43,12 +43,12 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { appPath } = require('../lib/paths.cjs');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'windows', 'linux'];
 
-const TRACKED_PREFIX = 'apps/ergoptia/';
+const TRACKED_PREFIX = `${TREES_REL}/`;
 
 // The architecture is the commit candidate, not every local directory under
 // the checkout. `--cached` includes newly staged files while excluding runtime

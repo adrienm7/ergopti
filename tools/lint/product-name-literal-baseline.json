@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2450,
-		"total": 14766,
-		"app": 14119,
+		"files": 2445,
+		"total": 14692,
+		"app": 14045,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -4297,7 +4297,7 @@
 			"app": 1
 		},
 		"tools/audit/parity-census.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/audit/shared-literal-inventory.cjs": {
 			"app": 1
@@ -4608,9 +4608,6 @@
 		},
 		"tools/ci/dev-release-qualification.cjs": {
 			"app": 5
-		},
-		"tools/ci/download-sites.cjs": {
-			"app": 1
 		},
 		"tools/ci/download-sites.json": {
 			"app": 65,
@@ -5375,7 +5372,7 @@
 			"app": 1
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"app": 8,
+			"app": 7,
 			"lab": 2
 		},
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
@@ -5428,7 +5425,7 @@
 			"app": 1
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/features/distribution-and-updates/suite.json": {
 			"app": 4
@@ -5471,9 +5468,6 @@
 			"app": 1
 		},
 		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership_schema.sh.frozen": {
-			"app": 1
-		},
-		"tools/test/fixtures/macos-cold-bootstrap-receipt.cjs": {
 			"app": 1
 		},
 		"tools/test/fixtures/macos-stage-contract.json": {
@@ -5539,11 +5533,8 @@
 		"tools/test/lib/cognitive-checks.cjs": {
 			"app": 2
 		},
-		"tools/test/lib/i18n-dynamic-keys/drivers.cjs": {
-			"app": 1
-		},
 		"tools/test/lib/i18n-dynamic-keys/pages.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/lib/i18n-dynamic-keys/studio-analysis.cjs": {
 			"app": 1
@@ -6050,7 +6041,7 @@
 			"app": 11
 		},
 		"tools/test/test-convention-p-platform-only.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/test-corpus-backspace-count-semantics.cjs": {
 			"app": 1
@@ -6107,7 +6098,7 @@
 			"app": 2
 		},
 		"tools/test/test-driver-tree-parity.cjs": {
-			"app": 2,
+			"app": 1,
 			"lab": 1
 		},
 		"tools/test/test-duplicate-constant-names.cjs": {
@@ -6193,7 +6184,7 @@
 			"app": 4
 		},
 		"tools/test/test-gui-title-audit.cjs": {
-			"app": 69,
+			"app": 64,
 			"lab": 12
 		},
 		"tools/test/test-hammerspoon-integrity.cjs": {
@@ -6619,7 +6610,7 @@
 			"app": 6
 		},
 		"tools/test/test-locale-resolution-single-source.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/test/test-log-file-names-single-source.cjs": {
 			"app": 7
@@ -6763,7 +6754,7 @@
 			"app": 9
 		},
 		"tools/test/test-managed-proxy-route-contract.cjs": {
-			"app": 8
+			"app": 2
 		},
 		"tools/test/test-managed-pyobjc.cjs": {
 			"app": 3
@@ -6808,7 +6799,7 @@
 			"app": 1
 		},
 		"tools/test/test-menu-manifest.cjs": {
-			"app": 87
+			"app": 48
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
 			"app": 1,
@@ -6893,7 +6884,7 @@
 			"app": 39
 		},
 		"tools/test/test-native-menu-census-admission.cjs": {
-			"app": 7,
+			"app": 6,
 			"lab": 1
 		},
 		"tools/test/test-native-menu-flags.cjs": {
@@ -6934,7 +6925,7 @@
 			"app": 3
 		},
 		"tools/test/test-no-plan-refs-in-source.cjs": {
-			"app": 12
+			"app": 11
 		},
 		"tools/test/test-ollama-port-single-source.cjs": {
 			"app": 6
@@ -7091,7 +7082,7 @@
 			"app": 1
 		},
 		"tools/test/test-shared-js-is-reachable.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/test/test-shared-lua-gate-coverage.cjs": {
 			"app": 3
@@ -7158,9 +7149,6 @@
 		"tools/test/test-source-run-single-owner.cjs": {
 			"app": 2,
 			"reverse_dns": 1
-		},
-		"tools/test/test-source-trees-are-scanned.cjs": {
-			"app": 1
 		},
 		"tools/test/test-sqlite-event-id-single-source.cjs": {
 			"app": 1
@@ -7328,9 +7316,6 @@
 		},
 		"tools/test/test-update-check-dialog.cjs": {
 			"app": 3
-		},
-		"tools/test/test-updater-constants-single-source.cjs": {
-			"app": 10
 		},
 		"tools/test/test-updater-copy-before-consent.cjs": {
 			"app": 1
