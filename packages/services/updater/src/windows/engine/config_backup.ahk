@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Updater / Configuration Backup
 ; DESCRIPTION:
-; The Windows port of _shared/updater/engine/config_backup_core.lua: the timestamped
+; The Windows port of _shared/updater/engine/config_backup/core.lua: the timestamped
 ; backup of the whole user configuration that a release install from the
 ; Versions window makes before anything is downloaded, and the restore of such
 ; a backup. The rules (which files, where, what name) are the config_backup
