@@ -1929,10 +1929,19 @@ TapHoldInvokeAction(KeyId, ActionId) {
 	if Action.HasOwnProp("Key") {
 		; Keep key metadata and the tap's Blind/provenance path, while sharing
 		; the catalogue paste's admission before any temporary payload is read.
+		Chord := TerminalChordFor(ActionId, Action)
+		if Chord.Terminal {
+			; Sent once: a tap with nothing selected must not strike a terminal's
+			; copy key twice. Not Blind: a Shift held elsewhere would make Paste
+			; of Ctrl+Insert.
+			TapCopyCheckStop()
+			Send := TextPressKey.Bind(Chord.Key, Chord.Mods)
+			return ActionId == "paste" ? _GestureWithPasteAdmission(Send) : Send.Call()
+		}
 		if ActionId == "paste"
 			return _GestureWithPasteAdmission(TapHoldEmitKeyTap.Bind(Action.Key, Action.Mods))
 		if ActionId == "copy"
-			return TapCopySend(KeyId, TapHoldEmitKeyTap.Bind(Action.Key, Action.Mods))
+			return TapCopySend(KeyId, TapHoldEmitKeyTap.Bind(Chord.Key, Chord.Mods))
 		TapHoldEmitKeyTap(Action.Key, Action.Mods)
 		return
 	}
