@@ -912,7 +912,7 @@
 		},
 		{
 			"id": "js-i18n-missing",
-			"ordinal": 845,
+			"ordinal": 846,
 			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-missing.cjs"],
@@ -920,11 +920,43 @@
 		},
 		{
 			"id": "site-learn-content",
-			"ordinal": 846,
+			"ordinal": 847,
 			"name": "every Learn article, glossary term and post has a parsed front-matter with its slug, a plain summary, an https source with an access date and a review date, its links, demo hooks and data keys resolve, its article headings are questions, and the checker refuses each broken fixture",
 			"cmd": "node",
 			"args": ["tools/test/test-site-learn-content.cjs"],
 			"repro": "npm run test:site-learn-content"
+		},
+		{
+			"id": "site-seo-builders",
+			"ordinal": 851,
+			"name": "the site SEO builders emit self canonicals, reciprocal hreflang, valid JSON-LD, every crawler in robots.txt and refuse invalid input",
+			"cmd": "node",
+			"args": ["tools/test/test-site-seo-builders.cjs"],
+			"repro": "node tools/test/test-site-seo-builders.cjs"
+		},
+		{
+			"id": "site-seo-gate",
+			"ordinal": 853,
+			"name": "the site SEO gate passes a generated site and reports each broken rule (links, orphans, JSON-LD, outline, alt, hreflang, sitemaps, llms.txt, budget)",
+			"cmd": "node",
+			"args": ["tools/test/test-site-seo-gate.cjs"],
+			"repro": "node tools/test/test-site-seo-gate.cjs"
+		},
+		{
+			"id": "site-tap-hold-legends",
+			"ordinal": 854,
+			"name": "the site's plus-variant tap-hold legends are derived from the drivers' tap-hold defaults, and drift in that file reaches or refuses the drawing",
+			"cmd": "node",
+			"args": ["tools/test/test-site-tap-hold-legends.cjs"],
+			"repro": "npm run test:site-tap-hold-legends"
+		},
+		{
+			"id": "site-hotstring-overlays",
+			"ordinal": 855,
+			"name": "the site's plus-variant « Virgule » and « Suffixes (À) » layers are read from the Ergopti extension's hotstring files on the keys of its .keylayout, refuse drift, and are named in all 21 locales",
+			"cmd": "node",
+			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
+			"repro": "npm run test:site-hotstring-overlays"
 		}
 	]
 }

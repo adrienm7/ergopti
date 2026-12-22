@@ -1197,10 +1197,11 @@ class StateTests(unittest.TestCase):
         return repo
 
     def test_personal_files_are_read_at_the_seed_tags_own_paths(self):
-        # The seed tag predates the move of the app root: reading it at
-        # today's apps/ergoptia path failed every launch row (50873559516).
+        # The seed tag predates the move of the app root: reading it at today's
+        # root failed every launch row (50873559516). The root's name is not a
+        # rule, so the fixture's own differs from every root the app ever had.
         with tempfile.TemporaryDirectory() as folder:
-            repo = self.seed_repository(folder, ["static/ergopti_plus"])
+            repo = self.seed_repository(folder, ["former/app"])
             config_dir = Path(folder) / "config"
             with contextlib.chdir(repo):
                 gate.seed_personal_files(config_dir, "ci-seed/test")
@@ -1214,7 +1215,7 @@ class StateTests(unittest.TestCase):
 
     def test_a_seed_tag_with_two_app_roots_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
-            repo = self.seed_repository(folder, ["static/ergopti_plus", "apps/ergoptia"])
+            repo = self.seed_repository(folder, ["former/app", "moved/app"])
             with contextlib.chdir(repo), self.assertRaisesRegex(ValueError, "2 file"):
                 gate.seed_personal_files(Path(folder) / "config", "ci-seed/test")
 

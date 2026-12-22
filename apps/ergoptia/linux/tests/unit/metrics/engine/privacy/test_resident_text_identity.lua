@@ -31,6 +31,7 @@ local function fixture(body, asynchronous)
 				if state.barrier then state.barrier(guard, state) end
 				return snapshot()
 			end,
+			snapshot = function() return snapshot() end,
 		}
 		local logger = {
 			set_secure_field = function(value) state.secure = value end,

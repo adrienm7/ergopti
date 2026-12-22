@@ -1,0 +1,224 @@
+{
+	"schema_version": 1,
+	"origin": "https://ergopti.fr",
+	"site_name": "Ergopti",
+	"tagline": "An ergonomic keyboard layout for French and English, with a free cross-platform app",
+	"summary": "Ergopti is a free, open-source keyboard layout optimised for typing French, English and code, with Ergopti+, a Windows, macOS and Linux app that adds hotstrings, tap-hold keys and AI autocompletion, and the Lab, a browser tool to try, compare and optimise layouts.",
+	"default_locale": "en",
+	"locales": [
+		{
+			"code": "en",
+			"hreflang": "en",
+			"og_locale": "en_GB",
+			"prefix": ""
+		},
+		{
+			"code": "fr",
+			"hreflang": "fr",
+			"og_locale": "fr_FR",
+			"prefix": "/fr"
+		}
+	],
+	"x_default_locale": "en",
+	"author": {
+		"name": "Adrien Moyaux",
+		"url": "https://www.beseven.fr",
+		"same_as": ["https://github.com/adrienm7"]
+	},
+	"organization": {
+		"name": "Ergopti",
+		"url": "https://ergopti.fr",
+		"logo": "/img/logo/logo_simple.svg",
+		"same_as": ["https://github.com/adrienm7/ergopti"]
+	},
+	"repository": "https://github.com/adrienm7/ergopti",
+	"license_url": "https://github.com/adrienm7/ergopti/blob/main/LICENSE",
+	"twitter_site": null,
+	"verification": {
+		"google": null,
+		"bing": null,
+		"yandex": null
+	},
+	"indexnow": {
+		"key": "5d8f1c2e9b4a47f6a3c0e7d21b9f6a48",
+		"endpoint": "https://api.indexnow.org/indexnow",
+		"max_urls": 10000
+	},
+	"share_image": {
+		"directory": "og",
+		"width": 1200,
+		"height": 630,
+		"background": "#0b1020",
+		"accent": "#7c5cff",
+		"foreground": "#ffffff"
+	},
+	"crawlers": [
+		{
+			"agent": "Googlebot",
+			"purpose": "Google Search, AI Overviews and AI Mode"
+		},
+		{
+			"agent": "Google-Extended",
+			"purpose": "Gemini training and grounding (not Search)"
+		},
+		{
+			"agent": "Bingbot",
+			"purpose": "Bing, Microsoft Copilot and DuckDuckGo results"
+		},
+		{
+			"agent": "OAI-SearchBot",
+			"purpose": "ChatGPT search results"
+		},
+		{
+			"agent": "ChatGPT-User",
+			"purpose": "pages a ChatGPT user asks to read"
+		},
+		{
+			"agent": "GPTBot",
+			"purpose": "OpenAI model training"
+		},
+		{
+			"agent": "ClaudeBot",
+			"purpose": "Anthropic model training"
+		},
+		{
+			"agent": "Claude-SearchBot",
+			"purpose": "Claude search results"
+		},
+		{
+			"agent": "Claude-User",
+			"purpose": "pages a Claude user asks to read"
+		},
+		{
+			"agent": "PerplexityBot",
+			"purpose": "Perplexity search results"
+		},
+		{
+			"agent": "Perplexity-User",
+			"purpose": "pages a Perplexity user asks to read"
+		},
+		{
+			"agent": "Applebot",
+			"purpose": "Siri and Spotlight suggestions"
+		},
+		{
+			"agent": "Applebot-Extended",
+			"purpose": "Apple Intelligence training"
+		},
+		{
+			"agent": "meta-externalagent",
+			"purpose": "Meta AI training and answers"
+		},
+		{
+			"agent": "Amazonbot",
+			"purpose": "Alexa and Amazon answers"
+		},
+		{
+			"agent": "DuckAssistBot",
+			"purpose": "DuckDuckGo AI answers"
+		},
+		{
+			"agent": "MistralAI-User",
+			"purpose": "pages a Le Chat user asks to read"
+		},
+		{
+			"agent": "CCBot",
+			"purpose": "Common Crawl, the open web corpus"
+		},
+		{
+			"agent": "meta-webindexer",
+			"purpose": "Meta AI search citations"
+		},
+		{
+			"agent": "Amzn-SearchBot",
+			"purpose": "Alexa and Amazon search answers"
+		},
+		{
+			"agent": "MistralAI-Index",
+			"purpose": "Mistral Le Chat search index"
+		}
+	],
+	"robots_disallow": [],
+	"llms": {
+		"sections": [
+			{
+				"title": "Layout",
+				"prefixes": ["/layout", "/ergopti"]
+			},
+			{
+				"title": "App",
+				"prefixes": ["/app", "/ergopti-plus", "/ergoptia"]
+			},
+			{
+				"title": "Lab",
+				"prefixes": ["/lab", "/editeur", "/studio"]
+			},
+			{
+				"title": "Comparisons",
+				"prefixes": ["/compare", "/vs", "/alternatives"]
+			},
+			{
+				"title": "Reference",
+				"prefixes": ["/glossary", "/faq", "/benchmarks", "/docs"]
+			}
+		],
+		"other_section": "More",
+		"full_max_bytes": 2000000
+	},
+	"gate": {
+		"title_min": 10,
+		"title_max": 65,
+		"description_min": 50,
+		"description_max": 165,
+		"excluded_paths": ["/404", "/200", "/ergopti_plus/"],
+		"budget": {
+			"max_requests": 60,
+			"max_third_party_requests": 4,
+			"max_weight_bytes": 1500000,
+			"max_html_gzip_bytes": 120000
+		},
+		"browser": {
+			"profile": {
+				"latency_ms": 40,
+				"download_kbps": 10240,
+				"upload_kbps": 10240,
+				"cpu_slowdown": 1,
+				"settle_ms": 1000
+			},
+			"fcp_target_ms": 500,
+			"fcp_max_ms": 500,
+			"lcp_target_ms": 500,
+			"lcp_max_ms": 1000,
+			"cls_max": 0,
+			"tbt_max_ms": 0
+		}
+	},
+	"csp": {
+		"default-src": ["'self'"],
+		"script-src": ["'self'", "https://www.googletagmanager.com"],
+		"style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+		"font-src": ["'self'", "https://fonts.gstatic.com"],
+		"img-src": [
+			"'self'",
+			"data:",
+			"blob:",
+			"https://www.googletagmanager.com",
+			"https://www.google-analytics.com"
+		],
+		"connect-src": [
+			"'self'",
+			"https://api.github.com",
+			"https://github.com",
+			"https://objects.githubusercontent.com",
+			"https://www.google-analytics.com",
+			"https://region1.google-analytics.com"
+		],
+		"media-src": ["'self'", "blob:"],
+		"worker-src": ["'self'", "blob:"],
+		"frame-src": ["'self'", "https://www.youtube-nocookie.com"],
+		"object-src": ["'none'"],
+		"base-uri": ["'self'"],
+		"form-action": ["'self'"],
+		"upgrade-insecure-requests": []
+	}
+}

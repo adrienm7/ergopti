@@ -62,7 +62,8 @@ local function registry_double(opts)
 end
 
 --- The tray actions with every collaborator a double.
---- @param opts table Registry options, plus answer (the dialog's) and notifier_fails.
+--- @param opts table Registry options, plus answer (the yes/no dialog's), choice (the
+--- three-way dialog's: ok, extra, cancel or nil) and notifier_fails.
 --- @return table actions, table record
 local function actions(opts)
 	local registry, calls = registry_double(opts)
@@ -85,6 +86,11 @@ local function actions(opts)
 		ask = function(title, text, ok_label, cancel_label)
 			record.questions[#record.questions + 1] = { title = title, text = text, ok = ok_label, cancel = cancel_label }
 			return opts.answer
+		end,
+		choose = function(title, text, ok_label, extra_label, cancel_label)
+			record.questions[#record.questions + 1] = { title = title, text = text, ok = ok_label, extra = extra_label,
+				cancel = cancel_label }
+			return opts.choice
 		end,
 		daemon_state = {
 			on_reload = function() record.restarts = record.restarts + 1; return true end,
@@ -217,12 +223,41 @@ helpers.describe("layout manager without its window (Linux)", function()
 	end)
 
 	helpers.it("offers to activate an installed Ergopti with the window's Use button (layout-actions-windowless)", function()
-		local Actions, record, deps = actions({ installed = true, answer = true })
+		local Actions, record, deps = actions({ installed = true, choice = "ok" })
 		helpers.assert_true(Actions.offer_without_window({ app_name = "layout_manager" }, deps))
 		helpers.assert_eq(record.questions[1].ok, "t:layout_manager.btn_select")
 		helpers.assert_eq(record.questions[1].cancel, "t:common.cancel")
 		helpers.assert_eq(record.calls, { "select ergopti" }, "only the activation runs")
 		helpers.assert_eq(#notices_of(record, "layouts.linux_ergopti_activated"), 1)
+		Actions._set_deps_for_test(nil)
+	end)
+
+	helpers.it("offers Use, Uninstall and Cancel in one question for an installed Ergopti (layout-actions-windowless-uninstall)", function()
+		local Actions, record, deps = actions({ installed = true, choice = "extra" })
+		helpers.assert_true(Actions.offer_without_window({ app_name = "layout_manager" }, deps))
+		helpers.assert_eq(#record.questions, 1, "one question, never a second one chained after Cancel")
+		helpers.assert_eq(record.questions[1].ok, "t:layout_manager.btn_select")
+		helpers.assert_eq(record.questions[1].extra, "t:layout_manager.btn_uninstall")
+		helpers.assert_eq(record.questions[1].cancel, "t:common.cancel")
+		helpers.assert_eq(record.calls, { "uninstall ergopti" }, "only the removal runs")
+		helpers.assert_eq(#notices_of(record, "layouts.linux_ergopti_uninstalled"), 1)
+		helpers.assert_eq(record.reloads, 1, "its hotstring extension drops in place")
+		Actions._set_deps_for_test(nil)
+	end)
+
+	helpers.it("runs nothing when an installed Ergopti's question is cancelled (layout-actions-windowless-uninstall)", function()
+		local Actions, record, deps = actions({ installed = true, choice = "cancel" })
+		helpers.assert_true(Actions.offer_without_window({ app_name = "layout_manager" }, deps))
+		helpers.assert_eq(#record.calls, 0)
+		helpers.assert_eq(#record.notices, 0)
+		Actions._set_deps_for_test(nil)
+	end)
+
+	helpers.it("says where the actions are when the three-way question has nobody to ask (layout-actions-windowless-uninstall)", function()
+		local Actions, record, deps = actions({ installed = true, choice = nil })
+		helpers.assert_true(Actions.offer_without_window({ app_name = "layout_manager" }, deps))
+		helpers.assert_eq(#record.calls, 0, "nothing runs unasked")
+		helpers.assert_eq(#notices_of(record, "layouts.linux_manager_use_tray"), 1)
 		Actions._set_deps_for_test(nil)
 	end)
 
@@ -282,7 +317,8 @@ helpers.describe("layout manager window-less question words (Linux)", function()
 		local catalogue = english()
 		for _, case in ipairs({
 			{ opts = { answer = false }, ok = "layout_manager.btn_install" },
-			{ opts = { installed = true, answer = false }, ok = "layout_manager.btn_select" },
+			{ opts = { installed = true, choice = "cancel" }, ok = "layout_manager.btn_select",
+				extra = "layout_manager.btn_uninstall" },
 		}) do
 			local Actions, record, deps = actions(case.opts)
 			local read = {}
@@ -293,6 +329,8 @@ helpers.describe("layout manager window-less question words (Linux)", function()
 			end }
 			helpers.assert_true(Actions.offer_without_window({ app_name = "layout_manager" }, deps))
 			helpers.assert_eq(record.questions[1].ok, catalogue[case.ok], "the button reads as in the window")
+			helpers.assert_eq(record.questions[1].extra, case.extra and catalogue[case.extra] or nil,
+				"the second action reads as in the window")
 			helpers.assert_eq(record.questions[1].cancel, catalogue["common.cancel"])
 			for _, key in ipairs(read) do
 				helpers.assert_true(key:find("menu.layout.user_layout_", 1, true) == nil,
@@ -303,14 +341,14 @@ helpers.describe("layout manager window-less question words (Linux)", function()
 	end)
 
 	helpers.it("names no menu row in the window-less texts, since the tray rows are gone (layout-actions-windowless)", function()
-		local Actions, record, deps = actions({ installed = true, answer = false })
+		local Actions, record, deps = actions({ installed = true, choice = "cancel" })
 		local asked = {}
 		deps.i18n = { get = function(key)
 			asked[#asked + 1] = key
 			return "t:" .. key
 		end }
 		Actions.offer_without_window({ app_name = "layout_manager" }, deps)
-		helpers.assert_eq(record.questions[1].text, "t:layouts.linux_manager_offer_activate")
+		helpers.assert_eq(record.questions[1].text, "t:layouts.linux_manager_offer_installed")
 		for _, key in ipairs(asked) do
 			helpers.assert_true(key ~= "menu.layout.title", "the texts point to no tray menu")
 		end

@@ -223,6 +223,15 @@ const tagKey = 'release_tag_characters';
 const tagCharacters = registry.adapters?.[tagKey];
 if (!Number.isSafeInteger(tagCharacters) || tagCharacters < 2)
 	fail(`[adapters].${tagKey} must be an integer of at least 2 characters.`);
+// The update consent token is hexadecimal: the launcher draws half as many bytes.
+const consentKey = 'update_consent_token_characters';
+const consentCharacters = registry.adapters?.[consentKey];
+if (
+	!Number.isSafeInteger(consentCharacters) ||
+	consentCharacters < 32 ||
+	consentCharacters % 2 !== 0
+)
+	fail(`[adapters].${consentKey} must be an even integer of at least 32 characters.`);
 
 const swiftRows = Object.entries(launcher)
 	.map(
@@ -269,6 +278,7 @@ ${swiftRows}
 /// The registry bounds the launcher applies that are not durations.
 enum LauncherLimits {
 	static let releaseTagCharacters = ${tagCharacters}
+	static let updateConsentTokenCharacters = ${consentCharacters}
 }
 `;
 

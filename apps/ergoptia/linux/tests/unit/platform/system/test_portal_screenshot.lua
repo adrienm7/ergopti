@@ -65,7 +65,7 @@ local function sandbox(opts)
 			'verb=$1; shift; [ "$1" = -- ] && shift',
 			'case "$verb" in',
 			'copy) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); [ ! -e "$2" ] && cp "$src" "$2" ;;',
-			'remove) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); /usr/bin/rm -f "$src"; echo removed >> "' .. root .. '/removed" ;;',
+			'remove) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); ' .. helpers.program("rm") .. ' -f "$src"; echo removed >> "' .. root .. '/removed" ;;',
 			'esac',
 		}, "\n"))
 	end
@@ -73,7 +73,7 @@ local function sandbox(opts)
 end
 
 local function cleanup(box)
-	os.execute("/usr/bin/rm -rf '" .. box.root .. "'")
+	os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 end
 
 --- Runs the step as the cascade does: the destination reserved empty first.

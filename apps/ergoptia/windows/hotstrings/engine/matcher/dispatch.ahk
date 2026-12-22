@@ -149,7 +149,7 @@ _HSE_SendWithAltGrUp(SendFn) {
 ; (burst-holds-struck-keys, burst-holds-non-text-keys).
 ; @param Burst {String} The Send string of the whole edit.
 _HSE_SendBurstUnpaced(Burst) {
-		global _AHK_SendInput
+		global _AHK_SendBatch
 		PreviousKeyDelay := A_KeyDelay
 		PreviousKeyDuration := A_KeyDuration
 		SetKeyDelay(-1, -1)
@@ -164,7 +164,7 @@ _HSE_SendBurstUnpaced(Burst) {
 						; The oldest first: the last started receives keys first.
 						loop Captures.Length
 								Captures[Captures.Length - A_Index + 1].Start()
-				return _TextSenderAtSendLevel(_AHK_SendInput.Bind(Burst))
+				return _TextSenderAtSendLevel(_AHK_SendBatch.Bind(Burst))
 		} finally {
 				try {
 						if IsObject(Captures)

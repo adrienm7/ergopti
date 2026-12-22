@@ -949,15 +949,15 @@ const explicitSender = fs.readFileSync(
 function validateExplicitSender(sender, receivingTests) {
 	assert.match(sender, /Authority := _LLM_TerminalOutputCaptureAuthority\(Handle, Record\)/);
 	assert.match(sender, /if Record\.Get\("handle", 0\) != Handle/);
-	assert.match(sender, /LLM_NavEventOwner_TerminalOutputSendInputEmitter\(Handle, SendInputFn\)/);
-	assert.match(sender, /if !HasMethod\(SendInputFn, "Call"\)\s+throw ValueError/);
+	assert.match(sender, /LLM_NavEventOwner_TerminalOutputPacketEmitter\(Handle, EmitFn\)/);
+	assert.match(sender, /if !HasMethod\(EmitFn, "Call"\)\s+throw ValueError/);
 	assert.match(
 		sender,
-		/return _LLM_TerminalOutputSendInputOwned\.Bind\(Handle, Record, SendInputFn, Authority\)/
+		/return _LLM_TerminalOutputPacketOwned\.Bind\(Handle, Record, EmitFn, Authority\)/
 	);
 	assert.doesNotMatch(
 		sender,
-		/SendInputFn :=|SendEvent\(|delivery_enabled[^\n]*:= true|cohort_complete[^\n]*:= true/
+		/EmitFn :=|SendEvent\(|delivery_enabled[^\n]*:= true|cohort_complete[^\n]*:= true/
 	);
 	assert.doesNotMatch(
 		sender,
@@ -971,17 +971,17 @@ function validateExplicitSender(sender, receivingTests) {
 		/ByteCount := Count \* 40\s+Key := _LLM_TerminalOutputKey\(Record\)\s+Witness := Buffer\(ByteCount, 0\)/
 	);
 	const body = sender.slice(
-		sender.indexOf('_LLM_TerminalOutputSendInputOwned(Handle,'),
+		sender.indexOf('_LLM_TerminalOutputPacketOwned(Handle,'),
 		sender.indexOf('/** Pins custody')
 	);
 	assert.match(
 		body,
 		/try \{\s+_LLM_TerminalOutputRequireRecord\(Handle, Record, Authority\)\s+LLM_NavEventOwner_ValidateTerminalOutputPackets\(Handle, Receipt, Authority\)/
 	);
-	const send = body.indexOf('Accepted := SendInputFn.Call(Count, EmittedBytes, 40)');
+	const send = body.indexOf('Accepted := EmitFn.Call(Count, EmittedBytes, 40)');
 	const checks = [
 		...body.matchAll(
-			/_LLM_TerminalOutputSendInputBytes\(Handle, Record, Attempt, Receipt, Key, Count, ByteCount, Witness, EmittedBytes, Authority\)/g
+			/_LLM_TerminalOutputPacketBytes\(Handle, Record, Attempt, Receipt, Key, Count, ByteCount, Witness, EmittedBytes, Authority\)/g
 		)
 	];
 	assert.equal(checks.length, 2);
@@ -1089,11 +1089,11 @@ function validateExplicitSender(sender, receivingTests) {
 }
 validateExplicitSender(explicitSender, tests);
 const senderInverses = [
-	['mandatory explicit sender', 'if !HasMethod(SendInputFn, "Call")', 'if false'],
+	['mandatory explicit sender', 'if !HasMethod(EmitFn, "Call")', 'if false'],
 	[
 		'bound original record',
-		'.Bind(Handle, Record, SendInputFn, Authority)',
-		'.Bind(Handle, OtherRecord, SendInputFn)'
+		'.Bind(Handle, Record, EmitFn, Authority)',
+		'.Bind(Handle, OtherRecord, EmitFn)'
 	],
 	['owned attempt', 'Attempt := Record["owned_attempt"]', 'Attempt := Record["packet_attempt"]'],
 	[
@@ -1113,8 +1113,8 @@ const senderInverses = [
 	],
 	[
 		'pre/post send check',
-		'Accepted := SendInputFn.Call(Count, EmittedBytes, 40)',
-		'Accepted := SendInputFn.Call(Count, Receipt["packets"], 40)'
+		'Accepted := EmitFn.Call(Count, EmittedBytes, 40)',
+		'Accepted := EmitFn.Call(Count, Receipt["packets"], 40)'
 	],
 	[
 		'typed prefix',
@@ -1194,7 +1194,7 @@ function validateNativeReceivingFixture(fixture) {
 	);
 	assert.match(
 		fixture,
-		/_TSIF_SelectedNative\(Count, Packets, Size\) \{\s+global _TSIF\s+_TSIF_Admit\(\)\s+_TSIF\.Debt := true[\s\S]*Accepted := _LLM_TerminalOutputSendInputNative\(Count, Packets, Size\)\s+_TSIF_Admit\(\)\s+return Accepted/
+		/_TSIF_SelectedNative\(Count, Packets, Size\) \{\s+global _TSIF\s+_TSIF_Admit\(\)\s+_TSIF\.Debt := true[\s\S]*Accepted := _LLM_TerminalOutputPacketNative\(Count, Packets, Size\)\s+_TSIF_Admit\(\)\s+return Accepted/
 	);
 	assert.match(fixture, /if !Consumer\.Service\(\) \|\| !Consumer\.Retired/);
 	assert.match(fixture, /AssertEqual\(Expected, _TSIF\.Editor\.Value[\s\S]*_TSIF\.Debt := false/);

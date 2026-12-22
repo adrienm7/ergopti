@@ -20,6 +20,10 @@
 ---    cannot write, a translocated copy, a foreign app under the new name), and
 ---    the notice says how to finish it, so the app never stays on the former
 ---    name with only a launcher log line to show for it.
+--- 4. A renamed embedded engine is told the same way: the launcher sets its own
+---    flag when the engine folder differs from the one the previous start ran
+---    (EmbeddedEngineRename.swift), since macOS lists the grants under the name
+---    it knew.
 --- ==============================================================================
 
 local M = {}
@@ -33,6 +37,9 @@ M.SETTING_KEY = Identifiers.macos_notifications.former_identity_notice_setting
 
 --- The Storage key holding why the bundle kept its former name (FormerIdentityMigration.renameFailureSettingKey).
 M.RENAME_FAILURE_KEY = Identifiers.macos_notifications.former_bundle_rename_failure_setting
+
+--- The Storage key the launcher sets when the embedded engine was renamed (EmbeddedEngineRename.noticeSettingKey).
+M.ENGINE_RENAME_KEY = Identifiers.macos_notifications.engine_rename_notice_setting
 
 
 
@@ -57,6 +64,22 @@ function M.run(deps)
 		return false
 	end
 	Logger.info(LOG, "The renamed app's permission notice was shown once.")
+	return true
+end
+
+--- Shows the renamed engine's permission notice once when the launcher asked for it.
+--- @param deps table { get, clear, notify, text } as for run.
+--- @return boolean shown True when the notice was shown this boot.
+function M.run_engine_rename(deps)
+	if deps.get(M.ENGINE_RENAME_KEY) ~= true then return false end
+	-- Cleared first: a notice that throws must not come back at every boot.
+	deps.clear(M.ENGINE_RENAME_KEY)
+	local ok, sent, err = pcall(deps.notify, deps.text("startup.engine_renamed_regrant"), nil, "info")
+	if not ok or sent ~= true then
+		Logger.error(LOG, "The renamed engine's permission notice could not be shown: %s.", tostring(ok and err or sent))
+		return false
+	end
+	Logger.info(LOG, "The renamed engine's permission notice was shown once.")
 	return true
 end
 

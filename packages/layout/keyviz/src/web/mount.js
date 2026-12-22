@@ -374,10 +374,9 @@ export function mountKeyviz(container, config) {
 			});
 		if (next.deadKey === null && previous.deadKey !== null) return labels.deadKeyClosed;
 		if (next.layer === 'all') return labels.deadKeyClosed;
-		const layer =
-			next.layer === 'layer'
-				? (overlays().layer?.name ?? labels.layers.layer)
-				: (labels.layers[next.layer] ?? next.layer);
+		const layer = Object.hasOwn(overlays(), next.layer)
+			? (overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer)
+			: (labels.layers[next.layer] ?? next.layer);
 		return format(labels.layerShown, { layer });
 	}
 

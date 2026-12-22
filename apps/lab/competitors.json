@@ -1,0 +1,22 @@
+{
+	"$schema": "../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "lab",
+	"competitors": [
+		{
+			"id": "keyboard-layout-analyzer",
+			"product_ref": "packages/analysis/analyzer",
+			"features": [
+				{
+					"key": "layout-comparison",
+					"support": "yes",
+					"fact": "Compares layouts such as QWERTY, Dvorak, Colemak, AZERTY, Workman and Neo 2.",
+					"source": "https://patorjk.com/keyboard-layout-analyzer/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

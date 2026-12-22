@@ -1,5 +1,7 @@
 # Integration validation and delivery delta
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 ## Evidence contract
 
 The 18 scoped reports audit `89b0b774c8c960c7ad458ac3cb98d5c97598e518`.
@@ -72,7 +74,7 @@ native admission guard was changed.
   its superseded-reference scenario constructs an object without `ref`, while
   the admission owner correctly requires it. An isolated replay of five exact
   baseline modules reproduces the same error, without loading this audit's
-  changes. See [baseline output](delivery-site-baseline.txt). No admission guard
+  changes. See baseline output. No admission guard
   or unrelated deployment behavior was changed by this audit.
 
 - A second pre-existing Pages workflow/validator mismatch failed the CI wiring
@@ -87,7 +89,7 @@ Sparkle XML, formatting ownership, managed Ollama and Lua globals). The two
 remaining failures are reproduced on untouched baseline files as above. The
 initial `verify-change` exit remains 1; it is not relabeled as a green aggregate.
 Its separate formatting gate was successfully rerun after the local toolchain
-and report-format corrections. See [complete initial output](delivery-verify-change.txt).
+and report-format corrections. See complete initial output.
 
 Native Windows/macOS/hardware/provider acceptance remains unexecuted regardless
 of source-check success.

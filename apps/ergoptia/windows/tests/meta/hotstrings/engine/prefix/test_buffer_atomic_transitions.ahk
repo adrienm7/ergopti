@@ -130,7 +130,7 @@ _PBAT_SpaceKeepsEngineLeftContext() {
 
 _PBAT_SyntheticDeclarationsCannotEscapeTheSendOwner() {
 	Src := _DriverSourceNoComments()
-	Funnel := _DriverFuncBody("_TextSenderSendInput")
+	Funnel := _DriverFuncBody("_TextSenderSendBatch")
 	Final := _DriverFuncBody("SendFinalResult")
 	Owner := _DriverFuncBody("HS_RunSyntheticInputTransaction")
 	Assert(Src != "" and Funnel != "" and Final != "" and Owner != "",

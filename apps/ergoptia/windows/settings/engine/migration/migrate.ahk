@@ -154,6 +154,16 @@ _ConfigMigrateValidateOp(Op, Where) {
 		if Op["section"] == Op["to_section"]
 			throw Error(Where . ": move_chord_action must change section")
 	}
+	if (Op["op"] == "rebuild_map") && Op.Has("member_fields") {
+		if !(Op["member_fields"] is Array) || Op["member_fields"].Length == 0
+			throw Error(Where . ": rebuild_map member_fields must be a non-empty array")
+		Seen := Map()
+		for Field in Op["member_fields"] {
+			if !_ConfigMigrateIsBareKey(Field) || Seen.Has(Field)
+				throw Error(Where . ": rebuild_map member_fields must be distinct bare keys")
+			Seen[Field] := true
+		}
+	}
 	if (Op["op"] == "map_value") {
 		if !(Op["map"] is Array) || Op["map"].Length == 0
 			throw Error(Where . ": map_value needs a non-empty map")
@@ -544,7 +554,10 @@ _ConfigMigrateMoveChordAction(Model, Op, Context) {
 ; Only a map with a table below it is rebuilt. A member that is not a scalar or
 ; an array of scalars, or a key that is not bare (a quoted one the text cannot
 ; address), leaves the whole map, so the driver's outdated-entry warning still
-; names it and a replay is a no-op.
+; names it and a replay is a no-op. With member_fields, each member is a table
+; of those fields: every section below [section.key] is one member named by its
+; path below the map, and a key outside the fields, a value that is not a
+; scalar or a key right under [section.key] leaves the whole map.
 _ConfigMigrateRebuildMap(Model, Op) {
 	Root := Op["section"] . "." . Op["key"]
 	Names := _ConfigMigrateSectionsAtOrBelow(Model, Root)
@@ -555,6 +568,32 @@ _ConfigMigrateRebuildMap(Model, Op) {
 	}
 	if !Nested || (Model.Has(Op["section"]) && Model[Op["section"]].Has(Op["key"]))
 		return
+	if Op.Has("member_fields") {
+		Fields := Map()
+		for Field in Op["member_fields"]
+			Fields[Field] := true
+		Records := Map()
+		for Name in Names {
+			if (Name == Root) {
+				if Model[Name].Count > 0
+					return
+				continue
+			}
+			Record := Map()
+			for Key, Value in Model[Name] {
+				if !Fields.Has(Key) || !_ConfigMigrateIsScalar(Value)
+					return
+				Record[Key] := Value
+			}
+			Records[SubStr(Name, StrLen(Root) + 2)] := Record
+		}
+		for Name in Names
+			Model.Delete(Name)
+		if !Model.Has(Op["section"])
+			Model[Op["section"]] := Map()
+		Model[Op["section"]][Op["key"]] := Records
+		return
+	}
 	Members := Map()
 	for Name in Names {
 		Prefix := Name == Root ? "" : SubStr(Name, StrLen(Root) + 2) . "."

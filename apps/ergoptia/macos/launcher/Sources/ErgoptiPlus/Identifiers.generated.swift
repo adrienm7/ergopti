@@ -10,6 +10,8 @@ enum Identifiers {
 		static let exe = "Ergoptia.exe"
 		static let bundle = "Ergoptia.app"
 		static let displayName = "Ergoptia"
+		static let engineBundle = "Hammerspoon.app"
+		static let engineExecutable = "Hammerspoon"
 	}
 	enum BundleIds {
 		static let launcher = "fr.ergopti.ergoptia"
@@ -48,6 +50,7 @@ enum Identifiers {
 		static let launcherQuitRequest = "fr.ergopti.ergoptia.quit-request"
 		static let formerIdentityNoticeSetting = "former_identity_notice"
 		static let formerBundleRenameFailureSetting = "former_bundle_rename_failure"
+		static let engineRenameNoticeSetting = "engine_rename_notice"
 	}
 	enum MacosFormer {
 		static let bundle = "ErgoptiPlus.app"

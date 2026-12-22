@@ -244,7 +244,7 @@ helpers.it("text cipher refuses a FIFO machine identity without blocking", funct
 	local made = os.execute("mkfifo '" .. path .. "'"); assert(made == 0 or made == true)
 	cipher._set_machine_id_path(path)
 	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", '/usr/bin/sleep 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
+	process = assert(uv.spawn("sh", { args = { "-c", helpers.program("sleep") .. ' 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
 		exited = true; process:close()
 	end))
 	local called, available = pcall(cipher.is_available)
@@ -510,7 +510,7 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 			require("core.process.engine.system_commands")._set_available(nil)
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, "Synthetic output")
-			local outer = captured and captured:match("^/usr/bin/bash %-o pipefail /dev/fd/3 <<'([%w_]+)'")
+			local outer = captured and captured:match("^" .. helpers.program("bash") .. " %-o pipefail /dev/fd/3 <<'([%w_]+)'")
 			helpers.assert_not_nil(outer, "the supervisor must own the producer as well as its consumer")
 			local script, data_body = captured:match("\n(.-)\n" .. outer .. "\n(.*)$")
 			helpers.assert_not_nil(script)

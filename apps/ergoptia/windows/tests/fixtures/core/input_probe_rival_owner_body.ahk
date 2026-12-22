@@ -163,7 +163,7 @@ _IPR_Exercise() {
 		"The actual native QPC frequency must be valid before measurement.")
 	_IPR.Active := true
 	_IPR.Armed := _IPR.Mode == "pause"
-	_IPR.Result := _IP_RunRep(_IPR.Target, Spec, "SendInput", Frequency)
+	_IPR.Result := _IP_RunRep(_IPR.Target, Spec, "Input", Frequency)
 	if IsObject(_IPR.Failure)
 		throw _IPR.Failure
 	_IPR_Require(_IPR.Diagnostics == 0 && _IPR.ClockCalls > 0,

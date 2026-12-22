@@ -8,7 +8,7 @@
  * registry) from their source: a JavaScript, TypeScript or Svelte file of
  * module A that imports `@ergopti/<b>` or a relative path inside module B
  * makes the edge A -> B, and so does an `@ergopti/<b>` entry of A's
- * package.json dependencies. docs/architecture.svg draws it
+ * package.json dependencies. architecture.svg draws it
  * (gen-architecture-svg.cjs) and test-module-graph.cjs refuses its cycles and
  * its forbidden edges (engineering platform item 5).
  *

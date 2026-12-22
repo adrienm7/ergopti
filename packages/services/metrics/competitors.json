@@ -1,0 +1,53 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "metrics",
+	"ergopti": [
+		{
+			"key": "privacy-controls",
+			"support": "yes",
+			"fact": "Metrics stay on the machine and can be switched off from the Métriques switch.",
+			"source": "packages/services/metrics"
+		}
+	],
+	"competitors": [
+		{
+			"id": "whatpulse",
+			"product": {
+				"name": "WhatPulse",
+				"url": "https://whatpulse.org/",
+				"version": "WhatPulse 7.0.2",
+				"version_source": "https://whatpulse.org/downloads",
+				"vendor": "WhatPulse",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "proprietary",
+				"price": "free plan; Premium tier (price not stated)",
+				"source": "https://whatpulse.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "input-counting",
+					"support": "yes",
+					"fact": "Counts keys, mouse clicks, mouse travel and time spent in apps and on websites.",
+					"source": "https://whatpulse.org/"
+				},
+				{
+					"key": "heatmaps",
+					"support": "yes",
+					"fact": "Draws keyboard and mouse heatmaps.",
+					"source": "https://whatpulse.org/"
+				},
+				{
+					"key": "privacy-controls",
+					"support": "yes",
+					"fact": "Tracks activity but never content, and can pause tracking or exclude apps and sites.",
+					"source": "https://whatpulse.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

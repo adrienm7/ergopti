@@ -166,8 +166,8 @@ _TWFE_TestRunPushesItsSteps() {
 Test("workflows editor: a test run pushes its steps and stops (workflow-editor-host)", _TWFE_TestRunPushesItsSteps)
 
 _TWFE_CreationBinds() {
-	global _WorkflowEditorCreation
-	Saved := _WorkflowEditorCreation
+	Slot := _WorkflowEditorCreationSlot()
+	Saved := Slot.Pending
 	try {
 		Bound := []
 		Store := {Load: (Self, *) => Map("workflows", [Map("id", "wf_old")])}
@@ -179,7 +179,7 @@ _TWFE_CreationBinds() {
 		AssertEqual("wf_new", Bound[1])
 		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old"), Map("id", "wf_new"), Map("id", "wf_3")]))
 		AssertEqual(1, Bound.Length, "once")
-	} finally _WorkflowEditorCreation := Saved
+	} finally Slot.Pending := Saved
 }
 Test("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)",
 	_TWFE_CreationBinds)

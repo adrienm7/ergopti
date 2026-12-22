@@ -91,7 +91,7 @@ CopilotChordReleasePayload(IsLogicallyDownFn) {
 CopilotSwallowChord(SendFn := 0, RetractFn := 0, IsLogicallyDownFn := 0) {
 	global COPILOT_CHORD_TAP_HOLD_KEYS, _TapHoldModifierIsHeld
 	if !IsObject(SendFn)
-		SendFn := (Payload) => _TextSenderSendInput(Payload, "Copilot chord release")
+		SendFn := (Payload) => _TextSenderSendBatch(Payload, "Copilot chord release")
 	if !IsObject(RetractFn)
 		RetractFn := TapHoldRetractOwnedModifier
 	if !IsObject(IsLogicallyDownFn)

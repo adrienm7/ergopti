@@ -66,4 +66,8 @@ rejected = [
 	"set_if_absent_inline_table",
 	"rebuild_map_missing_key",
 	"rebuild_map_key_with_dot",
+	"rebuild_map_member_fields_empty",
+	"rebuild_map_member_field_not_bare",
+	"rebuild_map_member_field_repeated",
+	"rebuild_map_member_fields_not_array",
 ]

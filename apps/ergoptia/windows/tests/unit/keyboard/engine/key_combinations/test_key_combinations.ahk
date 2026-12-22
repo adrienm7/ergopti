@@ -1000,16 +1000,16 @@ Test("key combinations: native AltGr prefix does not supply an admitted first ke
 	_KCT_AltGrSuffixRejectsFakeFirst)
 
 _KCT_AltGrSuffixReleaseDebt(Passthrough) {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _TH_SyntheticHeldKeys
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _TH_SyntheticHeldKeys
 	global _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_OwnedModifiers, _TH_RetractedOwners, _TH_AltGrLCtrlOwners, _TH_AltGrPresses
-	Saved := { Send: _AHK_SendInput, Probe: _TapHoldKeyIsDown,
+	Saved := { Send: _AHK_SendBatch, Probe: _TapHoldKeyIsDown,
 		Held: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys,
 		User: _TH_SyntheticUserHeldKeys, Owned: _TH_OwnedModifiers,
 		Retracted: _TH_RetractedOwners, Ctrl: _TH_AltGrLCtrlOwners, Presses: _TH_AltGrPresses,
 		Family: _TestSetAltGrFamily(false, true) }
 	Wire := []
-	_AHK_SendInput := (Keys) => Wire.Push(Keys)
+	_AHK_SendBatch := (Keys) => Wire.Push(Keys)
 	_TapHoldKeyIsDown := (Name, Mode) => Name == "SC01D" && Mode == "P"
 	_TH_SyntheticHeldKeys := Map()
 	_TH_SyntheticReleasePendingKeys := Map()
@@ -1021,7 +1021,7 @@ _KCT_AltGrSuffixReleaseDebt(Passthrough) {
 	try _KCT_With(Map("left_alt_then_alt_gr", "caps_word"),
 		Passthrough ? Map("left_alt_then_alt_gr", "alt_gr") : Map(), Run)
 	finally {
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_TapHoldKeyIsDown := Saved.Probe
 		_TH_SyntheticHeldKeys := Saved.Held
 		_TH_SyntheticReleasePendingKeys := Saved.Pending

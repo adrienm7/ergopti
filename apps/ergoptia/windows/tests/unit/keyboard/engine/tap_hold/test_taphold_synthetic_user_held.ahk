@@ -24,7 +24,7 @@ global _TSUH_Physical := Map()
 global _TSUH_OwnerState := 0
 
 _TSUH_Begin(Logical, Physical) {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical, _TSUH_OwnerState
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical, _TSUH_OwnerState
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_OwnedModifiers, _TH_ModifierOwners, _TH_OwnedPresses, _TH_RetractedOwners, _TH_AltGrLCtrlOwners
 	global _TH_AltGrPresses, _TH_TabAltOwner, _TH_LayerOwner, LayerEnabled, NumberOfRepetitions
@@ -34,7 +34,7 @@ _TSUH_Begin(Logical, Physical) {
 	AssertEqual(0, _TH_ModifierOwners.Count + _TH_OwnedPresses.Count + _TH_AltGrLCtrlOwners.Count,
 		"A foreign live gesture cannot be parked across teardown")
 	AssertFalse(IsObject(_TH_LayerOwner) || IsObject(_TH_TabAltOwner))
-	_TSUH_OwnerState := {Send: _AHK_SendInput, KeyState: _TapHoldKeyIsDown,
+	_TSUH_OwnerState := {Send: _AHK_SendBatch, KeyState: _TapHoldKeyIsDown,
 		Held: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys, User: _TH_SyntheticUserHeldKeys,
 		Names: _TH_OwnedModifiers, Owners: _TH_ModifierOwners, Presses: _TH_OwnedPresses,
 		Retracted: _TH_RetractedOwners, AltCtrl: _TH_AltGrLCtrlOwners, AltPress: _TH_AltGrPresses,
@@ -44,17 +44,17 @@ _TSUH_Begin(Logical, Physical) {
 	_TH_OwnedModifiers := Map(), _TH_ModifierOwners := Map(), _TH_OwnedPresses := Map(), _TH_RetractedOwners := Map()
 	_TH_AltGrLCtrlOwners := Map(), _TH_AltGrPresses := Map(), _TH_TabAltOwner := 0, _TH_LayerOwner := 0
 	LayerEnabled := false, NumberOfRepetitions := 1
-	_AHK_SendInput := (Keys) => _TSUH_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _TSUH_Sent.Push(Keys)
 	_TapHoldKeyIsDown := _TSUH_KeyIsDown
 }
 
 _TSUH_End() {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _TSUH_OwnerState
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _TSUH_OwnerState
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_OwnedModifiers, _TH_ModifierOwners, _TH_OwnedPresses, _TH_RetractedOwners, _TH_AltGrLCtrlOwners
 	global _TH_AltGrPresses, _TH_TabAltOwner, _TH_LayerOwner, LayerEnabled, NumberOfRepetitions
 	Saved := _TSUH_OwnerState
-	_AHK_SendInput := Saved.Send, _TapHoldKeyIsDown := Saved.KeyState
+	_AHK_SendBatch := Saved.Send, _TapHoldKeyIsDown := Saved.KeyState
 	_TH_SyntheticHeldKeys := Saved.Held, _TH_SyntheticReleasePendingKeys := Saved.Pending, _TH_SyntheticUserHeldKeys := Saved.User
 	_TH_OwnedModifiers := Saved.Names, _TH_ModifierOwners := Saved.Owners, _TH_OwnedPresses := Saved.Presses
 	_TH_RetractedOwners := Saved.Retracted, _TH_AltGrLCtrlOwners := Saved.AltCtrl, _TH_AltGrPresses := Saved.AltPress
@@ -268,7 +268,7 @@ _TSUH_RetiredOwnerLeavesNewPhysicalKey() {
 Test("taphold-synthetic: a revoked frame cannot release a new physical key observation (synthetic-owner-physical)", _TSUH_RetiredOwnerLeavesNewPhysicalKey)
 
 _TSUH_OwnerFailureRetainsDebt() {
-	global _AHK_SendInput, _TSUH_Sent, _TH_SyntheticReleasePendingKeys, _TH_SyntheticHeldKeys
+	global _AHK_SendBatch, _TSUH_Sent, _TH_SyntheticReleasePendingKeys, _TH_SyntheticHeldKeys
 	_TSUH_Begin(Map(), Map())
 	FailUp(Keys) {
 		_TSUH_Sent.Push(Keys)
@@ -278,10 +278,10 @@ _TSUH_OwnerFailureRetainsDebt() {
 	try {
 		A := TapHoldNewOwner(), B := TapHoldNewOwner()
 		AssertTrue(TapHoldSyntheticKeyDown("LCtrl", A))
-		_AHK_SendInput := FailUp
+		_AHK_SendBatch := FailUp
 		AssertFalse(TapHoldSyntheticKeyUp("LCtrl", A))
 		AssertTrue(_TH_SyntheticReleasePendingKeys.Has("LCtrl"), "A consumed reference must transfer its unproved native Up to the actual debt ledger")
-		_AHK_SendInput := (Keys) => _TSUH_Sent.Push(Keys)
+		_AHK_SendBatch := (Keys) => _TSUH_Sent.Push(Keys)
 		AssertTrue(TapHoldSyntheticKeyDown("LCtrl", B), "B must repair the native debt before acquiring the key")
 		AssertFalse(_TH_SyntheticReleasePendingKeys.Has("LCtrl"))
 		Before := _TSUH_Count("{LCtrl Up}")
@@ -320,7 +320,7 @@ Test("taphold-synthetic: Tab Up and its waiting frame share one acknowledged rel
 ; Model the port's actual effect separately from its ACK. The production sender
 ; and synthetic ledger must reconcile a delivered Down followed by an exception.
 _TSFD_EffectBeforeRefusal(Mode) {
-	global _AHK_SendInput, _TSUH_Sent, _TSUH_Logical, _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TSUH_Physical
+	global _AHK_SendBatch, _TSUH_Sent, _TSUH_Logical, _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TSUH_Physical
 	global _ALTGR_KANA_FIXUP, _ALTGR_LAYOUT_PROBE
 	SavedKana := _ALTGR_KANA_FIXUP, SavedProbe := _ALTGR_LAYOUT_PROBE
 	Combo := Mode == "combo" || Mode == "preheld-combo" || Mode == "other-owner-combo"
@@ -360,7 +360,7 @@ _TSFD_EffectBeforeRefusal(Mode) {
 		return 0
 	}
 	try {
-		_AHK_SendInput := Emit
+		_AHK_SendBatch := Emit
 		if Mode == "no-payload" {
 			_ALTGR_KANA_FIXUP := true
 			_ALTGR_LAYOUT_PROBE := Map("altgr_vk", 0)
@@ -417,7 +417,7 @@ for _TSFD_Mode in ["first", "combo", "preheld", "preheld-combo", "other-owner", 
 ; A rejected scalar restoration can already have changed the keyboard. These
 ; deterministic ports model custody and effect separately; no hardware claim.
 _TSLR_ScalarRestore(Mode) {
-	global _AHK_SendInput, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical
+	global _AHK_SendBatch, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	User := Mode != "owned"
 	_TSUH_Begin(User ? Map("LCtrl", true) : Map(), User ? Map("LCtrl", true) : Map())
@@ -443,7 +443,7 @@ _TSLR_ScalarRestore(Mode) {
 		return 0
 	}
 	try {
-		_AHK_SendInput := Emit
+		_AHK_SendBatch := Emit
 		if !User {
 			Owner := TapHoldNewOwner()
 			AssertTrue(TapHoldSyntheticKeyDown("LCtrl", Owner), "the owned control begins with a genuine counted acquisition")
@@ -491,7 +491,7 @@ for _TSLR_Mode in ["owned", "user-still-held", "user-released"]
 
 
 _TSLX_PostPortCustody(Mode) {
-	global _AHK_SendInput, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical
+	global _AHK_SendBatch, _TSUH_Sent, _TSUH_Logical, _TSUH_Physical
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, TAPHOLD_SYNTHETIC_RELEASE_MAX_ATTEMPTS
 	User := Mode == "pending-up"
 	_TSUH_Begin(User ? Map("LCtrl", true) : Map(), User ? Map("LCtrl", true) : Map())
@@ -529,7 +529,7 @@ _TSLX_PostPortCustody(Mode) {
 		return 0
 	}
 	try {
-		_AHK_SendInput := Emit
+		_AHK_SendBatch := Emit
 		if !User {
 			State.original := TapHoldNewOwner()
 			AssertTrue(TapHoldSyntheticKeyDown("LCtrl", State.original))

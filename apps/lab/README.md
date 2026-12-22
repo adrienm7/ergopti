@@ -52,3 +52,15 @@ Chromium on every platform.
   and `editor_page.js`, then run `npm run gen`.
 - A measure of the try page: change `src/common/layout_try/typing.js` and
   its cases in `tools/test/test-studio-try.cjs`, then run `npm run gen`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).
+  Shared facts: [packages/analysis/analyzer](../../packages/analysis/analyzer/competitors.json).
+
+<!-- competitors:end -->

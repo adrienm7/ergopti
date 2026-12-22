@@ -32,7 +32,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const LOCALES_REL = path.posix.join(repoPaths.rel('i18n.package'), 'locales');
-const ALLOWLIST_REL = 'tools/lint/locale-identical-to-english-allowlist.json';
+const ALLOWLIST_REL = repoPaths.rel('tools.lint', 'locale-identical-to-english-allowlist.json');
 const ORDER_REL = path.posix.join(
 	repoPaths.rel('i18n.package'),
 	'catalog',

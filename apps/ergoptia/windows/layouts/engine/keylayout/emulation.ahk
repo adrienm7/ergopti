@@ -1359,6 +1359,57 @@ KeylayoutEmulation_Boot(ConfigDir, Deps := 0) {
 		_KLE_SourceBoot(ConfigDir, Deps)
 	Hotkeys := Deps["register"].Call(KeycodeTable)
 	LoggerInfo("LayoutEmulation", "Registered {1} emulation hotkeys for the '{2}' layout.", Hotkeys, Id)
+	return _KLE_LoadSelected(Id, ConfigDir, Deps, KeycodeTable, Composed)
+}
+
+/**
+ * Loads the selected layout again in this process, after the layout manager
+ * installed, updated or removed it, as macOS and Linux reload their emulation
+ * in place (Emulation.reload_if_started): the copy is resolved exactly as the
+ * boot resolves it, and a layout that can no longer be emulated stops and is
+ * named « cannot be emulated », as after a driver reload. The hotkeys are
+ * registered once, at boot, for every key of the keycode table and stay inert
+ * without a model, so only a boot that registered them for this same layout can
+ * reload it here.
+ * @param {string} Id - Registry id the layout manager changed.
+ * @param {string} ConfigDir - Configuration folder, with its trailing backslash;
+ *   the driver's by default.
+ * @param {Map} Deps - The boot's "keycodes", "read_local", "is_installed" and
+ *   "read_shipped" implementations; injectable for tests.
+ * @returns {boolean} Whether the change was applied here. False when this boot
+ *   did not register the emulation for Id (nothing or another layout was chosen
+ *   at boot) or Id is the composed layout, whose source hotkeys depend on the
+ *   stored source: the caller then reloads the driver.
+ */
+KeylayoutEmulation_ReloadInPlace(Id, ConfigDir := unset, Deps := 0) {
+	global KLE_Registered, KLE_BootFailedId, KLE_Id, _ConfigDir
+	if !IsSet(ConfigDir)
+		ConfigDir := _ConfigDir
+	if !(Deps is Map)
+		Deps := _KLE_DefaultBootDeps()
+	if !(KLE_Registered is Integer) || KLE_Registered != 1
+			|| Id == "" || Id != KeylayoutEmulation_SelectedId()
+			|| (KLE_Id != Id && KLE_BootFailedId != Id)
+			|| Id == LayoutRegistry_Composer()["id"]
+		return false
+	LoggerInfo("LayoutEmulation", "Reloading the '{1}' layout's emulation in place.", Id)
+	KLE_BootFailedId := ""
+	if !_KLE_LoadSelected(Id, ConfigDir, Deps, Deps["keycodes"].Call(), false) {
+		; A failed load keeps the previous source loaded; the boot would emulate
+		; nothing, so the emulation stops here too.
+		KeylayoutEmulation_Unload()
+	}
+	return true
+}
+
+/**
+ * Resolves and loads the selected layout's copy: its installed copy, else the
+ * stored composition (Composed), else the copy the app ships when it is not
+ * installed. Shared by the boot and the in-place reload.
+ * @returns {boolean} Whether the layout is emulated; KLE_BootFailedId names it otherwise.
+ */
+_KLE_LoadSelected(Id, ConfigDir, Deps, KeycodeTable, Composed) {
+	global KLE_BootFailedId
 	LocalDir := LayoutRegistry_LocalDir(ConfigDir)
 	try {
 		LocalCopy := Deps["read_local"].Call(Id, LocalDir)

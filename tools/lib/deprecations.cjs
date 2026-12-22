@@ -5,7 +5,7 @@
  * MODULE: Deprecation Policy Checker
  * DESCRIPTION:
  * Checks manifest/deprecations.json against the policy of
- * docs/tooling/deprecation-policy.md: a public surface of a module (an export
+ * deprecation-policy.md: a public surface of a module (an export
  * of its entry, or a root npm script) warns for at least one major version
  * before it is removed.
  *
@@ -13,7 +13,7 @@
  * 1. Each entry is checked against the tree: while the module's version is
  *    below the entry's `removal`, the surface must still exist and still
  *    warn (a JSDoc @deprecated naming the entry id beside the export, or the
- *    script running tools/dev/deprecated-script.cjs with the id first); a
+ *    script running deprecated-script.cjs with the id first); a
  *    surface that vanished early is refused, and so is an entry whose
  *    removal version has come while the surface stays (remove it, or move
  *    the removal and say why).
@@ -26,8 +26,12 @@
 
 'use strict';
 
+const repoPaths = require('./repo-paths.cjs');
+
 const KINDS = Object.freeze(['export', 'npm-script']);
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
+/** What a deprecated npm script runs first, before the entry's id. */
+const SCRIPT_WARNING = `node ./${repoPaths.rel('tools', 'dev', 'deprecated-script.cjs')}`;
 const FIELDS = Object.freeze(['id', 'module', 'kind', 'name', 'since', 'removal', 'replacement']);
 
 /**
@@ -99,7 +103,7 @@ function check(register, tree) {
 			);
 		if (!due && state === 'silent')
 			problems.push(
-				`${where}: ${entry.name} must warn until its removal (${entry.kind === 'export' ? `a JSDoc @deprecated naming ${entry.id}` : `node ./tools/dev/deprecated-script.cjs ${entry.id} first`})`
+				`${where}: ${entry.name} must warn until its removal (${entry.kind === 'export' ? `a JSDoc @deprecated naming ${entry.id}` : `${SCRIPT_WARNING} ${entry.id} first`})`
 			);
 		if (due && state !== 'absent')
 			problems.push(
@@ -109,4 +113,4 @@ function check(register, tree) {
 	return problems;
 }
 
-module.exports = Object.freeze({ KINDS, check, compare });
+module.exports = Object.freeze({ KINDS, SCRIPT_WARNING, check, compare });

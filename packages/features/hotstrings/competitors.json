@@ -1,0 +1,568 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "hotstrings",
+	"ergopti": [
+		{
+			"key": "free",
+			"support": "yes",
+			"fact": "Free and open source under the MIT licence.",
+			"source": "LICENSE"
+		},
+		{
+			"key": "cross-platform",
+			"support": "yes",
+			"fact": "One hotstring catalogue for Windows, macOS and Linux, with shared vectors every engine replays.",
+			"source": "packages/features/hotstrings/module.json"
+		},
+		{
+			"key": "autocorrection",
+			"support": "yes",
+			"fact": "A dictionary layer autocorrects and completes words as you type.",
+			"source": "apps/ergoptia/_shared/dictionary"
+		}
+	],
+	"competitors": [
+		{
+			"id": "circut",
+			"product": {
+				"name": "Circut",
+				"url": "https://circut.app/fr/",
+				"version": "Circut 1.0 (build 2000)",
+				"version_source": "https://circut.app/versions/",
+				"vendor": "Jonathan Lefevre and Damien",
+				"references": [
+					{
+						"label": "Little Big Details",
+						"url": "https://circut.app/fr/details/",
+						"why": "100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish."
+					},
+					{
+						"label": "Testimonials",
+						"url": "https://circut.app/fr/testimonials/",
+						"why": "What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data."
+					},
+					{
+						"label": "Changelog",
+						"url": "https://circut.app/versions/",
+						"why": "Anchored changelog; 1.0 (build 2000) ended the private beta."
+					},
+					{
+						"label": "Launch article",
+						"url": "https://jonathanlefevre.com/articles/circut-beta",
+						"why": "Why the product exists and how the beta was run (October 2026)."
+					}
+				],
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "one-time €39 lifetime licence; 14-day free trial without account",
+				"source": "https://circut.app/fr/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "An instant palette (⌘CC) searches by trigger, text, keyword or #category and inserts with Enter.",
+					"source": "https://circut.app/fr/#palette"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "Variables for dates with offsets and formats, time, clipboard with case transforms and the cursor position.",
+					"source": "https://circut.app/fr/#dynamic-variables"
+				},
+				{
+					"key": "missed-opportunity-reminder",
+					"support": "yes",
+					"fact": "Retyping a text you already have as a circut shows a discreet notification offering it.",
+					"source": "https://circut.app/fr/details/#typing"
+				},
+				{
+					"key": "trigger-conflict-check",
+					"support": "yes",
+					"fact": "Trigger suggestions check for conflicts and shadowing (,d hiding ,date) while typing.",
+					"source": "https://circut.app/fr/#tailoring"
+				},
+				{
+					"key": "import-other-tools",
+					"support": "yes",
+					"fact": "Imports from TextExpander, Alfred, Raycast, aText, Espanso, Text Blaze, Rocket Typist, macOS text replacements and CSV.",
+					"source": "https://circut.app/fr/details/#import"
+				},
+				{
+					"key": "own-cloud-sync",
+					"support": "yes",
+					"fact": "Syncs one readable JSON profile through the user's own iCloud Drive, Dropbox or Google Drive.",
+					"source": "https://circut.app/fr/details/#data"
+				},
+				{
+					"key": "keyboard-only",
+					"support": "yes",
+					"fact": "The whole app can be used from the keyboard.",
+					"source": "https://circut.app/fr/#keyboard-first"
+				},
+				{
+					"key": "typography",
+					"support": "yes",
+					"fact": "Converts typography while typing: curly apostrophes, French quotes, non-breaking spaces.",
+					"source": "https://circut.app/fr/#typo"
+				},
+				{
+					"key": "local-ai",
+					"support": "no",
+					"fact": "No AI by design (« Pas d'IA, pas de surprise »).",
+					"source": "https://circut.app/fr/#no-ai"
+				},
+				{
+					"key": "free",
+					"support": "no",
+					"fact": "Paid once (€39) after a 14-day trial.",
+					"source": "https://circut.app/fr/"
+				}
+			],
+			"better": [
+				"Craft and polish: 100+ small details documented in one place, each one line.",
+				"The missed-opportunity reminder turns existing snippets into habits.",
+				"Didactic onboarding and migration from nine other tools.",
+				"No truncation in WhatsApp, Messages and Things (reported by users)."
+			],
+			"taken": [
+				{
+					"what": "Typing reliability details",
+					"ref": "branch:circut-typing",
+					"date": "2026-12-21"
+				},
+				{
+					"what": "Palette behaviour",
+					"ref": "branch:circut-palette",
+					"date": "2026-12-21"
+				},
+				{
+					"what": "Editor details",
+					"ref": "branch:circut-editor",
+					"date": "2026-12-21"
+				},
+				{
+					"what": "App polish",
+					"ref": "branch:circut-polish",
+					"date": "2026-12-21"
+				},
+				{
+					"what": "Importers from other text expanders",
+					"ref": "branch:migration-importers",
+					"date": "2026-12-21"
+				},
+				{
+					"what": "Shortcut sequences",
+					"ref": "branch:shortcut-sequences",
+					"date": "2026-12-21"
+				}
+			],
+			"differences": [
+				"Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.",
+				"Circut is macOS-only; Ergoptia covers Windows, macOS and Linux."
+			]
+		},
+		{
+			"id": "espanso",
+			"product": {
+				"name": "Espanso",
+				"url": "https://espanso.org/",
+				"version": "Espanso 2.4.1 (git tag)",
+				"version_source": "https://github.com/espanso/espanso/tags",
+				"vendor": "Federico Terzi",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"price": "free (donations)",
+				"source": "https://espanso.org/install/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "cross-platform",
+					"support": "yes",
+					"fact": "Installers for Windows, macOS (universal) and Linux X11/Wayland.",
+					"source": "https://espanso.org/install/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "ALT+Space opens a search bar to find snippets.",
+					"source": "https://espanso.org/"
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"fact": "Snippets can run shell commands or custom scripts.",
+					"source": "https://espanso.org/"
+				},
+				{
+					"key": "packages",
+					"support": "yes",
+					"fact": "Packages are shared on the Espanso Hub.",
+					"source": "https://espanso.org/"
+				}
+			],
+			"better": [
+				"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets."
+			],
+			"taken": [],
+			"differences": [
+				"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed."
+			]
+		},
+		{
+			"id": "textexpander",
+			"product": {
+				"name": "TextExpander",
+				"url": "https://textexpander.com/",
+				"version": "current release, no version shown",
+				"version_source": "https://textexpander.com/",
+				"vendor": "TextExpander",
+				"platforms": ["macos", "windows", "web", "ios", "android"],
+				"licence": "proprietary",
+				"price": "free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually",
+				"source": "https://textexpander.com/pricing",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "free",
+					"support": "partial",
+					"fact": "The free plan allows 5 active snippets.",
+					"source": "https://textexpander.com/pricing"
+				},
+				{
+					"key": "team-sharing",
+					"support": "yes",
+					"fact": "The Business plan adds a shared snippet library for teams.",
+					"source": "https://textexpander.com/pricing"
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"fact": "Paid plans list JavaScript snippets and AppleScript/Shell Script snippets on macOS.",
+					"source": "https://textexpander.com/pricing"
+				}
+			],
+			"better": ["Team libraries and sharing for companies."],
+			"taken": [],
+			"differences": ["TextExpander is a cloud subscription; Ergopti is free and local."]
+		},
+		{
+			"id": "atext",
+			"product": {
+				"name": "aText",
+				"url": "https://www.trankynam.com/atext/",
+				"version": "aText 3.21 (macOS), 1.41 (Windows)",
+				"version_source": "https://www.trankynam.com/atext/",
+				"vendor": "Tran Ky Nam Software",
+				"platforms": ["macos", "windows"],
+				"licence": "proprietary",
+				"price": "21-day free trial; $4.99/year or $29.99 lifetime",
+				"source": "https://www.trankynam.com/atext/buy.html",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "rich-text",
+					"support": "yes",
+					"fact": "Inserts images, formatted text and attachments.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "own-cloud-sync",
+					"support": "yes",
+					"fact": "Syncs through OneDrive, Dropbox, Google Drive, iCloud Drive or a network folder.",
+					"source": "https://www.trankynam.com/atext/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "typinator",
+			"product": {
+				"name": "Typinator",
+				"url": "https://www.ergonis.com/products/typinator/",
+				"version": "current release, no version shown",
+				"version_source": "https://www.ergonis.com/products/typinator/",
+				"vendor": "ergonis",
+				"platforms": ["macos", "windows", "ios"],
+				"licence": "proprietary",
+				"price": "from $39.99; Basic one-time Mac-only, Advanced/Business yearly",
+				"source": "https://www.ergonis.com/store/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "cross-platform",
+					"support": "partial",
+					"fact": "Works on Mac, Windows, iPhone and iPad; Windows and iOS need Advanced or Business.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "own-cloud-sync",
+					"support": "yes",
+					"fact": "Syncs through any folder such as Dropbox, OneDrive, iCloud or a NAS.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "beeftext",
+			"product": {
+				"name": "Beeftext",
+				"url": "https://beeftext.org/",
+				"version": "Beeftext 16.0 (git tag)",
+				"version_source": "https://github.com/xmichelo/Beeftext/tags",
+				"vendor": "Xavier Michelon",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://beeftext.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "privacy",
+					"support": "yes",
+					"fact": "Stores no typing data; the only network call is a daily update check, which can be turned off.",
+					"source": "https://beeftext.org/"
+				},
+				{
+					"key": "portable",
+					"support": "yes",
+					"fact": "A portable edition is offered.",
+					"source": "https://beeftext.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "phraseexpress",
+			"product": {
+				"name": "PhraseExpress",
+				"url": "https://www.phraseexpress.com/",
+				"version": "PhraseExpress v18",
+				"version_source": "https://www.phraseexpress.com/",
+				"vendor": "Bartels Media",
+				"platforms": ["windows", "macos", "ios"],
+				"licence": "proprietary",
+				"price": "free for personal use; lifetime Standard/Professional/Enterprise licences",
+				"source": "https://www.phraseexpress.com/shop/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "team-sharing",
+					"support": "yes",
+					"fact": "Phrases can be shared through the cloud, a NAS or Microsoft SQL Server.",
+					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "forms",
+					"support": "yes",
+					"fact": "Fill-in forms collect input that is merged into templates.",
+					"source": "https://www.phraseexpress.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "text-blaze",
+			"product": {
+				"name": "Text Blaze",
+				"url": "https://blaze.today/",
+				"version": "web, no version",
+				"vendor": "Blaze Today",
+				"platforms": ["web", "windows", "macos"],
+				"licence": "proprietary",
+				"price": "free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly",
+				"source": "https://blaze.today/plans",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "forms",
+					"support": "partial",
+					"fact": "Free can only test form fields; Pro gives full forms.",
+					"source": "https://blaze.today/plans"
+				},
+				{
+					"key": "conditional-logic",
+					"support": "yes",
+					"fact": "Pro adds if/then rules inside snippets.",
+					"source": "https://blaze.today/plans"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "rocket-typist",
+			"product": {
+				"name": "Rocket Typist",
+				"url": "https://witt-software.com/rockettypist/",
+				"version": "Rocket Typist 3.0",
+				"vendor": "Witt Software",
+				"platforms": ["macos", "ios"],
+				"licence": "proprietary",
+				"price": "free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)",
+				"source": "https://witt-software.com/rockettypist/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "import-other-tools",
+					"support": "yes",
+					"fact": "On Mac it imports TextExpander, TypeIt4Me, Typinator or CSV libraries.",
+					"source": "https://witt-software.com/rockettypist/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "alfred",
+			"product": {
+				"name": "Alfred (snippets)",
+				"url": "https://www.alfredapp.com/",
+				"version": "Alfred 6",
+				"version_source": "https://www.alfredapp.com/",
+				"vendor": "Running with Crayons",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "core free; snippets need the Powerpack (£40)",
+				"source": "https://www.alfredapp.com/powerpack/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "free",
+					"support": "no",
+					"fact": "Snippets and text expansion need the paid Powerpack.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "Snippets support date/time and clipboard placeholders, including date arithmetic.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "raycast",
+			"product": {
+				"name": "Raycast",
+				"url": "https://www.raycast.com/",
+				"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
+				"version_source": "https://www.raycast.com/windows",
+				"vendor": "Raycast",
+				"platforms": ["macos", "windows", "ios"],
+				"licence": "proprietary",
+				"price": "free (snippets included); Pro from $8/month",
+				"source": "https://www.raycast.com/pro",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "free",
+					"support": "yes",
+					"fact": "Snippets are part of the free plan.",
+					"source": "https://www.raycast.com/pricing"
+				},
+				{
+					"key": "snippet-limits",
+					"support": "partial",
+					"fact": "Snippet text is limited to 65K characters.",
+					"source": "https://manual.raycast.com/snippets"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "autohotkey",
+			"product": {
+				"name": "AutoHotkey (hotstrings)",
+				"url": "https://www.autohotkey.com/",
+				"version": "AutoHotkey v2.0.35 (git tag)",
+				"version_source": "https://github.com/AutoHotkey/AutoHotkey/tags",
+				"vendor": "AutoHotkey Foundation",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://www.autohotkey.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Hotstrings expand abbreviations and autocorrect as you type.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "cross-platform",
+					"support": "no",
+					"fact": "Runs on Windows only.",
+					"source": "https://www.autohotkey.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script."
+			]
+		},
+		{
+			"id": "macos-text-replacements",
+			"product": {
+				"name": "macOS text replacements",
+				"url": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+				"version": "macOS 27",
+				"vendor": "Apple",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "free (built into macOS)",
+				"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "own-cloud-sync",
+					"support": "partial",
+					"fact": "Replacements are kept up to date across Apple devices through iCloud.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "app-coverage",
+					"support": "partial",
+					"fact": "Apple says text replacements are not available in all apps.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

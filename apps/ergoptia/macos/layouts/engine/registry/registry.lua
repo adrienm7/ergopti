@@ -45,21 +45,9 @@ local LOG = "layout_registry"
 
 -- The canonical managed-network contract: an unanswered registry request's
 -- worker receipt names its cause, so an offline Mac is no fault in the log.
-local network_contract = require("core.network.engine.failure").canonical_loader(
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
 	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
-
---- The managed-network report of one native receipt, or nil without one.
---- @param receipt any
---- @return table|nil report
-local function network_report(receipt)
-	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
-	local ok, report = pcall(function() return network_contract().classify(receipt, {}) end)
-	if not ok then
-		Logger.error(LOG, "A registry failure receipt could not be classified: %s.", tostring(report))
-		return nil
-	end
-	return report
-end
 
 -- Folder macOS reads the current user's keyboard layouts from.
 local USER_LAYOUTS_DIR = "~/Library/Keyboard Layouts"
@@ -208,7 +196,8 @@ local function default_deps(settings)
 				end
 				local ok, sent = pcall(worker.get, url, headers, function(result)
 					settle(result.status, result.body, result.error, result.headers or {},
-						result.status == 0 and network_report(result.failure_receipt) or nil)
+						result.status == 0
+							and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
 				end)
 				if not ok or sent ~= true then
 					settle(0, nil, "the registry request was refused: " .. tostring(ok and "not dispatched" or sent), {}, nil)

@@ -5,8 +5,8 @@
  * MODULE: Module Graph Gate
  * DESCRIPTION:
  * Refuses a dependency cycle between the repository's modules and every
- * forbidden edge (tools/lib/module-graph.cjs: a package reading an app, a
- * catalog importing a module), and keeps docs/architecture.svg drawn from
+ * forbidden edge (module-graph.cjs: a package reading an app, a
+ * catalog importing a module), and keeps architecture.svg drawn from
  * the current graph. The rules are proven first on planted graphs: a
  * three-module cycle, a self-contained module, a relative import into
  * another module, a scoped import and a package.json dependency.
@@ -20,26 +20,30 @@ const fs = require('node:fs');
 const path = require('node:path');
 const graphLib = require('../lib/module-graph.cjs');
 const diagram = require('../codegen/gen-architecture-svg.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
+const PACKAGES = repoPaths.rel('packages');
+
+/** The relative specifier a file of the planted graph imports another by. */
+const from = (file, target) => path.posix.relative(path.posix.dirname(file), target);
 
 const node = (name, kind, dir) => ({ name, kind, dir, packageName: `@ergopti/${name}` });
 const registry = [
 	node('app-one', 'app', 'apps/app-one'),
-	node('alpha', 'package', 'packages/features/alpha'),
-	node('beta', 'package', 'packages/features/beta'),
-	node('gamma', 'package', 'packages/layout/gamma'),
-	node('alpha-catalog', 'catalog', 'packages/features/alpha/catalog')
+	node('alpha', 'package', `${PACKAGES}/features/alpha`),
+	node('beta', 'package', `${PACKAGES}/features/beta`),
+	node('gamma', 'package', `${PACKAGES}/layout/gamma`),
+	node('alpha-catalog', 'catalog', `${PACKAGES}/features/alpha/catalog`)
 ];
 const files = {
-	'packages/features/alpha/src/common/index.js':
+	[`${PACKAGES}/features/alpha/src/common/index.js`]:
 		"const b = require('@ergopti/beta');\nconst self = require('./x.js');",
-	'packages/features/beta/src/common/index.js':
-		"import g from '../../../../layout/gamma/src/common/index.js';",
-	'packages/layout/gamma/package.json': JSON.stringify({
+	[`${PACKAGES}/features/beta/src/common/index.js`]: `import g from '${from(`${PACKAGES}/features/beta/src/common/index.js`, `${PACKAGES}/layout/gamma/src/common/index.js`)}';`,
+	[`${PACKAGES}/layout/gamma/package.json`]: JSON.stringify({
 		dependencies: { '@ergopti/alpha': '*', left: '1' }
 	}),
-	'packages/features/alpha/catalog/common/load.js': "import a from '../../src/common/index.js';",
+	[`${PACKAGES}/features/alpha/catalog/common/load.js`]: `import a from '${from(`${PACKAGES}/features/alpha/catalog/common/load.js`, `${PACKAGES}/features/alpha/src/common/index.js`)}';`,
 	'apps/app-one/src/web/main.js': "import { x } from '@ergopti/alpha/sub';"
 };
 const planted = graphLib.buildGraph(registry, Object.keys(files), (rel) => files[rel]);
@@ -54,15 +58,15 @@ assert.deepEqual(
 );
 const toApp = graphLib.buildGraph(
 	registry,
-	['packages/features/beta/src/common/x.js'],
-	() => "require('../../../../../apps/app-one/src/web/main.js')"
+	[`${PACKAGES}/features/beta/src/common/x.js`],
+	(file) => `require('${from(file, 'apps/app-one/src/web/main.js')}')`
 );
 assert.deepEqual(
 	graphLib.forbiddenEdges(toApp).map((r) => r.reason),
 	[graphLib.FORBIDDEN.find((rule) => rule.to === 'app').reason]
 );
 assert.match(
-	diagram.render({ nodes: [node('a<b', 'package', 'packages/layout/a')], edges: [] }),
+	diagram.render({ nodes: [node('a<b', 'package', `${PACKAGES}/layout/a`)], edges: [] }),
 	/a&lt;b/
 );
 

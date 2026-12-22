@@ -36,6 +36,10 @@
 ---    the install (no launch offers it, maintainer 2026-12-19), shows what
 ---    became of an earlier attempt, with the log path and « Retry », instead of
 ---    the plain offer.
+--- 10. Admission In The Step Log: the in-place admission continues the
+---    install's progress session, and the driver approval macOS may wait for
+---    takes it over, so the window's step log shows both (field report
+---    2026-12-21: they were only in the menu bar and the Tap-Holds title).
 --- 8. Localized Reasons Only: every other refusal shows its own sentence in
 ---    the user's language (M.reason_sentence, the progress window's too). The
 ---    technical detail, English by contract, stays in the log the install
@@ -207,10 +211,14 @@ local PENDING_STATES = { uninitialized = true, idle = true, starting = true, sto
 --- What the readmitted owner says about the installed runtime.
 --- @param status table|nil { state, reason } of the facade's owned_runtime_status().
 --- @param install_reasons table The owner reasons an install resolves (keyboard/engine OWNED_INSTALL_REASONS).
---- @return string verdict admitted, refused or pending.
+--- @return string verdict admitted, refused, app_refused or pending.
 function M.admission_verdict(status, install_reasons)
 	if type(status) ~= "table" or PENDING_STATES[status.state] then return "pending" end
 	if ADMITTED_STATES[status.state] then return "admitted" end
+	-- This copy of the app failed the capture's proof: the runtime installed, but only an app reinstall helps.
+	if status.reason == require("keyboard.adapters.runtime.owner").REASON.APP_IDENTITY_REFUSED then
+		return "app_refused"
+	end
 	-- Still blocked by what the install should have resolved: the install did not take.
 	if install_reasons[status.reason] then return "refused" end
 	-- Any other block (a driver approval macOS still waits for) follows a real install: the done text names it.
@@ -233,6 +241,10 @@ local function confirm_admission(remap, reload, on_verdict)
 			Logger.success(LOG, "The installed owned runtime is admitted (%s).", tostring(status.state))
 			return on_verdict(true)
 		end
+		if verdict == "app_refused" then
+			Logger.error(LOG, "The helper installed the owned runtime, but this copy of the app fails the capture's proof.")
+			return on_verdict(false, REASON.LAUNCHER_IDENTITY)
+		end
 		if verdict == "refused" then
 			Logger.error(LOG, "The helper installed the owned runtime, but the owner still refuses it (%s, %s).",
 				tostring(status.state), tostring(status.reason))
@@ -252,6 +264,36 @@ local function confirm_admission(remap, reload, on_verdict)
 	look()
 end
 
+--- Continues the install's progress session as the in-place admission, so the
+--- window's step log shows it, and lets the driver approval watch it may start
+--- take the session over (field report 2026-12-21: the admission was only in
+--- the menu bar and the Tap-Holds title). Called while the install's session
+--- still runs (keyboard/adapters/runtime/install.lua ends it after its waiters).
+--- @return function settle fn(admitted, reason|nil) ending the admission's line.
+local function admission_progress()
+	local Progress = require("keyboard.engine.runtime.install_progress")
+	local NOTE = Progress.NOTES.OWNER_ADMISSION
+	local origin = Progress.ORIGIN.ADMISSION
+	local held = Progress.hand_over(Progress.ORIGIN.INSTALL, origin)
+	if held then
+		Progress.note(origin, NOTE, "running")
+		Progress.yield_to(origin, Progress.ORIGIN.APPROVAL)
+	else
+		Logger.warn(LOG, "The install's progress session was not running; the admission shows only in the menu.")
+	end
+	return function(admitted, reason)
+		-- A session the approval watch took over is its own: these reports are then ignored.
+		if not held then return end
+		if admitted then
+			Progress.note(origin, NOTE, "done")
+			Progress.finish(origin, Progress.EVENT.DONE)
+			return
+		end
+		Progress.note(origin, NOTE, "failed")
+		Progress.finish(origin, Progress.EVENT.FAILED, reason, "the readmitted owner did not admit the installed runtime")
+	end
+end
+
 --- Runs the offer's operation and reports its outcome.
 --- @param offer table OFFERS entry.
 --- @param remap table Remap facade.
@@ -269,7 +311,9 @@ local function run_offer(offer, remap, reload, journal)
 		if ok == true and offer == OFFERS.install then
 			-- The helper's success is not the user's: only the readmitted owner's admission is (field report
 			-- 2026-12-20: « installed » while the capture's proof refused the fresh tree).
+			local settle_progress = admission_progress()
 			return confirm_admission(remap, reload, function(admitted, why)
+				settle_progress(admitted, why)
 				record(journal, count, admitted and M.OUTCOME.INSTALLED or M.OUTCOME.FAILED)
 				report(offer, admitted, why, function() end, retry)
 			end)
