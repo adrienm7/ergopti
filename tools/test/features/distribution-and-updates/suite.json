@@ -775,7 +775,7 @@
 		},
 		{
 			"id": "site-layout-library",
-			"ordinal": 904,
+			"ordinal": 905,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
 			"args": ["tools/test/test-site-layout-library.cjs"],
@@ -783,7 +783,7 @@
 		},
 		{
 			"id": "site-library-ranking",
-			"ordinal": 905,
+			"ordinal": 906,
 			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
 			"cmd": "node",
 			"args": ["tools/test/test-site-library-ranking.cjs"],

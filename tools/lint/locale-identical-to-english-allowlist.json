@@ -4515,10 +4515,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["de"]
 		},
-		"hotstring_template.family.filters": {
-			"reason": "loanword-or-cognate",
-			"locales": ["nl"]
-		},
 		"keyviz.layer.base": {
 			"reason": "loanword-or-cognate",
 			"locales": ["es", "it", "pt"]

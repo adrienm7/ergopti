@@ -1464,6 +1464,7 @@ function resetEntryForm() {
 	document.getElementById('e-prio').value = '';
 	document.getElementById('e-action').value = '';
 	document.getElementById('cb-erase').checked = true;
+	resultsForm().fill({});
 	updateActionFields();
 	clearEntryErrors();
 	updateHints();
@@ -1864,6 +1865,7 @@ function setDefaultPrio(value) {
 // exactly what the drivers understand.
 const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';
 const TPL_AC_MAX = 8;
+let tplEngineCache = null;
 let tplModelCache = null;
 // The webview runs on the OS whose driver loads the entry.
 function hostOs() {
@@ -1873,12 +1875,20 @@ function hostOs() {
 	return D.platform;
 }
 
-/** The picker model over the one registry, built on first use. */
+/** The engine port over the one registry, built on first use. */
+function templateEngine() {
+	if (!tplEngineCache) tplEngineCache = HOTSTRING_TEMPLATE.create(HOTSTRING_TEMPLATE_REGISTRY);
+	return tplEngineCache;
+}
+
+/** The picker model over the one registry, in the page's language. */
 function templateModel() {
-	if (!tplModelCache) {
-		const engine = HOTSTRING_TEMPLATE.create(HOTSTRING_TEMPLATE_REGISTRY);
-		tplModelCache = HOTSTRING_TEMPLATE_PICKER.create(HOTSTRING_TEMPLATE_REGISTRY, engine);
-	}
+	if (!tplModelCache)
+		tplModelCache = HOTSTRING_TEMPLATE_PICKER.create(
+			HOTSTRING_TEMPLATE_REGISTRY,
+			templateEngine(),
+			window._i18n_locale
+		);
 	return tplModelCache;
 }
 
@@ -1898,6 +1908,7 @@ function templatePendingReason() {
 function templateDescription(on) {
 	const reason = templatePendingReason();
 	if (reason !== null) return _t('hotstring_template.reason.' + reason);
+	if (resultsForm().count() > 0) return _t('editor.hotstrings.results.needs_template');
 	return on ? _t('editor.hotstrings.desc_template_on') : _t('editor.hotstrings.desc_template_off');
 }
 
@@ -1935,6 +1946,9 @@ function isTemplateMode() {
 /** Shows or hides what only a template has, and judges the output as typed. */
 function refreshTemplateState() {
 	const on = isTemplateMode();
+	const pending = templatePendingReason() !== null;
+	document.getElementById('results-box').hidden = pending;
+	if (!pending) resultsForm().refresh();
 	const preview = document.getElementById('tpl-preview');
 	const out = document.getElementById('tpl-preview-text');
 	document.getElementById('cmd-help').hidden = on;
@@ -1942,7 +1956,7 @@ function refreshTemplateState() {
 	const err = document.getElementById('out-err');
 	// A host without a template executor keeps the flag and shows the text as
 	// written: the engine port cannot judge or preview what it cannot run.
-	if (!on || templatePendingReason() !== null) {
+	if (!on || pending) {
 		preview.hidden = true;
 		return;
 	}
@@ -2016,6 +2030,10 @@ function insertTemplateText(text, from, to, replaceRange) {
 /** One click, or Enter, on an item of the panel. */
 function insertTemplateItem(entry) {
 	if (entry.availability === 'no') return;
+	if (entry.kind === 'filter') {
+		transformAtCaret(entry);
+		return;
+	}
 	const insertion = templateModel().insertionOf(entry);
 	insertTemplateText(insertion.text, insertion.from, insertion.to);
 	document.getElementById('tpl-count').textContent = _t('hotstring_template.inserted').replace(
@@ -2083,6 +2101,10 @@ function buildTemplatePanel() {
 					entry.kind === 'example'
 						? _t('hotstring_template.preview_label') + ' ' + entry.preview
 						: _t('hotstring_template.example_label') + ' ' + entry.example + ' → ' + entry.preview;
+				if (entry.kind === 'filter') {
+					sample.dataset.transform = entry.id;
+					sample.dataset.example = sample.textContent;
+				}
 				button.appendChild(sample);
 			}
 			if (entry.availability !== 'yes') {
@@ -2128,62 +2150,11 @@ function buildDateTokens() {
 		});
 }
 
-/** Reads the shortcut the user presses and offers it as a `{key:...}` chord. */
-function wireChordHelper() {
-	const capture = document.getElementById('tpl-chord-capture');
-	const out = document.getElementById('tpl-chord-out');
-	const specific = document.getElementById('tpl-chord-specific');
-	const portable = document.getElementById('tpl-chord-portable');
-	const stop = () => {
-		tplCapturing = false;
-		capture.textContent = _t('hotstring_template.chord_capture');
-		document.removeEventListener('keydown', onKey, true);
-	};
-	function onKey(event) {
-		if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(event.key)) return;
-		event.preventDefault();
-		event.stopPropagation();
-		const held = event.ctrlKey || event.altKey || event.shiftKey || event.metaKey;
-		if (event.key === 'Escape' && !held) {
-			stop();
-			return;
-		}
-		const chord = templateModel().chordOf(event, hostOs());
-		if (!chord) {
-			out.textContent = _t('hotstring_template.chord_unknown');
-			return;
-		}
-		tplChord = chord;
-		out.textContent =
-			chord.specific + (chord.portable !== chord.specific ? ' (' + chord.portable + ')' : '');
-		specific.disabled = false;
-		portable.disabled = chord.portable === chord.specific;
-		stop();
-	}
-	capture.addEventListener('click', () => {
-		if (tplCapturing) {
-			stop();
-			return;
-		}
-		tplCapturing = true;
-		capture.textContent = _t('hotstring_template.chord_waiting');
-		document.addEventListener('keydown', onKey, true);
-	});
-	capture.addEventListener('blur', () => {
-		if (tplCapturing) stop();
-	});
-	const insertChord = (text) => {
-		const snippet = '{key:' + text + '}';
-		insertTemplateText(snippet, snippet.length, snippet.length);
-	};
-	specific.addEventListener('click', () => tplChord && insertChord(tplChord.specific));
-	portable.addEventListener('click', () => tplChord && insertChord(tplChord.portable));
-}
-
 /** Builds the panel once the strings have landed, and remembers its open state. */
 function initTemplatePanel() {
 	// The host may send its data again: rebuild the lists, wire the controls once.
 	buildTemplatePanel();
+	refreshTransformSamples();
 	buildDateTokens();
 	if (!tplPanelWired) wireTemplatePanel();
 	applyTemplatePlatformGate();
@@ -2192,6 +2163,7 @@ function initTemplatePanel() {
 /** Wires the panel's controls, once. */
 function wireTemplatePanel() {
 	tplPanelWired = true;
+	trackTemplateCaret();
 	const panel = document.getElementById('tpl-panel');
 	try {
 		panel.open = window.localStorage.getItem(TPL_PANEL_KEY) === '1';
@@ -2208,6 +2180,7 @@ function wireTemplatePanel() {
 	document.getElementById('tpl-search').addEventListener('input', (event) => {
 		tplQuery = event.target.value;
 		buildTemplatePanel();
+		refreshTransformSamples();
 	});
 	wireChordHelper();
 }

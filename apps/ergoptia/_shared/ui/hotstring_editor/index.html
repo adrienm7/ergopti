@@ -335,6 +335,31 @@
 					></textarea>
 					<p id="test-status" class="theme-sr-only" role="status"></p>
 				</details>
+				<!-- The other texts of the trigger (results_form.js). -->
+				<fieldset class="results-box" id="results-box">
+					<legend data-i18n="editor.hotstrings.results.legend"></legend>
+					<p class="hint" data-i18n="editor.hotstrings.results.hint"></p>
+					<ol class="results-list" id="results-list"></ol>
+					<button
+						type="button"
+						class="btn btn-s btn-sm"
+						id="results-add"
+						data-i18n="editor.hotstrings.results.add"
+					></button>
+					<fieldset class="results-pick" id="results-pick" hidden>
+						<legend data-i18n="editor.hotstrings.results.pick"></legend>
+						<label
+							><input type="radio" name="results-pick" id="pick-choose" checked /><span
+								data-i18n="editor.hotstrings.results.pick_choose"
+							></span
+						></label>
+						<label
+							><input type="radio" name="results-pick" id="pick-random" /><span
+								data-i18n="editor.hotstrings.results.pick_random"
+							></span
+						></label>
+					</fieldset>
+				</fieldset>
 				<!-- Every variable, filter and action of the template language, built from
 				     the registry (hotstring_template_picker.js): nothing is listed here. -->
 				<p class="tpl-pending hint" id="tpl-pending" role="note" hidden></p>
@@ -542,6 +567,9 @@
 		<script src="../hotstring_template_picker.js"></script>
 		<script src="../_generated/terminators.js"></script>
 		<script src="../hotstring_trigger_conflicts.js"></script>
+		<script src="../hotstring_template_transform.js"></script>
+		<script src="results_form.js"></script>
+		<script src="template_tools.js"></script>
 		<script src="../_generated/hotstring_import_sources.js"></script>
 		<script src="../hotstring_import/core/vocabulary.js"></script>
 		<script src="../hotstring_import/core/dependencies.js"></script>
