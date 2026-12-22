@@ -41,6 +41,7 @@ const {
 } = require('./lib/ahk-startup-fixture.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
+const Compare = require('../dev/bench-ahk-compare.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
@@ -171,3 +172,40 @@ try {
 	fs.rmSync(graph, { recursive: true, force: true });
 }
 console.log('[OK] the merged script holds each included file once, in its place.');
+
+// Two versions are compared from what their benchmarks print: the measured boots
+// only, and never a figure one side lacks taken for a gain.
+const boot = (warmup) =>
+	JSON.stringify({
+		warmup,
+		timing: [
+			'x [INFO] [BootProfile] Pre-logger initialization (including script parse + load): ~900 ms.',
+			'x [INFO] [BootProfile] Prefix watcher started: +47 ms (total 250 ms).',
+			'x [INFO] [BootProfile] Boot complete in 1300 ms (since process start).'
+		]
+	});
+const figures = Compare.readFigures(
+	['noise', boot(true), boot(false), '{"callback":"whole_key","median_us":400,"p99_us":700}'].join(
+		'\n'
+	)
+);
+assert.deepEqual(figures, [
+	['boot to first key ms', 1150],
+	['boot to ready ms', 1300],
+	['whole_key median us', 400],
+	['whole_key p99 us', 700]
+]);
+assert.deepEqual(
+	Compare.comparisonLines(
+		new Map([['a', [100, 300, 200]]]),
+		new Map([
+			['a', [150, 150]],
+			['b', [1]]
+		])
+	),
+	['a: 200.0 -> 150.0 (-25 %, n=2)', 'b: 1.0 (not in the baseline)']
+);
+assert.equal(Compare.parseArgs(['x', '--rounds=2']).rounds, 2);
+assert.throws(() => Compare.parseArgs([]), /Usage/);
+assert.throws(() => Compare.parseArgs(['x', '--rounds=0']), /Usage/);
+console.log('[OK] two versions are compared by the medians of their measured boots.');
