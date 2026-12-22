@@ -15,6 +15,8 @@ dialog, fills it and applies each change; its button shows only when it can.
 	import { ROUTES } from '#lib/navigation.js';
 	import { publicRoot } from '#lib/publicRoot.js';
 
+	/** @type {{lang?: string}} The dialog's language, on a page in another one. */
+	let { lang } = $props();
 	const { t } = translator();
 	const LISTS = {
 		font: ['default', 'hyperlegible', 'dyslexic'],
@@ -34,6 +36,7 @@ dialog, fills it and applies each change; its button shows only when it can.
 
 <dialog
 	class="settings"
+	{lang}
 	aria-labelledby="settings-title"
 	closedby="any"
 	data-owner={asset(`${publicRoot(paths, 'lab.ui')}/a11y_prefs.js`)}

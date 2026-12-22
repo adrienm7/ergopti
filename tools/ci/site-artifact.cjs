@@ -34,6 +34,7 @@ const LIMITS = Object.freeze({
 const APP_PAGES = [
 	'text-expansion',
 	'text-expansion/french-autocorrection',
+	'text-expansion/variables',
 	'ai',
 	'settings',
 	'help'
@@ -70,7 +71,13 @@ const SITE_ROUTES = Object.freeze([
 	'/changelog',
 	'/accessibility',
 	'/search',
-	'/playground'
+	'/playground',
+	'/legal/notice',
+	'/legal/privacy',
+	'/legal/licences',
+	'/fr/legal/notice',
+	'/fr/legal/privacy',
+	'/fr/legal/licences'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 
