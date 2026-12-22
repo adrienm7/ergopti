@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "Codifica para una dirección web",
 	"hotstring_template.filter.urldecode": "Decodifica una dirección web",
 	"hotstring_template.filter.slug": "Crea un slug-apto-para-url",
+	"hotstring_template.filter.snake": "Crea un nombre_en_snake_case",
+	"hotstring_template.filter.sentence": "Lo escribe como una frase. Corrige las MAYÚSCULAS",
 	"hotstring_template.filter.reverse": "Invierte los caracteres",
 	"hotstring_template.filter.length": "Cuenta los caracteres",
 	"hotstring_template.filter.replace": "Reemplaza A por B",

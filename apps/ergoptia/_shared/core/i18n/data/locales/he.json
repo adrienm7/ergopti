@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "מקודד עבור כתובת אינטרנט",
 	"hotstring_template.filter.urldecode": "מפענח כתובת אינטרנט",
 	"hotstring_template.filter.slug": "יוצר slug-ידידותי-לכתובת",
+	"hotstring_template.filter.snake": "יוצר שם_בתבנית_snake_case",
+	"hotstring_template.filter.sentence": "כותב כמשפט. מתקן אותיות גדולות",
 	"hotstring_template.filter.reverse": "הופך את התווים",
 	"hotstring_template.filter.length": "סופר את התווים",
 	"hotstring_template.filter.replace": "מחליף את A ב-B",

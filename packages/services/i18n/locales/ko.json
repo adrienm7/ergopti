@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "웹 주소용으로 인코딩",
 	"hotstring_template.filter.urldecode": "웹 주소를 디코딩",
 	"hotstring_template.filter.slug": "URL용 슬러그로 변환",
+	"hotstring_template.filter.snake": "snake_case_이름을 만든다",
+	"hotstring_template.filter.sentence": "문장으로 쓴다. 모두 대문자를 고친다",
 	"hotstring_template.filter.reverse": "문자를 뒤집음",
 	"hotstring_template.filter.length": "문자 수를 셈",
 	"hotstring_template.filter.replace": "A를 B로 바꿈",

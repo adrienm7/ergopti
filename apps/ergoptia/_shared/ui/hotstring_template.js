@@ -1268,14 +1268,36 @@ var HOTSTRING_TEMPLATE = (function () {
 			return new TextDecoder().decode(new Uint8Array(bytes));
 		}
 
-		function slug(value) {
+		/** Folds accents, lowers the case and joins the runs with a separator. */
+		function joined(value, separator) {
 			const folded = chars(value.toLowerCase())
 				.map((character) => fold.get(character) || character)
 				.join('');
 			return folded
-				.replace(/[^a-z0-9]+/g, '-')
-				.replace(/^-+/, '')
-				.replace(/-+$/, '');
+				.replace(/[^a-z0-9]+/g, separator)
+				.replace(new RegExp('^' + separator + '+'), '')
+				.replace(new RegExp(separator + '+$'), '');
+		}
+
+		function slug(value) {
+			return joined(value, '-');
+		}
+
+		/** Lowers the text, then capitalises the first letter of each sentence. */
+		function sentence(value) {
+			let start = true;
+			return chars(value.toLowerCase())
+				.map((character) => {
+					const cased = character.toUpperCase() !== character;
+					if (start && cased) {
+						start = false;
+						return character.toUpperCase();
+					}
+					if (character === '.' || character === '!' || character === '?') start = true;
+					else if (cased || /^[0-9]$/.test(character)) start = false;
+					return character;
+				})
+				.join('');
 		}
 
 		function between(value, first, last) {
@@ -1315,6 +1337,8 @@ var HOTSTRING_TEMPLATE = (function () {
 			if (name === 'urlencode') return { value: urlEncode(value) };
 			if (name === 'urldecode') return { value: urlDecode(value) };
 			if (name === 'slug') return { value: slug(value) };
+			if (name === 'snake') return { value: joined(value, '_') };
+			if (name === 'sentence') return { value: sentence(value) };
 			if (name === 'reverse') return { value: chars(value).reverse().join('') };
 			if (name === 'length') return { value: String(length(value)) };
 			if (name === 'replace') return { value: replaceAll(value, filter.first, filter.second) };

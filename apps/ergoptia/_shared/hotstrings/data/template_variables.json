@@ -1117,6 +1117,24 @@
 			"sink": false
 		},
 		{
+			"id": "snake",
+			"arg": "none",
+			"syntax": "|snake",
+			"insert": "|snake",
+			"select": null,
+			"example": "{clipboard|snake}",
+			"sink": false
+		},
+		{
+			"id": "sentence",
+			"arg": "none",
+			"syntax": "|sentence",
+			"insert": "|sentence",
+			"select": null,
+			"example": "{clipboard|sentence}",
+			"sink": false
+		},
+		{
 			"id": "reverse",
 			"arg": "none",
 			"syntax": "|reverse",
