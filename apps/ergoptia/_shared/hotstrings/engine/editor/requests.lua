@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- The macOS and Linux answer to what the personal hotstring editor
 --- (_shared/ui/hotstring_editor, bridge hsEditor) asks its host for beyond its
---- own data: the clipboard text for a new hotstring, and an export saved where
---- the user chooses.
+--- own data: the clipboard text for a new hotstring, an export saved where the
+--- user chooses, and the editor's own file.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One reply per request, through the page function the request names, so a
@@ -17,7 +17,10 @@
 ---    clipboard text ever reaches the log.
 --- 3. An export goes only to the path the user picked in the native dialog; the
 ---    page proposes a name, which can never name a folder.
---- 4. The driver owns the clipboard, the dialog, the disk and the page (ports).
+--- 4. The editor's own file (drafts, earlier versions) is one text the page
+---    writes whole and this side never reads into: no engine loads it, and a
+---    file that cannot be read is said so, never taken for an empty one.
+--- 5. The driver owns the clipboard, the dialog, the disk and the page (ports).
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
@@ -89,7 +92,37 @@ local function export_file(ports, data)
 	return ports.push("exportResult", { ok = true, path = path })
 end
 
-local HANDLERS = { new_clipboard = new_clipboard, export_file = export_file }
+--- Sends the editor's own file: "" when it does not exist yet.
+--- @param ports table
+local function store_read(ports)
+	local content, status = ports.read_store()
+	if status == "absent" then content = "" end
+	if type(content) ~= "string" then
+		Logger.error(LOG, "The editor's drafts and versions could not be read.")
+		return ports.push("editorStore", { ok = false, reason = "unreadable" })
+	end
+	return ports.push("editorStore", { ok = true, content = content })
+end
+
+--- Writes the editor's own file.
+--- @param ports table
+--- @param data table { content = string }
+local function store_write(ports, data)
+	if type(data.content) ~= "string" or data.content == "" then
+		Logger.warn(LOG, "A write of the editor's drafts and versions without its text was refused.")
+		return
+	end
+	if ports.write_store(data.content) ~= true then
+		Logger.error(LOG, "The editor's drafts and versions could not be written.")
+	end
+end
+
+local HANDLERS = {
+	new_clipboard = new_clipboard,
+	export_file = export_file,
+	store_read = store_read,
+	store_write = store_write,
+}
 
 
 
@@ -100,9 +133,17 @@ local HANDLERS = { new_clipboard = new_clipboard, export_file = export_file }
 -- ===================================
 -- ===================================
 
+--- The editor's own file, beside the personal hotstrings it belongs to.
+--- @param personal_path string The personal hotstrings file.
+--- @return string path
+function M.store_path(personal_path)
+	return (assert(personal_path:match("^(.+)%.toml$"), "the personal hotstrings file is not a TOML path")) .. ".editor.json"
+end
+
 --- Answers one page message when it is one of these requests.
 --- @param ports table { push = fn(function_name, payload), read_clipboard = fn() -> text|nil, reason,
----   save_path = fn(default_name) -> path|nil, write_file = fn(path, text) -> boolean }.
+---   save_path = fn(default_name) -> path|nil, write_file = fn(path, text) -> boolean,
+---   read_store = fn() -> text|nil, status, write_store = fn(text) -> boolean }.
 --- @param action any The message's action.
 --- @param data any The message's data.
 --- @return boolean handled

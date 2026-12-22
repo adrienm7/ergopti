@@ -35,6 +35,7 @@ function element() {
 		value: '',
 		checked: false,
 		style: {},
+		dataset: {},
 		textContent: '',
 		classList: { add() {}, remove() {} },
 		setAttribute() {},
@@ -42,6 +43,7 @@ function element() {
 		focus() {},
 		// The Undo and Redo group the page builds into the header.
 		append() {},
+		replaceChildren() {},
 		remove() {},
 		insertBefore() {},
 		querySelectorAll: () => []

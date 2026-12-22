@@ -578,6 +578,10 @@ local function handle_message(msg, owner)
 			return FilePanel.save_file(i18n.get("editor.hotstrings.export"), default_name)
 		end,
 		write_file = function(path, text) return FileSystem.write(path, text) == true end,
+		read_store = function() return FileSystem.read_with_status(EditorRequests.store_path(_toml_path)) end,
+		write_store = function(text)
+			return FileSystem.write(EditorRequests.store_path(_toml_path), text) == true
+		end,
 	}, action, data) then return end
 
 	if action == "close" then

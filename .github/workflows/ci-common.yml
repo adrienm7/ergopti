@@ -339,6 +339,9 @@ jobs:
       - name: Test the shared hotstring editor export
         run: npm run test:browser:hotstrings-export
 
+      - name: Test the shared hotstring editor drafts, versions and places
+        run: npm run test:browser:hotstrings-store
+
       - name: Test the shared hotstring editor test zone and list keyboard
         run: npm run test:browser:hotstrings-test-zone
 

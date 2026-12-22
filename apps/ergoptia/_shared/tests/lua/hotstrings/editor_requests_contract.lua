@@ -95,6 +95,40 @@ function M.run(helpers)
 			end
 		end)
 	end)
+
+	helpers.describe("personal hotstring editor: its own file", function()
+		--- Sends a store request to a disk that answers `content`, `status`.
+		local function store(action, data, content, status)
+			local answer, written = nil, nil
+			Requests.handle({
+				push = function(name, payload) answer = { name, payload } end,
+				read_store = function() return content, status end,
+				write_store = function(text) written = text; return true end,
+			}, action, data)
+			return answer, written
+		end
+
+		helpers.it("stands beside the personal hotstrings, where no engine loads it", function()
+			helpers.assert_eq(Requests.store_path("/a.toml/personal.toml"), "/a.toml/personal.editor.json")
+			helpers.assert_eq(pcall(Requests.store_path, "/a/personal"), false)
+		end)
+
+		helpers.it("tells a file that does not exist from one that cannot be read", function()
+			helpers.assert_eq(store("store_read", {}, "{}", "ok"), { "editorStore", { ok = true, content = "{}" } })
+			helpers.assert_eq(store("store_read", {}, nil, "absent"), { "editorStore", { ok = true, content = "" } })
+			helpers.assert_eq(store("store_read", {}, nil, "error"),
+				{ "editorStore", { ok = false, reason = "unreadable" } })
+		end)
+
+		helpers.it("writes the page's text whole, and never an empty one", function()
+			local _, written = store("store_write", { content = "{ }" })
+			helpers.assert_eq(written, "{ }")
+			for _, data in ipairs({ {}, { content = "" }, { content = 1 } }) do
+				_, written = store("store_write", data)
+				helpers.assert_eq(written, nil)
+			end
+		end)
+	end)
 end
 
 return M

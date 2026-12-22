@@ -736,8 +736,9 @@ end
 -- =========================================
 
 --- What the shared request handler reads and answers through.
+--- @param state table Daemon state.
 --- @return table ports
-local function request_ports()
+local function request_ports(state)
 	return {
 		push = function(function_name, payload)
 			local ok, encoded = pcall(Json.encode, payload)
@@ -758,6 +759,20 @@ local function request_ports()
 		end,
 		write_file = function(path, text)
 			return require("core.fs.adapters.file_system").write(path, text) == true
+		end,
+		read_store = function()
+			local path = personal_path(state)
+			if not path then return nil, "error" end
+			return require("core.fs.adapters.file_system").read_with_status(EditorRequests.store_path(path))
+		end,
+		write_store = function(text)
+			local path = personal_path(state)
+			if not path then return false end
+			-- write() truncates in place; this publication replaces the file whole.
+			local FileSystem = require("core.fs.adapters.file_system")
+			local target = EditorRequests.store_path(path)
+			local content, status = FileSystem.read_with_status(target)
+			return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
 		end,
 	}
 end
@@ -855,6 +870,7 @@ function M.on_message(payload, state, context)
 	end
 
 	if EditorRequests.handle(request_ports(), action, data) then return nil end
+	if EditorRequests.handle(request_ports(state), action, data) then return nil end
 
 	if action == "close" then
 		-- Sent only by the shortcut auto-close. It must retire the exact window

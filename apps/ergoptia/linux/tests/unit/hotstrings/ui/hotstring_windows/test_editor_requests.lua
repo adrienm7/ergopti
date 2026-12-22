@@ -4,8 +4,8 @@
 --- MODULE: Hotstring Editor Requests (Linux)
 --- DESCRIPTION:
 --- The shared request contract, the clipboard read the editor may show (a
---- password manager's content is refused before it is read), and the bridge that
---- joins them. Controlled shell, no GUI.
+--- password manager's content is refused before it is read), the bridge that
+--- joins them, and the editor's own file on a real disk. Controlled shell, no GUI.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -99,6 +99,36 @@ helpers.describe("Linux hotstring editor bridge: requests", function()
 		end, debug.traceback)
 		for _, name in ipairs(names) do package.loaded[name] = previous[name] end
 		package.loaded["hotstrings.ui.hotstring_editor.bridge"] = nil
+		if not ok then error(detail, 0) end
+	end)
+
+	helpers.it("keeps the editor's own file beside the personal hotstrings", function()
+		local folder = os.tmpname()
+		os.remove(folder)
+		assert(require("core.process.adapters.shell_runner").run("/usr/bin/env mkdir " .. folder))
+		local previous, answers = package.loaded["core.ui.ui.webview_manager"], {}
+		package.loaded["core.ui.ui.webview_manager"] = {
+			eval_js = function(_, script) answers[#answers + 1] = script; return true end,
+		}
+		local target = folder .. "/personal.editor.json"
+		local ok, detail = xpcall(function()
+			local bridge = helpers.load_module("hotstrings.ui.hotstring_editor.bridge")
+			local state = { config = { get_config_dir = function() return folder end } }
+			local function send(action, data) bridge.on_message({ action = action, data = data }, state, {}) end
+			send("store_read", {})
+			helpers.assert_true(answers[1]:find('"content":""', 1, true) ~= nil, "no file yet")
+			send("store_write", { content = "first, longer" })
+			send("store_write", { content = "second" })
+			local file = assert(io.open(target, "rb"))
+			helpers.assert_eq(file:read("*a"), "second")
+			file:close()
+			send("store_read", {})
+			helpers.assert_true(answers[2]:find('"content":"second"', 1, true) ~= nil)
+		end, debug.traceback)
+		package.loaded["core.ui.ui.webview_manager"] = previous
+		package.loaded["hotstrings.ui.hotstring_editor.bridge"] = nil
+		os.remove(target)
+		os.remove(folder)
 		if not ok then error(detail, 0) end
 	end)
 end)
