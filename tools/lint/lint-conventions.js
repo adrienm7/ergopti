@@ -678,7 +678,9 @@ function checkMacOsPathIntegrity() {
 // theme token (var(--theme-*)) or the generated native palette.
 const THEME_OWNER_FILES = new Set([
 	repoExpand('{ergoptia}/_shared/ui/theme.css'),
-	// The colour scale, computed from its base hues by codegen-web-theme-scale.cjs.
+	// The colour scale's source (its validated palettes are pairs of colours) and
+	// the sheet codegen-web-theme-scale.cjs computes from it.
+	repoExpand('{ergoptia}/_shared/core/ui/data/web_theme_scale.toml'),
 	repoExpand('{ergoptia}/_shared/ui/_generated/theme_scale.css'),
 	repoExpand('{ergoptia}/_shared/core/ui/data/native_theme.toml'),
 	repoExpand('{ergoptia}/_shared/core/ui/engine/native_theme_data.lua'),
