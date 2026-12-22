@@ -135,7 +135,7 @@ class HsTplExpansion {
 			return this.Refuse("secure_field", "")
 		}
 		Requirements := HsTplRequirements(this.Compiled)
-		if (Requirements.Length > 0)
+		if (Requirements.Length > 0 || HsTplIsSecret(this.Compiled))
 			this.Options["private"] := true
 		Fetch := HsTplFetch(Requirements, Map("deadline_ms", Max(1, this.Remaining()), "ports", this.Ports["sources"],
 			"limits", this.Registry.Limits, "poll_ms", this.Ports["poll_ms"], "arm", this.Ports["arm"],
@@ -150,8 +150,8 @@ class HsTplExpansion {
 		if !this.Ports["same"].Call(this.Capture)
 			return this.Cancel()
 		Env := {Os: "windows", Now: this.Ports["now"].Call(), Timestamp: this.Ports["timestamp"].Call(),
-			Names: this.Ports["names"].Call(), Provider: HsTplValuesProvider(Values),
-			Uuid: this.Ports["uuid"], Random: this.Ports["random"], Counter: this.Ports["counter"]}
+			Lang: this.Ports["language"].Call(), Provider: HsTplValuesProvider(Values), Uuid: this.Ports["uuid"],
+			Random: this.Ports["random"], SecureRandom: this.Ports["secure_random"], Counter: this.Ports["counter"]}
 		Result := HsTplRender(this.Registry, this.Compiled, Env)
 		if !Result["ok"]
 			return this.Refuse(Result["reason"], Result.Get("name", ""))
@@ -356,9 +356,10 @@ HsTplDefaultPorts() {
 		"sources", HsTplDefaultSources(),
 		"now", _HsTplNow,
 		"timestamp", () => DateDiff(A_NowUTC, "19700101000000", "Seconds"),
-		"names", () => HsTplLanguageNames(),
+		"language", () => I18nGetLocale(),
 		"uuid", HsTplDesktopUuid,
 		"random", (Low, High) => Random(Low, High),
+		"secure_random", CryptoRandomInteger,
 		"counter", (Name) => HsTplCountersNext(HsTplCountersPath(), Name),
 		"commit", (Commits) => HsTplCountersCommit(HsTplCountersPath(), Commits),
 		"reset", _HsTplResetMatcher,

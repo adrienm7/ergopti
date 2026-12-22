@@ -20,7 +20,8 @@
 		"relative_path_max_chars": 120,
 		"workflow_id_max_chars": 64,
 		"calc_integer_max": 1000000000000000,
-		"short_name_chars": 3
+		"number_max_digits": 15,
+		"number_max_decimals": 10
 	},
 	"pending_executors": {},
 	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
@@ -512,6 +513,42 @@
 			"example": "{week}"
 		},
 		{
+			"id": "quarter",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{quarter}",
+			"insert": "{quarter}",
+			"select": null,
+			"example": "{quarter}"
+		},
+		{
+			"id": "day_of_year",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{day_of_year}",
+			"insert": "{day_of_year}",
+			"select": null,
+			"example": "{day_of_year}"
+		},
+		{
 			"id": "uuid",
 			"family": "generators",
 			"arg": "none",
@@ -530,10 +567,69 @@
 			"example": "{uuid}"
 		},
 		{
+			"id": "short_id",
+			"family": "generators",
+			"arg": "int_4_64",
+			"required": false,
+			"arg_default": "8",
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{short_id:N}",
+			"insert": "{short_id}",
+			"select": null,
+			"example": "{short_id}"
+		},
+		{
+			"id": "hex_id",
+			"family": "generators",
+			"arg": "int_1_64",
+			"required": false,
+			"arg_default": "8",
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{hex_id:N}",
+			"insert": "{hex_id}",
+			"select": null,
+			"example": "{hex_id}"
+		},
+		{
+			"id": "password",
+			"family": "generators",
+			"arg": "int_8_128",
+			"required": false,
+			"arg_default": "20",
+			"text": false,
+			"secret": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{password:N}",
+			"insert": "{password:20}",
+			"select": "20",
+			"example": "{password:20}"
+		},
+		{
 			"id": "random",
 			"family": "generators",
 			"arg": "random_range",
-			"required": true,
+			"required": false,
+			"arg_default": "1-100",
 			"text": false,
 			"os": {
 				"windows": "yes",
@@ -1036,6 +1132,87 @@
 			"sink": false
 		},
 		{
+			"id": "sentence",
+			"arg": "none",
+			"syntax": "|sentence",
+			"insert": "|sentence",
+			"select": null,
+			"example": "{clipboard|sentence}",
+			"sink": false
+		},
+		{
+			"id": "swap_case",
+			"arg": "none",
+			"syntax": "|swap_case",
+			"insert": "|swap_case",
+			"select": null,
+			"example": "{clipboard|swap_case}",
+			"sink": false
+		},
+		{
+			"id": "snake",
+			"arg": "none",
+			"syntax": "|snake",
+			"insert": "|snake",
+			"select": null,
+			"example": "{clipboard|snake}",
+			"sink": false
+		},
+		{
+			"id": "kebab",
+			"arg": "none",
+			"syntax": "|kebab",
+			"insert": "|kebab",
+			"select": null,
+			"example": "{clipboard|kebab}",
+			"sink": false
+		},
+		{
+			"id": "camel",
+			"arg": "none",
+			"syntax": "|camel",
+			"insert": "|camel",
+			"select": null,
+			"example": "{clipboard|camel}",
+			"sink": false
+		},
+		{
+			"id": "pascal",
+			"arg": "none",
+			"syntax": "|pascal",
+			"insert": "|pascal",
+			"select": null,
+			"example": "{clipboard|pascal}",
+			"sink": false
+		},
+		{
+			"id": "constant",
+			"arg": "none",
+			"syntax": "|constant",
+			"insert": "|constant",
+			"select": null,
+			"example": "{clipboard|constant}",
+			"sink": false
+		},
+		{
+			"id": "unaccent",
+			"arg": "none",
+			"syntax": "|unaccent",
+			"insert": "|unaccent",
+			"select": null,
+			"example": "{clipboard|unaccent}",
+			"sink": false
+		},
+		{
+			"id": "french_typography",
+			"arg": "none",
+			"syntax": "|french_typography",
+			"insert": "|french_typography",
+			"select": null,
+			"example": "{clipboard|french_typography}",
+			"sink": false
+		},
+		{
 			"id": "trim",
 			"arg": "none",
 			"syntax": "|trim",
@@ -1081,12 +1258,89 @@
 			"sink": false
 		},
 		{
+			"id": "join_lines",
+			"arg": "text",
+			"arg_default": " ",
+			"syntax": "|join_lines:SEPARATOR",
+			"insert": "|join_lines",
+			"select": null,
+			"example": "{file:signature.txt|join_lines:; }",
+			"sink": false
+		},
+		{
+			"id": "sort_lines",
+			"arg": "choice",
+			"arg_default": "asc",
+			"values": ["asc", "desc"],
+			"syntax": "|sort_lines:ORDER",
+			"insert": "|sort_lines",
+			"select": null,
+			"example": "{file:signature.txt|sort_lines}",
+			"sink": false
+		},
+		{
+			"id": "unique_lines",
+			"arg": "none",
+			"syntax": "|unique_lines",
+			"insert": "|unique_lines",
+			"select": null,
+			"example": "{file:signature.txt|unique_lines}",
+			"sink": false
+		},
+		{
+			"id": "number_lines",
+			"arg": "int_0_99999",
+			"arg_default": "1",
+			"syntax": "|number_lines:START",
+			"insert": "|number_lines",
+			"select": null,
+			"example": "{file:signature.txt|number_lines}",
+			"sink": false
+		},
+		{
+			"id": "bullet_lines",
+			"arg": "text",
+			"arg_default": "-",
+			"syntax": "|bullet_lines:MARK",
+			"insert": "|bullet_lines",
+			"select": null,
+			"example": "{file:signature.txt|bullet_lines}",
+			"sink": false
+		},
+		{
+			"id": "quote_lines",
+			"arg": "none",
+			"syntax": "|quote_lines",
+			"insert": "|quote_lines",
+			"select": null,
+			"example": "{file:signature.txt|quote_lines}",
+			"sink": false
+		},
+		{
+			"id": "count_lines",
+			"arg": "none",
+			"syntax": "|count_lines",
+			"insert": "|count_lines",
+			"select": null,
+			"example": "{file:signature.txt|count_lines}",
+			"sink": false
+		},
+		{
 			"id": "word",
 			"arg": "int_1_999",
 			"syntax": "|word:N",
 			"insert": "|word:1",
 			"select": "1",
 			"example": "{title|word:1}",
+			"sink": false
+		},
+		{
+			"id": "count_words",
+			"arg": "none",
+			"syntax": "|count_words",
+			"insert": "|count_words",
+			"select": null,
+			"example": "{clipboard|count_words}",
 			"sink": false
 		},
 		{
@@ -1117,21 +1371,50 @@
 			"sink": false
 		},
 		{
-			"id": "snake",
+			"id": "strip_html",
 			"arg": "none",
-			"syntax": "|snake",
-			"insert": "|snake",
+			"syntax": "|strip_html",
+			"insert": "|strip_html",
 			"select": null,
-			"example": "{clipboard|snake}",
+			"example": "{clipboard|strip_html}",
 			"sink": false
 		},
 		{
-			"id": "sentence",
+			"id": "json_escape",
 			"arg": "none",
-			"syntax": "|sentence",
-			"insert": "|sentence",
+			"syntax": "|json_escape",
+			"insert": "|json_escape",
 			"select": null,
-			"example": "{clipboard|sentence}",
+			"example": "{clipboard|json_escape}",
+			"sink": false
+		},
+		{
+			"id": "base64",
+			"arg": "none",
+			"syntax": "|base64",
+			"insert": "|base64",
+			"select": null,
+			"example": "{clipboard|base64}",
+			"sink": false
+		},
+		{
+			"id": "base64_decode",
+			"arg": "none",
+			"syntax": "|base64_decode",
+			"insert": "|base64_decode",
+			"select": null,
+			"example": "{clipboard|base64|base64_decode}",
+			"sink": false
+		},
+		{
+			"id": "quote",
+			"arg": "choice",
+			"arg_default": "double",
+			"values": ["double", "single", "curly", "french", "german"],
+			"syntax": "|quote:STYLE",
+			"insert": "|quote",
+			"select": null,
+			"example": "{clipboard|quote}",
 			"sink": false
 		},
 		{
@@ -1180,6 +1463,15 @@
 			"sink": false
 		},
 		{
+			"id": "digits",
+			"arg": "none",
+			"syntax": "|digits",
+			"insert": "|digits",
+			"select": null,
+			"example": "{clipboard|digits}",
+			"sink": false
+		},
+		{
 			"id": "default",
 			"arg": "text",
 			"syntax": "|default:TEXT",
@@ -1213,6 +1505,36 @@
 			"insert": "|pad:4",
 			"select": "4",
 			"example": "{counter:invoice|pad:4}",
+			"sink": false
+		},
+		{
+			"id": "number",
+			"arg": "number_format",
+			"arg_default": "",
+			"syntax": "|number:LANGUAGE,DECIMALS",
+			"insert": "|number",
+			"select": null,
+			"example": "{calc:1234567.5*2|number}",
+			"sink": false
+		},
+		{
+			"id": "number_words",
+			"arg": "number_words",
+			"arg_default": "",
+			"syntax": "|number_words:LANGUAGE",
+			"insert": "|number_words",
+			"select": null,
+			"example": "{calc:1200+34|number_words:en}",
+			"sink": false
+		},
+		{
+			"id": "amount_words",
+			"arg": "number_words",
+			"arg_default": "",
+			"syntax": "|amount_words:LANGUAGE",
+			"insert": "|amount_words",
+			"select": null,
+			"example": "{calc:12.5|amount_words:en}",
 			"sink": false
 		},
 		{
@@ -1413,29 +1735,41 @@
 		"arrow_right": "right",
 		"ins": "insert"
 	},
-	"date_tokens": ["dddd", "ddd", "YYYY", "MMMM", "MMM", "YY", "MM", "DD", "HH", "mm", "ss"],
+	"date_tokens": [
+		"dddd",
+		"ddd",
+		"YYYY",
+		"MMMM",
+		"MMM",
+		"DDD",
+		"YY",
+		"MM",
+		"DD",
+		"HH",
+		"hh",
+		"mm",
+		"ss",
+		"WW",
+		"D",
+		"M",
+		"H",
+		"h",
+		"Q",
+		"A",
+		"a"
+	],
+	"twelve_hour_tokens": ["hh", "h", "A", "a"],
+	"date_styles": {
+		"date": ["short", "medium", "long", "full"],
+		"time": ["short", "medium"],
+		"datetime": ["short", "medium", "long", "full"]
+	},
 	"offset_units": ["min", "s", "h", "d", "w", "m", "y"],
+	"offset_weekdays": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
 	"default_formats": {
 		"date": "YYYY-MM-DD",
 		"time": "HH:mm",
 		"datetime": "YYYY-MM-DD HH:mm"
-	},
-	"english_names": {
-		"months": [
-			"January",
-			"February",
-			"March",
-			"April",
-			"May",
-			"June",
-			"July",
-			"August",
-			"September",
-			"October",
-			"November",
-			"December"
-		],
-		"weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 	},
 	"preview": {
 		"now": {
@@ -1498,7 +1832,9 @@
 			"file:signature.txt": {
 				"value": "Kind regards,\nAda"
 			}
-		}
+		},
+		"lang": "en",
+		"secure_step": 7
 	},
 	"examples": [
 		{
@@ -1551,28 +1887,35 @@
 		}
 	],
 	"slug_fold": {
-		"a": "àáâãäåāăą",
-		"c": "çćĉċč",
-		"d": "ďđ",
-		"e": "èéêëēĕėęě",
-		"g": "ĝğġģ",
-		"h": "ĥħ",
-		"i": "ìíîïĩīĭįı",
-		"j": "ĵ",
-		"k": "ķ",
-		"l": "ĺļľŀł",
-		"n": "ñńņň",
-		"o": "òóôõöøōŏő",
-		"r": "ŕŗř",
-		"s": "śŝşš",
-		"t": "ţťŧ",
-		"u": "ùúûüũūŭůűų",
-		"w": "ŵ",
-		"y": "ýÿŷ",
-		"z": "źżž",
+		"a": "àáâãäåāăąǎǟǡǻȁȃȧḁạảấầẩẫậắằẳẵặ",
+		"c": "çćĉċčḉ",
+		"d": "ďđḋḍḏḑḓð",
+		"e": "èéêëēĕėęěȅȇȩḕḗḙḛḝẹẻẽếềểễệ",
+		"g": "ĝğġģǧǵḡ",
+		"h": "ĥħȟḣḥḧḩḫẖ",
+		"i": "ìíîïĩīĭįıǐȉȋḭḯỉị",
+		"j": "ĵǰ",
+		"k": "ķǩḱḳḵ",
+		"l": "ĺļľŀłḷḹḻḽ",
+		"n": "ñńņňǹṅṇṉṋ",
+		"o": "òóôõöøōŏőơǒǫǭȍȏȫȭȯȱṍṏṑṓọỏốồổỗộớờởỡợ",
+		"r": "ŕŗřȑȓṙṛṝṟ",
+		"s": "śŝşšșṡṣṥṧṩ",
+		"t": "ţťŧțṫṭṯṱẗ",
+		"u": "ùúûüũūŭůűųưǔǖǘǚǜȕȗṳṵṷṹṻụủứừửữự",
+		"w": "ŵẁẃẅẇẉẘ",
+		"y": "ýÿŷȳẏẙỳỵỷỹ",
+		"z": "źżžẑẓẕ",
 		"ae": "æ",
 		"oe": "œ",
-		"ss": "ß"
+		"ss": "ß",
+		"b": "ḃḅḇ",
+		"f": "ḟ",
+		"m": "ḿṁṃ",
+		"p": "ṕṗ",
+		"v": "ṽṿ",
+		"x": "ẋẍ",
+		"th": "þ"
 	},
 	"lorem_words": [
 		"lorem",
@@ -1673,6 +2016,1474 @@
 		"regex_too_complex",
 		"calc_error",
 		"bad_url",
-		"counter_unavailable"
-	]
+		"counter_unavailable",
+		"bad_number",
+		"ambiguous_number",
+		"number_out_of_range",
+		"unsupported_language",
+		"bad_base64"
+	],
+	"word_separators": [
+		[0, 47],
+		[58, 64],
+		[91, 96],
+		[123, 169],
+		[171, 180],
+		[182, 185],
+		[187, 191],
+		[215, 215],
+		[247, 247],
+		[8192, 8303],
+		[12288, 12292],
+		[12296, 12320],
+		[65279, 65279]
+	],
+	"quote_styles": {
+		"double": ["\"", "\""],
+		"single": ["'", "'"],
+		"curly": ["“", "”"],
+		"french": ["« ", " »"],
+		"german": ["„", "“"]
+	},
+	"french_spaces": {
+		"high": " ",
+		"colon": " ",
+		"quotes": " ",
+		"units": " "
+	},
+	"alphabets": {
+		"password": [
+			"abcdefghijkmnopqrstuvwxyz",
+			"ABCDEFGHJKLMNPQRSTUVWXYZ",
+			"23456789",
+			"!#$%&*+-=?@_"
+		],
+		"short_id": ["23456789abcdefghijkmnpqrstuvwxyz"],
+		"hex_id": ["0123456789abcdef"]
+	},
+	"html_entities": {
+		"amp": "&",
+		"lt": "<",
+		"gt": ">",
+		"quot": "\"",
+		"apos": "'",
+		"nbsp": " ",
+		"iexcl": "¡",
+		"cent": "¢",
+		"pound": "£",
+		"curren": "¤",
+		"yen": "¥",
+		"brvbar": "¦",
+		"sect": "§",
+		"uml": "¨",
+		"copy": "©",
+		"ordf": "ª",
+		"laquo": "«",
+		"not": "¬",
+		"shy": "",
+		"reg": "®",
+		"macr": "¯",
+		"deg": "°",
+		"plusmn": "±",
+		"sup2": "²",
+		"sup3": "³",
+		"acute": "´",
+		"micro": "µ",
+		"para": "¶",
+		"middot": "·",
+		"cedil": "¸",
+		"sup1": "¹",
+		"ordm": "º",
+		"raquo": "»",
+		"frac14": "¼",
+		"frac12": "½",
+		"frac34": "¾",
+		"iquest": "¿",
+		"Agrave": "À",
+		"Aacute": "Á",
+		"Acirc": "Â",
+		"Atilde": "Ã",
+		"Auml": "Ä",
+		"Aring": "Å",
+		"AElig": "Æ",
+		"Ccedil": "Ç",
+		"Egrave": "È",
+		"Eacute": "É",
+		"Ecirc": "Ê",
+		"Euml": "Ë",
+		"Igrave": "Ì",
+		"Iacute": "Í",
+		"Icirc": "Î",
+		"Iuml": "Ï",
+		"ETH": "Ð",
+		"Ntilde": "Ñ",
+		"Ograve": "Ò",
+		"Oacute": "Ó",
+		"Ocirc": "Ô",
+		"Otilde": "Õ",
+		"Ouml": "Ö",
+		"times": "×",
+		"Oslash": "Ø",
+		"Ugrave": "Ù",
+		"Uacute": "Ú",
+		"Ucirc": "Û",
+		"Uuml": "Ü",
+		"Yacute": "Ý",
+		"THORN": "Þ",
+		"szlig": "ß",
+		"agrave": "à",
+		"aacute": "á",
+		"acirc": "â",
+		"atilde": "ã",
+		"auml": "ä",
+		"aring": "å",
+		"aelig": "æ",
+		"ccedil": "ç",
+		"egrave": "è",
+		"eacute": "é",
+		"ecirc": "ê",
+		"euml": "ë",
+		"igrave": "ì",
+		"iacute": "í",
+		"icirc": "î",
+		"iuml": "ï",
+		"eth": "ð",
+		"ntilde": "ñ",
+		"ograve": "ò",
+		"oacute": "ó",
+		"ocirc": "ô",
+		"otilde": "õ",
+		"ouml": "ö",
+		"divide": "÷",
+		"oslash": "ø",
+		"ugrave": "ù",
+		"uacute": "ú",
+		"ucirc": "û",
+		"uuml": "ü",
+		"yacute": "ý",
+		"thorn": "þ",
+		"yuml": "ÿ",
+		"OElig": "Œ",
+		"oelig": "œ",
+		"Scaron": "Š",
+		"scaron": "š",
+		"Yuml": "Ÿ",
+		"fnof": "ƒ",
+		"circ": "ˆ",
+		"tilde": "˜",
+		"ensp": " ",
+		"emsp": " ",
+		"thinsp": " ",
+		"zwnj": "",
+		"zwj": "",
+		"lrm": "",
+		"rlm": "",
+		"ndash": "–",
+		"mdash": "—",
+		"lsquo": "‘",
+		"rsquo": "’",
+		"sbquo": "‚",
+		"ldquo": "“",
+		"rdquo": "”",
+		"bdquo": "„",
+		"dagger": "†",
+		"Dagger": "‡",
+		"bull": "•",
+		"hellip": "…",
+		"permil": "‰",
+		"prime": "′",
+		"Prime": "″",
+		"lsaquo": "‹",
+		"rsaquo": "›",
+		"euro": "€",
+		"trade": "™",
+		"larr": "←",
+		"uarr": "↑",
+		"rarr": "→",
+		"darr": "↓",
+		"harr": "↔",
+		"minus": "−",
+		"infin": "∞",
+		"asymp": "≈",
+		"ne": "≠",
+		"le": "≤",
+		"ge": "≥",
+		"radic": "√",
+		"check": "✓"
+	},
+	"html_breaks": {
+		"paragraph": [
+			"p",
+			"h1",
+			"h2",
+			"h3",
+			"h4",
+			"h5",
+			"h6",
+			"blockquote",
+			"pre",
+			"table",
+			"ul",
+			"ol"
+		],
+		"block": ["div", "li", "tr", "section", "article", "header", "footer", "hr", "dt", "dd"]
+	},
+	"number_words": {
+		"fr": {
+			"rules": "fr",
+			"units": [
+				"zéro",
+				"un",
+				"deux",
+				"trois",
+				"quatre",
+				"cinq",
+				"six",
+				"sept",
+				"huit",
+				"neuf",
+				"dix",
+				"onze",
+				"douze",
+				"treize",
+				"quatorze",
+				"quinze",
+				"seize"
+			],
+			"tens": ["", "dix", "vingt", "trente", "quarante", "cinquante", "soixante", "", "", ""],
+			"hundred": "cent",
+			"scales": ["mille", "million", "milliard", "billion"],
+			"and": "et",
+			"minus": "moins",
+			"point": "virgule",
+			"currency": {
+				"unit": ["euro", "euros"],
+				"unit_after_scale": "d'euros",
+				"cent": ["centime", "centimes"]
+			}
+		},
+		"en": {
+			"rules": "en",
+			"units": [
+				"zero",
+				"one",
+				"two",
+				"three",
+				"four",
+				"five",
+				"six",
+				"seven",
+				"eight",
+				"nine",
+				"ten",
+				"eleven",
+				"twelve",
+				"thirteen",
+				"fourteen",
+				"fifteen",
+				"sixteen",
+				"seventeen",
+				"eighteen",
+				"nineteen"
+			],
+			"tens": [
+				"",
+				"",
+				"twenty",
+				"thirty",
+				"forty",
+				"fifty",
+				"sixty",
+				"seventy",
+				"eighty",
+				"ninety"
+			],
+			"hundred": "hundred",
+			"scales": ["thousand", "million", "billion", "trillion"],
+			"and": "and",
+			"minus": "minus",
+			"point": "point",
+			"currency": {
+				"unit": ["euro", "euros"],
+				"unit_after_scale": "euros",
+				"cent": ["cent", "cents"]
+			}
+		}
+	},
+	"number_words_variants": {
+		"fr-BE": {
+			"language": "fr",
+			"tens": {
+				"7": "septante",
+				"9": "nonante"
+			}
+		},
+		"fr-CH": {
+			"language": "fr",
+			"tens": {
+				"7": "septante",
+				"8": "huitante",
+				"9": "nonante"
+			}
+		},
+		"en-GB": {
+			"language": "en",
+			"hundred_and": true
+		}
+	},
+	"number_marks": ["dot", "comma"],
+	"default_language": "en",
+	"locales": {
+		"ar": {
+			"date": {
+				"short": "D/M/YYYY",
+				"medium": "DD/MM/YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd، D MMMM YYYY"
+			},
+			"time": {
+				"short": "h:mm A",
+				"medium": "h:mm:ss A"
+			},
+			"months": [
+				"يناير",
+				"فبراير",
+				"مارس",
+				"أبريل",
+				"مايو",
+				"يونيو",
+				"يوليو",
+				"أغسطس",
+				"سبتمبر",
+				"أكتوبر",
+				"نوفمبر",
+				"ديسمبر"
+			],
+			"months_short": [
+				"يناير",
+				"فبراير",
+				"مارس",
+				"أبريل",
+				"مايو",
+				"يونيو",
+				"يوليو",
+				"أغسطس",
+				"سبتمبر",
+				"أكتوبر",
+				"نوفمبر",
+				"ديسمبر"
+			],
+			"weekdays": ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+			"weekdays_short": ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+			"meridiem": ["ص", "م"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"cs": {
+			"date": {
+				"short": "DD.MM.YY",
+				"medium": "D. M. YYYY",
+				"long": "D. MMMM YYYY",
+				"full": "dddd D. MMMM YYYY"
+			},
+			"time": {
+				"short": "H:mm",
+				"medium": "H:mm:ss"
+			},
+			"months": [
+				"ledna",
+				"února",
+				"března",
+				"dubna",
+				"května",
+				"června",
+				"července",
+				"srpna",
+				"září",
+				"října",
+				"listopadu",
+				"prosince"
+			],
+			"months_short": [
+				"led",
+				"úno",
+				"bře",
+				"dub",
+				"kvě",
+				"čvn",
+				"čvc",
+				"srp",
+				"zář",
+				"říj",
+				"lis",
+				"pro"
+			],
+			"months_alone": [
+				"leden",
+				"únor",
+				"březen",
+				"duben",
+				"květen",
+				"červen",
+				"červenec",
+				"srpen",
+				"září",
+				"říjen",
+				"listopad",
+				"prosinec"
+			],
+			"weekdays": ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"],
+			"weekdays_short": ["ne", "po", "út", "st", "čt", "pá", "so"],
+			"meridiem": ["DOP.", "ODP."],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"da": {
+			"date": {
+				"short": "DD.MM.YYYY",
+				"medium": "D. MMM YYYY",
+				"long": "D. MMMM YYYY",
+				"full": "dddd[ den ]D. MMMM YYYY"
+			},
+			"time": {
+				"short": "HH.mm",
+				"medium": "HH.mm.ss"
+			},
+			"months": [
+				"januar",
+				"februar",
+				"marts",
+				"april",
+				"maj",
+				"juni",
+				"juli",
+				"august",
+				"september",
+				"oktober",
+				"november",
+				"december"
+			],
+			"months_short": [
+				"jan.",
+				"feb.",
+				"mar.",
+				"apr.",
+				"maj",
+				"jun.",
+				"jul.",
+				"aug.",
+				"sep.",
+				"okt.",
+				"nov.",
+				"dec."
+			],
+			"weekdays": ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"],
+			"weekdays_short": ["søn.", "man.", "tirs.", "ons.", "tors.", "fre.", "lør."],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"de": {
+			"date": {
+				"short": "DD.MM.YY",
+				"medium": "DD.MM.YYYY",
+				"long": "D. MMMM YYYY",
+				"full": "dddd, D. MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"Januar",
+				"Februar",
+				"März",
+				"April",
+				"Mai",
+				"Juni",
+				"Juli",
+				"August",
+				"September",
+				"Oktober",
+				"November",
+				"Dezember"
+			],
+			"months_short": [
+				"Jan.",
+				"Feb.",
+				"März",
+				"Apr.",
+				"Mai",
+				"Juni",
+				"Juli",
+				"Aug.",
+				"Sept.",
+				"Okt.",
+				"Nov.",
+				"Dez."
+			],
+			"months_short_alone": [
+				"Jan",
+				"Feb",
+				"Mär",
+				"Apr",
+				"Mai",
+				"Jun",
+				"Jul",
+				"Aug",
+				"Sep",
+				"Okt",
+				"Nov",
+				"Dez"
+			],
+			"weekdays": ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+			"weekdays_short": ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"en": {
+			"date": {
+				"short": "M/D/YY",
+				"medium": "MMM D, YYYY",
+				"long": "MMMM D, YYYY",
+				"full": "dddd, MMMM D, YYYY"
+			},
+			"time": {
+				"short": "h:mm A",
+				"medium": "h:mm:ss A"
+			},
+			"months": [
+				"January",
+				"February",
+				"March",
+				"April",
+				"May",
+				"June",
+				"July",
+				"August",
+				"September",
+				"October",
+				"November",
+				"December"
+			],
+			"months_short": [
+				"Jan",
+				"Feb",
+				"Mar",
+				"Apr",
+				"May",
+				"Jun",
+				"Jul",
+				"Aug",
+				"Sep",
+				"Oct",
+				"Nov",
+				"Dec"
+			],
+			"weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+			"weekdays_short": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"es": {
+			"date": {
+				"short": "D/M/YY",
+				"medium": "D MMM YYYY",
+				"long": "D[ de ]MMMM[ de ]YYYY",
+				"full": "dddd, D[ de ]MMMM[ de ]YYYY"
+			},
+			"time": {
+				"short": "H:mm",
+				"medium": "H:mm:ss"
+			},
+			"months": [
+				"enero",
+				"febrero",
+				"marzo",
+				"abril",
+				"mayo",
+				"junio",
+				"julio",
+				"agosto",
+				"septiembre",
+				"octubre",
+				"noviembre",
+				"diciembre"
+			],
+			"months_short": [
+				"ene",
+				"feb",
+				"mar",
+				"abr",
+				"may",
+				"jun",
+				"jul",
+				"ago",
+				"sept",
+				"oct",
+				"nov",
+				"dic"
+			],
+			"weekdays": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+			"weekdays_short": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+			"meridiem": ["A. M.", "P. M."],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 2,
+				"secondary": 3
+			}
+		},
+		"fr": {
+			"date": {
+				"short": "DD/MM/YYYY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd D MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"janvier",
+				"février",
+				"mars",
+				"avril",
+				"mai",
+				"juin",
+				"juillet",
+				"août",
+				"septembre",
+				"octobre",
+				"novembre",
+				"décembre"
+			],
+			"months_short": [
+				"janv.",
+				"févr.",
+				"mars",
+				"avr.",
+				"mai",
+				"juin",
+				"juil.",
+				"août",
+				"sept.",
+				"oct.",
+				"nov.",
+				"déc."
+			],
+			"weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+			"weekdays_short": ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"he": {
+			"date": {
+				"short": "D.M.YYYY",
+				"medium": "D בMMM YYYY",
+				"long": "D בMMMM YYYY",
+				"full": "dddd, D בMMMM YYYY"
+			},
+			"time": {
+				"short": "H:mm",
+				"medium": "H:mm:ss"
+			},
+			"months": [
+				"ינואר",
+				"פברואר",
+				"מרץ",
+				"אפריל",
+				"מאי",
+				"יוני",
+				"יולי",
+				"אוגוסט",
+				"ספטמבר",
+				"אוקטובר",
+				"נובמבר",
+				"דצמבר"
+			],
+			"months_short": [
+				"ינו׳",
+				"פבר׳",
+				"מרץ",
+				"אפר׳",
+				"מאי",
+				"יוני",
+				"יולי",
+				"אוג׳",
+				"ספט׳",
+				"אוק׳",
+				"נוב׳",
+				"דצמ׳"
+			],
+			"weekdays": [
+				"יום ראשון",
+				"יום שני",
+				"יום שלישי",
+				"יום רביעי",
+				"יום חמישי",
+				"יום שישי",
+				"יום שבת"
+			],
+			"weekdays_short": ["יום א׳", "יום ב׳", "יום ג׳", "יום ד׳", "יום ה׳", "יום ו׳", "שבת"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"hi": {
+			"date": {
+				"short": "D/M/YY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd, D MMMM YYYY"
+			},
+			"time": {
+				"short": "h:mm a",
+				"medium": "h:mm:ss a"
+			},
+			"months": [
+				"जनवरी",
+				"फ़रवरी",
+				"मार्च",
+				"अप्रैल",
+				"मई",
+				"जून",
+				"जुलाई",
+				"अगस्त",
+				"सितंबर",
+				"अक्टूबर",
+				"नवंबर",
+				"दिसंबर"
+			],
+			"months_short": [
+				"जन॰",
+				"फ़र॰",
+				"मार्च",
+				"अप्रैल",
+				"मई",
+				"जून",
+				"जुल॰",
+				"अग॰",
+				"सित॰",
+				"अक्टू॰",
+				"नव॰",
+				"दिस॰"
+			],
+			"weekdays": ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+			"weekdays_short": ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 2
+			}
+		},
+		"it": {
+			"date": {
+				"short": "DD/MM/YY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd D MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"gennaio",
+				"febbraio",
+				"marzo",
+				"aprile",
+				"maggio",
+				"giugno",
+				"luglio",
+				"agosto",
+				"settembre",
+				"ottobre",
+				"novembre",
+				"dicembre"
+			],
+			"months_short": [
+				"gen",
+				"feb",
+				"mar",
+				"apr",
+				"mag",
+				"giu",
+				"lug",
+				"ago",
+				"set",
+				"ott",
+				"nov",
+				"dic"
+			],
+			"weekdays": ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+			"weekdays_short": ["dom", "lun", "mar", "mer", "gio", "ven", "sab"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 2,
+				"secondary": 3
+			}
+		},
+		"ja": {
+			"date": {
+				"short": "YYYY/MM/DD",
+				"medium": "YYYY/MM/DD",
+				"long": "YYYY年M月D日",
+				"full": "YYYY年M月D日dddd"
+			},
+			"time": {
+				"short": "H:mm",
+				"medium": "H:mm:ss"
+			},
+			"months": [
+				"1月",
+				"2月",
+				"3月",
+				"4月",
+				"5月",
+				"6月",
+				"7月",
+				"8月",
+				"9月",
+				"10月",
+				"11月",
+				"12月"
+			],
+			"months_short": [
+				"1月",
+				"2月",
+				"3月",
+				"4月",
+				"5月",
+				"6月",
+				"7月",
+				"8月",
+				"9月",
+				"10月",
+				"11月",
+				"12月"
+			],
+			"weekdays": ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"],
+			"weekdays_short": ["日", "月", "火", "水", "木", "金", "土"],
+			"meridiem": ["午前", "午後"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"ko": {
+			"date": {
+				"short": "YY. M. D.",
+				"medium": "YYYY. M. D.",
+				"long": "YYYY년 MMMM D일",
+				"full": "YYYY년 MMMM D일 dddd"
+			},
+			"time": {
+				"short": "A h:mm",
+				"medium": "A h:mm:ss"
+			},
+			"months": [
+				"1월",
+				"2월",
+				"3월",
+				"4월",
+				"5월",
+				"6월",
+				"7월",
+				"8월",
+				"9월",
+				"10월",
+				"11월",
+				"12월"
+			],
+			"months_short": [
+				"1월",
+				"2월",
+				"3월",
+				"4월",
+				"5월",
+				"6월",
+				"7월",
+				"8월",
+				"9월",
+				"10월",
+				"11월",
+				"12월"
+			],
+			"weekdays": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+			"weekdays_short": ["일", "월", "화", "수", "목", "금", "토"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"nl": {
+			"date": {
+				"short": "DD-MM-YYYY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd D MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"januari",
+				"februari",
+				"maart",
+				"april",
+				"mei",
+				"juni",
+				"juli",
+				"augustus",
+				"september",
+				"oktober",
+				"november",
+				"december"
+			],
+			"months_short": [
+				"jan",
+				"feb",
+				"mrt",
+				"apr",
+				"mei",
+				"jun",
+				"jul",
+				"aug",
+				"sep",
+				"okt",
+				"nov",
+				"dec"
+			],
+			"weekdays": ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"],
+			"weekdays_short": ["zo", "ma", "di", "wo", "do", "vr", "za"],
+			"meridiem": ["A.M.", "P.M."],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"no": {
+			"date": {
+				"short": "DD.MM.YYYY",
+				"medium": "D. MMM YYYY",
+				"long": "D. MMMM YYYY",
+				"full": "dddd D. MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"januar",
+				"februar",
+				"mars",
+				"april",
+				"mai",
+				"juni",
+				"juli",
+				"august",
+				"september",
+				"oktober",
+				"november",
+				"desember"
+			],
+			"months_short": [
+				"jan.",
+				"feb.",
+				"mars",
+				"apr.",
+				"mai",
+				"juni",
+				"juli",
+				"aug.",
+				"sep.",
+				"okt.",
+				"nov.",
+				"des."
+			],
+			"months_short_alone": [
+				"jan",
+				"feb",
+				"mar",
+				"apr",
+				"mai",
+				"jun",
+				"jul",
+				"aug",
+				"sep",
+				"okt",
+				"nov",
+				"des"
+			],
+			"weekdays": ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"],
+			"weekdays_short": ["søn.", "man.", "tir.", "ons.", "tor.", "fre.", "lør."],
+			"meridiem": ["A.M.", "P.M."],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"pl": {
+			"date": {
+				"short": "D.MM.YYYY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd, D MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"stycznia",
+				"lutego",
+				"marca",
+				"kwietnia",
+				"maja",
+				"czerwca",
+				"lipca",
+				"sierpnia",
+				"września",
+				"października",
+				"listopada",
+				"grudnia"
+			],
+			"months_short": [
+				"sty",
+				"lut",
+				"mar",
+				"kwi",
+				"maj",
+				"cze",
+				"lip",
+				"sie",
+				"wrz",
+				"paź",
+				"lis",
+				"gru"
+			],
+			"months_alone": [
+				"styczeń",
+				"luty",
+				"marzec",
+				"kwiecień",
+				"maj",
+				"czerwiec",
+				"lipiec",
+				"sierpień",
+				"wrzesień",
+				"październik",
+				"listopad",
+				"grudzień"
+			],
+			"weekdays": ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"],
+			"weekdays_short": ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 2,
+				"secondary": 3
+			}
+		},
+		"pt": {
+			"date": {
+				"short": "DD/MM/YYYY",
+				"medium": "D[ de ]MMM[ de ]YYYY",
+				"long": "D[ de ]MMMM[ de ]YYYY",
+				"full": "dddd, D[ de ]MMMM[ de ]YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"janeiro",
+				"fevereiro",
+				"março",
+				"abril",
+				"maio",
+				"junho",
+				"julho",
+				"agosto",
+				"setembro",
+				"outubro",
+				"novembro",
+				"dezembro"
+			],
+			"months_short": [
+				"jan.",
+				"fev.",
+				"mar.",
+				"abr.",
+				"mai.",
+				"jun.",
+				"jul.",
+				"ago.",
+				"set.",
+				"out.",
+				"nov.",
+				"dez."
+			],
+			"weekdays": [
+				"domingo",
+				"segunda-feira",
+				"terça-feira",
+				"quarta-feira",
+				"quinta-feira",
+				"sexta-feira",
+				"sábado"
+			],
+			"weekdays_short": ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"ru": {
+			"date": {
+				"short": "DD.MM.YYYY",
+				"medium": "D MMM YYYY г.",
+				"long": "D MMMM YYYY г.",
+				"full": "dddd, D MMMM YYYY г."
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"января",
+				"февраля",
+				"марта",
+				"апреля",
+				"мая",
+				"июня",
+				"июля",
+				"августа",
+				"сентября",
+				"октября",
+				"ноября",
+				"декабря"
+			],
+			"months_short": [
+				"янв.",
+				"февр.",
+				"мар.",
+				"апр.",
+				"мая",
+				"июн.",
+				"июл.",
+				"авг.",
+				"сент.",
+				"окт.",
+				"нояб.",
+				"дек."
+			],
+			"months_alone": [
+				"январь",
+				"февраль",
+				"март",
+				"апрель",
+				"май",
+				"июнь",
+				"июль",
+				"август",
+				"сентябрь",
+				"октябрь",
+				"ноябрь",
+				"декабрь"
+			],
+			"months_short_alone": [
+				"янв.",
+				"февр.",
+				"март",
+				"апр.",
+				"май",
+				"июнь",
+				"июль",
+				"авг.",
+				"сент.",
+				"окт.",
+				"нояб.",
+				"дек."
+			],
+			"weekdays": [
+				"воскресенье",
+				"понедельник",
+				"вторник",
+				"среда",
+				"четверг",
+				"пятница",
+				"суббота"
+			],
+			"weekdays_short": ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
+			"meridiem": ["AM", "PM"],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"sv": {
+			"date": {
+				"short": "YYYY-MM-DD",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "dddd D MMMM YYYY"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"januari",
+				"februari",
+				"mars",
+				"april",
+				"maj",
+				"juni",
+				"juli",
+				"augusti",
+				"september",
+				"oktober",
+				"november",
+				"december"
+			],
+			"months_short": [
+				"jan.",
+				"feb.",
+				"mars",
+				"apr.",
+				"maj",
+				"juni",
+				"juli",
+				"aug.",
+				"sep.",
+				"okt.",
+				"nov.",
+				"dec."
+			],
+			"weekdays": ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"],
+			"weekdays_short": ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
+			"meridiem": ["FM", "EM"],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"tr": {
+			"date": {
+				"short": "D.MM.YYYY",
+				"medium": "D MMM YYYY",
+				"long": "D MMMM YYYY",
+				"full": "D MMMM YYYY dddd"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"Ocak",
+				"Şubat",
+				"Mart",
+				"Nisan",
+				"Mayıs",
+				"Haziran",
+				"Temmuz",
+				"Ağustos",
+				"Eylül",
+				"Ekim",
+				"Kasım",
+				"Aralık"
+			],
+			"months_short": [
+				"Oca",
+				"Şub",
+				"Mar",
+				"Nis",
+				"May",
+				"Haz",
+				"Tem",
+				"Ağu",
+				"Eyl",
+				"Eki",
+				"Kas",
+				"Ara"
+			],
+			"weekdays": ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
+			"weekdays_short": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"],
+			"meridiem": ["ÖÖ", "ÖS"],
+			"number": {
+				"decimal": ",",
+				"group": ".",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"uk": {
+			"date": {
+				"short": "DD.MM.YY",
+				"medium": "D MMM YYYY р.",
+				"long": "D MMMM YYYY р.",
+				"full": "dddd, D MMMM YYYY р."
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"січня",
+				"лютого",
+				"березня",
+				"квітня",
+				"травня",
+				"червня",
+				"липня",
+				"серпня",
+				"вересня",
+				"жовтня",
+				"листопада",
+				"грудня"
+			],
+			"months_short": [
+				"січ.",
+				"лют.",
+				"бер.",
+				"квіт.",
+				"трав.",
+				"черв.",
+				"лип.",
+				"серп.",
+				"вер.",
+				"жовт.",
+				"лист.",
+				"груд."
+			],
+			"months_alone": [
+				"січень",
+				"лютий",
+				"березень",
+				"квітень",
+				"травень",
+				"червень",
+				"липень",
+				"серпень",
+				"вересень",
+				"жовтень",
+				"листопад",
+				"грудень"
+			],
+			"weekdays": ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"],
+			"weekdays_short": ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
+			"meridiem": ["ДП", "ПП"],
+			"number": {
+				"decimal": ",",
+				"group": " ",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		},
+		"zh": {
+			"date": {
+				"short": "YYYY/M/D",
+				"medium": "YYYY年M月D日",
+				"long": "YYYY年M月D日",
+				"full": "YYYY年M月D日dddd"
+			},
+			"time": {
+				"short": "HH:mm",
+				"medium": "HH:mm:ss"
+			},
+			"months": [
+				"一月",
+				"二月",
+				"三月",
+				"四月",
+				"五月",
+				"六月",
+				"七月",
+				"八月",
+				"九月",
+				"十月",
+				"十一月",
+				"十二月"
+			],
+			"months_short": [
+				"1月",
+				"2月",
+				"3月",
+				"4月",
+				"5月",
+				"6月",
+				"7月",
+				"8月",
+				"9月",
+				"10月",
+				"11月",
+				"12月"
+			],
+			"weekdays": ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+			"weekdays_short": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+			"meridiem": ["上午", "下午"],
+			"number": {
+				"decimal": ".",
+				"group": ",",
+				"min_leading": 1,
+				"secondary": 3
+			}
+		}
+	}
 }

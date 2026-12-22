@@ -26,6 +26,7 @@ local Util = require("hotstrings.engine.template.util")
 local Calc = require("hotstrings.engine.template.calc")
 local Datetime = require("hotstrings.engine.template.datetime")
 local Filters = require("hotstrings.engine.template.filters")
+local Generators = require("hotstrings.engine.template.generators")
 
 local M = {}
 
@@ -35,7 +36,10 @@ local PROVIDER_VARIABLES = {
 }
 local CLOCK_FORMATS = {
 	weekday = "dddd", day = "DD", month = "MM", year = "YYYY", hour = "HH", minute = "mm", second = "ss",
+	week = "WW", quarter = "Q", day_of_year = "DDD",
 }
+-- Variables drawn from the operating system's cryptographic generator.
+local RANDOM_TEXTS = { password = true, short_id = true, hex_id = true }
 local PROVIDER_REFUSALS = {
 	permission_missing = "permission_missing", no_browser_url = "no_browser_url", secure_field = "secure_field",
 	cancelled = "cancelled",
@@ -111,16 +115,25 @@ local function domain_of(address)
 	return host
 end
 
+--- The format of a date style: the driver language's date, its short time, or both.
+local function style_format(locale, name, style)
+	if name == "time" then return locale.time[style] end
+	return name == "date" and locale.date[style] or locale.date[style] .. " " .. locale.time.short
+end
+
 local function clock(context, node, token_text)
 	local now = context.env.now
 	assert(type(now) == "table", "template env.now is required for date and time variables")
 	local registry = context.registry
 	local time = Datetime.shift(now, node.date and node.date.offsets)
+	local locale = assert(registry.data.locales[context.lang], "template env.lang names no driver language")
 	local tokens = node.date and node.date.tokens
 	if not tokens then
-		tokens = Datetime.parse_format(token_text or registry.data.default_formats[node.name], registry.data.date_tokens)
+		local style = node.date and node.date.style
+		tokens = Datetime.parse_format(style and style_format(locale, node.name, style) or token_text
+			or registry.data.default_formats[node.name], registry)
 	end
-	return Datetime.format(time, tokens, context.env.names or registry.data.english_names, registry.limits.short_name_chars)
+	return Datetime.format(time, tokens, locale)
 end
 
 local function lorem(context, count)
@@ -142,11 +155,11 @@ local function raw_value(context, node)
 	if name == "os" then return env.os end
 	if name == "date" or name == "time" or name == "datetime" then return clock(context, node) end
 	if CLOCK_FORMATS[name] then return clock(context, node, CLOCK_FORMATS[name]) end
-	if name == "week" then
-		return string.format("%02d", Datetime.week(Datetime.shift(env.now, nil)))
-	end
 	if name == "timestamp" then return string.format("%d", env.timestamp) end
 	if name == "uuid" then return env.uuid() end
+	if RANDOM_TEXTS[name] then
+		return Generators.text(context.registry, env, name, node.n, function() refuse("provider_unavailable", name) end)
+	end
 	if name == "random" then return string.format("%d", env.random(node.min, node.max)) end
 	if name == "counter" then
 		local value = context.counters[node.name_arg]
@@ -183,6 +196,8 @@ local function evaluate(context, node, lenient)
 	local variable = context.registry.var[node.name]
 	local raw = raw_value(context, node)
 	local value = raw
+	-- A calculation writes its decimals with a dot until a filter rewrites it.
+	local filter_context = { lang = context.lang, mark = node.name == "calc" and "dot" or nil }
 	local has_default, has_hide, sink = false, false, nil
 	for _, filter in ipairs(node.filters) do
 		if filter.name == "default" then has_default = true end
@@ -197,9 +212,10 @@ local function evaluate(context, node, lenient)
 		elseif name == "hide" then value = ""
 		elseif name == "store" then context.locals[filter.name_arg] = value
 		else
-			local result, reason = Filters.apply(context.registry, filter, value)
+			local result, reason = Filters.apply(context.registry, filter, value, filter_context)
 			if result == nil then refuse(reason or "provider_unavailable", node.name) end
 			value = result
+			filter_context.mark = nil
 		end
 	end
 	if variable.text and value == "" and not has_default and not has_hide and not lenient then
@@ -315,7 +331,7 @@ function M.render(registry, nodes, env)
 		"template env needs os and provider")
 	local context = {
 		registry = registry, env = env, limits = registry.limits, ops = {}, pending = {}, chars = 0,
-		locals = {}, counters = {}, commits = {}, waited = 0, cursor = false, after = {},
+		lang = env.lang or registry.data.default_language, locals = {}, counters = {}, commits = {}, waited = 0, cursor = false, after = {},
 	}
 	local ok, failure = pcall(function()
 		render_list(context, nodes)

@@ -35,6 +35,7 @@ const vm = require('vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
@@ -55,20 +56,12 @@ for (const code of LOCALES) {
 }
 
 // 2. The picker.
-const context = vm.createContext({ TextEncoder, TextDecoder });
-const generated = read('ui/_generated/hotstring_template_registry.js');
-const generatedRegistry = vm.runInContext(`${generated}\n;HOTSTRING_TEMPLATE_REGISTRY`, context);
+const { registry: generatedRegistry, Template, Picker } = loadTemplatePage();
 assert.deepStrictEqual(
 	JSON.parse(JSON.stringify(generatedRegistry.pending_executors)),
 	{},
 	'the editor script is regenerated from the registry'
 );
-const load = (relative, name) => {
-	vm.runInContext(read(relative), context, { filename: relative });
-	return vm.runInContext(name, context);
-};
-const Template = load('ui/hotstring_template.js', 'HOTSTRING_TEMPLATE');
-const Picker = load('ui/hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
 const model = Picker.create(generatedRegistry, Template.create(generatedRegistry));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const itemsOf = (os) => plain(model.catalogue(os)).flatMap((group) => group.items);

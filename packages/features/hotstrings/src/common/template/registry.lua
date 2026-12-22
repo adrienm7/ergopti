@@ -22,13 +22,19 @@ local M = {}
 
 local REQUIRED_LISTS = {
 	"variables", "filters", "keys", "date_tokens", "offset_units", "lorem_words", "pi_fields",
-	"provider_reasons", "parse_refusals", "render_refusals", "modifier_order",
+	"provider_reasons", "parse_refusals", "render_refusals", "modifier_order", "twelve_hour_tokens",
+	"offset_weekdays", "word_separators", "number_marks",
 }
-local REQUIRED_TABLES = { "limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "english_names", "slug_fold" }
+local REQUIRED_TABLES = {
+	"limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "slug_fold", "date_styles",
+	"quote_styles", "french_spaces", "alphabets", "html_entities", "html_breaks", "number_words",
+	"number_words_variants", "locales",
+}
 
 --- Builds the lookup tables of a decoded registry.
 --- @param data table The decoded `template_variables.json`.
---- @return table registry { data, limits, var, filter, key, pi_field, parse_refusal, render_refusal, provider_reason }
+--- @return table registry { data, limits, var, filter, key, pi_field, parse_refusal, render_refusal,
+---   provider_reason, twelve_hour, html_break }
 function M.index(data)
 	assert(type(data) == "table" and data.version == 1, "template registry: version 1 expected")
 	for _, name in ipairs(REQUIRED_LISTS) do
@@ -37,6 +43,7 @@ function M.index(data)
 	for _, name in ipairs(REQUIRED_TABLES) do
 		assert(type(data[name]) == "table", "template registry: table " .. name .. " is missing")
 	end
+	assert(data.locales[data.default_language], "template registry: the default language has no locale")
 	local function set_of(list)
 		local set = {}
 		for _, item in ipairs(list) do set[item] = true end
@@ -52,7 +59,12 @@ function M.index(data)
 		parse_refusal = set_of(data.parse_refusals),
 		render_refusal = set_of(data.render_refusals),
 		provider_reason = set_of(data.provider_reasons),
+		twelve_hour = set_of(data.twelve_hour_tokens),
+		html_break = {},
 	}
+	for kind, elements in pairs(data.html_breaks) do
+		for _, element in ipairs(elements) do registry.html_break[element] = kind end
+	end
 	for _, variable in ipairs(data.variables) do
 		assert(registry.var[variable.id] == nil, "template registry: duplicate variable " .. variable.id)
 		registry.var[variable.id] = variable

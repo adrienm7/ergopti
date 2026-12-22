@@ -42,11 +42,18 @@ local function env_of(Template, base, overrides, os)
 	for key, entry in pairs(values) do
 		resolved[key] = entry.value ~= nil and { value = value_of(entry.value) } or { reason = entry.reason }
 	end
+	local calls = 0
 	return {
-		os = os or spec.os, now = spec.now, timestamp = spec.timestamp, names = spec.names,
+		os = os or spec.os, now = spec.now, timestamp = spec.timestamp, lang = spec.lang,
 		provider = Template.values_provider(resolved),
 		uuid = function() return spec.uuid end,
 		random = function(low, high) return low + spec.random_offset % (high - low + 1) end,
+		secure_random = function(low, high)
+			-- `false` is a generator the system refuses.
+			if type(spec.secure_step) ~= "number" then return nil end
+			calls = calls + 1
+			return low + spec.secure_step * calls % (high - low + 1)
+		end,
 		counter = function(name) return (spec.counters or {})[name] end,
 	}
 end
@@ -116,6 +123,9 @@ function M.register(helpers, corpus_path, registry_path, driver)
 			for _, need in ipairs(needs) do names[#names + 1] = need.name .. ":" .. tostring(need.argument) end
 			helpers.assert_eq(table.concat(names, ","), "clipboard:nil,selection:nil,url:nil,clipboard_history:2,pi:iban", "first-use order")
 			helpers.assert_true(acts, "a key press is an action")
+			helpers.assert_eq(engine.is_secret(engine.compile("a{if:clipboard}{password|upper}{/if}")), true,
+				"a password anywhere makes the template secret")
+			helpers.assert_eq(engine.is_secret(compiled), false, "a template without a password is not secret")
 			local _, plain_acts = engine.requirements(engine.compile("{clipboard} and {date}"))
 			helpers.assert_eq(plain_acts, false, "text only does not act")
 		end)

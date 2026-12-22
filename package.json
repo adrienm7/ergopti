@@ -128,6 +128,7 @@
 		"test:site-seo-builders": "node ./tools/test/test-site-seo-builders.cjs",
 		"test:site-seo-gate": "node ./tools/test/test-site-seo-gate.cjs",
 		"test:hotstring-template-vectors": "node ./tools/test/test-hotstring-template-vectors.cjs",
+		"test:hotstring-template-locales": "node ./tools/test/test-hotstring-template-locales.cjs",
 		"test:hotstring-template-picker": "node ./tools/test/test-hotstring-template-picker.cjs",
 		"test:tray-paused-icon-shape": "node ./tools/test/test-tray-paused-icon-shape.cjs",
 		"test:hotstring-import-choices": "node ./tools/test/test-hotstring-import-choices.cjs",

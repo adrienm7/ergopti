@@ -1028,6 +1028,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-choices.cjs"],
 			"repro": "npm run test:hotstring-import-choices"
+		},
+		{
+			"id": "hotstring-template-locales",
+			"ordinal": 901,
+			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-template-locales.cjs"],
+			"repro": "node tools/test/test-hotstring-template-locales.cjs"
 		}
 	]
 }

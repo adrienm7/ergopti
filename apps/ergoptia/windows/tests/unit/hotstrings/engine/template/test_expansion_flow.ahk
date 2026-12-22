@@ -45,7 +45,8 @@ _TEF_Ports(Log, Sources := 0) {
 		"sources", (Sources is Map) ? Sources : Map(),
 		"now", () => Map("year", 2026, "month", 12, "day", 3, "hour", 9, "min", 5, "sec", 0),
 		"timestamp", () => 1796115907,
-		"names", () => "",
+		"language", () => "en",
+		"secure_random", (Low, High) => Low,
 		"uuid", () => "123e4567-e89b-42d3-a456-426614174000",
 		"random", (Low, High) => Low,
 		"counter", (Name) => Log.Counter,
@@ -93,6 +94,23 @@ _TEF_SuccessOrder() {
 }
 Test("hotstring template expansion: gate, prefetch, render, output, then commit (template-expansion)",
 	_TEF_SuccessOrder)
+
+_TEF_PasswordIsPrivate() {
+	Log := _TEF_Log()
+	Expansion := _TEF_Start("{password:8}", Log, _TEF_Ports(Log))
+	AssertEqual("done", Expansion.Outcome, "a password is typed")
+	AssertTrue(Log.Private, "a drawn password is private for the statistics, though no desktop value is read")
+	Log := _TEF_Log()
+	_TEF_Start("{short_id}", Log, _TEF_Ports(Log))
+	AssertFalse(Log.Private, "an identifier is not a secret")
+	Log := _TEF_Log()
+	Ports := _TEF_Ports(Log)
+	Ports["secure_random"] := (Low, High) => ""
+	Expansion := _TEF_Start("{password}", Log, Ports)
+	AssertEqual("refused:provider_unavailable", Expansion.Outcome, "a silent generator types nothing")
+}
+Test("hotstring template expansion: a password is private and never comes from a weaker generator (template-expansion)",
+	_TEF_PasswordIsPrivate)
 
 _TEF_SecureFieldFirst() {
 	Log := _TEF_Log()

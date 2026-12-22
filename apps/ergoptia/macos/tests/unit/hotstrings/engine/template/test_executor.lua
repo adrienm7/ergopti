@@ -436,10 +436,17 @@ helpers.describe("macOS template executor: the worked examples (template-executo
 	end)
 
 	helpers.it("types the generators and the localized names (template-executor)", function()
-		local names = { months = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-			"septembre", "octobre", "novembre", "décembre" },
-			weekdays = { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" } }
-		helpers.assert_eq(type_of("{uuid} {random:5-9} {date:dddd DD MMMM YYYY}", { names = function() return names end }),
+		helpers.assert_eq(type_of("{uuid} {random:5-9} {date:dddd DD MMMM YYYY}"),
 			"text:" .. Fixture.UUID .. " 5 mardi 01 décembre 2026")
+		helpers.assert_eq(type_of("{date:long}", { language = function() return "ru" end }), "text:1 декабря 2026 г.")
+	end)
+
+	helpers.it("keeps a drawn password private and refuses a silent generator (template-executor)", function()
+		local built = build()
+		helpers.assert_true(built.executor.is_private(built.compile("{password}")), "a password is private")
+		helpers.assert_eq(built.executor.is_private(built.compile("{short_id} {date}")), false, "an identifier is not")
+		helpers.assert_eq(#type_of("{password:12}"), #"text:" + 12, "twelve characters are typed")
+		local silent = build({ desktop = { secure_random = function() return nil end } })
+		helpers.assert_eq(silent.run("{password}").result.reason, "provider_unavailable")
 	end)
 end)
