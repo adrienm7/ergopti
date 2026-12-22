@@ -4848,7 +4848,7 @@ var KEYVIZ = (function(exports) {
 		const tableHost = document.createElement("div");
 		tableHost.className = "keyviz-table-host";
 		details.append(summary, tableHost);
-		root.append(toolbar, deadPanel, board, magnifier, status, legend);
+		root.append(toolbar, board, deadPanel, magnifier, status, legend);
 		if (config.table !== false) root.append(details);
 		container.replaceChildren(root);
 		let drawnParts = null;

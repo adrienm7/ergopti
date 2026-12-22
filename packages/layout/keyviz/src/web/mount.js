@@ -274,7 +274,8 @@ export function mountKeyviz(container, config) {
 	const tableHost = document.createElement('div');
 	tableHost.className = 'keyviz-table-host';
 	details.append(summary, tableHost);
-	root.append(toolbar, deadPanel, board, magnifier, status, legend);
+	// Under the board: above it, opening would push the key just clicked from under the pointer.
+	root.append(toolbar, board, deadPanel, magnifier, status, legend);
 	if (config.table !== false) root.append(details);
 	container.replaceChildren(root);
 
