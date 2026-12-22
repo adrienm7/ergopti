@@ -62,7 +62,7 @@ h1 {
 /* ================================ */
 /* ================================ */
 
-#paths-form {
+.paths-form {
 	display: flex;
 	flex-direction: column;
 	flex-grow: 1;
