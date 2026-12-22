@@ -7,7 +7,7 @@
 ; holds after some taps, up to TapDanceMaxCount() taps (loader.ahk, the shared
 ; [tap_dance] max_tap_count). The decision machine is the port of _shared/tap_hold/engine/tap_dance.lua, which the Linux engine runs; both
 ; replay _shared/tests/corpus/tap_dance/vectors.json
-; (tests/meta/corpus/test_corpus_tap_dance.ahk).
+; (tests/meta/keyboard/tap_hold/test_corpus_tap_dance.ahk).
 ;
 ; FEATURES & RATIONALE:
 ; 1. The earliest unambiguous moment: a release waits for another tap only
