@@ -542,6 +542,34 @@
 		{
 			"to": "{ergoptia.linux}/metrics/adapters",
 			"from": ["{metrics}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/engine",
+			"from": ["{hotstrings}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/engine",
+			"from": ["{hotstrings}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/engine",
+			"from": ["{hotstrings}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/hotstrings.ahk",
+			"from": ["{hotstrings}/src/windows/hotstrings.ahk"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

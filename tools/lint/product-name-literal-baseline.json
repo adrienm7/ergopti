@@ -602,9 +602,6 @@
 		"apps/ergoptia/linux/gestures/engine/manager.lua": {
 			"lab": 1
 		},
-		"apps/ergoptia/linux/hotstrings/engine/loader.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/linux/install/build_native_luv.sh": {
 			"app": 1
 		},
@@ -1361,9 +1358,6 @@
 		},
 		"apps/ergoptia/macos/gestures/engine/system_actions.lua": {
 			"app": 2
-		},
-		"apps/ergoptia/macos/hotstrings/engine/expander/init.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/macos/init.lua": {
 			"app": 11
@@ -2694,24 +2688,6 @@
 		"apps/ergoptia/windows/gestures/engine/system_actions.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/config.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/personal_toml_io.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/windows/hotstrings/engine/dynamic/user_code.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/engine.ahk": {
-			"app": 4
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/hotstrings.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
 		},
@@ -3971,6 +3947,30 @@
 		"packages/features/hotstrings/src/common/studio_hotstrings.lua": {
 			"app": 1,
 			"lab": 2
+		},
+		"packages/features/hotstrings/src/linux/engine/loader.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/config.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk": {
+			"app": 3
+		},
+		"packages/features/hotstrings/src/windows/engine/dynamic/user_code.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/engine.ahk": {
+			"app": 4
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/engine_main.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/hotstrings.ahk": {
+			"app": 3
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
 			"app": 1

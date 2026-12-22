@@ -3880,8 +3880,8 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The Windows driver runs its own AutoHotkey engine, which stays in the app and replays this module's vectors."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
 					"available": true,
@@ -3899,6 +3899,10 @@
 			"entry": "packages/features/hotstrings/src/common/matcher/init.lua",
 			"test": "npm run test:linux",
 			"where": [
+				{
+					"task": "Change how a driver types an expansion",
+					"path": "src"
+				},
 				{
 					"task": "Change how a typed trigger is matched",
 					"path": "src/common/matcher/init.lua"
@@ -3926,7 +3930,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. The Windows driver keeps its own AutoHotkey engine in\nthe app, and the browser runs `@ergopti/hotstrings-web`; both replay the same\nvectors, so the four engines hold one contract.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `_shared/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalogue is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`."
+						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. `src/<os>/` holds each driver's side: how it loads the\nrules, watches the keys and types the output. The Windows side is an AutoHotkey\nengine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay\nthe same vectors, so the four engines hold one contract. The hotstring menus,\nthe editor and the palette are views and stay in the app.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `_shared/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each\ndriver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalogue is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`."
 					},
 					{
 						"heading": "Public API",
