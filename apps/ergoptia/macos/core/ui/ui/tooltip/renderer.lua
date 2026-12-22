@@ -23,6 +23,7 @@ local SystemA11y   = require("core.ui.adapters.system_accessibility")
 local SharedLayout = require("core.ui.engine.tooltip.layout")
 local SharedCaret  = require("core.ui.engine.tooltip.caret")
 local WebAccessibility = require("core.ui.adapters.ax_web_accessibility")
+local CaretObserver = require("core.ui.adapters.ax_caret_observer")
 local Timings = require("core.timing.engine.timings")
 local CategoryGlyph = require("hotstrings.engine.category_glyph")
 
@@ -321,7 +322,7 @@ local _caret_memory = nil
 local function caret_memory()
 	if _caret_memory == nil then
 		_caret_memory = SharedCaret.new_memory(Timings.ms("tooltip", "caret_layer_memory_ms"),
-			function() return hs.timer.absoluteTime() / 1e6 end)
+			CaretObserver.now_ms)
 	end
 	return _caret_memory
 end
@@ -395,6 +396,28 @@ local function note_coarse(pid)
 	Logger.info(LOG, "No caret source answered for PID %s; the tooltip follows the focused field's frame.", tostring(pid))
 end
 
+-- The field the last resolved caret anchor was read in, { pid, element }, nil
+-- when the anchor is no caret: only a caret can be followed.
+local _caret_field = nil
+
+--- The caret anchor of one element, the source that answered last time first.
+--- @param pid number|nil Application, the memory's key.
+--- @param element userdata|table Focused AX element.
+--- @return table|nil anchor
+local function caret_of_element(pid, element)
+	local memory = caret_memory()
+	for _, layer in ipairs(memory.order(pid, AX_CARET_LAYERS)) do
+		local anchor = layer == "selected_range" and selected_range_caret(element)
+			or (layer == "line" and insertion_line_caret(element) or nil)
+		if anchor then
+			memory.remember(pid, layer)
+			return anchor
+		end
+	end
+	memory.forget(pid)
+	return nil
+end
+
 --- Resolves the caret, line or input-box anchor through Accessibility.
 --- @param pid number|nil Frontmost application's pid, the memory's key.
 --- @return table|nil anchor
@@ -405,16 +428,11 @@ local function resolve_ax_anchor(pid)
 		local focused_element = ax_read(ax_engine.systemWideElement(), "attributeValue", "AXFocusedUIElement")
 		if not focused_element then return nil end
 
-		local memory = caret_memory()
-		for _, layer in ipairs(memory.order(pid, AX_CARET_LAYERS)) do
-			local anchor = layer == "selected_range" and selected_range_caret(focused_element)
-				or (layer == "line" and insertion_line_caret(focused_element) or nil)
-			if anchor then
-				memory.remember(pid, layer)
-				return anchor
-			end
+		local anchor = caret_of_element(pid, focused_element)
+		if anchor then
+			if pid ~= nil then _caret_field = { pid = pid, element = focused_element } end
+			return anchor
 		end
-		memory.forget(pid)
 
 		local container_frame = ax_read(focused_element, "attributeValue", "AXFrame")
 		if container_frame and type(container_frame) == "table" and container_frame.x and container_frame.y and container_frame.w and container_frame.h then
@@ -541,6 +559,77 @@ function M.position_below_stack(stacked, canvas, screen_frame)
 		math.min(stacked.x, screen_frame.x + screen_frame.w - canvas.w - margin))
 	y = math.max(screen_frame.y + margin, math.min(y, screen_frame.y + screen_frame.h - canvas.h - margin))
 	return { x = x, y = y }
+end
+
+-- What each canvas on screen was placed with, { size, screen }, so following the
+-- caret moves it without measuring or asking for the screen again.
+local _placed = { standard = nil, stacked = nil }
+
+--- Moves one canvas on screen, without redrawing it.
+--- @param canvas userdata|table
+--- @param position table { x, y }
+--- @return boolean moved
+local function move_canvas(canvas, position)
+	local ok, err = pcall(function() canvas:topLeft({ x = position.x, y = position.y }) end)
+	if not ok then Logger.error(LOG, "The tooltip could not follow the caret: %s.", tostring(err)) end
+	return ok
+end
+
+--- Moves the tooltip on screen to the caret of the field it was drawn for.
+--- Called by the caret observer from a timer, never by a key. An unanswered
+--- read ends the watch, as it ends a render's cascade.
+--- @param pid number
+--- @param element userdata|table
+--- @return boolean moved
+function M.follow_caret(pid, element)
+	if not _placed.standard and not _placed.stacked then return false end
+	if AXResponsiveness.frontmost_pid() ~= pid or not AXResponsiveness.is_askable(pid) then return false end
+	local ok, anchor = pcall(caret_of_element, pid, element)
+	if not ok then
+		if anchor == UNANSWERED_SENTINEL then
+			AXResponsiveness.mark_unanswered(pid)
+			CaretObserver.stop()
+		else
+			Logger.error(LOG, "The moved caret could not be read: %s.", tostring(anchor))
+		end
+		return false
+	end
+	if not anchor then return false end
+	local moved = false
+	local stacked, standard = _placed.stacked, _placed.standard
+	local below = nil
+	if stacked and M.stacked_canvas then
+		local at = M.compute_position(anchor, stacked.size, stacked.screen)
+		moved = move_canvas(M.stacked_canvas, at)
+		if standard and standard.below_stack then
+			below = { x = at.x, y = at.y, w = stacked.size.w, h = stacked.size.h }
+		end
+	end
+	if standard and M.canvas then
+		moved = move_canvas(M.canvas, below
+			and M.position_below_stack(below, standard.size, standard.screen)
+			or M.compute_position(anchor, standard.size, standard.screen)) or moved
+	end
+	return moved
+end
+
+--- Records a canvas now on screen and follows the caret it was placed at.
+--- @param name string "standard" or "stacked".
+--- @param size table { w, h }
+--- @param screen table { x, y, w, h }
+--- @param below_stack boolean|nil Whether it continues the hotstring rows.
+local function note_placed(name, size, screen, below_stack)
+	_placed[name] = { size = size, screen = screen, below_stack = below_stack == true }
+	if _caret_field then
+		CaretObserver.watch(_caret_field.pid, _caret_field.element, M.follow_caret)
+	end
+end
+
+--- Records that a canvas left the screen.
+--- @param name string "standard" or "stacked".
+local function note_removed(name)
+	_placed[name] = nil
+	if not _placed.standard and not _placed.stacked then CaretObserver.idle() end
 end
 
 --- The visible hotstring canvas frame the standard canvas continues, or nil.
@@ -701,6 +790,7 @@ function M.render(blocks, state, start_watchers_callback)
 		M.canvas:frame({ x = pos_x, y = pos_y, w = canvas_width, h = canvas_height })
 		M.canvas[2].frame = { x = 0, y = 0, w = canvas_width, h = canvas_height }
 		if not show_canvas_verified(M.canvas, "tooltip canvas") then return false end
+		note_placed("standard", { w = canvas_width, h = canvas_height }, screen_frame, stack_frame ~= nil)
 		-- A canvas is invisible to VoiceOver: the prediction is spoken when it runs.
 		M.announce(M.announcement_for_blocks(blocks))
 
@@ -735,6 +825,7 @@ end
 --- @return boolean hidden Whether the canvas and stable zone reached hidden state.
 function M.hide()
 	SystemA11y.forget_announcement()
+	note_removed("standard")
 	if M.canvas == nil then return true end
 	local hidden = hide_canvas_verified(M.canvas, "tooltip canvas")
 	local model_info_cleared = M.set_element_text(M.ELEM_MODEL_INFO, nil)
@@ -1126,6 +1217,7 @@ function M.render_stacked(rows, state, start_watchers_callback)
 		M.stacked_canvas[border_idx].frame = { x = 0, y = 0, w = canvas_width, h = total_height }
 
 		if not show_canvas_verified(M.stacked_canvas, "stacked tooltip canvas") then return false end
+		note_placed("stacked", { w = canvas_width, h = total_height }, screen_frame)
 		-- A canvas is invisible to VoiceOver: the preview is spoken when it runs.
 		M.announce(M.announcement_for_stacked(rows))
 		if type(start_watchers_callback) == "function" then start_watchers_callback() end
@@ -1147,6 +1239,7 @@ end
 --- @return boolean hidden Whether the native stacked surface reached hidden state.
 function M.hide_stacked()
 	SystemA11y.forget_announcement()
+	note_removed("stacked")
 	return hide_canvas_verified(M.stacked_canvas, "stacked tooltip canvas")
 end
 
