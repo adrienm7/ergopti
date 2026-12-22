@@ -12,20 +12,19 @@
  */
 
 :root {
-	--bg: var(--theme-grey-1e1e1e);
-	--bg-alt: var(--theme-hue-262629);
-	--bg-head: var(--theme-hue-2d2d30);
-	--row-hover: var(--theme-hue-2f3137);
-	--row-sel: var(--theme-hue-0a3a6e);
-	--row-sel-border: var(--theme-hue-1f6feb);
-	--text: var(--theme-hue-d4d4d6);
-	/* 5.2:1 on the header and alternate rows (WCAG 1.4.3). */
-	--text-dim: var(--theme-hue-c4c4ca);
-	--border: var(--theme-hue-3a3a3d);
-	--accent: var(--theme-hue-4ea1ff);
-	--installed: var(--theme-hue-3fb950);
-	--chip-chat: var(--theme-hue-2d4a63);
-	--chip-completion: var(--theme-hue-4a3a2d);
+	--bg: var(--scale-canvas);
+	--bg-alt: var(--scale-panel);
+	--bg-head: var(--scale-head);
+	--row-hover: var(--scale-row-hover);
+	--row-sel: var(--scale-accent-soft);
+	--row-sel-border: var(--scale-blue-series);
+	--text: var(--scale-text);
+	--text-dim: var(--scale-muted);
+	--border: var(--scale-card-edge);
+	--accent: var(--scale-blue-title);
+	--installed: var(--scale-green-title);
+	--chip-chat: var(--scale-blue-deep);
+	--chip-completion: var(--scale-orange-deep);
 }
 
 * {
@@ -161,7 +160,7 @@ thead th.sorted-desc::after {
 /* A model's name, family or size wraps in its fixed column rather than being
    cut: larger text or wider spacing must not hide it (WCAG 1.4.12). */
 tbody td {
-	border-bottom: 0.0625rem solid var(--theme-hue-2a2a2d);
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	overflow-wrap: anywhere;
 	padding: 0.5rem 0.625rem;
 }
@@ -193,7 +192,7 @@ tbody tr.selected {
    (WCAG 1.4.6). */
 tbody tr.selected td.num,
 tbody tr.selected .sub {
-	color: var(--theme-hue-d0d0d4);
+	color: var(--scale-text);
 }
 
 tbody tr.active .name-cell::after {
@@ -217,7 +216,7 @@ tbody tr.active .name-cell::after {
 }
 
 .dot {
-	background: var(--theme-grey-555);
+	background: var(--scale-border);
 	border-radius: 50%;
 	display: inline-block;
 	height: 0.5625rem;
@@ -227,13 +226,13 @@ tbody tr.active .name-cell::after {
 
 .dot.on {
 	background: var(--installed);
-	box-shadow: 0 0 0.3125rem rgba(63, 185, 80, 0.6);
+	box-shadow: 0 0 0.3125rem rgba(var(--scale-green-series-rgb), 0.6);
 }
 
 .chip {
 	background: var(--chip-chat);
 	border-radius: 0.625rem;
-	color: var(--theme-hue-cfe3f5);
+	color: var(--scale-strong);
 	display: inline-block;
 	font-size: 0.6875rem;
 	padding: 0.125rem 0.5rem;
@@ -241,7 +240,7 @@ tbody tr.active .name-cell::after {
 
 .chip.completion {
 	background: var(--chip-completion);
-	color: var(--theme-hue-f0dcc0);
+	color: var(--scale-strong);
 }
 
 .src-link {
@@ -286,11 +285,11 @@ tbody tr.active .name-cell::after {
 }
 
 .btn-use {
-	background: var(--accent);
+	/* White on the deep accent, 7:1, as every primary button of the app. */
+	background: var(--scale-accent-fill);
 	border: none;
 	border-radius: 0.375rem;
-	/* Black on the light blue holds 7:1 (WCAG 1.4.6); the dark navy was 5.9:1. */
-	color: var(--theme-black);
+	color: var(--scale-on-accent-fill);
 	cursor: pointer;
 	font-size: 0.8125rem;
 	font-weight: 600;
@@ -298,7 +297,7 @@ tbody tr.active .name-cell::after {
 }
 
 .btn-use:disabled {
-	background: var(--theme-hue-3a3a3d);
+	background: var(--scale-card-edge);
 	color: var(--text-dim);
 	cursor: default;
 }
@@ -427,7 +426,7 @@ tbody tr.group .group-active {
 /* A lighter blue than the accent: 9.8:1 on the dark rows, where the accent
    was 6.2:1 (WCAG 1.4.6). */
 tbody tr.group .group-active {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 }
 
 /* The thin line between the local backends and the remote API. */
@@ -492,24 +491,24 @@ thead .sort-btn:focus-visible,
 /* The active mark and the remote status are text: the lighter blue holds
    7.6:1 on every dark row (WCAG 1.4.6), where the accent was 4.9:1 to 6.2:1. */
 .mark.on {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 	font-weight: 700;
 }
 
 /* Near-black on the green: the light text read 1.4:1 (WCAG 1.4.3). */
 .chip.default {
-	background: var(--theme-green-dark);
-	color: var(--theme-grey-0b0b0b);
+	background: var(--scale-green-deep);
+	color: var(--scale-strong);
 }
 
 .status.remote {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 }
 
 /* The selection's blue takes a paler one: 7.3:1 there. */
 tbody tr.selected .mark.on,
 tbody tr.selected .status.remote {
-	color: var(--theme-hue-cfe0ff);
+	color: var(--scale-blue-ink);
 }
 
 .act {
@@ -537,14 +536,14 @@ tbody tr.selected .status.remote {
 }
 
 .install-note {
-	color: var(--theme-hue-f87171);
+	color: var(--scale-red-ink);
 	font-size: 0.75rem;
 	margin-inline-start: 0.5rem;
 }
 
 .act.danger:hover {
-	border-color: var(--theme-danger);
-	color: var(--theme-hue-f87171);
+	border-color: var(--scale-red-series);
+	color: var(--scale-red-ink);
 }
 
 .act.link {
