@@ -52,6 +52,10 @@ async function openEditor(browser, origin, family) {
 async function saveDuplicate(page) {
 	await page.click('.btn-add');
 	await page.locator('#entry-modal.on').waitFor();
+	// The form puts the focus on the trigger a moment after it opens.
+	await page.waitForFunction(
+		() => document.activeElement && document.activeElement.id === 'e-trig'
+	);
 	await page.click('#e-trig');
 	await page.keyboard.type('sig★');
 	await page.click('#e-out');
@@ -126,6 +130,10 @@ async function checkEngine(playwright, origin, { engine, family }) {
 		// Unticking « On » in the form says so and asks nothing.
 		await page.click('.btn-add');
 		await page.locator('#entry-modal.on').waitFor();
+		// The form puts the focus on the trigger a moment after it opens.
+		await page.waitForFunction(
+			() => document.activeElement && document.activeElement.id === 'e-trig'
+		);
 		await page.click('#e-trig');
 		await page.keyboard.type('adr★x');
 		await page.click('#cb-enabled');

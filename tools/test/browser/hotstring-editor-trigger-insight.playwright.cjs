@@ -55,6 +55,10 @@ async function openEditor(browser, origin, family) {
 async function typeTrigger(page, trigger, output) {
 	await page.click('.btn-add');
 	await page.locator('#entry-modal.on').waitFor();
+	// The form puts the focus on the trigger a moment after it opens.
+	await page.waitForFunction(
+		() => document.activeElement && document.activeElement.id === 'e-trig'
+	);
 	if (output) {
 		await page.click('#e-out');
 		await page.keyboard.type(output);
