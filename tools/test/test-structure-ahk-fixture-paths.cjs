@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 
@@ -60,7 +61,7 @@ function run() {
 	// A climb from the suite folder joined onto a variable that holds it
 	// (TestsRoot . "/../infra/x.ahk") follows the driver file it names.
 	const HANDOFF = 'windows/infra/reload_terminal_handoff.ahk';
-	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', HANDOFF))) {
+	if (fs.existsSync(path.join(REPO, TREES_REL, HANDOFF))) {
 		const suiteFile = 'apps/ergoptia/windows/tests/unit/zz_probe/test_zz_suite_climb.ahk';
 		const handoffMap = new Map([
 			[HANDOFF, 'windows/core/zz_lifecycle/engine/reload/terminal_handoff.ahk']

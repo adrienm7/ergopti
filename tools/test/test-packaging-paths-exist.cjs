@@ -45,6 +45,7 @@ const {
 	RELAY_GENERATE,
 	RELAY_BUILDER
 } = require('./generated-linux-native-artifacts.cjs');
+const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_DIR = path.join(ROOT, 'tools', 'build');
@@ -235,24 +236,22 @@ assert.notEqual(
 // Generated native files are admitted separately from tracked copied assets.
 // Every negative modifies one real recipe input and must fail source admission.
 const generated = generatedNativeRecipe(ROOT);
-// A package target starts with the app folder's name, as the clone does.
-const APP_FOLDER = path.posix.basename(require('../lib/repo-paths.cjs').rel('ergoptia'));
 assert.ok(
 	generated.artifacts.has(OUTPUT),
 	'the current bundle must admit its complete native recipe'
 );
 assert.equal(
 	isGeneratedLinuxAsset(
-		`${APP_FOLDER}/linux/bin/libergopti_archive_publication.so`,
+		`${PACKAGE_TREES}/linux/bin/libergopti_archive_publication.so`,
 		generated.artifacts
 	),
 	true,
 	'actual resolved Linux asset matches its bundle-relative generated key'
 );
 for (const target of [
-	`${APP_FOLDER}/macos/bin/libergopti_archive_publication.so`,
-	`${APP_FOLDER}/linux/bin/foreign.so`,
-	`${APP_FOLDER}/linux/cache/libergopti_archive_publication.so`
+	`${PACKAGE_TREES}/macos/bin/libergopti_archive_publication.so`,
+	`${PACKAGE_TREES}/linux/bin/foreign.so`,
+	`${PACKAGE_TREES}/linux/cache/libergopti_archive_publication.so`
 ])
 	assert.equal(
 		isGeneratedLinuxAsset(target, generated.artifacts),
