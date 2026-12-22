@@ -356,6 +356,25 @@ _TCS_MsaaCaret() {
 Test("tooltip caret: MSAA's caret is read once Chromium's accessibility is on, never a hidden one (caret-tooltip)",
 	_TCS_MsaaCaret)
 
+; The object Oleacc hands out runs Oleacc's code, and DllCall unloads a library
+; it had to load: the library must outlive the call that returned the object.
+_TCS_OleaccOutlivesItsObject() {
+	static OBJID_CLIENT := 0xFFFFFFFC
+	Owner := Gui("-Caption", "Owned accessible window")
+	try {
+		Accessible := UIASW_WorkerAccessible(Owner.Hwnd, OBJID_CLIENT)
+		AssertTrue(IsObject(Accessible), "an owned window exposes its client object")
+		AssertTrue(DllCall("Kernel32\GetModuleHandleW", "Str", "Oleacc.dll", "Ptr") != 0,
+			"Oleacc stays loaded while its object is used")
+		AssertTrue(UIASW_WorkerAccInvisible(Accessible), "the object answers a call: this window was never shown")
+	} finally {
+		Accessible := 0
+		Owner.Destroy()
+	}
+}
+Test("tooltip caret: Oleacc stays loaded while its accessible object is used (caret-tooltip)",
+	_TCS_OleaccOutlivesItsObject)
+
 _TCS_MsaaComesFirst() {
 	global UIASW_CARET_LAYERS
 	AssertEqual("msaa_caret,uia_caret,uia_selection", _TCS_Joined(UIASW_CARET_LAYERS),
