@@ -111,6 +111,13 @@ helpers.describe("metrics vault (macOS ports)", function()
 		os.execute("rm -rf -- '" .. folder .. "' '" .. elsewhere .. "'")
 	end)
 
+	helpers.it("has no vault, not a locked one, before the metrics folder exists (vault-first-start)", function()
+		local folder = temporary_folder()
+		local Vault = fresh(fake_keychain(), folder .. "/not-yet")
+		helpers.assert_eq(Vault.open(folder .. "/not-yet/metrics", fake_cipher()), "absent")
+		os.execute("rm -rf -- '" .. folder .. "'")
+	end)
+
 	helpers.it("makes no key when the Keychain refuses to answer", function()
 		local folder, keychain = temporary_folder(), fake_keychain()
 		keychain.refusal = "timeout"

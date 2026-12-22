@@ -82,6 +82,9 @@ local function read_text(path)
 	local text, status, detail = FileSystem.read_with_status(path)
 	if status == "ok" then return text end
 	if status == "absent" then return nil end
+	-- The adapter calls a missing folder an error; before the first start the
+	-- metrics folder and the support folder do not exist, and neither does a vault
+	if FileSystem.directory_status(path:match("^(.*)/")) == "absent" then return nil end
 	return false, tostring(detail)
 end
 
