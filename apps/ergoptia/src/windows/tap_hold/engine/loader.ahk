@@ -316,6 +316,14 @@ _TapHold_ParseFileInto(FilePath, Result, MigrateWith := "", CapturedSource := un
 					(Message, Args*) => LoggerWarn("TapHoldLoader", Message, Args*))
 				continue
 			}
+			; A tap-dance slot of the wrong type goes alone, as on Linux: the key
+			; keeps its tap and its hold.
+			if (LiteralKind != ExpectedKind && TapDanceIsField(Key)) {
+				ConfigOutdatedReportInFile(FilePath, CurrentPath . "." . Key,
+					"it must be a string; this tap-dance slot is ignored",
+					(Message, Args*) => LoggerWarn("TapHoldLoader", Message, Args*))
+				continue
+			}
 			if (LiteralKind != ExpectedKind) {
 				try LoggerError("TapHoldLoader",
 					"Field '[{1}].{2}' violates tap-hold schema type '{3}'; key disabled.",
@@ -473,13 +481,15 @@ TapHoldIsEnabled(TapHold, KeyId) {
 }
 
 ; Return true when the key ``KeyId`` has a configured tap_action OR hold_layer
-; OR hold_modifier — i.e. when the tap-hold for this key should be armed.
+; OR hold_modifier OR a tap-dance slot — i.e. when the tap-hold for this key
+; should be armed.
 TapHoldIsConfigured(TapHold, KeyId) {
 	if !(TapHold.Has("keys") and TapHold["keys"].Has(KeyId)) {
 		return false
 	}
 	Entry := TapHold["keys"][KeyId]
 	return Entry.Has("tap_action") or Entry.Has("hold_layer") or Entry.Has("hold_modifier")
+		or TapDanceEntryHasSlot(Entry)
 }
 
 ; A game (an application with its own « Touches de jeu » choice) skips every
@@ -995,7 +1005,8 @@ TapHoldFieldKinds() {
 ; _shared/tap_hold/engine/tap_dance_fields.lua derives it: the maximum is
 ; written in that file only. Throws on an unusable spec, shipped data.
 ; @returns {Map} "max", "taps" and "holds" (the field of each press from the
-;          second, in order), "tap_prefix" and "hold_prefix".
+;          second, in order), "tap_prefix" and "hold_prefix", and "at_once", the
+;          set of the key ids whose taps never wait.
 _TapHoldReadDanceSpec() {
 	global _SharedDir
 	return TapDanceDeriveSpec(ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml").Get("tap_dance", ""))
@@ -1010,7 +1021,12 @@ TapDanceDeriveSpec(Section) {
 	Maximum := Section.Get("max_tap_count", "")
 	if !(Maximum is Integer) || Maximum < 2
 		throw ValueError("[tap_dance] max_tap_count is a whole number from 2.", -1, Maximum)
-	Spec := Map("max", Maximum, "taps", [], "holds", [])
+	AtOnce := Section.Get("at_once_keys", "")
+	if !(AtOnce is Array)
+		throw ValueError("[tap_dance] at_once_keys is a list of key ids.", -1)
+	Spec := Map("max", Maximum, "taps", [], "holds", [], "at_once", Map())
+	for KeyId in AtOnce
+		Spec["at_once"][KeyId] := true
 	for Kind in ["tap", "hold"] {
 		Template := Section.Get(Kind . "_field", "")
 		if !(Template is String) || !RegExMatch(Template, "^([a-z][a-z_]*_)\{n\}$", &Found)
@@ -1025,14 +1041,43 @@ TapDanceDeriveSpec(Section) {
 }
 
 ; The tap-dance fields of each press from the second, in order. A tap field
-; takes what tap_action takes; a hold field a hold-picker id or an action.
+; takes what tap_action takes; a hold field a hold-picker id or an action. A
+; hotkey criterion can ask before the spec is read, during the boot pump, when no
+; key is configured yet: it has no field then.
 TapDanceTapFields() {
 	global TAPHOLD_DANCE
-	return TAPHOLD_DANCE["taps"]
+	return IsSet(TAPHOLD_DANCE) ? TAPHOLD_DANCE["taps"] : []
 }
 TapDanceHoldFields() {
 	global TAPHOLD_DANCE
-	return TAPHOLD_DANCE["holds"]
+	return IsSet(TAPHOLD_DANCE) ? TAPHOLD_DANCE["holds"] : []
+}
+
+; Whether Field is one of them.
+TapDanceIsField(Field) {
+	for Fields in [TapDanceTapFields(), TapDanceHoldFields()]
+		for Name in Fields
+			if (Name == Field)
+				return true
+	return false
+}
+
+; What a tap-dance field of a key entry holds, "" for an empty slot.
+TapDanceSlotValue(Entry, Field) => Entry.Has(Field) && Entry[Field] is String ? Trim(Entry[Field]) : ""
+
+; Whether a key entry has a tap-dance slot.
+TapDanceEntryHasSlot(Entry) {
+	for Fields in [TapDanceTapFields(), TapDanceHoldFields()]
+		for Field in Fields
+			if (TapDanceSlotValue(Entry, Field) != "")
+				return true
+	return false
+}
+
+; Whether the taps of KeyId run as they are made instead of waiting for the count.
+TapDanceIsAtOnce(KeyId) {
+	global TAPHOLD_DANCE
+	return TAPHOLD_DANCE["at_once"].Has(KeyId)
 }
 
 ; The most taps a dance counts.
