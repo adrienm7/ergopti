@@ -1,0 +1,45 @@
+{
+	"_comment": "Where Configuration > Network opens docs/network-connections.md: on the installed release's own tag, else on the development branch. Replayed by the three drivers against {root}, the repository page.",
+	"document_url": [
+		{
+			"id": "release",
+			"identity": {
+				"kind": "release",
+				"version": "2.3.0"
+			},
+			"expected": "{root}/blob/v2.3.0/docs/network-connections.md"
+		},
+		{
+			"id": "prerelease",
+			"identity": {
+				"kind": "release",
+				"version": "0.0.0-dev.150"
+			},
+			"expected": "{root}/blob/v0.0.0-dev.150/docs/network-connections.md"
+		},
+		{
+			"id": "tagged-version",
+			"identity": {
+				"kind": "release",
+				"version": "v2.3.0"
+			},
+			"expected": "{root}/blob/v2.3.0/docs/network-connections.md"
+		},
+		{
+			"id": "local-build",
+			"identity": {
+				"kind": "local",
+				"version": ""
+			},
+			"expected": "{root}/blob/dev/docs/network-connections.md"
+		},
+		{
+			"id": "release-without-version",
+			"identity": {
+				"kind": "release",
+				"version": ""
+			},
+			"expected": "{root}/blob/dev/docs/network-connections.md"
+		}
+	]
+}

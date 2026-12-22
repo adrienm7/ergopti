@@ -37,6 +37,7 @@ local EXPECTED = {
 	"-",
 	"— menu.configuration.header_network —",
 	"menu.debug.proxy_override",
+	"menu.configuration.network_connections",
 	-- The windows' reading choices, captioned with their current value.
 	"-",
 	"— menu.configuration.header_accessibility —",
@@ -123,6 +124,21 @@ helpers.describe("configuration submenu (macOS): its rows, in order", function()
 		end
 		helpers.assert_eq(#expected, 6, "all six rows must be drawn and wired")
 		helpers.assert_eq(table.concat(fired, ", "), table.concat(expected, ", "))
+	end)
+
+	helpers.it("the network row opens the list of contacted hosts (network-connections-row)", function()
+		local rows = configuration_rows(false, {})
+		local opened, url = hs.urlevent, nil
+		hs.urlevent = setmetatable({ openURL = function(value) url = value; return true end }, { __index = opened })
+		local ok, err = pcall(function()
+			for _, row in ipairs(rows) do
+				if row.title == "menu.configuration.network_connections" then row.fn() end
+			end
+		end)
+		hs.urlevent = opened
+		if not ok then error(err, 0) end
+		helpers.assert_eq(url, require("updater.engine").network_document_url())
+		helpers.assert_true(url:find("/docs/network-connections.md", 1, true) ~= nil, url)
 	end)
 end)
 

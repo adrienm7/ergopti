@@ -1147,6 +1147,13 @@ type = "command"
 id = "proxy_override"
 i18n = "menu.debug.proxy_override"
 
+# Opens docs/network-connections.md as the installed version shipped it: every
+# host the application contacts, what for and when.
+[[menu.configuration_menu]]
+type = "command"
+id = "network_connections"
+i18n = "menu.configuration.network_connections"
+
 # How the app's own windows show their text (the features' comment in
 # manifest.toml): each driver seeds the choice into every WebView window it
 # opens from then on.

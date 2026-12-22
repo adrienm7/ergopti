@@ -27,7 +27,8 @@ the free, local-first typing-automation suite that works on any layout.**
 - **Ergoptia** adds hotstrings (about 3,000 corrections and expansions with a
   magic <kbd>★</kbd> key), local AI predictions, tap-holds, trackpad gestures
   and typing metrics to any layout (AZERTY, QWERTY, Bépo…), on Windows, macOS
-  and Linux. No account, no telemetry: typing data never leaves the machine.
+  and Linux. No account, no telemetry: typing data never leaves the
+  machine unless you set up a remote AI ([every host contacted](docs/network-connections.md)).
   The [gallery](docs/gallery.md) shows every feature in action.
 
 ## Install
