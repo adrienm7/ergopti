@@ -1,4 +1,4 @@
-﻿; tests/meta/corpus/test_corpus_tap_dance.ahk
+﻿; tests/meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
 
 ; =============================================================================
 ; MODULE: Tap-Dance Corpus Replay (Windows)
