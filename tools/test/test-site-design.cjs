@@ -116,20 +116,33 @@ function contrastProblems(colours, contrast) {
 
 /** The only scripts of the new pages: the frame's and those of three pages. */
 function checkScripts() {
-	const scripts = [...filesOf(SITE_PAGES, ['.svelte'])].sort().flatMap((file) => {
+	const components = path.join(SITE, 'lib', 'components', 'site');
+	const files = [...filesOf(components, ['.svelte']), ...filesOf(SITE_PAGES, ['.svelte'])];
+	const scripts = files.sort().flatMap((file) => {
 		const found = fs.readFileSync(file, 'utf8').match(/<script\b[^>]*\bsrc=[^>]*>/g) ?? [];
-		return found.map((tag) => `${path.relative(SITE_PAGES, file)}: ${tag}`);
+		return found.map(
+			(tag) => `${path.basename(path.dirname(file))}/${path.basename(file)}: ${tag}`
+		);
 	});
 	assert.deepEqual(
 		scripts,
 		[
-			'+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
-			`${products.name('app', 'route')}/text-expansion/[family]/+page.svelte: <script type="module" src={asset('js/find.js')}>`,
+			'site/LayeredBoard.svelte: <script type="module" src={asset(\'js/board.js\')}>',
+			'(site)/+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
+			'[family]/+page.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the lists, the search page and the playground have the only scripts of the new pages'
+		'the frame, the layered keyboard, the lists, the search page and the playground have the only scripts'
 	);
+}
+
+/** One address for the Discord server, wherever the site writes it (navigation.js, an article). */
+function checkDiscord() {
+	const written = filesOf(SITE, ['.svelte', '.js', '.md', '.json']).flatMap(
+		(file) => fs.readFileSync(file, 'utf8').match(/https:\/\/discord\.gg\/\w+/g) ?? []
+	);
+	assert.equal(new Set(written).size, 1, `Discord addresses: ${[...new Set(written)].join(', ')}`);
 }
 
 async function main() {
@@ -179,6 +192,7 @@ async function main() {
 			);
 
 	checkScripts();
+	checkDiscord();
 
 	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
 	for (const file of [catalogue, ...filesOf(group, ['.svelte', '.js'])])
