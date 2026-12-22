@@ -324,7 +324,7 @@ function validate(features) {
 			throw new Error(`feature ${f.path} has type=enum but no enum_values`);
 		}
 		// A trigger id of the shortcut sequences (ADR 013) joins its steps with "-".
-		if (!/^(?:[a-z][a-z0-9_]*|(?:double|seq)-[a-z0-9_-]+)$/.test(f.id)) {
+		if (!/^(?:[a-z][a-z0-9_]*|(?:double|tap[1-9][0-9]*|seq)-[a-z0-9_-]+)$/.test(f.id)) {
 			throw new Error(
 				`feature ${f.path} has invalid id "${f.id}" (must be snake case or a shortcut sequence trigger)`
 			);

@@ -286,8 +286,12 @@ ShortcutSequencesPress(Step) {
 _ShortcutSequencesApply(Runtime, Decision) {
 	Engine := Runtime["engine"]
 	if Decision.Get("replay", "") != "" {
-		if !ShortcutSequencesPress(Decision["replay"])
+		loop Decision.Get("replay_times", 1) {
+			if ShortcutSequencesPress(Decision["replay"])
+				continue
 			LoggerError("Shortcuts", "Cannot replay {1}: no keystroke for it.", Decision["replay"])
+			break
+		}
 	}
 	if Engine.Waiting() {
 		_ShortcutSequencesStartCapture(Runtime)

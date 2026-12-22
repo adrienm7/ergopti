@@ -4,7 +4,7 @@
 --- MODULE: Shortcut Sequence Grammar
 --- DESCRIPTION:
 --- Parses and builds the trigger ids of the double-tap and chord-sequence
---- shortcuts (ADR 013): double-primary_c, double-shift, seq-primary_k-s,
+--- shortcuts (ADR 013): double-primary_c, double-shift, tap3-shift, seq-primary_k-s,
 --- seq-leader-w-v. The vocabulary is generated from
 --- _shared/shortcuts/data/shortcut_sequences.json (sequences_data.lua).
 ---
@@ -24,13 +24,14 @@ local SlotRoles = require("shortcuts.engine.slot_roles")
 
 local M = {}
 
-M.DOUBLE = "double"
+M.TAPS = "taps"
 M.SEQUENCE = "sequence"
 M.data = Data
 
-local KEYS, ROLES = {}, {}
+local KEYS, ROLES, TAPS_OF_HEAD = {}, {}, {}
 for _, key in ipairs(Data.keys) do KEYS[key] = true end
 for _, role in ipairs(SlotRoles.roles()) do ROLES[role] = true end
+for index, head in ipairs(Data.tap_kinds) do TAPS_OF_HEAD[head] = index + 1 end
 
 --- Splits a string on the one-character separator, keeping empty parts.
 --- @param text string
@@ -64,23 +65,36 @@ function M.parse_step(step)
 	return { kind = "slot", step = step, roles = slot.roles, key = slot.key }
 end
 
+--- Whether a trigger asks for more taps than any key counts.
+--- @param trigger any Candidate trigger id.
+--- @return boolean
+function M.too_many_taps(trigger)
+	if type(trigger) ~= "string" then return false end
+	local head = split(trigger)[1]
+	if head:sub(1, #Data.tap_kind_prefix) ~= Data.tap_kind_prefix then return false end
+	local digits = head:sub(#Data.tap_kind_prefix + 1):match("^[1-9]%d*$")
+	return digits ~= nil and tonumber(digits) > Data.max_taps
+end
+
 --- Parses a trigger id.
 --- @param trigger any Candidate trigger id.
---- @return table|nil parsed { kind = "double"|"sequence", steps = { step strings }, parts = { parsed steps } }.
+--- @return table|nil parsed { kind = "taps"|"sequence", count = taps (nil for a sequence), steps = { step strings }, parts = { parsed steps } }.
 --- @return string|nil reason
 function M.parse(trigger)
 	if type(trigger) ~= "string" or trigger == "" then return nil, "not a string" end
 	local tokens = split(trigger)
 	local head = table.remove(tokens, 1)
 	local kind
-	if head == Data.double_kind then
-		kind = M.DOUBLE
+	local count = TAPS_OF_HEAD[head]
+	if M.too_many_taps(trigger) then return nil, "a key counts up to " .. Data.max_taps .. " taps" end
+	if count ~= nil then
+		kind = M.TAPS
 	elseif head == Data.sequence_kind then
 		kind = M.SEQUENCE
 	else
 		return nil, "unknown kind " .. tostring(head)
 	end
-	if kind == M.DOUBLE and #tokens ~= 1 then return nil, "a double tap has exactly one step" end
+	if kind == M.TAPS and #tokens ~= 1 then return nil, "a repeated tap has exactly one step" end
 	if kind == M.SEQUENCE and (#tokens < 2 or #tokens > Data.max_steps) then
 		return nil, "a sequence has 2 to " .. Data.max_steps .. " steps"
 	end
@@ -89,7 +103,7 @@ function M.parse(trigger)
 		local part, reason = M.parse_step(token)
 		if part == nil then return nil, reason end
 		local first = index == 1
-		if part.kind == "leader" and (kind == M.DOUBLE or not first) then
+		if part.kind == "leader" and (kind == M.TAPS or not first) then
 			return nil, "the leader only starts a sequence"
 		end
 		if part.kind == "key" and first then
@@ -100,17 +114,18 @@ function M.parse(trigger)
 		end
 		parts[index] = part
 	end
-	return { kind = kind, steps = tokens, parts = parts }
+	return { kind = kind, count = count, steps = tokens, parts = parts }
 end
 
 --- Builds a trigger id.
---- @param kind string "double" or "sequence".
+--- @param kind string "taps" or "sequence".
 --- @param steps table Step strings.
+--- @param count number|nil How many taps, for "taps".
 --- @return string|nil trigger
 --- @return string|nil reason
-function M.id(kind, steps)
-	local head = (kind == M.DOUBLE and Data.double_kind) or (kind == M.SEQUENCE and Data.sequence_kind) or nil
-	if head == nil then return nil, "unknown kind " .. tostring(kind) end
+function M.id(kind, steps, count)
+	local head = (kind == M.TAPS and Data.tap_kinds[(count or 0) - 1]) or (kind == M.SEQUENCE and Data.sequence_kind) or nil
+	if head == nil then return nil, "unknown kind " .. tostring(kind) .. " or number of taps " .. tostring(count) end
 	if type(steps) ~= "table" then return nil, "steps required" end
 	local trigger = head .. Data.separator .. table.concat(steps, Data.separator)
 	local parsed, reason = M.parse(trigger)

@@ -41,6 +41,7 @@ return function(helpers, modules, fixture)
 		if decision.consume then result.consume = true end
 		if decision.fire then result.fire = decision.fire.action end
 		if decision.replay then result.replay = decision.replay end
+		if decision.replay_times then result.replay_times = decision.replay_times end
 		if decision.waiting then result.waiting = true end
 		if decision.cancelled then result.cancelled = decision.cancelled end
 		if decision.unknown then result.unknown = decision.unknown end
@@ -54,7 +55,8 @@ return function(helpers, modules, fixture)
 				helpers.assert_type(parsed, "table", tostring(reason))
 				helpers.assert_eq(parsed.kind, case.kind)
 				helpers.assert_eq(parsed.steps, case.steps)
-				helpers.assert_eq(Grammar.id(parsed.kind, parsed.steps), case.trigger)
+				helpers.assert_eq(parsed.count, case.count)
+				helpers.assert_eq(Grammar.id(parsed.kind, parsed.steps, parsed.count), case.trigger)
 			end)
 		end
 		for _, trigger in ipairs(corpus.grammar.invalid) do
@@ -178,6 +180,8 @@ return function(helpers, modules, fixture)
 						helpers.assert_eq(counter:tap(event[2], event[3]), event[4], label)
 					elseif event[1] == "interrupt" then
 						counter:interrupt()
+					elseif event[1] == "released" then
+						counter:released(event[2])
 					elseif event[1] == "repeat" then
 						counter:repeat_seen(event[2])
 					elseif event[1] == "pending" then

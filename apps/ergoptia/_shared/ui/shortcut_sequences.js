@@ -69,46 +69,65 @@
 	}
 
 	/**
+	 * Whether a trigger asks for more taps than any key counts.
+	 * @param {string} trigger
+	 * @returns {boolean}
+	 */
+	function tooManyTaps(trigger) {
+		const head = String(trigger).split(DATA.separator)[0];
+		if (!head.startsWith(DATA.tap_kind_prefix)) return false;
+		const digits = head.slice(DATA.tap_kind_prefix.length);
+		return /^[1-9]\d*$/.test(digits) && Number(digits) > DATA.max_taps;
+	}
+
+	/**
 	 * Parses a trigger id.
 	 * @param {string} trigger
-	 * @returns {{kind: 'double'|'sequence', steps: string[]}|{refusal: string}}
+	 * @returns {{kind: 'taps', count: number, steps: string[]}|{kind: 'sequence', steps: string[]}|{refusal: string}}
 	 */
 	function parse(trigger) {
 		if (typeof trigger !== 'string' || trigger === '') return { refusal: 'not a string' };
 		const tokens = trigger.split(DATA.separator);
 		const head = tokens.shift();
+		if (tooManyTaps(trigger)) return { refusal: 'a key counts up to ' + DATA.max_taps + ' taps' };
+		const count = DATA.tap_kinds.indexOf(head) + 2;
 		let kind;
-		if (head === DATA.double_kind) kind = 'double';
+		if (count > 1) kind = 'taps';
 		else if (head === DATA.sequence_kind) kind = 'sequence';
 		else return { refusal: 'unknown kind ' + head };
-		if (kind === 'double' && tokens.length !== 1)
-			return { refusal: 'a double tap has exactly one step' };
+		if (kind === 'taps' && tokens.length !== 1)
+			return { refusal: 'a repeated tap has exactly one step' };
 		if (kind === 'sequence' && (tokens.length < 2 || tokens.length > DATA.max_steps))
 			return { refusal: 'a sequence has 2 to ' + DATA.max_steps + ' steps' };
 		for (let index = 0; index < tokens.length; index++) {
 			const part = parseStep(tokens[index]);
 			if (part.refusal) return part;
 			const first = index === 0;
-			if (part.kind === 'leader' && (kind === 'double' || !first))
+			if (part.kind === 'leader' && (kind === 'taps' || !first))
 				return { refusal: 'the leader only starts a sequence' };
 			if (part.kind === 'key' && first)
 				return { refusal: 'a bare key cannot start a trigger: it would fire while typing' };
 			if (part.kind === 'modifier' && !first)
 				return { refusal: 'a lone modifier only starts a trigger' };
 		}
-		return { kind, steps: tokens };
+		return kind === 'taps' ? { kind, count, steps: tokens } : { kind, steps: tokens };
 	}
 
 	/**
 	 * Builds a trigger id, or null when it is refused.
-	 * @param {'double'|'sequence'} kind
+	 * @param {'taps'|'sequence'} kind
 	 * @param {string[]} steps
+	 * @param {number} [count] How many taps, for 'taps'.
 	 * @returns {string|null}
 	 */
-	function id(kind, steps) {
+	function id(kind, steps, count) {
 		const head =
-			kind === 'double' ? DATA.double_kind : kind === 'sequence' ? DATA.sequence_kind : null;
-		if (head === null || !Array.isArray(steps)) return null;
+			kind === 'taps'
+				? DATA.tap_kinds[count - 2]
+				: kind === 'sequence'
+					? DATA.sequence_kind
+					: undefined;
+		if (head === undefined || !Array.isArray(steps)) return null;
 		const trigger = [head, ...steps].join(DATA.separator);
 		return parse(trigger).refusal ? null : trigger;
 	}
@@ -176,6 +195,10 @@
 			const trigger = binding.trigger;
 			const parsed = parse(trigger);
 			const scope = normalizeScope(binding.scope);
+			if (tooManyTaps(trigger)) {
+				report(trigger, 'too_many_taps', String(DATA.max_taps));
+				continue;
+			}
 			if (parsed.refusal || typeof binding.action !== 'string' || binding.action === '') {
 				report(trigger, 'invalid');
 				continue;
@@ -199,7 +222,11 @@
 			for (const other of accepted) {
 				if (!scopesMeet(scope, other.scope)) continue;
 				const b = other.steps;
-				if (parsed.kind === other.kind && joined(steps) === joined(b))
+				if (
+					parsed.kind === other.kind &&
+					parsed.count === other.count &&
+					joined(steps) === joined(b)
+				)
 					clash = ['duplicate', other.trigger];
 				else if (parsed.kind !== other.kind && steps[0] === b[0])
 					clash = ['double_vs_sequence', other.trigger];
@@ -223,6 +250,7 @@
 				trigger,
 				action: binding.action,
 				kind: parsed.kind,
+				count: parsed.count,
 				steps,
 				display: parsed.steps,
 				swallow: binding.swallow === true,
@@ -257,6 +285,9 @@
 			this.id = tapId;
 			this.lastMs = nowMs;
 			return this.count;
+		}
+		released(nowMs) {
+			if (this.id !== null) this.lastMs = nowMs;
 		}
 		interrupt() {
 			this.id = null;
@@ -298,20 +329,21 @@
 			this.stepTimeoutMs = opts.step_wait_ms;
 			this.unknown = opts.unknown;
 			this.problemList = problems;
-			this.doubles = new Map();
+			this.taps = new Map();
 			this.root = { children: new Map(), display: [], leaves: [], bindings: [] };
 			this.first = new Map();
-			this.counter = new MultiTap({ window_ms: opts.double_window_ms, max_count: 2 });
+			this.counter = new MultiTap({ window_ms: opts.double_window_ms, max_count: DATA.max_taps });
 			this.deferred = null;
+			this.due = null;
 			this.node = null;
 			this.deadline = null;
 			for (const binding of accepted) {
 				const first = binding.steps[0];
-				if (binding.kind === 'double') {
-					if (!this.doubles.has(first)) this.doubles.set(first, []);
-					this.doubles.get(first).push(binding);
+				if (binding.kind === 'taps') {
+					if (!this.taps.has(first)) this.taps.set(first, []);
+					this.taps.get(first).push(binding);
 					if (!this.first.has(first))
-						this.first.set(first, { step: first, double: true, sequence: false, swallow: false });
+						this.first.set(first, { step: first, taps: true, sequence: false, swallow: false });
 					if (binding.swallow) this.first.get(first).swallow = true;
 				} else {
 					let node = this.root;
@@ -328,7 +360,7 @@
 					});
 					node.bindings.push(binding);
 					if (!this.first.has(first))
-						this.first.set(first, { step: first, double: false, sequence: true, swallow: true });
+						this.first.set(first, { step: first, taps: false, sequence: true, swallow: true });
 				}
 			}
 		}
@@ -341,15 +373,18 @@
 				.sort((a, b) => (a.step < b.step ? -1 : 1));
 		}
 		isHooked(step) {
-			return this.node !== null || this.deferred !== null || this.first.has(step);
+			return (
+				this.node !== null || this.deferred !== null || this.due !== null || this.first.has(step)
+			);
 		}
 		waiting() {
 			return this.node !== null;
 		}
 		nextDeadline() {
-			const deferred = this.deferred ? this.deferred.deadline : null;
-			if (this.deadline !== null && deferred !== null) return Math.min(this.deadline, deferred);
-			return this.deadline ?? deferred;
+			const waiting = [this.deadline, this.deferred?.deadline, this.due?.deadline].filter(
+				(at) => at !== null && at !== undefined
+			);
+			return waiting.length ? Math.min(...waiting) : null;
 		}
 		hints(app) {
 			if (this.node === null) return [];
@@ -371,19 +406,29 @@
 			this.node = null;
 			this.deadline = null;
 		}
-		flushDeferred() {
-			const step = this.deferred ? this.deferred.step : null;
+		/** Ends a run of taps with what it reached (engine.lua end_run). */
+		endRun(decision) {
+			const { deferred, due } = this;
 			this.deferred = null;
-			return step;
+			this.due = null;
+			if (deferred) {
+				decision.replay = deferred.step;
+				if (deferred.times > 1) decision.replay_times = deferred.times;
+			}
+			if (due) {
+				this.counter.reset();
+				decision.fire = due.binding;
+			}
+			return decision;
 		}
 		interrupt() {
 			this.counter.interrupt();
-			const replay = this.flushDeferred();
-			return replay ? { replay } : {};
+			return this.endRun({});
 		}
 		cancel() {
 			this.counter.reset();
 			this.deferred = null;
+			this.due = null;
 			const wasWaiting = this.node !== null;
 			this.resetSequence();
 			return wasWaiting ? { cancelled: 'escape', consume: true } : { cancelled: 'escape' };
@@ -394,14 +439,51 @@
 				this.resetSequence();
 				decision.cancelled = 'timeout';
 			}
-			if (this.deferred !== null && nowMs > this.deferred.deadline)
-				decision.replay = this.flushDeferred();
+			const run = this.deferred || this.due;
+			return run && nowMs > run.deadline ? this.endRun(decision) : decision;
+		}
+		/** The bindings of a step's repeated taps that apply in an application. */
+		liveTaps(step, app) {
+			const run = { byCount: new Map(), last: 0, swallow: false };
+			for (const binding of this.taps.get(step) || []) {
+				if (run.byCount.has(binding.count) || !inScope(binding.scope, app)) continue;
+				run.byCount.set(binding.count, binding);
+				run.last = Math.max(run.last, binding.count);
+				run.swallow = run.swallow || binding.swallow;
+			}
+			return run.last > 0 ? run : null;
+		}
+		/** One tap of a step bound to repeated taps (engine.lua tap). */
+		tap(run, step, nowMs, decision) {
+			const held = this.deferred || this.due;
+			if (held && held.step !== step) {
+				this.endRun(decision);
+				this.counter.interrupt();
+			}
+			const count = this.counter.tap(step, nowMs);
+			const binding = run.byCount.get(count);
+			const deadline = nowMs + this.counter.windowMs;
+			this.due = null;
+			if (binding) {
+				this.deferred = null;
+				decision.consume = true;
+				if (count < run.last) this.due = { step, binding, deadline };
+				else {
+					this.counter.reset();
+					decision.fire = binding;
+				}
+			} else if (run.swallow) {
+				this.deferred = { step, deadline, times: count };
+				decision.consume = true;
+			}
 			return decision;
 		}
 		press(step, nowMs, ctx = {}) {
 			const app = typeof ctx.app === 'string' ? ctx.app.toLowerCase() : null;
 			const expired = this.tick(nowMs);
-			const decision = expired.replay ? { replay: expired.replay } : {};
+			const decision = {};
+			for (const name of ['replay', 'replay_times', 'fire'])
+				if (expired[name]) decision[name] = expired[name];
 			if (this.node !== null) {
 				if (ctx.repeat === true) return { ...decision, consume: true };
 				if (step === DATA.cancel_key) {
@@ -430,40 +512,24 @@
 			}
 			if (ctx.repeat === true) {
 				this.counter.repeatSeen(step);
-				if (this.deferred && this.deferred.step === step) decision.replay = this.flushDeferred();
+				const held = this.deferred || this.due;
+				if (held && held.step === step) this.endRun(decision);
 				if (this.first.has(step) && this.first.get(step).sequence) decision.consume = true;
 				return decision;
 			}
-			const double = pick(this.doubles.get(step), app);
-			if (double) {
-				if (this.deferred && this.deferred.step !== step) {
-					decision.replay = this.flushDeferred();
-					this.counter.interrupt();
-				}
-				if (this.counter.tap(step, nowMs) === 2) {
-					this.counter.reset();
-					this.deferred = null;
-					return { ...decision, consume: true, fire: double };
-				}
-				if (double.swallow) {
-					this.deferred = { step, deadline: nowMs + this.counter.windowMs };
-					decision.consume = true;
-				}
-				return decision;
-			}
+			const run = this.liveTaps(step, app);
+			if (run) return this.tap(run, step, nowMs, decision);
+			this.endRun(decision);
+			this.counter.interrupt();
 			const child = this.root.children.get(step);
 			if (live(child, app)) {
-				if (this.deferred) decision.replay = this.flushDeferred();
-				this.counter.interrupt();
 				this.node = child;
 				this.deadline = nowMs + this.stepTimeoutMs;
 				return { ...decision, consume: true, waiting: true };
 			}
-			if (this.deferred) decision.replay = this.flushDeferred();
-			this.counter.interrupt();
 			return decision;
 		}
 	}
 
-	return { DATA, parseSlot, parseStep, parse, id, leader, check, MultiTap, Engine };
+	return { DATA, parseSlot, parseStep, parse, tooManyTaps, id, leader, check, MultiTap, Engine };
 });

@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time, the bindings read from the [shortcuts.sequences] table over the manifest rows (\"rows\", each expected binding as [trigger, action]) and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set: consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
+	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time, the bindings read from the [shortcuts.sequences] table over the manifest rows (\"rows\", each expected binding as [trigger, action]) and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set (replay_times past one): consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
 	"defaults": {
 		"double_window_ms": 300,
 		"step_wait_ms": 1500,
@@ -8,10 +8,12 @@
 	},
 	"grammar": {
 		"valid": [
-			{ "trigger": "double-primary_c", "kind": "double", "steps": ["primary_c"] },
-			{ "trigger": "double-shift", "kind": "double", "steps": ["shift"] },
-			{ "trigger": "double-primary", "kind": "double", "steps": ["primary"] },
-			{ "trigger": "double-alt", "kind": "double", "steps": ["alt"] },
+			{ "trigger": "double-primary_c", "kind": "taps", "count": 2, "steps": ["primary_c"] },
+			{ "trigger": "double-shift", "kind": "taps", "count": 2, "steps": ["shift"] },
+			{ "trigger": "double-primary", "kind": "taps", "count": 2, "steps": ["primary"] },
+			{ "trigger": "tap3-shift", "kind": "taps", "count": 3, "steps": ["shift"] },
+			{ "trigger": "tap5-primary_c", "kind": "taps", "count": 5, "steps": ["primary_c"] },
+			{ "trigger": "double-alt", "kind": "taps", "count": 2, "steps": ["alt"] },
 			{ "trigger": "seq-primary_k-s", "kind": "sequence", "steps": ["primary_k", "s"] },
 			{
 				"trigger": "seq-primary_k-primary_c",
@@ -29,6 +31,14 @@
 		"invalid": [
 			"",
 			"double",
+			"tap2-shift",
+			"tap1-shift",
+			"tap03-shift",
+			"tap6-shift",
+			"tap3",
+			"tap3-shift-s",
+			"tap3-s",
+			"tap3-leader",
 			"triple-primary_c",
 			"double-c",
 			"double-primary_c-s",
@@ -50,6 +60,20 @@
 		}
 	},
 	"checks": [
+		{
+			"id": "several counts of the same key live together, more taps than the maximum are refused",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" },
+				{ "trigger": "tap3-shift", "action": "a3" },
+				{ "trigger": "tap6-shift", "action": "a4" }
+			],
+			"accepted": ["double-shift", "tap3-shift"],
+			"problems": [
+				["tap3-shift", "duplicate", "tap3-shift"],
+				["tap6-shift", "too_many_taps", "5"]
+			]
+		},
 		{
 			"id": "duplicate trigger",
 			"bindings": [
@@ -203,7 +227,7 @@
 		{
 			"id": "a double tap keeps the first press and fires on the second",
 			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
-			"first_steps": [{ "step": "primary_c", "double": true, "sequence": false, "swallow": false }],
+			"first_steps": [{ "step": "primary_c", "taps": true, "sequence": false, "swallow": false }],
 			"events": [
 				["press", "primary_c", 0, {}, {}],
 				["press", "primary_c", 200, {}, { "consume": true, "fire": "a1" }]
@@ -242,7 +266,7 @@
 		{
 			"id": "a swallowed first press is replayed when no second comes",
 			"bindings": [{ "trigger": "double-primary_c", "action": "a1", "swallow": true }],
-			"first_steps": [{ "step": "primary_c", "double": true, "sequence": false, "swallow": true }],
+			"first_steps": [{ "step": "primary_c", "taps": true, "sequence": false, "swallow": true }],
 			"events": [
 				["press", "primary_c", 0, {}, { "consume": true }],
 				["tick", 300, {}],
@@ -296,7 +320,7 @@
 		{
 			"id": "a chord then a key",
 			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
-			"first_steps": [{ "step": "primary_k", "double": false, "sequence": true, "swallow": true }],
+			"first_steps": [{ "step": "primary_k", "taps": false, "sequence": true, "swallow": true }],
 			"events": [
 				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
 				["press", "s", 900, {}, { "consume": true, "fire": "a1" }],
@@ -325,7 +349,7 @@
 				{ "trigger": "seq-leader-w-h", "action": "split_horizontal" },
 				{ "trigger": "seq-leader-t", "action": "title_case" }
 			],
-			"first_steps": [{ "step": "alt_space", "double": false, "sequence": true, "swallow": true }],
+			"first_steps": [{ "step": "alt_space", "taps": false, "sequence": true, "swallow": true }],
 			"events": [
 				["press", "alt_space", 0, {}, { "consume": true, "waiting": true }],
 				["press", "w", 1400, {}, { "consume": true, "waiting": true }],
@@ -501,6 +525,99 @@
 					{ "consume": true, "waiting": true, "replay": "primary_c" }
 				],
 				["press", "s", 200, {}, { "consume": true, "fire": "a2" }]
+			]
+		},
+		{
+			"id": "the longest count bound fires at its press, the ones before it pass through",
+			"bindings": [{ "trigger": "tap3-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 100, {}, {}],
+				["press", "primary_c", 200, {}, { "consume": true, "fire": "a1" }],
+				["press", "primary_c", 300, {}, {}],
+				["press", "primary_c", 400, {}, {}],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "five taps count, a gap past the window starts again",
+			"bindings": [{ "trigger": "tap5-shift", "action": "a1" }],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 200, {}, {}],
+				["press", "shift", 501, {}, {}],
+				["press", "shift", 600, {}, {}],
+				["press", "shift", 700, {}, {}],
+				["press", "shift", 800, {}, {}],
+				["press", "shift", 900, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a shorter count waits for the window while a longer one is bound",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["tick", 400, {}],
+				["tick", 401, { "fire": "a1" }],
+				["press", "shift", 410, {}, {}],
+				["press", "shift", 500, {}, { "consume": true }],
+				["press", "shift", 600, {}, { "consume": true, "fire": "a2" }],
+				["tick", 2000, {}]
+			]
+		},
+		{
+			"id": "another key fires the waiting shorter count once, before it goes through",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["interrupt", 150, { "fire": "a1" }],
+				["press", "shift", 200, {}, {}],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "a sequence begun during a waiting count fires that count first",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" },
+				{ "trigger": "seq-primary_k-s", "action": "a3" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["press", "primary_k", 200, {}, { "consume": true, "waiting": true, "fire": "a1" }],
+				["press", "s", 300, {}, { "consume": true, "fire": "a3" }]
+			]
+		},
+		{
+			"id": "every swallowed press of an unfinished run is replayed",
+			"bindings": [{ "trigger": "tap3-primary_c", "action": "a1", "swallow": true }],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				["press", "primary_c", 100, {}, { "consume": true }],
+				["tick", 401, { "replay": "primary_c", "replay_times": 2 }]
+			]
+		},
+		{
+			"id": "holding the key at a waiting count is that count, once",
+			"bindings": [
+				{ "trigger": "double-primary_c", "action": "a1" },
+				{ "trigger": "tap3-primary_c", "action": "a2" }
+			],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 100, {}, { "consume": true }],
+				["press", "primary_c", 200, { "repeat": true }, { "fire": "a1" }],
+				["press", "primary_c", 250, { "repeat": true }, {}],
+				["tick", 900, {}]
 			]
 		},
 		{

@@ -71,6 +71,7 @@ function normalize(decision) {
 	if (decision.consume) result.consume = true;
 	if (decision.fire) result.fire = decision.fire.action;
 	if (decision.replay) result.replay = decision.replay;
+	if (decision.replay_times) result.replay_times = decision.replay_times;
 	if (decision.waiting) result.waiting = true;
 	if (decision.cancelled) result.cancelled = decision.cancelled;
 	if (decision.unknown) result.unknown = decision.unknown;
@@ -82,8 +83,9 @@ assert(corpus.vectors.length >= 25 && corpus.checks.length >= 9, 'the corpus kee
 for (const item of corpus.grammar.valid) {
 	check(`grammar parses ${item.trigger}`, () => {
 		const parsed = Core.parse(item.trigger);
-		assert.deepStrictEqual(plain(parsed), { kind: item.kind, steps: item.steps });
-		assert.strictEqual(Core.id(parsed.kind, parsed.steps), item.trigger);
+		const { trigger, ...expected } = item;
+		assert.deepStrictEqual(plain(parsed), expected);
+		assert.strictEqual(Core.id(parsed.kind, parsed.steps, parsed.count), trigger);
 	});
 }
 for (const trigger of corpus.grammar.invalid) {
@@ -162,6 +164,7 @@ for (const vector of multiTap.vectors) {
 			const label = `event ${index + 1}`;
 			if (event[0] === 'tap') assert.strictEqual(counter.tap(event[1], event[2]), event[3], label);
 			else if (event[0] === 'interrupt') counter.interrupt();
+			else if (event[0] === 'released') counter.released(event[1]);
 			else if (event[0] === 'repeat') counter.repeatSeen(event[1]);
 			else if (event[0] === 'pending')
 				assert.deepStrictEqual(

@@ -38,6 +38,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\keyboard\engine\multi_tap.ahk
 
 
 
@@ -113,6 +114,9 @@ class TapDanceMachine {
 		; Phase: idle, down, fired, holding, gap or spent. Alone: no other key
 		; since the last key-down, DownAt.
 		this.Phase := "idle", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false
+		; One counter for every run of taps of the driver (multi_tap.ahk). A term of
+		; 0 ms still counts a tap made in the same millisecond.
+		this.Counter := MultiTapCounter(Max(1, TermMs), MaxCount)
 	}
 
 	; Whether the shape deserves a machine: anything past the single tap and hold.
@@ -139,13 +143,15 @@ class TapDanceMachine {
 
 	_Rest() {
 		this.Phase := "idle", this.Count := 0, this.AtMs := 0
+		this.Counter.Interrupt()
 	}
 
 	; The key came up within a dance that may go on.
 	_OpenGap(NowMs) {
-		if this._MoreAfter(this.Count)
+		if this._MoreAfter(this.Count) {
 			this.Phase := "gap", this.AtMs := NowMs
-		else
+			this.Counter.Released(NowMs)
+		} else
 			this._Rest()
 	}
 
@@ -185,7 +191,10 @@ class TapDanceMachine {
 		}
 		if (this.Phase == "down" || this.Phase == "holding" || this.Phase == "spent")
 			return Out
-		this.Count := this.Phase == "gap" ? this.Count + 1 : 1
+		; The host ticks before each event; a late press still never joins an old run.
+		if (this.Phase == "gap" && NowMs >= this.Deadline())
+			this._EndGap(Out)
+		this.Count := this.Counter.Tap("key", NowMs)
 		this.Phase := "down", this.AtMs := NowMs, this.DownAt := NowMs, this.Alone := true
 		if (this.AtOnce && !this.Holds.Has(this.Count)) {
 			this.Phase := "fired", this.AtMs := 0

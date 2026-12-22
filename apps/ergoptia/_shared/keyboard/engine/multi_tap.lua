@@ -62,6 +62,16 @@ function M:tap(id, now_ms)
 	return self.count
 end
 
+--- The key of the current run came up: the window to the next tap runs from its
+--- release. A caller that counts a press only once it is over (a lone modifier's
+--- tap, a chord's press) has no use for it; the tap dance counts at the press
+--- and measures the gap after the release.
+--- @param now_ms number The release's time.
+function M:released(now_ms)
+	assert(type(now_ms) == "number", "multi_tap: release time required")
+	if self.id ~= nil then self.last_ms = now_ms end
+end
+
 --- Another key went down between two taps: the next tap is a first tap.
 function M:interrupt()
 	self.id, self.count, self.last_ms = nil, 0, nil
