@@ -1,0 +1,322 @@
+// tools/test/test-competitors.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Competitors Gate
+ * DESCRIPTION:
+ * Every user-facing module holds a competitors.json that follows
+ * manifest/competitors.schema.json (the competitors library), each product's
+ * shared facts have one source, and every README Competitors section is the
+ * one generated from the data. The self-tests plant broken files to prove each
+ * refusal can fire:
+ * 1. a valid owner and a valid reference load;
+ * 2. a missing file in a required module, invalid JSON, a schema violation
+ *    (missing source, bad date, malformed or non-https link, unknown key) and
+ *    a module name that is not the folder are refused;
+ * 3. a product owned by two modules, a reference to a module that does not
+ *    own it, and a feature fact that diverges between modules are refused;
+ * 4. the README section is generated between its markers and refused when
+ *    they are missing.
+ * Links are checked for their form only, because CI has no network; the
+ * opt-in tools/maintainer/check-competitor-links.cjs fetches them.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const competitors = require('../lib/competitors.cjs');
+const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
+
+const schema = JSON.parse(
+	fs.readFileSync(path.join(repoPaths.REPO_ROOT, competitors.SCHEMA_REL), 'utf8')
+);
+
+/** A product block that passes the schema. */
+const PRODUCT = Object.freeze({
+	name: 'Planted',
+	url: 'https://planted.example.org/',
+	version: 'Planted 2.1',
+	platforms: ['macos'],
+	licence: 'proprietary',
+	price: 'free',
+	source: 'https://planted.example.org/pricing',
+	checked: '2026-12-21'
+});
+
+/** A feature fact that passes the schema. */
+const FEATURE = Object.freeze({
+	key: 'expansion',
+	support: 'yes',
+	fact: 'Expands abbreviations.',
+	source: 'https://planted.example.org/docs'
+});
+
+/**
+ * Builds one competitors file.
+ * @param {string} module The module name.
+ * @param {object[]} entries Its competitors.
+ * @returns {string} The JSON text.
+ */
+function file(module, entries) {
+	return JSON.stringify({ schema: 1, module, competitors: entries });
+}
+
+/**
+ * Builds an entry.
+ * @param {object} extra Keys to add or override.
+ * @returns {object} The entry.
+ */
+function entry(extra) {
+	return { id: 'planted', features: [FEATURE], better: [], taken: [], differences: [], ...extra };
+}
+
+/**
+ * Runs the validator over planted sources.
+ * @param {{dir: string, text: string | null}[]} sources The planted files.
+ * @param {string[]} [required] The folders that must hold a file.
+ * @returns {ReturnType<typeof competitors.validateCompetitors>} The result.
+ */
+function run(sources, required = sources.map((s) => s.dir)) {
+	return competitors.validateCompetitors(sources, { schema, required: new Set(required) });
+}
+
+/**
+ * Asserts the planted sources are refused with a message matching the pattern.
+ * @param {{dir: string, text: string | null}[]} sources The planted files.
+ * @param {RegExp} pattern What the message must say.
+ * @returns {void}
+ */
+function refused(sources, pattern) {
+	assert.throws(() => run(sources), pattern);
+}
+
+const OWNER = {
+	dir: 'packages/features/alpha',
+	text: file('alpha', [entry({ product: PRODUCT })])
+};
+const REFERENCE = {
+	dir: 'apps/beta',
+	text: file('beta', [entry({ product_ref: 'packages/features/alpha' })])
+};
+
+// 1. Valid files load.
+{
+	const loaded = run([OWNER, REFERENCE]);
+	assert.deepEqual(
+		loaded.map((f) => f.module),
+		['beta', 'alpha']
+	);
+	assert.equal(competitors.products(loaded).get('planted').name, 'Planted');
+	const table = competitors.comparisonTable(loaded, {
+		modules: ['beta'],
+		competitors: ['planted'],
+		features: ['expansion'],
+		revision: { commit: 'a'.repeat(40), date: '2026-12-21' }
+	});
+	assert.equal(table.columns[0].name, 'Planted');
+	assert.equal(table.columns[0].version, 'Planted 2.1');
+	assert.equal(table.ergopti.commit, 'a'.repeat(40));
+	assert.equal(table.rows[0].cells[0].source, FEATURE.source);
+	assert.deepEqual(
+		[table.rows[0].cells[0].version, table.rows[0].cells[0].checked],
+		['Planted 2.1', '2026-12-21']
+	);
+	assert.deepEqual(
+		competitors.factContext({ ...FEATURE, version: 'Planted 1.9', checked: '2026-01-02' }, PRODUCT),
+		{ version: 'Planted 1.9', checked: '2026-01-02' }
+	);
+	assert.throws(
+		() =>
+			competitors.comparisonTable(loaded, {
+				modules: ['beta'],
+				competitors: ['planted'],
+				features: ['expansion']
+			}),
+		/revision must be ownRevision/u
+	);
+	assert.throws(
+		() =>
+			competitors.comparisonTable(loaded, {
+				modules: ['beta'],
+				competitors: ['planted'],
+				features: ['unstated'],
+				revision: { commit: 'a'.repeat(40), date: '2026-12-21' }
+			}),
+		/stated by no chosen module/u
+	);
+}
+
+// 2. Missing files and schema violations.
+refused([{ dir: 'apps/beta', text: null }], /missing; every user-facing module/u);
+assert.deepEqual(run([{ dir: 'apps/beta', text: null }], []), []);
+refused([{ dir: 'apps/beta', text: '{' }], /invalid JSON/u);
+refused([{ dir: 'apps/beta', text: file('beta', []) }], /at least 1 items/u);
+refused(
+	[{ dir: 'apps/beta', text: file('gamma', [entry({ product: PRODUCT })]) }],
+	/must be its folder name/u
+);
+for (const [label, bad, pattern] of [
+	['no source', { ...FEATURE, source: undefined }, /missing « source »/u],
+	['empty version', { ...FEATURE, version: 'v' }, /version: must hold at least/u],
+	['bad date', { ...FEATURE, checked: '2026-13-01' }, /checked: must match/u],
+	['http link', { ...FEATURE, source: 'http://planted.example.org/' }, /source: must match/u],
+	['no host', { ...FEATURE, source: 'https://localhost' }, /source: must match/u],
+	['spaces', { ...FEATURE, source: 'https://planted.example.org/a b' }, /source: must match/u],
+	['bad support', { ...FEATURE, support: 'maybe' }, /must be one of yes, partial, no/u],
+	['unknown key', { ...FEATURE, rating: 5 }, /unknown key « rating »/u]
+])
+	assert.throws(
+		() =>
+			run([
+				{
+					dir: 'apps/beta',
+					text: file('beta', [
+						entry({ product: PRODUCT, features: [JSON.parse(JSON.stringify(bad))] })
+					])
+				}
+			]),
+		pattern,
+		label
+	);
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file('beta', [entry({ product: { ...PRODUCT, platforms: ['beos'] } })])
+		}
+	],
+	/must be one of windows/u
+);
+for (const missing of ['version', 'checked', 'source'])
+	refused(
+		[
+			{
+				dir: 'apps/beta',
+				text: file('beta', [entry({ product: { ...PRODUCT, [missing]: undefined } })])
+			}
+		],
+		new RegExp(`missing « ${missing} »`, 'u')
+	);
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file('beta', [entry({ product: PRODUCT }), entry({ product: PRODUCT })])
+		}
+	],
+	/listed twice/u
+);
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file('beta', [entry({ product: PRODUCT, product_ref: 'apps/gamma' })])
+		}
+	],
+	/unknown key « product »/u
+);
+
+// 3. One source per product.
+refused(
+	[OWNER, { dir: 'apps/beta', text: file('beta', [entry({ product: PRODUCT })]) }],
+	/also held by apps\/beta|also held by packages\/features\/alpha/u
+);
+refused(
+	[OWNER, { dir: 'apps/beta', text: file('beta', [entry({ product_ref: 'apps/gamma' })]) }],
+	/is wrong; packages\/features\/alpha owns it/u
+);
+refused(
+	[{ dir: 'apps/beta', text: file('beta', [entry({ product_ref: 'apps/gamma' })]) }],
+	/names no file that owns it/u
+);
+refused(
+	[
+		OWNER,
+		{
+			dir: 'apps/beta',
+			text: file('beta', [
+				entry({
+					product_ref: 'packages/features/alpha',
+					features: [{ ...FEATURE, support: 'no' }]
+				})
+			])
+		}
+	],
+	/feature expansion diverges/u
+);
+
+// Staleness counts up to a given day (the commit date), so it is deterministic.
+{
+	const loaded = run([
+		{
+			dir: 'apps/beta',
+			text: file('beta', [
+				entry({
+					product: { ...PRODUCT, checked: '2026-01-01' },
+					features: [{ ...FEATURE, checked: '2026-12-01' }]
+				})
+			])
+		}
+	]);
+	assert.deepEqual(
+		competitors.staleFacts(loaded, '2026-12-21').map((s) => s.what),
+		['planted product']
+	);
+	assert.deepEqual(competitors.staleFacts(loaded, '2026-06-29'), []);
+	assert.throws(() => competitors.staleFacts(loaded, 'today'), /invalid reference date/u);
+}
+
+// 4. README sections. Every platform of the schema has a display name.
+assert.deepEqual(
+	Object.keys(competitors.PLATFORM_NAMES).sort(),
+	[...schema.$defs.platform.enum].sort()
+);
+{
+	const [beta, alpha] = run([OWNER, REFERENCE]);
+	const byId = competitors.products([alpha, beta]);
+	const section = competitors.renderReadmeSection(beta, byId);
+	assert.match(
+		section,
+		/\[Planted\]\(https:\/\/planted\.example\.org\/\)\*\*, compared with Planted 2\.1 on 2026-12-21/u
+	);
+	assert.match(section, /\.\.\/packages\/features\/alpha\/competitors\.json/u);
+	const readme = `# Beta\n\n## Competitors\n\n${competitors.README_BEGIN}\nold\n${competitors.README_END}\n`;
+	assert.equal(
+		competitors.replaceReadmeSection(readme, section),
+		`# Beta\n\n## Competitors\n\n${section}\n`
+	);
+	assert.throws(() => competitors.replaceReadmeSection('# Beta\n', section), /exactly once/u);
+}
+
+// The repository itself. Stale facts warn; --strict-staleness makes them fail.
+(async () => {
+	const loaded = competitors.loadCompetitors();
+	const revision = competitors.ownRevision();
+	const stale = competitors.staleFacts(loaded, revision.date);
+	for (const s of stale)
+		console.warn(
+			`warning: ${s.where}: ${s.what} was checked ${s.age} days before commit ${revision.commit.slice(0, 10)} (${s.checked}); re-check it`
+		);
+	if (stale.length && process.argv.includes('--strict-staleness'))
+		throw new Error(
+			`${stale.length} competitor fact(s) older than ${competitors.STALE_AFTER_DAYS} days`
+		);
+	const staleReadmes = (await expectedReadmes())
+		.filter((r) => r.current !== r.expected)
+		.map((r) => r.rel);
+	assert.deepEqual(
+		staleReadmes,
+		[],
+		`stale Competitors README sections; run ${competitors.REGENERATE}`
+	);
+	console.log(
+		`competitors: ${loaded.length} module files, ${competitors.products(loaded).size} products, README sections current`
+	);
+})().catch((error) => {
+	console.error(error.stack || error.message);
+	process.exit(1);
+});

@@ -1,0 +1,10 @@
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Defect: a member field is named once."
+ops = [{ op = "rebuild_map", section = "layout", key = "game_chat_vision", member_fields = ["image", "image"] }]

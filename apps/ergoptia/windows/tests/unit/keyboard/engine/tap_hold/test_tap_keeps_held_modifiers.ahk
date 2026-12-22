@@ -27,19 +27,19 @@
 ; Runs Fn with the modifiers in HeldNames reported logically down and returns
 ; every SendInput payload it produced.
 _THKM_Capture(HeldNames, Fn) {
-	global _AHK_SendInput, _TapHoldModifierIsHeld
-	PreviousSend := _AHK_SendInput
+	global _AHK_SendBatch, _TapHoldModifierIsHeld
+	PreviousSend := _AHK_SendBatch
 	PreviousHeld := _TapHoldModifierIsHeld
 	Sent := []
 	Held := Map()
 	for _, Name in HeldNames
 		Held[Name] := true
-	_AHK_SendInput := (Keys) => (Sent.Push(Keys), Keys)
+	_AHK_SendBatch := (Keys) => (Sent.Push(Keys), Keys)
 	_TapHoldModifierIsHeld := (Name) => Held.Has(Name)
 	try {
 		Fn.Call()
 	} finally {
-		_AHK_SendInput := PreviousSend
+		_AHK_SendBatch := PreviousSend
 		_TapHoldModifierIsHeld := PreviousHeld
 	}
 	return Sent

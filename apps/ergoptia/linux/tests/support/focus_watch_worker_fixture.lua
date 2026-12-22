@@ -94,6 +94,12 @@ function M.new(source)
 		api.focus({ type = "object:state-changed:focused", source = fields[name] })
 	end
 	function state.child_name() api.focus({ type = "object:property-change:accessible-name", source = fields.B }) end
+	--- Changes a control's role on the same native object, as GTK does when an
+	--- entry is hidden into a password field, and sends its role event.
+	function state.role_change(name, role)
+		fields[name].role = role
+		api.focus({ type = "object:property-change:accessible-role", source = fields[name] })
+	end
 	function state.request(number) state.input = "R" .. number .. "\n"; api.control() end
 	function state.request_selection(number) state.input = "S" .. number .. "\n"; api.control() end
 	function state.ready() api.emit("ready"); api.publish() end

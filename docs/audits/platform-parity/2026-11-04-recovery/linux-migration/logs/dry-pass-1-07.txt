@@ -1,2 +1,0 @@
-backup-exists-refused-and-retry-safe=true
-PASS scratch fixture retired; no live user paths or driver boot executed

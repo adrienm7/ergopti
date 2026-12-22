@@ -326,13 +326,13 @@ _NEC_NulPayload(Position, FromJson) {
 _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := true) {
 	global _TEXT_NATIVE_OWNER, _TEXT_NATIVE_SERIAL, _LLM_NavEventOwnerModule
 	global _TEXT_CLIPBOARD_QUEUE, _TEXT_CLIPBOARD_BUSY, _TextSenderNativeTestPort
-	global _AHK_SendText, _AHK_SendInput
+	global _AHK_SendText, _AHK_SendBatch
 	AssertFalse(IsObject(_TEXT_NATIVE_OWNER), "the NUL fixture requires an idle native owner")
 	AssertEqual(0, _TEXT_CLIPBOARD_QUEUE.Length, "the NUL fixture requires an idle clipboard queue")
 	AssertFalse(_TEXT_CLIPBOARD_BUSY, "the NUL fixture cannot borrow a live clipboard owner")
 	Saved := { Owner: _TEXT_NATIVE_OWNER, Serial: _TEXT_NATIVE_SERIAL, Module: _LLM_NavEventOwnerModule,
 		Queue: _TEXT_CLIPBOARD_QUEUE, Busy: _TEXT_CLIPBOARD_BUSY, Port: _TextSenderNativeTestPort,
-		SendText: _AHK_SendText, SendInput: _AHK_SendInput,
+		SendText: _AHK_SendText, SendInput: _AHK_SendBatch,
 		WarnCall: LoggerWarn.HasOwnProp("Call") ? LoggerWarn.GetOwnPropDesc("Call") : 0 }
 	State := _NEC_Fixture()
 	State.Logs := []
@@ -348,7 +348,7 @@ _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := tru
 		_TEXT_CLIPBOARD_BUSY := true
 		_TextSenderNativeTestPort := State.Opts["native_port"]
 		_AHK_SendText := (*) => (State.Primitives += 1)
-		_AHK_SendInput := (*) => (State.Primitives += 1)
+		_AHK_SendBatch := (*) => (State.Primitives += 1)
 		Payload := _NEC_NulPayload(Position, FromJson)
 		AssertTrue(RegExMatch(Payload, "\x00") > 0, "the actual public request must still contain its embedded NUL")
 		Text := Field == "text" ? Payload : "accepted"
@@ -388,7 +388,7 @@ _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := tru
 		_TEXT_CLIPBOARD_BUSY := Saved.Busy
 		_TextSenderNativeTestPort := Saved.Port
 		_AHK_SendText := Saved.SendText
-		_AHK_SendInput := Saved.SendInput
+		_AHK_SendBatch := Saved.SendInput
 		if IsObject(Saved.WarnCall)
 			LoggerWarn.DefineProp("Call", Saved.WarnCall)
 		else

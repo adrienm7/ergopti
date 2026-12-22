@@ -285,6 +285,37 @@ local function ask_yes_no(title, text, ok_label, cancel_label, default_cancel)
 	return nil
 end
 
+--- Asks a question with three answers: OK, a second action and Cancel, in one
+--- dialog rather than two chained questions. The host prints the extra
+--- button's label with the cancellation status, as zenity does, so the label
+--- tells the second action from Cancel.
+--- @param title string Already-translated.
+--- @param text string Already-translated.
+--- @param ok_label string Already-translated.
+--- @param extra_label string Already-translated, not empty.
+--- @param cancel_label string Already-translated.
+--- @return string|nil answer "ok", "extra" or "cancel"; nil when no dialog could ask.
+local function ask_choice(title, text, ok_label, extra_label, cancel_label)
+	assert(type(extra_label) == "string" and extra_label ~= "", "a three-way question needs its extra label")
+	local Shell = require("core.process.adapters.shell_runner")
+	local Errors = require("diagnostics.engine.adapter_errors")
+	local command = NativeDialog.command() .. " --question --title=" .. shell_quote(WindowTitles.compose(title))
+		.. " --text=" .. shell_quote(text)
+		.. " --ok-label=" .. shell_quote(ok_label)
+		.. " --extra-button=" .. shell_quote(extra_label)
+		.. " --cancel-label=" .. shell_quote(cancel_label)
+		.. " 2>/dev/null"
+	local ok, output, message, reason, status = Modal.run(function() return Shell.exec_checked(command) end)
+	if ok == true then return "ok" end
+	if reason == Errors.COMMAND_EXITED_NONZERO and status == NativeDialog.EXIT_CANCELLED then
+		local printed = tostring(output or ""):gsub("[\r\n]+$", "")
+		return printed == extra_label and "extra" or "cancel"
+	end
+	-- No display, no GTK 3: nobody answered, which must not read as Cancel.
+	Logger.error(LOG, "No dialog could ask '%s' (%s).", tostring(title), tostring(message or status))
+	return nil
+end
+
 M._fill = _fill
 M.shell_quote = shell_quote
 M.succeeded = succeeded
@@ -296,5 +327,6 @@ M.assign_parameterized_action = assign_parameterized_action
 M.open_action_picker = open_action_picker
 M.slot_binding_rows = slot_binding_rows
 M.ask_yes_no = ask_yes_no
+M.ask_choice = ask_choice
 
 return M

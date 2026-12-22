@@ -1,0 +1,167 @@
+// tools/test/test-code-quality-ratchet.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Code Quality Ratchet
+ * DESCRIPTION:
+ * Holds every JavaScript, TypeScript and Lua file of the repository to the
+ * structural rules of skill quality-bar: short files and functions, low
+ * complexity, no duplicated block, no import cycle and no export that no other
+ * file names. {tools.lib}/quality/code.cjs defines each kind and its threshold;
+ * the per-file counts sit in {tools.lint}/code-quality-baseline.json and may
+ * only go down, and a new file starts at zero.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Whole-tree facts: clones, cycles and dead exports join every file, so
+ *    the measurement always reads the whole tree, even in a change-scoped run;
+ *    the scope only narrows which files' counts are compared.
+ * 2. Content cache: a file's facts are keyed by the hash of its text and of
+ *    the scanner, under node_modules/.cache, so a repeated run re-parses only
+ *    the files that changed. A stale entry cannot survive: a new scanner or a
+ *    new text is a new key.
+ * 3. Exempt: generated outputs, vendored code, the archived old/ tree,
+ *    minified bundles and the Claude skill mirror.
+ *
+ * USAGE: node {tools.test}/test-code-quality-ratchet.cjs [--shrink|--report|--self-test]
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { allOutputs } = require('../build/generators.cjs');
+const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
+const cq = require('../lib/quality/code.cjs');
+
+const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
+const CACHE_FILE = path.join(
+	repoPaths.REPO_ROOT,
+	'node_modules',
+	'.cache',
+	'ergopti-code-quality.json'
+);
+const SELF_REL = path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename));
+// Every module of the scanner, and the parser's version, key the cache.
+const SCANNER_DIR = path.join(__dirname, '..', 'lib', 'quality');
+const SCANNER_KEY = fs
+	.readdirSync(SCANNER_DIR)
+	.sort()
+	.reduce(
+		(hash, name) => hash.update(name).update(fs.readFileSync(path.join(SCANNER_DIR, name))),
+		crypto.createHash('sha1').update(require('@babel/parser/package.json').version)
+	)
+	.digest('hex');
+
+const EXEMPT = {
+	exemptGlobs: [
+		'**/vendor/**',
+		'**/_generated/**',
+		'**/node_modules/**',
+		'**/old/**',
+		'**/*.min.js',
+		'.claude/**'
+	],
+	exemptFiles: [BASELINE_REL, ...allOutputs()]
+};
+
+function loadCache() {
+	try {
+		const cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
+		return cache.scanner === SCANNER_KEY ? cache.files : {};
+	} catch (error) {
+		if (error.code === 'ENOENT' || error instanceof SyntaxError) return {};
+		throw error;
+	}
+}
+
+function saveCache(files) {
+	fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+	fs.writeFileSync(CACHE_FILE, JSON.stringify({ scanner: SCANNER_KEY, files }));
+}
+
+/**
+ * Measures the whole tree once.
+ * @returns {Record<string, Record<string, number>>} Per-file counts.
+ */
+function measureTree() {
+	const cache = loadCache();
+	const fresh = {};
+	const facts = new Map();
+	const words = new Map();
+	for (const rel of scannedFiles(EXEMPT, null)) {
+		const text = readText(rel);
+		if (text === null) continue;
+		const key = crypto.createHash('sha1').update(rel).update('\0').update(text).digest('base64');
+		let entry = cache[key];
+		if (!entry) {
+			const measured = cq.measureFile(rel, text);
+			entry = { words: [...cq.wordsOf(text)].join(' '), facts: measured };
+		}
+		fresh[key] = entry;
+		words.set(rel, entry.words ? entry.words.split(' ') : []);
+		if (entry.facts) facts.set(rel, entry.facts);
+	}
+	saveCache(fresh);
+	return cq.crossFile(facts, words);
+}
+
+function selfTest() {
+	const fn = (body) => `function f(a) {\n${body}\n}\n`;
+	// A long, complex function and a long file are each seen.
+	const branches = Array.from({ length: 16 }, (_, i) => `\tif (a === ${i}) return ${i};`).join(
+		'\n'
+	);
+	const longBody = Array.from({ length: 85 }, (_, i) => `\tconst v${i} = ${i};`).join('\n');
+	const js = (text) => cq.localCounts(cq.measureFile('x.js', text));
+	assert.deepEqual(js(fn(branches)), { complex_function: 1 });
+	assert.deepEqual(js(fn(longBody)), { long_function: 1 });
+	assert.deepEqual(js('x = 1;\n'.repeat(601)), { long_file: 2 });
+	// Lua blocks: keywords inside strings and comments open nothing.
+	const lua =
+		'local M = {}\nfunction M.f(a)\n\tlocal s = "end if do"\n\t-- end\n\tif a and a.end then return 1 end\nend\nreturn M\n';
+	const luaFns = cq.measureFile('x.lua', lua).functions;
+	assert.equal(luaFns.length, 1);
+	assert.equal(luaFns[0].lines, 5);
+	assert.equal(luaFns[0].complexity, 3);
+	// Cross-file: a cycle, a clone and an export nobody names.
+	const clone = Array.from({ length: 30 }, (_, i) => `total += item${i} * ${i};`).join('\n');
+	const files = {
+		'a.js': `const b = require('./b.js');\n${clone}\nmodule.exports = { usedName, unusedName };`,
+		'b.js': `const a = require('./a.js');\na.usedName();\n${clone}\n`,
+		'c.lua': 'local d = require("d")\nreturn {}\n',
+		'd.lua': 'local c = require("c")\nreturn {}\n'
+	};
+	const facts = new Map(Object.entries(files).map(([f, t]) => [f, cq.measureFile(f, t)]));
+	const words = new Map(Object.entries(files).map(([f, t]) => [f, cq.wordsOf(t)]));
+	const counts = cq.crossFile(facts, words);
+	assert.deepEqual(counts['a.js'], { duplicate_block: 1, import_cycle: 1, dead_export: 1 });
+	assert.deepEqual(counts['b.js'], { duplicate_block: 1, import_cycle: 1 });
+	assert.deepEqual(counts['c.lua'], { import_cycle: 1 });
+	assert.equal(
+		compare({ 'a.js': { dead_export: 2 } }, { 'a.js': { dead_export: 1 } }).rises.length,
+		1
+	);
+}
+
+if (require.main === module) {
+	let tree = null;
+	runCli({
+		name: 'code quality',
+		baselineRel: BASELINE_REL,
+		comment:
+			'Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run ' +
+			`node ${SELF_REL} --shrink and commit this file with it.`,
+		riseHint:
+			'split the long file or function, lower its branching, share the duplicated block, break the cycle or drop the unused export',
+		...EXEMPT,
+		count: (rel) => {
+			if (tree === null) tree = measureTree();
+			return tree[rel] || {};
+		},
+		selfTest
+	});
+}

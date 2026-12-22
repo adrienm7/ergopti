@@ -73,6 +73,10 @@ helpers.describe("resident focus worker: causal publication", function()
 		local guard, worker, race, cleanup = parent_fixture()
 		local ok, reason = pcall(function()
 			race()
+			-- A key sends no query (decided 2026-11-25): the race crosses the
+			-- focus refresh's barrier, the request that remains.
+			guard.invalidate()
+			helpers.assert_eq(guard.refresh(true), false, "the refresh cannot join old ordinary A as the new field")
 			helpers.assert_true(guard.blocks_text(), "old-request unknown cannot let the parent accept old ordinary text as a new password query")
 			helpers.assert_eq(worker.current, "B")
 		end)
@@ -122,6 +126,39 @@ helpers.describe("resident focus worker: causal publication", function()
 		helpers.assert_eq(state.checks, 1, "synchronous GLib reentry cannot start a second native focus query")
 		helpers.assert_eq(#state.messages, 1)
 		helpers.assert_eq(state.messages[1].role, 61)
+	end)
+
+	helpers.it("(focus-role-event) a role change of the focused control revokes its receipt and republishes", function()
+		local state = Fixture.new()
+		state.publish()
+		helpers.assert_eq(state.messages[#state.messages].role, 61)
+		local before = #state.messages
+		state.role_change("A", 40)
+		helpers.assert_eq(state.messages[before + 1].kind, "unknown", "the old ordinary receipt is withdrawn at once")
+		helpers.assert_true(state.scheduled, "a fresh answer is scheduled")
+		state.publish()
+		local fresh = state.messages[#state.messages]
+		helpers.assert_eq(fresh.kind, "snapshot")
+		helpers.assert_eq(fresh.role, 40, "the same object now answers as a password field")
+		helpers.assert_eq(fresh.path, "/field/A", "the control keeps its identity")
+	end)
+
+	helpers.it("(focus-role-event) ignores the role change of a control that is not focused", function()
+		local state = Fixture.new()
+		state.publish()
+		local before = #state.messages
+		state.role_change("B", 61)
+		helpers.assert_eq(#state.messages, before, "another control's role leaves the receipt alone")
+		helpers.assert_eq(state.events_freed, 1, "the native event is still freed")
+	end)
+
+	helpers.it("(focus-role-event) subscribes to the role property event", function()
+		local subscribed = {}
+		for _, event_type in ipairs(require("platform.focus.atspi_focus_watch_worker").EVENT_TYPES) do
+			subscribed[event_type] = true
+		end
+		helpers.assert_true(subscribed["object:property-change:accessible-role"], "a role change is an event")
+		helpers.assert_true(subscribed["object:state-changed:focused"], "a focus change is an event")
 	end)
 
 	helpers.it("(focus-publication) ignores child names and preserves an unchanged ordinary positive", function()

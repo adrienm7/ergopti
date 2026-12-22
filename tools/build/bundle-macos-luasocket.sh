@@ -6,11 +6,14 @@ set -euo pipefail
 app="${1:?application bundle required}"
 work="${2:?fresh dependency build directory required}"
 test "$(uname -s)" = Darwin
-test -d "$app/Contents/Frameworks/Hammerspoon.app"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Frameworks/Hammerspoon.app/Contents/Info.plist")" = 1.1.1
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+engine="$app/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
+test -d "$engine"
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$engine/Contents/Info.plist")" = 1.1.1
 mkdir "$work"
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-pin_reader="$repo_root/tools/build/read-native-source-pin.py"
+pin_reader="$REPO_ROOT/tools/build/read-native-source-pin.py"
 lua_version="$(python3 "$pin_reader" lua54 version)"
 lua_url="$(python3 "$pin_reader" lua54 url)"
 lua_mirror_url="$(python3 "$pin_reader" lua54 mirror_url)"

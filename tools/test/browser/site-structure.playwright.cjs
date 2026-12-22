@@ -714,12 +714,14 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 /**
  * The layout model a site keyboard draws, read here from the same .keylayout
  * by the same package, so the drawing is checked against the file itself.
- * @param {string} file - A path under static/.
+ * The site serves the registry as it is (manifest/paths.json public map), so
+ * the registry folder is the file the site serves, built or not.
+ * @param {string} file - A path under the layout registry.
  * @returns {Promise<object>}
  */
 async function siteLayoutModel(file) {
 	const { parseKeylayout } = await import('@ergopti/keyviz');
-	const text = fs.readFileSync(path.join(__dirname, '../../../static', file), 'utf8');
+	const text = fs.readFileSync(repoPaths.abs('layouts.registry', file), 'utf8');
 	return parseKeylayout(text, { convention: 'iso' });
 }
 
@@ -738,7 +740,7 @@ function drawnLegend(board, id) {
  */
 async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	const { visibleText } = await import('@ergopti/keyviz');
-	const model = await siteLayoutModel('layouts/registry/ergopti/ergopti.keylayout');
+	const model = await siteLayoutModel('ergopti/ergopti.keylayout');
 	await visit(page, origin, basePath, '/ergopti');
 	const board = page.locator('#keyboard_presentation');
 	await board.locator('.keyviz-key[data-key-id="KeyA"]').waitFor({ state: 'attached' });
@@ -817,7 +819,7 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
  */
 async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 	const { visibleText } = await import('@ergopti/keyviz');
-	const model = await siteLayoutModel('layouts/registry/bepo/bepo.keylayout');
+	const model = await siteLayoutModel('bepo/bepo.keylayout');
 	await visit(page, origin, basePath, '/ergopti');
 	const select = page.locator('#layout-selection');
 	assert.deepEqual(

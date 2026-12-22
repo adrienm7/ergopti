@@ -10,7 +10,9 @@ const ERGOPTI_IDENTIFIERS = Object.freeze({
 		ahk: 'Ergoptia.ahk',
 		exe: 'Ergoptia.exe',
 		bundle: 'Ergoptia.app',
-		display_name: 'Ergoptia'
+		display_name: 'Ergoptia',
+		engine_bundle: 'Hammerspoon.app',
+		engine_executable: 'Hammerspoon'
 	}),
 	bundle_ids: Object.freeze({
 		launcher: 'fr.ergopti.ergoptia',

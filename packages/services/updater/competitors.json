@@ -1,0 +1,79 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "updater",
+	"competitors": [
+		{
+			"id": "sparkle",
+			"product": {
+				"name": "Sparkle",
+				"url": "https://sparkle-project.org/",
+				"version": "Sparkle 2.11.0",
+				"version_source": "https://github.com/sparkle-project/Sparkle/releases/latest",
+				"vendor": "Sparkle Project",
+				"platforms": ["macos"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://sparkle-project.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "signed-updates",
+					"support": "yes",
+					"fact": "Verifies updates with EdDSA signatures and Apple Code Signing.",
+					"source": "https://sparkle-project.org/"
+				},
+				{
+					"key": "delta-updates",
+					"support": "yes",
+					"fact": "Includes a tool that generates smaller delta updates between releases.",
+					"source": "https://sparkle-project.org/"
+				},
+				{
+					"key": "silent-install",
+					"support": "yes",
+					"fact": "Can optionally install all updates silently in the background, sandboxed apps included.",
+					"source": "https://sparkle-project.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "winsparkle",
+			"product": {
+				"name": "WinSparkle",
+				"url": "https://winsparkle.org/",
+				"version": "WinSparkle 0.9.4",
+				"version_source": "https://github.com/vslavik/winsparkle/releases/latest",
+				"vendor": "Vaclav Slavik",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://winsparkle.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "appcast",
+					"support": "yes",
+					"fact": "Reads version details, release notes and download URLs from an appcast feed, Sparkle-style.",
+					"source": "https://winsparkle.org/"
+				},
+				{
+					"key": "native-ui",
+					"support": "yes",
+					"fact": "Shows native Windows dialogs with the application's own name and icon.",
+					"source": "https://winsparkle.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

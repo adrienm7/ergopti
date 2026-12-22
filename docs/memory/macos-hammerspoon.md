@@ -988,6 +988,19 @@ Action: the boot wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
+### project-macos-engine-folder-is-pinned-in-the-installed-runtime
+
+The embedded engine's folder and executable are `identifiers.json`
+`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
+`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
+Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
+(compiled into the owned remap runtime, a separately signed release asset whose
+source is pinned in `core_sdk/sdk_source.py`) and
+`installed_physical_source.mm`. Action: rename the engine only together with a
+rebuilt and republished runtime; the `engine_bundle` kind of
+`identifier-literal-baseline.json` lists every typed copy left. Keep the bundle
+identifier: TCC grants, preferences and the stale-entry reset key on it.
+
 ### project-hs-input-source-single-owner
 
 `hs.keycodes.inputSourceChanged` is a setter, so one broker owns it and
@@ -1544,6 +1557,17 @@ tick of the standard window's checkbox made every later check download
 silently. Action: keep the flag false in the bundle, prove
 `UpdateConsentPolicy` on the live updater before `start()`, and present updates
 through `CatalogUpdateUserDriver`; the standard driver is English-only.
+
+### project-sparkle-install-command-needs-the-consent-token
+
+Any process may open the `ergoptiplus://` scheme, so
+`/install/<channel>/<tag>/<token>` skips Sparkle's prompt only when the token
+equals the one the launcher drew for its own process
+(`UpdateConsentToken`, child variable `ERGOPTI_UPDATE_CONSENT_TOKEN`); a
+well-formed but wrong token becomes a plain check that asks. Action: never add
+a URL verb that consents without it, keep the variable in
+`launcher_environment.lua`'s managed keys so no helper inherits it, and log
+command paths through `UpdaterCommandRouter.loggedPath`.
 
 ### project-sparkle-installer-progress-is-outside-the-user-driver
 

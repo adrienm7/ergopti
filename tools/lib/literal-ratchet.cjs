@@ -33,12 +33,14 @@ const { gitPaths } = require('./git-paths.cjs');
 const repoPaths = require('./repo-paths.cjs');
 
 /**
- * Both ratchets' baselines: each lists every file it counts, so neither may
- * count the other's keys as literals.
+ * The baselines of every ratchet on this engine: each lists every file it
+ * counts by path, so no ratchet may count another's keys as literals.
  */
 const BASELINES = [
 	repoPaths.rel('tools.lint', 'repo-path-literal-baseline.json'),
-	repoPaths.rel('tools.lint', 'product-name-literal-baseline.json')
+	repoPaths.rel('tools.lint', 'product-name-literal-baseline.json'),
+	repoPaths.rel('tools.lint', 'css-quality-baseline.json'),
+	repoPaths.rel('tools.lint', 'code-quality-baseline.json')
 ];
 
 /** Extensions never scanned: binary or opaque payloads. */
@@ -215,7 +217,8 @@ function writeBaseline(file, comment, counts) {
  * @param {{name: string, baselineRel: string, comment: string,
  *   exemptGlobs: string[], exemptFiles: string[],
  *   count: (rel: string, text: string) => Record<string, number>,
- *   selfTest: () => void}} ratchet
+ *   selfTest: () => void, riseHint?: string}} ratchet The rise hint tells the
+ *   author how to remove a new count (default: derive it from the manifest).
  */
 function runCli(ratchet) {
 	const args = new Set(process.argv.slice(2));
@@ -266,7 +269,7 @@ function runCli(ratchet) {
 	}
 	if (rises.length) {
 		console.error(
-			`${ratchet.name}: ${rises.length} new literal(s); derive them from the manifest instead:`
+			`${ratchet.name}: ${rises.length} new count(s); ${ratchet.riseHint || 'derive them from the manifest instead'}:`
 		);
 		for (const line of rises.slice(0, 200)) console.error(`  ${line}`);
 		process.exitCode = 1;

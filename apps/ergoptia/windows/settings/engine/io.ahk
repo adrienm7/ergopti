@@ -2611,7 +2611,7 @@ RunScriptShortcutAction(Slot) {
 				; was already taken, and its key is the one thing left to give back.
 				LoggerWarn("Shortcuts", "Script slot '{1}' no longer runs '{2}' (paused or AI off since the press); sending its key instead.",
 						Slot, ScriptShortcutLiveChords()["assignments"][Slot])
-				SendInput(SCRIPT_SHORTCUT_FALLBACKS[Slot])
+				TextSender_SendBatch(SCRIPT_SHORTCUT_FALLBACKS[Slot])
 				return
 		}
 		GestureInvokeAction(ScriptShortcutLiveChords()["assignments"][Slot], GestureBindingId("script", Slot))

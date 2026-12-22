@@ -532,13 +532,13 @@ Test("LLM accept: only the tap being dispatched, bare and in its control, accept
 ; focus: the Tab is typed, and the refusal is one WARNING naming that gate.
 ; Before the fix the tap reached the policy as a synthetic Tab, refused silently.
 _LTAP_RealAltGrTapReachesThePolicyAsTheUsersTab() {
-	global _AHK_SendInput, _TapHoldModifierIsHeld, _Stub_LlmTooltipLoading
+	global _AHK_SendBatch, _TapHoldModifierIsHeld, _Stub_LlmTooltipLoading
 	_LTAP_Setup()
-	PreviousSend := _AHK_SendInput
+	PreviousSend := _AHK_SendBatch
 	PreviousHeld := _TapHoldModifierIsHeld
 	Sent := []
 	Captured := []
-	_AHK_SendInput := (Keys) => (Sent.Push(Keys), Keys)
+	_AHK_SendBatch := (Keys) => (Sent.Push(Keys), Keys)
 	_TapHoldModifierIsHeld := (Name) => false
 	_Stub_LlmTooltipLoading := false
 	LoggerSetTestSink((Line) => Captured.Push(Line))
@@ -558,7 +558,7 @@ _LTAP_RealAltGrTapReachesThePolicyAsTheUsersTab() {
 		AssertEqual(0, _LTAP_AcceptCount)
 	} finally {
 		LoggerClearTestSink()
-		_AHK_SendInput := PreviousSend
+		_AHK_SendBatch := PreviousSend
 		_TapHoldModifierIsHeld := PreviousHeld
 		_LTAP_Teardown()
 	}

@@ -409,6 +409,14 @@ helpers.describe("owned runtime first install", function()
 		helpers.assert_eq(alert.title, "karabiner.owned_install.done_title")
 		alert, writes = run({ { state = "unavailable", reason = "virtual_hid_not_active" } })
 		helpers.assert_eq(writes[#writes], "1:installed", "a driver approval macOS still waits for follows a real install")
+		-- The runtime installed, but this copy of the app fails the capture's proof: the app's reinstall is named.
+		alert, writes = run({ { state = "starting" }, { state = "failed", reason = "capture_app_identity_refused" } })
+		helpers.assert_eq(writes[#writes], "1:failed", "an app the proof refuses is no success")
+		helpers.assert_true(alert.title ~= "karabiner.owned_install.done_title", "no done title for a refused app")
+		local Dialog = require("ai.ui.owned_runtime_install")
+		helpers.assert_eq(Dialog.admission_verdict({ state = "failed", reason = "capture_app_identity_refused" },
+			{ capture_identity_refused = true }), "app_refused", "the app's own refusal is told apart")
+		package.loaded["ai.ui.owned_runtime_install"] = nil
 		local looks
 		alert, writes, looks = run({ { state = "starting" } })
 		helpers.assert_eq(writes[#writes], "1:failed", "no verdict before the owner's deadline is no success")

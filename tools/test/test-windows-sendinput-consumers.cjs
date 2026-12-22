@@ -5,7 +5,9 @@
  * MODULE: Windows SendInput Consumers Gate
  * DESCRIPTION:
  * Every SendInput makes AutoHotkey reinstall its keyboard hook in front of the
- * native owner's. docs/design/windows-input-hooks.md decides, site by site, why
+ * native owner's. The driver sends it through TextSender_SendBatch (Send in
+ * the Input mode, platform/input/text_sender.ahk), a direct SendInput() call
+ * included. docs/design/windows-input-hooks.md decides, site by site, why
  * the driver can live with that. This gate pins the sites to that decision, and
  * pins the two facts which make hook order harmless: the native owner never
  * cycles (its routes are parked) and it reasserts itself after a burst.
@@ -26,7 +28,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 const DESIGN = path.join(ROOT, 'docs', 'design', 'windows-input-hooks.md');
 const EXCLUDED = new Set(['tests', 'build']);
-const SITE = /(^|[^_A-Za-z"\\])SendInput\(/;
+const SITE = /(^|[^_A-Za-z"\\])(SendInput|TextSender_SendBatch)\(/;
+// The primitive's own definition is not a call site.
+const DEFINITION = /^TextSender_SendBatch\(.*\)\s*\{\s*$/;
 
 // Each file and how many direct calls the design note has decided on.
 const DECIDED = {
@@ -44,7 +48,7 @@ const walk = (dir) => {
 			if (!EXCLUDED.has(entry.name)) walk(full);
 		} else if (entry.name.endsWith('.ahk')) {
 			for (const line of fs.readFileSync(full, 'utf8').split('\n')) {
-				if (line.trimStart().startsWith(';') || !SITE.test(line)) continue;
+				if (line.trimStart().startsWith(';') || !SITE.test(line) || DEFINITION.test(line)) continue;
 				const key = path.relative(WINDOWS, full).replace(/\\/g, '/');
 				found[key] = (found[key] || 0) + 1;
 			}
@@ -57,7 +61,7 @@ const errors = [];
 for (const file of new Set([...Object.keys(DECIDED), ...Object.keys(found)])) {
 	if (found[file] !== DECIDED[file]) {
 		errors.push(
-			`${file}: ${found[file] || 0} direct SendInput call(s), ${DECIDED[file] || 0} decided in the design note`
+			`${file}: ${found[file] || 0} batch send call(s), ${DECIDED[file] || 0} decided in the design note`
 		);
 	}
 }

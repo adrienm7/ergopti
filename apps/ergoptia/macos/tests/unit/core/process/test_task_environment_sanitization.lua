@@ -26,6 +26,7 @@ local MANAGED_KEYS = {
 	"ERGOPTI_LAUNCHER_BUNDLE_ID",
 	"ERGOPTI_LOG_PORT",
 	"ERGOPTI_LOG_TOKEN",
+	"ERGOPTI_UPDATE_CONSENT_TOKEN",
 }
 
 local function copy_table(source)
@@ -129,6 +130,7 @@ helpers.describe("native task environment: launcher authority never reaches chil
 			ERGOPTI_LAUNCHER_BUNDLE_ID = "com.ergopti.launcher",
 			ERGOPTI_LOG_PORT = "42424",
 			ERGOPTI_LOG_TOKEN = "secret-transport-token",
+			ERGOPTI_UPDATE_CONSENT_TOKEN = "secret-update-consent",
 		})
 		helpers.assert_nil(detail)
 		helpers.assert_eq("/Users/tester", sanitized.HOME)

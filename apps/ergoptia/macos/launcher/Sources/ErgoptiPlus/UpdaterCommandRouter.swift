@@ -3,14 +3,18 @@
 // Routes the embedded Hammerspoon menu commands to the one retained Sparkle
 // updater and to the update-channel feed. Strict URL matching keeps the
 // external scheme from becoming a general command surface: the only accepted
-// paths are /check, /check/<channel>, /install/<channel>/<tag> and
+// paths are /check, /check/<channel>, /install/<channel>/<tag>/<token> and
 // /channel/<channel>, for a channel of the shared registry
 // (kUpdateChannelFeeds, generated from channels.json). A check lets Sparkle
 // offer what it finds; an install is the same check for a release the user
 // already chose in the menu, which the user driver then installs with no
-// second prompt (field report 2026-12-20).
+// second prompt (field report 2026-12-20). Any process may open the scheme,
+// so an install consents only with this launch's consent token, which only
+// the embedded runtime received (its child environment); without it Sparkle
+// asks as for a plain check.
 
 import Foundation
+import Security
 import Sparkle
 
 @MainActor
@@ -37,6 +41,54 @@ extension SPUUpdater: UpdateChecking {}
 /// router's one spelling, so its tests build their URLs from it.
 let kUpdaterCommandScheme = "ergoptiplus"
 
+/// Child environment variable that hands the embedded runtime this launch's
+/// update consent token (launcherChildEnvironment, launcher_environment.lua).
+let kUpdateConsentTokenEnvironment = "ERGOPTI_UPDATE_CONSENT_TOKEN"
+
+/// The per-launch secret an install command must carry to skip Sparkle's
+/// prompt: lowercase hexadecimal of [adapters] update_consent_token_characters
+/// characters, drawn from the system random generator.
+struct UpdateConsentToken: Sendable {
+	private static let hexDigits: Set<Character> = Set("0123456789abcdef")
+
+	/// The token text the child environment carries.
+	let value: String
+
+	/// Admits only a well-formed token, so a test or the launcher cannot hold a weak one.
+	/// - Parameter value: Candidate token text.
+	init?(value: String) {
+		guard Self.isWellFormed(value) else { return nil }
+		self.value = value
+	}
+
+	/// Draws a fresh token, or nil when the system random generator fails.
+	/// - Parameter fill: Injectable random source; returns errSecSuccess once it filled the buffer.
+	static func generate(
+		fill: (inout [UInt8]) -> OSStatus = { SecRandomCopyBytes(kSecRandomDefault, $0.count, &$0) }
+	) -> UpdateConsentToken? {
+		var bytes = [UInt8](repeating: 0, count: LauncherLimits.updateConsentTokenCharacters / 2)
+		guard fill(&bytes) == errSecSuccess else { return nil }
+		return UpdateConsentToken(value: bytes.map { String(format: "%02x", $0) }.joined())
+	}
+
+	/// Whether a path component has the token's exact shape.
+	/// - Parameter value: Candidate component.
+	static func isWellFormed(_ value: String) -> Bool {
+		value.count == LauncherLimits.updateConsentTokenCharacters && value.allSatisfy { hexDigits.contains($0) }
+	}
+
+	/// Compares in time independent of where the texts differ.
+	/// - Parameter candidate: Token an install command carried.
+	func admits(_ candidate: String) -> Bool {
+		let expected = Array(value.utf8)
+		let offered = Array(candidate.utf8)
+		guard expected.count == offered.count else { return false }
+		var difference: UInt8 = 0
+		for index in expected.indices { difference |= expected[index] ^ offered[index] }
+		return difference == 0
+	}
+}
+
 private let releaseTagDigits: Set<Character> = Set("0123456789")
 private let releaseTagCharacters: Set<Character> =
 	Set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-")
@@ -51,11 +103,30 @@ final class UpdaterCommandRouter {
 	/// The consent of the last coalesced check: a version, or nil for a plain check.
 	private var pendingConsent: String?
 	private let knownChannels: Set<String>
+	private let consentToken: UpdateConsentToken?
+	private let log: (String) -> Void
 
 	/// Creates inert state before AppKit enters its main-actor delegate callbacks.
-	/// - Parameter knownChannels: Channel ids a command may name.
-	nonisolated init(knownChannels: Set<String> = Set(kUpdateChannelFeeds.keys)) {
+	/// - Parameters:
+	///   - knownChannels: Channel ids a command may name.
+	///   - consentToken: This launch's token, or nil when none could be drawn: every install then asks.
+	///   - log: Receives why an install command was not consented.
+	nonisolated init(knownChannels: Set<String> = Set(kUpdateChannelFeeds.keys), consentToken: UpdateConsentToken?,
+					 log: @escaping (String) -> Void) {
 		self.knownChannels = knownChannels
+		self.consentToken = consentToken
+		self.log = log
+	}
+
+	/// The token the embedded runtime receives, nil when the launcher holds none.
+	nonisolated var childConsentToken: String? { consentToken?.value }
+
+	/// A command's path for the launcher log, with an install's token replaced.
+	/// - Parameter url: An accepted command.
+	nonisolated static func loggedPath(_ url: URL) -> String {
+		let components = url.path.split(separator: "/", omittingEmptySubsequences: false)
+		guard components.count == 5, components[1] == "install" else { return url.path }
+		return components.dropLast().joined(separator: "/") + "/<token>"
 	}
 
 	/// Binds the launcher-owned controller, feed and user driver, then drains
@@ -90,7 +161,7 @@ final class UpdaterCommandRouter {
 	}
 
 	/// Accepts only the updater host's /check, /check/<channel>,
-	/// /install/<channel>/<tag> and /channel/<channel> under
+	/// /install/<channel>/<tag>/<token> and /channel/<channel> under
 	/// kUpdaterCommandScheme, with no authority modifiers.
 	@discardableResult
 	func route(_ url: URL) -> Bool {
@@ -115,11 +186,19 @@ final class UpdaterCommandRouter {
 			requestCheck(consentedVersion: nil)
 			return true
 		}
-		if command.count == 3, command[0] == "install" {
-			guard knownChannels.contains(command[1]), Self.isReleaseTag(command[2]) else { return false }
+		if command.count == 4, command[0] == "install" {
+			guard knownChannels.contains(command[1]), Self.isReleaseTag(command[2]),
+				  UpdateConsentToken.isWellFormed(command[3]) else { return false }
 			select(command[1])
 			// Sparkle compares the appcast's short version, which has no "v".
-			requestCheck(consentedVersion: String(command[2].dropFirst()))
+			let version = String(command[2].dropFirst())
+			if consentToken?.admits(command[3]) == true {
+				requestCheck(consentedVersion: version)
+			} else {
+				// Another process may open the scheme: the user decides in Sparkle's prompt.
+				log("WARNING: install command for \(version) carried no valid consent token; Sparkle asks.")
+				requestCheck(consentedVersion: nil)
+			}
 			return true
 		}
 		guard command.count == 2, knownChannels.contains(command[1]) else { return false }

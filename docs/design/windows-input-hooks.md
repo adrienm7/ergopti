@@ -32,15 +32,16 @@ Scenarios mirror the driver's real shapes: `expansion` (5 Backspaces then
 `{Text}` replacement, under Critical like the hotstring burst), `paste` (clipboard
 set under the clipboard owner, then Ctrl+V; the user's clipboard is restored,
 skipped when the clipboard is busy or holds an image), `prediction` (the
-TextSender funnel `_TextSenderSendInput` with its `_AHK_SendInput` primitive
+TextSender funnel `_TextSenderSendBatch` with its `_AHK_SendBatch` primitive
 swapped), `rival` (the burst while a timer sends a rival `#` as soon as the
 thread is interruptible).
 
-Record lines:
+Record lines (`mode` names AutoHotkey's send mode: `Input` is SendInput, `Event`
+is SendEvent):
 
 ```
 send_compare context ahk=... os=... key_delay=... send_level=... reps=8
-send_compare scenario=expansion mode=SendInput n=8 exact=8 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=... settle_med_us=... settle_p95_us=... settle_max_us=...
+send_compare scenario=expansion mode=Input n=8 exact=8 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=... settle_med_us=... settle_p95_us=... settle_max_us=...
 ```
 
 `settle` is the time until the target holds the exact text; `return` is the time
@@ -62,14 +63,14 @@ A test low-level keyboard hook is installed on the main thread after the
 driver's (so it is first in the chain, like `ergopti_nav_owner.dll` at boot),
 with a hotkey on F24 (`*SC076`, no other use) whose job is to swallow the key.
 Windows calls the newest hook first, so the test hook sees F24 only while it is
-ahead of AutoHotkey's hook. Phases: `before` (SendEvent F24), `during_sendinput`
-(a real SendInput of F24), `after` (SendEvent F24 again), `control` (test hook
+ahead of AutoHotkey's hook. Phases: `before` (SendEvent F24), `during_input`
+(a real SendInput of F24, through `TextSender_SendBatch`), `after` (SendEvent F24 again), `control` (test hook
 reinstalled, SendEvent F24: must see the key, otherwise the method is unsound).
 
 Reading the record:
 
 ```
-hook_order before=test_first(seen=1,fired=1) during_sendinput(seen=1,fired=0) after=ahk_first(seen=0,fired=1) control=test_first(seen=1,fired=1) changed=yes rehook=yes conclusive=1
+hook_order before=test_first(seen=1,fired=1) during_input(seen=1,fired=0) after=ahk_first(seen=0,fired=1) control=test_first(seen=1,fired=1) changed=yes rehook=yes conclusive=1
 ```
 
 - `changed=yes rehook=yes`: SendInput removed and reinstalled AutoHotkey's hook,
@@ -217,7 +218,13 @@ Question left by item 49: can a remaining SendInput consumer avoid SendInput, or
 be made order-independent, without a new DLL? Answer: no site should change, and
 the consumers that could have depended on the order no longer do. Nothing in
 AutoHotkey is left to implement; `tools/test/test-windows-sendinput-consumers.cjs`
-pins this list, so a new site needs a decision here first.
+pins this list, so a new site needs a decision here first. Every site sends
+through `TextSender_SendBatch` (`platform/input/text_sender.ahk`): Send in the
+Input mode for that call only, since the driver's default mode is Event for the
+gestures' `Click`. Only the terminal key packets of the AI navigation call the
+Win32 SendInput directly (`_LLM_TerminalOutputPacketNative`), for the count of
+packets inserted that Send does not return; the compiled script names the API
+there alone (`tools/ci/windows-exe-av-sites.json`).
 
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
