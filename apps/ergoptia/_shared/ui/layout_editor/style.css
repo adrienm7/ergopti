@@ -1329,7 +1329,7 @@ body {
 }
 
 .le-paste-dialog::backdrop {
-	background: rgb(0 0 0 / 45%);
+	background: rgba(var(--scale-shadow-rgb), 0.45);
 }
 
 .le-paste-dialog h2 {
@@ -1419,7 +1419,7 @@ body {
 	background: var(--le-surface);
 	border: 0.125rem solid var(--le-accent);
 	border-radius: 0.625rem;
-	box-shadow: 0 0.375rem 1.5rem rgb(0 0 0 / 18%);
+	box-shadow: 0 0.375rem 1.5rem rgba(var(--scale-shadow-rgb), 0.18);
 	content: attr(data-drop-hint);
 	font-weight: 600;
 	left: 50%;
