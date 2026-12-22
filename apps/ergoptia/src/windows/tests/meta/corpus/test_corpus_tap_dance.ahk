@@ -23,7 +23,7 @@
 
 ; The case count, pinned as _shared/tests/lua/keyboard/tap_dance_contract.lua
 ; pins it.
-global _CTD_CASE_COUNT := 25
+global _CTD_CASE_COUNT := 37
 
 _CTD_Corpus() {
 	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_dance\vectors.json", "UTF-8"))
@@ -38,7 +38,10 @@ _CTD_Machine(Dance) {
 		Taps[Count] := "tap_" . Count
 	for _, Count in Dance["holds"]
 		Holds[Count] := "hold_" . Count
-	return TapDanceMachine(Taps, Holds, Dance["term_ms"], Dance["interrupt"], TapDanceMaxCount())
+	for _, Count in Dance.Get("same_hold", [])
+		Holds[Count] := Holds[1]
+	return TapDanceMachine(Taps, Holds, Dance["term_ms"], Dance["interrupt"], TapDanceMaxCount(),
+		Dance.Get("at_once", false), Dance.Get("lone_tap_ms", 0), Dance.Get("tap_min_ms", 0))
 }
 
 _CTD_Spell(Decisions) {

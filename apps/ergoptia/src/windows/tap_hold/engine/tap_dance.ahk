@@ -73,14 +73,19 @@ TapDanceHas(TapHold, KeyId) {
 ; =====================================
 ; =====================================
 
-; The pure machine of one key. Taps and Holds map a count to any non-empty
-; value (its action); Interrupt is "hold" or "tap". Every method returns an
-; Array of decisions, each Map("kind", "tap"|"hold"|"release", "count", N).
-; MaxCount is the most taps a dance counts, TapDanceMaxCount() in the driver.
+; The pure machine of one key, ported method by method from tap_dance.lua (its
+; header holds the rules). Taps and Holds map a count to its action, any
+; non-empty value; a later hold equal to count 1's is the key's ordinary hold
+; again. Interrupt is "hold" or "tap". Every method returns an Array of
+; decisions, each Map("kind", "tap"|"hold"|"release", "count", N).
+; MaxCount is the most taps a dance counts, TapDanceMaxCount() in the driver;
+; AtOnce runs each tap when it is made; LoneTapMs and TapMinMs are the longest
+; press alone and the shortest press that tap.
 class TapDanceMachine {
-	__New(Taps, Holds, TermMs, Interrupt, MaxCount) {
-		if !(TermMs is Integer) || TermMs < 0
-			throw ValueError("A tap dance needs its term in whole ms.", -1, TermMs)
+	__New(Taps, Holds, TermMs, Interrupt, MaxCount, AtOnce := false, LoneTapMs := 0, TapMinMs := 0) {
+		for Name, Value in Map("term", TermMs, "lone tap", LoneTapMs, "shortest tap", TapMinMs)
+			if !(Value is Integer) || Value < 0
+				throw ValueError("A tap dance needs its " . Name . " in whole ms.", -1, Value)
 		if (Interrupt != "hold" && Interrupt != "tap")
 			throw ValueError("A tap dance's interrupt is 'hold' or 'tap'.", -1, Interrupt)
 		if !(MaxCount is Integer) || MaxCount < 2
@@ -99,16 +104,19 @@ class TapDanceMachine {
 				this.Last := Max(this.Last, Count)
 			}
 		}
-		this.TermMs := TermMs, this.Interrupt := Interrupt
-		this.Phase := "idle", this.Count := 0, this.AtMs := 0
+		this.TermMs := TermMs, this.Interrupt := Interrupt, this.AtOnce := !!AtOnce
+		this.LoneTapMs := LoneTapMs, this.TapMinMs := TapMinMs
+		; Phase: idle, down, fired, holding, gap or spent. Alone: no other key
+		; since the last key-down, DownAt.
+		this.Phase := "idle", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false
 	}
 
 	; Whether the shape deserves a machine: anything past the single tap and hold.
 	IsDance() => this.Last > 1
 
 	; The slot and the repetitions of a tap decision's count: a count without a
-	; tap of its own types the single tap that many times.
-	TapPlan(Count) => (Count > 1 && this.Taps.Has(Count)) ? [Count, 1] : [1, Count]
+	; tap of its own types the single tap that many times, once on an at-once key.
+	TapPlan(Count) => (Count > 1 && this.Taps.Has(Count)) ? [Count, 1] : [1, this.AtOnce ? 1 : Count]
 
 	_MoreAfter(Count) {
 		Later := Count + 1
@@ -120,26 +128,65 @@ class TapDanceMachine {
 		return false
 	}
 
-	_FinishTap(Out, StillDown) {
-		Out.Push(Map("kind", "tap", "count", this.Count))
-		this.Phase := StillDown ? "spent" : "idle", this.AtMs := 0
-		if !StillDown
-			this.Count := 0
+	_Decide(Out, Kind, Count) {
+		Out.Push(Map("kind", Kind, "count", Count))
 		return Out
 	}
 
+	_Rest() {
+		this.Phase := "idle", this.Count := 0, this.AtMs := 0
+	}
+
+	; The key came up within a dance that may go on.
+	_OpenGap(NowMs) {
+		if this._MoreAfter(this.Count)
+			this.Phase := "gap", this.AtMs := NowMs
+		else
+			this._Rest()
+	}
+
+	_FinishTap(Out, StillDown) {
+		this._Decide(Out, "tap", this.Count)
+		if StillDown
+			this.Phase := "spent", this.AtMs := 0
+		else
+			this._Rest()
+		return Out
+	}
+
+	; The gap ends the dance: with the taps counted, unless they already ran.
+	_EndGap(Out) {
+		if !this.AtOnce
+			return this._FinishTap(Out, false)
+		this._Rest()
+		return Out
+	}
+
+	; Whether the hold of the current count is the key's ordinary hold.
+	_IsOrdinaryHold() => this.Holds.Has(1) && this.Holds.Has(this.Count) && this.Holds[this.Count] == this.Holds[1]
+
 	_StartHold(Out) {
-		Out.Push(Map("kind", "hold", "count", this.Count))
+		if (this.Count > 1 && this._IsOrdinaryHold() && !this.AtOnce)
+			this._Decide(Out, "tap", this.Count - 1)
+		this._Decide(Out, "hold", this.Count)
 		this.Phase := "holding", this.AtMs := 0
 		return Out
 	}
 
 	Down(NowMs) {
 		Out := []
+		if (this.Phase == "fired") {
+			this.Alone := false
+			return this._Decide(Out, "tap", this.Count)
+		}
 		if (this.Phase == "down" || this.Phase == "holding" || this.Phase == "spent")
 			return Out
 		this.Count := this.Phase == "gap" ? this.Count + 1 : 1
-		this.Phase := "down", this.AtMs := NowMs
+		this.Phase := "down", this.AtMs := NowMs, this.DownAt := NowMs, this.Alone := true
+		if (this.AtOnce && !this.Holds.Has(this.Count)) {
+			this.Phase := "fired", this.AtMs := 0
+			return this._Decide(Out, "tap", this.Count)
+		}
 		if (this.Count >= this.Last && !this.Holds.Has(this.Count))
 			return this._FinishTap(Out, true)
 		return Out
@@ -148,26 +195,42 @@ class TapDanceMachine {
 	Up(NowMs) {
 		Out := []
 		if (this.Phase == "holding") {
-			Out.Push(Map("kind", "release", "count", this.Count))
-			this.Phase := "idle", this.Count := 0, this.AtMs := 0
+			this._Decide(Out, "release", this.Count)
+			if (this.Alone && this._IsOrdinaryHold() && NowMs - this.DownAt <= this.LoneTapMs)
+				this._Decide(Out, "tap", 1)
+			this._Rest()
 			return Out
 		}
-		if (this.Phase == "spent") {
-			this.Phase := "idle", this.Count := 0, this.AtMs := 0
+		if (this.Phase == "fired" && this.Alone) {
+			this._OpenGap(NowMs)
+			return Out
+		}
+		if (this.Phase == "spent" || this.Phase == "fired") {
+			this._Rest()
 			return Out
 		}
 		if (this.Phase != "down")
 			return Out
+		if (this.Count == 1 && this.Holds.Has(1) && NowMs - this.DownAt < this.TapMinMs) {
+			this._Rest()
+			return Out
+		}
+		if this.AtOnce {
+			this._Decide(Out, "tap", this.Count)
+			this._OpenGap(NowMs)
+			return Out
+		}
 		if !this._MoreAfter(this.Count)
 			return this._FinishTap(Out, false)
-		this.Phase := "gap", this.AtMs := NowMs
+		this._OpenGap(NowMs)
 		return Out
 	}
 
 	OtherDown(NowMs) {
 		Out := []
+		this.Alone := false
 		if (this.Phase == "gap")
-			return this._FinishTap(Out, false)
+			return this._EndGap(Out)
 		if (this.Phase != "down")
 			return Out
 		if (this.Holds.Has(this.Count) && this.Interrupt == "hold")
@@ -189,18 +252,18 @@ class TapDanceMachine {
 			return Out
 		if (this.Phase == "down")
 			return this._StartHold(Out)
-		return this._FinishTap(Out, false)
+		return this._EndGap(Out)
 	}
 
 	Busy() => this.Phase != "idle"
 
-	KeyDown() => this.Phase == "down" || this.Phase == "holding" || this.Phase == "spent"
+	KeyDown() => this.Phase != "idle" && this.Phase != "gap"
 
 	Cancel() {
 		Out := []
 		if (this.Phase == "holding")
-			Out.Push(Map("kind", "release", "count", this.Count))
-		this.Phase := "idle", this.Count := 0, this.AtMs := 0
+			this._Decide(Out, "release", this.Count)
+		this._Rest()
 		return Out
 	}
 }
