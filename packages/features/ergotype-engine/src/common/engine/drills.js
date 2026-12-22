@@ -268,7 +268,10 @@ var TYPING_TRAINER_DRILLS = (function () {
 			// Line breaks and runs of plain spaces join the text; a no-break space
 			// stays, for the equivalence settings to judge.
 			.replace(/[ \t\r\n]+/gu, ' ')
-			.split(/(?<=[.!?…])\s+/u)
+			// The space after a sentence becomes the cut. No lookbehind: WebKit before
+			// Safari 16.4 cannot read one and refuses the whole file.
+			.replace(/([.!?…])\s+/gu, '$1\u0000')
+			.split('\u0000')
 			.map((sentence) => sentence.trim())
 			.filter((sentence) => sentence !== '' && spec.typable(sentence));
 		if (sentences.length === 0) {

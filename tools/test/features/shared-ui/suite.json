@@ -1146,6 +1146,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-shared-ui-classes-survive-scripts.cjs"],
 			"repro": "npm run test:shared-ui-classes-survive-scripts"
+		},
+		{
+			"id": "app-windows-engine-floor",
+			"ordinal": 863,
+			"name": "every app window script calls only functions and regular expressions the oldest supported WebView has",
+			"cmd": "node",
+			"args": ["tools/test/test-app-windows-engine-floor.cjs"],
+			"repro": "npm run test:app-windows-engine-floor"
 		}
 	]
 }
