@@ -35,7 +35,7 @@ label {
 	color: var(--muted);
 	font-weight: 600;
 }
-#search {
+.search {
 	background: var(--panel);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.375rem;
@@ -51,7 +51,7 @@ main {
 	overflow: hidden;
 	padding: 0.75rem 1.125rem 0;
 }
-#choices {
+.choices {
 	background: var(--panel);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.5rem;
@@ -63,7 +63,7 @@ main {
 	padding: 0;
 	scrollbar-gutter: stable;
 }
-#choices li {
+.choices li {
 	align-items: center;
 	border-bottom: 0.0625rem solid var(--border);
 	cursor: pointer;
@@ -74,26 +74,27 @@ main {
 	min-height: 2.75rem;
 	padding: 0.5rem 0.75rem;
 }
-#choices:focus-visible li.active {
+:focus-visible > .active {
 	outline: 0.125rem solid var(--text);
 	outline-offset: -0.25rem;
 }
-#choices li:last-child {
+.choices li:last-child {
 	border-bottom: 0;
 }
-#choices li.active {
+/* A saved layout this system cannot emulate: shown with why, never chosen.
+   Highlighted, its name reads on the accent as the others do. */
+.choices li.disabled {
+	--name-text: var(--muted);
+	cursor: default;
+}
+.choices li.active {
+	--name-text: var(--accent-text);
 	background: var(--accent);
 	color: var(--accent-text);
 }
 .name {
+	color: var(--name-text, inherit);
 	overflow-wrap: anywhere;
-}
-/* A saved layout this system cannot emulate: shown with why, never chosen. */
-#choices li.disabled {
-	cursor: default;
-}
-#choices li.disabled:not(.active) .name {
-	color: var(--muted);
 }
 .reason {
 	font-size: 0.75rem;
@@ -103,7 +104,7 @@ main {
 	font-size: 0.75rem;
 	font-style: italic;
 }
-#status {
+.picker-status {
 	color: var(--muted);
 	margin: 0.5rem 0 0;
 	min-height: 1.2em;
