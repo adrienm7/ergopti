@@ -164,11 +164,15 @@ function codegenRefuses(mutated, needle) {
 				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'products.cjs'))})`
 			)
 			.replace(
+				"require('../lib/paths.cjs')",
+				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'paths.cjs'))})`
+			)
+			.replace(
 				"const ROOT = path.resolve(__dirname, '..', '..');",
 				`const ROOT = ${JSON.stringify(scratch)};`
 			)
 			.replace(
-				"const SOURCE = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');",
+				"const SOURCE = appPath('_shared/core/fs/data/paths/app_dirs.toml');",
 				`const SOURCE = ${JSON.stringify(source)};`
 			);
 		assert(script.includes(JSON.stringify(source)), 'the codegen copy reads the planted TOML');

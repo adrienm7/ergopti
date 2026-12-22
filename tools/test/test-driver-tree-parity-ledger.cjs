@@ -61,6 +61,11 @@ try {
 	git('init', '-q');
 	fs.mkdirSync(path.join(fixture, 'tools/test'), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, GATE), path.join(fixture, GATE));
+	// The gate finds the driver trees through the path helper and its manifest.
+	for (const file of ['tools/lib/paths.cjs', 'tools/lib/repo-paths.cjs', 'manifest/paths.json']) {
+		fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+		fs.copyFileSync(path.join(ROOT, file), path.join(fixture, file));
+	}
 	fs.mkdirSync(path.dirname(path.join(fixture, FEATURES)), { recursive: true });
 	fs.writeFileSync(
 		path.join(fixture, FEATURES),
