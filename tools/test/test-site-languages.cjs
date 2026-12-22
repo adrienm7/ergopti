@@ -126,19 +126,19 @@ const PINNED_PASSAGES = Object.freeze([
 	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
 	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
 	['apps/site/src/web/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
-	['apps/site/src/web/routes/+layout.svelte', 'Aller au contenu', 'fr'],
-	['apps/site/src/web/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
-	['apps/site/src/web/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
+	['apps/site/src/web/lib/components/LegacyShell.svelte', 'Aller au contenu', 'fr'],
+	['apps/site/src/web/lib/components/LegacyShell.svelte', 'VERSION DE DEV', 'fr'],
+	['apps/site/src/web/lib/components/LegacyShell.svelte', 'découvrez les nouveautés', 'fr'],
 	['apps/site/src/web/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
 	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
 	['apps/site/src/web/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
 ]);
-// Labels drawn from English data ({p.name}: the model catalog's provider
-// labels, « Other models » among them): the element itself says lang="en".
+// Labels drawn from data in another language (the app's languages, each under
+// its own name): the element itself says which one.
 const PINNED_ATTRIBUTES = Object.freeze([
 	[
-		'apps/site/src/web/routes/ergoptia/AiSection.svelte',
-		/<p class="provider-name" lang="en">\{p\.name\}/
+		'apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/settings/+page.svelte',
+		/<li lang=\{code\}>\{name\}/
 	]
 ]);
 
