@@ -93,7 +93,7 @@ check('second public flush preserves accepted raw bytes and duplicate-free IDs',
 end)
 assert(os.date==original_date and os.time==original_time,'no wall-clock function replacement')
 assert(os.date('%Y-%m-%d')==local_day and os.date('!%Y-%m-%d')==utc_day,'real clock crossed calendar day; setup invalid')
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(path)
   local stat=assert(uv.fs_lstat(path))
   if stat.type=='directory' then

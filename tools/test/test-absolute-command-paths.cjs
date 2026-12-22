@@ -999,7 +999,7 @@ const LUA_SHELL_CALLS = [
 	'ShellRunner.with_stdin',
 	'ShellRunner.with_exact_stdin'
 ];
-// Linux spellings of the shell-command calls.
+// Linux spellings of the shell-command calls; `ask` is how metrics/engine/system/metrics.lua reads the machine.
 const LINUX_SHELL_CALLS = [
 	'ShellRunner.run',
 	'Shell.run',
@@ -1010,7 +1010,9 @@ const LINUX_SHELL_CALLS = [
 	'Runner.run',
 	'Runner.exec',
 	'Runner.exec_checked',
-	'Runner.exec_line'
+	'Runner.exec_line',
+	'ask.line',
+	'ask.text'
 ];
 // Calls whose first argument is an executable path.
 const LUA_EXEC_CALLS = [

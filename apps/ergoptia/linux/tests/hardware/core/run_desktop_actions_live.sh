@@ -3,7 +3,8 @@
 #
 # A desktop for run_desktop_actions_live.lua: an X server with a window manager
 # (the confirmation question is a window), a private session bus with GVfs (the
-# trash), GSettings on its keyfile backend, and a throwaway HOME.
+# trash), GSettings on its keyfile backend, and a throwaway HOME. The previews'
+# accessibility settings are proven after it, on a session of their own.
 #
 # Needs Xvfb, openbox, dbus-run-session, gio with GVfs, gsettings with the
 # GNOME desktop schemas, xdotool, xrandr, luajit with luv and lgi (the dialog
@@ -44,6 +45,15 @@ if [ "${1:-}" != "--inside" ]; then
 		XDG_CONFIG_HOME="${WORK}/.config" XDG_RUNTIME_DIR="${WORK}/run" GSETTINGS_BACKEND=keyfile \
 		dbus-run-session -- bash "$SELF" --inside
 	STATUS=$?
+	# The settings the previews follow, read without starting gsettings. On dconf,
+	# the desktop's own backend: the keyfile one tells of a change through a GLib
+	# main loop, which the daemon does not run.
+	if [ "${STATUS}" -eq 0 ]; then
+		mkdir -p "${WORK}/settings"
+		HOME="${WORK}/settings" XDG_RUNTIME_DIR="${WORK}/run" \
+			dbus-run-session -- luajit tests/hardware/core/run_accessibility_settings.lua
+		STATUS=$?
+	fi
 	kill "${XVFB}" 2>/dev/null
 	exit "${STATUS}"
 fi

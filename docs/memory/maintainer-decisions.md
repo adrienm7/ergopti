@@ -1606,6 +1606,12 @@ and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 - the writer logs only `sanitise_error` categories; the child logs no SQL,
   output or stderr byte; `close_db` ends the child and waits for it.
 
+The periodic flush has a second long-lived sqlite3 of its own since 2026-12-22
+(`linux/core/fs/engine/sqlite_batch_process.lua`): its three scripts used to
+start three processes every 5 s, each holding the key loop. A fixture that
+flushes must end it (`tests/support/core/sqlite_flush_native.lua` `close`):
+luv crashes when Lua closes with its handles open.
+
 Measured with `linux/tests/hardware/bench_sqlite_store_boot.lua` (LuaJIT, WSL,
 system sqlite3 3.46.1, 3 × 21 interleaved warm boots, six statements each):
 store boot median 157.6-184.4 ms with a process per statement, 42.4-45.4 ms

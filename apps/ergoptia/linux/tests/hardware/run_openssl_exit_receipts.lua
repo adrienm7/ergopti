@@ -240,7 +240,7 @@ check("actual SQLite refuses failed EVP and admits exactly one healthy encrypted
 end)
 check("saved ON without EVP keeps real collector SQL closed and recovers retained input once", function()
 	require("core.lifecycle.engine.compat.utf8").install()
-	writer.close_db() -- The next owner opens a distinct database and schema.
+	require("tests.support.core.sqlite_flush_native").close(writer) -- The next owner opens a distinct database and schema.
 	local preferences = require("tests.support.metrics.preferences_fixture").new({ initial = {
 		["metrics.encrypt"] = true, ["metrics.enabled"] = true,
 	} })
@@ -271,7 +271,7 @@ check("saved ON without EVP keeps real collector SQL closed and recovers retaine
 	end
 end)
 
-if writer then writer.close_db() end
+if writer then require("tests.support.core.sqlite_flush_native").close(writer) end
 assert(uv.os_setenv("PATH", previous_path))
 local function remove(path)
 	if assert(uv.fs_lstat(path)).type == "directory" then
