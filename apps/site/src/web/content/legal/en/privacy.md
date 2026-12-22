@@ -49,7 +49,7 @@ You can encrypt the typed text that the metrics keep. To erase everything, choos
 
 You can ask what data we have about you, and have it corrected or erased. You can also object to its use or have it restricted. In practice we hold nothing that names a visitor, so we often cannot find “your” data.
 
-To use these rights, write to us through [GitHub's private form](site:private) or in a private message to the publisher on [Discord](site:discord). Say what you want: to see your data, to correct it, to erase it, or to object to its use. Do not ask in a public issue, which everyone can read. We answer within one month. There is no e-mail address.
+To use these rights, write to us through [GitHub's private form](site:private) or in a private message to the publisher on [Discord](site:discord). Say what you want: to see your data, to correct it, to erase it, or to object to its use. Do not ask in a public issue, which everyone can read. There is no e-mail address.
 
 {contact}
 
