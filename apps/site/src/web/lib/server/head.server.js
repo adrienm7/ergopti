@@ -21,16 +21,21 @@ export const seo = validateConfig(seoConfig, { products, paths });
 
 const LANGUAGE = 'en';
 
+// The base path of this build, as vite.config.js reads it.
+const BASE = process.env.BASE_PATH ?? '';
+/** A copy of the site under a base path, such as the development site, stays out of search engines. */
+const IS_COPY = BASE !== '';
+
 /**
  * The head of a page, in English unless `language` says otherwise. Every page is a WebPage node;
  * the home page also defines the site, the project and its author, which the
  * other pages refer to.
  * @param {{path: string, title: string, description: string, modified?: string,
- *   language?: string, translations?: string[], jsonld?: object[]}} page The page; `translations`
- *   lists its languages, `jsonld` holds the nodes it adds.
+ *   language?: string, translations?: string[], noindex?: boolean, jsonld?: object[]}} page The
+ *   page; `translations` lists its languages, `jsonld` holds the nodes it adds.
  * @returns {string} HTML for svelte:head.
  */
-export function pageHead({ jsonld = [], language = LANGUAGE, ...page }) {
+export function pageHead({ jsonld = [], language = LANGUAGE, noindex = false, ...page }) {
 	const node = webPage(seo, {
 		path: page.path,
 		name: page.title,
@@ -42,5 +47,10 @@ export function pageHead({ jsonld = [], language = LANGUAGE, ...page }) {
 		page.path === '/'
 			? [website(seo, { inLanguage: LANGUAGE }), organization(seo), person(seo)]
 			: [];
-	return headTags(seo, { translations: [LANGUAGE], ...page, jsonld: [node, ...site, ...jsonld] });
+	return headTags(seo, {
+		translations: [LANGUAGE],
+		...page,
+		noindex: noindex || IS_COPY,
+		jsonld: [node, ...site, ...jsonld]
+	});
 }
