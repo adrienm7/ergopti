@@ -94,7 +94,9 @@ Test("onboarding import: the editor's import mode serves one opening (onboarding
 _TOIR_CommitCarriesTheAnswer() {
 	global ONBOARDING_IMPORT_REQUEST_KEY
 	Key := ONBOARDING_IMPORT_REQUEST_KEY
-	for Accepted in [true, false] {
+	for Answer in [true, false] {
+		; A closure captures a local, never the loop variable, which it reads unset.
+		Accepted := Answer
 		Store := _TOIR_Store(), State := { atCommit: "" }
 		Commit := () => (State.atCommit := Store.Values.Get(Key, ""), Accepted)
 		AssertEqual(Accepted, OnboardingImportRequest_AroundCommit(1, Commit, ObjBindMethod(Store, "Record")))
