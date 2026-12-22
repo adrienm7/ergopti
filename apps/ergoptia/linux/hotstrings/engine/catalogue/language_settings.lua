@@ -20,6 +20,7 @@ local Logger = require("core.logger.engine.shim")
 local Manifest = require("menu.engine.manifest_reader")
 local Paths = require("settings.engine.paths")
 local Writer = require("core.text.engine.toml_codec.writer")
+local LeafWriter = require("settings.engine.leaf_writer")
 local Codec = require("core.text.engine.toml_codec")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigOutdated = require("settings.engine.migration.outdated")
@@ -167,16 +168,7 @@ end
 
 --- Writes one leaf, then publishes the runtime settings.
 local function persist(path, value)
-	local called, committed, detail = pcall(function()
-		local _, source = read_settings()
-		return Writer.batch_write(Paths.config("config.toml"), { Manifest.sparse_operation(path, value) }, nil, source)
-	end)
-	if not called or committed ~= true then
-		Logger.error(LOG, "%s was not persisted: %s.", path, tostring(called and detail or committed))
-		return false
-	end
-	Logger.info(LOG, "%s updated.", path)
-	return M.refresh()
+	return LeafWriter.write(path, value, read_settings, LOG) and M.refresh()
 end
 
 --- Switches one language of the global list.

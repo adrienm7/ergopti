@@ -127,6 +127,19 @@ local function stored_record(helpers, data)
 	end)
 end
 
+--- The « New versions » choice and the interval each of its clicks stores.
+local function update_modes(helpers, data)
+	helpers.it("shows and stores the update mode like the other drivers (update-mode)", function()
+		helpers.assert_true(#data.vectors.mode >= 4, "the mode vectors must be present")
+		for _, v in ipairs(data.vectors.mode) do
+			helpers.assert_eq(data.Schedule.mode_choice(v.interval, data.timing), v.choice, "mode vector " .. v.id .. " choice")
+			helpers.assert_eq(data.Schedule.interval_for_mode(data.timing.default_check_interval_sec, v.interval), v.notify,
+				"mode vector " .. v.id .. " notify")
+			helpers.assert_eq(data.Schedule.interval_for_mode(0, v.interval), v.off, "mode vector " .. v.id .. " off")
+		end
+	end)
+end
+
 --- Registers the contract on a driver's test helpers.
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
 --- @param folder string The driver's path of _shared/updater/data/, with its slash.
@@ -144,5 +157,6 @@ return function(helpers, folder, driver)
 	helpers.describe("updater.engine.schedule — shared vectors (" .. driver .. ")", function()
 		due_times(helpers, data)
 		stored_record(helpers, data)
+		update_modes(helpers, data)
 	end)
 end

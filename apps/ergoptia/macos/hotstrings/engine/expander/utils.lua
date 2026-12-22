@@ -1987,17 +1987,24 @@ function M.capture_text_destination()
 	return _text_destination
 end
 
---- Rechecks actual AX focus outside the input callback before deferred output.
+--- Whether the focus is in the field a receipt names, even if it left it meanwhile (a
+--- window of Ergopti's own took it). Rechecks actual AX focus, outside the input callback.
 --- @param receipt table Opaque destination from capture_text_destination().
---- @return boolean current
-function M.owns_text_destination(receipt)
+--- @return boolean back
+function M.is_back_at(receipt)
 	if type(receipt) ~= "table" or _ignored_win_stopped then return false end
 	if probe_ignored_window(_ignored_win_titles_ref, _ignored_win_patterns_ref) ~= false
 		or _secure_field_cache_value ~= false then return false end
 	local current = _text_destination
-	return current ~= nil and current.generation == receipt.generation
-		and current.pid == receipt.pid and current.window_id == receipt.window_id
+	return current ~= nil and current.pid == receipt.pid and current.window_id == receipt.window_id
 		and current.element == receipt.element
+end
+
+--- Rechecks actual AX focus outside the input callback before deferred output.
+--- @param receipt table Opaque destination from capture_text_destination().
+--- @return boolean current Whether the focus never left the receipt's field.
+function M.owns_text_destination(receipt)
+	return M.is_back_at(receipt) and _text_destination.generation == receipt.generation
 end
 
 --- Reopens ignored-window tracking before the keymap taps start.

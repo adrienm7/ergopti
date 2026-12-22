@@ -50,6 +50,7 @@ end
 
 -- Where the channel submenu sits: after the version row and its separator.
 local CHANNEL_AT = 3
+local MODE_AT, FREQUENCY_AT = CHANNEL_AT + 2, CHANNEL_AT + 3
 
 -- The build the version row names, fixed so the row does not depend on the
 -- checkout the suite runs from. It is an installed build, as the release it
@@ -221,8 +222,9 @@ helpers.describe("tray (linux): the About submenu owns the updater rows", functi
 			helpers.assert_eq(ticked, 1, "exactly one channel is ticked")
 			helpers.assert_eq(rows[CHANNEL_AT + 1].title, i18n.get("menu.about.check_for_updates"),
 				"the check row comes right after the channel submenu")
-			helpers.assert_true(type(rows[CHANNEL_AT + 2].menu) == "table" and #rows[CHANNEL_AT + 2].menu > 0,
-				"the check-frequency picker follows the check row")
+			helpers.assert_eq(#rows[MODE_AT].menu, 2, "the two update modes follow the check row")
+			helpers.assert_true(type(rows[FREQUENCY_AT].menu) == "table" and #rows[FREQUENCY_AT].menu > 0,
+				"the check-frequency picker follows the update mode")
 		end
 	end)
 
@@ -329,7 +331,7 @@ helpers.describe("tray (linux): the About submenu owns the updater rows", functi
 			local up = fake_updater("dev")
 			up.get_check_interval = function() return pair[1] end
 			local rows = submenu_of(build(up), "menu.about.title")
-			local picker = rows[CHANNEL_AT + 2]
+			local picker = rows[FREQUENCY_AT]
 			helpers.assert_eq(picker.title,
 				require("core.i18n.engine.label_value").compose(i18n.get, i18n.get("menu.about.frequency_menu"), i18n.get("menu.about.frequency." .. pair[2])),
 				"the parent row names the preset in force for " .. pair[1] .. " s")
@@ -686,7 +688,7 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 		for _, expected in ipairs(corpus.snapped_states) do
 			local up = fake_updater("dev")
 			up.get_check_interval = function() return expected.stored end
-			local row = submenu_of(build(up), "menu.about.title")[CHANNEL_AT + 2]
+			local row = submenu_of(build(up), "menu.about.title")[FREQUENCY_AT]
 			local i18n = require("core.i18n.engine.i18n")
 			helpers.assert_eq(row.title, require("core.i18n.engine.label_value").compose(i18n.get, i18n.get(corpus.i18n), i18n.get("menu.about.frequency." .. expected.code)))
 			helpers.assert_eq(#row.menu, #corpus.choices)
@@ -697,10 +699,38 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 		end
 	end)
 
+	helpers.it("the update mode writes the interval the frequency row reads (update-mode)", function()
+		local i18n = require("core.i18n.engine.i18n")
+		local compose = require("core.i18n.engine.label_value").compose
+		with_frequency_owner(nil, function(up, obs, path)
+			local function rows() return submenu_of(build(up, obs.redraws), "menu.about.title") end
+			local function captions()
+				local drawn = rows()
+				return { drawn[MODE_AT].title, drawn[FREQUENCY_AT].title }
+			end
+			local function expected(mode, code)
+				return { compose(i18n.get, i18n.get("menu.about.update_mode_menu"), i18n.get("menu.about.update_mode." .. mode)),
+					compose(i18n.get, i18n.get("menu.about.frequency_menu"), i18n.get("menu.about.frequency." .. code)) }
+			end
+			helpers.assert_eq(captions(), expected("notify", "1h"))
+			helpers.assert_eq(rows()[MODE_AT].menu[1].fn(), true)
+			helpers.assert_eq(up.get_check_interval(), 3600, "a notice already on keeps the chosen frequency")
+			helpers.assert_eq(rows()[MODE_AT].menu[2].fn(), true)
+			local file = assert(io.open(path, "rb"))
+			local bytes = file:read("*a"); file:close()
+			helpers.assert_true(bytes:find("check_interval_seconds = 0", 1, true) ~= nil, "off is saved")
+			helpers.assert_true(not obs.timers[#obs.timers].armed, "off arms no check")
+			helpers.assert_eq(captions(), expected("off", "never"))
+			helpers.assert_eq(rows()[MODE_AT].menu[1].fn(), true)
+			helpers.assert_eq(captions(), expected("notify", "1d"), "back on, checks start at the default frequency")
+			helpers.assert_eq(obs.requests, 0, "choosing a mode checks, downloads and installs nothing by itself")
+		end)
+	end)
+
 	helpers.it("keeps durable bytes runtime cadence timer and redraw on actual writer refusal (shared-update-frequency)", function()
 		for _, refusal in ipairs({"false", "nil", "throw"}) do
 			with_frequency_owner(refusal, function(up, obs, path, original)
-				local row = submenu_of(build(up, obs.redraws), "menu.about.title")[CHANNEL_AT + 2]
+				local row = submenu_of(build(up, obs.redraws), "menu.about.title")[FREQUENCY_AT]
 				local timers, cancels = #obs.timers, obs.cancels
 				local current_timer = obs.timers[#obs.timers]
 				helpers.assert_true(current_timer ~= nil and current_timer.armed, "the native schedule must be owned before refusal")
@@ -722,7 +752,7 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 	for _, refusal in ipairs({"false", "nil", "text"}) do
 		helpers.it("refuses cadence publication when the owned timer cannot stop: " .. refusal .. " (update-frequency-timer-receipt)", function()
 			with_frequency_owner(nil, function(up, obs, path)
-				local row = submenu_of(build(up, obs.redraws), "menu.about.title")[CHANNEL_AT + 2]
+				local row = submenu_of(build(up, obs.redraws), "menu.about.title")[FREQUENCY_AT]
 				local timer = package.loaded["core.events.timer_scheduler"]
 				local previous_cancel = timer.cancel
 				local current_timer, timer_count = obs.timers[#obs.timers], #obs.timers
@@ -751,7 +781,7 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 
 	helpers.it("refuses cadence publication when a replacement timer is not armed (update-frequency-timer-receipt)", function()
 		with_frequency_owner(nil, function(up, obs)
-			local row = submenu_of(build(up, obs.redraws), "menu.about.title")[CHANNEL_AT + 2]
+			local row = submenu_of(build(up, obs.redraws), "menu.about.title")[FREQUENCY_AT]
 			local timer = package.loaded["core.events.timer_scheduler"]
 			local previous_after, attempts = timer.after, 0
 			local current_timer, timer_count = obs.timers[#obs.timers], #obs.timers
@@ -773,7 +803,7 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 
 	helpers.it("returns acknowledged writes preserves unknown preferences and replays absolute held selections (shared-update-frequency)", function()
 		with_frequency_owner(nil, function(up, obs, path)
-			local row = submenu_of(build(up, obs.redraws), "menu.about.title")[CHANNEL_AT + 2]
+			local row = submenu_of(build(up, obs.redraws), "menu.about.title")[FREQUENCY_AT]
 			local selected = frequency_corpus().choices[1].value
 			local held = row.menu[1].fn
 			local result = held()
@@ -808,7 +838,7 @@ helpers.describe("shared updater frequency choices (Linux)", function()
 			up.set_check_interval = function(value) calls[#calls + 1] = value; return true end
 			up.stop_background_checks = function() return true end
 			up.start_background_checks = function() return true end
-			local row = submenu_of(build(up), "menu.about.title")[CHANNEL_AT + 2]
+			local row = submenu_of(build(up), "menu.about.title")[FREQUENCY_AT]
 			helpers.assert_eq(#row.menu, #choices)
 			for index, choice in ipairs(choices) do
 				helpers.assert_eq(row.menu[index].title, require("core.i18n.engine.i18n").get(choice.i18n))

@@ -1188,7 +1188,7 @@ ConfigMigrateRun(FilePath, Registry := 0, Stamp := "", BackupFn := 0, PublishFn 
 		try {
 			VersionSource := FSReadStrict(FilePath)
 			VersionScan := _ConfigMigrateRecordScan(VersionSource)
-			VersionDocument := TOML_ParseDocument(VersionSource)
+			VersionDocument := TOML_ParseDocumentShared(VersionSource)
 			Outcome := _ConfigMigrateClassifyDocument(VersionDocument, Registry, &Version)
 			_ConfigMigrateRecordValidateModel(VersionScan, Before, Outcome == "current", VersionDocument)
 			if !ConfigMigrateSameModel(Before, _ConfigMigrateParse(VersionSource, "the version snapshot"))
@@ -1413,9 +1413,9 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 	static Native := {
 		exists: FSStrictExists, read: FSConfigReadUtf8Exact, generic_read: FSReadUtf8Exact, load_registry: ConfigMigrateLoadRegistry,
 		registry_path: ConfigMigrateRegistryPath, registry: ConfigMigrateShippedRegistry,
-		decode: TOML_ParseDocument, classify: _ConfigMigrateClassifyDocument,
+		decode: TOML_ParseDocumentShared, classify: _ConfigMigrateClassifyDocument,
 		migrate: ConfigMigrateRun, key: FileReadActivityKey,
-		clone: ManifestCloneValue, same: ConfigMigrateSameValue, same_registry: ConfigMigrateSameRegistry,
+		same: ConfigMigrateSameValue, same_registry: ConfigMigrateSameRegistry,
 		terminal_owns: _ConfigWriteTerminalOwnsExact, variant_refusal: _ConfigMigrateVariantBootRefusal,
 		move: FSConfigAtomicMoveReplace, generic_move: FSAtomicMoveReplace, noop: FSNativeAcknowledge, settlement_port: ConfigTransitionProductionPort, settlement_inspect: ConfigTransitionInspect, settlement_result: ConfigTransitionResultIs, settlement_matches: FSUtf8ExactMatches, settlement_debt: _ConfigPublicationHasRecoveryDebt, settlement_refusal: TOML_WriteRefusal, settlement_bounds: _ConfigTransitionPresenceHashIsValid, config_write: TOML_ConfigBatchWrite, generic_write: TOML_BatchWrite, recovery_images: _ConfigTransitionNativeRecoveryImages
 	}
@@ -1428,13 +1428,13 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			&& Native.load_registry == ConfigMigrateLoadRegistry
 			&& Native.registry_path == ConfigMigrateRegistryPath
 			&& Native.registry == ConfigMigrateShippedRegistry
-			&& Native.decode == TOML_ParseDocument && Native.classify == _ConfigMigrateClassifyDocument
+			&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument
 			&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect
 			&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches
 			&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal
 			&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid
 			&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey
-			&& Native.clone == ManifestCloneValue && Native.same == ConfigMigrateSameValue
+			&& Native.same == ConfigMigrateSameValue
 			&& Native.same_registry == ConfigMigrateSameRegistry
 			&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact
 			&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal
@@ -1724,9 +1724,11 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			if !ConfigMigrateSameRegistry(FreshRegistry, Row.registry)
 				throw Error("The default registry differs from its native source")
 			; Rows built from the same registry source share one private shadow,
-			; so a proof scope compares the live registry with it only once.
+			; so a proof scope compares the live registry with it only once. The
+			; loader builds FreshRegistry for this call alone (a copy of its own
+			; pristine model, or a parse), so it is that shadow without another copy.
 			if !(SharedShadow is Map) || !ConfigMigrateSameRegistry(FreshRegistry, SharedShadow)
-				SharedShadow := Native.clone.Call(FreshRegistry)
+				SharedShadow := FreshRegistry
 			PerfStage_End("ConfigMigrate.row_compare_and_shadow", StageTicks)
 			Row.registry_shadow := SharedShadow
 			if !RegistryLive(Row)
@@ -2206,7 +2208,7 @@ _ConfigMigrateVariantBootRefusal(Result, FilePath) {
 		Source := FSReadUtf8Exact(FilePath)
 		if !(Source is String)
 			return ""
-		Document := TOML_ParseDocument(Source)
+		Document := TOML_ParseDocumentShared(Source)
 		Legacy := _TOML_DocumentLookup(Document, ["layout", "ergopti_plus"])
 		Variant := _TOML_DocumentLookup(Document, ["layout", ConfigLeaf.ERGOPTI_VARIANT])
 	} catch {

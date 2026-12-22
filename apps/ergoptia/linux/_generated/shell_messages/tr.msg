@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Kaynak, kökeni bilinmeyen bir yerel modül kl
 install.xdg_autostart=XDG otomatik başlatma: {1}
 launch.already_running=Ergoptia bu oturumda zaten çalışıyor ({1} kilitli); bu başlatma reddedildi.
 launch.authorization_failed=Giriş erişimi yetkilendirmesi iptal edildi veya başarısız oldu.
+launch.clone_running=Ergoptia ve App Cloner klonları aynı klavyeyi paylaşır, bu yüzden aynı anda yalnızca biri çalışabilir. Çalışanı menüsünden kapatın, ardından bunu yeniden açın.
 launch.groups_unavailable=Oturum yapılandırılmış giriş gruplarını alamadı.
 launch.restarting=Ergoptia bu oturumda zaten çalışıyor; kapanması isteniyor, ardından yeniden başlatılıyor.
 launch.session_lock_invalid=Oturum kilidi klasörü mutlak bir yol olmalıdır.

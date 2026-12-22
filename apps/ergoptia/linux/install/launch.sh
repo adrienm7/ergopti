@@ -52,7 +52,10 @@ done
 # its desktop launch runs the daemon from here.
 PORTABLE_LAUNCH=false
 if [ "${ERGOPTI_PORTABLE_LAUNCH:-}" = 1 ]; then PORTABLE_LAUNCH=true; fi
-if "$DAEMON_LAUNCH" && "$SESSION_START" && ! "$SERVICE_MODE" && ! "$PORTABLE_LAUNCH" \
+# An App Cloner clone of this application keeps its own folders, which the unit
+# does not have: it runs from here too, and never restarts the original's unit.
+APP_CLONE="${ERGOPTI_APP_CLONE:-}"
+if "$DAEMON_LAUNCH" && "$SESSION_START" && ! "$SERVICE_MODE" && ! "$PORTABLE_LAUNCH" && [ -z "$APP_CLONE" ] \
 	&& [ "$#" -eq 1 ] && [ "$1" = --tray ] && command -v systemctl >/dev/null 2>&1 \
 	&& systemctl --user show-environment >/dev/null 2>&1; then
 	# The packaged unit remains the sole startup owner when systemd is present.
@@ -155,10 +158,16 @@ done
 # Asks the processes holding the instance lock (descriptor 9 here) for their
 # controlled exit and waits for the lock, within the daemon's own quit deadline
 # plus a margin (_generated/launch_timings.sh).
+#
+# An App Cloner clone (ERGOPTI_APP_CLONE, exported by its launcher) is another
+# application: it never closes the original, the original never closes it, and
+# two clones leave each other alone. One keyboard still has one owner, so the
+# launch is refused.
 # @param $1 The instance lock's path.
-# @return 0 once this launch holds the lock, 1 when it did not get it.
+# @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
+#   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd target pid holders=()
+	local lock_path="$1" fd target pid clone entry holders=()
 	for fd in /proc/[0-9]*/fd/*; do
 		target="$(readlink -- "$fd" 2>/dev/null)" || continue
 		[ "$target" = "$lock_path" ] || continue
@@ -167,6 +176,14 @@ ergopti_restart_lock_holders() {
 		if [ "$pid" != "$$" ] && [ "$pid" != "${BASHPID:-$$}" ]; then holders+=("$pid"); fi
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
+	for pid in "${holders[@]}"; do
+		clone=""
+		# A holder that leaves meanwhile has no environment left to read.
+		while IFS= read -r -d '' entry; do
+			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
+		done 2>/dev/null <"/proc/$pid/environ" || true
+		if [ "$clone" != "$APP_CLONE" ]; then return 3; fi
+	done
 	ergopti_msg launch.restarting >&2
 	kill -TERM "${holders[@]}" 2>/dev/null || true
 	# shellcheck source=../_generated/launch_timings.sh
@@ -175,6 +192,18 @@ ergopti_restart_lock_holders() {
 	# BusyBox flock has no -w: a blocking flock under timeout bounds the wait on
 	# util-linux and BusyBox alike.
 	timeout "$((wait_ms / 1000))" flock 9
+}
+
+# Says why this launch stops. A launch from the application menu has no terminal
+# to read stderr in, so the desktop is told too; a missing or refused notifier
+# leaves the line on stderr, which the session records.
+# @param $1 The localized sentence.
+ergopti_refuse_launch() {
+	printf '%s\n' "$1" >&2
+	if [ ! -t 2 ] && [ -x /usr/bin/notify-send ]; then
+		/usr/bin/timeout 5 /usr/bin/notify-send --app-name=Ergoptia --icon=ergoptia -- Ergoptia "$1" \
+			9>&- >/dev/null 2>&1 || true
+	fi
 }
 
 # Every daemon launch, including a terminal launch, takes the instance lock.
@@ -227,8 +256,14 @@ if "$DAEMON_LAUNCH"; then
 			# (SIGTERM), and the launch takes the lock once they released it.
 			# A tray launch that cannot restart the holder keeps its session
 			# start contract (status 0); a direct launch reports EX_TEMPFAIL.
-			if ! ergopti_restart_lock_holders "$lock_root/ergopti.lock"; then
-				ergopti_msg launch.already_running "$lock_root/ergopti.lock" >&2
+			restart_status=0
+			ergopti_restart_lock_holders "$lock_root/ergopti.lock" || restart_status=$?
+			if [ "$restart_status" -ne 0 ]; then
+				if [ "$restart_status" -eq 3 ]; then
+					ergopti_refuse_launch "$(ergopti_msg launch.clone_running)"
+				else
+					ergopti_refuse_launch "$(ergopti_msg launch.already_running "$lock_root/ergopti.lock")"
+				fi
 				if "$SESSION_START"; then exit 0; fi
 				exit 75
 			fi

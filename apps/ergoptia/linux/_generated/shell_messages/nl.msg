@@ -86,6 +86,7 @@ install.unreviewed_native_modules=De bron bevat een map met native modules van o
 install.xdg_autostart=XDG-autostart: {1}
 launch.already_running=Ergoptia draait al in deze sessie ({1} is bezet); deze start is geweigerd.
 launch.authorization_failed=De autorisatie voor invoertoegang is geannuleerd of mislukt.
+launch.clone_running=Ergoptia en de klonen van App Cloner delen één toetsenbord, dus er kan er maar één tegelijk draaien. Sluit de actieve af via het menu en open deze opnieuw.
 launch.groups_unavailable=De sessie kon haar ingestelde invoergroepen niet verkrijgen.
 launch.restarting=Ergoptia draait al in deze sessie; het wordt gevraagd af te sluiten en daarna opnieuw gestart.
 launch.session_lock_invalid=De map voor de sessievergrendeling moet een absoluut pad zijn.

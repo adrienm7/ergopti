@@ -2495,6 +2495,13 @@ function M.is_enabled()
 	return _enabled
 end
 
+--- Whether metrics are being collected now: on, writable and not paused. The
+--- focused field and window are not asked, so a private window does not count.
+--- @return boolean
+function M.is_collecting()
+	return may_record(true)
+end
+
 --- Records whether the focused window is a private/incognito browser session.
 --- @param is_private boolean
 function M.set_private_window(is_private)

@@ -754,6 +754,32 @@ UIASW_RequestUrl(Context, OnTerminal, DeadlineMs) {
 	return _UIASW_Request(Context, OnTerminal, UIASW_URL_REQUEST_CODE, DeadlineMs)
 }
 
+; Whether the focused field holds a selection, else the text at its caret, for an
+; explicit action whose caller has excluded password fields.
+; @param {Integer} Limit Characters wanted on each side of the caret.
+; @param {Integer} DeadlineMs The bound of this request.
+UIASW_RequestCaretText(Context, OnTerminal, Limit, DeadlineMs) {
+	global UIASW_CARET_TEXT_REQUEST_BASE
+	return _UIASW_Request(Context, OnTerminal, UIASW_CARET_TEXT_REQUEST_BASE + Limit, DeadlineMs)
+}
+
+; Reads the worker's caret text payload.
+; @param {String} Payload
+; @returns {Map|Integer} Map("selected", Boolean, and without a selection "before",
+;   "after", "cut_before", "cut_after"), or 0 when it is not one.
+UIASW_ParseCaretText(Payload) {
+	if (Payload == "selected")
+		return Map("selected", true)
+	if !RegExMatch(Payload, "^caret\n([01])\n([01])\n(\d+)\n", &Head)
+		return 0
+	Text := SubStr(Payload, Head.Len + 1)
+	Before := Integer(Head[3])
+	if (Before > StrLen(Text))
+		return 0
+	return Map("selected", false, "before", SubStr(Text, 1, Before), "after", SubStr(Text, Before + 1),
+		"cut_before", Head[1] == "1", "cut_after", Head[2] == "1")
+}
+
 /**
  * Follows the caret: each time the system announces that it moved, the worker
  * sends its rectangle, at most once per IntervalMs. The subscription outlives a

@@ -1,13 +1,14 @@
 --- core/ui/ui/reading_views.lua
 
 --- ==============================================================================
---- MODULE: Open Windows of the Reading Preferences (macOS)
+--- MODULE: Open Windows (macOS)
 --- DESCRIPTION:
 --- The windows that show a built page, so a reading choice saved while they
 --- are open reaches them at once (core/ui/ui/builder.lua
 --- push_reading_preferences). The webview factory tracks each window it shows;
 --- the diagnostics and the error window, which create their own webview, track
---- theirs beside their page load.
+--- theirs beside their page load. The Dock icon setting follows the same list
+--- (core/ui/engine/dock_icon.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Weak keys: a closed window is collected with its webview, never kept
@@ -23,7 +24,22 @@ local _views = setmetatable({}, { __mode = "k" })
 --- Keeps a window that shows a built page.
 --- @param wv userdata The window's hs.webview.
 function M.track(wv)
-	if wv ~= nil then _views[wv] = true end
+	if wv == nil then return end
+	_views[wv] = true
+	M.refresh_dock_icon()
+end
+
+--- The tracked webviews, closed ones not yet collected included.
+--- @return table views Array.
+local function tracked()
+	local views = {}
+	for wv in pairs(_views) do views[#views + 1] = wv end
+	return views
+end
+
+--- Matches the Dock icon to these windows: one opened, or its setting changed.
+function M.refresh_dock_icon()
+	require("core.ui.engine.dock_icon").follow(tracked)
 end
 
 --- Runs a script in every tracked window still open.

@@ -15,6 +15,7 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { registerHooks } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 import test from 'node:test';
@@ -71,12 +72,24 @@ const model = compileLayout(
 const names = createKeyNames(TAP_HOLD_DATA);
 const plan = textPlanner(model, (code) => code);
 
+// The package's modules import each other by their compiled names (.js), as its
+// bundler resolves them; Node reads the TypeScript sources.
+registerHooks({
+	resolve(specifier, context, next) {
+		const source = /^\.\/.*\.js$/.test(specifier) && context.parentURL?.endsWith('.ts');
+		return next(source ? specifier.replace(/\.js$/, '.ts') : specifier, context);
+	}
+});
 const hotstringsWeb = (name) =>
 	import(
 		pathToFileURL(path.join(path.dirname(alias['@ergopti/hotstrings-web']), `${name}.ts`)).href
 	);
 const { HotstringMatcher } = await hotstringsWeb('matcher');
 const { ExpansionUndo } = await hotstringsWeb('undo');
+const { TypographyEngine } = await hotstringsWeb('typography');
+const TYPOGRAPHY_DATA = JSON.parse(
+	fs.readFileSync(path.join(alias['#hotstrings-data'], 'typography.json'), 'utf8')
+);
 const hotstringsAdapter = await import('@ergopti/hotstrings/web');
 const catalogueDir = alias['#hotstrings-catalogue'];
 const index = JSON.parse(fs.readFileSync(path.join(catalogueDir, 'index.json'), 'utf8'));
@@ -92,6 +105,15 @@ async function matcher() {
 function recorder() {
 	const wpmFile = path.join(alias['#metrics-web'], 'metrics_wpm.js');
 	return { wpm: classicGlobal(wpmFile, 'METRICS_WPM') };
+}
+
+/** The typography part of an emulator, every kind on. */
+function typography() {
+	const on = { apostrophe: true, quotes: true, spaces: true, ellipsis: true, dashes: true };
+	return {
+		engine: new TypographyEngine(TYPOGRAPHY_DATA, { language: 'fr', ...on }),
+		undo: new ExpansionUndo(500)
+	};
 }
 
 /** A visitor at the keyboard: one key at a time, 160 ms apart. */
@@ -207,6 +229,31 @@ test('a shipped hotstring expands on its terminator and Backspace restores it', 
 	v.type(`${candidate.trigger} `);
 	assert.notEqual(v.text, `${candidate.trigger} `, `${candidate.trigger} expanded`);
 	assert.ok(v.log.some((op) => op.op === OPS.DELETE));
+});
+
+test('typography corrects what no hotstring takes, and Backspace gives it back', async () => {
+	const { matcher: hs } = await matcher();
+	const hotstrings = { matcher: hs, undo: new ExpansionUndo(500) };
+	const start = () =>
+		visitor(createEmulator({ typist: base(), hotstrings, typography: typography() }));
+	const written = start();
+	written.type(`L'important, c'est le "détail"... Non ?`);
+	assert.equal(
+		written.text,
+		'L\u2019important, c\u2019est le «\u00a0détail\u00a0»… Non\u202f?',
+		'the French sentence is typographic'
+	);
+	const undone = start();
+	undone.type(`le "`);
+	undone.tap('Backspace');
+	undone.type(`mot" et "a"`);
+	assert.equal(undone.text, `le "mot" et "a"`, 'an undone quotation stays straight');
+	const lines = start();
+	lines.type('La liste:');
+	lines.tap('Enter');
+	lines.type(`"un"`);
+	assert.equal(lines.text, 'La liste\u00a0:\n«\u00a0un\u00a0»', 'a new line starts a word');
+	assert.throws(() => createEmulator({ typist: base(), typography: {} }), /typography/);
 });
 
 test('tap-hold: a tap of CapsLock is Enter, its hold is Ctrl, a hold of LAlt is the nav layer', () => {

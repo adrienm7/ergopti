@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const STATES = new Set(['yes', 'no', 'not_applicable', 'unverified']);
 const PROOF_TIERS = new Set(['declaration', 'unit', 'integration', 'os', 'hardware']);
@@ -72,6 +73,11 @@ function inferredReason(feature) {
 	return { kind: 'platform_restricted', key: '' };
 }
 
+/** A declared path, its folder named by a manifest id (`{ergoptia.linux}/...`) or not. */
+function expandedPath(declared) {
+	return typeof declared === 'string' ? repoPaths.expand(declared) : declared;
+}
+
 function validateSupportedEvidence(featurePath, evidence, rootDirectory) {
 	for (const field of EVIDENCE_FIELDS) {
 		if (!Object.hasOwn(evidence, field)) fail(`${featurePath} is missing evidence field ${field}`);
@@ -99,11 +105,11 @@ function validateSupportedEvidence(featurePath, evidence, rootDirectory) {
 	if (upgraded && evidence.evidence.length === 0) {
 		fail(`${featurePath} claims proof without a tracked evidence path`);
 	}
-	for (const relativePath of evidence.evidence) {
+	for (const relativePath of evidence.evidence.map(expandedPath)) {
 		if (typeof relativePath !== 'string' || relativePath === '') {
 			fail(`${featurePath} has an invalid evidence path`);
 		}
-		if (!fs.existsSync(path.join(rootDirectory, relativePath))) {
+		if (!fs.existsSync(path.join(rootDirectory, repoPaths.expand(relativePath)))) {
 			fail(`${featurePath} evidence path does not exist: ${relativePath}`);
 		}
 	}

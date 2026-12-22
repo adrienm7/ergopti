@@ -37,14 +37,15 @@ NativeDynamicTimeZone() {
 }
 
 ; A UTC SYSTEMTIME as the zone's local SYSTEMTIME, under that year's rules.
-; @param Zone {Buffer} NativeDynamicTimeZone().
+; @param Zone {Buffer|Integer} NativeDynamicTimeZone(), or 0 for the active zone
+;   under its rules of today, enough for a recent instant.
 ; @param UtcTime {Buffer} SYSTEMTIME (16 bytes).
 ; @param What {String} The instant, named in the error.
 ; @returns {Buffer} The local SYSTEMTIME.
 ; @throws {OSError} When Windows has no local time for the instant.
 NativeZoneLocalFromUtc(Zone, UtcTime, What) {
 	LocalTime := Buffer(16, 0)
-	if !DllCall("Kernel32\SystemTimeToTzSpecificLocalTimeEx", "Ptr", Zone, "Ptr", UtcTime, "Ptr", LocalTime, "Int")
+	if !DllCall("Kernel32\SystemTimeToTzSpecificLocalTime" . (Zone ? "Ex" : ""), "Ptr", Zone, "Ptr", UtcTime, "Ptr", LocalTime, "Int")
 		throw OSError(A_LastError, -1, "the UTC instant " . What . " has no local time")
 	return LocalTime
 }

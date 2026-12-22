@@ -77,13 +77,20 @@ function scripts() {
 		'vendor/js-yaml.min.js',
 		'vendor/fflate.umd.js',
 		'_generated/hotstring_template_registry.js',
+		'hotstring_template_text.js',
+		'hotstring_template_numbers.js',
+		'hotstring_template_dates.js',
+		'hotstring_template_results.js',
 		'hotstring_template.js',
+		'_generated/terminators.js',
+		'hotstring_trigger_conflicts.js',
 		'_generated/hotstring_import_sources.js',
 		...CORE_SCRIPTS,
 		...formatScripts(),
 		'_generated/hotstring_import_words.js',
 		'hotstring_import/plan/advise_texts.js',
 		'hotstring_import/plan/advise_triggers.js',
+		'hotstring_import/plan/advise_losses.js',
 		'hotstring_import/advice.js',
 		'_generated/remap_import_catalog.js',
 		...REMAP_CORE_SCRIPTS,
@@ -96,7 +103,7 @@ function scripts() {
  * @returns {Object} HOTSTRING_IMPORT with every reader registered.
  */
 function load() {
-	const context = vm.createContext({ TextDecoder, TextEncoder, console });
+	const context = vm.createContext({ TextDecoder, TextEncoder, atob, btoa, console });
 	for (const relative of scripts()) {
 		vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {
 			filename: relative
@@ -110,7 +117,7 @@ function load() {
  * @returns {{Import: Object, Remap: Object, catalog: Object}} Both modules and the remap rules.
  */
 function loadAll() {
-	const context = vm.createContext({ TextDecoder, TextEncoder, console });
+	const context = vm.createContext({ TextDecoder, TextEncoder, atob, btoa, console });
 	for (const relative of scripts()) {
 		vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {
 			filename: relative

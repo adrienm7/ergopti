@@ -176,27 +176,28 @@ helpers.describe("macOS template keys (template-keys)", function()
 end)
 
 helpers.describe("macOS template names (template-names)", function()
-	helpers.it("the desktop adapter reads the month and weekday names from keys every locale carries (template-names)", function()
-		local requested = {}
+	helpers.it("prints the date in the language of the driver, for every language it ships (template-names)", function()
 		local previous = package.loaded["core.i18n.engine.i18n"]
-		package.loaded["core.i18n.engine.i18n"] = { get = function(key) requested[#requested + 1] = key return "<" .. key .. ">" end }
+		local current
+		package.loaded["core.i18n.engine.i18n"] = { get_locale = function() return current end }
 		package.loaded["hotstrings.adapters.template_desktop"] = nil
-		local ok, names = pcall(function() return require("hotstrings.adapters.template_desktop").names() end)
-		package.loaded["core.i18n.engine.i18n"] = previous
-		package.loaded["hotstrings.adapters.template_desktop"] = nil
-		helpers.assert_true(ok, "names() raised: " .. tostring(names))
-		helpers.assert_eq(#names.months, 12)
-		helpers.assert_eq(#names.months_short, 12)
-		helpers.assert_eq(#names.weekdays, 7)
-		helpers.assert_eq(names.weekdays[1], "<ui_typing.day_0>", "Sunday comes first, as the renderer expects")
-		helpers.assert_eq(names.months[12], "<hotstring_template.month_11>")
+		local Desktop = require("hotstrings.adapters.template_desktop")
 		local locales = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "pt", "ru",
 			"sv", "tr", "uk", "zh" }
-		for _, code in ipairs(locales) do
-			local catalogue = Fixture.load_json(helpers.shared("core/i18n/data/locales/" .. code .. ".json"))
-			for _, key in ipairs(requested) do
-				helpers.assert_true(type(catalogue[key]) == "string" and catalogue[key] ~= "", code .. " lacks " .. key)
+		local seen = {}
+		local ok, failure = pcall(function()
+			for _, code in ipairs(locales) do
+				current = code
+				local fixture = Fixture.build(helpers, { desktop = { language = Desktop.lang } })
+				fixture.run("{date:full}")
+				seen[code] = Fixture.describe_tokens(fixture.batches[1])
 			end
-		end
+		end)
+		package.loaded["core.i18n.engine.i18n"] = previous
+		package.loaded["hotstrings.adapters.template_desktop"] = nil
+		helpers.assert_true(ok, "a language has no dates: " .. tostring(failure))
+		helpers.assert_eq(seen.fr, "text:mardi 1 décembre 2026")
+		helpers.assert_eq(seen.de, "text:Dienstag, 1. Dezember 2026")
+		helpers.assert_eq(seen.en, "text:Tuesday, December 1, 2026")
 	end)
 end)

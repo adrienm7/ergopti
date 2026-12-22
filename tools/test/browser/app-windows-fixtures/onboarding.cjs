@@ -66,7 +66,8 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 		},
 		ready: '#lang-list .lang-item',
 		// Language (filled), folder, then pages of the Windows catalogue:
-		// tap_holds shortcuts gestures keyboard_layout hotstrings llm metrics,
+		// tap_holds shortcuts gestures keyboard_layout hotstrings
+		// typography llm metrics,
 		// and the import offer.
 		states: [
 			{ name: 'folder', enter: onboardingStep(1) },
@@ -74,12 +75,13 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 			{ name: 'gestures-yes', enter: onboardingStep(4, true) },
 			{ name: 'keyboard-layout-yes', enter: onboardingStep(5, true) },
 			{ name: 'hotstrings-yes', enter: onboardingStep(6, true) },
-			{ name: 'metrics-yes', enter: onboardingStep(8, true) },
+			{ name: 'typography-yes', enter: onboardingStep(7, true) },
+			{ name: 'metrics-yes', enter: onboardingStep(9, true) },
 			{
 				// The import offer closes the flow, its supported tools listed open.
 				name: 'import',
 				enter: async (page) => {
-					await onboardingStep(9)(page);
+					await onboardingStep(10)(page);
 					await page.locator('#step-import').waitFor();
 					await page.click('#import-supported-summary');
 					await page.check('#import-yes');

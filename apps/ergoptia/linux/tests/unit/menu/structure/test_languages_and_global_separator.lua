@@ -130,12 +130,16 @@ helpers.describe("tray layout (linux): language header and global separator", fu
 			"-",
 			title("menu.configuration.header_network"),
 			i18n.get("menu.debug.proxy_override"),
+			i18n.get("menu.configuration.network_connections"),
 			"-",
 			title("menu.configuration.header_accessibility"),
 			(i18n.get("common.label_value"):gsub("{1}", i18n.get("menu.configuration.reading_font_windows_only"))
 				:gsub("{2}", i18n.get("menu.configuration.reading_font.default"))),
 			(i18n.get("common.label_value"):gsub("{1}", i18n.get("menu.configuration.reading_spacing"))
 				:gsub("{2}", i18n.get("menu.configuration.reading_spacing.default"))),
+			"-",
+			title("menu.configuration.header_quit"),
+			i18n.get("menu.configuration.confirm_quit"),
 			-- No « Anti-veille »: it moved to the Shortcuts menu on 2026-12-20.
 		}, " | "), "Uninstall moved to the Version / Updates submenu; the download proxy moved here from Debug")
 		-- The folders editor, as on the other two drivers, not the file manager.
@@ -145,6 +149,20 @@ helpers.describe("tray layout (linux): language header and global separator", fu
 		fn()
 		helpers.assert_eq(table.concat(shown, ","), "paths_editor",
 			"the folders row must open the folders editor")
+		-- The list of contacted hosts, in the browser (network-connections-row).
+		local Shell = require("core.process.adapters.shell_runner")
+		local has_command, run, command = Shell.has_command, Shell.run, nil
+		Shell.has_command = function(name) return name == "xdg-open" end
+		Shell.run = function(value) command = value; return true end
+		local ok, err = pcall(function()
+			for _, row in ipairs(rows) do
+				if row.title == i18n.get("menu.configuration.network_connections") then (row.fn or row.action)() end
+			end
+		end)
+		Shell.has_command, Shell.run = has_command, run
+		if not ok then error(err, 0) end
+		helpers.assert_true(command ~= nil and command:find("/docs/network-connections.md", 1, true) ~= nil,
+			"the network row must open the document: " .. tostring(command))
 	end)
 end)
 

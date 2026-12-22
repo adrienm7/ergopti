@@ -132,7 +132,7 @@ function M.register(helpers, opts)
 				end
 			end
 			helpers.assert_true(count > 20, "the catalogue lists this driver's wizard paths")
-			helpers.assert_eq(#index.pages, 7, "one page per configuration scope")
+			helpers.assert_eq(#index.pages, 8, "one page per configuration scope, and the typography offer")
 		end)
 
 		helpers.it("names this engine's tap-hold keys, never as configuration paths", function()

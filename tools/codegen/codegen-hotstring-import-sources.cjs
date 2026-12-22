@@ -34,6 +34,7 @@
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 
 const SOURCE = repoPaths.abs('hotstrings.catalog', 'common', 'import_sources.json');
 const OWNER = repoPaths.rel('tools.codegen', 'codegen-hotstring-import-sources.cjs');
@@ -43,6 +44,9 @@ const SYSTEMS = new Set(['windows', 'macos', 'linux']);
 
 const catalogue = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 if (catalogue.version !== 1) throw new Error('import sources: version 1 expected');
+// « {@app} » is the application's own export, named from manifest/products.json.
+for (const row of catalogue.sources)
+	if (row.name === '{@app}') row.name = products.name('app', 'display');
 const ids = new Set();
 for (const row of catalogue.sources) {
 	if (!/^[a-z0-9_]+$/.test(row.id || '')) throw new Error(`import sources: bad id ${row.id}`);

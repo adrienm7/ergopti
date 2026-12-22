@@ -8,14 +8,17 @@
 --- WebKit manager's exact page epoch (core/ui/ui/session_window.lua). The page lists the live hotstrings; a
 --- chosen one is typed into the window the user came from, once the palette
 --- closed and gave the focus back. New and Edit open the personal editor on
---- the hotstring; « pause 15 » pauses the daemon for that long.
+--- the hotstring; « pause 15 » pauses the daemon for that long. The same window is
+--- the list at the caret of a trigger with several results (`M.choose`), and the
+--- palette of a « {palette:#category} » hotstring, which types the choice itself.
 --- Bridge name: "hotstring_palette_bridge"
 --- ==============================================================================
 
 local Session = require("hotstrings.engine.catalogue.palette_session")
 local Ports = require("hotstrings.engine.catalogue.palette_ports")
+local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
+local ChoiceSession = require("hotstrings.engine.catalogue.choice_session")
 local Logger = require("core.logger.engine.shim")
-local Json = require("core.text.engine.json")
 local SessionWindow = require("core.ui.ui.session_window")
 
 local M = { bridge_name = Session.BRIDGE_NAME }
@@ -45,6 +48,13 @@ local function category_label(id)
 	return id
 end
 
+--- Runs `fn` once the palette closed and the focus went back.
+--- @param fn function
+local function after_close(fn)
+	local delay = require("core.timing.engine.timings").ms("ui", "hotstring_palette_insert_delay_ms") / 1000
+	require("core.events.timer_scheduler").after(delay, fn)
+end
+
 --- Types one hotstring's text at the destination retained when the palette opened.
 --- @param owner table
 --- @param record table The mapping the chosen row lists.
@@ -56,8 +66,7 @@ local function insert_later(owner, record)
 		Logger.warn(LOG, "Insertion refused: no text destination was retained when the palette opened.")
 		return false
 	end
-	local delay = require("core.timing.engine.timings").ms("ui", "hotstring_palette_insert_delay_ms") / 1000
-	require("core.events.timer_scheduler").after(delay, function()
+	after_close(function()
 		Logger.start(LOG, "Typing the hotstring chosen in the palette…")
 		local typed
 		if record.kind == "keys" then
@@ -74,50 +83,67 @@ local function insert_later(owner, record)
 	return true
 end
 
---- Opens the personal editor with the palette's request.
---- @param intent table { kind, trigger, output? }
---- @return boolean opened
-local function open_editor(intent)
-	local manager = require("core.ui.ui.webview_manager")
-	-- An open editor keeps its document; the request opens its form there.
-	if manager.current_epoch("hotstring_editor") ~= nil then
-		local encoded = Json.encode(intent)
-		if type(encoded) ~= "string" then error("the palette's editor request could not be encoded") end
-		manager.eval_js("hotstring_editor", "if(window.openIntent)window.openIntent(" .. encoded .. ")")
-		return manager.show("hotstring_editor") == true
-	end
-	require("hotstrings.ui.hotstring_editor.bridge").set_pending_intent(intent)
-	return manager.show("hotstring_editor") == true
-end
-
 --- The ports of one palette session.
 --- @param owner table
---- @param options table { query? }
+--- @param options table See `M.open`.
 --- @return table ports
 local function ports(owner, options)
 	return Ports.new({
-		query = options.query,
 		recall = _recall,
 		clipboard = require("clipboard.adapters.clipboard"),
 		mappings = require("hotstrings.engine.catalogue.config").palette_mappings,
 		category_label = category_label,
 		keys = function() return KEYS end,
 		insert = function(record) return insert_later(owner, record) end,
-		open_editor = open_editor,
+		after_close = after_close,
+		open_editor = require("hotstrings.ui.hotstring_editor.opening").open_with_intent,
 		pause = require("shortcuts.engine.timed_pause_owner").start,
-	})
+	}, options)
+end
+
+--- The hotstrings the palette lists now.
+--- @return table entries
+--- @return table records Map id -> the mapping it lists.
+function M.catalogue()
+	return Catalogue.build(require("hotstrings.engine.catalogue.config").palette_mappings(), category_label)
 end
 
 --- Opens the palette, or brings forward the one already open.
---- @param options table|nil { query? } The opening filter (« #category »).
+--- @param options table|nil { query?, catalogue?, chosen? }: the opening filter
+---   (« #category »); the only rows to offer, as `M.catalogue` returns them; who types
+---   the chosen record, instead of the palette.
 --- @return boolean opened
 function M.open(options)
+	options = options or {}
+	-- A window already open is not handed to a trigger that waits for its own.
+	if options.chosen and window:is_open() then return false end
 	return window:open(function()
 		-- The window the user typed in, retained before the palette takes the focus.
 		local owner = { publication = require("shortcuts.engine.manager").capture_text_destination() }
-		owner.session = Session.new(ports(owner, options or {}))
+		owner.session = Session.new(ports(owner, options))
 		return owner
 	end)
+end
+
+--- Shows a short list at the caret and reports the line chosen once the window closed.
+--- @param request table { lines = the texts to show, chosen = function(index),
+---   place = function({ w, h }) -> { x, y }|nil, where a window of a size goes }
+--- @return boolean opened
+function M.choose(request)
+	if window:is_open() then return false end
+	local manager = require("core.ui.ui.webview_manager")
+	manager.set_placement(Session.APP_ID, request.place)
+	local opened = window:open(function()
+		return { session = ChoiceSession.new({
+			lines = request.lines,
+			keys = function() return KEYS end,
+			chosen = function(index) after_close(function() request.chosen(index) end) end,
+			-- Nothing was erased: the trigger is on screen as it was typed.
+			cancelled = function() Logger.debug(LOG, "The choice list closed without a choice.") end,
+		}) }
+	end)
+	manager.set_placement(Session.APP_ID, nil)
+	return opened
 end
 
 --- Handles only messages from the currently owned native page.

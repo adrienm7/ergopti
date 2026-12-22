@@ -69,4 +69,36 @@ function M.environment(state, engine, own)
 	return setmetatable(environment, { __index = _G })
 end
 
+--- Builds the two callbacks for the layers they ask after the hotstrings
+--- (dictionary, typography): only what a case overrides differs from an ordinary
+--- editable field.
+--- @param options table { engine, injector, now = function() -> ms, app = identity,
+---   is_terminator = function(ch) -> boolean, blocks_text = function() -> boolean,
+---   automation_mode = "field"|"window", observe_key = function(ms) -> idle,
+---   record_hotstring = function(...) }
+--- @return function character, function control
+function M.new(options)
+	local destination = { field = "owned" }
+	local environment = M.environment({}, options.engine, {
+		injector = options.injector,
+		secure_focus_guard = {
+			text_automation = function() return true, options.automation_mode or "field" end,
+			blocks_text = options.blocks_text or never,
+			current_context = nothing,
+			capture_text_owner = function() return destination end,
+			invalidate = nothing,
+		},
+		Monotonic = { now_ms = options.now, resolution_ms = function() return 1 end },
+		WordReset = { observe_key = options.observe_key or never, apply_typed_newline = nothing,
+			cascade_max_arrows = function() return 1 end, backspace_restore_enabled = function() return true end,
+			backspace_restore_window_ms = function() return 500 end,
+			apply_control = function() return "edited" end },
+		terminators_mod = { is_terminator = options.is_terminator, terminator_is_consumed = never },
+		_cached_app_id = options.app,
+	})
+	environment.keystats.record_hotstring = options.record_hotstring or nothing
+	local character, control = M.load(environment)
+	return character, control
+end
+
 return M

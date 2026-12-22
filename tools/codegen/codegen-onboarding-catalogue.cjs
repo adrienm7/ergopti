@@ -18,6 +18,7 @@
  *   macos/keyboard/data/actions.json   macOS tap-hold action labels without a locale key
  *   _shared/core/i18n/data/locales/*.json              label keys must exist in all 21
  *   _shared/core/i18n/data/locale_names.json           language-pack labels
+ *   the data file a control's `examples` names       a text typed and shown, per choice
  *
  * Outputs:
  *   _shared/ui/_generated/onboarding_catalogue.js    the page's data script
@@ -53,7 +54,10 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
+const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
+const { addExamples, languageChoices, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
+const { attachPractice } = require('../lib/onboarding-practice.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -98,6 +102,8 @@ const SCHEMA_VERSION = 1;
 const TAP_HOLDS_CHECKLIST = 'tap_holds';
 const CHECKLIST_KINDS = ['recommended', 'hotstrings', TAP_HOLDS_CHECKLIST, 'none'];
 const PAGE_FIELDS = new Set([
+	'scope',
+	'hotstrings_off_key',
 	'title_key',
 	'question_key',
 	'description_key',
@@ -130,7 +136,9 @@ const CONTROL_FIELDS = new Set([
 	'platforms',
 	'reason_key',
 	'capability',
-	'capability_platforms'
+	'capability_platforms',
+	'language_names',
+	'examples'
 ]);
 
 // What the page draws between an item's trigger and the action it imports. No
@@ -345,25 +353,6 @@ function createProjection(features, scopes) {
 	}
 
 	return { project, scopeOf, perPlatform };
-}
-
-/**
- * True for a TOML table decoded into a plain object.
- * @param {*} value Candidate.
- * @returns {boolean} Whether it is a plain object.
- */
-function isPlainObject(value) {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * Deep structural equality over TOML values.
- * @param {*} left First value.
- * @param {*} right Second value.
- * @returns {boolean} Equality.
- */
-function sameValue(left, right) {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 // ==========================================
@@ -638,8 +627,11 @@ function validatePage(id, page, manifest, labels) {
 		if (!PAGE_FIELDS.has(field))
 			throw new Error(`[onboarding.pages.${id}] has unknown field ${field}`);
 	}
-	if (!manifest.scopes[id] || id === 'global')
+	const scope = scopeOfPage(id, page);
+	if (!manifest.scopes[scope] || scope === 'global')
 		throw new Error(`onboarding page ${id} is not a scope`);
+	if (page.hotstrings_off_key !== undefined)
+		labels.requireKey(page.hotstrings_off_key, `onboarding page ${id}`);
 	if (!CHECKLIST_KINDS.includes(page.checklist)) {
 		throw new Error(
 			`[onboarding.pages.${id}] checklist must be one of ${CHECKLIST_KINDS.join(', ')}`
@@ -751,7 +743,7 @@ function masterFor(id, page, platform, projection) {
 			`onboarding page ${id}: ${masterPath} must be a boolean whose neutral value is false`
 		);
 	}
-	if (projection.scopeOf(masterPath) !== id) {
+	if (projection.scopeOf(masterPath) !== scopeOfPage(id, page)) {
 		throw new Error(`onboarding page ${id}: ${masterPath} belongs to another scope`);
 	}
 	if (page.consent && values.recommended !== true) {
@@ -1379,7 +1371,10 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			if (feature.type === 'boolean') {
 				kind = 'check';
 				choices = [true, false].map((value) => ({ value, writes: { [declared.path]: value } }));
-			} else if (feature.type === 'enum') {
+			} else if (declared.language_names === true) {
+				kind = 'language';
+				choices = languageChoices(feature, where);
+			} else if (Array.isArray(feature.enum_values)) {
 				if (typeof declared.choice_label_prefix !== 'string')
 					throw new Error(`${where} needs the choice_label_prefix of its values`);
 				kind = 'choice';
@@ -1436,17 +1431,18 @@ function controlsFor(id, page, platform, features, projection, labels) {
 				throw new Error(`${where}: every choice writes the same paths`);
 			const built = { value: choice.value };
 			if (kind === 'choice') built.label_key = choice.label_key;
+			if (kind === 'language') built.name = choice.name;
 			if (available) {
 				built.writes = paths.map((writePath) => {
 					const feature = features.get(writePath);
 					if (!feature) throw new Error(`${where}: ${writePath} is not a manifest feature`);
-					if (projection.scopeOf(writePath) !== id)
+					if (projection.scopeOf(writePath) !== scopeOfPage(id, page))
 						throw new Error(`${where}: ${writePath} belongs to another scope`);
 					const value = choice.writes[writePath];
 					const allowed =
 						feature.type === 'boolean'
 							? typeof value === 'boolean'
-							: feature.type === 'enum'
+							: Array.isArray(feature.enum_values)
 								? feature.enum_values.includes(value)
 								: typeof value === 'string';
 					if (!allowed)
@@ -1464,6 +1460,7 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			new Set(control.choices.map((choice) => String(choice.value))).size !== control.choices.length
 		)
 			throw new Error(`${where} offers one value twice`);
+		addExamples(control, declared, labels, where);
 		return control;
 	});
 }
@@ -1516,6 +1513,7 @@ function buildPage(id, page, platform, manifest, features, projection, labels, u
 	if (subSwitch) built.sub_switch = subSwitch;
 	if (hint) built.hint_key = hint;
 	if (note) built.note_key = note;
+	if (page.hotstrings_off_key) built.hotstrings_off_key = page.hotstrings_off_key;
 	if (page.checklist === 'hotstrings') {
 		const magicKey = magicKeyFor(id, page, platform, projection, labels);
 		if (magicKey) built.magic_key = magicKey;
@@ -1575,6 +1573,7 @@ function buildCatalogue() {
 			)
 		};
 	}
+	attachPractice(platforms, manifest.onboarding.practice);
 	// One answer per path: two rows writing one key would race in the batch.
 	// Answers are Booleans or strings: AutoHotkey's JSON reader has no Boolean
 	// type, so a numeric answer could not be told from a switch there.

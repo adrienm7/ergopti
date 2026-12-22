@@ -2668,7 +2668,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/windows/core/logger/engine/logger.ahk": {
-			"app": 6
+			"app": 5
 		},
 		"apps/ergoptia/windows/core/network/adapters/http_client.ahk": {
 			"app": 2

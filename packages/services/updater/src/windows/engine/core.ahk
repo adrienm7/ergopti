@@ -1663,7 +1663,11 @@ Updater_VersionRowLabel(Kind, Version, Commit, TranslateFn := t) {
 	Values := Map(
 		"version", Version,
 		"commit", (Commit == "") ? TranslateFn.Call(UPDATER_UNKNOWN_COMMIT_KEY) : Commit)
-	Template := TranslateFn.Call(UPDATER_VERSION_ROW_KEYS[Kind])
+	return _Updater_FillRow(TranslateFn.Call(UPDATER_VERSION_ROW_KEYS[Kind]), Values)
+}
+
+; Substitutes every {name} of a row's template in one pass, values literally.
+_Updater_FillRow(Template, Values) {
 	Out := ""
 	Pos := 1
 	while (Found := RegExMatch(Template, "\{(\w+)\}", &Token, Pos)) {
@@ -1671,6 +1675,51 @@ Updater_VersionRowLabel(Kind, Version, Commit, TranslateFn := t) {
 		Pos := Found + Token.Len
 	}
 	return Out . SubStr(Template, Pos)
+}
+
+; Adds the release a check found to the version row, so the line naming the build
+; also says that it is no longer the newest. AHK port of version_label.lua
+; with_pending; last_check_vectors.json pins both.
+; @param Label {String} From Updater_VersionRowLabel.
+; @param Tag {String} The offered release, "" for none.
+; @param TranslateFn {Func} Locale lookup.
+; @returns {String}
+Updater_PendingVersionLabel(Label, Tag, TranslateFn := t) {
+	if Tag == ""
+		return Label
+	return _Updater_FillRow(TranslateFn.Call("menu.about.version_pending"), Map("label", Label, "tag", Tag))
+}
+
+; The About row that says when the automatic check last ran and whether it failed.
+; AHK port of last_check.lua; last_check_vectors.json pins both.
+; @param Record {Map|Integer} The schedule's record, 0 when it cannot be read.
+; @param LocalTimeFn {Func} fn(Epoch) -> yyyyMMddHHmm local time.
+; @param TranslateFn {Func} Locale lookup.
+; @returns {String}
+Updater_LastCheckRowLabel(Record, LocalTimeFn := _Updater_LocalTime, TranslateFn := t) {
+	At := (Record is Map) ? Record.Get("last_check_at", "") : ""
+	if !(At is Number)
+		return TranslateFn.Call("menu.about.last_check_never")
+	Success := Record.Get("last_success_at", "")
+	Key := (Success is Number && Success >= At) ? "menu.about.last_check" : "menu.about.last_check_failed"
+	Stamp := LocalTimeFn.Call(At)
+	Shown := _Updater_FillRow(TranslateFn.Call("menu.about.date_time"), Map(
+		"year", SubStr(Stamp, 1, 4), "month", SubStr(Stamp, 5, 2), "day", SubStr(Stamp, 7, 2),
+		"hour", SubStr(Stamp, 9, 2), "minute", SubStr(Stamp, 11, 2)))
+	return _Updater_FillRow(TranslateFn.Call(Key), Map("date", Shown))
+}
+
+; An epoch time on this PC's clock, as yyyyMMddHHmmss.
+_Updater_LocalTime(Epoch) {
+	Stamp := DateAdd("19700101000000", Epoch, "Seconds")
+	Utc := Buffer(16, 0)
+	for Index, Part in [SubStr(Stamp, 1, 4), SubStr(Stamp, 5, 2), 0, SubStr(Stamp, 7, 2), SubStr(Stamp, 9, 2),
+			SubStr(Stamp, 11, 2), SubStr(Stamp, 13, 2)]
+		NumPut("UShort", Integer(Part), Utc, (Index - 1) * 2)
+	LocalTime := NativeZoneLocalFromUtc(0, Utc, Epoch)
+	return Format("{:04}{:02}{:02}{:02}{:02}{:02}", NumGet(LocalTime, 0, "UShort"), NumGet(LocalTime, 2, "UShort"),
+		NumGet(LocalTime, 6, "UShort"), NumGet(LocalTime, 8, "UShort"), NumGet(LocalTime, 10, "UShort"),
+		NumGet(LocalTime, 12, "UShort"))
 }
 
 ; Resolves the build identity the About version row names: a stamped release
@@ -2578,6 +2627,23 @@ Updater_OpenCurrentRelease(*) {
 
 Updater_OpenReleasesPage(*) {
 	return _Updater_OpenManualUrl(Updater_ReleasesPageUrl)
+}
+
+; The document that lists every host the application contacts, as the installed
+; version shipped it. AHK port of repository_url.lua document_url.
+; @param Identity {Map} Updater_BuildIdentity().
+; @returns {String} On the release's own tag, else on the branch a source
+; checkout follows, which carries its channel's name.
+Updater_NetworkDocumentUrl(Identity := Updater_BuildIdentity()) {
+	Revision := (Identity["kind"] == "release" && Identity["version"] != "")
+		? "v" . RegExReplace(Identity["version"], "^v") : UpdateChannels_UnreleasedBuildChannel()
+	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/"
+		. RepoPaths.Ids["docs"] . "/network-connections.md"
+}
+
+; Configuration > Network: opens that document in the browser.
+Updater_OpenNetworkDocument(*) {
+	return _Updater_OpenManualUrl(() => Updater_NetworkDocumentUrl())
 }
 
 

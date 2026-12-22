@@ -1,0 +1,101 @@
+[
+	{
+		"source": "signatures.json",
+		"format": "own_export",
+		"items": [
+			{
+				"trigger": "sig★",
+				"output": "Regards,{Enter}Ada {{}x{}}",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Signatures"],
+				"lookalikes": [],
+				"where": "signatures.json#Signatures:1",
+				"priority": 80
+			},
+			{
+				"trigger": "today★",
+				"output": "{date:DD/MM/YYYY}{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Signatures"],
+				"lookalikes": [],
+				"where": "signatures.json#Signatures:2",
+				"enabled": false
+			},
+			{
+				"trigger": "Exact",
+				"output": "exact",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": false,
+					"is_case_sensitive": true,
+					"final_result": true
+				},
+				"category": ["Signatures"],
+				"lookalikes": [],
+				"where": "signatures.json#Signatures:5"
+			},
+			{
+				"trigger": "hi★",
+				"output": "Hello",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Signatures"],
+				"lookalikes": [],
+				"where": "signatures.json#Signatures:7",
+				"alternatives": ["Hi {{you}}", "Hey{enter}"],
+				"pick": "random"
+			}
+		],
+		"skipped": [
+			{
+				"code": "template_refused",
+				"label": "bad★",
+				"where": "signatures.json#Signatures:3",
+				"detail": "unknown_variable"
+			},
+			{
+				"code": "action",
+				"label": "act★",
+				"where": "signatures.json#Signatures:4",
+				"detail": "media_next"
+			},
+			{
+				"code": "template_refused",
+				"label": "yo★",
+				"where": "signatures.json#Signatures:8",
+				"detail": "bad_alternatives"
+			},
+			{
+				"code": "template_refused",
+				"label": "plain★",
+				"where": "signatures.json#Signatures:9",
+				"detail": "alternatives_without_template"
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_entry",
+				"where": "signatures.json#Signatures:6",
+				"detail": null
+			}
+		]
+	}
+]

@@ -4,8 +4,9 @@
  * ==============================================================================
  * MODULE: Onboarding Import Step
  * DESCRIPTION:
- * The last step of the first-run wizard on Windows, macOS and Linux: it offers
- * to bring the snippets and key remaps of another application over. It only
+ * The step after the configuration pages of the first-run wizard on Windows,
+ * macOS and Linux, before the practice one when there is one: it offers to
+ * bring the snippets and key remaps of another application over. It only
  * asks: the host opens the import dialog of the personal hotstrings editor
  * (_shared/ui/hotstring_import/wizard.js) once the setup is finished and the
  * driver has restarted on the saved answers.

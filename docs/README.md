@@ -15,6 +15,8 @@ a task list.
 - [`apps/ergoptia/docs/platform-inventory.md`](../apps/ergoptia/docs/platform-inventory.md):
   the generated behavior and configuration inventories and the platform parity
   audits, kept with the app.
+- [`network-connections.md`](network-connections.md): every host the app
+  contacts, when and what it sends; the Configuration menu opens it.
 - [`TESTING.md`](TESTING.md): how to run every test suite locally exactly as CI
   does, and how to read a red CI check.
 - [`glossary.md`](glossary.md): the technical terms of the code; a test checks

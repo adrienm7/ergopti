@@ -7,9 +7,11 @@
 // entry could not be saved. The field must be read in the language it changes
 // to, and every template it produces must be one the template engine accepts.
 const assert = require('node:assert/strict');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const ui = path.join(__dirname, '../../apps/ergoptia/_shared/ui');
 const source = fs.readFileSync(path.join(ui, 'hotstring_editor/script.js'), 'utf8');
@@ -32,19 +34,15 @@ const context = vm.createContext({
 	clearTimeout() {}
 });
 context.window = context;
+// The scripts the page loads before script.js, as the page loads them.
+loadCompanions(context);
 vm.runInContext(source.slice(0, marker), context);
 
 // The template engine of the page, over the registry it is generated from.
 const registry = JSON.parse(
 	fs.readFileSync(path.join(ui, '../hotstrings/data/template_variables.json'), 'utf8')
 );
-const engine = vm
-	.runInNewContext(
-		fs.readFileSync(path.join(ui, 'hotstring_template.js'), 'utf8') + '\n;HOTSTRING_TEMPLATE',
-		{ TextEncoder, TextDecoder },
-		{ filename: 'hotstring_template.js' }
-	)
-	.create(registry);
+const engine = loadTemplatePage().Template.create(registry);
 
 const asTemplate = (commands) =>
 	context.serializeEditor({ childNodes: context.parseToNodes(commands, false) }, true);
@@ -73,6 +71,20 @@ assert.equal(context.commandsFromTemplate('a{key:left}{key:f5}b'), 'a{Left}{key:
 assert.equal(
 	context.serializeEditor({ childNodes: context.parseToNodes('a{enter}b', true) }, false),
 	'a{Enter}b'
+);
+
+// A brace the plain output types stays that brace in the template, and back again.
+for (const [commands, template] of [
+	['Dear {{}name{}},', 'Dear {{name}},'],
+	['{}}{{}', '}}{{']
+]) {
+	assert.equal(context.bracesForTemplate(asTemplate(commands)), template);
+	assert.equal(context.commandsFromTemplate(template), commands);
+}
+assert.equal(
+	context.commandsFromTemplate('{date}}}{clipboard|replace:\\},x}'),
+	'{date}{}}{clipboard|replace:\\},x}',
+	'the braces of a tag are not text'
 );
 
 console.log('hotstring editor keeps template tokens in the template spelling');

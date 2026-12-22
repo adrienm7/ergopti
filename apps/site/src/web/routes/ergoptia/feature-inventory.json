@@ -75,6 +75,39 @@
 		"reason": null
 	},
 	{
+		"path": "script.confirm_quit",
+		"family": "setting",
+		"labels": {
+			"fr": "Demander avant de quitter",
+			"en": "Ask before quitting"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "script.dock_icon_with_windows",
+		"family": "setting",
+		"labels": {
+			"fr": "Afficher une icône dans le Dock quand une fenêtre est ouverte",
+			"en": "Show an icon in the Dock while a window is open"
+		},
+		"platforms": {
+			"windows": false,
+			"macos": true,
+			"linux": false
+		},
+		"reason_key": "platform_reason.dock_icon_is_macos",
+		"reason": {
+			"fr": "Uniquement sur macOS : la barre des tâches de Windows et le panneau d’un bureau Linux montrent déjà d’eux-mêmes chaque fenêtre ouverte.",
+			"en": "Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves."
+		}
+	},
+	{
 		"path": "script.alt_gr_is_kana_remap",
 		"family": "setting",
 		"labels": {
@@ -1251,6 +1284,36 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.french_autocorrection.forgotten_accents",
+		"family": "feature",
+		"labels": {
+			"fr": "Accents oubliés : etait → était, apres → après",
+			"en": "Forgotten accents: etait → était, apres → après"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.forgotten_accents_shared",
+		"family": "feature",
+		"labels": {
+			"fr": "Accents oubliés sur des mots communs avec une autre langue : deja → déjà, tres → très",
+			"en": "Forgotten accents on words shared with another language: deja → déjà, tres → très"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.french_autocorrection.diaeresis",
 		"family": "feature",
 		"labels": {
@@ -1511,6 +1574,21 @@
 		"labels": {
 			"fr": "Abréviations techniques : algo★ = algorithme, config★ = configuration, …",
 			"en": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_magickey.polite_formulas",
+		"family": "feature",
+		"labels": {
+			"fr": "Formules de politesse : brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"en": "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1841,6 +1919,111 @@
 		"labels": {
 			"fr": "Applications sans dictionnaire",
 			"en": "Applications without the dictionary"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.active",
+		"family": "feature",
+		"labels": {
+			"fr": "Corriger la typographie à la frappe (y compris du code tapé hors d’un éditeur)",
+			"en": "Correct the typography while typing (also in code typed outside an editor)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.apostrophe",
+		"family": "setting",
+		"labels": {
+			"fr": "Apostrophes : l' → l’",
+			"en": "Apostrophes: l' → l’"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.quotes",
+		"family": "setting",
+		"labels": {
+			"fr": "Guillemets : \"…\" → « … »",
+			"en": "Quotation marks: \"…\" → « … »"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.spaces",
+		"family": "setting",
+		"labels": {
+			"fr": "Espaces insécables avant ? ! : ;",
+			"en": "No-break spaces before ? ! : ;"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.ellipsis",
+		"family": "setting",
+		"labels": {
+			"fr": "Points de suspension : ... → …",
+			"en": "Ellipsis: ... → …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.dashes",
+		"family": "setting",
+		"labels": {
+			"fr": "Tirets : -- → —",
+			"en": "Dashes: -- → —"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.language",
+		"family": "setting",
+		"labels": {
+			"fr": "Règles typographiques",
+			"en": "Typographic rules"
 		},
 		"platforms": {
 			"windows": true,

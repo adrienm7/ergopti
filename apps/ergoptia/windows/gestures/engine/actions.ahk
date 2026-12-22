@@ -135,7 +135,8 @@ global GESTURE_ACTIONS := Map(
 				Fn: (*) => GestureToggleOrFocusUI("metrics_apps"),
 		},
 		"open_hotstrings_editor", {
-				Fn: (*) => GestureToggleOrFocusUI("hotstrings_editor"),
+				; The text selected at the press starts a new hotstring.
+				Fn: (*) => HotstringEditorShortcut_Run(() => GestureToggleOrFocusUI("hotstrings_editor")),
 		},
 		"open_paths_editor", {
 				Fn: (*) => GestureToggleOrFocusUI("paths_editor"),
