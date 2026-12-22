@@ -12,12 +12,13 @@
 #Requires AutoHotkey v2.0
 
 ; Runs Body with the choice set, then puts the runner's own back.
+; @param Enabled {Boolean|String} "" for a click before boot published a choice.
 _TQC_With(Enabled, Body) {
-	global _QuitConfirmationEnabled
-	Saved := _QuitConfirmationEnabled
-	_QuitConfirmationEnabled := Enabled
+	global _QuitConfirmationReady, _QuitConfirmationEnabled
+	SavedReady := _QuitConfirmationReady, Saved := _QuitConfirmationEnabled
+	_QuitConfirmationReady := Enabled != "", _QuitConfirmationEnabled := Enabled == true
 	try Body.Call()
-	finally _QuitConfirmationEnabled := Saved
+	finally _QuitConfirmationReady := SavedReady, _QuitConfirmationEnabled := Saved
 }
 
 _TQC_Count(Counts, Name, Answer) {
@@ -62,14 +63,12 @@ _TQC_OneQuestion() {
 Test("quit confirmation: one question at a time (quit-confirmation-single)", _TQC_OneQuestion)
 
 _TQC_BootReadsTheSetting() {
-	global _QuitConfirmationEnabled
-	Saved := _QuitConfirmationEnabled
-	try {
-		for Vector in [["_", false], [1, true], [0, false], ["yes", false]] {
-			_QuitConfirmationEnabled := ""
-			QuitConfirmation_Init(Map("script", Map("confirm_quit", Vector[1])))
-			AssertEqual(Vector[2], QuitConfirmation_IsEnabled(), "config.toml holds " . String(Vector[1]))
-		}
-	} finally _QuitConfirmationEnabled := Saved
+	for Vector in [["_", false], [1, true], [0, false], ["yes", false]]
+		_TQC_With("", _TQC_BootVector.Bind(Vector*))
+}
+
+_TQC_BootVector(Raw, Expected) {
+	QuitConfirmation_Init(Map("script", Map("confirm_quit", Raw)))
+	AssertEqual(Expected, QuitConfirmation_IsEnabled(), "config.toml holds " . String(Raw))
 }
 Test("quit confirmation: the boot reads config.toml (quit-confirmation-boot)", _TQC_BootReadsTheSetting)
