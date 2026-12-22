@@ -38,7 +38,8 @@
 		"accessibility": "Accessibility",
 		"changelog": "Changelog",
 		"download": "Download",
-		"search": "Search"
+		"search": "Search",
+		"playground": "Playground"
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
@@ -769,5 +770,63 @@
 			}
 		},
 		"more": "Still stuck? Ask on GitHub"
+	},
+	"playground": {
+		"name": "Playground",
+		"title": "Try {@app} and the {@layout_plus} layout in your browser",
+		"description": "Type with {@app} without installing it: abbreviations, double-role keys and the layouts of your choice, simulated in the page.",
+		"heading": "Try it before you install it.",
+		"lead": "This page types like {@app} would. Nothing is installed, and what you type stays in the page.",
+		"board": "The letters of the {@layout} layout",
+		"caption": "The drawing follows your keys. On a touch screen, touch its keys to type.",
+		"start": "Start typing",
+		"noscript": "The live part needs JavaScript. The drawing and the text below do not.",
+		"live": {
+			"layout": "Layout",
+			"hotstrings": "Abbreviations",
+			"taphold": "Double-role keys",
+			"repeat": "★ repeats a letter",
+			"field": "Type here",
+			"leave": "Tab leaves the field. Your keyboard stays as it is outside it.",
+			"keys": "keys pressed,",
+			"written": "characters written",
+			"clear": "Clear",
+			"shortcut": "Shortcut the app would send:",
+			"action": "System action the app would run:",
+			"layer": "Navigation layer on",
+			"capsword": "Capitals until the end of the word",
+			"loading": "Loading…",
+			"failed": "The live part could not be loaded. Check your connection and try again.",
+			"options": "What to try"
+		},
+		"try": {
+			"title": "Things to try",
+			"expand": {
+				"title": "An abbreviation",
+				"text": "Type asap, then ★. The whole phrase appears."
+			},
+			"double": {
+				"title": "A double letter",
+				"text": "Type cof, then ★, then ee. The letter f is typed again, with another finger."
+			},
+			"capslock": {
+				"title": "Caps Lock as Enter",
+				"text": "Tap Caps Lock for a new line. Hold it and it acts as Ctrl."
+			},
+			"undo": {
+				"title": "A change of mind",
+				"text": "Press Backspace right after an expansion to get back what you typed."
+			}
+		},
+		"limits": {
+			"title": "What a web page cannot do",
+			"items": [
+				"Shortcuts and system actions are named, not run.",
+				"The browser keeps some keys for itself, such as Ctrl+W.",
+				"The rules are those of Windows and Linux. A Mac decides a tap or a hold a little differently.",
+				"Your own abbreviations and local AI are in the app only."
+			],
+			"link": "See what the app does"
+		}
 	}
 }
