@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4193,
-		"total": 18557,
-		"complex_function": 3184,
-		"long_function": 4971,
-		"dead_export": 904,
+		"total": 18552,
+		"complex_function": 3183,
+		"long_function": 4969,
+		"dead_export": 903,
 		"duplicate_block": 3414,
-		"long_file": 5835,
+		"long_file": 5834,
 		"import_cycle": 249
 	},
 	"files": {
@@ -6662,7 +6662,7 @@
 			"complex_function": 3,
 			"duplicate_block": 2,
 			"long_file": 7,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/macos/metrics/engine/system/watchers.lua": {
 			"complex_function": 3,
@@ -13221,10 +13221,7 @@
 			"dead_export": 1
 		},
 		"tools/build/macos-bundle-payload.cjs": {
-			"complex_function": 1,
-			"dead_export": 3,
-			"long_file": 1,
-			"long_function": 1
+			"dead_export": 2
 		},
 		"tools/build/macos-release-aliases.cjs": {
 			"dead_export": 2

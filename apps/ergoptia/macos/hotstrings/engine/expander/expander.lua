@@ -1530,7 +1530,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 		Logger.debug(LOG, "Auto-expand: private mapping fired (content withheld).")
 	else
 		if keystats and type(keystats.log_hotstring) == "function" then
-			pcall(keystats.log_hotstring, trigger, repl_text)
+			pcall(keystats.log_hotstring, trigger, repl_text, m.group)
 		end
 		Logger.debug(LOG, "Auto-expand: '%s' → '%s'.", typed, repl_text)
 	end
@@ -1706,7 +1706,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 			Logger.debug(LOG, "Terminator-expand: private mapping fired (content withheld).")
 		else
 			if keystats and type(keystats.log_hotstring) == "function" then
-				pcall(keystats.log_hotstring, trigger, repl_text)
+				pcall(keystats.log_hotstring, trigger, repl_text, m.group)
 			end
 			Logger.debug(LOG, "Terminator-expand: '%s' → '%s'.", typed_trigger, repl_text)
 		end

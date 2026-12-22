@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+// Several archives are packed here: their size is judged on the release packages.
+process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 const root = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bundle-publication-'));
 try {

@@ -34,6 +34,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { FORWARDS, OVERRIDE, completeKernel32 } = require('./wine-kernel32.cjs');
 
 const INSTALL_COMMAND = `sudo bash ${repoPaths.rel('tools', 'dev', 'install-cloud-host.sh')}`;
 const INTERPRETER = 'AutoHotkey64.exe';
@@ -64,9 +65,9 @@ function pinnedCurl() {
 	return JSON.parse(fs.readFileSync(file, 'utf8')).windows_curl;
 }
 
-/** @returns {string} What the cached prefix must hold: its Wine and its curl. */
+/** @returns {string} What the cached prefix must hold: its Wine, its curl and the completed exports. */
 function prefixContents(version) {
-	return `${version} curl ${pinnedCurl().version}`;
+	return `${version} curl ${pinnedCurl().version} kernel32 ${Object.values(FORWARDS).join(' ')}`;
 }
 
 /** @returns {string} The per-user folder holding the archive and the prefix. */
@@ -206,7 +207,7 @@ function desktopEnv(prefix, display) {
 		WINEPREFIX: prefix,
 		WINEDEBUG: '-all',
 		// No Mono or Gecko installer dialog: neither is used, and nobody answers it.
-		WINEDLLOVERRIDES: 'mscoree=;mshtml=',
+		WINEDLLOVERRIDES: `mscoree=;mshtml=;${OVERRIDE}`,
 		DISPLAY: display,
 		LC_ALL: 'C.UTF-8'
 	};
@@ -257,6 +258,7 @@ function install() {
 		}
 		const system = path.join(prefix, 'drive_c', 'windows', 'system32');
 		must('unzip', ['-q', '-j', curl, `*/bin/${CURL}`, '-d', system]);
+		completeKernel32(path.join(system, 'kernel32.dll'));
 		fs.writeFileSync(stamp, `${wanted}\n`);
 	}
 	console.log(`wine-host: ${version} with AutoHotkey ${pin.version} is ready in ${cache}`);

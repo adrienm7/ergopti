@@ -712,7 +712,7 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 
 			fixture.from_tap(function()
 				fixture.keystats.notify_synthetic("é", "hotstring", 1, "case", "é", false)
-				fixture.keystats.log_hotstring("teh", "the", "autocorrect")
+				fixture.keystats.log_hotstring("teh", "the", "Clients secrets")
 				fixture.keystats.notify_synthetic("go", "llm", 0, "remote", "go", false)
 				fixture.keystats.log_llm_accepted(
 					"go", nil, { "go", "gone" }, 1, 0, "")
@@ -736,6 +736,11 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 			helpers.assert_true(fixture.fire_next_deferred(),
 				"accepted keystats work must own a deferred drain")
 			helpers.assert_true(#fixture.appended > 0)
+			local families = {}
+			for _, entry in ipairs(fixture.appended) do
+				if entry.type == "hotstring" then families[#families + 1] = entry.h_type end
+			end
+			helpers.assert_eq(families, { "personal" }, "a group the user named is stored as their own (hotstring-ranking)")
 			helpers.assert_true(fixture.counters.wpm > 0)
 			helpers.assert_eq(fixture.counters.rotation, #fixture.appended)
 			helpers.assert_eq(fixture.counters.json, #fixture.appended)

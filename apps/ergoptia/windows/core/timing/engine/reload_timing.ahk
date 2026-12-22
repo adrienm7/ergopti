@@ -21,7 +21,10 @@
 ; 4. The same log line as macOS and Linux ("Reload completed in N ms ...") and
 ;    the shared overrun warning (core/logger/engine/perf_budget.ahk), so
 ;    tools/dev/field-log-analyse.py reads the three drivers with one pattern.
-; 5. Diagnostics only: a stamp that cannot be set or read is logged as an error
+; 5. The line of the keys served again splits the reload for the user: until the
+;    previous driver ends, it still serves every key. The analyser pairs that
+;    line with the exit request of the previous driver, the last moment it does.
+; 6. Diagnostics only: a stamp that cannot be set or read is logged as an error
 ;    and never blocks the reload or the boot.
 ; ==============================================================================
 
@@ -84,6 +87,22 @@ ReloadTimingTakeInherited() {
 ; ======= 2/ Boot completion =================================
 ; ============================================================
 ; ============================================================
+
+; Once every keyboard owner is installed: says when the keys of a reload are
+; served again. Silent on a boot that follows no reload, and on a malformed
+; stamp, which ReloadTimingComplete reports.
+; @param Inherited {String} What ReloadTimingTakeInherited returned.
+; @param StartTick {Integer} The tick of the successor's first statements, which
+;   run once the previous driver has ended.
+; @param NowTick {Integer} The current tick, A_TickCount in production.
+; @returns {Integer|String} The ms since the previous driver ended, "" when unmeasured.
+ReloadTimingKeysServed(Inherited, StartTick, NowTick := A_TickCount) {
+	if !RegExMatch(Inherited, "^\d{1,18}$")
+		return ""
+	LoggerInfo("Lifecycle", "Keys served again {1} ms after the reload's launch, {2} ms after the previous driver ended.",
+		NowTick - Integer(Inherited), NowTick - StartTick)
+	return NowTick - StartTick
+}
 
 ; At boot completion: reports the reload this boot follows, if any, and judges
 ; it against its budget.

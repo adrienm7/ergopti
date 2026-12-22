@@ -2857,7 +2857,7 @@
 		},
 		"apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk": {
 			"app": 1,
-			"lab": 7
+			"lab": 3
 		},
 		"apps/ergoptia/windows/metrics/engine/reader/db.ahk": {
 			"app": 1

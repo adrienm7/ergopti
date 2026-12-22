@@ -1505,6 +1505,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_admission.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_offsets.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_units.ahk
+#Include unit/metrics/engine/reader/test_hotstring_usage.ahk
 #Include unit/metrics/engine/context/test_system_missing_durations.ahk
 #Include unit/metrics/engine/context/test_system_duration_accounting.ahk
 #Include unit/metrics/engine/metrics/test_system_manifest.ahk

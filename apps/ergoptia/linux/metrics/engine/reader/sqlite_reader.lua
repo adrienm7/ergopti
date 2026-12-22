@@ -50,7 +50,8 @@ local NGRAM_CODES = { "c", "bg", "tg", "qg", "pg", "hx", "hp", "w", "w_bg" }
 
 -- Each projection selects free text as `json_quote(column) AS column_json`;
 -- read_rows decodes it back under the column name the projections read.
-local QUOTED_TEXT_COLUMNS = { app_json = "app", title_json = "title", layout_json = "layout", app_to_json = "app_to" }
+local QUOTED_TEXT_COLUMNS = { app_json = "app", title_json = "title", layout_json = "layout", app_to_json = "app_to",
+	trigger_json = "trigger" }
 
 local function sql_quote(value)
 	return "'" .. SqliteCommand.escape_literal(tostring(value or "")) .. "'"
@@ -606,6 +607,26 @@ function M.read_studio_ngrams(sqlite_path)
 		end
 	end
 	return out, complete
+end
+
+--- Opens a page-by-page count of the hotstrings that fired in a range, by trigger
+--- and family. The usage holds the triggers in clear: it must not reach the disk.
+--- @param sqlite_path string Database path.
+--- @param start_date string|nil Inclusive lower bound.
+--- @param end_date string|nil Inclusive upper bound.
+--- @param apps table|nil Selected application names.
+--- @param cipher table The text cipher { decrypt, vault_state }.
+--- @return table read { step, usage } (view/hotstring_usage.lua).
+function M.open_hotstring_usage(sqlite_path, start_date, end_date, apps, cipher)
+	local where = filters(start_date, end_date, apps, nil, true)
+	return require("metrics.engine.view.hotstring_usage").read({
+		cipher = cipher,
+		page_rows = require("core.timing.engine.timings").count("keystats", "hotstring_usage_page_rows"),
+		page = function(after, page_rows)
+			return read_rows(sqlite_path, Queries.render("hotstring.fired", "cli_json", { where = where,
+				conjunction = where == "" and " WHERE " or " AND ", after = after, page_rows = page_rows }))
+		end,
+	})
 end
 
 --- Resolves inclusive date bounds against one captured local calendar day.

@@ -107,6 +107,7 @@ if A_IsCompiled {
 ; taken before any child can inherit it; judged once the boot completes.
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
+global _ReloadSuccessorStartTick := A_TickCount
 
 ; --- Single-owner gate: establish exclusivity BEFORE any hook/log/message pump ---
 ; #SingleInstance Force only replaces the previous instance at the END of THIS
@@ -1389,50 +1390,6 @@ if !HookDispatcher.Start() {
 }
 BootProfile_StageEnd("keyboard hook", "unified hook armed")
 
-BootProfile_StageBegin("metrics")
-
-if MetricsShortcuts.enabled {
-		LoggerDebug("Startup", "Metrics enabled — WPMWidget.visible={1}, show_graph={2}.",
-				WPMWidget.visible, WPMWidget.show_graph)
-		; Refresh one canonical focus snapshot from a resident periodic timer. The
-		; title transaction has an OS-enforced deadline and every partial identity is
-		; published invalid, so same-thread keyboard consumers remain bounded and
-		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
-		; metrics off, no consumer needs this snapshot.
-		MF_StartFocusRefresh()
-		BootProfile_Step("metrics", "focus refresh")
-		; (The WebView2 widget cold-start is armed at the very END of boot — after
-		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
-		; delay later, while the hotstring registration is still running, and AHK
-		; preempts that auto-execute thread to run it: WebView2's ~3 s startup gets
-		; dragged back onto the critical path, AND the interruption pumps the message
-		; queue, painting a tray click queued during boot against a half-built menu.
-		; See the deferred-task block after LoggerSuccess("…ready").)
-		KeystatsReady := false
-		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
-		catch as Err
-			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
-		BootProfile_Step("metrics", "keystats initialisation")
-		if !KeystatsReady {
-			LoggerError("ErgoptiPlus",
-				"Startup aborted because keystats persistence is unavailable.")
-			ExitApp(1)
-		}
-		; HookDispatcher is already started unconditionally above.
-		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
-			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
-}
-
-BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
-BootProfile_Mark("Metrics/keystats started")
-
-
-
-
-
-
-
-
 #Include core/ui/ui/editors.ahk
 
 
@@ -1561,6 +1518,47 @@ if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
 BootProfile_StageEnd("prefix watcher")
 BootProfile_Mark("Prefix watcher started")
+ReloadTimingKeysServed(_ReloadInheritedLaunchTick, _ReloadSuccessorStartTick)
+; The metrics start once the keyboard is served: with a long history their recovery
+; reads the ledger's tail, and no key waits for it. A key struck meanwhile is served
+; and not counted; when the metrics started first it was neither. The live metrics
+; switch starts them after every other subscriber too, so no owner relies on them.
+BootProfile_StageBegin("metrics")
+
+if MetricsShortcuts.enabled {
+		LoggerDebug("Startup", "Metrics enabled — WPMWidget.visible={1}, show_graph={2}.",
+				WPMWidget.visible, WPMWidget.show_graph)
+		; Refresh one canonical focus snapshot from a resident periodic timer. The
+		; title transaction has an OS-enforced deadline and every partial identity is
+		; published invalid, so same-thread keyboard consumers remain bounded and
+		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
+		; metrics off, no consumer needs this snapshot.
+		MF_StartFocusRefresh()
+		BootProfile_Step("metrics", "focus refresh")
+		; (The WebView2 widget cold-start is armed at the very END of boot — after
+		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
+		; delay later, while the hotstring registration is still running, and AHK
+		; preempts that auto-execute thread to run it: WebView2's ~3 s startup gets
+		; dragged back onto the critical path, AND the interruption pumps the message
+		; queue, painting a tray click queued during boot against a half-built menu.
+		; See the deferred-task block after LoggerSuccess("…ready").)
+		KeystatsReady := false
+		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
+		catch as Err
+			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
+		BootProfile_Step("metrics", "keystats initialisation")
+		if !KeystatsReady {
+			LoggerError("ErgoptiPlus",
+				"Startup aborted because keystats persistence is unavailable.")
+			ExitApp(1)
+		}
+		; HookDispatcher is already started unconditionally above.
+		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
+			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
+}
+
+BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
+BootProfile_Mark("Metrics/keystats started")
 ; The keyboard is registered first and the configured tray root after it, so the
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until

@@ -28,6 +28,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const ANALYSER = path.join(ROOT, 'tools/dev/field-log-analyse.py');
@@ -80,6 +81,15 @@ check('every vector names a template its driver source still writes', () => {
 			vectors.filter((vector) => vector.driver === driver).length >= 10,
 			`${driver} has too few vectors`
 		);
+});
+
+check('the Windows driver still writes the two lines of the unserved keys', () => {
+	const driver = repoPaths.abs('ergoptia.windows');
+	const source = ['core/lifecycle/engine/lifecycle.ahk', 'core/timing/engine/reload_timing.ahk']
+		.map((file) => fs.readFileSync(path.join(driver, file), 'utf8'))
+		.join('\n');
+	assert.match(source, /"Exit requested: reason=\{1\} /);
+	assert.match(source, /"Keys served again \{1\} ms after the reload's launch, /);
 });
 
 const explained = analyse(
@@ -259,8 +269,11 @@ try {
 		`${stamp('09:14:00')} [WARNING] [HotPath] Slow UIA.SelectionPoll: 41.00 ms own, 41.00 ms total, parent none (0 similar since the last line).`,
 		`${stamp('09:15:00')} [INFO] [HotPath] Latency 'Hook.KeyDown': count=400, mean=0.3000 ms, min=0.0500 ms, max=3.2000 ms, slow=0, ge1=1, ge5=0, ge10=0, ge50=0.`,
 		`${stamp('09:20:00')} [INFO] [Lifecycle] Reload requested by tray (suspended=0).`,
+		`${stamp('09:20:00')} [INFO] [Lifecycle] Exit requested: reason=Reload code=0 by=the successor; last hotkey '' 0 ms ago, active app ''.`,
+		`${stamp('09:20:01')} [INFO] [Lifecycle] Exit requested: reason=Reload code=0 by=the successor; last hotkey '' 0 ms ago, active app ''.`,
 		'',
 		`===== ${stamp('09:20:02')} — ErgoptiPlus session opened =====`,
+		`${stamp('09:20:03')} [INFO] [Lifecycle] Keys served again 2600 ms after the reload's launch, 700 ms after the previous driver ended.`,
 		`${stamp('09:20:04')} [INFO] [BootProfile] Boot complete in 1900 ms (since process start).`,
 		`${stamp('09:25:00')} [INFO] [LLM] LLM request: kind=remote provider=mistral family=mistral-small outcome=ok in 3400 ms.`,
 		`${stamp('09:25:00')} [WARNING] [LLM] Over budget: llm.remote took 3400 ms (budget 3000 ms).`,
@@ -311,6 +324,7 @@ try {
 			4000,
 			'from the request to the next boot'
 		);
+		assert.equal(row('reload.keys_unserved').worst[0].value, 2000, 'from the last exit asked');
 		assert.match(markdown, /\| menu\.usable \| 1 \| .* \| no budget declared \|/);
 		assert.match(markdown, /\| boot\.total \| 2 \| .*\u2705 within/);
 		assert.match(markdown, /\| hotpath:HSE\.Dispatch \| 1 \| .*❌ over \(1\)/);

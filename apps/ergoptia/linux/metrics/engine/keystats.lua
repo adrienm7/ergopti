@@ -116,6 +116,7 @@ if ok_sr then SqliteReader = sr_mod end
 -- At-rest encryption of the typed-text columns. Hard require: the setting must
 -- never silently degrade into "stored in clear".
 local TextCipher = require("metrics.engine.privacy.text_cipher")
+local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 -- Bulk conversion of rows written BEFORE the setting changed. Without it the
 -- toggle only ever protects the future, which is not what a user with a year of
 -- logs is asking for when they tick it.
@@ -1291,7 +1292,7 @@ end
 --- @param trigger string Typed hotstring trigger.
 --- @param replacement string Generated replacement text.
 --- @param timestamp_ms number Event timestamp.
---- @param h_type string|nil Expansion kind, as the dashboard groups them.
+--- @param h_type string|nil The mapping's group, stored as its family.
 --- @param deletes number|nil Characters erased before the replacement was typed.
 --- @param is_private boolean|nil True when the payload is PII.
 ---   Two sinks are affected, and only one of them is skipped. The per-character
@@ -1482,7 +1483,7 @@ function M.record_hotstring(app_id, trigger, replacement, timestamp_ms, h_type, 
 		kind = "fired",
 		trigger = trigger or "",
 		replacement = replacement,
-		h_type = h_type or "static",
+		h_type = HotstringFamily.of(h_type),
 		net_saved_chars = char_count(replacement) - char_count(trigger),
 	}
 end
@@ -2187,6 +2188,18 @@ function M.get_range_payload(start_date, end_date, apps)
 	payload.today = payload.today or {}
 	add_live_ngram_delta(payload, apps, start_date, end_date, clock)
 	return payload
+end
+
+--- Opens a page-by-page count of the hotstrings a range of the store recorded.
+--- Like the other two systems it leaves out what is not flushed yet: a flush
+--- between two pages would otherwise count those hotstrings twice.
+--- @param start_date string|nil Inclusive range start.
+--- @param end_date string|nil Inclusive range end.
+--- @param apps table|nil Selected application IDs.
+--- @return table|nil read { step, usage }; nil, reason without a readable store.
+function M.open_hotstring_usage(start_date, end_date, apps)
+	if not SqliteReader or not sqlite_available() then return nil, "SQLite projection unavailable" end
+	return SqliteReader.open_hotstring_usage(_sqlite_path, start_date, end_date, apps, TextCipher)
 end
 
 --- Today's n-grams of every app, for the typing dashboard's live refresh.

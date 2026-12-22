@@ -233,7 +233,7 @@ if (/--exclude\s+['"]ui\/\*['"]/.test(bundleBuilderSrc)) {
 	);
 }
 for (const invariant of [
-	'copy_tree "${SHARED_SRC}/" "${BUILD_DIR}/_shared/" --exclude corpus',
+	'copy_tree "${SHARED_SRC}/" "${BUILD_DIR}/_shared/" --exclude-groups "${BUNDLE_MANIFEST}" --target _shared',
 	'node "${SCRIPT_DIR}/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"',
 	'git -C "${REPO_ROOT}" ls-files -z -- "${SHARED_RELATIVE}/ui"',
 	'cmp -s "${SHARED_SRC}/ui/${relative}" "${BUILD_DIR}/_shared/ui/${relative}"'
@@ -633,7 +633,7 @@ const TREE = viaBuilder ? '"\\$STAGE"' : 'build\\/linux';
 
 // Tolerant of a shell line continuation: the archive command may be written on
 // one line or split across two, and the members are what matter either way.
-const tarLine = workflowSrc.match(new RegExp(`tar -czf[\\s\\S]{0,200}?-C ${TREE} ([^\\n]*)`));
+const tarLine = workflowSrc.match(new RegExp(`tar --sort=name -c -C ${TREE} ([^\\n|]*)`));
 if (!tarLine) {
 	errors.push(
 		`${WORKFLOW}: the Linux release must archive the driver bundle. Publishing ` +

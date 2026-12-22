@@ -896,7 +896,7 @@ KL_LogHotstringSuggested(trigger, replacement, h_type := "unknown", app_name := 
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ))
 }
 
@@ -914,7 +914,7 @@ KL_LogHotstringSuggestedGuarded(trigger, replacement, h_type, PublishGuard,
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ), &RejectedBySuspend, PublishGuard, PublishCommit)
 }
 
@@ -929,7 +929,7 @@ KL_LogHotstringDismissed(trigger, replacement, h_type := "unknown", app_name := 
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ))
 }
 

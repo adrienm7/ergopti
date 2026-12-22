@@ -109,8 +109,9 @@ local _delivery_generation = nil
 --- Running projection or cleanup-only job retaining exact native timers.
 M._job = nil
 --- Work waiting for the running job: a full refresh, a live manifest refresh,
---- and the latest range request (older ones are superseded by the frontend).
-local _pending_work = { full = false, live = false, range = nil }
+--- and the latest range and hotstring usage requests (older ones are superseded
+--- by the frontend).
+local _pending_work = { full = false, live = false, range = nil, usage = nil }
 --- Snapshot timestamp painted in this window, shown again if the refresh fails.
 local _painted_snapshot_at = nil
 --- True while the last delivered read was incomplete; pairs the recovery log.
@@ -199,7 +200,7 @@ end
 --- Cancels the running projection job and forgets queued work.
 --- @return boolean settled True once no job timer remains owned.
 local function cancel_job()
-	_pending_work = { full = false, live = false, range = nil }
+	_pending_work = { full = false, live = false, range = nil, usage = nil }
 	return settle_job()
 end
 
@@ -598,6 +599,21 @@ local function compute_range(query, pacer)
 	return { payload = payload, complete = range_complete == true }
 end
 
+--- Computes the hotstring usage of one range. It names triggers, which the store
+--- seals: the result goes to the page alone, never to the snapshot.
+--- @param query table Decoded frontend request.
+--- @param pacer table Pacer from `infra.paced_job`.
+--- @return table result { payload = encoded usage, complete = boolean }.
+local function compute_usage(query, pacer)
+	local sqlite_path = readable_sqlite_path()
+	if not sqlite_path then error("no readable metrics store") end
+	local usage = require("metrics.engine.reader.sqlite_reader").read_hotstring_usage(sqlite_path, {
+		start_date = query.start_date, end_date = query.end_date,
+		apps = type(query.apps) == "table" and query.apps or nil,
+	}, require("metrics.engine.privacy.text_cipher"), pacer)
+	return { payload = PacedJson.encode(usage, pacer), complete = usage.incomplete ~= true }
+end
+
 --- Logs an incomplete read once and its recovery once, so the pair brackets
 --- the time the page showed partial counts.
 --- @param site string Delivered projection kind.
@@ -749,6 +765,10 @@ local function deliver_work(generation, webview, work, ok, result)
 		note_read_completion("live manifest", result.complete)
 		_publication_revision = _publication_revision + 1
 		publish_data(generation, webview, "live manifest", result.payload, _publication_revision, false)
+	elseif work.kind == "usage" then
+		if ok then note_read_completion("hotstring usage", result.complete) end
+		submit_javascript(generation, webview, "hotstring usage", string.format(
+			"window.receive_hotstring_usage(%s,%d)", ok and result.payload or "null", work.request_id))
 	else
 		local request_id = work.request_id
 		if ok then note_read_completion("range", result.complete) end
@@ -789,6 +809,9 @@ local function run_next_work(generation, webview)
 	elseif _pending_work.range then
 		work = _pending_work.range
 		_pending_work.range = nil
+	elseif _pending_work.usage then
+		work = _pending_work.usage
+		_pending_work.usage = nil
 	else
 		return true
 	end
@@ -798,6 +821,7 @@ local function run_next_work(generation, webview)
 		body = function(pacer)
 			if work.kind == "full" then return compute_full(pacer) end
 			if work.kind == "live" then return compute_live(pacer) end
+			if work.kind == "usage" then return compute_usage(work.query, pacer) end
 			return compute_range(work.query, pacer)
 		end,
 		on_done = function(ok, result)
@@ -818,8 +842,8 @@ end
 --- Queues projection work for the current window.
 --- @param generation integer Dashboard generation.
 --- @param webview table Exact webview owner.
---- @param kind string "full", "live" or "range".
---- @param work table|nil Range work { kind, query, request_id }.
+--- @param kind string "full", "live", "range" or "usage".
+--- @param work table|nil Range or usage work { kind, query, request_id }.
 --- @return boolean accepted
 request_work = function(generation, webview, kind, work)
 	if not delivery_is_current(generation, webview) then return false end
@@ -829,7 +853,7 @@ request_work = function(generation, webview, kind, work)
 		_pending_work.live = true
 	else
 		-- The frontend supersedes older requests itself; only the latest is served
-		_pending_work.range = work
+		_pending_work[kind] = work
 	end
 	return run_next_work(generation, webview)
 end
@@ -998,8 +1022,13 @@ function M.show()
 								if not (request_id and request_id > 0 and request_id % 1 == 0) then
 									request_id = nil
 								end
-								request_work(generation, webview, "range",
-									{ kind = "range", query = query, request_id = request_id })
+								local kind = query.action == "hotstring_usage" and "usage" or "range"
+								if kind == "usage" and not request_id then
+									delivery_failure(generation, webview, "hotstring usage", "invalid owner")
+									return
+								end
+								request_work(generation, webview, kind,
+									{ kind = kind, query = query, request_id = request_id })
 							end
 						end
 					end)

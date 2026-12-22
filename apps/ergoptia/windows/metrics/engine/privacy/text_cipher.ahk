@@ -261,9 +261,11 @@ KL_Enc_Encrypt(deviceId, eventId, plaintext) {
 
 ; Decrypts one stored value. A value that is not an envelope is returned
 ; unchanged, so databases written before the feature still read.
-KL_Enc_Decrypt(value) {
+; @param quiet {Boolean} True for a reader of many rows, which counts the values
+;   it cannot open instead of logging a line per row.
+KL_Enc_Decrypt(value, quiet := false) {
 		if (KL_Vault_IsEnvelope(value))
-				return _KL_Enc_DecryptV2(value)
+				return _KL_Enc_DecryptV2(value, quiet)
 		if (!KL_Enc_IsVersion1(value))
 				return value
 
@@ -280,7 +282,8 @@ KL_Enc_Decrypt(value) {
 
 		key := _KL_Enc_EnsureKey()
 		if (key = "") {
-				LoggerWarn("Keystats", "Encrypted row cannot be read: no key on this machine.")
+				if !quiet
+						LoggerWarn("Keystats", "Encrypted row cannot be read: no key on this machine.")
 				return ""
 		}
 
@@ -327,9 +330,11 @@ _KL_Enc_EncryptV2(plaintext) {
 }
 
 ; Opens one version 2 envelope; "" when its MAC fails or its key is not here.
-_KL_Enc_DecryptV2(value) {
+_KL_Enc_DecryptV2(value, quiet := false) {
 		fields := KL_Vault_Unwrap(value, KL_Vault_MacKeyFor, &reason)
 		if !(fields is Map) {
+				if quiet
+						return ""
 				if (reason == "mac-mismatch" || reason == "malformed")
 						LoggerError("Keystats", "A vault value failed its integrity check ({1}) - refused.", reason)
 				else

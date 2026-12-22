@@ -309,7 +309,14 @@ cleanup_appimage_stage() {
   exit "$status"
 }
 trap cleanup_appimage_stage EXIT
-(cd "$APPIMAGE_STAGE" && ARCH="$ARCH" appimagetool -u "$UPDATE_INFORMATION" "$APPDIR" "$APPIMAGE_ASSET")
+# zstd is the one codec the static runtime mounts besides zlib. 512 KiB blocks at
+# the highest level save 1.3 MB, and the driver's modules read through the mount
+# as fast as with the default 128 KiB; 1 MiB blocks made that twice as slow.
+SQUASHFS_OPTIONS=()
+for option in -b 512K -Xcompression-level 22; do
+  SQUASHFS_OPTIONS+=(--mksquashfs-opt "$option")
+done
+(cd "$APPIMAGE_STAGE" && ARCH="$ARCH" appimagetool -u "$UPDATE_INFORMATION" "$APPDIR" "$APPIMAGE_ASSET" "${SQUASHFS_OPTIONS[@]}")
 
 # Validate fresh outputs before replacing either previously published artifact.
 if [ ! -s "$APPIMAGE_STAGE/$APPIMAGE_ASSET" ] || [ -L "$APPIMAGE_STAGE/$APPIMAGE_ASSET" ] \
