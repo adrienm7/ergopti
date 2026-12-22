@@ -925,6 +925,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-web-theme-scale.cjs"],
 			"repro": "npm run test:web-theme-scale"
+		},
+		{
+			"id": "shared-ui-classes-survive-scripts",
+			"ordinal": 862,
+			"name": "no app window script erases, by assigning className, the class its stylesheet selects an element by",
+			"cmd": "node",
+			"args": ["tools/test/test-shared-ui-classes-survive-scripts.cjs"],
+			"repro": "npm run test:shared-ui-classes-survive-scripts"
 		}
 	]
 }
