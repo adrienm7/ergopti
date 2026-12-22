@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createClassList } = require('./support/class-list.cjs');
 
 const pageRoot = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
 const source = fs.readFileSync(path.join(pageRoot, 'download_window/network_failure.js'), 'utf8');
@@ -32,7 +33,7 @@ function fixture(fullPage = false) {
 			style: {},
 			children: [],
 			textContent: '',
-			classList: { add() {}, remove() {} },
+			classList: createClassList(),
 			appendChild(child) {
 				this.children.push(child);
 				if (child.id) elements.set(child.id, child);
@@ -85,7 +86,7 @@ function fixture(fullPage = false) {
 		window,
 		document: {
 			readyState: 'complete',
-			body: { classList: { add() {}, remove() {} } },
+			body: { classList: createClassList() },
 			getElementById: (id) => elements.get(id),
 			createElement: element,
 			addEventListener: (event, fn) => events.set(event, fn)

@@ -15,36 +15,48 @@
 		<script src="../transfer_progress.js"></script>
 	</head>
 	<body>
-		<main id="ui-controls">
+		<main id="ui-controls" class="ui-controls">
 			<header class="header-group">
 				<h1 id="title" data-i18n="download_window.title"></h1>
-				<p id="model">—</p>
-				<p id="subtitle"></p>
+				<p id="model" class="model">—</p>
+				<p id="subtitle" class="subtitle"></p>
 			</header>
 
 			<div class="progress-group">
-				<p id="status-line">
-					<output id="pct">0 %</output>
-					<strong id="done-msg" role="status"></strong>
-					<output id="file-count" style="display: none"></output>
+				<p id="status-line" class="status-line">
+					<output id="pct" class="pct">0 %</output>
+					<strong id="done-msg" class="done-msg" role="status"></strong>
+					<output id="file-count" class="file-count" style="display: none"></output>
 				</p>
 
-				<progress id="bar-fill" max="100" value="0" aria-labelledby="title"></progress>
+				<progress
+					id="bar-fill"
+					class="bar-fill"
+					max="100"
+					value="0"
+					aria-labelledby="title"
+				></progress>
 
-				<ul id="stats">
+				<ul id="stats" class="stats">
 					<li id="stats-details" style="display: none"></li>
-					<li id="eta-container" style="display: none">
-						<span data-i18n="download_window.eta_label"></span> <b id="eta"></b>
+					<li id="eta-container" class="eta-container" style="display: none">
+						<span data-i18n="download_window.eta_label"></span> <b id="eta" class="eta"></b>
 					</li>
 					<li id="stats-fallback" data-i18n="download_window.starting"></li>
 				</ul>
 			</div>
 
-			<div id="bootstrap-group">
-				<p id="step-line" data-i18n="download_window.preparing" aria-live="polite"></p>
-				<p id="detail-line"></p>
+			<div id="bootstrap-group" class="bootstrap-group">
+				<p
+					id="step-line"
+					class="bootstrap-step"
+					data-i18n="download_window.preparing"
+					aria-live="polite"
+				></p>
+				<p id="detail-line" class="detail-line"></p>
 				<progress
 					id="bootstrap-bar-fill"
+					class="bootstrap-bar-fill"
 					max="100"
 					value="0"
 					aria-labelledby="step-line"
@@ -54,12 +66,19 @@
 			<footer class="btn-row">
 				<button
 					id="btn-cancel"
+					class="btn-cancel"
 					onclick="doCancel()"
 					data-i18n="download_window.btn_cancel"
 				></button>
-				<button id="btn-term" onclick="doTerm()" data-i18n="download_window.btn_terminal"></button>
+				<button
+					id="btn-term"
+					class="btn-term"
+					onclick="doTerm()"
+					data-i18n="download_window.btn_terminal"
+				></button>
 				<button
 					id="btn-retry"
+					class="btn-retry"
 					onclick="doRetry()"
 					style="display: none"
 					data-i18n="download_window.btn_retry"
@@ -68,7 +87,7 @@
 		</main>
 
 		<!-- Scroll box: a keyboard stop, so the keyboard scrolls it (WCAG 2.1.1). -->
-		<pre id="log-area" tabindex="0" aria-labelledby="btn-term"></pre>
+		<pre id="log-area" class="log-area" tabindex="0" aria-labelledby="btn-term"></pre>
 
 		<script src="script.js"></script>
 		<script src="network_failure.js"></script>
