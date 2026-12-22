@@ -58,6 +58,7 @@ shown.
 				{/each}
 			</ul>
 			<CommunityLinks />
+			<p><a class="button" href={resolve(ROUTES.download)}>{t('nav.download')}</a></p>
 		</nav>
 	</div>
 </header>
