@@ -166,7 +166,7 @@ input[type='text'].is-default {
 /* ======================================= */
 
 .btn-browse {
-	background: var(--scale-head);
+	background: var(--scale-head-hover);
 	border: none;
 	border-radius: 0.3125rem;
 	color: var(--scale-text);
@@ -180,7 +180,7 @@ input[type='text'].is-default {
 }
 
 .btn-browse:hover {
-	background: var(--scale-head-hover);
+	background: var(--scale-card-edge);
 }
 
 .tag-default {
