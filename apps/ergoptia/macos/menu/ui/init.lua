@@ -1216,6 +1216,14 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return state == "waiting" or started
 	end
 
+	--- Flips one on/off setting and redraws the menu, whose cached tree holds the tick.
+	local function toggle_script_switch(owner, label)
+		if not require("menu.ui.script_switch").flip(owner, label) then return false end
+		_menu_dirty = true
+		if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
+		return true
+	end
+
 	local actions = {
 		start_at_login            = function()
 			return require("onboarding.ui.menu_start_at_login").request("toggle", function()
@@ -1328,15 +1336,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			return true
 		end,
 		toggle_confirm_quit       = function()
-			local QuitConfirmation = require("core.lifecycle.engine.shutdown.quit_confirmation")
-			local wanted = not QuitConfirmation.get()
-			if not QuitConfirmation.set(wanted) then
-				require("core.logger.engine.logger").error("menu", "The Quit confirmation setting could not be saved; it is unchanged.")
-				return false
-			end
-			require("core.logger.engine.logger").info("menu", "Quit confirmation %s.", wanted and "enabled" or "disabled")
-			_menu_dirty = true
-			if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
+			return toggle_script_switch("core.lifecycle.engine.shutdown.quit_confirmation", "Quit confirmation")
+		end,
+		toggle_dock_icon          = function()
+			if not toggle_script_switch("core.ui.engine.dock_icon", "Dock icon while a window is open") then return false end
+			-- A window may be open already.
+			require("core.ui.ui.reading_views").refresh_dock_icon()
 			return true
 		end,
 		toggle_error_dialog       = function()

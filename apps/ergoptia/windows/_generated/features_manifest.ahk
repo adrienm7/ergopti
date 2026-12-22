@@ -338,6 +338,7 @@ global FEATURES_MANIFEST := Map(
         Map("path", "layout.on_resume", "id", "on_resume", "section", "layout", "default", "", "type", "string", "description_key", "menu.layout.layout_on_resume", "platforms", ["ahk", "hs", "linux"], "recommended", "", "family", "feature")
     ],
     "unavailable", [
+        Map("path", "script.dock_icon_with_windows", "section", "script", "reason_key", "platform_reason.dock_icon_is_macos", "platforms", ["hs"]),
         Map("path", "hotstrings.enabled", "section", "hotstrings", "reason_key", "platform_reason.hotstrings_master_is_macos_engine", "platforms", ["hs"]),
         Map("path", "llm.models.user_models", "section", "llm.models", "reason_key", "platform_reason.llm_saved_user_models_are_macos", "platforms", ["hs"]),
         Map("path", "llm.models.mlx", "section", "llm.models", "reason_key", "platform_reason.llm_mlx_is_apple_silicon", "platforms", ["hs"]),

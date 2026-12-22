@@ -2711,6 +2711,9 @@ schedule_boot_deferral("WebKit warm-up", require("core.timing.engine.timings").s
 	pcall(function() require("core.ui.ui.builder").warmup_webkit() end)
 end)
 
+-- A reload closed every window but kept the process and its Dock icon.
+require("core.ui.engine.dock_icon").start()
+
 -- The setup wizard's last answer: the import dialog it asked for before the
 -- reload that applied its answers, once the menu and its editor are up.
 schedule_boot_deferral("setup wizard import", 0, function()

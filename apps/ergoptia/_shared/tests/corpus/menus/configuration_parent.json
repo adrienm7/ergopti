@@ -20,11 +20,12 @@
 			"— Accessibility —",
 			"Font of the windows and menus: Default",
 			"Text spacing of the windows: Default",
+			"Show an icon in the Dock while a window is open",
 			"-",
 			"— Quitting —",
 			"Ask before quitting"
 		],
-		"macos_only": ["macOS permissions…"],
+		"macos_only": ["macOS permissions…", "Show an icon in the Dock while a window is open"],
 		"linux_children": {
 			"Font of the windows and menus: Default": "Font of the windows (menus follow the desktop theme): Default"
 		}
@@ -50,11 +51,15 @@
 			"— Accessibilité —",
 			"Police des fenêtres et menus : Par défaut",
 			"Espacement du texte des fenêtres : Par défaut",
+			"Afficher une icône dans le Dock quand une fenêtre est ouverte",
 			"-",
 			"— Fermeture —",
 			"Demander avant de quitter"
 		],
-		"macos_only": ["Autorisations macOS…"],
+		"macos_only": [
+			"Autorisations macOS…",
+			"Afficher une icône dans le Dock quand une fenêtre est ouverte"
+		],
 		"linux_children": {
 			"Police des fenêtres et menus : Par défaut": "Police des fenêtres (les menus suivent le thème du bureau) : Par défaut"
 		}

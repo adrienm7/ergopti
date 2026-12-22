@@ -109,6 +109,7 @@ graph TD
         MACOS_clipboard["Clipboard.lua"]
         MACOS_clipboard_telemetry["ClipboardTelemetry.lua"]
         MACOS_dock_frame["DockFrame.lua"]
+        MACOS_dock_tile["DockTile.lua"]
         MACOS_editor_selection["EditorSelection.lua"]
         MACOS_event_provenance["EventProvenance.lua"]
         MACOS_field_check_ports["FieldCheckPorts.lua"]
