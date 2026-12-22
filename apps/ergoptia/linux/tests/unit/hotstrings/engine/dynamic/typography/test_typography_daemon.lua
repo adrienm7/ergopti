@@ -137,6 +137,17 @@ helpers.describe("typography in the daemon", function()
 		end
 	end)
 
+	helpers.it("changes nothing where only the personal hotstrings run", function()
+		local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
+		local original = LanguageSettings.personal_only
+		LanguageSettings.personal_only = function() return true end
+		local world = daemon()
+		local ok, shown = pcall(world.type, [[l'eau "vive" ?]])
+		LanguageSettings.personal_only = original
+		assert(ok, shown)
+		helpers.assert_eq(shown, [[l'eau "vive" ?]])
+	end)
+
 	helpers.it("changes nothing in a field nobody could read, which may hold a password", function()
 		local world = daemon({ mode = "window" })
 		helpers.assert_eq(world.type("secret?l'eau"), "secret?l'eau")

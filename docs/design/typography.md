@@ -88,6 +88,8 @@ again. A straight quote restored this way also keeps its closing one straight.
 
 - Password fields, paused driver, game mode and `hotstrings.disabled_apps`: the
   layer sits behind the gates hotstrings already have.
+- `hotstrings.personal_only_apps`: only the user's own hotstrings run there, and
+  these rules ship with the program.
 - A field no one could read (macOS and Linux): it may be a password.
 - An application whose name is unknown.
 - Terminals and code editors: the dictionary's `excluded_apps.json`, reused.

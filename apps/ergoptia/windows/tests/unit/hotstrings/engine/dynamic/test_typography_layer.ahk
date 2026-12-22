@@ -172,6 +172,15 @@ TestTypographyLayer_Refusals() {
 	_TypographyWith(Unchanged, "winword.exe", true)
 	_TypographyWith(Unchanged, "winword.exe", false, false)
 }
+
+TestTypographyLayer_PersonalOnly() {
+	Text := "l'eau " . '"vive" ? Oui...'
+	HotstringScopePublish(true)
+	try _TypographyWith((Screen) => AssertEqual(Text, Screen.Type(Text)))
+	finally HotstringScopePublish(false)
+}
+Test("(typography) an application that runs the personal hotstrings only changes nothing",
+	TestTypographyLayer_PersonalOnly)
 Test("(typography) terminals, editors, remote desktops, passwords and the switch off change nothing",
 	TestTypographyLayer_Refusals)
 

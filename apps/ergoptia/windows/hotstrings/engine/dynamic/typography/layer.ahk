@@ -200,6 +200,10 @@ TypographyLayer_Spec(Char) {
 
 ; Whether the window and the field in front take typography.
 _TypographyLayer_Admits(Layer) {
+	global HSE_PersonalOnly
+	; hotstrings.personal_only_apps: only the user's own hotstrings run there.
+	if HSE_PersonalOnly
+		return false
 	App := StrLower(Layer.AppFn.Call())
 	if App == "" || Layer.IsOwnExcluded.Call(App) || Layer.IsEditor.Call(App)
 		return false

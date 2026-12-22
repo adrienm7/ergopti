@@ -123,6 +123,18 @@ helpers.describe("typography through the keymap (macOS)", function()
 		end
 	end)
 
+	helpers.it("changes nothing where only the personal hotstrings run", function()
+		with_screen({}, function(screen)
+			local Filter = require("hotstrings.engine.expander.language_filter")
+			Filter.publish({ personal_only_apps = { "com.example.app" } })
+			Filter.set_front("com.example.app")
+			local ok, shown = pcall(screen.type, [[l'eau "vive" ?]])
+			Filter.publish({})
+			assert(ok, shown)
+			helpers.assert_eq(shown, [[l'eau "vive" ?]])
+		end)
+	end)
+
 	helpers.it("changes nothing in a password field nor while its switch is off", function()
 		with_screen({ secure = true }, function(screen)
 			helpers.assert_eq(screen.type("secret?l'eau"), "secret?l'eau")

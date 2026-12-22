@@ -1689,9 +1689,10 @@ local function run_trigger_checks()
 	end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-	-- dashes (design page typography.md), never in a field nobody could read.
+	-- dashes (design page typography.md), never in a field nobody could read
+	-- nor where only the user's own hotstrings run.
 	if TypographyLayer.is_on() and not is_ignored then
-		if _tc_window_mode or require("hotstrings.engine.expander.language_filter").hotstrings_off() then
+		if _tc_window_mode or not LanguageFilter.runs(false) then
 			TypographyLayer.forget()
 		elseif require("hotstrings.engine.dynamic.typography.typography_output")
 			.try(CoreState, chars, Expander.apply_typography) then

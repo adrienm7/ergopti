@@ -1914,10 +1914,12 @@ local function main()
 		end
 
 		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-		-- dashes (design page typography.md), never in a field nobody could read.
+		-- dashes (design page typography.md), never in a field nobody could read
+		-- nor where only the user's own hotstrings run.
 		if not result and hotstrings_on then
 			result = require("hotstrings.engine.dynamic.typography.typography_result").of(ch, engine, _cached_app_id,
-				_metrics_admitted and not secure_focus_guard.blocks_text())
+				_metrics_admitted and not secure_focus_guard.blocks_text()
+				and not require("hotstrings.engine.catalogue.language_settings").personal_only())
 		end
 
 		-- Ordinary and single-field dynamic expansions share the admitted field.
