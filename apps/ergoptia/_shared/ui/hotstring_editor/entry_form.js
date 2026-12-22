@@ -73,6 +73,25 @@ function fillEntryForm(e, options) {
 }
 
 /**
+ * Gives the focus to one field of the form, the caret after its text.
+ * @param {string=} field - The part of the row clicked (`data-f`): out, prio or
+ *   an option's box; the trigger for anything else.
+ */
+function focusEntryField(field) {
+	const known = field === 'out' || field === 'prio';
+	const id = known ? 'e-' + field : field && field.startsWith('cb-') ? field : 'e-trig';
+	const target = document.getElementById(id);
+	target.focus();
+	if (!target.isContentEditable) return;
+	const range = document.createRange();
+	range.selectNodeContents(target);
+	range.collapse(false);
+	const selection = window.getSelection();
+	selection.removeAllRanges();
+	selection.addRange(range);
+}
+
+/**
  * Reads the entry the form describes.
  * @returns {Object} The entry, without a row identity.
  */
@@ -229,7 +248,7 @@ function nextEntry() {
 		_t('editor.hotstrings.add_entry_title') || 'Create a hotstring — Section « %s »'
 	).replace('%s', section.description || section.name);
 	resetEntryForm();
-	setTimeout(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
+	focusUnlessMoved(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
 }
 
 /**
