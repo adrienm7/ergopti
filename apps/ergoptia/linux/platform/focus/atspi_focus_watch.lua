@@ -164,6 +164,8 @@ function M.new(options)
 	local cleanup_ok = true
 	-- Whether a caret frame arrived since take_caret_move() last answered.
 	local caret_moved = false
+	-- The field of the last receipt, which the published caret belongs to.
+	local caret_field = nil
 
 	local function publish(snapshot)
 		local changed = (receipt == nil) ~= (snapshot == nil)
@@ -171,9 +173,12 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
-		if changed then
+		-- The caret goes with its field, not with one receipt: a refresh withdraws
+		-- the receipt and then confirms the same field, whose worker has no caret
+		-- move to report again. AtspiCaret.cached() answers for the live receipt only.
+		if snapshot and (caret_field == nil or caret_field.bus ~= snapshot.bus or caret_field.path ~= snapshot.path) then
 			AtspiCaret.publish(nil)
-			caret_moved = false
+			caret_field, caret_moved = { bus = snapshot.bus, path = snapshot.path }, false
 		end
 		if callback and changed then callback(snapshot) end
 	end
@@ -221,6 +226,8 @@ function M.new(options)
 		receipt, last_at, sequence, request, pending, received = nil, nil, 0, 0, "", false
 		answered_request, answered_at, answered_kind = -1, nil, nil
 		answered_selected = nil
+		-- A new worker reads the caret itself: none of an earlier one is kept.
+		caret_field, caret_moved = nil, false
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
