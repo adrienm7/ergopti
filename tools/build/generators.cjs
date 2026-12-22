@@ -309,6 +309,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia}/windows/_generated/touchpad_registry.ahk']
 	},
 	{
+		script: 'codegen/codegen-web-theme-scale.cjs',
+		outputs: ['{ergoptia}/_shared/ui/_generated/theme_scale.css']
+	},
+	{
 		script: 'codegen/codegen-native-theme.cjs',
 		outputs: [
 			'{ergoptia}/_shared/core/ui/engine/native_theme_data.lua',
