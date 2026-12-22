@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Zoals de andere toepassingen",
 	"menu.layout.game_keys_no_app": "Per toepassing: typ eerst in het spel",
 	"menu.hotstrings.disabled_apps": "Toepassingen zonder hotstrings",
+	"menu.hotstrings.personal_only_apps": "Toepassingen met alleen persoonlijke hotstrings",
+	"menu.hotstrings.personal_only_in_label": "Alleen persoonlijke hotstrings in %d toepassing%s",
 	"menu.layout.game_chat_default_keys": "Toetsen die de chat van een spel openen",
 	"menu.layout.game_chat_keys": "Chattoetsen per spel",
 	"menu.layout.game_chat_resync_key": "Toets die de spelmodus teruggeeft (met AltGr)",

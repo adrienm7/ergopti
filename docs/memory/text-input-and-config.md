@@ -537,6 +537,22 @@ entry back on through the same write path (`enable_entry`). macOS publishes the
 settings before the groups load at boot (`init.lua`), otherwise the first load
 ignores the disabled list.
 
+### project-hotstring-application-scope
+
+`hotstrings.disabled_apps` (nothing fires) and `hotstrings.personal_only_apps`
+(only what the user wrote fires, as Circut's « Packs exclus ») have one rule,
+`packages/features/hotstrings/src/common/app_scope.lua` (Windows twin
+`hotstrings/engine/matcher/app_scope.ahk`), and shared vectors in
+`packages/features/hotstrings/tests/common/unit/app_scope_vectors.json`. Personal means the
+user's hotstring files, `personal_info.toml` tags and prefixes, and their code
+rules; the catalogue, the language and extension packs, the dates and the repeat
+key are not. The stricter list wins. The question is asked of each candidate, so
+a silenced pack entry leaves its place to a personal one. Dates, `@` tags, user code
+and the repeat key are no mapping and never pass the matcher's gate: each asks the
+scope itself, or it keeps firing in a listed application, as macOS did until
+2026-12-22. The dictionary has its own list. Both keys are additive with an empty
+default, so no migration step exists.
+
 ### project-layout-extension-bound-hotstrings
 
 Distance reduction, SFB reduction, rolls and the magic key's `repeat_corrections` section live in

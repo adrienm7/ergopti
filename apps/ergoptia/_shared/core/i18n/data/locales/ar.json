@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "مثل التطبيقات الأخرى",
 	"menu.layout.game_keys_no_app": "حسب التطبيق: اكتب في اللعبة أولًا",
 	"menu.hotstrings.disabled_apps": "تطبيقات بلا hotstrings",
+	"menu.hotstrings.personal_only_apps": "تطبيقات تقتصر على hotstrings الشخصية",
+	"menu.hotstrings.personal_only_in_label": "hotstrings الشخصية فقط في %d تطبيق%s",
 	"menu.layout.game_chat_default_keys": "المفاتيح التي تفتح دردشة اللعبة",
 	"menu.layout.game_chat_keys": "مفاتيح الدردشة لكل لعبة",
 	"menu.layout.game_chat_resync_key": "المفتاح الذي يعيد وضع اللعب (مع AltGr)",

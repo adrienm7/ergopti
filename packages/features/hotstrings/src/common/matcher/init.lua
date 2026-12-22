@@ -57,6 +57,7 @@ local Logger = require("core.logger.engine.shim")
 local text_utils = require("core.text.engine.utils_core")
 local TableUtil = require("core.text.engine.table_util")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local AppScope = require("hotstrings.engine.app_scope")
 local Cascade = require("hotstrings.engine.matcher.cascade")
 local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
@@ -245,7 +246,7 @@ end
 --- @return boolean|nil is_noop True when it matched but would replace text with itself.
 function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
-	if M.language_blocked(mapping) then return nil end
+	if M.blocked_here(mapping) then return nil end
 	local tlen = mapping.tlen
 	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
 
@@ -284,6 +285,25 @@ function M.language_blocked(mapping)
 		if _blocked_languages[conflicts[i]] then return true end
 	end
 	return false
+end
+
+-- hotstrings.personal_only_apps (hotstrings/engine/app_scope.lua): whether only the
+-- user's own mappings run in the application in front. Set with the languages above.
+local _personal_only = false
+
+--- Lets only the user's own mappings run, or every mapping again.
+--- @param on boolean
+function M.set_personal_only(on)
+	_personal_only = on == true
+end
+
+--- Whether a mapping is out in the application in front: its languages are typed
+--- there, or it is not the user's own where only those run.
+--- @param mapping table
+--- @return boolean
+function M.blocked_here(mapping)
+	if _personal_only and not AppScope.is_personal(mapping) then return true end
+	return M.language_blocked(mapping)
 end
 
 --- Finds the best mapping ending at `body_len`, among those selected by
@@ -409,8 +429,8 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
-		-- A language-blocked mapping is not offered at all, not even struck through.
-		if M.language_blocked(mapping) then goto next_candidate end
+		-- A mapping blocked in this application is not offered at all, not even struck through.
+		if M.blocked_here(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then

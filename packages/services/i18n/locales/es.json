@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Como las demás aplicaciones",
 	"menu.layout.game_keys_no_app": "Por aplicación: escriba primero en el juego",
 	"menu.hotstrings.disabled_apps": "Aplicaciones sin hotstrings",
+	"menu.hotstrings.personal_only_apps": "Aplicaciones solo con hotstrings personales",
+	"menu.hotstrings.personal_only_in_label": "Solo hotstrings personales en %d aplicación%s",
 	"menu.layout.game_chat_default_keys": "Teclas que abren el chat de un juego",
 	"menu.layout.game_chat_keys": "Teclas de chat por juego",
 	"menu.layout.game_chat_resync_key": "Tecla que devuelve el modo juego (con AltGr)",

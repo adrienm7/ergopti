@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "다른 앱과 같게",
 	"menu.layout.game_keys_no_app": "앱별: 먼저 게임에서 입력하세요",
 	"menu.hotstrings.disabled_apps": "핫스트링을 쓰지 않는 앱",
+	"menu.hotstrings.personal_only_apps": "개인 핫스트링만 쓰는 앱",
+	"menu.hotstrings.personal_only_in_label": "%d개 응용 프로그램%s에서 개인 핫스트링만 사용",
 	"menu.layout.game_chat_default_keys": "게임 채팅을 여는 키",
 	"menu.layout.game_chat_keys": "게임별 채팅 키",
 	"menu.layout.game_chat_resync_key": "게임 모드로 되돌리는 키 (AltGr와 함께)",

@@ -402,6 +402,7 @@ _MI_StageHotstrings() {
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
 		; « Applications sans hotstrings » (hotstring_app_rows.ahk).
 		"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),
+		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and

@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Som de andra programmen",
 	"menu.layout.game_keys_no_app": "Per program: skriv först i spelet",
 	"menu.hotstrings.disabled_apps": "Program utan hotstrings",
+	"menu.hotstrings.personal_only_apps": "Program med bara personliga hotstrings",
+	"menu.hotstrings.personal_only_in_label": "Bara personliga hotstrings i %d applikation%s",
 	"menu.layout.game_chat_default_keys": "Tangenter som öppnar ett spels chatt",
 	"menu.layout.game_chat_keys": "Chattangenter per spel",
 	"menu.layout.game_chat_resync_key": "Tangent som ger tillbaka spelläget (med AltGr)",

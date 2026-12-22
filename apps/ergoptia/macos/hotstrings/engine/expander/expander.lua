@@ -611,8 +611,9 @@ end
 --- @return boolean is_noop True when it matched but replaces the text with itself.
 function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
-	-- « Applications sans hotstrings »: none fires in a listed application.
-	if LanguageFilter.hotstrings_off() then return nil end
+	-- « Applications sans hotstrings »: none fires in a listed application, or
+	-- only the user's own (hotstrings.personal_only_apps).
+	if LanguageFilter.silences(m) then return nil end
 	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
 	-- absent here, so a lower candidate can still win (language_filter.lua).
 	if m.conflicts ~= nil and LanguageFilter.blocks(m.conflicts) then return nil end
@@ -1699,6 +1700,8 @@ end
 function M.try_repeat_feature(chars, is_ignored)
 	if not require_state("try_repeat_feature") then return false end
 	if not _state.is_repeat_feature_enabled() then return false end
+	-- The repeat is not the user's own hotstring.
+	if not LanguageFilter.runs(false) then return false end
 	if not Terminators.matches_magic_event(chars, _state.magic_key) then return false end
 
 	local char_len = text_utils.utf8_len(chars)

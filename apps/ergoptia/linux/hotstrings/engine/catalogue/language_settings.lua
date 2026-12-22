@@ -10,7 +10,8 @@
 --- languages are blocked for the application in front (follow_focus, called by
 --- the daemon's focus callback, so a switch costs no reload). Also owns
 --- hotstrings.disabled_apps, the applications where no hotstring fires
---- (M.app_disabled, read by the daemon's character path with game mode).
+--- (M.app_disabled, read by the daemon's character path with game mode), and
+--- hotstrings.personal_only_apps, where only the user's own do (M.personal_only).
 --- ==============================================================================
 
 local M = {}
@@ -23,6 +24,7 @@ local Codec = require("core.text.engine.toml_codec")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Conflicts = require("hotstrings.engine.language_conflicts")
+local AppScope = require("hotstrings.engine.app_scope")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 
@@ -30,6 +32,7 @@ local LOG = "hotstrings.language_settings"
 
 local _settings = nil
 local _front = nil
+local _personal_only = false
 -- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
 local _last = nil
 
@@ -51,18 +54,22 @@ local function resolve_settings(document, mark)
 		reported[segments[2]] = true
 		ConfigOutdated.report(segments, detail, Logger)
 	end)
-	-- hotstrings.disabled_apps, beside the language leaves: one reader of the section.
-	local apps = section[LEAF.DISABLED_APPS]
-	if apps ~= nil and not valid_apps(apps) then
-		reported[LEAF.DISABLED_APPS] = true
-		ConfigOutdated.report({ "hotstrings", LEAF.DISABLED_APPS }, "the value is not a list of applications", Logger)
-		apps = nil
+	-- The two application lists, beside the language leaves: one reader of the section.
+	local function app_list(leaf, key)
+		local apps = section[leaf]
+		if apps ~= nil and not valid_apps(apps) then
+			reported[leaf] = true
+			ConfigOutdated.report({ "hotstrings", leaf }, "the value is not a list of applications", Logger)
+			apps = nil
+		end
+		local copy = {}
+		for index, app in ipairs(apps or Manifest.default_for(key)) do copy[index] = app end
+		return copy
 	end
-	local disabled_apps = {}
-	for index, app in ipairs(apps or Manifest.default_for(KEY.HOTSTRINGS_DISABLED_APPS)) do disabled_apps[index] = app end
-	settings.disabled_apps = disabled_apps
+	settings.disabled_apps = app_list(LEAF.DISABLED_APPS, KEY.HOTSTRINGS_DISABLED_APPS)
+	settings.personal_only_apps = app_list(LEAF.PERSONAL_ONLY_APPS, KEY.HOTSTRINGS_PERSONAL_ONLY_APPS)
 	if mark then
-		for _, leaf in ipairs({ LEAF.TYPED_LANGUAGES, LEAF.TYPED_LANGUAGES_APPS, LEAF.DISABLED_ENTRIES, LEAF.DISABLED_APPS }) do
+		for _, leaf in ipairs({ LEAF.TYPED_LANGUAGES, LEAF.TYPED_LANGUAGES_APPS, LEAF.DISABLED_ENTRIES, LEAF.DISABLED_APPS, LEAF.PERSONAL_ONLY_APPS }) do
 			if section[leaf] ~= nil and not reported[leaf] then mark(KEY.HOTSTRINGS, leaf) end
 		end
 	end
@@ -83,10 +90,13 @@ function M.mark_config_reads(document, mark)
 	resolve_settings(document, mark)
 end
 
---- Tells the shared matcher the languages blocked for the application in front.
+--- Tells the shared matcher what is blocked in the application in front.
 local function publish_blocked()
-	local languages = Conflicts.languages_for(M.current(), "linux", _front)
-	require("hotstrings.engine.matcher").set_blocked_languages(Conflicts.blocked_set(languages))
+	local settings = M.current()
+	local Matcher = require("hotstrings.engine.matcher")
+	Matcher.set_blocked_languages(Conflicts.blocked_set((Conflicts.languages_for(settings, "linux", _front))))
+	_personal_only = AppScope.scope(settings.disabled_apps, settings.personal_only_apps, "linux", _front) == AppScope.PERSONAL
+	Matcher.set_personal_only(_personal_only)
 end
 
 --- Reloads the settings from config.toml.
@@ -136,6 +146,18 @@ end
 --- @return boolean
 function M.app_disabled(app)
 	return require("layouts.engine.emulation.game_chat").app_listed(M.disabled_apps(), "linux", app)
+end
+
+--- The applications where only the user's own hotstrings fire (hotstrings.personal_only_apps).
+--- @return table list
+function M.personal_only_apps()
+	return M.current().personal_only_apps or {}
+end
+
+--- Whether only the user's own hotstrings fire in the application in front.
+--- @return boolean
+function M.personal_only()
+	return _personal_only
 end
 
 --- Whether a bundled entry is turned off.
@@ -231,6 +253,17 @@ function M.set_disabled_apps(list)
 	return persist(KEY.HOTSTRINGS_DISABLED_APPS, list)
 end
 
+--- Sets the applications where only the user's own hotstrings fire.
+--- @param list table Application identities.
+--- @return boolean committed
+function M.set_personal_only_apps(list)
+	if not valid_apps(list) then
+		Logger.warn(LOG, "Applications with personal hotstrings only refused: not a list of applications.")
+		return false
+	end
+	return persist(KEY.HOTSTRINGS_PERSONAL_ONLY_APPS, list)
+end
+
 --- Adopts resolved settings without reading config.toml (test seam).
 --- @param settings table Conflicts.resolve's result.
 function M._adopt_for_tests(settings)
@@ -240,8 +273,9 @@ end
 
 --- Forgets the cached settings and focus (test seam).
 function M._reset_for_tests()
-	_settings, _front, _last = nil, nil, nil
+	_settings, _front, _last, _personal_only = nil, nil, nil, false
 	require("hotstrings.engine.matcher").set_blocked_languages(nil)
+	require("hotstrings.engine.matcher").set_personal_only(false)
 end
 
 return M

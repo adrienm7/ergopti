@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "与其他应用相同",
 	"menu.layout.game_keys_no_app": "按应用：请先在游戏中输入",
 	"menu.hotstrings.disabled_apps": "不使用热字串的应用程序",
+	"menu.hotstrings.personal_only_apps": "仅使用个人热字串的应用程序",
+	"menu.hotstrings.personal_only_in_label": "在 %d 个应用程序中仅使用个人热字串",
 	"menu.layout.game_chat_default_keys": "打开游戏聊天的按键",
 	"menu.layout.game_chat_keys": "每个游戏的聊天按键",
 	"menu.layout.game_chat_resync_key": "恢复游戏模式的按键（配合 AltGr）",

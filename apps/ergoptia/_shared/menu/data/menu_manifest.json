@@ -3117,6 +3117,10 @@
 			"id": "hotstring_disabled_apps"
 		},
 		{
+			"type": "list",
+			"id": "hotstring_personal_only_apps"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_dictionary",
 			"i18n": "menu.hotstrings.dictionary"

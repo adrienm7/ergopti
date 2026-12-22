@@ -1634,7 +1634,7 @@ HSE_RepeatWindowSeconds() {
 
 HSE_TryRepeatKey(MagicKey) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_WORD_TERMINATORS, HSE_RepeatEnabled, HSE_Suppressed
-		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry
+		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry, HSE_PersonalOnly
 		; The live-rebuild fence belongs here as much as in HSE_FindMatchAtEnd. While
 		; the registry is being rewritten the matcher answers "" for EVERY sequence —
 		; that means "the registry cannot answer right now", not "no trigger claims
@@ -1646,6 +1646,9 @@ HSE_TryRepeatKey(MagicKey) {
 				or !HSE_RepeatEnabled or HSE_Suppressed) {
 				return ""
 		}
+		; The repeat is not the user's own hotstring (hotstrings.personal_only_apps).
+		if HSE_PersonalOnly
+				return ""
 		MkLen := StrLen(MagicKey)
 		BufLen := StrLen(HSE_Buffer)
 		; Buffer must contain at least <x><RepeatChar><MagicKey> = MkLen+2 chars.
@@ -1949,6 +1952,7 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 ; entry each fire produced, so the matcher owns that dependency instead of
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
+#Include app_scope.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk

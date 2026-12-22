@@ -22,7 +22,9 @@
 ;    layout rows (LayoutRowIsEmulated, every remap, AltGr and control layer),
 ;    the emulation's dead keys, the number row, and the hotstring watcher with
 ;    its AI mirror and dictionary layer (GameChatMode_TypingOn). The hotstrings
-;    also stay off in hotstrings.disabled_apps (GameChatMode_HotstringsOn).
+;    also stay off in hotstrings.disabled_apps (GameChatMode_HotstringsOn), and
+;    all but the user's own in hotstrings.personal_only_apps: a focus change
+;    publishes that scope (hotstrings/engine/matcher/app_scope.ahk).
 ; 4. The window layout has one owner while a game is in front: game mode asks
 ;    for an installed QWERTY layout when the active one is not QWERTY; chat mode
 ;    gives the user's layout back, or the installed Ergopti layout when the
@@ -179,7 +181,7 @@ GameChatMode_Init(Ports := 0) {
 			Ports[Name] := Default
 	try LoggerStart("GameChat", "Starting the game and chat modes…")
 	_GCM := Map("ports", Ports, "machine", GameChat_New(), "app", "", "chat", 0, "games", 0,
-		ConfigLeaf.DISABLED_APPS, [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
+		ConfigLeaf.DISABLED_APPS, [], ConfigLeaf.PERSONAL_ONLY_APPS, [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
 		"no_qwerty_logged", false, "resync_scans", Map(), "indicator", false, "hwnd", 0, "game_hwnd", 0,
 		"game_app", "", "held", Map(), "paused", false)
 	GameChatVisionLoop_Init(Ports.Has("vision") ? Ports["vision"] : 0)
@@ -206,6 +208,8 @@ GameChatMode_Refresh() {
 	Hotstrings := (FeaturesSource.Has("hotstrings") && (FeaturesSource["hotstrings"] is Map)) ? FeaturesSource["hotstrings"] : Map()
 	Disabled := Hotstrings.Get(ConfigLeaf.DISABLED_APPS, [])
 	_GCM[ConfigLeaf.DISABLED_APPS] := (Disabled is Array) ? Disabled : []
+	PersonalOnly := Hotstrings.Get(ConfigLeaf.PERSONAL_ONLY_APPS, [])
+	_GCM[ConfigLeaf.PERSONAL_ONLY_APPS] := (PersonalOnly is Array) ? PersonalOnly : []
 	GameChatVisionLoop_Settings(FeaturesSource)
 	ResyncSc := GameKeysName.ChatScans[_GCM["chat"]["resync_key"]]
 	if !_GCM["resync_scans"].Has(ResyncSc) {
@@ -235,6 +239,7 @@ _GCM_Focus(App) {
 	Game := App != "" && GameKeys_IsGame(_GCM["games"], "windows", App)
 	Keys := Game ? GameChat_KeysFor(_GCM["chat"], "windows", App)["codes"] : 0
 	_GCM["app"] := App
+	HotstringScopePublish(HotstringAppScope(_GCM[ConfigLeaf.DISABLED_APPS], _GCM[ConfigLeaf.PERSONAL_ONLY_APPS], "windows", App))
 	_GCM["hwnd"] := _GCM["ports"]["hwnd"].Call()
 	; The last game in front, for the menu: opening the tray takes the focus.
 	if Game
@@ -522,5 +527,6 @@ _GCM_ShowIndicator(Visible, Hwnd) {
 _GameChatMode_ResetForTest() {
 	global _GCM
 	_GCM := 0
+	HotstringScopePublish(HotstringScope.ALL)
 	_GameChatVisionLoop_ResetForTest()
 }

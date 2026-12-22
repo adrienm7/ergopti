@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Jako ostatní aplikace",
 	"menu.layout.game_keys_no_app": "Podle aplikace: nejdřív pište ve hře",
 	"menu.hotstrings.disabled_apps": "Aplikace bez hotstringů",
+	"menu.hotstrings.personal_only_apps": "Aplikace jen s osobními hotstringy",
+	"menu.hotstrings.personal_only_in_label": "Jen osobní hotstringy v %d aplikaci/aplikacích",
 	"menu.layout.game_chat_default_keys": "Klávesy, které otevírají chat hry",
 	"menu.layout.game_chat_keys": "Klávesy chatu pro každou hru",
 	"menu.layout.game_chat_resync_key": "Klávesa, která vrátí herní režim (s AltGr)",

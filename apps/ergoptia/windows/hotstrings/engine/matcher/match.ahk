@@ -577,11 +577,14 @@ _HSE_RebuildStarTriggerIndex() {
 ; HSE_StartIsWordBoundary flag) or a word terminator. ``Spec.InWord``
 ; (the AHK ``?`` flag) bypasses the check entirely.
 _HSE_WordBoundaryAllows(Buf, Spec, ObservedLength := 0) {
-		global HSE_StartIsWordBoundary
+		global HSE_StartIsWordBoundary, HSE_PersonalOnly
 		; « Je tape aussi en »: every candidate of the three paths (firing, preview,
 		; cascade) passes this gate, so a language-blocked entry is refused here and
 		; a lower one can still win (hotstrings/engine/catalogue/language_conflicts.ahk).
 		if _HSE_LanguageBlocks(Spec)
+				return false
+		; hotstrings.personal_only_apps: a pack entry is out there the same way.
+		if HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec)
 				return false
 		MatchedLength := ObservedLength ? ObservedLength : Spec.Length
 		; HSE_WORD_BOUNDARIES, not HSE_WORD_TERMINATORS. A quote does not terminate

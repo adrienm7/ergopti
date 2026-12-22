@@ -117,6 +117,14 @@ helpers.describe("macOS hotstrings: the language rows write through the menu sta
 			helpers.assert_eq(#Filter.disabled_apps(), 2)
 			Rows.disabled_apps(ctx)
 			helpers.assert_eq(#picked.current, 2, "the picker lists the saved applications")
+			-- « Applications limitées aux hotstrings personnels »: the same row on its own list.
+			local I18n = require("core.i18n.engine.i18n")
+			helpers.assert_eq(Rows.personal_only_apps(ctx)[1].label, I18n.get("menu.hotstrings.personal_only_apps"))
+			helpers.assert_eq(picked.on_change({ "com.microsoft.VSCode" }), true)
+			helpers.assert_eq(table.concat(ctx.state.hotstrings_personal_only_apps, ","), "com.microsoft.VSCode")
+			Filter.publish({ personal_only_apps = ctx.state.hotstrings_personal_only_apps })
+			helpers.assert_eq(Rows.personal_only_apps(ctx)[1].label,
+				string.format(I18n.get("menu.hotstrings.personal_only_in_label"), 1, ""), "the caption counts them")
 		end)
 		package.loaded["apps.engine.picker"] = nil
 		if not ok then error(err, 0) end

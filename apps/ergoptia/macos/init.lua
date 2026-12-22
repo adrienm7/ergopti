@@ -2201,6 +2201,7 @@ if keymap.set_language_settings({
 	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
 	disabled_entries = boot_saved_prefs.disabled_entries,
 	disabled_apps = boot_saved_prefs.hotstrings_disabled_apps,
+	personal_only_apps = boot_saved_prefs.hotstrings_personal_only_apps,
 }) ~= true then
 	error("the typed-language settings did not commit before the hotstring groups load")
 end

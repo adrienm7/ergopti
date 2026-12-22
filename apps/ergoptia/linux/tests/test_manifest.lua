@@ -819,6 +819,7 @@ return {
 	"tests.unit.hotstrings.engine.expander.test_game_chat_vision",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_mode",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_look",
+	"tests.unit.hotstrings.engine.catalogue.test_app_scope",
 	"tests.unit.hotstrings.engine.catalogue.test_disabled_apps",
 	"tests.unit.hotstrings.engine.expander.test_source_emulation",
 	"tests.unit.layouts.engine.registry.test_emulation",

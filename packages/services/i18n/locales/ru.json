@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Как в других приложениях",
 	"menu.layout.game_keys_no_app": "По приложению: сначала наберите текст в игре",
 	"menu.hotstrings.disabled_apps": "Приложения без хотстрингов",
+	"menu.hotstrings.personal_only_apps": "Приложения только с личными хотстрингами",
+	"menu.hotstrings.personal_only_in_label": "Только личные хотстринги в %d приложени%s",
 	"menu.layout.game_chat_default_keys": "Клавиши, открывающие чат игры",
 	"menu.layout.game_chat_keys": "Клавиши чата для каждой игры",
 	"menu.layout.game_chat_resync_key": "Клавиша возврата в игровой режим (с AltGr)",

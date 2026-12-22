@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "दूसरे ऐप्लिकेशन की तरह",
 	"menu.layout.game_keys_no_app": "ऐप्लिकेशन के अनुसार: पहले गेम में टाइप करें",
 	"menu.hotstrings.disabled_apps": "बिना hotstrings वाले ऐप्लिकेशन",
+	"menu.hotstrings.personal_only_apps": "केवल व्यक्तिगत hotstrings वाले ऐप्लिकेशन",
+	"menu.hotstrings.personal_only_in_label": "%d अनुप्रयोग%s में केवल व्यक्तिगत hotstrings",
 	"menu.layout.game_chat_default_keys": "किसी गेम की चैट खोलने वाली कुंजियाँ",
 	"menu.layout.game_chat_keys": "हर गेम की चैट कुंजियाँ",
 	"menu.layout.game_chat_resync_key": "गेम मोड वापस लाने वाली कुंजी (AltGr के साथ)",

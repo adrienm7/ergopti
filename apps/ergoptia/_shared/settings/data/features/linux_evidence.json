@@ -67,7 +67,8 @@
 				"hotstrings.typed_languages",
 				"hotstrings.typed_languages_apps",
 				"hotstrings.disabled_entries",
-				"hotstrings.disabled_apps"
+				"hotstrings.disabled_apps",
+				"hotstrings.personal_only_apps"
 			],
 			"registered": "yes",
 			"production_caller": "yes",
@@ -82,7 +83,8 @@
 				"apps/ergoptia/linux/ergopti_hotstrings.lua",
 				"apps/ergoptia/linux/tests/unit/hotstrings/engine/catalogue/test_language_conflicts.lua",
 				"apps/ergoptia/linux/tests/unit/hotstrings/engine/engine/test_language_conflicts_match.lua",
-				"apps/ergoptia/linux/tests/unit/hotstrings/engine/catalogue/test_disabled_apps.lua"
+				"apps/ergoptia/linux/tests/unit/hotstrings/engine/catalogue/test_disabled_apps.lua",
+				"apps/ergoptia/linux/tests/unit/hotstrings/engine/catalogue/test_app_scope.lua"
 			]
 		},
 		"word_reset": {

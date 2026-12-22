@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Som de andre programmer",
 	"menu.layout.game_keys_no_app": "Pr. program: skriv først i spillet",
 	"menu.hotstrings.disabled_apps": "Programmer uden hotstrings",
+	"menu.hotstrings.personal_only_apps": "Programmer kun med personlige hotstrings",
+	"menu.hotstrings.personal_only_in_label": "Kun personlige hotstrings i %d application%s",
 	"menu.layout.game_chat_default_keys": "Taster der åbner et spils chat",
 	"menu.layout.game_chat_keys": "Chattaster pr. spil",
 	"menu.layout.game_chat_resync_key": "Tast der giver spiltilstanden tilbage (med AltGr)",

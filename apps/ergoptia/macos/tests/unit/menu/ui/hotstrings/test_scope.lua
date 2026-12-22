@@ -507,7 +507,7 @@ helpers.describe("macOS hotstrings scope", function()
 		local function reloaded() return table.concat(f.km.reloads, ","):find("autocorrection", 1, true) ~= nil end
 		helpers.assert_eq(f.owner.apply("recommended"), true)
 		helpers.assert_eq(f.km.language_settings, { typed_languages = {}, typed_languages_apps = {}, disabled_entries = {},
-			disabled_apps = {} })
+			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_true(reloaded(), "the running group that held the re-enabled entry loads again")
 		f.km.reloads = {}
 		helpers.assert_eq(f.owner.revert(), true)
@@ -516,7 +516,7 @@ helpers.describe("macOS hotstrings scope", function()
 		-- as none: the revert publishes that empty list with the other leaves.
 		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
 			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" },
-			disabled_apps = {} })
+			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_eq(f.files.config, config)
 	end)
 

@@ -749,6 +749,18 @@ family = "setting"
 type = "array"
 description_key = "menu.hotstrings.disabled_apps"
 
+# Applications where only the user's own hotstrings fire: every pack, the dates
+# and the repeat key stay quiet (_shared/hotstrings/engine/app_scope.lua). Same
+# identities as disabled_apps; an application in both lists runs nothing.
+[[features.hotstrings]]
+id = "personal_only_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.personal_only_apps"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }

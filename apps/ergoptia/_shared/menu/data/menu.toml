@@ -2905,6 +2905,12 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
+# « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps):
+# the same picker on the second list, where only the user's own hotstrings fire.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_personal_only_apps"
+
 # The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the

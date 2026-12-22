@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "ほかのアプリと同じ",
 	"menu.layout.game_keys_no_app": "アプリごと：先にゲームで入力してください",
 	"menu.hotstrings.disabled_apps": "ホットストリングを使わないアプリ",
+	"menu.hotstrings.personal_only_apps": "個人用ホットストリングだけを使うアプリ",
+	"menu.hotstrings.personal_only_in_label": "%dアプリケーション%sで個人用ホットストリングのみ",
 	"menu.layout.game_chat_default_keys": "ゲームのチャットを開くキー",
 	"menu.layout.game_chat_keys": "ゲームごとのチャットキー",
 	"menu.layout.game_chat_resync_key": "ゲームモードに戻すキー（AltGr と併用）",

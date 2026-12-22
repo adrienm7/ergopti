@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "כמו שאר היישומים",
 	"menu.layout.game_keys_no_app": "לפי יישום: הקלידו קודם במשחק",
 	"menu.hotstrings.disabled_apps": "יישומים ללא hotstrings",
+	"menu.hotstrings.personal_only_apps": "יישומים עם hotstrings אישיים בלבד",
+	"menu.hotstrings.personal_only_in_label": "hotstrings אישיים בלבד ב-%d יישום%s",
 	"menu.layout.game_chat_default_keys": "מקשים שפותחים את הצ׳אט של משחק",
 	"menu.layout.game_chat_keys": "מקשי צ׳אט לכל משחק",
 	"menu.layout.game_chat_resync_key": "מקש שמחזיר את מצב המשחק (עם AltGr)",

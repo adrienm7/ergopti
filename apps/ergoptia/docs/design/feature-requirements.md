@@ -53,6 +53,7 @@ two disagree in either direction.
 | `hotstrings.typed_languages_apps`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.disabled_entries`                                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.disabled_apps`                                    | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.personal_only_apps`                               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.expansion_delay`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.preview_ai_enabled`                               | —               | `evdev`, `uinput`, `xdotool`           | —                    |
 | `hotstrings.preview_autocorrect_enabled`                      | —               | `evdev`, `uinput`, `xdotool`           | —                    |

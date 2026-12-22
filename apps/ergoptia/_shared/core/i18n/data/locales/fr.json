@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Comme les autres applications",
 	"menu.layout.game_keys_no_app": "Par application : taper d’abord dans le jeu",
 	"menu.hotstrings.disabled_apps": "Applications sans hotstrings",
+	"menu.hotstrings.personal_only_apps": "Applications limitées aux hotstrings personnels",
+	"menu.hotstrings.personal_only_in_label": "Hotstrings personnels seulement dans %d application%s",
 	"menu.layout.game_chat_default_keys": "Touches qui ouvrent le chat d’un jeu",
 	"menu.layout.game_chat_keys": "Touches de chat par jeu",
 	"menu.layout.game_chat_resync_key": "Touche qui rend le mode jeu (avec AltGr)",

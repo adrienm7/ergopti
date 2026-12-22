@@ -4101,6 +4101,45 @@
 						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
 					},
 					{
+						"name": "set_personal_only",
+						"kind": "function",
+						"signature": "set_personal_only(on)",
+						"description": "Lets only the user's own mappings run, or every mapping again.",
+						"params": [
+							{
+								"name": "on",
+								"type": "boolean",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
+					},
+					{
+						"name": "blocked_here",
+						"kind": "function",
+						"signature": "blocked_here(mapping)",
+						"description": "Whether a mapping is out in the application in front: its languages are typed\nthere, or it is not the user's own where only those run.",
+						"params": [
+							{
+								"name": "mapping",
+								"type": "table",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
+					},
+					{
 						"name": "best_match_at",
 						"kind": "function",
 						"signature": "best_match_at(buf_cps, buckets, body_len, want_auto, start_is_boundary)",
@@ -10887,6 +10926,39 @@
 					"active_by_default": false,
 					"label": "Applications without hotstrings",
 					"label_key": "menu.hotstrings.disabled_apps",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.personal_only_apps",
+					"id": "personal_only_apps",
+					"family": "setting",
+					"type": "array",
+					"default": [],
+					"recommended": [],
+					"active_by_default": false,
+					"label": "Applications limited to personal hotstrings",
+					"label_key": "menu.hotstrings.personal_only_apps",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -42289,11 +42361,11 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 379,
+		"settings": 380,
 		"settings_per_os": {
-			"windows": 266,
-			"macos": 343,
-			"linux": 324
+			"windows": 267,
+			"macos": 344,
+			"linux": 325
 		},
 		"settings_modules": 38,
 		"layouts": 6,
@@ -42326,9 +42398,9 @@
 		],
 		"tests": {
 			"js_checks": 901,
-			"windows_ahk_files": 2074,
-			"macos_lua_files": 2444,
-			"linux_lua_files": 1088,
+			"windows_ahk_files": 2075,
+			"macos_lua_files": 2445,
+			"linux_lua_files": 1089,
 			"shared_lua_files": 2
 		}
 	},

@@ -1840,13 +1840,15 @@ local function main()
 		local hotstrings_on = require("layouts.engine.game_keys_focus").hotstrings_on(scancode,
 			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
 		if not hotstrings_on then result = nil end
+		-- hotstrings.personal_only_apps: the repeat is not the user's own hotstring.
+		local personal_only = require("hotstrings.engine.catalogue.language_settings").personal_only()
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
 		-- dynamic engine owns below: the repeat must not claim it first.
-		if not result and hotstrings_on and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+		if not result and hotstrings_on and not personal_only and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
 			-- The repeat answers the magic key within its category's window, the
@@ -2035,7 +2037,8 @@ local function main()
 		if tooltip_preview and result then tooltip_preview.hide() end
 		if tooltip_preview and not result then
 			local ok_preview, err_preview = pcall(function()
-				local candidates = engine:candidates(PREVIEW_MAX_CANDIDATES)
+				-- Nothing is offered where nothing fires (hotstrings.disabled_apps).
+				local candidates = hotstrings_on and engine:candidates(PREVIEW_MAX_CANDIDATES) or {}
 				-- The @-family's SECOND candidate source. `engine:candidates()` reads
 				-- the static matcher's buckets, and no @-tag has ever been in them:
 				-- the single-letter tags live in the dynamic engine and the
@@ -2046,7 +2049,7 @@ local function main()
 				-- Prepended, not appended: this row is the one the magic key will
 				-- actually deliver (the static matcher has nothing for "@…"), and the
 				-- bubble renders the first row undimmed.
-				if dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
+				if hotstrings_on and dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
 					local extra = dyn_hotstrings.preview_candidates(engine:current_buffer(),
 						engine:buffer_starts_at_word_boundary())
 					for index = #extra, 1, -1 do

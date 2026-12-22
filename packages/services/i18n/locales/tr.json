@@ -7668,6 +7668,8 @@
 	"menu.layout.game_keys_app_default": "Diğer uygulamalar gibi",
 	"menu.layout.game_keys_no_app": "Uygulamaya göre: önce oyunda yazın",
 	"menu.hotstrings.disabled_apps": "Hotstring olmayan uygulamalar",
+	"menu.hotstrings.personal_only_apps": "Yalnızca kişisel hotstring kullanan uygulamalar",
+	"menu.hotstrings.personal_only_in_label": "%d uygulamada%s yalnızca kişisel hotstring'ler",
 	"menu.layout.game_chat_default_keys": "Bir oyunun sohbetini açan tuşlar",
 	"menu.layout.game_chat_keys": "Oyun başına sohbet tuşları",
 	"menu.layout.game_chat_resync_key": "Oyun modunu geri veren tuş (AltGr ile)",
