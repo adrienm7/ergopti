@@ -34,15 +34,17 @@ local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
 local Caret = require("core.ui.engine.tooltip.caret")
+local DrawThrottle = require("core.ui.engine.tooltip.draw_throttle")
+local Monotonic = require("core.logger.engine.monotonic")
 local AtspiFocus = require("platform.focus.atspi_focus")
 local AtspiCaret = require("platform.focus.atspi_caret")
 
 local LOG = "core.ui.ui.tooltip.preview"
 
--- The preview draws at most once per this window while typing, as on Windows
--- and macOS. Drawing on every character ran the anchor lookup
--- and the cairo draw inside the keystroke's own handling.
-local RENDER_THROTTLE_SEC = Timings.ms("tooltip", "preview_render_throttle_ms") / 1000
+-- The first preview is drawn at once, then at most one per this window while
+-- typing, as on Windows and macOS (core/ui/engine/tooltip/draw_throttle.lua).
+-- Never inside the keystroke's own handling: an anchor lookup and a cairo draw.
+local RENDER_THROTTLE_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
 
 -- What the prewarm measures and paints off screen: a label, a glyph and a text,
 -- so Pango opens the main font and its symbol fallback.
@@ -108,10 +110,12 @@ local _showing_opts = nil
 -- it can be drawn again alone.
 local _on_hidden = nil
 local _on_render_failed = nil
--- The newest requested preview and the armed throttle window that will draw
--- it. A request inside the window replaces the pending one; the timer stays.
+-- The newest requested preview and the armed timer that will draw it. A request
+-- while it is armed replaces the pending one; the timer stays.
 local _pending = nil
 local _pending_timer = nil
+-- When the preview was last drawn: the throttle window runs from there.
+local _last_draw_ms = nil
 local _enabled = {
 	star = true,
 	autocorrect = true,
@@ -617,12 +621,13 @@ function M.show(candidates, kind)
 	return drawn
 end
 
---- Draws the newest requested preview once its throttle window closes.
+--- Draws the newest requested preview, now that its timer fired.
 local function flush_pending()
 	_pending_timer = nil
 	local request = _pending
 	_pending = nil
 	if not request then return end
+	_last_draw_ms = Monotonic.now_ms()
 	if M.show(request.candidates, request.kind) ~= true then return end
 	if request.on_drawn then
 		local ok, err = pcall(request.on_drawn, request.candidates)
@@ -630,9 +635,9 @@ local function flush_pending()
 	end
 end
 
---- Requests a preview from the keyboard path. The first request arms one draw
---- [tooltip] preview_render_throttle_ms later; a request inside that window
---- only replaces what it draws. The rows on screen stay until that draw
+--- Requests a preview from the keyboard path. It is drawn on the loop's next
+--- turn, or [tooltip] preview_render_throttle_ms after the last draw when that is
+--- later; a request made meanwhile only replaces what that draw shows. The rows on screen stay until that draw
 --- replaces them, so a word being typed never hides and re-shows the bubble.
 --- A request with nothing to show hides the preview at once.
 --- @param candidates table Array of { trigger, replacement, group, fires }.
@@ -648,7 +653,8 @@ function M.request(candidates, kind, on_drawn)
 	end
 	_pending = { candidates = candidates, kind = kind, on_drawn = on_drawn }
 	if _pending_timer then return true end
-	local called, handle = pcall(Scheduler.after, RENDER_THROTTLE_SEC, flush_pending)
+	local called, handle = pcall(Scheduler.after,
+		DrawThrottle.wait_ms(Monotonic.now_ms(), _last_draw_ms, RENDER_THROTTLE_MS) / 1000, flush_pending)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		Logger.error(LOG, "Preview draw could not be scheduled: %s", tostring(handle))
 		_pending = nil
