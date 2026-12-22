@@ -29,7 +29,7 @@ layouts/ui/layout_manager/composer_check.ahk
 # is written with the published value; a reader before boot sees "automatic", the
 # declared empty value, by design. There is no injected state for a guard to wait on.
 core/network/adapters/proxy_override.ahk
-# _LayEdWin_StudioCache — a lazy cache of the last Ergopti Studio keystats
+# _LayEdWin_StudioCache — a lazy cache of the last typing-statistics
 # projection, keyed by the keystats folder stamp. It starts empty at its
 # declaration and the editor window fills it after a complete worker read;
 # an empty cache only means the next read starts a worker.
