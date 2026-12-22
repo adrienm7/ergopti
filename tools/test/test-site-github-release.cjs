@@ -865,6 +865,7 @@ async function main() {
 						};
 					if (name === '../dev/site-context.cjs') return require('../dev/site-context.cjs');
 					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
+					if (name === '../lib/products.cjs') return require('../lib/products.cjs');
 					assert.ok(['node:path', 'node:crypto', 'node:assert/strict'].includes(name));
 					return require(name);
 				};

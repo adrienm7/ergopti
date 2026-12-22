@@ -129,14 +129,16 @@ function isLink(path) {
  */
 async function loadSiteFacts() {
 	const loaders = join(repoFolder('site.routes'), 'ergoptia', 'site-data.server.js');
+	const models = join(repoFolder('site.lib'), 'server', 'ai-catalogue.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
 		const data = await import(pathToFileURL(loaders).href);
+		const ai = await import(pathToFileURL(models).href);
 		return {
 			...data.overviewData(),
 			...data.hotstringsData(),
-			...data.aiData(),
+			...ai.aiData(),
 			...data.featuresData()
 		};
 	} finally {

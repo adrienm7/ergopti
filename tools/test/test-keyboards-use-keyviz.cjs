@@ -180,6 +180,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-playground',
+		file: `${SITE}/lib/islands/playground/Playground.svelte`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'video-board',
 		file: `${VIDEO}/src/common/components/KeyvizBoard.tsx`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
