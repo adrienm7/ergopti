@@ -225,7 +225,7 @@ _THSB_EverySyntheticDownCallerConsumesTheVerdict() {
 		if RegExMatch(Line, "^\s*KeyDownFn\s*:=\s*\(Key\)\s*=>\s*TapHoldSyntheticKeyDown\(Key, Owner\)")
 			continue ; The unchanged verdict is consumed by the common owner below.
 		if RegExMatch(Line, "^\s*global _TapDancePressKeys\s*:=\s*\(Keys, Owner\)\s*=>\s*TapHoldSyntheticKeyDown\(Keys, Owner\)")
-			continue ; The unchanged verdict is consumed by the tap dance's hold below.
+			continue ; test_tap_dance.ahk refuses this verdict and sees nothing owned.
 		CallCount++
 		Assert(RegExMatch(Line, "i)^\s*if\b[^`r`n]*!\s*TapHoldSyntheticKeyDown\("),
 			"every synthetic Down caller must stop when ownership is not proven: " . Line)
@@ -233,9 +233,6 @@ _THSB_EverySyntheticDownCallerConsumesTheVerdict() {
 	OwnerBody := _DriverFuncBody("TapHoldOwnImmediateModifier")
 	Assert(InStr(OwnerBody, "if !KeyDownFn.Call(ModKey)") > 0,
 		"the common immediate owner must stop before waiting/tapping when modifier Down is unproved")
-	DanceBody := _DriverFuncBody("_TapDancePressHold")
-	Assert(RegExMatch(DanceBody, 'if\b[^\r\n]*_TapDancePressKeys\.Call\([^\r\n]*\)\s*Held\["mods"\] := '),
-		"a tap dance's hold must own its modifier only when its Down is proven")
 	; Four direct callers remain (Tab, RCtrl, two LAlt paths) since the CapsLock
 	; Ctrl wrapper was retired (synthetic-user-held-2026-09-25).
 	Assert(CallCount >= 4,
