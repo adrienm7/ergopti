@@ -108,6 +108,20 @@ _RTM_WithinBudgetBody(Lines) {
 Test("reload timing: a completed reload is logged and judged against driver_reload_ms (reload-budget-windows)",
 	_RTM_ReportsAndJudges)
 
+_RTM_KeysServed() {
+	_RTM_WithLog(_RTM_KeysServedBody)
+}
+_RTM_KeysServedBody(Lines) {
+	AssertEqual(700, ReloadTimingKeysServed("1000", 1900, 2600), "the keys went unserved since the previous driver ended")
+	AssertEqual(1, _RTM_Count(Lines,
+		"Keys served again 1600 ms after the reload's launch, 700 ms after the previous driver ended."),
+		"the line the field log analyser pairs with the previous driver's exit request")
+	AssertEqual("", ReloadTimingKeysServed("", 1900, 2600), "an ordinary start says nothing")
+	AssertEqual("", ReloadTimingKeysServed("12ab", 1900, 2600), "a malformed stamp is reported once, at boot completion")
+	AssertEqual(1, Lines.Length, "neither adds a line")
+}
+Test("reload timing: the log says when a reload serves the keys again (reload-key-gap)", _RTM_KeysServed)
+
 _RTM_Unmeasured() {
 	_RTM_WithLog(_RTM_AbsentBody)
 	_RTM_WithLog(_RTM_MalformedBody)
@@ -144,6 +158,12 @@ _RTM_CallSites() {
 	BootDoneAt := InStr(Boot, 'LoggerInfo("BootProfile", "Boot complete in {1} ms (since process start).", _BootTotalMs)')
 	CompleteAt := InStr(Boot, "ReloadTimingComplete(_ReloadInheritedLaunchTick)")
 	Assert(TakeAt > 0 && GateAt > TakeAt, "the successor takes the tick at its first statements, before any child starts")
+	StartAt := InStr(Boot, "_ReloadSuccessorStartTick := A_TickCount")
+	ArbiterAt := InStr(Boot, "`tKeyboardArbiterEnsureForLedger()`nBootProfile_StageEnd(")
+	ServedAt := InStr(Boot, "ReloadTimingKeysServed(_ReloadInheritedLaunchTick, _ReloadSuccessorStartTick)")
+	Assert(StartAt > TakeAt && GateAt > StartAt, "the previous driver's end is read before the boot's own work")
+	Assert(ArbiterAt > 0 && ServedAt > ArbiterAt && BootDoneAt > ServedAt,
+		"the keys count as served once the last keyboard owner is installed")
 	Assert(BootDoneAt > 0 && CompleteAt > BootDoneAt, "the reload is judged once the boot is complete")
 }
 Test("reload timing: the successor launch and the boot completion carry the measure (reload-budget-windows)",

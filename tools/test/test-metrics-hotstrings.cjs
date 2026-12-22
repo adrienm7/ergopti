@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Proves the shared hotstring ranking and habit rules (metrics_hotstrings.js)
  * and the card that draws them on the real typing dashboard page, for the
- * three hosts: the habit from the daily totals, the ranking only from rows the
- * host sends, and every trigger drawn as text.
+ * three hosts: the habit from the daily totals, the ranking from a request of
+ * its own sent only while the card is on screen, and every trigger drawn as text.
  * ==============================================================================
  */
 
@@ -145,8 +145,31 @@ const DAY = (hs_triggers, chars) => ({
 	Browser: { chars: 1000, time: 1, hs_triggers: 500, hs_chars: 1, hs_input_chars: 0 }
 });
 
+/**
+ * The usage requests a host received so far. The macOS host empties the page's
+ * one request slot as it polls.
+ * @param {object} page - The loaded page.
+ * @returns {Array<object>} The requests, oldest first.
+ */
+function asked(page) {
+	const slot = page.context.window._lua_request;
+	if (slot) page.posts.push(slot);
+	page.context.window._lua_request = null;
+	return page.posts
+		.map((post) => plain(typeof post === 'string' ? JSON.parse(post) : post))
+		.filter((post) => post.action === 'hotstring_usage');
+}
+
 for (const host of ['macos', 'windows', 'linux']) {
 	const page = loadMetricsTypingPage(host);
+	// The card enters the screen when the test says so.
+	let show;
+	page.context.IntersectionObserver = class {
+		constructor(callback) {
+			show = () => callback([{ isIntersecting: true }]);
+		}
+		observe() {}
+	};
 	const run = (code) => vm.runInContext(code, page.context);
 	page.context.window.metrics_manifest = {
 		'2026-03-01': DAY(10, 1920),
@@ -170,17 +193,53 @@ for (const host of ['macos', 'windows', 'linux']) {
 	assert.match(text('hs_habit_time'), /^16[.,]0 s$/, `${host}: 80 characters at 200 ms`);
 	assert.equal(page.elements.get('hs_habit_details').style.display, 'flex');
 	const ranking = page.elements.get('hs_ranking_container');
-	assert.equal(ranking.hidden, true, `${host}: no ranking when the host sends no usage`);
-	assert.equal(ranking.innerHTML, '');
+	const note = page.elements.get('hs_ranking_note');
+	// A text of the page's locale, up to its first placeholder.
+	const shows = (key) => {
+		const known = page.context.window._i18n_strings[key];
+		assert.ok(known, `${key} is a text of the page`);
+		return (ranking.innerHTML + note.innerHTML).includes(run('escape_html')(known.split('{1}')[0]));
+	};
+	assert.equal(ranking.hidden, true, `${host}: nothing is asked while the card is off screen`);
+	assert.equal(asked(page).length, 0);
 
-	run(`app_state.hotstring_usage = [
-		{ trigger: '<b>x</b>', family: 'A&B', uses: 1, saved_chars: 90 },
-		{ trigger: 'ct', family: 'French', uses: 4, saved_chars: 20 }];
-		render_hotstring_habit_kpi()`);
-	assert.equal(ranking.hidden, false);
+	// On screen: one request of its own, never the range's.
+	show();
+	assert.equal(note.hidden, false);
+	assert.ok(shows('ui_typing.hs_usage_loading'), `${host}: the wait is said`);
+	assert.deepEqual(asked(page), [
+		{
+			action: 'hotstring_usage',
+			request_id: 1,
+			start_date: '2026-03-02',
+			end_date: '2026-03-02',
+			apps: ['Editor']
+		}
+	]);
+	run('render_hotstring_habit_kpi()');
+	assert.equal(asked(page).length, 1, `${host}: the same figures ask nothing again`);
+	const answer = (usage, id) =>
+		run('(usage, id) => window.receive_hotstring_usage(usage, id)')(usage, id);
+	const whole = { unreadable: 0, locked: false, incomplete: false };
+	assert.equal(answer({ ...whole, rows: [] }, 7), false, `${host}: a stranger's answer is ignored`);
+	assert.equal(
+		answer(
+			{
+				...whole,
+				rows: [
+					{ trigger: '<b>x</b>', family: 'unknown', uses: 1, saved_chars: 90 },
+					{ trigger: 'ct', family: 'french_autocorrection', uses: 4, saved_chars: 20 }
+				]
+			},
+			1
+		),
+		true
+	);
 	assert.ok(ranking.innerHTML.includes('&lt;b&gt;x&lt;/b&gt;'), `${host}: a trigger is text`);
 	assert.ok(!ranking.innerHTML.includes('<b>x</b>'));
-	assert.ok(ranking.innerHTML.includes('A&amp;B'), `${host}: a family is text`);
+	assert.ok(shows('ui_typing.hs_unclassified'), `${host}: an old row's family`);
+	assert.match(ranking.innerHTML, /\(français\)/, `${host}: a pack names its language`);
+	assert.equal(note.hidden, true, `${host}: a whole ranking has no note`);
 	const order = () => [
 		ranking.innerHTML.indexOf('>ct<') < ranking.innerHTML.indexOf('&lt;b&gt;'),
 		ranking.innerHTML.match(/aria-sort="descending"/g).length
@@ -189,15 +248,43 @@ for (const host of ['macos', 'windows', 'linux']) {
 	run('sort_hotstring_rankings(METRICS_HOTSTRINGS.ORDER.SAVED)');
 	assert.deepEqual(order(), [false, 2], `${host}: most time saved first`);
 
-	// The range payload is the one way in, and a payload without usage hides it.
-	const receive = (extra) =>
-		run(
-			`(payload) => { app_state.active_range_request_id = 3; return receive_range_data(payload, 3); }`
-		)({ historical: {}, today: {}, ...extra });
-	assert.equal(receive({ hotstring_usage: [{ trigger: 'ok', uses: 2, saved_chars: 1 }] }), true);
-	assert.ok(ranking.innerHTML.includes('>ok<'), `${host}: the payload's rows are drawn`);
-	assert.equal(receive({}), true);
-	assert.equal(ranking.hidden, true, `${host}: the previous range's triggers are gone`);
+	// Another selection forgets the old triggers at once and asks again.
+	page.elements.get('date_start').value = '2026-03-01';
+	run('render_hotstring_habit_kpi()');
+	assert.ok(!ranking.innerHTML.includes('>ct<'), `${host}: the previous range's triggers are gone`);
+	assert.equal(asked(page).at(-1).request_id, 2);
+	assert.equal(asked(page).at(-1).start_date, '2026-03-01');
+	// The Lua encoders write an empty list as an object.
+	assert.equal(answer({ rows: {}, unreadable: 12, locked: true, incomplete: true }, 2), true);
+	for (const key of [
+		'ui_typing.hs_unreadable',
+		'dialog.metrics.vault_needs_code',
+		'ui_metrics_freshness.incomplete'
+	])
+		assert.ok(shows(key), `${host}: says ${key}`);
+	assert.ok(!ranking.innerHTML.includes('<table'), `${host}: no empty table`);
+
+	// A range request may take the macOS slot: the usage is asked again after it.
+	page.elements.get('date_start').value = '2026-03-02';
+	run('app_state.loading_data = true; render_hotstring_habit_kpi()');
+	assert.equal(asked(page).at(-1).request_id, 2, `${host}: it waits for the range`);
+	run('app_state.loading_data = false; render_hotstring_habit_kpi()');
+	assert.equal(asked(page).at(-1).request_id, 3);
+	run('app_state.range_request_sequence++; render_hotstring_habit_kpi()');
+	assert.equal(asked(page).at(-1).request_id, 4, `${host}: an overtaken request is sent again`);
+	assert.equal(answer(null, 4), true);
+	assert.ok(shows('ui_typing.hs_usage_failed'), `${host}: a failure is said`);
+	run('retry_hotstring_usage()');
+	assert.equal(asked(page).at(-1).request_id, 5, `${host}: its button asks again`);
+
+	// A range payload carries no trigger.
+	run('app_state.active_range_request_id = 3');
+	run('(payload) => receive_range_data(payload, 3)')({
+		historical: {},
+		today: {},
+		hotstring_usage: [{ trigger: 'leak', uses: 2, saved_chars: 1 }]
+	});
+	assert.ok(!ranking.innerHTML.includes('leak'));
 }
 
 // The last 30 days are 30 days, today included, through the page's own control.

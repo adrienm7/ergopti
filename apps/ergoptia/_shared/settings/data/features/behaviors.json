@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "a00783fa113e2ecfb12970ddfe9b7d91dd5d6bc7735d474003104df4e895017a"
+			"sha256": "ad8d9c2a2c31920a4031483a0bfeb8f198035fcae44284333181ebf06c45332a"
 		},
 		{
 			"id": "windows-undo",
@@ -29,7 +29,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "f9dad864bffb2948a8d7de80675ca43bd54fdbcb15103b977d0fa04fdba5970b"
+			"sha256": "78941984267b2b1a5eaebdeb07bf99c0c64933592071aaa2922ba72067a117aa"
 		},
 		{
 			"id": "macos-control",
@@ -43,7 +43,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "f9dad864bffb2948a8d7de80675ca43bd54fdbcb15103b977d0fa04fdba5970b"
+			"sha256": "78941984267b2b1a5eaebdeb07bf99c0c64933592071aaa2922ba72067a117aa"
 		},
 		{
 			"id": "linux-repeat",

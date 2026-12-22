@@ -270,6 +270,10 @@ FIELD_CHECK = re.compile(r"\bcheck=(?P<id>[a-z0-9_]+) verdict=(?P<verdict>[a-z_]
 RELOAD_REQUEST = re.compile(
     r"^(?:Controlled )?[Rr]eload requested\b(?! \u2014 re-scanning)|^Reloading\b"
 )
+# Windows: the previous driver's last moment as the keyboard's owner, then the
+# line of its successor once every keyboard owner is installed.
+RELOAD_EXIT = re.compile(r"^Exit requested: reason=(?:Reload|Single)\b")
+RELOAD_KEYS_SERVED = re.compile(r"^Keys served again \d+ ms after the reload's launch\b")
 # The overrun warning every driver writes (_shared/core/logger/engine/perf_budget.lua).
 OVER_BUDGET = re.compile(r"^Over budget: [\w.:-]+ took \d+ ms \(budget \d+ ms\)\.$")
 LEASE_TOTALS = re.compile(r"(?P<count>\d+) Karabiner lease failure\(s\)")
@@ -743,6 +747,7 @@ class Analysis:
         self.lifecycle = {}
         self.checks = []
         self.reload_pending = None
+        self.reload_exit = None
         self.last_group = None
         self.perf_groups = set()
         self.banners = 0
@@ -871,21 +876,26 @@ class Analysis:
                     "source": "log",
                 }
             )
+        # A refused exit asks again: the last request is the one that ended the driver.
+        if RELOAD_EXIT.search(body):
+            self.reload_exit = time
+        elif RELOAD_KEYS_SERVED.search(body) and self.reload_exit is not None:
+            self._reload_sample("reload.keys_unserved", self.reload_exit, time)
+            self.reload_exit = None
         # A reload lasts from its request to the next boot's completion.
         if RELOAD_REQUEST.search(body) and self.reload_pending is None:
             self.reload_pending = time
         elif body.startswith("Boot complete in ") and self.reload_pending is not None:
-            seconds = seconds_between(self.reload_pending, time)
-            if seconds is not None:
-                self.samples.setdefault("reload.request_to_boot", []).append(
-                    {
-                        "value": seconds * 1000.0,
-                        "time": self.reload_pending,
-                        "budget": None,
-                        "context": "",
-                    }
-                )
+            self._reload_sample("reload.request_to_boot", self.reload_pending, time)
             self.reload_pending = None
+
+    def _reload_sample(self, metric, start, end):
+        """Records the time between two lines, unless a clock change hides it."""
+        seconds = seconds_between(start, end)
+        if seconds is not None:
+            self.samples.setdefault(metric, []).append(
+                {"value": seconds * 1000.0, "time": start, "budget": None, "context": ""}
+            )
 
     def performance(self, budgets, segments):
         """Returns the performance rows, worst verdict first."""
