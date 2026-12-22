@@ -120,8 +120,24 @@ wizard only names them.
 A tool that keeps nothing in a default folder (`locations` empty: it exports
 on demand, or its folder is the user's choice) is not detected.
 
+## The first-run wizard
+
+The import offer is the last step of the setup wizard on every platform
+(`_shared/ui/onboarding/import_step.js`). It starts at No, never refuses
+Finish, and the finish payload always carries `import_now`; a host refuses a
+payload without it.
+
+Every driver restarts to apply the setup, so the answer has to outlive the
+process: the host stores a one-shot request in its Storage port
+(`_shared/onboarding/engine/import_request.lua`, `import_request.ahk`) once
+the answers are saved, and the restarted driver takes it, deletes it, then
+opens the editor on its import dialog as the tray row does. Deleted first, a
+dialog that cannot open is reported once and never retried at every start.
+
 ## Tests of the dialog
 
+`tools/test/test-onboarding-import-step.cjs` holds the offer in the three
+hosts and the 21 locales;
 `tools/test/browser/hotstring-import-dialog.playwright.cjs` uses the dialog
 with the keyboard in Chromium and WebKit; the app window scans (WCAG 2.2 AAA,
-400 % zoom, text spacing) open the dialog and its preview.
+400 % zoom, text spacing) open the wizard step, the dialog and its preview.

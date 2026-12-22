@@ -803,7 +803,7 @@ helpers.describe("wizard explicit locale acknowledgment", function()
 				notify_error = function(key) captured.errors[#captured.errors + 1] = key end,
 			}
 			local result = require("onboarding.ui.bridge").on_message({ action = "finish", answers = {
-				locale = options.code or "fr", config_dir = "",
+				locale = options.code or "fr", import_now = false, config_dir = "",
 				operations = { { path = "gestures.enabled", value = true } },
 			} }, state)
 			observed = {

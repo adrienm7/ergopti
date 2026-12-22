@@ -19,20 +19,20 @@ helpers.describe("onboarding JavaScript delivery", function()
 				package.loaded["core.i18n.engine.i18n"].persist_locale = function() persists = persists + 1; return false end
 				local old_receiver = state.receiver
 				state.refused = true
-				old_receiver({ body = { action = "finish", answers = { locale = "en", config_dir = "", operations = {} } } })
+				old_receiver({ body = { action = "finish", answers = { locale = "en", import_now = false, config_dir = "", operations = {} } } })
 				helpers.assert_eq(persists, 1)
 				helpers.assert_eq(state.deleted, 1)
 				local error_count = #errors
 				old_receiver({ body = { action = "previewLocale", locale = "fr" } })
 				helpers.assert_eq(#evaluations, 0)
 				state.refused = false
-				old_receiver({ body = { action = action, answers = { locale = "en", config_dir = "", operations = {} } } })
+				old_receiver({ body = { action = action, answers = { locale = "en", import_now = false, config_dir = "", operations = {} } } })
 				helpers.assert_eq(state.deleted, 2)
 				helpers.assert_eq(persists, 1, "cleanup must not restart the configuration transaction")
 				helpers.assert_eq(#pending, 0, "cleanup must not schedule a reload")
 				helpers.assert_eq(#errors, error_count)
 				open()
-				old_receiver({ body = { action = action, answers = { locale = "en", config_dir = "", operations = {} } } })
+				old_receiver({ body = { action = action, answers = { locale = "en", import_now = false, config_dir = "", operations = {} } } })
 				helpers.assert_eq(state.deleted, 2, "retired cleanup bridge cannot delete the replacement")
 				helpers.assert_eq(persists, 1)
 			end)
@@ -55,7 +55,11 @@ helpers.describe("onboarding JavaScript delivery", function()
 						pickConfigDir = "setConfigDir", loadExistingConfig = "applyCurrentValues" }
 					helpers.assert_true(evaluations[1].code:find("window." .. methods[route] .. "(", 1, true) ~= nil)
 					if route == "previewLocale" then helpers.assert_eq(state.payload.locale, "fr") end
-					if route == "ready" then helpers.assert_eq(state.payload.locale, "en") end
+					if route == "ready" then
+						helpers.assert_eq(state.payload.locale, "en")
+						-- The import step names the tools the driver found (onboarding-import).
+						helpers.assert_eq(state.payload.import_detected[1].id, "espanso")
+					end
 					if route == "pickConfigDir" then helpers.assert_eq(state.payload, "/virtual/chosen/") end
 					if route == "loadExistingConfig" then helpers.assert_eq(state.payload.request, 1) end
 					if mode == "success" or mode == "async" then
@@ -245,7 +249,7 @@ helpers.describe("onboarding initialization scheduling", function()
 			receiver({ body = { action = "ready" } })
 			view.options.on_navigation("didFinishNavigation")
 			state.refused = true
-			receiver({ body = { action = "finish", answers = { locale = "en", config_dir = "", operations = {} } } })
+			receiver({ body = { action = "finish", answers = { locale = "en", import_now = false, config_dir = "", operations = {} } } })
 			state.timer_refusal = nil
 			helpers.assert_true(onboarding.run("/virtual/config.toml"))
 			helpers.assert_eq(onboarding.run("/virtual/other/config.toml"), false)

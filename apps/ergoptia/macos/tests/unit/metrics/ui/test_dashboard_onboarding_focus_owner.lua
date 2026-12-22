@@ -87,7 +87,7 @@ helpers.describe("dashboard and onboarding focus ownership", function()
 					function()
 						if refused then
 							state.refused = true
-							state.receiver({ body = { action = "finish", answers = { locale = "en", config_dir = "", operations = {} } } })
+							state.receiver({ body = { action = "finish", answers = { locale = "en", import_now = false, config_dir = "", operations = {} } } })
 							helpers.assert_eq(state.deleted, 1)
 						else
 							state.view.options.on_close()
@@ -155,7 +155,7 @@ local function retire_onboarding_with_refused_close(state)
 	-- The existing fixture refuses locale persistence before any config writer.
 	-- The genuine failure continuation attempts native close and revokes the page.
 	state.receiver({ body = { action = "finish", answers = {
-		locale = "en", config_dir = "", operations = {},
+		locale = "en", import_now = false, config_dir = "", operations = {},
 	} } })
 	helpers.assert_eq(state.deleted, 1)
 	helpers.assert_eq(state.view.options.is_current(), false)
@@ -187,7 +187,7 @@ helpers.describe("onboarding cleanup-only public reuse", function()
 			helpers.assert_eq(state.acquisitions, 2)
 			helpers.assert_true(successor.options.is_current())
 			receiver({ body = { action = "finish", answers = {
-				locale = "en", config_dir = "", operations = {},
+				locale = "en", import_now = false, config_dir = "", operations = {},
 			} } })
 			receiver({ body = { action = "cancel" } })
 			helpers.assert_eq(state.deleted, 3, "retired callbacks cannot close a successor")
@@ -378,7 +378,7 @@ helpers.describe("onboarding factory error ownership", function()
 				helpers.assert_eq(state.acquisitions, 1)
 				local current, current_receiver = state.view, state.receiver
 				old_receiver({ body = { action = "finish", answers = {
-					locale = "en", config_dir = "", operations = {},
+					locale = "en", import_now = false, config_dir = "", operations = {},
 				} } })
 				old_receiver({ body = { action = "cancel" } })
 				helpers.assert_eq(state.deleted, 0)
@@ -444,7 +444,7 @@ helpers.describe("onboarding retained same-source acknowledgment", function()
 				helpers.assert_eq(onboarding.run("/virtual/replacement-config.toml"), false)
 				helpers.assert_eq(state.focus_calls, 1)
 				receiver({ body = { action = "finish", answers = {
-					locale = "en", config_dir = "", operations = {},
+					locale = "en", import_now = false, config_dir = "", operations = {},
 				} } })
 				helpers.assert_eq(writes, 0, "a retired bridge cannot resume configuration publication")
 				helpers.assert_eq(state.acquisitions, 1)

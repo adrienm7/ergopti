@@ -909,6 +909,14 @@
 			"cmd": "node",
 			"args": ["apps/ergotype/tests/web/integration/test-ergotype.cjs"],
 			"repro": "npm run test:ergotype"
+		},
+		{
+			"id": "onboarding-import-step",
+			"ordinal": 843,
+			"name": "the first-run wizard ends on the offer to import from another application on every platform, starts it at No and never refuses Finish, and each host names the installed tools, keeps the answer across the restart and opens the import dialog",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-import-step.cjs"],
+			"repro": "npm run test:onboarding-import-step"
 		}
 	]
 }

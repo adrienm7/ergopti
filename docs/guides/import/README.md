@@ -46,7 +46,9 @@ the rest cannot, with the `[tap_hold.keys.<key>]` settings to copy.
 ## The import dialog
 
 1. Tray menu > Hotstrings > Personal > **Importer depuis une autre
-   application…**, or the « Importer… » button of the hotstring editor.
+   application…**, or the « Importer… » button of the hotstring editor. The
+   setup wizard ends on the same offer. The tools found on this computer come
+   first, each with the folder or file to choose.
 2. Drop files or whole folders (several at once), pick them, or paste an
    export's text. Each one is recognized; change its format when it is a plain
    CSV that came from a given tool.

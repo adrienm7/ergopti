@@ -14,6 +14,7 @@ local with_finish = require("tests.support.onboarding.finish_fixture").with_fini
 -- A valid finish payload: the language and one declined category switch.
 local ANSWERS = {
 	locale = "de",
+	import_now = false,
 	config_dir = "",
 	operations = { { path = "gestures.enabled", value = false } },
 }
@@ -59,11 +60,11 @@ helpers.describe("onboarding locale persistence is a required commit boundary", 
 
 	helpers.it("refuses invalid answers before persisting the language", function()
 		local invalid = {
-			{ locale = "xx", config_dir = "", operations = {} },
-			{ locale = "de", config_dir = "", operations = { { path = "script.log_level", value = "DEBUG" } } },
-			{ locale = "de", config_dir = "", operations = { { path = "gestures.enabled", value = "false" } } },
+			{ locale = "xx", import_now = false, config_dir = "", operations = {} },
+			{ locale = "de", import_now = false, config_dir = "", operations = { { path = "script.log_level", value = "DEBUG" } } },
+			{ locale = "de", import_now = false, config_dir = "", operations = { { path = "gestures.enabled", value = "false" } } },
 			{ locale = "de", operations = {} },
-			{ locale = "de", config_dir = "" },
+			{ locale = "de", import_now = false, config_dir = "" },
 		}
 		for _, answers in ipairs(invalid) do
 			with_finish({ answers = answers }, function(state)

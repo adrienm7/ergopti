@@ -34,6 +34,7 @@ local Logger = require("core.logger.engine.shim")
 local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Answers = require("onboarding.engine.answers")
+local ImportRequest = require("onboarding.engine.import_request")
 local ConfigDirPicker = require("settings.ui.dir_picker")
 local LOG = "bridge.onboarding"
 local APP_NAME = "onboarding"
@@ -237,6 +238,8 @@ local function build_init_data(state)
 		magic_key_default = require("hotstrings.engine.magic_key").default(),
 		locales = require("_generated.locale_table"),
 		current = values,
+		-- The tools the import step names: existence checks only.
+		import_detected = require("hotstrings.engine.import_sources").detected(),
 	}
 end
 
@@ -441,9 +444,10 @@ local function finish_owned(state, answers)
 	local rows, refusal, reason_key = Answers.rows(index, answers.operations, authorities.manifest)
 	local tap_hold_keys = rows and Answers.tap_hold_keys(index, answers.operations, authorities.manifest)
 	local target_dir = normalize_config_dir(authorities.config_paths, answers.config_dir)
-	if not rows or not locale_available(authorities.i18n, answers.locale) or not target_dir then
+	local import_now, import_refusal = ImportRequest.wanted(answers)
+	if not rows or import_now == nil or not locale_available(authorities.i18n, answers.locale) or not target_dir then
 		Logger.error(LOG, "Onboarding finish refused — %s.",
-			tostring(refusal or "the language or the configuration folder is invalid"))
+			tostring(refusal or import_refusal or "the language or the configuration folder is invalid"))
 		report_failure(state, reason_key or "onboarding.error.invalid_answers")
 		return { done = false }
 	end
@@ -513,6 +517,11 @@ local function finish_owned(state, answers)
 		if #tap_hold_keys > 0 and import_tap_holds(state, target_dir, tap_hold_keys) then
 			import_nav_layer(state, target_dir, tap_hold_keys)
 		end
+		-- The restarted daemon opens the import dialog: this process ends below. An
+		-- answer that cannot be stored never holds the finished setup back.
+		local storage = dependency(state, "storage", "core.fs.adapters.storage")
+		if storage then ImportRequest.record(storage, import_now)
+		else Logger.error(LOG, "The import answer was not stored: the storage adapter is unavailable.") end
 
 		local manager = webview(state)
 		if manager and type(manager.hide) == "function" then pcall(manager.hide, APP_NAME) end

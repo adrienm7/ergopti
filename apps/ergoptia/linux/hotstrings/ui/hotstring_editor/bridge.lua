@@ -586,6 +586,23 @@ function M.set_pending_mode(mode)
 	Logger.debug(LOG, "Editor open mode: %s.", mode)
 end
 
+--- Opens the editor on its « Importer depuis une autre application… » dialog:
+--- the tray row and the setup wizard's last answer. An editor already open gets
+--- the dialog at once and comes forward; a new one opens on it through its init
+--- payload.
+--- @param manager table The webview manager.
+--- @return boolean opened
+function M.open_import(manager)
+	if type(manager.eval_js) == "function" and manager.eval_js(APP_NAME, "HotstringImportWizard.open()") == true then
+		return manager.show(APP_NAME)
+	end
+	M.set_pending_mode("import")
+	local opened = manager.show(APP_NAME)
+	-- A refused window must not leave the next ordinary opening on the dialog.
+	if not opened then M.set_pending_mode("menu") end
+	return opened
+end
+
 --- Translates a key, falling back to the key itself.
 --- @param key string
 --- @return string
