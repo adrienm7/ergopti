@@ -69,6 +69,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_focus_guard_input_latency",
 	"tests.unit.metrics.engine.test_shared_text_cipher",
 	"tests.unit.metrics.engine.privacy.test_pointer_focus_privacy",
+	"tests.unit.core.lifecycle.test_boot_collector",
 	"tests.unit.core.lifecycle.shutdown.test_session_lock",
 	"tests.unit.settings.test_shared_timings",
 	"tests.unit.settings.test_byte_limits",
