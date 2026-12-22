@@ -20,6 +20,12 @@ This file lists features and fixes. The checks only real hardware can answer are
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
 
+## Website still in English only (2026-12-22)
+
+- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/compare`, `/compare/apps`,
+      `/compare/trainers`, `/developers` with its package pages, and the 404 page. Their links on the French pages end
+      with « (en) » until then.
+
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
 State: v1.1.3 is the latest release (published 2026-12-09 02:07 Paris). Branch `a11y/tool-limits-plain-language` holds

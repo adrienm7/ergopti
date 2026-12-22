@@ -37,6 +37,7 @@ PINS="$DEV_DIR/cloud-host-pins.json"
 WINE_HOST="$TOOLS_ROOT/test/lib/wine-host.cjs"
 TOOLS_DIR=/opt/ergopti-host
 BIN_DIR=/usr/local/bin
+USER_ENV="$TOOLS_DIR/gate-user.env"
 GATE_USER=runner
 
 die() {
@@ -168,6 +169,26 @@ create_user() {
 	install -d -m 0700 -o "$GATE_USER" -g "$GATE_USER" "/run/user/$(id -u "$GATE_USER")"
 }
 
+# A cloud container points curl, npm, pip and Git at a certificate bundle in
+# root's private home, which the gate user cannot read: each of them then fails
+# its first HTTPS request. Such a bundle is copied to a readable place, and the
+# variables naming it are written, with the copy, to the file the user sources.
+share_certificates() {
+	local name value copy
+	: >"$USER_ENV"
+	while read -r name; do
+		value="${!name}"
+		[ -f "$value" ] && ! runuser -u "$GATE_USER" -- test -r "$value" || continue
+		grep -q -- '-----BEGIN CERTIFICATE-----' "$value" || continue
+		# Certificates are public; a file that also holds a key is not shared.
+		! grep -q -- 'PRIVATE KEY-----' "$value" || continue
+		copy="$TOOLS_DIR/$(basename "$value")"
+		install -m 0644 "$value" "$copy"
+		printf 'export %s=%q\n' "$name" "$copy" >>"$USER_ENV"
+	done < <(compgen -e)
+	chmod 0644 "$USER_ENV"
+}
+
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--user)
@@ -199,12 +220,14 @@ install_ruff
 install_nsis
 install_go
 create_user
+share_certificates
 say "preparing Wine for $GATE_USER"
-runuser -u "$GATE_USER" -- env HOME="$(getent passwd "$GATE_USER" | cut -d: -f6)" \
-	"$BIN_DIR/node" "$WINE_HOST" --install
+USER_HOME="$(getent passwd "$GATE_USER" | cut -d: -f6)"
+runuser -u "$GATE_USER" -- env HOME="$USER_HOME" bash -c '. "$1" && exec "$2" "$3" --install' \
+	bash "$USER_ENV" "$BIN_DIR/node" "$WINE_HOST"
 
 cat <<EOF
 [cloud-host] ready. Work as $GATE_USER from now on:
-  su $GATE_USER -c 'export XDG_RUNTIME_DIR=/run/user/$(id -u "$GATE_USER") USER=$GATE_USER LOGNAME=$GATE_USER PATH=$BIN_DIR:\$PATH; cd $ROOT; bash'
+  su $GATE_USER -c '. $USER_ENV; export XDG_RUNTIME_DIR=/run/user/$(id -u "$GATE_USER") USER=$GATE_USER LOGNAME=$GATE_USER HOME=$USER_HOME PATH=$BIN_DIR:\$PATH; cd $ROOT; bash'
 Then: npm ci, npm run doctor.
 EOF
