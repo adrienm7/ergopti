@@ -25,6 +25,9 @@
  *    token must stay vivid (HSL saturation 0.8 or more, lightness 0.66 or
  *    less), its edge must be that hue at 60 % or more, and its headline value
  *    must keep a lightness of 0.75 or less.
+ * 4. The detail cards lost their information button when the translations were
+ *    applied, because the button sat inside the translated title. The page is
+ *    translated again before it is read, and each card must keep its mark.
  * ==============================================================================
  */
 
@@ -90,6 +93,7 @@ const CARDS = [
 	{ card: '#ergo_trigram_card', token: '--ekpi-ergo-trigram-ink', measured: false },
 	{ card: '#errors_card', token: '--ekpi-errors-ink', measured: false },
 	{ card: '#roi_card', token: '--ekpi-roi-ink', measured: false },
+	{ card: '#hs_habit_card', token: '--kpi-hs-ink', measured: false },
 	{ card: '#lexical_card', token: '--ekpi-lexical-ink', measured: false },
 	{ card: '#rhythm_card', token: '--ekpi-rhythm-ink', measured: false },
 	{ card: '#sessions_card', token: '--ekpi-sessions-ink', measured: false },
@@ -203,14 +207,15 @@ async function main() {
 						document.documentElement.setAttribute(name, value);
 				}, variant.attributes);
 				const where = scheme + ' / ' + variant.name;
+				await page.evaluate(() => window.i18n_apply(window._i18n_strings));
 				assert.deepEqual(errors, [], where + ': the page threw');
 				for (const card of await page.evaluate(readCards, CARDS)) {
 					if (card.missing) {
 						failures.push(where + ': ' + card.selector + ' is missing');
 						continue;
 					}
-					if (!card.marks.length && !card.values.length)
-						failures.push(where + ': ' + card.selector + ' shows no mark and no value');
+					if (!card.marks.length)
+						failures.push(where + ': ' + card.selector + ' lost its information mark');
 					for (const element of [...card.marks, ...card.values]) {
 						checked++;
 						if (element.colour !== card.expected)
