@@ -106,6 +106,24 @@ helpers.describe("LLM scope native acknowledgements", function()
 				window[method] = original
 			end
 			helpers.assert_true(renderer.show({ { text = "offer" } }, options), "draw ownership is released after exceptions")
+			-- Following the caret moves the drawn window and draws nothing again.
+			local moved_to, shown = nil, 0
+			window.move = function(_, x, y) moved_to = { x, y } end
+			on_show = function() shown = shown + 1 end
+			package.loaded["core.ui.engine.tooltip.layout"].compute_position = function(anchor, size, screen)
+				return { x = anchor.x, y = anchor.y + size.h + screen.h }
+			end
+			options.screen = { x = 0, y = 0, w = 100, h = 1000 }
+			helpers.assert_true(renderer.show({ { text = "offer" } }, setmetatable({ anchor = { x = 1, y = 1 } }, { __index = options })))
+			shown = 0
+			helpers.assert_true(renderer.move({ type = "caret", x = 40.6, y = 7, h = 18 }))
+			helpers.assert_eq(moved_to[1], 41)
+			helpers.assert_eq(renderer.position(), { x = moved_to[1], y = moved_to[2] })
+			helpers.assert_eq(shown, 0, "a move is not a draw")
+			window.move = function() return false end
+			helpers.assert_eq(renderer.move({ type = "caret", x = 90, y = 7, h = 18 }), false, "a refused move is reported")
+			helpers.assert_eq(renderer.position().x, 41, "and leaves the last place")
+			window.move, on_show, options.screen = nil, nil, nil
 			helpers.assert_eq(renderer.hide(), false, "a void hide call does not prove the window disappeared")
 			helpers.assert_true(renderer.is_visible())
 			raises = true
@@ -116,6 +134,7 @@ helpers.describe("LLM scope native acknowledgements", function()
 			helpers.assert_true(renderer.hide())
 			helpers.assert_eq(nested, { false, false, false }, "a hide callback cannot replace or retire the native window")
 			helpers.assert_eq(renderer.is_visible(), false)
+			helpers.assert_eq(renderer.move({ type = "caret", x = 1, y = 1, h = 1 }), false, "a hidden preview follows nothing")
 			local destroy_calls = 0
 			nested = nil
 			window.destroy = function()

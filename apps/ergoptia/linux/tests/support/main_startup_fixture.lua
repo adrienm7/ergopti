@@ -98,7 +98,7 @@ function M.run(options)
 		return assert(load(body, "actual Main startup sequence", "t", env))
 	end
 	local noop = function() end
-	env.privacy_owners = { watch = { pump = noop } }
+	env.privacy_owners = { watch = { pump = noop, take_caret_move = function() return false end } }
 	env.shutdown = Coordinator.new({
 		pre_wait = { { name = "prepared services", wait_for_ack = true, stop = function()
 			record("services.stop")

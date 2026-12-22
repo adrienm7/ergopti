@@ -162,6 +162,8 @@ function M.new(options)
 	-- on ("enabled") only because this one turned it on.
 	local switched_on = false
 	local cleanup_ok = true
+	-- Whether a caret frame arrived since take_caret_move() last answered.
+	local caret_moved = false
 
 	local function publish(snapshot)
 		local changed = (receipt == nil) ~= (snapshot == nil)
@@ -169,7 +171,10 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
-		if changed then AtspiCaret.publish(nil) end
+		if changed then
+			AtspiCaret.publish(nil)
+			caret_moved = false
+		end
 		if callback and changed then callback(snapshot) end
 	end
 	local function cleanup()
@@ -292,6 +297,7 @@ function M.new(options)
 			-- receipt has no field to belong to.
 			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
 				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
+			caret_moved = receipt ~= nil
 			return true
 		end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
@@ -342,6 +348,17 @@ function M.new(options)
 		local fresh = last_at ~= nil and now_ms() - last_at <= lease_ms
 		if not fresh then publish(nil) end
 		return ready and not failed and fresh
+	end
+
+	--- Whether the focused field's caret moved since the last call. Frames only
+	--- set this flag: they are drained on the keystroke path too (barrier), where
+	--- no window may be moved. The event loop asks here once its keys are
+	--- pumped, and however many moves were drained make one tooltip move.
+	--- @return boolean moved
+	function watcher.take_caret_move()
+		local moved = caret_moved
+		caret_moved = false
+		return moved
 	end
 
 	--- Invalidates locally before requesting a fresh resident traversal.

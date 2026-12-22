@@ -324,6 +324,16 @@ caret_layer_budget_ms = 35
 # HS: core/ui/adapters/ax_web_accessibility.lua.
 web_accessibility_max_asked_apps = 64
 
+# A visible tooltip follows the caret from the system's caret events, at most
+# once per this window: about one frame of a 60 Hz screen, so nothing visible is
+# lost while a program that moves its caret in a loop stays bounded. The first
+# event is applied at once; later ones inside the window fold into one read.
+# AHK: core/ui/ui/tooltip/caret_follow.ahk, handed to the UIA worker with its
+#      subscription, so the bound holds before anything crosses the process.
+# HS:  core/ui/ui/tooltip/caret_follow.lua, the AXSelectedTextChanged observer.
+# LX:  platform/focus/atspi_focus_watch_worker.lua, AT-SPI caret moves (X11).
+caret_follow_min_interval_ms = 16
+
 # The hotstring and LLM tooltip durations, their decrement and their floor are
 # declared once, in _shared/core/ui/data/tooltip/constants.toml [timing], which every
 # driver reads. They are not repeated here: the copies this section used to hold
