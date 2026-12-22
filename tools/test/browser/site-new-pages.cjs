@@ -276,8 +276,9 @@ async function exercisePhone(page, origin, basePath, viewport) {
 
 /** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */
 async function expectWholeKeyboard(page, origin, basePath) {
-	const keys = (selector) =>
-		page.locator(selector).evaluateAll((nodes) =>
+	// The faces: a dead key's hatch is longer than its key and clipped by it.
+	const faces = () =>
+		page.locator('.board .keyviz-key .keyviz-cap').evaluateAll((nodes) =>
 			nodes.map((node) => {
 				const { left, right, width } = node.getBoundingClientRect();
 				return { left, right, width };
@@ -285,7 +286,7 @@ async function expectWholeKeyboard(page, origin, basePath) {
 		);
 	for (const route of ['/', ROUTE.layout]) {
 		await visit(page, origin, basePath, route);
-		const drawn = await keys('.board .keyviz-button');
+		const drawn = await faces();
 		const { width } = page.viewportSize();
 		assert.ok(drawn.length > 0, `${route} draws a keyboard`);
 		assert.deepEqual(
@@ -299,7 +300,7 @@ async function expectWholeKeyboard(page, origin, basePath) {
 		box.scrollLeft = box.scrollWidth;
 		return box.getBoundingClientRect().right;
 	});
-	const tapped = await keys('.board .keyviz-button');
+	const tapped = await faces();
 	const left = Math.max(...tapped.map((key) => key.right)) - reach;
 	const narrowest = Math.min(...tapped.map((key) => key.width));
 	assert.ok(left <= 1, `The keyboard's box scrolls to its last key: ${left} px left`);
