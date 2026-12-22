@@ -19,8 +19,9 @@
  *    caps_word_auto_off.lua (FIXED_EXIT_KEYS), magic_key.json and
  *    shortcut_typing.js. Nothing is copied by hand.
  * 2. Reuse, not rewrite: the two functions are the analyzer's own source text,
- *    so the browser and the Studio cannot drift apart; a function that closes
- *    over anything is refused at generation time.
+ *    so the browser and the Studio cannot drift apart; a character set a
+ *    function reads is declared and written with it, and a function that
+ *    closes over anything else is refused at generation time.
  * 3. Fail fast: a missing feature, an empty pointer section, a malformed
  *    declaration or a function that does not stand alone stops the build.
  *
@@ -67,10 +68,21 @@ const POINTER_SECTION = 'shortcuts.caps_word.pointer';
 const IDLE_KEY = `${CAPS_WORD_SECTION}.idle_timeout_seconds`;
 const TRIGGER_CHAR_KEY = KEY.HOTSTRINGS_TRIGGER_CHAR;
 const REPEAT_KEY = KEY.HOTSTRINGS_REPEAT_KEY_ENABLED;
-// The analyzer's names of the two rules, and the names this package exports.
+// The analyzer's names of the two rules, the names this package exports, the
+// analyzer character sets each one reads, and arguments that run its whole body.
 const REUSED_RULES = [
-	{ from: 'isWordChar', as: 'isHotstringWordChar' },
-	{ from: 'layoutMagicChar', as: 'layoutMagicChar' }
+	{
+		from: 'isWordChar',
+		as: 'isHotstringWordChar',
+		sets: ['QUOTE_WORD_BOUNDARIES'],
+		probe: '["-"]'
+	},
+	{
+		from: 'layoutMagicChar',
+		as: 'layoutMagicChar',
+		sets: [],
+		probe: '[() => "", { families: [], fallback: "" }]'
+	}
 ];
 
 // ===========================
@@ -182,22 +194,44 @@ function readMagicKey(features) {
 }
 
 /**
- * The source text of the reused analyzer rules, checked to stand alone: each
- * is evaluated in an empty context and must still answer.
- * @returns {string[]} One `export const` declaration per rule.
+ * One analyzer character set as a declaration, its characters escaped because
+ * the no-break spaces are invisible in a source file.
+ * @returns {string}
+ */
+function readSet(typing, name) {
+	const set = typing[name];
+	if (!(set instanceof Set) || set.size === 0)
+		throw new Error(`shortcut_typing.js exports no character set ${name}`);
+	const chars = [...set].map(
+		(c) => `'\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}'`
+	);
+	return `const ${name} = new Set([${chars.join(', ')}]);`;
+}
+
+/**
+ * The source text of the reused analyzer rules with the sets they read, checked
+ * to stand alone: each is called in an empty context, since a missing name only
+ * fails when the body runs.
+ * @returns {string[]} One declaration per set, then per rule.
  */
 function readRules() {
 	const typing = require(TYPING_PATH);
-	return REUSED_RULES.map(({ from, as }) => {
+	return REUSED_RULES.flatMap(({ from, as, sets, probe }) => {
 		const fn = typing[from];
 		if (typeof fn !== 'function') throw new Error(`shortcut_typing.js exports no ${from}`);
 		const source = fn.toString();
-		const lone = vm.runInNewContext(`(${source})`, Object.create(null));
-		if (typeof lone !== 'function' || lone.length !== fn.length)
-			throw new Error(`${from} does not evaluate on its own`);
+		const declarations = sets.map((name) => readSet(typing, name));
+		try {
+			vm.runInNewContext(
+				`${declarations.join('\n')}\n(${source})(...${probe})`,
+				Object.create(null)
+			);
+		} catch (error) {
+			throw new Error(`${from} does not run on its own: ${error.message}`);
+		}
 		// The analyzer indents it one level inside its closure.
 		const body = source.replace(/\n\t/g, '\n');
-		return `export const ${as} = ${body};`;
+		return [...declarations, `export const ${as} = ${body};`];
 	});
 }
 

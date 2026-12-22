@@ -1,0 +1,312 @@
+// tools/test/lib/lua-shards.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Lua Suite Shards
+ * DESCRIPTION:
+ * Runs the listed test files of a Lua driver suite as several runner processes
+ * and says which files are red.
+ *
+ * FEATURES & RATIONALE:
+ * 1. One process per suite left cores idle and slowed down as it went: every
+ *    file reloads the driver beside everything the earlier files left loaded.
+ *    A runner starts in under half a second, so short shards cost nothing.
+ * 2. Shards are contiguous pieces of the suite's own order, cut to even
+ *    expected durations (unit-durations.json) and started longest first. Each
+ *    runner process isolates its own scratch home.
+ * 3. Every listed file must be accounted for: a shard passes only when its
+ *    receipt (runner_red_file.lua) names as many modules as it was given. A
+ *    red shard without a receipt has every one of its files red.
+ * 4. On Windows both suites run in WSL, which owns the POSIX layer they need.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const { findRuntime } = require('../run-linux-lua.cjs');
+const { runPool } = require('./job-slots.cjs');
+const { expectedSeconds } = require('./unit-durations.cjs');
+
+// The Lua interpreter each driver's suite runs under: Linux CI runs LuaJIT,
+// macOS CI runs Lua 5.4, which a POSIX host has as `lua` (host-toolchain.cjs).
+const WSL_LUA = { macos: 'lua5.4', linux: 'luajit' };
+// The suites probe commands with `command -v`; WSL appends every Windows PATH
+// entry, and each probe then searches them through the slow Windows file
+// bridge. The Linux system PATH alone is what a Linux host gives them.
+const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+// A broken WSL startup must not hold the push for minutes.
+const WSL_PROBE_TIMEOUT_MS = 30000;
+// A shard this long repays its start-up many times over.
+const SHARD_SECONDS = 10;
+const RUNNER = 'tests/run.lua';
+// The machine-readable rows of a runner's output (runner_timing.lua).
+const TIMING_PREFIX = '# lua_timing ';
+
+/** The module name the runners print for a test file relative to the driver. */
+function moduleOf(file) {
+	return file.replace(/\.lua$/, '').replaceAll('/', '.');
+}
+
+/**
+ * Checks that the suite's interpreter answers on this host.
+ * @param {string} driver macos or linux.
+ * @returns {{command: string, wsl: boolean}|{skipped: string}} The interpreter.
+ */
+function luaRuntime(driver) {
+	if (process.platform !== 'win32')
+		return { command: driver === 'macos' ? 'lua' : findRuntime() || 'luajit', wsl: false };
+	const runtime = WSL_LUA[driver];
+	const probe = spawnSync('wsl.exe', ['--exec', runtime, '-v'], {
+		encoding: 'utf8',
+		timeout: WSL_PROBE_TIMEOUT_MS,
+		windowsHide: true
+	});
+	if (!probe.error && probe.status === 0) return { command: runtime, wsl: true };
+	return {
+		skipped: `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()}); the ${driver} tests of this change run in CI only`
+	};
+}
+
+/** Translates a Windows path for a program inside WSL. */
+function wslPath(file) {
+	const converted = spawnSync('wsl.exe', ['--exec', 'wslpath', '-u', file], {
+		encoding: 'utf8',
+		timeout: WSL_PROBE_TIMEOUT_MS,
+		windowsHide: true
+	});
+	if (converted.error || converted.status !== 0)
+		throw new Error(`wslpath could not translate ${file}`);
+	return converted.stdout.trim();
+}
+
+/**
+ * Lists the modules of the Linux manifest, in its order. A base checked out
+ * before the meta modules had a file of their own holds them all in the first.
+ * @param {string} driverRoot Driver folder of the checkout under test.
+ * @returns {string[]}
+ */
+function linuxManifest(driverRoot) {
+	return ['test_manifest.lua', 'test_manifest_meta.lua']
+		.map((name) => path.join(driverRoot, 'tests', name))
+		.filter((file) => path.basename(file) === 'test_manifest.lua' || fs.existsSync(file))
+		.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*"(tests\.[^"]+)"/gm)])
+		.map((match) => match[1]);
+}
+
+/**
+ * Puts files in the order their runner executes them: the Linux runner follows
+ * its manifest, the macOS runner the sorted paths.
+ * @param {string} driver macos or linux.
+ * @param {string} driverRoot Driver folder of the checkout under test.
+ * @param {string[]} files Test files relative to the driver.
+ * @returns {string[]}
+ */
+function suiteOrder(driver, driverRoot, files) {
+	const sorted = [...files].sort();
+	if (driver !== 'linux') return sorted;
+	const place = new Map(linuxManifest(driverRoot).map((name, index) => [name, index]));
+	// The runner refuses a file its manifest lacks; it goes last until then.
+	const placeOf = (file) => place.get(moduleOf(file)) ?? place.size;
+	return sorted.sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/**
+ * Cuts a suite's files into contiguous shards of even expected duration.
+ * @param {string} driver macos or linux.
+ * @param {string[]} files Test files relative to the driver, in suite order.
+ * @returns {{files: string[], seconds: number}[]}
+ */
+function planShards(driver, files) {
+	const shards = [];
+	let open = null;
+	for (const file of files) {
+		const seconds = expectedSeconds(driver, moduleOf(file));
+		if (!open || open.seconds + seconds > SHARD_SECONDS)
+			shards.push((open = { files: [], seconds: 0 }));
+		open.files.push(file);
+		open.seconds += seconds;
+	}
+	return shards;
+}
+
+/**
+ * Reads the files a finished shard found red.
+ * @param {string[]} files The shard's files.
+ * @param {number|null} status Its exit status.
+ * @param {string|null} receipt Its red-module receipt.
+ * @returns {string[]} Red files; all of them when the receipt cannot tell.
+ */
+function redFiles(files, status, receipt) {
+	const lines = (receipt || '').split('\n');
+	if (lines.at(-1) !== '' || lines.at(-2) !== 'complete' || lines[0] !== `modules ${files.length}`)
+		return [...files];
+	const named = new Set(
+		lines.filter((line) => line.startsWith('red ')).map((line) => line.slice('red '.length))
+	);
+	const red = files.filter((file) => named.has(moduleOf(file)));
+	// A red run that names no module of its own list failed outside any of them.
+	if (red.length !== named.size || (status === 0) !== (red.length === 0)) return [...files];
+	return red;
+}
+
+// The name of a red its runner could not attribute to a test: a process that
+// died, or an exit status no line of the log explains.
+const UNNAMED = '(no test named)';
+
+/**
+ * Reads the failures a runner's output names. Every base prints them, one older
+ * than the red-module receipt included.
+ * @param {string} output Runner output.
+ * @returns {Map<string, string[]>} Failed cases, loads and end-of-module checks per module.
+ */
+function failuresOfLog(output) {
+	const failures = new Map();
+	const add = (module, name) => {
+		const names = failures.get(module) || [];
+		if (!names.includes(name)) names.push(name);
+		failures.set(module, names);
+	};
+	for (const line of output.split('\n')) {
+		if (line.startsWith(TIMING_PREFIX)) {
+			const row = JSON.parse(line.slice(TIMING_PREFIX.length));
+			if (row.status !== 'pass') add(row.kind === 'module' ? row.name : row.module, row.name);
+		} else {
+			const failed = /^ {2}FAIL (tests\.\S+) — (.*)$/.exec(line);
+			// A table prints another address in each process.
+			if (failed) add(failed[1], failed[2].replace(/0x[0-9a-f]+/gi, '0x'));
+		}
+	}
+	return failures;
+}
+
+/**
+ * Names what is red in one file of a finished run.
+ * @param {string} file Test file relative to the driver.
+ * @param {Map<string, string[]>} failures failuresOfLog().
+ * @returns {string[]} Never empty.
+ */
+function redNames(file, failures) {
+	return failures.get(moduleOf(file)) || [UNNAMED];
+}
+
+/**
+ * Runs one shard.
+ * @param {object} options
+ * @param {{command: string, wsl: boolean}} options.runtime luaRuntime().
+ * @param {string} options.driverRoot Driver folder of the checkout under test.
+ * @param {string[]} options.files Files relative to the driver.
+ * @param {boolean} [options.receipt] Ask for the red-module receipt; a base
+ *   older than the receipt answers with its exit status alone.
+ * @returns {Promise<{files: string[], red: string[], names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
+ *   names holds what is red in each red file.
+ */
+function runShard({ runtime, driverRoot, files, receipt = true }) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-shard-'));
+	const list = path.join(folder, 'files.txt');
+	const redFile = path.join(folder, 'red.txt');
+	fs.writeFileSync(list, `${files.join('\n')}\n`, 'utf8');
+	const seen = runtime.wsl ? wslPath(folder) : folder;
+	const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));
+	const args = [RUNNER, `--files=${inside('files.txt')}`];
+	if (receipt) args.push(`--red-file=${inside('red.txt')}`);
+	const [command, argv] = runtime.wsl
+		? [
+				'wsl.exe',
+				['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command, ...args]
+			]
+		: [runtime.command, args];
+	const started = Date.now();
+	return new Promise((resolve) => {
+		const child = spawn(command, argv, {
+			cwd: driverRoot,
+			stdio: ['ignore', 'pipe', 'pipe'],
+			windowsHide: true
+		});
+		const chunks = [];
+		child.stdout.on('data', (chunk) => chunks.push(chunk));
+		child.stderr.on('data', (chunk) => chunks.push(chunk));
+		let failure = null;
+		child.on('error', (error) => {
+			failure = error;
+		});
+		child.on('close', (status, signal) => {
+			const text = fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8') : null;
+			fs.rmSync(folder, { recursive: true, force: true });
+			const code = failure ? null : status;
+			const red = receipt ? redFiles(files, code, text) : code === 0 ? [] : [...files];
+			const output = Buffer.concat(chunks).toString('utf8');
+			const failures = failuresOfLog(output);
+			resolve({
+				files,
+				red,
+				names: Object.fromEntries(red.map((file) => [file, redNames(file, failures)])),
+				status: code,
+				signal,
+				output: output + (failure ? `\n${failure.stack}\n` : ''),
+				seconds: (Date.now() - started) / 1000
+			});
+		});
+	});
+}
+
+/**
+ * Runs files as shards, each reported as it ends.
+ * @param {object} options
+ * @param {string} options.driver macos or linux.
+ * @param {string} options.driverRoot Driver folder of the checkout under test.
+ * @param {string[][]|null} [options.lists] Explicit shards; null plans them.
+ * @param {string[]} [options.files] Files to plan shards of.
+ * @param {number} options.jobs Shards at once.
+ * @param {boolean} [options.receipt] See runShard.
+ * @param {(shard: object) => void} [options.onShard] Called with each finished shard.
+ * @returns {Promise<{skipped: string}|{shards: object[]}>}
+ */
+async function runLuaShards({
+	driver,
+	driverRoot,
+	lists = null,
+	files = [],
+	jobs,
+	receipt = true,
+	onShard = () => {}
+}) {
+	const runtime = luaRuntime(driver);
+	if (runtime.skipped) return runtime;
+	const planned = lists
+		? lists.map((list) => ({
+				files: list,
+				seconds: list.reduce((sum, file) => sum + expectedSeconds(driver, moduleOf(file)), 0)
+			}))
+		: planShards(driver, suiteOrder(driver, driverRoot, files));
+	if (planned.length === 0) throw new Error(`No ${driver} test file to run.`);
+	const shards = await runPool(
+		planned.map((shard) => ({
+			seconds: shard.seconds,
+			run: async () => {
+				const result = await runShard({ runtime, driverRoot, files: shard.files, receipt });
+				onShard(result);
+				return result;
+			}
+		})),
+		jobs
+	);
+	return { shards };
+}
+
+module.exports = {
+	TIMING_PREFIX,
+	linuxManifest,
+	luaRuntime,
+	moduleOf,
+	planShards,
+	redFiles,
+	UNNAMED,
+	failuresOfLog,
+	redNames,
+	runLuaShards,
+	suiteOrder
+};

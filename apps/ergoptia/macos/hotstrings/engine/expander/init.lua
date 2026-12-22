@@ -39,6 +39,7 @@ local Registry   = require("hotstrings.engine.expander.registry")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
+local HotstringReminder = require("hotstrings.engine.expander.reminder")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -115,6 +116,7 @@ M.DEFAULT_STATE = {
 	arrow_resets_word           = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_ARROW_RESETS_WORD),
 	shortcut_resets_word        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_SHORTCUT_RESETS_WORD),
 	tap_hold_resets_word        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD),
+	reminder_mode               = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE),
 	delays                      = {},     -- Per-group overrides; empty = use DELAYS_DEFAULT
 	trigger_char                = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TRIGGER_CHAR),
 	preview_star_enabled        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_PREVIEW_STAR_ENABLED),
@@ -186,6 +188,21 @@ end
 if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local function reminder_now_ms() return TimerScheduler.hotstring_time() * 1000 end
+local Reminder = HotstringReminder.new(CoreState, {
+	erase = require("hotstrings.engine.expander.typed_text_erase").new(CoreState, Expander.perform_text_replacement,
+		reminder_now_ms), timings = require("core.timing.engine.timings"),
+	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
+	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
+	defer = function(fn)
+		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
+	end,
+	now_ms = reminder_now_ms,
+	translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+	show = require("hotstrings.adapters.reminder_notice").show,
+})
 -- Switching application or window is user activity: a pending prediction stops.
 km_utils.set_context_change_listener(function()
 	LLMBridge.note_user_activity("application or window switch")
@@ -614,6 +631,19 @@ function M.set_dictionary_settings(dictionary)
 	return true
 end
 
+--- Returns what a text typed by hand although a hotstring produces it does.
+--- @return string "off", "reminder" or "strict".
+function M.get_reminder_mode()
+	return Reminder.mode()
+end
+
+--- Sets what a text typed by hand although a hotstring produces it does.
+--- @param mode string hotstrings.reminder_mode.
+--- @return boolean committed False for a value that is not one of its modes.
+function M.set_reminder_mode(mode)
+	return Reminder.set_mode(mode)
+end
+
 --- Returns whether a mouse click starts a new word.
 --- @return boolean
 function M.is_click_resets_word_enabled()
@@ -827,6 +857,7 @@ M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)
 M.set_shortcut_resets_word(M.DEFAULT_STATE.shortcut_resets_word)
 M.set_tap_hold_resets_word(M.DEFAULT_STATE.tap_hold_resets_word)
+M.set_reminder_mode(M.DEFAULT_STATE.reminder_mode)
 
 --- Returns the side of the last shift key pressed.
 --- @return string|nil "left", "right", or nil if Shift is not held.
@@ -1075,6 +1106,7 @@ M.set_post_load_hook    = Registry.set_post_load_hook
 M.disable_group         = preview_fenced_registry_mutation(Registry.disable_group)
 M.is_group_enabled      = Registry.is_group_enabled
 M.list_groups           = Registry.list_groups
+M.palette_mappings      = Registry.palette_mappings
 M.list_toml_groups      = Registry.list_toml_groups
 M.register_lua_group    = preview_fenced_registry_mutation(Registry.register_lua_group)
 M.registry_transaction = preview_fenced_registry_mutation(Registry.registry_transaction)
@@ -1177,7 +1209,7 @@ M.is_known_trigger   = Registry.is_known_trigger
 -- it on save. Exported so the two cannot drift: reloading under a different name
 -- left both copies alive, and the sort tie-break handed the win to whichever loaded
 -- first — always the boot one — so an edited hotstring kept expanding to its old text.
-M.PERSONAL_GROUP_NAME = "personal"
+M.PERSONAL_GROUP_NAME = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 
 M.has_trigger_prefix = Registry.has_trigger_prefix
 M.has_trigger_suffix = Registry.has_trigger_suffix
@@ -1627,9 +1659,17 @@ local function run_trigger_checks()
 		return true
 	end
 
+	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
+	-- produces it is reminded, or in strict mode erased with the character that
+	-- ended it. Only in a field whose verdict is known, as the text is shown.
+	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+		and Reminder.on_char(chars, _tc_char_len) then
+		return true
+	end
+
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
+	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
 	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
@@ -1717,6 +1757,12 @@ local function focused_input_kind()
 	if TextSender.isTerminalInputHost(bundle, name) then return "terminal" end
 	if AppFilter.is_browser_bundle(bundle) then return "browser" end
 	return "other"
+end
+
+--- Whether a terminal receives the typing.
+--- @return boolean
+function M.focused_input_is_terminal()
+	return focused_input_kind() == "terminal"
 end
 
 --- Whether Cmd and the character `chars` select the whole text of the field:
@@ -2045,6 +2091,9 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		or tap_hold_modifier_down(flags)
 	CoreState.tap_hold_command_pending = false
 	if (flags.cmd or flags.ctrl) and not ARROW_KEYCODES[keyCode] then
+		Reminder.caret_moved()
+		-- The application's own undo brings an erased text back: the user keeps it.
+		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
 		local resets = CoreState.shortcut_resets_word == true
 		if from_tap_hold then resets = CoreState.tap_hold_resets_word == true end
 		if keyCode == Keycodes.BACKSPACE or UNOBSERVED_JUMP_KEYCODES[keyCode] then
@@ -2078,6 +2127,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			return false
 		end
 		if #CoreState.buffer > 0 then
+			local before = CoreState.buffer
 			-- macOS Backspace deletes a composed character, not just its last scalar.
 			local ok, offset = pcall(ComposedText.last_start, CoreState.buffer)
 			if ok and offset then
@@ -2091,6 +2141,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				CoreState.start_is_line_start = false
 				LlmContext.reset(CoreState)
 			end
+			Reminder.backspaced(before)
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2127,6 +2178,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		return false
 	end
 	if ARROW_KEYCODES[keyCode] then
+		Reminder.caret_moved()
 		if CoreState.arrow_resets_word == true then
 			CoreState.buffer = ""
 			CoreState.start_is_word_boundary = true
@@ -2153,6 +2205,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		invalidate_observed_context()
 		return false
 	end
+	local buffer_before = CoreState.buffer
 	CoreState.buffer = CoreState.buffer .. chars
 	if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then
 		local ok, off = pcall(utf8.offset, CoreState.buffer, -BUFFER_MAX_CHARS)
@@ -2166,6 +2219,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			CoreState.start_is_line_start = false
 		end
 	end
+
+	Reminder.typed(buffer_before, chars)
 
 	-- 9. Run expansion trigger checks. The LLM preview used to be refreshed
 	-- unconditionally before this block, but when a trigger fires the

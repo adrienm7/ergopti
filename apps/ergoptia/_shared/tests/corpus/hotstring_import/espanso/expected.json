@@ -1,0 +1,180 @@
+[
+	{
+		"source": "match",
+		"format": "espanso",
+		"items": [
+			{
+				"trigger": ":btw",
+				"output": "by the way",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#1"
+			},
+			{
+				"trigger": ":hi",
+				"output": "Hello {cursor}, how are you?",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#2"
+			},
+			{
+				"trigger": ":hello",
+				"output": "Hello {cursor}, how are you?",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#2"
+			},
+			{
+				"trigger": ":date",
+				"output": "{date:DD/MM/YYYY}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#3"
+			},
+			{
+				"trigger": ":tomorrow",
+				"output": "{date:+1d,dddd DD MMMM}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["date_token_approximated"],
+				"where": "base.yml#4"
+			},
+			{
+				"trigger": ":paste",
+				"output": "Quote: {clipboard}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["case_propagation"],
+				"where": "base.yml#5"
+			},
+			{
+				"trigger": ":braces",
+				"output": "a {{}literal{}} brace",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#9"
+			},
+			{
+				"trigger": ":html",
+				"output": "Visit our site (https://example.org)",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#10"
+			},
+			{
+				"trigger": ":sig",
+				"output": "Best regards,\nAda",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["work", "mail"],
+				"lookalikes": [],
+				"where": "work/mail.yml#1"
+			},
+			{
+				"trigger": ":coin",
+				"output": "{choose:heads|tails}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["work", "mail"],
+				"lookalikes": [],
+				"where": "work/mail.yml#2"
+			}
+		],
+		"skipped": [
+			{
+				"code": "script",
+				"label": ":ip",
+				"where": "base.yml#6",
+				"detail": "{{out}}"
+			},
+			{
+				"code": "regex",
+				"label": "",
+				"where": "base.yml#7",
+				"detail": null
+			},
+			{
+				"code": "form",
+				"label": ":form",
+				"where": "base.yml#8",
+				"detail": null
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_entry",
+				"where": "broken.yml:4",
+				"detail": null
+			},
+			{
+				"code": "rich_text_flattened",
+				"where": "base.yml#10",
+				"detail": null
+			}
+		]
+	}
+]

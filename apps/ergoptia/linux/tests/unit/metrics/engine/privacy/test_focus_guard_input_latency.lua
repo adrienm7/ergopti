@@ -144,6 +144,22 @@ helpers.describe("focus guard: physical key latency", function()
 		end
 	end)
 
+	helpers.it("(focus-key-no-wait) retains a typed character's field while its application is too busy to answer", function()
+		local state = fixture({ joins = true })
+		join_field(state)
+		helpers.assert_true(state.guard.text_automation(), "the press is admitted")
+		local pauses, requests = state.pauses, #state.requests
+		local owner = state.guard.capture_text_owner(nil, true)
+		helpers.assert_eq(state.pauses, pauses, "retaining the field waits for no answer")
+		helpers.assert_eq(#state.requests, requests, "retaining the field sends no query")
+		helpers.assert_true(owner ~= nil and owner.cached(), "the admitted field is retained")
+		helpers.assert_eq(state.guard.admitted_text_identity(), "atspi::1.4:/field",
+			"the AI still gets the field this key was typed in")
+		-- An output still asks the worker, and a silent one refuses it.
+		helpers.assert_eq(owner.current(), false, "an output is never sent on the retained receipt alone")
+		helpers.assert_true(#state.requests > requests, "an output asks the worker")
+	end)
+
 	helpers.it("(key-owner-no-wait) gives each key its text destination while the worker is silent", function()
 		local state = fixture({ joins = true })
 		join_field(state)

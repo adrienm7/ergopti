@@ -1,5 +1,5 @@
 {
-	"_description": "Constants of the scorers that compute a layout's score as other public analysers do (_shared/ui/layout_analysis/analyser_scores.js). Each entry names its source, the revision read, its licence as stated by the source, and how faithful the reproduction is; formulas and test vectors are in docs/design/layout-analysis.md, section « Other analysers ». Only numbers are taken from the sources, no code.",
+	"_description": "Constants of the scorers that compute a layout's score as other public analysers do (_shared/ui/layout_analysis/analyser_scores.js). Each entry names its source, the revision read, its licence as stated by the source, and how faithful the reproduction is; formulas and test vectors are in packages/analysis/analyzer/docs/layout-analysis.md, section « Other analysers ». Only numbers are taken from the sources, no code.",
 	"schema_version": 1,
 	"analysers": {
 		"kla": {

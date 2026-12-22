@@ -166,6 +166,13 @@ helpers.describe("owned runtime ports", function()
 		helpers.assert_true(pinned.capture.batch_limit >= 1)
 	end)
 
+	helpers.it("compares the installed runtime with the payload through the shared command runner", function()
+		local ports, calls = load_ports(function() return 1, "" end)
+		helpers.assert_eq(answer(function(callback) ports.artifact.installed_matches("/kept/payload", callback) end), false)
+		helpers.assert_eq(#calls, 1)
+		helpers.assert_eq(calls[1].executable, "/usr/bin/cmp")
+	end)
+
 	helpers.it("names the shipped driver version and no unpinned field from the same manifest", function()
 		load_ports(function() return 0, "" end)
 		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]

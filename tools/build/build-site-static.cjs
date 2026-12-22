@@ -25,6 +25,15 @@
  *    anchor, a `*` segment matching any one folder, so a folder whose inside
  *    was reorganised still serves each old URL from the file's new place (the
  *    corpus's original/ and frequency/ from its language folders).
+ * 6. Lighter scripts: the shared pages' own scripts are written as they are
+ *    read in the repository, comments and indentation included, half of what
+ *    a visitor of the Lab downloads. The published copy drops both and
+ *    renames nothing, since these classic scripts find each other by their
+ *    global names. The app keeps the readable files.
+ * 7. A Lab page's strings, not the application's: site-locale-packs.cjs.
+ * 8. The typing pages read the library's layouts when one is chosen:
+ *    site-layout-library.cjs.
+ * 9. The library's default ranking, computed here: site-library-ranking.cjs.
  *
  * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
@@ -37,11 +46,52 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { localePacks } = require('./site-locale-packs.cjs');
+const { layoutLibrary } = require('./site-layout-library.cjs');
+const { libraryRanking } = require('./site-library-ranking.cjs');
 
 /** The generated public tree, ignored by Git (manifest/paths.json public_tree). */
 const OUTPUT_REL = repoPaths.manifest.public_tree;
 if (typeof OUTPUT_REL !== 'string' || !OUTPUT_REL.startsWith('.'))
 	throw new Error('manifest/paths.json public_tree must name a hidden, ignored folder.');
+
+const BYTES_PER_KB = 1000;
+/** The shared pages of the app and the Lab, whose scripts are published compact. */
+const PAGES_REL = repoPaths.rel('lab.ui');
+// A vendored library is published as its authors distribute it, licence included.
+const VENDOR_REL = `${PAGES_REL}/vendor/`;
+
+/**
+ * Whether a published file is one of the shared pages' own scripts.
+ * @param {string} source Repository-relative path.
+ * @returns {boolean}
+ */
+function isPageScript(source) {
+	return (
+		source.startsWith(`${PAGES_REL}/`) && source.endsWith('.js') && !source.startsWith(VENDOR_REL)
+	);
+}
+
+/**
+ * A classic script without its comments and spacing: the same statements,
+ * the same names.
+ * @param {string} name The script's path, for an error.
+ * @param {string} text Its source.
+ * @returns {Promise<string>} The compact script.
+ * @throws {Error} When the script does not parse.
+ */
+async function compactScript(name, text) {
+	const { minify } = await import('vite');
+	const { code, errors } = await minify(name, text, {
+		module: false,
+		compress: false,
+		mangle: false,
+		codegen: { removeWhitespace: true }
+	});
+	if (errors.length > 0)
+		throw new Error(`build-site-static: ${name} does not parse: ${errors[0].message}`);
+	return code;
+}
 
 /**
  * What one public entry publishes: the tracked files below its root or
@@ -135,22 +185,47 @@ function publicUrl(file, manifest = repoPaths.manifest) {
 	throw new Error(`public: ${file} is not published by the public map.`);
 }
 
-function main() {
+async function main() {
 	const root = repoPaths.REPO_ROOT;
 	const tracked = gitPaths(root, ['ls-files', '-z']);
 	const files = publicFiles(tracked);
 	const out = path.join(root, OUTPUT_REL);
 	fs.rmSync(out, { recursive: true, force: true });
+	let saved = 0;
 	for (const { url, source } of files) {
 		const target = path.join(out, url);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		if (!fs.existsSync(path.join(root, source)))
 			throw new Error(`build-site-static: ${source} is missing; run its build step first.`);
-		fs.copyFileSync(path.join(root, source), target);
+		if (!isPageScript(source)) {
+			fs.copyFileSync(path.join(root, source), target);
+			continue;
+		}
+		const text = fs.readFileSync(path.join(root, source), 'utf8');
+		const compact = await compactScript(source, text);
+		fs.writeFileSync(target, compact);
+		saved += text.length - compact.length;
 	}
-	console.log(`build-site-static: ${files.length} files in ${OUTPUT_REL}/`);
+	// The Lab pages' own strings and layouts, beside the shared tree's published files.
+	const shared = path.posix.dirname(publicUrl(`${PAGES_REL}/i18n.js`, repoPaths.manifest));
+	const made = localePacks();
+	for (const step of [layoutLibrary, libraryRanking])
+		for (const [file, text] of step((page) => made.get(`ui/${page}/index.html`)))
+			made.set(file, text);
+	for (const [file, text] of made) {
+		const target = path.join(out, shared, '..', file);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, text);
+	}
+	console.log(
+		`build-site-static: ${files.length} files in ${OUTPUT_REL}/, ${Math.round(saved / BYTES_PER_KB)} KB of comments and spacing left out`
+	);
 }
 
-if (require.main === module) main();
+if (require.main === module)
+	main().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
 
-module.exports = { OUTPUT_REL, entryFiles, publicFiles, publicUrl };
+module.exports = { OUTPUT_REL, compactScript, entryFiles, isPageScript, publicFiles, publicUrl };

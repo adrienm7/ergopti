@@ -13,20 +13,20 @@ sources:
   - title: Introduction to ZMK
     url: https://zmk.dev/docs
     publisher: ZMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keymaps & Behaviors
     url: https://zmk.dev/docs/keymaps
     publisher: ZMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split Keyboards
     url: https://zmk.dev/docs/features/split-keyboards
     publisher: ZMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Kinesis Advantage360 Split Ergonomic Keyboard
     url: https://kinesis-ergo.com/keyboards/advantage360/
     publisher: Kinesis
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 ZMK's documentation calls it "an open source (MIT) keyboard firmware built on

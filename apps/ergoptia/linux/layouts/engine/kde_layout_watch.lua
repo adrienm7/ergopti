@@ -27,6 +27,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "layouts.engine.kde_layout_watch"
 -- What gdbus prints for the two signals that change the active layout.
@@ -48,7 +49,7 @@ local function production_spawn(on_exit)
 	end
 	local uv = require("luv")
 	local stdout = uv.new_pipe(false)
-	local process, problem = uv.spawn("gdbus", { args = M.MONITOR_ARGS, stdio = { nil, stdout, nil } }, on_exit)
+	local process, problem = uv.spawn(SystemCommands.path("gdbus"), { args = M.MONITOR_ARGS, stdio = { nil, stdout, nil } }, on_exit)
 	if not process then
 		stdout:close()
 		return nil, tostring(problem)

@@ -297,7 +297,11 @@ _HsTplExecute(Context, Node) {
 		Chord := _HsTplChordText(Context.Registry, Node.chord, Context.Env.Os)
 		Loop Node.chord.count
 			_HsTplPush(Context, Map("key", Chord))
-	} else if (Name == "enter" || Name == "tab") {
+	} else if (Name == "enter") {
+		; A line break, which a chat application must not take as « send »;
+		; {key:enter} presses the key everywhere.
+		_HsTplPush(Context, Map("key", Name, "line_break", true))
+	} else if (Name == "tab") {
 		_HsTplPush(Context, Map("key", Name))
 	} else if (Name == "space") {
 		_HsTplEmitText(Context, " ")
@@ -363,7 +367,7 @@ _HsTplRenderList(Context, Nodes) {
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {Array} Nodes The nodes of a successful parse.
 ; @param {Object} Env Os, Now, Timestamp, Names, Provider, Uuid, Random, Counter
-;   (docs/design/hotstring-templates.md, "The env contract").
+;   (packages/features/hotstrings/docs/hotstring-templates.md, "The env contract").
 ; @returns {Map} ok = true with ops and commits, or ok = false with reason and name.
 HsTplRenderNodes(Registry, Nodes, Env) {
 	if (!IsObject(Env) || !Env.HasProp("Os") || !(Env.Os is String) || !Env.HasProp("Provider")

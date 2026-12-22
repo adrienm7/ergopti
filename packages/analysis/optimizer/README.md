@@ -10,7 +10,7 @@ score, for the Lab and the site optimiser page.
 The optimizer runs a search over key swaps, scored by `@ergopti/analyzer`,
 for the `/lab/optimiser` page of the site and the Lab window of the
 app on Windows, macOS and Linux. Its design is in
-[docs/design/layout-optimizer.md](../../../docs/design/layout-optimizer.md).
+[packages/analysis/optimizer/docs/layout-optimizer.md](docs/layout-optimizer.md).
 
 The app and the site still read these files from
 the `layout_optimizer/` folder of the app's shared UI tree: that folder is a generated
@@ -58,5 +58,8 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).
+- **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, compared with Carpalx 0.12 on 2026-12-21 (Windows, macOS, Linux; source-available, free).
+  - [Download and requirements](https://mk.bcgsc.ca/carpalx/?download_carpalx): Perl requirements and layout files
+  - Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.
 
 <!-- competitors:end -->

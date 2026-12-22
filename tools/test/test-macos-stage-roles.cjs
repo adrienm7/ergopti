@@ -1536,8 +1536,8 @@ function assertManagedNativeHistory(workflow) {
 	assert.equal(checkouts.length, 1, 'Exact managed native checkout required');
 	assert.deepEqual(
 		checkouts[0].with,
-		{ 'fetch-depth': 0 },
-		'Managed native ancestry requires complete Git history'
+		{ 'fetch-depth': 0, filter: 'blob:none' },
+		'Managed native ancestry requires complete Git history, without old file contents'
 	);
 	return checkouts[0];
 }
@@ -1549,6 +1549,8 @@ for (const [name, mutate] of [
 	['depth one', (checkout) => (checkout.with['fetch-depth'] = 1)],
 	['boolean depth', (checkout) => (checkout.with['fetch-depth'] = false)],
 	['other finite depth', (checkout) => (checkout.with['fetch-depth'] = 2)],
+	['every old file content', (checkout) => delete checkout.with.filter],
+	['a history without its trees', (checkout) => (checkout.with.filter = 'tree:0')],
 	[
 		'full history on the wrong role',
 		(checkout, workflow) => {
@@ -1557,7 +1559,7 @@ for (const [name, mutate] of [
 				(step) => step.uses === 'actions/checkout@v4' && step.if !== checkout.if
 			);
 			assert.ok(other, 'A distinct checkout must witness wrong-role refusal');
-			other.with = { 'fetch-depth': 0 };
+			other.with = { 'fetch-depth': 0, filter: 'blob:none' };
 		}
 	],
 	[
@@ -1574,8 +1576,8 @@ for (const [name, mutate] of [
 	});
 assert.equal(
 	controls,
-	208,
-	'all prior 201 controls and seven managed native history controls execute'
+	210,
+	'all prior 201 controls and nine managed native history controls execute'
 );
 
 // The stage graph is a chain: Build admits E2E and the test build admits Build.
@@ -1784,7 +1786,7 @@ check('an E2E older than its Integration predecessor is a backward lineage', () 
 		/Backward predecessor attempt lineage/
 	);
 });
-assert.equal(controls, 223, 'all prior 208 controls and fifteen stage graph controls execute');
+assert.equal(controls, 225, 'all prior 210 controls and fifteen stage graph controls execute');
 
 // Launch lots: four launch jobs beside the cold bootstrap, each scenario once.
 function checkLaunchLotLoop(workflow) {
@@ -1942,7 +1944,7 @@ check(
 		}
 	}
 );
-assert.equal(controls, 224, 'all prior 223 controls and the launch lot control execute');
+assert.equal(controls, 226, 'all prior 225 controls and the launch lot control execute');
 
 // Every macOS cell, job and repeated step states its macOS version from HOSTS.
 check('macOS cells name their version from one host table and refuse another', () => {
@@ -1997,7 +1999,7 @@ check('macOS cells name their version from one host table and refuse another', (
 	])
 		assert.throws(() => roles.confirmMacosVersion(selected, version));
 });
-assert.equal(controls, 225, 'all prior 224 controls and the macOS version control execute');
+assert.equal(controls, 227, 'all prior 226 controls and the macOS version control execute');
 
 // Build builds, packages and signs; its one test is the crash-on-launch smoke
 // test of the release archive, which gates the signature. Every test of the
@@ -2164,6 +2166,6 @@ check(
 		}
 	}
 );
-assert.equal(controls, 226, 'all prior 225 controls and the Build purity control execute');
+assert.equal(controls, 228, 'all prior 227 controls and the Build purity control execute');
 
 console.log('macos-stage-roles: ' + controls + ' controls passed');

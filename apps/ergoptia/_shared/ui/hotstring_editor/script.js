@@ -45,6 +45,13 @@ let nextNewRowId = 0;
 
 // Lower-cased, trimmed live filter applied to the entry list (trigger + output).
 let searchQuery = '';
+// The drawing of the list in progress or last done: a newer one stops it.
+let lastDrawing = 0;
+// Entries a slice adds before it looks at the clock.
+const ROWS_PER_BATCH = 10;
+// Entries drawn at once when a search changes the list: more than a tall window
+// holds.
+const FIRST_ROWS = 40;
 
 const TOKEN_NORM = {
 	esc: 'Escape',
@@ -1053,8 +1060,20 @@ window.onSearch = function (v) {
 	searchQuery = (v || '').toLowerCase().trim();
 	const clr = document.getElementById('search-clear');
 	if (clr) clr.style.display = searchQuery ? 'flex' : 'none';
-	render();
+	render(rowsToView());
 };
+
+/**
+ * How many entries fill the list down to the bottom of what is shown, so that
+ * drawing the others later moves nothing on the screen.
+ * @returns {number}
+ */
+function rowsToView() {
+	const view = document.getElementById('content');
+	const row = document.querySelector('.entry-row');
+	const above = row ? Math.ceil((view.scrollTop + view.clientHeight) / row.offsetHeight) : 0;
+	return Math.max(FIRST_ROWS, above);
+}
 
 window.clearSearch = function () {
 	const inp = document.getElementById('search-input');
@@ -1062,14 +1081,81 @@ window.clearSearch = function () {
 	searchQuery = '';
 	const clr = document.getElementById('search-clear');
 	if (clr) clr.style.display = 'none';
-	render();
+	render(rowsToView());
 };
 
-function render() {
+/**
+ * The markup of one entry.
+ * @param {number} si - The section's index.
+ * @param {number} ei - The entry's index in its section.
+ * @returns {string}
+ */
+function rowHtml(si, ei) {
+	const e = D.sections[si].entries[ei];
+	const edit = escapeHtml(_t('editor.hotstrings.click_to_edit'));
+	const select = escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger);
+	const remove = _t('common.delete');
+	// The options the entry has, as a list of tags.
+	const tag = (has, field, key) =>
+		has ? `<li class="tag on" data-f="${field}">${escapeHtml(_t(key))}</li>` : '';
+	const tags = [
+		tag(e.is_word, 'cb-word', 'editor.hotstrings.tag_word'),
+		tag(e.auto_expand, 'cb-auto', 'editor.hotstrings.tag_auto'),
+		tag(e.is_case_sensitive, 'cb-case', 'editor.hotstrings.tag_case'),
+		tag(e.final_result, 'cb-final', 'editor.hotstrings.tag_final'),
+		tag(e.template === true, 'cb-template', 'editor.hotstrings.tag_template'),
+		tag(e.action, 'e-action', 'editor.hotstrings.tag_action'),
+		typeof e.priority === 'number'
+			? `<li class="tag on tag-prio" data-f="prio">P${e.priority}</li>`
+			: ''
+	];
+	return (
+		`<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,${si},${ei})">` +
+		`<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="${si}" data-ei="${ei}" aria-label="${select}" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>` +
+		`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" title="${edit}">${dispTrig(e.trigger)}</button></div>` +
+		'<span class="e-arrow" aria-hidden="true">→</span>' +
+		`<div class="e-out-cell"><p class="e-out" data-f="out" title="${edit}">${dispOutput(e.output, e.template === true)}</p></div>` +
+		`<ul class="e-tags">${tags.join('')}</ul>` +
+		`<button type="button" class="e-del" aria-label="${escapeHtml(remove + ' ' + e.trigger)}" title="${escapeHtml(remove)}" onclick="delEntryStop(event,${si},${ei})">✕</button>` +
+		'</li>'
+	);
+}
+
+/**
+ * Draws the entries a first drawing left out, unless a newer one replaces it:
+ * a change to the entries always draws the list again.
+ * @param {Array<{si: number, idx: number[], from: number}>} left - By section,
+ *   the indices of its entries shown and the first one left to draw.
+ * @param {number} drawing - The drawing they belong to.
+ */
+async function drawRowsLeft(left, drawing) {
+	const batches = left.flatMap(({ si, idx, from }) => {
+		const list = document.querySelector('#sc-' + si + ' .entries');
+		const cut = [];
+		for (let at = from; at < idx.length; at += ROWS_PER_BATCH)
+			cut.push({ list, si, rows: idx.slice(at, at + ROWS_PER_BATCH) });
+		return cut;
+	});
+	const wanted = () => drawing === lastDrawing;
+	const draw = (i) => {
+		const { list, si, rows } = batches[i];
+		list.insertAdjacentHTML('beforeend', rows.map((ei) => rowHtml(si, ei)).join(''));
+	};
+	await ERGOPTI_PAGE_TURN.nextTask();
+	if (wanted()) await ERGOPTI_PAGE_TURN.inSlices(batches.length, draw, { wanted });
+}
+
+/**
+ * Draws the sections and their entries from nothing.
+ * @param {number} [first] - How many entries to draw at once; the others
+ *   follow in slices, between which the page answers. All of them when absent.
+ */
+function render(first = Infinity) {
 	const cont = document.getElementById('secs-container');
 	const empty = document.getElementById('empty');
 	const noRes = document.getElementById('no-results');
 	const searching = searchQuery.length > 0;
+	const drawing = ++lastDrawing;
 
 	empty.style.display = 'none';
 	if (noRes) noRes.style.display = 'none';
@@ -1082,6 +1168,8 @@ function render() {
 
 	let html = '';
 	let shownSections = 0;
+	let drawn = 0;
+	const left = [];
 
 	D.sections.forEach((s, si) => {
 		const allEntries = s.entries || [];
@@ -1098,112 +1186,35 @@ function render() {
 		// Force-expand while searching so matches are always visible.
 		const exp = searching ? true : isSectionExpanded(s);
 
-		html += '<li class="sec-card" id="sc-' + si + '">';
-		html += '<header class="sec-head' + (exp ? ' open' : '') + '">';
 		// Buttons, not clickable spans: the keyboard folds, edits, deletes and
 		// moves a section as the mouse does (WCAG 2.1.1), and the fold says its
 		// state.
 		const secName = escapeHtml(s.description || s.name);
+		const open = exp ? ' open' : '';
+		html += `<li class="sec-card" id="sc-${si}"><header class="sec-head${open}">`;
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
-		if (!searching)
-			html +=
-				'<button type="button" class="drag-handle" id="dh-' +
-				si +
-				'" title="' +
-				(_t('editor.hotstrings.drag_handle_title') || 'Drag') +
-				'" aria-label="' +
-				escapeHtml(
-					_t('editor.hotstrings.move_section').replace('{name}', s.description || s.name)
-				) +
-				'" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>';
+		if (!searching) {
+			const move = _t('editor.hotstrings.move_section').replace('{name}', s.description || s.name);
+			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
+		}
+		const remove = escapeHtml(_t('common.delete'));
 		html +=
-			'<button type="button" class="caret' +
-			(exp ? ' open' : '') +
-			'" aria-expanded="' +
-			exp +
-			'" aria-label="' +
-			secName +
-			'" onclick="togSec(' +
-			si +
-			')">▶</button>';
-		html +=
-			'<h2 class="sec-heading"><button type="button" class="sec-title" title="' +
-			escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-			'" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,' +
-			si +
-			')">' +
-			secName +
-			'</button></h2>';
-		html += '<small class="sec-cnt">(' + (searching ? idx.length : cnt) + ')</small>';
-		html +=
-			'<button type="button" class="sec-del" aria-label="' +
-			escapeHtml(_t('common.delete')) +
-			' ' +
-			secName +
-			'" title="' +
-			escapeHtml(_t('common.delete')) +
-			'" onclick="delSec(' +
-			si +
-			')" onmousedown="event.stopPropagation()">✕</button>';
+			`<button type="button" class="caret${open}" aria-expanded="${exp}" aria-label="${secName}" onclick="togSec(${si})">▶</button>` +
+			`<h2 class="sec-heading"><button type="button" class="sec-title" title="${escapeHtml(_t('editor.hotstrings.click_to_edit'))}" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,${si})">${secName}</button></h2>` +
+			`<small class="sec-cnt">(${searching ? idx.length : cnt})</small>` +
+			`<button type="button" class="sec-del" aria-label="${remove} ${secName}" title="${remove}" onclick="delSec(${si})" onmousedown="event.stopPropagation()">✕</button>`;
 		html += '</header>';
 
 		if (exp) {
 			html += '<ul class="entries ' + (compactView ? 'compact' : 'expanded') + '">';
-			idx.forEach((ei) => {
-				const e = allEntries[ei];
-				html +=
-					'<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,' +
-					si +
-					',' +
-					ei +
-					')">';
-				html +=
-					'<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="' +
-					si +
-					'" data-ei="' +
-					ei +
-					'" aria-label="' +
-					escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger) +
-					'" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>';
-				html +=
-					'<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispTrig(e.trigger) +
-					'</button></div>';
-				html += '<span class="e-arrow" aria-hidden="true">→</span>';
-				html +=
-					'<div class="e-out-cell"><p class="e-out" data-f="out" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispOutput(e.output, e.template === true) +
-					'</p></div>';
-				// The options the entry has, as a list of tags.
-				const tag = (field, key) =>
-					'<li class="tag on" data-f="' + field + '">' + escapeHtml(_t(key)) + '</li>';
-				html += '<ul class="e-tags">';
-				if (e.is_word) html += tag('cb-word', 'editor.hotstrings.tag_word');
-				if (e.auto_expand) html += tag('cb-auto', 'editor.hotstrings.tag_auto');
-				if (e.is_case_sensitive) html += tag('cb-case', 'editor.hotstrings.tag_case');
-				if (e.final_result) html += tag('cb-final', 'editor.hotstrings.tag_final');
-				if (e.template === true) html += tag('cb-template', 'editor.hotstrings.tag_template');
-				if (e.action) html += tag('e-action', 'editor.hotstrings.tag_action');
-				if (typeof e.priority === 'number')
-					html += '<li class="tag on tag-prio" data-f="prio">P' + e.priority + '</li>';
-				html += '</ul>';
-				html +=
-					'<button type="button" class="e-del" aria-label="' +
-					escapeHtml(_t('common.delete') + ' ' + e.trigger) +
-					'" title="' +
-					escapeHtml(_t('common.delete')) +
-					'" onclick="delEntryStop(event,' +
-					si +
-					',' +
-					ei +
-					')">✕</button>';
-				html += '</li>';
-			});
+			const now = Math.max(0, first - drawn);
+			html += idx
+				.slice(0, now)
+				.map((ei) => rowHtml(si, ei))
+				.join('');
+			drawn += Math.min(now, idx.length);
+			if (idx.length > now) left.push({ si, idx, from: now });
 			html += '</ul>';
 			// The add button is hidden on a filtered view to avoid appending into
 			// a section the user is only browsing through search results.
@@ -1225,6 +1236,7 @@ function render() {
 	}
 
 	cont.innerHTML = html;
+	if (left.length) drawRowsLeft(left, drawing);
 
 	// Drag-to-reorder is only wired in the unfiltered view (handles aren't rendered
 	// while searching, and reordering a partial list would corrupt section order).
@@ -1819,9 +1831,38 @@ function showSavedNotice() {
 		document.addEventListener(type, hide, { capture: true, once: true });
 }
 
+// The import sources the host found on this computer: [{ id, path }].
+let importDetected = [];
+
+// The import dialog (hotstring_import/wizard.js) reads and replaces the model
+// through this port only. A replaced model is saved at once, as every edit is;
+// rows the import adds get a new row identity where the host tracks them.
+window.HotstringEditorPort = Object.freeze({
+	data: () => D,
+	replace(next) {
+		const sections = new Map(D.sections.map((s) => [s.name, s]));
+		next.sections.forEach((s) => {
+			const before = sections.get(s.name);
+			if (before && before._exp !== undefined) s._exp = before._exp;
+			if (rowIdentityMode)
+				(s.entries || []).forEach((e) => {
+					if (typeof e.origin_id !== 'string') e.origin_id = 'new:' + ++nextNewRowId;
+				});
+		});
+		D.sections = next.sections;
+		persist();
+	},
+	openModal,
+	closeModal,
+	t: _t,
+	platform: hostOs,
+	importDetected: () => importDetected
+});
+
 window.initData = function (d) {
 	rowIdentityMode = d.row_identity === true;
 	nextNewRowId = 0;
+	importDetected = Array.isArray(d.import_detected) ? d.import_detected : [];
 	D = d;
 	TRIGGER_CHAR = d.trigger_char || '★';
 	STAR = d.star || '★';
@@ -1840,11 +1881,46 @@ window.initData = function (d) {
 	document.getElementById('app').style.display = 'flex';
 	render();
 
+	// The tray's « Importer depuis une autre application… » opens the editor here.
+	if (openMode === 'import') HotstringImportWizard.open();
+	if (openIntent(d.intent)) return;
 	if (openMode === 'shortcut' && defaultSec) {
 		const si = D.sections.findIndex((s) => s.name === defaultSec);
 		if (si >= 0) setTimeout(() => showAddEntry(si), ADD_ENTRY_DELAY_MS);
 	}
 };
+
+/**
+ * Carries out what the hotstring palette asked when it opened the editor: a new
+ * hotstring filled with its trigger and text, in the default section or the
+ * first one, or an existing hotstring opened for editing by its trigger.
+ * @param {{kind: string, trigger: string, output?: string}|undefined} intent
+ * @return {boolean} Whether an intent was carried out.
+ */
+function openIntent(intent) {
+	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
+	if (intent.kind === 'edit') {
+		for (let si = 0; si < D.sections.length; si += 1) {
+			const ei = D.sections[si].entries.findIndex((entry) => entry.trigger === intent.trigger);
+			if (ei >= 0) {
+				setTimeout(() => showEditEntry(si, ei), ADD_ENTRY_DELAY_MS);
+				return true;
+			}
+		}
+		return false;
+	}
+	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
+	const found = D.sections.findIndex((s) => s.name === defaultSec);
+	const si = found >= 0 ? found : 0;
+	setTimeout(() => {
+		showAddEntry(si);
+		setTrigContent(document.getElementById('e-trig'), intent.trigger);
+		setEditorContent(document.getElementById('e-out'), intent.output, false);
+		updateHints();
+		checkPh();
+	}, ADD_ENTRY_DELAY_MS);
+	return true;
+}
 
 // A host preference change must not replace the user's unsaved document.
 window.updatePreferences = function (d) {
@@ -1895,7 +1971,7 @@ function setDefaultPrio(value) {
 // ====================================
 // ====================================
 
-// The template language (docs/design/hotstring-templates.md): the engine port and
+// The template language (packages/features/hotstrings/docs/hotstring-templates.md): the engine port and
 // the picker model are built over the one registry, so the panel below lists
 // exactly what the drivers understand.
 const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';

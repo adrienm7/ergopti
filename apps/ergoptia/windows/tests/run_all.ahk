@@ -133,6 +133,7 @@ _TestResultsBeginRun()
 ; AppState fields directly, and before any infra/ file that reads AppState.
 #Include ../core/lifecycle/engine/app_state.ahk
 #Include support/core/native_cli_diagnostics.ahk
+#Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
 #Include support/core/native_keyboard_walk.ahk
 #Include support/pixel_probe.ahk
@@ -311,6 +312,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../hotstrings/ui/hotstring_palette.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -360,6 +362,8 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
 #Include ../onboarding/engine/start_at_login.ahk
+#Include ../onboarding/engine/import_request.ahk
+#Include ../hotstrings/engine/import_detection.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
@@ -573,6 +577,7 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_position_cache_receipt.ahk
 #Include unit/core/ui/tooltip/test_position_refinement.ahk
 #Include unit/core/ui/tooltip/test_caret_sources.ahk
+#Include unit/core/ui/tooltip/test_caret_follow.ahk
 #Include unit/ai/tooltip/test_grace.ahk
 #Include unit/ai/tooltip/test_render.ahk
 #Include unit/ai/tooltip/test_layout.ahk
@@ -588,6 +593,9 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_root_coordinator.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_pacing.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_transaction_owner.ahk
+#Include unit/hotstrings/engine/engine/test_insertion_policy.ahk
+#Include unit/hotstrings/engine/engine/test_app_scope.ahk
+#Include unit/hotstrings/engine/engine/test_secure_field_withholds.ahk
 #Include unit/hotstrings/engine/engine/test_output_host_resolver_independent_of_metrics.ahk
 #Include unit/gestures/engine/test_modifier_release_ownership.ahk
 #Include unit/gestures/engine/test_unhook_ownership.ahk
@@ -821,6 +829,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../metrics/ui/menu/metrics.ahk
 #Include ../metrics/ui/menu/actions.ahk
+#Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
@@ -1005,6 +1014,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_manager_host.ahk
 #Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
+#Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
@@ -1164,6 +1174,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
 #Include unit/onboarding/test_metrics_path.ahk
+#Include unit/onboarding/test_import_request.ahk
+#Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
 #Include unit/gestures/engine/test_binding_identity.ahk
@@ -1377,11 +1389,15 @@ global _AhkSubDir := ""
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
 ; with no top-level hotkeys, and keystats_sql.ahk now calls it, so it must load
 ; before the SQL builders.
+#Include ../metrics/engine/privacy/vault.ahk
 #Include ../metrics/engine/privacy/text_cipher.ahk
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/adapters/transfer_files.ahk
+#Include ../metrics/engine/transfer/transfer.ahk
+#Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 #Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
@@ -1428,6 +1444,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sql.ahk
 #Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
+#Include unit/metrics/engine/privacy/test_vault.ahk
+#Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
@@ -1559,6 +1577,7 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
 #Include unit/keyboard/engine/tap_hold/test_key_history.ahk
+#Include unit/keyboard/engine/tap_hold/test_one_shot_second_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_owned_press.ahk
 #Include unit/keyboard/engine/tap_hold/test_prior_key.ahk
 #Include unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
@@ -1862,6 +1881,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/hotstrings/engine/engine/test_opportunity_corpus.ahk
 #Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
@@ -2240,6 +2260,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary.ahk
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk

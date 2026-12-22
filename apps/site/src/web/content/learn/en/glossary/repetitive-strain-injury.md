@@ -15,12 +15,12 @@ sources:
   - title: Repetitive strain injury (RSI)
     url: https://www.nhs.uk/conditions/repetitive-strain-injury-rsi/
     publisher: NHS
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 RSI is an umbrella term, not one precise diagnosis. The NHS describes it as
@@ -41,5 +41,5 @@ advice.
 Keyboard setup and posture are part of the picture. OSHA, for example,
 recommends a [neutral wrist posture](term:neutral-wrist-posture), but notes
 that research has not proved that alternative keyboards prevent discomfort or
-injury. The same caution applies to keyboard layouts: no layout has been shown
-to prevent or cure RSI.
+injury. The same caution applies to keyboard layouts: we know of no study showing
+that a layout prevents or cures RSI.

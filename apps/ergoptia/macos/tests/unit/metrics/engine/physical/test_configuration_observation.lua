@@ -10,6 +10,7 @@ local function with_core(callback)
 		"metrics.engine.privacy.text_migration", "metrics.adapters.kc_bridge" }, function()
 		local encrypted, available, migrating = false, true, false
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
+			vault_state = function() return "absent" end,
 			set_enabled = function(value) encrypted = value; return true end,
 			prepare_roi_encryption = function() return true end,
 			abandon_roi_encryption = function() return true end,

@@ -59,6 +59,7 @@ local ports = {
 	["tests.lua.core.runner_discovery"] = discovery,
 	-- The --files selection is production code, like argument parsing.
 	["tests.lua.core.runner_files"] = actual_require("tests.lua.core.runner_files"),
+	["tests.lua.core.runner_red_file"] = actual_require("tests.lua.core.runner_red_file"),
 }
 local cases = {
 	["tests.meta.test_cli_alpha"] = "alpha sentinel",

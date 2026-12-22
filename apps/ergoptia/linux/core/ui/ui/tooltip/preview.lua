@@ -46,10 +46,6 @@ local LOG = "core.ui.ui.tooltip.preview"
 -- Never inside the keystroke's own handling: an anchor lookup and a cairo draw.
 local RENDER_THROTTLE_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
 
--- What the prewarm measures and paints off screen: a label, a glyph and a text,
--- so Pango opens the main font and its symbol fallback.
-local PREWARM_ROWS = { { text = "Aa", label = "a", glyph = "✎" } }
-
 -- How many candidates a preview shows. Beyond this the panel is taller than it
 -- is useful and covers the text it annotates.
 local MAX_ROWS = 6
@@ -194,6 +190,34 @@ local function note_anchor_rung(rung)
 	end
 end
 
+--- The caret rung: the focused field's caret as the resident AT-SPI worker last
+--- read it, from memory. X11 only: Wayland gives an application no coordinates
+--- outside its own window, so a toolkit's "screen" extents are window-relative.
+--- @return table|nil anchor
+local function caret_anchor()
+	if not DisplayServer.is_x11() then return nil end
+	local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
+	local max_height = _style and _style.positioning.max_caret_height or nil
+	if caret and max_height and Caret.is_plausible(caret, nil, max_height) then
+		return { type = "caret", x = caret.x, y = caret.y, h = caret.h }
+	end
+	return nil
+end
+
+--- Moves the bubble on screen, the hotstring rows or the AI ones, to the caret
+--- once it moved. Called by the event loop after its keys, never by a key.
+--- @return boolean moved
+function M.follow_caret()
+	if not M.render_ready() or not Renderer.is_visible() then return false end
+	local anchor = caret_anchor()
+	if not anchor then return false end
+	if Renderer.move(anchor) ~= true then return false end
+	note_anchor_rung("caret")
+	-- A redraw of these rows alone (M.redraw) keeps the followed place.
+	if _showing_opts then _showing_opts.anchor = anchor end
+	return true
+end
+
 --- Resolves where the caret is, as well as this session can.
 ---
 --- A cascade, and every rung is weaker than the one above:
@@ -213,13 +237,10 @@ end
 --- @return table|nil anchor
 function M.resolve_anchor()
 	-- 1. The focused field's caret, as the resident AT-SPI worker last read it.
-	if DisplayServer.is_x11() then
-		local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
-		local max_height = _style and _style.positioning.max_caret_height or nil
-		if caret and max_height and Caret.is_plausible(caret, nil, max_height) then
-			note_anchor_rung("caret")
-			return { type = "caret", x = caret.x, y = caret.y, h = caret.h }
-		end
+	local caret = caret_anchor()
+	if caret then
+		note_anchor_rung("caret")
+		return caret
 	end
 
 	-- 2. The focused window's frame, X11 only.
@@ -671,7 +692,7 @@ function M.prewarm()
 	if not _style or not (_enabled.star or _enabled.autocorrect or _enabled.ai) then return false end
 	if not Renderer.is_available() then return false end
 	Prewarm.start({
-		function() Renderer.paint_offscreen(PREWARM_ROWS, { style = _style }) end,
+		function() Renderer.paint_offscreen(Prewarm.ROWS, { style = _style }) end,
 		Renderer.realize_window,
 	})
 	return true

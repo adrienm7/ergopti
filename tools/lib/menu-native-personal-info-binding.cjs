@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { scriptTokens } = require('./script-source.cjs');
+const { luaBlocks, memoizeBySource, scriptTokens } = require('./script-source.cjs');
 
 const SHARED_PATH = path.resolve(
 	__dirname,
@@ -316,51 +316,40 @@ const LINUX_BODY = `
 const EXTENSION_SANDBOX_BODY =
 	'\tlocal rows = {}\n\n\tlocal ok_paths, Paths = pcall(require, "core.fs.engine.paths")\n\tlocal ok_loader, Loader = pcall(require, "hotstrings.engine.loader")\n\tif not ok_paths or not ok_loader or type(Paths.extension_roots) ~= "function" then return rows end\n\n\t-- The same io functions hotstrings_config.extension_packs() injects. The\n\t-- scanner takes them rather than reaching for the filesystem itself, which is\n\t-- what lets it be shared and tested; passing nil returns an empty list, so\n\t-- this is not optional.\n\tlocal ok_scan, packs = pcall(Extensions.scan, Paths.extension_roots(), {\n\t\tlist_dirs  = Loader.list_subdirs,\n\t\tlist_files = Loader.find_toml_files,\n\t\tread_file  = Loader.read_file,\n\t})\n\tif not ok_scan or type(packs) ~= "table" then return rows end\n\n\t-- One entry per extension: the scanner already collapses an id that appears\n\t-- under more than one root (bundled and user-installed).\n\tfor _, pack in ipairs(packs) do\n\t\tlocal id, dir = pack.id, pack.dir\n\t\tif id and dir then\n\t\t\tlocal menu_path = dir .. "/shortcuts/menu.lua"\n\t\t\tlocal chunk = loadfile(menu_path)\n\t\t\tif chunk then\n\t\t\t\tlocal collected = {}\n\t\t\t\tlocal sandbox = {\n\t\t\t\t\tadd_item = function(item)\n\t\t\t\t\t\tif type(item) == "table" then collected[#collected + 1] = item end\n\t\t\t\t\tend,\n\t\t\t\t\tt        = i18n_safe,\n\t\t\t\t\text_name = pack.name or id,\n\t\t\t\t}\n\t\t\t\tsetmetatable(sandbox, { __index = _G })\n\t\t\t\tsandbox._G = sandbox\n\n\t\t\t\tif setfenv then setfenv(chunk, sandbox) end\n\t\t\t\tlocal ok_run, err = pcall(chunk)\n\t\t\t\tif not ok_run then\n\t\t\t\t\t-- Surfaced as a row, not only logged: an extension whose menu\n\t\t\t\t\t-- throws would otherwise be indistinguishable from one that\n\t\t\t\t\t-- declares nothing, and its author would have no way to tell.\n\t\t\t\t\tLogger.warn(LOG, "Extension \'%s\' shortcuts/menu.lua failed: %s", id, tostring(err))\n\t\t\t\t\tlocal marker_rows = ManifestMenu.template_rows("shortcut_extension_error_frame", {}, {\n\t\t\t\t\t\tshortcut_extension_name = function() return pack.name or id end,\n\t\t\t\t\t}, {})\n\t\t\t\t\tif not marker_rows or #marker_rows == 0 then return {} end\n\t\t\t\t\tfor _, row in ipairs(marker_rows) do rows[#rows + 1] = row end\n\t\t\t\telseif #collected > 0 then\n\t\t\t\t\t-- The extension\'s OWN rows are still adapted: an author writes\n\t\t\t\t\t-- them in the host dialect both Lua drivers expose (`add_item`\n\t\t\t\t\t-- with `title`/`fn`), and that is a published surface. This row —\n\t\t\t\t\t-- the pack\'s own entry — is ours, so it is provider data.\n\t\t\t\t\tlocal external_rows = _as_provider_row_list(collected)\n\t\t\t\t\tif external_rows then\n\t\t\t\t\t\t-- « <extension> (n) »: the admitted entries of its menu,\n\t\t\t\t\t\t-- separators and greyed rows aside (maintainer, 2026-12-21,\n\t\t\t\t\t\t-- as every Shortcuts submenu counts), never the raw items.\n\t\t\t\t\t\tlocal entries = MenuCounts.extension_entries(external_rows)\n\t\t\t\t\t\trows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\treturn rows';
 
+/** Scopes one source; base only shifts the offsets a caller reports. */
 function lex(source, base = 0) {
-	if (typeof source !== 'string') return null;
+	const unit = typeof source === 'string' ? scopeSource(source) : null;
+	return unit && { ...unit, base };
+}
+const scopeSource = memoizeBySource((source) => {
 	const tokens = scriptTokens(source, '.lua'),
-		stack = [],
-		scopes = [],
-		closes = new Map(),
+		blocks = luaBlocks(tokens);
+	if (!blocks) return null;
+	const { scopes, functions: depth, closes } = blocks,
 		fields = [],
-		tables = [],
-		depth = [];
-	let awaitingDo = 0;
-	for (let at = 0; at < tokens.length; at++) {
-		scopes[at] = stack.length;
-		const functionDepth = stack.filter((block) => block.word === 'function').length;
-		depth[at] = functionDepth;
-		fields[at] = tables.at(-1)?.functionDepth === functionDepth;
-		const token = tokens[at];
-		if (token.kind === 'symbol' && token.value === '{') tables.push({ functionDepth });
+		tables = [];
+	tokens.forEach((token, at) => {
+		fields[at] = tables.at(-1) === depth[at];
+		if (token.kind === 'symbol' && token.value === '{') tables.push(depth[at]);
 		if (token.kind === 'symbol' && token.value === '}') tables.pop();
-		const afterLabel =
-			tokens[at - 1]?.value === ':' &&
-			tokens[at - 2]?.value === ':' &&
-			tokens[at - 3]?.kind === 'identifier' &&
-			tokens[at - 4]?.value === ':' &&
-			tokens[at - 5]?.value === ':';
-		if (token.kind !== 'identifier' || (['.', ':'].includes(tokens[at - 1]?.value) && !afterLabel))
-			continue;
-		if (['function', 'if', 'for', 'while', 'repeat'].includes(token.value)) {
-			stack.push({ word: token.value, at });
-			if (['for', 'while'].includes(token.value)) awaitingDo++;
-		} else if (token.value === 'do') {
-			if (awaitingDo) awaitingDo--;
-			else stack.push({ word: 'do', at });
-		} else if (token.value === 'end' || token.value === 'until') {
-			const block = stack.pop();
-			if (!block || (token.value === 'until') !== (block.word === 'repeat')) return null;
-			closes.set(block.at, at);
-		}
-	}
-	return stack.length ? null : { source, base, tokens, scopes, closes, fields, depth };
+	});
+	return { source, tokens, scopes, closes, fields, depth, starts: valuePositions(tokens) };
+});
+/** Where each token value occurs, so a search starts only at real candidates. */
+function valuePositions(tokens) {
+	const starts = new Map();
+	tokens.forEach((token, at) => {
+		if (!starts.has(token.value)) starts.set(token.value, []);
+		starts.get(token.value).push(at);
+	});
+	return starts;
 }
 function positions(unit, statement, root = false, functionDepth) {
 	if (!unit) return [];
 	const wanted = scriptTokens(statement, '.lua'),
 		found = [];
-	for (let at = 0; at < unit.tokens.length; at++) {
+	const candidates = wanted.length ? (unit.starts.get(wanted[0].value) ?? []) : unit.tokens.keys();
+	for (const at of candidates) {
 		if (functionDepth !== undefined && unit.depth[at] !== functionDepth) continue;
 		if ((root && unit.scopes[at] !== 0) || ['.', ':'].includes(unit.tokens[at - 1]?.value))
 			continue;

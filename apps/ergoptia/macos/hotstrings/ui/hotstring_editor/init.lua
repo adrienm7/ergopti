@@ -77,6 +77,8 @@ local function owner_is_current(owner)
 end
 local _is_focused      = false
 local _pending_mode    = "menu"
+-- What the hotstring palette asked the next opening to show, or nil.
+local _pending_intent  = nil
 local _file_ready      = false
 local _source_snapshot = nil
 -- Personal source-default priority, read from _shared/hotstrings/data/catalogue/priority.json by
@@ -310,7 +312,7 @@ local function load_js_data(open_mode)
 							is_case_sensitive = (e.is_case_sensitive == true),
 							final_result      = (e.final_result == true),
 							is_case_sensitive_strict = (e.is_case_sensitive_strict == true),
-							-- The opt-in output template (docs/design/hotstring-templates.md).
+							-- The opt-in output template (packages/features/hotstrings/docs/hotstring-templates.md).
 							template          = (e.template == true),
 							-- Optional per-hotstring collision priority; nil (omitted
 							-- from the JSON) when the entry inherits the source default.
@@ -351,11 +353,15 @@ local function load_js_data(open_mode)
 		default_section  = _prefs.default_section,
 		default_priority = default_priority,
 		open_mode        = open_mode or "menu",
+		-- The hotstring palette's New (filled) or Edit (by trigger), once.
+		intent           = _pending_intent,
 		-- The page asks the host which system it runs on (the template panel's
 		-- availability and shortcut modifiers depend on it).
 		platform         = "macos",
 		actions          = _choice_sources and _choice_sources.actions() or nil,
 		workflows        = _choice_sources and (_choice_sources.workflows() or {}) or nil,
+		-- The tools the import dialog names first: existence checks only.
+		import_detected  = require("hotstrings.engine.catalogue.import_sources").detected(),
 	}
 end
 
@@ -457,6 +463,7 @@ local function handle_message(msg, owner)
 		local webview = _webview
 		local mode = type(msg.open_mode) == "string" and msg.open_mode or _pending_mode
 		submit_data(owner, webview, "initData", load_js_data(mode))
+		_pending_intent = nil
 		return
 	end
 
@@ -558,6 +565,15 @@ local function handle_message(msg, owner)
 		return
 	end
 
+	if action == "metrics.backup_now" then
+		-- Answered later: the copy runs in children of the driver
+		local webview = _webview
+		require("metrics.adapters.transfer_host").service().backup.now(function(result)
+			submit_data(owner, webview, "metricsBackupResult", result)
+		end)
+		return
+	end
+
 	if action == "close" then
 		-- Only the shortcut auto-close sends this, right after its save. Closing on
 		-- a refused save would destroy the only copy of the draft (audit MVB-002):
@@ -582,17 +598,30 @@ end
 
 --- Opens the Hotstring Editor window.
 --- @param open_mode string|nil The context of opening ("menu" or "shortcut").
-function M.open(open_mode)
+--- @param intent table|nil Internal: the palette request set by M.open_with_intent.
+local function open_editor(open_mode, intent)
 	if _owner and (_owner.constructing or _owner.closing) then return false end
 	_pending_mode = type(open_mode) == "string" and open_mode or "menu"
+	_pending_intent = intent
 
 	-- Early return: Reuse the webview if it is already open to strictly preserve user input and focus
 	-- This completely bypasses any Javascript evaluation or reloading keeping the text intact
 	if _webview and owner_is_current(_owner) then
 		local owner = _owner
+		-- An open editor keeps its document; the palette's request opens its form there.
+		if _pending_intent ~= nil then
+			submit_data(owner, _webview, "openIntent", _pending_intent)
+			_pending_intent = nil
+		end
 		ui_builder.force_focus(_webview, false, {
 			is_current = function() return owner_is_current(owner) end,
 		})
+		-- An open window keeps its page; the tray's import row opens the
+		-- page's import dialog in it.
+		if _pending_mode == "import" then
+			_pending_mode = "menu"
+			return submit_data(owner, _webview, "HotstringImportWizard.open", {})
+		end
 		return owner_is_current(owner)
 	end
 	if (_webview or _usercontent) and M.close() ~= true then
@@ -677,6 +706,22 @@ function M.open(open_mode)
 	_usercontent = uc
 	_webview = webview
 	return true
+end
+
+--- Opens the Hotstring Editor window.
+--- @param open_mode string|nil The context of opening ("menu" or "shortcut").
+function M.open(open_mode)
+	return open_editor(open_mode, nil)
+end
+
+--- Opens the editor on the hotstring palette's request, bringing it forward.
+--- @param intent table { kind = "create", trigger, output } or { kind = "edit", trigger }.
+function M.open_with_intent(intent)
+	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
+		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
+		error("hotstring editor: not a palette intent", 2)
+	end
+	return open_editor("menu", intent)
 end
 
 --- Returns true when the editor window is currently open.

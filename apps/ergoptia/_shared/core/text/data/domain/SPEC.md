@@ -104,5 +104,5 @@ Domain modules:
 - [ProfileSelector.js](./ProfileSelector.js) — canonical reference
 - [GestureRecognizer.spec.js](./GestureRecognizer.spec.js)
 - [Ports specification](../../../ports/SPEC.md)
-- [LLM profiles JSON](../llm/profiles.json)
-- [LLM inference JSON](../llm/inference.json)
+- [LLM profiles JSON](../../../../../../../packages/services/ai/catalog/common/profiles.json)
+- [LLM inference JSON](../../../../../../../packages/services/ai/catalog/common/inference.json)

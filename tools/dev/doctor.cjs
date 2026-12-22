@@ -10,8 +10,8 @@
  * .python-version, the CI-equivalence rules verify-change enforces (pinned
  * Node, Lua 5.4 as `lua`, a normal user, USER and LOGNAME, pwsh), the host
  * prerequisites JS checks declare (a working python3, never the Microsoft
- * Store stub; pwsh; symlink rights; Git long paths on Windows), the Git hooks
- * and the installed dependencies.
+ * Store stub; pwsh; symlink rights; Git long paths on Windows), Wine with the
+ * pinned AutoHotkey on Linux, the Git hooks and the installed dependencies.
  *
  * FEATURES & RATIONALE:
  * 1. Reuses the gates' own rules (host-toolchain and host-prerequisites), so
@@ -30,6 +30,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const toolchain = require('../test/lib/host-toolchain.cjs');
 const prerequisites = require('../test/lib/host-prerequisites.cjs');
+const wine = require('../test/lib/wine-host.cjs');
 const { HOST_PREREQUISITES } = require('../test/lib/js-feature-inventory.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -100,6 +101,7 @@ function diagnose(facts) {
 			`python3 resolves to the Microsoft Store stub (${facts.storeStub}): turn off its App execution alias in Settings, then install Python ${facts.pythonPin}`
 		);
 	for (const { name, why } of facts.missing) problems.push(`${name}: ${why}`);
+	if (facts.wine) problems.push(`the Windows suite is deferred on this host: ${facts.wine}`);
 	if (facts.hooksPath !== HOOKS_PATH)
 		problems.push(
 			`git hooks are not installed (core.hooksPath is « ${facts.hooksPath || 'unset'} »): run npx husky install`
@@ -162,6 +164,8 @@ function probe() {
 		},
 		storeStub: stub ? stub.trim() : null,
 		missing: prerequisites.missingPrerequisites(HOST_PREREQUISITES, { hostedCi: false }),
+		// Linux alone runs the Windows driver's tests under Wine.
+		wine: process.platform === 'linux' ? wine.unavailable() : null,
 		hooksPath: output('git', ['config', '--get', 'core.hooksPath']),
 		dependencies: fs.existsSync(path.join(ROOT, 'node_modules'))
 	};

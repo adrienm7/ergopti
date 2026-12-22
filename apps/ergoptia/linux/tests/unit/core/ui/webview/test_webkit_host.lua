@@ -10,7 +10,7 @@ local EXPECTED_BRIDGES = {
   "model_browser_bridge", "numeric_prompt_bridge", "prompt_bridge",
   "healthcheck", "error_dialog", "config_cleanup_bridge", "layout_manager_bridge",
   "layout_editor_window_bridge", "update_check_bridge", "field_report", "emulation_picker_bridge",
-  "hsWorkflows", "hsKeepAwake", "ergotype_bridge",
+  "hsWorkflows", "hsKeepAwake", "ergotype_bridge", "hotstring_palette_bridge",
 }
 
 -- This independently authored contract rejects missing, duplicate and foreign names.
@@ -325,9 +325,12 @@ helpers.describe("core.ui.ui.webkit_host", function()
 		end)
 
 		helpers.it("encodes the strings once for windows that show the same ones, and again for any difference", function()
-			local Seed = require("core.ui.engine.webview.i18n_seed")
-			local original, encoded = Seed.statement, 0
-			Seed.statement = function(strings) encoded = encoded + 1; return original(strings) end
+			local Json = require("core.text.engine.json")
+			local original, encoded = Json.encode, 0
+			Json.encode = function(value, ...)
+				if type(value) == "table" and value.seed_reuse then encoded = encoded + 1 end
+				return original(value, ...)
+			end
 			local seen = {}
 			local ok, err = pcall(function()
 				local function script(strings)
@@ -344,7 +347,7 @@ helpers.describe("core.ui.ui.webkit_host", function()
 				reused.seed_reuse = "changed in place"
 				script(reused)
 			end)
-			Seed.statement = original
+			Json.encode = original
 			assert(ok, err)
 			helpers.assert_eq(seen, {
 				{ '{"other":"x","seed_reuse":"one"}', 1 },

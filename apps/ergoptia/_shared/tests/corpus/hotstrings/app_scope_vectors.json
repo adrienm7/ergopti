@@ -1,0 +1,126 @@
+{
+	"description": "Which hotstrings run in the application in front: hotstrings.disabled_apps silences all of them, hotstrings.personal_only_apps all but the user's own. `scopes` gives the scope of an application, `sources` whether each source of hotstrings is the user's own. A source runs in `all`, and in `personal` when it is the user's own.",
+	"scopes": [
+		{
+			"name": "linux: an application in no list runs everything",
+			"platform": "linux",
+			"disabled": [],
+			"personal_only": [],
+			"app": "firefox",
+			"scope": "all"
+		},
+		{
+			"name": "windows: a listed application runs nothing",
+			"platform": "windows",
+			"disabled": ["WindowsTerminal.exe"],
+			"personal_only": [],
+			"app": "windowsterminal.exe",
+			"scope": "none"
+		},
+		{
+			"name": "windows: a personal-only application, any case",
+			"platform": "windows",
+			"disabled": [],
+			"personal_only": ["Code.exe"],
+			"app": "code.EXE",
+			"scope": "personal"
+		},
+		{
+			"name": "linux: a personal-only application, any case",
+			"platform": "linux",
+			"disabled": [],
+			"personal_only": ["org.gnome.Terminal"],
+			"app": "org.gnome.terminal",
+			"scope": "personal"
+		},
+		{
+			"name": "macos: a personal-only bundle identifier",
+			"platform": "macos",
+			"disabled": [],
+			"personal_only": ["com.apple.Terminal"],
+			"app": "com.apple.Terminal",
+			"scope": "personal"
+		},
+		{
+			"name": "macos: a bundle identifier is exact",
+			"platform": "macos",
+			"disabled": [],
+			"personal_only": ["com.apple.Terminal"],
+			"app": "com.apple.terminal",
+			"scope": "all"
+		},
+		{
+			"name": "windows: in both lists, the stricter one wins",
+			"platform": "windows",
+			"disabled": ["excel.exe"],
+			"personal_only": ["excel.exe"],
+			"app": "excel.exe",
+			"scope": "none"
+		},
+		{
+			"name": "linux: in both lists, the stricter one wins",
+			"platform": "linux",
+			"disabled": ["kitty"],
+			"personal_only": ["kitty"],
+			"app": "kitty",
+			"scope": "none"
+		},
+		{
+			"name": "macos: in both lists, the stricter one wins",
+			"platform": "macos",
+			"disabled": ["com.microsoft.Excel"],
+			"personal_only": ["com.microsoft.Excel"],
+			"app": "com.microsoft.Excel",
+			"scope": "none"
+		},
+		{
+			"name": "linux: no application in front runs everything",
+			"platform": "linux",
+			"disabled": ["kitty"],
+			"personal_only": ["foot"],
+			"scope": "all"
+		}
+	],
+	"sources": [
+		{
+			"source": "personal_file",
+			"personal": true
+		},
+		{
+			"source": "extra_personal_file",
+			"personal": true
+		},
+		{
+			"source": "personal_tag",
+			"personal": true
+		},
+		{
+			"source": "personal_prefix",
+			"personal": true
+		},
+		{
+			"source": "user_code",
+			"personal": true
+		},
+		{
+			"source": "shipped_catalogue",
+			"personal": false
+		},
+		{
+			"source": "language_pack",
+			"personal": false
+		},
+		{
+			"source": "extension_pack",
+			"personal": false
+		},
+		{
+			"source": "date",
+			"personal": false
+		},
+		{
+			"source": "repeat_key",
+			"personal": false
+		}
+	]
+}

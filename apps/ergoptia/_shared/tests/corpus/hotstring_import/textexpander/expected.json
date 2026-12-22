@@ -1,0 +1,129 @@
+[
+	{
+		"source": "Personal.csv",
+		"format": "textexpander",
+		"items": [
+			{
+				"trigger": ";sig",
+				"output": "Best,\nAda",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Personal"],
+				"lookalikes": [],
+				"where": "Personal.csv:1"
+			},
+			{
+				"trigger": ";pct",
+				"output": "50% at {datetime:HH:mm}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Personal"],
+				"lookalikes": [],
+				"where": "Personal.csv:3"
+			}
+		],
+		"skipped": [],
+		"warnings": []
+	},
+	{
+		"source": "Printable.html",
+		"format": "textexpander",
+		"items": [
+			{
+				"trigger": ";site",
+				"output": "See the docs (https://example.org/docs) & more",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Printable"],
+				"lookalikes": [],
+				"where": "Printable.html#2"
+			}
+		],
+		"skipped": [],
+		"warnings": []
+	},
+	{
+		"source": "Work.textexpander",
+		"format": "textexpander",
+		"items": [
+			{
+				"trigger": ";addr",
+				"output": "12 Main Street{Tab}Springfield",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": ["Work snippets"],
+				"lookalikes": [],
+				"where": "Work.textexpander#1"
+			},
+			{
+				"trigger": ";dt",
+				"output": "Due {datetime:+7d,dddd DD MMMM YYYY}, 100% sure",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Work snippets"],
+				"lookalikes": ["date_token_approximated", "case_propagation"],
+				"where": "Work.textexpander#2"
+			},
+			{
+				"trigger": ";q",
+				"output": "\"{clipboard}\"{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Work snippets"],
+				"lookalikes": [],
+				"where": "Work.textexpander#3"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": ";hi",
+				"where": "Work.textexpander#4",
+				"detail": "%filltext:name=name%"
+			},
+			{
+				"code": "script",
+				"label": ";ip",
+				"where": "Work.textexpander#5",
+				"detail": null
+			}
+		],
+		"warnings": [
+			{
+				"code": "rich_text_flattened",
+				"where": "Work.textexpander#2",
+				"detail": null
+			}
+		]
+	}
+]

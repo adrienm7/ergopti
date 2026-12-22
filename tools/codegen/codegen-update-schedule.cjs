@@ -93,6 +93,7 @@ function emitAhk(defaults) {
 		`\t\t"jitter_max_sec", ${ahkInt(timing.jitter_max_sec, 'jitter_max_sec')},\n` +
 		`\t\t"failure_backoff_sec", [${backoff}],\n` +
 		`\t\t"reevaluate_sec", ${ahkInt(timing.reevaluate_sec, 'reevaluate_sec')},\n` +
+		`\t\t"stale_success_sec", ${ahkInt(timing.stale_success_sec, 'stale_success_sec')},\n` +
 		`\t\t"state_storage_key", ${ahkStr(defaults.check_state.storage_key)})\n` +
 		'}\n' +
 		'\n' +

@@ -69,3 +69,20 @@ _WU_SystemClassMembershipExcludesDesktop() {
 	AssertFalse(IsSystem("CabinetWClass"), "real Explorer window must NOT be excluded")
 }
 Test("window_utils: system window class blacklist works with || membership", _WU_SystemClassMembershipExcludesDesktop)
+
+; The password gate runs on every recorded character and used to resolve the
+; window in front three times. It must still name the window AutoHotkey's own
+; lookups name, or a verdict would be read for another control.
+_TWU_PasswordGateNamesTheFocusedControl() {
+	Expected := 0
+	try Expected := ControlGetHwnd(ControlGetFocus("A"), "A")
+	if !Expected
+		try Expected := WinGetID("A")
+	; A desktop with no window in front has nothing to compare: both answer 0.
+	AssertEqual(Expected, KL_FocusedHostHwnd(), "the metrics gate judges the focused control")
+	AssertEqual(Expected, SFD_FocusedHwnd(), "the AI gate judges the same control")
+	AssertEqual(WIGetFocusedControlToken(), KL_FocusedHostHwnd(),
+		"the gate and the context its worker answers for share one identity")
+}
+Test("focus: both password gates name the focused control (password-gate-focus)",
+	_TWU_PasswordGateNamesTheFocusedControl)

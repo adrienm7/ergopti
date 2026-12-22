@@ -4,6 +4,7 @@
 /** Inspect retained full command bodies after admitting one exact reviewed scope wrapper. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { memoizeBySource } = require('../../lib/script-source.cjs');
 const raw = require('../ci-pipeline.cjs');
 const qualification = require('../../ci/dev-release-qualification.cjs');
 const contract = require('./ci-scoped-full-branches.json');
@@ -61,8 +62,22 @@ function unwrap(code, protocol) {
 		.filter((part) => part !== undefined)
 		.join('\n');
 }
+/**
+ * Projects every reviewed scoped command of a workflow onto its full body. A
+ * control changes one workflow at a time, so the others, with the policy that
+ * admitted them, are projected once.
+ */
 function projectScopedSteps(text, rel) {
-	const policy = validateBoundary();
+	return projections(JSON.stringify([rel, validateBoundary(), text]));
+}
+const projections = memoizeBySource(
+	(key) => {
+		const [rel, policy, text] = JSON.parse(key);
+		return projectWorkflow(text, rel, policy);
+	},
+	64 * 1024 * 1024
+);
+function projectWorkflow(text, rel, policy) {
 	let result = text;
 	const seen = new Set();
 	const seenConsumers = new Set();

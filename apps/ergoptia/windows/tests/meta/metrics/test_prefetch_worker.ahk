@@ -32,6 +32,10 @@ _KLPFW_ReadWorkerContract() {
 
 	Assert(Request != "" && RangeRequest != "" && Done != "" && Complete != "" && Worker != "",
 		"keystats prefetch worker lifecycle functions must exist")
+	; The worker reads the rows a metrics vault sealed, and the driver alone writes its file
+	Assert(InStr(Worker, "KL_Vault_Load(true)") > 0
+			&& InStr(Worker, "KL_Vault_Load(true)") < InStr(Worker, "KLR_BuildDatabase"),
+		"the worker must open the metrics vault, read-only, before it reads a row")
 	Assert(InStr(Request, "ShellRunner_Spawn") > 0 && InStr(Request, '"/force"') > 0,
 		"KLPF_RequestBuild must start a detached /force worker instead of projecting on the AHK hook thread")
 	Assert(InStr(Request, "++KLPFWorker.generation") > 0

@@ -16,7 +16,7 @@
 ---    Suppressing the output keycode instead is not a fix. The shipped defaults
 ---    send CapsLock to Return and left Command to Backspace while the physical
 ---    Return and Backspace pass through without a ledger line, so a global
----    suppression loses real presses; see docs/memory/macos-hammerspoon.md
+---    suppression loses real presses; see {ergoptia.docs}/memory/macos-hammerspoon.md
 ---    (project-hs-physical-accounting-needs-producer-ownership).
 --- 2. Stream only while admitted: once the owner selects the stream and admits
 ---    a capture whose coverage is complete, only that capture credits. Quartz

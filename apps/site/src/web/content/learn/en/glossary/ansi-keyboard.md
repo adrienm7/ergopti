@@ -14,20 +14,20 @@ sources:
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: ISO/IEC 9995
     url: https://en.wikipedia.org/wiki/ISO/IEC_9995
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Computer keyboard
     url: https://en.wikipedia.org/wiki/Computer_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Virtual-Key Codes (Winuser.h)
     url: https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 ANSI is the American National Standards Institute. The US standard behind

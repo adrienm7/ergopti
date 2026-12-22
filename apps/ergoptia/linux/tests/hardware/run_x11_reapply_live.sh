@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: Desktop Re-Apply Of An X11 User-Tree Layout (W4)
 # DESCRIPTION:
-# Answers W4 of docs/design/layout-option-emulation.md on a real desktop
+# Answers W4 of packages/layout/editor/docs/layout-option-emulation.md on a real desktop
 # session under X11, headless and private (its own buses, HOME and config):
 #
 #   gnome   GNOME Shell --x11 on Xvfb (logind from python-dbusmock).

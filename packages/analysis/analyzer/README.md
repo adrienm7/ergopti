@@ -10,7 +10,7 @@ distances, rolls, scores) for the Lab and the site comparer.
 One engine scores a layout on a corpus for the `/lab/comparer` page of the
 site and the Lab window of the app (Windows, macOS and Linux: the
 same shared WebView page on every system). The design, the metrics and their
-sources are in [docs/design/layout-analysis.md](../../../docs/design/layout-analysis.md).
+sources are in [packages/analysis/analyzer/docs/layout-analysis.md](docs/layout-analysis.md).
 The corpora come from the corpus module and the key geometry from the app's
 keycode tables; the optimizer (`@ergopti/optimizer`) searches layouts under
 this engine's score.
@@ -45,6 +45,9 @@ Their relative links to the app's shared UI helpers (`../i18n.js`,
 `_generated/analysis_data.js` and one `_generated/corpus_<id>.js` per
 built-in corpus; `npm run codegen:hotstring-catalogue:js` writes
 `_generated/hotstring_catalogue.js`.
+
+[docs/research/](docs/research/README.md) holds the metric definitions of other
+analysers and the features they have and we lack.
 
 ## Tests
 
@@ -81,8 +84,12 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).
 - **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).
+  - [Presentation](https://ergol.org/presentation/): SFU tables and design goals
+  - [Analysis article](https://ergol.org/articles/analyse_et_optimisation/): Method and analyser critique
+  - [Repository](https://github.com/Nuclear-Squid/ergol): Source, corpus and analyser
   - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.
 - **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).
   - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.
+- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
 
 <!-- competitors:end -->

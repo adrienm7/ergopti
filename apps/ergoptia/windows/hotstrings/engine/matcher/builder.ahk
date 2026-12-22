@@ -112,7 +112,7 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 ; transaction. Ok is true only after output succeeds; Bs chars are then removed
 ; from the buffer's right and Ins is appended for HSE resync. See
 ; _HSE_DispatchRawCallback. Used by the formerly-native E-circumflex
-; deadkey + "..." ellipsis so no AHK-native Hotstring() (hence no A_InputLevel
+; deadkey so no AHK-native Hotstring() (hence no A_InputLevel
 ; dependency) remains. The B0O flag suffix matches CreateHotstring: the engine
 ; never auto-backspaces — the callback owns the screen edit.
 CreateRawCallbackHotstring(Flags, Abbreviation, Callback, options := unset) {

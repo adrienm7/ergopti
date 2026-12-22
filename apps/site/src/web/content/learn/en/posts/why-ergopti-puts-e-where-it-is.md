@@ -20,6 +20,7 @@ related:
   - post:how-the-ergopti-layout-was-built
   - post:ergopti-known-compromises-in-key-placement
   - post:how-ergopti-began
+  - post:ergopti-remaining-same-finger-bigrams
 keywords:
   - ergopti layout design
   - where to put e on a keyboard layout
@@ -33,6 +34,8 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'la mettre ailleurs permet'
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
+    text: 'Why Ergopti puts E where it is'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
@@ -59,11 +62,11 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Archived Optim7 layout files (ErgoDox)
-    url: https://github.com/adrienm7/ergopti/tree/dev/docs/history/layouts/0_old/ergodox
+    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/ergodox
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Archived Optim7 layout files (ISO)
-    url: https://github.com/adrienm7/ergopti/tree/dev/docs/history/layouts/0_old/iso
+    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/iso
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Optimot
@@ -74,6 +77,22 @@ sources:
     url: https://bepo.fr/wiki/Accueil
     publisher: bepo.fr
     accessed: 2026-12-21
+  - title: Version 1.1 (bépo wiki)
+    url: https://bepo.fr/wiki/Version_1.1
+    publisher: bepo.fr
+    accessed: 2026-12-21
+  - title: Optimot ISO layout file (KLAnext format)
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/platforms/web/kla_iso/others/optimot.fr.iso.json
+    publisher: Ergopti repository
+    accessed: 2026-12-21
+  - title: Changelog (Ergopti information page source)
+    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
+    publisher: Ergopti repository
+    accessed: 2026-12-21
+  - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)
+    url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
+    publisher: freedesktop.org
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 
@@ -101,6 +120,26 @@ and the consonants are on the right, except W, B and K. That split matters for
 the rest of the story.
 
 ::demo{name="finger-load-heatmap"}
+
+## Three home rows side by side
+
+Ergopti did not invent the A I E U order. Here are the home rows of BÉPO 1.1,
+of [Optimot](term:optimot), of the first Optim7 snapshot and of Ergopti, read
+from each layout's own files. The left side runs from the pinky to the index,
+then the inner index key; the right side runs from the inner index key, then
+index to pinky. The Optimot file is the
+ISO file kept in the Ergopti repository; it states no version number.
+
+| Layout    | Left home row | Right home row | E is under      |
+| --------- | ------------- | -------------- | --------------- |
+| BÉPO 1.1  | A U I E ,     | C T S R N      | the left index  |
+| Optimot   | A I E U ,     | P T S R N      | the left middle |
+| Optim7 v1 | A I E U ,     | P S N T R      | the left middle |
+| Ergopti   | A I E U .     | V S N T R      | the left middle |
+
+So Optimot had already moved E from BÉPO's index to the middle finger, and
+Ergopti kept that order from its very first version. What Ergopti changed
+first was the right hand: TSRN became SNTR in Optim7 v1.
 
 ## The reasons the author gives
 
@@ -161,7 +200,7 @@ other placements the page lists as compromises are gathered in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 To see the load on each finger, the analyser reports the left index's share of
-presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
+the non-thumb presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
 left middle finger's as {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}}
 on the French sample. See [finger load](term:finger-load) for what these
 shares mean.
@@ -179,7 +218,7 @@ that split, and its cost for shortcuts such as Ctrl+C, are told in
 Ergopti began as **Optim7**, a set of variants of
 [Optimot](https://optimot.fr) (see [How Ergopti began](post:how-ergopti-began)).
 The repository
-keeps many Optim7 layout files in `docs/history/layouts/`. Their names and
+keeps many Optim7 layout files in `packages/layout/layouts/docs/history/`. Their names and
 contents add a few facts:
 
 - In the archived ISO files, E is on the left middle finger's home key in
@@ -195,6 +234,38 @@ So the record shows that E on the index **was tried** and then dropped. Why
 the right home row became SNTR is told in
 [How Ergopti began](post:how-ergopti-began).
 
+One later step also touched the left hand. The site says the key under the
+left index changed several times, from Q to P to W. In the end it became the
+special ★ key, and É moved to the left ring finger.
+
+## What each step costs, measured
+
+The author's notes give reasons, not numbers. Our analyser can add numbers
+today. The table below measures each layout file on the same French and
+English Wikipedia samples. The archived Optim7 snapshots are not in the
+analyser's library, so they have no figures here. The load column is the left
+index's share of the non-thumb presses.
+
+| Layout  | SFB, French                                   | SFB, English                                  | Inward rolls, French                              | Left index load, French                                  |
+| ------- | --------------------------------------------- | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| BÉPO    | {{data:analysis.bepo.sfb.fr_wikipedia_1m}}    | {{data:analysis.bepo.sfb.en_wikipedia_1m}}    | {{data:analysis.bepo.roll_in.fr_wikipedia_1m}}    | {{data:analysis.bepo.finger_load_li.fr_wikipedia_1m}}    |
+| Optimot | {{data:analysis.optimot.sfb.fr_wikipedia_1m}} | {{data:analysis.optimot.sfb.en_wikipedia_1m}} | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}} | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}} |
+| Ergopti | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} |
+
+Read it with care. These are our analyser's numbers on our samples; another
+tool, or another text, gives other values.
+
+## What the analysers miss
+
+Numbers do not settle everything, and the changelog says so openly. Version
+2.1 swapped C and G. Every analyser scored it slightly worse: the
+[SFB](term:same-finger-bigram) CT, on the ring finger, is more frequent than
+the old SC on the index. The author kept the swap anyway. C became easier to
+reach, CH became an inward roll, and `cd` lost its SFB. In daily use, the
+changelog says, CT turned out less annoying than SC. The other pairs Ergopti
+still has are listed in
+[Ergopti's remaining same-finger bigrams](post:ergopti-remaining-same-finger-bigrams).
+
 ## What the record does not say
 
 Be clear about the limits of the record:
@@ -203,9 +274,10 @@ Be clear about the limits of the record:
   names say what changed, not why. The reasons above come from the site's
   general explanation of the current layout. They may well explain the
   return, but nothing in the repository links them to that specific change.
-- **No measured comparison is recorded** of E on the index against E on the
-  middle finger. The SFB, roll and load arguments are the author's reasoning,
-  not a published experiment.
+- **No measured comparison was recorded at the time** of E on the index
+  against E on the middle finger. The SFB, roll and load arguments are the
+  author's reasoning. The table above is measured today, not the data the
+  author used.
 - **No design document or decision record** in `docs/` covers the letter
   layout itself. The engineering notes cover the analyser, the drivers and
   the app.
@@ -241,3 +313,6 @@ documents their layout. Every layout trades one thing for another.
   more numerous consonants.
 - Archived files show E on the index was tried in Optim7 versions 27 to 29,
   then dropped; why exactly is not recorded.
+- The A I E U order itself came from Optimot; BÉPO has E on the index.
+- Analysers do not see everything: v2.1 accepted a slightly worse SFB score
+  for a more comfortable C.

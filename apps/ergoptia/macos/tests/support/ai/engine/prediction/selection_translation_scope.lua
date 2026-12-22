@@ -92,6 +92,13 @@ local OWNED = {
 	"apps.engine.secure_apps",
 	"apps.engine.secure_apps_data",
 
+	-- The emitters read the insertion policy through the real text sender.
+	"hotstrings.engine.expander.insertion_tokens",
+	"hotstrings.engine.matcher.insertion_policy",
+	"hotstrings.engine.matcher.insertion_policy_data",
+	"keyboard.engine.capsword_output",
+	"platform.input.text_sender",
+
 	"onboarding.adapters.accessibility_permission",
 	"clipboard.adapters.clipboard",
 	"diagnostics.adapters.event_provenance",
@@ -115,6 +122,7 @@ local OWNED = {
 	"core.process.adapters.task_environment",
 	"core.events.timer_scheduler",
 	"platform.focus.window_info",
+	"platform.focus.window_manager",
 	"settings.engine.paths",
 	"core.timing.engine.deferred_work",
 	"core.lifecycle.engine.shutdown.emergency_exit",

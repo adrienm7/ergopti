@@ -26,5 +26,5 @@ while the keyboard is idle and runs a stall watchdog.
    (`[adapters]`, the `keyboard_hook_*` intervals), never with a literal.
 6. A fix that adds a long synchronous path must serve the hook as the menu
    renderer does (`KeyboardHookGuard_ServeHook`). The background is in
-   [Windows and AutoHotkey](../memory/windows-ahk.md) and the live checks in
-   [Windows maintainer checks](../tooling/windows-maintainer-checks.md).
+   [Windows and AutoHotkey](../../apps/ergoptia/docs/memory/windows-ahk.md) and the live checks in
+   [Windows maintainer checks](../../apps/ergoptia/docs/tooling/windows-maintainer-checks.md).

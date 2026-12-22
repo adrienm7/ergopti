@@ -1,7 +1,7 @@
 // A finite source obligation for the actual macOS completed outer IA parent.
 // This is necessary source evidence, not proof of physical native execution.
 'use strict';
-const { scriptTokens } = require('./script-source.cjs');
+const { deepFreeze, luaBlocks, memoizeBySource, scriptTokens } = require('./script-source.cjs');
 const { COMMAND, KEY } = require('./_generated/config_keys.cjs');
 const { isDeepStrictEqual } = require('node:util');
 
@@ -539,53 +539,33 @@ function nativeTopLevelProjection(unit, lex) {
 	});
 }
 
+// One unit per source text: the guards parse the same bodies in every parser
+// they open. A unit is only read, except for its own statementPositions memo.
+const lexPublication = memoizeBySource((text) => {
+	const tokens = scriptTokens(text, '.lua'),
+		blocks = luaBlocks(tokens),
+		firstTokenPositions = new Map();
+	if (!blocks) return null;
+	// Index possible starts once so new queries do not rescan unrelated code.
+	tokens.forEach((token, at) => {
+		if (!firstTokenPositions.has(token.kind)) firstTokenPositions.set(token.kind, new Map());
+		const values = firstTokenPositions.get(token.kind);
+		if (!values.has(token.value)) values.set(token.value, []);
+		values.get(token.value).push(at);
+	});
+	return Object.freeze({
+		text,
+		tokens,
+		scopes: Object.freeze(blocks.scopes),
+		closes: blocks.closes,
+		firstTokenPositions,
+		statementPositions: new Map()
+	});
+});
+
 /** Parses bounded executable Lua scopes; quoted/comment decoys never supply a body. */
 function luaPublicationParser() {
-	const lex = (text) => {
-		const tokens = scriptTokens(text, '.lua'),
-			scopes = [],
-			stack = [],
-			closes = new Map(),
-			firstTokenPositions = new Map();
-		let awaitingDo = 0;
-		for (let at = 0; at < tokens.length; at++) {
-			const token = tokens[at];
-			// Each unit owns one immutable token snapshot. Index possible starts
-			// while computing scopes so new queries do not rescan unrelated code.
-			if (!firstTokenPositions.has(token.kind)) firstTokenPositions.set(token.kind, new Map());
-			const values = firstTokenPositions.get(token.kind);
-			if (!values.has(token.value)) values.set(token.value, []);
-			values.get(token.value).push(at);
-			scopes[at] = stack.length;
-			// A closing Lua label is followed by structural code, not a method name.
-			// Actual Builder.load_top_level ends its native loop after ::continue::.
-			const afterLabel =
-				tokens[at - 1]?.value === ':' &&
-				tokens[at - 2]?.value === ':' &&
-				tokens[at - 3]?.kind === 'identifier' &&
-				tokens[at - 4]?.value === ':' &&
-				tokens[at - 5]?.value === ':';
-			if (
-				token.kind !== 'identifier' ||
-				(['.', ':'].includes(tokens[at - 1]?.value) && !afterLabel)
-			)
-				continue;
-			if (['function', 'if', 'for', 'while', 'repeat'].includes(token.value)) {
-				stack.push({ word: token.value, at });
-				if (['for', 'while'].includes(token.value)) awaitingDo++;
-			} else if (token.value === 'do') {
-				if (awaitingDo) awaitingDo--;
-				else stack.push({ word: 'do', at });
-			} else if (['end', 'until'].includes(token.value)) {
-				const block = stack.pop();
-				if (!block || (token.value === 'until') !== (block.word === 'repeat')) return null;
-				closes.set(block.at, at);
-			}
-		}
-		return stack.length
-			? null
-			: { text, tokens, scopes, closes, firstTokenPositions, statementPositions: new Map() };
-	};
+	const lex = lexPublication;
 	const positions = (unit, statement) => {
 		if (!unit) return [];
 		const retained = unit.statementPositions.get(statement);
@@ -654,7 +634,11 @@ const LINUX_UNINSTALL_CAPTION_COMMAND_SOURCE =
 
 const LINUX_UNINSTALL_CAPTION_ABOUT_SOURCE =
 	// config-key-literal-ok: quotes the driver source this gate pins
-	'local function _build_about(ctx)\n\tlocal root, top, section, parent, fields = about_source(ManifestMenu, "linux")\n\tif root == nil then return nil end\n\tlocal render_ctx = {}\n\tfor key, value in pairs(ctx) do render_ctx[key] = value end\n\trender_ctx.commands = {\n\t\t["start_at_login"] = function()\n\t\t\tif not require("onboarding.ui.menu_start_at_login").toggle() then\n\t\t\t\tshow_error(i18n_safe("dialog.start_at_login.failed"), i18n_safe("menu.global.start_at_login"))\n\t\t\tend\n\t\t\tif type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end\n\t\tend,\n\t\t["uninstall"] = _uninstall_command(ctx),\n\t\t-- Opens the release notes. It used to log one line to a file the user\n\t\t-- never sees and call that an About box — while ui/changelog/ was written,\n\t\t-- registered in webview_manager\'s bridge table and given a window title,\n\t\t-- with no caller anywhere. The page existed and nothing could reach it.\n\t\t["about_changelog"] = function()\n\t\t\tif type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then\n\t\t\t\tLogger.error(LOG, "No webview manager — the release notes cannot open.")\n\t\t\t\treturn\n\t\t\tend\n\t\t\tctx.webview.show("changelog")\n\t\tend,\n\t\t["about_releases_page"] = function()\n\t\t\tif type(ctx.updater) ~= "table" then\n\t\t\t\tLogger.error(LOG, "No updater module — the releases page URL is unknown.")\n\t\t\t\treturn\n\t\t\tend\n\t\t\tlocal url = ctx.updater.releases_page_url()\n\t\t\tLogger.info(LOG, "Opening releases page: %s", url)\n\t\t\tpcall(function() os.execute("xdg-open " .. shell_quote(url) .. " 2>/dev/null &") end)\n\t\tend,\n\t}\n\n\t-- A local version run from source has nothing to uninstall: the row stays,\n\t-- greyed, and says why (the manifest\'s disabled_reason_key).\n\tlocal getters = {}\n\tfor key, getter in pairs(type(render_ctx.state_getters) == "table" and render_ctx.state_getters or {}) do\n\t\tgetters[key] = getter\n\tend\n\tgetters["installed_build"] = function() return not Installation.is_source_run() end\n\t-- One helper run per build answers both getters (start_at_login.snapshot).\n\tlocal startup = nil\n\tlocal function startup_state()\n\t\tstartup = startup or require("onboarding.ui.menu_start_at_login").snapshot()\n\t\treturn startup\n\tend\n\tgetters["startup_command_available"] = function()\n\t\treturn startup_state().command_available ~= false\n\tend\n\tgetters["start_at_login_enabled"] = function()\n\t\treturn startup_state().enabled == true\n\tend\n\trender_ctx.state_getters = getters\n\n\tlocal rows = ManifestMenu\n\t\tand ManifestMenu.build("about_menu", "About", nil, nil, render_ctx, {\n\t\t\t["about_updates"] = function() return _about_update_rows(ctx) end,\n\t\t})\n\t\tor {}\n\tif not about_dense(rows, true) then return nil end\n\tlocal current_root, current_top, current_section, current_parent = about_source(ManifestMenu, "linux")\n\tif not rawequal(root, current_root) or not rawequal(top, current_top)\n\t\tor not rawequal(section, current_section) or not rawequal(parent, current_parent)\n\t\tor not about_parent_unchanged(parent, fields) then return nil end\n\treturn ManifestMenu.group_row("top_level", "about", rows, render_ctx.state_getters)\nend';
+	'local function _build_about(ctx)\n\tlocal root, top, section, parent, fields = about_source(ManifestMenu, "linux")\n\tif root == nil then return nil end\n\tlocal render_ctx = {}\n\tfor key, value in pairs(ctx) do render_ctx[key] = value end\n\trender_ctx.commands = {\n\t\t["start_at_login"] = function()\n\t\t\tif not require("onboarding.ui.menu_start_at_login").toggle() then\n\t\t\t\tshow_error(i18n_safe("dialog.start_at_login.failed"), i18n_safe("menu.global.start_at_login"))\n\t\t\tend\n\t\t\tif type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end\n\t\tend,\n\t\t["uninstall"] = _uninstall_command(ctx),\n\t\t-- Opens the release notes. It used to log one line to a file the user\n\t\t-- never sees and call that an About box — while ui/changelog/ was written,\n\t\t-- registered in webview_manager\'s bridge table and given a window title,\n\t\t-- with no caller anywhere. The page existed and nothing could reach it.\n\t\t["about_changelog"] = function() _open_release_notes(ctx) end,\n\t\t["about_releases_page"] = function()\n\t\t\tif type(ctx.updater) ~= "table" then\n\t\t\t\tLogger.error(LOG, "No updater module — the releases page URL is unknown.")\n\t\t\t\treturn\n\t\t\tend\n\t\t\tlocal url = ctx.updater.releases_page_url()\n\t\t\tLogger.info(LOG, "Opening releases page: %s", url)\n\t\t\tpcall(function() os.execute(require("core.process.engine.system_commands").path("xdg-open") .. " " .. shell_quote(url) .. " 2>/dev/null &") end)\n\t\tend,\n\t}\n\n\t-- A local version run from source has nothing to uninstall: the row stays,\n\t-- greyed, and says why (the manifest\'s disabled_reason_key).\n\tlocal getters = {}\n\tfor key, getter in pairs(type(render_ctx.state_getters) == "table" and render_ctx.state_getters or {}) do\n\t\tgetters[key] = getter\n\tend\n\tgetters["installed_build"] = function() return not Installation.is_source_run() end\n\t-- One helper run per build answers both getters (start_at_login.snapshot).\n\tlocal startup = nil\n\tlocal function startup_state()\n\t\tstartup = startup or require("onboarding.ui.menu_start_at_login").snapshot()\n\t\treturn startup\n\tend\n\tgetters["startup_command_available"] = function()\n\t\treturn startup_state().command_available ~= false\n\tend\n\tgetters["start_at_login_enabled"] = function()\n\t\treturn startup_state().enabled == true\n\tend\n\trender_ctx.state_getters = getters\n\n\tlocal rows = ManifestMenu\n\t\tand ManifestMenu.build("about_menu", "About", nil, nil, render_ctx, {\n\t\t\t["about_updates"] = function() return _about_update_rows(ctx) end,\n\t\t})\n\t\tor {}\n\tif not about_dense(rows, true) then return nil end\n\tlocal current_root, current_top, current_section, current_parent = about_source(ManifestMenu, "linux")\n\tif not rawequal(root, current_root) or not rawequal(top, current_top)\n\t\tor not rawequal(section, current_section) or not rawequal(parent, current_parent)\n\t\tor not about_parent_unchanged(parent, fields) then return nil end\n\treturn ManifestMenu.group_row("top_level", "about", rows, render_ctx.state_getters)\nend';
+
+// The opener the changelog row and the version row share, pinned with the row that calls it.
+const LINUX_ABOUT_RELEASE_NOTES_SOURCE =
+	'local function _open_release_notes(ctx)\n\tif type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then\n\t\tLogger.error(LOG, "No webview manager — the release notes cannot open.")\n\t\treturn\n\tend\n\tctx.webview.show("changelog")\nend';
 
 function declaredLinuxUninstallCaptionOwner(unit) {
 	if (!unit) return false;
@@ -693,6 +677,11 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 	if (aboutAt.length !== 1 || aboutAt[0] <= previousEnd) return false;
 	const physicalAbout = rootPositions(unit, LINUX_UNINSTALL_CAPTION_ABOUT_SOURCE);
 	if (physicalAbout.length !== 1 || physicalAbout[0] !== aboutAt[0]) return false;
+	const notesAt = rootPositions(unit, 'local function _open_release_notes(ctx)');
+	const physicalNotes = rootPositions(unit, LINUX_ABOUT_RELEASE_NOTES_SOURCE);
+	if (notesAt.length !== 1 || physicalNotes.length !== 1 || physicalNotes[0] !== notesAt[0])
+		return false;
+	if (notesAt[0] >= aboutAt[0]) return false;
 	const about = body(unit, 'local function _build_about(ctx)');
 	const call = '["uninstall"] = _uninstall_command(ctx),';
 	if (!about || rootPositions(about, call).length !== 1) return false;
@@ -1179,7 +1168,12 @@ function closedChangedOwner(producer) {
 }
 
 /** Parses producer expressions/statements structurally; unsupported syntax refuses source admission. */
+const sharedProducerTree = memoizeBySource((source) => deepFreeze(parseLuaProducer(source)));
+/** The frozen syntax tree of one producer. */
 function luaProducerTree(source) {
+	return sharedProducerTree(source);
+}
+function parseLuaProducer(source) {
 	const raw = scriptTokens(source, '.lua'),
 		tokens = [];
 	for (let i = 0; i < raw.length; i++) {

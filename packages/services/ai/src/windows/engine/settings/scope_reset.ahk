@@ -9,7 +9,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Pure: it reads the foreign ownership registry and the manifest only, so it
 ;    loads with the AI action catalogue and answers whether or not the AI
-;    runtime is in the parse (docs/design/windows-ai-parse-split.md).
+;    runtime is in the parse ({ergoptia.docs}/design/windows-ai-parse-split.md).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

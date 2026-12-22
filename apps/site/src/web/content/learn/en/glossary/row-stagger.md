@@ -15,12 +15,12 @@ sources:
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Look at almost any laptop or desktop keyboard: each row starts a little to the

@@ -191,11 +191,11 @@ end
 local function read_network(ask)
 	if Shell.has_command("nmcli") then
 		local out = ask.line(
-			"LC_ALL=C nmcli --colors no -t -f active,ssid dev wifi 2>/dev/null | " .. SystemCommands.path("grep") .. " '^yes:' | " .. SystemCommands.path("head") .. " -1")
+			"LC_ALL=C " .. SystemCommands.path("nmcli") .. " --colors no -t -f active,ssid dev wifi 2>/dev/null | " .. SystemCommands.path("grep") .. " '^yes:' | " .. SystemCommands.path("head") .. " -1")
 		if out and out ~= "" then return out, "nmcli" end
 	end
 	if Shell.has_command("iwgetid") then
-		local out = ask.line("iwgetid -r 2>/dev/null")
+		local out = ask.line(SystemCommands.path("iwgetid") .. " -r 2>/dev/null")
 		if out and out ~= "" then return out, "iwgetid" end
 	end
 	local interface = read_wireless_interface()
@@ -223,7 +223,7 @@ local ALSA_CONTROLS = { "Master", "PCM" }
 --- @param control string Simple mixer control name.
 --- @return boolean|nil nil when the control has no playback switch here.
 local function alsa_control_muted(ask, control)
-	local out = ask.text("LC_ALL=C amixer sget " .. Shell.quote(control) .. " 2>/dev/null")
+	local out = ask.text("LC_ALL=C " .. SystemCommands.path("amixer") .. " sget " .. Shell.quote(control) .. " 2>/dev/null")
 	local on, off = 0, 0
 	for line in (type(out) == "string" and out or ""):gmatch("[^\n]+") do
 		-- A channel line ends with its switch: "Front Left: Playback 30 [47%] [-34.50dB] [on]".
@@ -247,7 +247,7 @@ local AUDIO_READERS = {
 	end },
 	{ source = "pipewire", command = "wpctl", read = function(ask)
 		if not Shell.has_command("wpctl") then return nil end
-		local out = ask.line("LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null") or ""
+		local out = ask.line("LC_ALL=C " .. SystemCommands.path("wpctl") .. " get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null") or ""
 		if not out:match("^Volume:%s*%d") then return nil end
 		return out:find("[MUTED]", 1, true) ~= nil
 	end },

@@ -131,6 +131,8 @@ HS_ApplyEventWordReset(Key, Reason, AtLineStart := false) {
 	if IsSet(_PrefixRevokeIncompleteFragments)
 		_PrefixRevokeIncompleteFragments()
 	if !HSE_WordResetFlagCurrent(Key) {
+		if IsSet(HotstringReminder_CaretMoved)
+			HotstringReminder_CaretMoved()
 		if LoggerIsDebugEnabled()
 			LoggerDebug("HotstringBuffers", "{1}: hotstrings.{2} is off — the word stays open.", Reason, Key)
 		return false

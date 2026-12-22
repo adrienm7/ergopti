@@ -10,7 +10,7 @@
 ; operation executor (executor.ahk) and the counters commit (counters.ahk).
 ;
 ; FEATURES & RATIONALE:
-; 1. Order of events (docs/design/hotstring-templates.md): the gate first, no
+; 1. Order of events (packages/features/hotstrings/docs/hotstring-templates.md): the gate first, no
 ;    source is read in a secure field; a refusal of the prefetch or the render
 ;    leaves the trigger as typed, logs ONE warning (reason and variable name,
 ;    never a value) and shows the translated notice; only then is the trigger
@@ -177,7 +177,7 @@ class HsTplExpansion {
 		LoggerDebug("HsTemplate", "Running a template of {1} operation(s).", Result["ops"].Length)
 		Sink := this.Ports["sink"].Call(this.Options["private"], this.Capture, Generation)
 		HsTplRun(Result["ops"], Map("erase", Erase, "tail", this.Options["tail"],
-			"paste_text", this.Ports["paste_text"].Call(), "sink", Sink,
+			"paste_text", this.Ports["paste_text"].Call(), "insertion_rule", this.Ports["insertion_rule"].Call(), "sink", Sink,
 			"finished", ObjBindMethod(this, "Finished"))).Start()
 	}
 
@@ -365,6 +365,7 @@ HsTplDefaultPorts() {
 		"sink", _HsTplDefaultSink,
 		"inline", _HsTplInlineCompletion,
 		"paste_text", () => OutputHostTakesTextByPaste(OutputHostResolve()),
+		"insertion_rule", () => InsertionPolicyRule(OutputHostResolve()["Exe"]),
 		"notice", (Text) => NotifierSend(Text, Map("level", "warning")),
 		"translate", (Key) => t(Key),
 		"retype", (Text) => _HsTplSendKeys(false, HsTplLiteralKeys(Text)))

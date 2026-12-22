@@ -5,7 +5,7 @@
  * MODULE: Dictionary Builder
  * DESCRIPTION:
  * Builds the compact word dictionaries of the offline autocorrection and word
- * completion layer (docs/design/dictionary-autocorrect.md) and the Ergopti key
+ * completion layer ({ergoptia.docs}/design/dictionary-autocorrect.md) and the Ergopti key
  * neighbour table its edit costs read, or checks that the committed files are
  * current (--check).
  *

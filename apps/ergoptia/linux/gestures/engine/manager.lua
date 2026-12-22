@@ -463,15 +463,22 @@ local MEDIA_TOOL_TIMEOUT_S = 1
 -- left the action dead with no error.
 local BrightnessActions = require("shortcuts.engine.brightness_actions")
 local Brightness = BrightnessActions.load()
+--- One brightness tool command, its program named for the trusted resolver.
+--- @param action string Brightness action id.
+--- @return string
+local function brightness_tool(action)
+	local program = Brightness.linux_program
+	return "@{" .. program .. "}" .. BrightnessActions.linux_command(Brightness, action):sub(#program + 1)
+end
 local MEDIA_ACTIONS = {
-	vol_up          = { tool = "pactl set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
-	vol_down        = { tool = "pactl set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
-	mute            = { tool = "pactl set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
-	brightness_up   = { tool = BrightnessActions.linux_command(Brightness, "brightness_up"), key = Brightness.actions.brightness_up.linux_key },
-	brightness_down = { tool = BrightnessActions.linux_command(Brightness, "brightness_down"), key = Brightness.actions.brightness_down.linux_key },
-	track_play      = { tool = "playerctl play-pause", key = "XF86AudioPlay" },
-	track_next      = { tool = "playerctl next", key = "XF86AudioNext" },
-	track_prev      = { tool = "playerctl previous", key = "XF86AudioPrev" },
+	vol_up          = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
+	vol_down        = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
+	mute            = { tool = "@{pactl} set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
+	brightness_up   = { tool = brightness_tool("brightness_up"), key = Brightness.actions.brightness_up.linux_key },
+	brightness_down = { tool = brightness_tool("brightness_down"), key = Brightness.actions.brightness_down.linux_key },
+	track_play      = { tool = "@{playerctl} play-pause", key = "XF86AudioPlay" },
+	track_next      = { tool = "@{playerctl} next", key = "XF86AudioNext" },
+	track_prev      = { tool = "@{playerctl} previous", key = "XF86AudioPrev" },
 }
 
 --- The webview window each `open_*` action toggles, by action id: closed
@@ -544,8 +551,8 @@ local OPEN_LOG = {
 -- failed. Stage the PNG privately so a failed or empty capture cannot erase the
 -- clipboard or stop the fallback cascade.
 local function screenshot_to_clipboard(capture, writer)
-	return '( d=$(mktemp -d "${TMPDIR:-/tmp}/ergopti-screenshot.XXXXXXXX") || exit 1; '
-		.. [=[f="$d/capture.png"; trap 'rm -f "$f"; rmdir "$d"' 0; ]=]
+	return '( d=$(@{mktemp} -d "${TMPDIR:-/tmp}/ergopti-screenshot.XXXXXXXX") || exit 1; '
+		.. [=[f="$d/capture.png"; trap '@{rm} -f "$f"; @{rmdir} "$d"' 0; ]=]
 		.. [=[trap 'exit 1' HUP INT TERM; ]=] .. capture .. ' "$f" && [ -s "$f" ] && '
 		.. writer .. ' < "$f" )'
 end
@@ -558,28 +565,28 @@ end
 
 local SCREENSHOT_COMMANDS = {
 	["screenshot_fullscreen_clipboard"] =
-		screenshot_to_clipboard("grim", "wl-copy --type image/png")
-		.. " || gnome-screenshot -c || spectacle -bnc || "
-		.. screenshot_to_clipboard("maim", "xclip -selection clipboard -t image/png"),
+		screenshot_to_clipboard("@{grim}", "@{wl-copy} --type image/png")
+		.. " || @{gnome-screenshot} -c || @{spectacle} -bnc || "
+		.. screenshot_to_clipboard("@{maim}", "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_fullscreen_save"] =
-		screenshot_to_file("grim") .. " || " .. screenshot_to_file("gnome-screenshot -f")
-		.. " || " .. screenshot_to_file("spectacle -bno") .. " || " .. screenshot_to_file("maim"),
+		screenshot_to_file("@{grim}") .. " || " .. screenshot_to_file("@{gnome-screenshot} -f")
+		.. " || " .. screenshot_to_file("@{spectacle} -bno") .. " || " .. screenshot_to_file("@{maim}"),
 	["screenshot_region_clipboard"] =
-		screenshot_to_clipboard('grim -g "$(slurp)"', "wl-copy --type image/png")
-		.. " || gnome-screenshot -ac || spectacle -bnrc || "
-		.. screenshot_to_clipboard("maim -s", "xclip -selection clipboard -t image/png"),
+		screenshot_to_clipboard('@{grim} -g "$(@{slurp})"', "@{wl-copy} --type image/png")
+		.. " || @{gnome-screenshot} -ac || @{spectacle} -bnrc || "
+		.. screenshot_to_clipboard("@{maim} -s", "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_region_save"] =
-		screenshot_to_file('grim -g "$(slurp)"') .. " || " .. screenshot_to_file("gnome-screenshot -af")
-		.. " || " .. screenshot_to_file("spectacle -bnro")
+		screenshot_to_file('@{grim} -g "$(@{slurp})"') .. " || " .. screenshot_to_file("@{gnome-screenshot} -af")
+		.. " || " .. screenshot_to_file("@{spectacle} -bnro")
 		-- GNOME 42+ and Plasma 6 ship neither tool above: the desktop's own portal draws the region.
 		.. " || " .. screenshot_to_file(require("platform.system.portal_screenshot").command(true))
-		.. " || " .. screenshot_to_file("maim -s"),
+		.. " || " .. screenshot_to_file("@{maim} -s"),
 	["screenshot_window_clipboard"] =
-		"gnome-screenshot -wc || spectacle -bnac || "
-		.. screenshot_to_clipboard('maim -i "$(xdotool getactivewindow)"', "xclip -selection clipboard -t image/png"),
+		"@{gnome-screenshot} -wc || @{spectacle} -bnac || "
+		.. screenshot_to_clipboard('@{maim} -i "$(@{xdotool} getactivewindow)"', "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_window_save"] =
-		screenshot_to_file("gnome-screenshot -wf") .. " || " .. screenshot_to_file("spectacle -bnao")
-		.. " || " .. screenshot_to_file('maim -i "$(xdotool getactivewindow)"'),
+		screenshot_to_file("@{gnome-screenshot} -wf") .. " || " .. screenshot_to_file("@{spectacle} -bnao")
+		.. " || " .. screenshot_to_file('@{maim} -i "$(@{xdotool} getactivewindow)"'),
 }
 -- The frontmost window saved at once, with no selection: what macOS and
 -- Windows name screen_capture_instant is this driver's window capture.
@@ -606,7 +613,7 @@ end
 --- @param path string The destination file, shell-quoted by the caller.
 --- @return string
 function M.region_screenshot_command(path)
-	return (SCREENSHOT_COMMANDS["screenshot_region_save"]:gsub("%%s", function() return path end))
+	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub("%%s", function() return path end))
 end
 
 --- The tag each save action stamps into its filename.
@@ -624,11 +631,11 @@ local SCREENSHOT_KIND = {
 --- a chain of branches has no length, and an id falling off its end reached
 --- "Unknown action" at DEBUG, the silent failure this table replaces.
 local DIRECT_COMMANDS = {
-	["lock_screen"] = "loginctl lock-session 2>/dev/null || xdg-screensaver lock",
+	["lock_screen"] = "@{loginctl} lock-session 2>/dev/null || @{xdg-screensaver} lock",
 	-- The user's own XDG Downloads directory (localised, relocatable), never a
 	-- guessed ~/Downloads.
-	["open_downloads"]    = 'xdg-open "$(xdg-user-dir DOWNLOAD)"',
-	["open_file_manager"] = 'xdg-open "$HOME"',
+	["open_downloads"]    = '@{xdg-open} "$(@{xdg-user-dir} DOWNLOAD)"',
+	["open_file_manager"] = '@{xdg-open} "$HOME"',
 }
 
 --- The settings applications open_system_settings tries, in order: GNOME, KDE,
@@ -679,7 +686,7 @@ local BUILTIN_HANDLERS = {
 		local Shell = require("core.process.adapters.shell_runner")
 		for _, application in ipairs(SETTINGS_APPLICATIONS) do
 			if Shell.has_command(application) then
-				run_background(shell_quote(application))
+				run_background(SystemCommands.path(application))
 				return
 			end
 		end
@@ -913,15 +920,17 @@ local function _execute_action(action_name, go_next, binding)
 	-- of Linux until now.
 	local shot = SCREENSHOT_COMMANDS[action_name]
 	if shot then
+		shot = SystemCommands.fill(shot)
 		local kind = SCREENSHOT_KIND[action_name]
 		if kind then
 			-- mktemp -d provides a fresh name without GNU's --suffix option. The
 			-- noclobber reservation also refuses an existing PNG from an older run.
 			local template = shell_quote(screenshot_path(kind) .. ".XXXXXXXX")
 			shot = shot:gsub("%%s", '"$f"')
-			shot = '( d=$(mktemp -d ' .. template .. ') || exit 1; f="$d.png"; '
-				.. '( set -C; : > "$f" ) || { rmdir "$d"; exit 1; }; rmdir "$d"; '
-				.. [=[trap 'rm -f "$f"' 0; trap 'exit 1' HUP INT TERM; { ]=] .. shot
+			local mktemp, rmdir = SystemCommands.path("mktemp"), SystemCommands.path("rmdir")
+			shot = '( d=$(' .. mktemp .. ' -d ' .. template .. ') || exit 1; f="$d.png"; '
+				.. '( set -C; : > "$f" ) || { ' .. rmdir .. ' "$d"; exit 1; }; ' .. rmdir .. ' "$d"; '
+				.. "trap '" .. SystemCommands.path("rm") .. [=[ -f "$f"' 0; trap 'exit 1' HUP INT TERM; { ]=] .. shot
 				.. '; } && [ -s "$f" ] && trap - 0 )'
 		end
 		-- One-shot commands report their own failure (LDS-001); the
@@ -933,7 +942,7 @@ local function _execute_action(action_name, go_next, binding)
 
 	local direct = DIRECT_COMMANDS[action_name]
 	if direct then
-		BackgroundCommands.run(direct, action_name)
+		BackgroundCommands.run(SystemCommands.fill(direct), action_name)
 		return
 	end
 
@@ -968,7 +977,7 @@ local function _execute_action(action_name, go_next, binding)
 		-- The tool on its own, and waited for: only its exit status says whether
 		-- the media key is still needed.
 		local media = MEDIA_ACTIONS[action_name]
-		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. media.tool .. " >/dev/null 2>&1") then
+		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. SystemCommands.fill(media.tool) .. " >/dev/null 2>&1") then
 			_press_combo(media.key)
 		end
 		return

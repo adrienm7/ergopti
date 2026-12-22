@@ -8,7 +8,8 @@ Plan only; nothing here is implemented. Measured on `origin/dev` at
 2026-12-14 in `da790b60b9`: layout « Ergopti » / « Ergopti+ » unchanged, app
 « Ergoptia » on every OS, editor/analyser/installer « Ergopti Lab » at `/lab`,
 identifier root `fr.ergopti`) and on the phase 2 structure migration
-([structure-migration-resume.md](structure-migration-resume.md)), whose
+(complete; its lessons are in
+[workflow memory](../memory/workflow-and-verification.md#project-structure-step-runner)), whose
 `tools/audit/structure/` engine already moves files and rewrites their
 references.
 
@@ -619,14 +620,14 @@ movable by the rename drill:
 4. `layout/format`, `layout/layouts` and `layout/generator` (`layouts` done
    on 2026-12-19 in 8099bc7e3e: the registry in `catalog/common/`, the KLA
    exports in `catalog/platforms/web/`, the history in
-   `docs/history/layouts/`; `format` in aef418e7f8: the source loader and
+   `packages/layout/layouts/docs/history/`; `format` in aef418e7f8: the source loader and
    the specification, the browser model following in a step 4; `generator`
    in 412a12fc60: the Windows KLC generator and DLL writer, and in
    9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
    with its installer until the app batch)
 5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
    analyser screenshots and a PDF with no code, went to
-   `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,
+   `packages/analysis/analyzer/docs/layout-analysers/benchmarks` instead (0b4b0933,
    2026-12-19). The analyzer and the optimizer moved to
    `packages/analysis/` on 2026-12-19 (428c932a) through the module
    mounts of section 9.12, which the later batches reuse

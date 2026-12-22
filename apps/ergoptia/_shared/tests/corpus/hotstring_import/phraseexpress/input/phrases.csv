@@ -1,0 +1,4 @@
+autotext,phrase,description,folder
+br,"Best regards,{#ENTER}Ada",Signature,Mail
+q,"""{#insertclipboard}""",Quote,Clip
+in,"Hi {#input -head Name}",Ask,Mail

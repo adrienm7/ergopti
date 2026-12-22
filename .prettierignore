@@ -17,8 +17,8 @@ yarn.lock
 # keeps this list complete).
 **/_generated/
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
-docs/feature-inventory.md
-docs/behavior-inventory.md
+**/docs/feature-inventory.md
+**/docs/behavior-inventory.md
 apps/site/src/web/routes/ergoptia/behavior-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/action-inventory.json
@@ -38,8 +38,8 @@ apps/ergoptia/_shared/core/network/native/go/native_http/proxy_policy.json
 apps/ergoptia/_shared/menu/data/menu_manifest.json
 apps/ergoptia/_shared/ui/value_check.js
 apps/ergoptia/macos/ai/engine/managed-python-downloads.json
-apps/ergoptia/docs/architecture.md
-docs/design/owned-runtimes.md
+**/docs/architecture.md
+**/docs/design/owned-runtimes.md
 # Owned by codegen-commit-scopes.cjs, which writes the commit scope list.
 .commitlintrc.json
 .vscode/settings.json
@@ -89,6 +89,7 @@ docs/design/owned-runtimes.md
 **/_shared/ui/metrics_calendar.js
 **/_shared/ui/metrics_chart_values.js
 **/_shared/ui/metrics_freshness.js
+**/_shared/ui/metrics_hotstrings.js
 **/_shared/ui/metrics_manifest_keys.js
 **/_shared/ui/metrics_rebuild_banner.js
 **/_shared/hotstrings/engine/
@@ -107,10 +108,10 @@ docs/tooling/repo-paths.md
 .github/workflows/probe-macos-tis-cache.yml
 .github/workflows/rename-drill.yml
 # Owned by codegen-feature-requirements.cjs since it joined the generator registry.
-docs/design/feature-requirements.md
+**/docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
-docs/platform-parity-table.md
-docs/feature-inventory.md
+**/docs/platform-parity-table.md
+**/docs/feature-inventory.md
 apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/input-inventory.json
@@ -125,6 +126,10 @@ packages/layout/layouts/catalog/common/index.json
 **/vendor/
 # Third-party layout files kept as their projects publish them (their README)
 tools/test/fixtures/layout-formats/third-party/
+# Import fixtures kept as each source tool writes its export (a broken file
+# included): expected.json pins their line numbers
+**/tests/corpus/hotstring_import/*/input/
+**/tests/corpus/remap_import/*/input/
 
 # Promo video: public/ is a hard-link mirror of static/ (formatting it would
 # rewrite the originals through the links) and out/ holds renders.

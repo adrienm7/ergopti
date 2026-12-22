@@ -22,4 +22,21 @@ function M.resizable_style()
 	return (masks["titled"] or 1) + (masks["closable"] or 2) + (masks["resizable"] or 8)
 end
 
+--- Settles exact native handles without reviving their page authority.
+--- @param owner table Retired window owner: { controller?, view? }.
+--- @return boolean released
+function M.release(owner)
+	if owner.controller then
+		local ok, result = pcall(owner.controller.setCallback, owner.controller, nil)
+		if not ok or result == false then return false end
+		owner.controller = nil
+	end
+	if owner.view then
+		local ok, result = pcall(owner.view.delete, owner.view)
+		if not ok or result == false then return false end
+		owner.view = nil
+	end
+	return true
+end
+
 return M

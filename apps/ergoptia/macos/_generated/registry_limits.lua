@@ -17,6 +17,8 @@
 
 local VALUES = {
 	process_output_bytes = 65536,
+	caret_push_bytes = 512,
+	owned_program_protocol_bytes = 512,
 	ocr_output_bytes = 786432,
 	proc_cmdline_bytes = 65536,
 	kde_layout_monitor_line_bytes = 1024,
@@ -29,6 +31,10 @@ local VALUES = {
 	system_install_output_bytes = 262144,
 	ledger_verify_step_bytes = 524288,
 	ledger_import_step_bytes = 262144,
+	ledger_rewrite_block_bytes = 65536,
+	ledger_rewrite_checkpoint_bytes = 4194304,
+	ledger_rewrite_tail_bytes = 256,
+	transfer_header_bytes = 65536,
 	opaque_admission_frame_bytes = 256,
 	focus_window_class_bytes = 256,
 	release_list_body_bytes = 8388608,

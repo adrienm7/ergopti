@@ -327,6 +327,36 @@ async function bepo(browser, origin) {
 }
 
 /**
+ * Framed as the site frames it: the opening leaves the focus to the page
+ * around (WCAG 3.2.1), and a new text asked for inside puts the keyboard in
+ * the field.
+ */
+async function framed(browser, origin) {
+	const context = await browser.newContext({ viewport: { width: 1200, height: 1000 } });
+	const page = await context.newPage();
+	const host = `${origin}/framing-page`;
+	await page.route(host, (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<iframe id="trainer" src="/ui/ergotype/index.html?lang=en" width="1000" height="900"></iframe>'
+		})
+	);
+	await page.goto(host);
+	const trainer = page.frameLocator('#trainer');
+	await trainer
+		.locator('#tr-input[data-train-state="ready"]:not(:disabled)')
+		.waitFor({ state: 'attached' });
+	assert.equal(
+		await page.evaluate(() => document.activeElement === document.body),
+		true,
+		'a framed trainer leaves the focus to the page around it'
+	);
+	await trainer.locator('#tr-new').click();
+	await trainer.locator('#tr-input:focus').waitFor({ state: 'attached' });
+	await context.close();
+}
+
+/**
  * The app's window: a stand-in WebView host that answers the page as the
  * drivers do (initData with the layout in use after ready, the corpus tables
  * run in the page on studio_corpus), from a page served without its corpus
@@ -432,6 +462,7 @@ async function driverTypes(page, events) {
 	try {
 		await ergopti(browser, origin);
 		await bepo(browser, origin);
+		await framed(browser, origin);
 		await hosted(browser, origin);
 	} finally {
 		await browser.close();

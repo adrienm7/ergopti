@@ -173,7 +173,7 @@ helpers.describe("network check route plan port", function()
 	end)
 end)
 
--- docs/design/proxy-auth-relay.md: the relay beside the launcher answers the probe.
+-- {ergoptia.docs}/design/proxy-auth-relay.md: the relay beside the launcher answers the probe.
 helpers.describe("network check relay probe port", function()
 	local function probe(script, launcher, present)
 		local calls, answers = {}, {}

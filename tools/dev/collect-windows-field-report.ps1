@@ -79,7 +79,7 @@
 #   and digest_snapshot.
 # - Not the live checks. tools/maintainer/windows-live-checks.cjs types real
 #   keys into a private driver, refuses while the maintainer's own driver runs
-#   and needs about 400 MB; run it on its own (docs/tooling/windows-maintainer-checks.md).
+#   and needs about 400 MB; run it on its own ({ergoptia.docs}/tooling/windows-maintainer-checks.md).
 # - A LogsDirPath override in paths.toml is not read: pass -LogsDir with the
 #   moved folder.
 # - Closing the console window cannot be intercepted. Ctrl-C still copies the

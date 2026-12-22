@@ -54,4 +54,4 @@ local function open()
 	}
 end
 
-require("tests.lua.core.tooltip_draw_throttle_contract").register(helpers, require("core.fs.engine.paths").shared, open)
+require("tests.lua.core_ui.tooltip_draw_throttle_contract").register(helpers, require("core.fs.engine.paths").shared, open)

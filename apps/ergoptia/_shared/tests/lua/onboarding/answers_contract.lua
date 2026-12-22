@@ -15,13 +15,12 @@
 --- ==============================================================================
 
 local M = {}
-local NativePath = require("core.fs.engine.native_path")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local Answers    = require("onboarding.engine.answers")
 local TomlCodec  = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 
-local _sequence = 0
 
 -- The tap-hold catalogue column of each Lua host.
 local TAP_HOLD_PLATFORM = { macos = "hs", linux = "linux" }
@@ -49,11 +48,7 @@ end
 --- A fresh absolute config path inside the host's scratch directory.
 --- @return string
 local function new_config_path()
-	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_onboarding_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	return ScratchPath.new("onboarding", ".toml")
 end
 
 local function read_bytes(path)

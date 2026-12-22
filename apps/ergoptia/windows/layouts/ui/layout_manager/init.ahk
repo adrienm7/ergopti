@@ -18,7 +18,7 @@
 ;    emulation registers its hotkeys.
 ; 3. Singleton window; every WebView2 callback is fenced by a session epoch,
 ;    so a late callback of a closed window never writes into its successor.
-; 4. The unified layout editor (docs/design/layout-editor.md « Windows host »)
+; 4. The unified layout editor (packages/layout/editor/docs/layout-editor.md « Windows host »)
 ;    has its own window (editor_window.ahk): the page's « Layout editor » button
 ;    posts open_editor and opens it on its editor tab, and the tray root's
 ;    « Ergopti Studio… » opens it directly. LayoutManager_HandleEditorAction answers the editor's actions:

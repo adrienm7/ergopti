@@ -103,15 +103,20 @@ const CLEARED_ON_PURPOSE = [
 /**
  * The shared word-character rule, transcribed from
  * `_shared/core/text/engine/utils_core.lua` (`is_hotstring_word_char`). Every non-ASCII
- * codepoint but the two curly double quotes counts as a word character,
- * deliberately, so accented letters behave like letters without a Unicode
- * category table.
+ * codepoint but the curly quotes, the apostrophe, the opening quotes and the
+ * no-break spaces counts as a word character, deliberately, so accented letters behave
+ * like letters without a Unicode category table.
  * @param {string} ch A single codepoint.
  * @returns {boolean} True when `ch` is part of a word.
  */
 function isWordChar(ch) {
 	if (typeof ch !== 'string' || ch === '') return false;
-	if (ch === '\u201C' || ch === '\u201D') return false;
+	if (
+		/[\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E\u00BB\u203A]/.test(
+			ch
+		)
+	)
+		return false;
 	if (ch.codePointAt(0) > 127) return true;
 	if (ch === '@') return true;
 	return /^[0-9A-Za-z_]$/.test(ch);

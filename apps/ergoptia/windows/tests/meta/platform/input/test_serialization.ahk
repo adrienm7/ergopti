@@ -112,7 +112,7 @@ _MetaCheckInputSerialization() {
 	DispatchBody := _StripFullLineComments(_DriverFuncBody("HSE_DispatchMatch"))
 	Assert(DispatchBody != "", "engine must define HSE_DispatchMatch")
 	NativeStart := InStr(DispatchBody, "if IsNotepadApp {")
-	TerminalStart := InStr(DispatchBody, "} else if IsTerminalApp || IsInlineProbe {", , NativeStart)
+	TerminalStart := InStr(DispatchBody, "} else if IsTerminalApp || IsInlineProbe || IsInsertion {", , NativeStart)
 	AtomicStart := InStr(DispatchBody, "} else {", , TerminalStart)
 	Assert(NativeStart > 0 && TerminalStart > NativeStart && AtomicStart > TerminalStart,
 		"native, terminal and atomic dispatch branches must remain distinct")
@@ -326,14 +326,18 @@ Test("meta input: DeadKey releases Critical before the blocking ih.Wait() and re
 _MIS_CheckNotepadClipboardBranchIsAtomic() {
 	_NHAB_AssertNativeRoute()
 	Body := _DriverFuncBody("HSE_DispatchMatch")
-	Rule := _DriverFuncBody("OutputHostTakesTextByPaste")
 	Poll := _DriverFuncBody("_TextSenderPollNative")
 	Finish := _DriverFuncBody("_TextSenderFinishNative")
-	Assert(Body != "" && Rule != "" && Poll != "" && Finish != "",
+	Assert(Body != "" && Poll != "" && Finish != "",
 		"native Notepad admission and completion owners must exist")
 	AssertContains(Body, "IsNotepadApp := OutputHostTakesTextByPaste(OutputHost)",
 		"native Notepad dispatch must use its captured shared host receipt")
-	AssertContains(Rule, '"notepad.exe"', "the native literal host rule must retain Notepad")
+	AssertTrue(OutputHostTakesTextByPaste(Map("Valid", true, "Exe", "Notepad.exe")),
+		"the shared host rule must retain Notepad")
+	AssertFalse(OutputHostTakesTextByPaste(Map("Valid", true, "Exe", "notepad++.exe")),
+		"and only Notepad")
+	AssertFalse(OutputHostTakesTextByPaste(Map("Valid", false, "Exe", "Notepad.exe")),
+		"never from an invalid receipt")
 	Code := _DriverMaskNonCode(&Poll)
 	Close := InStr(Code, 'Closed := Owner.Port[')
 	Assert(Close > 0 && RegExMatch(SubStr(Poll, Close), '^Closed := Owner\.Port\["close"\]\.Call\(Owner.Token\)'),

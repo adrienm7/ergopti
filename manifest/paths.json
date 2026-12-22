@@ -256,6 +256,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/vault_data.lua",
+			"from": ["{metrics}/_generated/privacy/vault_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
 			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
 			"generated": true
@@ -287,6 +292,10 @@
 			"from": ["{metrics}/src/web/metrics_freshness.js"]
 		},
 		{
+			"to": "{lab.ui}/metrics_hotstrings.js",
+			"from": ["{metrics}/src/web/metrics_hotstrings.js"]
+		},
+		{
 			"to": "{lab.ui}/metrics_wpm.js",
 			"from": ["{metrics}/src/web/metrics_wpm.js"]
 		},
@@ -311,6 +320,11 @@
 		{
 			"to": "{ergoptia.shared}/hotstrings/engine/personal_info/defaults.lua",
 			"from": ["{hotstrings}/_generated/engine/personal_info/defaults.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine/matcher/insertion_policy_data.lua",
+			"from": ["{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua"],
 			"generated": true
 		},
 		{

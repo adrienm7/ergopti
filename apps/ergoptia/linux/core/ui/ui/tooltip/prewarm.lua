@@ -20,6 +20,10 @@
 
 local M = {}
 
+--- What the prewarm measures and paints off screen: a label, a glyph and a text,
+--- so Pango opens the main font and its symbol fallback.
+M.ROWS = { { text = "Aa", label = "a", glyph = "✎" } }
+
 local InputActivity = require("core.events.input_activity")
 local Logger = require("core.logger.engine.shim")
 local Scheduler = require("core.events.timer_scheduler")

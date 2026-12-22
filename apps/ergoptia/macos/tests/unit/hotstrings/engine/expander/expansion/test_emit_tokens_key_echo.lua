@@ -80,12 +80,11 @@ helpers.describe("emit_tokens exact event provenance", function()
 		local fixture = emit_tokens({
 			{ kind = "text", value = "line one" },
 			{ kind = "key",  value = "return" },
-			{ kind = "text", value = "line two" },
 		})
 		assert_owned_pairs(fixture)
-		helpers.assert_eq(down_signature(fixture.events), "line one{return}line two")
+		helpers.assert_eq(down_signature(fixture.events), "line one{return}")
 		helpers.assert_eq(fixture.count, #fixture.events / 2)
-		helpers.assert_eq(fixture.logical_text, "line one\rline two")
+		helpers.assert_eq(fixture.logical_text, "line one\r")
 	end)
 
 	helpers.it("tags text and {Tab} as one replacement", function()

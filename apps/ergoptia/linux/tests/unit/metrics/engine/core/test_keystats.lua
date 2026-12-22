@@ -764,6 +764,7 @@ helpers.describe("physical-backspace-corrections", function()
     keystats = helpers.load_module("metrics.engine.keystats")
     if not ok then error(err, 0) end
   end)
+
   it("physical-backspace-corrections: corrections leave the live speed unchanged", function()
     local function live_wpm(stream)
       require("metrics.engine.journal.sqlite_writer").close_db()

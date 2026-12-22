@@ -160,3 +160,70 @@ _NMRP_MissingPropertyIsTreatedAsPublic() {
 }
 Test("near-miss: an entry with no IsPrivate property is public, not an exception",
 	_NMRP_MissingPropertyIsTreatedAsPublic)
+
+
+; The definition the lookup by end characters stands for: the first trigger of
+; the set, in its own order, one edit away.
+_NMRP_FirstByFullScan(Triggers, Key) {
+	for Trigger in Triggers
+		if Abs(StrLen(Trigger) - StrLen(Key)) <= 1 && _EditDistance1(Key, Trigger)
+			return Trigger
+	return ""
+}
+
+; Every text of one to four letters over Letters.
+_NMRP_Words(Letters) {
+	Words := [], Level := [""]
+	loop 4 {
+		Next := []
+		for Stem in Level
+			for Letter in Letters
+				Next.Push(Stem . Letter), Words.Push(Stem . Letter)
+		Level := Next
+	}
+	return Words
+}
+
+; Comparing each word with the whole catalogue took about 3 ms after every word.
+_NMRP_LookupFindsWhatTheFullScanFinds() {
+	Words := _NMRP_Words(["a", "b", "é", "★"])
+	Triggers := Map()
+	Seen := 0
+	; Every ninth, then every fifth text as triggers: words with no neighbour, with
+	; one and with several, so the reported one also depends on the order.
+	for Step in [9, 5] {
+		for Index, Word in Words
+			if !Mod(Index, Step)
+				Triggers[Word] := { Trigger: Word }
+		for Word in Words {
+			if StrLen(Word) < 2 || Triggers.Has(Word)
+				continue
+			Expected := _NMRP_FirstByFullScan(Triggers, Word)
+			Seen += Expected != ""
+			AssertEqual(Expected, _NearMissFirst(Triggers, Word), "« " . Word . " » among every " . Step . "th text")
+		}
+	}
+	AssertTrue(Seen > 50, "the texts must hold real near misses")
+	; A trigger removed since the listing is not reported.
+	Few := Map("abcd", 1, "wxyz", 1)
+	AssertEqual("abcd", _NearMissFirst(Few, "abxd"))
+	Few.Delete("abcd")
+	Few["mnop"] := 1
+	AssertEqual("", _NearMissFirst(Few, "abxd"), "a removed trigger is not named")
+}
+Test("near-miss: the lookup names the trigger a full scan names (near-miss-end-lookup)",
+	_NMRP_LookupFindsWhatTheFullScanFinds)
+
+_NMRP_LookupComparesFewTriggers() {
+	Triggers := Map()
+	loop 2000
+		Triggers[Chr(97 + Mod(A_Index, 26)) . Format("{:04}", A_Index) . Chr(97 + Mod(A_Index, 23))] := 1
+	Ends := _NearMissEnds(Triggers)
+	Compared := 0
+	for Length in [5, 6, 7]
+		for Bucket in [Length . "^q", Length . "$c"]
+			Compared += Ends.Has(Bucket) ? Ends[Bucket].Length : 0
+	AssertTrue(Compared > 0 && Compared * 10 < Triggers.Count,
+		Format("a word is compared with {1} of {2} triggers", Compared, Triggers.Count))
+}
+Test("near-miss: a word is compared with few triggers (near-miss-end-lookup)", _NMRP_LookupComparesFewTriggers)

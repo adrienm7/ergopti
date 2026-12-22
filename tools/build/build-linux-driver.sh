@@ -153,7 +153,7 @@ copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude vendor
 # enter this bundle. The helper refuses an already occupied destination.
 bash "${SCRIPT_DIR}/build-linux-native-output.sh" --output-directory "${BUILD_DIR}/linux/bin"
 
-# The local NTLM/Negotiate relay (docs/design/proxy-auth-relay.md) lives beside
+# The local NTLM/Negotiate relay ({ergoptia.docs}/design/proxy-auth-relay.md) lives beside
 # the archive backend, where core/network/engine/proxy_auth_relay.lua resolves it. Every
 # package made from this bundle carries it; the Flatpak rebuilds it in its SDK.
 bash "${SCRIPT_DIR}/build-proxy-relay.sh" --output "${BUILD_DIR}/linux/bin/ergopti-proxy-relay"

@@ -11,6 +11,17 @@ const vm = require('node:vm');
 const { loadInventory, selectFeature } = require('./lib/js-feature-inventory.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
+// Modules the runner loads for real in these fixtures.
+const RUNNER_IMPORTS = [
+	'path',
+	'node:fs',
+	'node:os',
+	'./lib/js-suite-spawn.cjs',
+	'./lib/host-capabilities.cjs',
+	'./lib/bound-measurements.cjs',
+	'./lib/job-slots.cjs',
+	'./lib/unit-durations.cjs'
+];
 const inventory = loadInventory(ROOT);
 for (const platform of ['win32', 'linux', 'darwin']) {
 	const selected = selectFeature(inventory, null, platform);
@@ -337,17 +348,7 @@ try {
 					// The runner strips a hook's repository variables first; the fixture's
 					// process is synthetic, so there is nothing to strip.
 					if (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };
-					assert.ok(
-						[
-							'path',
-							'node:fs',
-							'node:os',
-							'./lib/js-suite-spawn.cjs',
-							'./lib/host-capabilities.cjs',
-							'./lib/bound-measurements.cjs'
-						].includes(name),
-						`unexpected import ${name}`
-					);
+					assert.ok(RUNNER_IMPORTS.includes(name), `unexpected import ${name}`);
 					return require(name);
 				},
 				console: { log: (value) => output.push(String(value)) },
@@ -406,7 +407,7 @@ try {
 		{ cmd: 'npm', args: ['run', '--silent', 'two'] },
 		{ cmd: process.execPath, args: ['three.cjs'] }
 	]);
-	const featureRun = run(['--feature', 'alpha']);
+	const featureRun = run(['--feature', 'alpha', '--jobs=1']);
 	assert.equal(featureRun.exitCode, 0);
 	assert.equal(featureRun.rows[0].mode, 'feature');
 	assert.equal(featureRun.rows[0].feature, 'alpha');
@@ -423,7 +424,9 @@ try {
 			[2, 3, 'three', 'third', 'node three.cjs']
 		]
 	);
-	assert.deepEqual(run(['--feature=alpha'], 'win32').calls, [{ cmd: 'node', args: ['one.cjs'] }]);
+	assert.deepEqual(run(['--feature=alpha', '--jobs=1'], 'win32').calls, [
+		{ cmd: 'node', args: ['one.cjs'] }
+	]);
 	const full = run(['--full']);
 	assert.equal(full.exitCode, 0);
 	assert.deepEqual(full.calls.slice(-2), [

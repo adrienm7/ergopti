@@ -57,7 +57,7 @@ helpers.describe("Linux wizard retained native publication phases", function()
 		}
 		local ok, detail = xpcall(function()
 			local bridge = require("onboarding.ui.bridge")
-			local answers = { locale = "fr", config_dir = "/after",
+			local answers = { locale = "fr", import_now = false, config_dir = "/after",
 				operations = { { path = "gestures.enabled", value = true } } }
 			helpers.assert_eq(bridge.on_message({ action = "finish", answers = answers }, state), { done = false })
 			helpers.assert_eq(forward_calls, 1)
@@ -91,7 +91,7 @@ local function with_receiving_boundary(scenario)
 	package.loaded["onboarding.ui.bridge"] = nil
 	local f = { locale = "en", directory = "/before", writes = 0, cleanups = 0,
 		path_rollbacks = 0, locale_rollbacks = 0, settled = false }
-	local answers = { locale = "fr", config_dir = "/after",
+	local answers = { locale = "fr", import_now = false, config_dir = "/after",
 		operations = { { path = "gestures.enabled", value = true } } }
 	local state = {
 		manifest = require("menu.engine.manifest_reader"), layout = "qwerty",

@@ -24,7 +24,7 @@ local M = {}
 local HOME_DIR = os.getenv("HOME") or "/"
 
 -- The file types an open panel admits, by kind of file.
-M.TYPES = { workflows = { "json" }, png = { "png" }, preset = { "json" },
+M.TYPES = { workflows = { "json" }, png = { "png" }, preset = { "json" }, statistics = { "metrics-transfer" },
 	images = { "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "heic" } }
 
 --- Runs one panel script.
@@ -59,6 +59,26 @@ set response to panel's runModal()
 if response is not (current application's NSModalResponseOK) then return missing value
 return ((panel's |URLs|()'s firstObject())'s |path|()) as text
 ]], WindowTitles.compose(title), HOME_DIR), "choose_file")
+end
+
+--- Asks for one folder to write in; the panel can make a new one.
+--- @param title string Translated, brandless.
+--- @return string|nil path
+function M.choose_folder(title)
+	return run(text_utils.applescript_format([[
+use framework "AppKit"
+use scripting additions
+set panel to current application's NSOpenPanel's openPanel()
+panel's setTitle:"%s"
+panel's setDirectoryURL:(current application's NSURL's fileURLWithPath:"%s")
+panel's setCanChooseFiles:false
+panel's setCanChooseDirectories:true
+panel's setCanCreateDirectories:true
+panel's setAllowsMultipleSelection:false
+set response to panel's runModal()
+if response is not (current application's NSModalResponseOK) then return missing value
+return ((panel's |URLs|()'s firstObject())'s |path|()) as text
+]], WindowTitles.compose(title), HOME_DIR), "choose_folder")
 end
 
 --- Asks for one file name to write.

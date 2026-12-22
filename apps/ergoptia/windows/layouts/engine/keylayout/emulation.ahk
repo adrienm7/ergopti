@@ -180,35 +180,19 @@ LayoutRowOf(Sc) {
  * The four row switches in force: the stored ones, each absent one at its
  * manifest default. Before Features is loaded (early boot, the parse-time
  * criteria) every switch is at its manifest default.
+ * @param {String} Only One row, for the criteria of a key that sits in it; "" for all.
  * @returns {Map} "emulate_<row>" -> Boolean.
  */
-LayoutRowSwitches() {
+LayoutRowSwitches(Only := "") {
 	global Features, LAYOUT_ROWS_POLICY_IDS
 	Layout := IsSet(Features) && Features is Map && Features.Has("layout") && Features["layout"] is Map
 		? Features["layout"] : Map()
 	Switches := Map()
-	for Row in LAYOUT_ROWS_POLICY_IDS {
+	for Row in Only == "" ? LAYOUT_ROWS_POLICY_IDS : [Only] {
 		Key := "emulate_" . Row
 		Switches[Key] := Layout.Has(Key) ? Layout[Key] : ManifestDefaultFor("layout." . Key)
 	}
 	return Switches
-}
-
-/**
- * Whether every row switch is on, as the manifest ships them: the emulation
- * then types every key it covers, and the row of a key need not be looked up.
- * @param {Map} Switches LayoutRowSwitches().
- * @returns {Boolean}
- */
-LayoutRowsAllEmulated(Switches := unset) {
-	global LAYOUT_ROWS_POLICY_IDS
-	if !IsSet(Switches)
-		Switches := LayoutRowSwitches()
-	for Row in LAYOUT_ROWS_POLICY_IDS {
-		if !LayoutRowsPolicyEmulates(Switches, Row)
-			return false
-	}
-	return true
 }
 
 /**
@@ -227,11 +211,10 @@ LayoutRowIsEmulated(Sc) {
 	; system layout installed: that layout types there (GameKeys_PassThrough).
 	if GameKeys_PassThrough()
 		return false
-	Switches := LayoutRowSwitches()
-	if LayoutRowsAllEmulated(Switches)
-		return true
+	; The hook waits for this answer at every press of an emulated key, once per
+	; variant: only the switch of the key's own row can change it.
 	Row := LayoutRowOf(Sc)
-	return Row == "" || LayoutRowsPolicyEmulates(Switches, Row)
+	return Row == "" || LayoutRowsPolicyEmulates(LayoutRowSwitches(Row), Row)
 }
 
 /**
@@ -460,7 +443,7 @@ KeylayoutEmulation_Check(Id, Text, Convention, KeycodeTable) {
 
 ; The shortcut levels of a loaded layout. A registry layout types every Ctrl, Alt
 ; and Win chord from its Command level; the layout the composer built
-; (docs/design/layout-composer.md) selects a keyMap of its own for each of the three, so
+; (packages/layout/editor/docs/layout-composer.md) selects a keyMap of its own for each of the three, so
 ; its chords follow the modifier held. A modifier the layout selects no keyMap
 ; for falls back to the Command level.
 _KLE_ShortcutLevels(Model, Id, LevelIndex) {

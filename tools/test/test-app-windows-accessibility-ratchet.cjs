@@ -156,7 +156,7 @@ function checkHtmlcsBaseline() {
 			path.join(__dirname, 'browser', 'app-windows-accessibility.playwright.cjs'),
 			'utf8'
 		),
-		/htmlcs\.scanHtmlcs\(page, htmlcsSource\)/,
+		/htmlcs\.scanHtmlcs\(page, sources\.htmlcs\)/,
 		'The app windows scan runs HTML_CodeSniffer in each state'
 	);
 	assert.match(
@@ -218,7 +218,7 @@ function checkFixtures() {
 		assert.equal(new Set(names).size, names.length, target.id + ': state names are unique');
 		assert.ok(!names.includes('filled'), target.id + ': « filled » is the base state');
 		const scripts = fs
-			.readdirSync(path.join(UI, target.id))
+			.readdirSync(path.join(UI, target.id), { recursive: true })
 			.filter((name) => name.endsWith('.js'))
 			.map((name) => fs.readFileSync(path.join(UI, target.id, name), 'utf8'))
 			.join('\n');
@@ -264,7 +264,9 @@ function checkReadingPreferences() {
 function checkTargetMinimum() {
 	const theme = fs.readFileSync(path.join(UI, 'theme.css'), 'utf8');
 	assert.deepEqual(targetSize.stylesheetTargetProblems(theme, '--theme-target-min'), []);
-	const bare = theme.replace(/--theme-target-min: 44px;/, '--theme-target-min: 24px;');
+	const minimum = `${targetSize.MINIMUM_PX / targetSize.ROOT_FONT_PX}rem`;
+	assert.ok(theme.includes(`--theme-target-min: ${minimum};`), `theme.css sets ${minimum}`);
+	const bare = theme.replace(`--theme-target-min: ${minimum};`, '--theme-target-min: 1.5rem;');
 	assert.notDeepEqual(
 		targetSize.stylesheetTargetProblems(bare, '--theme-target-min'),
 		[],

@@ -119,6 +119,10 @@ class Keystats {
 	; holds only pointer activity); 0 while no row is open. The flush tick
 	; publishes the open row once it is idle for the shared row rule's cut.
 	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke, or of its opening when it
+	; holds only pointer activity; "" while no row is open. It dates the row,
+	; whenever it is written (the shared row rule).
+	static row_opened_at := ""
 	; Serialises detached typing snapshots without holding Critical across focus
 	; classification or queue publication. A re-entrant fire must retry later;
 	; otherwise two rejected snapshots can restore in reverse screen order.
@@ -772,6 +776,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 	entry := Map(
 		"_event_id", Snapshot.EventId,
 		"type", "typing",
+		"timestamp", Snapshot.OpenedAt,
 		"text", Snapshot.Text,
 		"rich_text", "",
 		"app", Snapshot.App,
@@ -1000,8 +1005,12 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 
 
+#Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
 #Include privacy/text_migration.ahk
+#Include ../adapters/transfer_files.ahk
+#Include transfer/transfer.ahk
+#Include transfer/backup.ahk
 #Include journal/sql.ahk
 
 
@@ -1019,6 +1028,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include journal/rollover.ahk
 
 KL_MidnightCheck() {
+    global _ConfigDir
     if A_IsSuspended
         return
     if (Keystats.today_log_date != "" && Keystats.today_log_date != KL_Today()) {
@@ -1027,6 +1037,7 @@ KL_MidnightCheck() {
         KL_Hook_SplitContextAtMidnight(Keystats.today_log_date)
         KL_DayRollover()
     }
+    KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 }
 
 
@@ -1098,6 +1109,13 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
+    ; The metrics vault's file sits at the folder's root, shared by every
+    ; device that syncs it; this device's key and its copy of that file stay in
+    ; the local app folder. Its paths outlive a metrics generation, as the
+    ; category store does; the file is read again, since a sync may have changed it.
+    if !KL_Vault_IsInitialized()
+        KL_Vault_Init(metrics_dir, AppFoldersRoot())
+    KL_Vault_Load()
     state_loaded := KL_LoadState()
 	; A prepared rotation must finish before an old offset is read against the
 	; deleted journal. Admission also keeps new producers behind this recovery.

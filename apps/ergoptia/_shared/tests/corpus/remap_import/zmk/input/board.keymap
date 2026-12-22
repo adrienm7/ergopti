@@ -1,0 +1,18 @@
+/ {
+    combos {
+        compatible = "zmk,combos";
+        combo_esc {
+            timeout-ms = <50>;
+            key-positions = <0 1>;
+            bindings = <&kp ESC>;
+        };
+    };
+    keymap {
+        compatible = "zmk,keymap";
+        default_layer {
+            bindings = <
+                &mt LCTRL ESC  &mt LSHFT A  &kp S  &lt 1 SPACE  &mo 2
+            >;
+        };
+    };
+};

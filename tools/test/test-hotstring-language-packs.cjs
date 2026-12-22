@@ -45,7 +45,7 @@ const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.jso
 // Rows under hotstrings.* that are not hotstring sections: the J→★ key remap.
 const NOT_A_HOTSTRING = new Set(['hotstrings.magic_key.replace']);
 // Groups under hotstrings.* that hold no hotstring section: the offline
-// dictionary layer's switches and lists (docs/design/dictionary-autocorrect.md),
+// dictionary layer's switches and lists ({ergoptia.docs}/design/dictionary-autocorrect.md),
 // whose switches start off as plain booleans.
 const NOT_A_HOTSTRING_GROUP = new Set(['dictionary']);
 

@@ -451,12 +451,43 @@ touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
 
+### project-gate-speed-mechanisms
+
+Measured 2026-12-22 on four cores: all JS checks took 33.5 minutes in three
+fixed shares and the macOS Lua suite 22.5 minutes in one process. What made
+the difference, in order: removing repeated work inside a few checks (14 of 869
+held half the time), one longest-first queue over the cores, Lua shards, and
+never running again what passed on the same commit. Before adding a check or
+when one grows: profile it (`node --cpu-prof`), look for one text scanned,
+parsed or formatted again per item, and share it with `memoizeBySource`
+(`tools/lib/script-source.cjs`, frozen results) or, for a pure computation that
+several processes repeat, `derived` (`tools/lib/derived-cache.cjs`, keyed on
+its data and code). A shell script that starts a process per file is slow for
+users too: `install.sh`, `ownership.sh` and `uninstall.sh` hash in batches. Deal
+a check of many independent cases over the queue with `openShare`
+(`lib/check-shares.cjs`), and run cases that mostly wait side by side with
+`runChecks` (`lib/concurrent-checks.cjs`). A test fixture that saves
+`package.loaded` entries must restore the absent ones too
+(`helpers.keep_loaded`): in shards no earlier file may have loaded them.
+
+A page test whose scenarios each open their own page runs them over one browser
+per core with `runScenarios` (`tools/test/lib/browser-scenarios.cjs`); read its
+printed times first, since one scenario that walks every locale alone sets the
+length of the run. Registered generators start through
+`tools/build/run-generator.cjs`, which writes a file only when it changes. An
+identity taken from `PATH` must leave out what Git and npm prepend: the pre-push
+hook sees another `PATH` than the shell that pushed. A CI job that needs the
+history for its commits fetches it with `--filter=blob:none` (104 to 13 s), and
+a script that pages through past runs reads them side by side
+(`readGitHubApis`).
+
 ### project-macos-lane-runner-budget
 
 Hosted macOS jobs share five concurrent runners across the account; a sixth
-queues. Every lane is strictly sequential (Unit, Integration, E2E, Build,
+queues. Every native lane is strictly sequential (Unit, Integration, E2E, Build,
 Install and launch, Verdict): a failure skips every later stage and no stage
-runs beside another. The macOS Build used to start after Integration beside
+runs beside another. Common alone runs its E2E jobs beside Integration, and
+its Build waits for both. The macOS Build used to start after Integration beside
 E2E and wait in `managed-ollama-handoff.cjs await-qualified` for both
 qualified native inputs (measured 2026-10-20: the lane was bound by the runner
 budget and by long cells, not by test time). It now needs `e2e-hs`, so the wait
@@ -704,6 +735,22 @@ capture, structured parser, hash, generator, or test assertion invokes the
 child directly. The launcher may install only the pinned, checksum-verified
 user-local binary and never modifies persistent `PATH` or global hooks. CI
 must retain the raw-command fallback and never download RTK.
+
+### project-structure-step-runner
+
+The phase 2 structure migration is complete (S01 to S38 on dev); its
+`tools/audit/structure/` engine (`apply-step.cjs`, `run-phase2.cjs`,
+`repin.cjs`, `edits.cjs`) stays for later moves. `apply-step --apply` and the
+runner refuse to write without `ERGOPTI_STRUCTURE_PHASE=2`. Fix the tooling,
+never the stepped output, each fix with a regression test that fails on the
+previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a
+derived value needs an `edits.cjs` `DERIVED_PINS` entry recorded before the
+step (`repin.cjs --derive-out`). Sources read through
+`tools/lib/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
+hashed as the expanded view. Stop every process in a worktree before reusing
+it: a stale measurement once wrote into a tree a step was being applied to.
+After a dev merge, regenerate `docs/design/structure-plan/move-map.tsv` with
+`npm run audit:structure-plan`, or a file that moved on dev keeps its old row.
 
 ### project-external-skills-are-reviewed-dependencies
 

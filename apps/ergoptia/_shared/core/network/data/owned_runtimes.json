@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Decided policy for every third-party program or runtime the three drivers depend on. docs/design/owned-runtimes.md renders its tables from these rows (tools/codegen/codegen-owned-runtimes.cjs) and tools/test/test-owned-runtimes-inventory.cjs fails when a program a driver starts is in no row's \"programs\".",
+	"description": "Decided policy for every third-party program or runtime the three drivers depend on. {ergoptia.docs}/design/owned-runtimes.md renders its tables from these rows (tools/codegen/codegen-owned-runtimes.cjs) and tools/test/test-owned-runtimes-inventory.cjs fails when a program a driver starts is in no row's \"programs\".",
 	"decided_on": "2026-10-31",
 	"decision_classes": {
 		"PIN": {
@@ -329,7 +329,7 @@
 		},
 		{
 			"os": "macos",
-			"tool": "`/usr/bin/open`, `pgrep`, `kill`, `pkill`, `launchctl`, `defaults`, `plutil`, `sysctl`, `scutil`, `system_profiler`, `systemextensionsctl`, `sfltool`, `tccutil`, `xattr`, `ditto`, `unzip`, `tar`, `shasum`",
+			"tool": "`/usr/bin/open`, `pgrep`, `kill`, `pkill`, `launchctl`, `defaults`, `plutil`, `sysctl`, `scutil`, `system_profiler`, `systemextensionsctl`, `sfltool`, `tccutil`, `xattr`, `ditto`, `unzip`, `tar`, `shasum`, `cmp`",
 			"programs": [
 				"open",
 				"pgrep",
@@ -348,7 +348,8 @@
 				"ditto",
 				"unzip",
 				"tar",
-				"shasum"
+				"shasum",
+				"cmp"
 			],
 			"used_for": "OS plumbing: opening files, process checks, launch jobs, preferences, system information, extension state, permissions (`macos/gestures/engine/system_actions.lua:56-60`, `macos/keyboard/engine/runtime/onboarding.lua:222,247`, `macos/onboarding/adapters/tcc_grant.lua:25`, `macos/diagnostics/engine/field_check/checks.lua:334`, `macos/updater/adapters/release_stage.sh:105`)",
 			"today": "System",
@@ -509,6 +510,21 @@
 			"current_class": "SYS",
 			"version_needed": "n/a",
 			"if_missing": "LaunchServices still lists the registered copies",
+			"pin_possible": "No (OS)",
+			"decision": "SYS",
+			"decision_text": "SYS",
+			"alternative": null,
+			"status": "done"
+		},
+		{
+			"os": "macos",
+			"tool": "`openssl`, `gzip`, `wc`, `sync`",
+			"programs": ["openssl", "gzip", "wc", "sync"],
+			"used_for": "Statistics transfer file: compression, encryption and sizes (`macos/metrics/adapters/transfer_host.lua`); `sync` flushes the metrics vault's file and a rewritten ledger before they replace the former ones (`macos/metrics/engine/privacy/vault.lua`, `macos/core/fs/adapters/ledger_rewrite_files.lua`)",
+			"today": "System",
+			"current_class": "SYS",
+			"version_needed": "any LibreSSL macOS ships: `enc -aes-256-cbc -md sha256` without `-pbkdf2`, which 2.8.3 lacks",
+			"if_missing": "The export, the import or the vault refuses with its reason; nothing is replaced",
 			"pin_possible": "No (OS)",
 			"decision": "SYS",
 			"decision_text": "SYS",

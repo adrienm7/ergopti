@@ -10,16 +10,13 @@
 --- ==============================================================================
 
 local M = {}
-local _sequence = 0
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 --- A fresh absolute path inside the process scratch directory.
 --- @param suffix string
 --- @return string
 local function scratch_path(suffix)
-	local base = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_hotstring_choices_%d_%d_%d%s", base, os.time(),
-		math.random(100000, 999999), _sequence, suffix)
+	return ScratchPath.new("hotstring_choices", suffix)
 end
 
 --- Renders explicit group choices as the canonical inline table.

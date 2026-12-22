@@ -88,8 +88,12 @@ function resolve(value, vars, seen = new Set()) {
 	});
 }
 
+// The theme reads the generated colour scale, which the pages link after it.
 const theme = appearances(
-	fs.readFileSync(path.join(ui, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+	['_generated/theme_scale.css', 'theme.css']
+		.map((sheet) => fs.readFileSync(path.join(ui, sheet), 'utf8'))
+		.join('\n')
+		.replace(/\/\*[\s\S]*?\*\//g, '')
 );
 assert.ok(Object.keys(theme.dark).length > 0, 'the shared theme follows the dark appearance');
 
@@ -115,8 +119,8 @@ for (const page of PAGES) {
 	if (/var\(--theme-/.test(css))
 		assert.match(
 			html,
-			/<link rel="stylesheet" href="\.\.\/theme\.css" \/>\s*<link rel="stylesheet" href="style\.css" \/>/,
-			`${page}: the page uses theme tokens, so it links the theme before its own stylesheet`
+			/<link rel="stylesheet" href="\.\.\/theme\.css" \/>\s*<link rel="stylesheet" href="\.\.\/_generated\/theme_scale\.css" \/>\s*<link rel="stylesheet" href="style\.css" \/>/,
+			`${page}: the page uses theme tokens, so it links the theme and its colour scale before its own stylesheet`
 		);
 	const light = { ...theme.light, ...own.light };
 	const dark = { ...theme.light, ...theme.dark, ...own.light, ...own.dark };

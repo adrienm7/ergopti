@@ -88,6 +88,20 @@
 				"reason": "The plus between the keys of a shortcut, styled apart; HTML marks the keys themselves (kbd), not the joiner."
 			}
 		],
+		"hotstring_habit.js": [
+			{
+				"tag": "span",
+				"where": "class=\"stat-unit\"",
+				"count": 1,
+				"reason": "Unit after the rate (per 1,000 characters): smaller and muted inside the value; HTML has no element that marks a unit."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"ekpi-table-wrap\"",
+				"count": 1,
+				"reason": "Scrolling frame of one ranking table, so a long table scrolls inside its card; the table carries the meaning."
+			}
+		],
 		"index.html": [
 			{
 				"tag": "div",
@@ -110,7 +124,7 @@
 			{
 				"tag": "div",
 				"where": "class=\"split-col\"",
-				"count": 59,
+				"count": 62,
 				"reason": "Groups one term and its value inside the dl, the one grouping element HTML allows between a dl and its dt and dd."
 			},
 			{
@@ -170,7 +184,7 @@
 			{
 				"tag": "div",
 				"where": "class=\"expanded-kpi-row\"",
-				"count": 12,
+				"count": 13,
 				"reason": "Row that lays one or more KPI sections side by side and wraps them; placement only."
 			},
 			{
@@ -206,7 +220,7 @@
 			{
 				"tag": "span",
 				"where": "class=\"stat-unit\"",
-				"count": 15,
+				"count": 16,
 				"reason": "Unit after a number (activations, km, %, words): smaller and muted inside the value; HTML has no element that marks a unit."
 			},
 			{
@@ -224,8 +238,8 @@
 			{
 				"tag": "span",
 				"where": "data-i18n=\"ui_typing.h2_",
-				"count": 3,
-				"reason": "Words of a card heading beside its trend image: data-i18n replaces an element's whole text, so the words need their own."
+				"count": 15,
+				"reason": "Words of a card heading beside its trend image or information button: data-i18n replaces an element's whole text, so the words need their own."
 			},
 			{
 				"tag": "span",
@@ -238,6 +252,12 @@
 				"where": "id=\"metrics_maintenance_text\"",
 				"count": 1,
 				"reason": "Words of the export and purge status line beside its buttons, rewritten by the script; the line is the status paragraph."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"hs-rankings\"",
+				"count": 1,
+				"reason": "Grid that places the two ranking tables side by side or stacked; the tables carry the meaning."
 			}
 		],
 		"modal.js": [

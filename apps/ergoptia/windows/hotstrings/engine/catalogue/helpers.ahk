@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Module-scope (non-function-body) declarations for the hotstrings orchestrator:
 ; deferred-registration constants and functions, the emoji/symbol and text-expansion
-; sub-register helpers, and the deadkey / ellipsis raw-callback helpers. These are
+; sub-register helpers, and the deadkey raw-callback helpers. These are
 ; defined at module scope so they can be called from any context (timers, live
 ; rebuilds, callbacks) without being tied to a specific function's lifetime.
 ; ==============================================================================
@@ -146,21 +146,6 @@ ShouldActivateDeadkey(Combination, MappedValue, Delay, PrepareOnly := false) {
 				return { Ok: true, Bs: 2, Ins: MappedValue }
 			return { Ok: false, Bs: 0, Ins: "" }
 		}
-	}
-	return { Prepared: PrepareOnly, Ok: false, Bs: 0, Ins: "" }
-}
-
-; Ellipsis raw-callback: "..." → "…", but only after a letter (otherwise it would
-; break code like the JS spread « [...a, ...b] »). Returns the { Ok, Bs, Ins }
-; transaction for HSE resync (back-spaces the 3 dots, inserts "…"). Ok stays false
-; unless the single output burst completed successfully.
-_EllipsisRawCallback(EndChar := "", PrepareOnly := false) {
-	if (GetLastSentCharacterAt(-4) ~= "^[A-Za-z]$") {
-		if PrepareOnly
-			return { Prepared: true, Ok: true, Bs: 3, Ins: "…" }
-		if SendNewResult("{BackSpace 3}…", False, True, True)
-			return { Ok: true, Bs: 3, Ins: "…" }
-		return { Ok: false, Bs: 0, Ins: "" }
 	}
 	return { Prepared: PrepareOnly, Ok: false, Bs: 0, Ins: "" }
 }

@@ -521,6 +521,29 @@ _LVS_AssertAnswerRequest(Call, Index, ListKey := "answers") {
 	AssertEqual("SCREEN:`n" . LVS_SCREEN, Request["user"], "no PREFIX/TAIL wrapping reaches the wire")
 }
 
+; Sends an accepted answer with Exe in front. The paste queue is a private one
+; whose timer never runs, so the user's clipboard is never touched.
+; @returns {Array} The requests queued for a paste.
+_LVS_SendFrom(Exe, Transaction, Results) {
+	global _Stub_OutputHostExe, _Stub_OutputHostTitle, _TEXT_CLIPBOARD_QUEUE
+	Saved := { Exe: _Stub_OutputHostExe, Title: _Stub_OutputHostTitle, Queue: _TEXT_CLIPBOARD_QUEUE }
+	Queue := []
+	PreviousCritical := Critical("On")
+	try {
+		_Stub_SetOutputHost(Exe, "")
+		_TEXT_CLIPBOARD_QUEUE := Queue
+		TextSend(Transaction.Text, _LLM_Bridge_InjectionOptions(Transaction),
+			(Ok, ErrorMessage := "") => Results.Push(Ok))
+	} finally {
+		SetTimer(_TextSenderStartClipboard, 0)
+		_TEXT_CLIPBOARD_QUEUE := Saved.Queue
+		_Stub_SetOutputHost(Saved.Exe, Saved.Title)
+		OutputHostResolverConfigure()
+		Critical(PreviousCritical)
+	}
+	return Queue
+}
+
 ; @returns {Integer} How many captured lines mention Needle, at any level.
 _LVS_LinesMentioning(Lines, Needle) {
 	Count := 0
@@ -595,8 +618,13 @@ _LVS_RegionEndToEnd() {
 		Transaction := _LPP_AcceptTransaction(Presented)
 		AssertEqual(0, Transaction.Deletes, "accepting erases nothing")
 		Results := []
-		TextSend(Transaction.Text, _LLM_Bridge_InjectionOptions(Transaction),
-			(Ok, ErrorMessage := "") => Results.Push(Ok))
+		Queued := _LVS_SendFrom("editor.exe", Transaction, Results)
+		AssertEqual(0, Sent.Length, "an ordinary application is never typed a line break")
+		AssertEqual(1, Queued.Length, "one paste")
+		AssertEqual(StrReplace(Answers[1], "`n", "`r`n"), Queued[1].Text, "the first answer, both lines, pasted once")
+		AssertEqual(0, Results.Length, "and not reported before the paste")
+		Queued := _LVS_SendFrom("windowsterminal.exe", Transaction, Results)
+		AssertEqual(0, Queued.Length, "a terminal is never pasted into")
 		AssertEqual(1, Sent.Length, "one output")
 		AssertEqual("{Text}" . Answers[1], Sent[1], "the first answer, both lines, typed at the caret")
 		AssertTrue(Results.Length == 1 && Results[1], "and reported as typed")
