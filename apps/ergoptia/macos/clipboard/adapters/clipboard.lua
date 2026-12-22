@@ -169,7 +169,7 @@ local function concealed()
 	if not ok or type(items) ~= "table" then return nil end
 	for _, types in ipairs(items) do
 		for _, uti in ipairs(types) do
-			for _, marker in ipairs(M.TRANSIENT_TYPES) do
+			for _, marker in ipairs(TRANSIENT_TYPES) do
 				if uti == marker then return true end
 			end
 		end
