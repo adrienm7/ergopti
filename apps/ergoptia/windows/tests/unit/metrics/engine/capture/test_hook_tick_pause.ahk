@@ -44,13 +44,14 @@ _KLHTP_PausedTickFlushesNothing() {
 		Suspend(false)
 		KL_Hook_Tick()
 		AssertEqual(1, _Stub_FlushBufferCalls, "positive control: a running tick flushes the buffer once")
+		AssertTrue(IsObject(KLHook.live_push_timer), "positive control: a running tick arms the live push")
 		_Stub_FlushBufferCalls := 0
 		Keystats.row_activity_tick := A_TickCount
 		_KLHTP_CancelLivePush()
 		KLHook.live_push_timer := 0
 		KL_Hook_Tick()
 		AssertEqual(0, _Stub_FlushBufferCalls, "a running tick leaves a row typed into a moment ago open")
-		AssertTrue(IsObject(KLHook.live_push_timer), "positive control: a running tick arms the live push")
+		AssertFalse(IsObject(KLHook.live_push_timer), "an open row pushes nothing: the dashboard reads published rows")
 	} finally {
 		if A_IsSuspended != WasSuspended
 			Suspend(WasSuspended)
