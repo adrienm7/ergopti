@@ -60,33 +60,33 @@ body:has(> main.layout-analysis) {
 	--la-cat-5: var(--theme-chart-cat-5);
 	--la-cat-6: var(--theme-chart-cat-6);
 	font:
-		14px/1.45 system-ui,
+		0.875rem/1.45 system-ui,
 		sans-serif;
 	margin: 0 auto;
 	/* Wide screens show figures side by side rather than one long column. */
-	max-width: 1680px;
-	padding: 16px 20px 24px;
+	max-width: 105rem;
+	padding: 1rem 1.25rem 1.5rem;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
 	.layout-analysis {
-		padding: 12px 12px 20px;
+		padding: 0.75rem 0.75rem 1.25rem;
 	}
 }
 
 .layout-analysis h1 {
 	font-size: 1.4em;
-	margin: 0 0 12px;
+	margin: 0 0 0.75rem;
 }
 
 .layout-analysis h2 {
 	font-size: 1.1em;
-	margin: 20px 0 8px;
+	margin: 1.25rem 0 0.5rem;
 }
 
 .layout-analysis h3 {
 	font-size: 1em;
-	margin: 14px 0 6px;
+	margin: 0.875rem 0 0.375rem;
 }
 
 /* The hidden attribute wins over the display of the field classes. */
@@ -96,7 +96,7 @@ body:has(> main.layout-analysis) {
 
 .la-muted {
 	color: var(--la-sub);
-	margin: 4px 0;
+	margin: 0.25rem 0;
 }
 
 /* An analyser's fidelity on the corpus, on its own line under its direction. */
@@ -122,11 +122,11 @@ body:has(> main.layout-analysis) {
 .layout-analysis input,
 .layout-analysis textarea {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.375rem;
 	color: inherit;
 	font: inherit;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 }
 
 .layout-analysis button {
@@ -142,8 +142,8 @@ body:has(> main.layout-analysis) {
 }
 
 .layout-analysis :focus-visible {
-	outline: 2px solid var(--la-accent);
-	outline-offset: 1px;
+	outline: 0.125rem solid var(--la-accent);
+	outline-offset: 0.0625rem;
 }
 
 /* A label read by assistive technology only (the heatmap's metric choice, the
@@ -152,30 +152,30 @@ body:has(> main.layout-analysis) {
    knows as screen-reader text. */
 .la-sr-only {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	padding: 0;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 .la-heading-wide {
 	align-items: baseline;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 16px;
+	gap: 0.5rem 1rem;
 	justify-content: space-between;
 }
 
 .la-legend {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 16px;
+	gap: 0.25rem 1rem;
 	list-style: none;
-	margin: 4px 0 8px;
+	margin: 0.25rem 0 0.5rem;
 	padding: 0;
 }
 
@@ -183,14 +183,14 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	color: var(--la-sub);
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .la-swatch {
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	display: inline-block;
-	height: 10px;
-	width: 14px;
+	height: 0.625rem;
+	width: 0.875rem;
 }
 
 .la-swatch-gain {
@@ -207,7 +207,7 @@ body:has(> main.layout-analysis) {
 
 .la-swatch-ideal {
 	background: var(--la-target);
-	width: 3px;
+	width: 0.1875rem;
 }
 
 /* ============================== */
@@ -221,9 +221,9 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 16px;
+	gap: 0.5rem 1rem;
 	justify-content: space-between;
-	margin-bottom: 12px;
+	margin-bottom: 0.75rem;
 }
 
 .layout-analysis .la-top h1 {
@@ -235,7 +235,7 @@ body:has(> main.layout-analysis) {
 .la-history {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	margin-left: auto;
 }
 
@@ -248,44 +248,44 @@ body:has(> main.layout-analysis) {
 .la-card,
 .la-figure {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.625rem;
 	min-width: 0;
-	padding: 12px 14px;
+	padding: 0.75rem 0.875rem;
 }
 
 .layout-analysis .la-card-title {
 	display: block;
 	font-size: 1.05em;
 	font-weight: 600;
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 /* The corpus beside the text and keyboard choices; stacked on a phone. */
 .la-setup {
 	display: grid;
-	gap: 16px;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.25rem), 1fr));
 }
 
 .la-options {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 0.75rem;
 }
 
 .la-option-pair {
 	display: grid;
-	gap: 12px;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.25rem), 1fr));
 }
 
 .la-layouts {
-	margin-top: 16px;
+	margin-top: 1rem;
 }
 
 .la-layouts .la-row + .la-row {
-	margin-top: 8px;
+	margin-top: 0.5rem;
 }
 
 /* A field: its label, its control and its note (a p when it holds no note,
@@ -293,7 +293,7 @@ body:has(> main.layout-analysis) {
 .la-field {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 0.25rem;
 	margin: 0;
 	min-width: 0;
 }
@@ -319,25 +319,25 @@ body:has(> main.layout-analysis) {
    the formats it reads (maintainer, 2026-11-19). */
 .la-corpus-file {
 	align-items: center;
-	border-top: 1px solid var(--la-border);
+	border-top: 0.0625rem solid var(--la-border);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 14px;
-	margin-top: 14px;
-	padding-top: 14px;
+	gap: 0.5rem 0.875rem;
+	margin-top: 0.875rem;
+	padding-top: 0.875rem;
 }
 
 .la-file-button.la-file-primary {
 	align-items: center;
 	background: var(--la-accent-soft);
-	border: 1px solid var(--la-accent);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--la-accent);
+	border-radius: 0.5rem;
 	color: var(--theme-text);
 	display: inline-flex;
 	font-weight: 600;
-	gap: 8px;
+	gap: 0.5rem;
 	min-height: var(--theme-target-min);
-	padding: 8px 16px;
+	padding: 0.5rem 1rem;
 }
 
 .la-file-button.la-file-primary:hover {
@@ -348,12 +348,12 @@ body:has(> main.layout-analysis) {
 .la-file-icon {
 	fill: none;
 	flex: none;
-	height: 18px;
+	height: 1.125rem;
 	stroke: var(--la-accent);
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	stroke-width: 1.8;
-	width: 18px;
+	width: 1.125rem;
 }
 
 .la-corpus-file .la-file-formats,
@@ -374,12 +374,12 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	margin: 0;
 }
 
 .la-row input[type='search'] {
-	flex: 1 1 200px;
+	flex: 1 1 12.5rem;
 }
 
 /* The layout list folds under one line naming the compared layouts. */
@@ -388,13 +388,13 @@ body:has(> main.layout-analysis) {
    (WCAG 1.4.12). */
 .la-layouts-box > summary {
 	cursor: pointer;
-	padding: 4px 0;
+	padding: 0.25rem 0;
 }
 
 /* « My typing » chosen: the corpus picker carries the accent. */
 .layout-analysis select.la-corpus-mine {
 	border-color: var(--la-accent);
-	box-shadow: 0 0 0 1px var(--la-accent);
+	box-shadow: 0 0 0 0.0625rem var(--la-accent);
 	font-weight: 600;
 }
 
@@ -403,22 +403,22 @@ body:has(> main.layout-analysis) {
    alone: the box is ticked too). */
 .la-layout-list {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 10px;
-	margin-top: 8px;
-	max-height: 420px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.625rem;
+	margin-top: 0.5rem;
+	max-height: 26.25rem;
 	overflow-y: auto;
-	padding: 0 8px 8px;
-	scroll-padding-top: 40px;
+	padding: 0 0.5rem 0.5rem;
+	scroll-padding-top: 2.5rem;
 }
 
 .la-letter {
 	background: var(--la-surface);
-	border-bottom: 1px solid var(--la-border);
+	border-bottom: 0.0625rem solid var(--la-border);
 	color: var(--la-accent);
 	font-size: 1rem;
 	margin: 0;
-	padding: 10px 4px 4px;
+	padding: 0.625rem 0.25rem 0.25rem;
 	position: sticky;
 	top: 0;
 	z-index: 1;
@@ -426,18 +426,18 @@ body:has(> main.layout-analysis) {
 
 .la-letter-items {
 	list-style: none;
-	margin: 4px 0 0;
+	margin: 0.25rem 0 0;
 	padding: 0;
 }
 
 .la-layout-item {
 	align-items: center;
-	border-left: 4px solid transparent;
-	border-radius: 6px;
+	border-left: 0.25rem solid transparent;
+	border-radius: 0.375rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 16px;
-	padding: 1px 8px;
+	gap: 0 1rem;
+	padding: 0.0625rem 0.5rem;
 }
 
 /* The muted grey reads at 4.3:1 (light) and 4.4:1 (dark) on the accent tint,
@@ -464,14 +464,14 @@ body:has(> main.layout-analysis) {
 .la-letters {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
-	margin-top: 10px;
+	gap: 0.25rem;
+	margin-top: 0.625rem;
 }
 
 .la-letter-jump {
 	align-items: center;
-	border: 1px solid var(--la-border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.375rem;
 	color: inherit;
 	display: inline-flex;
 	font-weight: 600;
@@ -489,11 +489,11 @@ body:has(> main.layout-analysis) {
 
 .la-pick-count {
 	color: var(--la-sub);
-	margin: 6px 0 0;
+	margin: 0.375rem 0 0;
 }
 
 .la-pick-search {
-	flex: 1 1 240px;
+	flex: 1 1 15rem;
 }
 
 /* In its column label, the search keeps its own height: the row rule's
@@ -510,7 +510,7 @@ body:has(> main.layout-analysis) {
 .la-plus {
 	align-items: center;
 	display: flex;
-	gap: 6px;
+	gap: 0.375rem;
 	min-height: var(--theme-target-min);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -519,7 +519,7 @@ body:has(> main.layout-analysis) {
 
 .la-status {
 	color: var(--la-sub);
-	margin: 14px 0 0;
+	margin: 0.875rem 0 0;
 	/* Its counts are grouped by no-break spaces: they wrap on a phone. */
 	overflow-wrap: anywhere;
 }
@@ -551,11 +551,11 @@ body:has(> main.layout-analysis) {
 
 .la-chart-row {
 	align-items: center;
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	display: grid;
-	gap: 8px;
-	grid-template-columns: minmax(72px, 180px) minmax(0, 1fr) minmax(44px, auto);
-	padding: 2px 4px;
+	gap: 0.5rem;
+	grid-template-columns: minmax(4.5rem, 11.25rem) minmax(0, 1fr) minmax(2.75rem, auto);
+	padding: 0.125rem 0.25rem;
 }
 
 .la-chart-row.la-selected {
@@ -576,7 +576,7 @@ body:has(> main.layout-analysis) {
 .layout-analysis .la-chart-name {
 	background: none;
 	border: 0;
-	border-radius: 2px;
+	border-radius: 0.125rem;
 	display: block;
 	overflow-wrap: anywhere;
 	padding: 0;
@@ -595,7 +595,7 @@ body:has(> main.layout-analysis) {
 .layout-analysis .la-row-name {
 	background: none;
 	border: 0;
-	border-radius: 2px;
+	border-radius: 0.125rem;
 	color: inherit;
 	font: inherit;
 	min-block-size: var(--theme-target-min);
@@ -622,13 +622,13 @@ body:has(> main.layout-analysis) {
 
 .la-chart-track {
 	background: var(--la-surface-2);
-	border-radius: 3px;
-	height: 12px;
+	border-radius: 0.1875rem;
+	height: 0.75rem;
 	position: relative;
 }
 
 .la-signed::after {
-	border-left: 1px solid var(--la-border);
+	border-left: 0.0625rem solid var(--la-border);
 	bottom: 0;
 	content: '';
 	left: 50%;
@@ -637,7 +637,7 @@ body:has(> main.layout-analysis) {
 }
 
 .la-bar {
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	bottom: 0;
 	position: absolute;
 	top: 0;
@@ -654,7 +654,7 @@ body:has(> main.layout-analysis) {
 
 .la-bar-mine {
 	background: var(--la-accent);
-	box-shadow: 0 0 0 1px var(--la-heat-ink);
+	box-shadow: 0 0 0 0.0625rem var(--la-heat-ink);
 }
 
 .la-bar-loss {
@@ -668,21 +668,21 @@ body:has(> main.layout-analysis) {
 /* The zero line of the score chart and the ideal-load mark of a finger. */
 .la-zero,
 .la-target {
-	bottom: -2px;
+	bottom: -0.125rem;
 	position: absolute;
-	top: -2px;
+	top: -0.125rem;
 	z-index: 1;
 }
 
 .la-zero {
-	border-left: 1px solid var(--la-sub);
+	border-left: 0.0625rem solid var(--la-sub);
 }
 
 .la-target {
 	background: var(--la-target);
-	border-radius: 1px;
-	margin-left: -1px;
-	width: 3px;
+	border-radius: 0.0625rem;
+	margin-left: -0.0625rem;
+	width: 0.1875rem;
 }
 
 .la-chart-value {
@@ -699,7 +699,7 @@ body:has(> main.layout-analysis) {
    height, so 70vh alone would grow with the tables it bounds. Positioned, so
    screen-reader text in a cell stays inside the scrolling box. */
 .la-table-wrap {
-	margin-top: 12px;
+	margin-top: 0.75rem;
 	max-height: clamp(12rem, 70vh, 48rem);
 	overflow: auto;
 	position: relative;
@@ -712,8 +712,8 @@ body:has(> main.layout-analysis) {
 
 .la-table th,
 .la-table td {
-	border-bottom: 1px solid var(--la-border);
-	padding: 4px 8px;
+	border-bottom: 0.0625rem solid var(--la-border);
+	padding: 0.25rem 0.5rem;
 	text-align: right;
 	white-space: nowrap;
 }
@@ -784,7 +784,7 @@ body:has(> main.layout-analysis) {
 .la-th-head {
 	align-items: flex-end;
 	display: inline-flex;
-	gap: 4px;
+	gap: 0.25rem;
 	justify-content: flex-end;
 }
 
@@ -842,11 +842,11 @@ body:has(> main.layout-analysis) {
 
 .la-details {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 8px;
-	margin-top: 16px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.5rem;
+	margin-top: 1rem;
 	overflow-x: auto;
-	padding: 12px;
+	padding: 0.75rem;
 }
 
 .la-details .la-table th {
@@ -860,35 +860,27 @@ body:has(> main.layout-analysis) {
 }
 
 .la-versus {
-	margin: 4px 0 8px;
-	max-width: 320px;
+	margin: 0.25rem 0 0.5rem;
+	max-width: 20rem;
 }
 
 .la-detail-grid {
 	display: grid;
-	gap: 0 24px;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+	gap: 0 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
 }
 
 /* A keyviz board (board/keyviz_board.js) that scales with the page: its
    SVG fills the box, at most HEAT_UNIT_PX a key (the script's max-width). */
 .la-heatmap {
-	margin: 8px 0 4px;
+	margin: 0.5rem 0 0.25rem;
 	width: 100%;
 }
 
 /* A figure's keys shrink with its card down to the 24 px targets of WCAG
    2.5.8 before the board scrolls; its table holds every value. */
 .la-heatmap .keyviz-root {
-	--keyviz-key-min: var(--la-key-min, 1.5rem);
-}
-
-/* The keys of the n-gram board are targets: a pitch of 3.1rem draws the 44 px
-   of WCAG 2.5.5, then the board scrolls in its own box. */
-@layer components {
-	.la-ngrams-board {
-		--la-key-min: 3.1rem;
-	}
+	--keyviz-key-min: 1.5rem;
 }
 
 /* A key against another layout (a key on the heat scale is board/keyviz_board.css's):
@@ -910,8 +902,8 @@ body:has(> main.layout-analysis) {
 	display: flex;
 	flex-wrap: wrap;
 	font-variant-numeric: tabular-nums;
-	gap: 4px 8px;
-	margin: 0 0 8px;
+	gap: 0.25rem 0.5rem;
+	margin: 0 0 0.5rem;
 }
 
 .la-heat-legend small {
@@ -936,20 +928,20 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 16px;
+	gap: 0.375rem 1rem;
 	margin: 0;
 }
 
 .la-check {
 	align-items: center;
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .la-heat-key {
 	align-items: center;
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .la-swatch-more {
@@ -962,20 +954,20 @@ body:has(> main.layout-analysis) {
 
 /* The details' other figures fold, so the phone page stays short. */
 .la-section {
-	border-top: 1px solid var(--la-border);
-	margin-top: 8px;
-	padding: 4px 0;
+	border-top: 0.0625rem solid var(--la-border);
+	margin-top: 0.5rem;
+	padding: 0.25rem 0;
 }
 
 .la-section > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 6px 0;
+	padding: 0.375rem 0;
 }
 
 .la-section h4 {
 	font-size: 1em;
-	margin: 10px 0 4px;
+	margin: 0.625rem 0 0.25rem;
 }
 
 .la-keys {
@@ -985,7 +977,7 @@ body:has(> main.layout-analysis) {
 
 /* The key pair matrix scrolls inside its own box, never the page. */
 .la-matrix-wrap {
-	margin-top: 8px;
+	margin-top: 0.5rem;
 	max-width: 100%;
 	overflow: auto;
 	/* The containing block of the cells' screen-reader text (.la-sr-only is
@@ -995,29 +987,29 @@ body:has(> main.layout-analysis) {
 }
 
 .la-matrix-wrap:focus-visible {
-	outline: 2px solid var(--la-accent);
-	outline-offset: 2px;
+	outline: 0.125rem solid var(--la-accent);
+	outline-offset: 0.125rem;
 }
 
 .la-matrix {
 	border-collapse: separate;
-	border-spacing: 2px;
-	font-size: 12px;
+	border-spacing: 0.125rem;
+	font-size: 0.75rem;
 }
 
 .la-matrix th {
 	font-weight: 600;
-	min-width: 22px;
-	padding: 0 2px;
+	min-width: 1.375rem;
+	padding: 0 0.125rem;
 	text-align: center;
 }
 
 .la-matrix .la-cell {
 	background: var(--la-surface-2);
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	color: var(--la-heat-ink);
-	height: 22px;
-	min-width: 22px;
+	height: 1.375rem;
+	min-width: 1.375rem;
 	padding: 0;
 	text-align: center;
 }
@@ -1038,28 +1030,28 @@ body:has(> main.layout-analysis) {
 
 /* The ranking table's column choices and row filters. */
 .la-table-options {
-	margin: 8px 0;
+	margin: 0.5rem 0;
 }
 
 .la-table-options > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 4px 0;
+	padding: 0.25rem 0;
 }
 
 .la-columns {
-	border: 1px solid var(--la-border);
-	border-radius: 6px;
-	margin: 6px 0;
-	padding: 6px 10px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.375rem;
+	margin: 0.375rem 0;
+	padding: 0.375rem 0.625rem;
 }
 
 /* The column choices: a group of boxes named by its summary, unframed. */
 .la-column-list {
 	border: 0;
 	display: grid;
-	gap: 4px 12px;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+	gap: 0.25rem 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
 	margin: 0;
 	min-inline-size: 0;
 	padding: 0;
@@ -1068,14 +1060,14 @@ body:has(> main.layout-analysis) {
 .la-table-filters {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 16px;
-	margin: 6px 0;
+	gap: 0.5rem 1rem;
+	margin: 0.375rem 0;
 }
 
 .la-filter-field {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 0.125rem;
 	min-width: 0;
 }
 
@@ -1086,31 +1078,31 @@ body:has(> main.layout-analysis) {
 
 .la-heat-ramp {
 	background: var(--la-heat-scale);
-	border: 1px solid var(--la-border);
-	border-radius: 3px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.1875rem;
 	display: inline-block;
-	height: 10px;
-	width: 120px;
+	height: 0.625rem;
+	width: 7.5rem;
 }
 
 /* The score settings, folded by default: the ranking comes first. */
 .la-settings {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 8px;
-	margin-top: 20px;
-	padding: 4px 12px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.5rem;
+	margin-top: 1.25rem;
+	padding: 0.25rem 0.75rem;
 }
 
 .la-settings > summary {
 	cursor: pointer;
 	font-size: 1.1em;
 	font-weight: 600;
-	padding: 8px 0;
+	padding: 0.5rem 0;
 }
 
 .la-settings > .la-weights > .la-heading h2 {
-	margin-top: 12px;
+	margin-top: 0.75rem;
 }
 
 /* Export, import and reset of every score setting, wrapped on a narrow screen. */
@@ -1118,7 +1110,7 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 0.5rem 0.75rem;
 	margin: 0;
 }
 
@@ -1151,16 +1143,16 @@ body:has(> main.layout-analysis) {
 }
 
 .la-settings > .la-weights {
-	border-left: 4px solid var(--la-section-accent, var(--la-border));
-	margin: 28px 0;
-	padding-left: 14px;
+	border-left: 0.25rem solid var(--la-section-accent, var(--la-border));
+	margin: 1.75rem 0;
+	padding-left: 0.875rem;
 }
 
 .la-settings .la-heading h2,
 .la-group-heading {
 	align-items: center;
 	display: flex;
-	gap: 10px;
+	gap: 0.625rem;
 }
 
 .la-section-icon {
@@ -1176,37 +1168,37 @@ body:has(> main.layout-analysis) {
 
 .la-weight-groups {
 	display: grid;
-	gap: 32px;
-	margin-top: 20px;
+	gap: 2rem;
+	margin-top: 1.25rem;
 }
 
 .la-weight-group {
-	border-left: 3px solid var(--la-section-accent);
-	padding: 2px 0 2px 14px;
+	border-left: 0.1875rem solid var(--la-section-accent);
+	padding: 0.125rem 0 0.125rem 0.875rem;
 }
 
 .la-group-heading {
 	font-size: 1.05em;
-	margin: 0 0 4px;
+	margin: 0 0 0.25rem;
 }
 
 /* One weight: its name and « i », the input with what a unit is worth, and
    the metric's definition under them. */
 .la-weight-card {
 	background: var(--la-surface-2);
-	border: 1px solid var(--la-border);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.5rem;
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 10px 12px;
+	gap: 0.375rem;
+	padding: 0.625rem 0.75rem;
 }
 
 .la-weight-top {
 	align-items: center;
 	display: flex;
 	font-weight: 600;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: space-between;
 	margin: 0;
 }
@@ -1215,7 +1207,7 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 10px;
+	gap: 0.375rem 0.625rem;
 	margin: 0;
 }
 
@@ -1244,12 +1236,12 @@ body:has(> main.layout-analysis) {
 .la-ideal-layout {
 	align-items: center;
 	display: grid;
-	gap: 16px 24px;
-	grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-	margin-top: 12px;
+	gap: 1rem 1.5rem;
+	grid-template-columns: minmax(0, 16.25rem) minmax(0, 1fr);
+	margin-top: 0.75rem;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 40em) {
 	.la-ideal-layout {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -1257,7 +1249,7 @@ body:has(> main.layout-analysis) {
 
 .la-ideal-hands {
 	height: auto;
-	max-width: 260px;
+	max-width: 16.25rem;
 	width: 100%;
 }
 
@@ -1271,18 +1263,18 @@ body:has(> main.layout-analysis) {
 
 .la-ideal-value {
 	fill: currentColor;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	text-anchor: middle;
 }
 
 /* A list of weights or values: a grid of fields, unmarked. */
 .la-weight-list {
 	display: grid;
-	gap: 12px 16px;
+	gap: 0.75rem 1rem;
 	/* One column under 240 px: the page reflows at 320 px wide. */
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 	list-style: none;
-	margin: 10px 0 0;
+	margin: 0.625rem 0 0;
 	padding: 0;
 }
 
@@ -1295,12 +1287,12 @@ body:has(> main.layout-analysis) {
 .la-weight {
 	align-items: center;
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: space-between;
 }
 
 .la-weight input {
-	width: 80px;
+	width: 5rem;
 }
 
 .la-weight input[aria-invalid='true'] {
@@ -1317,19 +1309,19 @@ body:has(> main.layout-analysis) {
    folded at first, on a phone); the summary says how many layouts they keep. */
 .la-filters-box {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 10px;
-	margin-top: 12px;
-	padding: 6px 14px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.625rem;
+	margin-top: 0.75rem;
+	padding: 0.375rem 0.875rem;
 }
 
 .la-filters-box > summary {
 	cursor: pointer;
-	padding: 4px 0;
+	padding: 0.25rem 0;
 }
 
 .la-filters-box > summary > .la-table-count {
-	margin-left: 8px;
+	margin-left: 0.5rem;
 	overflow-wrap: anywhere;
 }
 
@@ -1339,20 +1331,20 @@ body:has(> main.layout-analysis) {
 	border: 0;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 0.5rem 0.75rem;
 	margin: 0;
 	min-inline-size: 0;
-	padding: 4px 0 8px;
+	padding: 0.25rem 0 0.5rem;
 }
 
 .la-filters-title {
 	align-self: center;
 	font-weight: 600;
-	margin-right: 4px;
+	margin-right: 0.25rem;
 }
 
 .la-filter-name input {
-	width: min(100%, 220px);
+	width: min(100%, 13.75rem);
 }
 
 .la-filter-score input {
@@ -1372,7 +1364,7 @@ body:has(> main.layout-analysis) {
 
 .la-query-hint,
 .la-query-status {
-	margin: 0 0 4px;
+	margin: 0 0 0.25rem;
 	max-width: 66ch;
 }
 
@@ -1383,12 +1375,12 @@ body:has(> main.layout-analysis) {
 /* The user metrics' editors: one numbered row each, its fields side by side
    (wrapped on a phone), unframed like the filters; the query takes the room. */
 .la-user-metrics-list {
-	margin: 8px 0;
+	margin: 0.5rem 0;
 	padding-inline-start: 1.6em;
 }
 
 .la-user-metric {
-	margin-bottom: 8px;
+	margin-bottom: 0.5rem;
 }
 
 .la-user-metric-fields {
@@ -1396,7 +1388,7 @@ body:has(> main.layout-analysis) {
 	border: 0;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 0.5rem 0.75rem;
 	margin: 0;
 	min-inline-size: 0;
 	padding: 0;
@@ -1415,7 +1407,7 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 0.5rem 0.75rem;
 }
 
 .la-query-names > summary {
@@ -1424,7 +1416,7 @@ body:has(> main.layout-analysis) {
 
 .la-query-names ul {
 	columns: 16em;
-	margin: 4px 0 8px;
+	margin: 0.25rem 0 0.5rem;
 }
 
 /* The tab strip leads the page and wraps instead of scrolling it at phone
@@ -1433,32 +1425,32 @@ body:has(> main.layout-analysis) {
    heavier text (not colour alone). */
 .la-tabs {
 	background: var(--la-surface-2);
-	border: 1px solid var(--la-border);
-	border-radius: 12px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.75rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
-	margin: 12px 0 16px;
-	padding: 6px;
+	gap: 0.25rem;
+	margin: 0.75rem 0 1rem;
+	padding: 0.375rem;
 }
 
 .layout-analysis .la-tab {
 	align-items: center;
 	background: none;
 	border: 0;
-	border-bottom: 3px solid transparent;
-	border-radius: 8px;
+	border-bottom: 0.1875rem solid transparent;
+	border-radius: 0.5rem;
 	color: var(--la-sub);
 	display: inline-flex;
 	font-weight: 600;
-	gap: 8px;
+	gap: 0.5rem;
 	/* A name wider than a phone's row wraps instead of widening the page. */
 	hyphens: auto;
 	max-width: 100%;
 	min-height: var(--theme-target-min);
 	min-width: 0;
 	overflow-wrap: anywhere;
-	padding: 6px 12px;
+	padding: 0.375rem 0.75rem;
 }
 
 .layout-analysis .la-tab:hover {
@@ -1469,7 +1461,7 @@ body:has(> main.layout-analysis) {
 .layout-analysis .la-tab[aria-selected='true'] {
 	background: var(--la-surface);
 	border-bottom-color: var(--la-tab-accent);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.12);
 	color: inherit;
 	font-weight: 700;
 }
@@ -1515,7 +1507,7 @@ body:has(> main.layout-analysis) {
 }
 
 .layout-analysis .la-tab-intro {
-	margin: 0 0 12px;
+	margin: 0 0 0.75rem;
 	max-width: 90ch;
 }
 
@@ -1523,12 +1515,12 @@ body:has(> main.layout-analysis) {
 .la-chart-grid,
 .la-heat-grid {
 	display: grid;
-	gap: 16px;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 23.75rem), 1fr));
 }
 
 .la-heat-grid {
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 27.5rem), 1fr));
 }
 
 .la-figure-wide {
@@ -1536,11 +1528,11 @@ body:has(> main.layout-analysis) {
 }
 
 .la-tab-panel > .la-figure {
-	margin-bottom: 16px;
+	margin-bottom: 1rem;
 }
 
 .layout-analysis .la-figure h3 {
-	margin: 0 0 4px;
+	margin: 0 0 0.25rem;
 }
 
 .la-direction {
@@ -1551,29 +1543,29 @@ body:has(> main.layout-analysis) {
 .la-overview {
 	align-items: start;
 	display: grid;
-	gap: 16px;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 32.5rem), 1fr));
 }
 
 /* The tiles fill the column beside the score chart. */
 .layout-analysis .la-leaders-box h3 {
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 /* The best layout by the score and a few metrics, one tile each. */
 .layout-analysis .la-leaders {
 	display: grid;
-	gap: 8px;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+	gap: 0.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.375rem), 1fr));
 	margin: 0;
 }
 
 .la-leader {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.5rem;
 	min-width: 0;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 }
 
 .la-leader-mine {
@@ -1632,7 +1624,7 @@ body:has(> main.layout-analysis) {
 
 /* The user's own layout in a table: an accent edge, its name in bold. */
 .la-table .la-row-mine td:nth-child(2) {
-	box-shadow: inset 3px 0 0 var(--la-accent);
+	box-shadow: inset 0.1875rem 0 0 var(--la-accent);
 	font-weight: 600;
 }
 
@@ -1690,13 +1682,13 @@ body:has(> main.layout-analysis) {
 
 /* A stacked bar: its parts side by side, a surface gap between them. */
 .la-stack {
-	height: 14px;
+	height: 0.875rem;
 	overflow: hidden;
 }
 
 .la-seg {
 	border-radius: 0;
-	box-shadow: inset -2px 0 0 var(--la-surface);
+	box-shadow: inset -0.125rem 0 0 var(--la-surface);
 }
 
 .la-seg-1,
@@ -1731,12 +1723,12 @@ body:has(> main.layout-analysis) {
 
 /* The side-by-side heat maps: smaller legends, the user's own board edged. */
 .la-heat-card .la-heatmap {
-	margin: 6px auto 4px;
+	margin: 0.375rem auto 0.25rem;
 }
 
 .la-heatmap-small .la-key {
-	border-width: 1px;
-	font-size: clamp(8px, 2.4cqw, 13px);
+	border-width: 0.0625rem;
+	font-size: clamp(0.5rem, 2.4cqw, 0.8125rem);
 }
 
 .la-heat-mine {
@@ -1744,8 +1736,8 @@ body:has(> main.layout-analysis) {
 }
 
 .la-details-pick {
-	margin-bottom: 12px;
-	max-width: 360px;
+	margin-bottom: 0.75rem;
+	max-width: 22.5rem;
 }
 
 .layout-analysis .la-details {
@@ -1757,7 +1749,7 @@ body:has(> main.layout-analysis) {
 	grid-column: 1 / -1;
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 81.25em) {
 	.la-detail-main {
 		grid-column: span 2;
 	}
@@ -1768,10 +1760,10 @@ body:has(> main.layout-analysis) {
 }
 
 /* At phone width a bar takes the whole width under its label. */
-@media (max-width: 520px) {
+@media (max-width: 32.5em) {
 	.la-chart-row {
 		grid-template-columns: minmax(0, 1fr) auto;
-		row-gap: 2px;
+		row-gap: 0.125rem;
 	}
 
 	.la-chart-row > .la-chart-label {
@@ -1786,20 +1778,20 @@ body:has(> main.layout-analysis) {
 
 /* The finger load and the rows under the details' heatmap, at a readable width. */
 .la-detail-loads {
-	max-width: 720px;
+	max-width: 45rem;
 }
 
 /* « Add a layout »: a framed card with a drop zone, the file button inside
    it, and the paste field with what it recognised (ux-study items 6 and 15). */
 .la-add {
 	background: var(--la-surface-2);
-	border: 1px solid var(--la-border);
-	border-left: 6px solid var(--la-cat-2);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--la-border);
+	border-left: 0.375rem solid var(--la-cat-2);
+	border-radius: 0.625rem;
 	display: grid;
-	gap: 10px;
-	margin: 16px 0;
-	padding: 16px 18px;
+	gap: 0.625rem;
+	margin: 1rem 0;
+	padding: 1rem 1.125rem;
 }
 
 .la-add-title {
@@ -1809,14 +1801,14 @@ body:has(> main.layout-analysis) {
 
 .la-drop {
 	align-items: center;
-	border: 2px dashed var(--la-border);
-	border-radius: 10px;
+	border: 0.125rem dashed var(--la-border);
+	border-radius: 0.625rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
+	gap: 0.75rem;
 	justify-content: center;
 	margin: 0;
-	padding: 18px 12px;
+	padding: 1.125rem 0.75rem;
 	text-align: center;
 	transition:
 		background-color 0.15s,
@@ -1825,12 +1817,12 @@ body:has(> main.layout-analysis) {
 
 .la-drop-icon {
 	fill: none;
-	height: 28px;
+	height: 1.75rem;
 	stroke: var(--la-cat-2);
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	stroke-width: 2;
-	width: 28px;
+	width: 1.75rem;
 }
 
 .la-drop-active {
@@ -1854,7 +1846,7 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
+	gap: 0.625rem;
 	justify-content: space-between;
 	margin: 0;
 }
@@ -1875,17 +1867,17 @@ body:has(> main.layout-analysis) {
 
 .la-import-report {
 	background: var(--la-surface-2);
-	border-radius: 8px;
-	margin: 8px 0;
-	padding: 8px 12px;
+	border-radius: 0.5rem;
+	margin: 0.5rem 0;
+	padding: 0.5rem 0.75rem;
 }
 
 .la-import-report.la-ok {
-	border-left: 4px solid var(--la-good);
+	border-left: 0.25rem solid var(--la-good);
 }
 
 .la-import-report.la-error {
-	border-left: 4px solid var(--la-bad);
+	border-left: 0.25rem solid var(--la-bad);
 }
 
 /* The user's own layouts in the list: a « Mine » badge and three actions,
@@ -1899,36 +1891,36 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin: 2px 0;
+	gap: 0.375rem;
+	margin: 0.125rem 0;
 }
 
 .la-mine-badge {
-	border: 2px solid var(--la-cat-3);
-	border-radius: 999px;
+	border: 0.125rem solid var(--la-cat-3);
+	border-radius: 62.4375rem;
 	color: var(--theme-text);
 	font-size: 0.75rem;
 	font-weight: 700;
-	padding: 1px 8px;
+	padding: 0.0625rem 0.5rem;
 }
 
 .la-mine-button {
 	align-items: center;
-	border-radius: 6px;
+	border-radius: 0.375rem;
 	display: inline-flex;
-	gap: 4px;
+	gap: 0.25rem;
 	min-height: var(--theme-target-min);
-	padding: 2px 8px;
+	padding: 0.125rem 0.5rem;
 }
 
 .la-mine-icon {
 	fill: none;
-	height: 16px;
+	height: 1rem;
 	stroke: currentcolor;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	stroke-width: 2;
-	width: 16px;
+	width: 1rem;
 }
 
 .la-mine-icon-rename {
@@ -1950,29 +1942,29 @@ body:has(> main.layout-analysis) {
 
 .la-mine-status {
 	background: var(--la-surface-2);
-	border-radius: 8px;
-	margin: 8px 0;
-	padding: 8px 12px;
+	border-radius: 0.5rem;
+	margin: 0.5rem 0;
+	padding: 0.5rem 0.75rem;
 }
 
 .la-mine-status.la-ok {
-	border-left: 4px solid var(--la-good);
+	border-left: 0.25rem solid var(--la-good);
 }
 
 .la-mine-status.la-error {
-	border-left: 4px solid var(--la-bad);
+	border-left: 0.25rem solid var(--la-bad);
 }
 
 .la-mine-undo {
 	font-weight: 600;
-	margin-left: 8px;
+	margin-left: 0.5rem;
 }
 
 /* A penalty's floor under its weight: a second, quieter field. */
 .la-floor-field {
-	border-top: 1px dashed var(--la-border);
-	margin-top: 6px;
-	padding-top: 6px;
+	border-top: 0.0625rem dashed var(--la-border);
+	margin-top: 0.375rem;
+	padding-top: 0.375rem;
 }
 
 .la-floor-name {
@@ -1990,13 +1982,13 @@ body:has(> main.layout-analysis) {
    one labelled factor per line. */
 .la-grade-group {
 	border: 0;
-	border-top: 1px dashed var(--la-border);
+	border-top: 0.0625rem dashed var(--la-border);
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	margin: 6px 0 0;
+	gap: 0.375rem;
+	margin: 0.375rem 0 0;
 	min-width: 0;
-	padding: 6px 0 0;
+	padding: 0.375rem 0 0;
 }
 
 .la-grade-group legend {
@@ -2008,7 +2000,7 @@ body:has(> main.layout-analysis) {
 .la-grade-list {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 0.375rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -2023,19 +2015,19 @@ body:has(> main.layout-analysis) {
    the one in use marked in words, then the user's own in a list. */
 .la-presets {
 	display: grid;
-	gap: 10px;
-	margin-top: 18px;
+	gap: 0.625rem;
+	margin-top: 1.125rem;
 }
 
 .la-presets h3 {
 	font-size: 1rem;
-	margin: 6px 0 0;
+	margin: 0.375rem 0 0;
 }
 
 .la-preset-list {
 	display: grid;
-	gap: 12px;
-	grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(13.125rem, 100%), 1fr));
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -2043,15 +2035,15 @@ body:has(> main.layout-analysis) {
 
 .la-preset-apply {
 	align-content: start;
-	border: 1px solid var(--la-border);
-	border-left: 6px solid var(--la-preset-colour, var(--la-accent));
-	border-radius: 10px;
+	border: 0.0625rem solid var(--la-border);
+	border-left: 0.375rem solid var(--la-preset-colour, var(--la-accent));
+	border-radius: 0.625rem;
 	box-sizing: border-box;
 	cursor: pointer;
 	display: grid;
-	gap: 4px;
+	gap: 0.25rem;
 	height: 100%;
-	padding: 12px 14px;
+	padding: 0.75rem 0.875rem;
 	text-align: left;
 	width: 100%;
 }
@@ -2094,12 +2086,12 @@ body:has(> main.layout-analysis) {
 
 .la-preset-active,
 .la-preset-stale {
-	border: 2px solid var(--la-good);
-	border-radius: 999px;
+	border: 0.125rem solid var(--la-good);
+	border-radius: 62.4375rem;
 	font-size: 0.75rem;
 	font-weight: 700;
 	justify-self: start;
-	padding: 0 8px;
+	padding: 0 0.5rem;
 }
 
 .la-preset-stale {
@@ -2108,7 +2100,7 @@ body:has(> main.layout-analysis) {
 
 .la-preset-mine {
 	display: grid;
-	gap: 6px;
+	gap: 0.375rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -2117,19 +2109,19 @@ body:has(> main.layout-analysis) {
 .la-preset-own {
 	align-items: center;
 	background: var(--la-surface-2);
-	border-left: 4px solid var(--la-cat-3);
-	border-radius: 8px;
+	border-left: 0.25rem solid var(--la-cat-3);
+	border-radius: 0.5rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 12px;
-	padding: 6px 10px;
+	gap: 0.375rem 0.75rem;
+	padding: 0.375rem 0.625rem;
 }
 
 .la-preset-save {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 .la-preset-save input {
@@ -2144,8 +2136,8 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 16px;
-	margin: 4px 0 8px;
+	gap: 0.25rem 1rem;
+	margin: 0.25rem 0 0.5rem;
 }
 
 .la-ranking-tools .la-muted {
@@ -2161,15 +2153,15 @@ body:has(> main.layout-analysis) {
 .la-row-button {
 	align-items: center;
 	background: transparent;
-	border: 1px solid transparent;
-	border-radius: 6px;
+	border: 0.0625rem solid transparent;
+	border-radius: 0.375rem;
 	cursor: pointer;
 	display: inline-flex;
-	gap: 2px;
-	margin-right: 4px;
+	gap: 0.125rem;
+	margin-right: 0.25rem;
 	min-height: var(--theme-target-min);
 	min-width: var(--theme-target-min);
-	padding: 0 3px;
+	padding: 0 0.1875rem;
 	vertical-align: middle;
 }
 
@@ -2180,12 +2172,12 @@ body:has(> main.layout-analysis) {
 
 .la-row-icon {
 	fill: none;
-	height: 16px;
+	height: 1rem;
 	stroke: var(--la-sub);
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	stroke-width: 2;
-	width: 16px;
+	width: 1rem;
 }
 
 .la-pin[aria-pressed='true'] .la-row-icon {
@@ -2205,13 +2197,13 @@ body:has(> main.layout-analysis) {
 }
 
 .la-table tr.la-row-pinned td:first-child {
-	box-shadow: inset 4px 0 0 var(--la-cat-2);
+	box-shadow: inset 0.25rem 0 0 var(--la-cat-2);
 }
 
 .la-csv-button {
 	align-items: center;
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 	margin-left: auto;
 	min-height: var(--theme-target-min);
 }
@@ -2221,7 +2213,7 @@ body:has(> main.layout-analysis) {
 }
 
 .la-table tr.la-row-member td:nth-child(2) {
-	padding-left: 28px;
+	padding-left: 1.75rem;
 }
 
 /* The Pareto tab (an idea seen in the Layouts Wiki playground): the scatter
@@ -2231,7 +2223,7 @@ body:has(> main.layout-analysis) {
    hollow in the secondary text colour; the detailed layout wears a ring in
    the text colour (3:1 against the surface, WCAG 1.4.11). */
 .la-pareto-chart {
-	max-width: 900px;
+	max-width: 56.25rem;
 }
 
 .la-pareto-svg {
@@ -2249,7 +2241,7 @@ body:has(> main.layout-analysis) {
 .la-pareto-tick,
 .la-pareto-label {
 	fill: var(--theme-text);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .la-pareto-tick {
@@ -2306,14 +2298,14 @@ body:has(> main.layout-analysis) {
 }
 
 .la-swatch-muted {
-	border: 1.5px solid var(--la-sub);
+	border: 0.09375rem solid var(--la-sub);
 }
 
 .la-swatch-ring {
-	border: 2.5px solid var(--theme-text);
+	border: 0.15625rem solid var(--theme-text);
 	border-radius: 50%;
-	height: 12px;
-	width: 12px;
+	height: 0.75rem;
+	width: 0.75rem;
 }
 
 /* The Comparison layout: a dashed square, told from the Principal's ring by
@@ -2326,30 +2318,30 @@ body:has(> main.layout-analysis) {
 }
 
 .la-swatch-versus {
-	border: 2px dashed var(--theme-text);
-	height: 12px;
-	width: 12px;
+	border: 0.125rem dashed var(--theme-text);
+	height: 0.75rem;
+	width: 0.75rem;
 }
 
 /* The Principal − Comparison table above a frame tab's figures, framed as
    the filters are; its summary a 44 px target. */
 .la-frame-diff {
 	background: var(--la-surface);
-	border: 1px solid var(--la-border);
-	border-radius: 10px;
-	margin-top: 12px;
-	padding: 6px 14px;
+	border: 0.0625rem solid var(--la-border);
+	border-radius: 0.625rem;
+	margin-top: 0.75rem;
+	padding: 0.375rem 0.875rem;
 }
 
 .la-frame-diff > summary {
 	cursor: pointer;
 	font-weight: 600;
 	line-height: 1.4;
-	padding: 11px 0;
+	padding: 0.6875rem 0;
 }
 
 .la-table tr.la-pareto-row-front th {
-	box-shadow: inset 4px 0 0 var(--la-cat-1);
+	box-shadow: inset 0.25rem 0 0 var(--la-cat-1);
 }
 
 /* The trace tab: each character over the keys that type it, each key in its
@@ -2367,9 +2359,9 @@ body:has(> main.layout-analysis) {
 .la-trace-strip {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 2px;
+	gap: 0.25rem 0.125rem;
 	list-style: none;
-	margin: 8px 0;
+	margin: 0.5rem 0;
 	padding: 0;
 }
 
@@ -2377,7 +2369,7 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: inline-flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 0.125rem;
 	min-width: 2em;
 }
 
@@ -2394,18 +2386,18 @@ body:has(> main.layout-analysis) {
 .la-trace-key {
 	align-items: center;
 	background: color-mix(in oklab, var(--la-finger, var(--la-surface)) 22%, var(--la-surface));
-	border: 2px solid var(--la-finger, var(--la-border));
-	border-radius: 4px;
+	border: 0.125rem solid var(--la-finger, var(--la-border));
+	border-radius: 0.25rem;
 	display: inline-flex;
 	flex-direction: column;
 	font-family: ui-monospace, monospace;
 	line-height: 1.1;
 	min-width: 1.8em;
-	padding: 1px 3px;
+	padding: 0.0625rem 0.1875rem;
 }
 
 .la-trace-key.la-trace-bad {
-	box-shadow: 0 0 0 2px var(--la-loss);
+	box-shadow: 0 0 0 0.125rem var(--la-loss);
 }
 
 .la-trace-finger {
@@ -2436,7 +2428,7 @@ body:has(> main.layout-analysis) {
 
 .la-trace-groups {
 	columns: 18em;
-	margin: 4px 0 8px;
+	margin: 0.25rem 0 0.5rem;
 }
 
 /* The numbers of the Pareto and trace tables line up on their right. */
@@ -2452,7 +2444,7 @@ body:has(> main.layout-analysis) {
    longest corpus name and widen a phone's page (WCAG 1.4.10). */
 .la-blend-parts {
 	border: 0;
-	margin: 8px 0;
+	margin: 0.5rem 0;
 	min-inline-size: 0;
 	padding: 0;
 }
@@ -2461,8 +2453,8 @@ body:has(> main.layout-analysis) {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 8px;
-	margin: 0 0 8px;
+	gap: 0.25rem 0.5rem;
+	margin: 0 0 0.5rem;
 }
 
 .la-blend-part select {
@@ -2477,13 +2469,13 @@ body:has(> main.layout-analysis) {
    a dashed edge in the accent colour on its rows of every figure. */
 .la-chart-row.la-versus,
 .la-table tr.la-versus > * {
-	box-shadow: inset 0 0 0 2px var(--la-accent);
+	box-shadow: inset 0 0 0 0.125rem var(--la-accent);
 }
 
 .la-chart-row.la-versus {
 	box-shadow: none;
-	outline: 2px dashed var(--la-accent);
-	outline-offset: -2px;
+	outline: 0.125rem dashed var(--la-accent);
+	outline-offset: -0.125rem;
 }
 
 /* The task help (an idea seen in the Layouts Wiki playground's Docs pane):
