@@ -1,0 +1,159 @@
+// tools/test/browser/site-live-parts.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Site Live Parts Checks
+ * DESCRIPTION:
+ * The small live parts of the product pages: the tap-hold keys answer a tap and
+ * a hold as the app does, each download button says what its file weighs in the
+ * release GitHub describes and keeps its link when GitHub does not answer, and
+ * the address of a question opens its answer. The legal pages say they are a
+ * draft until their facts say the publisher reviewed them.
+ * site-structure.playwright.cjs runs these.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const products = require('../../lib/products.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+const APP = `/${products.name('app', 'route')}`;
+const APP_FILE = products.name('app', 'asset_stem');
+const LAYOUT_FILE = products.name('layout', 'asset_stem');
+const API = 'https://api.github.com/**';
+const FILES = 'https://example.test/files/';
+/** A release under the macOS app's older name, with both of its archives. */
+const RELEASE = Object.freeze({
+	[`${APP_FILE}.exe`]: 28_580_352,
+	[`${APP_FILE}.exe.sig`]: 89,
+	'Former.app.zip': 40_828_577,
+	'Former.app.tar.xz': 24_000_744,
+	[`${APP_FILE}-x86_64.AppImage`]: 34_036_216,
+	[`${LAYOUT_FILE}_windows.exe`]: 1_662_976,
+	[`${LAYOUT_FILE}_macOS.zip`]: 309_047,
+	[`${LAYOUT_FILE}_xkb.zip`]: 54_118
+});
+const SIZES = ['28.6 MB', '40.8 MB', '34 MB', '1.7 MB', '309 kB', '54 kB'];
+/** Longer than any delay the app uses. */
+const HELD_MS = 700;
+
+/** The role a card shows, and what the page says of it. */
+async function answer(page, card) {
+	return {
+		role: await card.locator('[data-active]').evaluateAll((all) => all.map((e) => e.dataset.role)),
+		said: await page.locator('.tapholds + [role=status]').textContent()
+	};
+}
+
+/** A tap and a hold, by mouse and by keyboard, answer with the role the card names. */
+async function exerciseTapHold(page, address) {
+	await page.goto(`${address}${APP}`, { waitUntil: 'networkidle' });
+	const card = page.locator('.tapholds > li').first();
+	const button = card.getByRole('button');
+	const written = async (role) =>
+		(await card.locator(`[data-role=${role}] dd`).textContent()).trim();
+	const expectRole = async (role, how) => {
+		const { role: shown, said } = await answer(page, card);
+		assert.deepEqual(shown, [role], `${how} shows the ${role}`);
+		assert.ok(said.endsWith(await written(role)), `${how} is said: ${said}`);
+	};
+	await button.click();
+	await expectRole('tap', 'A click');
+	await button.click({ delay: HELD_MS });
+	await expectRole('hold', 'A long press');
+	await button.press('Space');
+	await expectRole('tap', 'Space');
+	await page.keyboard.down('Enter');
+	await page.waitForTimeout(HELD_MS);
+	await page.keyboard.up('Enter');
+	await expectRole('hold', 'Enter held');
+}
+
+/** The buttons as the download page shows them, once GitHub answered or refused. */
+async function downloads(page, address, reply) {
+	await page.unrouteAll();
+	await page.route(API, (route) => route.fulfill(reply));
+	await page.goto(`${address}/download`, { waitUntil: 'networkidle' });
+	return page.locator('[data-files]').evaluateAll((buttons) =>
+		buttons.map((button) => ({
+			href: button.href,
+			height: button.offsetHeight,
+			size: button.querySelector('.size')?.textContent ?? null
+		}))
+	);
+}
+
+/** Each button has the size of its own file; without an answer it keeps its link and its height. */
+async function exerciseDownloads(page, address) {
+	const assets = Object.entries(RELEASE).map(([name, size]) => ({
+		name,
+		size,
+		browser_download_url: FILES + name
+	}));
+	const headers = { 'access-control-allow-origin': '*' };
+	const found = await downloads(page, address, { json: { assets }, headers });
+	assert.deepEqual(
+		found.map(({ size }) => size),
+		SIZES,
+		'Each button says what its file weighs'
+	);
+	assert.equal(
+		found[1].href,
+		`${FILES}Former.app.zip`,
+		'macOS goes straight to its file, whatever its name'
+	);
+	const refused = await downloads(page, address, { status: 403, json: {}, headers });
+	assert.ok(
+		refused.every(({ size }) => size === null),
+		'No answer, no size'
+	);
+	assert.ok(
+		refused.every(({ href }) => href.includes('/releases/latest')),
+		'The links remain'
+	);
+	assert.deepEqual(
+		refused.map(({ height }) => height),
+		found.map(({ height }) => height),
+		'A size that comes moves nothing'
+	);
+}
+
+/** The address of a question opens it. */
+async function exerciseQuestions(page, address) {
+	await page.goto(`${address}${APP}/help#remove`, { waitUntil: 'networkidle' });
+	assert.ok(
+		await page.locator('#remove').isVisible(),
+		'The address of a question opens its answer'
+	);
+}
+
+/** Each legal page is marked as a draft, and left out of search engines, until it is reviewed. */
+async function exerciseLegalDraft(page, address) {
+	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
+	for (const language of ['', '/fr'])
+		for (const name of ['notice', 'privacy', 'licences']) {
+			await page.goto(`${address}${language}/legal/${name}`);
+			const marked = await page.locator('.legal .draft').isVisible();
+			const robots = await page.locator('meta[name=robots]').getAttribute('content');
+			assert.equal(marked, !reviewed, `${language}/legal/${name} says whether it is a draft`);
+			if (!reviewed) assert.match(robots, /noindex/, `${language}/legal/${name} is not indexed`);
+		}
+}
+
+async function exerciseLiveParts(page, origin, basePath) {
+	const address = origin + basePath;
+	await exerciseTapHold(page, address);
+	// A context of its own: the browser logs the refusal this check asks for.
+	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
+	try {
+		await exerciseDownloads(await context.newPage(), address);
+	} finally {
+		await context.close();
+	}
+	await exerciseQuestions(page, address);
+	await exerciseLegalDraft(page, address);
+}
+
+module.exports = { exerciseLiveParts };
