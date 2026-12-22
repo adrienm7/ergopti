@@ -126,8 +126,7 @@ evidence paths stay in `evidence.tar.gz` and in Git history.
    qualification Wine could not provide. The personal-info void-callback lead
    is closed by `b92cceef52`, which proved it on native Windows. The three
    Ollama DELETE failures only appeared under Wine: the native run of the
-   whole suite on 11 November (20,286 tests,
-   `docs/audits/windows-2026-11-11-todo-triage.md`) had no Ollama red.
+   whole suite on 11 November (20,286 tests) had no Ollama red.
 
 ## Scope and qualification limits
 

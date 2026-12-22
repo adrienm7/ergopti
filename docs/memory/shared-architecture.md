@@ -1136,8 +1136,7 @@ and `~/Library/Caches/Ergoptia/`; the default configuration folder is the one
 exception, `~/.config/ergoptia` named `{xdg_app}` in the TOML, maintainer decision
 2026-12-01, moved at boot from an old support folder's `config` by the macOS
 legacy folder migration only when `ConfigDirPath` is absent or resolves to the
-new default: a custom path sees nothing happen, see
-`docs/tooling/one-folder-name-handoff.md`), Windows `%LOCALAPPDATA%\Ergoptia\` (the managed
+new default: a custom path sees nothing happen), Windows `%LOCALAPPDATA%\Ergoptia\` (the managed
 Ollama runtime is `ollama\` inside it, with its own protected DACL;
 `Open-OllamaManagedRoot` admits it only below a direct LocalAppData child that
 grants no write, delete or re-permission right to another principal, held open
@@ -1147,8 +1146,8 @@ never a new spelling; `test-legacy-folder-names.cjs` reads every tracked text
 file and rejects an old spelling outside the migration tables, and a root
 followed by the name in another case or with "Plus" (a prefix list of scanned
 folders once let a stale old config path live in `static/ergopti/`). The macOS
-owned Karabiner runtime keeps
-`ErgoptiPlus` (`[owned_runtime.macos]`) until its rebuild. Each driver has one
+owned Karabiner runtime takes the same name, compiled into its artifact
+(`[owned_runtime.macos]`), so a rename needs a runtime rebuild. Each driver has one
 resolver consumers call at the moment of use: macOS `Logger.logs_dir()` /
 `today_log_path()` / `today_errors_path()` / `crash_reports_dir()`, Windows
 `LoggerLogsDir()` and siblings, Linux `logger_sink.log_dir()` and siblings.

@@ -84,7 +84,7 @@
 # clone, which any tester builds, with no release and no certificate. The
 # owned Karabiner runtime installs only under the stable certificate the CI
 # signs with, so the steps field_run.json marks signed_app are left out there
-# and run only with --installed (docs/tooling/next-release-handoff.md, WP9).
+# and run only with --installed (apps/ergoptia/docs/tooling/owned-karabiner-runtime.md).
 #
 # Each step records its exit status in steps.txt; a failed step never hides
 # the others, and the summary names it. Ctrl-C or a TERM never loses the

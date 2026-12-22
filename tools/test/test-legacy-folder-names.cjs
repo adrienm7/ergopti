@@ -15,7 +15,7 @@
  *    products.json app.former (tools/lib/products.cjs formerFolders), so the
  *    gate follows a rename with no list of its own.
  * 2. Owners Only: the TOML, its generated files, the migration modules, their
- *    tests and vectors, the handoff, the TODO item and the TODO-tests checks
+ *    tests and vectors, the TODO item and the TODO-tests checks
  *    may name the old folders; history (docs/audits) is not rewritten. Every
  *    other tracked text file is read.
  * 3. Hand Spellings Follow the Root: the shell, Python and Go helpers that
@@ -58,7 +58,6 @@ const OWNERS = new Set([
 	'apps/ergoptia/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
 	'apps/ergoptia/windows/settings/engine/migration/legacy_folder_migration.ahk',
 	'apps/ergoptia/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
-	'docs/tooling/one-folder-name-handoff.md',
 	// The decision and the rename plan name the former owned runtime folder
 	// they retired (dated records, never rewritten).
 	'docs/memory/maintainer-decisions.md',

@@ -152,7 +152,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   `runtime = "shared"`, and the Configuration rows that switched and cleaned
   the user's Karabiner-Elements are deleted. The flip lands on its own commit
   so it can wait for the native install and acceptance
-  (`docs/tooling/next-release-handoff.md`).
+  (`apps/ergoptia/docs/tooling/owned-karabiner-runtime.md`).
 - An incompatible VirtualHIDDevice (only one version can be active system-wide)
   blocks owned mode in an explicit named unavailable state with an explanation.
   The decided policy offers a driver-only update requiring explicit confirmation:
