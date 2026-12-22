@@ -7,7 +7,7 @@ term: Repeat key
 aliases: [QK_REPEAT_KEY, QK_REP, key repeat, letter repeater]
 category: input
 demo: repeat-key-demo
-summary: A repeat key is a key that types the last character or key again, so a double letter such as the zz in dazzle needs no second press of the same finger.
+summary: A repeat key is a key that types the last character or key again. A double letter, such as the zz in dazzle, then needs no second press of the same finger.
 description: What a repeat key is, why it removes same-finger double letters, and how QMK, ZMK, kanata and Ergopti provide it.
 related_terms: [magic-key, same-key-repeat, same-finger-bigram, keyboard-firmware, hotstring]
 sources:

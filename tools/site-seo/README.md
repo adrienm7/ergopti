@@ -182,7 +182,7 @@ and transferred bytes, then compares each page with these limits:
 On the current build (2026-12-21), FCP and LCP are 230–280 ms. The budget still reports these
 failures:
 
-- **Third-party requests:** Google Fonts ×2 and gtag on every page.
+- **Third-party requests:** Google Fonts ×2 on the former pages.
 - **CLS:**
   - 0.13 on `/ergopti` and `/ergopti/presentation`;
   - 0.004–0.016 on most other pages.
@@ -192,7 +192,6 @@ failures:
 To bring these into the budget:
 
 - Self-host the fonts as WOFF2 subsets.
-- Load analytics after interaction, or drop it.
 - Give every image and embed its dimensions.
 - Split the long tasks.
 
