@@ -34,7 +34,7 @@ request, how we differ, with the version read and its sources.
 		<li class="card" id={entry.id}>
 			<h3>{entry.name}</h3>
 			{#if entry.note}
-				<p>{entry.note.summary}</p>
+				{#if entry.note.summary}<p>{entry.note.summary}</p>{/if}
 				<h4 class="side">{t('compare.better')}</h4>
 				<ul>
 					{#each entry.note.better as line (line)}<li>{line}</li>{/each}
