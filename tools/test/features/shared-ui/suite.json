@@ -1061,11 +1061,19 @@
 		},
 		{
 			"id": "lab-page-turns",
-			"ordinal": 899,
+			"ordinal": 900,
 			"name": "the Lab scores the layout library in slices bounded by time that stop and go on, so the editor's panel ranks 819 layouts without freezing the page",
 			"cmd": "node",
 			"args": ["tools/test/test-lab-page-turns.cjs"],
 			"repro": "npm run test:lab-page-turns"
+		},
+		{
+			"id": "layout-analysis-walks",
+			"ordinal": 903,
+			"name": "the layout analysis counts the same stream to the last bit whether it groups the key n-grams or adds them by kind, on whole and fractional counts",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-analysis-walks.cjs"],
+			"repro": "npm run test:layout-analysis-walks"
 		}
 	]
 }
