@@ -1,0 +1,185 @@
+// tools/test/test-site-design.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Site Design Gate
+ * DESCRIPTION:
+ * Holds the site's new pages to the maintainer's styling rules (skill website).
+ *
+ * WHAT IS CHECKED:
+ * 1. Both themes keep AAA contrast for every text, control and key colour while
+ *    the hue goes round the circle, so one number re-themes the site safely.
+ * 2. The generated stylesheet is the one the tokens give.
+ * 3. The new pages' styles hold no px, no !important, no typed colour and no ID
+ *    selector, and every rule sits in a cascade layer.
+ * 4. The pages of the (site) group ship no client script.
+ * 5. No text types a system's release status: it comes from the generated data.
+ * 6. The code sample shown on the home page runs and draws a keyboard.
+ * 7. Each style check refuses a broken sample, so none passes vacuously.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const repoPaths = require('../lib/repo-paths.cjs');
+const tokensGenerator = require('../codegen/codegen-site-tokens.cjs');
+
+const SITE = repoPaths.abs('site');
+const DESIGN = path.join(SITE, 'lib', 'design');
+const STYLED = [
+	DESIGN,
+	path.join(SITE, 'lib', 'components', 'site'),
+	path.join(SITE, 'routes', '(site)')
+];
+const HUE_STEP = 5;
+const TEXT_AAA = 7;
+const CONTROL_MIN = 3;
+const GROUNDS = ['bg', 'surface', 'raised', 'tint'];
+
+/** Every file under a folder with one of the extensions, generated ones left out. */
+function filesOf(folder, extensions) {
+	return fs
+		.readdirSync(folder, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile() && extensions.includes(path.extname(entry.name)))
+		.map((entry) => path.join(entry.parentPath, entry.name))
+		.filter((file) => !file.includes('_generated'));
+}
+
+/** The stylesheet of a file: its text, or a component's style block. */
+function styleOf(file) {
+	const text = fs.readFileSync(file, 'utf8');
+	if (file.endsWith('.css')) return text;
+	const match = /<style>([\s\S]*?)<\/style>/.exec(text);
+	return match ? match[1] : '';
+}
+
+/**
+ * The styling rules a stylesheet breaks.
+ * @param {string} css The stylesheet.
+ * @returns {string[]} One line per broken rule.
+ */
+function styleProblems(css) {
+	const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+	const problems = [];
+	const refuse = (pattern, what) => {
+		const found = pattern.exec(text);
+		if (found) problems.push(`${what}: ${found[0].trim()}`);
+	};
+	refuse(/\b\d*\.?\d+px\b/, 'a px length');
+	refuse(/!important/, '!important');
+	refuse(/#[0-9a-f]{3,8}\b(?=\s*[;,)])/i, 'a typed colour');
+	refuse(/(?:^|[\s,}])#[a-z][\w-]*[^;{}]*\{/i, 'an ID selector');
+	// What is left at the top level once every layer block is cut out.
+	let depth = 0;
+	let outside = '';
+	for (const char of text) {
+		if (char === '{') depth++;
+		if (depth === 0) outside += char;
+		if (char === '}') depth--;
+	}
+	const loose = outside
+		.replace(/@import[^;]+layer\([^;]+;/g, '')
+		.split(/[}\n]/)
+		.map((line) => line.trim())
+		.filter((line) => line && !/^@(?:layer|font-face)\b/.test(line));
+	if (loose.length) problems.push(`a rule outside every layer: ${loose[0]}`);
+	return problems;
+}
+
+/** The contrast each colour must keep, for one theme's palette. */
+function contrastProblems(colours, contrast) {
+	const problems = [];
+	const hold = (front, back, minimum) => {
+		const ratio = contrast(colours[front], colours[back]);
+		if (ratio < minimum) problems.push(`${front} on ${back} is ${ratio.toFixed(2)}:1`);
+	};
+	for (const ground of GROUNDS) {
+		for (const text of ['ink', 'muted', 'accent']) hold(text, ground, TEXT_AAA);
+		hold('edge', ground, CONTROL_MIN);
+	}
+	hold('on-action', 'action', TEXT_AAA);
+	// A hovered button turns to the ink with the page's ground as its text.
+	hold('bg', 'ink', TEXT_AAA);
+	const fingers = Object.keys(colours).filter((name) => name.startsWith('finger-'));
+	assert.equal(fingers.length, 8, 'one key colour per finger');
+	for (const finger of fingers) hold('ink', finger, TEXT_AAA);
+	return problems;
+}
+
+async function main() {
+	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
+	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
+
+	const apart = tokens.hues.neutral - tokens.hues.accent;
+	for (let accent = 0; accent < 360; accent += HUE_STEP)
+		for (const theme of ['light', 'dark']) {
+			const hues = { accent, neutral: (accent + apart + 360) % 360 };
+			const problems = contrastProblems(palette(tokens, theme, hues), contrast);
+			assert.deepEqual(problems, [], `${theme} theme at hue ${accent}`);
+		}
+	const faded = { ...palette(tokens, 'light'), muted: '#8a8a8a' };
+	assert.ok(contrastProblems(faded, contrast).length > 0, 'a faint text is refused');
+
+	assert.equal(
+		fs.readFileSync(path.join(repoPaths.REPO_ROOT, tokensGenerator.OUTPUT), 'utf8'),
+		await tokensGenerator.build(),
+		'the colour stylesheet is stale: run npm run gen'
+	);
+
+	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
+	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
+	for (const file of styled)
+		assert.deepEqual(styleProblems(styleOf(file)), [], path.relative(SITE, file));
+	for (const broken of [
+		'@layer page { a { margin: 4px } }',
+		'@layer page { a { margin: 0 !important } }',
+		'@layer page { a { color: #fff; } }',
+		'@layer page { #top { margin: 0 } }',
+		'a { margin: 0 }'
+	])
+		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+
+	const group = path.join(SITE, 'routes', '(site)');
+	assert.match(
+		fs.readFileSync(path.join(group, '+layout.js'), 'utf8'),
+		/export const csr = false;/
+	);
+	for (const file of filesOf(group, ['.js']))
+		if (path.dirname(file) !== group || path.basename(file) !== '+layout.js')
+			assert.doesNotMatch(
+				fs.readFileSync(file, 'utf8'),
+				/\bcsr\b/,
+				`${file} keeps the group's rule`
+			);
+
+	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
+	for (const file of [catalogue, ...filesOf(group, ['.svelte', '.js'])])
+		assert.doesNotMatch(
+			fs.readFileSync(file, 'utf8'),
+			/\b(?:alpha|beta)\b/i,
+			`${path.relative(SITE, file)} types a release status`
+		);
+
+	const keyviz = await import('@ergopti/keyviz');
+	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
+	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
+	const layout = fs.readFileSync(
+		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
+		'utf8'
+	);
+	const imported = names.split(',').map((name) => name.trim());
+	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
+	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+
+	console.log(`test-site-design: OK (${styled.length} styled files, ${360 / HUE_STEP} hues)`);
+}
+
+main().catch((error) => {
+	console.error(error);
+	process.exitCode = 1;
+});
