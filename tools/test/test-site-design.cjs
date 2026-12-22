@@ -167,10 +167,11 @@ async function main() {
 		scripts,
 		[
 			'+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
+			'ergoptia/text-expansion/[family]/+page.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the search page and the playground have the only scripts of the new pages'
+		'the frame, the lists, the search page and the playground have the only scripts of the new pages'
 	);
 
 	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
