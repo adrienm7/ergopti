@@ -38,7 +38,7 @@ _CTD_Machine(Dance) {
 		Taps[Count] := "tap_" . Count
 	for _, Count in Dance["holds"]
 		Holds[Count] := "hold_" . Count
-	return TapDanceMachine(Taps, Holds, Dance["term_ms"], Dance["interrupt"])
+	return TapDanceMachine(Taps, Holds, Dance["term_ms"], Dance["interrupt"], TapDanceMaxCount())
 }
 
 _CTD_Spell(Decisions) {
@@ -92,8 +92,37 @@ _CTD_CountIsPinned() {
 Test("tap dance corpus: holds the pinned number of cases", _CTD_CountIsPinned)
 
 _CTD_TapPlan() {
-	Machine := TapDanceMachine(Map(1, "tap", 3, "triple"), Map(), 200, "tap")
+	Machine := TapDanceMachine(Map(1, "tap", 3, "triple"), Map(), 200, "tap", TapDanceMaxCount())
 	AssertEqual("1,2", Machine.TapPlan(2)[1] . "," . Machine.TapPlan(2)[2], "a count without its tap types the single tap twice")
 	AssertEqual("3,1", Machine.TapPlan(3)[1] . "," . Machine.TapPlan(3)[2], "a count with its tap runs it once")
 }
 Test("tap dance: a count without a tap of its own types the single tap that many times", _CTD_TapPlan)
+
+; The spec derives every field from the one maximum, and a count past it is
+; told from an unknown field (_shared/tap_hold/engine/tap_dance_fields.lua).
+_CTD_FieldsDeriveFromTheMaximum() {
+	Section := Map("max_tap_count", 7, "tap_field", "tap_action_{n}", "hold_field", "hold_after_taps_{n}")
+	Spec := TapDanceDeriveSpec(Section)
+	AssertEqual(6, Spec["taps"].Length, "one tap field per count from 2")
+	AssertEqual("tap_action_2,tap_action_7", Spec["taps"][1] . "," . Spec["taps"][6], "the tap fields")
+	AssertEqual("hold_after_taps_1,hold_after_taps_6", Spec["holds"][1] . "," . Spec["holds"][6], "the hold fields")
+	for Broken in [1, 2.5, "5"] {
+		Section["max_tap_count"] := Broken
+		AssertThrows(() => TapDanceDeriveSpec(Section), "an unusable maximum is refused")
+	}
+}
+Test("tap dance: the fields derive from the one maximum (tap-dance-max)", _CTD_FieldsDeriveFromTheMaximum)
+
+_CTD_MaximumFiresAndOnePastIsRefused() {
+	Maximum := TapDanceMaxCount()
+	Machine := TapDanceMachine(Map(1, "tap", Maximum, "last"), Map(), 200, "hold", Maximum)
+	Loop Maximum {
+		AssertEqual(A_Index == Maximum ? "tap:" . Maximum : "", _CTD_Spell(Machine.Down(A_Index * 100)), "key-down " . A_Index)
+		AssertEqual("", _CTD_Spell(Machine.Up(A_Index * 100 + 40)), "release " . A_Index)
+	}
+	AssertThrows(() => TapDanceMachine(Map(1, "tap", Maximum + 1, "past"), Map(), 200, "hold", Maximum), "one tap past the maximum is refused")
+	AssertEqual(true, TapDanceFieldIsPastLimit("tap_action_" . (Maximum + 1)), "a tap field past the maximum")
+	AssertEqual(true, TapDanceFieldIsPastLimit("hold_after_taps_" . Maximum), "a hold field past the maximum")
+	AssertEqual(false, TapDanceFieldIsPastLimit("tap_action"), "the single tap is no tap-dance field")
+}
+Test("tap dance: the maximum fires and one past it is refused (tap-dance-max)", _CTD_MaximumFiresAndOnePastIsRefused)

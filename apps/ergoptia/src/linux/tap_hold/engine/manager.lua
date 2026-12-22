@@ -1199,8 +1199,8 @@ function M.tap_actions()
 	return TableUtil.sorted_keys(_tap_action_set())
 end
 
---- The tap-dance fields of counts 2 to 4 (shared_file.toml [tap_dance]).
---- @return table { taps = { [n] = field }, holds = { [n] = field }, all }
+--- The tap-dance fields (shared_file.toml [tap_dance]).
+--- @return table See tap_hold.engine.tap_dance_fields M.parse.
 function M.tap_dance_fields()
 	_require_init()
 	return _loaded.tap_dance_fields

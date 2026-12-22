@@ -4,8 +4,10 @@
 --- MODULE: Tap-Dance Corpus Contract
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/tap_dance/vectors.json through a tap-dance
---- machine and compares every step's decisions and deadline with the corpus. The Lua drivers hand it the shared machine; the Windows suite
---- replays the same file through its AutoHotkey port and pins the same count.
+--- machine and compares every step's decisions and deadline with the corpus,
+--- then checks the shared maximum of taps and one past it. The Lua drivers hand
+--- it the shared machine; the Windows suite replays the same file through its
+--- AutoHotkey port and pins the same count.
 --- ==============================================================================
 
 local M = {}
@@ -29,12 +31,14 @@ local OPS = { down = true, up = true, other_down = true, tick = true, cancel = t
 --- The machine spec of a corpus dance: every listed count gets an action named
 --- after its slot, and count 1 always has its tap.
 --- @param dance table The case's `dance`.
+--- @param max_count integer The shared maximum of taps.
 --- @return table spec As tap_dance.new takes it.
-function M.spec(dance)
+function M.spec(dance, max_count)
 	local taps, holds = { [1] = "tap_1" }, {}
 	for _, count in ipairs(dance.taps) do taps[count] = "tap_" .. count end
 	for _, count in ipairs(dance.holds) do holds[count] = "hold_" .. count end
-	return { taps = taps, holds = holds, term_ms = dance.term_ms, interrupt = dance.interrupt }
+	return { taps = taps, holds = holds, term_ms = dance.term_ms, interrupt = dance.interrupt,
+		max_count = max_count }
 end
 
 --- Spells decisions as the corpus does.
@@ -80,9 +84,10 @@ end
 --- @param helpers table Driver test helpers.
 --- @param case table One corpus case.
 --- @param TapDance table A module with shape, is_dance and new, as the shared one.
-local function replay_case(helpers, case, TapDance)
+--- @param max_count integer The shared maximum of taps.
+local function replay_case(helpers, case, TapDance, max_count)
 	check_case(helpers, case)
-	local spec = M.spec(case.dance)
+	local spec = M.spec(case.dance, max_count)
 	helpers.assert_eq(TapDance.is_dance(TapDance.shape(spec)), case.is_dance, case.id .. ": is_dance")
 	local machine = TapDance.new(spec)
 	for index, step in ipairs(case.steps) do
@@ -103,7 +108,8 @@ end
 --- @param driver string "linux" or "macos", for the suite title.
 --- @param corpus table The decoded vectors.json.
 --- @param TapDance table A module with shape, is_dance and new, as the shared one.
-function M.run(helpers, driver, corpus, TapDance)
+--- @param max_count integer The shared maximum of taps, as the driver loads it.
+function M.run(helpers, driver, corpus, TapDance, max_count)
 	helpers.describe("tap-dance corpus (" .. driver .. ")", function()
 		helpers.it("holds the pinned number of cases", function()
 			helpers.assert_eq(#corpus.cases, M.CASE_COUNT, "vectors.json changed size: update CASE_COUNT with the corpus")
@@ -113,9 +119,22 @@ function M.run(helpers, driver, corpus, TapDance)
 			helpers.it("(tap-dance-vector) " .. tostring(case.id), function()
 				helpers.assert_true(not seen[case.id], tostring(case.id) .. " is listed twice")
 				seen[case.id] = true
-				replay_case(helpers, case, TapDance)
+				replay_case(helpers, case, TapDance, max_count)
 			end)
 		end
+		helpers.it("(tap-dance-max) counts up to the shared maximum and refuses one past it", function()
+			local function spec_at(count)
+				return M.spec({ taps = { count }, holds = {}, term_ms = 200, interrupt = "hold" }, max_count)
+			end
+			local machine = TapDance.new(spec_at(max_count))
+			for press = 1, max_count do
+				local at = press * 100
+				helpers.assert_eq(M.spell(machine:down(at)), press == max_count and "tap:" .. max_count or "",
+					"key-down " .. press)
+				helpers.assert_eq(M.spell(machine:up(at + 40)), "", "release " .. press)
+			end
+			helpers.assert_throws(function() TapDance.new(spec_at(max_count + 1)) end)
+		end)
 	end)
 end
 

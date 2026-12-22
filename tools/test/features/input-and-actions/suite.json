@@ -1088,7 +1088,7 @@
 		{
 			"id": "tap-dance-fields-single-source",
 			"ordinal": 953,
-			"name": "the tap-dance fields are spelled once, and both corpus replays pin its size",
+			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
 			"repro": "node tools/test/test-tap-dance-fields-single-source.cjs"

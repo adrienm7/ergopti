@@ -36,7 +36,7 @@
 	],
 	"platforms": {
 		"ahk": {
-			"key_rows": 15,
+			"key_rows": 9,
 			"delay_index": 6
 		},
 		"hs": {
@@ -44,7 +44,7 @@
 			"delay_index": 6
 		},
 		"linux": {
-			"key_rows": 15,
+			"key_rows": 9,
 			"delay_index": 6
 		}
 	}
