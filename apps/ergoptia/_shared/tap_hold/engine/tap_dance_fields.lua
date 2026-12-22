@@ -35,11 +35,26 @@ local function split_template(section, name)
 	return template:sub(1, #template - #PLACEHOLDER)
 end
 
+--- A list of key ids as a set, checked.
+local function key_set(section, name)
+	local list = section[name]
+	if type(list) ~= "table" then error("shared tap-hold file spec: [tap_dance] needs " .. name, 0) end
+	local set = {}
+	for _, key_id in ipairs(list) do
+		if type(key_id) ~= "string" or key_id == "" or set[key_id] then
+			error("shared tap-hold file spec: [tap_dance] " .. name .. " needs distinct key ids", 0)
+		end
+		set[key_id] = true
+	end
+	return set
+end
+
 --- Validates [tap_dance] and derives its fields.
 --- @param section table The decoded [tap_dance].
 --- @return table fields `{ max_count, taps = { [n] = field }, holds = { [n] =
 ---   field }, all = { field }, prefixes = { tap, hold } }`. `taps[n]` is the
 ---   action of n taps; `holds[n]` is the hold of press n, after n - 1 taps.
+---   Also `at_once`, the set of the key ids whose taps never wait.
 function M.parse(section)
 	if type(section) ~= "table" then error("shared tap-hold file spec: [tap_dance] is missing", 0) end
 	local max_count = section.max_tap_count
@@ -50,7 +65,8 @@ function M.parse(section)
 	if prefixes.tap == prefixes.hold then
 		error("shared tap-hold file spec: [tap_dance] needs two distinct field names", 0)
 	end
-	local fields = { max_count = max_count, taps = {}, holds = {}, all = {}, prefixes = prefixes }
+	local fields = { max_count = max_count, taps = {}, holds = {}, all = {}, prefixes = prefixes,
+		at_once = key_set(section, "at_once_keys") }
 	for count = 2, max_count do
 		fields.taps[count] = field_name(section.tap_field, count)
 		fields.all[#fields.all + 1] = fields.taps[count]

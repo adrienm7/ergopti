@@ -2613,6 +2613,17 @@ local function _dispatch_event(ev, source)
 				_armed_input.delivery_batch = input_batch
 			end
 			for index, remapped in ipairs(out) do
+				-- An action in its place among the keys (a tap dance's): it runs
+				-- before the key that follows it is sent.
+				if remapped.tap ~= nil then
+					if _on_tap then _call_callback("tap action callback", _on_tap, remapped.tap, remapped.binding) end
+					if input_batch then input_batch.next_index = index + 1 end
+					if not _running or _remapper ~= exact or _remapper_generation ~= original_generation then
+						if delivery then exact:end_delivery(delivery) end
+						return
+					end
+					goto next_row
+				end
 				if _armed_input and (_remapper ~= exact or _remapper_generation ~= original_generation
 					or _broker ~= original_output or remapped.value ~= InputEvent.VALUE_UP and not _input_guard_current(_armed_input)) then
 					if delivery then
@@ -2638,6 +2649,7 @@ local function _dispatch_event(ev, source)
 					if delivery then exact:end_delivery(delivery) end
 					return
 				end
+				::next_row::
 			end
 			if delivery and exact:end_delivery(delivery) ~= true then return end
 			if consuming and _armed_input == consuming and _input_ports.input_owner_state(consuming.issuer) == nil then
