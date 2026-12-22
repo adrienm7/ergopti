@@ -28,6 +28,7 @@
 'use strict';
 
 const { execSync, spawnSync } = require('child_process');
+const { generatorEnvironment } = require('./run-generator.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('fs');
@@ -54,6 +55,7 @@ let total_fail = 0;
 function runNpmScript(scriptName) {
 	const result = spawnSync('npm', ['run', '--silent', scriptName], {
 		cwd: ROOT,
+		env: generatorEnvironment(),
 		encoding: 'utf8',
 		shell: true
 	});
