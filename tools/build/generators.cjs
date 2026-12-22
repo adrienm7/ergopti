@@ -482,6 +482,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-second-launch.cjs',
+		outputs: ['{ergoptia}/windows/_generated/second_launch.ahk']
+	},
+	{
 		script: 'codegen/codegen-linux-shell-messages.cjs',
 		outputs: [
 			'{ergoptia}/linux/_generated/shell_messages/ar.msg',

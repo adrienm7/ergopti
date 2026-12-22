@@ -516,6 +516,7 @@
 		"codegen:registry-constants": "node ./tools/codegen/codegen-registry-constants.cjs",
 		"codegen:locale-tables": "node ./tools/codegen/codegen-locale-tables.cjs",
 		"codegen:linux-shell-messages": "node ./tools/codegen/codegen-linux-shell-messages.cjs",
+		"codegen:second-launch": "node ./tools/codegen/codegen-second-launch.cjs",
 		"codegen:gesture-emit-actions": "node ./tools/codegen/codegen-gesture-emit-actions.cjs",
 		"codegen:gesture-emit-actions:hs": "node ./tools/codegen/codegen-gesture-emit-actions-hs.cjs",
 		"codegen:hid-key-identity:hs": "node ./tools/codegen/codegen-hid-key-identity-hs.cjs",

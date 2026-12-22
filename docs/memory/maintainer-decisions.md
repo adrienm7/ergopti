@@ -4048,8 +4048,14 @@ user_quit_deadline_ms` plus `quit_handshake_margin_ms`, then takes it and boots
 SIGTERM, the daemon's controlled exit, to the instance lock's holders and waits
 for the lock within the same bound (`_generated/launch_timings.sh`); under
 systemd a relaunch from the application menu restarts the unit. Only the login
-autostart (`--session-start`) leaves a running instance alone. Action: keep the
-restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
+autostart (`--session-start`) leaves a running instance alone. A renamed or
+relocated copy counts as a second launch on every OS (maintainer, 2026-12-22):
+macOS finds the running copy by its bundle identifier, Linux by the lock's
+holders, Windows by its session file (project-ahk-a-renamed-copy-asks-the-mutex-owner).
+App Cloner clones are separate applications: a clone of the application and the
+original never close each other. They share one keyboard, so the second is refused
+and says why (`second_launch.*`). A launch that does not start never ends
+silently. Action: keep the restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
 `test_second_launch_restarts_the_running_daemon`.
 
 ## Agent decisions of 2026-11-11 to 2026-11-13 validated as they are (2026-11-13)

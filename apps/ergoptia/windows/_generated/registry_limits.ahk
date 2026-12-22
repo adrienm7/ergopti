@@ -84,7 +84,9 @@ RegistryEarlyGet(Section, Key) {
 		"tooltip.caret_layer_memory_ms", 30000,
 		"tooltip.caret_layer_budget_ms", 35,
 		"tooltip.caret_follow_min_interval_ms", 16,
-		"tooltip.caret_follow_retry_ms", 250)
+		"tooltip.caret_follow_retry_ms", 250,
+		"ui.user_quit_deadline_ms", 12000,
+		"ui.quit_handshake_margin_ms", 2000)
 	if !Values.Has(Section . "." . Key)
 		throw ValueError("[registry_limits] [" . Section . "]." . Key . " is not projected for early reads")
 	return Values[Section . "." . Key]
