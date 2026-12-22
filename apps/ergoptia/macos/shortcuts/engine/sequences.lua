@@ -210,10 +210,10 @@ function M.on_flags_changed(keycode, flags)
 	local session, deps = Owner.session(), Owner.deps()
 	if session == nil then return end
 	local role = ROLE_OF_MODIFIER_KEYCODE[keycode]
-	if role == nil or has_tap_action(keycode) then return end
+	if role == nil then return end
 	local down = flags[FLAG_OF_ROLE[role]] == true
 	if not down and not deps.active() then return end
-	session:modifier(role, down, { app = deps.app })
+	session:modifier(role, down, { app = deps.app, claimed = has_tap_action(keycode) })
 end
 
 --- Test seam: the running session.
