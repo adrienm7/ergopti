@@ -4256,7 +4256,7 @@
 			"app": 3
 		},
 		"tools/audit/structure/edits.cjs": {
-			"app": 88
+			"app": 87
 		},
 		"tools/audit/structure/plan.cjs": {
 			"app": 17
@@ -5504,9 +5504,6 @@
 		"tools/test/fixtures/test_source_boot_ownership.ps1": {
 			"app": 2
 		},
-		"tools/test/fixtures/windows-upgrade-prior.json": {
-			"app": 3
-		},
 		"tools/test/fixtures/windows_dev_interpreter_controls.ps1": {
 			"app": 2
 		},
@@ -5686,7 +5683,7 @@
 			"app": 2
 		},
 		"tools/test/run-compiled-save-upgrade.ps1": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/run-compiled-user-hotstrings.ps1": {
 			"app": 2
