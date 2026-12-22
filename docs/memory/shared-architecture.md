@@ -867,7 +867,11 @@ around it, each a bug found once:
 - A press under way belongs to its dance until its key-up, whatever the
   configuration says meanwhile, or the modifier it holds stays down.
 
-Action: a new rule goes into the corpus first, then both machines.
+macOS runs no machine: Karabiner's rules decide
+(`project-karabiner-tap-dance-is-ordered-rules`), and its generator test plays the
+same corpus against the Lua machine.
+
+Action: a new rule goes into the corpus first, then both machines and the rules.
 
 ### project-key-combinations-have-their-own-gate
 

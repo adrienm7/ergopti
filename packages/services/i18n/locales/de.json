@@ -7791,7 +7791,6 @@
 	"menu.tapholds.key_dance_hold": "Tap ×%s, dann Hold → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Oft mehrmals hintereinander gedrückt: Diese Aktionen können versehentlich ausgelöst werden",
 	"menu.tapholds.key_dance_several_keys": "Nicht auf dieser Taste: Windows sendet sie als mehrere Tasten zugleich, ihre Taps lassen sich nicht zählen",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Nicht unter macOS: Tap-Holds sind dort Karabiner-Regeln. Karabiner verwirft einen wartenden Tap beim nächsten Tastendruck. Es unterscheidet dieselbe Taste nicht von einer anderen und kann daher keine Taps zählen.",
 	"menu.metrics.vault_show_code": "Neuen Wiederherstellungscode anzeigen…",
 	"menu.metrics.vault_transfer": "Meine Statistiken auf einen neuen Computer übertragen…",
 	"menu.metrics.vault_import": "Importieren…",

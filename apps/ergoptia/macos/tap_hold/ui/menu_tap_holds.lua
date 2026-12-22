@@ -36,6 +36,7 @@ local LabelValue  = require("core.i18n.engine.label_value")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local Paths       = require("core.fs.engine.paths")
 local KeyCatalog  = require("tap_hold.engine.key_catalog")
+local Defaults    = require("keyboard.engine.runtime.defaults")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LoneTap     = require("tap_hold.engine.lone_tap")
 local Manifest    = require("menu.engine.manifest_reader")
@@ -433,11 +434,11 @@ end
 --- @param karabiner table Remap facade.
 --- @param target table { slot = "tap"|"hold"|"combo", id = remap key or pair id,
 ---   presentation_id, suffix = translated title suffix, getter, setter = facade
----   method names }.
+---   method names, field = the tap-dance slot both take after the id, or nil }.
 --- @param update_menu function|nil Menu refresh callback.
 --- @return boolean opened
 local function open_slot_picker(karabiner, target, update_menu)
-	local read_ok, current = pcall(karabiner[target.getter], target.id)
+	local read_ok, current = pcall(karabiner[target.getter], target.id, target.field)
 	if not read_ok or type(current) ~= "string" then current = NONE_ACTION_ID end
 	local items, admitted = slot_picker_items(karabiner, target.slot)
 	Logger.debug(LOG, "Opening the %s action picker for '%s' (current='%s').",
@@ -454,6 +455,7 @@ local function open_slot_picker(karabiner, target, update_menu)
 			return false
 		end
 		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", function()
+			if target.field then return karabiner[target.setter](target.id, target.field, action_id) end
 			return karabiner[target.setter](target.id, action_id)
 		end, update_menu)
 	end)
@@ -494,6 +496,44 @@ local function key_catalog()
 	return _key_catalog
 end
 
+--- The tap-dance rows of a key: one per number of taps, then one per number of
+--- taps before a hold, as many as the shared maximum allows.
+--- @param karabiner table The karabiner module.
+--- @param action_index table id → action def map.
+--- @param update_menu function|nil Menu refresh callback.
+--- @param key_id string Key id of tap_hold_keys.json.
+--- @param key_label string Translated key name.
+--- @return table rows
+local function dance_slot_rows(karabiner, action_index, update_menu, key_id, key_label)
+	local fields = Defaults.tap_dance_fields
+	local rows = {}
+	local function add(command, field, is_hold, taps)
+		local ok, current = pcall(karabiner.get_dance_slot, key_id, field)
+		if not ok then current = NONE_ACTION_ID end
+		local row = ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
+			[command] = function()
+				return open_slot_picker(karabiner, { slot = is_hold and "hold" or "tap", id = key_id, field = field,
+					presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
+					suffix = key_label, getter = "get_dance_slot", setter = "set_dance_slot" }, update_menu)
+			end,
+		}, {
+			["tap_hold_dance_taps"] = function() return tostring(taps) end,
+			["tap_hold_dance_slot_caption"] = function()
+				return current == NONE_ACTION_ID and NONE_DISPLAY or short_action_label(action_index, current)
+			end,
+		})
+		-- A caption one locale breaks costs its row, never the key's tap and hold.
+		if row then
+			rows[#rows + 1] = row
+		else
+			Logger.error(LOG, "The tap-dance row '%s' of '%s' cannot be drawn.", field, key_id)
+		end
+	end
+	for count = 2, fields.max_count do add(ConfigKeys.COMMAND.TAP_HOLD_DANCE_TAP, fields.taps[count], false, count) end
+	for count = 2, fields.max_count do add(ConfigKeys.COMMAND.TAP_HOLD_DANCE_HOLD, fields.holds[count], true, count - 1) end
+	return rows
+end
+
 --- Builds a single tap / hold menu item for one key definition.
 --- @param karabiner   table    The karabiner module.
 --- @param action_index table   id → action def map.
@@ -514,6 +554,10 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	local tap_slbl  = short_action_label(action_index, current_tap)
 	local hold_slbl = short_action_label(action_index, current_hold)
 	local is_active = (current_tap ~= "none" or current_hold ~= "none")
+	for _, field in ipairs(Defaults.tap_dance_fields.all) do
+		local ok_slot, slot = pcall(karabiner.get_dance_slot, kid, field)
+		if ok_slot and type(slot) == "string" and slot ~= "none" then is_active = true end
+	end
 
 	-- Per-key tap/hold threshold: the key's own override when it has one, otherwise
 	-- the global delay (no key ships a delay of its own), so no literal is
@@ -590,9 +634,14 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 		["tap_hold_key_global_delay_caption"] = function() return fmt_delay(global_ms) end,
 		["tap_hold_key_delay_is_global"] = function() return per_key_ms == nil end,
 		["tap_hold_key_delay_has_override"] = function() return per_key_ms ~= nil end,
-		-- No key takes a tap dance here (hidden_row_reasons.json says why).
-		["tap_hold_key_takes_dance"] = function() return false end,
+		-- Karabiner reads every key it remaps as one key.
+		["tap_hold_key_takes_dance"] = function() return true end,
 		["tap_hold_key_lacks_dance"] = function() return false end,
+		["tap_hold_key_dance_is_risky"] = function() return Defaults.tap_dance_risky_keys[kid] == true end,
+	}, {
+		["tap_hold_key_dance_slots"] = function()
+			return dance_slot_rows(karabiner, action_index, update_menu, kid, key_label)
+		end,
 	})
 	if not key_submenu then return nil end
 
@@ -1032,14 +1081,15 @@ local function picker_fingerprint(karabiner, enabled)
 	-- global change must invalidate the cached picker trees as well.
 	local ok_g, g = pcall(karabiner.get_tap_hold_timeout)
 	parts[#parts + 1] = (ok_g and g ~= nil) and tostring(g) or "none"
-	local function add(getter, id)
-		local ok, v = pcall(getter, id)
+	local function add(getter, id, field)
+		local ok, v = pcall(getter, id, field)
 		parts[#parts + 1] = (ok and v ~= nil) and tostring(v) or "none"
 	end
 	for _, kd in ipairs(karabiner.TAP_HOLD_KEYS or {}) do
 		add(karabiner.get_tap_action,  kd.id)
 		add(karabiner.get_hold_action, kd.id)
 		add(karabiner.get_tap_timeout, kd.id)  -- per-key delay shows in the submenu label
+		for _, field in ipairs(Defaults.tap_dance_fields.all) do add(karabiner.get_dance_slot, kd.id, field) end
 	end
 	for _, cd in ipairs(karabiner.MOD_COMBOS or {}) do
 		add(karabiner.get_combo_combo_action, cd.id)

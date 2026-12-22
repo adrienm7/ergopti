@@ -7791,7 +7791,6 @@
 	"menu.tapholds.key_dance_hold": "轻击 ×%s 后按住 → %s",
 	"menu.tapholds.key_dance_risk": "⚠ 常被连续多次按下的键：这些操作可能会被误触发",
 	"menu.tapholds.key_dance_several_keys": "此键不可用：Windows 将其作为多个键同时发送，因此无法统计轻击次数",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS 不支持：macOS 上的 tap-hold 是 Karabiner 规则。Karabiner 会在下一次按键时丢弃等待中的轻击。它无法区分同一键与其他键，因此无法计数。",
 	"menu.metrics.vault_show_code": "显示新的恢复代码…",
 	"menu.metrics.vault_transfer": "将我的统计数据转移到新电脑…",
 	"menu.metrics.vault_import": "导入…",

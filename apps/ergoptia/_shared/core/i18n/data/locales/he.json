@@ -7791,7 +7791,6 @@
 	"menu.tapholds.key_dance_hold": "הקשה ×%s ואז החזקה ← %s",
 	"menu.tapholds.key_dance_risk": "⚠ נלחץ לעיתים קרובות כמה פעמים ברצף: פעולות אלה עלולות לפעול בטעות",
 	"menu.tapholds.key_dance_several_keys": "לא במקש זה: Windows שולח אותו ככמה מקשים בבת אחת, ולכן אי אפשר לספור את ההקשות שלו",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "לא ב-macOS: שם ה-tap-holds הם כללי Karabiner. ‏Karabiner זונח הקשה ממתינה במקש הבא. הוא לא מבחין בין אותו מקש למקש אחר, ולכן אינו יכול לספור הקשות.",
 	"menu.metrics.vault_show_code": "הצגת קוד שחזור חדש…",
 	"menu.metrics.vault_transfer": "העברת הסטטיסטיקות שלי למחשב חדש…",
 	"menu.metrics.vault_import": "ייבוא…",

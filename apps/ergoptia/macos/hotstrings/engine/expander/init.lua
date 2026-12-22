@@ -3226,6 +3226,9 @@ local function build_tap_copy()
 			return Remap.get_tap_action(key_id),
 				deployed[key_id] or Remap.get_tap_timeout(key_id) or Remap.get_tap_hold_timeout()
 		end,
+		tap_wait_ms = function(key_id)
+			return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0
+		end,
 		log = log,
 		checker = checker,
 	})

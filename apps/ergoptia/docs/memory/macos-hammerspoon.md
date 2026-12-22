@@ -1552,6 +1552,33 @@ logical name inside a `name` field, which the deploy scopes to the lease;
 an `expression_if` string would carry a bare, unscoped name. Rollover keys,
 which already own the delayed action, keep no minimum, as the Linux roll keys.
 
+### project-karabiner-tap-dance-is-ordered-rules
+
+A tap dance runs in Karabiner alone (`tap_dance_rules.lua`): Hammerspoon as its
+owner would hold keys back behind an event tap, and lose the dance in a password
+field. Three facts of v16.0.0 and of the owned runtime's `9312593e` make it
+possible (`src/share`, read on 2026-12-22):
+
+- A key-down passes the manipulators in rule order and `basic.hpp` cancels each
+  one's `to_delayed_action` as it reaches it; an event's conditions read the
+  variables when it is posted, and `set_variable` applies when it is queued. The
+  rule of press N+1 therefore stands before the rule of press N: it has counted
+  the press when press N's `to_if_canceled` asks whether to run the pending tap,
+  so the same key never runs it and any other key does, before typing.
+- `to_delayed_action` outlives its key's release, `to_if_held_down` does not.
+  The press has one timer, from its key-down: a lone tap runs two terms after
+  it. The rollover rule had ignored this and typed its tap twice.
+- `system.now.milliseconds` in an expression gives the gap from the release
+  and the shortest press. A variable named in an `expression` is scoped to the
+  lease like a `name` (`visit_expression_names`).
+
+Limit: a key whose rule stands before the dance (CapsWord, a running layer or
+key combination, a script chord) types before the pending tap. A click is no
+key-down for Karabiner: it does not run the pending tap early.
+
+Action: keep `tap_dances_first` last among the reorderings, and extend
+`karabiner_model.lua` from the pinned source, never from what a test expects.
+
 ### project-karabiner-tap-decisions-are-only-visible-as-events
 
 Karabiner decides every macOS tap-hold inside its core and logs nothing about

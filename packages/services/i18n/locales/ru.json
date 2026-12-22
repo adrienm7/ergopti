@@ -7791,7 +7791,6 @@
 	"menu.tapholds.key_dance_hold": "Нажатие ×%s, затем удержание → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Часто нажимается несколько раз подряд: эти действия могут сработать случайно",
 	"menu.tapholds.key_dance_several_keys": "Не на этой клавише: Windows отправляет её как несколько клавиш сразу, поэтому нажатия нельзя сосчитать",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Не в macOS: там tap-hold — это правила Karabiner. Karabiner отбрасывает ожидающее нажатие при следующей клавише. Он не отличает ту же клавишу от другой и поэтому не может считать нажатия.",
 	"menu.metrics.vault_show_code": "Показать новый код восстановления…",
 	"menu.metrics.vault_transfer": "Перенести мою статистику на новый компьютер…",
 	"menu.metrics.vault_import": "Импортировать…",
