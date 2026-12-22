@@ -28,7 +28,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Renderer = require("core.ui.adapters.graphics_renderer")
 local Scheduler = require("core.events.timer_scheduler")
-local Shell = require("core.process.adapters.shell_runner")
+local PlacementFrames = require("core.ui.ui.tooltip.placement_frames")
 local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
@@ -39,8 +39,8 @@ local AtspiCaret = require("platform.focus.atspi_caret")
 local LOG = "core.ui.ui.tooltip.preview"
 
 -- The preview draws at most once per this window while typing, as on Windows
--- and macOS. Drawing on every character ran the anchor lookup (xdotool, gdbus:
--- child processes) and the cairo draw inside the keystroke's own handling.
+-- and macOS. Drawing on every character ran the anchor lookup
+-- and the cairo draw inside the keystroke's own handling.
 local RENDER_THROTTLE_SEC = Timings.ms("tooltip", "preview_render_throttle_ms") / 1000
 
 -- How many candidates a preview shows. Beyond this the panel is taller than it
@@ -93,7 +93,6 @@ local _expiry = nil
 local _expiry_token = nil
 local _revision = 0
 local _surface_guard = require("core.ui.ui.tooltip.surface_guard")
-local SystemCommands = require("core.process.engine.system_commands")
 local _on_expire = nil
 -- The rows this preview drew while it holds the shared window, nil once it is
 -- hidden or covered. The window itself cannot say whose rows it shows: the AI
@@ -163,18 +162,11 @@ end
 
 --- The screen geometry to clamp inside.
 ---
---- xdotool under X11; under Wayland there is no portable way to ask, so the
---- fallback is used and stated rather than guessed at per compositor.
+--- Under Wayland there is no portable way to ask, so the fallback is used and
+--- stated rather than guessed at per compositor.
 --- @return table { x, y, w, h }
 function M.screen_frame()
-	if DisplayServer.is_x11() then
-		local out = Shell.exec_line(SystemCommands.path("xdotool") .. " getdisplaygeometry 2>/dev/null")
-		local w, h = tostring(out or ""):match("^(%d+)%s+(%d+)$")
-		if w and h then
-			return { x = 0, y = 0, w = tonumber(w), h = tonumber(h) }
-		end
-	end
-	return FALLBACK_SCREEN
+	return PlacementFrames.screen() or FALLBACK_SCREEN
 end
 
 -- The rung the last anchor came from, so a fall from the caret to a coarser
@@ -247,21 +239,15 @@ function M.resolve_anchor()
 	end
 
 	-- 2. The focused window's frame, X11 only.
-	if DisplayServer.is_x11() then
-		local geometry = Shell.exec(SystemCommands.path("xdotool") .. " getactivewindow getwindowgeometry --shell 2>/dev/null")
-		local x = tonumber(geometry:match("X=(%-?%d+)"))
-		local y = tonumber(geometry:match("Y=(%-?%d+)"))
-		local w = tonumber(geometry:match("WIDTH=(%d+)"))
-		local h = tonumber(geometry:match("HEIGHT=(%d+)"))
-		if x and y and w and h then
-			note_anchor_rung("window")
-			return {
-				type = "window",
-				x = x + w / 2,
-				y = y + h - (_style and _style.positioning.window_bottom_inset or 0),
-				h = 0,
-			}
-		end
+	local frame = PlacementFrames.focused_window()
+	if frame then
+		note_anchor_rung("window")
+		return {
+			type = "window",
+			x = frame.x + frame.w / 2,
+			y = frame.y + frame.h - (_style and _style.positioning.window_bottom_inset or 0),
+			h = 0,
+		}
 	end
 
 	-- 3. Nothing. The layout module centres on the screen for a nil anchor.

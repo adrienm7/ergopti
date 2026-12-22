@@ -18,7 +18,7 @@ local Json = require("core.text.engine.json")
 -- leave a double of one in package.loaded, and the watcher must publish into
 -- the very modules the preview reads.
 local FRESH = { "platform.focus.atspi_focus", "platform.focus.atspi_caret", "platform.focus.atspi_focus_watch",
-	"core.ui.ui.tooltip.preview" }
+	"core.ui.ui.tooltip.placement_frames", "core.ui.ui.tooltip.preview" }
 local AtspiFocus, AtspiCaret = nil, nil
 
 --- Runs one case over freshly loaded owners, restoring the previous ones.
@@ -318,5 +318,66 @@ helpers.describe("resident worker caret events (caret-tooltip)", function()
 		end)
 		package.loaded["ffi"], package.loaded["platform.focus.atspi_native_identity"] = saved_ffi, saved_identity
 		if not ok then error(err, 0) end
+	end)
+end)
+
+helpers.describe("preview placement forks nothing under X11 (preview-no-fork)", function()
+	--- Places a preview over a recording shell and a scripted X server answer.
+	--- @param x11 table { screen_frame = function, active_frame = function }
+	--- @param shell_answer string What every command prints.
+	--- @return table result { screen, anchor, commands }
+	local function place(x11, shell_answer)
+		local names = { "core.ui.engine.display_server", "core.process.adapters.shell_runner", "platform.focus.x11_focus" }
+		local saved, commands, result = {}, {}, nil
+		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
+		local ok, failure = pcall(function()
+			local display = helpers.load_module(names[1])
+			display._set_for_test(display.X11, "preview placement fixture")
+			local shell = helpers.load_module(names[2])
+			shell._set_runner(function(command) commands[#commands + 1] = command; return shell_answer end)
+			package.loaded[names[1]], package.loaded[names[2]], package.loaded[names[3]] = display, shell, x11
+			fresh(function()
+				local preview = require("core.ui.ui.tooltip.preview")
+				preview.init({ style = { positioning = { window_bottom_inset = 10, max_caret_height = 80 } } })
+				result = { screen = preview.screen_frame(), anchor = preview.resolve_anchor(), commands = commands }
+			end)
+			shell._reset_runner()
+		end)
+		for _, name in ipairs(names) do package.loaded[name] = saved[name] end
+		if not ok then error(failure, 0) end
+		return result
+	end
+
+	helpers.it("(preview-no-fork) reads the screen and the window from the X server without a child process", function()
+		helpers.with_available_programs({ xdotool = true }, function()
+			local placed = place({
+				screen_frame = function() return { x = 0, y = 0, w = 2560, h = 1440 } end,
+				active_frame = function() return { x = 100, y = 50, w = 800, h = 600 } end,
+			}, "")
+			helpers.assert_eq(placed.screen, { x = 0, y = 0, w = 2560, h = 1440 })
+			helpers.assert_eq(placed.anchor, { type = "window", x = 500, y = 640, h = 0 })
+			helpers.assert_eq(placed.commands, {}, "a draw runs on the loop that reads the keyboard: it starts no process")
+		end)
+	end)
+
+	helpers.it("(preview-no-fork) starts none either when no window is active", function()
+		helpers.with_available_programs({ xdotool = true }, function()
+			local placed = place({
+				screen_frame = function() return { x = 0, y = 0, w = 2560, h = 1440 } end,
+				active_frame = function() return nil end,
+			}, "")
+			helpers.assert_nil(placed.anchor)
+			helpers.assert_eq(placed.commands, {})
+		end)
+	end)
+
+	helpers.it("(preview-no-fork) asks xdotool only while the server connection is in trouble", function()
+		helpers.with_available_programs({ xdotool = true }, function()
+			local trouble = function() return nil, "no server" end
+			local placed = place({ screen_frame = trouble, active_frame = trouble },
+				"1024 768")
+			helpers.assert_eq(placed.screen, { x = 0, y = 0, w = 1024, h = 768 })
+			helpers.assert_eq(#placed.commands, 2, "one question for the screen, one for the window")
+		end)
 	end)
 end)
