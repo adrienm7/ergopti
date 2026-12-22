@@ -62,7 +62,7 @@ body {
 
 .search {
 	background: var(--bg);
-	border: 0.0625rem solid var(--border);
+	border: 0.0625rem solid var(--scale-border);
 	border-radius: 0.375rem;
 	color: var(--text);
 	flex: 1 1 auto;
@@ -303,9 +303,11 @@ tbody tr.active .name-cell::after {
 }
 
 /* ===== Selector additions ===== */
-.backend-filter {
+.backend-filter,
+.provider-select,
+.add-input {
 	background: var(--bg);
-	border: 0.0625rem solid var(--border);
+	border: 0.0625rem solid var(--scale-border);
 	border-radius: 0.375rem;
 	color: var(--text);
 	font-size: 0.8125rem;
