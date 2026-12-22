@@ -9,11 +9,6 @@
 	/** @type {{label: string, features: string[], entries: object[]}} */
 	let { label, features, entries } = $props();
 	const { t } = pageTranslator();
-	const shown = (value) => {
-		if (value === true) return t('compare.table.yes');
-		if (value === false) return t('compare.table.no');
-		return value;
-	};
 </script>
 
 <Scroller {label}>
@@ -31,10 +26,10 @@
 					<th scope="row"><a class="title-link" href="#{entry.id}">{entry.name}</a></th>
 					<td>{entry.systems.join(', ')}</td>
 					{#each features as id (id)}
-						<td class:yes={entry.features[id] === true}>
+						<td class:yes={entry.features[id] === 'yes'}>
 							{#if entry.features[id] === null}
 								<abbr title={t('compare.table.unknown')}>–</abbr>
-							{:else}{shown(entry.features[id])}{/if}
+							{:else}{t(`compare.table.${entry.features[id]}`)}{/if}
 						</td>
 					{/each}
 				</tr>
