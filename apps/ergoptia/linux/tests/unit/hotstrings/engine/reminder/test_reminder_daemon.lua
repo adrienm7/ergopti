@@ -234,6 +234,24 @@ helpers.describe("hotstring reminder in the daemon callbacks: what counts as typ
 		helpers.assert_eq(#world.state.notices, 1)
 	end)
 
+	helpers.it("off, an unread or refused field, a listed application, a pause and a private output stay silent", function()
+		for name, options in pairs({ off = { mode = "off" }, unread = { field_mode = "window" },
+			refused = { field_mode = "refused" }, listed = { off_here = true } }) do
+			local world = daemon(options)
+			world.type("c'était ")
+			helpers.assert_eq(#world.state.notices, 0, name)
+			helpers.assert_eq(world.state.field, "c'était ", name)
+		end
+		local world = daemon({ mode = "strict" })
+		world.state.paused = true
+		world.type("c'était ")
+		world.state.paused = false
+		world.type(" FR7612345678 ")
+		helpers.assert_eq(#world.state.notices, 0)
+	end)
+end)
+
+helpers.describe("hotstring reminder in the daemon callbacks: the application's own scope", function()
 	helpers.it("(hotstrings-personal-only-apps) only the user's own triggers are named where only those run", function()
 		local Matcher = require("hotstrings.engine.matcher")
 		Matcher.set_personal_only(true)
@@ -257,22 +275,6 @@ helpers.describe("hotstring reminder in the daemon callbacks: what counts as typ
 		assert(file:close())
 		local name = assert(source:match('is_blocked = require%("hotstrings%.engine%.matcher"%)%.([%w_]+)'), "Main lost the reminder's port")
 		helpers.assert_eq(type(require("hotstrings.engine.matcher")[name]), "function", "is_blocked")
-	end)
-
-	helpers.it("off, an unread or refused field, a listed application, a pause and a private output stay silent", function()
-		for name, options in pairs({ off = { mode = "off" }, unread = { field_mode = "window" },
-			refused = { field_mode = "refused" }, listed = { off_here = true } }) do
-			local world = daemon(options)
-			world.type("c'était ")
-			helpers.assert_eq(#world.state.notices, 0, name)
-			helpers.assert_eq(world.state.field, "c'était ", name)
-		end
-		local world = daemon({ mode = "strict" })
-		world.state.paused = true
-		world.type("c'était ")
-		world.state.paused = false
-		world.type(" FR7612345678 ")
-		helpers.assert_eq(#world.state.notices, 0)
 	end)
 end)
 
