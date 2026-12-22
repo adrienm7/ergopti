@@ -215,7 +215,8 @@ const HOSTS = {
 		sends: /",import_detected:" \. ImportDetection_PayloadJson\(\)/,
 		stores: /OnboardingImportRequest_AroundCommit\(Plan\["import_now"\],/,
 		boot: read('windows', require(shared('core', 'text', 'data', 'identifiers.json')).app.ahk),
-		opens: /SetTimer\(OnboardingImportRequest_OpenPending\.Bind\(OpenPersonalEditorImport\)/,
+		opens:
+			/TimerSetCallback\(OnboardingImportRequest_OpenPending\.Bind\(OpenPersonalEditorImport\)/,
 		after: '_DriverReady := true'
 	},
 	macos: {
