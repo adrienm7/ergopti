@@ -16,37 +16,23 @@ local M = {}
 local ROWS = 400
 -- A copy costs a twentieth of a decode; an eighth leaves room for either runtime.
 local REPEAT_SHARE_MAX = 1 / 8
-local COUNT_STEP = 100
-
---- Virtual machine instructions of one call, in steps.
-local function instructions(run)
-	local compiler = rawget(_G, "jit")
-	-- LuaJIT counts only what its interpreter runs.
-	if compiler then compiler.off(); compiler.flush() end
-	local hook, mask, step = debug.gethook()
-	local steps = 0
-	debug.sethook(function() steps = steps + 1 end, "", COUNT_STEP)
-	run()
-	debug.sethook(hook, mask, step)
-	if compiler then compiler.on() end
-	return steps
-end
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	local Codec = require("core.text.engine.toml_codec.codec")
+	local Instructions = require("tests.lua.core.instruction_count")
 
 	helpers.describe("TOML decode memo", function()
 		helpers.it("(toml-decode-memo) copies a text it has just decoded", function()
 			local lines = { "[measured]" }
 			for row = 1, ROWS do lines[#lines + 1] = "key_" .. row .. ' = "value ' .. row .. '"' end
 			local text = table.concat(lines, "\n")
-			local first = instructions(function() Codec.decode(text) end)
-			local again = instructions(function() Codec.decode(text) end)
+			local first = Instructions.of(function() Codec.decode(text) end)
+			local again = Instructions.of(function() Codec.decode(text) end)
 			helpers.assert_true(first > 0, "the counter must count")
 			helpers.assert_true(again < first * REPEAT_SHARE_MAX,
-				string.format("the first decode took %d steps, the second %d", first, again))
+				string.format("the first decode took %d instructions, the second %d", first, again))
 			helpers.assert_eq(Codec.decode(text).measured["key_" .. ROWS], "value " .. ROWS)
 		end)
 

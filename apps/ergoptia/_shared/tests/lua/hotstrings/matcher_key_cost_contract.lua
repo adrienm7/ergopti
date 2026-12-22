@@ -76,16 +76,7 @@ end
 --- Virtual machine instructions of KEYS key presses.
 local function instructions(engine)
 	type_keys(engine)
-	local compiler = rawget(_G, "jit")
-	-- LuaJIT counts only what its interpreter runs.
-	if compiler then compiler.off(); compiler.flush() end
-	local hook, mask, step = debug.gethook()
-	local steps = 0
-	debug.sethook(function() steps = steps + 1 end, "", 1)
-	type_keys(engine)
-	debug.sethook(hook, mask, step)
-	if compiler then compiler.on() end
-	return steps
+	return require("tests.lua.core.instruction_count").of(function() type_keys(engine) end)
 end
 
 local function register_size_case(helpers, Matcher)
