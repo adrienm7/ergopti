@@ -734,9 +734,11 @@ helpers.describe("installer-native-exit-receipt", function()
 			Fixture.write(scripts .. "/write_build_stamp.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/add-linux-legacy-update-probes.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/stage-linux-private-runtime.sh", "#!/bin/bash\nmkdir -p -- \"$2\"\n")
+			-- The names are at stake, not the size: « fast » needs gzip alone, where a
+			-- release also needs libdeflate, which no test machine has to have.
 			local builder = helpers.driver_root() .. "/../../../tools/build/build-linux-bundle-archive.sh"
 			assert(uv.fs_copyfile(builder, scripts .. "/builder.sh"))
-			helpers.assert_true(Shell.run("ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
+			helpers.assert_true(Shell.run("ERGOPTI_PACKAGE_COMPRESSION=fast ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
 			local accepted, reason = Installer.DEFAULT_OPS.validate_archive(archive)
 			helpers.assert_eq(accepted, true, tostring(reason))
 			-- An actual parent component remains unsafe even though dots within
