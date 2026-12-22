@@ -596,8 +596,7 @@
 			"description": "The {count} entries of the « {name} » family in {@app}: what you type, and the text you get.",
 			"lead": "{text} Here are the {count} entries, read from the files the app loads.",
 			"typed": "You type",
-			"written": "You get",
-			"sections": "Parts of this list"
+			"written": "You get"
 		}
 	},
 	"ai": {
