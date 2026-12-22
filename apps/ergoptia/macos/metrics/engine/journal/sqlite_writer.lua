@@ -36,7 +36,7 @@ local Queries = require("metrics.engine.queries")
 local LocalTime = require("metrics.engine.local_time")
 local HostZone = require("core.timing.host_zone")
 local WindowTopology = require("metrics.engine.system.window_topology")
-local CapturePresence = require("metrics.engine.capture_presence")
+local CapturePresence = require("metrics.engine.system.capture_presence")
 local NetworkTransitions = require("metrics.engine.system.network_transitions")
 -- At-rest encryption of the typed-text columns. Hard require: the setting must
 -- never silently degrade into "stored in clear".

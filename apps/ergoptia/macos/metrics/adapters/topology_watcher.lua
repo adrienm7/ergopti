@@ -25,7 +25,7 @@ local M = {}
 local Logger = require("core.logger.engine.logger")
 local Timings = require("core.timing.engine.timings")
 local Topology = require("metrics.engine.system.window_topology")
-local Capture = require("metrics.engine.capture_presence")
+local Capture = require("metrics.engine.system.capture_presence")
 
 local LOG = "keystats.topology_watcher"
 
