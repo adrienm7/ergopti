@@ -11,14 +11,14 @@ the next ones, under the key the tools of the site use too.
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { THEME_CHOICES, THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
-	import { FOOTER, ROUTES } from '#lib/navigation.js';
+	import { FOOTER, LEGAL, ROUTES } from '#lib/navigation.js';
 
-	/** @type {{counted: boolean}} Whether visits are counted. */
-	let { counted } = $props();
+	/** @type {{counted: boolean, lang?: string}} Whether visits are counted; the frame's language. */
+	let { counted, lang } = $props();
 	const { t } = translator();
 </script>
 
-<footer class="foot">
+<footer class="foot" {lang}>
 	<div class="wrap foot-row">
 		<nav aria-label={t('site.footer.title')}>
 			<ul>
@@ -27,6 +27,11 @@ the next ones, under the key the tools of the site use too.
 				{/each}
 			</ul>
 			<CommunityLinks />
+			<ul>
+				{#each LEGAL as name (name)}
+					<li><a href={resolve(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
+				{/each}
+			</ul>
 		</nav>
 		<fieldset class="themes" data-theme={THEME_STORAGE_KEY}>
 			<legend>{t('site.footer.theme')}</legend>
