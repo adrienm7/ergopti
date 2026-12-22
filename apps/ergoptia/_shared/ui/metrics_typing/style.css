@@ -702,6 +702,43 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	color: var(--ekpi-roi-ink);
 }
 
+.expanded-kpi-block.card-hs-habit {
+	background: color-mix(in srgb, var(--kpi-hs-color), transparent 92%);
+	border-color: var(--hs-border);
+}
+
+.expanded-kpi-block.card-hs-habit h2,
+.expanded-kpi-block.card-hs-habit .stat-value {
+	color: color-mix(in srgb, var(--kpi-hs-color), var(--hue-ink-base) var(--hue-ink-shade));
+}
+
+.hs-rankings {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.hs-rankings[hidden] {
+	display: none;
+}
+
+/* .ekpi-table styles th as a clickable, sticky column header. */
+.hs-rankings thead th {
+	cursor: auto;
+	vertical-align: middle;
+}
+
+.hs-rankings tbody th {
+	background: none;
+	cursor: auto;
+	position: static;
+}
+
+.hs-rankings .num {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
 .expanded-kpi-block.card-lexical {
 	background: rgba(245, 158, 11, 0.08);
 	border-color: rgba(245, 158, 11, 0.3);

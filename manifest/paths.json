@@ -292,6 +292,10 @@
 			"from": ["{metrics}/src/web/metrics_freshness.js"]
 		},
 		{
+			"to": "{lab.ui}/metrics_hotstrings.js",
+			"from": ["{metrics}/src/web/metrics_hotstrings.js"]
+		},
+		{
 			"to": "{lab.ui}/metrics_wpm.js",
 			"from": ["{metrics}/src/web/metrics_wpm.js"]
 		},

@@ -9247,7 +9247,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
+						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. It draws the rankings only from `hotstring_usage`, an optional\nfield of the range payload the host answers (`receive_range_data`):\n\n```json\n[{ \"trigger\": \"ct★\", \"family\": \"French\", \"uses\": 12, \"saved_chars\": 72 }]\n```\n\nThe host cuts the rows to the requested dates and applications, never sends a\nprivate hotstring, and names the family in the interface language. No driver\nsends the field yet: the triggers are user text, so the reader waits for the\nencrypted metrics vault. Without the field the rankings stay hidden.\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
 					},
 					{
 						"heading": "Data",
@@ -9272,6 +9272,11 @@
 				],
 				"examples": [
 					{
+						"section": "Public API",
+						"language": "json",
+						"code": "[{ \"trigger\": \"ct★\", \"family\": \"French\", \"uses\": 12, \"saved_chars\": 72 }]"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:metrics-shared-purity"
@@ -9293,7 +9298,8 @@
 						"Added the metrics vault keyring (`src/common/privacy/vault_keyring.lua`): a random folder key wrapped in `vault.key` by the recovery code and by each device's own key. Once a keyring is attached, the shared typed-text cipher seals version 2, refuses a value whose MAC fails, and refuses to store typed text while the vault is locked on the device.",
 						"Added the vault pass of the typed-text migration: clear and version 1 values are sealed row by row, each new envelope is opened again before the old form is dropped, and a value of another machine is kept. `journal/ledger_rewrite.lua` seals a stored `data.sql` the same way, resumably, while rows are appended.",
 						"Hardened the metrics vault before any driver creates one: values are sealed under random IVs, a write of `vault.key` counts only once it reads back, each device heals a lost file or line from its own copy, two vaults created before a sync keep both keys, a cut line refuses the file, and a file cannot ask for an unbounded derivation. `text_crypto.lua` no longer composes commands that carry a key.",
-						"Created from the shared metrics engine, its data and its dashboard helpers, served to the app at their old paths by generated mounts."
+						"Created from the shared metrics engine, its data and its dashboard helpers, served to the app at their old paths by generated mounts.",
+						"`src/web/metrics_hotstrings.js`: rank hotstrings and families by uses or time saved, and compare the habit of using them with the previous period."
 					]
 				}
 			],

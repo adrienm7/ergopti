@@ -53,6 +53,7 @@
 							<option value="today"></option>
 							<option value="week"></option>
 							<option value="month"></option>
+							<option value="30d"></option>
 							<option value="3m"></option>
 							<option value="6m"></option>
 							<option value="year"></option>
@@ -630,6 +631,41 @@
 							</div>
 						</dl>
 					</header>
+				</section>
+			</div>
+
+			<!-- Habitude hotstrings : fréquence, progression, classement. -->
+			<div class="expanded-kpi-row">
+				<section class="expanded-kpi-block card-hs-habit" id="hs_habit_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_hs_habit"></span>
+							<button type="button" class="tooltip stat-inline-tooltip" id="hs_habit_info"></button>
+						</h2>
+						<p class="stat-value" id="hs_habit_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_per_1000_chars"></span>
+						</p>
+						<p
+							class="stat-details"
+							id="hs_habit_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="hs_habit_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_hs_change">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_change"></dt>
+								<dd class="split-val"><strong id="hs_habit_change">—</strong></dd>
+							</div>
+							<div class="split-col">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_uses"></dt>
+								<dd class="split-val"><strong id="hs_habit_uses">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
+								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
+								<dd class="split-val"><strong id="hs_habit_time">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
 				</section>
 			</div>
 
@@ -1380,11 +1416,13 @@
 		<script src="key_tokens.js"></script>
 		<script src="state.js"></script>
 		<script src="../metrics_calendar.js"></script>
+		<script src="../metrics_hotstrings.js"></script>
 		<script src="../metrics_manifest_keys.js"></script>
 		<script src="format.js"></script>
 		<script src="filters.js"></script>
 		<script src="modal.js"></script>
 		<script src="data.js"></script>
+		<script src="hotstring_habit.js"></script>
 		<script src="charts.js"></script>
 		<script src="../_generated/keyviz_bundle.js"></script>
 		<script src="../layout_analysis/board/keyviz_board.js"></script>

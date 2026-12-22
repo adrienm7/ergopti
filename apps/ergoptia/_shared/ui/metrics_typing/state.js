@@ -46,6 +46,8 @@ const APP_SELECTION_MODE = Object.freeze({
 
 const app_state = {
 	historical_cache: null,
+	// The host's hotstring usage rows of the selected range, null when it sends none.
+	hotstring_usage: null,
 	// Host serial of historical_cache; the macOS host omits a history it names
 	historical_serial: null,
 	historical_cache_incomplete: false,

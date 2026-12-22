@@ -1019,6 +1019,7 @@
 		"test:studio-edit-history": "node ./tools/test/test-studio-edit-history.cjs",
 		"test:studio-try": "node ./tools/test/test-studio-try.cjs",
 		"test:ergotype": "node ./apps/ergotype/tests/web/integration/test-ergotype.cjs",
+		"test:metrics-hotstrings": "node ./tools/test/test-metrics-hotstrings.cjs",
 		"test:metrics-wpm-canon": "node ./tools/test/test-metrics-wpm-canon.cjs",
 		"test:browser:layout-editor": "node ./tools/test/browser/layout-editor.playwright.cjs",
 		"test:browser:layout-optimizer": "node ./tools/test/browser/layout-optimizer.playwright.cjs",
