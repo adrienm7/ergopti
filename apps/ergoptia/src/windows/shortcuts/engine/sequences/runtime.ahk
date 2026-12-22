@@ -263,13 +263,7 @@ ShortcutSequencesReload(Cache) {
 }
 
 ; The lowercased process name of the active window, "" when none.
-_ShortcutSequencesApp() {
-	try return StrLower(WinGetProcessName("A"))
-	catch as Failure {
-		LoggerDebug("Shortcuts", "No active window for a sequence scope: {1}", Failure.Message)
-		return ""
-	}
-}
+_ShortcutSequencesApp() => StrLower(PLC_GetForegroundApp()["appId"])
 
 ; Presses a neutral slot through the text sender; false when it has no keystroke.
 ShortcutSequencesPress(Step) {
@@ -301,7 +295,7 @@ _ShortcutSequencesApply(Runtime, Decision) {
 	if Decision.Has("fire") {
 		Binding := Decision["fire"]
 		LoggerDebug("Shortcuts", "Shortcut sequence fired its action {1}.", Binding["action"])
-		SetTimer(GestureInvokeAction.Bind(Binding["action"], "sequence__" . Binding["trigger"]), -1)
+		TimerArmOneShotMs(GestureInvokeAction.Bind(Binding["action"], "sequence__" . Binding["trigger"]), 1)
 	}
 	if Decision.Get("cancelled", "") == "unknown" && Runtime["options"]["unknown"] == "report"
 		NotifierSend(_ShortcutSequencesFill(t("shortcut_sequences.unknown"),
@@ -319,9 +313,9 @@ _ShortcutSequencesArm(Runtime) {
 	Generation := Runtime["generation"]
 	Deadline := Runtime["engine"].NextDeadline()
 	if Deadline != ""
-		SetTimer(_ShortcutSequencesOnTimer.Bind(Generation), -Max(1, Deadline - A_TickCount + 1))
+		TimerArmOneShotMs(_ShortcutSequencesOnTimer.Bind(Generation), Max(1, Deadline - A_TickCount + 1))
 	if Runtime["engine"].Waiting() && Runtime["options"]["hints_on"] && !Runtime["hints_shown"]
-		SetTimer(_ShortcutSequencesOnHintTimer.Bind(Generation), -Max(1, Runtime["options"]["hint_wait_ms"]))
+		TimerArmOneShotMs(_ShortcutSequencesOnHintTimer.Bind(Generation), Max(1, Runtime["options"]["hint_wait_ms"]))
 }
 
 _ShortcutSequencesOnTimer(Generation) {
@@ -367,7 +361,7 @@ _ShortcutSequencesHideHints(Runtime) {
 	TooltipHide("shortcut_sequences")
 }
 
-; The key name GetKeyState reads for a slot's key.
+; The name a slot's key is read and sent by.
 _ShortcutSequencesKeyName(Step) {
 	Native := SlotRoleNative(Step)
 	if !Native.Has("key")
@@ -385,11 +379,11 @@ _ShortcutSequencesWatchRelease(Step, *) {
 	if Runtime == "" || !Runtime["held_steps"].Has(Step)
 		return
 	Key := _ShortcutSequencesKeyName(Step)
-	if Key == "" || !GetKeyState(Key, "P") {
+	if Key == "" || KS_IsUp(Key) {
 		Runtime["held_steps"].Delete(Step)
 		return
 	}
-	SetTimer(_ShortcutSequencesWatchRelease.Bind(Step), -TimingsGet("shortcut_sequences", "release_poll_ms"))
+	TimerArmOneShotMs(_ShortcutSequencesWatchRelease.Bind(Step), TimingsGet("shortcut_sequences", "release_poll_ms"))
 }
 
 ; A first chord's hotkey.
@@ -424,16 +418,18 @@ _ShortcutSequencesOnChord(Step, *) {
 ; ========================================
 ; ========================================
 
-; The Windows modifier names of slot_roles.json held now; Right Alt is AltGr, never Alt.
+; The Windows modifier names of slot_roles.json held now, as the applications see
+; them: a Ctrl held by a tap-hold counts. Right Alt is AltGr, never Alt.
 _ShortcutSequencesHeldModifiers() {
+	global _TextSenderKeyIsDown
 	Mods := []
-	if GetKeyState("Ctrl")
+	if _TextSenderKeyIsDown.Call("Ctrl")
 		Mods.Push("ctrl")
-	if GetKeyState("LAlt")
+	if _TextSenderKeyIsDown.Call("LAlt")
 		Mods.Push("alt")
-	if GetKeyState("LWin") || GetKeyState("RWin")
+	if _TextSenderKeyIsDown.Call("LWin") || _TextSenderKeyIsDown.Call("RWin")
 		Mods.Push("win")
-	if GetKeyState("Shift")
+	if _TextSenderKeyIsDown.Call("Shift")
 		Mods.Push("shift")
 	return Mods
 }
@@ -482,7 +478,7 @@ _ShortcutSequencesStopCapture(Runtime) {
 }
 
 _ShortcutSequencesOnCaptureDown(Capture, VK, SC) {
-	global SHORTCUT_SEQUENCES_RUNTIME, SHORTCUT_SEQUENCES_MODIFIER_ROLES
+	global SHORTCUT_SEQUENCES_RUNTIME, SHORTCUT_SEQUENCES_MODIFIER_ROLES, _TextSenderKeyIsDown
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
 	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))
 	if SHORTCUT_SEQUENCES_MODIFIER_ROLES.Has(Name) || Name == "RAlt"
@@ -496,7 +492,7 @@ _ShortcutSequencesOnCaptureDown(Capture, VK, SC) {
 	Runtime["held"][Code] := true
 	Step := _ShortcutSequencesStepOf(VK, SC)
 	; Alt pressed and released with its key swallowed would open the menu bar.
-	if GetKeyState("LAlt")
+	if _TextSenderKeyIsDown.Call("LAlt")
 		TextSendMenuMask()
 	Consumed := Step != "" && _ShortcutSequencesApply(Runtime,
 		Runtime["engine"].Press(Step, A_TickCount, _ShortcutSequencesApp(), IsRepeat))
