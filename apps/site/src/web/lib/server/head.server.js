@@ -12,15 +12,37 @@
 import seoConfig from '../../../../../../tools/site-seo/seo.config.json';
 import { validateConfig } from '../../../../../../tools/site-seo/lib/config.js';
 import { headTags } from '../../../../../../tools/site-seo/lib/head.js';
+import {
+	organization,
+	person,
+	webPage,
+	website
+} from '../../../../../../tools/site-seo/lib/jsonld.js';
 
 /** The validated SEO configuration, for the JSON-LD builders. */
 export const seo = validateConfig(seoConfig);
 
+const LANGUAGE = 'en';
+
 /**
- * The head of a page written in English only.
- * @param {{path: string, title: string, description: string, jsonld?: object[]}} page The page.
+ * The head of a page written in English only. Every page is a WebPage node;
+ * the home page also defines the site, the project and its author, which the
+ * other pages refer to.
+ * @param {{path: string, title: string, description: string, modified?: string, jsonld?: object[]}} page
+ *   The page; `jsonld` holds the nodes it adds.
  * @returns {string} HTML for svelte:head.
  */
-export function pageHead(page) {
-	return headTags(seo, { translations: ['en'], ...page });
+export function pageHead({ jsonld = [], ...page }) {
+	const node = webPage(seo, {
+		path: page.path,
+		name: page.title,
+		description: page.description,
+		inLanguage: LANGUAGE,
+		dateModified: page.modified
+	});
+	const site =
+		page.path === '/'
+			? [website(seo, { inLanguage: LANGUAGE }), organization(seo), person(seo)]
+			: [];
+	return headTags(seo, { translations: [LANGUAGE], ...page, jsonld: [node, ...site, ...jsonld] });
 }

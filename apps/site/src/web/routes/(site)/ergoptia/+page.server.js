@@ -1,7 +1,8 @@
 // apps/site/src/web/routes/(site)/ergoptia/+page.server.js
 
 import { content, hotstring, requiredValue } from '#lib/server/data.server.js';
-import { pageHead } from '#lib/server/head.server.js';
+import { softwareApplication } from '../../../../../../../tools/site-seo/lib/jsonld.js';
+import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { DOWNLOADS } from '#lib/server/downloads.server.js';
 import { ROUTES } from '#lib/navigation.js';
@@ -15,7 +16,16 @@ export function load() {
 		head: pageHead({
 			path: ROUTES.app,
 			title: t('app.title'),
-			description: t('app.description')
+			description: t('app.description'),
+			jsonld: [
+				softwareApplication(seo, {
+					name: t('products.app'),
+					description: t('app.description'),
+					path: ROUTES.app,
+					category: 'UtilitiesApplication',
+					operatingSystem: 'Windows, macOS, Linux'
+				})
+			]
 		}),
 		expansions: SHOWN.map(hotstring),
 		hotstrings: content.counts.hotstrings,
