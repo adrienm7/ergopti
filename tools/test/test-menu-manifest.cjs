@@ -7950,6 +7950,7 @@ console.log(
 					(code === 'fr' ? ' : ' : ': ') +
 					locale['menu.configuration.' + id + '.default']
 			),
+			locale['menu.configuration.dock_icon_with_windows'],
 			'-',
 			title('header_quit'),
 			locale['menu.configuration.confirm_quit']

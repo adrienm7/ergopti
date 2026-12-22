@@ -6671,12 +6671,17 @@ function languageParentSource(source, driver) {
 			locale['common.label_value']
 				.replace('{1}', locale['menu.configuration.reading_spacing'])
 				.replace('{2}', locale['menu.configuration.reading_spacing.default']),
+			// The Dock icon, macOS only: hidden elsewhere by the contract.
+			locale['menu.configuration.dock_icon_with_windows'],
 			'-',
 			title('header_quit'),
 			locale['menu.configuration.confirm_quit']
 			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
-		assert.deepEqual(hand[code].macos_only, [locale['menu.global.permissions_assistant']]);
+		assert.deepEqual(hand[code].macos_only, [
+			locale['menu.global.permissions_assistant'],
+			locale['menu.configuration.dock_icon_with_windows']
+		]);
 		// Linux draws its tray in the desktop theme's font: its row names the windows alone.
 		const readingFont = (key) =>
 			locale['common.label_value']
