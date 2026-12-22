@@ -631,13 +631,13 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-feature-inventory.cjs',
 		outputs: [
-			'{docs}/feature-inventory.md',
+			'{ergoptia.docs}/feature-inventory.md',
 			'{site.routes}/ergoptia/feature-inventory.json',
 			'{site.routes}/ergoptia/action-inventory.json',
 			'{site.routes}/ergoptia/menu-gaps.json',
 			'{site.routes}/ergoptia/input-inventory.json',
 			'{site.routes}/ergoptia/behavior-inventory.json',
-			'{docs}/behavior-inventory.md'
+			'{ergoptia.docs}/behavior-inventory.md'
 		]
 	},
 	{
@@ -649,7 +649,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-platform-parity.cjs',
-		outputs: ['{docs}/platform-parity-table.md']
+		outputs: ['{ergoptia.docs}/platform-parity-table.md']
 	},
 	{
 		// The only binary output: it is rewritten only when its decoded pixels change.

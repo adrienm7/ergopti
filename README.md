@@ -107,7 +107,7 @@ encryption have platform-specific boundaries; they do not guarantee that every
 retained artifact or activity field is excluded or encrypted. See the
 [metrics privacy notes](apps/ergoptia/docs/security/keystats_privacy.md),
 the [audited metrics limitations](docs/audits/platform-parity/2026-11-04-deep/report.md)
-and the [platform inventory](docs/platform-inventory.md).
+and the [platform inventory](apps/ergoptia/docs/platform-inventory.md).
 
 ## License
 

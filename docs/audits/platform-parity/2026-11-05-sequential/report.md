@@ -46,7 +46,7 @@ Root replayed genuine Lua54/LuaJIT mask/TOML/shared contracts, actual Linux mana
 
 ## Automation and evidence boundaries
 
-The existing canonical configuration/action/menu inventory still owns automatic publication: `npm run codegen:feature-inventory`, the normal generator registry and website build regenerate the site data and [configuration inventory](../../../feature-inventory.md); its CI drift guard rejects stale projections. This audit adds a separate, dated behavior comparison. Its renderer rejects stale Markdown; its validator checks twelve manifests, source identity, finding provenance, evidence paths, TODO IDs, module ordering and LF. Negative controls prove that malformed evidence, unsupported guarantee tags, invalid chronology and drift are rejected. Zero findings is accepted; there is no finding quota.
+The existing canonical configuration/action/menu inventory still owns automatic publication: `npm run codegen:feature-inventory`, the normal generator registry and website build regenerate the site data and [configuration inventory](../../../../apps/ergoptia/docs/feature-inventory.md); its CI drift guard rejects stale projections. This audit adds a separate, dated behavior comparison. Its renderer rejects stale Markdown; its validator checks twelve manifests, source identity, finding provenance, evidence paths, TODO IDs, module ordering and LF. Negative controls prove that malformed evidence, unsupported guarantee tags, invalid chronology and drift are rejected. Zero findings is accepted; there is no finding quota.
 
 Run from the repository root:
 

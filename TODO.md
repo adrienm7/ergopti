@@ -270,7 +270,7 @@ waits for the maintainer's review).
 
 ## Parity audit
 
-The [coverage and remaining-work register](docs/platform-parity-audit.md#review-status-at-pause--november-5-2026)
+The [coverage and remaining-work register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026)
 and the campaign reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 Native receiving stays unqualified everywhere; the real-machine scenarios are in the TODO-tests files.
 
