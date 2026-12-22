@@ -33,6 +33,8 @@
 		const fileInput = picker('import-files', t('import.choose_files'), false);
 		const folderInput = picker('import-folder', t('import.choose_folder'), true);
 		const className = 'btn btn-s';
+		// Dropping a folder works everywhere; its picker needs the input.
+		const hidden = HotstringEditorPort.hostPicksFiles();
 		return el(
 			'div',
 			{
@@ -51,11 +53,7 @@
 							className
 						}
 					),
-					// Dropping a folder works everywhere; its picker needs the input.
-					parts.button(t('import.choose_folder'), () => folderInput.click(), {
-						className,
-						hidden: HotstringEditorPort.hostPicksFiles()
-					})
+					parts.button(t('import.choose_folder'), () => folderInput.click(), { className, hidden })
 				]),
 				fileInput,
 				folderInput
