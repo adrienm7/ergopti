@@ -26,6 +26,9 @@
 
 local M = {}
 
+local Data = require("metrics.engine.privacy.vault_data")
+local ENVELOPE, RECOVERY = Data.envelope, Data.recovery
+
 
 
 
@@ -37,24 +40,24 @@ local M = {}
 -- ============================
 
 --- Envelope prefix of version 2. Version 1 (text_crypto.lua) stays readable.
-M.MARKER = "ergopti-enc-v2"
+M.MARKER = ENVELOPE.marker
 
 --- Field separator. The fields are hex, base64 or the marker: none holds it.
 M.SEPARATOR = ":"
 
 --- Context strings that separate the keys derived from one data key.
-M.MAC_CONTEXT = "ergopti-vault-mac-v1"
-M.KEY_ID_CONTEXT = "ergopti-vault-key-id-v1"
+local MAC_CONTEXT = ENVELOPE.mac_context
+local KEY_ID_CONTEXT = ENVELOPE.key_id_context
 
 --- Key identifier length, in hex characters (64 bits of a SHA-256).
-M.KEY_ID_HEX_LENGTH = 16
+M.KEY_ID_HEX_LENGTH = ENVELOPE.key_id_hex_length
 
 --- A data key is 32 raw bytes (AES-256); a recovery code carries 20.
-M.KEY_BYTES = 32
-M.RECOVERY_BYTES = 20
+M.KEY_BYTES = ENVELOPE.key_bytes
+M.RECOVERY_BYTES = RECOVERY.bytes
 
 --- Crockford base32 alphabet, and the letters read as the digit they resemble.
-local ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+local ALPHABET = RECOVERY.alphabet
 local CONFUSABLE = { O = "0", I = "1", L = "1" }
 
 local HMAC_BLOCK = 64
@@ -72,8 +75,16 @@ local HMAC_BLOCK = 64
 --- Lowercase hex of raw bytes.
 --- @param raw string
 --- @return string hex
-local function to_hex(raw)
+function M.to_hex(raw)
 	return (raw:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
+end
+
+--- Raw bytes of a hex text.
+--- @param hex any
+--- @return string|nil raw nil when it is not even-length hex.
+function M.from_hex(hex)
+	if type(hex) ~= "string" or #hex % 2 ~= 0 or hex:find("[^%x]") then return nil end
+	return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
 end
 
 --- XORs every byte of a string with one byte value.
@@ -117,7 +128,7 @@ end
 --- @return string mac_key 32 raw bytes.
 function M.mac_key(data_key, digest)
 	assert(type(data_key) == "string" and #data_key == M.KEY_BYTES, "vault_codec.mac_key: a data key is 32 bytes")
-	return M.hmac_sha256(data_key, M.MAC_CONTEXT, digest)
+	return M.hmac_sha256(data_key, MAC_CONTEXT, digest)
 end
 
 --- The identifier a data key is stored and named under. It reveals 64 bits of
@@ -127,7 +138,7 @@ end
 --- @return string key_id 16 hex characters.
 function M.key_id(data_key, digest)
 	assert(type(data_key) == "string" and #data_key == M.KEY_BYTES, "vault_codec.key_id: a data key is 32 bytes")
-	return to_hex(M.hmac_sha256(data_key, M.KEY_ID_CONTEXT, digest)):sub(1, M.KEY_ID_HEX_LENGTH)
+	return M.to_hex(M.hmac_sha256(data_key, KEY_ID_CONTEXT, digest)):sub(1, M.KEY_ID_HEX_LENGTH)
 end
 
 
@@ -173,7 +184,7 @@ function M.wrap(key_id, iv_hex, ciphertext_b64, mac_key, digest)
 	assert(type(ciphertext_b64) == "string" and ciphertext_b64:match("^[%w+/]+=*$"),
 		"vault_codec.wrap: invalid ciphertext")
 	local body = table.concat({ M.MARKER, key_id, iv_hex, ciphertext_b64 }, M.SEPARATOR)
-	return body .. M.SEPARATOR .. to_hex(M.hmac_sha256(mac_key, body, digest))
+	return body .. M.SEPARATOR .. M.to_hex(M.hmac_sha256(mac_key, body, digest))
 end
 
 --- Opens an envelope's fields after checking its MAC.
@@ -189,7 +200,7 @@ function M.unwrap(value, mac_key_for, digest)
 	local mac_key = mac_key_for(key_id)
 	if type(mac_key) ~= "string" then return nil, "unknown-key" end
 	local body = table.concat({ M.MARKER, key_id, iv_hex, ciphertext_b64 }, M.SEPARATOR)
-	if not same(to_hex(M.hmac_sha256(mac_key, body, digest)), mac_hex:lower()) then return nil, "mac-mismatch" end
+	if not same(M.to_hex(M.hmac_sha256(mac_key, body, digest)), mac_hex:lower()) then return nil, "mac-mismatch" end
 	return { key_id = key_id, iv_hex = iv_hex, ciphertext_b64 = ciphertext_b64 }
 end
 
@@ -242,7 +253,7 @@ end
 
 --- The check group of a recovery secret: 20 bits of its SHA-256.
 local function check_group(secret, digest)
-	return base32(digest("ergopti-recovery-check-v1" .. secret):sub(1, 3)):sub(1, 4)
+	return base32(digest(RECOVERY.check_context .. secret):sub(1, 3)):sub(1, 4)
 end
 
 --- Formats a recovery secret as the code the user writes down.

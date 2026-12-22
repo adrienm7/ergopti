@@ -151,7 +151,9 @@ helpers.describe("keystats journal sealing", function()
 			for index, item in ipairs(items) do helpers.assert_eq(item.entry, rows[index], rows[index].type) end
 		end)
 	end)
+end)
 
+helpers.describe("keystats journal sealing refusals", function()
 	helpers.it("(vault-journal) leaves the other rows alone under the version 1 option", function()
 		with_fixture(function(fixture)
 			fixture.rotation.append_log({ type = "hotstring", timestamp = "2026-11-06 10:00:00", app = "Editor",

@@ -10,12 +10,5 @@
 local helpers = require("tests.helpers")
 local aes = require("core.crypto.aes_cbc")
 
-local function random(count)
-	local handle = assert(io.open("/dev/urandom", "rb"))
-	local bytes = handle:read(count)
-	handle:close()
-	return bytes
-end
-
 require("tests.lua.metrics.vault_commands_contract").register(helpers,
-	{ aes = aes, random = random })
+	{ aes = aes, random = require("core.crypto.engine.random_source").bytes })

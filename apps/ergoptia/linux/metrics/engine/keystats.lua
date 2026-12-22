@@ -34,6 +34,8 @@ local Calendar = require("metrics.engine.calendar")
 local Logger   = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local RowFormat = require("metrics.engine.journal.row_format")
+local TransferHost = require("metrics.engine.transfer.host")
+local VaultPass = require("metrics.engine.privacy.vault_pass")
 -- Whether the keyboard is quiet: the tick touches <config> only then.
 local InputActivity = require("core.events.input_activity")
 local Perf = require("core.logger.engine.perf_counters")
@@ -818,7 +820,7 @@ function M.init(opts)
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
 	_ledger.exporter, _ledger.refusal = nil, nil
-	_ledger.vault_id, _ledger.rebuilding_for, _ledger.vault_pass_due = nil, nil, false
+	VaultPass.reset()
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(LedgerSetup.resolve, hostname, options.metrics_dir)
@@ -907,6 +909,7 @@ function M.init(opts)
 	-- cipher writes, so it opens before the posture is pushed. A second init in
 	-- the same process keeps the keyring the first one attached.
 	local Vault = require("metrics.engine.privacy.vault")
+	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed })
 	if not Vault.keyring() then
 		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher)
 		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
@@ -2781,18 +2784,14 @@ end
 function M.vault_opened()
 	Roi.activation_blocked = false
 	Roi.sync(true)
-	-- A flush in flight owns the store; pump_migration starts the pass after it
-	_ledger.vault_pass_due = not M.migrate_stored_text()
+	VaultPass.request(M.migrate_stored_text)
 end
 
 --- Whether no stored row of this device is left outside the vault, in the
 --- database and in data.sql alike.
 --- @return boolean
 function M.is_vault_sealed()
-	local keyring = require("metrics.engine.privacy.vault").keyring()
-	if not keyring then return false end
-	local _, folder_id = keyring.active()
-	return folder_id ~= nil and sqlite_available() == true and SqliteWriter.get_meta(MetricsLedger.VAULT_META) == folder_id
+	return sqlite_available() == true and VaultPass.is_sealed()
 end
 
 --- Advances the at-rest migration by one bounded batch.
@@ -2801,23 +2800,23 @@ end
 --- the daemon where that cost would be felt as input lag.
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
-	if _ledger.vault_pass_due then _ledger.vault_pass_due = not M.migrate_stored_text() end
+	VaultPass.retry(M.migrate_stored_text)
 	TextMigration.pump()
 end
 
---- The folder key id whose vault pass rewrote stored rows that data.sql still
---- holds in their old form, or nil. The answer is stored with the rows, so a
---- daemon stopped between the two regenerates the file at its next start.
---- @return string|nil folder_id
-local function vault_rebuild_due()
-	if TextMigration.get_progress().completed ~= MigrationPlan.MODE_VAULT then return nil end
-	local _, folder_id = require("metrics.engine.privacy.vault").keyring().active()
-	if folder_id == nil or _ledger.vault_id == folder_id then return nil end
-	if SqliteWriter.get_meta(MetricsLedger.VAULT_META) == folder_id then
-		_ledger.vault_id = folder_id
-		return nil
+--- Runs one step of the export and reports a refusal once.
+function _ledger.export_step()
+	local status, reason = _ledger.exporter:step()
+	if status == "idle" then
+		_ledger.pending = false
+		VaultPass.ledger_written()
 	end
-	return folder_id
+	if status == "failed" and reason ~= _ledger.refusal then
+		_ledger.refusal = reason
+		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
+	elseif status ~= "failed" and _ledger.refusal ~= nil then
+		_ledger.refusal = nil
+	end
 end
 
 --- Exports the next bounded slice of committed rows to this device's ledger.
@@ -2835,34 +2834,20 @@ function M.pump_ledger()
 	-- After the migration check, so a migration that ends while keys arrive
 	-- still requests its rebuild at the first quiet tick.
 	if not InputActivity.config_folder_quiet() then return end
-	local rebuild_for = _ledger.rebuilding_for == nil and vault_rebuild_due() or nil
+	local progress = TextMigration.get_progress()
 	-- A vault pass that converted nothing leaves the file as it is
-	if rebuild_for ~= nil or (_ledger.saw_migration and TextMigration.get_progress().converted > 0) then
+	if VaultPass.take_rebuild(progress.completed) or (_ledger.saw_migration and progress.converted > 0) then
 		_ledger.exporter:request_rebuild()
 		_ledger.pending = true
-		_ledger.rebuilding_for = rebuild_for
 	end
 	_ledger.saw_migration = false
 	if not _ledger.pending then
 		-- The day's copy, once this device's own file is up to date
-		if _ledger.vault_id ~= nil then require("metrics.engine.transfer.host").service().backup.daily() end
+		if VaultPass.is_settled() then TransferHost.service().backup.daily() end
 		M.pump_import()
 		return
 	end
-	local status, reason = _ledger.exporter:step()
-	if status == "idle" then
-		_ledger.pending = false
-		if _ledger.rebuilding_for ~= nil and SqliteWriter.set_meta(MetricsLedger.VAULT_META, _ledger.rebuilding_for) == true then
-			_ledger.vault_id, _ledger.rebuilding_for = _ledger.rebuilding_for, nil
-			Logger.info(LOG, "Every stored row and the metrics ledger are sealed by the vault.")
-		end
-	end
-	if status == "failed" and reason ~= _ledger.refusal then
-		_ledger.refusal = reason
-		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
-	elseif status ~= "failed" and _ledger.refusal ~= nil then
-		_ledger.refusal = nil
-	end
+	_ledger.export_step()
 end
 
 --- Imports the next bounded slice of the other devices' ledgers. Runs only

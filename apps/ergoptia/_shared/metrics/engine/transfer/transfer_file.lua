@@ -32,19 +32,18 @@
 
 local M = {}
 
-M.HEADER = "ergopti-transfer-v1"
+local Data = require("metrics.engine.privacy.vault_data").transfer
+
+M.HEADER = Data.header
 
 --- Extension of a transfer file.
-M.EXTENSION = "metrics-transfer"
+M.EXTENSION = Data.extension
 
 --- Longest header a reader accepts: device lines stay out, so it is a few lines.
 M.MAX_HEADER_BYTES = require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
 
 --- Hex characters of the payload's password.
-M.PASSWORD_HEX_LENGTH = 64
-
---- The files of one device a transfer carries, relative to by_device/<id>/.
-M.DEVICE_FILES = { "device.json", "data.sql" }
+M.PASSWORD_HEX_LENGTH = Data.password_hex_length
 
 --- Whether a folder name is one device's: a UUID, or an id Linux gave before the
 --- ledger existed. Nothing that could leave the folder passes.

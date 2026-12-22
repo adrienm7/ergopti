@@ -61,7 +61,7 @@ M.SCHEMA_VERSION = 1
 
 --- Meta key naming the vault folder key whose pass sealed every stored row, once
 --- data.sql was regenerated from them.
-M.VAULT_META = "ledger_vault_id"
+M.VAULT_META = require("metrics.engine.privacy.vault_data").migration.ledger_meta
 
 --- Rows rendered per export query. One query is one sqlite3 spawn; at a few
 --- kilobytes per typing row a batch stays well under a megabyte of SQL text.

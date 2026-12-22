@@ -14,7 +14,7 @@ local Shell = require("core.process.adapters.shell_runner")
 
 local SECRET = "phrase tapée avant le coffre"
 local MODULES = {
-	"metrics.engine.keystats", "metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.vault",
+	"metrics.engine.keystats", "metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.vault", "metrics.engine.privacy.vault_pass",
 	"metrics.engine.privacy.text_cipher", "metrics.engine.privacy.text_migration", "metrics.engine.privacy.roi_policy",
 }
 
@@ -142,7 +142,9 @@ helpers.describe("metrics vault migration (Linux)", function()
 			helpers.assert_eq(require("luv").fs_stat(ledger).ino, before)
 		end)
 	end)
+end)
 
+helpers.describe("metrics vault migration across starts (Linux)", function()
 	helpers.it("(vault-migration) starts at the next start when the daemon stopped right after the vault opened", function()
 		with_folder(function(start, folder)
 			local keystats, writer, vault = start()

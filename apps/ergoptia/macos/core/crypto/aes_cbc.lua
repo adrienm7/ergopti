@@ -24,13 +24,14 @@
 
 local M = {}
 
---- Bytes of a block, and of a key in hex.
-local BLOCK_BYTES = 16
-local KEY_HEX_LENGTH = 64
-
 --- AES-256 runs 14 rounds over 60 key words.
 local ROUNDS = 14
 local KEY_WORDS = 60
+
+--- What FIPS 197 derives from them: one block of 4-byte words starts the rounds
+--- and one follows each, and a key has six words fewer than there are rounds.
+local BLOCK_BYTES = 4 * KEY_WORDS // (ROUNDS + 1)
+local KEY_HEX_LENGTH = 8 * (ROUNDS - 6)
 
 local BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 

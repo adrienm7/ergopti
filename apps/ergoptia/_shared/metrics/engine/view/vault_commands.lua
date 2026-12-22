@@ -22,6 +22,7 @@
 
 local M = {}
 
+local Data = require("metrics.engine.privacy.vault_data")
 local Transfer = require("metrics.engine.transfer.transfer_file")
 
 local DIALOG = "dialog.metrics."
@@ -35,6 +36,170 @@ local REASON_KEYS = {
 	damaged = "import_damaged",
 	["nothing-to-transfer"] = "transfer_empty",
 }
+
+--- A translated sentence with its {1} and {2} filled.
+local function sentence_of(ports, name, first, second)
+	local sentence = ports.text(DIALOG .. name)
+	for slot, value in pairs({ ["{1}"] = first, ["{2}"] = second }) do
+		local at = sentence:find(slot, 1, true)
+		if at then sentence = sentence:sub(1, at - 1) .. tostring(value) .. sentence:sub(at + #slot) end
+	end
+	return sentence
+end
+
+--- What the commands say: the driver's ports with translated sentences.
+--- @return table ui { text(name, first, second), title(), refuse(reason, fallback), inform(name, first, second) }
+local function speaker(ports)
+	local ui = {}
+	function ui.text(...) return sentence_of(ports, ...) end
+	function ui.title() return ui.text("vault_title") end
+	function ui.inform(...) ports.inform(ui.title(), ui.text(...)) end
+
+	--- Logs a refusal's code and shows its sentence.
+	function ui.refuse(reason, fallback)
+		ports.log("Metrics vault command refused: " .. tostring(reason) .. ".")
+		ports.refuse(ui.title(), ui.text(REASON_KEYS[reason] or fallback))
+		ports.changed()
+	end
+
+	--- The vault was just created or opened: seal the stored rows.
+	function ui.opened()
+		ports.opened()
+		ports.changed()
+	end
+	return ui
+end
+
+--- The keyring in a state a command can use, or nil once the refusal is shown.
+--- @return table|nil keyring, string|nil state "absent" or "unlocked"
+local function usable(ports, ui)
+	local keyring = ports.keyring()
+	if not keyring then
+		ui.refuse("no-keyring", "vault_unavailable")
+		return nil
+	end
+	local state, reason = keyring.state()
+	if state == "locked" then
+		ui.refuse("locked: " .. tostring(reason), reason == "needs-recovery" and "vault_needs_code" or "vault_unavailable")
+		return nil
+	end
+	return keyring, state
+end
+
+--- Shows a code once.
+local function reveal(ports, ui, code)
+	ports.show_code(ui.title(), ui.text("vault_code", code), ui.text("vault_copy_code"), function() ports.copy(code) end)
+end
+
+--- Creates the vault after its question and shows its code.
+local function create(ports, ui)
+	ports.confirm(ui.title(), ui.text("vault_create"), function(accepted)
+		if not accepted then return end
+		ports.provision(function(ok, reason)
+			if not ok then return ui.refuse(reason, "vault_unavailable") end
+			local code, create_reason = ports.keyring().create()
+			if not code then return ui.refuse(create_reason, "vault_unavailable") end
+			ui.opened()
+			reveal(ports, ui, code)
+		end)
+	end)
+end
+
+--- « Show a new recovery code… »
+local function show_code(ports, ui)
+	local keyring, state = usable(ports, ui)
+	if not keyring then return end
+	if state == "absent" then return create(ports, ui) end
+	ports.confirm(ui.title(), ui.text("vault_renew"), function(accepted)
+		if not accepted then return end
+		local code, reason = keyring.renew_recovery()
+		if not code then return ui.refuse(reason, "vault_unavailable") end
+		reveal(ports, ui, code)
+	end)
+end
+
+--- « Transfer my statistics to a new computer… »
+local function transfer(ports, ui)
+	local keyring, state = usable(ports, ui)
+	if not keyring then return end
+	-- Without a vault there is no code to open the file with: it is made first,
+	-- and the rows it seals take a while, so the transfer is asked for again
+	if state == "absent" then return create(ports, ui) end
+	if not ports.is_sealed() then return ui.refuse("not-sealed", "vault_sealing") end
+	local name = "statistics-" .. ports.today() .. "." .. Transfer.EXTENSION
+	ports.choose_save(ui.text("transfer_file"), name, function(path)
+		if not path then return end
+		ports.jobs.export(path, function(count, reason)
+			if not count then return ui.refuse(reason, "transfer_failed") end
+			ui.inform("transfer_done", path)
+		end)
+	end)
+end
+
+--- Asks for a recovery code.
+--- @param on_code function (code), not called when the question is closed.
+local function ask_code(ports, ui, on_code)
+	ports.ask(ui.title(), ui.text("vault_ask_code"), function(code)
+		if code and code ~= "" then on_code(code) end
+	end)
+end
+
+--- Opens the vault of a synced folder that this computer has no key for.
+local function unlock(ports, ui)
+	ask_code(ports, ui, function(code)
+		ports.provision(function(ready, reason)
+			if not ready then return ui.refuse(reason, "vault_unavailable") end
+			local ok, unlock_reason = ports.keyring().unlock_with_recovery(code)
+			if not ok then return ui.refuse(unlock_reason, "vault_unavailable") end
+			ui.opened()
+			ui.inform("vault_opened")
+		end)
+	end)
+end
+
+--- Brings an opened transfer in.
+local function import_opened(ports, ui, opened)
+	ports.provision(function(ready, reason)
+		if not ready then return ui.refuse(reason, "vault_unavailable") end
+		ports.jobs.import(opened, function(result, import_reason)
+			if not result then return ui.refuse(import_reason, "import_failed") end
+			ui.opened()
+			ui.inform("import_done", result.added, result.kept)
+		end)
+	end)
+end
+
+--- « Import… »
+local function import(ports, ui)
+	local keyring = ports.keyring()
+	if not keyring then return ui.refuse("no-keyring", "vault_unavailable") end
+	local state, reason = keyring.state()
+	if state == "locked" and reason == "needs-recovery" then return unlock(ports, ui) end
+	if state == "locked" then return ui.refuse("locked: " .. tostring(reason), "vault_unavailable") end
+	ports.choose_open(ui.text("transfer_file"), function(path)
+		if not path then return end
+		ask_code(ports, ui, function(code)
+			local opened, open_reason = ports.jobs.open(path, code)
+			if not opened then return ui.refuse(open_reason, "import_failed") end
+			import_opened(ports, ui, opened)
+		end)
+	end)
+end
+
+--- « Keep a copy of my statistics in… »
+local function backup(ports, ui)
+	local keyring, state = usable(ports, ui)
+	if not keyring then return end
+	if state == "absent" then return create(ports, ui) end
+	ports.choose_folder(ui.title(), function(path)
+		if not path then return end
+		if ports.backup.set_folder(path) ~= true then return ui.refuse("folder-not-saved", "backup_failed") end
+		ports.backup.now(function(result)
+			if result.ok then return ui.inform("backup_done", result.folder) end
+			ui.refuse(result.reason, result.reason == Data.backup.not_sealed and "vault_sealing" or "backup_failed")
+		end)
+	end)
+end
 
 --- Builds the four commands.
 --- @param ports table {
@@ -61,151 +226,13 @@ function M.new(ports)
 		assert(type(ports[name]) == "function", "the vault commands need the port " .. name)
 	end
 	assert(type(ports.jobs) == "table" and type(ports.backup) == "table", "the vault commands need their jobs")
-	local commands = {}
-
-	--- A translated sentence with its {1} and {2} filled.
-	local function text(name, first, second)
-		local sentence = ports.text(DIALOG .. name)
-		for slot, value in pairs({ ["{1}"] = first, ["{2}"] = second }) do
-			local at = sentence:find(slot, 1, true)
-			if at then sentence = sentence:sub(1, at - 1) .. tostring(value) .. sentence:sub(at + #slot) end
-		end
-		return sentence
-	end
-
-	local function title() return text("vault_title") end
-
-	--- Logs a refusal's code and shows its sentence.
-	local function refuse(reason, fallback)
-		ports.log("Metrics vault command refused: " .. tostring(reason) .. ".")
-		ports.refuse(title(), text(REASON_KEYS[reason] or fallback))
-		ports.changed()
-	end
-
-	--- The keyring in a state a command can use, or nil once the refusal is shown.
-	--- @return table|nil keyring, string|nil state "absent" or "unlocked"
-	local function usable()
-		local keyring = ports.keyring()
-		if not keyring then
-			refuse("no-keyring", "vault_unavailable")
-			return nil
-		end
-		local state, reason = keyring.state()
-		if state == "locked" then
-			refuse("locked: " .. tostring(reason), reason == "needs-recovery" and "vault_needs_code" or "vault_unavailable")
-			return nil
-		end
-		return keyring, state
-	end
-
-	--- Shows a code once.
-	local function reveal(code)
-		ports.show_code(title(), text("vault_code", code), text("vault_copy_code"), function() ports.copy(code) end)
-	end
-
-	--- Creates the vault after its question and shows its code.
-	local function create()
-		ports.confirm(title(), text("vault_create"), function(accepted)
-			if not accepted then return end
-			ports.provision(function(ok, reason)
-				if not ok then return refuse(reason, "vault_unavailable") end
-				local code, create_reason = ports.keyring().create()
-				if not code then return refuse(create_reason, "vault_unavailable") end
-				ports.opened()
-				ports.changed()
-				reveal(code)
-			end)
-		end)
-	end
-
-	--- « Show a new recovery code… »
-	function commands.show_code()
-		local keyring, state = usable()
-		if not keyring then return end
-		if state == "absent" then return create() end
-		ports.confirm(title(), text("vault_renew"), function(accepted)
-			if not accepted then return end
-			local code, reason = keyring.renew_recovery()
-			if not code then return refuse(reason, "vault_unavailable") end
-			reveal(code)
-		end)
-	end
-
-	--- « Transfer my statistics to a new computer… »
-	function commands.transfer()
-		local keyring, state = usable()
-		if not keyring then return end
-		-- Without a vault there is no code to open the file with: it is made first,
-		-- and the rows it seals take a while, so the transfer is asked for again
-		if state == "absent" then return create() end
-		if not ports.is_sealed() then return refuse("not-sealed", "vault_sealing") end
-		local name = "statistics-" .. ports.today() .. "." .. Transfer.EXTENSION
-		ports.choose_save(text("transfer_file"), name, function(path)
-			if not path then return end
-			ports.jobs.export(path, function(count, reason)
-				if not count then return refuse(reason, "transfer_failed") end
-				ports.inform(title(), text("transfer_done", path))
-			end)
-		end)
-	end
-
-	--- Opens the vault of a synced folder that this computer has no key for.
-	local function unlock()
-		ports.ask(title(), text("vault_ask_code"), function(code)
-			if not code or code == "" then return end
-			ports.provision(function(ready, reason)
-				if not ready then return refuse(reason, "vault_unavailable") end
-				local ok, unlock_reason = ports.keyring().unlock_with_recovery(code)
-				if not ok then return refuse(unlock_reason, "vault_unavailable") end
-				ports.opened()
-				ports.changed()
-				ports.inform(title(), text("vault_opened"))
-			end)
-		end)
-	end
-
-	--- « Import… »
-	function commands.import()
-		local keyring = ports.keyring()
-		if not keyring then return refuse("no-keyring", "vault_unavailable") end
-		local state, reason = keyring.state()
-		if state == "locked" and reason == "needs-recovery" then return unlock() end
-		if state == "locked" then return refuse("locked: " .. tostring(reason), "vault_unavailable") end
-		ports.choose_open(text("transfer_file"), function(path)
-			if not path then return end
-			ports.ask(title(), text("vault_ask_code"), function(code)
-				if not code or code == "" then return end
-				local opened, open_reason = ports.jobs.open(path, code)
-				if not opened then return refuse(open_reason, "import_failed") end
-				ports.provision(function(ready, provision_reason)
-					if not ready then return refuse(provision_reason, "vault_unavailable") end
-					ports.jobs.import(opened, function(result, import_reason)
-						if not result then return refuse(import_reason, "import_failed") end
-						ports.opened()
-						ports.changed()
-						ports.inform(title(), text("import_done", result.added, result.kept))
-					end)
-				end)
-			end)
-		end)
-	end
-
-	--- « Keep a copy of my statistics in… »
-	function commands.backup()
-		local keyring, state = usable()
-		if not keyring then return end
-		if state == "absent" then return create() end
-		ports.choose_folder(text("vault_title"), function(path)
-			if not path then return end
-			if ports.backup.set_folder(path) ~= true then return refuse("folder-not-saved", "backup_failed") end
-			ports.backup.now(function(result)
-				if result.ok then return ports.inform(title(), text("backup_done", result.folder)) end
-				refuse(result.reason, result.reason == "copy-failed:ledger-not-sealed" and "vault_sealing" or "backup_failed")
-			end)
-		end)
-	end
-
-	return commands
+	local ui = speaker(ports)
+	return {
+		show_code = function() show_code(ports, ui) end,
+		transfer = function() transfer(ports, ui) end,
+		import = function() import(ports, ui) end,
+		backup = function() backup(ports, ui) end,
+	}
 end
 
 return M
