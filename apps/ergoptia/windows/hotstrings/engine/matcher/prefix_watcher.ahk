@@ -14,6 +14,8 @@
 ;   ../catalogue/personal_info_preview.ahk — the @-trigger candidate source.
 ;   ../../../dictionary/engine/layer.ahk — the dictionary correction and completion
 ;     the watcher asks when no hotstring answers.
+;   reminder.ahk — the reminder of a text typed by hand although a hotstring
+;     produces it, asked before the dictionary.
 ;
 ; The personal-info pair is loaded from here rather than from the entry point so
 ; the provider is registered wherever the watcher is: the headless test harness
@@ -26,4 +28,5 @@
 #Include preview_switches.ahk
 #Include ../catalogue/personal_info_mask.ahk
 #Include ../catalogue/personal_info_preview.ahk
+#Include reminder.ahk
 #Include ../../../dictionary/engine/layer.ahk

@@ -48,6 +48,7 @@ two disagree in either direction.
 | `hotstrings.shortcut_resets_word`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.tap_hold_resets_word`                             | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `hotstrings.cascade_max_arrows`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.reminder_mode`                                    | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typed_languages`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typed_languages_apps`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.disabled_entries`                                 | —               | `evdev`, `uinput`                      | —                    |

@@ -26,6 +26,11 @@ local ALLOWED_BANNER_KEYS = {
 -- accounting check keep going to their application. Exact line, found once.
 local ALLOWED_PROGRESS_LINE = "local ok, id = pcall(hs.alert.show, text, math.huge)"
 
+-- The hotstring reminder (hotstrings/adapters/reminder_notice.lua) names a
+-- trigger for a few seconds while the user keeps typing: nothing to act on, and
+-- a dialog would take their keys. Exact line, found once.
+local ALLOWED_REMINDER_LINE = "local shown, id = pcall(hs.alert.show, text, seconds)"
+
 
 --- Returns source text with every line comment removed, as a list of lines.
 --- @param src string Source text.
@@ -45,6 +50,7 @@ helpers.describe("permission guidance is a dialog, not a banner (permission-dial
 		local offenders = {}
 		local shown = 0
 		local progress = 0
+		local reminder = 0
 		for _, line in ipairs(code_lines(src)) do
 			if line:find("%f[%w]hs%.alert") and not line:find("hs%.alert%.close") then
 				local key = line:match('i18n%.get%("([^"]+)"%)')
@@ -52,6 +58,8 @@ helpers.describe("permission guidance is a dialog, not a banner (permission-dial
 					shown = shown + 1
 				elseif line:match("^%s*(.-)%s*$") == ALLOWED_PROGRESS_LINE then
 					progress = progress + 1
+				elseif line:match("^%s*(.-)%s*$") == ALLOWED_REMINDER_LINE then
+					reminder = reminder + 1
 				else
 					offenders[#offenders + 1] = line
 				end
@@ -59,6 +67,7 @@ helpers.describe("permission guidance is a dialog, not a banner (permission-dial
 		end
 		helpers.assert_eq(shown, 2, "both keep-awake confirmations must still be found by the scan")
 		helpers.assert_eq(progress, 1, "the timed test countdown keeps its one progress banner line")
+		helpers.assert_eq(reminder, 1, "the hotstring reminder keeps its one banner line")
 		helpers.assert_eq(#offenders, 0, "hs.alert banner outside the allowlist:\n" .. table.concat(offenders, "\n"))
 	end)
 

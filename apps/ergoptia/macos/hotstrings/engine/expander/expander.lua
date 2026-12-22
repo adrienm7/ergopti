@@ -479,7 +479,7 @@ function M.undo_on_backspace(undo)
 	-- The option may have been switched off after the record was kept.
 	if _state.backspace_restore_enabled ~= true then return false end
 	if not BackspaceRestore.within_window(undo.committed_ms, hotstring_now_ms(),
-		_state.backspace_restore_window_ms) then
+		undo.window_ms or _state.backspace_restore_window_ms) then
 		return false
 	end
 	local text = BackspaceRestore.restored_text(undo.trigger, _state.magic_key, undo.replayed)
@@ -502,6 +502,7 @@ function M.undo_on_backspace(undo)
 		-- Not final: a final replacement wipes the buffer after this action.
 		false, false, "hotstring", "undo", undo.is_private)
 	if restored ~= true then return false end
+	if undo.on_undone then undo.on_undone() end
 	if undo.is_private then
 		Logger.info(LOG, "Undo: restored a private trigger (content withheld).")
 	else
@@ -1827,6 +1828,46 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
 		buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
+	return true
+end
+
+--- Erases a text the user typed by hand although a hotstring produces it (the
+--- strict mode of hotstrings.reminder_mode, reminder.lua): an expansion to
+--- nothing, whose held-back end character is not replayed. One Backspace while
+--- the reminder is up brings the text and that character back, and is consumed,
+--- so nothing before the text is lost.
+--- @param typed string The text.
+--- @param tail string The closing marks after it, then `chars`.
+--- @param chars string The end character typed, not on screen yet.
+--- @param char_len number Its code points.
+--- @param undo_window_ms number How long that Backspace undoes the erase.
+--- @param on_undone function Called when the user undoes it, with Backspace or Cmd+Z.
+--- @return boolean erased
+function M.erase_typed_text(typed, tail, chars, char_len, undo_window_ms, on_undone)
+	if not require_state("erase_typed_text") then return false end
+	local buffer, gone = _state.buffer, typed .. tail
+	if buffer:sub(-#gone) ~= gone or tail:sub(-#chars) ~= chars then
+		Logger.error(LOG, "Erase refused: the buffer no longer ends with the typed text.")
+		return false
+	end
+	local on_screen = gone:sub(1, #gone - #chars)
+	local buffer_before, boundary_before = buffer:sub(1, #buffer - #gone), _state.start_is_word_boundary
+	local erased = M.perform_text_replacement(ComposedText.count(on_screen),
+		function() return 0, "", "", 0 end,
+		function()
+			_state.buffer = buffer_before
+			if _state.llm_context_text ~= nil then
+				LlmContext.replace_tail(_state, text_utils.utf8_len(on_screen) + char_len, "")
+			end
+		end,
+		false, false, "hotstring", "reminder", false)
+	if erased ~= true then return false end
+	_state.undoable = _state.backspace_restore_enabled == true and {
+		trigger = gone, typed = "", is_private = false, buffer_after = _state.buffer,
+		committed_ms = hotstring_now_ms(), window_ms = undo_window_ms,
+		buffer_before = buffer_before, boundary_before = boundary_before == true, on_undone = on_undone,
+	} or nil
+	Logger.debug(LOG, "Typed text erased: %d char(s).", text_utils.utf8_len(gone))
 	return true
 end
 

@@ -25,12 +25,34 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local TextUtils = require("core.text.engine.utils_core")
 local Opportunity = require("hotstrings.engine.matcher.opportunity")
 
 local LOG = "shared.hotstring_reminder"
 
 --- What M.new's ask() tells the driver to do.
 M.ACTION = { REMIND = "remind", ERASE = "erase" }
+
+-- A long text is cut in the notice: its beginning is enough to recognise it.
+local NOTICE_MAX_CHARS = 40
+
+local NOTICE_KEY = {
+	[M.ACTION.REMIND] = "hotstring_reminder.notice",
+	[M.ACTION.ERASE] = "hotstring_reminder.notice_erased",
+}
+
+--- The translated line naming the trigger for the text typed by hand.
+--- @param found table ask()'s answer.
+--- @param translate function (key) -> text
+--- @return string
+function M.notice(found, translate)
+	local typed = found.typed
+	if TextUtils.utf8_len(typed) > NOTICE_MAX_CHARS then
+		typed = TextUtils.utf8_sub(typed, 1, NOTICE_MAX_CHARS) .. "…"
+	end
+	local values = { typed, found.trigger }
+	return (translate(NOTICE_KEY[found.action]):gsub("{(%d)}", function(slot) return values[tonumber(slot)] end))
+end
 
 --- Whether a value is one hotstrings.reminder_mode accepts.
 --- @param value any
@@ -112,16 +134,17 @@ function M.new(ports)
 	end
 
 	--- Judges the word a white space just ended.
-	--- @param ctx table { buffer, hand_typed, start_is_boundary, can_erase,
-	---   is_blocked = function(entry) or nil } as Opportunity.find takes them.
-	--- @return table|nil { action, trigger, typed, erase, entry }
+	--- @param ctx table { buffer, hand_typed, start_is_boundary, is_blocked } as
+	---   Opportunity.find takes them, and can_erase = function(found) -> boolean,
+	---   asked only when strict mode is about to erase.
+	--- @return table|nil { action, trigger, typed, tail, erase, entry }
 	function layer.ask(ctx)
 		if index == nil then return nil end
 		local found = Opportunity.find(index, ctx.buffer, ctx.hand_typed, ctx.start_is_boundary, ctx.is_blocked)
 		if not found then return nil end
 		local now = ports.now_ms()
 		if (silent_until[found.entry.trigger] or 0) > now then return nil end
-		if mode == Opportunity.MODE.STRICT and ctx.can_erase == true and found.erasable then
+		if mode == Opportunity.MODE.STRICT and found.erasable and ctx.can_erase(found) == true then
 			found.action = M.ACTION.ERASE
 		else
 			found.action = M.ACTION.REMIND

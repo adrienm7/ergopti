@@ -61,6 +61,7 @@ local ConfigOutdated = require("settings.engine.migration.outdated")
 local Engine = require("hotstrings.engine.engine")
 local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
+local Reminder = require("hotstrings.engine.matcher.reminder")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
@@ -70,6 +71,7 @@ local IDLE_PATH = KEY.HOTSTRINGS_IDLE_RESET_SECONDS
 local CASCADE_PATH = KEY.HOTSTRINGS_CASCADE_MAX_ARROWS
 local RESTORE_WINDOW_PATH = KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS
 local RESTORE_WINDOW_FIELD = LEAF.BACKSPACE_RESTORE_WINDOW_MS
+local REMINDER_PATH = KEY.HOTSTRINGS_REMINDER_MODE
 
 -- The boolean leaves of [hotstrings] this module owns, each a runtime field of
 -- the same name, and the full feature path of each.
@@ -138,7 +140,8 @@ local _last_key_ms = nil
 --- @return table copy
 local function copy_settings(settings)
 	local copy = { idle_seconds = settings.idle_seconds, cascade_max_arrows = settings.cascade_max_arrows,
-		[RESTORE_WINDOW_FIELD] = settings[RESTORE_WINDOW_FIELD] }
+		[RESTORE_WINDOW_FIELD] = settings[RESTORE_WINDOW_FIELD],
+		[LEAF.REMINDER_MODE] = settings[LEAF.REMINDER_MODE] }
 	for _, key in ipairs(SWITCHES) do copy[key] = settings[key] end
 	return copy
 end
@@ -148,7 +151,8 @@ end
 local function default_settings()
 	local defaults = { idle_seconds = Manifest.default_for(IDLE_PATH),
 		cascade_max_arrows = Manifest.default_for(CASCADE_PATH),
-		[RESTORE_WINDOW_FIELD] = Manifest.default_for(RESTORE_WINDOW_PATH) }
+		[RESTORE_WINDOW_FIELD] = Manifest.default_for(RESTORE_WINDOW_PATH),
+		[LEAF.REMINDER_MODE] = Manifest.default_for(REMINDER_PATH) }
 	for _, key in ipairs(SWITCHES) do defaults[key] = Manifest.default_for(SWITCH_PATH[key]) end
 	return defaults
 end
@@ -172,7 +176,7 @@ end
 --- @param mark function|nil Cleanup ownership visitor.
 --- @return table settings `{ idle_seconds, cascade_max_arrows, click_resets_word,
 ---   arrow_resets_word, shortcut_resets_word, tap_hold_resets_word,
----   backspace_restore_enabled, backspace_restore_window_ms }`.
+---   backspace_restore_enabled, backspace_restore_window_ms, reminder_mode }`.
 local function resolve_settings(document, mark)
 	local section = ConfigOutdated.settings_table(document.hotstrings, { "hotstrings" }, Logger)
 	local idle = section and section.idle_reset_seconds
@@ -212,7 +216,17 @@ local function resolve_settings(document, mark)
 	elseif mark then mark(KEY.HOTSTRINGS, RESTORE_WINDOW_FIELD) end
 	assert(check_restore_window(window), "the manifest default of backspace_restore_window_ms must be valid")
 
-	local settings = { idle_seconds = idle, cascade_max_arrows = arrows, [RESTORE_WINDOW_FIELD] = window }
+	local reminder = section and section[LEAF.REMINDER_MODE]
+	if reminder ~= nil and not Reminder.is_mode(reminder) then
+		ConfigOutdated.report(REMINDER_PATH, "the value is not off, reminder or strict", Logger)
+		reminder = nil
+	end
+	if reminder == nil then reminder = Manifest.default_for(REMINDER_PATH)
+	elseif mark then mark(KEY.HOTSTRINGS, LEAF.REMINDER_MODE) end
+	assert(Reminder.is_mode(reminder), "the manifest default of reminder_mode must be a mode")
+
+	local settings = { idle_seconds = idle, cascade_max_arrows = arrows, [RESTORE_WINDOW_FIELD] = window,
+		[LEAF.REMINDER_MODE] = reminder }
 	for _, key in ipairs(SWITCHES) do
 		local path = SWITCH_PATH[key]
 		local value = section and section[key]
@@ -283,7 +297,8 @@ end
 function M.restore_configuration(snapshot)
 	if type(snapshot) ~= "table" or not Engine.valid_idle_reset_seconds(snapshot.idle_seconds)
 		or not Engine.valid_cascade_max_arrows(snapshot.cascade_max_arrows)
-		or not BackspaceRestore.valid_window_ms(snapshot[RESTORE_WINDOW_FIELD]) then return false end
+		or not BackspaceRestore.valid_window_ms(snapshot[RESTORE_WINDOW_FIELD])
+		or not Reminder.is_mode(snapshot[LEAF.REMINDER_MODE]) then return false end
 	for _, key in ipairs(SWITCHES) do
 		if type(snapshot[key]) ~= "boolean" then return false end
 	end
@@ -344,6 +359,12 @@ end
 ---   Backspace still undoes it.
 function M.backspace_restore_window_ms()
 	return M.current()[RESTORE_WINDOW_FIELD]
+end
+
+--- @return string mode What a text typed by hand although a hotstring produces
+---   it does: "off", "reminder" or "strict".
+function M.reminder_mode()
+	return M.current()[LEAF.REMINDER_MODE]
 end
 
 --- Publishes one sparse leaf, then the runtime value.
@@ -478,6 +499,17 @@ end
 --- @return boolean committed
 function M.toggle_backspace_restore_enabled()
 	return M.set_backspace_restore_enabled(not M.backspace_restore_enabled())
+end
+
+--- Sets what a text typed by hand although a hotstring produces it does.
+--- @param mode string "off", "reminder" or "strict".
+--- @return boolean committed
+function M.set_reminder_mode(mode)
+	if not Reminder.is_mode(mode) then
+		Logger.warn(LOG, "Invalid reminder mode '%s' refused.", tostring(mode))
+		return false
+	end
+	return persist(REMINDER_PATH, LEAF.REMINDER_MODE, mode)
 end
 
 --- Sets how long after an expansion a Backspace still undoes it.
@@ -638,7 +670,8 @@ function M.apply_control(engine, key_name, detail, app_id)
 	end
 	local owner = M.control_owner(key_name, detail)
 	if owner ~= nil and not M.current()[owner .. "_resets_word"] then
-		-- The word is kept, the caret still moved.
+		-- The word is kept, the caret still moved: what follows is typed elsewhere.
+		engine:forget_hand_typed()
 		if ai_effect then engine:navigated() end
 		return "kept"
 	end

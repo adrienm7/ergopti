@@ -435,6 +435,9 @@ local function with_word_reset(body, idle_seconds, prompt_answer)
 		local cascade = 3
 		keymap.get_cascade_max_arrows = function() return cascade end
 		keymap.set_cascade_max_arrows = function(value) set[#set + 1] = { "cascade", value }; cascade = value; return true end
+		local reminder = "off"
+		keymap.get_reminder_mode = function() return reminder end
+		keymap.set_reminder_mode = function(value) set[#set + 1] = { "reminder", value }; reminder = value; return true end
 		keymap.is_click_resets_word_enabled = function() return click end
 		keymap.set_click_resets_word = function(value) set[#set + 1] = { "click", value }; click = value; return true end
 		local arrow, shortcut = true, false
@@ -565,6 +568,31 @@ helpers.describe("hotstrings word-reset rows", function()
 			row.menu[2].fn()
 			helpers.assert_eq(set, { { "cascade", 2 } })
 			helpers.assert_eq(f.context.state.cascade_max_arrows, 2)
+			helpers.assert_eq(f.calls.writes, 1, "the change is saved once")
+		end, 3)
+	end)
+
+	helpers.it("draws the reminder choice from the keymap, ticks the live mode and sets another (hotstring-reminder)", function()
+		with_word_reset(function(f, set)
+			local caption = f.captions("menu.hotstrings.reminder_mode")
+			local row
+			for _, candidate in ipairs(assert(f.build()).menu) do
+				if type(candidate.title) == "string" and candidate.title:sub(1, #caption) == caption then
+					row = candidate
+				end
+			end
+			assert(row, "the reminder choice must be drawn")
+			local titles, ticked = {}, {}
+			for index, entry in ipairs(row.menu) do
+				titles[index] = entry.title
+				if entry.checked then ticked[#ticked + 1] = index end
+			end
+			helpers.assert_eq(titles, { f.captions("menu.hotstrings.reminder_mode.off"),
+				f.captions("menu.hotstrings.reminder_mode.reminder"), f.captions("menu.hotstrings.reminder_mode.strict") })
+			helpers.assert_eq(ticked, { 1 }, "the live mode alone is ticked")
+			row.menu[3].fn()
+			helpers.assert_eq(set, { { "reminder", "strict" } })
+			helpers.assert_eq(f.context.state.reminder_mode, "strict")
 			helpers.assert_eq(f.calls.writes, 1, "the change is saved once")
 		end, 3)
 	end)

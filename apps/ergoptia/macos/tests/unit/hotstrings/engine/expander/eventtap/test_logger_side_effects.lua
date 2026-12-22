@@ -113,6 +113,7 @@ helpers.describe("logger: real keyDown callback has no blocking side effect", fu
 		package.loaded["core.timing.engine.timings"] = {
 			ms = function() return 100 end,
 			sec = function() return 0.1 end,
+			count = function() return 1 end,
 		}
 		package.loaded["core.fs.engine.paths"] = {
 			shared = function(relative) return helpers.shared(relative) end,

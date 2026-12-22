@@ -180,6 +180,27 @@
 			"mode": "exact",
 			"priority": 0,
 			"seq": 25
+		},
+		{
+			"trigger": "bsr",
+			"output": "bonsoir",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 26
+		},
+		{
+			"trigger": "Bsr",
+			"output": "Bonsoir",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 27
+		},
+		{
+			"trigger": "BSR",
+			"output": "BONSOIR",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 28
 		}
 	],
 	"cases": [
@@ -536,6 +557,18 @@
 			"expected": {
 				"trigger": "bjr2",
 				"typed": "bonjour",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the cased variants of one hotstring keep their own trigger",
+			"buffer": "Bonsoir ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "Bsr",
+				"typed": "Bonsoir",
 				"erase": 8,
 				"erasable": true
 			}

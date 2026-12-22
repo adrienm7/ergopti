@@ -264,6 +264,9 @@ ReadScriptConfig(Cache) {
 		global HSE_CascadeMaxArrows
 		HSE_CascadeMaxArrows := _FeatureStateCascadeMaxArrows(
 			_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, ConfigLeaf.CASCADE_MAX_ARROWS))
+		global HSE_ReminderMode
+		HSE_ReminderMode := _FeatureStateReminderMode(
+			_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, ConfigLeaf.REMINDER_MODE))
 		RawClick := _FeatureStateIniGet(Cache, "hotstrings", ConfigLeaf.CLICK_RESETS_WORD)
 		if RawClick != "_"
 				HSE_ClickResetsWord := _FeatureStateValidateBoolean(
@@ -362,6 +365,24 @@ _FeatureStateCascadeMaxArrows(Raw) {
 	if (Raw is Integer) and Raw >= 1 and Raw <= 10
 		return Raw
 	try LoggerWarn("Config", "hotstrings.cascade_max_arrows '{1}' is not a whole number from 1 to 10 — using {2}.",
+		Raw is Object ? Type(Raw) : String(Raw), Default)
+	return Default
+}
+
+; The configured reminder mode, or the manifest default for an absent value.
+; Another value is outdated configuration: one WARNING, read as absent, never a
+; boot failure.
+; @param Raw {Any} The raw TOML value, "_" when absent.
+; @returns {String} "off", "reminder" or "strict".
+_FeatureStateReminderMode(Raw) {
+	Default := ManifestDefaultFor(ConfigKey.HOTSTRINGS_REMINDER_MODE)
+	if Raw == "_"
+		return Default
+	; HSE_ValidReminderMode's rule, restated because this reader also boots
+	; without the hotstring engine (tests/support/feature_state_boot_smoke.ahk).
+	if Raw is String && (Raw == "off" || Raw == "reminder" || Raw == "strict")
+		return Raw
+	try LoggerWarn("Config", "hotstrings.reminder_mode '{1}' is not off, reminder or strict — using {2}.",
 		Raw is Object ? Type(Raw) : String(Raw), Default)
 	return Default
 }

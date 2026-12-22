@@ -12,9 +12,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local KeymapWorld = require("tests.support.keymap_world")
 
 local LAYER = "dictionary.engine.dictionary_layer"
-local KEYCODE_LETTER = 0
 local KEYCODE_TAB = 48
 local KEYCODE_BACKSPACE = 51
 local HOTSTRING_OUTPUT = "HOTSTRING_WON"
@@ -70,163 +70,11 @@ assert(Layer.is_loaded(), "the dictionaries must load for this suite")
 -- ============================================
 -- ============================================
 
---- Installs the collaborators of the real keymap graph and keeps the loaded layer.
---- @param effects table Mutable capture.
-local function install_collaborators(effects)
-	for name in pairs(package.loaded) do
-		if type(name) == "string" and (helpers.in_module_family(name, "hotstrings.engine.expander")
-			or helpers.is_driver_module(name)) then
-			package.loaded[name] = nil
-		end
-	end
-	package.loaded[LAYER] = Layer
-	local hs_stub = require("tests.stubs.hs")
-	hs_stub.__reset()
-	_G.hs = hs_stub
-	package.loaded["hs"] = hs_stub
-	package.loaded["ai.engine"] = {
-		DEFAULT_STATE = { llm_after_hotstring = false, llm_reset_on_nav = true },
-		check_modifiers = function(flags)
-			return not (flags.cmd or flags.alt or flags.ctrl or flags.shift)
-		end,
-	}
-	local engine = { predictions = {}, visible = false }
-	effects.engine = engine
-	package.loaded["ai.engine.prediction.engine"] = {
-		init = function() return true end,
-		set_runtime_guard = function() end,
-		get_llm_enabled = function() return false end,
-		reset = function()
-			engine.predictions, engine.visible = {}, false
-			local tooltip = package.loaded["core.ui.ui.tooltip"]
-			return tooltip and tooltip.hide_forced_silent()
-		end,
-		handle_chain_signal = function() return false end,
-		has_pending_work = function() return false end,
-		is_visible = function() return engine.visible end,
-		get_predictions = function() return engine.predictions end,
-		get_current_index = function() return 1 end,
-		get_navigation_mods = function() return {} end,
-		get_validation_mods = function() return {} end,
-		local_suggestion_visible = function()
-			return engine.visible and engine.predictions[1] ~= nil and engine.predictions[1].local_suggestion == true
-		end,
-		show_local_suggestion = function(text, on_accept)
-			engine.predictions = { { to_type = text, on_accept = on_accept, local_suggestion = true } }
-			engine.visible = true
-			effects.suggested = text
-			return true
-		end,
-		consume = function(idx)
-			local pred, all = engine.predictions[idx], engine.predictions
-			engine.predictions, engine.visible = {}, false
-			return pred, all
-		end,
-	}
-	package.loaded["metrics.engine"] = {
-		log_hotstring_suggested = function() end,
-		log_hotstring_dismissed = function() end,
-		log_llm_accepted = function() end,
-		log_hotstring = function() end,
-		notify_synthetic = function(text, source, deletes, variant)
-			if source == "hotstring" then
-				effects.emitted[#effects.emitted + 1] = { text = text, deletes = deletes, variant = variant }
-			end
-		end,
-		set_buffer = function() end,
-	}
-	package.loaded["core.ui.ui.tooltip"] = {
-		set_runtime_guard = function() end,
-		set_accept_callback = function() end,
-		set_cancel_callback = function() end,
-		set_on_show_callback = function() end,
-		set_timeout = function() end,
-		set_colorization_enabled = function() end,
-		set_accent_color = function() end,
-		tint = function() return {} end,
-		glyph = function() return nil, nil end,
-		show_stacked = function(rows)
-			effects.rows = rows
-			effects.visible = true
-			return true
-		end,
-		hide = function() effects.visible = false; return true end,
-		hide_forced = function() effects.visible = false; return true end,
-		hide_forced_silent = function() effects.visible = false; return true end,
-		is_visible = function() return effects.visible == true end,
-		is_hotstring_visible = function() return effects.visible == true end,
-		has_visible_hotstring_lease = function() return false end,
-	}
-	package.loaded["hotstrings.engine.catalogue.config"] = { resolve = function() return nil end }
-	package.loaded["core.ui.adapters.tooltip_renderer"] = {
-		hide = function() effects.visible = false; return true end,
-	}
-end
-
-local function find_keydown_tap(hs_stub)
-	for _, tap in ipairs(hs_stub.eventtap.__taps) do
-		if #tap.types == 1 and tap.types[1] == hs_stub.eventtap.event.types.keyDown then return tap end
-	end
-	return nil
-end
-
-local function key_event(character, keycode)
-	return {
-		getProperty = function() return 0 end,
-		getFlags = function() return { cmd = false, ctrl = false, alt = false, shift = false } end,
-		getKeyCode = function() return keycode end,
-		getCharacters = function() return character end,
-	}
-end
-
---- Runs the zero-delay work the keystrokes queued.
-local function drain(hs_stub)
-	for _ = 1, 32 do
-		local pending = {}
-		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and timer.delay == 0 then pending[#pending + 1] = timer end
-		end
-		if #pending == 0 then return end
-		for _, timer in ipairs(pending) do
-			if timer.running then timer:fire() end
-		end
-	end
-	error("immediate timer queue did not settle", 0)
-end
-
---- Builds the keymap and returns a typing driver.
+--- Builds the keymap with the loaded layer.
 --- @param secure boolean|nil The focused field's verdict.
 --- @return table world
 local function world(secure)
-	local effects = { emitted = {}, visible = false }
-	install_collaborators(effects)
-	local Keymap = helpers.load_with_stubs("hotstrings.engine.expander")
-	local hs_stub = _G.hs
-	local Utils = package.loaded["hotstrings.engine.expander.utils"]
-	local originals = { ignored = Utils.is_ignored_window, secure = Utils.is_secure_field }
-	Utils.is_ignored_window = function() return false, 0 end
-	Utils.is_secure_field = function() return secure == true, 0 end
-	local tap = assert(find_keydown_tap(hs_stub), "the real keymap must install one key-down eventtap")
-	local now = 100
-	hs_stub.timer.secondsSinceEpoch = function() return now end
-	local w = { effects = effects, keymap = Keymap }
-	function w.press(character, keycode)
-		now = now + 0.01
-		local consumed = tap.fn(key_event(character, keycode or KEYCODE_LETTER))
-		drain(hs_stub)
-		return consumed
-	end
-	function w.type(text)
-		for ch in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do w.press(ch) end
-	end
-	function w.restore()
-		Utils.is_ignored_window, Utils.is_secure_field = originals.ignored, originals.secure
-		_front_callback("com.example.Notes", "Notes")
-	end
-	-- A fresh word start, as after a terminator.
-	w.press(" ")
-	effects.emitted = {}
-	return w
+	return KeymapWorld.new({ secure = secure, keep = { [LAYER] = Layer } })
 end
 
 --- Runs a case body and always restores the patched collaborators.
@@ -234,6 +82,7 @@ local function with_world(secure, body)
 	local w = world(secure)
 	local ok, err = xpcall(body, debug.traceback, w)
 	w.restore()
+	_front_callback("com.example.Notes", "Notes")
 	if not ok then error(err, 0) end
 end
 

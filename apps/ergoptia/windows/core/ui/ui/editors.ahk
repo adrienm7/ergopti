@@ -314,7 +314,7 @@ ToggleRepeatKeyEnabled(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
 _EditorWordResetGlobal(Key, Value) {
 	global HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
-	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs
+	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs, HSE_ReminderMode
 	if (Key == ConfigLeaf.IDLE_RESET_SECONDS)
 		HSE_IdleResetSeconds := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
@@ -323,6 +323,8 @@ _EditorWordResetGlobal(Key, Value) {
 		HSE_BackspaceRestoreWindowMs := Value
 	else if (Key == ConfigLeaf.CASCADE_MAX_ARROWS)
 		HSE_CascadeMaxArrows := Value
+	else if (Key == ConfigLeaf.REMINDER_MODE)
+		HSE_ReminderMode := Value
 	else if (Key == ConfigLeaf.CLICK_RESETS_WORD)
 		HSE_ClickResetsWord := Value
 	else if (Key == ConfigLeaf.ARROW_RESETS_WORD)
@@ -409,6 +411,20 @@ SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn :=
 		return false
 	}
 	return _EditorCommitWordReset(ConfigLeaf.CASCADE_MAX_ARROWS, Arrows, "the cascade arrow count",
+		WriterFn, NotifyFn, RebuildFn)
+}
+
+/**
+ * Sets what a text typed by hand although a hotstring produces it does.
+ * @param {String} Mode "off", "reminder" or "strict".
+ * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
+ */
+SetHotstringsReminderMode(Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	if !HSE_ValidReminderMode(Mode) {
+		try LoggerError("Editors", "Refused reminder mode: not off, reminder or strict.")
+		return false
+	}
+	return _EditorCommitWordReset(ConfigLeaf.REMINDER_MODE, Mode, "the hotstring reminder",
 		WriterFn, NotifyFn, RebuildFn)
 }
 

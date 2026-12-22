@@ -798,6 +798,14 @@ function M.build_management(ctx)
 	params_ctx.commands[ConfigKeys.COMMAND.CASCADE_MAX_ARROWS] = function(arrows)
 		return commit_word_reset(ConfigKeys.LEAF.CASCADE_MAX_ARROWS, "set_cascade_max_arrows", arrows)
 	end
+	-- What a text typed by hand although a hotstring produces it does.
+	params_ctx.commands[ConfigKeys.COMMAND.REMINDER_MODE] = function(mode)
+		return commit_word_reset(ConfigKeys.LEAF.REMINDER_MODE, "set_reminder_mode", mode)
+	end
+	local function current_reminder_mode()
+		if ctx.keymap and type(ctx.keymap.get_reminder_mode) == "function" then return ctx.keymap.get_reminder_mode() end
+		return ctx.state[ConfigKeys.LEAF.REMINDER_MODE]
+	end
 	-- The Backspace undo and its window, plumbed as the click reset and the idle
 	-- reset: the window is a fixed choice plus a free entry checked by the shared
 	-- value check, which names the declared range in its refusal.
@@ -864,6 +872,7 @@ function M.build_management(ctx)
 	params_ctx.state_getters["hotstrings_repeat_enabled"] = function() return repeat_enabled end
 	params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_IDLE_RESET_SECONDS] = current_idle_reset
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = current_cascade_max_arrows
+	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
 	params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function() return backspace_restore_enabled == true end
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = current_backspace_restore_window
 	params_ctx.state_getters["hotstrings_click_resets_word"] = function() return click_enabled == true end
