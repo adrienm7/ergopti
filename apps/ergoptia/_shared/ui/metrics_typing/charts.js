@@ -97,7 +97,8 @@ function render_charts() {
 
 	// Shared x-axis range so precision and speed charts always have identical bounds
 	const x_min = sorted_keys.length > 0 ? new Date(parseDateKey(sorted_keys[0])) : null;
-	const x_max = sorted_keys.length > 0 ? new Date(parseDateKey(sorted_keys.at(-1))) : null;
+	const x_max =
+		sorted_keys.length > 0 ? new Date(parseDateKey(sorted_keys[sorted_keys.length - 1])) : null;
 
 	// Delegation chart always uses daily points — no per-hour HS/LLM breakdown available
 	_render_delegation_chart(manual_pts, hs_pts, llm_pts, rgb_ia, rgb_hs, rgb_man);
