@@ -1,4 +1,4 @@
---- tests/unit/core/ui/engine/test_dock_icon.lua
+--- tests/unit/core/ui/webview/test_dock_icon.lua
 
 --- ==============================================================================
 --- MODULE: Dock Icon While a Window Is Open (macOS)
@@ -160,6 +160,13 @@ helpers.describe("macOS Dock icon, its setting, its clicks and its start (dock-i
 			helpers.assert_true(source:find('reading_views").track(', shown, true) ~= nil, show)
 			helpers.assert_nil(source:sub(1, shown):find('reading_views").track(', 1, true), show)
 		end
+	end)
+
+	helpers.it("lets the app start when the Dock refuses", function()
+		with_dock(nil, function(_, _, DockIcon)
+			_G.hs.openConsoleOnDockClick = function() error("refused") end
+			DockIcon.start()
+		end)
 	end)
 
 	helpers.it("starts at boot and is offered by the Configuration menu", function()

@@ -118,6 +118,10 @@
 					"type": "boolean",
 					"description": "Whether the menu's Quit row asks for confirmation (Configuration menu)."
 				},
+				"dock_icon_with_windows": {
+					"type": "boolean",
+					"description": "Whether macOS shows a Dock icon while a window of the app is open (Configuration menu)."
+				},
 				"alt_gr_is_kana_remap": {
 					"oneOf": [{ "type": "boolean" }, { "const": "auto" }]
 				}
