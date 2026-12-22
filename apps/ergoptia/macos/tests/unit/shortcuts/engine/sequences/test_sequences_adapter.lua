@@ -11,8 +11,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local World = require("tests.lua.shortcuts.sequences_world")
 
-local held = {}
+local replace, put_back = World.replacements()
 local config_path = nil
 local saved_hs = {}
 
@@ -20,19 +21,11 @@ local saved_hs = {}
 local EN = require("core.text.engine.json").decode(assert(io.open(
 	helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb")):read("*a"))
 
-local function replace(name, value)
-	-- A fake for a module that does not exist hides a require that fails for real.
-	assert(package.searchpath(name, package.path), "no module to replace: " .. name)
-	if held[name] == nil then held[name] = package.loaded[name] or false end
-	package.loaded[name] = value
-end
-
 local function restore()
 	local Sequences = package.loaded["shortcuts.engine.sequences"]
 	if Sequences then Sequences.stop() end
 	package.loaded["shortcuts.engine.sequences"] = nil
-	for name, value in pairs(held) do package.loaded[name] = value ~= false and value or nil end
-	held = {}
+	put_back()
 	for key, value in pairs(saved_hs) do hs.timer[key] = value end
 	saved_hs = {}
 	if config_path then os.remove(config_path) config_path = nil end
@@ -47,10 +40,7 @@ local function fixture(body, world)
 	restore()
 	world = world or {}
 	local seen = { executed = {}, pressed = {}, notices = {}, shown = {}, queue = {}, now = 1000 }
-	config_path = os.tmpname()
-	local file = assert(io.open(config_path, "wb"))
-	file:write(body)
-	file:close()
+	config_path = World.config_file(body)
 	replace("settings.engine.paths", { get = function() return config_path end })
 	replace("core.i18n.engine.i18n", { get = function(name) return EN[name] or name end })
 	replace("core.ui.ui.tooltip", {
@@ -76,22 +66,7 @@ local function fixture(body, world)
 		active = function() return world.active ~= false end,
 		action_label = function(action) return "<" .. action .. ">" end,
 	})
-	--- Runs every timer due by `to`, in order.
-	function seen.advance(to)
-		seen.now = to
-		local ran = true
-		while ran do
-			ran = false
-			for index, item in ipairs(seen.queue) do
-				if item.at <= to then
-					table.remove(seen.queue, index)
-					item.fn()
-					ran = true
-					break
-				end
-			end
-		end
-	end
+	function seen.advance(to) World.advance(seen, to) end
 	return Sequences, seen
 end
 
@@ -104,7 +79,7 @@ local function down(Sequences, keycode, flags, is_repeat)
 	return consumed
 end
 
-helpers.describe("shortcut sequences: macOS adapter", function()
+helpers.describe("shortcut sequences: macOS adapter: chords and sequences", function()
 	helpers.it("(sequences-macos) reads the lone-tap window from config.toml, not from the keyboard module", function()
 		local Sequences, seen = fixture('[tap_holds]\nlone_modifier_tap_max_ms = 100\n[shortcuts.sequences]\n"double-shift" = "select_line"\n')
 		for _, at in ipairs({ 1000, 1200 }) do
@@ -153,7 +128,9 @@ helpers.describe("shortcut sequences: macOS adapter", function()
 		helpers.assert_eq(seen.hidden, 1)
 		restore()
 	end)
+end)
 
+helpers.describe("shortcut sequences: macOS adapter: cancelling and repeated chords", function()
 	helpers.it("(sequences-macos) Escape cancels a waiting sequence", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
 		down(Sequences, KEY_K, { cmd = true })
@@ -204,7 +181,9 @@ helpers.describe("shortcut sequences: macOS adapter", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("shortcut sequences: macOS adapter: modifiers tapped alone", function()
 	helpers.it("(sequences-macos) Shift tapped alone twice runs its action", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
 		for _, at in ipairs({ 1000, 1200 }) do
@@ -278,7 +257,9 @@ helpers.describe("shortcut sequences: macOS adapter", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("shortcut sequences: macOS adapter: what lets a key through", function()
 	helpers.it("(sequences-macos) a sequence excluded from an application lets its chord through", function()
 		local Sequences = fixture(
 			'[shortcuts.sequences]\n"seq-primary_k-s" = { action = "select_line", scope = "except", apps = ["com.apple.Terminal"] }\n',

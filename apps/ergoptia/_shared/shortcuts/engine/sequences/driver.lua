@@ -159,4 +159,18 @@ function M.owner(spec)
 	return owner
 end
 
+--- The ports of the sequence editor that read the same modules on every Lua driver.
+--- @param sequences table The driver's running shortcuts (suspend).
+--- @param manifest table The driver's manifest reader.
+--- @return table ports { slots, manifest_default, manifest_rows, presets, suspend }.
+function M.editor_ports(sequences, manifest)
+	return {
+		slots = M.assigned_slots,
+		manifest_default = manifest.default_for,
+		manifest_rows = manifest.declared_section_entries,
+		presets = function(key) return manifest.find_declared_entry_by_path(key).preset_values end,
+		suspend = sequences.suspend,
+	}
+end
+
 return M

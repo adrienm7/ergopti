@@ -19,7 +19,7 @@
 
 local M = {}
 local Logger = require("core.logger.engine.shim")
-local Json = require("core.text.engine.json")
+local SessionWindow = require("core.ui.ui.session_window")
 local Editor = require("shortcuts.engine.sequences.editor")
 local Sequences = require("shortcuts.engine.sequences")
 local Driver = require("shortcuts.engine.sequences.driver")
@@ -27,25 +27,11 @@ local Display = require("shortcuts.engine.sequences.display")
 local Manifest = require("menu.engine.manifest_reader")
 local I18n = require("core.i18n.engine.i18n")
 local LOG = Editor.APP_ID
-local APP = Editor.APP_ID
 local DRIVER = "linux"
 
-local active = nil
-
---- Ends a window's session.
-local function retire(owner)
-	if active == owner then active = nil end
-	owner.session:close()
-end
-
---- Hands the state to the owned page.
-local function push(owner, state)
-	if active ~= owner then return end
-	local encoded = Json.encode(state)
-	if type(encoded) ~= "string" then error("the sequence editor state could not be encoded") end
-	require("core.ui.ui.webview_manager").eval_js(APP,
-		"if(window.receiveShortcutSequences)window.receiveShortcutSequences(" .. encoded .. ")")
-end
+local window = SessionWindow.new({
+	app_id = Editor.APP_ID, receive = "receiveShortcutSequences", name = "shortcut sequence editor",
+})
 
 --- Writes rows to config.toml, then has the running shortcuts read them.
 --- @param updates table
@@ -78,7 +64,7 @@ end
 --- The ports of one editor session.
 local function ports(owner)
 	local Gestures = require("gestures.engine.manager")
-	return {
+	local own = {
 		driver = DRIVER,
 		read = Sequences.read_config,
 		write = write,
@@ -90,7 +76,6 @@ local function ports(owner)
 				end, picker_items(Gestures)) == true
 		end,
 		label = function(action) return Gestures.get_action_label(action) end,
-		slots = Driver.assigned_slots,
 		claimed = function()
 			local TapHold = require("tap_hold.engine.manager")
 			if not TapHold.is_initialized() then return Driver.claimed_modifiers(Sequences.modifiers(), function() return false end) end
@@ -100,78 +85,33 @@ local function ports(owner)
 				return require("tap_hold.ui.menu_tap_holds")._tap_hold_action_label(tap, Gestures)
 			end)
 		end,
-		manifest_default = Manifest.default_for,
-		manifest_rows = Manifest.declared_section_entries,
-		presets = function(key) return Manifest.find_declared_entry_by_path(key).preset_values end,
-		suspend = Sequences.suspend,
-		push = function(state) push(owner, state) end,
+		push = function(state) window:send(owner, state) end,
 	}
+	for name, port in pairs(Driver.editor_ports(Sequences, Manifest)) do own[name] = port end
+	return own
 end
 
 --- Opens the editor, or brings forward the one already open.
 --- @return boolean opened
 function M.open()
-	local manager = require("core.ui.ui.webview_manager")
-	if active and active.opening then return false end
-	if active and manager.current_epoch(APP) == active.epoch then return manager.show(APP) == true end
-	if active then retire(active) end
-	local owner = { opening = true }
-	owner.session = Editor.new(ports(owner))
-	active = owner
-	Logger.start(LOG, "Opening the shortcut sequence editor…")
-	local ok, opened = pcall(manager.show, APP)
-	if not ok or opened ~= true then
-		retire(owner)
-		Logger.error(LOG, "The shortcut sequence editor could not open: %s.", tostring(opened))
-		return false
-	end
-	if active ~= owner then return false end
-	owner.opening = false
-	owner.epoch = owner.epoch or manager.current_epoch(APP)
-	if owner.epoch == nil then
-		retire(owner)
-		Logger.error(LOG, "The shortcut sequence editor has no native page ownership.")
-		return false
-	end
-	Logger.success(LOG, "Shortcut sequence editor opened.")
-	return true
+	return window:open(function()
+		local owner = {}
+		owner.session = Editor.new(ports(owner))
+		return owner
+	end)
 end
 
 --- Handles only messages from the currently owned native page.
 --- @param payload any Page message.
 --- @param _state table|nil Unused daemon state.
 --- @param context table Native manager context with epoch and close capability.
---- @return nil Responses use the page's receiveShortcutSequences callback.
-function M.on_message(payload, _state, context)
-	local owner = active
-	local manager = require("core.ui.ui.webview_manager")
-	local epoch = type(context) == "table" and context.epoch or nil
-	if not owner or epoch == nil or manager.current_epoch(APP) ~= epoch then return nil end
-	-- WebKit can deliver ready while show() is still creating the native view.
-	if owner.epoch == nil then owner.epoch = epoch end
-	if owner.epoch ~= epoch then return nil end
-	local reply, close = owner.session:handle(payload)
-	if active ~= owner or manager.current_epoch(APP) ~= epoch then return nil end
-	if close then
-		if type(context.close_owned_window) == "function" and context.close_owned_window() == true then
-			retire(owner)
-			Logger.info(LOG, "Shortcut sequence editor closed.")
-		else
-			Logger.warn(LOG, "The shortcut sequence editor close was refused.")
-		end
-		return nil
-	end
-	if type(reply) == "table" then push(owner, reply) end
-	return nil
-end
+function M.on_message(payload, _state, context) window:on_message(payload, context) end
 
 --- Retires only the session belonging to the closed page.
 --- @param epoch number Closed native page epoch.
-function M.on_window_closed(epoch)
-	if active and active.epoch == epoch then retire(active) end
-end
+function M.on_window_closed(epoch) window:on_window_closed(epoch) end
 
---- Test seam: forgets the window.
-function M._reset() active = nil end
+--- Test seam: forgets the session.
+function M._reset() window:reset() end
 
 return M

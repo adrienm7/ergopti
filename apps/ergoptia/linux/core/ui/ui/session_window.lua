@@ -87,6 +87,17 @@ function Window:close(owner, context)
 	end
 end
 
+--- Hands a state to the page of a session, in answer to a message or later (an
+--- action picked in another window). A page already replaced receives nothing.
+--- @param owner table Session owner.
+--- @param state table The session's page state.
+function Window:send(owner, state)
+	if self.active ~= owner then return end
+	local encoded = Json.encode(state)
+	if type(encoded) ~= "string" then error("the " .. self.name .. " state could not be encoded") end
+	webview_manager().eval_js(self.app, "if(window." .. self.receive .. ")window." .. self.receive .. "(" .. encoded .. ")")
+end
+
 --- Handles only messages from the currently owned native page.
 --- @param payload any Page message; ids come from the offered catalogue.
 --- @param context table Native manager context with epoch and close capability.
@@ -102,9 +113,7 @@ function Window:on_message(payload, context)
 	if close then
 		self:close(owner, context)
 	elseif type(reply) == "table" then
-		local encoded = Json.encode(reply)
-		if type(encoded) ~= "string" then error("the " .. self.name .. " state could not be encoded") end
-		manager.eval_js(self.app, "if(window." .. self.receive .. ")window." .. self.receive .. "(" .. encoded .. ")")
+		self:send(owner, reply)
 	end
 	return nil
 end
