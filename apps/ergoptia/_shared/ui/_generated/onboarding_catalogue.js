@@ -19,6 +19,7 @@
 			"gestures",
 			"keyboard_layout",
 			"hotstrings",
+			"typography",
 			"llm",
 			"metrics"
 		],
@@ -3460,6 +3461,64 @@
 						}
 					},
 					{
+						"id": "typography",
+						"title_key": "menu.hotstrings.typography",
+						"question_key": "onboarding.typography.question",
+						"description_key": "onboarding.page.typography.description",
+						"consent": false,
+						"groups": [],
+						"master": {
+							"path": "hotstrings.typography.active",
+							"default": false
+						},
+						"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+						"controls": [
+							{
+								"id": "typography_language",
+								"kind": "choice",
+								"label_key": "menu.hotstrings.typography.language",
+								"available": true,
+								"choices": [
+									{
+										"value": "fr",
+										"label_key": "onboarding.typography.rules_fr",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non ?",
+											"shown": "L’important, c’est le « détail »… Non ?"
+										}
+									},
+									{
+										"value": "en",
+										"label_key": "onboarding.typography.rules_en",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "en",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "It's a \"detail\"... Right?",
+											"shown": "It’s a “detail”… Right?"
+										}
+									}
+								],
+								"locale_fallback": "en",
+								"example_labels": {
+									"typed_key": "onboarding.typography.typed",
+									"shown_key": "onboarding.typography.shown"
+								}
+							}
+						]
+					},
+					{
 						"id": "llm",
 						"title_key": "menu.llm.title",
 						"question_key": "menu.llm.enable",
@@ -5689,6 +5748,64 @@
 						}
 					},
 					{
+						"id": "typography",
+						"title_key": "menu.hotstrings.typography",
+						"question_key": "onboarding.typography.question",
+						"description_key": "onboarding.page.typography.description",
+						"consent": false,
+						"groups": [],
+						"master": {
+							"path": "hotstrings.typography.active",
+							"default": false
+						},
+						"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+						"controls": [
+							{
+								"id": "typography_language",
+								"kind": "choice",
+								"label_key": "menu.hotstrings.typography.language",
+								"available": true,
+								"choices": [
+									{
+										"value": "fr",
+										"label_key": "onboarding.typography.rules_fr",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non ?",
+											"shown": "L’important, c’est le « détail »… Non ?"
+										}
+									},
+									{
+										"value": "en",
+										"label_key": "onboarding.typography.rules_en",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "en",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "It's a \"detail\"... Right?",
+											"shown": "It’s a “detail”… Right?"
+										}
+									}
+								],
+								"locale_fallback": "en",
+								"example_labels": {
+									"typed_key": "onboarding.typography.typed",
+									"shown_key": "onboarding.typography.shown"
+								}
+							}
+						]
+					},
+					{
 						"id": "llm",
 						"title_key": "menu.llm.title",
 						"question_key": "menu.llm.enable",
@@ -7322,6 +7439,64 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "typography",
+						"title_key": "menu.hotstrings.typography",
+						"question_key": "onboarding.typography.question",
+						"description_key": "onboarding.page.typography.description",
+						"consent": false,
+						"groups": [],
+						"master": {
+							"path": "hotstrings.typography.active",
+							"default": false
+						},
+						"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+						"controls": [
+							{
+								"id": "typography_language",
+								"kind": "choice",
+								"label_key": "menu.hotstrings.typography.language",
+								"available": true,
+								"choices": [
+									{
+										"value": "fr",
+										"label_key": "onboarding.typography.rules_fr",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non ?",
+											"shown": "L’important, c’est le « détail »… Non ?"
+										}
+									},
+									{
+										"value": "en",
+										"label_key": "onboarding.typography.rules_en",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "en",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "It's a \"detail\"... Right?",
+											"shown": "It’s a “detail”… Right?"
+										}
+									}
+								],
+								"locale_fallback": "en",
+								"example_labels": {
+									"typed_key": "onboarding.typography.typed",
+									"shown_key": "onboarding.typography.shown"
+								}
+							}
+						]
 					},
 					{
 						"id": "llm",

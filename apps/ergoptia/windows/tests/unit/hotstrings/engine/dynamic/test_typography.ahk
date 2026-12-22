@@ -71,6 +71,15 @@ TestTypography_Vectors() {
 }
 Test("(typography) every shared vector gives its screen", TestTypography_Vectors)
 
+TestTypography_WizardExamples() {
+	Data := _TypographyJson("\hotstrings\data\typography.json")
+	AssertEqual(2, Data["languages"].Count, "French and English")
+	for Language, Profile in Data["languages"]
+		AssertEqual(Profile["example"]["shown"],
+			_TypographyReplay(Data, Profile["example"]["typed"], Map("language", Language)), Language)
+}
+Test("(typography) the first-run wizard shows what typing really gives", TestTypography_WizardExamples)
+
 TestTypography_UnchangedTexts() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
 	Corpus := _TypographyJson("\tests\corpus\hotstrings\typography_vectors.json")

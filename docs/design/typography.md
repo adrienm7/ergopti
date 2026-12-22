@@ -111,8 +111,14 @@ Section `hotstrings.typography`: `active` (default off), `apostrophe`,
 `quotes`, `spaces`, `ellipsis`, `dashes` (default on, so the one switch is
 enough), and `language`. Tray: Hotstrings › Typography. 21 locales.
 
-Asked of the maintainer: should it be on for new users, and should onboarding
-offer it? Until the answer, it is off and onboarding says nothing.
+The maintainer decided on 2026-12-22: off by default, and offered by the first-run
+wizard in one click with an example. The offer is the page `typography` of
+`[onboarding]` in the manifest, right after the hotstrings, the same on the three
+systems. It starts at No. The rules start from the wizard's language, French for
+French and English for any other, until one is chosen or configured. The example
+comes from `typography.json`, and the three engines' tests type it.
+
+Code typed outside an editor may change (below): the switch and the wizard say so.
 
 ## Cost
 
