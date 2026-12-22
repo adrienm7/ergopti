@@ -94,11 +94,11 @@ global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()
 global KL_JOURNAL_JSON_FIELDS := Map("events", 1, "predictions", 1, "all_predictions", 1)
 
 _KL_JournalSealedFields() {
-	Hotstring := ["trigger", "replacement"]
+	Rewrite := ["trigger", "replacement"]
 	Prediction := ["context", "prediction", "predictions", "all_predictions", "deleted_text"]
 	return Map("typing", ["text", "rich_text", "events"],
-		"hotstring", Hotstring, "hotstring_suggested", Hotstring, "hotstring_dismissed", Hotstring,
-		"hotstring_near_miss", Hotstring, "manual_typed_known_trigger", Hotstring,
+		"hotstring", Rewrite, "hotstring_suggested", Rewrite, "hotstring_dismissed", Rewrite,
+		"hotstring_near_miss", Rewrite, "manual_typed_known_trigger", Rewrite,
 		"new_trigger_candidate", ["word"], "trigger_halflife", ["trigger"],
 		"llm_generation", Prediction, "llm_suggested", Prediction, "llm_dismissed", Prediction,
 		"llm_accepted", Prediction)

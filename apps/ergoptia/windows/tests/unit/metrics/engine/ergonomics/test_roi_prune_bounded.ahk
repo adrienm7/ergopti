@@ -114,7 +114,7 @@ _KRCTX_ChildSource() {
 	PruneOwner := _DriverProductionFileForSymbol("KL_Roi_IncrementWordCount", _DriverDir)
 	AssertTrue(PruneOwner != "")
 	Source .= "#Include " . PruneOwner . "`n"
-	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "_KL_JournalPendingEntries", "KLW_PopLast"] {
+	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "KL_Vault_IsEnvelope", "_KL_JournalPendingEntries", "KLW_PopLast"] {
 		PolicyOwner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(PolicyOwner != "", "The real ROI text policy dependency must resolve.")
 		Source .= "#Include " . PolicyOwner . "`n"
