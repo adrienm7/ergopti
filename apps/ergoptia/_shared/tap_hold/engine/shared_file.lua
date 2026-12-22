@@ -68,7 +68,7 @@ local SAME_TAP_HOLD_LEAVES = { "enabled", LEAF.STICKY_TIMEOUT_MS, LEAF.LONE_MODI
 local SAME_COMBO_LEAVES = { "enabled", LEAF.SIMULTANEOUS_THRESHOLD_MS, "symmetric" }
 local COMBO_SLOTS = { "combo", "tap", "hold" }
 local HOLD_FIELDS = { "hold_modifier", "hold_layer", "hold_action" }
-local NONE = "none"
+local NONE = TapDanceFields.NONE
 
 -- Every field of a shared key entry this translation owns.
 local KEY_FIELDS = { tap_action = true, hold_modifier = true, hold_layer = true, hold_action = true,

@@ -17,7 +17,7 @@
 
 local M = {}
 
-local NONE = "none"
+local NONE = require("tap_hold.engine.tap_dance_fields").NONE
 
 --- The shipped defaults in force, read at each use: one owner holds them, and
 --- a copy kept here would outlive its reload.
