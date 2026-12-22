@@ -15408,7 +15408,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-onboarding-wizard-page.cjs": {
-			"long_file": 24,
+			"long_file": 23,
 			"long_function": 4
 		},
 		"tools/test/test-package-builds-stamp-commit.cjs": {
