@@ -13,6 +13,8 @@
 
 local M = {}
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Names = require("platform.input.device_names")
 
 --- Returns the production writer source.

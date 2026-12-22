@@ -21,6 +21,8 @@
 --- ==============================================================================
 
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 ffi.cdef([[
 	int setenv(const char *, const char *, int);
 	int unsetenv(const char *);

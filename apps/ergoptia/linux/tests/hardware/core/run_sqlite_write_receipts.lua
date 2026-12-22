@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Writer = require("metrics.engine.journal.sqlite_writer")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-sqlite-receipts-XXXXXX"))
 local checks, failures = 0, 0

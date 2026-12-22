@@ -31,6 +31,8 @@
 --- the grab. Exit 0 = both verified; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local EvdevCodes = require("platform.input.evdev_codes")
 local EvdevReader = require("platform.input.evdev_reader")
 

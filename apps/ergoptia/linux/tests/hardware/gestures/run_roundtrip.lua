@@ -30,6 +30,8 @@
 --- the test.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Decoder = require("gestures.engine.mt_decoder")
 local Finder = require("gestures.adapters.touchpad_finder")
 local Reader = require("platform.input.evdev_reader")

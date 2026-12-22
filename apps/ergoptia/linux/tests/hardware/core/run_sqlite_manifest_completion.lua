@@ -2,6 +2,8 @@
 --- Real SQLite refusal/recovery through public collector and projection APIs.
 --- Owned software output and temporary schema obstructions only; no mocks or hardware claims.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-manifest-receipt-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do

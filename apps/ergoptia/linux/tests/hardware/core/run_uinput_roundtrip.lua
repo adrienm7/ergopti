@@ -30,6 +30,8 @@
 --- Exit code 0 = every assertion held. 1 = a failure, printed with what it was.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local InputEvent  = require("platform.input.event")
 local DeviceNames = require("platform.input.device_names")
 local UinputWriter = require("platform.input.uinput_writer")

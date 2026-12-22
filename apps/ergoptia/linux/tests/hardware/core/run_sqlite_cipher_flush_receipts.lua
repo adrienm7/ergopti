@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-cipher-flush-XXXXXX"))
 for _, key in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do

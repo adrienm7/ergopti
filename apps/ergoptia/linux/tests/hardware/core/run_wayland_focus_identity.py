@@ -28,6 +28,8 @@ TITLE = "Ergopti native Wayland focus"
 DRIVER = Path(__file__).resolve().parents[3]
 LUA_WORKER = r"""
 package.path = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require('tests.support.core.system_commands_init')
 local Json = require('core.text.engine.json')
 local Window = require('platform.focus.window_info')
 local Lifecycle = require('core.process.adapters.lifecycle')

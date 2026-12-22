@@ -22,6 +22,8 @@ import tempfile
 
 WORKER = r"""
 io.stderr:write("ERGOPTI_APPLICATION_STAGE=load\n")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Chooser = require("apps.ui.chooser")
 local Actions = require("gestures.engine.manager")
 io.stderr:write("ERGOPTI_APPLICATION_STAGE=chooser\n")

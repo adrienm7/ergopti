@@ -20,6 +20,8 @@
 --- ("daemon" or "quit").
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local Restarter = require("updater.engine.restarter")

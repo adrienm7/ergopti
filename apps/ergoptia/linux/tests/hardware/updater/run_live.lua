@@ -37,6 +37,8 @@ local function expect(ok, label)
 	return ok
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Updater = require("updater.engine.manager")
 local Json = require("core.text.engine.json")
 local Redact = require("diagnostics.engine.reports.redact")

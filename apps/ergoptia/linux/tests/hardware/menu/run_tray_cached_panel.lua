@@ -24,6 +24,8 @@
 --- Exit 0 = served, 2 = the machine cannot host a tray at all.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local TrayMenu = require("tray.adapters.menu")
 local Indicator = require("tray.adapters.appindicator")
 

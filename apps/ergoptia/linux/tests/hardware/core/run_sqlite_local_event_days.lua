@@ -11,6 +11,8 @@
 --- mocks and no input/hardware claims. Menus/configuration are not exercised.
 local uv = require("luv")
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 ffi.cdef("void tzset(void);")
 local native_date, native_time = os.date, os.time

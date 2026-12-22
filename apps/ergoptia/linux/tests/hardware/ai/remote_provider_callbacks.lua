@@ -11,6 +11,8 @@
 -- Read-only native callback contract audit. Caller exceptions are deliberate;
 -- all HTTP, curl, timers, pipes, TLS and event-loop settlement are real.
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Remote = require('ai.engine.api.api_remote')
 local VisionRequest = require('ai.engine.prediction.vision_request')
 local Vision = require('ai.engine.prediction.vision')

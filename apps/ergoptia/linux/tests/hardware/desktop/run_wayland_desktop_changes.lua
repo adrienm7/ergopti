@@ -19,6 +19,8 @@
 local root, mode = assert(arg[1], "driver root"), assert(arg[2], "session mode")
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local Display = require("core.ui.engine.display_server")

@@ -64,6 +64,8 @@ local function head_for(channel)
 end
 print("  newest published Ergopti release: " .. ergopti_tags[1])
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Manager = require("core.ui.ui.webview_manager")
 local Updater = require("updater.engine.manager")
 -- Actual script-control pause state, with lifecycle callbacks scoped to the
