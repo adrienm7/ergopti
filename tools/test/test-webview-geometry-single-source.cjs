@@ -53,6 +53,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { parse: parseToml } = require('smol-toml');
+const { delegatesToSessionHost, luaCode } = require('./lib/session-window-geometry.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia';
@@ -92,57 +93,6 @@ function resolvesMacosGeometry(source, id) {
 // The shared macOS host of the pages driven by a portable session: it resolves the
 // geometry of the app id its caller passes.
 const MACOS_SESSION_HOST = 'core/ui/ui/session_window.lua';
-
-/** The Lua source without its comments. */
-function luaCode(source) {
-	return source.replace(/--\[(=*)\[[\s\S]*?\]\1\]|--[^\r\n]*/g, '');
-}
-
-/**
- * Whether a macOS window hands its app id to the shared session host.
- * @param {string} source The window module.
- * @param {string} id The manifest app id.
- * @param {(moduleName: string) => string} readShared Reads a shared Lua module.
- * @returns {boolean}
- */
-function delegatesToSessionHost(source, id, readShared) {
-	const code = luaCode(source);
-	const host = /^local (\w+) = require\("core\.ui\.ui\.session_window"\)$/m.exec(code);
-	if (!host) return false;
-	const call = new RegExp(`= ${host[1]}\\.new\\(\\{\\s*app_id = (\\w+)\\.APP_ID\\b`).exec(code);
-	if (!call) return false;
-	const session = new RegExp(`^local ${call[1]} = require\\("([\\w.]+)"\\)$`, 'm').exec(code);
-	if (!session) return false;
-	return new RegExp(`^M\\.APP_ID = "${id}"$`, 'm').test(luaCode(readShared(session[1])));
-}
-
-const sessionWindowFixture = [
-	'local Session = require("example.session")',
-	'local SessionWindow = require("core.ui.ui.session_window")',
-	'local window = SessionWindow.new({ app_id = Session.APP_ID, name = "x" })'
-].join('\n');
-for (const [name, source, shared, expected] of [
-	['delegated', sessionWindowFixture, 'M.APP_ID = "prompt_editor"', true],
-	['another app id', sessionWindowFixture, 'M.APP_ID = "another_editor"', false],
-	['commented app id', sessionWindowFixture, '-- M.APP_ID = "prompt_editor"', false],
-	[
-		'another host',
-		sessionWindowFixture.replace('core.ui.ui.session_window', 'core.ui.ui.other'),
-		'M.APP_ID = "prompt_editor"',
-		false
-	],
-	[
-		'commented call',
-		sessionWindowFixture.replace('local window', '-- local window'),
-		'M.APP_ID = "prompt_editor"',
-		false
-	]
-])
-	assert.equal(
-		delegatesToSessionHost(source, 'prompt_editor', () => shared),
-		expected,
-		`session window fixture: ${name}`
-	);
 
 const geometryFixtures = [
 	['direct', 'local geo = ui_builder.get_app_geometry("prompt_editor")', true],
