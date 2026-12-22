@@ -2791,14 +2791,6 @@ type = "command"
 id = "scope_clear"
 i18n = "common.clear_to_system"
 
-# The quick search over the user's hotstrings (_shared/ui/hotstring_palette):
-# typed, copied, edited or shared from one window, opened here, by a bound
-# shortcut (action hotstring_palette) or by a {palette:#category} hotstring.
-[[menu.hotstrings_menu]]
-type = "command"
-id = "hotstring_palette_open"
-i18n = "menu.hotstrings.palette"
-
 [[menu.hotstrings_menu]]
 type = "---"
 
@@ -2827,6 +2819,16 @@ id = "hotstrings_focus_unchecked"
 status_rows.focus_unchecked = [{ type = "label", i18n = "menu.hotstrings.focus_unchecked" }]
 platforms = ["hs"]
 unavailable = "hide"
+
+# The quick search over the user's hotstrings (_shared/ui/hotstring_palette):
+# typed, copied, edited or shared from one window, opened here, by a bound
+# shortcut (action hotstring_palette) or by a {palette:#category} hotstring.
+# It follows the switch group, whose separator the menu-first-group rule
+# requires right after scope_clear.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "hotstring_palette_open"
+i18n = "menu.hotstrings.palette"
 
 [[menu.hotstrings_menu]]
 type = "group"

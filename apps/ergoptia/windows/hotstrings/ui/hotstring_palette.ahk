@@ -175,21 +175,21 @@ class HotstringPaletteSession {
 				return Ignored
 			Record := Records[Id]
 			switch Action {
-				case "insert": Committed := this.Run("insert", Record)
-				case "copy": Committed := this.Run("copy", Record["output"])
-				case "share": Committed := this.Run("share", HSP_ShareLine(Record["trigger"], Record["output"]))
-				default: Committed := this.Run("edit", Record["trigger"])
+				case "insert": Committed := this.CallPort("insert", Record)
+				case "copy": Committed := this.CallPort("copy", Record["output"])
+				case "share": Committed := this.CallPort("share", HSP_ShareLine(Record["trigger"], Record["output"]))
+				default: Committed := this.CallPort("edit", Record["trigger"])
 			}
 		} else if (Action == "pause") {
 			Minutes := Message.Get("minutes", "")
 			if !(Minutes is Integer) || Minutes < TIMED_PAUSE_MIN_MINUTES || Minutes > TIMED_PAUSE_MAX_MINUTES
 				return Ignored
-			Committed := this.Run("pause", Minutes)
+			Committed := this.CallPort("pause", Minutes)
 		} else if (Action == "create") {
 			Trigger := Message.Get("trigger", ""), Output := Message.Get("output", "")
 			if !(Trigger is String) || !(Output is String) || Trim(Trigger) == "" || Trim(Output, " `t`r`n") == ""
 				return Ignored
-			Committed := this.Run("create", Trim(Trigger), Output)
+			Committed := this.CallPort("create", Trim(Trigger), Output)
 			if Committed != true
 				return Map("reply", this.Json("hotstring_palette.new.refused"), "close", false)
 		} else {
@@ -203,7 +203,7 @@ class HotstringPaletteSession {
 	}
 
 	; Runs one port while the session refuses every other message.
-	Run(Name, Args*) {
+	CallPort(Name, Args*) {
 		this.Busy := true
 		try Committed := this.Ports[Name].Call(Args*)
 		finally this.Busy := false
