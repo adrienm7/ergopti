@@ -53,6 +53,8 @@ table.insert(package.searchers, 2, function(name)
 end)
 
 local World = require("tests.e2e.boot.world")
+-- The idle benchmark names each wake-up by the code that armed its timer.
+World.trace_timer_owners = ACTION == "bench_idle"
 _G.hs = require("tests.stubs.hs")
 local env = World.install(hs, {
 	app_root = APP_ROOT,
@@ -216,6 +218,13 @@ elseif ACTION == "type_for_wpm" then
 	end
 	World.record("FACT", "wpm_canvas_visible=" .. visible)
 	World.record("FACT", "wpm_position_recovered=" .. tostring(recovered))
+elseif ACTION:match("^bench_[%l_]+$") then
+	-- A benchmark of the booted driver, reached only by tests/bench: the probe
+	-- drives the taps and the clock and records its figures as E2E_BENCH lines.
+	dofile(REPO_DRIVER .. "/tests/bench/probes/" .. ACTION:sub(#"bench_" + 1) .. ".lua")({
+		world = World, hs = hs, idle = idle,
+		report = function(line) World.record("BENCH", line) end,
+	})
 elseif ACTION ~= "boot" then
 	World.record("SCENARIO_FAILED", "unknown action " .. tostring(ACTION))
 end

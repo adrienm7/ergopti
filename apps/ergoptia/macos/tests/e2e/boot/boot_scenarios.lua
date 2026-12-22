@@ -671,7 +671,10 @@ end
 
 --- Runs every scenario through `check`, on every architecture.
 --- @param check table { pass(label), fail(label, expected, actual), skip(label) }
---- @param options table { driver, interpreter, scenario?, source_repo? }
+--- @param options table { driver, interpreter, scenario?, source_repo?, steps?,
+---        architectures?, on_output? }: `steps` replaces the selected scenarios' own
+---        steps and `on_output(action, arch, output)` receives each child's output
+---        (the benchmarks, tests/bench).
 function M.run(check, options)
 	if ON_WINDOWS then
 		check.skip("installed-application boot scenarios need a POSIX shell, cp, ls and find")
@@ -697,7 +700,7 @@ function M.run(check, options)
 	local before = bundle_files(app_root)
 	for index, scenario in ipairs(selected) do
 		local contexts = {}
-		for _, arch in ipairs(world.ARCHITECTURES) do
+		for _, arch in ipairs(options.architectures or world.ARCHITECTURES) do
 			local root = scratch .. "/" .. index .. "-" .. arch
 			local ctx = {
 				root = root, home = root .. "/home", repo = repo, driver = options.driver, app_root = app_root,
@@ -708,11 +711,12 @@ function M.run(check, options)
 			if scenario.setup then scenario.setup(ctx) end
 			contexts[#contexts + 1] = ctx
 		end
-		for _, action in ipairs(scenario.steps) do
+		for _, action in ipairs(options.steps or scenario.steps) do
 			local outputs = run_children(contexts, action)
 			local marker = action ~= "restore_recommended" and scenario.marker or nil
 			for context_index, ctx in ipairs(contexts) do
 				local output = outputs[context_index]
+				if options.on_output then options.on_output(action, ctx.arch, output) end
 				local held_conflict = scenario.held_gesture_conflict and action == "gesture_conflict"
 				for _, problem in ipairs(judge(output, action, marker)) do
 					ctx.problems[#ctx.problems + 1] = action .. ": " .. problem
