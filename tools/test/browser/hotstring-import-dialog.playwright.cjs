@@ -105,6 +105,11 @@ const CASES = {
 		const { page } = await open({ open_mode: 'import', import_detected: {} });
 		await page.locator('#import-modal.on').waitFor();
 		assert.equal(await page.locator('#import-detected').isVisible(), false);
+		const folders = await page.locator('.import-where li').allTextContents();
+		assert.ok(
+			folders.some((text) => text.includes('\u2066$XDG_CONFIG_HOME/espanso/match\u2069')),
+			'a folder is isolated: a right-to-left sentence reversed its parts'
+		);
 		return page;
 	},
 	'one script gets both reports and the focus is kept': async (open) => {
