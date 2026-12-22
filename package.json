@@ -647,6 +647,7 @@
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
 		"test:parallel-runners": "node ./tools/test/test-parallel-runners.cjs",
 		"test:lua-shards": "node ./tools/test/test-lua-shards.cjs",
+		"test:derived-cache": "node ./tools/test/test-derived-cache.cjs",
 		"test:generator-output-ownership": "node ./tools/test/test-generator-output-ownership.cjs",
 		"test:ahk-runners-are-invoked": "node ./tools/test/test-ahk-runners-are-invoked.cjs",
 		"test:ahk-runner-scan-streaming": "node ./tools/test/test-ahk-runner-scan-streaming.cjs",

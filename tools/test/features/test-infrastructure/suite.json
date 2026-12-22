@@ -736,6 +736,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lua-shards.cjs"],
 			"repro": "npm run test:lua-shards"
+		},
+		{
+			"id": "js-derived-cache",
+			"ordinal": 890,
+			"name": "a cached computation is reused only for the exact inputs that made it",
+			"cmd": "node",
+			"args": ["tools/test/test-derived-cache.cjs"],
+			"repro": "npm run test:derived-cache"
 		}
 	]
 }
