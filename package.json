@@ -960,7 +960,7 @@
 		"prettier-plugin-svelte": "^3.4.0",
 		"smol-toml": "^1.3.0",
 		"svelte": "^5.57.1",
-		"vite": "^8.3.4"
+		"vite": "^8.4.5"
 	},
 	"overrides": {
 		"@stryker-mutator/core": {
