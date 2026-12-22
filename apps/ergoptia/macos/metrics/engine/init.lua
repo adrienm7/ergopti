@@ -1282,11 +1282,14 @@ function M.set_options(opts)
 	-- locked, so the cipher refuses typed text instead of storing it in clear.
 	local Vault = require("metrics.engine.privacy.vault")
 	if not Vault.keyring() then
-		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher)
+		-- The Keychain answers later: rows stored before the vault are sealed then
+		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher, function(state)
+			if state == "unlocked" then require("metrics.engine.privacy.text_migration").resume_for_posture(true) end
+		end)
 		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
 	end
 	local vault_present = Vault.keyring() ~= nil and Vault.keyring().state() ~= "absent"
-	local want = CoreState.options.encrypt == true
+	local want = CoreState.options.encrypt == true or vault_present
 	if CoreState.options.encrypt ~= false and TextCipher.prepare_roi_encryption() ~= true then return false end
 	if want and not vault_present and not TextCipher.is_available() then
 		Logger.error(LOG, "At-rest encryption is configured on but no key can be derived — staying off.")
@@ -1435,7 +1438,8 @@ function M.apply_configuration(config)
 		return false
 	end
 	if cipher.set_enabled(enabled, config.options.encrypt) ~= true then return false end
-	if cipher.is_enabled() ~= enabled then return false end
+	-- A vault stays on whatever a restored or recommended configuration says
+	if cipher.vault_state() == "absent" and cipher.is_enabled() ~= enabled then return false end
 	CoreState.options = copy_configuration(config.options)
 	sync_roi_text()
 	CoreState.disabled_apps = _physical_configuration_binding
