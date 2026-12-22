@@ -620,6 +620,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/cache.ahk
 #Include hotstrings/ui/personal_toml_editor.ahk
 #Include hotstrings/ui/personal_toml_editor_webview.ahk
+#Include hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include layouts/engine/registry/altgr.ahk
 #Include ../_shared/settings/data/features/number_row_policy.ahk
 #Include ../_shared/settings/data/features/layout_rows_policy.ahk
