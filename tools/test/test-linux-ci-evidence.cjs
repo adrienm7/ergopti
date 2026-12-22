@@ -89,6 +89,12 @@ const NATIVE_LUA_EOL = process.platform === 'win32' ? '\r\n' : '\n';
 // its original assertion and exit remain red. No release or network is faked as
 // accepted: these children deliberately stop at the first release-check refusal.
 const updaterProbe = path.join(ROOT, 'apps/ergoptia/linux/tests/hardware/updater/run_live.lua');
+// The live probe initialises the trusted resolver of its own process. Its simulated
+// backends start no real program, so they only answer that init.
+const RESOLVER_STUB = `package.preload['core.process.engine.system_commands'] = function()
+ return { init = function() end, production_deps = function() return {} end }
+end
+`;
 const updaterDriver = repoPaths.abs('ergoptia.linux');
 // The live probe now loads the real Linux pause owner before any check.
 // These injected refusal observers must resolve driver and shared modules.
@@ -251,7 +257,7 @@ function uv.spawn(command, options, callback)
  return {}, 4000 + native.requests
 end
 package.preload.luv = function() return uv end
-package.preload['core.logger.engine.shim'] = function() return {
+${RESOLVER_STUB}package.preload['core.logger.engine.shim'] = function() return {
  debug = function() end,
  info = function() end,
  warn = function(_, _, detail)
@@ -962,7 +968,7 @@ end
 	);
 	const injected = `
 package.preload.luv = function() return { run = function() error('a synchronous refusal needs no event loop') end } end
-local response_file = assert(io.open(os.getenv('UPDATER_RESPONSE_FILE'), 'rb'))
+${RESOLVER_STUB}local response_file = assert(io.open(os.getenv('UPDATER_RESPONSE_FILE'), 'rb'))
 local fixture_response = assert(response_file:read('*a'))
 assert(response_file:close())
 local response = { ok = false, status = 403, error = 'HTTP 403', error_body = fixture_response }
