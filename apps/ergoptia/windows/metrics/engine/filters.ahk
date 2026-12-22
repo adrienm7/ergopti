@@ -167,7 +167,8 @@ _MF_ApplyEncryptionCandidate(Target, ApplyFn := 0) {
 		return (Applied is Integer) && Applied == 1
 	}
 	KL_Enc_SetEnabled(Target)
-	return KL_Enc_IsEnabled() == Target ? 1 : 0
+	; A vault stays on: turning the preference off changes nothing it could refuse
+	return (_KL_Enc_VaultPresent() || KL_Enc_IsEnabled() == Target) ? 1 : 0
 }
 
 _MF_EncryptionCandidateAvailable(AvailableFn := 0) {
