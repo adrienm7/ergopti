@@ -56,6 +56,8 @@ const FINGERING_CSS = fs.readFileSync(
 // WCAG 1.4.11 (non-text) and 1.4.3 (text) floors.
 const NON_TEXT_CONTRAST = 3;
 const TEXT_CONTRAST = 4.5;
+// WCAG 1.4.6 (enhanced text).
+const ENHANCED_CONTRAST = 7;
 // The dataviz validator's normal-vision floor between neighbouring categories.
 const NORMAL_VISION_DELTA_E = 15;
 // The share of the finger's hue in its key's tint (fingering_editor.css).
@@ -202,21 +204,23 @@ for (const dark of [false, true]) {
 
 /**
  * A token's colour, following var() references through a page's own
- * custom properties first, then through the theme.
+ * custom properties first, then through the theme (or the given one).
  */
-function resolve(value, local = '') {
+function resolve(value, local = '', source = THEME) {
 	const ref = value.match(/^var\(--([a-z0-9-]+)\)$/);
 	if (!ref) return value;
 	const own = local.match(new RegExp('--' + ref[1] + ':\\s*([^;]+);'));
-	return resolve(own ? own[1].trim() : token(THEME, ref[1]), local);
+	return resolve(own ? own[1].trim() : token(source, ref[1]), local, source);
 }
+// The windows pinned to the dark appearance (<html data-theme="dark">) read
+// the dark values of the scale, whatever the system's appearance.
+const DARK_THEME = block(THEME, ":root[data-theme='dark']") + THEME;
 // 4/ The onboarding and the download window (a11y-cvd-2026-11-18)
 const ONBOARDING_CSS = fs.readFileSync(shared('ui', 'onboarding', 'style.css'), 'utf8');
-const DOWNLOAD_CSS = fs.readFileSync(shared('ui', 'download_window', 'style.css'), 'utf8');
 // A page may alias a theme colour as its own custom property (the onboarding pins
 // its accent to the light blue): the measured colour is the one the alias names.
-const PAGE_TOKENS = [ONBOARDING_CSS, DOWNLOAD_CSS]
-	.map((css) => [...css.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].map((m) => m[1]).join('\n'))
+const PAGE_TOKENS = [...ONBOARDING_CSS.matchAll(/(?:^|\n):root \{([^}]*)\}/g)]
+	.map((m) => m[1])
 	.join('\n');
 /** A plain property's value in a block of declarations. */
 function prop(declarations, name) {
@@ -225,20 +229,21 @@ function prop(declarations, name) {
 	return match[1].trim();
 }
 /** A colour of a stylesheet, its var() resolved through the theme; rgba() composed on a ground. */
-function paint(value, ground) {
-	const rgba = value.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+function paint(value, ground, source = THEME) {
+	const spelled = value.replace(/var\(--([a-z0-9-]+-rgb)\)/, (_, name) => token(source, name));
+	const rgba = spelled.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
 	if (rgba) {
 		const alpha = Number(rgba[4]);
 		return [1, 2, 3].map((i, j) => (Number(rgba[i]) / 255) * alpha + ground[j] * (1 - alpha));
 	}
-	return channels(resolve(value, PAGE_TOKENS));
+	return channels(resolve(value, PAGE_TOKENS, source));
 }
 const readable = (fg, bg, what) =>
 	assert.ok(contrast(fg, bg) >= TEXT_CONTRAST, what + ': ' + contrast(fg, bg).toFixed(2) + ':1');
 /** The page ground: the body block that sets one (an earlier « html, body » sets sizes only). */
-function ground(css) {
+function ground(css, source) {
 	for (const match of css.matchAll(/(?:^|\n)body \{([^}]*)\}/g))
-		if (/background:/.test(match[1])) return paint(prop(match[1], 'background'));
+		if (/background:/.test(match[1])) return paint(prop(match[1], 'background'), undefined, source);
 	assert.fail('No body background');
 }
 const page = ground(ONBOARDING_CSS);
@@ -278,16 +283,40 @@ for (const [what, colour] of [
 		contrast(paint(colour), page) >= NON_TEXT_CONTRAST,
 		'step dot ' + what + ' must stand out of the page'
 	);
-// The download window's statistics were #888 (4.4:1), its Cancel red 4.1:1 on its wash.
-const windowGround = ground(DOWNLOAD_CSS);
-for (const selector of ['.model', '.subtitle', '.stats', '.detail-line'])
-	readable(paint(prop(block(DOWNLOAD_CSS, selector), 'color')), windowGround, selector);
-const cancel = block(DOWNLOAD_CSS, '.btn-cancel');
-readable(
-	paint(prop(cancel, 'color')),
-	paint(prop(cancel, 'background'), windowGround),
-	'download Cancel'
-);
+// The windows that stay dark pin the appearance, or a light system would hand
+// them the light values of the scale. Their small texts and buttons keep the
+// enhanced contrast (WCAG 1.4.6): the statistics were #888 (4.4:1), Cancel 4.1:1
+// on its wash, the empty release list #555 (2.3:1) and the release footer #666.
+const DARK_WINDOWS = {
+	download_window: ['.model', '.subtitle', '.stats', '.detail-line', '.pct.error', '.btn-cancel'],
+	changelog: [
+		'.release-list-empty',
+		'.release-body .release-footer p',
+		'.empty-notes',
+		'.btn-github'
+	],
+	token_prompt: ['.link-section', '.instruction', '.btn-validate:hover'],
+	numeric_prompt: ['.prompt-hint', '.range-hint', '.error', 'button']
+};
+for (const [id, selectors] of Object.entries(DARK_WINDOWS)) {
+	assert.match(
+		fs.readFileSync(shared('ui', id, 'index.html'), 'utf8'),
+		/<html [^>]*data-theme="dark"/,
+		id + ' must pin the dark appearance'
+	);
+	const css = fs.readFileSync(shared('ui', id, 'style.css'), 'utf8');
+	const windowGround = ground(css, DARK_THEME);
+	for (const selector of selectors) {
+		const rule = block(css, '\n' + selector);
+		// A hover rule sets its background and keeps the text of the button's own rule.
+		const text = /\bcolor:/.test(rule) ? rule : block(css, '\n' + selector.replace(/:hover$/, ''));
+		const back = /background:/.test(rule)
+			? paint(prop(rule, 'background'), windowGround, DARK_THEME)
+			: windowGround;
+		const ratio = contrast(paint(prop(text, 'color'), windowGround, DARK_THEME), back);
+		assert.ok(ratio >= ENHANCED_CONTRAST, `${id} ${selector}: ${ratio.toFixed(2)}:1`);
+	}
+}
 
 // 5/ The score settings' section marks (studio-section-marks): the sections'
 // icons and edges took the chart hues, whose orange and yellow fell to 2.2:1 on
@@ -374,7 +403,6 @@ for (const dark of [false, true]) {
 // text, the secondary and muted greys 4.5:1 to 6:1, the dialog and status
 // colours 5.1:1 to 6.5:1. Each shared text token must hold 7:1 on every
 // ground it is read on, in both themes; the browser scan measures the pages.
-const ENHANCED_CONTRAST = 7;
 const TEXT_ON_GROUNDS = [
 	['theme-text', SURFACES],
 	['theme-sub', SURFACES],
