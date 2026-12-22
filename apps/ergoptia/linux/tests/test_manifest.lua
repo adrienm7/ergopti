@@ -777,6 +777,7 @@ return {
 	"tests.unit.hotstrings.engine.terminators.test_scope_policy",
 	"tests.unit.metrics.engine.privacy.test_focus_guard",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_text_owner",
+	"tests.unit.metrics.engine.privacy.test_key_text_owner",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_expected_text_owner",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_app_context",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_window_mode",

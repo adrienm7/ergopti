@@ -1722,7 +1722,8 @@ local function main()
 		-- The window mode admits the expansion, never the metrics of its text.
 		if not _metrics_admitted then keystats.discard_roi() end
 
-		-- Retain this field before preview, metrics or prediction callbacks yield.
+		-- Retain this field before preview, metrics or prediction callbacks yield,
+		-- from the receipt this key's admission proved: a key never waits.
 		local destination = secure_focus_guard.capture_text_owner(nil, true)
 
 		-- The preview describes the buffer as it was; the character being typed
