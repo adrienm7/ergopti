@@ -73,12 +73,12 @@ helpers.describe("Linux App Cloner", function()
 	end)
 
 	helpers.it("(second-launch-clone) only a clone of this application tells its launcher that it is one", function()
-		for _, exec in ipairs({ "ergoptia --tray", '/bin/bash "/home/u/.local/bin/ergopti-hotstrings" --tray',
-			"/home/u/Apps/Ergoptia-1.2.1-x86_64.AppImage" }) do
+		for _, exec in ipairs({ APP_FOLDER .. " --tray", '/bin/bash "/home/u/.local/bin/ergopti-hotstrings" --tray',
+			"/home/u/Apps/" .. require("core.text.engine.identifiers").app.name .. "-1.2.1-x86_64.AppImage" }) do
 			helpers.assert_contains(plan_for(exec).launcher_text, "export ERGOPTI_APP_CLONE='work-browser'\n",
 				"a clone of the application must not close the original")
 		end
-		for _, exec in ipairs({ "gnome-calculator", "/usr/bin/chromium %U", "/opt/ergoptia-tools/run" }) do
+		for _, exec in ipairs({ "gnome-calculator", "/usr/bin/chromium %U", "/opt/" .. APP_FOLDER .. "-tools/run" }) do
 			helpers.assert_nil(plan_for(exec).launcher_text:find("ERGOPTI_APP_CLONE", 1, true),
 				"another program's clone would hand the mark to the original it may start")
 		end

@@ -50,8 +50,9 @@ Test("second launch: the session files follow the shared declaration (second-lau
 	_SL2_SessionPathsMatchTheDeclaration)
 
 _SL2_Facts(Changes := Map()) {
+	Executable := "C:\Tools\" . Identifiers.App.EXE
 	Facts := Map("own_session", 1, "session", 1, "created", 100, "published", 200,
-		"image", "C:\Tools\Ergoptia.exe", "product", "Ergoptia", "title", "C:\Tools\Ergoptia.exe")
+		"image", Executable, "product", Identifiers.App.NAME, "title", Executable)
 	for Key, Value in Changes
 		Facts[Key] := Value
 	return Facts
@@ -59,16 +60,19 @@ _SL2_Facts(Changes := Map()) {
 
 _SL2_AcceptsEveryWayTheDriverRuns() {
 	Interpreter := "C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
+	; The names of the releases of before the rename, from the products manifest.
+	FormerProduct := SecondLaunchProductNames()[2], FormerScript := SecondLaunchEntryScripts()[2]
+	FormerExecutable := "C:\" . StrReplace(FormerScript, ".ahk", ".exe")
 	for Label, Changes in Map(
 		"the installed executable", Map(),
 		"a renamed copy", Map("image", "D:\clavier.exe", "title", "D:\clavier.exe"),
 		"an executable renamed while it runs", Map("image", "C:\Tools\old.exe"),
-		"a release of before the rename", Map("product", "Ergopti+", "image", "C:\ErgoptiPlus.exe",
-			"title", "C:\ErgoptiPlus.exe"),
+		"a release of before the rename", Map("product", FormerProduct, "image", FormerExecutable,
+			"title", FormerExecutable),
 		"a source run", Map("image", Interpreter, "product", "AutoHotkey",
-			"title", "D:\git\windows\Ergoptia.ahk - AutoHotkey v2.0.26"),
+			"title", "D:\git\windows\" . Identifiers.App.AHK . " - AutoHotkey v2.0.26"),
 		"a source run of before the rename", Map("image", Interpreter, "product", "AutoHotkey",
-			"title", "D:\git\windows\ErgoptiPlus.ahk - AutoHotkey v2.1-alpha.18")
+			"title", "D:\git\windows\" . FormerScript . " - AutoHotkey v2.1-alpha.18")
 	)
 		AssertEqual("", SecondLaunch_OwnerRefusal(_SL2_Facts(Changes)), Label . " is the running driver")
 }
@@ -89,11 +93,11 @@ _SL2_RefusesEveryOtherProcess() {
 		["another script", "not_this_application", Map("image", Interpreter, "product", "AutoHotkey",
 			"title", "C:\macro.ahk - AutoHotkey v2.0.26")],
 		["a script whose folder has the driver's name", "not_this_application", Map("image", Interpreter,
-			"product", "AutoHotkey", "title", "C:\Ergoptia.ahk\macro.ahk - AutoHotkey v2.0.26")],
+			"product", "AutoHotkey", "title", "C:\" . Identifiers.App.AHK . "\macro.ahk - AutoHotkey v2.0.26")],
 		["the bundled App Cloner or a worker", "not_this_application",
-			Map("title", "Ergoptia detached worker 77")],
+			Map("title", Identifiers.App.NAME . " detached worker 77")],
 		["a worker run from source", "not_this_application", Map("image", Interpreter, "product", "AutoHotkey",
-			"title", "Ergoptia detached worker 77")]
+			"title", Identifiers.App.NAME . " detached worker 77")]
 	]
 		AssertEqual(Vector[2], SecondLaunch_OwnerRefusal(_SL2_Facts(Vector[3])), Vector[1] . " must never be asked to quit")
 }
@@ -225,7 +229,7 @@ _SL2_EveryLineSurvivesTheEarlyPrivacyFilter() {
 	try {
 		_SharedDir := "", State["config"] := 0, State["root"] := ""
 		for Line in Lines
-			AssertEqual(Line, _LoggerBootstrapMessage("INFO", "ErgoptiPlus", Line),
+			AssertEqual(Line, _LoggerBootstrapMessage("INFO", "SecondLaunch", Line),
 				"bootstrap.log is the only trace of a second launch")
 	} finally State["config"] := Saved[1], State["root"] := Saved[2], _SharedDir := Saved[3]
 }

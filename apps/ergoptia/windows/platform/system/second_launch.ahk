@@ -191,7 +191,7 @@ _SecondLaunchWait(MutexHandle, Ms) {
 
 ; A log that cannot be written must not stop the takeover.
 _SecondLaunchLog(Severity, Text) {
-	try LoggerAppendBootstrapLine(Severity, "ErgoptiPlus", Text)
+	try LoggerAppendBootstrapLine(Severity, "SecondLaunch", Text)
 }
 
 ; Tells the user why this copy does not start.
