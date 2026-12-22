@@ -3492,13 +3492,7 @@ end
 --- @return table|nil owner Prepared owner, or nil outside a callback batch.
 function M.prepare_collected_paced(tx, delete_pairs, delay_us, app, erase_settle_us)
 	tx = require_transaction(tx)
-	assert(erase_settle_us == nil or (type(erase_settle_us) == "number" and erase_settle_us >= 0),
-		"adapters.synthetic_input.prepare_collected_paced: the erase settle must not be negative")
-	assert(type(delete_pairs) == "number" and delete_pairs >= (erase_settle_us and 0 or 1)
-		and delete_pairs == math.floor(delete_pairs),
-		"adapters.synthetic_input.prepare_collected_paced: delete_pairs must be a positive integer")
-	assert(type(delay_us) == "number" and delay_us >= 1000,
-		"adapters.synthetic_input.prepare_collected_paced: delay must be at least 1000 us")
+	require("platform.input.paced_batch").require_valid(delete_pairs, delay_us, erase_settle_us)
 	assert(app ~= nil,
 		"adapters.synthetic_input.prepare_collected_paced: target application is required")
 
@@ -3511,16 +3505,7 @@ function M.prepare_collected_paced(tx, delete_pairs, delay_us, app, erase_settle
 	local delete_event_count = delete_pairs * 2
 	assert(#batch.events >= delete_event_count,
 		"adapters.synthetic_input.prepare_collected_paced: collected batch is shorter than its deletion prefix")
-	local paced_event_count, settle_ticks = delete_event_count, 0
-	if erase_settle_us then
-		assert(#batch.events % 2 == 0,
-			"adapters.synthetic_input.prepare_collected_paced: a wholly paced batch holds key pairs only")
-		paced_event_count = #batch.events
-		-- One tick already separates two pairs.
-		if delete_pairs > 0 and paced_event_count > delete_event_count then
-			settle_ticks = math.max(0, math.ceil(erase_settle_us / delay_us) - 1)
-		end
-	end
+	local paced_event_count, settle_ticks = require("platform.input.paced_batch").extent(#batch.events, delete_event_count, delay_us, erase_settle_us)
 
 	local selected = {}
 	local events = {}

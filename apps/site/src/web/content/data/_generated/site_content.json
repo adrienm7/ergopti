@@ -4023,6 +4023,42 @@
 						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
 					},
 					{
+						"name": "set_blocked_languages",
+						"kind": "function",
+						"signature": "set_blocked_languages(set)",
+						"description": "Sets the languages in force; nil or an empty set blocks nothing.",
+						"params": [
+							{
+								"name": "set",
+								"type": "table|nil",
+								"optional": false,
+								"description": "language code -> true"
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
+					},
+					{
+						"name": "set_personal_only",
+						"kind": "function",
+						"signature": "set_personal_only(on)",
+						"description": "Lets only the user's own mappings run, or every mapping again.",
+						"params": [
+							{
+								"name": "on",
+								"type": "boolean",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
+					},
+					{
 						"name": "mapping_fires",
 						"kind": "function",
 						"signature": "mapping_fires(mapping, buf_cps, body_len, start_is_boundary)",
@@ -4056,84 +4092,6 @@
 						"returns": {
 							"type": "boolean|nil",
 							"description": "is_noop True when it matched but would replace text with itself."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "set_blocked_languages",
-						"kind": "function",
-						"signature": "set_blocked_languages(set)",
-						"description": "Sets the languages in force; nil or an empty set blocks nothing.",
-						"params": [
-							{
-								"name": "set",
-								"type": "table|nil",
-								"optional": false,
-								"description": "language code -> true"
-							}
-						],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "language_blocked",
-						"kind": "function",
-						"signature": "language_blocked(mapping)",
-						"description": "Whether a mapping's `conflicts` tag meets the languages in force. Every\ncandidate of firing, cascade and preview passes through mapping_fires, so a\nblocked mapping is absent there and a lower one can still win; an untagged\nmapping or no typed language answers on the first test.",
-						"params": [
-							{
-								"name": "mapping",
-								"type": "table",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "set_personal_only",
-						"kind": "function",
-						"signature": "set_personal_only(on)",
-						"description": "Lets only the user's own mappings run, or every mapping again.",
-						"params": [
-							{
-								"name": "on",
-								"type": "boolean",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "blocked_here",
-						"kind": "function",
-						"signature": "blocked_here(mapping)",
-						"description": "Whether a mapping is out in the application in front: its languages are typed\nthere, or it is not the user's own where only those run.",
-						"params": [
-							{
-								"name": "mapping",
-								"type": "table",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
 						},
 						"throws": [],
 						"deprecated": false,

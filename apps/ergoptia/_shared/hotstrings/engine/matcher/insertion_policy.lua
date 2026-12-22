@@ -30,13 +30,13 @@ local M = {}
 
 -- How a text step travels.
 M.TYPE  = "type"
-M.PACED = "paced"
+local PACED = "paced"
 M.PASTE = "paste"
 
 -- The `paste_above` of a host that is never pasted into for its length.
-M.NEVER = "never"
+local NEVER = "never"
 
-M.PLATFORMS = { windows = true, macos = true, linux = true }
+local PLATFORMS = { windows = true, macos = true, linux = true }
 
 -- The chords an application may take as a line break, by the modifier held
 -- with Enter.
@@ -74,7 +74,7 @@ local function resolve_rule(document, host, platform)
 	end
 	local above = field("paste_above")
 	above = type(above) == "table" and above[platform]
-	if above == M.NEVER then above = math.huge end
+	if above == NEVER then above = math.huge end
 	assert(type(above) == "number" and above >= 0,
 		"insertion policy: " .. tostring(host.id) .. " lacks its " .. platform .. " paste_above")
 	local typed_break, line_breaks = field("typed_break"), field("line_breaks")
@@ -94,7 +94,7 @@ end
 --- @param platform string "windows", "macos" or "linux".
 --- @return table policy { rule = fn(identity), plan = fn(identity, parts, typable) }
 function M.new(document, platform)
-	assert(M.PLATFORMS[platform], "insertion policy: unknown platform " .. tostring(platform))
+	assert(PLATFORMS[platform], "insertion policy: unknown platform " .. tostring(platform))
 	assert(type(document) == "table" and type(document.default) == "table" and type(document.hosts) == "table",
 		"insertion policy: the document holds no default or no hosts")
 	for _, name in ipairs({ "key_delay_ms", "pre_paste_ms" }) do
@@ -181,7 +181,7 @@ end
 local function typed_steps(rule, text)
 	local steps = {}
 	each_line(steps, rule, text, function(line)
-		steps[#steps + 1] = { text = line, route = rule.paced and M.PACED or M.TYPE }
+		steps[#steps + 1] = { text = line, route = rule.paced and PACED or M.TYPE }
 	end)
 	return steps
 end
@@ -288,13 +288,6 @@ function M.parts(tokens)
 		end
 	end
 	return parts
-end
-
---- Whether steps only type text as one plain run: the caller keeps its fast path.
---- @param steps table
---- @return boolean
-function M.is_plain(steps)
-	return #steps == 0 or (#steps == 1 and steps[1].route == M.TYPE)
 end
 
 

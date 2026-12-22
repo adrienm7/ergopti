@@ -11,14 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local function shared_json(path)
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. path, "rb"))
-	local raw = file:read("*a")
-	file:close()
-	return assert(require("core.text.engine.json").decode(raw))
-end
-
-require("tests.lua.hotstrings.app_scope_contract")(helpers, shared_json("tests/corpus/hotstrings/app_scope_vectors.json"))
+require("tests.lua.hotstrings.app_scope_contract")(helpers)
 
 local TERMINAL, EDITOR, NOTES = "com.apple.Terminal", "com.microsoft.VSCode", "com.apple.Notes"
 
@@ -74,6 +67,9 @@ helpers.describe("macOS hotstrings: the scope of the application in front", func
 		end)
 	end)
 
+end)
+
+helpers.describe("macOS hotstrings: the dynamic rules in the application in front", function()
 	helpers.it("(hotstrings-disabled-apps-dynamic) the dates and the user's code follow the lists", function()
 		helpers.with_stub_scope({ "hotstrings.engine.dynamic.rules_engine", "hotstrings.engine.dynamic.core",
 			"hotstrings.engine.dynamic.user_code", "metrics.engine", "metrics.engine.init" }, function()

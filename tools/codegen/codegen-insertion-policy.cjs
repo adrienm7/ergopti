@@ -34,27 +34,28 @@ const TYPED_BREAKS = ['enter', 'shift_enter', 'alt_enter', 'ctrl_enter'];
 // The fields a host may set; `evidence` stays in the source for its readers.
 const RULE_FIELDS = ['paste_above', 'line_breaks', 'typed_break', 'paced'];
 
+/** What each rule field accepts, one value or one per platform. */
+const FIELD_ACCEPTS = {
+	line_breaks: (value) => LINE_BREAKS.includes(value),
+	paced: (value) => typeof value === 'boolean',
+	typed_break: (value) =>
+		PLATFORMS.every((name) =>
+			TYPED_BREAKS.includes(typeof value === 'string' ? value : value[name])
+		),
+	paste_above: (value) =>
+		PLATFORMS.every(
+			(name) => value[name] === 'never' || (Number.isInteger(value[name]) && value[name] >= 0)
+		)
+};
+
 /** Fails on a rule field a driver would refuse at run time. */
 function validateRule(id, rule, complete) {
-	for (const name of RULE_FIELDS)
-		if (complete && !Object.hasOwn(rule, name)) throw new TypeError(`${id} lacks ${name}.`);
-	if ('line_breaks' in rule && !LINE_BREAKS.includes(rule.line_breaks))
-		throw new TypeError(`${id}: unknown line_breaks ${rule.line_breaks}.`);
-	if ('typed_break' in rule)
-		for (const platform of PLATFORMS) {
-			const value =
-				typeof rule.typed_break === 'string' ? rule.typed_break : rule.typed_break[platform];
-			if (!TYPED_BREAKS.includes(value))
-				throw new TypeError(`${id}: unknown ${platform} typed_break ${value}.`);
-		}
-	if ('paced' in rule && typeof rule.paced !== 'boolean')
-		throw new TypeError(`${id}: paced must be a boolean.`);
-	if ('paste_above' in rule)
-		for (const platform of PLATFORMS) {
-			const value = rule.paste_above[platform];
-			if (value !== 'never' && (!Number.isInteger(value) || value < 0))
-				throw new TypeError(`${id}: paste_above.${platform} must be a whole length or never.`);
-		}
+	for (const name of RULE_FIELDS) {
+		if (!Object.hasOwn(rule, name)) {
+			if (complete) throw new TypeError(`${id} lacks ${name}.`);
+		} else if (!FIELD_ACCEPTS[name](rule[name]))
+			throw new TypeError(`${id}: invalid ${name} ${JSON.stringify(rule[name])}.`);
+	}
 }
 
 /** Checks the source and returns the part the drivers read. */
@@ -169,16 +170,18 @@ InsertionPolicyShippedData() {
 	};
 }
 
+/** Writes one generated file, creating its folder. */
+function writeOutput(root, file, content) {
+	const target = path.join(root, file);
+	fs.mkdirSync(path.dirname(target), { recursive: true });
+	fs.writeFileSync(target, content, 'utf8');
+}
+
 /** Regenerates both outputs. */
 function main(root = ROOT) {
 	const outputs = render(JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8')));
-	for (const [file, content] of [
-		[LUA_OUTPUT, outputs.lua],
-		[AHK_OUTPUT, '\ufeff' + outputs.ahk]
-	]) {
-		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-		fs.writeFileSync(path.join(root, file), content, 'utf8');
-	}
+	writeOutput(root, LUA_OUTPUT, outputs.lua);
+	writeOutput(root, AHK_OUTPUT, `\ufeff${outputs.ahk}`);
 }
 
 module.exports = { render, select, main, SOURCE, LUA_OUTPUT, AHK_OUTPUT };

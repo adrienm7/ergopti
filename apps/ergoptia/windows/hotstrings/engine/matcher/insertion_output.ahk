@@ -44,7 +44,7 @@ HSE_InsertionSteps(Rule, Replacement, OnlyText) {
 ; @param Keys {String} A Send string.
 ; @returns {Boolean} The sender's verdict, false once the target is gone.
 _HSE_InsertionSend(Owner, Keys) {
-	global _SendHook, _AHK_SendInput, _AHK_SendEvent
+	global _SendHook, _AHK_SendBatch, _AHK_SendEvent
 	if (Keys == "")
 		return true
 	if !_HSE_TerminalOwnerIsCurrent(Owner)
@@ -55,7 +55,7 @@ _HSE_InsertionSend(Owner, Keys) {
 	}
 	Delay := Owner["InsertionRule"]["key_delay_ms"]
 	if !Delay {
-		_TextSenderAtSendLevel(_AHK_SendInput.Bind(Keys))
+		_TextSenderAtSendLevel(_AHK_SendBatch.Bind(Keys))
 		return true
 	}
 	PreviousDelay := A_KeyDelay

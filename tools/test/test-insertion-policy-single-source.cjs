@@ -57,11 +57,11 @@ const broken = (change) => {
 const host = (copy, id) => copy.hosts.find((entry) => entry.id === id);
 assert.throws(
 	broken((c) => (host(c, 'whatsapp').typed_break = 'return')),
-	/unknown windows typed_break/
+	/whatsapp: invalid typed_break "return"/
 );
 assert.throws(
 	broken((c) => (host(c, 'slack').line_breaks = 'send')),
-	/unknown line_breaks/
+	/slack: invalid line_breaks "send"/
 );
 assert.throws(
 	broken((c) => host(c, 'slack').windows.push('WHATSAPP.EXE')),
@@ -77,7 +77,7 @@ assert.throws(
 );
 assert.throws(
 	broken((c) => (host(c, 'things').paste_above.macos = -1)),
-	/whole length or never/
+	/things: invalid paste_above/
 );
 
 // 2. What the maintainer asked for.

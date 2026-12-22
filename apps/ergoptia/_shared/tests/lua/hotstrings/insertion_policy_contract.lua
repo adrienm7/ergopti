@@ -22,15 +22,25 @@ local function spell_all(steps)
 	return table.concat(out, " | ")
 end
 
+-- The vector count the contract was written for: a lost vector must not pass unseen.
+local VECTOR_COUNT = 116
+
+--- Decodes one shared JSON file.
+local function shared_json(relative)
+	local file = assert(io.open(require("core.fs.engine.paths").shared(relative), "rb"))
+	local decoded = assert(require("core.text.engine.json").decode(file:read("*a")))
+	file:close()
+	return decoded
+end
+
 --- @param helpers table Driver test helpers.
---- @param corpus table The decoded corpus.
---- @param vocabulary table The decoded send_keys.json.
---- @param expected_count number The vector count the contract was written for.
-return function(helpers, corpus, vocabulary, expected_count)
+return function(helpers)
+	local corpus = shared_json("tests/corpus/hotstrings/insertion_policy_vectors.json")
+	local vocabulary = shared_json("shortcuts/data/actions/send_keys.json")
 	local Policy = require("hotstrings.engine.matcher.insertion_policy")
 	local SendInput = require("platform.input.send_input")
-	assert(#corpus.vectors == expected_count,
-		"insertion_policy_vectors.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. expected_count)
+	assert(#corpus.vectors == VECTOR_COUNT,
+		"insertion_policy_vectors.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. VECTOR_COUNT)
 
 	helpers.describe("shared insertion policy vectors", function()
 		for _, vector in ipairs(corpus.vectors) do

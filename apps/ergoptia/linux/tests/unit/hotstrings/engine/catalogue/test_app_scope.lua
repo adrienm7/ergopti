@@ -17,14 +17,7 @@ local LanguageSettings = require("hotstrings.engine.catalogue.language_settings"
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local Manifest = require("menu.engine.manifest_reader")
 
-local function shared_json(path)
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. path, "rb"))
-	local raw = file:read("*a")
-	file:close()
-	return assert(require("core.text.engine.json").decode(raw))
-end
-
-require("tests.lua.hotstrings.app_scope_contract")(helpers, shared_json("tests/corpus/hotstrings/app_scope_vectors.json"))
+require("tests.lua.hotstrings.app_scope_contract")(helpers)
 
 --- Runs `body` with « code » listed as personal-only, then forgets the settings.
 local function with_settings(lists, body)

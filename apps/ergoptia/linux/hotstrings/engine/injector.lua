@@ -47,6 +47,7 @@ local ModifierBroker = require("platform.input.modifier_broker")
 local broker_for_channel = ModifierBroker.for_channel
 local NumberPolicy = require("core.text.engine.number_policy")
 local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
+local OutputKeys = require("hotstrings.engine.output_keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.injector"
@@ -1100,14 +1101,6 @@ local function notify_output(text, is_private, physical_input)
 	if not ok then Logger.error(LOG, "The output observer failed: %s.", private_failure(err, is_private)) end
 end
 
--- The Left arrow, from the control-key names (one source for the code): the
--- tone actions re-select the text they typed with Shift+Left.
-local KEY_LEFT = nil
-for code, name in pairs(EvdevCodes.CONTROL_NAME_OF) do
-	if name == "left" then KEY_LEFT = code end
-end
-if not KEY_LEFT then error("platform.input.evdev_codes names no Left arrow") end
-
 -- Defined below; inject() plays its steps when the clipboard is refused.
 local play_steps
 
@@ -1125,40 +1118,10 @@ local function press_output_key(tx, key, publication)
 		require_publication(publication, false)
 		send_terminator(tx, key.terminator)
 		return
-	elseif key.chord then
-		for _, code in ipairs(key.chord.mods) do must_emit(tx, code, EVDEV_VALUE_DOWN, "template modifier down") end
-		must_emit(tx, key.chord.key, EVDEV_VALUE_DOWN, "template key down")
-		must_emit(tx, key.chord.key, EVDEV_VALUE_UP, "template key up")
-		for index = #key.chord.mods, 1, -1 do
-			must_emit(tx, key.chord.mods[index], EVDEV_VALUE_UP, "template modifier up")
-		end
-	else
-		local code, count = KEY_LEFT, key.left
-		if key.entry then code, count = key.entry.linux, key.count end
-		for _ = 1, count do
-			must_emit(tx, code, EVDEV_VALUE_DOWN, "output key down")
-			must_emit(tx, code, EVDEV_VALUE_UP, "output key up")
-		end
 	end
+	OutputKeys.press(must_emit, tx, key)
 	-- What a key does is asynchronous in most toolkits (the same reason as a
 	-- field Tab): text sent at once could land before it took effect.
-	sleep_ms(INTER_PHASE_DELAY_MS)
-end
-
--- The modifier held with Enter to type a line break, by its policy name.
-local BREAK_MODIFIER_CODES = {
-	shift = EvdevCodes.KEY_LEFTSHIFT, alt = EvdevCodes.KEY_LEFTALT, ctrl = EvdevCodes.KEY_LEFTCTRL,
-}
-
---- Presses the chord of one line break.
---- @param tx table Output transaction.
---- @param chord string A key of InsertionPolicy.BREAK_MODIFIERS.
-local function press_line_break(tx, chord)
-	local modifier = BREAK_MODIFIER_CODES[InsertionPolicy.BREAK_MODIFIERS[chord]]
-	if modifier then must_emit(tx, modifier, EVDEV_VALUE_DOWN, "line break modifier down") end
-	must_emit(tx, EvdevCodes.KEY_ENTER, EVDEV_VALUE_DOWN, "line break down")
-	must_emit(tx, EvdevCodes.KEY_ENTER, EVDEV_VALUE_UP, "line break up")
-	if modifier then must_emit(tx, modifier, EVDEV_VALUE_UP, "line break modifier up") end
 	sleep_ms(INTER_PHASE_DELAY_MS)
 end
 
@@ -1203,7 +1166,8 @@ play_steps = function(label, backspace_count, steps, rule, is_private, replay_te
 	local function play(tx, list)
 		for _, step in ipairs(list) do
 			if step.line_break then
-				press_line_break(tx, step.line_break)
+				OutputKeys.line_break(must_emit, tx, step.line_break)
+				sleep_ms(INTER_PHASE_DELAY_MS)
 				typed[#typed + 1] = "\n"
 			elseif step.key then
 				press_output_key(tx, step.key, publication)
@@ -1595,8 +1559,8 @@ function M.prepare_selected(text, publication)
 		reselect = function(tx)
 			must_emit(tx, EvdevCodes.KEY_LEFTSHIFT, EVDEV_VALUE_DOWN, "selection shift down")
 			for _ = 1, steps do
-				must_emit(tx, KEY_LEFT, EVDEV_VALUE_DOWN, "selection left down")
-				must_emit(tx, KEY_LEFT, EVDEV_VALUE_UP, "selection left up")
+				must_emit(tx, OutputKeys.KEY_LEFT, EVDEV_VALUE_DOWN, "selection left down")
+				must_emit(tx, OutputKeys.KEY_LEFT, EVDEV_VALUE_UP, "selection left up")
 			end
 			must_emit(tx, EvdevCodes.KEY_LEFTSHIFT, EVDEV_VALUE_UP, "selection shift up")
 		end,
@@ -1622,18 +1586,7 @@ function M.inject_template(backspace_count, atoms, publication)
 			type(backspace_count), type(atoms))
 		return { ok = false, error = "invalid arguments", cleanup_ok = true }
 	end
-	local parts, terminator = {}, nil
-	for index, atom in ipairs(atoms) do
-		if atom.text then
-			parts[#parts + 1] = { text = atom.text }
-		elseif atom.line_break then
-			parts[#parts + 1] = { line_break = true }
-		elseif atom.terminator and index == #atoms then
-			terminator = atom.terminator
-		else
-			parts[#parts + 1] = { key = atom }
-		end
-	end
+	local parts, terminator = OutputKeys.template_parts(atoms)
 	local rule = insertion_rule() or InsertionPolicy.PLAIN_RULE
 	return play_output("inject_template()", backspace_count, parts, rule, true, terminator, publication)
 end

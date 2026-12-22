@@ -187,7 +187,7 @@ end
 --- @param m table The mapping that fired (group, section, source_trigger).
 function M.note_fired(m)
 	if m.source_trigger == nil then return end
-	if require("hotstrings.engine.catalogue.personal_hotstrings").is_personal_group(m.group) then return end
+	if AppScope.is_personal_group(m.group) then return end
 	local entry = Conflicts.fired_entry(m.group, m.section, m.source_trigger)
 	if entry ~= nil then _last = entry end
 end

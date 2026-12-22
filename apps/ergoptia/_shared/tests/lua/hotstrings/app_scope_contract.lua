@@ -10,9 +10,17 @@
 --- replays the same corpus through its twin.
 --- ==============================================================================
 
+--- Decodes one shared JSON file.
+local function shared_json(relative)
+	local file = assert(io.open(require("core.fs.engine.paths").shared(relative), "rb"))
+	local decoded = assert(require("core.text.engine.json").decode(file:read("*a")))
+	file:close()
+	return decoded
+end
+
 --- @param helpers table Driver test helpers.
---- @param corpus table The decoded corpus.
-return function(helpers, corpus)
+return function(helpers)
+	local corpus = shared_json("tests/corpus/hotstrings/app_scope_vectors.json")
 	local AppScope = require("hotstrings.engine.app_scope")
 	local Personal = require("hotstrings.engine.catalogue.personal_files")
 	local extra = Personal.describe({ "work", "mail.toml" })

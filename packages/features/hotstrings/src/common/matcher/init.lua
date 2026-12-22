@@ -230,36 +230,6 @@ function M.decide(mapping, plain, typed, prev_char, start_is_boundary)
 	return eff, false
 end
 
---- Answers M.decide for a codepoint-array buffer: does `mapping` fire ending at
---- `body_len`?
----
---- The codepoint half of the split described above. It does the slicing this
---- representation makes cheap, and nothing else — every rule lives in M.decide,
---- so macOS calling that directly from a byte string cannot drift from this.
----
---- @param mapping table A loaded mapping (match_mode, trigger, tlen, …).
---- @param buf_cps table Array of UTF-8 codepoint strings.
---- @param body_len number Index the candidate trigger must end at.
---- @param start_is_boundary boolean Whether the buffer's start abuts a terminator.
---- @return string|nil eff Effective replacement, or nil when it does not fire.
---- @return string|nil typed The buffer tail that matched, for the caller's arithmetic.
---- @return boolean|nil is_noop True when it matched but would replace text with itself.
-function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
-	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
-	if M.blocked_here(mapping) then return nil end
-	local tlen = mapping.tlen
-	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
-
-	-- Sliced against the body rather than the whole buffer, so the terminator is
-	-- excluded on the end-char path.
-	local typed     = table.concat(buf_cps, "", body_len - tlen + 1, body_len)
-	local prev_char = body_len > tlen and buf_cps[body_len - tlen] or nil
-
-	local eff, is_noop = M.decide(mapping, mapping.replacement, typed, prev_char, start_is_boundary)
-	if not eff then return nil, nil, is_noop end
-	return eff, typed
-end
-
 -- « Je tape aussi en » (_shared/hotstrings/engine/language_conflicts.lua): the
 -- set of languages in force for the application in front, nil while none is
 -- typed. Module state, set by the one engine owner (the Linux daemon follows the
@@ -278,7 +248,7 @@ end
 --- mapping or no typed language answers on the first test.
 --- @param mapping table
 --- @return boolean
-function M.language_blocked(mapping)
+local function language_blocked(mapping)
 	local conflicts = mapping.conflicts
 	if conflicts == nil or _blocked_languages == nil then return false end
 	for i = 1, #conflicts do
@@ -301,9 +271,39 @@ end
 --- there, or it is not the user's own where only those run.
 --- @param mapping table
 --- @return boolean
-function M.blocked_here(mapping)
+local function blocked_here(mapping)
 	if _personal_only and not AppScope.is_personal(mapping) then return true end
-	return M.language_blocked(mapping)
+	return language_blocked(mapping)
+end
+
+--- Answers M.decide for a codepoint-array buffer: does `mapping` fire ending at
+--- `body_len`?
+---
+--- The codepoint half of the split described above. It does the slicing this
+--- representation makes cheap, and nothing else — every rule lives in M.decide,
+--- so macOS calling that directly from a byte string cannot drift from this.
+---
+--- @param mapping table A loaded mapping (match_mode, trigger, tlen, …).
+--- @param buf_cps table Array of UTF-8 codepoint strings.
+--- @param body_len number Index the candidate trigger must end at.
+--- @param start_is_boundary boolean Whether the buffer's start abuts a terminator.
+--- @return string|nil eff Effective replacement, or nil when it does not fire.
+--- @return string|nil typed The buffer tail that matched, for the caller's arithmetic.
+--- @return boolean|nil is_noop True when it matched but would replace text with itself.
+function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
+	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
+	if blocked_here(mapping) then return nil end
+	local tlen = mapping.tlen
+	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
+
+	-- Sliced against the body rather than the whole buffer, so the terminator is
+	-- excluded on the end-char path.
+	local typed     = table.concat(buf_cps, "", body_len - tlen + 1, body_len)
+	local prev_char = body_len > tlen and buf_cps[body_len - tlen] or nil
+
+	local eff, is_noop = M.decide(mapping, mapping.replacement, typed, prev_char, start_is_boundary)
+	if not eff then return nil, nil, is_noop end
+	return eff, typed
 end
 
 --- Finds the best mapping ending at `body_len`, among those selected by
@@ -430,7 +430,7 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
 		-- A mapping blocked in this application is not offered at all, not even struck through.
-		if M.blocked_here(mapping) then goto next_candidate end
+		if blocked_here(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
@@ -738,7 +738,7 @@ function M.new()
 				-- the field — "ya" must not fire in the middle of "yaourt".
 				auto_expand  = source.auto_expand == true,
 				final_result = source.final_result == true,
-				-- The languages in which a word fires it (M.language_blocked).
+				-- The languages in which a word fires it (language_blocked above).
 				conflicts    = source.conflicts,
 				-- Collision priority, already through the cascade by the time it gets
 				-- here (the loader owns the source tier, because only it knows which

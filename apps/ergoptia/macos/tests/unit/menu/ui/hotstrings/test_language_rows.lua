@@ -117,7 +117,20 @@ helpers.describe("macOS hotstrings: the language rows write through the menu sta
 			helpers.assert_eq(#Filter.disabled_apps(), 2)
 			Rows.disabled_apps(ctx)
 			helpers.assert_eq(#picked.current, 2, "the picker lists the saved applications")
-			-- « Applications limitées aux hotstrings personnels »: the same row on its own list.
+		end)
+		package.loaded["apps.engine.picker"] = nil
+		if not ok then error(err, 0) end
+	end)
+end)
+
+helpers.describe("macOS hotstrings: the personal-only applications row", function()
+	helpers.it("(hotstrings-personal-only-apps-rows) the same picker writes its own list", function()
+		local picked = nil
+		package.loaded["apps.engine.picker"] = {
+			build_menu = function(current, on_change) picked = { current = current, on_change = on_change } return {} end,
+		}
+		local ok, err = pcall(with_rows, function(Rows, Filter)
+			local ctx = context(true)
 			local I18n = require("core.i18n.engine.i18n")
 			helpers.assert_eq(Rows.personal_only_apps(ctx)[1].label, I18n.get("menu.hotstrings.personal_only_apps"))
 			helpers.assert_eq(picked.on_change({ "com.microsoft.VSCode" }), true)
