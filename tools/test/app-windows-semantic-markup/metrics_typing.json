@@ -238,8 +238,8 @@
 			{
 				"tag": "span",
 				"where": "data-i18n=\"ui_typing.h2_",
-				"count": 4,
-				"reason": "Words of a card heading beside its trend image: data-i18n replaces an element's whole text, so the words need their own."
+				"count": 15,
+				"reason": "Words of a card heading beside its trend image or information button: data-i18n replaces an element's whole text, so the words need their own."
 			},
 			{
 				"tag": "span",
