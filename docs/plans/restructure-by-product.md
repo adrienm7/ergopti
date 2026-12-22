@@ -663,14 +663,11 @@ movable by the rename drill:
      (`/ergopti_plus/…`) through a public map entry. The manifest's `legacy`
      list keeps `ergoptia`, and the structure gate accepts a legacy app
      under `apps/` without a `module.json` until it has one.
-   - Part 2, next: the inner split into the module template (`_shared` to
-     `src/common`, each driver to `src/<os>`, its tests to `tests/<os>/`,
-     the menus and defaults to `catalog/`), with a `module.json` and a
-     `package.json`, after which `ergoptia` leaves `legacy`. It renames
-     `_shared`, which every relative `#Include`, Lua `require` root, the
-     WebView2 virtual host and both bundles name, so it needs the Windows
-     and macOS lanes of the rename drill green before it lands, and was not
-     done in one pass without a Windows or macOS host to check it.
+   - Part 2, next: the inner split. First the driver trees and `_shared`
+     move together into `src/` (below: why `_shared` keeps its
+     name for now). Then each driver's tests go to `tests/<os>/` and the
+     menus and defaults to `catalog/`, with a `module.json` and a
+     `package.json`, after which `ergoptia` leaves `legacy`.
    - Part 3, done (2026-12-21): `static/ergopti/linux`, which the leftovers
      batch kept for after this one, split in three without a mirror
      (maintainer decision of 2026-12-20, section 1.6). Its version folders
@@ -735,12 +732,17 @@ path, so they move with the Lab), the shared metrics Lua tests and the
 `keystats` corpus under `_shared/tests/`, each driver's own tests, and the core
 and settings helpers the engine requires (listed in its README).
 
-Part 2 of the app, rehearsed on 2026-12-22: `move-folder.cjs` moves the four
-roots (`_shared` to `src/common`, each driver to `src/<os>`) in one plan, about
-11,600 pure renames in ten seconds. The shipped layout keeps the name
-`_shared`: the packers and the bundle manifests already map a source to a
-target, and installed Linux updaters probe `_shared/build_stamp.txt` in what
-they download. Only the checkout's resolvers learn the new folder.
+Part 2 of the app, decided on 2026-12-22 after a rehearsal: `move-folder.cjs`
+moves `_shared`, `windows`, `macos`, `linux` and `extensions` together into
+`apps/ergoptia/src/`, and `_shared` keeps its name there. They stay beside each
+other, so every relative path between them stays valid, in a checkout and in a
+package. This is the one exception to the `src/common` of the template (9.9).
+Renaming only the checkout's folder was rehearsed first and dropped: the same
+sources run from a checkout and from a package, so every resolver in Lua,
+Python, shell, Go and AutoHotkey would have to accept both names for ever.
+The rename to `common` is one later change that touches the packages too, after
+v1.3 (TODO.md): installed Linux updaters still probe `_shared/build_stamp.txt`
+in what they download.
 
 Drill readiness of the runtime modules (2026-12-19). The shared
 `hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
