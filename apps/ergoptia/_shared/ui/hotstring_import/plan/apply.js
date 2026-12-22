@@ -44,6 +44,7 @@
 	/** Carries out one row; returns the summary counter it belongs to. */
 	function applyRow(model, row) {
 		const { trigger } = row.item;
+		if (row.resolution === parts.RESOLUTION.LEAVE) return 'kept';
 		if (row.status === parts.STATUS.NEW && !model.triggers.has(trigger)) {
 			model.add(row, trigger);
 			return 'added';
@@ -63,19 +64,23 @@
 	 * kept as they are, and each conflict follows its resolution.
 	 * @param {Object} planned - plan() result, with any resolution changed by the user.
 	 * @param {Object} data - The editor model.
+	 * @param {function(Object, Object): number} [compare] - The editor's order of entries;
+	 *   by code units without it (the command line).
 	 * @returns {{data: Object, undo: Object, summary: Object, changes: Array<Object>}} The new
 	 *   model, the snapshot to restore and the edits in order ({ op: 'section', name,
 	 *   description }, { op: 'remove', trigger, section, entry }, { op: 'add', section,
 	 *   entry }), which a writer that keeps the rest of a file as it is (the command
 	 *   line) replays and revert() takes back.
 	 */
-	function apply(planned, data) {
+	function apply(planned, data, compare) {
 		const model = parts.importModel(data);
 		const summary = { added: 0, replaced: 0, renamed: 0, kept: 0, categories: 0 };
 		for (const row of planned.groups.flatMap((group) => group.rows))
 			summary[applyRow(model, row)]++;
 		summary.categories = model.created.size;
-		for (const section of model.data.sections) (section.entries || []).sort(byTrigger);
+		// Only a category that received a row is sorted: the others keep the order
+		// the user's file has.
+		for (const section of model.touched) section.entries.sort(compare || byTrigger);
 		return { data: model.data, undo: parts.copyOf(data), summary, changes: model.changes };
 	}
 

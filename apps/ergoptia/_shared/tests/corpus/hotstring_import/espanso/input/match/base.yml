@@ -42,3 +42,5 @@ matches:
     replace: "a {literal} brace"
   - trigger: ":html"
     html: "<p>Visit <a href=\"https://example.org\">our site</a></p>"
+  - trigger: ":undeclared"
+    replace: "Pasted: {{clipboard}}"

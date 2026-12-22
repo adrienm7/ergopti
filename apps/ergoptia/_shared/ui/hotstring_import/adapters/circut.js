@@ -14,7 +14,7 @@
  *    {random:MIN-MAX}, {uuid}; {password:N} and the other filters have no
  *    in-app twin and the circut is skipped and listed. {{ and }} are braces.
  * 2. A circut expanded from the palette only is imported for a terminator; a
- *    disabled circut or a draft is listed, not imported.
+ *    disabled circut or a draft with a trigger arrives turned off.
  * ==============================================================================
  */
 
@@ -81,8 +81,6 @@ HOTSTRING_IMPORT.registerSyntax('circut', (body, ctx) => {
 		if (!circut || typeof circut !== 'object')
 			return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
 		const triggers = triggersOf(circut);
-		if (circut.isEnabled === false || circut.isDraft === true)
-			return collect.skip(ctx.SKIP.DISABLED, triggers[0] || '', where);
 		if (!triggers.length) return collect.skip(ctx.SKIP.NO_TRIGGER, '', where);
 		const translated = ctx.syntax('circut', String(circut.expandedText || ''));
 		const palette = circut.autoExpand === false;
@@ -93,7 +91,8 @@ HOTSTRING_IMPORT.registerSyntax('circut', (body, ctx) => {
 				skip: translated.skip,
 				flags: { is_word: palette, auto_expand: !palette },
 				category: [],
-				where
+				where,
+				enabled: circut.isEnabled !== false && circut.isDraft !== true
 			});
 	}
 

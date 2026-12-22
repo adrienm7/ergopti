@@ -29,7 +29,9 @@
 		);
 		const imported = planned.groups
 			.flatMap((group) => group.rows)
-			.filter((row) => row.status !== parts.STATUS.DUPLICATE)
+			.filter(
+				(row) => row.status !== parts.STATUS.DUPLICATE && row.resolution !== parts.RESOLUTION.LEAVE
+			)
 			.map(({ item }) => ({ trigger: item.trigger, output: item.output, from: 'import' }));
 		return [...existing, ...imported];
 	}

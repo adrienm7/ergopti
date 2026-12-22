@@ -47,15 +47,21 @@
 	 */
 	function adviseTriggers(planned, words, settings) {
 		const prefixes = wordPrefixes(words, settings.prefix_min_letters);
-		return planned.groups
-			.flatMap((group) => group.rows)
-			.map(({ item }) => ({ item, risk: riskOf(item, words, prefixes, settings) }))
-			.filter(({ risk }) => risk)
-			.map(({ item, risk }) => ({
-				...risk,
-				triggers: [item.trigger],
-				suggestion: item.trigger + settings.magic_key
-			}));
+		return (
+			planned.groups
+				.flatMap((group) => group.rows)
+				// A row left out, or turned off, fires nowhere.
+				.filter(
+					({ resolution }) => ![parts.RESOLUTION.LEAVE, parts.RESOLUTION.OFF].includes(resolution)
+				)
+				.map(({ item }) => ({ item, risk: riskOf(item, words, prefixes, settings) }))
+				.filter(({ risk }) => risk)
+				.map(({ item, risk }) => ({
+					...risk,
+					triggers: [item.trigger],
+					suggestion: item.trigger + settings.magic_key
+				}))
+		);
 	}
 
 	Object.assign(parts, { adviseTriggers });
