@@ -20,13 +20,20 @@
 ; Bytes read at a time; whole AES blocks.
 global KL_TRANSFER_SLICE_BYTES := 1048576
 
+; Opens a file to read its bytes.
+; @returns {File}
+KL_TransferFiles_Open(Path) {
+	Handle := FileOpen(Path, "r")
+	if !IsObject(Handle)
+		throw OSError(A_LastError, -1, "cannot open '" . Path . "'")
+	return Handle
+}
+
 ; Copies bytes of one file to the end of an open one.
 ; @param Count {Integer} Bytes to copy from Start, or -1 to the end.
 ; @throws When the source is shorter or a write is refused.
 KL_TransferFiles_Append(Source, Target, Start := 0, Count := -1) {
-	Handle := FileOpen(Source, "r")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot open '" . Source . "'")
+	Handle := KL_TransferFiles_Open(Source)
 	try {
 		Left := Count >= 0 ? Count : Handle.Length - Start
 		Handle.Pos := Start
@@ -63,6 +70,13 @@ KL_TransferFiles_Create(Path) {
 KL_TransferFiles_Publish(Stage, Destination) {
 	if !FSMove(Stage, Destination, true)
 		throw OSError(A_LastError, -1, "'" . Destination . "' could not be replaced")
+}
+
+; Removes the unfinished file of a write that failed; it may not exist yet.
+KL_TransferFiles_Discard(Path) {
+	try FileDelete(Path)
+	catch as Err
+		LoggerDebug("Keystats", "No unfinished file to remove: {1}.", RTrim(Err.Message, "."))
 }
 
 ; Whether two paths lead to one file.
