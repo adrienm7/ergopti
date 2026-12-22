@@ -20,6 +20,7 @@ corpora, so the emulation types what a driver types.
 | CapsWord                        | `@ergopti/keyboard-web` `createCapsWord`              | `caps_word_auto_off.lua`, the Linux manager |
 | repeat (magic) key              | `@ergopti/keyboard-web` `repeatKey`                   | Linux `repeat_key.lua`                      |
 | hotstrings, families, Backspace | `@ergopti/hotstrings/web` + `@ergopti/hotstrings-web` | the shared hotstring engine                 |
+| typography                      | `@ergopti/hotstrings-web` `TypographyEngine`          | the shared typography rules                 |
 | metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyser          |
 
 ## Public API
@@ -33,7 +34,7 @@ import { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';
 const entry = catalogueEntry('ergopti_plus');
 const typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));
 const emulator = createEmulator({
-	typist /*, tapHold, nav, capsWord, repeat, hotstrings, recorder */
+	typist /*, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder */
 });
 
 let state = { value: '', start: 0, end: 0 };
@@ -58,6 +59,8 @@ setInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thre
   - `repeat: { magicKey, delimiterChars, resolve: repeatKey }`.
   - `hotstrings: { matcher, undo?, expand? }`: a `HotstringMatcher` over
     `loadCatalogue(...)`, an `ExpansionUndo`, `expandOutput`.
+  - `typography: { engine, undo }`: a `TypographyEngine` over the hotstrings
+    package's `catalog/common/typography.json`, and an `ExpansionUndo` of its own.
   - `recorder`: `createRecorder(...)`; it receives every typed, erased, expanded and
     repeated character.
 - The emulator: `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`
@@ -120,7 +123,7 @@ npm test --workspace @ergopti/emulator
 
 `tests/web/integration/` types through the emulator with every real adapter
 (Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord, the
-repeat key, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,
+repeat key, the typography rules, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,
 loaded with Node's type stripping). It pins the routing; each adapter's parity
 with the drivers is its own package's test.
 
