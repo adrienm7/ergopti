@@ -365,16 +365,15 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 
 	// A failed check says when one last succeeded and flags a week of failures
 	// (the shared schedule's check_health, Circut-inspired)
-	const offline = (health) =>
-		receive({
-			type: 'state',
-			state: 'offline',
-			channel: 'dev',
-			current: 'v0.0.0-dev.144',
-			reason_key: 'update_check.offline',
-			...health
-		});
-	offline({ last_success_at: 1700000000, stale: true });
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: true
+	});
 	expect(!el.health.hidden, 'a week of failed checks is not shown');
 	expect(/\bstale\b/.test(el.health.className), 'a week of failed checks is not flagged');
 	expect(
@@ -382,12 +381,27 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 			el.health.textContent.startsWith(en['update_check.last_success'].split('{date}')[0]),
 		`the health line reads "${el.health.textContent}"`
 	);
-	offline({ stale: true });
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		stale: true
+	});
 	expect(
 		el.health.textContent.startsWith(en['update_check.never_succeeded']),
 		`a check that never succeeded reads "${el.health.textContent}"`
 	);
-	offline({ last_success_at: 1700000000, stale: false });
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: false
+	});
 	expect(!/\bstale\b/.test(el.health.className), 'a recent success is flagged');
 	expect(
 		!el.health.textContent.includes(en['update_check.stale_failures']),

@@ -121,15 +121,15 @@ const EARLY_AHK_KEYS = [
 	['adapters', 'uia_worker_spawn_max_memory_load_pct'],
 	['adapters', 'uia_worker_spawn_idle_ms'],
 	['keystats', 'warm_max_memory_load_pct'],
-	['tooltip', 'caret_layer_memory_ms'],
-	['tooltip', 'caret_layer_budget_ms'],
-	['tooltip', 'caret_follow_min_interval_ms'],
-	['tooltip', 'caret_follow_retry_ms'],
 	// The bound a second launch waits for the running copy's controlled exit (MLC-003).
 	['ui', 'user_quit_deadline_ms'],
 	['ui', 'quit_handshake_margin_ms'],
 	['ui', 'second_launch_poll_ms'],
-	['ui', 'session_file_max_bytes']
+	['ui', 'session_file_max_bytes'],
+	['tooltip', 'caret_layer_memory_ms'],
+	['tooltip', 'caret_layer_budget_ms'],
+	['tooltip', 'caret_follow_min_interval_ms'],
+	['tooltip', 'caret_follow_retry_ms']
 ];
 for (const [section, key] of EARLY_AHK_KEYS) {
 	const value = registry[section]?.[key];
