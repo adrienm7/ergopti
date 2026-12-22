@@ -3026,11 +3026,6 @@
 			"i18n": "common.clear_to_system"
 		},
 		{
-			"type": "command",
-			"id": "hotstring_palette_open",
-			"i18n": "menu.hotstrings.palette"
-		},
-		{
 			"type": "---"
 		},
 		{
@@ -3064,6 +3059,11 @@
 				"hs"
 			],
 			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "hotstring_palette_open",
+			"i18n": "menu.hotstrings.palette"
 		},
 		{
 			"type": "group",

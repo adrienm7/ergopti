@@ -32,6 +32,14 @@
 				"uk"
 			]
 		},
+		"hotstring_palette.new.trigger_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"hotstring_palette.pause_word": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "no"]
+		},
 		"menu.caps_word.title": {
 			"reason": "brand-or-feature-name",
 			"locales": "*"
