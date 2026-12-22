@@ -973,6 +973,24 @@ padding. Do not hardcode per-label widths.
 Tooltip style constants are shared. Per-driver alpha differences are
 intentional because native compositors blend differently.
 
+### project-tooltip-caret-sources
+
+The tooltip locates the caret, never the focused element: an Electron or
+Chromium editor's element is the whole editor. Windows' UIA worker asks MSAA
+`OBJID_CARET` (a Chromium window's client object first, which switches its
+accessibility on; a caret flagged invisible is refused), TextPattern2's caret
+range, then TextPattern's selection, and tags the answer with its source; the
+element rectangle is the tagged last resort. macOS sets `AXManualAccessibility`
+once per application (VoiceOver's `AXEnhancedUserInterface` only on a Chromium
+browser that refuses it: it slows window-manager animations). Linux reads the
+caret on AT-SPI `object:text-caret-moved` in the resident focus worker, X11
+only: Wayland toolkits answer window-relative "screen" extents. A collapsed
+range without bounds uses its neighbours (`_shared/core/ui/data/tooltip/caret.js`,
+replayed by every driver); the source that answered is asked first for
+`[tooltip] caret_layer_memory_ms`. Keep cross-process caret reads out of the
+Windows driver thread (they block the keyboard hook on a busy target): add a
+source to the worker, not to `_TooltipResolvePosition`.
+
 ### project-llm-tooltip-chords-are-exact
 
 Maintainer rule (2026-09-30), every OS: while predictions are shown, the exact

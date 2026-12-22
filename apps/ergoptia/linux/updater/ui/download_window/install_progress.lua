@@ -27,7 +27,7 @@ local LOG = "download_window.install_progress"
 --- @param kind string An install kind of updater/ui/download_window/bridge.lua.
 --- @param label string What is installed, shown under the title.
 --- @param step_key string Locale key of the first step.
---- @return table|nil port { transfer(done, total), step(key), finished(ok, message) }
+--- @return table|nil port { transfer(done, total), step(key), finished(ok, message, failure_receipt) }
 function M.open(kind, label, step_key)
 	local DownloadWindow = require("updater.ui.download_window.bridge")
 	local Monotonic = require("core.logger.engine.monotonic")
@@ -53,9 +53,14 @@ function M.open(kind, label, step_key)
 		step = I18n.get(key)
 		DownloadWindow.update(session, nil, step)
 	end
-	--- Settles the window with the outcome's text.
-	function port.finished(ok, message)
-		DownloadWindow.complete(session, ok == true, message)
+	--- Settles the window with the outcome's text and, for a failed transfer,
+	--- its typed native receipt: the page classifies it with the managed-network
+	--- contract, so a missing network is named instead of an unknown cause.
+	--- @param ok boolean
+	--- @param message string
+	--- @param failure_receipt table|nil The failed transfer's receipt.
+	function port.finished(ok, message, failure_receipt)
+		DownloadWindow.complete(session, ok == true, message, failure_receipt)
 	end
 	return port
 end

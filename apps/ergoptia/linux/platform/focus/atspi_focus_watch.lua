@@ -15,6 +15,7 @@ local Timings = require("core.timing.engine.timings")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
@@ -168,6 +169,7 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
+		if changed then AtspiCaret.publish(nil) end
 		if callback and changed then callback(snapshot) end
 	end
 	local function cleanup()
@@ -253,6 +255,14 @@ function M.new(options)
 				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
 				candidate = { role = message.role, bus = message.bus, path = message.path }
 			end
+		elseif kind == "caret" then
+			-- Geometry of the focused field's caret, never text. Integers in
+			-- screen pixels, a positive height and a non-negative width.
+			for _, field in ipairs({ "x", "y", "w", "h" }) do
+				local value = message[field]
+				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
+			end
+			if message.h <= 0 or message.w < 0 then return false end
 		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" then return false end
 		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
 			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
@@ -275,6 +285,13 @@ function M.new(options)
 			-- remains healthy. Retire their authority, retaining the exact owner
 			-- so only a new matching admission request can restore the verdict.
 			publish(nil)
+			return true
+		end
+		if kind == "caret" then
+			-- Kept with the field it belongs to; a caret without a live focus
+			-- receipt has no field to belong to.
+			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
+				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
 			return true
 		end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end

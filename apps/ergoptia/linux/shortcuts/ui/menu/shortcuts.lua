@@ -29,6 +29,8 @@ local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_pa
 local open_action_picker = require("menu.ui.builder.dialogs").open_action_picker
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
 
+local MenuCounts = require("shortcuts.engine.menu_counts")
+
 local LOG = "shortcuts.ui.menu.shortcuts"
 
 --- Keeps private executable/argv data out of persistent menu presentation.
@@ -115,7 +117,13 @@ local function _extension_shortcut_rows()
 					-- with `title`/`fn`), and that is a published surface. This row —
 					-- the pack's own entry — is ours, so it is provider data.
 					local external_rows = _as_provider_row_list(collected)
-					if external_rows then rows[#rows + 1] = { label = pack.name or id, items = external_rows } end
+					if external_rows then
+						-- « <extension> (n) »: the admitted entries of its menu,
+						-- separators and greyed rows aside (maintainer, 2026-12-21,
+						-- as every Shortcuts submenu counts), never the raw items.
+						local entries = MenuCounts.extension_entries(external_rows)
+						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
+					end
 				end
 			end
 		end
@@ -206,9 +214,9 @@ local function wrap_symbol_rows(ctx, sc)
 	if not rows then return {} end
 
 	for _, group in ipairs(type(sc.get_wrap_groups) == "function" and sc.get_wrap_groups() or {}) do
-		local all_on = true
+		local all_on, on = true, 0
 		for _, pair in ipairs(group.pairs) do
-			if not WrapPair.is_enabled(pair, states) then all_on = false end
+			if WrapPair.is_enabled(pair, states) then on = on + 1 else all_on = false end
 		end
 		local items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
 			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(group.pairs, true) end,
@@ -230,8 +238,11 @@ local function wrap_symbol_rows(ctx, sc)
 			}
 		end
 		rows[#rows + 1] = {
-			-- The group's name, then sample symbols generated from its own pairs.
-			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title"), group.pairs),
+			-- The group's name with the count of its symbols switched on
+			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
+			-- sample symbols generated from its own pairs.
+			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title")
+				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
 		}
@@ -909,12 +920,13 @@ local function _build_shortcuts(ctx)
 		end
 		return count
 	end
-	sc_ctx.state_getters["personal_shortcuts_total"] = function()
-		local Personal, count = require("shortcuts.engine.personal_features"), 0
-		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-			if part.checked == true then count = count + 1 end
-		end
-		return count
+	sc_ctx.state_getters["personal_shortcuts_total"] = MenuCounts.personal_parts
+	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
+	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
+	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
+	sc_ctx.state_getters["keep_awake_total"] = MenuCounts.awake_preset_count
+	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
+		return require("shortcuts.engine.caps_word_auto_off").enabled_count()
 	end
 	-- The manifest's `feature` row for wrap-on-type, drawn where the manifest
 	-- hangs it (just above the wrap-symbol picker). Its label is the feature's

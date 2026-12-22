@@ -1,13 +1,11 @@
 {
-	"$schema": "../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "ergoptia",
 	"ergopti": [
 		{
 			"key": "tap-hold",
 			"support": "yes",
 			"fact": "Tap-hold keys, layers and shortcuts are built into the app on Windows, macOS and Linux.",
-			"source": "apps/ergoptia/_shared/tap_hold"
+			"source": "{ergoptia.shared}/tap_hold"
 		}
 	],
 	"competitors": [
@@ -43,7 +41,7 @@
 			"better": ["Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself."],
 			"taken": [],
 			"differences": [
-				"QMK needs a programmable keyboard and a firmware build; Ergoptia runs on any keyboard."
+				"QMK needs a programmable keyboard and a firmware build; {@app} runs on any keyboard."
 			]
 		},
 		{
@@ -79,7 +77,7 @@
 			"better": [],
 			"taken": [],
 			"differences": [
-				"ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard."
+				"ZMK needs a programmable, usually wireless, keyboard; {@app} runs on any keyboard."
 			]
 		},
 		{
@@ -256,7 +254,7 @@
 			"better": [],
 			"taken": [],
 			"differences": [
-				"Ergoptia installs a remapping engine only on the user's click (maintainer decision of 2026-12-19)."
+				"{@app} installs a remapping engine only on the user's click (maintainer decision of 2026-12-19)."
 			]
 		},
 		{
@@ -324,7 +322,7 @@
 		},
 		{
 			"id": "circut",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["app polish", "onboarding"],
 			"features": [],
 			"better": ["Didactic onboarding and keyboard-only UI across the whole app."],

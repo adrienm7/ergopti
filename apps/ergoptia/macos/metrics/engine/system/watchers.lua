@@ -44,8 +44,9 @@ local _active_tasks = {}
 -- keystatss stay in sync; mirrored from keystats/init.lua.
 -- Typing session idle threshold before a "micro-idle" event is logged (30 s)
 local MICRO_IDLE_TIMEOUT_MS      = Timings.ms("keystats", "micro_idle_timeout_ms")
--- Detach an unfinished typing run after two idle minutes, before session end.
-local AUTO_FLUSH_IDLE_MS         = Timings.ms("keystats", "auto_flush_idle_ms")
+-- An unfinished typing row is detached once idle for the shared row rule's cut,
+-- the silence after which Windows and Linux close it too.
+local RowFormat                  = require("metrics.engine.journal.row_format")
 -- Typing session idle threshold before the session is considered fully ended (5 min)
 local SESSION_TIMEOUT_MS         = Timings.ms("keystats", "session_timeout_ms")
 -- Minimum gap between system-load polls to avoid spawning top too often (5 min)
@@ -239,7 +240,7 @@ function M.check_idle()
 	if _state.session_last_active > 0 then
 		local idle_ms = now - _state.session_last_active
 		-- The typing run is stored before its session can end.
-		if (idle_ms > AUTO_FLUSH_IDLE_MS or idle_ms > SESSION_TIMEOUT_MS) and #_state.buffer_events > 0 then
+		if (RowFormat.is_idle(idle_ms) or idle_ms > SESSION_TIMEOUT_MS) and #_state.buffer_events > 0 then
 			LogManager.flush_buffer()
 		end
 		local transition = SessionMachine.tick(_state, append_session_log, SESSION_LIMITS, now)

@@ -2,11 +2,19 @@
 	"name": "@ergopti/layouts",
 	"version": "0.0.0",
 	"private": true,
-	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves.",
+	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
 	"license": "MIT",
-	"type": "commonjs",
-	"main": "catalog/common/index.json",
+	"type": "module",
+	"main": "src/web/index.js",
+	"exports": {
+		".": "./src/web/index.js",
+		"./package.json": "./package.json"
+	},
+	"sideEffects": false,
+	"dependencies": {
+		"@ergopti/keyviz": "0.1.0"
+	},
 	"scripts": {
-		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\""
+		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\" \"tests/**/*.test.js\""
 	}
 }

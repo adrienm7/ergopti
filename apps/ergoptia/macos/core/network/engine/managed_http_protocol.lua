@@ -10,9 +10,10 @@
 --- reasons proves.
 ---
 --- FEATURES & RATIONALE:
---- 1. One owner of the reason → receipt table: the update check (UPD-13) and
----    the Versions-window staging script (UPD-11) both read the worker's closed
----    reasons, so both map them here, never twice.
+--- 1. One owner of the reason → receipt table: the update check (UPD-13), the
+---    Versions-window staging script (UPD-11) and the managed Ollama installer
+---    all read the worker's closed reasons or a curl status, so all map them
+---    here, never twice.
 --- 2. Native evidence only: the worker classifies the NSURLSession and CFNetwork
 ---    error codes itself (managedHTTPFailure). A reason this table does not name
 ---    proves nothing and gives an empty receipt, which the shared contract
@@ -81,6 +82,30 @@ function M.failure_receipt(reason)
 		for key, value in pairs(known) do receipt[key] = value end
 	end
 	return receipt
+end
+
+-- The curl exit codes whose stage is proven (proxy name resolution, peer
+-- certificate), as the Linux curl receipts read them.
+local CURL_STAGES = { [5] = "proxy_resolve", [60] = "tls" }
+
+--- The receipt one closed transfer fact a helper script printed proves:
+--- `native:<reason>` carries a worker or ManagedBootstrapDownload reason (see
+--- M.failure_receipt), `curl:<exit>` a curl exit status, whose stage only
+--- codes 5 and 60 prove. Any other fact, or none, proves nothing and gives an
+--- empty receipt (an unknown cause).
+--- @param fact any The printed fact, without its line's marker.
+--- @return table receipt Fields of managed_network.json.
+function M.fact_receipt(fact)
+	if type(fact) ~= "string" then return {} end
+	local reason = fact:match("^native:([%w_]+)$")
+	if reason then return M.failure_receipt(reason) end
+	local exit_code = tonumber(fact:match("^curl:(%d+)$"))
+	if exit_code then
+		local stage = CURL_STAGES[exit_code]
+		return { backend = "curl", stage = stage or "connect", failure_provenance = stage and "verified" or "unknown",
+			curl_exit = exit_code, tls_verification = "enforced" }
+	end
+	return {}
 end
 
 --- The exact request bytes the worker reads on stdin. Header names are kept

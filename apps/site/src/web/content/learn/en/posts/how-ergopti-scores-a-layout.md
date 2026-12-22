@@ -27,6 +27,9 @@ pages:
   - lab-compare
   - lab-optimise
   - ergopti-benchmarks
+history:
+  - path: docs/design/layout-analysis.md
+    text: '## Global score'
 sources:
   - title: Layout analysis engine (Global score, Graded costs, Mark, Ways of typing)
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md

@@ -3,11 +3,11 @@
 	"totals": {
 		"files": 98,
 		"total": 8525,
-		"colour": 1170,
-		"id_selector": 55,
 		"specificity": 373,
 		"unlayered": 3847,
+		"colour": 1170,
 		"important": 126,
+		"id_selector": 55,
 		"px": 2954
 	},
 	"files": {

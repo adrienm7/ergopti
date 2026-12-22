@@ -926,7 +926,7 @@
 		},
 		{
 			"id": "word_boundary_blocked_after_narrow_no_break_space",
-			"description": "Research 2026-12-21 (edge-cases.md): The current rule: U+202F is no word opener unless the nnbsp delimiter is enabled, so a word-start trigger after the space the layout types inside French guillemets does not fire. Open question in docs/research/software/feature-gaps.md.",
+			"description": "Research 2026-12-21 (edge-cases.md): The current rule: U+202F is no word opener unless the nnbsp delimiter is enabled, so a word-start trigger after the space the layout types inside French guillemets does not fire. Open question in the feature-gaps research note.",
 			"trigger": "the",
 			"replacement": "THE",
 			"is_word": true,

@@ -764,6 +764,13 @@ cause. A Lua caller that must name the cause runs the launcher's
 (the manual update check, UPD-13). The worker's stdout is binary frames, which
 hs.task delivers as text: the adapter redirects them to a private file and reads
 it back with `io.open(path, "rb")`; never parse the frames from task stdout.
+The worker serves GET and HEAD only, and `ManagedHTTPWorkerTests` pins the
+refusal of POST: a POST caller that must name a cause, such as the Test-API
+probe (`ai/engine/api/probe_network_report.lua`), stays on hs.http and,
+when it gets no HTTP answer, has the worker request the endpoint's https origin
+once, without the key, to carry its receipt. A Python helper (the managed
+Ollama installer) prints a closed fact, `native:<reason>` or `curl:<exit>`,
+which `managed_http_protocol.fact_receipt` alone maps to a receipt.
 
 ### project-hs-pathwatcher-start-hides-native-refusal
 

@@ -318,14 +318,20 @@ function dispatch(request)
 			end
 			local message = translated("download_window.done_success")
 			local pull_class = not succeeded and M.error_class(request.remote_error) or nil
-			local install_key = pull_class
-				and (require("ai.engine.ollama.install_error_messages").for_pull(pull_class)) or nil
+			local install_key, install_level = nil, nil
+			if pull_class then
+				local key, _, level = require("ai.engine.ollama.install_error_messages").for_pull(pull_class)
+				install_key, install_level = key, level
+			end
 			if digest_mismatch then
 				Logger.error(LOG, "The Ollama pull of '%s' failed its digest check again.", request.tag)
 				message = string.format(translated("ollama.digest_mismatch"), request.tag)
 			elseif install_key then
-				-- A full disk names its cause, as the runtime install does (OLL-14).
-				Logger.error(LOG, "The Ollama pull of '%s' failed as %s: %s.", request.tag, pull_class, request.remote_error)
+				-- A full disk names its cause, as the runtime install does (OLL-14); a
+				-- missing network names it at INFO, being no fault (maintainer report
+				-- 2026-12-18): the window the user opened shows it.
+				local log_failure = install_level == "info" and Logger.info or Logger.error
+				log_failure(LOG, "The Ollama pull of '%s' failed as %s: %s.", request.tag, pull_class, request.remote_error)
 				message = string.format(translated(install_key), request.tag)
 			elseif not succeeded then
 				message = failure_message(request)
