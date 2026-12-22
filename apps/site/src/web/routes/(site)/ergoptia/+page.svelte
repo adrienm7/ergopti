@@ -1,14 +1,16 @@
 <!-- apps/site/src/web/routes/(site)/ergoptia/+page.svelte -->
 
 <script>
+	import { resolve } from '$app/paths';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import { translator } from '#lib/i18n/index.js';
-	import { LATEST_RELEASE } from '#lib/navigation.js';
+	import { LATEST_RELEASE, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, list } = translator();
 	const SECTIONS = ['expansion', 'features', 'taphold', 'privacy'];
 	const FEATURES = ['hotstrings', 'autocorrect', 'taphold', 'ai', 'gestures', 'metrics'];
+	const PAGES = ['expansion', 'ai', 'settings', 'help'];
 	const TAP_HOLDS = ['caps', 'alt'];
 </script>
 
@@ -115,6 +117,20 @@
 				{#each list('app.privacy.online') as item (item)}<li>{item}</li>{/each}
 			</ul>
 		</div>
+	</div>
+</section>
+
+<section class="band">
+	<div class="wrap">
+		<h2 class="wide">{t('app.more.title')}</h2>
+		<ul class="features">
+			{#each PAGES as id (id)}
+				<li>
+					<h3><a class="title-link" href={resolve(ROUTES[id])}>{t(`${id}.name`)}</a></h3>
+					<p>{t(`app.more.${id}`)}</p>
+				</li>
+			{/each}
+		</ul>
 	</div>
 </section>
 
@@ -237,15 +253,6 @@
 			color: var(--accent);
 			font-size: 1.25rem;
 			position: relative;
-		}
-
-		.spoken {
-			block-size: 0.0625rem;
-			clip-path: inset(50%);
-			inline-size: 0.0625rem;
-			overflow: hidden;
-			position: absolute;
-			white-space: nowrap;
 		}
 
 		.note {

@@ -2187,7 +2187,7 @@
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
 			"element": "div.wrap",
-			"count": 6,
+			"count": 7,
 			"kind": "layout",
 			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
 		},
@@ -2260,6 +2260,48 @@
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The release status of a system beside its name, from the generated data."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/ai/+page.svelte",
+			"element": "div.wrap",
+			"count": 2,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/settings/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/help/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of the page, one section per question."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
+			"element": "span (none)",
+			"count": 2,
+			"kind": "layout",
+			"reason": "The arrow between what is typed and the text it gives, hidden from assistive technology, and the one text box of a flex link."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
+			"element": "span.spoken",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The family's name, which tells apart links that read the same."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/404/+page.svelte",

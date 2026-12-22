@@ -203,6 +203,13 @@
 				"other": "{count} differences with the other systems"
 			},
 			"all": "All files and versions"
+		},
+		"more": {
+			"title": "Go further",
+			"expansion": "Every abbreviation, in full lists.",
+			"ai": "What the local AI does, and what it never reads.",
+			"settings": "Settings, languages, updates and removal.",
+			"help": "Short answers to common questions."
 		}
 	},
 	"learn": {
@@ -512,5 +519,256 @@
 		"other": "# pages found.",
 		"failed": "The search could not load. Check your connection, then try again.",
 		"noscript": "The search needs JavaScript. These lists do not:"
+	},
+	"expansion": {
+		"name": "Text expansion",
+		"title": "Text expansion: every abbreviation and correction in {@app}",
+		"description": "{@app} includes {count} ready-made abbreviations and corrections, in French and English. See the full lists, and how to add your own.",
+		"heading": "Every abbreviation, in the open.",
+		"lead": "{count} abbreviations and corrections come with {@app}. They work in any program and on any layout.",
+		"families": {
+			"title": "What is included",
+			"lead": "Turn each family on or off from the menu, or one part of it only.",
+			"see": {
+				"one": "See the {count} entry",
+				"other": "See all {count} entries"
+			},
+			"autocorrection": {
+				"name": "Names and acronyms",
+				"text": "Brands, software and acronyms get their capitals as you type."
+			},
+			"french-autocorrection": {
+				"name": "French corrections",
+				"text": "Missing accents, ligatures, hyphens and apostrophes, fixed in the flow of typing."
+			},
+			"english-autocorrection": {
+				"name": "English contractions",
+				"text": "A curly apostrophe in every contraction."
+			},
+			"magickey": {
+				"name": "Symbols, brands and Git",
+				"text": "Arrows, mathematical symbols, brand names and Git commands, with the ★ key."
+			},
+			"french-magickey": {
+				"name": "French abbreviations",
+				"text": "Everyday words, work phrases, places, ordinals and emoji, with the ★ key."
+			},
+			"english-magickey": {
+				"name": "English abbreviations",
+				"text": "Common phrases with the ★ key."
+			}
+		},
+		"how": {
+			"title": "How an abbreviation fires",
+			"items": {
+				"correction": {
+					"title": "Corrections need no key",
+					"text": "You type the word, and it is fixed. Press Backspace right after to get back what you typed."
+				},
+				"magic": {
+					"title": "Long expansions wait for ★",
+					"text": "Nothing expands by accident, because you ask for it. You choose which key is ★."
+				},
+				"preview": {
+					"title": "You see it coming",
+					"text": "A small preview can show the text before it is typed. Turn it on or off per family."
+				}
+			}
+		},
+		"own": {
+			"title": "Add your own",
+			"lead": "Your signature, an address, the answer you write ten times a day.",
+			"note": "Dates, personal details and scripts are off until you turn them on.",
+			"steps": [
+				"Select the text and add it from the menu, or write it in the editor.",
+				"Your abbreviations live in plain text files that you can copy to another computer.",
+				"Personal details are kept in one window. Abbreviations read them from there, so a new phone number is changed once.",
+				"Dates are worked out when you type them.",
+				"Programmers can compute the text with a short script."
+			]
+		},
+		"dictionary": {
+			"title": "An offline dictionary, if you want it",
+			"text": "It corrects typing mistakes and suggests the end of a word. It is off by default. A word it should leave alone goes on your own list."
+		},
+		"family": {
+			"title": "{name}: the full list in {@app}",
+			"description": "The {count} entries of the « {name} » family in {@app}: what you type, and the text you get.",
+			"lead": "{text} Here are the {count} entries, read from the files the app loads.",
+			"typed": "You type",
+			"written": "You get",
+			"sections": "Parts of this list"
+		}
+	},
+	"ai": {
+		"name": "Local AI",
+		"title": "Local AI that finishes your sentence in {@app}",
+		"description": "{@app} can suggest the next words, fix the end of a sentence, rewrite or translate it, with a model that runs on your own computer.",
+		"heading": "A second pair of hands. On your machine.",
+		"lead": "{@app} can suggest your next words or fix the sentence you just wrote. The model runs on your own computer. It is off until you turn it on.",
+		"does": {
+			"title": "What it does",
+			"items": {
+				"continue": {
+					"title": "Suggests what comes next",
+					"text": "Pause for {ms} ms and up to {suggestions} suggestions appear. One key accepts, or you keep typing."
+				},
+				"correct": {
+					"title": "Fixes what you wrote",
+					"text": "The advanced profile corrects the end of your sentence and continues it in one step."
+				},
+				"rewrite": {
+					"title": "Rewrites and translates",
+					"text": "Ready-made profiles clean up a sentence, change its tone or translate it."
+				}
+			}
+		},
+		"engines": {
+			"title": "Pick where it runs",
+			"local": "On your computer",
+			"ollama": {
+				"name": "Ollama",
+				"text": "Windows, macOS and Linux. {@app} can install its own copy and leaves yours alone."
+			},
+			"mlx": {
+				"name": "MLX",
+				"text": "Macs with Apple silicon only. It uses the graphics part of the chip."
+			},
+			"server": {
+				"name": "Your own server",
+				"text": "Any local server that speaks the OpenAI format."
+			},
+			"remote": "With an online provider",
+			"remote_text": {
+				"one": "You can also use your own key with {count} provider.",
+				"other": "You can also use your own key with one of {count} providers."
+			},
+			"remote_warning": "The text before your cursor, up to {characters} characters, is then sent to that provider. This only happens if you set it up.",
+			"keys": "Keys are never stored in plain text. They go to the Keychain on macOS, to DPAPI on Windows and to the desktop keyring on Linux.",
+			"list": "See the providers"
+		},
+		"models": {
+			"title": "Pick a model",
+			"lead": "The app lists {models} open models from {makers} makers, from {smallest} to {largest} parameters. It shows the memory and disk space each one needs before you download it.",
+			"caption": "Open models by maker",
+			"maker": "Maker",
+			"families": "Families",
+			"count": "Models",
+			"sizes": "Parameters"
+		},
+		"profiles": {
+			"title": "Pick a profile, or write one",
+			"lead": "A profile is the instruction the model receives. These come with the app."
+		},
+		"privacy": {
+			"title": "What it never reads",
+			"items": [
+				"Password fields and password managers. If {@app} cannot tell, it treats the field as private.",
+				"The apps you exclude from the menu.",
+				"Anything at all while AI is off, which is the default."
+			]
+		}
+	},
+	"settings": {
+		"name": "Settings",
+		"title": "Settings, languages and updates in {@app}",
+		"description": "Every setting of {@app} is in its menu: {count} of them, in {languages} languages. Pause it, back it up, update it or remove it.",
+		"heading": "Every choice is yours.",
+		"lead": "{count} settings, all in the menu, with no file to edit. The defaults are meant to work on their own.",
+		"areas": {
+			"title": "What you can change",
+			"caption": "Settings by area and system",
+			"area": "Area",
+			"note": "Some settings exist on one system only. The menu says why when one is not available.",
+			"names": {
+				"script": "The app itself",
+				"hotstrings": "Text expansion",
+				"llm": "Local AI",
+				"metrics": "Typing metrics",
+				"shortcuts": "Shortcuts and tap-hold keys",
+				"layout": "Keyboard layout",
+				"gestures": "Trackpad gestures",
+				"other": "Everything else"
+			}
+		},
+		"daily": {
+			"title": "Day to day",
+			"items": {
+				"pause": {
+					"title": "Pause it",
+					"text": "One shortcut stops everything, so a colleague can use your keyboard. The same shortcut brings it back."
+				},
+				"exclude": {
+					"title": "Exclude an app",
+					"text": "Turn off expansions, AI or metrics in the programs you choose."
+				},
+				"update": {
+					"title": "Update it",
+					"text": "The app looks for a new version once a day and installs it when you say so. You can turn the check off."
+				},
+				"copy": {
+					"title": "Copy it",
+					"text": "Your settings are plain text files. Copy the folder to use them on another computer."
+				},
+				"read": {
+					"title": "Read it your way",
+					"text": "Choose the font and the text spacing of its windows. Previews can be read by a screen reader."
+				},
+				"remove": {
+					"title": "Remove it",
+					"text": "Uninstall from the menu. You then choose to keep your data or to erase everything."
+				}
+			}
+		},
+		"languages": {
+			"title": "{count} languages",
+			"lead": "Menus, windows and messages are translated. The app starts in the language of your system."
+		}
+	},
+	"help": {
+		"name": "Questions",
+		"title": "Questions about {@app}: privacy, price, compatibility",
+		"description": "Short answers about {@app}: what it sends, what it costs, which layouts, systems and programs it works with, and how to remove it.",
+		"heading": "Questions, answered.",
+		"lead": "The short answers. Each page linked here has the long one.",
+		"items": {
+			"internet": {
+				"question": "Does anything I type leave my computer?",
+				"answer": "No, by default. Expansions, metrics and local AI all run on your computer. Your text goes out only if you set up AI with an online provider, and then to that provider only."
+			},
+			"difference": {
+				"question": "What is the difference between {@layout} and {@app}?",
+				"answer": "{@layout} is a keyboard layout: where the letters are. {@app} is an app that expands text and gives keys a second role. Use one, the other or both."
+			},
+			"layout": {
+				"question": "Do I have to learn a new layout?",
+				"answer": "No. {@app} works on AZERTY, QWERTY, bépo and any other layout. A few extra expansions are made for {@layout} only."
+			},
+			"speed": {
+				"question": "Will it slow my typing down?",
+				"answer": "It should not. Expansions happen as you type. AI suggestions are worked out aside and never hold a key back."
+			},
+			"apps": {
+				"question": "Does it work in every program?",
+				"answer": "In nearly all of them: browsers, editors, chat, office software. Password fields are left alone. Some games with anti-cheat protection block programs that type for you."
+			},
+			"systems": {
+				"question": "Which systems does it run on?",
+				"answer": "Windows, macOS and Linux. Most features are on all three. The download page lists the differences."
+			},
+			"price": {
+				"question": "What does it cost?",
+				"answer": "Nothing. There is no paid version, no account and no advertising. The source code is public."
+			},
+			"rights": {
+				"question": "Do I need administrator rights?",
+				"answer": "No. Windows may still ask you to confirm the first start, because the program is not signed yet."
+			},
+			"remove": {
+				"question": "How do I remove it?",
+				"answer": "Choose Uninstall in its menu. It tells you where your data is, then asks if you want to keep it or erase it."
+			}
+		},
+		"more": "Still stuck? Ask on GitHub"
 	}
 }
