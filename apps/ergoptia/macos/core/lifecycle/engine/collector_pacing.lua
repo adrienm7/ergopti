@@ -19,16 +19,14 @@
 
 local M = {}
 
--- Heap growth, in percent, that starts the next cycle: Lua's own default.
-M.PAUSE_PERCENT = 200
 -- Objects handled per 16 bytes allocated. Lua stores this divided by four.
-M.STEP_MULTIPLIER = 4
--- Base-2 logarithm of the bytes allocated between two steps: Lua's default, 8 KB.
-M.STEP_SIZE_LOG2 = 13
+local STEP_MULTIPLIER = 4
+-- Lua keeps its own value: the heap growth that starts a cycle, the step size.
+local UNCHANGED = 0
 
 --- Selects the incremental collector with this driver's pacing.
 function M.apply()
-	collectgarbage("incremental", M.PAUSE_PERCENT, M.STEP_MULTIPLIER, M.STEP_SIZE_LOG2)
+	collectgarbage("incremental", UNCHANGED, STEP_MULTIPLIER, UNCHANGED)
 end
 
 return M
