@@ -263,6 +263,8 @@ function findUnusedKeys(available) {
 	const literal = /["'`]([A-Za-z0-9_.-]+)["'`]/g;
 	// A template literal that builds a key (`keyviz.${key}`) names its family.
 	const templatePrefix = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
+	// i18n.js names each option of such a select `<prefix>.<value>`.
+	const optionPrefix = /data-i18n-option-prefix="([A-Za-z0-9_.-]+)"/g;
 	// The drivers and tools, the site and the packages it renders with: each
 	// reads the shared catalogue.
 	const roots = [DRIVERS_DIR, ...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))];
@@ -293,7 +295,8 @@ function findUnusedKeys(available) {
 			}
 			templatePrefix.lastIndex = 0;
 			while ((match = templatePrefix.exec(content)) !== null) prefixes.add(match[1]);
-			// The HTML attributes are quoted, so the literal scan already saw them.
+			for (const [, prefix] of content.matchAll(optionPrefix)) prefixes.add(`${prefix}.`);
+			// The other HTML attributes are quoted, so the literal scan already saw them.
 		}
 	}
 	for (const key of manifestLabelKeys()) literals.add(key);
