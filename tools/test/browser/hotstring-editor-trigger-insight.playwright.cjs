@@ -19,16 +19,19 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { checkEditor, saveForm } = require('../lib/hotstring-editor-browser.cjs');
+const {
+	checkEditor,
+	saveForm,
+	FORM_FOCUS_SETTLE_MS
+} = require('../lib/hotstring-editor-browser.cjs');
 
 /** Opens the add form of the first section and types a trigger. */
 async function typeTrigger(page, trigger, output) {
 	await page.click('.btn-add');
 	await page.locator('#entry-modal.on').waitFor();
-	// The form puts the focus on the trigger a moment after it opens.
-	await page.waitForFunction(
-		() => document.activeElement && document.activeElement.id === 'e-trig'
-	);
+	// The dialog focuses the trigger as it opens and the form once more a moment
+	// later: a text typed in between would continue in the trigger.
+	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
 	if (output) {
 		await page.click('#e-out');
 		await page.keyboard.type(output);
