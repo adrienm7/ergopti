@@ -93,6 +93,56 @@ helpers.describe("evdev_reader: controlled native-origin receipts", function()
 		end)
 	end)
 
+	helpers.it("(input-receipt-leak) forgets every event once its holders do, whoever remembers its receipt by the event", function()
+		local rows = {}
+		for index = 1, 60 do rows[index] = encoded(1, 30, index % 2) end
+		controlled_native_reader(rows, nil, function(reader)
+			reader.open("/dev/input/event3"); reader.grab()
+			-- As the keyboard hook keeps them: an event's receipt, for the event's life.
+			local receipt_of = setmetatable({}, { __mode = "k" })
+			local seen = setmetatable({}, { __mode = "k" })
+			local function type_all()
+				for _ = 1, #rows do
+					local event = assert(reader.read_event())
+					receipt_of[event] = assert(reader.capture_event(event))
+					seen[event], seen[receipt_of[event]] = true, true
+				end
+			end
+			type_all()
+			collectgarbage(); collectgarbage()
+			local kept = 0
+			for _ in pairs(seen) do kept = kept + 1 end
+			-- The last event read may stay, with its receipt.
+			helpers.assert_true(kept <= 2, kept .. " of " .. 2 * #rows .. " events and receipts are still in memory")
+			reader.close()
+		end)
+	end)
+
+	helpers.it("(input-receipt-leak) keeps a held receipt's verdict after its event is collected", function()
+		controlled_native_reader({ encoded(1, 30, 1), encoded(1, 31, 1), encoded(1, 32, 1) }, nil, function(reader)
+			reader.open("/dev/input/event3"); reader.grab()
+			local gone = setmetatable({}, { __mode = "k" })
+			local function receipt(alter)
+				local event = assert(reader.read_event())
+				local cap = assert(reader.capture_event(event))
+				gone[event] = true
+				if alter then
+					event.code = 42
+					helpers.assert_eq(reader.source_current(cap), false)
+				end
+				return cap
+			end
+			local held, altered = receipt(false), receipt(true)
+			assert(reader.read_event())
+			collectgarbage(); collectgarbage()
+			helpers.assert_nil(next(gone), "both events are collected")
+			helpers.assert_eq(reader.source_current(held), true, "a key held down keeps its provenance")
+			helpers.assert_eq(reader.source_current(altered), false, "an altered event is not accepted once it is gone")
+			reader.close()
+			helpers.assert_eq(reader.source_current(held), false)
+		end)
+	end)
+
 	helpers.it("refuses remapped, mutated or metatable-backed decoded event objects", function()
 		controlled_native_reader({ encoded(1, 30, 1) }, nil, function(reader)
 			reader.open("/dev/input/event3"); reader.grab()

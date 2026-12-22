@@ -730,6 +730,17 @@ A malformed JSON store is set aside through `core/fs/engine/corrupt_aside.lua`
 at the same instant. `api_entries.lua` used `os.rename` until 2026-10-31;
 `agent_learning.lua` and the storage adapter already refused to replace.
 
+### project-lua-weak-keys-do-not-break-cycles
+
+LuaJIT has no ephemerons: a `__mode = "k"` table keeps its values strongly, so
+an entry whose value leads back to its key never goes away, even through a second
+weak table. The evdev reader's receipts and the hook's `event -> receipt` table
+formed such a pair and kept every key typed since the start, 2.6 KB each (found
+on 2026-12-22, 215 MB in 30,000 keys). Action: when a weak-keyed table's value
+can reach its key, hold that link through a `__mode = "v"` table, and test with
+`collectgarbage()` twice and a weak census. To find a leak, count table entries
+by path from the registry at two moments of the same run and compare.
+
 ### project-linux-focus-confirmation-round-trips
 
 An expansion confirms its field with the application before the erase and again
