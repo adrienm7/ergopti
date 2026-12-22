@@ -946,9 +946,6 @@
 		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_decision_contract.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/_shared/tests/lua/layouts/catalogue_source_contract.lua": {
 			"long_function": 2
 		},
