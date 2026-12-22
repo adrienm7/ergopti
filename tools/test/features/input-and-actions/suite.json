@@ -1036,6 +1036,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-template-locales.cjs"],
 			"repro": "node tools/test/test-hotstring-template-locales.cjs"
+		},
+		{
+			"id": "hotstring-choice-page",
+			"ordinal": 901,
+			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-choice-page.cjs"],
+			"repro": "node tools/test/test-hotstring-choice-page.cjs"
 		}
 	]
 }

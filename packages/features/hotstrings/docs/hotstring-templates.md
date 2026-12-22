@@ -231,8 +231,23 @@ drawn at random:
 - An entry with one output never reaches this code: its mapping, its matching and
   its typing are unchanged.
 
+In `choose` mode the list opens where the preview of a hotstring does, over the palette's
+own window (`_shared/ui/hotstring_palette/page/choice_list.js`). The arrows move, Enter or Tab types
+the active line, a digit from 1 to 9 types its line at once, a click too. The order is the
+written one, always. The trigger stays on screen until a text is chosen and is erased with
+it; the end key the driver holds (macOS and Windows) is not given to the application
+meanwhile, since an Enter would send a chat message before the choice. Escape, leaving the
+window or a list that cannot open type that key alone: the line is what the user typed. A
+user who left for another field gets nothing typed there. On Wayland the compositor places
+the window, so the list is not at the caret there.
+
 `{random:#category}` types a hotstring drawn from a category and `{palette:#category}`
-opens the palette filtered on it. Each is the whole output (`not_whole_output`
+opens the palette on its hotstrings alone. The category is an id, the name the user
+reads, or a section of a file, in any letter case. What can be drawn is what the palette
+lists: a hotstring that is off, runs an action or is a template itself is left out, so a
+draw never leads to another. A category with nothing to type leaves the trigger and says
+so (`empty_category`). A draw is remembered by its trigger, once typed, and does not come
+twice in a row. Each is the whole output (`not_whole_output`
 otherwise, in a condition, a repeat or a list of results too), because what it types
 is another hotstring with its own rules.
 
@@ -241,9 +256,16 @@ Tab as ↵ and ⇥, any other key in brackets. A variable the registry marks
 `preview: "name"` is not read, drawn or counted: a password, a random value, a counter,
 the selection or an address shows its name between ‹ ›.
 
+Where it lives: `template/draws.lua` (categories, draws, the lines of the list) and
+`catalogue/choice_session.lua` (the page contract) for macOS and Linux,
+`windows/hotstrings/engine/template/draws.ahk` and `windows/hotstrings/ui/hotstring_choice.ahk`
+for Windows. Tests: `template-draws` and `template-choices` in the three suites,
+`tools/test/test-hotstring-choice-page.cjs` for the page.
+
 ## Refusals
 
-A closed vocabulary (the registry's `parse_refusals` and `render_refusals`). A
+A closed vocabulary (the registry's `parse_refusals`, `render_refusals` and
+`draw_refusals`). A
 load refusal carries the 1-based code point position of the tag and the
 offending name; the editor shows it in plain words (and a did-you-mean for a
 mistyped name), the loader logs it once, with the reason and position only,

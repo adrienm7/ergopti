@@ -22,6 +22,8 @@ local M = {}
 
 local _executor = nil
 local _keys = nil
+-- The window of the choices, given by the boot: the engine never requires a window.
+local _palette = nil
 
 --- The key resolver over the shared send-input vocabulary.
 --- @return table keys
@@ -71,7 +73,7 @@ local function build()
 		desktop = Desktop,
 		clock = { now = function() return os.date("*t") end, time = os.time },
 		language = Desktop.lang,
-		random = math.random,
+		random = M.random,
 		secure_random = require("core.crypto.engine.os_random").integer,
 		secure_field = function() return (utils.is_secure_field()) end,
 		deadline_sec = Timings.sec("hotstrings", "template_prefetch_deadline_ms"),
@@ -87,12 +89,15 @@ function M.executor()
 	return _executor
 end
 
+--- The generator of the draws that are not secret: which result, which hotstring.
+M.random = math.random
+
 --- Takes the result an entry types now: the entry itself, or one drawn from several.
 --- @param compiled table The mapping's compiled template.
 --- @return table taken
 --- @return function typed Call it once the text landed.
 function M.take(compiled)
-	return require("hotstrings.engine.template.results").take(compiled, math.random)
+	return require("hotstrings.engine.template.results").take(compiled, M.random)
 end
 
 --- Checks a compiled template against what macOS can press, when its entry loads.
@@ -106,6 +111,19 @@ function M.admit(compiled)
 		if not admitted then return false, refusal end
 	end
 	return true
+end
+
+--- Gives the engine the window that shows a choice (hotstrings/ui/hotstring_palette.lua).
+--- @param load_palette function () -> module, called at the first choice.
+function M.set_palette(load_palette)
+	assert(type(load_palette) == "function", "the template runtime needs the palette's loader")
+	_palette = load_palette
+end
+
+--- The window that shows a choice.
+--- @return table palette { catalogue, open, choose }
+function M.palette()
+	return assert(_palette, "the boot gave the template runtime no palette")()
 end
 
 --- Installs a prepared executor (the unit tests).

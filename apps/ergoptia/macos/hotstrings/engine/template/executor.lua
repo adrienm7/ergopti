@@ -32,6 +32,7 @@
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
+local Draws = require("hotstrings.engine.template.draws")
 local Template = require("hotstrings.engine.template")
 
 local M = {}
@@ -166,9 +167,18 @@ function M.new(deps)
 		on_done({ ok = false, reason = reason, name = name })
 	end
 
-	--- Renders with the fetched values.
-	local function render(compiled, values, on_done)
-		local env = {
+	--- Refuses an entry that cannot be typed, as a refused value does.
+	--- @param reason string
+	--- @param name string|nil
+	--- @return boolean false
+	function executor.refuse(reason, name)
+		refuse(function() end, reason, name)
+		return false
+	end
+
+	--- What a template is rendered with, over the fetched values.
+	local function env_of(values)
+		return {
 			os = "macos",
 			now = deps.clock.now(),
 			timestamp = deps.clock.time(),
@@ -179,7 +189,29 @@ function M.new(deps)
 			secure_random = deps.secure_random,
 			counter = deps.counters.next_value,
 		}
-		local result = deps.engine.render(compiled, env)
+	end
+
+	--- The lines that show the results of an entry before one is chosen. A preview reads
+	--- only values already in memory, which answer at once.
+	--- @param compiled table A compiled entry with several results.
+	--- @return table lines
+	function executor.lines(compiled)
+		return Draws.lines(deps.engine, compiled, function(result)
+			local values = {}
+			for _, requirement in ipairs(deps.engine.preview_requirements(result)) do
+				local key = Template.provider_key(requirement.name, requirement.argument)
+				values[key] = { reason = "unavailable" }
+				deps.providers.fetch(requirement.name, requirement.argument, function(value, reason)
+					values[key] = { value = value, reason = reason }
+				end)
+			end
+			return env_of(values)
+		end)
+	end
+
+	--- Renders with the fetched values.
+	local function render(compiled, values, on_done)
+		local result = deps.engine.render(compiled, env_of(values))
 		if not result.ok then return refuse(on_done, result.reason, result.name) end
 		on_done(result)
 	end

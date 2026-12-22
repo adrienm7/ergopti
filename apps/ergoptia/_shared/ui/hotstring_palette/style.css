@@ -243,6 +243,10 @@
 	[hidden] {
 		display: none;
 	}
+	/* The choice list has one text and its keycap on a row. */
+	:where(.choosing) .results li {
+		grid-template-columns: 1fr auto;
+	}
 	.results li.active,
 	.action-list li:focus {
 		background: var(--palette-accent);
