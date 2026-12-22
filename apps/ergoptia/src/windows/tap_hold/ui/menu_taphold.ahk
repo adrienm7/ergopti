@@ -249,19 +249,19 @@ _TH_KeyRows(Hand) {
 			? Round(TapHoldDuration(Desired, KeyId) * 1000) . " ms"
 			: StrReplace(t("menu.tapholds.key_tap_delay_inherited"), "%s", GlobalCaption)
 		KeyRows := MenuRenderer_TemplateRows("tap_hold_key_rows",
-			_TH_WithDanceCommands(Map(MenuCommand.TAP_HOLD_KEY_NATIVE, _TH_MakeDisableFn(KeyId),
+			Map(MenuCommand.TAP_HOLD_KEY_NATIVE, _TH_MakeDisableFn(KeyId),
 				MenuCommand.TAP_HOLD_KEY_TAP, _TH_MakeTapPickerFn(KeyId, KeyLabel, TapLbl),
 				MenuCommand.TAP_HOLD_KEY_HOLD_ACTION, _TH_MakeHoldPickerFn(KeyId, KeyLabel),
 				MenuCommand.TAP_HOLD_KEY_DELAY, _TH_MakeDelayPickerFn(KeyId),
-				MenuCommand.TAP_HOLD_KEY_DELAY_USE_GLOBAL, _TH_MakeDelayResetFn(KeyId)), KeyId, KeyLabel),
-			_TH_WithDanceCaptions(Map("tap_hold_key_configured", ((Value) => Value).Bind(IsConfigured),
+				MenuCommand.TAP_HOLD_KEY_DELAY_USE_GLOBAL, _TH_MakeDelayResetFn(KeyId)),
+			Map("tap_hold_key_configured", ((Value) => Value).Bind(IsConfigured),
 				"tap_hold_key_tap_caption", ((Value) => Value).Bind(TapLbl),
 				"tap_hold_key_hold_caption", ((Value) => Value).Bind(HoldLbl),
 				"tap_hold_key_delay_caption", ((Value) => Value).Bind(DelayCaption),
 				"tap_hold_key_global_delay_caption", ((Value) => Value).Bind(GlobalCaption),
 				"tap_hold_key_delay_is_global", ((Value) => Value).Bind(!HasOwnDelay),
-				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)), KeyId),
-			Map())
+				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)),
+			Map("tap_hold_key_dance_slots", _TH_DanceSlotRows.Bind(KeyId, KeyLabel)))
 		if !(KeyRows is Array)
 			continue
 		; The Copilot key's submenu ends with why its hold may not be read: some
@@ -603,29 +603,28 @@ _TH_MakeTapPickerFn(KeyId, KeyLabel, TapLbl) {
 	return ObjBindMethod(obj, "Call")
 }
 
-; The tap-dance slots of the key rows: each command, its field and whether it
-; is a hold (tap_hold_key_dance_tail in menu.toml).
-_TH_DanceSlots() {
-	return [[MenuCommand.TAP_HOLD_KEY_DOUBLE_TAP, TapDanceTapFields()[1], false],
-		[MenuCommand.TAP_HOLD_KEY_TRIPLE_TAP, TapDanceTapFields()[2], false],
-		[MenuCommand.TAP_HOLD_KEY_QUADRUPLE_TAP, TapDanceTapFields()[3], false],
-		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_TAP, TapDanceHoldFields()[1], true],
-		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP, TapDanceHoldFields()[2], true],
-		[MenuCommand.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP, TapDanceHoldFields()[3], true]]
+; The tap-dance rows of a key: one per number of taps, then one per number of
+; taps before a hold, as many as TapDanceMaxCount() allows
+; (tap_hold_dance_slot_rows in menu.toml).
+; @returns {Array} Native rows.
+_TH_DanceSlotRows(KeyId, KeyLabel) {
+	Rows := []
+	for Index, Field in TapDanceTapFields()
+		Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_TAP, Field, false, Index + 1))
+	for Index, Field in TapDanceHoldFields()
+		Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_HOLD, Field, true, Index))
+	return Rows
 }
 
-; Adds the tap-dance slot pickers to a key's commands.
-_TH_WithDanceCommands(Commands, KeyId, KeyLabel) {
-	for _, Slot in _TH_DanceSlots()
-		Commands[Slot[1]] := _TH_MakeDancePickerFn(KeyId, KeyLabel, Slot[2], Slot[3])
-	return Commands
-}
-
-; Adds the tap-dance slot captions to a key's state getters.
-_TH_WithDanceCaptions(Getters, KeyId) {
-	for _, Slot in _TH_DanceSlots()
-		Getters[Slot[1] . "_caption"] := ((Value) => Value).Bind(_TH_DanceSlotLabel(KeyId, Slot[2]))
-	return Getters
+; One tap-dance row: Taps is the number its caption shows.
+_TH_DanceSlotRow(KeyId, KeyLabel, Command, Field, IsHold, Taps) {
+	Row := MenuRenderer_CommandRow("tap_hold_dance_slot_rows", Command,
+		Map(Command, _TH_MakeDancePickerFn(KeyId, KeyLabel, Field, IsHold)),
+		Map("tap_hold_dance_taps", ((Value) => Value).Bind(String(Taps)),
+			"tap_hold_dance_slot_caption", ((Value) => Value).Bind(_TH_DanceSlotLabel(KeyId, Field))))
+	if !(Row is Map)
+		throw Error("The tap-dance slot rows are not declared.")
+	return Row
 }
 
 ; Build a bound callback that opens the action picker on one tap-dance slot.

@@ -19,4 +19,4 @@ local handle = assert(io.open(SHARED .. "/tests/corpus/tap_dance/vectors.json", 
 local corpus = assert(Json.decode(handle:read("*a")), "tap_dance/vectors.json does not decode")
 handle:close()
 
-Contract.run(helpers, "linux", corpus, TapDance)
+Contract.run(helpers, "linux", corpus, TapDance, require("tap_hold.engine.loader").tap_dance_fields().max_count)
