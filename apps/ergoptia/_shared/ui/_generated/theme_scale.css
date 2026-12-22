@@ -10,6 +10,7 @@
 	--scale-panel: #f4f6f8;
 	--scale-page: #f4f6f8;
 	--scale-card: #ffffff;
+	--scale-inset: #f6f8fa;
 	--scale-card-edge: #cfd5dc;
 	--scale-head: #e9edf3;
 	--scale-head-hover: #dfe5ed;
@@ -31,7 +32,7 @@
 	--scale-accent: #004991;
 	--scale-accent-fill: #004b96;
 	--scale-on-accent-fill: #ffffff;
-	--scale-accent-soft: #d9eaff;
+	--scale-accent-soft: #e1eeff;
 	--scale-ok: #045e17;
 	--scale-fail: #862723;
 	--scale-red-series: #d4302e;
@@ -119,6 +120,7 @@
 		--scale-panel: #26282b;
 		--scale-page: #1c1e21;
 		--scale-card: #292b2e;
+		--scale-inset: #232527;
 		--scale-card-edge: #43484e;
 		--scale-head: #2d3135;
 		--scale-head-hover: #363a3e;
@@ -228,6 +230,7 @@
 	--scale-panel: #26282b;
 	--scale-page: #1c1e21;
 	--scale-card: #292b2e;
+	--scale-inset: #232527;
 	--scale-card-edge: #43484e;
 	--scale-head: #2d3135;
 	--scale-head-hover: #363a3e;

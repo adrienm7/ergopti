@@ -71,6 +71,13 @@ family = "neutral"
 light = [1.0, 0.0]
 dark = [0.29, 0.5]
 
+# Set into a card: a second ground, between the page and the card.
+[[role]]
+name = "inset"
+family = "neutral"
+light = [0.979, 0.3]
+dark = [0.262, 0.5]
+
 [[role]]
 name = "card-edge"
 family = "neutral"
@@ -188,7 +195,7 @@ dark = [1.0, 0.0]
 [[role]]
 name = "accent-soft"
 family = "accent"
-light = [0.93, 0.3]
+light = [0.945, 0.25]
 dark = [0.3, 0.35]
 
 [[role]]
@@ -274,17 +281,17 @@ min = 3
 # for text (1.4.6, 7:1) and the non-text floor for control edges (1.4.11, 3:1).
 [[contract]]
 fore = "text"
-back = ["surface", "raised", "canvas", "panel", "accent-soft", "page", "card", "head", "head-hover", "row-hover"]
+back = ["surface", "raised", "canvas", "panel", "accent-soft", "page", "card", "inset", "head", "head-hover", "row-hover"]
 min = 7
 
 [[contract]]
 fore = "muted"
-back = ["surface", "raised", "canvas", "panel", "page", "card", "head", "head-hover", "row-hover"]
+back = ["surface", "raised", "canvas", "panel", "page", "card", "inset", "head", "head-hover", "row-hover"]
 min = 7
 
 [[contract]]
 fore = "accent"
-back = ["surface", "raised", "canvas", "panel", "page", "card", "head", "row-hover"]
+back = ["surface", "raised", "canvas", "panel", "page", "card", "inset", "head", "row-hover", "accent-soft"]
 min = 7
 
 [[contract]]
@@ -309,7 +316,7 @@ min = 7
 
 [[contract]]
 fore = "strong"
-back = ["page", "card", "head", "row-hover"]
+back = ["page", "card", "inset", "head", "row-hover", "accent-soft"]
 min = 7
 
 [[contract]]
