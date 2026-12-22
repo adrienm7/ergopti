@@ -1727,9 +1727,21 @@ local function _manifest_hotstring_rows(ctx, config)
 			})
 			if announce_row then announce_rows[#announce_rows + 1] = announce_row end
 
+			-- Wayland gives no application a position outside its own window, so
+			-- the bubbles cannot be placed at the caret there: say so, with why.
+			local placement_rows = {}
+			if require("core.ui.engine.display_server").is_wayland() then
+				placement_rows[1] = {
+					label = i18n_safe("menu.hotstrings.tooltip_caret_unavailable"),
+					tooltip = i18n_safe("platform_reason.tooltip_caret_needs_x11"),
+					disabled = true,
+				}
+			end
+
 			local children = ManifestMenu.template_rows("hotstrings_preview_frame", {}, {}, {
 				["parameter_preview_magic"] = function() return magic_rows end,
 				["parameter_preview_presence"] = function() return presence_rows end,
+				["parameter_preview_placement"] = function() return placement_rows end,
 				["parameter_preview_colored"] = function() return choices end,
 				["parameter_preview_glyphs"] = function() return glyph_rows end,
 				["parameter_preview_announcements"] = function() return announce_rows end,
