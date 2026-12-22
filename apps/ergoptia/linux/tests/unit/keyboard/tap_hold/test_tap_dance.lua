@@ -25,7 +25,8 @@ end
 
 helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-max)", function()
 	local function section(overrides)
-		local base = { max_tap_count = 7, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}" }
+		local base = { max_tap_count = 7, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}",
+			at_once_keys = { "backspace" } }
 		for key, value in pairs(overrides or {}) do base[key] = value end
 		return base
 	end
@@ -55,7 +56,7 @@ helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-m
 
 	helpers.it("refuses an unusable maximum or template", function()
 		for _, broken in ipairs({ { max_tap_count = 1 }, { max_tap_count = 2.5 }, { max_tap_count = "5" },
-			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" } }) do
+			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" }, { at_once_keys = { "delete", "delete" } } }) do
 			helpers.assert_throws(function() Fields.parse(section(broken)) end)
 		end
 	end)
@@ -112,28 +113,43 @@ end)
 -- =========================================
 -- =========================================
 
-local DOWN, UP = 1, 0
+local DOWN, UP, REPEAT = 1, 0, 2
 local CAPS, SPACE, LCTRL, LSHIFT, ENTER, ESC = 58, 57, 29, 42, 28, 1
+local LALT, TAB, BACKSPACE = 56, 15, 14
 local KEY_A = 30
 
 --- Runs body(drive, s) on the real hook and manager with the user's
 --- tap_hold.toml holding `text`. drive(events) feeds { code, value, at_ms }
---- (a code of false only advances the clock) and returns what the desktop
---- receives as "code:value" rows, and the actions run.
+--- (a code of false only advances the clock; a fourth value names the
+--- keyboard, "a" by default) and returns what the desktop receives as
+--- "code:value" rows, the actions run, and both in the order they left.
 local function with_session(text, body)
 	local Fixture = require("tests.support.core.input_owner_fixture")
 	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true,
-		action_names = { "caps_word", "copy", "select_all" } }, function(s)
+		action_names = { "caps_word", "copy", "cut", "paste", "paste_plain", "select_all", "ctrl_backspace" } }, function(s)
+		-- Each action keeps how many keys had left when it ran.
+		setmetatable(s.actions, { __newindex = function(actions, index, action)
+			action.after = #s.rows
+			rawset(actions, index, action)
+		end })
 		body(function(events)
 			local before, actions_before = #s.rows, #s.actions
 			for _, event in ipairs(events) do
-				if event[1] == false then s.pump_at(event[3]) else s.edge("a", event[1], event[2], event[3]) end
+				if event[1] == false then s.pump_at(event[3]) else s.edge(event[4] or "a", event[1], event[2], event[3]) end
 			end
 			local emitted = {}
 			for index = before + 1, #s.rows do emitted[#emitted + 1] = s.rows[index][1] .. ":" .. s.rows[index][2] end
 			local actions = {}
 			for index = actions_before + 1, #s.actions do actions[#actions + 1] = s.actions[index][1] end
-			return table.concat(emitted, " "), table.concat(actions, " ")
+			local ordered, next_action = {}, actions_before + 1
+			for index = before, #s.rows do
+				if index > before then ordered[#ordered + 1] = s.rows[index][1] .. ":" .. s.rows[index][2] end
+				while s.actions[next_action] and s.actions[next_action].after == index do
+					ordered[#ordered + 1] = s.actions[next_action][1]
+					next_action = next_action + 1
+				end
+			end
+			return table.concat(emitted, " "), table.concat(actions, " "), table.concat(ordered, " ")
 		end, s)
 	end)
 end
@@ -156,10 +172,10 @@ helpers.describe("tap dance: the Linux engine", function()
 
 	helpers.it("(tap-dance-count) a double tap runs its action, a triple tap fires at its key-down", function()
 		with_session(CAPS_DANCE, function(drive)
-			local _, actions = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 40 }, { CAPS, DOWN, 80 }, { CAPS, UP, 120 },
-				{ false, nil, 330 } })
+			local _, actions = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 60 }, { CAPS, DOWN, 100 }, { CAPS, UP, 140 },
+				{ false, nil, 350 } })
 			helpers.assert_eq(actions, "caps_word")
-			local rows = drive({ { CAPS, DOWN, 1000 }, { CAPS, UP, 1040 }, { CAPS, DOWN, 1080 }, { CAPS, UP, 1120 },
+			local rows = drive({ { CAPS, DOWN, 1000 }, { CAPS, UP, 1060 }, { CAPS, DOWN, 1080 }, { CAPS, UP, 1120 },
 				{ CAPS, DOWN, 1160 } })
 			helpers.assert_true(rows:find(ESC .. ":1 " .. ESC .. ":0", 1, true) ~= nil, "Escape at the third key-down: " .. rows)
 			drive({ { CAPS, UP, 1200 } })
@@ -170,7 +186,7 @@ helpers.describe("tap dance: the Linux engine", function()
 		with_session(CAPS_DANCE, function(drive)
 			local rows = drive({ { CAPS, DOWN, 0 }, { false, nil, 250 }, { KEY_A, DOWN, 260 }, { KEY_A, UP, 270 }, { CAPS, UP, 300 } })
 			helpers.assert_eq(rows, LCTRL .. ":1 " .. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LCTRL .. ":0")
-			rows = drive({ { CAPS, DOWN, 1000 }, { CAPS, UP, 1040 }, { CAPS, DOWN, 1080 }, { false, nil, 1300 },
+			rows = drive({ { CAPS, DOWN, 1000 }, { CAPS, UP, 1060 }, { CAPS, DOWN, 1080 }, { false, nil, 1300 },
 				{ KEY_A, DOWN, 1310 }, { KEY_A, UP, 1320 }, { CAPS, UP, 1400 } })
 			helpers.assert_eq(rows, LCTRL .. ":1 " .. LCTRL .. ":0 " .. LCTRL .. ":1 " .. LSHIFT .. ":1 "
 				.. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LSHIFT .. ":0 " .. LCTRL .. ":0")
@@ -179,7 +195,7 @@ helpers.describe("tap dance: the Linux engine", function()
 
 	helpers.it("(tap-dance-interrupt) a key struck in the gap types the tap before it", function()
 		with_session(CAPS_DANCE, function(drive)
-			local rows = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 40 }, { KEY_A, DOWN, 60 }, { KEY_A, UP, 70 } })
+			local rows = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 60 }, { KEY_A, DOWN, 80 }, { KEY_A, UP, 90 } })
 			helpers.assert_eq(rows, LCTRL .. ":1 " .. LCTRL .. ":0 " .. ENTER .. ":1 " .. ENTER .. ":0 "
 				.. KEY_A .. ":1 " .. KEY_A .. ":0")
 		end)
@@ -208,10 +224,106 @@ helpers.describe("tap dance: the Linux engine", function()
 	end)
 end)
 
+-- Left Shift: copy on a tap, cut on two, Shift on every hold.
+local SHIFT_DANCE = HEAD .. '[tap_hold.keys.left_shift]\ntap_action = "copy"\nhold_modifier = "shift"\n'
+	.. 'tap_action_2 = "cut"\nhold_after_taps_1 = "shift"\n'
+
+helpers.describe("tap dance: a key that is also a modifier (tap-dance-modifier)", function()
+	helpers.it("runs the counted action before the letter struck in the gap", function()
+		with_session(SHIFT_DANCE, function(drive)
+			local _, _, ordered = drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 60 }, { KEY_A, DOWN, 100 }, { KEY_A, UP, 120 } })
+			helpers.assert_eq(ordered, LSHIFT .. ":1 " .. LSHIFT .. ":0 copy " .. KEY_A .. ":1 " .. KEY_A .. ":0",
+				"copied after the letter, the selection would be gone")
+		end)
+	end)
+
+	helpers.it("cuts at the second release, and not on a tap followed by Shift+A", function()
+		with_session(SHIFT_DANCE, function(drive)
+			local _, actions = drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 60 }, { LSHIFT, DOWN, 120 } })
+			helpers.assert_eq(actions, "", "the second press may still be a Shift")
+			_, actions = drive({ { LSHIFT, UP, 170 } })
+			helpers.assert_eq(actions, "cut")
+			local _, _, ordered = drive({ { LSHIFT, DOWN, 1000 }, { LSHIFT, UP, 1060 }, { LSHIFT, DOWN, 1120 },
+				{ KEY_A, DOWN, 1150 }, { KEY_A, UP, 1170 }, { LSHIFT, UP, 1200 } })
+			helpers.assert_eq(ordered, LSHIFT .. ":1 " .. LSHIFT .. ":0 " .. LSHIFT .. ":1 " .. LSHIFT .. ":0 copy "
+				.. LSHIFT .. ":1 " .. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LSHIFT .. ":0", "the tap copies, then the capital")
+		end)
+	end)
+
+	helpers.it("still copies on a slow press alone, and not on a brush", function()
+		with_session(SHIFT_DANCE, function(drive)
+			local _, actions = drive({ { LSHIFT, DOWN, 0 }, { false, nil, 250 }, { LSHIFT, UP, 400 }, { false, nil, 700 } })
+			helpers.assert_eq(actions, "copy", "pressed alone up to the lone modifier window")
+			_, actions = drive({ { LSHIFT, DOWN, 1000 }, { false, nil, 1300 }, { LSHIFT, UP, 1600 }, { false, nil, 1900 } })
+			helpers.assert_eq(actions, "", "longer than the window is a Shift held for nothing")
+			_, actions = drive({ { LSHIFT, DOWN, 2000 }, { LSHIFT, UP, 2030 }, { false, nil, 2400 } })
+			helpers.assert_eq(actions, "", "a brush is no tap")
+		end)
+	end)
+
+	helpers.it("stays the modifier it is when only its double tap is set", function()
+		with_session(HEAD .. '[tap_hold.keys.left_shift]\ntap_action_2 = "cut"\n', function(drive)
+			local rows = drive({ { LSHIFT, DOWN, 0 }, { KEY_A, DOWN, 40 }, { KEY_A, UP, 60 }, { LSHIFT, UP, 90 } })
+			helpers.assert_eq(rows, LSHIFT .. ":1 " .. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LSHIFT .. ":0")
+		end)
+	end)
+
+	helpers.it("holds one press while two keyboards hold the key, and it is no tap", function()
+		with_session(SHIFT_DANCE, function(drive)
+			local rows, actions = drive({ { LSHIFT, DOWN, 0, "a" }, { LSHIFT, DOWN, 40, "b" }, { LSHIFT, UP, 80, "a" },
+				{ KEY_A, DOWN, 100, "b" }, { KEY_A, UP, 120, "b" }, { LSHIFT, UP, 150, "b" }, { false, nil, 500 } })
+			helpers.assert_eq(rows, LSHIFT .. ":1 " .. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LSHIFT .. ":0",
+				"Shift stays down until the second keyboard lets go")
+			helpers.assert_eq(actions, "")
+		end)
+	end)
+
+	helpers.it("runs no paste for a Left Ctrl struck under CapsLock", function()
+		local text = HEAD .. '[tap_hold.keys.left_ctrl]\ntap_action = "paste"\nhold_modifier = "ctrl"\n'
+			.. 'tap_action_2 = "paste_plain"\nhold_after_taps_1 = "ctrl"\n'
+		with_session(text, function(drive)
+			local _, actions = drive({ { CAPS, DOWN, 0 }, { LCTRL, DOWN, 20 }, { LCTRL, UP, 90 }, { CAPS, UP, 110 }, { false, nil, 400 } })
+			helpers.assert_eq(actions, "")
+			_, actions = drive({ { LCTRL, DOWN, 1000 }, { LCTRL, UP, 1060 }, { LCTRL, DOWN, 1110 }, { LCTRL, UP, 1160 } })
+			helpers.assert_eq(actions, "paste_plain")
+		end)
+	end)
+end)
+
+helpers.describe("tap dance: the typing keys (tap-dance-typing)", function()
+	helpers.it("a Tab under a held Alt is the key itself, at once", function()
+		with_session(HEAD .. '[tap_hold.keys.tab]\ntap_action_2 = "copy"\n', function(drive)
+			local rows = drive({ { LALT, DOWN, 0 }, { TAB, DOWN, 40 }, { TAB, UP, 60 } })
+			helpers.assert_eq(rows, LALT .. ":1 " .. TAB .. ":1 " .. TAB .. ":0")
+			drive({ { LALT, UP, 100 } })
+		end)
+	end)
+
+	helpers.it("Backspace deletes at its first press, repeats while held, and counts a quick second one", function()
+		with_session(HEAD .. '[tap_hold.keys.backspace]\ntap_action_2 = "ctrl_backspace"\n', function(drive)
+			local stroke = BACKSPACE .. ":1 " .. BACKSPACE .. ":0"
+			local rows = drive({ { BACKSPACE, DOWN, 0 } })
+			helpers.assert_eq(rows, stroke, "no wait on the first press")
+			local actions
+			rows, actions = drive({ { BACKSPACE, UP, 60 }, { BACKSPACE, DOWN, 120 }, { BACKSPACE, UP, 170 } })
+			helpers.assert_eq(rows .. actions, "ctrl_backspace")
+			rows = drive({ { BACKSPACE, DOWN, 1000 }, { BACKSPACE, REPEAT, 1500 }, { BACKSPACE, REPEAT, 1530 },
+				{ BACKSPACE, UP, 1550 } })
+			helpers.assert_eq(rows, stroke .. " " .. stroke .. " " .. stroke, "held, it repeats")
+			rows, actions = drive({ { BACKSPACE, DOWN, 1600 }, { BACKSPACE, UP, 1650 }, { false, nil, 1900 } })
+			helpers.assert_eq(rows .. actions, stroke, "a press after a repeat counts again from one")
+		end)
+	end)
+end)
+
 helpers.describe("tap dance: the shared file on Linux", function()
 	helpers.it("(tap-dance-config) writes a slot, reads it back canonical, and removes it", function()
 		with_session(HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n', function(drive, s)
+			-- A writer of its own: another test may have initialised the shared one.
+			local shared = package.loaded["tap_hold.engine.writer"]
+			package.loaded["tap_hold.engine.writer"] = nil
 			local Writer = require("tap_hold.engine.writer")
+			package.loaded["tap_hold.engine.writer"] = shared
 			-- Wired as the daemon wires it (ergopti_hotstrings.lua).
 			Writer.init({ path = s.tap_path, config_path = s.manager.config_path(), reload = s.manager.reload,
 				is_tap_action = s.manager.is_tap_action, canonical_hold = s.manager.canonical_hold })

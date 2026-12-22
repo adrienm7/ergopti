@@ -92,7 +92,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "cd8eb8e60af5ea9827bf771236713bbed4606e1e3bbf2cef32b305f81b44c32c"
+			"sha256": "77896f289027ca464983260f8c9863e852ff86dd4dfb88d0945a98951ee41744"
 		},
 		{
 			"id": "windows-layout-emulation",
