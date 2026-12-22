@@ -9,17 +9,17 @@
 	import { ROUTES } from '#lib/navigation.js';
 
 	const { t } = translator();
-	const PAGES = ['expansion', 'ai', 'settings', 'help'];
+	const PAGES = ['app', 'expansion', 'ai', 'settings', 'help'];
+	const name = (id) => t(id === 'app' ? 'products.app' : `${id}.name`);
 </script>
 
 <nav class="tabs wrap" aria-label={t('app.subnav.label')}>
 	<ul>
-		<li><a href={resolve(ROUTES.app)}>{t('products.app')}</a></li>
 		{#each PAGES as id (id)}
 			<li>
 				<a
 					href={resolve(ROUTES[id])}
-					aria-current={page.url.pathname === ROUTES[id] ? 'page' : undefined}>{t(`${id}.name`)}</a
+					aria-current={page.url.pathname === ROUTES[id] ? 'page' : undefined}>{name(id)}</a
 				>
 			</li>
 		{/each}

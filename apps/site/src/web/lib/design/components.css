@@ -617,11 +617,6 @@
 		max-inline-size: 40rem;
 	}
 
-	.wide {
-		font-size: var(--title);
-		max-inline-size: 46rem;
-	}
-
 	.features {
 		display: grid;
 		gap: 3rem 3.5rem;
@@ -632,6 +627,10 @@
 	/* Ideas that read best two by two. */
 	.features.pairs {
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	}
+
+	.features.cards {
+		gap: var(--gap);
 	}
 
 	.features h3 {
@@ -663,6 +662,131 @@
 		gap: 0.625rem;
 	}
 
+	/* What a file weighs, on the second line its button keeps for it. */
+	.button[data-files] {
+		flex-direction: column;
+		line-height: 1.35;
+		min-block-size: 4.25rem;
+		text-align: center;
+	}
+
+	.size {
+		font-size: var(--text-small);
+		font-weight: 400;
+	}
+
+	.platforms summary {
+		cursor: pointer;
+		padding-block: 0.625rem;
+	}
+
+	.platforms details li {
+		padding-block: 0.375rem;
+	}
+
+	/* ======= Figures ======= */
+
+	.figures {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		margin-block-start: var(--gap-large);
+	}
+
+	.figures li {
+		color: var(--muted);
+		text-align: center;
+	}
+
+	.figures strong {
+		color: var(--ink);
+		display: block;
+		font-family: var(--display);
+		font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+	}
+
+	.figures small {
+		display: block;
+		font-size: var(--text-small);
+		margin-block-start: 0.375rem;
+	}
+
+	/* ======= Under a section ======= */
+
+	/* A remark on what the section shows. */
+	.note {
+		color: var(--muted);
+		margin: 1.75rem auto 0;
+		max-inline-size: 42rem;
+		text-align: center;
+	}
+
+	/* The way to the page with the details. */
+	.next-page {
+		margin-block-start: 2.5rem;
+		text-align: center;
+	}
+
+	/* A narrow column for what is read rather than looked at. */
+	.column {
+		margin-inline: auto;
+		max-inline-size: 42rem;
+	}
+
+	/* Short names side by side. */
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: center;
+		margin-block-start: 2rem;
+	}
+
+	.chips li {
+		border: var(--hairline) solid var(--edge);
+		border-radius: var(--round);
+		padding: 0.375rem 1rem;
+	}
+
+	/* A list, a table or an answer one asks for. */
+	.fold {
+		border-block: var(--hairline) solid var(--line);
+	}
+
+	.fold + .fold {
+		border-block-start: 0;
+	}
+
+	.fold > summary {
+		align-items: center;
+		cursor: pointer;
+		display: flex;
+		font-weight: 600;
+		gap: 1rem;
+		justify-content: space-between;
+		list-style: none;
+		min-block-size: 3.5rem;
+		padding-block: 0.75rem;
+	}
+
+	.fold > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.fold > summary::after {
+		content: '+' / '';
+		font-size: 1.5rem;
+		font-weight: 400;
+		line-height: 1;
+		transition: rotate 0.2s;
+	}
+
+	.fold:where([open]) > summary::after {
+		rotate: 45deg;
+	}
+
 	.stage {
 		margin-block-start: clamp(2.5rem, 2rem + 3vw, 4rem);
 	}
@@ -676,6 +800,7 @@
 
 	.page-title {
 		padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) 2rem;
+		text-align: center;
 	}
 
 	.page-title h1 {
@@ -683,7 +808,7 @@
 	}
 
 	.page-title .lead {
-		margin-block-start: 1rem;
+		margin: 1rem auto 0;
 		max-inline-size: 42rem;
 	}
 
@@ -692,6 +817,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 1.5rem;
+		justify-content: center;
 	}
 
 	.tabs a {
@@ -755,16 +881,16 @@
 		display: grid;
 		gap: var(--gap);
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-		padding-block: 1.5rem var(--band);
+		margin-block-start: var(--gap-large);
 	}
 
 	.notes > li {
-		align-content: start;
-		display: grid;
+		display: flex;
+		flex-direction: column;
 		gap: 0.75rem;
 	}
 
-	.notes :is(h2, h3) {
+	.notes h3 {
 		font-size: var(--title-small);
 	}
 
@@ -772,6 +898,12 @@
 		font-family: var(--sans);
 		font-size: 1rem;
 		letter-spacing: 0;
+	}
+
+	.notes .facts {
+		border-block-start: var(--hairline) solid var(--line);
+		margin-block-start: auto;
+		padding-block-start: 0.75rem;
 	}
 
 	.notes .facts,

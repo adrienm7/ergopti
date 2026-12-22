@@ -72,10 +72,11 @@
 
 	.opening {
 		padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) 2rem;
+		text-align: center;
 	}
 
 	.opening .lead {
-		margin-block-start: 1.25rem;
+		margin: 1.25rem auto 0;
 		max-inline-size: 42rem;
 	}
 
@@ -92,6 +93,10 @@
 		display: grid;
 		gap: 0 3rem;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	}
+
+	.band .stories {
+		margin-block-start: var(--gap-large);
 	}
 
 	.stories li {

@@ -43,12 +43,14 @@ const HOME_CARDS = Object.freeze([
 ]);
 const APP_SECTIONS = Object.freeze([
 	'expansion',
-	'features',
 	'taphold',
+	'features',
 	'privacy',
-	'community',
-	'download'
+	'download',
+	'community'
 ]);
+/** The pages about the app, which each of them lists. */
+const APP_PAGES = Object.freeze(['', '/text-expansion', '/ai', '/settings', '/help']);
 // The new pages this check visits: the home page and those of the header.
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
@@ -61,7 +63,8 @@ const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 const PAGE_SCRIPTS = Object.freeze({
 	'/': ['find.js'],
 	'/search': ['search.js'],
-	[ROUTE.layout]: ['board.js']
+	[ROUTE.layout]: ['board.js'],
+	[ROUTE.app]: ['taphold.js', 'downloads.js']
 });
 const STILL_MS = 1500;
 
@@ -222,8 +225,12 @@ async function exerciseNewPages(page, origin, basePath) {
 	assert.deepEqual(ids, [...APP_SECTIONS], 'The app page shows its sections in order');
 	const local = await page
 		.locator('main nav a')
-		.evaluateAll((links) => links.map((link) => new URL(link.href).hash.slice(1)));
-	assert.deepEqual(local, [...APP_SECTIONS], 'The local navigation names each section');
+		.evaluateAll((links) => links.map((link) => link.href));
+	assert.deepEqual(
+		local,
+		APP_PAGES.map((page) => origin + basePath + ROUTE.app + page),
+		'The app page leads to the other pages about the app'
+	);
 	// The theme choice needs no script: the page repaints from its radio alone.
 	const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 	await page.locator('.themes label', { hasText: t('site.footer.theme_light') }).click();
