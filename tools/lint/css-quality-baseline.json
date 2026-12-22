@@ -2,11 +2,11 @@
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 98,
-		"total": 8757,
-		"colour": 1360,
-		"id_selector": 77,
-		"specificity": 380,
-		"unlayered": 3860,
+		"total": 8568,
+		"colour": 1209,
+		"id_selector": 55,
+		"specificity": 373,
+		"unlayered": 3851,
 		"important": 126,
 		"px": 2954
 	},
@@ -66,16 +66,14 @@
 			"unlayered": 40
 		},
 		"apps/ergoptia/_shared/ui/metrics_apps/style.css": {
-			"colour": 23,
 			"important": 2,
-			"specificity": 6,
-			"unlayered": 115
+			"specificity": 3,
+			"unlayered": 112
 		},
 		"apps/ergoptia/_shared/ui/metrics_typing/style.css": {
-			"colour": 100,
 			"important": 21,
-			"specificity": 41,
-			"unlayered": 217
+			"specificity": 37,
+			"unlayered": 213
 		},
 		"apps/ergoptia/_shared/ui/model_browser/style.css": {
 			"colour": 1,
@@ -107,10 +105,10 @@
 			"unlayered": 26
 		},
 		"apps/ergoptia/_shared/ui/theme.css": {
-			"colour": 278,
+			"colour": 250,
 			"important": 20,
 			"specificity": 5,
-			"unlayered": 49
+			"unlayered": 47
 		},
 		"apps/ergoptia/_shared/ui/token_prompt/style.css": {
 			"colour": 14,
