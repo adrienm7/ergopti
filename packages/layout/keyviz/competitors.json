@@ -1,7 +1,5 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "keyviz",
 	"competitors": [
 		{
 			"id": "keycastr",

@@ -36,12 +36,16 @@ LLM_OllamaInstallErrors(Path := "") {
 		if !(Key is String) || !RegExMatch(Key, "^ollama\.install_error\.[a-z_]+$")
 			throw ValueError("ollama_install_errors.json message of " . ErrorClass . " is malformed.")
 	}
-	; A full disk is one cause whether the runtime or a model fills it (OLL-14).
-	if !(Data.Get("pull", 0) is Map) || !(Data.Get("pull_messages", 0) is Map)
+	; A failed pull's own presentation: a full disk is one cause whether the
+	; runtime or a model fills it (OLL-14), a missing network is no fault.
+	if !(Data.Get("pull", 0) is Map) || !(Data.Get("pull_messages", 0) is Map) || !(Data.Get("pull_levels", 0) is Map)
 		throw ValueError("ollama_install_errors.json names no pull classes.")
 	for ErrorClass, Key in Data["pull_messages"] {
-		if !Messages.Has(ErrorClass) || !(Key is String) || !RegExMatch(Key, "^ollama\.pull_error\.[a-z_]+$")
+		if ErrorClass == "" || !(Key is String) || !RegExMatch(Key, "^ollama\.pull_error\.[a-z_]+$")
 			throw ValueError("ollama_install_errors.json pull message of " . ErrorClass . " is malformed.")
+		Level := Data["pull_levels"].Get(ErrorClass, "")
+		if !(Level is String) || (Level != "info" && Level != "error")
+			throw ValueError("ollama_install_errors.json pull level of " . ErrorClass . " is malformed.")
 	}
 	for PullClass, ErrorClass in Data["pull"] {
 		if PullClass == "" || !(ErrorClass is String) || !Data["pull_messages"].Has(ErrorClass)
@@ -89,11 +93,11 @@ LLM_OllamaInstallErrorKey(ErrorClass) {
 }
 
 /**
- * The install class of a failed model pull whose pull class is one too (a full
- * disk, OLL-14); any other pull keeps its generic failure.
+ * The presentation class of a failed model pull whose pull class has one (a
+ * full disk, OLL-14; a missing network); any other pull keeps its generic failure.
  * @param {String} PullClass A class of ollama_pull_errors.json, "" for none.
  * @param {Map} Data Optional decoded data file.
- * @returns {String} The install class, "" when the pull class is none.
+ * @returns {String} The presentation class, "" when the pull class has none.
  */
 LLM_OllamaPullInstallClass(PullClass, Data := 0) {
 	if !(PullClass is String)
@@ -103,7 +107,7 @@ LLM_OllamaPullInstallClass(PullClass, Data := 0) {
 }
 
 /**
- * The locale key a failed pull of an install class shows; its %s is the model.
+ * The locale key a failed pull of a presentation class shows; its %s is the model.
  * @param {String} ErrorClass A class LLM_OllamaPullInstallClass returned.
  * @returns {String}
  */
@@ -112,6 +116,19 @@ LLM_OllamaPullInstallKey(ErrorClass) {
 	if !Messages.Has(ErrorClass)
 		throw ValueError("No pull message for this Ollama install error class.", -1, ErrorClass)
 	return Messages[ErrorClass]
+}
+
+/**
+ * The level a failed pull of a presentation class is logged at: "info" for a
+ * missing network, which is no fault (maintainer report 2026-12-18), else "error".
+ * @param {String} ErrorClass A class LLM_OllamaPullInstallClass returned.
+ * @returns {String}
+ */
+LLM_OllamaPullInstallLevel(ErrorClass) {
+	Levels := LLM_OllamaInstallErrors()["pull_levels"]
+	if !Levels.Has(ErrorClass)
+		throw ValueError("No pull level for this Ollama install error class.", -1, ErrorClass)
+	return Levels[ErrorClass]
 }
 
 /**

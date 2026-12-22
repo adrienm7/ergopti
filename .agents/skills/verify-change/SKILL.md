@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Select and run the gates that actually cover a change. Use after every edit and before every commit.
+description: Select and run the gates that cover a change with verify-change.cjs, on a host matching CI, and add a JS check with the right suite ordinal. Use after every edit, before every commit and push, when a gate is red, when adding a tools/test check or an npm test script, or for "lance les tests", "vérifie", "run the gates", "is this green".
 ---
 
 # Verifying a change
@@ -43,8 +43,8 @@ Two selections are added to the file rules:
   sub-area such as `core/network/` narrows to the tests naming it), each changed
   test file, and the tests that name a changed source no feature owns. The
   runners take the list with `run_all.ahk --files=<list>` and
-  `tests/run.lua --files=<list>` (paths relative to `windows/tests/` or the
-  Lua driver root). The JS gate runs the feature checks and the checks whose
+  `tests/run.lua --files=<list>` (paths relative to `apps/ergoptia/windows/tests/` or
+  the Lua driver root). The JS gate runs the feature checks and the checks whose
   script (or a module it requires directly) names a changed file, over three
   runners. On Windows both Lua suites run in WSL with the Linux PATH only (the
   appended Windows PATH makes every `command -v` probe crawl); without WSL they
@@ -117,7 +117,7 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
 | any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
 | `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `e2e/run_e2e.ahk`                     | behaviour, not just structure                                                           |
+| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behaviour, not just structure                                                           |
 | an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
 | `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
 | `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |
@@ -151,8 +151,29 @@ the pinned-source-read ratchet, `lint:conventions:strict`, port compliance,
 priority parity, the translations audit and the TOML format check. **A green AHK
 suite can still ship a red CI.**
 
-If `test:js` reports fewer than 66 checks or any `MODULE_NOT_FOUND`, the gate did
-not run — install dependencies first.
+If `test:js` runs fewer checks than the `planned_count` that
+`npm run test:js -- --list-features` prints, or any `MODULE_NOT_FOUND`, the gate did not run — install
+dependencies first (`npm ci`, hooks included).
+
+## 4b. Adding a JS check
+
+Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
+`tools/test/test-js-feature-inventory.cjs` refuses a check without one.
+
+1. Write the test in `tools/test/` with a file header and a root-cause note,
+   and make it able to fail (skill `false-green-tests`).
+2. Add the npm script (`"test:<name>": "node ./tools/test/<file>.cjs"`).
+3. Append the entry at the **end** of the feature's `checks` array: a unique
+   `id`, `ordinal` = the highest ordinal of every suite on your branch + 1
+   (global ordinals are contiguous from 1 and increase within each file),
+   `name`, `cmd`, `args`, `repro`; `"always": true` for a repository-wide
+   ratchet, `"requires"` for a host tool.
+4. Run `node tools/test/test-js-feature-inventory.cjs`.
+
+Two branches that each took the next ordinal collide when integrated; the
+integrator keeps both and runs
+`node tools/dev/coordinator/renumber-suite-ordinals.cjs` (skill
+`coordinate-cloud-sessions`).
 
 ## 5. Before committing
 

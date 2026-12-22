@@ -19,37 +19,13 @@ local CapsWordAutoOff = require("keyboard.engine.capsword_auto_off")
 local CapsWordPolicy  = require("keyboard.engine.caps_word_auto_off")
 local Manifest        = require("menu.engine.manifest_reader")
 
---- Builds the group's rows.
---- @param ctx table Menu context (state, save_prefs, updateMenu, state_getters).
---- @return table|nil rows Rendered rows for the group.
-function M.build(ctx)
-	local state = ctx.state
-	local function commit(key, value)
-		local previous = state[key]
-		state[key] = value
-		if CapsWordAutoOff.apply_state(state) ~= true then
-			state[key] = previous
-			return false
-		end
-		if ctx.save_prefs() ~= true then
-			state[key] = previous
-			CapsWordAutoOff.apply_state(state)
-			return false
-		end
-		ctx.updateMenu()
-		return true
-	end
-	local render_ctx = {}
-	for key, value in pairs(ctx) do render_ctx[key] = value end
-	render_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.CAPS_WORD_IDLE_TIMEOUT] = function(seconds) return commit(CapsWordAutoOff.IDLE_KEY, seconds) end,
-	}
-	render_ctx.state_getters = {}
-	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
-	render_ctx.state_getters[require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
-		return state[CapsWordAutoOff.IDLE_KEY]
-	end
-	local providers = {
+--- The two provider lists of the group: one checkbox per delimiter, then one
+--- per pointer kind. The count of the group title reads the same rows.
+--- @param state table Driver state.
+--- @param commit function Stores one leaf, fn(key, value) -> boolean.
+--- @return table providers
+local function providers_for(state, commit)
+	return {
 		["caps_word_terminators"] = function()
 			local rows, checked = {}, {}
 			for _, key in ipairs(state[CapsWordAutoOff.TERMINATORS_KEY] or {}) do checked[key] = true end
@@ -102,6 +78,55 @@ function M.build(ctx)
 			return rows
 		end,
 	}
+end
+
+--- How many rows of the group are ticked: the delimiters and pointer kinds that
+--- end CapsWord now, counted in its « (n) » title. The delay is not counted.
+--- It reads the settings in force, which a menu state built before the owner's
+--- defaults leaves untouched (menu.ui.builder.state), through the same rows.
+--- @return number count
+function M.enabled_count()
+	local count = 0
+	local values = CapsWordAutoOff.current_values()
+	for _, provider in pairs(providers_for(values, function() return false end)) do
+		for _, row in ipairs(provider() or {}) do
+			if row.checked == true then count = count + 1 end
+		end
+	end
+	return count
+end
+
+--- Builds the group's rows.
+--- @param ctx table Menu context (state, save_prefs, updateMenu, state_getters).
+--- @return table|nil rows Rendered rows for the group.
+function M.build(ctx)
+	local state = ctx.state
+	local function commit(key, value)
+		local previous = state[key]
+		state[key] = value
+		if CapsWordAutoOff.apply_state(state) ~= true then
+			state[key] = previous
+			return false
+		end
+		if ctx.save_prefs() ~= true then
+			state[key] = previous
+			CapsWordAutoOff.apply_state(state)
+			return false
+		end
+		ctx.updateMenu()
+		return true
+	end
+	local render_ctx = {}
+	for key, value in pairs(ctx) do render_ctx[key] = value end
+	render_ctx.commands = {
+		[require("settings.engine.keys").COMMAND.CAPS_WORD_IDLE_TIMEOUT] = function(seconds) return commit(CapsWordAutoOff.IDLE_KEY, seconds) end,
+	}
+	render_ctx.state_getters = {}
+	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
+	render_ctx.state_getters[require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
+		return state[CapsWordAutoOff.IDLE_KEY]
+	end
+	local providers = providers_for(state, commit)
 	return ManifestMenu.build("caps_word_auto_off_group", "Shortcuts", nil, nil, render_ctx, providers)
 end
 

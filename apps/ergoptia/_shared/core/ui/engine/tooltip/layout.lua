@@ -63,6 +63,11 @@ function M.compute_position(anchor, canvas, screen_frame, opts)
 			-- word it is previewing.
 			x = anchor.x + opts.caret_offset_x
 			y = anchor.y + (anchor.h or 0) + opts.caret_offset_y
+			-- Flip above the caret's line when it does not fit below: the clamp
+			-- alone would push the tooltip back up over the line being typed.
+			if y + height > screen_frame.y + screen_frame.h - opts.screen_margin then
+				y = anchor.y - height - opts.caret_offset_y
+			end
 		else
 			x = anchor.x - width / 2
 			y = anchor.y + opts.window_offset_y

@@ -298,7 +298,7 @@ module.exports = function verifyPersonalSectionOwner(base, manifest) {
 	const original = source.slice(0, at) + ORIGINAL_SECTION_ROW + source.slice(last + end.length);
 	assert.equal(
 		createHash('sha256').update(original).digest('hex'),
-		'546b5947cc885922fa0148f254acad5aba428d109d6941cc9be107f4291c141f',
+		'ebf514017dd380efd80e5e8b4d4a3a8296087703362247627067e2b6dfbc75c5',
 		'independent captured current V2 original producer, not a regenerated oracle'
 	);
 	assert.equal(

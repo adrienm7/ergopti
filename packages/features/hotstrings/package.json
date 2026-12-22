@@ -3,5 +3,12 @@
 	"version": "0.0.0",
 	"private": true,
 	"description": "The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays.",
-	"license": "MIT"
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./web": "./src/web/index.js",
+		"./web/catalogue/*.json": "./_generated/web/catalogue/*.json",
+		"./package.json": "./package.json"
+	},
+	"sideEffects": false
 }

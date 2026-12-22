@@ -530,7 +530,7 @@ end
 --- The non-ASCII quotes that open a word without ending a trigger: U+201C and
 --- U+201D. The ASCII quote needs no entry, being no word character already.
 --- Windows spells the same set as HOTSTRINGS_QUOTE_WORD_BOUNDARIES (engine_main.ahk);
---- tools/test/test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
+--- test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
 M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 	["\226\128\156"] = true, -- U+201C left double quotation mark
 	["\226\128\157"] = true, -- U+201D right double quotation mark

@@ -4858,8 +4858,15 @@ suite('23/ Tooltip Layout Engine', () => {
 			layout.resolvePosition({ type: 'caret', x: 1800, y: 400, h: 20 }, canvas, screen),
 			{ x: 1615, y: 438 }
 		);
+		// A caret that does not fit below goes above its line: the clamp alone
+		// would lift the tooltip over the line being typed.
 		assert.deepEqual(
 			layout.resolvePosition({ type: 'caret', x: 500, y: 1020, h: 20 }, canvas, screen),
+			{ x: 515, y: 922 }
+		);
+		// It fits exactly above the bottom margin: no flip.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 500, y: 957, h: 20 }, canvas, screen),
 			{ x: 515, y: 995 }
 		);
 		// The overrides the caller passes reach the cascade and the clamp.

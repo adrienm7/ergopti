@@ -1,0 +1,95 @@
+--- _shared/tests/lua/metrics/vault_codec_contract.lua
+
+--- ==============================================================================
+--- MODULE: Metrics Vault Codec Contract
+--- DESCRIPTION:
+--- Replays _shared/tests/corpus/keystats/vault_vectors.json, computed by an
+--- independent implementation, on the shared vault codec for both Lua drivers:
+--- HMAC-SHA256, the derived MAC key and key id, the version 2 envelope and its
+--- refusals, and the recovery code with the typing it forgives.
+--- ==============================================================================
+
+local M = {}
+
+--- Raw bytes of a hex string.
+local function unhex(hex)
+	return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
+end
+
+--- Lowercase hex of raw bytes.
+local function hex(raw)
+	return (raw:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
+end
+
+--- Registers the contract with a driver's test helpers.
+--- @param helpers table Test helpers of the driver suite.
+--- @param env table { vectors = decoded vault_vectors.json }
+function M.register(helpers, env)
+	local Vault = require("metrics.engine.privacy.vault_codec")
+	local digest = require("core.crypto.engine.sha256").digest
+	local vectors = env.vectors
+
+	helpers.describe("metrics vault codec", function()
+		helpers.it("runs the corpus envelope version", function()
+			helpers.assert_eq(Vault.MARKER, vectors.marker)
+		end)
+
+		helpers.it("computes HMAC-SHA256 as the reference does", function()
+			for _, vector in ipairs(vectors.hmac) do
+				helpers.assert_eq(hex(Vault.hmac_sha256(unhex(vector.key), unhex(vector.message), digest)), vector.mac)
+			end
+		end)
+
+		helpers.it("derives each key's MAC key and identifier", function()
+			for _, vector in ipairs(vectors.keys) do
+				local key = unhex(vector.data_key)
+				helpers.assert_eq(hex(Vault.mac_key(key, digest)), vector.mac_key)
+				helpers.assert_eq(Vault.key_id(key, digest), vector.key_id)
+			end
+		end)
+
+		helpers.it("seals and opens every corpus envelope", function()
+			for _, vector in ipairs(vectors.envelopes) do
+				local mac_key = Vault.mac_key(unhex(vector.data_key), digest)
+				helpers.assert_eq(Vault.wrap(vector.key_id, vector.iv_hex, vector.ciphertext_b64, mac_key, digest),
+					vector.envelope)
+				local fields = Vault.unwrap(vector.envelope, function(id)
+					return id == vector.key_id and mac_key or nil
+				end, digest)
+				helpers.assert_eq(fields and fields.ciphertext_b64, vector.ciphertext_b64)
+			end
+		end)
+
+		helpers.it("refuses a tampered, unknown-key or version 1 value", function()
+			local vector = vectors.envelopes[1]
+			local mac_key = Vault.mac_key(unhex(vector.data_key), digest)
+			local function known(id) return id == vector.key_id and mac_key or nil end
+			local last = vector.envelope:sub(-1)
+			local _, reason = Vault.unwrap(vector.envelope:sub(1, -2) .. (last == "0" and "1" or "0"), known, digest)
+			helpers.assert_eq(reason, "mac-mismatch", "a changed MAC is refused")
+			local body_changed = vector.envelope:gsub(vector.iv_hex, ("0"):rep(32), 1)
+			_, reason = Vault.unwrap(body_changed, known, digest)
+			helpers.assert_eq(reason, "mac-mismatch", "a changed IV is refused")
+			_, reason = Vault.unwrap(vector.envelope, function() return nil end, digest)
+			helpers.assert_eq(reason, "unknown-key")
+			_, reason = Vault.unwrap("ergopti-enc-v1:00:AA==", known, digest)
+			helpers.assert_eq(reason, "not-envelope")
+		end)
+
+		helpers.it("formats and reads back every recovery code", function()
+			for _, vector in ipairs(vectors.recovery) do
+				helpers.assert_eq(Vault.recovery_code(unhex(vector.secret), digest), vector.code)
+				helpers.assert_eq(hex(assert(Vault.parse_recovery_code(vector.code, digest))), vector.secret)
+				helpers.assert_eq(hex(assert(Vault.parse_recovery_code(vector.typed, digest))), vector.secret,
+					"case, spaces and look-alike letters are forgiven")
+			end
+			for _, vector in ipairs(vectors.recovery_refused) do
+				local secret, reason = Vault.parse_recovery_code(vector.code, digest)
+				helpers.assert_nil(secret)
+				helpers.assert_eq(reason, vector.reason, vector.code)
+			end
+		end)
+	end)
+end
+
+return M

@@ -279,7 +279,7 @@
 	},
 	"bundle": {
 		"send_input_api": {
-			"apps/ergoptia/_shared/core/i18n/data/locales/ar.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/ar.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -290,7 +290,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/cs.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/cs.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -301,7 +301,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/da.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/da.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -312,7 +312,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/de.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/de.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -323,7 +323,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/en.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/en.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -334,7 +334,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/es.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/es.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -345,7 +345,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/fr.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/fr.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -356,7 +356,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/he.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/he.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -367,7 +367,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/hi.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/hi.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -378,7 +378,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/it.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/it.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -389,7 +389,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/ja.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/ja.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -400,7 +400,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/ko.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/ko.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -411,7 +411,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/nl.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/nl.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -422,7 +422,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/no.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/no.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -433,7 +433,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/pl.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/pl.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -444,7 +444,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/pt.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/pt.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -455,7 +455,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/ru.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/ru.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -466,7 +466,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/sv.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/sv.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -477,7 +477,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/tr.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/tr.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -488,7 +488,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/uk.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/uk.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -499,7 +499,7 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/core/i18n/data/locales/zh.json": {
+			"{ergoptia.shared}/core/i18n/data/locales/zh.json": {
 				"reason": "The input probe's Debug menu entry, platform reason and report name SendInput, in every locale.",
 				"sites": [
 					"menu.debug.send_probe",
@@ -510,23 +510,31 @@
 					"input_probe.hook_rehook_no"
 				]
 			},
-			"apps/ergoptia/_shared/menu/data/menu.toml": {
+			"{ergoptia.shared}/menu/data/menu.toml": {
 				"reason": "A menu comment names the input probe rows that exercise SendInput.",
 				"sites": ["[[menu.debug_tests_menu]]"]
 			}
 		},
 		"powershell_mentions": {
-			"apps/ergoptia/_shared/dictionary/data/excluded_apps.json": {
+			"{ergoptia.shared}/dictionary/data/excluded_apps.json": {
 				"reason": "The dictionary layer never corrects inside PowerShell, a terminal.",
 				"sites": ["apps/windows_terminal/windows"]
 			},
-			"apps/ergoptia/_shared/settings/data/features/requirements.toml": {
+			"{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml": {
+				"reason": "The autocorrection writes the brand name PowerShell with its capitals.",
+				"sites": ["[[brands_dev]]", "[[brands_dev]] #2"]
+			},
+			"{ergoptia.shared}/settings/data/features/requirements.toml": {
 				"reason": "A comment names PowerShell 5.1 among the system requirement rows.",
 				"sites": ["(top level)"]
 			},
-			"apps/ergoptia/_shared/shortcuts/data/actions/program_providers.json": {
+			"{ergoptia.shared}/shortcuts/data/actions/program_providers.json": {
 				"reason": "A script shortcut runs a .ps1 file through PowerShell.",
 				"sites": ["providers/powershell/id", "providers/powershell/commands/ahk"]
+			},
+			"{ergoptia.shared}/ui/layout_analysis/_generated/hotstring_catalogue.js": {
+				"reason": "The analysis page reads the shipped autocorrections, PowerShell among the brands.",
+				"sites": ["(top level)", "(top level) #2"]
 			},
 			"vendor/ergopti_diagnostics.ps1": {
 				"reason": "The diagnostics worker starts the system PowerShell for its task probe.",
@@ -544,7 +552,7 @@
 				"reason": "A comment explains why the staging worker reads its input from the environment.",
 				"sites": ["(top level)"]
 			},
-			"apps/ergoptia/windows/ai/engine/ollama/ollama_managed_acquisition.ps1": {
+			"{ergoptia.windows}/ai/engine/ollama/ollama_managed_acquisition.ps1": {
 				"reason": "The managed Ollama acquisition worker runs its download in a child runspace.",
 				"sites": ["Start-OllamaArchiveProgress"]
 			}

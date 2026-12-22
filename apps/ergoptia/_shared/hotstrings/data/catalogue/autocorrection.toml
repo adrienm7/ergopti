@@ -61,6 +61,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "nato" = { output = "NATO", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "ny" = { output = "NY", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "ok" = { output = "OK", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"qcm" = { output = "QCM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "tldr" = { output = "TL;DR", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "ttm" = { output = "TTM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
@@ -184,6 +185,8 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "leboncoin" = { output = "Leboncoin", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "linkedin" = { output = "LinkedIn", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "linux" = { output = "Linux", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"lysopaine" = { output = "Lysopaïne", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"lysopaïne" = { output = "Lysopaïne", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "macbook" = { output = "MacBook", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "macos" = { output = "macOS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "mon excel" = { output = "mon Excel", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -256,6 +259,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "openshift" = { output = "OpenShift", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "opentelemetry" = { output = "OpenTelemetry", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "postgresql" = { output = "PostgreSQL", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"powershell" = { output = "PowerShell", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "salesforce" = { output = "Salesforce", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "typescript" = { output = "TypeScript", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "vscode" = { output = "VSCode", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
