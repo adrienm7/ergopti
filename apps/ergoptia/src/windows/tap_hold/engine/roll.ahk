@@ -350,6 +350,9 @@ _TapHoldRollResolve(Decision, OnlyKeyId := "", Ports := 0, ExpectedOwner := 0) {
 ; @returns {Integer}
 TapHoldRollHeldModifiers(IsDownFn := 0) {
 	global TAPHOLD_ROLL_MODIFIER_BITS, _TapHoldModifierIsHeld
+	; A #HotIf criterion asks, and one can run before these globals exist.
+	if !IsSet(TAPHOLD_ROLL_MODIFIER_BITS) || !IsSet(_TapHoldModifierIsHeld)
+		return 0
 	if !HasMethod(IsDownFn, "Call")
 		IsDownFn := _TapHoldModifierIsHeld
 	Bits := 0
