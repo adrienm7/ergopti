@@ -4,8 +4,7 @@
 --- MODULE: Linux Menu Tap-Hold Submenu
 --- DESCRIPTION:
 --- Builds the tray's tap-hold submenu: one row per key of the shared catalogue
---- with its tap and hold actions and threshold, edited through the tap-hold
---- writer.
+--- with its tap and hold actions and threshold, edited through the writer.
 --- ==============================================================================
 
 local M = {}

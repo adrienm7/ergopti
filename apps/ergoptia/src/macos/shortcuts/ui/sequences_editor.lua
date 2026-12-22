@@ -98,11 +98,7 @@ end
 --- Opens or focuses the editor window.
 --- @return boolean opened
 function M.open()
-	return window:open(function()
-		local owner = {}
-		owner.session = Editor.new(ports(owner))
-		return owner
-	end)
+	return Editor.open(window, ports)
 end
 
 return M

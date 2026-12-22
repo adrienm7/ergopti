@@ -1074,25 +1074,14 @@ end
 --- @param key_id string
 --- @return boolean
 function M.claims_tap(key_id)
-	local tap = M.get_tap_action(key_id)
-	if tap ~= nil and tap ~= "" then return true end
-	return M.has_tap_dance(key_id)
+	return (M.get_tap_action(key_id) or "") ~= "" or M.has_tap_dance(key_id)
 end
 
 --- Names the pairs of keys whose release together runs a shortcut: a key pressed
 --- under its partner runs no tap, or one gesture would act twice.
 --- @param pairs_bound table Array of { key id, key id }.
 function M.set_release_pairs(pairs_bound)
-	for code in pairs(_release_partners) do _release_partners[code] = nil end
-	for _, pair in ipairs(pairs_bound) do
-		for index, key_id in ipairs(pair) do
-			local code, partner = Engine.KEY_CODES[key_id], Engine.KEY_CODES[pair[3 - index]]
-			if code and partner then
-				_release_partners[code] = _release_partners[code] or {}
-				table.insert(_release_partners[code], partner)
-			end
-		end
-	end
+	require("tap_hold.engine.dance_keys").fill_partners(_release_partners, Engine.KEY_CODES, pairs_bound)
 end
 
 --- Captures an editor's original configuration, independently of input authority.

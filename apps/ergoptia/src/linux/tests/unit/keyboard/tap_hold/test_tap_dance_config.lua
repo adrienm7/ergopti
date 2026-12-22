@@ -50,6 +50,17 @@ helpers.describe("tap dance: the shared file on Linux", function()
 		end)
 	end)
 
+	helpers.it("(claims-tap) a tap or a dance slot claims the taps, a hold alone does not", function()
+		with_session(HEAD .. '[tap_hold.keys.left_shift]\ntap_action = "copy"\nhold_modifier = "shift"\n'
+			.. '[tap_hold.keys.right_shift]\nhold_modifier = "shift"\ntap_action_2 = "cut"\n'
+			.. '[tap_hold.keys.left_ctrl]\nhold_modifier = "ctrl"\n', function(_, s)
+			helpers.assert_eq(s.manager.claims_tap("left_shift"), true, "a tap action")
+			helpers.assert_eq(s.manager.claims_tap("right_shift"), true, "a dance with no single tap")
+			helpers.assert_eq(s.manager.claims_tap("left_ctrl"), false, "a hold alone")
+			helpers.assert_eq(s.manager.claims_tap("left_alt"), false, "a key left alone")
+		end)
+	end)
+
 	helpers.it("(tap-dance-config) ignores a slot that is not a string and keeps the key", function()
 		local text = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\ntap_action_2 = 3\n'
 		with_session(text, function(drive, s)
