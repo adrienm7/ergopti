@@ -23,6 +23,7 @@ RegistryLimitsCount(Section, Key) {
 	static Values := Map(
 		"process_output_bytes", 65536,
 		"caret_push_bytes", 512,
+		"owned_program_protocol_bytes", 512,
 		"ocr_output_bytes", 786432,
 		"proc_cmdline_bytes", 65536,
 		"kde_layout_monitor_line_bytes", 1024,
