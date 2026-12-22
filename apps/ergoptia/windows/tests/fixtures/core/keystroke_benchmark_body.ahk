@@ -9,6 +9,7 @@
 ; report holds one JSON line per callback: durations only, never the text. The
 ; engine's own share of a letter follows for catalogues of 1,000 to 20,000
 ; triggers: it must not grow with them.
+; ahk-parallel: operator-only run by bench-ahk-keystroke.cjs, never by the suite
 ; ==============================================================================
 
 ; Enough French and English words, punctuation and digits to meet the matcher,
