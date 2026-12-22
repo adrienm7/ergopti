@@ -29,11 +29,31 @@ const A_YEAR = 2023;
 const A_SUNDAY = 1;
 const REFUSAL_KEY = /^hotstring_template\.(?:refusal\.|did_you_mean$)/;
 
+/** The page of the app's editor: its script elements list the engine's files, in order. */
+const EDITOR_PAGE = 'hotstring_editor/index.html';
+const SCRIPT = /<script src="\.\.\/((?:_generated\/)?hotstring_template(?:_\w+)?\.js)">/g;
+/** The registry's own script, which the build reads as data instead. */
+const REGISTRY_SCRIPT = '_generated/hotstring_template_registry.js';
+const PICKER_SCRIPT = 'hotstring_template_picker.js';
+
+/**
+ * The classic scripts of the app's template previews: the registry, the engine and its parts, the picker.
+ * @returns {string[]} Their paths in the shared interface folder, in the order they run.
+ */
+function previewScripts() {
+	const page = readFileSync(repoPaths.abs('lab.ui', EDITOR_PAGE), 'utf8');
+	const files = Array.from(page.matchAll(SCRIPT), ([, file]) => file);
+	const last = files.indexOf(PICKER_SCRIPT);
+	if (files[0] !== REGISTRY_SCRIPT || last < 0)
+		throw new Error(`${EDITOR_PAGE} no longer loads the template registry first and its picker`);
+	return files.slice(0, last + 1);
+}
+
 /** The previews of the app's editor, whose engine and picker are classic scripts. */
 function previews(registry) {
-	const sandbox = { registry, TextEncoder, TextDecoder };
-	const files = ['hotstring_template.js', 'hotstring_template_picker.js'];
-	const source = files
+	const sandbox = { registry, TextEncoder, TextDecoder, atob, btoa };
+	const source = previewScripts()
+		.filter((file) => file !== REGISTRY_SCRIPT)
 		.map((file) => readFileSync(repoPaths.abs('lab.ui', file), 'utf8'))
 		.join('\n');
 	return vm.runInNewContext(
@@ -73,7 +93,7 @@ const built = new Map();
  * @returns {{count: number, families: {id: string, name: string, entries: {syntax: string,
  *   text: string, example: string, result: string|null,
  *   systems: {id: string, support: string}[]}[]}[], refusals: Record<string, string>,
- *   names: ReturnType<typeof dateNames>}}
+ *   names: ReturnType<typeof dateNames>, scripts: string[]}}
  */
 export function templateList(language = DEFAULT_LANGUAGE) {
 	if (built.has(language)) return built.get(language);
@@ -110,6 +130,6 @@ export function templateList(language = DEFAULT_LANGUAGE) {
 	const refusals = Object.fromEntries(
 		Object.entries(words).filter(([key]) => REFUSAL_KEY.test(key))
 	);
-	built.set(language, { count, families, refusals, names });
+	built.set(language, { count, families, refusals, names, scripts: previewScripts() });
 	return built.get(language);
 }
