@@ -31069,12 +31069,12 @@
 			"question",
 			"colon"
 		],
-		"total": 3821,
+		"total": 3824,
 		"families": [
 			{
 				"id": "autocorrection",
 				"languages": [],
-				"count": 207,
+				"count": 210,
 				"sections": [
 					{
 						"id": "autocorrection.brands_consumer",
@@ -31082,7 +31082,7 @@
 						"language": null,
 						"label": "Consumer brands and services",
 						"priority": 10,
-						"count": 88,
+						"count": 90,
 						"examples": [
 							{
 								"trigger": "airbnb",
@@ -31218,7 +31218,7 @@
 						"language": null,
 						"label": "International acronyms",
 						"priority": 10,
-						"count": 19,
+						"count": 20,
 						"examples": [
 							{
 								"trigger": "asa",
@@ -32157,7 +32157,7 @@
 						"id": "magic_key.text_expansion_emoji_shortcodes",
 						"section": "text_expansion_emoji_shortcodes",
 						"language": null,
-						"label": "Emoji by code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+						"label": "Emoji by code: :tada:→🎉, :fete:→🎉, :+1:→👍",
 						"priority": 10,
 						"count": 313,
 						"examples": [
@@ -32191,7 +32191,7 @@
 						"id": "magic_key.text_expansion_superscripts",
 						"section": "text_expansion_superscripts",
 						"language": null,
-						"label": "Superscripts and subscripts: m^2 = m², CO:sub2: = CO₂",
+						"label": "Superscripts and subscripts: m^2→m², CO:sub2:→CO₂",
 						"priority": 10,
 						"count": 72,
 						"examples": [
@@ -33346,7 +33346,7 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 3821,
+		"hotstrings": 3824,
 		"hotstring_sections": 75,
 		"hotstring_families": 10,
 		"actions": 302,

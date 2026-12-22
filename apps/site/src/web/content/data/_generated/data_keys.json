@@ -43443,7 +43443,7 @@
 			"unit": null
 		},
 		"counts.hotstrings": {
-			"value": 3821,
+			"value": 3824,
 			"unit": null
 		},
 		"counts.layouts": {
@@ -43475,7 +43475,7 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1063,
+			"value": 1064,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
@@ -43535,7 +43535,7 @@
 			"unit": null
 		},
 		"hotstrings.ergoptia.count": {
-			"value": 3821,
+			"value": 3824,
 			"unit": null
 		},
 		"layout.bepo.version": {
