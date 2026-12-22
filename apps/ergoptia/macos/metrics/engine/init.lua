@@ -49,6 +49,7 @@ local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- docstring says macOS uses — the shared copy existed only to be shadowed.
 local Metrics        = require("metrics.engine.metrics")
 local TriggerRoi     = require("metrics.engine.privacy.trigger_roi")
+local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 local Watchers       = require("metrics.engine.system.watchers")
 local SessionMachine = require("metrics.engine.session_machine")
 local ProcessLifecycle = require("core.process.adapters.lifecycle")
@@ -1753,7 +1754,7 @@ end
 --- Logs a hotstring expansion event.
 --- @param trigger string The typed trigger sequence.
 --- @param replacement string The expanded replacement text.
---- @param h_type string Hotstring category ("star", "autocorrect", "personal", …).
+--- @param h_type string|nil The mapping's group, stored as its family.
 function M.log_hotstring(trigger, replacement, h_type)
 	discard_roi_word()
 	if not M.may_persist() then return end
@@ -1769,7 +1770,7 @@ function M.log_hotstring(trigger, replacement, h_type)
 			app             = app_name,
 			trigger         = trigger,
 			replacement     = replacement,
-			h_type          = h_type or "unknown",
+			h_type          = HotstringFamily.of(h_type),
 			net_saved_chars = net_saved,
 			tag             = "<hotstring>" .. replacement .. "</hotstring>",
 		}
@@ -1900,7 +1901,7 @@ function M.log_hotstring_suggested(app_name, trigger, replacement, h_type)
 		app         = target_app,
 		trigger     = trigger,
 		replacement = replacement,
-		h_type      = h_type,
+		h_type      = HotstringFamily.of(h_type),
 	})
 	LogManager.increment_manifest_stat(target_app, "hs_suggested")
 end
@@ -1918,7 +1919,7 @@ function M.log_hotstring_dismissed(app_name, trigger, replacement, h_type)
 		app         = target_app,
 		trigger     = trigger,
 		replacement = replacement,
-		h_type      = h_type,
+		h_type      = HotstringFamily.of(h_type),
 	})
 end
 
