@@ -74,6 +74,7 @@ function M.new(opts)
 		taps = {},
 		root = { children = {}, display = {} },
 		first = {},
+		released = {},
 		counter = MultiTap.new({ window_ms = opts.double_window_ms, max_count = Data.max_taps }),
 		deferred = nil,
 		due = nil,
@@ -89,6 +90,11 @@ function M.new(opts)
 			self.taps[first] = list
 			self.first[first] = self.first[first] or { step = first, taps = true, sequence = false, swallow = false }
 			self.first[first].swallow = self.first[first].swallow or binding.swallow
+		elseif binding.kind == Grammar.RELEASE then
+			-- Read by the session (release_chord.lua): no key of it is hooked.
+			local keys = joined(binding.steps)
+			self.released[keys] = self.released[keys] or {}
+			table.insert(self.released[keys], binding)
 		else
 			local node = self.root
 			for index, step in ipairs(binding.steps) do
@@ -112,6 +118,15 @@ end
 
 --- The problems found when the bindings were loaded.
 function M:problems() return self.problems_list end
+
+--- The pairs of modifier keys bound to their release.
+--- @return table pairs Array of { first key, second key }, sorted.
+function M:release_pairs()
+	local list = {}
+	for _, bindings in pairs(self.released) do list[#list + 1] = { bindings[1].steps[1], bindings[1].steps[2] } end
+	table.sort(list, function(a, b) return joined(a) < joined(b) end)
+	return list
+end
 
 --- The steps the driver must hook, sorted by step.
 --- @return table Array of { step, taps, sequence, swallow }.
@@ -164,6 +179,12 @@ end
 local function live(node, ctx)
 	return node ~= nil and pick(node.leaves, ctx) ~= nil
 end
+
+--- The binding of a pair released together, nil when none applies there.
+--- @param keys table { first key, second key }, in the shared order.
+--- @param ctx table|nil { app }.
+--- @return table|nil binding
+function M:release_binding(keys, ctx) return pick(self.released[joined(keys)], ctx) end
 
 --- What a waiting sequence can become in the context, sorted by step.
 --- @param ctx table|nil { app }.

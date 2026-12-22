@@ -641,7 +641,7 @@
 		},
 		"shortcut_sequences": {
 			"members": [
-				"shortcuts.sequences.double-shift",
+				"shortcuts.sequences.release-left_ctrl-left_shift",
 				"shortcuts.sequence_settings.double_tap_window_ms",
 				"shortcuts.sequence_settings.next_key_timeout_ms",
 				"shortcuts.sequence_settings.leader",

@@ -35,6 +35,8 @@ local BindingIdentity = require("settings.engine.publication.binding_identity")
 local BindingPublication = require("settings.engine.publication.binding_publication")
 local original_combination_catalogue = BindingIdentity.combination_binding_catalogue
 local original_engine_constructor = Engine.new
+-- Key code -> the codes under which its tap is a shortcut's (set_release_pairs).
+local _release_partners = {}
 local original_config_load, original_config_document = Config.load, Config.load_document
 local NativeCatalogue = require("_generated.action_catalogue")
 local PairModule = require("keyboard.engine.keys.combination_engine")
@@ -677,6 +679,8 @@ local function _build(loaded, boot)
 		roll_keys = loaded.roll_keys,
 		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
 		tap_dance_fields = loaded.tap_dance_fields,
+		-- One table for the daemon's life: set_release_pairs fills it in place.
+		release_partners = _release_partners,
 		nav_layer = nav_layer,
 		tap_min_ms = Timings.ms("tap_hold", "tap_min_duration_ms"),
 		-- config.toml's [tap_holds] lone_modifier_tap_max_ms, or the manifest's default.
@@ -1073,6 +1077,22 @@ function M.claims_tap(key_id)
 	local tap = M.get_tap_action(key_id)
 	if tap ~= nil and tap ~= "" then return true end
 	return M.has_tap_dance(key_id)
+end
+
+--- Names the pairs of keys whose release together runs a shortcut: a key pressed
+--- under its partner runs no tap, or one gesture would act twice.
+--- @param pairs_bound table Array of { key id, key id }.
+function M.set_release_pairs(pairs_bound)
+	for code in pairs(_release_partners) do _release_partners[code] = nil end
+	for _, pair in ipairs(pairs_bound) do
+		for index, key_id in ipairs(pair) do
+			local code, partner = Engine.KEY_CODES[key_id], Engine.KEY_CODES[pair[3 - index]]
+			if code and partner then
+				_release_partners[code] = _release_partners[code] or {}
+				table.insert(_release_partners[code], partner)
+			end
+		end
+	end
 end
 
 --- Captures an editor's original configuration, independently of input authority.

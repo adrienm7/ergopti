@@ -89,18 +89,23 @@ the launcher verifies (a nonce), proved in macOS CI, never a new URL verb. The
 AZERTY `.keylayout` the site's keyboards need is generated in the repository, not
 vendored. Action: do not reopen the site naming; build the other three as decided.
 
-## Double Shift searches the hotstrings out of the box (2026-12-22)
+## Left Ctrl and left Shift released together search the hotstrings (2026-12-22)
 
-Decided by the maintainer on 2026-12-22: Shift tapped twice alone runs
-`hotstring_palette` from a fresh install on the three drivers. The row
-`shortcuts.sequences.double-shift` is `active_by_default` with a
-`rule_exception`, like the script-management chords, and `cleared = "none"`:
-a clear or the editor's switch writes `"none"`, since deleting the key brings
-the default back. The shared reader (`shortcuts/engine/sequences/config.lua`,
-`ShortcutSequencesReadBindings` on Windows) appends the manifest's rows after
-the user's own bindings, so a conflict refuses the shipped trigger and never
-the user's. Action: add another shipped trigger as a manifest row, never in a
-driver.
+Decided by the maintainer on 2026-12-22, in place of the double Shift of the same
+day: left Ctrl and left Shift pressed together and let go quickly, with no other
+key or click in between, run `hotstring_palette` from a fresh install on the
+three drivers. The chord is only watched, so Ctrl+Shift+letter is what it was,
+and one gesture runs one action: neither key's own tap (copy, cut, paste, plain
+paste) runs with it. The row `shortcuts.sequences.release-left_ctrl-left_shift`
+is `active_by_default` with a `rule_exception`, like the script-management
+chords, and `cleared = "none"`: a clear or the editor's switch writes `"none"`,
+since deleting the key brings the default back. The shared reader
+(`shortcuts/engine/sequences/config.lua`, `ShortcutSequencesReadBindings` on
+Windows) appends the manifest's rows after the user's own bindings, so a conflict
+refuses the shipped trigger and never the user's. Where the system switches its
+keyboard layout with the same keys, Windows is kept from doing so while the
+shortcut is on; on Linux both happen, which the editor and the menu say. Action:
+add another shipped trigger as a manifest row, never in a driver.
 
 ## A guillemet and a no-break space open a word (2026-12-21)
 

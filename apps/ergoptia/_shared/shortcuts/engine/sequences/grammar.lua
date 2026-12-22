@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Parses and builds the trigger ids of the double-tap and chord-sequence
 --- shortcuts (ADR 013): double-primary_c, double-shift, tap3-shift, seq-primary_k-s,
---- seq-leader-w-v. The vocabulary is generated from
+--- seq-leader-w-v, release-left_ctrl-left_shift. The vocabulary is generated from
 --- _shared/shortcuts/data/shortcut_sequences.json (sequences_data.lua).
 ---
 --- FEATURES & RATIONALE:
@@ -26,11 +26,13 @@ local M = {}
 
 M.TAPS = "taps"
 M.SEQUENCE = "sequence"
+M.RELEASE = "release"
 M.data = Data
 
-local KEYS, ROLES, TAPS_OF_HEAD = {}, {}, {}
+local KEYS, ROLES, TAPS_OF_HEAD, RELEASE_RANK = {}, {}, {}, {}
 for _, key in ipairs(Data.keys) do KEYS[key] = true end
 for _, role in ipairs(SlotRoles.roles()) do ROLES[role] = true end
+for rank, key in ipairs(Data.release_keys) do RELEASE_RANK[key] = rank end
 for index, head in ipairs(Data.tap_kinds) do TAPS_OF_HEAD[head] = index + 1 end
 
 --- Splits a string on the one-character separator, keeping empty parts.
@@ -104,15 +106,31 @@ local function kind_of(head, step_count)
 	return M.SEQUENCE
 end
 
+--- Parses the two keys of a release: physical modifier keys, in the shared order.
+--- @param keys table The tokens after the head.
+--- @return table|nil parsed
+--- @return string|nil reason
+local function parse_release(keys)
+	if #keys ~= 2 then return nil, "two keys are released together" end
+	local parts = {}
+	for index, key in ipairs(keys) do
+		if RELEASE_RANK[key] == nil then return nil, "unknown released key " .. tostring(key) end
+		parts[index] = { kind = "physical", step = key, key = key }
+	end
+	if RELEASE_RANK[keys[1]] >= RELEASE_RANK[keys[2]] then return nil, "released keys out of order or repeated" end
+	return { kind = M.RELEASE, steps = keys, parts = parts }
+end
+
 --- Parses a trigger id.
 --- @param trigger any Candidate trigger id.
---- @return table|nil parsed { kind = "taps"|"sequence", count = taps (nil for a sequence), steps = { step strings }, parts = { parsed steps } }.
+--- @return table|nil parsed { kind = "taps"|"sequence"|"release", count = taps (nil for a sequence), steps = { step strings }, parts = { parsed steps } }.
 --- @return string|nil reason
 function M.parse(trigger)
 	if type(trigger) ~= "string" or trigger == "" then return nil, "not a string" end
 	local tokens = split(trigger)
 	local head = table.remove(tokens, 1)
 	if M.too_many_taps(trigger) then return nil, "a key counts up to " .. Data.max_taps .. " taps" end
+	if head == Data.release_kind then return parse_release(tokens) end
 	local kind, refusal = kind_of(head, #tokens)
 	if kind == nil then return nil, refusal end
 	local parts = {}
@@ -126,13 +144,14 @@ function M.parse(trigger)
 end
 
 --- Builds a trigger id.
---- @param kind string "taps" or "sequence".
+--- @param kind string "taps", "sequence" or "release".
 --- @param steps table Step strings.
 --- @param count number|nil How many taps, for "taps".
 --- @return string|nil trigger
 --- @return string|nil reason
 function M.id(kind, steps, count)
-	local head = (kind == M.TAPS and Data.tap_kinds[(count or 0) - 1]) or (kind == M.SEQUENCE and Data.sequence_kind) or nil
+	local heads = { [M.TAPS] = Data.tap_kinds[(count or 0) - 1], [M.SEQUENCE] = Data.sequence_kind, [M.RELEASE] = Data.release_kind }
+	local head = heads[kind]
 	if head == nil then return nil, "unknown kind " .. tostring(kind) .. " or number of taps " .. tostring(count) end
 	if type(steps) ~= "table" then return nil, "steps required" end
 	local trigger = head .. Data.separator .. table.concat(steps, Data.separator)

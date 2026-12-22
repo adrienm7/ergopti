@@ -707,7 +707,7 @@ secondary_star = "open_hotstrings_editor"
 
 
 [shortcuts.sequences]
-double-shift = "hotstring_palette"
+release-left_ctrl-left_shift = "hotstring_palette"
 
 
 

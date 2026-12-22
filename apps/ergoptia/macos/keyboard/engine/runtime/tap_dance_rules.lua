@@ -238,6 +238,20 @@ function M.press(manipulator, press)
 	return manipulator
 end
 
+--- The key-down events of a press that counts for no dance: what it counted is
+--- taken out, and a dance under way is over.
+--- @param events table
+--- @param names table The dance's variables (M.names).
+--- @return table events
+function M.uncounted(events, names)
+	local counters = { [names.count] = true, [names.pending] = true, [names.tap_from] = true }
+	local out, counted = {}, false
+	for _, event in ipairs(events or {}) do
+		if event.set_variable and counters[event.set_variable.name] then counted = true else out[#out + 1] = event end
+	end
+	return counted and append({ set(names.count, 0), set(names.pending, SETTLED) }, out) or out
+end
+
 --- How long after its key-down a tap of the dance may still run.
 --- @param term_ms number The key's tap-hold threshold.
 --- @return number ms

@@ -93,7 +93,8 @@ local function ports(owner)
 		claimed = function() return claimed(Gestures) end,
 		push = function(state) window:send(owner, state) end,
 	}
-	for name, port in pairs(Driver.editor_ports(DRIVER, Sequences, Manifest)) do own[name] = port end
+	local function layout_pairs() return require("shortcuts.engine.layout_switch").current(true) end
+	for name, port in pairs(Driver.editor_ports(DRIVER, Sequences, Manifest, layout_pairs)) do own[name] = port end
 	return own
 end
 
