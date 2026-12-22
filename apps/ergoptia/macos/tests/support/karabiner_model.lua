@@ -76,6 +76,9 @@
 
 local M = {}
 
+local Conditions = require("tests.support.keyboard.engine.karabiner_conditions")
+local RuleIndex = require("tests.support.keyboard.engine.karabiner_rule_index")
+
 -- modifier_definition.hpp get_modifier_flags: the flags each `modifiers`
 -- name stands for. A to-event modifier presses the first one.
 local FLAGS_BY_MODIFIER = {
@@ -181,68 +184,6 @@ function M.test_modifiers(modifiers, pressed)
 		end
 	end
 	return claimed
-end
-
--- The clock name Karabiner refreshes before it reads any expression
--- (condition_manager.hpp, queue.hpp set_variable_system_now_milliseconds).
-local NOW_NAME = "system.now.milliseconds"
-
---- Evaluates the expressions the generator emits: a sum of names and whole
---- numbers, or one comparison of two such sums.
---- @param expression string
---- @param variables table Variable name → value; an unset one reads 0.
---- @param now number The advance() clock.
---- @return number value 1 or 0 for a comparison.
-local function evaluate(expression, variables, now)
-	local function sum(text)
-		local total = 0
-		for term in (text .. "+"):gmatch("%s*(.-)%s*%+") do
-			if term == NOW_NAME then total = total + now
-			elseif tonumber(term) then total = total + tonumber(term)
-			else
-				assert(term:match("^[%a_][%w_]*$"), "unmodelled Karabiner expression '" .. tostring(expression) .. "'")
-				total = total + (variables[term] or 0)
-			end
-		end
-		return total
-	end
-	local left, operator, right = expression:match("^(.-)([<>]=)(.*)$")
-	if not left then return sum(expression) end
-	left, right = sum(left), sum(right)
-	if operator == "<=" then return left <= right and 1 or 0 end
-	return left >= right and 1 or 0
-end
-
---- Evaluates one manipulator or to-event condition.
---- @param condition table Karabiner condition.
---- @param variables table Variable name → value; unset variables read 0.
---- @param now number The advance() clock.
---- @return boolean holds
-local function condition_holds(condition, variables, now)
-	if condition.type == "variable_if" or condition.type == "variable_unless" then
-		local value = variables[condition.name]
-		if value == nil then value = 0 end
-		if condition.type == "variable_if" then return value == condition.value end
-		return value ~= condition.value
-	end
-	if condition.type == "expression_if" or condition.type == "expression_unless" then
-		local value = evaluate(condition.expression, variables, now)
-		if condition.type == "expression_if" then return value ~= 0 end
-		return value == 0
-	end
-	error("unmodelled Karabiner condition type '" .. tostring(condition.type) .. "'")
-end
-
---- Evaluates a condition list; an absent list always holds.
---- @param conditions table|nil Karabiner conditions.
---- @param variables table Variable name → value.
---- @param now number The advance() clock.
---- @return boolean holds
-local function conditions_hold(conditions, variables, now)
-	for _, condition in ipairs(conditions or {}) do
-		if not condition_holds(condition, variables, now) then return false end
-	end
-	return true
 end
 
 --- Reports whether the last unfiltered `to` entry is a modifier key.
@@ -369,7 +310,7 @@ end
 local function filtered(engine, events)
 	local kept = {}
 	for _, event in ipairs(events or {}) do
-		if conditions_hold(event.conditions, engine.variables, engine.now) then kept[#kept + 1] = event end
+		if Conditions.hold(event.conditions, engine.variables, engine.now) then kept[#kept + 1] = event end
 	end
 	return kept
 end
@@ -383,7 +324,7 @@ local function post_other(engine, phase, event)
 	if type(variable) == "table" and variable.value ~= nil then
 		engine.variables[variable.name] = variable.value
 	elseif type(variable) == "table" and variable.expression ~= nil then
-		engine.variables[variable.name] = evaluate(variable.expression, engine.variables, engine.now)
+		engine.variables[variable.name] = Conditions.evaluate(variable.expression, engine.variables, engine.now)
 	end
 	record(engine, phase, event)
 end
@@ -495,37 +436,6 @@ local function release_held(engine, session)
 	session.deferred_flags = {}
 end
 
--- Manipulators by physical key, in rule order, for each rule graph, so find()
--- scans only one key's candidates, and the place of each manipulator in that
--- order. Weak keys release an index with its graph.
-local KEY_INDEX = setmetatable({}, { __mode = "k" })
-local PLACES = setmetatable({}, { __mode = "k" })
-
---- Returns the per-key manipulator index of one rule graph.
---- @param rules table The profile's complex_modifications rules.
---- @return table index Key code → manipulators, in rule order.
---- @return table places Manipulator → its place in rule order.
-local function key_index(rules)
-	local index = KEY_INDEX[rules]
-	if index ~= nil then return index, PLACES[rules] end
-	index = {}
-	local places, place = {}, 0
-	for _, rule in ipairs(rules) do
-		for _, manipulator in ipairs(rule.manipulators or {}) do
-			place = place + 1
-			places[manipulator] = place
-			local from = manipulator.from or {}
-			if from.key_code ~= nil and from.simultaneous == nil then
-				local list = index[from.key_code] or {}
-				list[#list + 1] = manipulator
-				index[from.key_code] = list
-			end
-		end
-	end
-	KEY_INDEX[rules], PLACES[rules] = index, places
-	return index, places
-end
-
 --- Finds the manipulator Karabiner runs for one key: the first, in rule order,
 --- whose key, modifiers and conditions all match.
 --- @param key_code string Physical key.
@@ -533,10 +443,10 @@ end
 --- @return table|nil claimed Flags it claims.
 function Engine:find(key_code)
 	local pressed = self:pressed()
-	local index = key_index(self.rules)
+	local index = RuleIndex.of(self.rules)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		local claimed = M.test_modifiers(manipulator.from.modifiers, pressed)
-		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
 			return manipulator, claimed
 		end
 	end
@@ -573,22 +483,33 @@ local function start_session(engine, manipulator, claimed)
 	return session
 end
 
+--- The timer that falls first, up to an instant.
+--- @param engine table Engine.
+--- @param target number The instant advance() goes to.
+--- @return table|nil held The session whose held-down timer falls.
+--- @return table|nil delayed The manipulator whose delayed action falls.
+--- @return number|nil due When, nil when none falls.
+local function next_due(engine, target)
+	local held, delayed, due
+	for _, session in pairs(engine.sessions) do
+		local time = session.held_due
+		if time and time <= target and (due == nil or time < due) then held, due = session, time end
+	end
+	for manipulator, pending in pairs(engine.delayed) do
+		if pending.due <= target and (due == nil or pending.due < due) then
+			held, delayed, due = nil, manipulator, pending.due
+		end
+	end
+	return held, delayed, due
+end
+
 --- Advances the pinned timer callbacks, preserving event order at their due time.
 --- @param milliseconds number Finite non-negative elapsed time.
 function Engine:advance(milliseconds)
 	assert(type(milliseconds) == "number" and milliseconds >= 0 and milliseconds < math.huge)
 	local target = self.now + milliseconds
 	while true do
-		local held, delayed, due
-		for _, session in pairs(self.sessions) do
-			local time = session.held_due
-			if time and time <= target and (due == nil or time < due) then held, due = session, time end
-		end
-		for manipulator, pending in pairs(self.delayed) do
-			if pending.due <= target and (due == nil or pending.due < due) then
-				held, delayed, due = nil, manipulator, pending.due
-			end
-		end
+		local held, delayed, due = next_due(self, target)
 		if due == nil then break end
 		self.now = due
 		if held then
@@ -613,7 +534,7 @@ end
 --- @param engine table Engine.
 --- @param last integer|nil Place of the last manipulator reached, nil for all.
 local function cancel_delayed(engine, last)
-	local _, places = key_index(engine.rules)
+	local _, places = RuleIndex.of(engine.rules)
 	local reached = {}
 	for manipulator in pairs(engine.delayed) do
 		if last == nil or places[manipulator] <= last then reached[#reached + 1] = manipulator end
@@ -635,11 +556,11 @@ function Engine:down(key_code)
 		session.alone = false
 		session.held_due = nil
 	end
-	local index, places = key_index(self.rules)
+	local index, places = RuleIndex.of(self.rules)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		cancel_delayed(self, places[manipulator])
 		local claimed = M.test_modifiers(manipulator.from.modifiers, self:pressed())
-		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
 			self.sessions[key_code] = start_session(self, manipulator, claimed)
 			local own = self.delayed[manipulator]
 			self.delayed[manipulator] = nil
@@ -686,7 +607,7 @@ function Engine:chord(keys)
 					end
 				end
 				local claimed = matches and M.test_modifiers(from.modifiers, pressed) or nil
-				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+				if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
 					local session = start_session(self, manipulator, claimed)
 					session.remaining = {}
 					session.key_up_when = options.key_up_when or "any"
