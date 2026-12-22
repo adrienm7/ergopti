@@ -4,7 +4,7 @@
 ; MODULE: Applications With Personal Hotstrings Only (hotstrings-personal-only-apps)
 ; DESCRIPTION:
 ; Replays _shared/tests/corpus/hotstrings/app_scope_vectors.json through
-; hotstrings/engine/matcher/app_scope.ahk (macOS and Linux replay it against the
+; hotstrings/engine/catalogue/app_scope.ahk (macOS and Linux replay it against the
 ; shared Lua module), each source of hotstrings as the Spec its registrar makes,
 ; then the real matcher: a silenced pack entry leaves its place to a personal one,
 ; and the repeat key is off.
@@ -18,9 +18,14 @@ _ASC_Corpus() {
 }
 
 TestAppScope_Vectors() {
-	for Vec in _ASC_Corpus()["scopes"]
-		AssertEqual(Vec["scope"], HotstringAppScope(Vec["disabled"], Vec["personal_only"], Vec["platform"],
-			Vec.Has("app") ? Vec["app"] : ""), Vec["name"])
+	for Vec in _ASC_Corpus()["scopes"] {
+		App := Vec.Has("app") ? Vec["app"] : ""
+		AssertEqual(Vec["scope"] == "none" ? 1 : 0,
+			GameChat_AppListed(Vec["disabled"], Vec["platform"], App) ? 1 : 0, Vec["name"] . ": silenced")
+		AssertEqual(Vec["scope"] == "personal" ? 1 : 0,
+			HotstringAppPersonalOnly(Vec["disabled"], Vec["personal_only"], Vec["platform"], App) ? 1 : 0,
+			Vec["name"] . ": personal only")
+	}
 }
 Test("application scope: the shared vectors (hotstrings-personal-only-apps)", TestAppScope_Vectors)
 
@@ -75,17 +80,17 @@ TestAppScope_Matcher() {
 	try {
 		CreateHotstring("*", "adr", "adresse", Map("Category", "rolls", "Priority", 90))
 		CreateHotstring("*", "adr", "12 rue des Lilas", Map("Category", "personal", "Priority", 10))
-		HotstringScopePublish(HotstringScope.ALL)
+		HotstringScopePublish(false)
 		AssertEqual("adresse", Type("adr"), "elsewhere the pack entry wins")
-		HotstringScopePublish(HotstringScope.PERSONAL)
+		HotstringScopePublish(true)
 		AssertEqual("12 rue des Lilas", Type("adr"), "the personal entry fires behind the silenced one")
 		Type("poz")
 		AssertFalse(IsObject(HSE_TryRepeatKey("z")), "the repeat key is not the user's own hotstring")
-		HotstringScopePublish(HotstringScope.ALL)
+		HotstringScopePublish(false)
 		Type("poz")
 		AssertTrue(IsObject(HSE_TryRepeatKey("z")), "and repeats again elsewhere")
 	} finally {
-		HotstringScopePublish(HotstringScope.ALL)
+		HotstringScopePublish(false)
 		HSE_RepeatEnabled := Saved[1], HSE_WORD_TERMINATORS := Saved[2], _HotstringRegistrar := Saved[3]
 		HSE_RegistryClear()
 		HSE_HardReset()

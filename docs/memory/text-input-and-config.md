@@ -541,8 +541,8 @@ ignores the disabled list.
 
 `hotstrings.disabled_apps` (nothing fires) and `hotstrings.personal_only_apps`
 (only what the user wrote fires, as Circut's « Packs exclus ») have one rule,
-`packages/features/hotstrings/src/common/app_scope.lua` (Windows twin
-`hotstrings/engine/matcher/app_scope.ahk`), and shared vectors in
+`packages/features/hotstrings/src/common/catalogue/app_scope.lua` (Windows twin
+`hotstrings/engine/catalogue/app_scope.ahk`), and shared vectors in
 `packages/features/hotstrings/tests/common/unit/app_scope_vectors.json`. Personal means the
 user's hotstring files, `personal_info.toml` tags and prefixes, and their code
 rules; the catalogue, the language and extension packs, the dates and the repeat

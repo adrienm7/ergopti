@@ -24,7 +24,7 @@ local M = {}
 local TableUtil = require("core.text.engine.table_util")
 local UnicodeCase = require("core.text.engine.unicode_case")
 local NamedTags = require("hotstrings.engine.personal_info.tags")
-local AppScope = require("hotstrings.engine.app_scope")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 
 local Logger = require("core.logger.engine.shim")
 local ManifestReader = require("menu.engine.manifest_reader")

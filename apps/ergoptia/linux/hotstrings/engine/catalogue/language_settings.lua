@@ -24,7 +24,7 @@ local Codec = require("core.text.engine.toml_codec")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local AppScope = require("hotstrings.engine.app_scope")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 

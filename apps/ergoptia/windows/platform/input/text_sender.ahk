@@ -929,7 +929,7 @@ TextSend(Text, Opts, Callback) {
 			: (_TextSenderPastesText(Text) ? "clipboard" : "direct")
 		; Windows text holds a line break as two characters.
 		if (Mode = "clipboard")
-			Text := RegExReplace(Text, "\r?\n", "`r`n")
+			Text := StrReplace(StrReplace(Text, "`r`n", "`n"), "`n", "`r`n")
 	}
 
 	if Mode = "native" {

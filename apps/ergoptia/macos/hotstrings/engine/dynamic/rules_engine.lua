@@ -24,7 +24,7 @@ local ok_kl, keystats = pcall(require, "metrics.engine")
 if not ok_kl then keystats = nil end
 
 local SharedEngine = require("hotstrings.engine.dynamic.core")
-local AppScope = require("hotstrings.engine.app_scope")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local Terminators = require("layouts.engine.layers.terminators")
 local SyntheticInput = require("platform.input.synthetic_input")

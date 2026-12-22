@@ -36,7 +36,7 @@ const {
 
 const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const driver = (rel) => read(repoPaths.rel('ergoptia', rel));
+const driver = (tree, rel) => read(repoPaths.rel(tree, rel));
 
 const source = JSON.parse(read(SOURCE));
 const data = select(source);
@@ -113,17 +113,26 @@ for (const platform of ['windows', 'macos', 'linux']) {
 		);
 	}
 }
-assert.match(driver('linux/ergopti_hotstrings.lua'), /injector\.set_insertion_rule\(/);
+assert.match(driver('ergoptia.linux', 'ergopti_hotstrings.lua'), /injector\.set_insertion_rule\(/);
 assert.match(
-	driver('linux/hotstrings/engine/word_reset.lua'),
+	driver('ergoptia.linux', 'hotstrings/engine/word_reset.lua'),
 	/InsertionPolicy\.shipped\("linux"\)/
 );
-assert.match(driver('macos/platform/input/text_sender.lua'), /InsertionPolicy\.shipped\("macos"\)/);
 assert.match(
-	driver('windows/hotstrings/engine/matcher/dispatch.ahk'),
+	driver('ergoptia.macos', 'platform/input/text_sender.lua'),
+	/InsertionPolicy\.shipped\("macos"\)/
+);
+assert.match(
+	driver('ergoptia.windows', 'hotstrings/engine/matcher/dispatch.ahk'),
 	/HSE_TERMINAL_INPUT_EXES := InsertionPolicyProcesses\("terminal"\)/
 );
-assert.match(driver('windows/hotstrings/engine/matcher/dispatch.ahk'), /HSE_InsertionSteps\(/);
-assert.match(driver('windows/platform/input/text_sender.ahk'), /InsertionPolicyPlanText\(/);
+assert.match(
+	driver('ergoptia.windows', 'hotstrings/engine/matcher/dispatch.ahk'),
+	/HSE_InsertionSteps\(/
+);
+assert.match(
+	driver('ergoptia.windows', 'platform/input/text_sender.ahk'),
+	/InsertionPolicyPlanText\(/
+);
 
 console.log(`[OK] insertion policy: ${data.hosts.length} hosts, one source for the three drivers.`);

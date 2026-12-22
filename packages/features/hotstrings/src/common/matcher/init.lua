@@ -57,7 +57,7 @@ local Logger = require("core.logger.engine.shim")
 local text_utils = require("core.text.engine.utils_core")
 local TableUtil = require("core.text.engine.table_util")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-local AppScope = require("hotstrings.engine.app_scope")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 local Cascade = require("hotstrings.engine.matcher.cascade")
 local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
@@ -257,7 +257,7 @@ local function language_blocked(mapping)
 	return false
 end
 
--- hotstrings.personal_only_apps (hotstrings/engine/app_scope.lua): whether only the
+-- hotstrings.personal_only_apps (hotstrings/engine/catalogue/app_scope.lua): whether only the
 -- user's own mappings run in the application in front. Set with the languages above.
 local _personal_only = false
 

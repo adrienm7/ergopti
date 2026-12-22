@@ -7,7 +7,7 @@
 --- key at a time, or pasted once. The one rule of the three drivers, per
 --- application and per text: its length, its line breaks and whether the layout
 --- can type it. Windows runs the same rule in
---- hotstrings/engine/matcher/insertion_policy.ahk; insertion_policy_vectors.json
+--- hotstrings/engine/expander/insertion_policy.ahk; insertion_policy_vectors.json
 --- pins both.
 ---
 --- FEATURES & RATIONALE:

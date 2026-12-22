@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/app_scope.lua
+--- _shared/hotstrings/engine/catalogue/app_scope.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Application Scope (Shared)
@@ -8,7 +8,7 @@
 --- (the user's own hotstrings fire, everything the program ships or a pack brings
 --- stays quiet), for a terminal, a code editor or a spreadsheet.
 --- macOS and Linux run this module; Windows runs its twin in
---- hotstrings/engine/matcher/app_scope.ahk, and the three replay
+--- hotstrings/engine/catalogue/app_scope.ahk, and the three replay
 --- _shared/tests/corpus/hotstrings/app_scope_vectors.json.
 ---
 --- FEATURES & RATIONALE:

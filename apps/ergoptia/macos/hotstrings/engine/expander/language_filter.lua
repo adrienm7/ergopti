@@ -14,7 +14,7 @@
 --- the shared rule of game_chat.lua app_listed); a game in game mode is gated
 --- earlier, by the keymap tap (hotstrings/engine/expander/game_chat_mode.lua).
 --- In hotstrings.personal_only_apps only the user's own hotstrings fire
---- (_shared/hotstrings/engine/app_scope.lua). Mappings ask M.silences; the sources
+--- (_shared/hotstrings/engine/catalogue/app_scope.lua). Mappings ask M.silences; the sources
 --- that are no mapping (dates, @-tags, repeat key) ask M.runs.
 ---
 --- FEATURES & RATIONALE:
@@ -27,7 +27,7 @@
 --- ==============================================================================
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local AppScope = require("hotstrings.engine.app_scope")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 local Manifest = require("menu.engine.manifest_reader")

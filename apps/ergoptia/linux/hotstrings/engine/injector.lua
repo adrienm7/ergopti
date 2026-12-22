@@ -47,7 +47,7 @@ local ModifierBroker = require("platform.input.modifier_broker")
 local broker_for_channel = ModifierBroker.for_channel
 local NumberPolicy = require("core.text.engine.number_policy")
 local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
-local OutputKeys = require("hotstrings.engine.output_keys")
+local OutputKeys = require("hotstrings.engine.expander.output_keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.injector"

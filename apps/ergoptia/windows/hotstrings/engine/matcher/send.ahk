@@ -261,7 +261,7 @@ OutputHostResolve(RequireTitle := false) {
 		Hwnd, Pid, Candidate["Exe"], Candidate["Class"], Title, TitleTimedOut)
 }
 
-#Include %A_LineFile%\..\insertion_policy.ahk
+#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
 
 ; Whether the application of an output-host receipt must receive a text by
 ; paste. Windows 11's Notepad loses characters typed as text in one burst and

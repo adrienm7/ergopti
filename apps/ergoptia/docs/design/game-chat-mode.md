@@ -62,7 +62,7 @@ prompt accepts the labels a person reads (`Enter, T, /`). The game list stays
 `hotstrings.disabled_apps` is the per-application hotstring switch of
 TODO.md; game mode uses the same gate without listing the game. Its sibling
 `hotstrings.personal_only_apps` keeps the user's own hotstrings and silences the
-packs (`_shared/hotstrings/engine/app_scope.lua`).
+packs (`_shared/hotstrings/engine/catalogue/app_scope.lua`).
 
 Game mode also answers the open « letters over the installed Ergopti layout »
 item for games: a listed game gets QWERTY in game mode whatever the system

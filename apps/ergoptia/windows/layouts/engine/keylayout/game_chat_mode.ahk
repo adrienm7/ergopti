@@ -24,7 +24,7 @@
 ;    its AI mirror and dictionary layer (GameChatMode_TypingOn). The hotstrings
 ;    also stay off in hotstrings.disabled_apps (GameChatMode_HotstringsOn), and
 ;    all but the user's own in hotstrings.personal_only_apps: a focus change
-;    publishes that scope (hotstrings/engine/matcher/app_scope.ahk).
+;    publishes that scope (hotstrings/engine/catalogue/app_scope.ahk).
 ; 4. The window layout has one owner while a game is in front: game mode asks
 ;    for an installed QWERTY layout when the active one is not QWERTY; chat mode
 ;    gives the user's layout back, or the installed Ergopti layout when the
@@ -239,7 +239,8 @@ _GCM_Focus(App) {
 	Game := App != "" && GameKeys_IsGame(_GCM["games"], "windows", App)
 	Keys := Game ? GameChat_KeysFor(_GCM["chat"], "windows", App)["codes"] : 0
 	_GCM["app"] := App
-	HotstringScopePublish(HotstringAppScope(_GCM[ConfigLeaf.DISABLED_APPS], _GCM[ConfigLeaf.PERSONAL_ONLY_APPS], "windows", App))
+	HotstringScopePublish(HotstringAppPersonalOnly(_GCM[ConfigLeaf.DISABLED_APPS],
+		_GCM[ConfigLeaf.PERSONAL_ONLY_APPS], "windows", App))
 	_GCM["hwnd"] := _GCM["ports"]["hwnd"].Call()
 	; The last game in front, for the menu: opening the tray takes the focus.
 	if Game
@@ -527,6 +528,6 @@ _GCM_ShowIndicator(Visible, Hwnd) {
 _GameChatMode_ResetForTest() {
 	global _GCM
 	_GCM := 0
-	HotstringScopePublish(HotstringScope.ALL)
+	HotstringScopePublish(false)
 	_GameChatVisionLoop_ResetForTest()
 }

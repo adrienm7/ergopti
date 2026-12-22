@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/matcher/insertion_output.ahk
+﻿; hotstrings/engine/expander/insertion_output.ahk
 
 ; ==============================================================================
 ; MODULE: Insertion Output

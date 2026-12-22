@@ -750,7 +750,7 @@ type = "array"
 description_key = "menu.hotstrings.disabled_apps"
 
 # Applications where only the user's own hotstrings fire: every pack, the dates
-# and the repeat key stay quiet (_shared/hotstrings/engine/app_scope.lua). Same
+# and the repeat key stay quiet (_shared/hotstrings/engine/catalogue/app_scope.lua). Same
 # identities as disabled_apps; an application in both lists runs nothing.
 [[features.hotstrings]]
 id = "personal_only_apps"

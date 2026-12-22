@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/matcher/insertion_policy.ahk
+﻿; hotstrings/engine/expander/insertion_policy.ahk
 
 ; ==============================================================================
 ; MODULE: Insertion Policy

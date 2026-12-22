@@ -1,4 +1,4 @@
---- hotstrings/engine/output_keys.lua
+--- hotstrings/engine/expander/output_keys.lua
 
 --- ==============================================================================
 --- MODULE: Output Keys (Linux)

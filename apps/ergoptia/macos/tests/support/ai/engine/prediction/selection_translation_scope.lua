@@ -93,6 +93,7 @@ local OWNED = {
 	"apps.engine.secure_apps_data",
 
 	-- The emitters read the insertion policy through the real text sender.
+	"hotstrings.engine.expander.insertion_tokens",
 	"hotstrings.engine.matcher.insertion_policy",
 	"hotstrings.engine.matcher.insertion_policy_data",
 	"keyboard.engine.capsword_output",

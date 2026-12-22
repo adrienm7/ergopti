@@ -8,7 +8,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "729ea4763d516fe6e4e6286e9f2183cf78668332b94c77450249bdcf89eea955"
+			"sha256": "0fb2d167853ff53352becace78ff972f6d958ec9acf803549ae577b345df26f5"
 		},
 		{
 			"id": "windows-control",

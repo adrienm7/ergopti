@@ -1,11 +1,11 @@
-﻿; hotstrings/engine/matcher/app_scope.ahk
+﻿; hotstrings/engine/catalogue/app_scope.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Application Scope
 ; DESCRIPTION:
 ; Which hotstrings run in the window in front: hotstrings.disabled_apps silences
 ; all of them, hotstrings.personal_only_apps all but the user's own. The Windows
-; twin of _shared/hotstrings/engine/app_scope.lua; both replay
+; twin of _shared/hotstrings/engine/catalogue/app_scope.lua; both replay
 ; _shared/tests/corpus/hotstrings/app_scope_vectors.json.
 ;
 ; FEATURES & RATIONALE:
@@ -20,40 +20,29 @@
 
 #Requires AutoHotkey v2.0
 
-/** The scopes, spelled as the shared corpus does. */
-class HotstringScope {
-	static ALL := "all"
-	static PERSONAL := "personal"
-	static NONE := "none"
-}
-
 ; Whether the window in front runs the user's own hotstrings only.
 global HSE_PersonalOnly := false
 
 /**
- * The scope of an application.
+ * Whether an application runs the user's own hotstrings only. One in both lists
+ * runs none (GameChatMode_HotstringsOn), so the stricter list wins.
  * @param {Array} Disabled hotstrings.disabled_apps.
  * @param {Array} PersonalOnly hotstrings.personal_only_apps.
  * @param {String} Platform "windows", "macos" or "linux".
  * @param {String} App The application in front, "" for none.
- * @returns {String} One of HotstringScope.
+ * @returns {Boolean}
  */
-HotstringAppScope(Disabled, PersonalOnly, Platform, App) {
-	if GameChat_AppListed(Disabled, Platform, App)
-		return HotstringScope.NONE
-	if GameChat_AppListed(PersonalOnly, Platform, App)
-		return HotstringScope.PERSONAL
-	return HotstringScope.ALL
+HotstringAppPersonalOnly(Disabled, PersonalOnly, Platform, App) {
+	return !GameChat_AppListed(Disabled, Platform, App) && GameChat_AppListed(PersonalOnly, Platform, App)
 }
 
 /**
  * Publishes the scope of the window in front to the matcher. A change retires the
  * previews decided under the other scope.
- * @param {String} Scope One of HotstringScope.
+ * @param {Boolean} PersonalOnly Whether only the user's own hotstrings run.
  */
-HotstringScopePublish(Scope) {
+HotstringScopePublish(PersonalOnly) {
 	global HSE_PersonalOnly
-	PersonalOnly := Scope == HotstringScope.PERSONAL
 	if PersonalOnly == HSE_PersonalOnly
 		return
 	HSE_PersonalOnly := PersonalOnly

@@ -1952,11 +1952,11 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 ; entry each fire produced, so the matcher owns that dependency instead of
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
-#Include app_scope.ahk
+#Include %A_LineFile%\..\..\catalogue\app_scope.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
 #Include inline_completion.ahk
-#Include insertion_output.ahk
+#Include %A_LineFile%\..\..\expander\insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk
