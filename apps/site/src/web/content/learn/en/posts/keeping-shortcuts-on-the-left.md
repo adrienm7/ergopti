@@ -30,9 +30,9 @@ pages:
   - ergoptia
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Shortcuts: keeping Ctrl+Z, X, C, V on the left'
-  - path: docs/research/layouts/colemak.md
+  - path: packages/layout/layouts/docs/research/colemak.md
     text: 'Colemak is the clearest example of designing under a migration constraint.'
 sources:
   - title: Colemak, Easy to learn (Compatible shortcuts)

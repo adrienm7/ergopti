@@ -30,9 +30,9 @@ pages:
   - ergoptia-features
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Symbols for programmers: a layer is its own optimisation'
-  - path: docs/research/layouts/arensito.md
+  - path: packages/layout/layouts/docs/research/arensito.md
     text: 'It places symbols by what follows them'
 sources:
   - title: The Arensito keyboard layout

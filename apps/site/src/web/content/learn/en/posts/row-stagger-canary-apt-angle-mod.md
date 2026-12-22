@@ -27,9 +27,9 @@ pages:
   - lab-compare
   - ergopti
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Row stagger is not a bug: Canary, APT and the Angle Mod'
-  - path: docs/research/layouts/canary.md
+  - path: packages/layout/layouts/docs/research/canary.md
     text: Make good use of row stagger.
 sources:
   - title: Canary README

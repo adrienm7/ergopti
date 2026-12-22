@@ -30,9 +30,9 @@ pages:
   - lab-compare
   - ergopti-benchmarks
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Testing an analyser: mirrors, reversals and published values'
-  - path: docs/research/layouts/metrics.md
+  - path: packages/analysis/analyzer/docs/research/metrics.md
     text: 'Findings of the property tests'
 sources:
   - title: Layout analysis engine (Model, Metrics)
