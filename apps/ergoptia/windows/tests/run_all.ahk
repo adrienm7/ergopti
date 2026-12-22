@@ -187,6 +187,9 @@ OnError(_FatalErrorHandler)
 #Include ../tray/state_tip.ahk
 #Include ../tray/adapters/startup_click.ahk
 #Include ../tray/adapters/startup_commands.ahk
+#Include ../_generated/second_launch.ahk
+#Include ../core/lifecycle/second_launch.ahk
+#Include ../core/lifecycle/engine/reload/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
@@ -2462,6 +2465,7 @@ _LogBootProgress("keystats modules + tests included")
 ; The local reload control rides the Diagnostics endpoint owner above.
 #Include ../core/lifecycle/engine/driver_control.ahk
 #Include unit/diagnostics/engine/control/test_driver_control.ahk
+#Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk

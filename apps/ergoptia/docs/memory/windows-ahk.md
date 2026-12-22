@@ -711,6 +711,24 @@ invocations and require a complete manifest before accepting a zero exit, or run
 them under the interpreter's `/force` switch, as
 [the parallel runner](../tooling/windows-ahk-parallel-tests.md) does.
 
+### project-ahk-a-renamed-copy-asks-the-mutex-owner
+
+`#SingleInstance` finds a previous instance by its window title, which is its
+path: a renamed or relocated copy finds none and reaches the mutex while the
+owner lives. That launch reads the owner's process id from `session.json`
+(former folders included), requires the same Windows session, a start older than
+the file, and the driver's own product name or entry script, holds a process
+handle meanwhile, then posts `WM_CLOSE` and waits `[ui] user_quit_deadline_ms`
+plus `quit_handshake_margin_ms`
+(`core/lifecycle/engine/reload/second_launch.ahk`). A reload successor and a
+rollback recovery copy only wait: a reload successor that asked would end the
+instance that started it, which then stops the successor. An App Cloner clone of
+the driver is a second shortcut to the same executable on Windows, so opening it
+is a second launch. Action: never search the owner by program name, never kill
+it, and add every new bootstrap line to the patterns of
+`_LoggerBootstrapMessage`, which withholds any other text: the line that named
+the mutex was withheld in every compiled build until 2026-12-22.
+
 ### project-ahk-getmenustate-counts-rows-in-the-high-byte
 
 For a row that opens a submenu, `GetMenuState` returns the row's flags in the

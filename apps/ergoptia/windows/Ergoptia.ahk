@@ -117,7 +117,9 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; already armed). Acquire a named session-local mutex here — the first auto-execute
 ; statement, before the Bundle_Init RunWait step pumps messages — and, when a
 ; previous instance still owns it, WAIT a bounded time for it to exit before we
-; register anything. Only WAIT_OBJECT_0 and WAIT_ABANDONED establish ownership;
+; register anything. #SingleInstance finds a previous instance by its path, so a
+; renamed or relocated copy finds none: that launch asks the owner to quit itself
+; (core/lifecycle/engine/reload/second_launch.ahk). Only WAIT_OBJECT_0 and WAIT_ABANDONED establish ownership;
 ; contention and every ambiguous native failure terminate before bootstrap. An
 ; acquired handle is intentionally never closed: the OS releases the mutex when
 ; this process exits, so a successor's wait unblocks the instant we die.
@@ -131,6 +133,9 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; live driver's mutex, timed out and ExitApp(0)'d before reaching its main —
 ; the projection could never publish. _DriverIsDetachedWorker, resolved at the
 ; top of this file, is the single definition of a worker invocation.
+#Include _generated/second_launch.ahk
+#Include core/lifecycle/second_launch.ahk
+#Include core/lifecycle/engine/reload/second_launch.ahk
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
 #Include core/lifecycle/engine/legacy_exe_rename.ahk
 global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
@@ -138,7 +143,15 @@ global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
 ; instance, so two never deadlock): a stale ErgoptiPlus.exe of a release up to
 ; 1.1.x yields to this driver instead of hooking the keyboard beside it.
 global DRIVER_MUTEX_NAMES := [DRIVER_MUTEX_NAME, LEGACY_DRIVER_MUTEX_NAME]
-global DRIVER_MUTEX_WAIT_MS := 3000 ; max boot delay while a previous instance exits
+; A reload successor only waits for the instance that started it, which closes by
+; itself and reports a refused reload: asking it to quit would end both. A
+; rollback recovery copy never replaces a driver that runs.
+global DRIVER_MUTEX_WAIT_MS := 3000
+; Any other launch waits for the running copy's controlled exit, as on macOS and Linux.
+global DRIVER_TAKEOVER_WAIT_MS := RegistryEarlyGet("ui", "user_quit_deadline_ms")
+	+ RegistryEarlyGet("ui", "quit_handshake_margin_ms")
+global _DriverOnlyWaits := _ReloadInheritedLaunchTick != "" || _UpdaterRecoveryDescriptor is Map
+global _SecondLaunchReason := ""
 global _DriverMutexHandle := 0
 global _DriverMutexWait := 0xFFFFFFFF
 global _DriverMutexError := 0
@@ -158,14 +171,25 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 		else {
 			; Take ownership, waiting (bounded) for any previous owner to release it.
 			_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
-				"UInt", DRIVER_MUTEX_WAIT_MS, "UInt")
+				"UInt", _DriverOnlyWaits ? DRIVER_MUTEX_WAIT_MS : 0, "UInt")
+			if (_DriverMutexWait == SECOND_LAUNCH_WAIT_TIMEOUT && !_DriverOnlyWaits) {
+				; AutoHotkey armed the static hotkeys at load. Without this, this copy
+				; would swallow their keys for the whole wait, beside the live owner.
+				Suspend(true)
+				_SecondLaunchResult := SecondLaunch_TakeOver(
+					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
+				_DriverMutexWait := _SecondLaunchResult["wait"]
+				_SecondLaunchReason := _SecondLaunchResult["reason"]
+				if (_SecondLaunchReason == "")
+					Suspend(false)
+			}
 			if DriverMutex_WaitFailed(_DriverMutexWait)
 				_DriverMutexError := DllCall("kernel32\GetLastError", "UInt")
 		}
 		_DriverMutexDecision := DriverMutex_Decide(
 			_DriverMutexHandle, _DriverMutexWait)
 		if (_DriverMutexDecision != DRIVER_MUTEX_ACQUIRED) {
-			; WAIT_TIMEOUT yields to the live owner. A null handle, WAIT_FAILED, or an
+			; WAIT_TIMEOUT yields to an owner that did not leave. A null handle, WAIT_FAILED, or an
 			; unknown native state exits as a startup failure. Neither path may reach a
 			; hook: continuing without proven ownership is exactly what lets a rapid
 			; multi-launch put N keyboard owners on one machine.
@@ -189,15 +213,20 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 			; log files.
 			try {
 				_MutexOutcome := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
-					? "Another instance owns the single-owner mutex '" . _DriverMutexName
-						. "' after " . DRIVER_MUTEX_WAIT_MS . " ms"
-					: "Single-owner mutex acquisition failed (wait="
-						. Format("0x{:08X}", _DriverMutexWait)
-						. ", error=" . _DriverMutexError . ")"
+					? SecondLaunch_YieldLine(_DriverMutexName == LEGACY_DRIVER_MUTEX_NAME,
+						_DriverOnlyWaits ? DRIVER_MUTEX_WAIT_MS : DRIVER_TAKEOVER_WAIT_MS)
+					: SecondLaunch_LockFailureLine(_DriverMutexWait, _DriverMutexError)
 				_MutexSeverity := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
 					? "WARNING" : "ERROR"
-				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus",
-					_MutexOutcome . "; terminating without registering any hook.")
+				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus", _MutexOutcome)
+			}
+			; Never a silent end. A reload, an update and its recovery are watched by
+			; the instance or the swap worker that started them, which reports their
+			; end: a dialog here would only hold it.
+			if (!_DriverOnlyWaits && _UpdaterInheritedBootReadyName == "") {
+				Suspend(true)
+				SecondLaunch_ShowRefusal(_DriverMutexDecision = DRIVER_MUTEX_YIELD
+					? _SecondLaunchReason : SECOND_LAUNCH_LOCK_FAILED)
 			}
 			ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
 		}
