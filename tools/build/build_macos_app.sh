@@ -264,6 +264,18 @@ name_embedded_engine() {
 	done
 }
 
+# Empties the engine's own API documentation, 7.9 MB that only the « help() » of
+# its Lua console prints and hammerspoon.org publishes. The files stay, as the
+# empty list of modules the engine's hs.doc registers when it loads.
+empty_engine_api_documentation() {
+	local resources="$1/Contents/Resources"
+	local file
+	for file in docs.json lua.json; do
+		[ -f "$resources/$file" ] || fail "The embedded engine has no $file: its documentation moved."
+		printf '[]\n' > "$resources/$file" || fail "The embedded engine's $file could not be emptied."
+	done
+}
+
 # Reject an unknown developer switch value and a developer build that would
 # ship: a release or a published archive must only ever carry the payload Lua.
 check_dev_source_configuration() {
@@ -595,6 +607,7 @@ assemble_app() {
 	plutil -replace CFBundleDisplayName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	# Its permission prompts and localized names say so too.
 	name_embedded_engine "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
+	empty_engine_api_documentation "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	# It also shows under that name in Get Info: it states the application's
 	# copyright and keeps Hammerspoon's own, which its MIT licence requires.
 	local hs_copyright
