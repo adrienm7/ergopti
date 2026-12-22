@@ -801,7 +801,9 @@ async function exerciseDeadKeyAcrossVersions(page) {
  */
 async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
-	await visit(page, origin, basePath, '/ergopti');
+	// A key under the pointer an earlier check left there would be measured hovered.
+	await page.mouse.move(0, 0);
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
