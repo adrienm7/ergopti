@@ -82,6 +82,13 @@ const pipeline = require('./ci-full-default.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
+const {
+	COMMON_DISPATCH,
+	INTEGRATION_DISPATCH,
+	DISTRO_UNIT_IF,
+	LEFT_OUT_CONDITIONS,
+	STAGE_CONDITIONS
+} = require('./fixtures/ci-scoped-commands.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
@@ -226,12 +233,14 @@ const LANE_JOB_NAMES = Object.freeze({
 	'package-windows': ['build', 'Ergoptia.exe and layout installer'],
 	'launch-windows': ['install', 'Compiled Ergoptia.exe'],
 	'windows-ok': ['verdict', 'All mandatory results'],
+	'windows-rows-ok': ['verdict', 'Unit tests only'],
 	'test-linux': ['unit', null],
 	'integration-linux': ['integration', null],
 	'e2e-linux': ['e2e', null],
 	'package-linux': ['build', '.deb, .rpm, AppImage and archive'],
 	'install-linux': ['install', null],
 	'linux-ok': ['verdict', 'All mandatory results'],
+	'linux-rows-ok': ['verdict', 'Unit tests only'],
 	'test-hs': ['unit', null],
 	// One stubbed cell, so no matrix: the job names its subject.
 	'integration-hs': ['integration', 'Lua module wiring, stubbed hs'],
@@ -243,7 +252,8 @@ const LANE_JOB_NAMES = Object.freeze({
 		`Ergoptia.app, ${require('../ci/macos-stage-roles.cjs').macosName('host')}`
 	],
 	launch: ['install', null],
-	'macos-ok': ['verdict', 'All mandatory results']
+	'macos-ok': ['verdict', 'All mandatory results'],
+	'macos-rows-ok': ['verdict', 'Unit tests only']
 });
 
 // Release verifies every lane against the persisted plan, then publishes.
@@ -277,7 +287,7 @@ const MANUAL_RUNTIME_IF =
 	"${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}";
 // The cross-driver histogram check runs once, in one Common Integration lot.
 const COMMON_HISTOGRAM_LOT =
-	"steps.common-lot.outputs.feature == 'integration-generators-and-parity'";
+	"steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''";
 const MANUAL_RUNTIME_EVIDENCE_IF = MANUAL_RUNTIME_IF;
 const MANUAL_VERDICT_IF = 'always() && !cancelled()';
 const LANE_IF = (os) => `needs.${ROOT}.outputs.lane_${os} == 'true'`;
@@ -685,6 +695,7 @@ const STEP_CONDITIONS = [
 		'Verify native cross-driver histogram multiplicity',
 		COMMON_HISTOGRAM_LOT
 	],
+	...LEFT_OUT_CONDITIONS.map(([job, step, condition]) => [COMMON_BOX, job, step, condition]),
 	// The rename drill moves the derived roots once, in the same generators lot.
 	[
 		COMMON_BOX,
@@ -988,9 +999,8 @@ const STEP_CONDITIONS = [
 	],
 	// The Unit matrix has two kinds of rows: a module group on Ubuntu's LuaJIT,
 	// or a distribution's own LuaJIT in a container. Each row runs its own kind.
-	// A group row asks the change impact plan first; a row the plan leaves out
+	// Every row asks the change impact plan first; a row the plan leaves out
 	// runs nothing and records its scoped-out envelope instead.
-	[LINUX_BOX, 'test-linux', "Select this row's tests from the change impact plan", 'matrix.group'],
 	[
 		LINUX_BOX,
 		'test-linux',
@@ -1007,7 +1017,7 @@ const STEP_CONDITIONS = [
 		LINUX_BOX,
 		'test-linux',
 		'Record a Unit row the change impact plan left out',
-		"matrix.group && steps.unit-scope.outputs.run == 'false'"
+		"steps.unit-scope.outputs.run == 'false'"
 	],
 	[
 		LINUX_BOX,
@@ -1015,14 +1025,24 @@ const STEP_CONDITIONS = [
 		'Record mandatory unit evidence',
 		"matrix.group && steps.unit-scope.outputs.run == 'true'"
 	],
-	[LINUX_BOX, 'test-linux', "The unit suite on this distribution's LuaJIT", 'matrix.distro'],
+	[
+		LINUX_BOX,
+		'test-linux',
+		"The unit suite on this distribution's LuaJIT",
+		"matrix.distro && steps.unit-scope.outputs.run == 'true'"
+	],
 	[
 		LINUX_BOX,
 		'test-linux',
 		'Upload the native distro unit log',
-		'${{ !cancelled() && matrix.distro }}'
+		"${{ !cancelled() && matrix.distro && steps.unit-scope.outputs.run == 'true' }}"
 	],
-	[LINUX_BOX, 'test-linux', 'Record mandatory distro unit evidence', 'matrix.distro'],
+	[
+		LINUX_BOX,
+		'test-linux',
+		'Record mandatory distro unit evidence',
+		"matrix.distro && steps.unit-scope.outputs.run == 'true'"
+	],
 	// The Integration matrix has the same two kinds: the host rows (driver,
 	// native) on Ubuntu, and the integration group on each distribution.
 	[LINUX_BOX, 'integration-linux', 'Install LuaJIT and native event dependencies', 'matrix.group'],
@@ -1503,13 +1523,11 @@ for (const [key, value] of planOutputs) {
 		!(
 			source[1] === 'scope' &&
 			[
-				'lane_windows',
-				'lane_macos',
-				'lane_linux',
-				'unit_scope_windows',
-				'unit_scope_macos',
-				'unit_scope_linux',
-				'common_site'
+				...['lane', 'unit_scope', 'tail'].flatMap((name) =>
+					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
+				),
+				'common_site',
+				'common_scope'
 			].includes(key)
 		) &&
 		!(
@@ -2299,6 +2317,12 @@ function callerInputProblems(id, inputs) {
 				problems.push(`caller ${id} must pass its own Unit scope, got: ${value}`);
 			continue;
 		}
+		// Whether the plan runs its later stages, as a Boolean.
+		if (key === 'tail' && id !== 'core') {
+			if (value !== `\${{ needs.${ROOT}.outputs.tail_${id} == 'true' }}`)
+				problems.push(`caller ${id} must pass its own later stages decision, got: ${value}`);
+			continue;
+		}
 		if (key === 'site' && id === 'core') {
 			if (value !== `\${{ needs.${ROOT}.outputs.common_site == 'true' }}`)
 				problems.push(`Common must receive the site chain decision as a Boolean, got: ${value}`);
@@ -2469,16 +2493,6 @@ if (/^\s*secrets:\s*inherit\b/m.test(pipeline.text())) {
 }
 
 const COMMON_INPUTS = ['release', 'version', 'tag', 'prerelease', 'channel'];
-const COMMON_DISPATCH = [
-	'case "$SUITE" in',
-	'    js) npm run test:js -- --feature "$FEATURE" ;;',
-	'    properties) npm run test:properties ;;',
-	'    mutation) npm run test:mutation ;;',
-	'    mutation-rehearsal) npm run test:mutation-rehearsal ;;',
-	'    hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;',
-	'    *) exit 1 ;;',
-	'esac'
-].join('\n');
 
 /** Preserve the reusable Common caller, literal inventory, exact union and browser custody. */
 /** Keep production output custody separate from the existing source-rendering E2Es. */
@@ -2504,6 +2518,7 @@ function commonVerdictProblems(source) {
 			permissions: { contents: 'read', actions: 'read' },
 			env: {
 				COMMON_PLAN: '${{ inputs.common_plan }}',
+				COMMON_SCOPE: '${{ inputs.common_scope }}',
 				COMMON_PREDECESSOR_RESULT: '${{ needs.common-integration.result }}',
 				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
 				GH_TOKEN: '${{ github.token }}',
@@ -3430,12 +3445,15 @@ function commonProblems(files) {
 	const callerInputs =
 		'    with:\n      common_plan: ${{ needs.prepare-common.outputs.plan }}\n' +
 		"      site: ${{ needs.validate.outputs.common_site == 'true' }}\n" +
+		'      common_scope: ${{ needs.validate.outputs.common_scope }}\n' +
 		COMMON_INPUTS.map(
 			(key) =>
 				`      ${key}: \${{ needs.validate.outputs.${key}${key === 'release' ? " == 'true'" : ''} }}`
 		).join('\n');
 	if (!call || fieldBlock(call.body, 'with') !== callerInputs)
-		problems.push('Common caller must forward exactly the five canonical plan inputs');
+		problems.push(
+			'Common caller must forward exactly the canonical plan inputs and the change impact plan'
+		);
 	const dependencies = {
 		'shared-validation': [],
 		'common-verdict': [
@@ -3510,11 +3528,11 @@ function commonProblems(files) {
 				(job !== verdict
 					? environment.replace(
 							'    env:\n',
-							'    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n'
+							'    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n'
 						)
 					: environment.replace(
 							'    env:\n',
-							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n'
+							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n'
 						))
 		)
 			problems.push('Common must retain exact qualification input bindings');
@@ -3529,11 +3547,12 @@ function commonProblems(files) {
 			onStart < 0 ||
 			permissionStart <= onStart ||
 			!trigger.startsWith('on:\n  workflow_call:\n    inputs:\n') ||
-			JSON.stringify(names) !== JSON.stringify(['common_plan', 'site', ...COMMON_INPUTS]) ||
+			JSON.stringify(names) !==
+				JSON.stringify(['common_plan', 'site', 'common_scope', ...COMMON_INPUTS]) ||
 			[...trigger.matchAll(/^ {2}([a-z_]+):$/gm)].some((match) => match[1] !== 'workflow_call')
 		)
 			problems.push('Common must accept only its exact workflow_call interface');
-		for (const key of ['common_plan', 'site', ...COMMON_INPUTS]) {
+		for (const key of ['common_plan', 'site', 'common_scope', ...COMMON_INPUTS]) {
 			const type = key === 'release' || key === 'site' ? 'boolean' : 'string';
 			if (
 				!new RegExp(
@@ -3585,19 +3604,19 @@ function commonProblems(files) {
 	const integrationDispatch = exactStep(
 		integration,
 		'Run shared integration suite',
-		'set -euo pipefail\ntest "$SUITE" = js\nnpm run test:js -- --feature "$FEATURE"'
+		INTEGRATION_DISPATCH
 	);
 	if (
 		!integrationDispatch ||
 		pipeline.stepField(integrationDispatch, 'env') !==
-			'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }}'
+			'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }} LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}'
 	)
 		problems.push('Common Integration must dispatch the exact feature from its declared matrix');
 	const dispatch = exactStep(child, 'Run shared validation suite', COMMON_DISPATCH);
 	if (
 		!dispatch ||
 		pipeline.stepField(dispatch, 'env') !==
-			'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }}'
+			'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }} LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}'
 	)
 		problems.push('Common must dispatch the exact suite and feature from its declared matrix');
 	// The verdict admits the Unit lots: the E2E job that held it may be skipped.
@@ -3837,8 +3856,9 @@ for (const [what, file, from, to] of [
 	[
 		'Common drops shared command',
 		COMMON_BOX,
-		'js) npm run test:js -- --feature "$FEATURE" ;;',
-		'echo skipped-shared-validation'
+		// The Integration dispatch has the same line; the next one tells them apart.
+		'js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;\n              properties)',
+		'js) echo skipped-shared-validation ;;\n              properties)'
 	],
 	[
 		'Common omits prepare dependency',
@@ -3919,8 +3939,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common Integration drops its suite',
 		COMMON_BOX,
-		'          npm run test:js -- --feature "$FEATURE"\n',
-		'          echo skipped-integration\n'
+		'              js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;\n              left-out) echo',
+		'              js) echo skipped-integration ;;\n              left-out) echo'
 	],
 	[
 		'Common omits property dispatch',
@@ -4085,7 +4105,9 @@ if (
  * Each lane's jobs in file order, with the exact needs and the stage of each.
  * Every lane reads unit -> integration -> E2E -> build -> install and launch
  * -> verdict. Stages follow one another strictly: no job runs beside the
- * stage before the verdict, and the verdict waits for the last stage alone.
+ * stage before the verdict, and the verdict waits for the last stage alone. A
+ * run whose later stages the change impact plan left out ends on the verdict of
+ * its Unit rows instead: exactly one of the two runs.
  */
 const LANE_GRAPHS = {
 	[MACOS_BOX]: [
@@ -4097,7 +4119,8 @@ const LANE_GRAPHS = {
 		['e2e-hs', ['integration-hs', 'e2e-ollama-build'], 'e2e'],
 		['package-macos', ['e2e-ollama-build', 'e2e-hs'], 'build'],
 		['launch', ['package-macos'], 'testbuild'],
-		['macos-ok', ['launch'], 'verdict']
+		['macos-ok', ['launch'], 'verdict'],
+		['macos-rows-ok', ['test-hs'], 'rows-verdict']
 	],
 	[WINDOWS_BOX]: [
 		['test-ahk', [], 'unit'],
@@ -4105,7 +4128,8 @@ const LANE_GRAPHS = {
 		['e2e-ahk', ['integration-ahk'], 'e2e'],
 		['package-windows', ['e2e-ahk'], 'build'],
 		['launch-windows', ['package-windows'], 'testbuild'],
-		['windows-ok', ['launch-windows'], 'verdict']
+		['windows-ok', ['launch-windows'], 'verdict'],
+		['windows-rows-ok', ['test-ahk'], 'rows-verdict']
 	],
 	[LINUX_BOX]: [
 		['test-linux', [], 'unit'],
@@ -4113,7 +4137,8 @@ const LANE_GRAPHS = {
 		['e2e-linux', ['integration-linux'], 'e2e'],
 		['package-linux', ['e2e-linux'], 'build'],
 		['install-linux', ['package-linux'], 'testbuild'],
-		['linux-ok', ['install-linux'], 'verdict']
+		['linux-ok', ['install-linux'], 'verdict'],
+		['linux-rows-ok', ['test-linux'], 'rows-verdict']
 	]
 };
 
@@ -4123,14 +4148,18 @@ function graphProblems(files) {
 	const roots = topLevel
 		.filter((candidate) => pipeline.needsOf(candidate.body).length === 0)
 		.map((candidate) => candidate.id);
-	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', 'windows-load', ROOT])) {
+	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', ROOT])) {
 		problems.push(
-			`ci.yml must have exactly the formatter, Windows load check and release-plan roots, ${ROOT}, that need nothing; got [${roots.join(', ')}]`
+			`ci.yml must have exactly the formatter and release-plan roots, ${ROOT}, that need nothing; got [${roots.join(', ')}]`
 		);
 	}
 	const lanes = topLevel.filter(
 		(candidate) => pipeline.field(candidate.body, 'uses') !== null && candidate.id !== PUBLICATION
 	);
+	// The load check runs only when the plan runs the Windows lane it guards.
+	const load = topLevel.find((candidate) => candidate.id === 'windows-load');
+	if (!load || JSON.stringify(pipeline.needsOf(load.body)) !== JSON.stringify([ROOT]))
+		problems.push('the Windows load check must follow the release plan alone');
 	for (const lane of lanes) {
 		const needs = pipeline.needsOf(lane.body);
 		if (JSON.stringify(needs) !== JSON.stringify(laneNeeds(lane.id))) {
@@ -4197,7 +4226,9 @@ function graphProblems(files) {
 				].includes(job.id)
 		)
 	) {
-		problems.push('ci.yml must contain only the three roots, the four lane callers and Release');
+		problems.push(
+			'ci.yml must contain only the two roots, the Windows load check, the four lane callers and Release'
+		);
 	}
 	for (const rel of BOXES) {
 		const entry = files.find((candidate) => candidate.rel === rel);
@@ -4218,7 +4249,7 @@ function graphProblems(files) {
 			if (!job || JSON.stringify(pipeline.needsOf(job.body)) !== JSON.stringify(expected)) {
 				problems.push(`${rel} ${id} must need exactly ${expected.join(', ')}`);
 			}
-			if (job && rel !== MACOS_BOX && stage !== 'unit' && stage !== 'verdict') {
+			if (job && rel !== MACOS_BOX && !['unit', 'verdict', 'rows-verdict'].includes(stage)) {
 				const expectedOutputs = [
 					'    outputs:',
 					...(id === 'package-linux'
@@ -4239,9 +4270,7 @@ function graphProblems(files) {
 			if (job && pipeline.field(job.body, 'continue-on-error') !== null) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
 			}
-			// Every stage but the verdict carries the default admission of its lane: the
-			// success of the stage before it, on a manual dispatch as well.
-			const expectedCondition = stage === 'verdict' ? 'always()' : null;
+			const expectedCondition = STAGE_CONDITIONS[stage] ?? null;
 			if (job && pipeline.field(job.body, 'if') !== expectedCondition) {
 				problems.push(`${rel} ${id} must retain its exact mandatory admission`);
 			}
@@ -4259,8 +4288,8 @@ function graphProblems(files) {
 			.map((candidate) => candidate.id);
 		if (JSON.stringify(entries) !== JSON.stringify([sequence[0]]))
 			problems.push(rel + ' must retain exactly its unit entry.');
-		if (JSON.stringify(exits) !== JSON.stringify([sequence.at(-1)]))
-			problems.push(rel + ' must retain exactly its final verdict exit.');
+		if (JSON.stringify(exits) !== JSON.stringify(sequence.slice(-2)))
+			problems.push(rel + ' must retain exactly its two verdict exits.');
 		for (const [id, needs] of needsOfJob) {
 			for (const need of needs) {
 				if (!needsOfJob.has(need))
@@ -4397,7 +4426,7 @@ for (const [rel, id, unit] of [
 			? id === 'integration-hs'
 				? `    needs:\n      - ${unit}\n    outputs:`
 				: `      actions: read\n    needs:\n      - ${unit}\n      - e2e-ollama-build\n    runs-on: \${{ fromJSON(needs.${unit}`
-			: `    needs: [${unit}]\n`;
+			: `    needs: [${unit}]\n${id.startsWith('integration-') ? '    if: inputs.tail\n' : ''}`;
 	for (const suffix of ['    if: false\n', '    continue-on-error: true\n']) {
 		mustCatch(
 			`${id} must remain mandatory`,
@@ -4594,8 +4623,8 @@ for (const [what, rel, from, to] of [
 	[
 		'a second exit in the Linux lane',
 		LINUX_BOX,
-		'    needs: [install-linux]\n    if: always()\n',
-		'    if: always()\n'
+		'    needs: [install-linux]\n    if: always() && inputs.tail\n',
+		'    if: always() && inputs.tail\n'
 	]
 ]) {
 	mustCatch(what, rel, from, to, graphProblems);
@@ -4633,7 +4662,10 @@ function topJobProblems(files) {
 					? MANUAL_VERDICT_IF
 					: candidate.file === ENTRY && ['windows', 'macos', 'linux'].includes(candidate.id)
 						? LANE_IF(candidate.id)
-						: null;
+						: // The Windows caller needs it, and Release refuses a planned lane that is skipped.
+							candidate.file === ENTRY && candidate.id === 'windows-load'
+							? LANE_IF('windows')
+							: null;
 		const condition = pipeline.field(candidate.body, 'if');
 		if (condition !== expected) {
 			problems.push(
@@ -5400,7 +5432,8 @@ for (const condition of [
 	mustCatch(
 		'distro native unit raw log condition ' + condition,
 		LINUX_BOX,
-		head + '        if: ${{ !cancelled() && matrix.distro }}\n',
+		head +
+			"        if: ${{ !cancelled() && matrix.distro && steps.unit-scope.outputs.run == 'true' }}\n",
 		head + (condition ? '        if: ' + condition + '\n' : ''),
 		stepProblems
 	);
@@ -7232,7 +7265,10 @@ for (const [from, to] of [
 	['CI_EVENT: ${{ github.event_name }}', 'CI_EVENT: workflow_dispatch'],
 	['lane_results: ${{ toJSON(needs) }}', 'lane_results: {}'],
 	[`    if: ${MANUAL_VERDICT_IF}\n`, '    if: always()\n'],
-	["    if: needs.validate.outputs.lane_windows == 'true'\n", ''],
+	[
+		"    needs: [validate, prepare-common, windows-load]\n    if: needs.validate.outputs.lane_windows == 'true'\n",
+		'    needs: [validate, prepare-common, windows-load]\n'
+	],
 	[
 		"    if: needs.validate.outputs.lane_macos == 'true'\n",
 		"    if: needs.validate.outputs.lane_linux == 'true'\n"
@@ -7493,6 +7529,7 @@ const DISTRO_SUITE_ROWS = Object.freeze([
 		step: "The unit suite on this distribution's LuaJIT",
 		id: 'distro_unit',
 		distro: '$LINUX_UNIT_DISTRO',
+		condition: "matrix.distro && steps.unit-scope.outputs.run == 'true'",
 		suite: 'unit',
 		logs: 'linux-distro-unit-logs'
 	}),
@@ -7501,6 +7538,7 @@ const DISTRO_SUITE_ROWS = Object.freeze([
 		step: "The integration group on this distribution's LuaJIT",
 		id: 'distro_integration',
 		distro: '$LINUX_INTEGRATION_DISTRO',
+		condition: 'matrix.distro',
 		suite: 'integration',
 		logs: 'linux-distro-integration-logs'
 	})
@@ -7636,7 +7674,7 @@ function distroUnitProblems(
 		if (
 			found.length !== 1 ||
 			found[0].job !== row.job ||
-			pipeline.stepField(found[0].body, 'if') !== 'matrix.distro' ||
+			pipeline.stepField(found[0].body, 'if') !== row.condition ||
 			pipeline.stepField(found[0].body, 'id') !== row.id ||
 			pipeline.stepField(found[0].body, 'shell') !== 'bash' ||
 			pipeline.stepField(found[0].body, 'working-directory') !== null ||
@@ -8005,8 +8043,8 @@ for (const [what, from, to] of [
 		DISTRO_UNIT_COMMAND,
 		DISTRO_UNIT_COMMAND.replace('$GITHUB_WORKSPACE', '$unit_root')
 	],
-	['host-row distro suite', '        if: matrix.distro\n', '        if: matrix.group\n'],
-	['every-row distro suite', '        if: matrix.distro\n', ''],
+	['host-row distro suite', DISTRO_UNIT_IF, '        if: matrix.group\n'],
+	['every-row distro suite', DISTRO_UNIT_IF, ''],
 	['renamed evidence source', '        id: distro_unit\n', '        id: distro_suite\n'],
 	['foreign distribution', '"$LINUX_UNIT_DISTRO" unit 2>&1 | tee', 'debian unit 2>&1 | tee'],
 	[

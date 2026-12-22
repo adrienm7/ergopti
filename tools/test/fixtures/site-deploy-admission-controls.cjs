@@ -114,13 +114,7 @@ function producerPlan(selection, overrides = {}) {
 		CI_PLAN_RELEASE: 'false',
 		CI_PLAN_CHANNEL: 'dev',
 		CI_PLAN_LINUX_BUNDLE: `${products.name('app', 'asset_stem')}-linux.tar.gz`,
-		CI_PLAN_LANE_WINDOWS: 'true',
-		CI_PLAN_LANE_MACOS: 'true',
-		CI_PLAN_LANE_LINUX: 'true',
-		CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
-		CI_PLAN_UNIT_ROWS_MACOS: 'full',
-		CI_PLAN_UNIT_ROWS_LINUX: 'full',
-		CI_PLAN_COMMON_SITE: 'true',
+		...require('./full-run-plan.cjs'),
 		...overrides
 	});
 }

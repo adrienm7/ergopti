@@ -20,9 +20,12 @@
  *    selection that finds no test keeps the complete suite.
  * 3. Rows come from each runner's own grouping (TEST_MODULE_GROUPS of the AHK
  *    framework, module_groups.lua of each Lua driver), read from source, so a
- *    group added there needs no edit here.
- * 4. Integration, E2E, Build and Install and launch never narrow: the Lua
- *    integration group's files leave the Unit rows and run in their stage.
+ *    group added there needs no edit here. Linux also has one row per archive
+ *    distribution, which runs every group on that distribution's interpreter.
+ * 4. Integration, E2E, Build and Install and launch run whole or not at all
+ *    (part-plan.cjs): the Lua integration group's files leave the Unit rows.
+ * 5. A row a newer run left red, or no run proves, runs whole beside rows that
+ *    run listed files: the scope names those rows apart.
  * ==============================================================================
  */
 
@@ -38,6 +41,8 @@ const FULL = 'full';
 const SCOPED = 'scoped';
 // The Lua group the Integration stage runs; no Unit row holds it.
 const LUA_INTEGRATION_GROUP = 'integration';
+// The install lots whose distribution also runs the suite on its own LuaJIT.
+const ARCHIVE_LOT = 'archive-install-';
 
 // ==================================================
 // ==================================================
@@ -125,6 +130,29 @@ function allRows(lane, groups = driverGroups(lane)) {
 	return groups.map((group) => group.name).filter((name) => name !== LUA_INTEGRATION_GROUP);
 }
 
+/**
+ * The distribution rows of a lane's Unit stage, in the authored lot order.
+ * @param {string} lane
+ * @returns {string[]}
+ */
+function distroRows(lane) {
+	if (lane !== 'linux') return [];
+	const { loadPlan } = require('./linux-install-matrix.cjs');
+	const { metadata } = loadPlan(REPO_ROOT);
+	return [
+		...new Set(
+			Object.values(metadata)
+				.filter((lot) => lot.id.startsWith(ARCHIVE_LOT))
+				.map((lot) => lot.distro)
+		)
+	];
+}
+
+/** Every row of a lane's Unit stage: its groups, then its distributions. */
+function everyRow(lane) {
+	return [...allRows(lane), ...distroRows(lane)];
+}
+
 // ==================================================
 // ==================================================
 // ======= 2/ The scope of one lane =================
@@ -145,6 +173,26 @@ function listedPath(lane, file) {
 }
 
 /**
+ * Why a changed file needs the complete suite of a lane, or null when the tests
+ * of its feature, or its own, cover it.
+ * @param {string} lane
+ * @param {object} record One planImpact file record.
+ * @returns {string|null}
+ */
+function broadReason(lane, record) {
+	if (record.kind === 'data') return null;
+	if (record.kind !== 'driver' && record.kind !== 'shared')
+		return record.file + ' is a ' + record.kind + ' file the lane reads';
+	if (Features.isRunnableTest(record.file, lane) || record.features.length > 0) return null;
+	return (
+		record.file +
+		(/\/tests\//.test(record.file)
+			? ' is a test harness or support file'
+			: ' belongs to no feature')
+	);
+}
+
+/**
  * Decides one lane's Unit scope.
  * @param {string} lane windows, macos or linux.
  * @param {{full: boolean, files: object[]}} plan planImpact of the lane's changes.
@@ -155,20 +203,18 @@ function listedPath(lane, file) {
  */
 function unitScope(lane, plan, select, groups = driverGroups(lane)) {
 	const full = (reason) => ({ mode: FULL, reason, rows: allRows(lane, groups), files: [] });
-	if (plan.full) return full('shared infrastructure or an unclassified path changed');
-	for (const record of plan.files) {
-		if (!record.lanes.includes(lane)) continue;
-		if (record.kind !== 'driver' && record.kind !== 'shared')
-			return full(record.file + ' is a ' + record.kind + ' file the lane reads');
-		if (Features.isRunnableTest(record.file, lane)) continue;
-		if (/\/tests\//.test(record.file) && record.features.length === 0)
-			return full(record.file + ' is a test harness or support file');
-		if (record.features.length === 0) return full(record.file + ' belongs to no feature');
-	}
-	const { tests, unscoped } = select(plan.files.map((record) => record.file));
-	if (unscoped.get(lane).length > 0) return full(unscoped.get(lane)[0] + ' has no covering test');
+	const shared = plan.files.find((record) => record.full);
+	if (plan.full) return full(shared.file + ' (' + shared.reason + ')');
+	const own = plan.files.filter((record) => record.lanes.includes(lane));
+	const broad = own.map((record) => broadReason(lane, record)).find((reason) => reason !== null);
+	if (broad) return full(broad);
+	const { tests, unscoped } = select(own.map((record) => record.file));
+	// Data no test of this lane reads is Common's to check, not a gap.
+	const data = new Set(own.filter((record) => record.kind === 'data').map((record) => record.file));
+	const uncovered = unscoped.get(lane).filter((file) => !data.has(file));
+	if (uncovered.length > 0) return full(uncovered[0] + ' has no covering test');
 	const selected = [...tests.get(lane)].sort();
-	if (selected.length === 0) return full('no test covers the change');
+	if (selected.length === 0 && data.size < own.length) return full('no test covers the change');
 	const rows = new Set();
 	const files = [];
 	for (const file of selected) {
@@ -216,7 +262,22 @@ function parseSummary(value, known) {
 
 /** The complete scope a lane gets when the run does not narrow. */
 function fullScope(lane, reason) {
-	return { mode: FULL, reason, rows: allRows(lane), files: [] };
+	return { mode: FULL, reason, rows: everyRow(lane), whole: [], files: [] };
+}
+
+/**
+ * The scope of a lane whose rows were decided apart.
+ * @param {string} lane
+ * @param {string[]} whole Rows that run their complete group.
+ * @param {string[]} scoped Rows that run the listed files alone.
+ * @param {string[]} files
+ * @returns {{mode: string, rows: string[], whole: string[], files: string[]}}
+ */
+function composed(lane, whole, scoped, files) {
+	const every = everyRow(lane);
+	if (whole.length === every.length) return { ...fullScope(lane), reason: undefined };
+	const inOrder = (rows) => every.filter((row) => rows.includes(row));
+	return { mode: SCOPED, rows: inOrder([...whole, ...scoped]), whole: inOrder(whole), files };
 }
 
 /**
@@ -227,14 +288,19 @@ function fullScope(lane, reason) {
  */
 function readInput(lane, text) {
 	const value = JSON.parse(text);
-	const known = allRows(lane);
+	const known = everyRow(lane);
 	if (!value || typeof value !== 'object' || Array.isArray(value))
 		throw new Error('The Unit scope input is not an object.');
-	if (JSON.stringify(Object.keys(value).sort()) !== '["files","mode","rows"]')
+	if (JSON.stringify(Object.keys(value).sort()) !== '["files","mode","rows","whole"]')
 		throw new Error('The Unit scope input has unknown or missing keys.');
 	parseSummary(value.mode === FULL ? FULL : SCOPED + ':' + value.rows.join(','), known);
-	if (value.mode === FULL && (value.files.length || value.rows.join() !== known.join()))
+	if (
+		value.mode === FULL &&
+		(value.files.length || value.whole.length || value.rows.join() !== known.join())
+	)
 		throw new Error('A full Unit scope lists every row and no file.');
+	if (value.whole.some((row) => !value.rows.includes(row)))
+		throw new Error('The Unit scope runs a row whole that it leaves out.');
 	for (const file of value.files)
 		if (
 			typeof file !== 'string' ||
@@ -256,7 +322,7 @@ function readInput(lane, text) {
  */
 function rowDecision(lane, row, text, listFile) {
 	const scope = readInput(lane, text);
-	if (!allRows(lane).includes(row)) throw new Error('Unknown ' + lane + ' Unit row: ' + row);
+	if (!everyRow(lane).includes(row)) throw new Error('Unknown ' + lane + ' Unit row: ' + row);
 	if (scope.mode === FULL)
 		return { run: true, files: '', reason: 'the complete ' + row + ' group runs' };
 	if (!scope.rows.includes(row))
@@ -265,6 +331,8 @@ function rowDecision(lane, row, text, listFile) {
 			files: '',
 			reason: 'the change impact plan left ' + row + ' out: none of its tests covers the change'
 		};
+	if (scope.whole.includes(row))
+		return { run: true, files: '', reason: 'the complete ' + row + ' group runs' };
 	fs.writeFileSync(listFile, scope.files.join('\n') + '\n', 'utf8');
 	return {
 		run: true,
@@ -277,7 +345,7 @@ if (require.main === module) {
 	try {
 		const [command, lane, row, listFile] = process.argv.slice(2);
 		if (command === 'rows' && ['windows', 'macos', 'linux'].includes(lane) && row === undefined)
-			process.stdout.write(JSON.stringify(allRows(lane)) + '\n');
+			process.stdout.write(JSON.stringify(everyRow(lane)) + '\n');
 		else if (command === 'row' && ['windows', 'macos', 'linux'].includes(lane) && listFile) {
 			const decision = rowDecision(lane, row, process.env.UNIT_SCOPE || '', listFile);
 			console.error('::notice::Unit row ' + row + ': ' + decision.reason + '.');
@@ -300,9 +368,12 @@ module.exports = {
 	driverGroups,
 	rowOf,
 	allRows,
+	distroRows,
+	everyRow,
 	listedPath,
 	unitScope,
 	fullScope,
+	composed,
 	summary,
 	parseSummary,
 	readInput,

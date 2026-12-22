@@ -529,7 +529,11 @@ function validateWorkflow(platform, workflow) {
 	const verdict = workflow.jobs[platform + '-ok'];
 	// The verdict needs the last link of the chain and nothing beside it.
 	assert.deepEqual(verdict.needs, [names[platform][LAST]]);
-	assert.equal(verdict.if, 'always()');
+	// Without its later stages a lane has the verdict of its Unit rows instead.
+	assert.equal(verdict.if, 'always() && inputs.tail');
+	const rows = workflow.jobs[platform + '-rows-ok'];
+	assert.deepEqual([rows.needs, rows.if], [[names[platform][0]], 'always() && !inputs.tail']);
+	assert.ok(rows.steps.some((step) => (step.run || '').includes('unit-verdict.cjs ' + platform)));
 	assert.ok(
 		verdict.steps.some((step) =>
 			(step.run || '').includes('ci-stage-status.cjs complete ' + platform)

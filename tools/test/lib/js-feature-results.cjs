@@ -53,7 +53,11 @@ function pairedRows(rows, planned, jobs, feature) {
 	return pairs;
 }
 
-/** Returns counts only after all declared checks completed successfully exactly once. */
+/**
+ * Returns counts only after every expected check completed successfully exactly
+ * once: all the declared ones, or those the persisted plan selected
+ * (context.selected, by feature: null for the whole lot, else its check ids).
+ */
 function validateFeatureJournals(inventory, journals, context) {
 	requireEvidence(
 		['linux', 'darwin', 'win32'].includes(context.platform),
@@ -72,11 +76,13 @@ function validateFeatureJournals(inventory, journals, context) {
 		new Set(inventory.features).size === inventory.features.length,
 		'Duplicate inventory feature'
 	);
+	const selected = (feature) => context.selected?.[feature] ?? null;
+	const expectedFeatures = inventory.features.filter((feature) => selected(feature)?.length !== 0);
 	requireEvidence(
-		Array.isArray(journals) && journals.length === inventory.features.length,
+		Array.isArray(journals) && journals.length === expectedFeatures.length,
 		'Missing or extra feature journal'
 	);
-	const remaining = new Set(inventory.features);
+	const remaining = new Set(expectedFeatures);
 	const expectedChecks = inventory.checks.filter(
 		(check) => !check.platforms || check.platforms.includes(context.platform)
 	);
@@ -106,7 +112,9 @@ function validateFeatureJournals(inventory, journals, context) {
 				attempt(header.ci_run_attempt) <= receivingAttempt,
 			`${feature}: wrong source, run or attempt`
 		);
-		const checks = expectedChecks.filter((check) => check.feature === feature);
+		const checks = expectedChecks.filter(
+			(check) => check.feature === feature && (selected(feature)?.includes(check.id) ?? true)
+		);
 		requireEvidence(
 			checks.length > 0 && header.planned_count === checks.length,
 			`${feature}: incomplete planned inventory`

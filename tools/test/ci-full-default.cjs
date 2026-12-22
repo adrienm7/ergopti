@@ -22,7 +22,11 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'prepare-common', null],
-	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'windows-load', null],
+	[
+		`${repoPaths.rel('github.workflows')}/ci.yml`,
+		'windows-load',
+		"needs.validate.outputs.lane_windows == 'true'"
+	],
 	[CI_COMMON, 'shared-validation', null],
 	[CI_COMMON, 'common-integration', null],
 	[CI_COMMON, 'common-verdict', 'always()'],
@@ -61,25 +65,39 @@ const JOBS = [
 		'release',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],
+	// The later stages of a lane run unless the persisted plan left them out; the
+	// stages after Integration follow it through needs, and a verdict of its own
+	// admits the Unit stage alone against that plan.
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'test-hs', null],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'macos-ok', 'always()'],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'macos-ok', 'always() && inputs.tail'],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		'macos-rows-ok',
+		'always() && !inputs.tail'
+	],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'test-ahk', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', null],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'e2e-ahk', null],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'package-windows', null],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'launch-windows', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always()'],
+	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always() && inputs.tail'],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
+		'windows-rows-ok',
+		'always() && !inputs.tail'
+	],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'test-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'e2e-linux', null],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', null],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always()']
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always() && inputs.tail'],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-rows-ok', 'always() && !inputs.tail']
 ];
 const FULL_STEPS = [
 	[
