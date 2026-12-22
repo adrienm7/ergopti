@@ -42,7 +42,7 @@ def write_json(path, value):
 
 def inventory(root, deadline):
     source = root / "apps/ergoptia"
-    for directory in (root, root / "static", source):
+    for directory in (root, source.parent, source):
         if not stat.S_ISDIR(directory.lstat().st_mode):
             raise RuntimeError("Literal source root required")
     pending = [source]
