@@ -1111,8 +1111,10 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		}
 
 		/**
-		 * Each analyser's official score now, its score with the user's finger
-		 * model on the next tick (an analysis that started since drops it).
+		 * Each analyser's official score, then its score with the user's finger
+		 * model, in slices after the panel is drawn: one analyser takes up to a
+		 * fifth of a second on a phone, and there are fifteen. An analysis that
+		 * started since drops the rest.
 		 */
 		function drawAnalysers(layout, prepared, settings, mine) {
 			// The corner names nothing: a plain cell; the column headers say
@@ -1133,27 +1135,38 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 					' ',
 					el('small', 'la-muted', t(`layout_analysis.analysers.better.${analyser.better}`))
 				);
-				const official = SCORES.score(analyser.id, layout, prepared, {
-					keyboard: state.keyboard,
-					fingering: 'official'
-				});
+				const official = el('td', '', PENDING_TEXT);
 				const custom = el('td', '', PENDING_TEXT);
-				tr.append(th, el('td', '', scoreText(analyser, official)), custom);
-				return { analyser, tr, custom };
+				tr.append(th, official, custom);
+				return { analyser, tr, official, custom };
 			});
 			analysers.replaceChildren(head, ...rows.map((row) => row.tr));
-			setTimeout(() => {
-				if (mine !== state.generation) return;
-				for (const row of rows)
-					row.custom.textContent = scoreText(
+			const { keyboard } = state;
+			const scores = rows
+				.map((row) => [row.analyser, row.official, { keyboard, fingering: 'official' }])
+				.concat(
+					rows.map((row) => [
 						row.analyser,
-						SCORES.score(row.analyser.id, layout, prepared, {
-							keyboard: state.keyboard,
-							profile: settings.profile,
-							fingering: 'custom'
-						})
-					);
-			}, 0);
+						row.custom,
+						{ keyboard, profile: settings.profile, fingering: 'custom' }
+					])
+				);
+			const wanted = () => mine === state.generation;
+			TURN.nextTask().then(
+				() =>
+					wanted() &&
+					TURN.inSlices(
+						scores.length,
+						(at) => {
+							const [analyser, cell, options] = scores[at];
+							cell.textContent = scoreText(
+								analyser,
+								SCORES.score(analyser.id, layout, prepared, options)
+							);
+						},
+						{ wanted }
+					)
+			);
 		}
 
 		function tellHeat(heat) {
