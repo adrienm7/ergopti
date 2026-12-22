@@ -2,11 +2,11 @@
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 98,
-		"total": 7434,
+		"total": 7378,
 		"specificity": 373,
 		"unlayered": 3835,
 		"important": 126,
-		"colour": 1042,
+		"colour": 986,
 		"id_selector": 55,
 		"px": 2003
 	},
@@ -483,7 +483,7 @@
 			"unlayered": 4
 		},
 		"packages/layout/keyviz/src/web/keyviz.css": {
-			"colour": 125,
+			"colour": 69,
 			"px": 79,
 			"specificity": 56,
 			"unlayered": 115
