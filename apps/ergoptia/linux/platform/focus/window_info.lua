@@ -382,7 +382,7 @@ end
 --- @return table|nil
 local function focused_wlr_toplevel()
 	if not Shell.has_command("lswt") then return nil end
-	local listing = checked_json("lswt -j 2>/dev/null")
+	local listing = checked_json(SystemCommands.path("lswt") .. " -j 2>/dev/null")
 	if not listing or type(listing.toplevels) ~= "table" then return nil end
 	local supported = type(listing["supported-data"]) == "table" and listing["supported-data"] or {}
 	if supported.activated ~= true then return nil end

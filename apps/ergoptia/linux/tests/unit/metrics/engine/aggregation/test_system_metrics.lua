@@ -140,7 +140,7 @@ helpers.describe("system audio without a sound server (linux-audio-alsa-fallback
 			{ amixer("on"), false, "a mono control on" },
 		}) do
 			local muted, interval = muted_ms({ missing = no_server,
-				{ match = "LC_ALL=C amixer sget 'Master'", out = case[1] } })
+				{ match = "LC_ALL=C " .. helpers.program("amixer") .. " sget 'Master'", out = case[1] } })
 			helpers.assert_eq(muted, case[2] and interval or 0, case[3])
 		end
 		-- A card without a Master switch is read from its PCM control.
@@ -496,8 +496,8 @@ helpers.describe("system metrics: network changes", function()
 				local shell = package.loaded["core.process.adapters.shell_runner"]
 				shell.exec_line = function(command)
 					if not command:find("nmcli", 1, true) then return "" end
-					return real_shell.exec_line("PATH=" .. real_shell.quote(dir .. ":/usr/bin:/bin")
-						.. " LC_ALL=fr_FR.UTF-8 ERGOPTI_TEST_SSID=" .. real_shell.quote(ssid) .. " " .. command)
+					return real_shell.exec_line("LC_ALL=fr_FR.UTF-8 ERGOPTI_TEST_SSID=" .. real_shell.quote(ssid) .. " "
+						.. require("tests.support.core.program_box").move(command, dir))
 				end
 				metrics._set_wireless_path(dir .. "/no-wireless")
 				sample(0, "2026-08-06")

@@ -18,25 +18,8 @@ package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
   .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
 -- This process owns the trusted command resolver (no test helpers here). The
 -- driver names each program by its resolved path, never through PATH, so the
--- private clients of ERGOPTI_XKB_PRIVATE_BIN are that one answer for their names.
-local SystemCommands = require('tests.support.core.system_commands_init')
-local private_bin = assert(os.getenv('ERGOPTI_XKB_PRIVATE_BIN'), 'the private client folder is required')
-local function private(name)
-  local candidate = private_bin .. '/' .. name
-  local file = io.open(candidate, 'rb')
-  if not file then return nil end
-  file:close()
-  return candidate
-end
-package.loaded['core.process.engine.system_commands'] = setmetatable({
-  path = function(name) return private(name) or SystemCommands.path(name) end,
-  has = function(name) return private(name) ~= nil or SystemCommands.has(name) end,
-  resolve = function(name)
-    local candidate = private(name)
-    if candidate then return candidate end
-    return SystemCommands.resolve(name)
-  end,
-}, { __index = SystemCommands })
+-- private clients answer for their names (ERGOPTI_FIXTURE_COMMANDS).
+require('tests.support.core.system_commands_init')
 require('core.lifecycle.engine.compat.utf8').install()
 assert(require('ffi').os == 'Linux' and jit ~= nil)
 local display = require('core.ui.engine.display_server')
@@ -54,7 +37,7 @@ capture.clear()
 """
 
 # Names the folder of private clients the probe's resolver answers first.
-PRIVATE_BIN_VARIABLE = "ERGOPTI_XKB_PRIVATE_BIN"
+PRIVATE_BIN_VARIABLE = "ERGOPTI_FIXTURE_COMMANDS"
 
 
 def native_library():

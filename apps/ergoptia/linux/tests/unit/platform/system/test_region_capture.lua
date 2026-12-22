@@ -13,6 +13,8 @@
 
 local helpers = require("tests.helpers")
 local Region = helpers.load_module("platform.system.region_capture")
+local ProgramBox = require("tests.support.core.program_box")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local uv = require("luv")
 
@@ -23,7 +25,7 @@ local function scripted(answers)
 		destination = "/tmp/ergopti-ocr.x/capture.png",
 		run = function(script, _, callback)
 			for _, step in ipairs(Region.STEPS) do
-				if step.script == script then ran[#ran + 1] = step.name end
+				if SystemCommands.fill(step.script) == script then ran[#ran + 1] = step.name end
 			end
 			callback(answers[ran[#ran]] or { ok = false, code = Region.EXIT_ABSENT })
 		end,
@@ -72,7 +74,7 @@ local function shell_ports(box, env, wayland)
 	return {
 		wayland = wayland, destination = box.out,
 		run = function(script, file, callback)
-			local command = "PATH='" .. box.bin .. "' " .. env .. " sh -c '" .. script:gsub("'", "'\\''")
+			local command = "PATH='" .. box.bin .. "' " .. env .. " sh -c '" .. ProgramBox.move(script, box.bin, true):gsub("'", "'\\''")
 				.. "' ergopti-region '" .. file .. "' >/dev/null 2>&1 </dev/null"
 			local ok, kind, code = os.execute(command)
 			if ok == true or ok == 0 then return callback({ ok = true, code = 0 }) end

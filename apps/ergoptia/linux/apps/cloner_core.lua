@@ -367,7 +367,7 @@ function M.write(plan)
 	end
 	for _, link in ipairs(plan.links) do
 		if succeeded("test -d " .. quote(link.target)) and not succeeded("test -e " .. quote(link.link)) then
-			if not succeeded("ln -s " .. quote(link.target) .. " " .. quote(link.link)) then
+			if not succeeded(SystemCommands.path("ln") .. " -s " .. quote(link.target) .. " " .. quote(link.link)) then
 				undo() return false, "cannot link " .. link.link
 			end
 		end

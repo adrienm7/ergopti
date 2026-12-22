@@ -220,7 +220,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "diagnostics/adapters/session_check_ports.lua" = "the field run's session check reads the grab and the device access"
 
 [detection.linux.xdotool]
-content = ['["\x27]xdotool[ "\x27]']
+content = ['["\x27]xdotool[ "\x27]', '@\{xdotool\}']
 
 [detection.linux.xdotool.owners]
 "gestures/" = ["gestures.*"]
@@ -247,7 +247,7 @@ content = ['["\x27]xdotool[ "\x27]']
 "shortcuts/engine/workflows.lua" = "user workflows are not a manifest feature: only a pointer step the user writes reaches xdotool, and without it that step fails"
 
 [detection.linux.wmctrl]
-content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"']
+content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"', '@\{wmctrl\}']
 
 [detection.linux.wmctrl.owners]
 "gestures/engine/system_actions.lua" = ["gestures.*"]
