@@ -31,6 +31,7 @@ const scan = require('./browser/site-accessibility.playwright.cjs');
 /** The section of the app's pages. */
 const APP = `/${products.name('app', 'route')}`;
 const reading = require('./browser/site-reading.cjs');
+const legalFacts = require(repoPaths.abs('site', 'content/legal/facts.json'));
 const htmlcs = require('./lib/htmlcs.cjs');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 const targetSize = require('./lib/target-size.cjs');
@@ -210,11 +211,14 @@ function checkRouteCoverage() {
 	assert.ok(pages.length >= 15, 'The route walk found the site pages');
 	for (const file of pages) {
 		if (fs.readFileSync(file, 'utf8').includes('LegacyRedirect')) continue;
-		// A route group, (site), is in no URL; a [parameter] needs one of its pages audited.
+		// The legal pages are in no build before their publisher approves them.
+		if (!legalFacts.reviewed && file.includes(`${path.sep}legal${path.sep}`)) continue;
+		// A route group, (site), and the optional language are in no English URL; a [parameter]
+		// needs one of its pages audited. The French pages are listed beside the English ones.
 		const segments = path
 			.relative(routesRoot, path.dirname(file))
 			.split(path.sep)
-			.filter((segment) => segment && !/^\(.+\)$/.test(segment));
+			.filter((segment) => segment && !/^(?:\(.+\)|\[\[.+\]\])$/.test(segment));
 		const normalized = '/' + segments.join('/');
 		const matches = (route) => {
 			const parts = route.split('/').filter(Boolean);
@@ -724,10 +728,10 @@ function checkUnfoldedDisclosures() {
 			repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
 			repoPaths.rel('keyviz', 'src', 'common', 'panels.js')
 		],
-		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)${APP}/ai/+page.svelte`),
+		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)/[[lang=language]]${APP}/ai/+page.svelte`),
 		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
 			'site.routes',
-			`(site)${APP}/text-expansion/[family]/+page.svelte`
+			`(site)/[[lang=language]]${APP}/text-expansion/[family]/+page.svelte`
 		)
 	};
 	assert.deepEqual(

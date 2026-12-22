@@ -71,8 +71,10 @@ const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
 function isRealPage(route) {
 	const parts = route.split('?')[0].split('/').filter(Boolean);
-	// A page of the new shell sits in the (site) route group, which no URL shows.
-	return [ROUTES, path.join(ROUTES, '(site)')].some((root) => {
+	// A page of the new shell sits in the (site) route group, which no URL shows, most of them
+	// in the folder of the pages that exist in every language.
+	const group = path.join(ROUTES, '(site)');
+	return [ROUTES, group, path.join(group, '[[lang=language]]')].some((root) => {
 		const page = path.join(root, ...parts, '+page.svelte');
 		return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
 	});

@@ -32,9 +32,6 @@ const CONNECTIONS = 'network-connections.md';
 /** The legal pages, by the name in their address. */
 export const LEGAL_PAGES = Object.freeze(['notice', 'privacy', 'licences']);
 
-/** Whether the publisher has confirmed the pages; if not, each says it is a draft. */
-export const LEGAL_REVIEWED = facts.reviewed;
-
 /** The sentences that depend on a fact, per language. */
 const SENTENCES = {
 	en: {

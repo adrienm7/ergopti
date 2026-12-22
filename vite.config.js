@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import adapter from '@sveltejs/adapter-static';
@@ -6,6 +7,10 @@ import repoPaths from '#paths';
 // Allow overriding the base path at build time via the BASE_PATH environment variable.
 // Useful when deploying the site under a subpath like /dev/ on GitHub Pages.
 const base = process.env.BASE_PATH || '';
+
+// The legal pages are in no build before their publisher approves them.
+const legal = JSON.parse(readFileSync(repoPaths.abs('site', 'content/legal/facts.json'), 'utf8'));
+const UNPUBLISHED = legal.reviewed ? [] : ['/(site)/[[lang=language]]/legal/[page]'];
 
 const config = {
 	plugins: [
@@ -24,6 +29,11 @@ const config = {
 				// The public tree predev and prebuild assemble from the manifest's
 				// public map, so a folder move keeps every URL.
 				assets: repoPaths.manifest.public_tree
+			},
+			prerender: {
+				handleUnseenRoutes: ({ routes, message }) => {
+					if (routes.some((route) => !UNPUBLISHED.includes(route))) throw new Error(message);
+				}
 			},
 			// The stylesheets of a page travel inside it: no request stands before the
 			// first paint. The tools under /lab keep their larger ones as files.

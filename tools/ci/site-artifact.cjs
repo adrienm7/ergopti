@@ -42,6 +42,22 @@ const APP_PAGES = [
 // Real pages of the site, in browsing order; the former addresses (/editeur,
 // /benchmarks, /utilisation, /ergopti/utilisation, /informations, /ergopti-plus-old, /ergopti-plus/*, /studio/*)
 // are redirects that site-structure.playwright.cjs exercises.
+/** The pages that exist in every language, in English. */
+const TRANSLATED_ROUTES = Object.freeze([
+	'/',
+	`/${products.name('layout', 'route')}`,
+	`/${products.name('app', 'route')}`,
+	...APP_PAGES,
+	'/download',
+	'/changelog',
+	'/accessibility',
+	'/search',
+	'/playground',
+	// In no build before their publisher approves them.
+	...(require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
+		? ['/legal/notice', '/legal/privacy', '/legal/licences']
+		: [])
+]);
 const SITE_ROUTES = Object.freeze([
 	'/',
 	'/ergopti',
@@ -72,12 +88,7 @@ const SITE_ROUTES = Object.freeze([
 	'/accessibility',
 	'/search',
 	'/playground',
-	'/legal/notice',
-	'/legal/privacy',
-	'/legal/licences',
-	'/fr/legal/notice',
-	'/fr/legal/privacy',
-	'/fr/legal/licences'
+	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

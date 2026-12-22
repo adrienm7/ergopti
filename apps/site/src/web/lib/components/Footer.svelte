@@ -1,12 +1,17 @@
 <script>
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import { discordLink } from '#lib/stores_infos.js';
+	import { LEGAL_PUBLISHED } from '#lib/navigation.js';
 	import { resolve } from '$app/paths';
 	const PAGES = [
 		['/accessibilite', 'Accessibilité'],
-		['/fr/legal/notice', 'Mentions légales'],
-		['/fr/legal/privacy', 'Confidentialité'],
-		['/fr/legal/licences', 'Licences']
+		...(LEGAL_PUBLISHED
+			? [
+					['/fr/legal/notice', 'Mentions légales'],
+					['/fr/legal/privacy', 'Confidentialité'],
+					['/fr/legal/licences', 'Licences']
+				]
+			: [])
 	];
 </script>
 

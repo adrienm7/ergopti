@@ -1394,98 +1394,98 @@
 			"reason": "The visible text of a theme radio: the checked input styles it as its next sibling, inside its label."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "div.hero",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "div.actions",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The row of the two links under the lead."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "div.sketch",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The small drawing above a tool's name, hidden from assistive technology; the text below says it."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "span.columns",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The bar chart sketch of the Lab card, inside the hidden drawing."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "One bar of that sketch."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "span.typed",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The typed line of the trainer card, inside the hidden drawing."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "span.done",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The letters already typed in that line."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "span.next",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The caret before the next letter of that line."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte",
 			"element": "div.hero",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte",
 			"element": "div.actions",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The row of the two links under the lead."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte",
 			"element": "span.arrow",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The arrow between the keys and the text they write, with its spoken word."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte",
 			"element": "div.online",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The full-width row of the privacy grid with its own heading."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/help/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/help/+page.svelte",
 			"element": "div.wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The centred column of the page, one section per question."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/text-expansion/+page.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "layout",
@@ -1506,7 +1506,7 @@
 			"reason": "The row of links under a lead."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/accessibility/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/accessibility/+page.svelte",
 			"element": "div.wrap",
 			"count": 1,
 			"kind": "layout",
@@ -1520,14 +1520,14 @@
 			"reason": "Holds a README section rendered from Markdown; the section element is around it."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergopti/+page.svelte",
 			"element": "div.hero",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergopti/+page.svelte",
 			"element": "div.actions",
 			"count": 1,
 			"kind": "layout",
@@ -1562,7 +1562,7 @@
 			"reason": "A term and its description, the one group HTML lets a dl hold; it also carries the role being shown."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/help/+page.svelte",
+			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/help/+page.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",

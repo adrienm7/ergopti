@@ -19,13 +19,22 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const GROUP = path.join(repoPaths.abs('site.routes'), '(site)');
 
-/** The routes of the new frame, a parameter kept as « [name] ». */
+/** The folder of the pages that exist in every language, and what stands for it in an address. */
+const LANGUAGE = '[[lang=language]]';
+const TRANSLATIONS = ['fr'];
+
+/** The routes of the new frame in every language, a parameter kept as « [name] ». */
 function newRoutes() {
 	return fs
 		.readdirSync(GROUP, { recursive: true })
 		.filter((file) => path.basename(file) === '+page.svelte')
 		.map((file) => path.dirname(file).split(path.sep))
-		.map((segments) => segments.filter((segment) => segment !== '.'));
+		.map((segments) => segments.filter((segment) => segment !== '.'))
+		.flatMap((segments) =>
+			segments[0] === LANGUAGE
+				? [[], ...TRANSLATIONS.map((code) => [code])].map((code) => [...code, ...segments.slice(1)])
+				: [segments]
+		);
 }
 
 const ROUTES = newRoutes();

@@ -136,7 +136,10 @@ const PINNED_PASSAGES = Object.freeze([
 // Labels drawn from data in another language (the app's languages, each under
 // its own name): the element itself says which one.
 const PINNED_ATTRIBUTES = Object.freeze([
-	['apps/site/src/web/routes/(site)/ergoptia/settings/+page.svelte', /<li lang=\{code\}>\{name\}/]
+	[
+		'apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/settings/+page.svelte',
+		/<li lang=\{code\}>\{name\}/
+	]
 ]);
 
 /** A word list `word count` per line as a map of each word's share. */
