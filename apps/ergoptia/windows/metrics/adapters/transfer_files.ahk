@@ -17,8 +17,8 @@
 
 #Requires AutoHotkey v2.0
 
-; Bytes read at a time; whole AES blocks.
-global KL_TRANSFER_SLICE_BYTES := 1048576
+; KL_TRANSFER_SLICE_BYTES: bytes read at a time, whole AES blocks.
+#Include ../../_generated/metrics_vault.ahk
 
 ; Opens a file to read its bytes.
 ; @returns {File}
