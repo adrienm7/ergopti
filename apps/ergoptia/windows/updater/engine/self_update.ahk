@@ -213,6 +213,10 @@ _Updater_RecordBackgroundCheck(Ok, Request) {
 	_Updater_SaveCheckState(Next)
 	try LoggerInfo("Updater", "Background check recorded: {1} (consecutive failures: {2}).",
 		Ok ? "success" : "failure", Next["failures"])
+	; The About row names this check. The tray is redrawn off this callback.
+	try TimerArmOneShotMs((*) => _Updater_RebuildMenu(), 50)
+	catch as Err
+		try LoggerError("Updater", "The menu could not be redrawn after a background check: {1}.", Err.Message)
 }
 
 ; Persists the release the user was just told about.

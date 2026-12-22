@@ -1,0 +1,83 @@
+{
+	"_comment": "Cross-driver contract of the About submenu's last-check row and of the version row's waiting update, written by hand. The templates are fake, so the vectors pin the formatters and not a translation. time is the host's local reading of last_check_at. Replayed by the shared Lua modules last_check.lua and version_label.lua (one test per Lua driver) and by the AHK ports Updater_LastCheckRowLabel and Updater_PendingVersionLabel.",
+	"templates": {
+		"menu.about.last_check_never": "N",
+		"menu.about.last_check": "K {date}",
+		"menu.about.last_check_failed": "F {date}",
+		"menu.about.date_time": "{day}/{month}/{year} {hour}:{minute}",
+		"menu.about.version_pending": "{label} > {tag}"
+	},
+	"last_check": [
+		{
+			"id": "fresh_install",
+			"record": {},
+			"expected": "N"
+		},
+		{
+			"id": "answered",
+			"record": {
+				"last_check_at": 1000,
+				"last_success_at": 1000
+			},
+			"time": {
+				"year": 2026,
+				"month": 1,
+				"day": 2,
+				"hour": 3,
+				"min": 4
+			},
+			"expected": "K 02/01/2026 03:04"
+		},
+		{
+			"id": "failed_after_a_success",
+			"record": {
+				"last_check_at": 2000,
+				"last_success_at": 1000,
+				"failures": 1
+			},
+			"time": {
+				"year": 2026,
+				"month": 12,
+				"day": 22,
+				"hour": 23,
+				"min": 59
+			},
+			"expected": "F 22/12/2026 23:59"
+		},
+		{
+			"id": "never_succeeded",
+			"record": {
+				"last_check_at": 2000,
+				"failures": 3
+			},
+			"time": {
+				"year": 2026,
+				"month": 12,
+				"day": 22,
+				"hour": 0,
+				"min": 0
+			},
+			"expected": "F 22/12/2026 00:00"
+		}
+	],
+	"pending": [
+		{
+			"id": "found",
+			"label": "Version 1.2.0 (abc)",
+			"tag": "v1.2.1",
+			"expected": "Version 1.2.0 (abc) > v1.2.1"
+		},
+		{
+			"id": "none",
+			"label": "Version 1.2.0 (abc)",
+			"tag": "",
+			"expected": "Version 1.2.0 (abc)"
+		},
+		{
+			"id": "values_are_literal",
+			"label": "Version {tag} (%1)",
+			"tag": "v1%2",
+			"expected": "Version {tag} (%1) > v1%2"
+		}
+	]
+}

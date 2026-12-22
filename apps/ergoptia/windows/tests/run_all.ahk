@@ -772,6 +772,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_channel_registry.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
+#Include unit/updater/engine/test_last_check_vectors.ahk
 #Include unit/updater/engine/test_check_interval_snap.ahk
 #Include unit/updater/engine/test_check_schedule.ahk
 #Include unit/updater/engine/test_balloon_click_ownership.ahk
