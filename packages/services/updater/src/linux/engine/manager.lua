@@ -58,6 +58,7 @@ local NoReplaceMove = require("core.fs.engine.no_replace_move")
 local Version   = require("updater.engine.version_core")
 local Parser    = require("updater.engine.release_parser")
 local CheckResult = require("updater.engine.check_result")
+local MinimumSystem = require("updater.engine.minimum_system")
 local RateLimit = require("updater.engine.rate_limit")
 local Channels  = require("updater.engine.channels")
 local Schedule  = require("updater.engine.schedule")
@@ -965,6 +966,23 @@ end
 
 M._release_carries_linux = _release_carries_linux
 
+local _webkit_version = nil
+
+--- The running WebKitGTK version; it cannot change under this process, so one
+--- successful read serves every release of every list.
+--- @return string|nil version Nil without WebKitGTK: nothing is then withheld.
+function M.webkit_version()
+	_webkit_version = _webkit_version or require("core.ui.engine.gui_stack").webkit_version()
+	return _webkit_version
+end
+
+--- Why this system cannot run a release, from the minimum its notes state.
+--- @param chunk string Raw release object JSON.
+--- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
+function M.system_refusal(chunk)
+	return MinimumSystem.refusal(Parser.parse_notes(chunk), MinimumSystem.WEBKITGTK, M.webkit_version())
+end
+
 --- Logs, at info level, the newer releases of a channel a check passed over
 --- because they carry no Linux artifact.
 --- @param tags table Skipped tags, newest first.
@@ -981,7 +999,8 @@ end
 --- date, so a later stable must not hide a higher dev build or the reverse).
 --- An API list offers the newest release that carries a Linux artifact
 --- (CHANNELS.pick_latest_with); a feed list names tags only, so it keeps the
---- channel's newest tag, announced and never installed.
+--- channel's newest tag, announced and never installed. Neither offers a release
+--- this system cannot run.
 --- @param body string Raw releases array JSON.
 --- @param channel string Registry channel id.
 --- @param check_only boolean|nil The list comes from the public Atom feed.
@@ -991,16 +1010,12 @@ local function _select_channel_release(body, channel, check_only)
 	local chunks = Parser.split_releases_array(body)
 	local tags = {}
 	for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-	if check_only == true then
-		local best = CHANNELS.pick_latest(tags, channel)
-		return best and chunks[best] or nil
-	end
-	local best, skipped = CHANNELS.pick_latest_with(tags, channel, function(index)
-		return _release_carries_linux(chunks[index])
-	end)
-	local skipped_tags = {}
-	for position, index in ipairs(skipped) do skipped_tags[position] = tags[index] end
-	log_skipped_releases(skipped_tags, channel)
+	local best, withheld = CheckResult.select(chunks, tags, {
+		registry = CHANNELS, channel = channel, current = M.current_version(), installed = M.installed_channel(),
+		carries = check_only ~= true and _release_carries_linux or nil, system_refusal = M.system_refusal,
+		on_skipped = function(names) log_skipped_releases(names, channel) end,
+	})
+	if withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(withheld)) end
 	return best and chunks[best] or nil
 end
 
@@ -1386,7 +1401,7 @@ function M.check_for_updates(channel, callback)
 		local result = CheckResult.classify(body, {
 			registry = CHANNELS, channel = channel, check_only = check_only,
 			current = base.current, installed = M.installed_channel(),
-			carries = _release_carries_linux,
+			carries = _release_carries_linux, system_refusal = M.system_refusal,
 		})
 		if available then
 			-- A source checkout is offered the channel's latest release too.
