@@ -589,6 +589,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	local group_builders = {
 		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
+		["hotstrings_typography"] = function()
+			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)
+		end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)

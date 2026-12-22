@@ -1250,6 +1250,9 @@ _PrefixApplyIdleReset(NowTick) {
 	Forgotten := { Buffer: HSE_Buffer, Preview: _PrefixBuffer,
 		Boundary: HSE_StartIsWordBoundary, LineStart: HSE_StartIsLineStart,
 		Fragment: _PrefixHasIncompleteFragment() }
+	; The caret has not moved: a quotation opened before the pause stays open.
+	if (HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+		TypographyLayer_Hold(HSE_Buffer)
 	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true)
 	; A Backspace that follows still edits the word typed before the pause:
 	; _PrefixRestoreIdleForgottenWord gives it back as long as nothing else
@@ -1288,6 +1291,8 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
+		if (!Unbound and IsSet(TypographyLayer_Forget))
+			TypographyLayer_Forget()
 		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart)
 	}
 	return true
@@ -1475,7 +1480,7 @@ _PrefixCommitPostFireEffect(Effect) {
 ; the OnChar callback permanently if an unhandled error propagates out of it.
 _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	global _PrefixBuffer, _MAX_BUFFER_LEN, _PrefixWatcherSuppressed, HSE_Suppressed, HSE_Buffer
-	global _PrefixPrivateResidue, HSE_LastEndChar
+	global _PrefixPrivateResidue, HSE_LastEndChar, HSE_TypoNbspStripped
 	global _HSE_TerminalOwner, _UIA_SelectionCache
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
@@ -1715,6 +1720,13 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
 				if (HSEMatch != "")
 					HSE_LastEndChar := Char
+			}
+			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+			; dashes (docs/design/typography.md), an immediate Spec with no end character.
+			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
+				HSEMatch := TypographyLayer_Spec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
 			}
 			if (HSEMatch != "") {
 				; Kill the obsolete pre-expansion preview before the send burst so it
@@ -1986,6 +1998,9 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; A bare Enter in a terminal submits the line: the prompt that
 			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
 			; inserts a newline in the multi-line TUIs and keeps no such promise.
+			; Enter starts a new line of the same text.
+			if (VK == 0x0D and HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+				TypographyLayer_Hold(HSE_Buffer)
 			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
 				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
 			; An arrow leaves the word open when hotstrings.arrow_resets_word

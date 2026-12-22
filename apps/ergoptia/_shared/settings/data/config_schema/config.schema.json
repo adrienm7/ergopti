@@ -189,6 +189,19 @@
 						}
 					}
 				},
+				"typography": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"active": { "type": "boolean" },
+						"apostrophe": { "type": "boolean" },
+						"quotes": { "type": "boolean" },
+						"spaces": { "type": "boolean" },
+						"ellipsis": { "type": "boolean" },
+						"dashes": { "type": "boolean" },
+						"language": { "type": "string", "enum": ["fr", "en"] }
+					}
+				},
 				"preview_ai_enabled": { "type": "boolean" },
 				"preview_announcements": { "type": "boolean" },
 				"preview_autocorrect_enabled": { "type": "boolean" },

@@ -405,6 +405,7 @@ _MI_StageHotstrings() {
 		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
+		"hotstring_typography_language", (*) => TypographyMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
 		; position — is the renderer's now; the submenu hanging off each one is
 		; still SubMenus[Category], assembled by a different subsystem, and is
@@ -431,6 +432,7 @@ _MI_StageHotstrings() {
 		"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),
 		; The dictionary layer: its two switches are feature rows, its languages a list.
 		"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
+		"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
 	)
 	BootProfile_Mark("MENU/initMenu: pre-hotstrings render")
 	HotstringsMenu := MenuDeferOrBuild((Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target), "hotstrings_menu")

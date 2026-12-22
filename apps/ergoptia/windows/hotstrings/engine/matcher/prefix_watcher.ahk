@@ -16,7 +16,7 @@
 ;     the watcher asks when no hotstring answers.
 ;   reminder.ahk — the reminder of a text typed by hand although a hotstring
 ;     produces it, asked before the dictionary.
-;   ../typography/typography.ahk — the typography rules, asked last of all.
+;   ../typography/layer.ahk — the typography while typing, asked last of all.
 ;
 ; The personal-info pair is loaded from here rather than from the entry point so
 ; the provider is registered wherever the watcher is: the headless test harness
@@ -31,4 +31,4 @@
 #Include ../catalogue/personal_info_preview.ahk
 #Include ../expander/reminder.ahk
 #Include ../../../dictionary/engine/layer.ahk
-#Include ../typography/typography.ahk
+#Include ../typography/layer.ahk

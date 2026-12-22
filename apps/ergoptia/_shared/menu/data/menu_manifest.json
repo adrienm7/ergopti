@@ -3126,6 +3126,11 @@
 			"i18n": "menu.hotstrings.dictionary"
 		},
 		{
+			"type": "group",
+			"id": "hotstrings_typography",
+			"i18n": "menu.hotstrings.typography"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -3223,6 +3228,48 @@
 		{
 			"type": "list",
 			"id": "hotstring_dictionary_languages"
+		}
+	],
+	"hotstrings_typography_group": [
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.active",
+			"i18n": "menu.hotstrings.typography.active"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.apostrophe",
+			"i18n": "menu.hotstrings.typography.apostrophe"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.quotes",
+			"i18n": "menu.hotstrings.typography.quotes"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.spaces",
+			"i18n": "menu.hotstrings.typography.spaces"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.ellipsis",
+			"i18n": "menu.hotstrings.typography.ellipsis"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.dashes",
+			"i18n": "menu.hotstrings.typography.dashes"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_typography_language"
 		}
 	],
 	"personal_hotstring_commands": [
