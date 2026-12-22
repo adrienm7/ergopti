@@ -247,6 +247,7 @@ if files_list then
 	modules_to_run = selected
 end
 
+require("tests.support.core.luv_owners").bind()
 local total_modules, load_errors = RunnerContract.load_modules(modules_to_run, function(mod_name)
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, load_error = helpers.measure_module(mod_name, function() require(mod_name) end)

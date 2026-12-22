@@ -45,6 +45,7 @@ return {
 	"tests.meta.harness.test_e2e_contract",
 	"tests.meta.boot.test_error_dialog_wiring",
 	"tests.meta.harness.test_fakes_match_adapters",
+	"tests.meta.harness.test_luv_owners",
 	"tests.meta.harness.test_helper_assertions",
 	"tests.meta.boot.test_i18n_is_ready_before_the_tray",
 	"tests.meta.architecture.test_keycode_single_source",
