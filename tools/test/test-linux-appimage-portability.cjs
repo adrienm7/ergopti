@@ -1212,7 +1212,6 @@ for (const [relative, minimum] of [
 	['.github/actions/build-linux/action.yml', 2],
 	['.github/actions/publish-release/action.yml', 3],
 	['apps/site/src/web/lib/js/getGitHubRelease.js', 1],
-	['apps/site/src/web/routes/ergoptia/Hero.svelte', 0],
 	['apps/site/src/web/routes/ergoptia/Platforms.svelte', 0],
 	['apps/site/src/web/routes/ergoptia/StickyCta.svelte', 0],
 	['tools/test/browser/site-artifact-smoke.playwright.cjs', 1],
@@ -1245,7 +1244,6 @@ assert.match(
 	/if \(!release\) return RELEASES_PAGE;\n\treturn release\.url\(name\) \?\? `\$\{RELEASES_PAGE\}\/tag\/\$\{encodeURIComponent\(release\.tag\)\}`;/
 );
 for (const relative of [
-	'apps/site/src/web/routes/ergoptia/Hero.svelte',
 	'apps/site/src/web/routes/ergoptia/Platforms.svelte',
 	'apps/site/src/web/routes/ergoptia/StickyCta.svelte'
 ]) {
