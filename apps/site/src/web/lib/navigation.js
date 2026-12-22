@@ -46,6 +46,29 @@ export const ROUTES = Object.freeze({
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
 });
 
+/** The folder of the pages that share the site's frame: a route's file has it, its address does not. */
+const GROUP = '/(site)';
+
+/**
+ * Whether a page is at a route. The route's file says so whatever the base path of the build.
+ * @param {string|null} id The page's `route.id`.
+ * @param {string} route A route of ROUTES.
+ * @returns {boolean} True on that page alone, not under it.
+ */
+export function isAt(id, route) {
+	return id === GROUP + route;
+}
+
+/**
+ * Whether a page is below a route.
+ * @param {string|null} id The page's `route.id`.
+ * @param {string} route A route of ROUTES.
+ * @returns {boolean} True on the pages below it, not on its own.
+ */
+export function isUnder(id, route) {
+	return id?.startsWith(`${GROUP}${route}/`) ?? false;
+}
+
 /** The header's pages, in order. */
 export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare', 'search']);
 
