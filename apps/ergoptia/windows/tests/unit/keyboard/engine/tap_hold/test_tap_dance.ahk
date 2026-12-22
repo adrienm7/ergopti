@@ -220,6 +220,20 @@ _TTD_PauseForgetsTheDance() {
 }
 Test("tap dance: the ledger's release forgets the dance under way (tap-dance-stuck-key)", _TTD_PauseForgetsTheDance)
 
+; A Down Windows refused is not owned: its Up would let go of a key the user, or
+; another owner, holds.
+_TTD_RefusedDownIsNotOwned() {
+	Body(World) {
+		global _TapDancePressKeys
+		_TapDancePressKeys := (Names, Owner) => false
+		AssertEqual("", _TTD_Play(World, ["down", 0, "caps_lock"], ["other", 30]))
+		AssertEqual(0, TapDanceHeldKeys("caps_lock").Length, "a refused modifier is not held")
+		AssertEqual("", _TTD_Play(World, ["up", 100, "caps_lock"], ["tick", 400]), "so nothing is let go of")
+	}
+	_TTD_With(_TTD_Caps(), Body)
+}
+Test("tap dance: a modifier whose press was refused is never released (tap-dance-stuck-key)", _TTD_RefusedDownIsNotOwned)
+
 
 
 
