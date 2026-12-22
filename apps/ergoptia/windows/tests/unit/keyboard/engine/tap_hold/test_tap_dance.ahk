@@ -95,15 +95,30 @@ _TTD_ShiftStaysPhysical() {
 	_TTD_With(_TTD_Shift(), (World) => (
 		AssertTrue(TapDanceKeyEligible("left_shift", true), "the pass-through hotkey takes a Shift that only holds itself"),
 		AssertFalse(TapDanceKeyEligible("left_shift", false), "and the one that suppresses the press does not"),
-		AssertEqual("", _TTD_Play(World, ["down", 0, "left_shift"], ["up", 60, "left_shift"]), "the tap waits for a second one"),
-		AssertEqual("copy", _TTD_Play(World, ["tick", 261]), "then copies"),
-		AssertEqual("cut", _TTD_Play(World, ["down", 1000, "left_shift"], ["up", 1060, "left_shift"],
-			["down", 1120, "left_shift"], ["up", 1180, "left_shift"]), "two taps cut, at the second release"),
+		AssertEqual("copy", _TTD_Play(World, ["down", 0, "left_shift"], ["up", 60, "left_shift"]), "Copy waits for no second tap"),
+		AssertEqual("", _TTD_Play(World, ["tick", 261]), "and runs once"),
+		AssertEqual("copy cut", _TTD_Play(World, ["down", 1000, "left_shift"], ["up", 1060, "left_shift"],
+			["down", 1120, "left_shift"], ["up", 1180, "left_shift"]), "two taps cut, at the second release, after a copy the cut replaces"),
 		AssertEqual("copy", _TTD_Play(World, ["down", 2000, "left_shift"], ["up", 2060, "left_shift"],
 			["down", 2120, "left_shift"], ["other", 2150], ["up", 2200, "left_shift"]),
 			"a tap then Shift+A copies, and the capital is typed under the physical Shift")))
 }
 Test("tap dance: Left Shift copies, cuts on two and stays Shift (tap-dance-modifier)", _TTD_ShiftStaysPhysical)
+
+_TTD_EarlyOnlyWhenSuperseded() {
+	Check(Expected, Taps, Holds, What) {
+		Text := ""
+		for Count in TapDanceEarlyTaps(Taps, Holds)
+			Text .= Count
+		AssertEqual(Expected, Text, What)
+	}
+	Check("1", Map(1, "copy", 2, "cut"), Map(1, "mods:LShift", 2, "mods:LShift"), "Copy then Cut")
+	Check("", Map(1, "copy", 2, "cut", 3, "paste"), Map(), "a paste would show the copy")
+	Check("", Map(1, "copy", 3, "cut"), Map(), "a count with no tap types the first one again")
+	Check("", Map(1, "copy", 2, "cut"), Map(1, "mods:LShift", 2, "mods:LCtrl"), "another hold takes the tap's place")
+	Check("", Map(1, "paste", 2, "paste_plain"), Map(), "pasted twice, the text is there twice")
+}
+Test("tap dance: a tap runs early only when every later one supersedes it (tap-dance-early)", _TTD_EarlyOnlyWhenSuperseded)
 
 _TTD_CapsHoldsAndLetsGo() {
 	_TTD_With(_TTD_Caps(), (World) => (

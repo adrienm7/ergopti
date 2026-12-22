@@ -132,16 +132,17 @@ end
 
 helpers.describe("tap-holds end to end: the shipped defaults", function()
 
-	-- The tap waits for a second one until the key's delay has passed.
+	-- Copy runs at its release, since a Cut after it leaves no trace of it. Paste
+	-- waits for a second tap until the key's delay has passed.
 	helpers.it("copies on a Shift tap and pastes on a left Ctrl tap", function()
 		with_session(nil, function(s)
 			local down, up = tap(LSHIFT, 0)
 			s.drive({ down, up })
 			assert_balanced(s.last)
-			helpers.assert_eq(#s.actions, 0, "a second tap may still come")
+			helpers.assert_eq(table.concat(s.actions, ","), "copy", "at the release, with no wait")
 			local cdown, cup = tap(LCTRL, 1000)
 			s.drive({ cdown, cup })
-			helpers.assert_eq(table.concat(s.actions, ","), "copy")
+			helpers.assert_eq(table.concat(s.actions, ","), "copy", "a second paste may still come")
 			s.drive({ tap(KEY_A, 2000) })
 			helpers.assert_eq(table.concat(s.actions, ","), "copy,paste")
 		end)
@@ -155,7 +156,8 @@ helpers.describe("tap-holds end to end: the shipped defaults", function()
 				s.drive({ tap(code, at + 180) })
 				assert_balanced(s.last)
 			end
-			helpers.assert_eq(table.concat(s.actions, ","), "cut,paste_plain", "no copy nor paste before them")
+			helpers.assert_eq(table.concat(s.actions, ","), "copy,cut,paste_plain",
+				"a copy the cut replaces, and no paste before the plain one")
 		end)
 	end)
 
@@ -392,7 +394,7 @@ helpers.describe("tap-holds end to end: a tray change is live", function()
 			scope("recommended", { tap_holds = { enabled = true } })
 			s.drive({ tap(LSHIFT, 1000) })
 			s.drive({ tap(LSHIFT, 1180) })
-			helpers.assert_eq(s.actions[1], "cut", "the restored preset holds the double tap")
+			helpers.assert_eq(s.actions[2], "cut", "the restored preset holds the double tap")
 		end)
 	end)
 

@@ -65,7 +65,7 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 			read_toml = function(path)
 				beside[#beside + 1] = path
 				return { tap_dance = { max_tap_count = 2, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}",
-					at_once_keys = {}, risky_keys = {} } }
+					at_once_keys = {}, risky_keys = {}, superseded_by = {} } }
 			end,
 			for_platform = function() return {} end,
 		}

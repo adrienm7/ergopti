@@ -81,10 +81,12 @@ TapDanceSupports(KeyId) => _TapDanceKeyNames().Has(KeyId)
 ; again. Interrupt is "hold" or "tap". Every method returns an Array of
 ; decisions, each Map("kind", "tap"|"hold"|"release", "count", N).
 ; MaxCount is the most taps a dance counts, TapDanceMaxCount() in the driver;
-; AtOnce runs each tap when it is made; LoneTapMs and TapMinMs are the longest
+; AtOnce runs each tap when it is made and Early, a set of counts, those counts'
+; tap at their release; LoneTapMs and TapMinMs are the longest
 ; press alone and the shortest press that tap.
 class TapDanceMachine {
-	__New(Taps, Holds, TermMs, Interrupt, MaxCount, AtOnce := false, LoneTapMs := 0, TapMinMs := 0) {
+	__New(Taps, Holds, TermMs, Interrupt, MaxCount, AtOnce := false, LoneTapMs := 0, TapMinMs := 0,
+			Early := Map()) {
 		for Name, Value in Map("term", TermMs, "lone tap", LoneTapMs, "shortest tap", TapMinMs)
 			if !(Value is Integer) || Value < 0
 				throw ValueError("A tap dance needs its " . Name . " in whole ms.", -1, Value)
@@ -107,7 +109,7 @@ class TapDanceMachine {
 			}
 		}
 		this.TermMs := TermMs, this.Interrupt := Interrupt, this.AtOnce := !!AtOnce
-		this.LoneTapMs := LoneTapMs, this.TapMinMs := TapMinMs
+		this.LoneTapMs := LoneTapMs, this.TapMinMs := TapMinMs, this.Early := Early
 		; Phase: idle, down, fired, holding, gap or spent. Alone: no other key
 		; since the last key-down, DownAt.
 		this.Phase := "idle", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false
@@ -158,7 +160,7 @@ class TapDanceMachine {
 
 	; The gap ends the dance: with the taps counted, unless they already ran.
 	_EndGap(Out) {
-		if !this.AtOnce
+		if !this.AtOnce && !this.Early.Has(this.Count)
 			return this._FinishTap(Out, false)
 		this._Rest()
 		return Out
@@ -168,7 +170,7 @@ class TapDanceMachine {
 	_IsOrdinaryHold() => this.Holds.Has(1) && this.Holds.Has(this.Count) && this.Holds[this.Count] == this.Holds[1]
 
 	_StartHold(Out) {
-		if (this.Count > 1 && this._IsOrdinaryHold() && !this.AtOnce)
+		if (this.Count > 1 && this._IsOrdinaryHold() && !this.AtOnce && !this.Early.Has(this.Count - 1))
 			this._Decide(Out, "tap", this.Count - 1)
 		this._Decide(Out, "hold", this.Count)
 		this.Phase := "holding", this.AtMs := 0
@@ -217,7 +219,7 @@ class TapDanceMachine {
 			this._Rest()
 			return Out
 		}
-		if this.AtOnce {
+		if this.AtOnce || this.Early.Has(this.Count) {
 			this._Decide(Out, "tap", this.Count)
 			this._OpenGap(NowMs)
 			return Out
@@ -406,13 +408,21 @@ _TapDanceFor(TapHold, KeyId) {
 	Dance := Map("print", Print, "key", KeyId, "taps", TapSlots, "holds", HoldSlots,
 		"machine", TapDanceMachine(Taps, Holds, Round(Duration * 1000), Interrupt, TapDanceMaxCount(),
 			TapDanceIsAtOnce(KeyId), HeldAsModifier ? Round(TapHoldTapMaxMs(KeyId, Duration)) : 0,
-			HeldAsModifier ? TapMinDurationMs() : 0),
+			HeldAsModifier ? TapMinDurationMs() : 0,
+			TapDanceEarlyTaps(_TapDanceTapActions(TapHold, KeyId, TapSlots), Holds)),
 		; A modifier hold that takes the other key's press is pressed at key-down,
 		; whatever its count, as the key's ordinary hold is.
 		"eager", Interrupt == "hold", "passthrough", _TapDanceHoldsOnlyItself(KeyId, HoldSlots),
 		"eager_down", false, "held", "", "touched", false, "lent", 0)
 	Dances[KeyId] := Dance
 	return Dance
+}
+
+; The action of each count's tap, the single one's at 1.
+_TapDanceTapActions(TapHold, KeyId, TapSlots) {
+	Actions := TapSlots.Clone()
+	Actions[1] := TapHoldTapAction(TapHold, KeyId)
+	return Actions
 }
 
 ; Whether the key of a dance is down, or has lent its press to AltGr.

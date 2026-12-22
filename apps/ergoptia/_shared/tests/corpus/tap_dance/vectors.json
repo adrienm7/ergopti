@@ -1,5 +1,5 @@
 {
-	"description": "Cross-driver corpus of the tap-dance decision machine (_shared/tap_hold/engine/tap_dance.lua, its AutoHotkey port windows/tap_hold/engine/tap_dance.ahk). A dance lists the counts past the single tap that have a tap (`taps`) and the counts that have a hold (`holds`, 1 being the key's ordinary hold), its term in ms and its interrupt policy (`hold` or `tap`: what another key struck while the dance key is down on a count with a hold does). Each step is [op, at_ms, out, options]: op is down, up, other_down, tick or cancel; out is the decisions the step returns, space-separated, each kind:count (tap, hold, release); options may give `deadline`, the machine's deadline after the step (\"none\" for none). `same_hold` lists the later counts whose hold is count 1's (the key's ordinary hold again); `at_once` is a key whose taps run when pressed; `lone_tap_ms` and `tap_min_ms` are the longest press alone and the shortest press that tap. `is_dance` is whether the shape deserves a machine at all.",
+	"description": "Cross-driver corpus of the tap-dance decision machine (_shared/tap_hold/engine/tap_dance.lua, its AutoHotkey port windows/tap_hold/engine/tap_dance.ahk). A dance lists the counts past the single tap that have a tap (`taps`) and the counts that have a hold (`holds`, 1 being the key's ordinary hold), its term in ms and its interrupt policy (`hold` or `tap`: what another key struck while the dance key is down on a count with a hold does). Each step is [op, at_ms, out, options]: op is down, up, other_down, tick or cancel; out is the decisions the step returns, space-separated, each kind:count (tap, hold, release); options may give `deadline`, the machine's deadline after the step (\"none\" for none). `same_hold` lists the later counts whose hold is count 1's (the key's ordinary hold again); `at_once` is a key whose taps run when pressed; `early` lists the counts whose tap runs at its release; `lone_tap_ms` and `tap_min_ms` are the longest press alone and the shortest press that tap. `is_dance` is whether the shape deserves a machine at all.",
 	"version": "1.0.0",
 	"cases": [
 		{
@@ -905,6 +905,66 @@
 				["down", 300, ""],
 				["tick", 501, "hold:1"],
 				["up", 600, "release:1"]
+			]
+		},
+		{
+			"id": "an_early_tap_runs_at_its_release_and_the_next_count_still_runs",
+			"dance": {
+				"taps": [2],
+				"holds": [1, 2],
+				"term_ms": 200,
+				"interrupt": "hold",
+				"same_hold": [2],
+				"tap_min_ms": 50,
+				"early": [1]
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 60, "tap:1", { "deadline": 261 }],
+				["down", 120, ""],
+				["up", 180, "tap:2", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "an_early_tap_never_runs_twice",
+			"dance": {
+				"taps": [2],
+				"holds": [1, 2],
+				"term_ms": 200,
+				"interrupt": "hold",
+				"same_hold": [2],
+				"lone_tap_ms": 500,
+				"tap_min_ms": 50,
+				"early": [1]
+			},
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 60, "tap:1"],
+				["tick", 261, "", { "deadline": "none" }],
+				["down", 1000, ""],
+				["up", 1060, "tap:1"],
+				["other_down", 1100, "", { "deadline": "none" }],
+				["down", 2000, ""],
+				["up", 2060, "tap:1"],
+				["down", 2120, ""],
+				["other_down", 2150, "hold:2"],
+				["up", 2300, "release:2"],
+				["down", 3000, ""],
+				["up", 3040, "", { "deadline": "none" }]
+			]
+		},
+		{
+			"id": "a_count_after_an_early_one_still_waits",
+			"dance": { "taps": [2, 3], "holds": [], "term_ms": 200, "interrupt": "hold", "early": [1] },
+			"is_dance": true,
+			"steps": [
+				["down", 0, ""],
+				["up", 40, "tap:1"],
+				["down", 80, ""],
+				["up", 120, "", { "deadline": 321 }],
+				["tick", 321, "tap:2"]
 			]
 		}
 	]

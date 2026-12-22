@@ -26,7 +26,7 @@ end
 helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-max)", function()
 	local function section(overrides)
 		local base = { max_tap_count = 7, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}",
-			at_once_keys = { "backspace" }, risky_keys = { "space" } }
+			at_once_keys = { "backspace" }, risky_keys = { "space" }, superseded_by = { copy = { "cut" } } }
 		for key, value in pairs(overrides or {}) do base[key] = value end
 		return base
 	end
@@ -56,7 +56,8 @@ helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-m
 
 	helpers.it("refuses an unusable maximum or template", function()
 		for _, broken in ipairs({ { max_tap_count = 1 }, { max_tap_count = 2.5 }, { max_tap_count = "5" },
-			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" }, { at_once_keys = { "delete", "delete" } }, { risky_keys = "space" } }) do
+			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" }, { at_once_keys = { "delete", "delete" } }, { risky_keys = "space" },
+			{ superseded_by = "copy" }, { superseded_by = { copy = "cut" } } }) do
 			helpers.assert_throws(function() Fields.parse(section(broken)) end)
 		end
 	end)
@@ -237,19 +238,47 @@ helpers.describe("tap dance: a key that is also a modifier (tap-dance-modifier)"
 			helpers.assert_eq(ordered, LSHIFT .. ":1 " .. LSHIFT .. ":0 copy " .. KEY_A .. ":1 " .. KEY_A .. ":0",
 				"copied after the letter, the selection would be gone")
 		end)
+		-- Paste waits for a second tap, so here the letter itself runs it.
+		local ctrl = HEAD .. '[tap_hold.keys.left_ctrl]\ntap_action = "paste"\nhold_modifier = "ctrl"\n'
+			.. 'tap_action_2 = "paste_plain"\nhold_after_taps_1 = "ctrl"\n'
+		with_session(ctrl, function(drive)
+			local _, actions, ordered = drive({ { LCTRL, DOWN, 0 }, { LCTRL, UP, 60 }, { KEY_A, DOWN, 100 }, { KEY_A, UP, 120 } })
+			helpers.assert_eq(ordered:match("paste.*$"), "paste " .. KEY_A .. ":1 " .. KEY_A .. ":0")
+			_, actions = drive({ { LCTRL, DOWN, 1000 }, { LCTRL, UP, 1060 }, { false, nil, 1260 } })
+			helpers.assert_eq(actions, "", "still waiting 200 ms after the release")
+			_, actions = drive({ { false, nil, 1261 } })
+			helpers.assert_eq(actions, "paste", "and pasted at 201 ms")
+		end)
 	end)
 
 	helpers.it("cuts at the second release, and not on a tap followed by Shift+A", function()
 		with_session(SHIFT_DANCE, function(drive)
 			local _, actions = drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 60 }, { LSHIFT, DOWN, 120 } })
-			helpers.assert_eq(actions, "", "the second press may still be a Shift")
+			helpers.assert_eq(actions, "copy", "the copy is made; the second press may still be a Shift")
 			_, actions = drive({ { LSHIFT, UP, 170 } })
 			helpers.assert_eq(actions, "cut")
 			local _, _, ordered = drive({ { LSHIFT, DOWN, 1000 }, { LSHIFT, UP, 1060 }, { LSHIFT, DOWN, 1120 },
 				{ KEY_A, DOWN, 1150 }, { KEY_A, UP, 1170 }, { LSHIFT, UP, 1200 } })
-			helpers.assert_eq(ordered, LSHIFT .. ":1 " .. LSHIFT .. ":0 " .. LSHIFT .. ":1 " .. LSHIFT .. ":0 copy "
+			helpers.assert_eq(ordered, LSHIFT .. ":1 " .. LSHIFT .. ":0 copy "
 				.. LSHIFT .. ":1 " .. KEY_A .. ":1 " .. KEY_A .. ":0 " .. LSHIFT .. ":0", "the tap copies, then the capital")
 		end)
+	end)
+
+	helpers.it("(tap-dance-early) a tap runs at its release only when every later count supersedes it", function()
+		local fields = require("tap_hold.engine.loader").tap_dance_fields()
+		local ORDINARY, OTHER = "shift", "ctrl"
+		for name, case in pairs({
+			["copy then cut"] = { { "copy", "cut" }, { ORDINARY, ORDINARY }, { [1] = true } },
+			["no hold at all"] = { { "copy", "cut" }, {}, { [1] = true } },
+			["cut twice more"] = { { "copy", "cut", "cut" }, {}, { [1] = true } },
+			["a paste after them"] = { { "copy", "cut", "paste" }, {}, {} },
+			["a count with no tap"] = { { "copy", nil, "cut" }, {}, {} },
+			["another hold after it"] = { { "copy", "cut" }, { ORDINARY, OTHER }, {} },
+			["paste is not superseded"] = { { "paste", "paste_plain" }, {}, {} },
+			["only a hold after it"] = { { "copy" }, { ORDINARY, ORDINARY }, {} },
+		}) do
+			helpers.assert_eq(Fields.early_taps(fields, case[1], case[2]), case[3], name)
+		end
 	end)
 
 	helpers.it("still copies on a slow press alone, and not on a brush", function()

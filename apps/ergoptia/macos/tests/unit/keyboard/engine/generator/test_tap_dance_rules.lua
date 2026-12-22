@@ -35,6 +35,9 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 		actions[#actions + 1] = { id = "hold_" .. count, label = "Hold " .. count,
 			karabiner_to = { { key_code = HOLD_KEYS[count] } } }
 	end
+	-- The pair shared_file.toml [tap_dance.superseded_by] names, typing the same digits.
+	actions[#actions + 1] = { id = "copy", label = "Copy", karabiner_to = { { key_code = "1" } } }
+	actions[#actions + 1] = { id = "cut", label = "Cut", karabiner_to = { { key_code = "2" } } }
 	actions[#actions + 1] = { id = "escape_tap", label = "Escape", karabiner_to = { { key_code = "escape" } } }
 	actions[#actions + 1] = { id = "layer", label = "Navigation", karabiner_to = {
 		{ set_variable = { name = "layer_active", value = 1 } },
@@ -111,6 +114,7 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 		at_once_auto_repeat_runs_the_tap_again_and_ends_the_dance = "macOS repeats the key Karabiner holds down",
 		a_press_of_exactly_the_term_is_still_a_tap = "to_if_alone excludes its timeout itself, for every macOS key",
 		a_press_alone_past_the_term_still_taps = "to_if_alone excludes its timeout itself; played just before it below",
+		a_count_after_an_early_one_still_waits = "no shipped pair has a third tap that supersedes; the machine alone counts it",
 		a_long_press_without_hold_still_counts_a_tap = "its one timer ends the dance; pinned below",
 	}
 
@@ -135,6 +139,11 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 			local hold = "hold_" .. (same[count] and 1 or count)
 			if count == 1 then binding.hold = hold else binding[FIELDS.holds[count]] = hold end
 			spec.holds[count] = hold
+		end
+		-- An early count is one whose later taps supersede it: Copy, then Cut.
+		if dance.early then
+			spec.early = { [1] = true }
+			binding.tap, binding[FIELDS.taps[2]] = "copy", "cut"
 		end
 		-- The brush: only a hold taken at key-down has one (generator.lua).
 		if dance.interrupt == "hold" then spec.tap_min_ms = TAP_MIN_MS end
@@ -258,6 +267,27 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 			helpers.assert_eq(typed(engine), {})
 			engine:advance(1)
 			helpers.assert_eq(typed(engine), { "1" })
+		end)
+
+		helpers.it("tap-dance-instants a tap the next ones supersede runs at its release (tap-dance-early)", function()
+			local config = { tap = "copy", hold = "hold_1", [DOUBLE] = "cut", [AFTER_ONE] = "hold_1" }
+			local engine = engine_of({ left_shift = config }, { "left_shift" })
+			tap(engine, "left_shift", 80)
+			helpers.assert_eq(typed(engine), { "1" }, "Copy waits for nothing")
+			engine:advance(60)
+			tap(engine, "left_shift", 60)
+			helpers.assert_eq(typed(engine), { "1", "2" }, "and Cut runs at the second release")
+			engine:advance(10 * TERM_MS)
+			helpers.assert_eq(typed(engine), { "1", "2" })
+			-- A slot that does not supersede it makes the first tap wait again.
+			engine = engine_of({ left_shift = { tap = "copy", hold = "hold_1", [DOUBLE] = "cut", [AFTER_ONE] = "hold_1",
+				[FIELDS.taps[3]] = "tap_3" } }, { "left_shift" })
+			tap(engine, "left_shift", 80)
+			helpers.assert_eq(typed(engine), {})
+			engine = engine_of({ left_shift = { tap = "copy", hold = "hold_1", [DOUBLE] = "cut", [AFTER_ONE] = "hold_2" } },
+				{ "left_shift" })
+			tap(engine, "left_shift", 80)
+			helpers.assert_eq(typed(engine), {}, "nor does another hold after it")
 		end)
 
 		helpers.it("tap-dance-instants a second press counts for one term after the release, and not later", function()
