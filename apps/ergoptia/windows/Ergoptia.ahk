@@ -107,6 +107,7 @@ if A_IsCompiled {
 ; taken before any child can inherit it; judged once the boot completes.
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
+global _ReloadSuccessorStartTick := A_TickCount
 
 ; --- Single-owner gate: establish exclusivity BEFORE any hook/log/message pump ---
 ; #SingleInstance Force only replaces the previous instance at the END of THIS
@@ -1561,6 +1562,7 @@ if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
 BootProfile_StageEnd("prefix watcher")
 BootProfile_Mark("Prefix watcher started")
+ReloadTimingKeysServed(_ReloadInheritedLaunchTick, _ReloadSuccessorStartTick)
 ; The keyboard is registered first and the configured tray root after it, so the
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
