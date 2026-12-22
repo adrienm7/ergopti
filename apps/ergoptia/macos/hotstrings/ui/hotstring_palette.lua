@@ -12,7 +12,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The keycaps name the keys of the active input source: the digit row is
----    read through hs.keycodes.map, so an AZERTY Mac shows « ⌘& », the key the
+---    read under the live layout, so an AZERTY Mac shows « ⌘& », the key the
 ---    user presses.
 --- 2. Leaving the window closes it (the page's blur), as a palette does.
 --- ==============================================================================
@@ -39,7 +39,7 @@ local window = SessionWindow.new({
 local function digit_labels()
 	local labels = {}
 	for index, code in ipairs(DIGIT_KEY_CODES) do
-		local char = hs.keycodes.map[code]
+		local char = require("shortcuts.adapters.sequence_host").key_name(code)
 		if type(char) ~= "string" or char == "" then return nil end
 		labels[index] = char:upper()
 	end
@@ -94,7 +94,7 @@ end
 function M.open(options)
 	options = options or {}
 	return window:open(function(owner)
-		owner.frontmost = hs.application.frontmostApplication()
+		owner.frontmost = require("shortcuts.adapters.sequence_host").frontmost()
 		return Session.new(Catalogue.ports({
 			query = options.query, category_label = category_label, past = _past,
 			mappings = function() return require("hotstrings.engine.expander").palette_mappings() end,

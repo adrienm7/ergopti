@@ -33,6 +33,8 @@ local ConfigPaths = require("settings.engine.paths")
 local Timings = require("core.timing.engine.timings")
 local Manifest = require("menu.engine.manifest_reader")
 local SlotRoles = require("shortcuts.engine.slot_roles")
+local DeferredWork = require("core.timing.engine.deferred_work")
+local Host = require("shortcuts.adapters.sequence_host")
 
 local M = {}
 
@@ -150,10 +152,10 @@ local function build(deps)
 		manifest_rows = Manifest.declared_section_entries,
 		-- A strict tap-hold (0) still lets a modifier tap alone for the hold delay.
 		modifier_tap_max_ms = lone > 0 and lone or Timings.ms("tap_hold", "default_activation_ms"),
-		now = function() return math.floor(hs.timer.absoluteTime() / 1000000) end,
-		schedule = function(fn, delay_ms) hs.timer.doAfter(delay_ms / 1000, fn) end,
+		now = Host.now_ms,
+		schedule = function(fn, delay_ms) DeferredWork.after(delay_ms / 1000, fn, "shortcut sequence wait") end,
 		execute = function(action, binding_id)
-			hs.timer.doAfter(0, function() deps.execute(action, binding_id) end)
+			DeferredWork.after(0, function() deps.execute(action, binding_id) end, "shortcut sequence action")
 		end,
 		replay = function(step)
 			local replay = M.replay_of(step)
@@ -161,7 +163,7 @@ local function build(deps)
 				Logger.error(LOG, "Cannot replay %s: no keystroke for it.", step)
 				return
 			end
-			hs.timer.doAfter(0, function() deps.press(replay.key, replay.modifiers) end)
+			DeferredWork.after(0, function() deps.press(replay.key, replay.modifiers) end, "shortcut sequence replay")
 		end,
 		show_text = function(title, body)
 			local Tooltip = require("core.ui.ui.tooltip")
@@ -198,7 +200,7 @@ local function follow_release_pairs(first)
 	if first or text(before) == text(_release_pairs) then return end
 	local Keyboard = package.loaded["keyboard.engine.init"] or package.loaded["keyboard.engine"]
 	if type(Keyboard) ~= "table" or not Keyboard.get_enabled() then return end
-	hs.timer.doAfter(0, function() Keyboard.regenerate() end)
+	DeferredWork.after(0, function() Keyboard.regenerate() end, "release pair rules")
 end
 
 --- The pairs of keys bound to their release together.
@@ -233,7 +235,7 @@ M.suspend = Owner.suspend
 function M.on_key_down(keycode, flags, is_repeat)
 	local session, deps = Owner.session(), Owner.deps()
 	if session == nil then return false end
-	local step, key = M.step_of(keycode, flags, hs.keycodes.map[keycode])
+	local step, key = M.step_of(keycode, flags, Host.key_name(keycode))
 	if key == nil or not session:is_candidate(key) then
 		session:key_down()
 		return false

@@ -310,7 +310,7 @@ local function start_sequences()
 		press = function(key, modifiers) return require("platform.input.text_sender").pressKey(key, modifiers) end,
 		notify = function(title, message) return require("core.ui.engine.notifications").notify(title, message) end,
 		app = function()
-			local front = hs.application.frontmostApplication()
+			local front = require("shortcuts.adapters.sequence_host").frontmost()
 			return front and front:bundleID() or nil
 		end,
 		active = function() return Bindings.is_started() end,

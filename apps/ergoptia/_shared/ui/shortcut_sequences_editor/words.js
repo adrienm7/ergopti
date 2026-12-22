@@ -112,7 +112,7 @@
 		const { pairs, stopped } = page.state.layout_switch;
 		if (parsed.kind !== RELEASE || !pairs.some((pair) => pair.join() === parsed.steps.join()))
 			return [];
-		return [t(TEXT + (stopped ? 'layout_switch.stopped' : 'layout_switch.both'))];
+		return [t(stopped ? TEXT + 'layout_switch.stopped' : TEXT + 'layout_switch.both')];
 	}
 
 	/** Every problem of the bindings plus one candidate, by trigger. */
