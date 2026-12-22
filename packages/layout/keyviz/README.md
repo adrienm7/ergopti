@@ -11,38 +11,44 @@ The keyboard display the site, the Lab and the app WebViews share: its only layo
 it imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout
 modules, and the Unicode character names to the page that mounts it.
 
-- **Input: a `.keylayout`.** Every character comes from the file: each modifier layer its modifierMap defines (base,
-  Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, a dead key reached from another included.
-- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, ErgoDox, Moonlander, TypeMatrix 2030, Planck
-  (4×12), Preonic (5×12), Corne (3×6+3), Lily58/Sofle (4×6+5), Kinesis Advantage and the « ergo » board of Ergo-L.
-  A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes, hands and fingers; never a character.
-- **A customization step** between the layout and the drawing: show some layers or one, show what a dead key gives,
-  move a key's outputs to another position, give keys functional legends or tap-hold pairs, overlay another layer's
-  labels (a navigation layer).
-- **Accessible output:** every key is a button with a name that says each of its characters and layers, one tab stop
-  for the board with arrow-key movement, Enter or a click on a dead key shows its outputs, on a modifier (Shift, AltGr,
-  Caps Lock, Ctrl, a layer key) latches it, with combinations (Shift + AltGr); Escape goes back. Light and dark themes
-  at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
-- **Two looks** (`LOOKS`): `contrast`, the default, holds every legend at 7:1 on light or dark keys; `classic` draws
-  keys as Ergopti's first site did — translucent finger hues along a rainbow, a saturated edge under each key, light
-  white type, the key's first layer centred at 0.4 of a key with a different Shift output stacked over it, black
-  function keys, Win and Option spelled out. Its white type reads at 7:1 too: the faces of the lighter hues (cyan,
-  olive, green, the default teal) are darkened as little as reaches it, in their hue, their edges kept.
-- **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr
-  bottom right, Shift + AltGr top right), two layers typing the same character show it once, empty keys are outlined,
-  dead keys are hatched where their dead output sits, rotated keys keep upright legends, and every legend takes a size
-  from one type scale in key units, shrunk until it fits. A legend under the board explains the places and the colours.
-- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and its
-  Unicode name (from a `characterName` function the page gives: the package carries no character table).
+- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its
+  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one
+  reached from another dead key.
+- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, ErgoDox, Moonlander, TypeMatrix 2030,
+  Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). Kinesis Advantage and the « ergo »
+  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,
+  hands and fingers; never a character.
+- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key
+  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay
+  another layer's labels (a navigation layer).
+- **Accessible output:** every key is a button with a name that says each of its characters and layers. The
+  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On
+  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).
+  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table
+  shows the same data.
+- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,
+  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge
+  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift
+  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at
+  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as
+  reaches it. They keep their hue and their edges.
+- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,
+  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys
+  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every
+  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains
+  the places and the colours.
+- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and
+  its Unicode name. The names come from a `characterName` function the page gives: the package carries no
+  character table.
 - **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn.
 
 ## Public API
 
-The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is `@ergopti/keyviz/keyviz.css`.
-Nothing else of the package may be imported from outside it. `src/web/index.js` re-exports everything of
-`src/common/index.js`, the DOM-free part (reading, geometries, view model, SVG and table rendering, the legend and
-magnifier panels), and adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`) and its exports (`boardSvgText`,
-`boardPngBlob`, `fileStem`).
+The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is
+`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports
+everything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table
+rendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)
+and its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).
 
 ```js
 import { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';
@@ -64,10 +70,11 @@ keyboard.update({ geometry: getGeometry('ergodox') });
 keyboard.destroy();
 ```
 
-The layer a board shows is a small state, `{layer, deadKey}`: `layer` is `all` (every slot), `base`, a modifier
-combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay), and `deadKey` an open dead
-key. A page with its own controls owns it: it passes `layerState` and `onLayerState`, and redraws the board when the
-board asks for another state, so the board and the controls always agree.
+The layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a
+modifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The
+`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and
+`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then
+always agree.
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -83,12 +90,13 @@ const keyboard = mountKeyviz(element, {
 });
 ```
 
-A page marks keys of its own through `options.keys`, by key id: `classes`, CSS custom properties in `style` (a heat
-colour its stylesheet reads), an accessible `name` and `description` that say what the key means on that page, a
-`pressed` state that makes the key a toggle button, and a `badge` of up to three characters in its corner (hidden from
-assistive technology: the page says it in words), and a `tooltip` a hovering pointer shows. An editor passes
-`onMove({from, to, copy})` to let the reader drag a key onto another, `focusKey` to say which key holds the board's tab
-stop, and `layerKeys: false` when every key is the page's to choose, dead keys and modifiers included:
+A page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`
+holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
+to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
+`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
+them in words. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
+`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -123,16 +131,17 @@ const shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: i
 const table = renderTable(view);
 ```
 
-The model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types:
-`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`; `deadKeys[state].keys` gives
-the same map after that dead key. `readKeylayout` returns the lower-level canonical form (schema 1) shared with
-Ergopti's other readers.
+The model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is
+`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map
+`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level
+canonical form (schema 1) shared with Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
-`--keyviz-dead`…), `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"` to colour
-keys by finger. The classic look reads its own properties (`--keyviz-classic-hue`, `-saturation`, `-lightness` and
-`-opacity` for the edge and border, `-face-saturation` and `-face-lightness` for the face under the type), so a page
-tints a key by setting its hue and face, as the site does for its frequency heat map.
+`--keyviz-dead`…). Set `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"`
+to colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,
+`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and
+`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site
+does for its frequency heat map.
 
 ## Data
 
@@ -149,27 +158,31 @@ npm test --workspace @ergopti/keyviz
 ```
 
 `tests/common/unit/` tests the DOM-free code of `src/common/` with the `.keylayout` fixtures of
-`tests/common/unit/fixtures/`; `tests/web/unit/` tests the browser board's DOM-free rules. Both run under Node on every
-platform, with no browser. Outside the package, `tools/test/test-keyviz-boundary.cjs` holds its import
-boundary, `tools/test/test-keyviz-keylayout-parity.cjs` checks it reads the shipped layouts as the web composer
-does, and `tools/test/test-keyboards-use-keyviz.cjs` checks that every keyboard Ergopti displays is drawn by keyviz.
+`tests/common/unit/fixtures/`; `tests/web/unit/` tests the browser board's DOM-free rules. Both run under Node
+on every platform, with no browser. Three gates sit outside the package. The first,
+`tools/test/test-keyviz-boundary.cjs`, holds its import boundary. The second,
+`tools/test/test-keyviz-keylayout-parity.cjs`, checks it reads the shipped layouts as the web composer does. The
+third, `tools/test/test-keyboards-use-keyviz.cjs`, checks that every keyboard Ergopti displays is drawn by
+keyviz.
 
 ## How to add…
 
-- How to add a geometry: write it in `src/common/geometries/staggered.js` (row-staggered boards) or
-  `src/common/geometries/ergonomic.js` (split and ortholinear boards) with the builders of `build.js`, add it to
-  `GEOMETRIES` in `src/common/geometries/index.js`, and let `tests/common/unit/geometry.test.js` check its schema.
+- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`
+  (row-staggered boards) or `src/common/geometries/ergonomic.js` (split and ortholinear boards). Add it to
+  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its
+  schema.
 - How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.
-- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`; the classic
-  look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`, its colours the `data-look='classic'` rules of
-  `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`).
+- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The
+  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the
+  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`).
 
 ## Credits
 
-The geometries are written from the boards' public dimensions. The idea of a layout drawn on interchangeable geometries,
-and the slot placement of the four levels, follow Fabien Cazenave's [Kalamine](https://github.com/OneDeadKey/kalamine)
-and [x-keyboard](https://github.com/OneDeadKey/x-keyboard) (MIT), which Ergo-L's site uses; no code was copied from
-them. The test fixture `ergol.keylayout` is Ergo-L by Léo Cazenave (WTFPL v2, see `tests/common/unit/fixtures`).
+The geometries are written from the boards' public dimensions. Two ideas follow Fabien Cazenave's
+[Kalamine](https://github.com/OneDeadKey/kalamine) and [x-keyboard](https://github.com/OneDeadKey/x-keyboard)
+(MIT), which Ergo-L's site uses: a layout drawn on interchangeable geometries, and the slot placement of the
+four levels. No code was copied from them. The test fixture `ergol.keylayout` is Ergo-L by Léo Cazenave (WTFPL
+v2, see `tests/common/unit/fixtures`).
 
 ## Licence
 
