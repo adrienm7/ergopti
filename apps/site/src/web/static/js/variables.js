@@ -18,11 +18,6 @@
 const MS_PER_SECOND = 1000;
 // The key names of a preview; the visitor's system changes nothing else of it.
 const SYSTEM = 'windows';
-const FILES = [
-	'_generated/hotstring_template_registry',
-	'hotstring_template',
-	'hotstring_template_picker'
-];
 
 const form = document.querySelector('.template');
 const field = form.querySelector('textarea');
@@ -31,13 +26,15 @@ const { owner, failed } = form.dataset;
 const refusals = JSON.parse(form.dataset.refusals);
 /** The days and the months in the page's language, as the app names them in the user's. */
 const names = JSON.parse(form.dataset.names);
+/** The engine's scripts, in the order the app's editor loads them. */
+const files = JSON.parse(form.dataset.scripts);
 
 /** One of the app's scripts, run in the page. */
 function load(file) {
 	return new Promise((resolve, reject) => {
 		const script = document.createElement('script');
-		script.src = `${owner}/${file}.js`;
-		// Dynamic scripts run as they come; these three run in their order.
+		script.src = `${owner}/${file}`;
+		// Dynamic scripts run as they come; these run in their order.
 		script.async = false;
 		script.onload = resolve;
 		script.onerror = () => reject(new Error(`${script.src} did not load`));
@@ -80,7 +77,7 @@ function show() {
 /** Load the app's files, then follow the field. */
 async function start() {
 	try {
-		await Promise.all(FILES.map(load));
+		await Promise.all(files.map(load));
 		show();
 		field.addEventListener('input', show);
 	} catch (error) {
