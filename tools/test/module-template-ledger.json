@@ -33,9 +33,7 @@
 		"video:common/scripts/repo-paths.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/stills.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here."
 	},
-	"parity": {
-		"hotstrings:windows": "Holds only the AutoHotkey data tables; the Windows engine still lives in the app and moves here with the hotstrings driver batch."
-	},
+	"parity": {},
 	"entry": {
 		"generator:linux": "Command-line generators, each started by its own path from the build tools and the installers.",
 		"generator:macos": "Command-line generators, each started by its own path from the build tools and the installers.",
