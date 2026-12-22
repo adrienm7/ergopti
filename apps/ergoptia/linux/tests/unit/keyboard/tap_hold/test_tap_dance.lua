@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- The shared tap-dance machine's own rules (tap_hold/engine/tap_dance.lua),
 --- then the Linux engine running it: a key that types one thing on a tap,
---- others on two to four taps, and holds after zero to three taps. The step
---- by step decisions are the cross-driver corpus's
+--- others on several taps, and holds after some taps. The step by step
+--- decisions are the cross-driver corpus's
 --- (tests/meta/corpus/test_corpus_tap_dance.lua); this file holds what the
 --- corpus cannot say: refused shapes, the tap plan, and what the desktop
 --- receives from the engine.
@@ -14,18 +14,59 @@
 
 local helpers = require("tests.helpers")
 local TapDance = require("tap_hold.engine.tap_dance")
+local Fields = require("tap_hold.engine.tap_dance_fields")
+local MAX = require("tap_hold.engine.loader").tap_dance_fields().max_count
 
 local function spec(overrides)
-	local base = { taps = { [1] = "tap" }, holds = {}, term_ms = 200, interrupt = "hold" }
+	local base = { taps = { [1] = "tap" }, holds = {}, term_ms = 200, interrupt = "hold", max_count = MAX }
 	for key, value in pairs(overrides or {}) do base[key] = value end
 	return base
 end
 
+helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-max)", function()
+	local function section(overrides)
+		local base = { max_tap_count = 7, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}" }
+		for key, value in pairs(overrides or {}) do base[key] = value end
+		return base
+	end
+
+	helpers.it("names one tap field per count and one hold field per number of taps before it", function()
+		local fields = Fields.parse(section())
+		helpers.assert_eq({ fields.taps[2], fields.taps[7], fields.taps[8] }, { "tap_action_2", "tap_action_7" })
+		helpers.assert_eq({ fields.holds[2], fields.holds[7] }, { "hold_after_taps_1", "hold_after_taps_6" })
+		helpers.assert_eq(#fields.all, 12)
+	end)
+
+	helpers.it("tells a count out of range from an unknown field", function()
+		local fields = Fields.parse(section())
+		local function classify(name)
+			local kind, count = Fields.classify(fields, name)
+			return tostring(kind) .. ":" .. tostring(count)
+		end
+		helpers.assert_eq(classify("tap_action_7"), "tap:7")
+		helpers.assert_eq(classify("tap_action_8"), "tap:nil")
+		helpers.assert_eq(classify("tap_action_1"), "tap:nil")
+		helpers.assert_eq(classify("tap_action_02"), "tap:nil", "a leading zero names no field")
+		helpers.assert_eq(classify("hold_after_taps_6"), "hold:7")
+		helpers.assert_eq(classify("hold_after_taps_7"), "hold:nil")
+		helpers.assert_eq(classify("tap_action"), "nil:nil")
+		helpers.assert_eq(classify("tap_action_two"), "nil:nil")
+	end)
+
+	helpers.it("refuses an unusable maximum or template", function()
+		for _, broken in ipairs({ { max_tap_count = 1 }, { max_tap_count = 2.5 }, { max_tap_count = "5" },
+			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" } }) do
+			helpers.assert_throws(function() Fields.parse(section(broken)) end)
+		end
+	end)
+end)
+
 helpers.describe("tap dance: the shared machine", function()
-	helpers.it("refuses a count past four, a missing term and an unknown policy", function()
-		helpers.assert_throws(function() TapDance.new(spec({ taps = { [5] = "x" } })) end)
+	helpers.it("refuses a count past the maximum, a missing term or maximum and an unknown policy", function()
+		helpers.assert_throws(function() TapDance.new(spec({ taps = { [MAX + 1] = "x" } })) end)
 		helpers.assert_throws(function() TapDance.new(spec({ taps = { [0] = "x" } })) end)
-		helpers.assert_throws(function() TapDance.new({ taps = { [1] = "tap" }, interrupt = "hold" }) end)
+		helpers.assert_throws(function() TapDance.new({ taps = { [1] = "tap" }, interrupt = "hold", max_count = MAX }) end)
+		helpers.assert_throws(function() TapDance.new({ taps = { [1] = "tap" }, interrupt = "hold", term_ms = 200 }) end)
 		helpers.assert_throws(function() TapDance.new(spec({ term_ms = 12.5 })) end)
 		helpers.assert_throws(function() TapDance.new(spec({ interrupt = "permissive" })) end)
 	end)
@@ -101,7 +142,7 @@ local HEAD = '[tap_hold]\nenabled = true\ninherit_defaults = false\ntime_activat
 -- CapsLock: Enter on a tap, CapsWord on two, Escape on three, Ctrl on a hold,
 -- Ctrl+Shift after one tap.
 local CAPS_DANCE = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
-	.. 'double_tap_action = "caps_word"\ntriple_tap_action = "escape"\nhold_after_tap = "ctrl+shift"\n'
+	.. 'tap_action_2 = "caps_word"\ntap_action_3 = "escape"\nhold_after_taps_1 = "ctrl+shift"\n'
 
 helpers.describe("tap dance: the Linux engine", function()
 	helpers.it("(tap-dance-count) a single tap types its tap once the gap passes", function()
@@ -145,7 +186,7 @@ helpers.describe("tap dance: the Linux engine", function()
 	end)
 
 	helpers.it("(tap-dance-rollover) Space rolled into the next letter is a space, its hold comes from the term", function()
-		local text = HEAD .. '[tap_hold.keys.space]\nhold_modifier = "shift"\ndouble_tap_action = "enter"\n'
+		local text = HEAD .. '[tap_hold.keys.space]\nhold_modifier = "shift"\ntap_action_2 = "enter"\n'
 		with_session(text, function(drive)
 			local rows = drive({ { SPACE, DOWN, 0 }, { KEY_A, DOWN, 30 }, { SPACE, UP, 50 }, { KEY_A, UP, 80 } })
 			helpers.assert_eq(rows, SPACE .. ":1 " .. SPACE .. ":0 " .. KEY_A .. ":1 " .. KEY_A .. ":0")
@@ -174,31 +215,51 @@ helpers.describe("tap dance: the shared file on Linux", function()
 			-- Wired as the daemon wires it (ergopti_hotstrings.lua).
 			Writer.init({ path = s.tap_path, config_path = s.manager.config_path(), reload = s.manager.reload,
 				is_tap_action = s.manager.is_tap_action, canonical_hold = s.manager.canonical_hold })
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "double_tap_action", "caps_word"))
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_tap", "Shift + CTRL"))
+			helpers.assert_true(Writer.set_dance_slot("caps_lock", "tap_action_2", "caps_word"))
+			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_taps_1", "Shift + CTRL"))
 			local handle = assert(io.open(s.tap_path, "r"))
 			local text = handle:read("*a")
 			handle:close()
-			helpers.assert_contains(text, 'double_tap_action = "caps_word"')
-			helpers.assert_contains(text, 'hold_after_tap = "ctrl+shift"')
+			helpers.assert_contains(text, 'tap_action_2 = "caps_word"')
+			helpers.assert_contains(text, 'hold_after_taps_1 = "ctrl+shift"')
 			local engine = s.manager.configuration_snapshot().engine
 			helpers.assert_true(engine.dances ~= nil and engine.dances[CAPS] ~= nil, "the reload builds the dance")
-			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "sextuple_tap_action", "copy"), false)
-			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "double_tap_action", "no_such_action"), false)
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "double_tap_action", ""))
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_tap", ""))
+			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "tap_action_0", "copy"), false)
+			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "tap_action_2", "no_such_action"), false)
+			helpers.assert_true(Writer.set_dance_slot("caps_lock", "tap_action_2", ""))
+			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_taps_1", ""))
 			engine = s.manager.configuration_snapshot().engine
 			helpers.assert_nil(engine.dances, "without a slot the key is an ordinary tap-hold again")
 		end)
 	end)
 
 	helpers.it("(tap-dance-config) ignores a slot that is not a string and keeps the key", function()
-		local text = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\ndouble_tap_action = 3\n'
+		local text = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\ntap_action_2 = 3\n'
 		with_session(text, function(drive, s)
 			local loaded = s.manager.configuration_snapshot()
 			helpers.assert_nil(loaded.engine.dances)
 			local rows = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 50 } })
 			helpers.assert_eq(rows, ENTER .. ":1 " .. ENTER .. ":0")
 		end)
+	end)
+
+	helpers.it("(tap-dance-max) runs the maximum, refuses one past it with a notice and keeps the key", function()
+		local Loader = require("tap_hold.engine.loader")
+		local real_notify, told = Loader.notify_dance_limit, {}
+		Loader.notify_dance_limit = function(key_id, field, max_count) told[#told + 1] = key_id .. " " .. field .. " " .. max_count end
+		local ok, err = pcall(with_session, HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\n'
+			.. "tap_action_" .. MAX .. ' = "escape"\ntap_action_' .. (MAX + 1) .. ' = "copy"\nhold_after_taps_' .. MAX .. ' = "ctrl"\n',
+			function(drive, s)
+				local dance = s.manager.configuration_snapshot().engine.dances[CAPS]
+				helpers.assert_eq(dance.shape.last, MAX, "the count past the maximum configures nothing")
+				local rows
+				for press = 1, MAX do rows = drive({ { CAPS, DOWN, press * 100 }, { CAPS, UP, press * 100 + 50 } }) end
+				helpers.assert_eq(rows, ESC .. ":1 " .. ESC .. ":0", "the last count fires")
+			end)
+		Loader.notify_dance_limit = real_notify
+		if not ok then error(err, 0) end
+		table.sort(told)
+		helpers.assert_eq(told, { "caps_lock hold_after_taps_" .. MAX .. " " .. MAX,
+			"caps_lock tap_action_" .. (MAX + 1) .. " " .. MAX })
 	end)
 end)

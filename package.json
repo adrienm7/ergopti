@@ -554,6 +554,7 @@
 		"codegen:gesture-emit-actions:linux": "node ./tools/codegen/codegen-gesture-emit-actions-linux.cjs",
 		"codegen:action-catalogue": "node ./tools/codegen/codegen-action-catalogue.cjs",
 		"codegen:config-schema-metrics": "node ./tools/codegen/codegen-config-schema-metrics.cjs",
+		"codegen:tap-dance-schema": "node ./tools/codegen/codegen-tap-dance-schema.cjs",
 		"codegen:unicode-case": "node ./tools/codegen/codegen-unicode-case.cjs",
 		"codegen:unicode-names": "node ./tools/codegen/codegen-unicode-names.cjs",
 		"codegen:keycode-data:js": "node ./tools/codegen/codegen-keycode-data-js.cjs",

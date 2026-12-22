@@ -56,6 +56,10 @@ global TAPHOLD_MAX_ACTIVATION_SECONDS := 10
 ; « follow the position »): _shared/tap_hold/data/shared_file.toml [thumb_positions],
 ; read at this include position like the tables around it.
 global TAPHOLD_THUMB_POSITIONS := _TapHoldReadThumbPositions()
+; The tap-dance fields and the most taps a dance counts, derived from
+; _shared/tap_hold/data/shared_file.toml [tap_dance]; read at this include
+; position too, since the tap-dance #HotIf criteria ask for them.
+global TAPHOLD_DANCE := _TapHoldReadDanceSpec()
 ; The other spellings of a hold modifier (altgr, lctrl...), read here, at this
 ; file's include position, and never from a #HotIf: those are live before the
 ; auto-execute section runs, during Bundle_Init's message-pumping RunWait, and
@@ -298,6 +302,13 @@ _TapHold_ParseFileInto(FilePath, Result, MigrateWith := "", CapturedSource := un
 			; and the rest of the key still applies (the maintainer's
 			; outdated-entry rule, as on Linux). A known field of the wrong type
 			; still disables its key below (AHK-134).
+			if (ExpectedKind == "" && TapDanceFieldIsPastLimit(Key)) {
+				try LoggerError("TapHoldLoader",
+					"'{1}': [{2}] {3} is refused — a tap dance counts at most {4} taps, so this file may name {5}.",
+					FilePath, CurrentPath, Key, TapDanceMaxCount(), _TapDanceFieldsLabel())
+				_TapHoldReportDanceLimit(KeyId, Key)
+				continue
+			}
 			if (ExpectedKind == "") {
 				ConfigOutdatedReportInFile(FilePath, CurrentPath . "." . Key,
 					Key == "hold_action" ? "a macOS hold action; the key keeps its tap and holds nothing here"
@@ -725,6 +736,26 @@ _TapHoldReportUnknownHold(KeyId, Value) {
 	return true
 }
 
+; Tells the user, once per key and field, that a tap-dance field of their file
+; counts more taps than a dance can (_shared/tap_hold/engine/tap_dance_notice.lua).
+; @param KeyId {String} Tap-hold key id.
+; @param Field {String} The refused field, as written.
+; @returns {Boolean} True when the notice was sent now, false when already told.
+_TapHoldReportDanceLimit(KeyId, Field) {
+	global _TapHoldUnknownHoldNotify
+	static Told := Map()
+	Id := KeyId . "|" . Field
+	if Told.Has(Id)
+		return false
+	Told[Id] := true
+	KeyLabel := KeyId
+	try KeyLabel := KeyNameLabel(KeyId)
+	try _TapHoldUnknownHoldNotify.Call(Format(t("notify.tap_dance_too_many_taps"), KeyLabel, Field, TapDanceMaxCount()))
+	catch as Err
+		try LoggerError("TapHoldLoader", "The tap-dance limit notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)
+	return true
+}
+
 ; Whether a hold_modifier value names at least one modifier and nothing else.
 ; @param ModifierValue {String}
 ; @returns {Boolean}
@@ -960,12 +991,76 @@ TapHoldFieldKinds() {
 	return Kinds
 }
 
-; The [tap_hold.keys.<id>] tap-dance fields of counts 2, 3 and 4, as
-; _shared/tap_hold/data/shared_file.toml [tap_dance] names them
-; (tools/test/test-tap-dance-fields-single-source.cjs pins both lists). A tap
-; field takes what tap_action takes; a hold field a hold-picker id or an action.
-TapDanceTapFields() => ["double_tap_action", "triple_tap_action", "quadruple_tap_action"]
-TapDanceHoldFields() => ["hold_after_tap", "hold_after_double_tap", "hold_after_triple_tap"]
+; The tap-dance spec of _shared/tap_hold/data/shared_file.toml [tap_dance], as
+; _shared/tap_hold/engine/tap_dance_fields.lua derives it: the maximum is
+; written in that file only. Throws on an unusable spec, shipped data.
+; @returns {Map} "max", "taps" and "holds" (the field of each press from the
+;          second, in order), "tap_prefix" and "hold_prefix".
+_TapHoldReadDanceSpec() {
+	global _SharedDir
+	return TapDanceDeriveSpec(ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml").Get("tap_dance", ""))
+}
+
+; Derives the spec of a decoded [tap_dance].
+; @param Section {Map} max_tap_count, tap_field and hold_field.
+; @returns {Map} See _TapHoldReadDanceSpec.
+TapDanceDeriveSpec(Section) {
+	if !(Section is Map)
+		throw ValueError("'shared_file.toml' declares no [tap_dance].", -1)
+	Maximum := Section.Get("max_tap_count", "")
+	if !(Maximum is Integer) || Maximum < 2
+		throw ValueError("[tap_dance] max_tap_count is a whole number from 2.", -1, Maximum)
+	Spec := Map("max", Maximum, "taps", [], "holds", [])
+	for Kind in ["tap", "hold"] {
+		Template := Section.Get(Kind . "_field", "")
+		if !(Template is String) || !RegExMatch(Template, "^([a-z][a-z_]*_)\{n\}$", &Found)
+			throw ValueError("[tap_dance] " . Kind . "_field needs a field name ending in {n}.", -1)
+		Spec[Kind . "_prefix"] := Found[1]
+	}
+	Loop Maximum - 1 {
+		Spec["taps"].Push(Spec["tap_prefix"] . (A_Index + 1))
+		Spec["holds"].Push(Spec["hold_prefix"] . A_Index)
+	}
+	return Spec
+}
+
+; The tap-dance fields of each press from the second, in order. A tap field
+; takes what tap_action takes; a hold field a hold-picker id or an action.
+TapDanceTapFields() {
+	global TAPHOLD_DANCE
+	return TAPHOLD_DANCE["taps"]
+}
+TapDanceHoldFields() {
+	global TAPHOLD_DANCE
+	return TAPHOLD_DANCE["holds"]
+}
+
+; The most taps a dance counts.
+TapDanceMaxCount() {
+	global TAPHOLD_DANCE
+	return TAPHOLD_DANCE["max"]
+}
+
+; Whether Field has the form of a tap-dance field of a number of taps no dance
+; counts. The caller has already found that it is no known field.
+; @returns {Boolean}
+TapDanceFieldIsPastLimit(Field) {
+	global TAPHOLD_DANCE
+	for Kind in ["tap", "hold"] {
+		if RegExMatch(Field, "^" . TAPHOLD_DANCE[Kind . "_prefix"] . "[0-9]+$")
+			return true
+	}
+	return false
+}
+
+; Every tap-dance field, for a message.
+_TapDanceFieldsLabel() {
+	Text := ""
+	for Fields in [TapDanceTapFields(), TapDanceHoldFields()]
+		for Field in Fields
+			Text .= (Text == "" ? "" : ", ") . Field
+	return Text
+}
 
 ; The per-key delays the shared defaults used to ship, in seconds, by key id
 ; (``[tap_hold.retired_delays]``). They are not defaults: they identify the delay

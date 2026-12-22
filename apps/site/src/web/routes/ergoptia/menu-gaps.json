@@ -650,9 +650,9 @@
 		}
 	},
 	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_double_tap",
+		"path": "tap_hold_key_dance_tail.tap_hold_key_dance_slots",
 		"visibility": "hide",
-		"labels": { "fr": "Tap double → %s", "en": "Double tap → %s" },
+		"labels": { "fr": "tap_hold_key_dance_slots", "en": "tap_hold_key_dance_slots" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -662,9 +662,9 @@
 		}
 	},
 	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_triple_tap",
+		"path": "tap_hold_dance_slot_rows.tap_hold_dance_tap",
 		"visibility": "hide",
-		"labels": { "fr": "Tap triple → %s", "en": "Triple tap → %s" },
+		"labels": { "fr": "Tap ×%s → %s", "en": "Tap ×%s → %s" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -674,45 +674,9 @@
 		}
 	},
 	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_quadruple_tap",
+		"path": "tap_hold_dance_slot_rows.tap_hold_dance_hold",
 		"visibility": "hide",
-		"labels": { "fr": "Tap quadruple → %s", "en": "Quadruple tap → %s" },
-		"platforms": { "windows": true, "macos": false, "linux": true },
-		"reasons": {
-			"macos": {
-				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
-			}
-		}
-	},
-	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_tap",
-		"visibility": "hide",
-		"labels": { "fr": "Tap puis hold → %s", "en": "Tap then hold → %s" },
-		"platforms": { "windows": true, "macos": false, "linux": true },
-		"reasons": {
-			"macos": {
-				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
-			}
-		}
-	},
-	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_double_tap",
-		"visibility": "hide",
-		"labels": { "fr": "2 taps puis hold → %s", "en": "2 taps then hold → %s" },
-		"platforms": { "windows": true, "macos": false, "linux": true },
-		"reasons": {
-			"macos": {
-				"en": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-				"fr": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps."
-			}
-		}
-	},
-	{
-		"path": "tap_hold_key_dance_tail.tap_hold_key_hold_after_triple_tap",
-		"visibility": "hide",
-		"labels": { "fr": "3 taps puis hold → %s", "en": "3 taps then hold → %s" },
+		"labels": { "fr": "Tap ×%s puis hold → %s", "en": "Tap ×%s then hold → %s" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {

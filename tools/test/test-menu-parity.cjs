@@ -1016,6 +1016,7 @@ const OPENS_SUBMENU = {
 	],
 	// Optional category-file providers return this declared opening command.
 	hotstring_category_file: 'hotstring_file_commands',
+	tap_hold_key_dance_slots: 'tap_hold_dance_slot_rows',
 	llm_display: [
 		'llm_display_menu',
 		{
@@ -1664,11 +1665,11 @@ function project(menuKey, platform, visiting = new Set(), rowId, keep = visibleO
 {
 	const assert = require('node:assert/strict');
 	const root = manifest.tap_hold_key_rows;
-	// 7 rows, then a separator, the tap-dance header and its six slots, which
-	// macOS hides (hidden_row_reasons.json tap_hold_key_dance_tail).
-	assert.equal(project('tap_hold_key_rows', 'ahk').length, 15);
+	// 7 rows, then a separator, the tap-dance header and the list of its slots,
+	// which macOS hides (hidden_row_reasons.json tap_hold_key_dance_tail).
+	assert.equal(project('tap_hold_key_rows', 'ahk').length, 10);
 	assert.equal(project('tap_hold_key_rows', 'hs').length, 7);
-	assert.equal(project('tap_hold_key_rows', 'linux').length, 15);
+	assert.equal(project('tap_hold_key_rows', 'linux').length, 10);
 	const original = root.slice();
 	try {
 		root.push({ type: 'include', section: 'tap_hold_key_head' });
