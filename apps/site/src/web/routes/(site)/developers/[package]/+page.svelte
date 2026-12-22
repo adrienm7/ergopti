@@ -18,7 +18,8 @@
 		<h1>{data.name}</h1>
 		<p class="lead">{data.description}</p>
 		<p>
-			{t('developers.package.install')} · <a href={data.source}>{t('developers.package.source')}</a>
+			{t('developers.package.install')} ·
+			<a class="title-link" href={data.source}>{t('developers.package.source')}</a>
 		</p>
 	</header>
 
@@ -58,7 +59,7 @@
 							{#each item.throws as line, j (j)}<li>{line}</li>{/each}
 						</ul>
 					{/if}
-					<p><a href={item.source}>{t('developers.package.source')}</a></p>
+					<p><a class="title-link" href={item.source}>{t('developers.package.source')}</a></p>
 				</details>
 			{/each}
 		</section>
@@ -134,6 +135,7 @@
 			display: grid;
 			gap: 0.625rem;
 			list-style: disc;
+			max-inline-size: 35.5rem;
 			overflow-wrap: anywhere;
 			padding-inline-start: 1.25rem;
 		}
