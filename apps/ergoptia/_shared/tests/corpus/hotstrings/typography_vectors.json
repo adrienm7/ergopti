@@ -321,6 +321,166 @@
 			"screen": "Wait ! Why ? This: that ; end"
 		},
 		{
+			"name": "German quotes, their nesting and the dash",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "Er sagte \"das ist \"toll\" -- oder\" ja",
+			"screen": "Er sagte „das ist ‚toll‘ – oder“ ja"
+		},
+		{
+			"name": "German quotes around signs and commas",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Ja\", \"nein\"! (\"doch\")",
+			"screen": "„Ja“, „nein“! („doch“)"
+		},
+		{
+			"name": "a German quotation longer than the context still closes",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Ende\" und \"so\"",
+			"screen": "„Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Ende“ und „so“"
+		},
+		{
+			"name": "single quotes left straight end inside a quotation",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Er sagt 'ja'\" und",
+			"screen": "„Er sagt 'ja'“ und"
+		},
+		{
+			"name": "Spanish quotes after an opening question mark",
+			"settings": {
+				"language": "es"
+			},
+			"typed": "¿\"Qué\"? Dijo \"un \"sí\" claro\"",
+			"screen": "¿«Qué»? Dijo «un “sí” claro»"
+		},
+		{
+			"name": "Russian quotes and their nesting",
+			"settings": {
+				"language": "ru"
+			},
+			"typed": "ООО \"Компания \"Ромашка\"\" здесь",
+			"screen": "ООО «Компания „Ромашка“» здесь"
+		},
+		{
+			"name": "the Ukrainian apostrophe",
+			"settings": {
+				"language": "uk"
+			},
+			"typed": "п'ять \"слів\"",
+			"screen": "п’ять «слів»"
+		},
+		{
+			"name": "Polish quotes and their nesting",
+			"settings": {
+				"language": "pl"
+			},
+			"typed": "\"jeden \"dwa\" trzy\"",
+			"screen": "„jeden «dwa» trzy”"
+		},
+		{
+			"name": "one Swedish mark opens and closes",
+			"settings": {
+				"language": "sv"
+			},
+			"typed": "\"ja\" och \"nej\" -- 'sen 27\" bred",
+			"screen": "”ja” och ”nej” – ’sen 27\" bred"
+		},
+		{
+			"name": "a Swedish quotation longer than the context still closes",
+			"settings": {
+				"language": "sv"
+			},
+			"typed": "\"ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord slut\" och \"ja\"",
+			"screen": "”ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord slut” och ”ja”"
+		},
+		{
+			"name": "Dutch leading apostrophes",
+			"settings": {
+				"language": "nl"
+			},
+			"typed": "'s Avonds is 't \"stil\"",
+			"screen": "’s Avonds is ’t “stil”"
+		},
+		{
+			"name": "Turkish suffixes and single quotes",
+			"settings": {
+				"language": "tr"
+			},
+			"typed": "Ankara'da 'abc' ve \"evet\"",
+			"screen": "Ankara’da ‘abc’ ve “evet”"
+		},
+		{
+			"name": "a Hebrew acronym keeps its mark",
+			"settings": {
+				"language": "he"
+			},
+			"typed": "צה\"ל בא",
+			"screen": "צה\"ל בא"
+		},
+		{
+			"name": "a Hebrew acronym inside a quotation does not close it",
+			"settings": {
+				"language": "he"
+			},
+			"typed": "הוא \"גר בת\"א היום\" שם",
+			"screen": "הוא ”גר בת\"א היום” שם"
+		},
+		{
+			"name": "Arabic quotes",
+			"settings": {
+				"language": "ar"
+			},
+			"typed": "قال: \"نعم، شكراً\" ثم \"لا؟\"",
+			"screen": "قال: «نعم، شكراً» ثم «لا؟»"
+		},
+		{
+			"name": "Hindi quotes after a full stop of its own",
+			"settings": {
+				"language": "hi"
+			},
+			"typed": "\"हाँ।\" वह",
+			"screen": "“हाँ।” वह"
+		},
+		{
+			"name": "Chinese quotes without spaces",
+			"settings": {
+				"language": "zh"
+			},
+			"typed": "他说\"你好。\"她说\"好\"吗",
+			"screen": "他说“你好。”她说“好”吗"
+		},
+		{
+			"name": "Japanese quotes without spaces",
+			"settings": {
+				"language": "ja"
+			},
+			"typed": "「あ」と\"はい\"。\"いいえ\"",
+			"screen": "「あ」と「はい」。「いいえ」"
+		},
+		{
+			"name": "a Korean particle follows the closing quote",
+			"settings": {
+				"language": "ko"
+			},
+			"typed": "\"안녕\"이라고 \"네\"",
+			"screen": "“안녕”이라고 “네”"
+		},
+		{
+			"name": "no language but French spaces a sign",
+			"settings": {
+				"language": "it"
+			},
+			"typed": "Sì! No? Così: ecco",
+			"screen": "Sì! No? Così: ecco"
+		},
+		{
 			"name": "only the apostrophe",
 			"settings": {
 				"apostrophe": true,

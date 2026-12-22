@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "Correggere la tipografia durante la digitazione?",
 	"onboarding.typography.typed": "Testo digitato",
 	"onboarding.typography.shown": "Risultato",
-	"onboarding.typography.rules_fr": "Regole francesi",
-	"onboarding.typography.rules_en": "Regole inglesi",
 	"onboarding.typography.hotstrings_off": "Gli hotstrings sono disattivati in un passaggio precedente: la tipografia sarà corretta solo dopo averli attivati.",
 	"onboarding.warning_label": "Attenzione",
 	"onboarding.welcome.heading": "Lingua",

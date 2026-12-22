@@ -73,7 +73,7 @@ Test("(typography) every shared vector gives its screen", TestTypography_Vectors
 
 TestTypography_WizardExamples() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
-	AssertEqual(2, Data["languages"].Count, "French and English")
+	AssertEqual(21, Data["languages"].Count, "every interface language")
 	for Language, Profile in Data["languages"]
 		AssertEqual(Profile["example"]["shown"],
 			_TypographyReplay(Data, Profile["example"]["typed"], Map("language", Language)), Language)

@@ -51,6 +51,7 @@ describe('the examples of the first-run wizard', () => {
 		'%s: typing gives the text shown',
 		(language, profile) => {
 			expect(typeText(profile.example.typed, { language })).toBe(profile.example.shown);
+			expect(typeText(profile.example.shown, { language })).toBe(profile.example.shown);
 		}
 	);
 });

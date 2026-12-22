@@ -56,7 +56,7 @@ const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
 const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
-const { addExamples, addLocaleStart, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
+const { addExamples, languageChoices, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -136,7 +136,7 @@ const CONTROL_FIELDS = new Set([
 	'reason_key',
 	'capability',
 	'capability_platforms',
-	'locale_fallback',
+	'language_names',
 	'examples'
 ]);
 
@@ -1370,6 +1370,9 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			if (feature.type === 'boolean') {
 				kind = 'check';
 				choices = [true, false].map((value) => ({ value, writes: { [declared.path]: value } }));
+			} else if (declared.language_names === true) {
+				kind = 'language';
+				choices = languageChoices(feature, where);
 			} else if (Array.isArray(feature.enum_values)) {
 				if (typeof declared.choice_label_prefix !== 'string')
 					throw new Error(`${where} needs the choice_label_prefix of its values`);
@@ -1427,6 +1430,7 @@ function controlsFor(id, page, platform, features, projection, labels) {
 				throw new Error(`${where}: every choice writes the same paths`);
 			const built = { value: choice.value };
 			if (kind === 'choice') built.label_key = choice.label_key;
+			if (kind === 'language') built.name = choice.name;
 			if (available) {
 				built.writes = paths.map((writePath) => {
 					const feature = features.get(writePath);
@@ -1455,7 +1459,6 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			new Set(control.choices.map((choice) => String(choice.value))).size !== control.choices.length
 		)
 			throw new Error(`${where} offers one value twice`);
-		addLocaleStart(control, declared, where);
 		addExamples(control, declared, labels, where);
 		return control;
 	});

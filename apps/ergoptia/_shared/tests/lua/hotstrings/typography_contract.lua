@@ -38,13 +38,15 @@ return function(helpers)
 		end
 
 		helpers.it("shows in the first-run wizard what typing really gives", function()
-			local count = 0
 			for language, profile in pairs(rules.data.languages) do
-				count = count + 1
 				helpers.assert_eq((Replay.run(Typography, rules, profile.example.typed, { language = language })),
 					profile.example.shown, language)
+				helpers.assert_eq((Replay.run(Typography, rules, profile.example.shown, { language = language })),
+					profile.example.shown, language .. ": correct text never changes")
 			end
-			helpers.assert_eq(count, 2, "French and English")
+			for _, code in ipairs(decode("/core/i18n/data/locale_order.json").order) do
+				helpers.assert_true(rules.data.languages[code] ~= nil, "every interface language has rules: " .. code)
+			end
 		end)
 
 		helpers.it("asks for the buffer only when a rule reads it", function()

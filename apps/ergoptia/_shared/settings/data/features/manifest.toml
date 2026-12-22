@@ -1812,7 +1812,7 @@ default = "fr"
 recommended = "fr"
 family = "setting"
 type = "string"
-enum_values = ["fr", "en"]
+enum_values = ["da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko"]
 description_key = "menu.hotstrings.typography.language"
 
 
@@ -5500,14 +5500,13 @@ checklist = "none"
 # The hotstrings switch gates the typing engine that corrects.
 hotstrings_off_key = "onboarding.typography.hotstrings_off"
 
-# Until a language is configured, the rules follow the wizard's language: a
-# language without rules of its own starts from the English ones, which add no space.
+# Until a language is configured, the rules follow the wizard's language: each
+# interface language has its own.
 [[onboarding.pages.typography.controls]]
 id = "typography_language"
 label_key = "menu.hotstrings.typography.language"
 path = "hotstrings.typography.language"
-choice_label_prefix = "onboarding.typography.rules_"
-locale_fallback = "en"
+language_names = true
 examples = { data = "hotstrings/data/typography.json", typed_key = "onboarding.typography.typed", shown_key = "onboarding.typography.shown" }
 
 [onboarding.pages.llm]

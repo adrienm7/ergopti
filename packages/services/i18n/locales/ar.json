@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "تصحيح علامات الطباعة أثناء الكتابة؟",
 	"onboarding.typography.typed": "النص المكتوب",
 	"onboarding.typography.shown": "النتيجة",
-	"onboarding.typography.rules_fr": "القواعد الفرنسية",
-	"onboarding.typography.rules_en": "القواعد الإنجليزية",
 	"onboarding.typography.hotstrings_off": "تم إيقاف hotstrings في خطوة سابقة: لن تُصحَّح علامات الطباعة إلا بعد تفعيل hotstrings.",
 	"onboarding.warning_label": "تحذير",
 	"onboarding.welcome.heading": "اللغة",

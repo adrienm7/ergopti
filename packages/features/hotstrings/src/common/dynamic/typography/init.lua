@@ -76,6 +76,7 @@ function M.new(rules, settings)
 	end
 	local engine = setmetatable({ rules = rules, settings = settings, profile = profile,
 		by_char = Rules.dispatch(rules, settings, profile) }, Engine)
+	engine.before_opening, engine.before_closing = Text.quote_sides(rules, profile)
 	engine:forget()
 	return engine
 end
@@ -158,7 +159,9 @@ end
 
 --- Remembers whether a quotation is open, for a text longer than the context.
 local function note_quote(self, insert)
-	if insert == self.profile.quote_open .. self.profile.quote_space then
+	-- The two marks may be the same one: only an opening one awaits what follows.
+	local held = self.provisional
+	if held ~= nil and held.kind == "quote" and held.detail == "" then
 		self.quote_open, self.quote_open_on_line = true, true
 	elseif insert == self.profile.quote_space .. self.profile.quote_close then
 		self.quote_open, self.quote_open_on_line = false, false

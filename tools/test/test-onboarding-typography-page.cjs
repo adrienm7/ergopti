@@ -15,8 +15,9 @@
  * 2. One click on Yes is enough: it writes the switch, and the language only
  *    when it is not the default one.
  * 3. The example shows before any answer, and follows the chosen rules.
- * 4. The rules start from the wizard's language until the user chooses; a
- *    configured language, or a typography already on, is kept.
+ * 4. The rules start from the wizard's language, one per interface language,
+ *    until the user chooses; a configured language, or a typography already on,
+ *    is kept.
  * 5. A No to the hotstrings is recalled where that answer gates the typing.
  *
  * USAGE: node {tools}/test/test-onboarding-typography-page.cjs
@@ -69,17 +70,10 @@ function select(radio) {
 	radio.dispatch('change');
 }
 
-/** The rules' radio buttons, by language. */
-function rules(page) {
-	const [group] = page.el('page-controls').children;
-	const radios = group.children.flatMap((row) => row.children).filter((el) => el.type === 'radio');
-	return Object.fromEntries(radios.map((radio) => [radio.value, radio]));
-}
+/** The list of the rules' languages. */
+const rules = (page) => page.el('page-controls').children[0].children[1];
 
-const chosen = (page) =>
-	Object.values(rules(page))
-		.filter((radio) => radio.checked)
-		.map((radio) => radio.value);
+const chosen = (page) => rules(page).value;
 
 const example = (page) =>
 	page
@@ -126,27 +120,33 @@ for (const platform of Object.keys(HOTSTRINGS_GATE)) {
 	select(french.el('page-yes'));
 	assert.deepEqual(finish(french), { [ACTIVE]: true }, `${platform}: one click is enough`);
 
-	for (const locale of ['en', 'de']) {
+	for (const locale of Object.keys(EXAMPLES).filter((code) => code !== 'fr')) {
 		const other = atTypography(platform, { locale });
-		assert.deepEqual(example(other), shownFor('en'), `${platform}: ${locale} starts in English`);
+		assert.deepEqual(example(other), shownFor(locale), `${platform}: ${locale} has its rules`);
 		select(other.el('page-yes'));
-		assert.deepEqual(finish(other), { [ACTIVE]: true, [LANGUAGE]: 'en' });
+		assert.deepEqual(finish(other), { [ACTIVE]: true, [LANGUAGE]: locale });
 	}
 
 	const picked = atTypography(platform, { locale: 'en' });
 	select(picked.el('page-yes'));
-	select(rules(picked).fr);
+	assert.deepEqual(
+		rules(picked).children.map((option) => option.value),
+		Object.keys(EXAMPLES),
+		`${platform}: every interface language, in the order of the menus`
+	);
+	rules(picked).value = 'fr';
+	rules(picked).dispatch('change');
 	assert.deepEqual(example(picked), shownFor('fr'), `${platform}: the example follows the rules`);
 	picked.click('btn-back');
 	picked.click('btn-next');
-	assert.deepEqual(chosen(picked), ['fr'], `${platform}: a choice is never followed over`);
+	assert.equal(chosen(picked), 'fr', `${platform}: a choice is never followed over`);
 	assert.deepEqual(finish(picked), { [ACTIVE]: true });
 
 	const kept = atTypography(platform, { locale: 'fr', current: { [LANGUAGE]: 'en' } });
-	assert.deepEqual(chosen(kept), ['en'], `${platform}: a configured language is kept`);
+	assert.equal(chosen(kept), 'en', `${platform}: a configured language is kept`);
 	const running = atTypography(platform, { locale: 'en', current: { [ACTIVE]: true } });
 	assert.equal(running.el('page-yes').checked, true);
-	assert.deepEqual(chosen(running), ['fr'], `${platform}: rules in force are kept`);
+	assert.equal(chosen(running), 'fr', `${platform}: rules in force are kept`);
 }
 
 console.log(

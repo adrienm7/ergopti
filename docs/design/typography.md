@@ -98,12 +98,77 @@ again. A straight quote restored this way also keeps its closing one straight.
   characters reach the function.
 - Dead keys: the engine sees the composed character, never the dead key.
 
-## Language
+## Languages
 
-`hotstrings.typography.language` is `fr` (default) or `en`. One visible
-choice was preferred to following the language packs: the packs are off by
-default, both can be on, and switching one on for its abbreviations would change
-the quotes without a word. A choice per application can come later.
+`hotstrings.typography.language` is `fr` (default) or any other of the 21 interface
+languages. One visible choice was preferred to following the language packs: the
+packs are off by default, both can be on, and switching one on for its
+abbreviations would change the quotes without a word. A choice per application can
+come later.
+
+| Language   | Quotes | Inner quotes | `--` | `'` at a word start |
+| ---------- | ------ | ------------ | ---- | ------------------- |
+| Dansk      | “…”    |              | –    |                     |
+| Deutsch    | „…“    | ‚…‘          | –    |                     |
+| English    | “…”    |              | —    | ‘                   |
+| Español    | «…»    | “…”          | —    |                     |
+| Français   | «…»    | “…”          | —    |                     |
+| Italiano   | «…»    | “…”          | —    |                     |
+| Nederlands | “…”    |              | –    | ’                   |
+| Norsk      | «…»    |              | –    |                     |
+| Polski     | „…”    | «…»          | –    |                     |
+| Português  | “…”    |              | —    |                     |
+| Svenska    | ”…”    |              | –    | ’                   |
+| Türkçe     | “…”    |              | —    | ‘                   |
+| Čeština    | „…“    | ‚…‘          | –    |                     |
+| Русский    | «…»    | „…“          | —    |                     |
+| Українська | «…»    | „…“          | —    |                     |
+| עברית      | ”…”    |              | –    |                     |
+| العربية    | «…»    | “…”          | —    |                     |
+| हिन्दी     | “…”    |              | —    | ‘                   |
+| 中文       | “…”    |              | —    | ‘                   |
+| 日本語     | 「…」  | 『…』        | —    |                     |
+| 한국어     | “…”    |              | —    | ‘                   |
+
+No inner quotes: the language nests single quotes, which have their own key. Only
+French puts spaces inside its quotes and before `? ! : ;`. The table above, « Rules »,
+describes French and English; the other languages follow the same rules with these
+marks.
+
+- **Source**: the quotes are those of Unicode CLDR 49 (`cldr-misc-full`,
+  `delimiters.json`), with three exceptions. Spanish takes «…» first, as the RAE
+  recommends (<https://www.rae.es/dpd/comillas>); CLDR has “…”. Arabic takes «…», which
+  a W3C internationalisation discussion calls the preferred form and whose glyphs turn
+  with the writing direction; CLDR has ”…“. Dutch takes “…”, the double mark of the
+  key that is typed; CLDR has ‘…’, and usage is divided. Danish follows CLDR, though
+  »…« and „…“ are current in print.
+- **Not checked against an authority**: the dashes and the leading apostrophes, which
+  follow common usage. No native speaker has reviewed the table.
+- **A mark that changes side**: “ opens in English and closes in German, Czech, Russian
+  and Ukrainian, so what a quote can follow is computed per language. Swedish and Hebrew
+  open and close with the same mark: what precedes it decides.
+- **Hebrew acronyms** (`צה"ל`): a mark followed by a letter gives back what was typed.
+- **Chinese and Japanese**: no space precedes a quotation, so a quote after a wide
+  character opens when nothing is open. An input method that composes the text itself
+  never sends these keys to the layer.
+- **Not done**: `¿` and `¡`, which would need text far behind the caret to change; the
+  single quotes typed with `'` in German and Czech, which stay straight; the
+  guillemets of Swiss German.
+
+Novels typed the plain way, on 2026-12-22 (quotes, apostrophes and ellipses; the
+dashes of these files are not typographic):
+
+| Text                         |       Marks |    Rate |
+| ---------------------------- | ----------: | ------: |
+| Die Verwandlung (German)     |   264 / 265 | 99.62 % |
+| Effi Briest (German)         | 3003 / 3229 | 93.00 % |
+| Marianela (Spanish)          |   902 / 916 | 98.47 % |
+| Pinocchio (Italian)          | 1479 / 1484 | 99.66 % |
+| Ricordi d'infanzia (Italian) | 2797 / 2803 | 99.79 % |
+
+Effi Briest nests its quotations with `'`, which stays straight: 173 of its 226 misses.
+Most others come from the files' own markup (`_word_`, `--` glued to a quote). The
+other languages have no novel here: their vectors and their example are the only proof.
 
 ## Settings
 
@@ -114,8 +179,8 @@ enough), and `language`. Tray: Hotstrings › Typography. 21 locales.
 The maintainer decided on 2026-12-22: off by default, and offered by the first-run
 wizard in one click with an example. The offer is the page `typography` of
 `[onboarding]` in the manifest, right after the hotstrings, the same on the three
-systems. It starts at No. The rules start from the wizard's language, French for
-French and English for any other, until one is chosen or configured. The example
+systems. It starts at No. The rules start from the wizard's language until one is
+chosen or configured. The example
 comes from `typography.json`, and the three engines' tests type it.
 
 Code typed outside an editor may change (below): the switch and the wizard say so.

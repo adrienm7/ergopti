@@ -23,6 +23,10 @@
 ; How many characters before a restored place identify it.
 global TYPOGRAPHY_PLACE_CHARS := 32
 global TYPOGRAPHY_LINE_BREAKS := "`n`r"
+; The detail of a provisional quote that closes.
+global TYPOGRAPHY_CLOSING := "close"
+; From here on, scripts whose words no space separates, and their punctuation.
+global TYPOGRAPHY_FIRST_WIDE := 0x3000
 
 
 
@@ -48,12 +52,33 @@ Typography_New(Data, Settings) {
 		throw Error("Typography: unknown language " . Settings.Language . ".")
 	Concerned := Map()
 	Concerned.CaseSense := "On"
-	for Char in StrSplit("'" . '" ?!:;.{}`n`r«»' . Data["no_break"])
+	Profile := Data["languages"][Settings.Language]
+	for Char in StrSplit("'" . '" ?!:;.{}`n`r' . Profile["quote_open"] . Profile["quote_close"] . Data["no_break"])
 		Concerned[Char] := true
 	Engine := { Data: Data, Code: Data["code"], Settings: Settings,
-		Profile: Data["languages"][Settings.Language], Concerned: Concerned, Limit: Data["context_chars"] }
+		Profile: Profile, Concerned: Concerned, Limit: Data["context_chars"] }
+	_Typography_QuoteSides(Engine)
 	Typography_Forget(Engine)
 	return Engine
+}
+
+; What a quote can follow, once the quotes of the language stand on their own
+; side: “ opens in English and closes in German. A mark that does both closes.
+_Typography_QuoteSides(Engine) {
+	Profile := Engine.Profile
+	Closers := Profile["quote_close"] . Profile["inner_close"]
+	Openers := Profile["quote_open"] . Profile["inner_open"]
+	Engine.BeforeOpening := _Typography_Without(Engine.Data["before_opening"] . Openers, Closers)
+	Engine.BeforeClosing := _Typography_Without(Engine.Data["before_closing"], Openers) . Closers
+}
+
+; The characters of a set that another does not hold.
+_Typography_Without(Set, Others) {
+	Rest := ""
+	loop parse Set
+		if !InStr(Others, A_LoopField, true)
+			Rest .= A_LoopField
+	return Rest
 }
 
 /**
@@ -235,13 +260,13 @@ _Typography_IsTruncated(Engine, Text) {
 _Typography_OpensWord(Engine, Prev, StartKnown) {
 	if Prev == ""
 		return StartKnown
-	return _Typography_In(" `t" . TYPOGRAPHY_LINE_BREAKS . Engine.Data["no_break"] . Engine.Data["before_opening"], Prev)
+	return _Typography_In(" `t" . TYPOGRAPHY_LINE_BREAKS . Engine.Data["no_break"] . Engine.BeforeOpening, Prev)
 }
 
 ; Whether a quote right after Prev closes; left alone there, it is an inch mark.
 _Typography_ClosesAfter(Engine, Prev) {
 	return _Typography_IsLetter(Engine, Prev) || _Typography_IsDigit(Prev)
-		|| _Typography_In(Engine.Data["before_closing"], Prev)
+		|| _Typography_In(Engine.BeforeClosing, Prev)
 }
 
 
@@ -268,6 +293,7 @@ _Typography_OpenQuotes(Engine, Text) {
 			OuterOnLine := false, Inner := 0, Straight := false, StraightOnLine := false
 		else if Char == Profile["quote_open"] || Char == Profile["quote_close"]
 			Outer := OuterOnLine := Char == Profile["quote_open"]
+				&& (Char != Profile["quote_close"] || _Typography_OpensWord(Engine, Prev, true))
 		else if Char == Profile["inner_open"]
 			Inner += 1
 		else if Char == Profile["inner_close"]
@@ -393,7 +419,10 @@ _Typography_Settle(Engine, Char, Text) {
 				: IsLetter ? Engine.Profile["leading_apostrophe"] : ""
 			return Mark == "" ? "" : _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
 		case "quote":
-			Refuted := Char == '"'
+			; « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
+			Refuted := Held.Detail == TYPOGRAPHY_CLOSING ? IsLetter : Char == '"'
+			if Refuted
+				Engine.QuoteOpen := Engine.QuoteOpenOnLine := Held.Detail == TYPOGRAPHY_CLOSING
 		case "apostrophe":
 			Refuted := _Typography_In(Code["after_apostrophe"], Char)
 		case "ellipsis":
@@ -459,7 +488,9 @@ _Typography_Convert(Engine, Char, Text, StartKnown) {
 ; Remembers whether a quotation is open, for a text longer than the context.
 _Typography_NoteQuote(Engine, Insert) {
 	Profile := Engine.Profile
-	if Insert == Profile["quote_open"] . Profile["quote_space"]
+	; The two marks may be the same one: only an opening one awaits what follows.
+	Held := Engine.Provisional
+	if IsObject(Held) && Held.Kind == "quote" && Held.Detail == ""
 		Engine.QuoteOpen := Engine.QuoteOpenOnLine := true
 	else if Insert == Profile["quote_space"] . Profile["quote_close"]
 		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
@@ -491,8 +522,8 @@ _Typography_Quote(Engine, Text, StartKnown) {
 	Open := _Typography_OpenQuotes(Engine, Text)
 	if Open.StraightOnLine
 		return ""
-	Closing := Profile["quote_space"] . Profile["quote_close"]
-	if _Typography_OpensWord(Engine, Prev, StartKnown) {
+	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Prev != "" && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
+	if OpensGlued || _Typography_OpensWord(Engine, Prev, StartKnown) {
 		if Prev == "(" && _Typography_EndsName(Engine, Earlier)
 			return ""
 		; « -m "message" »: the value of a command's option.
@@ -502,18 +533,27 @@ _Typography_Quote(Engine, Text, StartKnown) {
 		; opened in an earlier paragraph closes only where a sentence ends.
 		if Prev == " " && Engine.SpacedQuote && (Open.OuterOnLine
 				|| (Open.Outer && _Typography_In(Engine.Data["sentence_ends"], Earlier)))
-			return _Typography_Edit("quotes", ' "', Closing)
+			return _Typography_ClosingQuote(Engine, ' "')
 		if Open.OuterOnLine && Profile["inner_open"] != ""
 			return Open.Inner > 0 ? "" : _Typography_Edit("quotes", '"', Profile["inner_open"])
 		Insert := Profile["quote_open"] . Profile["quote_space"]
 		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: '"', Detail: "" }
 		return _Typography_Edit("quotes", '"', Insert)
 	}
-	if !_Typography_ClosesAfter(Engine, Prev)
+	; « 'word'" »: single quotes left straight end inside the quotation.
+	if !_Typography_ClosesAfter(Engine, Prev) && !(Prev == "'" && Open.OuterOnLine)
 		return ""
 	if Profile["inner_close"] != "" && Open.Inner > 0
 		return _Typography_Edit("quotes", '"', Profile["inner_close"])
-	return Open.Outer ? _Typography_Edit("quotes", '"', Closing) : ""
+	return Open.Outer ? _Typography_ClosingQuote(Engine, '"') : ""
+}
+
+; The quote that closes the quotation; Erase is what the user typed for it.
+_Typography_ClosingQuote(Engine, Erase) {
+	Insert := Engine.Profile["quote_space"] . Engine.Profile["quote_close"]
+	if Engine.Profile["quote_in_word"]
+		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: Erase, Detail: TYPOGRAPHY_CLOSING }
+	return _Typography_Edit("quotes", Erase, Insert)
 }
 
 ; A space of any kind after « « » and its own space: the user's habit, not doubled.
@@ -533,7 +573,7 @@ _Typography_Space(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text)
 	if Prev == "-"
 		return Engine.Settings.Dashes && _Typography_IsDash(Text, StartKnown)
-			? _Typography_Edit("dashes", "-- ", Engine.Data["dash"] . " ") : ""
+			? _Typography_Edit("dashes", "-- ", Engine.Profile["dash"] . " ") : ""
 	if _Typography_In(Engine.Data["no_break"], Prev)
 		return _Typography_AfterQuote(Engine, Text, " ")
 	if !Engine.Settings.Spaces || !_Typography_In(Engine.Data["signs"], Prev)

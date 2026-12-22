@@ -4377,8 +4377,6 @@
 	"onboarding.typography.question": "Исправлять типографику при наборе?",
 	"onboarding.typography.typed": "Набранный текст",
 	"onboarding.typography.shown": "Результат",
-	"onboarding.typography.rules_fr": "Французские правила",
-	"onboarding.typography.rules_en": "Английские правила",
 	"onboarding.typography.hotstrings_off": "Hotstrings отключены на одном из предыдущих шагов: типографика будет исправляться только после их включения.",
 	"onboarding.warning_label": "Внимание",
 	"onboarding.welcome.heading": "Язык",
