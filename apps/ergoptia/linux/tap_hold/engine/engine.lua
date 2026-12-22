@@ -55,6 +55,7 @@ local OneShotShift = require("tap_hold.engine.one_shot_shift_core")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local OneShotTimeout = require("tap_hold.engine.one_shot_timeout")
 local TapDance = require("tap_hold.engine.tap_dance")
+local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
 local InputEvent = require("platform.input.event")
 
 local M = {}
@@ -308,11 +309,14 @@ build_dances = function(self, options, roll_keys)
 			local entry = self.by_code[code]
 			slot_holds[1] = ordinary_hold(code, entry)
 			for count, spec in pairs(slot_holds) do holds[count] = hold_identity(spec) end
+			local tap_actions = { [1] = type(config.tap_action) == "string" and config.tap_action or "" }
+			for count, action in pairs(slot_taps) do tap_actions[count] = action end
 			local interrupt = roll_keys[key_id] and "tap" or "hold"
 			local held_as_modifier = interrupt == "hold" and slot_holds[1] ~= nil and slot_holds[1].mods ~= nil
 			local shape = TapDance.shape({ taps = taps, holds = holds,
 				term_ms = math.floor((tonumber(config.time_activation_seconds) or 0) * 1000 + 0.5),
 				interrupt = interrupt, max_count = names.max_count, at_once = names.at_once[key_id] == true,
+				early = TapDanceFields.early_taps(names, tap_actions, holds),
 				-- A key held as a modifier keeps its own rules: pressed alone it taps
 				-- up to the lone window, and a brush is no tap (section 6.).
 				lone_tap_ms = entry and entry.lone_modifier and self.lone_tap_max_ms or 0,
