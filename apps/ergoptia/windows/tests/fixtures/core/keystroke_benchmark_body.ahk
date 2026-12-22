@@ -6,7 +6,9 @@
 ; Appended by bench-ahk-keystroke.cjs to a wrapper of the real driver,
 ; which calls _KeystrokeBenchmark once it is ready. Each character of a fixed
 ; text goes through the callbacks of a real keystroke, in their order, and the
-; report holds one JSON line per callback: durations only, never the text.
+; report holds one JSON line per callback: durations only, never the text. The
+; engine's own share of a letter follows for catalogues of 1,000 to 20,000
+; triggers: it must not grow with them.
 ; ==============================================================================
 
 ; Enough French and English words, punctuation and digits to meet the matcher,
@@ -37,6 +39,51 @@ _KeystrokeBenchmarkLine(Name, Durations) {
 	return Format('{"callback":"{1}","count":{2},"median_us":{3},"p95_us":{4},"p99_us":{5},"max_us":{6}}', Name,
 		Values.Length, Us(_KeystrokeBenchmarkQuantile(Values, 0.5)), Us(_KeystrokeBenchmarkQuantile(Values, 0.95)),
 		Us(_KeystrokeBenchmarkQuantile(Values, 0.99)), Us(Values[Values.Length])) . "`n"
+}
+
+; Fill the engine with Count made-up triggers, the same ones at every run: half end
+; with the magic key, four in ten wait for an end character, one in ten is immediate.
+_KeystrokeBenchmarkFillCatalogue(Count) {
+	; Letters in about the proportion a French text has them, so endings collide as
+	; real ones do.
+	static LETTERS := "eeeeeeaaaaasssssiiiinnnnttttrrrruuulllooodddcccmmppévvqfbghjxyàèzwk"
+	HSE_RegistryClear()
+	Known := Map(), State := 12345
+	while Known.Count < Count {
+		Word := ""
+		loop 3 + Mod(Known.Count, 8) {
+			State := Mod(State * 1103515245 + 12345, 2147483648)
+			Word .= SubStr(LETTERS, Mod(State >> 8, StrLen(LETTERS)) + 1, 1)
+		}
+		Kind := Mod(Known.Count, 10)
+		Word .= Kind < 5 ? Chr(0x2605) : ""
+		if Known.Has(Word)
+			continue
+		Known[Word] := true
+		HSE_Register(Kind < 5 ? "*" : Kind < 9 ? "" : "*?", Word, (*) => 0, Map("Replacement", "x"))
+	}
+}
+
+; What the engine alone takes for a letter that completes nothing, by catalogue size.
+_KeystrokeBenchmarkDetection() {
+	static CATALOGUE_SIZES := [1000, 5000, 20000], PASSES := 10
+	Report := ""
+	for Count in CATALOGUE_SIZES {
+		_KeystrokeBenchmarkFillCatalogue(Count)
+		Durations := []
+		loop PASSES {
+			HSE_FeedReset(true)
+			loop parse _KeystrokeBenchmarkText() {
+				Started := PerfClockTicks()
+				Match := HSE_FeedChar(A_LoopField, true)
+				Elapsed := PerfClockTicks() - Started
+				if !IsObject(Match) and HSE_IsWordChar(A_LoopField)
+					Durations.Push(Elapsed)
+			}
+		}
+		Report .= _KeystrokeBenchmarkLine("detection_" . Count . "_triggers", Durations)
+	}
+	return Report
 }
 
 _KeystrokeBenchmark(*) {
@@ -89,5 +136,6 @@ _KeystrokeBenchmark(*) {
 	for Step in Steps
 		Report .= _KeystrokeBenchmarkLine(Step, Taken[Step])
 	Target.Destroy()
+	Report .= _KeystrokeBenchmarkDetection()
 	FileAppend(Report, EnvGet("ERGOPTI_KEYSTROKE_REPORT"), "UTF-8-RAW")
 }
