@@ -720,9 +720,9 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"apps/ergoptia/_shared/core/lifecycle/engine/shutdown/quit_confirmation.lua",
-				"apps/ergoptia/linux/menu/ui/builder/quit.lua",
-				"apps/ergoptia/linux/tests/unit/core/lifecycle/shutdown/test_quit_confirmation.lua"
+				"{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_confirmation.lua",
+				"{ergoptia.linux}/menu/ui/builder/quit.lua",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/shutdown/test_quit_confirmation.lua"
 			]
 		},
 		"script.reading_font": {

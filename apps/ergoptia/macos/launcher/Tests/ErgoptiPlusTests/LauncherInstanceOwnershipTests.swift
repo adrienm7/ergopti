@@ -155,7 +155,7 @@ final class LauncherInstanceOwnershipTests: XCTestCase {
 	}
 
 	func testOnlyAppClonersIdentifierMarksAClone() {
-		XCTAssertTrue(launchedByAppCloner(environment: ["__CFBundleIdentifier": "fr.ergopti.clone.X"]))
+		XCTAssertTrue(launchedByAppCloner(environment: ["__CFBundleIdentifier": kAppCloneBundlePrefix + "X"]))
 		for other in [[:], ["__CFBundleIdentifier": kErgoptiBundleId], ["__CFBundleIdentifier": "com.apple.Terminal"]] {
 			XCTAssertFalse(launchedByAppCloner(environment: other))
 		}
