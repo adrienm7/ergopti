@@ -421,10 +421,10 @@ h1 {
 	grid-template-columns: 1fr 1fr;
 }
 /* Hint that table rows are clickable */
-#apps-table tbody tr {
+.apps-rows tr {
 	cursor: pointer;
 }
-#apps-table tbody tr:hover {
+.apps-rows tr:hover {
 	background: rgba(255, 255, 255, 0.04);
 }
 /* The row's own buttons look like its text: the name opens the drill-down,
