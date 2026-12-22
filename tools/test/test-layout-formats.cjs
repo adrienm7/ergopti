@@ -100,7 +100,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 
 const UI = shared('ui');
-const KALAMINE_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'old', 'kalamine', '1dk');
+const KALAMINE_DIR = repoPaths.abs('layouts.kalamine', '1dk');
 const BUILT = path.join(KALAMINE_DIR, '2.1.2');
 const KLA_ISO = repoPaths.abs('layouts.web', 'kla_iso', 'ergopti.v2.2.0.fr.iso.json');
 const KLA_ERGODOX = repoPaths.abs('layouts.web', 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json');

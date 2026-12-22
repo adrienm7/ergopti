@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2533,
-		"total": 14904,
-		"app": 14253,
+		"total": 14901,
+		"app": 14250,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -3634,7 +3634,7 @@
 			"app": 2
 		},
 		"apps/site/src/web/lib/js/getVersions.js": {
-			"app": 5
+			"app": 2
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 41,

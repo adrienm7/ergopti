@@ -160,7 +160,8 @@ const CFT = 'e3bfbd43853a1584ec9a24c619e22df8b36a4b33';
 const X_KEYBOARD = '554fa347b5150aa8a1eff64517a76616db5cb25a';
 // An origin/dev commit holding this repository's old/kalamine builds.
 const ERGOPTI = '98b663bfa33eedfe42a24eee425ace6ee93a5612';
-const ERGOPTI_KALAMINE = 'apps/ergoptia/old/kalamine';
+// Their folder in that commit's tree; it is layouts.kalamine since.
+const ERGOPTI_KALAMINE = 'apps/ergoptia/old/kalamine'; // move-folder: history
 // This checkout, which the « ergopti » repository is read from.
 const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
 

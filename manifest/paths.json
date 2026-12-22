@@ -26,7 +26,6 @@
 		"ergoptia.linux": "{ergoptia}/linux",
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/extensions",
-		"ergoptia.old": "{ergoptia}/old",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
 		"ai": "{ergoptia.shared}/ai",
 		"i18n": "{ergoptia.shared}/core/i18n",
