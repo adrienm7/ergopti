@@ -103,11 +103,15 @@ end
 --- Removes the icon a reload left behind and takes over the clicks on it.
 --- Called once at start.
 function M.start()
-	Native.on_click(present_windows)
-	if _timer == nil and Native.visible() then
-		Native.hide()
-		Logger.info(LOG, "Dock icon of the previous run removed.")
-	end
+	-- The icon is a convenience: a refusal is logged and never stops the boot.
+	local ready, err = pcall(function()
+		Native.on_click(present_windows)
+		if _timer == nil and Native.visible() then
+			Native.hide()
+			Logger.info(LOG, "Dock icon of the previous run removed.")
+		end
+	end)
+	if not ready then Logger.error(LOG, "The Dock icon could not be prepared: %s.", tostring(err)) end
 end
 
 return M

@@ -1557,6 +1557,18 @@ M.task = { new = function(_, _)
 	}
 	return task
 end }
+-- The Dock icon the launcher keeps hidden (core/ui/adapters/dock_tile.lua).
+local _dock_icon = false
+M.dockicon = {
+	visible = function() return _dock_icon end,
+	show = function() _dock_icon = true end,
+	hide = function() _dock_icon = false end,
+}
+local _console_on_dock_click = true
+M.openConsoleOnDockClick = function(state)
+	if state ~= nil then _console_on_dock_click = state end
+	return _console_on_dock_click
+end
 -- usercontent is the JavaScript bridge every webview UI builds at module load
 -- time (updater/ui/download_window, ai/ui/model_browser, …). Omitting it made those modules
 -- unloadable under the harness, so their logic could only ever be source-guarded.
