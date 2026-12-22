@@ -113,24 +113,24 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		return ""
 	; What a reset forgot, then the buffer, until the buffer alone fills the context.
 	Text := StrLen(Before) < Engine.Limit ? Engine.Held . Before : Before
-	Edit := _Typography_Settle(Engine, Char, Text)
-	if !IsObject(Edit)
-		Edit := _Typography_Convert(Engine, Char, Text, StartKnown)
-	if !IsObject(Edit) || !Edit.Undoable
-		return Edit
+	Correction := _Typography_Settle(Engine, Char, Text)
+	if !IsObject(Correction)
+		Correction := _Typography_Convert(Engine, Char, Text, StartKnown)
+	if !IsObject(Correction) || !Correction.Undoable
+		return Correction
 	Full := Text . Char
-	Remaining := SubStr(Full, 1, StrLen(Full) - StrLen(Edit.Erase))
+	Remaining := SubStr(Full, 1, StrLen(Full) - StrLen(Correction.Erase))
 	if _Typography_IsKept(Engine, Full, StrLen(Remaining)) {
 		Engine.Provisional := 0
 		return ""
 	}
 	; After a pause the edit may reach into the held text: the buffer that
 	; follows it then holds that part.
-	if StrLen(Edit.Erase) > StrLen(Before) + StrLen(Char)
+	if StrLen(Correction.Erase) > StrLen(Before) + StrLen(Char)
 		Engine.Held := Remaining
-	Engine.Last := { Before: SubStr(Remaining, -TYPOGRAPHY_PLACE_CHARS), Erase: Edit.Erase,
+	Engine.Last := { Before: SubStr(Remaining, -TYPOGRAPHY_PLACE_CHARS), Erase: Correction.Erase,
 		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS }
-	return Edit
+	return Correction
 }
 
 ; Whether an edit starting after Start characters touches the place an undo restored.
@@ -423,37 +423,37 @@ _Typography_Convert(Engine, Char, Text, StartKnown) {
 		Engine.Braces := _Typography_OpenBraces(Engine, Text . Char)
 		return ""
 	}
-	On := Engine.Settings, Profile := Engine.Profile, Edit := ""
+	On := Engine.Settings, Profile := Engine.Profile, Correction := ""
 	if Char == "'" {
 		if On.Apostrophe
-			Edit := _Typography_Apostrophe(Engine, Text, StartKnown)
+			Correction := _Typography_Apostrophe(Engine, Text, StartKnown)
 	} else if Char == '"' {
 		if On.Quotes
-			Edit := _Typography_Quote(Engine, Text, StartKnown)
+			Correction := _Typography_Quote(Engine, Text, StartKnown)
 	} else if Char == " " {
-		Edit := _Typography_Space(Engine, Text, StartKnown)
+		Correction := _Typography_Space(Engine, Text, StartKnown)
 	} else if _Typography_In(Engine.Data["no_break"], Char) {
-		Edit := _Typography_AfterQuote(Engine, Text, Char)
+		Correction := _Typography_AfterQuote(Engine, Text, Char)
 	} else if Char == "." {
 		if On.Ellipsis
-			Edit := _Typography_Dots(Engine, Text)
+			Correction := _Typography_Dots(Engine, Text)
 	} else if On.Spaces && _Typography_In(Engine.Data["signs"], Char) {
-		Edit := _Typography_Sign(Engine, Text, Char)
+		Correction := _Typography_Sign(Engine, Text, Char)
 	} else if On.Spaces && Profile["quote_space"] != "" {
 		if Char == Profile["quote_open"]
-			Edit := _Typography_Edit("spaces", Char, Char . Profile["quote_space"])
+			Correction := _Typography_Edit("spaces", Char, Char . Profile["quote_space"])
 		else if Char == Profile["quote_close"]
-			Edit := _Typography_BeforeQuote(Engine, Text, Char)
+			Correction := _Typography_BeforeQuote(Engine, Text, Char)
 	}
-	if !IsObject(Edit)
+	if !IsObject(Correction)
 		return ""
 	if _Typography_IsCode(Engine, Text, StartKnown) {
 		Engine.Provisional := 0
 		return ""
 	}
-	if Edit.Kind == "quotes"
-		_Typography_NoteQuote(Engine, Edit.Insert)
-	return Edit
+	if Correction.Kind == "quotes"
+		_Typography_NoteQuote(Engine, Correction.Insert)
+	return Correction
 }
 
 ; Remembers whether a quotation is open, for a text longer than the context.

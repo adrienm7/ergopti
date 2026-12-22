@@ -164,8 +164,8 @@ TypographyLayer_Spec(Char) {
 	if !IsObject(Layer) || !IsObject(Layer.Engine) || A_IsSuspended
 		return ""
 	Before := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - StrLen(Char)))
-	Edit := Typography_Typed(Layer.Engine, Char, Before, HSE_StartIsWordBoundary)
-	if !IsObject(Edit)
+	Correction := Typography_Typed(Layer.Engine, Char, Before, HSE_StartIsWordBoundary)
+	if !IsObject(Correction)
 		return ""
 	if !_TypographyLayer_Admits(Layer) {
 		Typography_Forget(Layer.Engine)
@@ -173,25 +173,25 @@ TypographyLayer_Spec(Char) {
 	}
 	; After a pause the edit may reach further back than the buffer: these
 	; characters precede the caret, and the undo reads them from the buffer.
-	if StrLen(HSE_Buffer) < StrLen(Edit.Erase)
-		HSE_Buffer := Edit.Erase
+	if StrLen(HSE_Buffer) < StrLen(Correction.Erase)
+		HSE_Buffer := Correction.Erase
 	; After « and its space a word starts: the matcher forgets them as it does a
 	; final output, and the layer keeps them (_HSE_ForgetFinalOutput).
-	OpensWord := InStr(Layer.Data["no_break"], SubStr(Edit.Insert, -1), true) > 0
-	LoggerDebug("Typography", "Edit ({1}).", Edit.Kind)
+	OpensWord := InStr(Layer.Data["no_break"], SubStr(Correction.Insert, -1), true) > 0
+	LoggerDebug("Typography", "Edit ({1}).", Correction.Kind)
 	return {
-		Trigger: Edit.Erase,
-		Length: StrLen(Edit.Erase),
+		Trigger: Correction.Erase,
+		Length: StrLen(Correction.Erase),
 		Star: true,
 		InWord: true,
 		CaseSensitive: true,
 		TransientKind: "typography",
-		Replacement: Edit.Insert,
+		Replacement: Correction.Insert,
 		OnlyText: true,
 		FinalResult: OpensWord,
 		OpensWord: OpensWord,
 		; A conversion taken back is no expansion: Backspace deletes a character.
-		KeepsUndo: Edit.Undoable,
+		KeepsUndo: Correction.Undoable,
 		IsPrivate: false,
 		Category: Layer.Data["category"],
 		Section: Layer.Data["section"]
