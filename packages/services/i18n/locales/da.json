@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Udfyldt fra udklipsholderen.",
 	"editor.hotstrings.clipboard_clear": "Tøm",
 	"editor.hotstrings.export": "Eksportér…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Eksporteret til {path}.",
 	"editor.hotstrings.export_failed": "Filen kunne ikke skrives. Tjek at mappen er skrivbar og har ledig plads, og prøv igen.",
 	"editor.hotstrings.export_nothing": "Der er ingen hotstrings at eksportere.",

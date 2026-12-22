@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Compilato dagli appunti.",
 	"editor.hotstrings.clipboard_clear": "Svuota",
 	"editor.hotstrings.export": "Esporta…",
-	"editor.hotstrings.export_file_name": "hotstring",
 	"editor.hotstrings.export_done": "Esportato in {path}.",
 	"editor.hotstrings.export_failed": "Impossibile scrivere il file. Controlla che la cartella sia scrivibile e che ci sia spazio, poi riprova.",
 	"editor.hotstrings.export_nothing": "Non c'è nessun hotstring da esportare.",

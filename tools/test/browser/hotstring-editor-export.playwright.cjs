@@ -86,7 +86,7 @@ async function checkEngine(playwright, origin, { engine, family }) {
 		await page.locator('.entry-cb').nth(0).check();
 		await page.click('#bulk-export');
 		const both = await lastFile(page);
-		assert.equal(both.name, 'hotstrings.json');
+		assert.equal(both.name, 'personal-hotstrings.json');
 		assert.deepEqual(
 			JSON.parse(both.content).sections.map((s) => s.entries),
 			[
@@ -101,7 +101,7 @@ async function checkEngine(playwright, origin, { engine, family }) {
 		await page.setInputFiles('#import-files', [
 			{ name: both.name, mimeType: 'application/json', buffer: Buffer.from(both.content) }
 		]);
-		await page.locator('.import-group[aria-label="hotstrings.json"]').waitFor();
+		await page.locator('.import-group[aria-label="personal-hotstrings.json"]').waitFor();
 		assert.equal(await page.locator('.import-group select').first().inputValue(), 'own_export');
 		assert.equal(await page.locator('.import-row.duplicate').count(), 2);
 		assert.deepEqual(errors, [], `${label}: no page error`);

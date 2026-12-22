@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "クリップボードから入力しました。",
 	"editor.hotstrings.clipboard_clear": "空にする",
 	"editor.hotstrings.export": "エクスポート…",
-	"editor.hotstrings.export_file_name": "ホットストリング",
 	"editor.hotstrings.export_done": "{path} にエクスポートしました。",
 	"editor.hotstrings.export_failed": "ファイルを書き込めませんでした。フォルダーの書き込み権限と空き容量を確認して、もう一度お試しください。",
 	"editor.hotstrings.export_nothing": "エクスポートするホットストリングがありません。",

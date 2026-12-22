@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Wypełniono ze schowka.",
 	"editor.hotstrings.clipboard_clear": "Wyczyść",
 	"editor.hotstrings.export": "Eksportuj…",
-	"editor.hotstrings.export_file_name": "hotstringi",
 	"editor.hotstrings.export_done": "Wyeksportowano do {path}.",
 	"editor.hotstrings.export_failed": "Nie można zapisać pliku. Sprawdź uprawnienia do folderu i wolne miejsce, a potem spróbuj ponownie.",
 	"editor.hotstrings.export_nothing": "Nie ma hotstringów do wyeksportowania.",

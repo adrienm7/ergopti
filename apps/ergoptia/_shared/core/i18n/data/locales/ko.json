@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "클립보드에서 채웠습니다.",
 	"editor.hotstrings.clipboard_clear": "비우기",
 	"editor.hotstrings.export": "내보내기…",
-	"editor.hotstrings.export_file_name": "핫스트링",
 	"editor.hotstrings.export_done": "{path}(으)로 내보냈습니다.",
 	"editor.hotstrings.export_failed": "파일을 쓸 수 없습니다. 폴더의 쓰기 권한과 여유 공간을 확인한 후 다시 시도하세요.",
 	"editor.hotstrings.export_nothing": "내보낼 핫스트링이 없습니다.",

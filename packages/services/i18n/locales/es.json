@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Rellenado desde el portapapeles.",
 	"editor.hotstrings.clipboard_clear": "Vaciar",
 	"editor.hotstrings.export": "Exportar…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Exportado a {path}.",
 	"editor.hotstrings.export_failed": "No se pudo escribir el archivo. Comprueba que la carpeta admite escritura y que hay espacio, y vuelve a intentarlo.",
 	"editor.hotstrings.export_nothing": "No hay ningún hotstring que exportar.",
