@@ -483,14 +483,8 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		);
 		await page.keyboard.press('Enter');
 		assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
-		await page.click('#a11y-settings-button');
-		await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+		await openCleanDialog(page, axeSource, '#a11y-settings-button', '#a11y-settings');
 		await noteRendered(walked, '/lab', page.mainFrame(), page, origin, basePath);
-		assert.deepEqual(
-			await scanFrame(page.mainFrame(), axeSource, '#a11y-settings'),
-			[],
-			'The settings dialog has no violation'
-		);
 		await page.check('#a11y-contrast');
 		assert.equal(await root(page), 'high', 'The setting applies to the page');
 		const editor = page.frames().find((frame) => frame.url().includes('/layout_editor/'));
@@ -517,16 +511,17 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await newPages.exerciseFrame(page, origin, basePath, () =>
 			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
 		);
-		await page.click('.settings-button');
-		await page.locator('.settings').waitFor({ state: 'visible' });
-		assert.deepEqual(
-			await scanFrame(page.mainFrame(), axeSource, '.settings'),
-			[],
-			"The new pages' settings dialog has no violation"
-		);
+		await openCleanDialog(page, axeSource, '.settings-button', '.settings');
 	} finally {
 		await page.close();
 	}
+}
+
+/** Open a dialog by its button: it has no violation. */
+async function openCleanDialog(page, axeSource, button, dialog) {
+	await page.click(button);
+	await page.locator(dialog).waitFor({ state: 'visible' });
+	assert.deepEqual(await scanFrame(page.mainFrame(), axeSource, dialog), [], dialog);
 }
 
 /** The frame of a page whose address holds a part, once it has loaded and is not busy. */
