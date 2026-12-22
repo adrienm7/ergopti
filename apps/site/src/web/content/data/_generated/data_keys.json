@@ -43475,7 +43475,7 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1071,
+			"value": 1073,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {

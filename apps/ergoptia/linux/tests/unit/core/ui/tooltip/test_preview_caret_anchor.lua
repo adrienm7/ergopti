@@ -192,6 +192,7 @@ local function scripted_ffi(boxes, caret)
 		["libglib-2.0.so.0"] = { g_free = function() calls.freed = calls.freed + 1 end, g_error_free = nothing },
 	}
 	return { cdef = nothing, new = function() return {} end, string = tostring,
+		cast = function() return {} end,
 		load = function(name) return assert(libraries[name], name) end }, calls
 end
 

@@ -771,6 +771,8 @@ return {
 	"tests.unit.metrics.engine.privacy.test_focus_guard_expected_text_owner",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_app_context",
 	"tests.unit.metrics.engine.privacy.test_focus_guard_window_mode",
+	"tests.unit.platform.focus.atspi.test_field_state",
+	"tests.unit.platform.focus.atspi.test_state_round_trips",
 	"tests.unit.platform.focus.atspi.test_text_automation_status",
 	"tests.unit.metrics.engine.privacy.test_paused_driver_records_no_keys",
 	"tests.unit.metrics.engine.privacy.test_resident_text_identity",
