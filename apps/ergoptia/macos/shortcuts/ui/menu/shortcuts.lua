@@ -306,9 +306,9 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 
 	-- Wire the live getter so the eventtap always reflects current state
 	if type(shortcuts.set_wrap_pairs_getter) == "function" then
-		pcall(shortcuts.set_wrap_pairs_getter, function()
+		pcall(shortcuts.set_wrap_pairs_getter, function(typed)
 			local view = WrapMutation.view(state)
-			return text_acts.build_active_wrap_pairs(
+			return text_acts.active_wrap_pairs_for(typed,
 				view.wrap_symbol_states  or {},
 				view.custom_wrap_symbols or {}
 			)
