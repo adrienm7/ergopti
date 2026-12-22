@@ -7,7 +7,7 @@ term: Keysym
 aliases: [key symbol, xkb_keysym_t]
 category: operating-systems
 demo: keycode-inspector
-summary: A keysym, short for key symbol, is the number that XKB on Linux and other Unix-like systems uses for the symbol or function a key produces in the current keyboard state.
+summary: A keysym, short for key symbol, is the number that XKB on Linux and other Unix-like systems uses for what a key produces. It stands for the symbol or function in the current keyboard state.
 description: What an XKB keysym is, how it differs from a keycode, and how a Linux keyboard layout maps keys to keysyms.
 related_terms: [keycode, xkb, scancode, shift-level, dead-key, compose-key]
 sources:
