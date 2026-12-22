@@ -55,12 +55,12 @@ two disagree in either direction.
 | `hotstrings.disabled_apps`                                    | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal_only_apps`                               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.expansion_delay`                                  | —               | `evdev`, `uinput`                      | —                    |
-| `hotstrings.preview_ai_enabled`                               | —               | `evdev`, `uinput`, `xdotool`           | —                    |
-| `hotstrings.preview_autocorrect_enabled`                      | —               | `evdev`, `uinput`, `xdotool`           | —                    |
-| `hotstrings.preview_colored_tooltips`                         | —               | `evdev`, `uinput`, `xdotool`           | —                    |
-| `hotstrings.preview_category_glyphs`                          | —               | `evdev`, `uinput`, `xdotool`           | —                    |
-| `hotstrings.preview_announcements`                            | —               | `evdev`, `uinput`, `xdotool`           | —                    |
-| `hotstrings.preview_star_enabled`                             | —               | `evdev`, `uinput`, `xdotool`           | —                    |
+| `hotstrings.preview_ai_enabled`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.preview_autocorrect_enabled`                      | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.preview_colored_tooltips`                         | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.preview_category_glyphs`                          | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.preview_announcements`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.preview_star_enabled`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.autocorrection.brands_consumer`                   | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.autocorrection.brands_dev`                        | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.autocorrection.brands_risky`                      | —               | `evdev`, `uinput`                      | —                    |
@@ -161,10 +161,10 @@ two disagree in either direction.
 | `llm.agent_system2`                                           | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.agent_mode`                                              | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.agent_disabled_apps`                                     | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
-| `llm.display.pred_indent`                                     | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`, `xdotool` | `ollama`, `webview2` |
-| `llm.display.show_info_bar`                                   | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`, `xdotool` | `ollama`, `webview2` |
-| `llm.display.streaming`                                       | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`, `xdotool` | `ollama`, `webview2` |
-| `llm.display.streaming_multi`                                 | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`, `xdotool` | `ollama`, `webview2` |
+| `llm.display.pred_indent`                                     | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
+| `llm.display.show_info_bar`                                   | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
+| `llm.display.streaming`                                       | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
+| `llm.display.streaming_multi`                                 | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.generation.context_length`                               | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.generation.min_words`                                    | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.generation.max_words`                                    | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |

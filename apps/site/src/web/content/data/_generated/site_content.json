@@ -10965,8 +10965,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -10999,8 +10998,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -11033,8 +11031,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -11067,8 +11064,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -11101,8 +11097,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -11135,8 +11130,7 @@
 						"macos": [],
 						"linux": [
 							"evdev",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": []
 					}
@@ -15257,8 +15251,7 @@
 						"linux": [
 							"evdev",
 							"ollama",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": [
 							"ollama",
@@ -15298,8 +15291,7 @@
 						"linux": [
 							"evdev",
 							"ollama",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": [
 							"ollama",
@@ -15339,8 +15331,7 @@
 						"linux": [
 							"evdev",
 							"ollama",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": [
 							"ollama",
@@ -15380,8 +15371,7 @@
 						"linux": [
 							"evdev",
 							"ollama",
-							"uinput",
-							"xdotool"
+							"uinput"
 						],
 						"windows": [
 							"ollama",

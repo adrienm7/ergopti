@@ -777,7 +777,7 @@ description_key = "menu.hotstrings.expansion_delay"
 # explicitly (cleared).
 [[features.hotstrings]]
 id = "preview_ai_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -787,7 +787,7 @@ description_key = "menu.hotstrings.preview_ai_enabled"
 
 [[features.hotstrings]]
 id = "preview_autocorrect_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -797,7 +797,7 @@ description_key = "menu.hotstrings.preview_autocorrect_enabled"
 
 [[features.hotstrings]]
 id = "preview_colored_tooltips"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -811,7 +811,7 @@ description_key = "menu.hotstrings.preview_colored_tooltips"
 # and answers a contrast need the tint alone cannot.
 [[features.hotstrings]]
 id = "preview_category_glyphs"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -825,7 +825,7 @@ description_key = "menu.hotstrings.preview_category_glyphs"
 # who finds the notices noisy turns them off here.
 [[features.hotstrings]]
 id = "preview_announcements"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -835,7 +835,7 @@ description_key = "menu.hotstrings.preview_announcements"
 
 [[features.hotstrings]]
 id = "preview_star_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -1860,7 +1860,7 @@ description_key = "menu.agent.disabled_apps"
 
 [[features.llm.display]]
 id = "pred_indent"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 # -3: every line starts at the same column and only the selection mark moves
 # (maintainer, 2026-11-02).
 default = -3
@@ -1872,7 +1872,7 @@ description_key = "menu.llm.display.pred_indent"
 
 [[features.llm.display]]
 id = "show_info_bar"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1881,7 +1881,7 @@ description_key = "menu.llm.display.show_info_bar"
 
 [[features.llm.display]]
 id = "streaming"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1890,7 +1890,7 @@ description_key = "menu.llm.display.streaming"
 
 [[features.llm.display]]
 id = "streaming_multi"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
