@@ -270,6 +270,8 @@ function assertManagedWindowsRuntimeContract() {
 						// The generator names the runtime folders from the product manifest,
 						// read only, never written.
 						if (name === '../lib/products.cjs') return require('../lib/products.cjs');
+						// The path helper reads the paths manifest, never the planted tree.
+						if (name === '../lib/paths.cjs') return require('../lib/paths.cjs');
 						throw new Error(`Unowned generator dependency ${name}.`);
 					},
 					console: {
