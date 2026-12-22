@@ -39,6 +39,22 @@
 		return { builder, skip };
 	}
 
+	/**
+	 * Splits a placeholder's arguments at each separator no backslash precedes.
+	 * No lookbehind says it: macOS 11's WebKit refuses the whole file for one.
+	 * @param {string} text - The arguments, still escaped.
+	 * @param {string} separator - One character.
+	 * @returns {string[]}
+	 */
+	function splitArguments(text, separator) {
+		return text.split(separator).reduce((pieces, piece) => {
+			const last = pieces.length - 1;
+			if (last >= 0 && pieces[last].endsWith('\\')) pieces[last] += separator + piece;
+			else pieces.push(piece);
+			return pieces;
+		}, []);
+	}
+
 	/** What a reader may call, the same for every reader. */
 	function context() {
 		const { SKIP, WARN, LOOKALIKE, output, translateDate, parseDelimited, guessDelimiter } = parts;
@@ -59,6 +75,7 @@
 			yaml: parts.deps.yaml,
 			escapeArgument,
 			translate,
+			splitArguments,
 			readTable: parts.readTable,
 			syntax(id, body) {
 				const translator = parts.syntaxes.get(id);
