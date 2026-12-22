@@ -5733,6 +5733,75 @@ var LAYOUT_ANALYSIS = (function () {
 		return METRICS[id].better;
 	}
 
+	const movementClassesCache = new WeakMap();
+
+	/**
+	 * What a pair and a triple of a board's keys count as in the movement
+	 * table: read from the stream's visitor the first time, then kept for the
+	 * board, since only its keys decide. A library measured one layout after
+	 * the other asked the visitor again for each layout's every key triple.
+	 * @param {object} board - From keyboard(), never changed.
+	 * @returns {{classOf: function(number, number): (string[]|null), rhythmOf:
+	 *   function(number, number, number): (string[]|null)}} A pair's classes
+	 *   (MOVEMENT_CLASSES, then MOVEMENT_EXTRA), a triple's rhythm classes; null
+	 *   when no metric counts it.
+	 */
+	function movementClasses(board) {
+		let out = movementClassesCache.get(board);
+		if (out) return out;
+		const K = board.codes.length;
+		// A pair's row change: none, else concordant or discordant.
+		const extraOf = (k1, k2) => {
+			const f1 = board.finger[k1];
+			const f2 = board.finger[k2];
+			if (f1 === f2 || board.hand[k1] !== board.hand[k2] || !fingerRows(board, k1, k2)) return [];
+			if (board.row[k1] === board.row[k2]) return [];
+			const longer = FINGER_LENGTH[board.order[k1]] > FINGER_LENGTH[board.order[k2]] ? k1 : k2;
+			const shorter = longer === k1 ? k2 : k1;
+			return [
+				'row_change',
+				board.row[longer] < board.row[shorter] ? 'row_change_concordant' : 'row_change_discordant'
+			];
+		};
+		const pairs = new Array(K * K);
+		const classOf = (k1, k2) => {
+			const at = k1 * K + k2;
+			if (pairs[at] === undefined) {
+				const c = streamCounts();
+				streamVisitor(board, c, new Float64Array(K), {}, null).bigram(k1, k2, 1);
+				pairs[at] =
+					c.bigrams === 0
+						? null
+						: MOVEMENT_CLASSES.filter((name) => c[name] !== 0).concat(extraOf(k1, k2));
+			}
+			return pairs[at];
+		};
+		// A triple's counters follow from its kind (tripleKind) alone.
+		const kinds = tripleKinds(board);
+		const rhythms = new Array(TRIPLE_KINDS);
+		const rhythmOf = (k1, k2, k3) => {
+			const at = (k1 * K + k2) * K + k3;
+			if (kinds[at] === 0) kinds[at] = tripleKind(board, k1, k2, k3);
+			const kind = kinds[at];
+			if (rhythms[kind] === undefined) {
+				const c = streamCounts();
+				streamVisitor(board, c, new Float64Array(K), {}, null).trigram(k1, k2, k3, 1);
+				const sfs = c.sfs !== 0;
+				const found = [];
+				for (const name of ['alternation', 'roll3_in', 'roll3_out', 'redirect', 'redirect_bad'])
+					if (c[name] !== 0) {
+						found.push(name);
+						if (sfs && name !== 'roll3_in' && name !== 'roll3_out') found.push(`${name}_sfs`);
+					}
+				rhythms[kind] = c.trigrams === 0 ? null : found;
+			}
+			return rhythms[kind];
+		};
+		out = { classOf, rhythmOf };
+		movementClassesCache.set(board, out);
+		return out;
+	}
+
 	/**
 	 * The movement table of a layout on a corpus (an idea seen in the Layouts
 	 * Wiki playground's « Movement » view): each pair class (SFB, same key,
@@ -5760,54 +5829,9 @@ var LAYOUT_ANALYSIS = (function () {
 			prepareNgrams(ngrams),
 			planMode(opts)
 		);
-		const K = board.codes.length;
-		const classes = new Map();
-		// A pair's classes, probed once from the visitor; null when no metric counts it.
-		const classOf = (k1, k2) => {
-			const at = k1 * K + k2;
-			if (!classes.has(at)) {
-				const c = streamCounts();
-				streamVisitor(board, c, new Float64Array(K), {}, null).bigram(k1, k2, 1);
-				classes.set(at, c.bigrams === 0 ? null : MOVEMENT_CLASSES.filter((name) => c[name] !== 0));
-			}
-			return classes.get(at);
-		};
-		// A pair's row change: null when none, else concordant or discordant.
-		const rowChange = (k1, k2) => {
-			const f1 = board.finger[k1];
-			const f2 = board.finger[k2];
-			if (f1 === f2 || board.hand[k1] !== board.hand[k2] || !fingerRows(board, k1, k2)) return null;
-			if (board.row[k1] === board.row[k2]) return null;
-			const longer = FINGER_LENGTH[board.order[k1]] > FINGER_LENGTH[board.order[k2]] ? k1 : k2;
-			const shorter = longer === k1 ? k2 : k1;
-			return board.row[longer] < board.row[shorter]
-				? 'row_change_concordant'
-				: 'row_change_discordant';
-		};
-		const extraOf = (k1, k2) => {
-			const kind = rowChange(k1, k2);
-			return kind === null ? [] : ['row_change', kind];
-		};
+		const { classOf, rhythmOf } = movementClasses(board);
 		const zero = () =>
 			Object.fromEntries(MOVEMENT_CLASSES.concat(MOVEMENT_EXTRA).map((name) => [name, 0]));
-		// A key triple's rhythm classes, probed once; null when no metric counts it.
-		const rhythms = new Map();
-		const rhythmOf = (k1, k2, k3) => {
-			const at = (k1 * K + k2) * K + k3;
-			if (!rhythms.has(at)) {
-				const c = streamCounts();
-				streamVisitor(board, c, new Float64Array(K), {}, null).trigram(k1, k2, k3, 1);
-				const sfs = c.sfs !== 0;
-				const found = [];
-				for (const name of ['alternation', 'roll3_in', 'roll3_out', 'redirect', 'redirect_bad'])
-					if (c[name] !== 0) {
-						found.push(name);
-						if (sfs && name !== 'roll3_in' && name !== 'roll3_out') found.push(`${name}_sfs`);
-					}
-				rhythms.set(at, c.trigrams === 0 ? null : found);
-			}
-			return rhythms.get(at);
-		};
 		const thumb = (k) => isThumbFinger(board.finger[k]);
 		const rhythmZero = () => Object.fromEntries(RHYTHM_CLASSES.map((name) => [name, 0]));
 		const rhythm = { all: rhythmZero(), noThumbs: rhythmZero() };
@@ -5825,7 +5849,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const found = classOf(k1, k2);
 				if (found === null) return;
 				bigrams += n;
-				for (const name of found.concat(extraOf(k1, k2))) bigram[name] += n;
+				for (const name of found) bigram[name] += n;
 			},
 			trigram(k1, k2, k3, n) {
 				const kinds = rhythmOf(k1, k2, k3);
@@ -5840,7 +5864,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const found = classOf(k1, k3);
 				if (found === null) return;
 				skipgrams += n;
-				for (const name of found.concat(extraOf(k1, k3))) skipgram[name] += n;
+				for (const name of found) skipgram[name] += n;
 			}
 		});
 		const share = (counts, whole) => {

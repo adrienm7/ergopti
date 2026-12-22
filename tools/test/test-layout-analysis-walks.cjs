@@ -16,6 +16,8 @@
  * 2. Whole counts (the loop) and fractional ones (a blend: one by one).
  * 3. The layouts analysed one after the other on one table, so a buffer the
  *    loop leaves dirty shows in the next layout.
+ * 4. The movement table, whose classes are kept per board: a layout measured
+ *    after the others reads as in an engine that measured nothing else.
  * ==============================================================================
  */
 
@@ -30,16 +32,23 @@ const { shared } = require('../lib/paths.cjs');
 const SAMPLE_STEP = 24;
 const CORPUS = 'fr_autonomy';
 
-const sandbox = {};
-vm.createContext(sandbox);
-for (const file of [
-	'_generated/analysis_data.js',
-	'analysis_engine.js',
-	`_generated/corpus_${CORPUS}.js`
-])
-	vm.runInContext(fs.readFileSync(shared('ui', 'layout_analysis', file), 'utf8'), sandbox);
-const E = vm.runInContext('LAYOUT_ANALYSIS', sandbox);
-const corpus = vm.runInContext('LAYOUT_ANALYSIS_CORPORA', sandbox)[CORPUS];
+/** An engine of its own, with no memo of another's analyses, and the corpus. */
+function loadEngine() {
+	const sandbox = {};
+	vm.createContext(sandbox);
+	for (const file of [
+		'_generated/analysis_data.js',
+		'analysis_engine.js',
+		`_generated/corpus_${CORPUS}.js`
+	])
+		vm.runInContext(fs.readFileSync(shared('ui', 'layout_analysis', file), 'utf8'), sandbox);
+	return {
+		E: vm.runInContext('LAYOUT_ANALYSIS', sandbox),
+		corpus: vm.runInContext('LAYOUT_ANALYSIS_CORPORA', sandbox)[CORPUS]
+	};
+}
+
+const { E, corpus } = loadEngine();
 
 /** The numbers of an analysis, without the groups only one of the two walks lists. */
 function numbers(result) {
@@ -75,6 +84,17 @@ assert.ok(
 	severalWays > 0 && severalWays < 2 * layouts.length,
 	'the sample types some characters several ways, and some layouts none'
 );
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const movement = layouts.map((layout) => plain(E.movementTable(layout, tables.whole, {})));
+for (const at of [0, layouts.length - 1]) {
+	const alone = loadEngine();
+	const table = alone.E.prepareNgrams(alone.corpus);
+	assert.deepEqual(
+		movement[at],
+		plain(alone.E.movementTable(alone.E.libraryLayouts()[at * SAMPLE_STEP], table, {})),
+		`${layouts[at].id}: its movement table does not depend on the layouts measured before`
+	);
+}
 console.log(
 	`test-layout-analysis-walks: ${layouts.length} layouts, whole and fractional counts, one stream.`
 );
