@@ -74,6 +74,7 @@ local function load_active_remap(options)
 		sticky_timeout_ms = 1000,
 		simultaneous_threshold_ms = 50,
 		combo_symmetric = false,
+		tap_dance_fields = { all = {}, max_count = 1 }, tap_dance_risky_keys = {}, tap_hold = {},
 	}
 	package.loaded["keyboard.engine.runtime.config"] = {
 		load_available_actions = function() return options.actions or { { id = "none" } } end,
