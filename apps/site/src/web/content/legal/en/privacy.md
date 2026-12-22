@@ -16,7 +16,7 @@ In short: no account, no cookie, no advertising, and nothing sold or shared. {pu
 
 **Server logs.** GitHub, the host, records the IP address of every visitor for security. It decides how long it keeps it: see [its documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). GitHub is an American company, so this data can be processed in the United States.
 
-**The download pages** also ask GitHub for the latest version and the size of its files, which shows GitHub your IP address.
+**The pages that offer a download** also ask GitHub for the latest version and the size of its files, which shows GitHub your IP address.
 
 ## What stays on your device
 
@@ -49,7 +49,7 @@ You can encrypt the typed text that the metrics keep. To erase everything, choos
 
 You can ask what data we have about you, and have it corrected or erased. You can also object to its use or have it restricted. In practice we hold nothing that names a visitor, so we often cannot find “your” data.
 
-To ask:
+To use these rights, write to us through [GitHub's private form](site:private) or in a private message to the publisher on [Discord](site:discord). Say what you want: to see your data, to correct it, to erase it, or to object to its use. Do not ask in a public issue, which everyone can read. We answer within one month. There is no e-mail address.
 
 {contact}
 
