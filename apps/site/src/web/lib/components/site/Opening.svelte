@@ -5,10 +5,11 @@
 <script>
 	import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 	import '#lib/design/reading.css';
-	import { resolve } from '$app/paths';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{title: string, lead: string, parent?: {route: string, label: string}}} */
 	let { title, lead, parent } = $props();
+	const { link } = pageTranslator();
 </script>
 
 <svelte:head>
@@ -17,7 +18,7 @@
 
 <header class="opening wrap">
 	{#if parent}
-		<p class="crumb"><a href={resolve(parent.route)}>{parent.label}</a></p>
+		<p class="crumb"><a {...link(parent.route)}>{parent.label}</a></p>
 	{/if}
 	<h1>{title}</h1>
 	<p class="lead">{lead}</p>
