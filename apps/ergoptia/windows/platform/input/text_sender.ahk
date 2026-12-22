@@ -159,7 +159,7 @@ global _AHK_InputHookFactory := (Options) => InputHook(Options)
  * hook around them. So the mode changes for this send only, and the thread
  * gets its own back even when the send throws. Every batch send of the driver
  * goes through here, which keeps the input injection name out of the compiled
- * script (tools/ci/windows-exe-av-surface.json).
+ * script (the antivirus surface ledger).
  * @param {String} Keys Send syntax.
  * @param {Func} SendFn The Send built-in; a stand-in for tests.
  */

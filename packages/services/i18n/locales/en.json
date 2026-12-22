@@ -4128,6 +4128,7 @@
 	"ollama.install_error.cancelled": "The Ollama installation was cancelled. Nothing was installed.",
 	"ollama.install_error.unknown": "Ollama could not be installed for a reason {@app} does not recognize. Nothing was installed. Try again; if it fails again, send the diagnostics report.",
 	"ollama.pull_error.disk_full": "%s could not be downloaded: the disk does not have enough free space for the model. Free some disk space, then try again.",
+	"ollama.pull_error.offline": "%s could not be downloaded: no Internet connection was found. Try again once you are connected.",
 	"ollama.error_installer_refused": "{@app}'s Ollama installer refused its own request, so nothing was installed. Restart {@app} and select the Ollama backend again; if this persists, send the diagnostics report.",
 	"ollama.error_runtime_refused": "{@app} could not verify its pinned Ollama runtime (release catalogue or integrity check), so nothing was installed. Send the diagnostics report.",
 	"ollama.error_dev_catalogue_missing": "This developer app has not built its pinned Ollama from the clone's sources yet, so nothing was installed. Run tools/dev/run-macos-dev-app.sh again and read the reason it prints (Go and the Xcode tools are required).",

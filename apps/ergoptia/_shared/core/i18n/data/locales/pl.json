@@ -4128,6 +4128,7 @@
 	"ollama.install_error.cancelled": "Instalacja Ollama została anulowana. Niczego nie zainstalowano.",
 	"ollama.install_error.unknown": "Nie udało się zainstalować Ollama z przyczyny, której {@app} nie rozpoznaje. Niczego nie zainstalowano. Spróbuj ponownie; jeśli znów się nie powiedzie, wyślij raport diagnostyczny.",
 	"ollama.pull_error.disk_full": "Nie udało się pobrać %s: na dysku nie ma wystarczająco wolnego miejsca na model. Zwolnij miejsce na dysku i spróbuj ponownie.",
+	"ollama.pull_error.offline": "Nie udało się pobrać %s: nie znaleziono połączenia z Internetem. Spróbuj ponownie po nawiązaniu połączenia.",
 	"ollama.error_installer_refused": "Instalator Ollama w {@app} odrzucił własne żądanie, więc nic nie zostało zainstalowane. Uruchom ponownie {@app} i ponownie wybierz backend Ollama; jeśli problem się powtarza, wyślij raport diagnostyczny.",
 	"ollama.error_runtime_refused": "{@app} nie mógł zweryfikować swojej przypiętej wersji Ollama (katalog wydań lub kontrola integralności), więc nic nie zostało zainstalowane. Wyślij raport diagnostyczny.",
 	"ollama.error_dev_catalogue_missing": "Ta aplikacja deweloperska nie zbudowała jeszcze przypiętej wersji Ollama ze źródeł klonu, więc niczego nie zainstalowano. Uruchom ponownie tools/dev/run-macos-dev-app.sh i przeczytaj podany powód (wymagane są Go i narzędzia Xcode).",

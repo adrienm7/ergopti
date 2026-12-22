@@ -51,6 +51,11 @@ helpers.describe("linux personal shortcuts source (linux-open-personal-shortcuts
 			helpers.assert_eq(path, dir .. "/personal_shortcuts.lua")
 			helpers.assert_eq(read(path), Personal.TEMPLATE, "an absent file is created from the template")
 			helpers.assert_true(load(Personal.TEMPLATE) ~= nil, "the template itself is valid Lua")
+			-- Regression personal-template-starts-off: the starter file says every
+			-- personal part starts off, as the Windows and macOS ones do.
+			local prose = Personal.TEMPLATE:gsub("\n%-%-%-? ?", " "):gsub("%s+", " ")
+			helpers.assert_true(prose:find("Every personal part starts off", 1, true) ~= nil,
+				"the template says every personal part starts off")
 		end)
 	end)
 

@@ -3989,7 +3989,7 @@ local function main()
 		-- measured against a clock, because the periodic callback's own period is
 		-- the only interval this loop can be sure of.
 		if tick_count % FLUSH_EVERY_TICKS == 0 then
-			RuntimeGuard.call("keystats periodic flush", keystats.flush)
+			RuntimeGuard.call("keystats periodic flush", keystats.flush_periodic)
 		end
 
 		-- The machine's own state. The sampler decides for itself whether enough

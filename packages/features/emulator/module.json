@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "emulator",
+	"kind": "package",
+	"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
+	"entry": "src/web/index.js",
+	"test": "npm test --workspace @ergopti/emulator",
+	"platforms": {
+		"windows": "The Windows driver runs the app natively; this package only emulates it in a browser.",
+		"macos": "The macOS driver runs the app natively; this package only emulates it in a browser.",
+		"linux": "The Linux driver runs the app natively; this package only emulates it in a browser.",
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change how the web adapters are composed into one emulation",
+			"path": "src/web/emulator.js"
+		},
+		{
+			"task": "Change the demo page the site can embed",
+			"path": "src/web/demo"
+		},
+		{
+			"task": "Change a demo sample text or label",
+			"path": "catalog/languages/english/demo.json"
+		}
+	]
+}

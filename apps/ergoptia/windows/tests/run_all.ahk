@@ -405,6 +405,7 @@ InstallHotstringHooks()
 #Include ../core/events/timer_scheduler.ahk
 #Include ../core/fs/adapters/file_system.ahk
 #Include ../platform/focus/window_info.ahk
+#Include ../core/ui/engine/caret_geometry.ahk
 #Include ../core/process/adapters/uia_worker.ahk
 #Include ../tray/adapters/menu.ahk
 #Include ../platform/input/text_sender.ahk
@@ -573,6 +574,7 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_dequeue_contract.ahk
 #Include unit/core/ui/tooltip/test_position_cache_receipt.ahk
 #Include unit/core/ui/tooltip/test_position_refinement.ahk
+#Include unit/core/ui/tooltip/test_caret_sources.ahk
 #Include unit/ai/tooltip/test_grace.ahk
 #Include unit/ai/tooltip/test_render.ahk
 #Include unit/ai/tooltip/test_layout.ahk
@@ -900,6 +902,7 @@ _LLM_Deps_State := "ready"
 #Include unit/metrics/engine/journal/test_sql_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
 #Include unit/metrics/engine/journal/test_flush_retry.ahk
+#Include unit/metrics/engine/journal/test_ledger_row_format.ahk
 #Include unit/metrics/engine/journal/test_owner.ahk
 #Include unit/metrics/engine/journal/test_owner_validation.ahk
 #Include unit/metrics/engine/journal/test_scope.ahk
@@ -1945,6 +1948,7 @@ _LogBootProgress("keystats modules + tests included")
 ; Tooltip layout corpus -- validates _TooltipClampToScreen against shared
 ; cross-driver vectors.
 #Include meta/corpus/test_corpus_tooltip_layout.ahk
+#Include meta/corpus/test_corpus_tooltip_caret.ahk
 ; TOML coercion corpus
 #Include meta/corpus/test_corpus_toml_batch_write.ahk
 #Include meta/corpus/test_corpus_updater_redirect.ahk
@@ -2695,6 +2699,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_tray_suspend_checkmark_survives_rebuild.ahk
 #Include meta/menu/test_paused_handlers_never_silent.ahk
 #Include meta/menu/test_hotstring_menu_has_no_section_order.ahk
+#Include meta/menu/test_personal_row_family_check.ahk
 #Include meta/platform/focus/uia/test_clamp_every_probe_site.ahk
 #Include meta/platform/focus/uia/test_poll_segment_bounded.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_reset_all_republishes.ahk

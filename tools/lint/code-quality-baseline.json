@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4225,
-		"total": 18758,
+		"files": 4224,
+		"total": 18739,
 		"complex_function": 3195,
-		"long_function": 5079,
-		"dead_export": 928,
-		"duplicate_block": 3461,
-		"long_file": 5842,
+		"long_function": 5076,
+		"dead_export": 923,
+		"duplicate_block": 3452,
+		"long_file": 5840,
 		"import_cycle": 253
 	},
 	"files": {
@@ -389,7 +389,7 @@
 		},
 		"apps/ergoptia/_shared/layouts/engine/composer/keylayout_emulation.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
+			"dead_export": 2,
 			"long_file": 2
 		},
 		"apps/ergoptia/_shared/layouts/engine/composer/keylayout_rows.lua": {
@@ -946,9 +946,6 @@
 		},
 		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
-		},
-		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_decision_contract.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/_shared/tests/lua/layouts/catalogue_source_contract.lua": {
 			"long_function": 2
@@ -3375,13 +3372,12 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_delete.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_download.lua": {
-			"duplicate_block": 4,
-			"long_file": 4,
-			"long_function": 5
+			"duplicate_block": 3,
+			"long_file": 3,
+			"long_function": 4
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_preferences_canonical.lua": {
 			"duplicate_block": 1,
@@ -5963,7 +5959,7 @@
 			"long_function": 5
 		},
 		"apps/ergoptia/macos/core/ui/ui/tooltip/renderer.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"dead_export": 6,
 			"long_file": 6,
 			"long_function": 4
@@ -6469,9 +6465,6 @@
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 3
-		},
-		"apps/ergoptia/macos/keyboard/ui/menu_caps_word.lua": {
-			"long_function": 1
 		},
 		"apps/ergoptia/macos/keyboard/ui/virtual_hid_update.lua": {
 			"dead_export": 1
@@ -8309,8 +8302,6 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/ai/ui/menu/api_panel/test_test_request_panel.lua": {
-			"duplicate_block": 6,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/ai/ui/menu/api_panel/test_test_request_retained_native.lua": {
@@ -10785,11 +10776,10 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_every_category_toggle_reachable.lua": {
-			"duplicate_block": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_every_submenu_populated.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -10804,9 +10794,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_no_double_separator.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_paused_greys_features.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_provider_rows_speak_one_dialect.lua": {
@@ -13055,9 +13042,6 @@
 		"packages/services/metrics/src/common/system/network_transitions.lua": {
 			"dead_export": 1
 		},
-		"packages/services/metrics/src/common/system/session_events.lua": {
-			"dead_export": 3
-		},
 		"packages/services/metrics/src/common/system/window_topology.lua": {
 			"complex_function": 1,
 			"dead_export": 1,
@@ -13872,7 +13856,7 @@
 		},
 		"tools/lib/feature-requirements.cjs": {
 			"complex_function": 4,
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_file": 3
 		},
 		"tools/lib/key-names.cjs": {
@@ -15603,9 +15587,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-site-learn-content.cjs": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"tools/test/test-site-semantic-html.cjs": {
 			"dead_export": 1,

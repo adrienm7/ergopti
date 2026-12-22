@@ -559,6 +559,16 @@ _WSGT20260813_ControlLabelAt(MenuObj, Position) {
 	return StrGet(Label, "UTF-16")
 }
 
+; The caption of one catalogue group: its name with the count of its symbols
+; switched on (maintainer, 2026-12-21), then its sample symbols.
+_WSGT20260813_GroupCaption(Index, Expected) {
+	global _WS_BUILTIN_GROUPS
+	On := 0
+	for Pair in _WS_BUILTIN_GROUPS[Index]["pairs"]
+		On += WrapSymbols_IsEnabled(Pair["left"]) ? 1 : 0
+	return WrapSymbols_GroupLabel(t(Expected["i18n"]) . " (" . FmtCount(On) . ")", _WS_BUILTIN_GROUPS[Index]["pairs"])
+}
+
 _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 	global _WS_BUILTIN_GROUPS, _WS_Custom
 	Corpus := _WSGT20260813_WrapControlsCorpus()
@@ -574,8 +584,14 @@ _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 	AssertTrue(Rows[4]["separator"])
 	for Index, Expected in Corpus["catalogue_groups"] {
 		Group := Rows[Index + 4]
-		; The name, then sample symbols generated from the group's own pairs.
-		AssertEqual(WrapSymbols_GroupLabel(t(Expected["i18n"]), _WS_BUILTIN_GROUPS[Index]["pairs"]), Group["label"])
+		; The name with its count, then sample symbols generated from the group's
+		; own pairs; the count is the symbol rows the group ticks.
+		AssertEqual(_WSGT20260813_GroupCaption(Index, Expected), Group["label"])
+		Ticked := 0
+		for ItemIndex, Item in Group["items"]
+			Ticked += (ItemIndex > 3 && Item.Get("checked", false)) ? 1 : 0
+		AssertTrue(InStr(Group["label"], t(Expected["i18n"]) . " (" . FmtCount(Ticked) . ")") == 1,
+			"the group counts the symbols it ticks: " . Group["label"])
 		AssertEqual(t("menu.shortcuts.wrap_symbols_check_all"), Group["items"][1]["label"])
 		AssertEqual(t("menu.shortcuts.wrap_symbols_uncheck_all"), Group["items"][2]["label"])
 		AssertTrue(Group["items"][3]["separator"])
@@ -599,8 +615,8 @@ _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 		; The renderer doubles each « & » so Win32 draws it instead of underlining
 		; the next letter (« Signes  @ # $ & ° »): the native text holds « && ».
 		for Index, Expected in Corpus["catalogue_groups"]
-			AssertEqual(StrReplace(WrapSymbols_GroupLabel(t(Expected["i18n"]), _WS_BUILTIN_GROUPS[Index]["pairs"]),
-				"&", "&&"), _WSGT20260813_ControlLabelAt(Rendered, Index + 3),
+			AssertEqual(StrReplace(_WSGT20260813_GroupCaption(Index, Expected), "&", "&&"),
+				_WSGT20260813_ControlLabelAt(Rendered, Index + 3),
 				"every actual native catalogue group keeps its independent caption and position")
 		AssertTrue(TrayMenuIsSeparatorAt(Rendered, Groups + 4), "the native custom separator remains in position")
 		AssertEqual(Rows[1]["label"], _WSGT20260813_ControlLabelAt(Rendered, 0))

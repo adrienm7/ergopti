@@ -21,13 +21,14 @@ function M.new(source)
 		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
 		source = file:read("*a"); file:close()
 	end
-	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot%).-)\n\tlocal handles = nil'), "worker emit body missing")
+	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret%).-)\n\tlocal handles = nil'), "worker emit body missing")
 	local publish = assert(source:match('(\tlocal handles = nil.-)\n\tlocal function abort'), "worker publisher body missing")
 	local schedule = assert(source:match('(\tlocal function schedule%(%).-)\n\tlocal ok, error_message'), "worker scheduler body missing")
 	local event = assert(source:match('(\t\tevent_callback = ffi%.cast.-)\n\t\tlistener = atspi%.atspi_event_listener_new'), "worker event body missing")
+	local caret = assert(source:match('(\t\tcaret_callback = ffi%.cast.-)\n\t\tevent_callback = ffi%.cast'), "worker caret body missing")
 	local control = assert(source:match('(\t\tlocal control_buffer, control_pending.-)\n\t\tcontrol_source = glib%.g_unix_fd_add'), "worker control body missing")
 	local state = { now = 1000, messages = {}, current = "A", checks = 0, scans = 0, released = 0, events_freed = 0,
-		selection_reads = 0 }
+		selection_reads = 0, caret_reads = 0 }
 	local fields = { A = { role = 61, selected = 0 }, B = { role = 40, selected = 0 } }
 	state.fields = fields
 	local window = {}
@@ -42,6 +43,7 @@ function M.new(source)
 		end,
 		role = function(node) return node.role end,
 		selection_length = function(node) state.selection_reads = state.selection_reads + 1; return node.selected end,
+		caret_boxes = function(node) state.caret_reads = state.caret_reads + 1; return node.after, node.before end,
 		release = function() state.released = state.released + 1 end,
 	}
 	local function snapshot(name)
@@ -72,15 +74,15 @@ function M.new(source)
 	end
 	function ffi.C.write(_, text, count) state.messages[#state.messages + 1] = assert(Json.decode(text)); return count end
 	local env = {
-		Focus = focus, Json = Json, Monotonic = { now_ms = function() return state.now end }, ffi = ffi,
-		glib = { g_idle_add = function() state.scheduled = true; return 1 end },
+		Focus = focus, AtspiCaret = require("platform.focus.atspi_caret"), Json = Json, Monotonic = { now_ms = function() return state.now end }, ffi = ffi,
+		glib = { g_idle_add = function(callback) state.scheduled, state.idle = true, callback; return 1 end },
 		gobject = { g_boxed_free = function() state.events_freed = state.events_freed + 1 end },
 		atspi = { atspi_event_get_type = function() return 1 end }, state = state,
 	}
 	setmetatable(env, { __index = _G })
 	local chunk = "local sequence,request,dirty=0,0,false\nlocal descriptor,control=1,2\n"
-		.. "local idle_source,idle_callback,event_callback,control_callback\n" .. emit .. "\n" .. publish
-		.. "\nlocal function abort() state.failed=true end\n" .. schedule .. "\n" .. event .. "\n" .. control
+		.. "local idle_source,idle_callback,event_callback,control_callback,caret_source,caret_callback\n" .. emit .. "\n" .. publish
+		.. "\nlocal function abort() state.failed=true end\n" .. schedule .. "\n" .. caret .. "\n" .. event .. "\n" .. control
 		.. "\nreturn {seed=function(value)handles=value end,publish=publish,focus=event_callback,control=control_callback,emit=emit}\n"
 	local compiled, reason
 	if setfenv then
@@ -100,6 +102,9 @@ function M.new(source)
 		fields[name].role = role
 		api.focus({ type = "object:property-change:accessible-role", source = fields[name] })
 	end
+	function state.caret_moved(name) api.focus({ type = "object:text-caret-moved", source = fields[name] }) end
+	--- Runs the last idle callback the worker scheduled, as GLib does.
+	function state.run_idle() local callback = assert(state.idle, "no idle read is scheduled"); state.idle = nil; callback() end
 	function state.request(number) state.input = "R" .. number .. "\n"; api.control() end
 	function state.request_selection(number) state.input = "S" .. number .. "\n"; api.control() end
 	function state.ready() api.emit("ready"); api.publish() end

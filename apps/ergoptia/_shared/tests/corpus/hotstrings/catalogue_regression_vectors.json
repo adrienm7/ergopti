@@ -194,8 +194,8 @@
 		},
 		{
 			"id": "proper-nouns-take-their-capitals",
-			"typed": "mon iphone et whatsapp sur ios ",
-			"expected": "mon iPhone et WhatsApp sur iOS ",
+			"typed": "mon iphone et whatsapp sur ios, lysopaine ou lysopaïne ",
+			"expected": "mon iPhone et WhatsApp sur iOS, Lysopaïne ou Lysopaïne ",
 			"sections": ["autocorrection.brands_consumer"]
 		},
 		{
@@ -206,9 +206,15 @@
 		},
 		{
 			"id": "developer-names-take-their-capitals",
-			"typed": "javascript et postgresql ",
-			"expected": "JavaScript et PostgreSQL ",
+			"typed": "javascript, powershell et postgresql ",
+			"expected": "JavaScript, PowerShell et PostgreSQL ",
 			"sections": ["autocorrection.brands_dev"]
+		},
+		{
+			"id": "acronyms-take-their-capitals",
+			"typed": "un qcm rapide ",
+			"expected": "un QCM rapide ",
+			"sections": ["autocorrection.acronyms_general"]
 		},
 		{
 			"id": "emoji-shortcodes-type-their-emoji",

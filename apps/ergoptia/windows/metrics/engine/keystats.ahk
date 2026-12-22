@@ -115,6 +115,10 @@ class Keystats {
     static rich_chunks      := []
     static last_time        := 0
     static last_flush_time  := 0
+	; A_TickCount of the open row's last keystroke (or of its opening when it
+	; holds only pointer activity); 0 while no row is open. The flush tick
+	; publishes the open row once it is idle for the shared row rule's cut.
+	static row_activity_tick := 0
 	; Serialises detached typing snapshots without holding Critical across focus
 	; classification or queue publication. A re-entrant fire must retry later;
 	; otherwise two rejected snapshots can restore in reverse screen order.
@@ -683,7 +687,9 @@ _KL_RestoreBufferSnapshot(Snapshot, AttemptFlushTick, PreviousFlushTime := unset
 
 #Include %A_LineFile%\..\journal\buffer_snapshot.ahk
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+; ClosedOnly publishes the rows the shared row rule already closed and leaves
+; the open row in place: the flush tick's mode until that row is idle.
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
 	DeferredByActiveFlush := false
 	if !Keystats.initialized
 		return false
@@ -707,6 +713,8 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
 			AttemptFlushTick := A_TickCount
 			Keystats._flush_in_progress := true
 		} else {
+		if ClosedOnly
+			return true
 		if (Keystats.buffer_events.Length = 0
 			&& Keystats.session_clicks = 0
 			&& Keystats.session_scrolls = 0 && Keystats.mouse_distance = 0)
@@ -734,7 +742,7 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
 	; latter now so a caller asking for a flush (notably output preparation and
 	; shutdown) still gets the historical all-buffer contract.
 	if (Published && RetryingSnapshot)
-		return KL_FlushBuffer(PublishGuard?)
+		return KL_FlushBuffer(PublishGuard?, , ClosedOnly)
 	return Published
 }
 

@@ -10,6 +10,19 @@
 
 local helpers = require("tests.helpers")
 
+--- The title of an extension row: its name and the count of its admitted
+--- entries, separators and greyed rows aside (maintainer, 2026-12-21).
+--- @param name string
+--- @param items table
+--- @return string
+local function counted(name, items)
+	local count = 0
+	for _, item in ipairs(items or {}) do
+		if item.separator ~= true and item.disabled ~= true then count = count + 1 end
+	end
+	return name .. " (" .. count .. ")"
+end
+
 
 
 
@@ -159,10 +172,11 @@ helpers.describe("menu_shortcuts: extension sandbox uses the Lua 5.4 load contra
 				helpers.assert_eq(load_calls[1].mode, "t")
 				helpers.assert_type(load_calls[1].environment, "table")
 				helpers.assert_eq(#item.submenu, 4)
-				helpers.assert_eq(item.submenu[3].label, "demo")
+				helpers.assert_eq(item.submenu[3].label, counted("demo", item.submenu[3].items))
 				helpers.assert_eq(item.submenu[3].items[1].label, "DEMO")
 				helpers.assert_eq(item.submenu[3].items[1].proof, "1:2")
-				helpers.assert_eq(item.submenu[4].label, "Ergo-L", "the shared manifest name labels the row")
+				helpers.assert_eq(item.submenu[4].label, counted("Ergo-L", item.submenu[4].items),
+					"the shared manifest name labels the row")
 				helpers.assert_eq(_G.hs152_extension_pollution, nil,
 					"the extension chunk must not publish globals into the host")
 			end)
@@ -283,8 +297,9 @@ helpers.describe("Shortcut extension presentation boundary", function()
 				helpers.assert_eq(actual[1], expected.projections.hs[1])
 				helpers.assert_eq(actual[2], expected.projections.hs[2])
 				helpers.assert_nil(actual[2].action)
-				helpers.assert_eq(actual[3].label, "first")
-				helpers.assert_eq(actual[4].label, "second")
+				helpers.assert_eq(actual[3].label, counted("first", actual[3].items))
+				helpers.assert_eq(actual[3].label, "first (2)", "a separator is not an entry")
+				helpers.assert_eq(actual[4].label, counted("second", actual[4].items))
 				helpers.assert_eq(actual[3].items[1].label, "FIRST")
 				helpers.assert_eq(actual[3].items[2], { separator = true })
 				helpers.assert_eq(actual[3].items[3].label, "Cancel")
@@ -391,7 +406,7 @@ helpers.describe("complete external Shortcut dialect publication", function()
 					end })
 				]])); assert(file:close())
 				local actual = rows()
-				helpers.assert_eq(actual[3].label, "first")
+				helpers.assert_eq(actual[3].label, counted("first", actual[3].items))
 				helpers.assert_eq(actual[3].items[1].label, "Hand native")
 				helpers.assert_eq(actual[3].items[1].image, "hand-native.svg")
 				helpers.assert_eq(actual[3].items[2].label, "Hand provider")
@@ -400,7 +415,7 @@ helpers.describe("complete external Shortcut dialect publication", function()
 				helpers.assert_eq(effects.actions, {})
 				local finished = renderer.render_rows(actual, "extensions_shortcuts")
 				local native_group
-				for _, item in ipairs(finished) do if item.title == "first" then native_group = item end end
+				for _, item in ipairs(finished) do if item.title == actual[3].label then native_group = item end end
 				helpers.assert_not_nil(native_group)
 				helpers.assert_eq(native_group.menu[1].image, "hand-native.svg")
 				helpers.assert_true(rawequal(native_group.menu[1].fn, actual[3].items[1].action))

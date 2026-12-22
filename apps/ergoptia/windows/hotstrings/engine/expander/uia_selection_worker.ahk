@@ -728,9 +728,11 @@ UIASW_RequestPassword(Context, OnTerminal) {
 	return _UIASW_Request(Context, OnTerminal, UIASW_PASSWORD_REQUEST_CODE)
 }
 
+; The caret bounds of the focused field. Context may name the caret source
+; that last answered for its process ("CaretHint"), which the worker asks first.
 UIASW_RequestBounds(Context, OnTerminal) {
-	global UIASW_BOUNDS_REQUEST_CODE
-	return _UIASW_Request(Context, OnTerminal, UIASW_BOUNDS_REQUEST_CODE)
+	Hint := (Context is Map) ? Context.Get("CaretHint", "") : ""
+	return _UIASW_Request(Context, OnTerminal, UIASW_BoundsRequestCode(Hint))
 }
 
 ; The address of the foreground browser window (a hotstring template's {url}).
