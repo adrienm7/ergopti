@@ -81,6 +81,12 @@ test('dead-key mode shows the dead key outputs and keeps the dead key itself', (
 	assert.match(svg, /class="keyviz keyviz-geometry-iso keyviz-look-contrast keyviz-dead-mode"/);
 	assert.match(renderTable(view), /after the dead key \^/);
 	assert.throws(() => buildViewModel(AZERTY, ISO, { deadKey: 'tilde' }), /no dead key/);
+	const starters = view.keys.filter((key) => key.classes.includes('keyviz-dead-open'));
+	assert.deepEqual(
+		starters.map((key) => key.id),
+		['BracketLeft'],
+		'the key that starts it is marked'
+	);
 });
 
 test('customization moves keys, sets legends and overlays without characters', () => {
