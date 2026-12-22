@@ -306,7 +306,7 @@
 		},
 		{
 			"id": "js-compact-lua-payload",
-			"ordinal": 876,
+			"ordinal": 897,
 			"name": "packaged Lua without comments compiles to the same chunks",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
@@ -315,11 +315,27 @@
 		},
 		{
 			"id": "js-recompress-zip",
-			"ordinal": 877,
+			"ordinal": 898,
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
 			"repro": "npm run test:recompress-zip"
+		},
+		{
+			"id": "js-package-size-budgets",
+			"ordinal": 899,
+			"name": "each package is weighed against its size budget before upload",
+			"cmd": "node",
+			"args": ["tools/test/test-package-size-budgets.cjs"],
+			"repro": "npm run test:package-size-budgets"
+		},
+		{
+			"id": "js-corpus-table-pack",
+			"ordinal": 900,
+			"name": "packed corpus tables read back unchanged and hold no scanned word",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-table-pack.cjs"],
+			"repro": "npm run test:corpus-table-pack"
 		}
 	]
 }

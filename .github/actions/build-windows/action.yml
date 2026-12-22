@@ -174,7 +174,7 @@ runs:
     # The exe stores the archive as it is: a better deflate of the same members is
     # 0.8 MB less to download and extracts with the same System32 tar.exe.
     - name: Recompress the static bundle
-      run: python tools/build/recompress_zip.py apps/ergoptia/windows/build/static_bundle.zip
+      run: python tools/build/recompress_zip.py
       shell: bash
 
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL
@@ -550,6 +550,11 @@ runs:
         set -euo pipefail
         latest_kbd=$(ls packages/layout/layouts/catalog/platforms/windows/Ergopti_v*.exe | sort -V | tail -1)
         cp "$latest_kbd" packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe
+
+    # package-size-budgets.json: a package that grew past its budget fails here.
+    - name: Check the package size
+      shell: bash
+      run: node tools/ci/check-package-sizes.cjs windows
 
     - name: Upload the application and layout
       uses: actions/upload-artifact@v4
