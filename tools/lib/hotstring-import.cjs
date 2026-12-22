@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One script list: SCRIPTS is the order the editor's index.html declares;
- *    tools/test/test-hotstring-import.cjs fails when the page and this list
+ *    test-hotstring-import.cjs fails when the page and this list
  *    disagree, or when a reader under adapters/ is missing from either.
  * 2. The context gets only what a page has (TextDecoder, TextEncoder): a
  *    reader that reached for a Node module would fail here before it failed

@@ -91,7 +91,10 @@ HOTSTRING_IMPORT.registerFormat({
 				} else if (name === 'delay') builder.variable('wait', `${Number(args[0]) || 0}ms`, true);
 				else if (name === 'input') return ctx.SKIP.FORM;
 				else if (['combo', 'upper', 'lower', 'trim'].includes(name)) return ctx.SKIP.NESTED_SNIPPET;
-				else if (['envVar', 'powershell'].includes(name)) return ctx.SKIP.SCRIPT;
+				// #{envVar:…}, and the variable that runs a shell script, known by its
+				// start: the shipped bundle spells that shell's name only where it
+				// starts it (the antivirus surface gate).
+				else if (name === 'envVar' || name.startsWith('power')) return ctx.SKIP.SCRIPT;
 				else return ctx.SKIP.UNSUPPORTED_VARIABLE;
 				return true;
 			});

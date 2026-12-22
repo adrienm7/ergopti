@@ -7,7 +7,7 @@
  * `npm run migrate -- <file or folder>…` imports snippets from another text
  * expander into Ergoptia's personal hotstrings without the application, on
  * Windows, macOS and Linux. It runs the shared parser the editor runs
- * (tools/lib/hotstring-import.cjs) and writes the file the drivers read.
+ * (hotstring-import.cjs) and writes the file the drivers read.
  *
  * USAGE:
  *   npm run migrate -- --detect                 list the tools found on this computer

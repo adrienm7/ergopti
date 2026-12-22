@@ -34,7 +34,7 @@
  *    key paths, element names, column counts), never one of its values.
  *
  * No DOM, no fetch, no file system: the page and the command line hand the
- * bytes in. Contract: docs/design/hotstring-import.md.
+ * bytes in. Contract: the design page hotstring-import.md.
  * ==============================================================================
  */
 
@@ -52,7 +52,7 @@ var HOTSTRING_IMPORT = (function () {
 	/**
 	 * Reads a dependency the page loads as a classic script before this one
 	 * (the command line loads the same scripts in the same order in a vm
-	 * context, tools/lib/hotstring-import.cjs). A page's top-level const is no
+	 * context, hotstring-import.cjs). A page's top-level const is no
 	 * property of window, so each binding is read through its own typeof guard.
 	 * @param {function(): *} read - Reads the binding, or undefined.
 	 * @param {string} name - The binding, for the error.
@@ -592,7 +592,7 @@ var HOTSTRING_IMPORT = (function () {
 	// ====================================
 	// ====================================
 
-	// The tokens of Ergoptia's date formats (docs/design/hotstring-templates.md).
+	// The tokens of Ergoptia's date formats (the design page hotstring-templates.md).
 	const EXACT = 'exact';
 	const APPROX = 'approx';
 

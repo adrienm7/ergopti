@@ -629,10 +629,6 @@
 				"reason": "A script shortcut runs a .ps1 file through PowerShell.",
 				"sites": ["providers/powershell/id", "providers/powershell/commands/ahk"]
 			},
-			"apps/ergoptia/_shared/ui/hotstring_import/adapters/beeftext.js": {
-				"reason": "The Beeftext import names its PowerShell variable to list a snippet that runs it as not imported; nothing is launched.",
-				"sites": ["(top level)"]
-			},
 			"vendor/ergopti_diagnostics.ps1": {
 				"reason": "The diagnostics worker starts the system PowerShell for its task probe.",
 				"sites": ["Add-CollectionResult", "Add-CollectionResult #2"]

@@ -24,7 +24,7 @@
  *    reviews and pastes, or applies from the tap-hold settings of each driver:
  *    the drivers' writers own tap_hold.toml (it keeps other drivers' leaves).
  *
- * Contract: docs/design/hotstring-import.md (section « Remaps »).
+ * Contract: the design page hotstring-import.md (section « Remaps »).
  * ==============================================================================
  */
 
