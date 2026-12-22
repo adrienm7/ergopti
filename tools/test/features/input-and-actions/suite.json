@@ -1007,7 +1007,7 @@
 		},
 		{
 			"id": "shortcut-sequences-corpus",
-			"ordinal": 874,
+			"ordinal": 875,
 			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
@@ -1015,7 +1015,7 @@
 		},
 		{
 			"id": "shortcut-sequences-recorder",
-			"ordinal": 875,
+			"ordinal": 876,
 			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],
@@ -1023,7 +1023,7 @@
 		},
 		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 876,
+			"ordinal": 877,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],

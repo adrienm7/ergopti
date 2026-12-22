@@ -33692,10 +33692,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 874,
-			"windows_ahk_files": 2063,
-			"macos_lua_files": 2423,
-			"linux_lua_files": 1066,
+			"js_checks": 881,
+			"windows_ahk_files": 2069,
+			"macos_lua_files": 2435,
+			"linux_lua_files": 1079,
 			"shared_lua_files": 2
 		}
 	},
