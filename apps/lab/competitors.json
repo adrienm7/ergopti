@@ -1,11 +1,9 @@
 {
-	"$schema": "../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "lab",
 	"competitors": [
 		{
 			"id": "keyboard-layout-analyzer",
-			"product_ref": "packages/analysis/analyzer",
+			"product_ref": "{analyzer}",
 			"features": [
 				{
 					"key": "layout-comparison",
