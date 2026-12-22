@@ -323,6 +323,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/hotstrings/engine/matcher/insertion_policy_data.lua",
+			"from": ["{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/tests/corpus/hotstrings",
 			"from": ["{hotstrings}/tests/common/unit"]
 		},
