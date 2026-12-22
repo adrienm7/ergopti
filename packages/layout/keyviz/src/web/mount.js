@@ -32,7 +32,7 @@
  */
 
 import { buildViewModel, format } from '../common/view_model.js';
-import { renderSvg, renderTable } from '../common/render.js';
+import { renderSvgParts, renderTable } from '../common/render.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
@@ -123,6 +123,8 @@ function legendOpen() {
 	);
 }
 
+// What stands before the keys in the board's SVG: its description.
+const KEYS_AFTER = 1;
 // The gap between a key and its magnifier, in CSS pixels.
 const MAGNIFIER_GAP = 8;
 // How far a pressed pointer travels, in CSS pixels, before a press becomes a drag.
@@ -276,6 +278,18 @@ export function mountKeyviz(container, config) {
 	if (config.table !== false) root.append(details);
 	container.replaceChildren(root);
 
+	// The board as last drawn (null: nothing to compare with), and the keys
+	// changed since outside a drawing.
+	let drawnParts = null;
+	const altered = new Set();
+	const alterations = new MutationObserver(noteAltered);
+	alterations.observe(board, {
+		attributes: true,
+		characterData: true,
+		childList: true,
+		subtree: true
+	});
+
 	const keyElement = (keyId) =>
 		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 	const controlled = () => typeof state.onLayerState === 'function';
@@ -341,7 +355,7 @@ export function mountKeyviz(container, config) {
 		// A page may let the reader move keys only while it edits (update({onMove})).
 		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
 		else delete root.dataset.movable;
-		board.innerHTML = renderSvg(view, { focusId, id, look, ink });
+		drawKeys(renderSvgParts(view, { focusId, id, look, ink }));
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
@@ -351,9 +365,62 @@ export function mountKeyviz(container, config) {
 				? ''
 				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: legendOpen() });
 		summary.textContent = view.labels.tableView;
-		tableHost.innerHTML = renderTable(view);
+		// Written for the page that shows it only (config.table).
+		if (config.table !== false) tableHost.innerHTML = renderTable(view);
 		hideMagnifier();
-		if (keepFocus && focusId) keyElement(focusId)?.focus();
+		if (keepFocus && focusId) refocus(keyElement(focusId));
+	}
+
+	/** Gives the focus back to a key after a drawing, its magnifier with it. */
+	function refocus(button) {
+		if (!button) return;
+		// A key the drawing kept never lost the focus: only its magnifier was hidden.
+		if (document.activeElement === button) onFocusIn({ target: button });
+		else button.focus();
+	}
+
+	/**
+	 * Draws the board, only the keys whose markup changed when it is the same
+	 * board: a trainer's board marks one or two keys at each key typed, and
+	 * drawing all of them made the browser style, lay out and paint sixty.
+	 * A key altered since the last drawing, by this file (the tab stop, the
+	 * magnifier) or by the page (its marks), is drawn again whatever its markup.
+	 * @param {{open: string, keys: string[], close: string}} parts - From renderSvgParts.
+	 */
+	function drawKeys(parts) {
+		noteAltered(alterations.takeRecords());
+		const svg = board.firstElementChild;
+		const same =
+			drawnParts !== null &&
+			svg !== null &&
+			svg.childElementCount === parts.keys.length + KEYS_AFTER &&
+			drawnParts.open === parts.open &&
+			drawnParts.keys.length === parts.keys.length;
+		if (same) {
+			const nodes = Array.from(svg.children).slice(KEYS_AFTER);
+			const changed = nodes
+				.map((_, i) => i)
+				.filter((i) => altered.has(nodes[i]) || drawnParts.keys[i] !== parts.keys[i]);
+			if (changed.length > 0) {
+				const fresh = document.createElementNS(svg.namespaceURI, 'svg');
+				fresh.innerHTML = changed.map((i) => parts.keys[i]).join('');
+				const drawn = Array.from(fresh.children);
+				changed.forEach((i, at) => svg.replaceChild(drawn[at], nodes[i]));
+			}
+		} else board.innerHTML = parts.open + parts.keys.join('') + parts.close;
+		drawnParts = parts;
+		altered.clear();
+		alterations.takeRecords();
+	}
+
+	/** Remembers the keys these changes touched, so the next drawing draws them again. */
+	function noteAltered(records) {
+		for (const { target } of records) {
+			// A change to the board itself, not in a key, draws the whole board again.
+			const key = (target.closest ? target : target.parentElement)?.closest('[data-key-id]');
+			if (key) altered.add(key);
+			else drawnParts = null;
+		}
 	}
 
 	function move(toId) {
@@ -695,6 +762,7 @@ export function mountKeyviz(container, config) {
 			document.fonts?.removeEventListener('loadingdone', remeasure);
 			for (const [target, type, listener, capture] of listeners)
 				target.removeEventListener(type, listener, capture === true);
+			alterations.disconnect();
 			root.remove();
 			MOUNTED.delete(container);
 		}
