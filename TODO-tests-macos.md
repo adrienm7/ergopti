@@ -432,6 +432,14 @@ Hands needed:
       Benchmark the AI runtimes »: the consent dialog lists each pair this Mac runs and why the others cannot, the
       banner shows the progress, a click stops it after the request in flight, and the end dialog opens `report.md`
       under `<logs>/ai-benchmark/` with the MTPLX verdict.
+- [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
+      « Typographie »: switch it on. In TextEdit (its own smart quotes off), Pages and Safari, type `L'important,
+      c'est le "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the
+      line never breaks before the ? or after the «). (2) Type `l'` then Backspace at once: `l'` comes back straight
+      and `eau` after it stays straight. (3) Type fast for a minute: no letter is lost or swapped around a converted
+      sign. (4) `12:30`, `https://example.org`, ` :)` and a password field keep what is typed. (5) In Terminal, VS
+      Code and a screen sharing window: nothing converts. (6) Wait five seconds inside an open quotation, then close
+      it: it closes with ` »`.
 - [ ] <!-- field-point: dictionary_layer --> **Dictionary correction and completion (4a27909e2e, 2026-12-07):** with
       both « Dictionnaire » switches on, a misspelt French word is corrected at Space and one Backspace undoes it;
       nothing is corrected after an apostrophe, Enter or Tab, in a password field, a terminal, a code editor or an
