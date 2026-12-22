@@ -1061,7 +1061,7 @@
 		},
 		{
 			"id": "onboarding-practice-step",
-			"ordinal": 898,
+			"ordinal": 900,
 			"name": "the first-run wizard closes on one shipped hotstring to type when the answers turn it on, with the chosen magic key, never blocks Finish, saves nothing and says its result in words, on every platform and in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-practice-step.cjs"],

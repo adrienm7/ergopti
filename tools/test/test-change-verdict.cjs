@@ -202,15 +202,22 @@ assert.equal(
 /**
  * Judges a red Lua gate against synthetic runs.
  * @param {object} runs
- * @param {{files: string[], red: string[]}[]} runs.shards The red run.
- * @param {string[]} [runs.alone] Files red when run alone on the change.
- * @param {string[]} [runs.base] Files red on the base, alone or after others.
- * @returns {Promise<{kind: string, lists: string[][], retried: string[]}>}
+ * @param {{files: string[], red: string[]|Record<string, string[]>}[]} runs.shards The red run.
+ * @param {string[]|Record<string, string[]>} [runs.alone] Files red when run alone on the change.
+ * @param {string[]|Record<string, string[]>} [runs.base] Files red on the base, alone or after
+ *   others. A record names the failing tests of each file, a list means one same test.
+ * @returns {Promise<{kind: string, lists: string[][], retried: string[], text: string}>}
  */
 async function judgeLua({ shards, alone = [], base = [] }) {
 	const prefix = `${APP_ROOT}/linux/`;
 	const lists = [];
 	const retried = [];
+	const named = (red) =>
+		Array.isArray(red) ? Object.fromEntries(red.map((file) => [file, ['one test']])) : red;
+	const [aloneNames, baseNames] = [named(alone), named(base)];
+	const printed = [];
+	const log = console.log;
+	console.log = (line) => printed.push(line);
 	const judged = await judgeLuaRed(
 		'linux',
 		{ files: shards.flatMap((shard) => shard.files).map((file) => prefix + file) },
@@ -218,28 +225,80 @@ async function judgeLua({ shards, alone = [], base = [] }) {
 			status: 1,
 			shards: shards.map(({ files, red }) => ({
 				files: files.map((file) => prefix + file),
-				red: red.map((file) => prefix + file)
+				red: Object.keys(named(red)).map((file) => prefix + file),
+				names: Object.fromEntries(
+					Object.entries(named(red)).map(([file, names]) => [prefix + file, names])
+				)
 			}))
 		},
 		{
 			lua: async (gate, asked) => {
 				assert.equal(gate, 'linux');
-				return asked.map((files) => {
-					const names = files.map((file) => file.slice(prefix.length));
-					lists.push(names);
+				return asked.map(({ files, names }) => {
+					const list = files.map((file) => file.slice(prefix.length));
+					lists.push(list);
 					// Like baselineContext().lua: a file the base lacks makes its list unknown.
-					if (names.some((file) => file.startsWith('new_'))) return { red: [], unknown: true };
-					return { red: files.filter((_, at) => base.includes(names[at])), unknown: false };
+					if (list.some((file) => file.startsWith('new_'))) return { red: [], unknown: true };
+					const red = baseNames[list.at(-1)] || [];
+					return { red: names.filter((name) => red.includes(name)), unknown: false };
 				});
 			}
 		},
 		async (gate, files) => {
 			const names = files.map((file) => file.slice(prefix.length));
 			retried.push(...names);
-			return files.filter((_, at) => alone.includes(names[at]));
+			return new Map(
+				files.flatMap((file, at) => (aloneNames[names[at]] ? [[file, aloneNames[names[at]]]] : []))
+			);
 		}
+	).finally(() => {
+		console.log = log;
+	});
+	return {
+		kind: classifyGateResult('linux', judged, true).kind,
+		lists,
+		retried,
+		text: printed.join('\n')
+	};
+}
+
+/** One red file, several tests: the base excuses the tests it fails too, by name. */
+async function luaTestNames() {
+	const file = 'old_b.lua';
+	const twoTests = [{ files: ['old_a.lua', file], red: { [file]: ['known', 'fresh'] } }];
+	const hidden = await judgeLua({
+		shards: twoTests,
+		alone: { [file]: ['known', 'fresh'] },
+		base: { [file]: ['known'] }
+	});
+	assert.equal(
+		hidden.kind,
+		'candidate-regression',
+		'a new failure in a file already red on the base blocks'
 	);
-	return { kind: classifyGateResult('linux', judged, true).kind, lists, retried };
+	assert.match(hidden.text, /old_b\.lua — fresh$/m, 'and only the new failure is named');
+	assert.equal(
+		(
+			await judgeLua({
+				shards: twoTests,
+				alone: { [file]: ['known', 'fresh'] },
+				base: { [file]: ['fresh', 'known', 'other'] }
+			})
+		).kind,
+		'pre-existing',
+		'a file whose every failing test is red on the base is pre-existing'
+	);
+	const beside = await judgeLua({
+		shards: twoTests,
+		alone: { [file]: ['known'] },
+		base: { [file]: ['known'] }
+	});
+	assert.equal(
+		beside.kind,
+		'candidate-regression',
+		'a test red only beside its shard is judged too when another one is red alone'
+	);
+	assert.deepEqual(beside.lists, [[file], ['old_a.lua', file]]);
 }
 
 /** The Lua verdicts: what may be excused by the base, and what never is. */
@@ -300,7 +359,7 @@ async function luaVerdicts() {
 		{ files: [`${APP_ROOT}/linux/old_a.lua`] },
 		{ status: null, signal: null, error: new Error('no runner') },
 		{ lua: async (_, asked) => asked.map(() => ({ red: [], unknown: false })) },
-		async (_, files) => files
+		async (_, files) => new Map(files.map((name) => [name, ['one test']]))
 	);
 	assert.notEqual(
 		classifyGateResult('linux', dead, true).kind,
@@ -350,8 +409,10 @@ async function luaVerdicts() {
 	assert.equal(basePath('zz_new/application/x', current, base), 'zz_new/application/x');
 }
 
-luaVerdicts().then(() =>
-	console.log(
-		'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
-	)
-);
+luaVerdicts()
+	.then(luaTestNames)
+	.then(() =>
+		console.log(
+			'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
+		)
+	);

@@ -182,11 +182,11 @@ function sourceReceipt(repository, epoch) {
 	const admitted = context(epoch.candidate, epoch.run_id, epoch.run_attempt, epoch.architecture);
 	const tracked = trackedSourceReceipt(repository, admitted.candidate);
 	const sources = { ...tracked.sources };
+	execFileSync('git', ['ls-files', '--error-unmatch', '--', ...EXTRA_SOURCE_INPUTS], {
+		cwd: repository,
+		stdio: 'pipe'
+	});
 	for (const relative of EXTRA_SOURCE_INPUTS) {
-		execFileSync('git', ['ls-files', '--error-unmatch', '--', relative], {
-			cwd: repository,
-			stdio: 'pipe'
-		});
 		const file = path.join(repository, relative);
 		if (!fs.lstatSync(file).isFile()) throw new Error('Native PAC source input refused.');
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

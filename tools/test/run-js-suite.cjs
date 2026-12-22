@@ -29,6 +29,9 @@
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+// A check that runs Python must not write caches into the source folders that
+// another one copies or lists at the same time.
+process.env.PYTHONDONTWRITEBYTECODE = '1';
 
 const { execFile, spawnSync } = require('child_process');
 const path = require('path');
