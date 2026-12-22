@@ -18,8 +18,8 @@ return function(ctx)
 	local owners, wakeups = {}, 0
 	World.on_timer = function(timer, cpu_sec)
 		local info = debug.getinfo(timer.fn, "S")
-		local owner = info.short_src:gsub("^.*ergoptia/", "") .. ":" .. info.linedefined
-		if timer.origin then owner = timer.origin end
+		local owner = timer.origin or (info.source:gsub("^@", "") .. ":" .. info.linedefined)
+		if owner:sub(1, #ctx.app_root) == ctx.app_root then owner = owner:sub(#ctx.app_root + 2) end
 		local row = owners[owner] or { count = 0, cpu = 0 }
 		owners[owner] = row
 		row.count, row.cpu, wakeups = row.count + 1, row.cpu + cpu_sec, wakeups + 1

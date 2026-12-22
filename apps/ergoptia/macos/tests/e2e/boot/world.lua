@@ -113,119 +113,14 @@ end
 
 
 
--- ===================================
--- ===================================
--- ======= 2/ Virtual clock ==========
--- ===================================
--- ===================================
+-- ===============================
+-- ===============================
+-- ======= 2/ The run loop =======
+-- ===============================
+-- ===============================
 
---- Installs hs.timer over one virtual clock.
---- @param hs table The hs stub.
-local function install_timers(hs)
-	-- Starts at the real time, so two boots of one scenario never share a
-	-- timestamp-derived name (backups are named after absoluteTime).
-	local epoch = os.time()
-	local clock_ns = epoch * 1000000000
-	local timers = {}
-	local sequence = 0
-	--- The first caller outside the timer plumbing, as "file:line".
-	local function timer_owner()
-		for level = 3, 12 do
-			local info = debug.getinfo(level, "Sl")
-			if info == nil then return nil end
-			if not info.short_src:find("timer_scheduler", 1, true) and not info.short_src:find("logger", 1, true)
-				and not info.short_src:find("world.lua", 1, true) and info.what ~= "C" then
-				return (info.source:gsub("^.*ergoptia/", "")) .. ":" .. info.currentline
-			end
-		end
-		return nil
-	end
-	local function new_timer(interval, fn, repeats)
-		sequence = sequence + 1
-		local timer = { interval = interval or 0, fn = fn, repeats = repeats, active = false, seq = sequence }
-		-- Only a started timer is listed: a session that types for hours arms
-		-- hundreds of thousands, and the run loop holds none that has fired.
-		local function list()
-			if not timer.listed then
-				timer.listed = true
-				timers[#timers + 1] = timer
-			end
-			timer.active = true
-		end
-		function timer:start(delay)
-			if delay ~= nil then self.interval = delay end
-			list()
-			self.due = clock_ns + math.floor((self.interval or 0) * 1e9)
-			return self
-		end
-		function timer:stop() self.active = false; return self end
-		function timer:running() return self.active end
-		timer.isRunning = timer.running
-		function timer:nextTrigger() return self.active and (self.due - clock_ns) / 1e9 or nil end
-		function timer:setNextTrigger(seconds)
-			list()
-			self.due = clock_ns + math.floor(seconds * 1e9)
-			return self
-		end
-		function timer:setDelay(delay) self.interval = delay; return self end
-		function timer:fire() if self.fn then self.fn(self) end return self end
-		if M.trace_timer_owners then timer.origin = timer_owner() end
-		return timer
-	end
-	hs.timer.new = function(interval, fn) return new_timer(interval, fn, true) end
-	hs.timer.doAfter = function(delay, fn) return new_timer(delay, fn, false):start() end
-	hs.timer.doEvery = function(interval, fn) return new_timer(interval, fn, true):start() end
-	hs.timer.delayed = { new = function(delay, fn) return new_timer(delay, fn, false) end }
-	hs.timer.secondsSinceEpoch = function() return clock_ns / 1e9 end
-	hs.timer.absoluteTime = function() return clock_ns end
-	hs.timer.usleep = function(microseconds) clock_ns = clock_ns + math.floor(microseconds * 1000) end
-
-	--- Fires every due timer in order until `horizon_sec` of virtual time passed.
-	--- @param horizon_sec number Virtual seconds to run.
-	--- @param max_fires number Safety bound on callbacks.
-	--- @param after_each function|nil Called after every callback.
-	--- @return integer fired
-	function M.run(horizon_sec, max_fires, after_each)
-		local stop_at = clock_ns + math.floor(horizon_sec * 1e9)
-		local fired = 0
-		while fired < max_fires do
-			local best = nil
-			local kept = 0
-			for index = 1, #timers do
-				local timer = timers[index]
-				timers[index] = nil
-				if timer.active then
-					kept = kept + 1
-					timers[kept] = timer
-				else
-					timer.listed = false
-				end
-			end
-			for _, timer in ipairs(timers) do
-				if timer.active and timer.due <= stop_at and (best == nil or timer.due < best.due
-					or (timer.due == best.due and timer.seq < best.seq)) then
-					best = timer
-				end
-			end
-			if not best then break end
-			if best.due > clock_ns then clock_ns = best.due end
-			if best.repeats then
-				best.due = clock_ns + math.max(1, math.floor((best.interval or 0) * 1e9))
-			else
-				best.active = false
-			end
-			fired = fired + 1
-			local started = M.on_timer and os.clock()
-			local ok, err = xpcall(function() best.fn(best) end, debug.traceback)
-			if not ok then record("TIMER_RAISED", err) end
-			-- A benchmark's observer of the run loop (tests/bench/probes/idle.lua).
-			if M.on_timer then M.on_timer(best, os.clock() - started) end
-			if after_each then after_each() end
-		end
-		if clock_ns < stop_at then clock_ns = stop_at end
-		return fired
-	end
-end
+-- tests/e2e/boot/run_loop.lua gives this module its virtual clock (M.run) and
+-- lists the started event taps.
 
 
 
@@ -961,28 +856,6 @@ local function install_natives(hs, env, arch, machine_root)
 			pid = function() return 4243 end,
 		}
 	end
-	-- The window server delivers to started taps only. The stub keeps every tap
-	-- ever built, so a long typing session would scan hundreds of dead ones.
-	local taps, new_tap = hs.eventtap.__taps, hs.eventtap.new
-	hs.eventtap.new = function(...)
-		local tap = new_tap(...)
-		taps[#taps] = nil
-		local start, stop, listed = tap.start, tap.stop, false
-		tap.start = function(self)
-			if not listed then listed = true; taps[#taps + 1] = tap end
-			return start(self)
-		end
-		tap.stop = function(self)
-			if listed then
-				listed = false
-				for index, candidate in ipairs(taps) do
-					if candidate == tap then table.remove(taps, index); break end
-				end
-			end
-			return stop(self)
-		end
-		return tap
-	end
 	hs.accessibilityState = function() return true end
 	hs.settings.getKeys = function()
 		local keys = {}
@@ -1483,7 +1356,7 @@ function M.install(hs, options)
 	end
 	local env = M.launcher_environment(options.app_root, options.home)
 	install_log_transport()
-	install_timers(hs)
+	require("tests.e2e.boot.run_loop").install(hs, M, record)
 	install_launcher(hs, env)
 	M.install_developer_tools(options.machine_root)
 	install_natives(hs, env, options.arch, options.machine_root)
