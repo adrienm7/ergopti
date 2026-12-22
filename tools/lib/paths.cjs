@@ -65,13 +65,14 @@ const TREE_IDS = new Map([
 	['_shared', `${APP_ID}.shared`],
 	['windows', `${APP_ID}.windows`],
 	['macos', `${APP_ID}.macos`],
+	['extensions', `${APP_ID}.extensions`],
 	['linux', `${APP_ID}.linux`]
 ]);
 
 /**
  * Resolves a path of the application whose first segment may name one of its
- * trees (`_shared`, `windows`, `macos`, `linux`): the manifest says where that
- * tree is, so a caller never assumes it sits directly in the application folder.
+ * trees (`_shared`, `windows`, `macos`, `linux`, `extensions`): the manifest says
+ * where that tree is, so a caller never assumes it sits directly in the application folder.
  * @param {...string} segments - Path segments, e.g. "windows", "tests/run_all.ahk".
  * @returns {string} Absolute filesystem path.
  */
