@@ -720,6 +720,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
 			"repro": "npm run test:agent-skills-references"
+		},
+		{
+			"id": "js-parallel-runners",
+			"ordinal": 875,
+			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
+			"cmd": "node",
+			"args": ["tools/test/test-parallel-runners.cjs"],
+			"repro": "npm run test:parallel-runners"
 		}
 	]
 }

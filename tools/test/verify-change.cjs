@@ -1562,8 +1562,6 @@ const GATE_COMMANDS = {
 	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk' }
 };
 
-// Concurrent runners of a scoped JS subset, as test:js:always uses.
-const JS_JOBS = 3;
 // The Lua interpreter each Lua driver's suite runs under inside WSL on a
 // Windows host: Linux CI runs LuaJIT, macOS CI runs Lua 5.4.
 const WSL_LUA = { hs: 'lua5.4', linux: 'luajit' };
@@ -1740,13 +1738,13 @@ function runGate(gate, info = {}) {
 				skipped:
 					'no JS check reads the changed files; the always-run checks ran, the complete JS suite runs in CI'
 			};
-		return runJsChecks(spec.npm, [`--checks=${info.checks.join(',')}`, `--jobs=${JS_JOBS}`]);
+		return runJsChecks(spec.npm, [`--checks=${info.checks.join(',')}`, '--jobs=auto']);
 	}
 	if (gate === 'format' && info.changedOnly) return runNpm('format:check:changed');
 	if (spec.checks) {
 		if (!Array.isArray(info.checks) || info.checks.length === 0)
 			return { error: new Error(`gate "${gate}" was selected without its checks`) };
-		return runJsChecks(spec.npm, [`--checks=${info.checks.join(',')}`]);
+		return runJsChecks(spec.npm, [`--checks=${info.checks.join(',')}`, '--jobs=auto']);
 	}
 	if (gate === 'cross-cutting') return runJsChecks(spec.npm);
 	if (spec.npm) return runNpm(spec.npm);

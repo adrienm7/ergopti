@@ -11,6 +11,17 @@ const vm = require('node:vm');
 const { loadInventory, selectFeature } = require('./lib/js-feature-inventory.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
+// Modules the runner loads for real in these fixtures.
+const RUNNER_IMPORTS = [
+	'path',
+	'node:fs',
+	'node:os',
+	'./lib/js-suite-spawn.cjs',
+	'./lib/host-capabilities.cjs',
+	'./lib/bound-measurements.cjs',
+	'./lib/job-slots.cjs',
+	'./lib/unit-durations.cjs'
+];
 const inventory = loadInventory(ROOT);
 for (const platform of ['win32', 'linux', 'darwin']) {
 	const selected = selectFeature(inventory, null, platform);
@@ -337,17 +348,7 @@ try {
 					// The runner strips a hook's repository variables first; the fixture's
 					// process is synthetic, so there is nothing to strip.
 					if (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };
-					assert.ok(
-						[
-							'path',
-							'node:fs',
-							'node:os',
-							'./lib/js-suite-spawn.cjs',
-							'./lib/host-capabilities.cjs',
-							'./lib/bound-measurements.cjs'
-						].includes(name),
-						`unexpected import ${name}`
-					);
+					assert.ok(RUNNER_IMPORTS.includes(name), `unexpected import ${name}`);
 					return require(name);
 				},
 				console: { log: (value) => output.push(String(value)) },
