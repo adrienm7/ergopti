@@ -99,7 +99,7 @@ HsTplCompileResults(Registry, Output, Alternatives, Pick, Os) {
 		Results.Push(Compiled)
 		Secret := Secret || Compiled["secret"]
 	}
-	return Map("ok", true, "results", Results, "pick", Mode, "secret", Secret, "draw", "")
+	return Map("ok", true, "results", Results, "texts", Texts, "pick", Mode, "secret", Secret, "draw", "")
 }
 
 

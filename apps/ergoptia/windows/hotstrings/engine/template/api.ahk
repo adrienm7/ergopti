@@ -68,7 +68,7 @@ _HsTplIndexById(List, What) {
 ; @returns {Object} { Data, Limits, Var, Filter, Key, PiField, ParseRefusal, RenderRefusal, ProviderReason, HtmlBreak }
 HsTplRegistry(Data) {
 	static Lists := ["variables", "filters", "keys", "date_tokens", "offset_units", "lorem_words", "pi_fields",
-		"provider_reasons", "parse_refusals", "render_refusals", "modifier_order", "twelve_hour_tokens",
+		"provider_reasons", "parse_refusals", "render_refusals", "draw_refusals", "modifier_order", "twelve_hour_tokens",
 		"offset_weekdays", "word_separators", "number_marks"]
 	static Tables := ["limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "slug_fold",
 		"date_styles", "quote_styles", "french_spaces", "alphabets", "html_entities", "html_breaks",

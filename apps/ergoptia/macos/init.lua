@@ -428,6 +428,7 @@ i18n.adopt_saved_locale()
 -- Configuration consumers may perform reads during require; path ownership comes first.
 local gestures           = require("gestures.engine")
 local keymap             = require("hotstrings.engine.expander")
+require("hotstrings.engine.template.runtime").set_palette(function() return require("hotstrings.ui.hotstring_palette") end)
 local ManifestReader     = require("menu.engine.manifest_reader")
 -- Wire keymap → locale so every ★ of a translated string shows the live magic
 -- key as « ★ (ù) », the shared display rule (hotstrings/engine/magic_key_display.lua).

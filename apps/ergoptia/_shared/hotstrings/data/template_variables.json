@@ -2058,6 +2058,7 @@
 		"unsupported_language",
 		"bad_base64"
 	],
+	"draw_refusals": ["empty_category"],
 	"word_separators": [
 		[0, 47],
 		[58, 64],

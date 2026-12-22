@@ -312,6 +312,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
+#Include ../hotstrings/ui/hotstring_choice.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -2251,6 +2252,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_several_results.ahk
+#Include unit/hotstrings/engine/template/test_choices.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk
 #Include unit/hotstrings/engine/template/test_counter_store.ahk
 #Include unit/hotstrings/engine/template/test_value_sources.ahk

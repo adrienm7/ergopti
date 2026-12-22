@@ -187,7 +187,8 @@ module.exports = [
 			const registry = ctx.json(TEMPLATE_REGISTRY);
 			return ctx.keysOf('hotstring_template.refusal.', [
 				...registry.parse_refusals,
-				...registry.render_refusals
+				...registry.render_refusals,
+				...registry.draw_refusals
 			]);
 		}
 	},

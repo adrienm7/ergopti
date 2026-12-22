@@ -13,25 +13,29 @@ local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 
 local M = {}
 
-local REQUIRED = { "mappings", "category_label", "keys", "insert", "open_editor", "pause" }
+local REQUIRED = { "mappings", "category_label", "keys", "insert", "after_close", "open_editor", "pause" }
 
 --- Builds the ports of one session over its host.
 --- @param host table { clipboard = the driver's clipboard adapter,
----   recall = { history } kept from one opening to the next, query? = the opening
----   filter, mappings() -> live mappings, category_label(group) -> string,
----   keys() -> the page's keys, insert(record) -> scheduled,
+---   recall = { history } kept from one opening to the next, mappings() -> live
+---   mappings, category_label(group) -> string, keys() -> the page's keys,
+---   insert(record) -> scheduled, after_close(fn) runs fn once the palette closed,
 ---   open_editor(intent) -> opened, pause(minutes) -> committed }.
+--- @param options table What this opening asks: { query? = the opening filter,
+---   catalogue? = { entries, records }, the only rows to list instead of all the
+---   mappings, chosen(record)? types the record instead of host.insert }.
 --- @return table ports The ports palette_session.new takes.
-function M.new(host)
+function M.new(host, options)
 	for _, name in ipairs(REQUIRED) do
 		if type(host[name]) ~= "function" then error("The hotstring palette host lacks " .. name .. ".", 2) end
 	end
 	local clipboard, recall = host.clipboard, host.recall
 	local entries, records = {}, {}
 	return {
-		query = host.query,
+		query = options.query,
 		entries = function()
-			entries, records = Catalogue.build(host.mappings(), host.category_label)
+			if options.catalogue then entries, records = options.catalogue.entries, options.catalogue.records
+			else entries, records = Catalogue.build(host.mappings(), host.category_label) end
 			return entries
 		end,
 		categories = function() return Catalogue.categories(entries) end,
@@ -39,7 +43,12 @@ function M.new(host)
 		clipboard = function() return clipboard.read_for_preview() end,
 		history = function() return recall.history end,
 		remember = function(history) recall.history = history end,
-		insert = function(entry) return host.insert(records[entry.id]) end,
+		insert = function(entry)
+			local record = records[entry.id]
+			if not options.chosen then return host.insert(record) end
+			host.after_close(function() options.chosen(record) end)
+			return true
+		end,
 		copy = function(entry) return clipboard.write(records[entry.id].output) == true end,
 		share = function(line) return clipboard.write(line) == true end,
 		edit = function(entry) return host.open_editor({ kind = "edit", trigger = records[entry.id].trigger }) end,

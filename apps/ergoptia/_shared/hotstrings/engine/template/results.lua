@@ -107,7 +107,7 @@ end
 --- @param engine table A template engine.
 --- @param entry table A parsed `template = true` entry with `alternatives` or `pick`.
 --- @param options table { os }
---- @return table|nil compiled { ok = true, results = { compiled... }, pick, secret }
+--- @return table|nil compiled { ok = true, results = { compiled... }, texts, pick, secret }
 --- @return table|nil refusal { reason, pos, name, result = the 1-based result it is in }
 function M.compile(engine, entry, options)
 	local texts = texts_of(entry, engine.limits)
@@ -126,7 +126,7 @@ function M.compile(engine, entry, options)
 		results[index] = compiled
 		secret = secret or compiled.secret
 	end
-	return { ok = true, results = results, pick = pick, secret = secret }
+	return { ok = true, results = results, texts = texts, pick = pick, secret = secret }
 end
 
 --- Draws an index, never the last one when there is another.

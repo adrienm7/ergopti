@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4217,
-		"total": 18689,
-		"complex_function": 3188,
-		"long_function": 5071,
+		"files": 4216,
+		"total": 18687,
+		"complex_function": 3187,
+		"long_function": 5070,
 		"dead_export": 910,
 		"duplicate_block": 3430,
 		"long_file": 5837,
@@ -2056,9 +2056,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/template/providers.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/runner.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/user_hotstring_runtime.lua": {
@@ -9846,7 +9843,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/template/test_expansion.lua": {
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/ui/hotstring_windows/test_config_window_javascript.lua": {
 			"complex_function": 1
