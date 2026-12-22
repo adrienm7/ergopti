@@ -36,6 +36,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
+local GuiStack = require("core.ui.engine.gui_stack")
 
 local LOG = "metrics.adapters.wpm_surface"
 
@@ -98,6 +99,10 @@ local function bind()
 			end)(),
 		}
 	end)
+	if ok and GuiStack.display_absent(lgi) then
+		Logger.info(LOG, "GTK 3 has no display to draw on — no WPM widget.")
+		return nil
+	end
 	if not ok or type(bound) ~= "table" then
 		Logger.warn(LOG, "GTK 3 could not be bound through lgi — no WPM widget.")
 		return nil
