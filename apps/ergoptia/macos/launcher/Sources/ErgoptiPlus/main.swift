@@ -651,6 +651,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let hammerspoonConfigSeeder: (String) -> Void
 	/// Asks every other running launcher to quit; returns how many were asked.
 	private let launcherQuitRequester: () -> Int
+	/// Tells the user why this second launch does not start; nil shows an alert.
+	private let secondLaunchReporter: ((SecondLaunchRefusal) -> Void)?
+	/// Whether App Cloner's stub started this process.
+	private let isAppClone: Bool
 	private var applicationIsTerminating = false
 	/// True while a quit from outside waits for the runtime's controlled exit.
 	private var quitHandshakePending = false
@@ -683,6 +687,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	///   - terminationReplier: Answers a quit deferred for that exit.
 	///   - launcherQuitRequester: Asks the running launcher to quit for a restart;
 	///     nil terminates every other running launcher found by bundle identifier.
+	///   - secondLaunchReporter: Test-only observer replacing the refused launch's alert.
+	///   - environment: Read once, for App Cloner's mark.
 	init(
 		launcherIdentityReader: @escaping (String?) -> (device: String, inode: String)? =
 			launcherExecutableFileIdentity,
@@ -714,7 +720,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		hammerspoonConfigSeeder: @escaping (String) -> Void = { seedEmbeddedHammerspoonConfig(initLuaPath: $0) },
 		quitRequestPoster: @escaping (pid_t) -> Void = postEmbeddedRuntimeQuitRequest,
 		terminationReplier: @escaping (Bool) -> Void = { NSApp.reply(toApplicationShouldTerminate: $0) },
-		launcherQuitRequester: (() -> Int)? = nil
+		launcherQuitRequester: (() -> Int)? = nil,
+		secondLaunchReporter: ((SecondLaunchRefusal) -> Void)? = nil,
+		environment: [String: String] = ProcessInfo.processInfo.environment
 	) {
 		self.launcherIdentityReader = launcherIdentityReader
 		self.applicationLauncher = applicationLauncher
@@ -729,6 +737,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		self.hammerspoonConfigSeeder = hammerspoonConfigSeeder
 		self.quitRequestPoster = quitRequestPoster
 		self.terminationReplier = terminationReplier
+		self.secondLaunchReporter = secondLaunchReporter
+		self.isAppClone = launchedByAppCloner(environment: environment)
 		self.launcherQuitRequester = launcherQuitRequester ?? {
 			let ownPid = ProcessInfo.processInfo.processIdentifier
 			let others = runningApplicationsReader(kErgoptiBundleId).filter { $0.processIdentifier != ownPid }
@@ -780,8 +790,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			// #SingleInstance Force does (MLC-003, decided by the maintainer on
 			// 2026-11-11): the running launcher is asked to quit, which runs its
 			// runtime's controlled exit, and this one takes the lock it releases.
+			// The running copy is found by its bundle identifier, so a renamed or
+			// moved copy finds it too. An App Cloner clone is another application:
+			// it asks nobody, and its own identifier keeps it from being asked.
 			var takeover = takingOver
-			if attempt == 0 && !takingOver {
+			if attempt == 0 && !takingOver && !isAppClone {
 				let asked = launcherQuitRequester()
 				if asked > 0 {
 					LauncherLog.write("another ErgoptiPlus launcher runs; asked it to quit so this launch restarts the app")
@@ -793,19 +806,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				self?.acquireSoleLauncherOwnership(attempt: attempt + 1, takingOver: takeover, then: proceed)
 			}
 		case .heldByAnotherLauncher:
-			// A second launcher would start a second embedded runtime beside the first
+			// A second launcher would start a second embedded runtime beside the first.
+			// The running copy has no window to bring forward: say why nothing starts.
+			let refusal: SecondLaunchRefusal = isAppClone ? .clone : (takingOver ? .stillRunning : .unidentified)
 			LauncherLog.write(
-				"another ErgoptiPlus launcher holds \(instanceLock.path); activating it and exiting"
+				"another ErgoptiPlus launcher holds \(instanceLock.path); this launch is refused (\(refusal.rawValue))"
 			)
-			let ownPid = ProcessInfo.processInfo.processIdentifier
-			for other in runningApplicationsReader(kErgoptiBundleId) where other.processIdentifier != ownPid {
-				_ = other.activate(options: [])
-			}
+			reportSecondLaunch(refusal)
 			applicationIsTerminating = true
 			applicationTerminator(self)
 		case let .failed(errorCode):
 			fail("The \(Identifiers.App.displayName) instance lock \(instanceLock.path) could not be taken (errno \(errorCode)).")
 		}
+	}
+
+	/// Shows why a second launch does not start.
+	/// - Parameter refusal: The reason, whose text is a `second_launch.*` key.
+	private func reportSecondLaunch(_ refusal: SecondLaunchRefusal) {
+		if let secondLaunchReporter {
+			secondLaunchReporter(refusal)
+			return
+		}
+		let localization = LauncherLocalization.load()
+		let alert = NSAlert()
+		alert.messageText = localization?.text("launcher.fatal.title") ?? kFatalBootTitleFallback
+		alert.informativeText = localization?.text(refusal.localeKey) ?? refusal.rawValue
+		alert.addButton(withTitle: localization?.text("launcher.fatal.quit") ?? "Quit")
+		NSApp.activate(ignoringOtherApps: true)
+		alert.runModal()
 	}
 
 	/// Startup that only the sole launcher performs.
