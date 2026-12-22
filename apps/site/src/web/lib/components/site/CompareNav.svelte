@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { translator } from '#lib/i18n/index.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { ROUTES, isAt } from '#lib/navigation.js';
 
 	const { t } = translator();
 	const PAGES = [
@@ -20,7 +20,7 @@
 	<ul>
 		{#each PAGES as { id, route } (id)}
 			<li>
-				<a href={resolve(route)} aria-current={page.url.pathname === route ? 'page' : undefined}
+				<a href={resolve(route)} aria-current={isAt(page.route.id, route) ? 'page' : undefined}
 					>{t(`compare.subnav.${id}`)}</a
 				>
 			</li>
