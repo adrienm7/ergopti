@@ -1469,6 +1469,14 @@ async function exerciseComparerTabs(page) {
 	const results = await page.locator('#la-table tbody tr').count();
 	const visiblePanels = () =>
 		page.$$eval('.la-tab-panel', (panels) => panels.filter((p) => !p.hidden).map((p) => p.id));
+	// The hidden overview (a row per compared layout, 800 and more) is not drawn
+	// again by a tab change: it made every tab wait for a table nobody sees.
+	await page.evaluate(() => {
+		window.__overviewDrawn = 0;
+		new MutationObserver((records) => {
+			window.__overviewDrawn += records.length;
+		}).observe(document.getElementById('la-table'), { childList: true });
+	});
 	await page.focus('#la-tab-overview');
 	await page.keyboard.press('ArrowRight');
 	assert.deepEqual(await visiblePanels(), ['la-panel-fingers'], 'the arrow shows the next tab');
@@ -1478,6 +1486,7 @@ async function exerciseComparerTabs(page) {
 		'and moves the focus to it'
 	);
 	assert.equal(await page.getAttribute('#la-tab-fingers', 'aria-selected'), 'true');
+	assert.equal(await page.evaluate(() => window.__overviewDrawn), 0, 'the overview is left alone');
 	// Fingers and hands: the ideal row, then one row per layout; a gap never reads « -0.0 ».
 	assert.equal(await page.locator('#la-finger-table tbody tr').count(), results + 1);
 	assert.ok(
