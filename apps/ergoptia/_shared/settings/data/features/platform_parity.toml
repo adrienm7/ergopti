@@ -23,7 +23,8 @@
 #   [owners.<os>."<entry path, or prefix*>"]   one entry or a family of entries
 #   [section_owners.<os>."<feature section>"]  the generic reader of a section
 #   [kind_owners.<os>.<feature|action|layer|menu>]  the reader of a whole catalogue
-# Each names `file` and a `token` that must appear in a code line of that file
+# Each names `file` (from the root, or from a manifest/paths.json id such as
+# `{ergoptia.linux}/…`) and a `token` that must appear in a code line of that file
 # (comments and module names do not count), and each must serve a cell.
 #
 # [unowned.<os>."<entry path>"]
@@ -507,15 +508,15 @@ token = '{ driver = "linux", prefix = "primary_", roles = { "primary" } }'
 # The triggers bound out of the box are read whole, by their section: the shared
 # binding reader on macOS and Linux, its port in the Windows runtime.
 [section_owners.windows."shortcuts.sequences"]
-file = "apps/ergoptia/windows/shortcuts/engine/sequences/runtime.ahk"
+file = "{ergoptia.windows}/shortcuts/engine/sequences/runtime.ahk"
 token = 'ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)'
 
 [section_owners.macos."shortcuts.sequences"]
-file = "apps/ergoptia/_shared/shortcuts/engine/sequences/config.lua"
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
 token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
 
 [section_owners.linux."shortcuts.sequences"]
-file = "apps/ergoptia/_shared/shortcuts/engine/sequences/config.lua"
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
 token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
 
 [section_owners.macos."shortcuts.tap_keys"]
