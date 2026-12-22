@@ -658,6 +658,8 @@
 		"test:ahk-runner-arguments": "node ./tools/test/test-ahk-runner-arguments.cjs",
 		"test:wine-runner-process-guard": "node ./tools/test/test-wine-runner-process-guard.cjs",
 		"test:ahk-reserved-words": "node ./tools/test/test-ahk-reserved-words.cjs",
+		"test:network-connections-document": "node ./tools/test/test-network-connections-document.cjs",
+		"test:tray-paused-icon-shape": "node ./tools/test/test-tray-paused-icon-shape.cjs",
 		"test:ahk-loop-capture": "node ./tools/test/test-ahk-loop-capture.cjs",
 		"test:lua-closure-before-local": "node ./tools/test/test-lua-closure-before-local.cjs",
 		"test:glossary-matches-code": "node ./tools/test/test-glossary-matches-code.cjs",
