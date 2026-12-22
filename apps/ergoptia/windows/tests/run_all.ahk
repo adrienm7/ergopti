@@ -788,8 +788,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_shutdown.ahk
 #Include unit/updater/engine/test_swap_recovery.ahk
 #Include unit/updater/engine/test_swap_cleanup.ahk
-#Include unit/gestures/engine/test_emit_actions.ahk
-#Include unit/gestures/engine/test_terminal_chords.ahk
+#Include unit/gestures/engine/actions/test_emit_actions.ahk
+#Include unit/gestures/engine/actions/test_terminal_chords.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
 #Include unit/gestures/engine/test_incremental_direction_matrix.ahk
 #Include unit/shortcuts/engine/test_auto_click_matcher.ahk
