@@ -1166,6 +1166,13 @@ _PersonalTomlModelFieldsAreValid(Data, CanonicalOrder, &Detail) {
 					. " has a non-Boolean template"
 				return false
 			}
+			if Entry.Has("enabled")
+					and (!(Entry["enabled"] is Integer)
+						or (Entry["enabled"] != 0 && Entry["enabled"] != 1)) {
+				Detail := "section '" . SectionName . "' entry " . EntryIndex
+					. " has a non-Boolean enabled"
+				return false
+			}
 			if Entry.Has("is_case_sensitive_strict")
 					and (!(Entry["is_case_sensitive_strict"] is Integer)
 						or (Entry["is_case_sensitive_strict"] != 0
@@ -2524,6 +2531,9 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 			try LoggerDebug("PersonalToml", "ReloadPersonalSection: '{1}' is disabled — old registrations were removed and no live registration was published.", SectionName)
 		} else {
 			for E in Data["sections"][SectionName]["entries"] {
+				; Turned off in the editor: kept in the file, never registered, as at boot.
+				if !E.Get("enabled", true)
+					continue
 				; A template entry is admitted as at boot (HS_EntryApplyAction):
 				; compiled once, or skipped with its reason, never typed with its braces.
 				Compiled := 0

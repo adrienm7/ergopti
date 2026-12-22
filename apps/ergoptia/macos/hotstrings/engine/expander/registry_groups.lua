@@ -822,6 +822,9 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 			for index, entry in ipairs(entries) do
 				-- « Ne plus jamais corriger ce mot »: a bundled entry the user turned off.
 				if LanguageFilter.is_disabled(name, sec_name, entry.trigger) then goto continue_entry end
+				-- A personal entry turned off in the editor (`enabled = false`): kept in
+				-- the file, never registered.
+				if entry.enabled == false then goto continue_entry end
 				local action_fields, action_refusal = ActionEntry.fields(entry)
 				local admitted, template_refusal = {}, nil
 				if type(entry.output) == "string" then

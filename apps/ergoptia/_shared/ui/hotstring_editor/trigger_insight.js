@@ -86,10 +86,17 @@ var TRIGGER_INSIGHT = (function () {
 	// ======= 1/ List ============
 	// ============================
 
+	/** @returns {boolean} True unless the user turned the entry off. */
+	function active(entry) {
+		return entry.enabled !== false;
+	}
+
 	/** Recomputes the lost rows; render() calls it before drawing. */
 	function refresh() {
 		lost = HOTSTRING_TRIGGER_CONFLICTS.losses(
-			rows().map((r) => r.entry),
+			rows()
+				.map((r) => r.entry)
+				.filter(active),
 			options()
 		);
 		if (lost.size === 0) conflictsOnly = false;
@@ -182,9 +189,10 @@ var TRIGGER_INSIGHT = (function () {
 	function others() {
 		const editing =
 			edEntry && edEntry.ei !== null ? D.sections[edEntry.si].entries[edEntry.ei] : null;
+		// A turned-off entry neither takes a trigger nor hides one.
 		return rows()
 			.map((r) => r.entry)
-			.filter((e) => e !== editing);
+			.filter((e) => e !== editing && active(e));
 	}
 
 	/**
@@ -198,6 +206,13 @@ var TRIGGER_INSIGHT = (function () {
 	/** Shows the verdict of the trigger being typed. */
 	function showVerdict() {
 		const out = document.getElementById('trig-verdict');
+		if (!document.getElementById('cb-enabled').checked) {
+			out.textContent = _t('editor.hotstrings.verdict_off');
+			out.dataset.verdict = 'off';
+			out.title = '';
+			showSuggestions();
+			return;
+		}
 		const result = current();
 		const V = HOTSTRING_TRIGGER_CONFLICTS.VERDICT;
 		let text = '';
@@ -256,15 +271,20 @@ var TRIGGER_INSIGHT = (function () {
 
 	/**
 	 * Asks before saving a trigger that would never fire.
-	 * @param {Function} save - Saves the entry.
+	 * @param {Function} save - Saves the entry; takes { off } or { other }.
 	 * @returns {boolean} True when the question was asked (the save waits).
 	 */
 	function confirmShadowed(save) {
 		const result = current();
 		if (result.verdict !== HOTSTRING_TRIGGER_CONFLICTS.VERDICT.shadowed) return false;
-		showConfirm(escapeHtml(say('editor.hotstrings.confirm_shadowed', result.shadowedBy[0])), save, {
+		const other = result.shadowedBy[0];
+		showConfirm(escapeHtml(say('editor.hotstrings.confirm_shadowed', other)), () => save(), {
 			okLabel: _t('editor.hotstrings.btn_save_anyway'),
-			isWarning: true
+			isWarning: true,
+			alternatives: [
+				{ label: _t('editor.hotstrings.btn_save_off'), run: () => save({ off: true }) },
+				{ label: _t('editor.hotstrings.btn_turn_other_off'), run: () => save({ other }) }
+			]
 		});
 		return true;
 	}
@@ -274,7 +294,7 @@ var TRIGGER_INSIGHT = (function () {
 		['e-trig', 'e-out'].forEach((id) =>
 			document.getElementById(id).addEventListener('input', showVerdict)
 		);
-		['cb-word', 'cb-auto', 'cb-case'].forEach((id) =>
+		['cb-word', 'cb-auto', 'cb-case', 'cb-enabled'].forEach((id) =>
 			document.getElementById(id).addEventListener('change', showVerdict)
 		);
 		document.getElementById('conflicts-filter').addEventListener('click', toggleFilter);

@@ -97,7 +97,8 @@ var LIBRARY_IMPORT = (function () {
 	function libraryEntries() {
 		const out = [];
 		D.sections.forEach((s) => (s.entries || []).forEach((e) => out.push(e)));
-		return out;
+		// A turned-off entry takes no trigger.
+		return out.filter((e) => e.enabled !== false);
 	}
 
 	/**
@@ -118,7 +119,8 @@ var LIBRARY_IMPORT = (function () {
 						: verdict.verdict;
 				entry.other = verdict.taken[0] || verdict.shadowedBy[0] || null;
 				if (initial) entry.picked = entry.status === 'new';
-				if (entry.picked) accepted.push(entry);
+				// A ticked conflict arrives turned off, so it takes no trigger either.
+				if (entry.picked && entry.status === 'new') accepted.push(entry);
 			})
 		);
 	}
@@ -257,6 +259,8 @@ var LIBRARY_IMPORT = (function () {
 					is_case_sensitive_strict: e.is_case_sensitive_strict
 				};
 				if (e.template) entry.template = true;
+				// A taken, shadowed or half-translated entry arrives turned off.
+				if (e.status !== 'new') entry.enabled = false;
 				if (rowIdentityMode) entry.origin_id = 'new:' + ++nextNewRowId;
 				section.entries.push(entry);
 				touched.add(section);

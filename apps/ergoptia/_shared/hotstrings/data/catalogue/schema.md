@@ -7,6 +7,7 @@
 | `trigger`     | string          | yes      | —       | The typed abbreviation to expand. UTF-8.                   |
 | `replacement` | string          | yes      | —       | The replacement text. May contain the output tokens below. |
 | `flags`       | array\<string\> | no       | `[]`    | See flag table below.                                      |
+| `enabled`     | boolean         | no       | `true`  | A personal entry the editor turned off: kept, never fired. |
 
 ## Flag values
 

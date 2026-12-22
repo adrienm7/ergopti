@@ -50,6 +50,7 @@ function M.validate(data)
 					if entry[flag] ~= nil and type(entry[flag]) ~= "boolean" then return false, "entry flag" end
 				end
 				if entry.template ~= nil and type(entry.template) ~= "boolean" then return false, "entry flag" end
+				if entry.enabled ~= nil and type(entry.enabled) ~= "boolean" then return false, "entry flag" end
 				local priority = entry.priority
 				if priority ~= nil and (type(priority) ~= "number" or priority ~= priority or math.abs(priority) == math.huge) then
 					return false, "priority"

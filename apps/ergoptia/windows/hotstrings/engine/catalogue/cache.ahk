@@ -546,6 +546,8 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 				throw ValueError("A bundled hotstring entry carries action fields: " . Line)
 			if HS_EntryLineTemplate(Line)
 				throw ValueError("A bundled hotstring entry is a template: " . Line)
+			if HS_EntryLineDisabled(Line)
+				throw ValueError("A bundled hotstring entry is turned off: " . Line)
 
 			Trigger := UnescapeTomlString(Match[1])
 			Output := UnescapeTomlString(Match[2])
