@@ -4,47 +4,51 @@
 --- _shared/tests/corpus/import_detection/cases.json for one driver's OS over the
 --- shipped catalogue, touches nothing but the paths it names, and never lets a
 --- failure or a tool's name out.
-return function(helpers, system)
-	local Json = require("core.text.engine.json")
-	local Logger = require("core.logger.engine.shim")
-	local Detection = require("hotstrings.engine.import_detection")
-	local NativePath = require("core.fs.engine.native_path")
-	local source = debug.getinfo(1, "S").source:gsub("^@", "")
-	local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
+local Json = require("core.text.engine.json")
+local Logger = require("core.logger.engine.shim")
+local Detection = require("hotstrings.engine.catalogue.import_detection")
+local NativePath = require("core.fs.engine.native_path")
+local source = debug.getinfo(1, "S").source:gsub("^@", "")
+local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 
-	local function read(relative)
-		local handle = assert(io.open(shared .. "/" .. relative, "rb"))
-		local text = handle:read("*a")
-		handle:close()
-		return text
-	end
+local function read(relative)
+	local handle = assert(io.open(shared .. "/" .. relative, "rb"))
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
 
-	--- The file ports of a computer where only `paths` exist.
-	local function computer(env, paths)
-		local ports = { probes = 0, lists = 0 }
-		ports.getenv = function(name) return env[name] end
-		ports.exists = function(path)
-			ports.probes = ports.probes + 1
-			for _, known in ipairs(paths) do
-				if known == path or known:sub(1, #path + 1) == path .. "/" then return true end
-			end
-			return false
+--- The file ports of a computer where only `paths` exist.
+local function computer(env, paths)
+	local ports = { probes = 0, lists = 0 }
+	ports.getenv = function(name) return env[name] end
+	ports.exists = function(path)
+		ports.probes = ports.probes + 1
+		for _, known in ipairs(paths) do
+			if known == path or known:sub(1, #path + 1) == path .. "/" then return true end
 		end
-		ports.list = function(folder)
-			ports.lists = ports.lists + 1
-			local names = {}
-			for _, known in ipairs(paths) do
-				if known:sub(1, #folder + 1) == folder .. "/" then
-					names[#names + 1] = known:sub(#folder + 2):match("^[^/]+")
-				end
-			end
-			return names
-		end
-		ports.read_shared = read
-		return ports
+		return false
 	end
+	ports.list = function(folder)
+		ports.lists = ports.lists + 1
+		local names = {}
+		for _, known in ipairs(paths) do
+			if known:sub(1, #folder + 1) == folder .. "/" then
+				names[#names + 1] = known:sub(#folder + 2):match("^[^/]+")
+			end
+		end
+		return names
+	end
+	ports.read_shared = read
+	return ports
+end
 
-	local catalogue = assert(Json.decode(read(Detection.CATALOGUE)))
+local catalogue = assert(Json.decode(read(Detection.CATALOGUE)))
+
+--- Replays the corpus of one system.
+--- @param helpers table The driver's test helpers.
+--- @param system string
+local function replay_corpus(helpers, system)
 	local replayed = 0
 	for _, case in ipairs(assert(Json.decode(read("tests/corpus/import_detection/cases.json"))).cases) do
 		if case.system == system then
@@ -55,7 +59,12 @@ return function(helpers, system)
 		end
 	end
 	assert(replayed > 0, "the corpus must hold cases of " .. system)
+end
 
+--- What the look-up may touch, and what it may say.
+--- @param helpers table The driver's test helpers.
+--- @param system string
+local function bounds(helpers, system)
 	helpers.it("(import-detection) probes each catalogue location once and lists only pattern folders", function()
 		local locations, patterns = 0, 0
 		for _, row in ipairs(catalogue.sources) do
@@ -128,4 +137,12 @@ return function(helpers, system)
 				"the log names no tool and no folder")
 		end
 	end)
+end
+
+--- Registers the contract for one driver.
+--- @param helpers table The driver's test helpers.
+--- @param system string "linux" or "macos".
+return function(helpers, system)
+	replay_corpus(helpers, system)
+	bounds(helpers, system)
 end

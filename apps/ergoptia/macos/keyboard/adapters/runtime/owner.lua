@@ -40,6 +40,7 @@
 
 local Logger = require("core.logger.engine.logger")
 local KePaths = require("keyboard.adapters.karabiner.ke_paths")
+local OwnerPorts = require("keyboard.adapters.runtime.owner_ports")
 local Vhid = require("keyboard.adapters.runtime.vhid")
 
 local M = {}
@@ -134,16 +135,6 @@ M.USER_BLOCKS = {
 	[REASON.APP_IDENTITY_REFUSED] = true,
 }
 
-local PORT_FUNCTIONS = {
-	fs = { "exists", "expand" },
-	launchd = { "loaded" },
-	system_extensions = { "listing" },
-	coexistence = { "detect" },
-	artifact = { "pinned" },
-	capture = { "start", "stop", "status", "on_lost" },
-	timer = { "after", "cancel" },
-}
-
 local ports
 local state = STATE.UNINITIALIZED
 local state_reason, state_explanation
@@ -187,25 +178,6 @@ local function set_state(next_state, why, detail)
 	end
 end
 
---- Checks that every required port function exists.
---- @param candidate table Ports table.
-local function validate_ports(candidate)
-	assert(type(candidate) == "table", "Missing owned runtime ports")
-	for group, names in pairs(PORT_FUNCTIONS) do
-		assert(type(candidate[group]) == "table", "Missing owned runtime port group: " .. group)
-		for _, name in ipairs(names) do
-			assert(type(candidate[group][name]) == "function", "Missing owned runtime port: " .. group .. "." .. name)
-		end
-	end
-	assert(candidate.coexistence.close == nil or type(candidate.coexistence.close) == "function",
-		"Invalid owned runtime port: coexistence.close")
-	assert(candidate.artifact.fetch == nil or type(candidate.artifact.fetch) == "function",
-		"Invalid owned runtime port: artifact.fetch")
-	assert(candidate.artifact.installed_matches == nil or type(candidate.artifact.installed_matches) == "function",
-		"Invalid owned runtime port: artifact.installed_matches")
-	assert(candidate.observer == nil or type(candidate.observer) == "function", "Invalid owned runtime observer")
-end
-
 --- Binds the ports once, without touching the system.
 --- A second binding is refused so that two owners can never run one runtime.
 --- Port contracts, all asynchronous results delivered once:
@@ -232,7 +204,7 @@ function M.init(candidate)
 		Logger.warn(LOG, "Owned runtime owner is already initialized; second initialization refused.")
 		return false
 	end
-	validate_ports(candidate)
+	OwnerPorts.validate(candidate)
 	Logger.start(LOG, "Initializing the owned runtime owner…")
 	ports = candidate
 	local bound = ports

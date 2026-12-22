@@ -74,44 +74,16 @@
 --- (owned-revision-config-keys) pins the keys it may carry.
 --- ==============================================================================
 
-local M = {}
+local Conditions = require("tests.support.karabiner_conditions")
 
--- modifier_definition.hpp get_modifier_flags: the flags each `modifiers`
--- name stands for. A to-event modifier presses the first one.
-local FLAGS_BY_MODIFIER = {
-	any           = {},
-	caps_lock     = { "caps_lock" },
-	command       = { "left_command", "right_command" },
-	control       = { "left_control", "right_control" },
-	fn            = { "fn" },
-	option        = { "left_option", "right_option" },
-	shift         = { "left_shift", "right_shift" },
-	left_command  = { "left_command" },
-	left_control  = { "left_control" },
-	left_option   = { "left_option" },
-	left_shift    = { "left_shift" },
-	right_command = { "right_command" },
-	right_control = { "right_control" },
-	right_option  = { "right_option" },
-	right_shift   = { "right_shift" },
+local M = {
+	FLAGS = Conditions.FLAGS,
+	MODIFIER_KEY_CODES = Conditions.MODIFIER_KEY_CODES,
+	test_modifiers = Conditions.test_modifiers,
 }
-
--- modifier_flag_manager.hpp make_modifier_flags: every flag the manager reports.
-M.FLAGS = {
-	"caps_lock",
-	"left_control", "left_shift", "left_option", "left_command",
-	"right_control", "right_shift", "right_option", "right_command",
-	"fn",
-}
-
--- momentary_switch_event.hpp make_modifier_flag: the key codes that raise a
--- flag of their own. Caps Lock is a lock, not one of them.
-local MODIFIER_KEY_CODES = {
-	left_control = true, left_shift = true, left_option = true, left_command = true,
-	right_control = true, right_shift = true, right_option = true, right_command = true,
-	fn = true,
-}
-M.MODIFIER_KEY_CODES = MODIFIER_KEY_CODES
+local MODIFIER_KEY_CODES = Conditions.MODIFIER_KEY_CODES
+local conditions_hold = Conditions.conditions_hold
+local flags_of = Conditions.flags_of
 
 -- simultaneous_options.hpp key_order: the chord key orders Karabiner accepts.
 -- from_event_definition.hpp test_key_order matches `strict` against the
@@ -122,128 +94,11 @@ local KEY_DOWN_ORDERS = { insensitive = true, strict = true, strict_inverse = tr
 
 
 
--- ==========================================
--- ==========================================
--- ======= 1/ Matching and Conditions =======
--- ==========================================
--- ==========================================
-
---- Returns the flags one `modifiers` name stands for, failing on an unknown name.
---- @param modifier string Karabiner modifier name.
---- @return table flags Ordered flag names.
-local function flags_of(modifier)
-	local flags = FLAGS_BY_MODIFIER[modifier]
-	assert(flags ~= nil, "unmodelled Karabiner modifier '" .. tostring(modifier) .. "'")
-	return flags
-end
-
---- Reports whether a dense list holds a value.
---- @param list table|nil Candidate list.
---- @param value any Value to find.
---- @return boolean found
-local function contains(list, value)
-	for _, item in ipairs(list or {}) do
-		if item == value then return true end
-	end
-	return false
-end
-
---- Models from_modifiers_definition::test_modifiers.
---- @param modifiers table|nil The manipulator's `from.modifiers`.
---- @param pressed table Set of pressed flag names.
---- @return table|nil claimed Set of flags the manipulator claims, nil when it does not match.
-function M.test_modifiers(modifiers, pressed)
-	modifiers = modifiers or {}
-	local claimed = {}
-	if contains(modifiers.mandatory, "any") then
-		for _, flag in ipairs(M.FLAGS) do
-			if pressed[flag] then claimed[flag] = true end
-		end
-		return claimed
-	end
-
-	local allowed = {}
-	for _, modifier in ipairs(modifiers.mandatory or {}) do
-		local found = nil
-		for _, flag in ipairs(flags_of(modifier)) do
-			allowed[flag] = true
-			if found == nil and pressed[flag] then found = flag end
-		end
-		if found == nil then return nil end
-		claimed[found] = true
-	end
-	if not contains(modifiers.optional, "any") then
-		for _, modifier in ipairs(modifiers.optional or {}) do
-			for _, flag in ipairs(flags_of(modifier)) do allowed[flag] = true end
-		end
-		for _, flag in ipairs(M.FLAGS) do
-			if pressed[flag] and not allowed[flag] then return nil end
-		end
-	end
-	return claimed
-end
-
--- The clock name Karabiner refreshes before it reads any expression
--- (condition_manager.hpp, queue.hpp set_variable_system_now_milliseconds).
-local NOW_NAME = "system.now.milliseconds"
-
---- Evaluates the expressions the generator emits: a sum of names and whole
---- numbers, or one comparison of two such sums.
---- @param expression string
---- @param variables table Variable name → value; an unset one reads 0.
---- @param now number The advance() clock.
---- @return number value 1 or 0 for a comparison.
-local function evaluate(expression, variables, now)
-	local function sum(text)
-		local total = 0
-		for term in (text .. "+"):gmatch("%s*(.-)%s*%+") do
-			if term == NOW_NAME then total = total + now
-			elseif tonumber(term) then total = total + tonumber(term)
-			else
-				assert(term:match("^[%a_][%w_]*$"), "unmodelled Karabiner expression '" .. tostring(expression) .. "'")
-				total = total + (variables[term] or 0)
-			end
-		end
-		return total
-	end
-	local left, operator, right = expression:match("^(.-)([<>]=)(.*)$")
-	if not left then return sum(expression) end
-	left, right = sum(left), sum(right)
-	if operator == "<=" then return left <= right and 1 or 0 end
-	return left >= right and 1 or 0
-end
-
---- Evaluates one manipulator or to-event condition.
---- @param condition table Karabiner condition.
---- @param variables table Variable name → value; unset variables read 0.
---- @param now number The advance() clock.
---- @return boolean holds
-local function condition_holds(condition, variables, now)
-	if condition.type == "variable_if" or condition.type == "variable_unless" then
-		local value = variables[condition.name]
-		if value == nil then value = 0 end
-		if condition.type == "variable_if" then return value == condition.value end
-		return value ~= condition.value
-	end
-	if condition.type == "expression_if" or condition.type == "expression_unless" then
-		local value = evaluate(condition.expression, variables, now)
-		if condition.type == "expression_if" then return value ~= 0 end
-		return value == 0
-	end
-	error("unmodelled Karabiner condition type '" .. tostring(condition.type) .. "'")
-end
-
---- Evaluates a condition list; an absent list always holds.
---- @param conditions table|nil Karabiner conditions.
---- @param variables table Variable name → value.
---- @param now number The advance() clock.
---- @return boolean holds
-local function conditions_hold(conditions, variables, now)
-	for _, condition in ipairs(conditions or {}) do
-		if not condition_holds(condition, variables, now) then return false end
-	end
-	return true
-end
+-- ================================
+-- ================================
+-- ======= 1/ Modifier Keys =======
+-- ================================
+-- ================================
 
 --- Reports whether the last unfiltered `to` entry is a modifier key.
 --- @param events table|nil The manipulator's `to`.
@@ -655,6 +510,23 @@ function Engine:down(key_code)
 	return nil
 end
 
+--- Whether a chord's keys came down in the order its manipulator accepts.
+--- @param simultaneous table The chord's keys, in the order it lists them.
+--- @param order string key_down_order.
+--- @param keys table Physical keys, in press order.
+--- @return boolean
+local function chord_order_matches(simultaneous, order, keys)
+	assert(KEY_DOWN_ORDERS[order], "unmodelled Karabiner key_down_order '" .. tostring(order) .. "'")
+	for index, entry in ipairs(simultaneous) do
+		local matches
+		if order == "strict" then matches = entry.key_code == keys[index]
+		elseif order == "strict_inverse" then matches = entry.key_code == keys[#keys + 1 - index]
+		else matches = Conditions.contains(keys, entry.key_code) end
+		if not matches then return false end
+	end
+	return true
+end
+
 --- Presses a simultaneous chord, its keys in the given order within the
 --- threshold. Every chord key then belongs to one manipulation, which each
 --- key's release updates (see Engine:up).
@@ -673,18 +545,7 @@ function Engine:chord(keys)
 			local simultaneous = from.simultaneous
 			if type(simultaneous) == "table" and #simultaneous == #keys then
 				local options = from.simultaneous_options or {}
-				local order = options.key_down_order or "insensitive"
-				assert(KEY_DOWN_ORDERS[order], "unmodelled Karabiner key_down_order '" .. tostring(order) .. "'")
-				local matches = true
-				for index, entry in ipairs(simultaneous) do
-					if order == "strict" then
-						matches = matches and entry.key_code == keys[index]
-					elseif order == "strict_inverse" then
-						matches = matches and entry.key_code == keys[#keys + 1 - index]
-					else
-						matches = matches and contains(keys, entry.key_code)
-					end
-				end
+				local matches = chord_order_matches(simultaneous, options.key_down_order or "insensitive", keys)
 				local claimed = matches and M.test_modifiers(from.modifiers, pressed) or nil
 				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 					local session = start_session(self, manipulator, claimed)

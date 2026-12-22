@@ -48,6 +48,7 @@ local Languages = require("hotstrings.engine.languages")
 local BulkScope = require("hotstrings.engine.bulk_scope")
 local ChoiceCatalogue = require("hotstrings.engine.choice_catalogue")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local PersonalAdoption = require("settings.engine.preferences.personal_file_adoption")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Preferences = require("hotstrings.engine.matcher.preferences")
@@ -2731,7 +2732,6 @@ end
 --- palette/catalogue.lua): only the enabled ones, each with what it types.
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
 function M.palette_mappings()
-	local personal_group = require("hotstrings.engine.catalogue.scope").PERSONAL_CATEGORY
 	local list = {}
 	for _, mapping in ipairs(_live_mappings) do
 		local kind = "text"
@@ -2741,7 +2741,7 @@ function M.palette_mappings()
 		list[#list + 1] = {
 			trigger = mapping.trigger, output = mapping.replacement, group = mapping.group,
 			section = mapping.section, is_private = mapping.is_private == true,
-			personal = mapping.group == personal_group or mapping.personal_source ~= nil,
+			personal = mapping.group == PERSONAL_CATEGORY or mapping.personal_source ~= nil,
 			kind = kind, record = mapping,
 		}
 	end

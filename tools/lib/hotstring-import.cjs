@@ -153,4 +153,4 @@ function readEntries(target) {
 	return { name, entries };
 }
 
-module.exports = { load, loadAll, scripts, formatScripts, remapScripts, readEntries, UI };
+module.exports = { load, loadAll, scripts, readEntries, UI };

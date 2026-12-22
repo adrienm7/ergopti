@@ -26,12 +26,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
+const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
+const { openFilledEditor } = require('../lib/filled-editor-page.cjs');
 const editors = require('./app-windows-fixtures/editors.cjs');
 
 const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
@@ -55,18 +51,7 @@ const saves = (page) =>
 
 /** Opens the filled editor; `data` overrides its init payload. */
 async function openEditor(browser, origin, family, data) {
-	const page = await browser.newPage({ viewport: { width: 900, height: 760 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript(installFakeHost, {
-		bridge: TARGET.bridge,
-		family,
-		locale: 'fr',
-		host: null
-	});
-	await page.goto(origin + PAGE);
-	await TARGET.fill(page);
-	await page.locator(TARGET.ready).first().waitFor();
+	const { page, errors } = await openFilledEditor(browser, origin + PAGE, TARGET, family);
 	if (data)
 		await page.evaluate(
 			(extra) =>

@@ -56,6 +56,7 @@ graph TD
         LINUX_lifecycle["Lifecycle.lua"]
         LINUX_menu["Menu.lua"]
         LINUX_native_proxy_runtime["NativeProxyRuntime.lua"]
+        LINUX_overlay_accessibility["OverlayAccessibility.lua"]
         LINUX_owned_process["OwnedProcess.lua"]
         LINUX_owner["Owner.lua"]
         LINUX_owner_worker["OwnerWorker.lua"]

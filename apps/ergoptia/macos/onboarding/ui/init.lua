@@ -469,7 +469,7 @@ local function inject_init_data(owner, view, config_path)
 		return
 	end
 
-	local import_detected = require("hotstrings.engine.import_sources").detected()
+	local import_detected = require("hotstrings.engine.catalogue.import_sources").detected()
 	if not publication_is_current(owner, view) or _config_path ~= config_path then return end
 
 	Logger.debug(LOG, "Injecting initData into onboarding webview…")

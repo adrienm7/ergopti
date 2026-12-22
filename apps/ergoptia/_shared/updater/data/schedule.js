@@ -61,12 +61,10 @@ function isCount(value) {
 // ==========================================
 
 /**
- * Validates the timing section of defaults.json.
+ * Validates the check intervals and the default one.
  * @param {Object} timing - defaults.json timing.
- * @return {boolean} true; throws an Error naming the first problem otherwise.
  */
-function validateTiming(timing) {
-	if (!timing || typeof timing !== 'object') throw new Error('timing must be an object');
+function validatePresets(timing) {
 	const presets = timing.check_interval_presets;
 	if (!Array.isArray(presets) || presets.length < 2)
 		throw new Error('check_interval_presets needs at least two presets');
@@ -93,6 +91,16 @@ function validateTiming(timing) {
 	if (!presets.some((preset) => preset.seconds === timing.default_check_interval_sec)) {
 		throw new Error('default_check_interval_sec must be one of the presets');
 	}
+}
+
+/**
+ * Validates the timing section of defaults.json.
+ * @param {Object} timing - defaults.json timing.
+ * @return {boolean} true; throws an Error naming the first problem otherwise.
+ */
+function validateTiming(timing) {
+	if (!timing || typeof timing !== 'object') throw new Error('timing must be an object');
+	validatePresets(timing);
 	if (!isCount(timing.boot_check_delay_sec))
 		throw new Error('boot_check_delay_sec must be a whole number of seconds');
 	if (!isCount(timing.jitter_percent) || timing.jitter_percent > 100)

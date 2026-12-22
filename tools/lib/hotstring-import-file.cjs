@@ -105,6 +105,29 @@ function personalFile(options = {}) {
 }
 
 /**
+ * The folders a location of import_sources.json names on this machine: a
+ * segment that ends with a star stands for every folder it starts.
+ * @param {string} base - The absolute folder the location starts from.
+ * @param {string[]} segments - The location's segments.
+ * @param {Object} host - { paths, exists(path), list(folder) }.
+ * @returns {string[]} The candidates, which may not exist.
+ */
+function expandLocation(base, segments, host) {
+	let candidates = [base];
+	for (const segment of segments) {
+		candidates = candidates.flatMap((folder) => {
+			if (!segment.endsWith('*')) return [host.paths.join(folder, segment)];
+			if (!host.exists(folder)) return [];
+			return [...host.list(folder)]
+				.sort()
+				.filter((name) => name.startsWith(segment.slice(0, -1)))
+				.map((name) => host.paths.join(folder, name));
+		});
+	}
+	return candidates;
+}
+
+/**
  * The tools of import_sources.json whose data folder exists here.
  * @param {Object} catalogue - import_sources.json.
  * The drivers' windows look the same locations up (import_detection.lua and
@@ -131,17 +154,7 @@ function detectInstalled(catalogue, options = {}) {
 				continue;
 			}
 			if (!paths.isAbsolute(base)) continue;
-			let candidates = [base];
-			for (const segment of location.segments) {
-				const next = [];
-				for (const folder of candidates) {
-					if (!segment.endsWith('*')) next.push(paths.join(folder, segment));
-					else if (exists(folder))
-						for (const name of list(folder).sort())
-							if (name.startsWith(segment.slice(0, -1))) next.push(paths.join(folder, name));
-				}
-				candidates = next;
-			}
+			const candidates = expandLocation(base, location.segments, { paths, exists, list });
 			for (const candidate of candidates)
 				if (exists(candidate)) found.push({ id: row.id, name: row.name, path: candidate });
 		}
@@ -226,6 +239,55 @@ function rowKey(line) {
 	}
 }
 
+/** The first header of a name. */
+const headerNamed = (lines, name) => headers(lines).find((header) => header.name === name);
+
+/** Removes a row from the section the model read it from. */
+function removeRow(lines, change) {
+	for (const header of headers(lines)) {
+		if (!header.array || header.name !== change.section) continue;
+		const end = blockEnd(lines, header);
+		for (let index = header.index + 1; index < end; index++)
+			if (rowKey(lines[index]) === change.trigger) {
+				lines.splice(index, 1);
+				return;
+			}
+	}
+	throw new Error(
+		`migrate: the row « ${change.trigger} » spans several lines; replace it from the editor or choose keep or rename`
+	);
+}
+
+/** Declares a new category: its place in the order, its description, its block. */
+function addSection(lines, change, quote) {
+	const meta = headerNamed(lines, '_meta');
+	const metaEnd = blockEnd(lines, meta);
+	const orderLine = lines
+		.slice(meta.index + 1, metaEnd)
+		.findIndex((line) => rowKey(line) === 'sections_order');
+	if (orderLine < 0) lines.splice(metaEnd, 0, `sections_order = [${quote(change.name)}]`);
+	else {
+		const at = meta.index + 1 + orderLine;
+		const order = TOML.parse(lines[at]).sections_order.concat(change.name);
+		lines[at] = `sections_order = [${order.map(quote).join(', ')}]`;
+	}
+	if (!headerNamed(lines, '_meta.sections'))
+		lines.splice(blockEnd(lines, headerNamed(lines, '_meta')), 0, '[_meta.sections]');
+	lines.splice(
+		blockEnd(lines, headerNamed(lines, '_meta.sections')),
+		0,
+		`${change.name} = ${quote(change.description)}`
+	);
+	lines.push('', `[[${change.name}]]`);
+}
+
+/** Adds a row after the last one of its section. */
+function addRow(lines, change, Import) {
+	const blocks = headers(lines).filter((header) => header.array && header.name === change.section);
+	if (!blocks.length) throw new Error(`migrate: the file has no section ${change.section}`);
+	lines.splice(blockEnd(lines, blocks[blocks.length - 1]), 0, Import.renderEntry(change.entry));
+}
+
 /**
  * Writes the changes of an applied import into the file text, keeping every
  * other line as it is.
@@ -238,64 +300,14 @@ function editText(text, changes, Import) {
 	const eol = text.includes('\r\n') ? '\r\n' : '\n';
 	const lines = text === '' ? [] : text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
 	const quote = (value) => `"${Import.tomlEscape(value)}"`;
-	if (!headers(lines).some((header) => header.name === '_meta'))
+	if (!headerNamed(lines, '_meta'))
 		lines.unshift('[_meta]', `description = ${quote(PERSONAL_DESCRIPTION)}`, 'sections_order = []');
 
 	for (const change of changes) {
-		if (change.op === 'remove') {
-			let removed = false;
-			// The row lives in the section the model read it from.
-			for (const header of headers(lines).filter(
-				(candidate) => candidate.array && candidate.name === change.section
-			)) {
-				const end = blockEnd(lines, header);
-				for (let index = header.index + 1; index < end; index++) {
-					if (rowKey(lines[index]) === change.trigger) {
-						lines.splice(index, 1);
-						removed = true;
-						break;
-					}
-				}
-				if (removed) break;
-			}
-			if (!removed)
-				throw new Error(
-					`migrate: the row « ${change.trigger} » spans several lines; replace it from the editor or choose keep or rename`
-				);
-		} else if (change.op === 'section') {
-			const meta = headers(lines).find((header) => header.name === '_meta');
-			const metaEnd = blockEnd(lines, meta);
-			const orderLine = lines
-				.slice(meta.index + 1, metaEnd)
-				.findIndex((line) => rowKey(line) === 'sections_order');
-			if (orderLine < 0) lines.splice(metaEnd, 0, `sections_order = [${quote(change.name)}]`);
-			else {
-				const at = meta.index + 1 + orderLine;
-				const order = TOML.parse(lines[at]).sections_order.concat(change.name);
-				lines[at] = `sections_order = [${order.map(quote).join(', ')}]`;
-			}
-			let descriptions = headers(lines).find((header) => header.name === '_meta.sections');
-			if (!descriptions) {
-				const at = blockEnd(
-					lines,
-					headers(lines).find((header) => header.name === '_meta')
-				);
-				lines.splice(at, 0, '[_meta.sections]');
-				descriptions = headers(lines).find((header) => header.name === '_meta.sections');
-			}
-			lines.splice(
-				blockEnd(lines, descriptions),
-				0,
-				`${change.name} = ${quote(change.description)}`
-			);
-			lines.push('', `[[${change.name}]]`);
-		} else if (change.op === 'add') {
-			const blocks = headers(lines).filter(
-				(header) => header.array && header.name === change.section
-			);
-			if (!blocks.length) throw new Error(`migrate: the file has no section ${change.section}`);
-			lines.splice(blockEnd(lines, blocks[blocks.length - 1]), 0, Import.renderEntry(change.entry));
-		} else throw new Error(`migrate: unknown change ${change.op}`);
+		if (change.op === 'remove') removeRow(lines, change);
+		else if (change.op === 'section') addSection(lines, change, quote);
+		else if (change.op === 'add') addRow(lines, change, Import);
+		else throw new Error(`migrate: unknown change ${change.op}`);
 	}
 	return lines.join(eol) + eol;
 }
@@ -388,7 +400,5 @@ module.exports = {
 	editText,
 	verify,
 	writeImport,
-	undo,
-	backupPath,
-	JOURNAL_NAME
+	undo
 };

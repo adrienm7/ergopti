@@ -1,10 +1,10 @@
---- tests/unit/hotstrings/engine/test_import_sources.lua
+--- tests/unit/hotstrings/engine/catalogue/test_import_sources.lua
 
 --- The shared detection of installed import sources on this driver, and the
 --- driver's own ports: the payload of its pages names what a real folder holds.
 local helpers = require("tests.helpers")
 
-helpers.describe("hotstrings.engine.import_sources", function()
+helpers.describe("hotstrings.engine.catalogue.import_sources", function()
 	require("tests.lua.hotstrings.import_detection_contract")(helpers, "macos")
 
 	helpers.it("(import-detection) tests existence and lists names, never opening a file of the user's", function()
@@ -14,7 +14,7 @@ helpers.describe("hotstrings.engine.import_sources", function()
 		local listed, read = {}, {}
 		local original = os.getenv
 		helpers.with_stub_scope({
-			"hs", "core.fs.adapters.file_system", "core.fs.engine.dir", "hotstrings.engine.import_sources",
+			"hs", "core.fs.adapters.file_system", "core.fs.engine.dir", "hotstrings.engine.catalogue.import_sources",
 		}, function()
 			package.loaded["core.fs.adapters.file_system"] = {
 				exists = function(path) return present[path] == true end,
@@ -37,7 +37,7 @@ helpers.describe("hotstrings.engine.import_sources", function()
 				end, state
 			end } })
 			os.getenv = function(name) return name == "HOME" and home or nil end
-			local ok, found = pcall(function() return require("hotstrings.engine.import_sources").detected() end)
+			local ok, found = pcall(function() return require("hotstrings.engine.catalogue.import_sources").detected() end)
 			os.getenv = original
 			if not ok then error(found, 0) end
 			helpers.assert_eq(found, {

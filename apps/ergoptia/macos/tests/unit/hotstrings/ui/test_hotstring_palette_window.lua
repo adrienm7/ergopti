@@ -11,43 +11,25 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Json = require("core.text.engine.json")
+local SessionWindow = require("tests.support.session_window_fixture")
 
 --- Runs `run` with the palette window over stubbed native owners.
 --- @param run function Receives the window module and the recorded context.
 local function with_window(run)
-	local context = { views = {}, callbacks = {}, scripts = {}, timers = {}, typed = {}, intents = {}, activated = 0 }
-	local current_hs = _G.hs
+	local context = { timers = {}, typed = {}, intents = {}, activated = 0 }
 	-- The insertion delay is read from the real timing registry.
 	helpers.provide_timings()
-	local logger = {}
-	for _, name in ipairs({ "start", "success", "info", "warn", "error", "debug" }) do logger[name] = function() end end
+	local keymap = {
+		palette_mappings = function()
+			return {
+				{ trigger = "brb", output = "be right back", repl = "be right back", group = "personal",
+					section = "main", personal = true, kind = "text" },
+				{ trigger = "go", output = "", repl = "{Left}", group = "magickey", section = "s", kind = "keys" },
+			}
+		end,
+		get_meta_description = function() return nil end,
+	}
 	local stubs = {
-		["core.logger.engine.logger"] = logger,
-		["core.ui.ui.builder"] = {
-			get_app_geometry = function(app_id) context.geometry = app_id; return { width = 600, height = 480 } end,
-			force_focus = function() context.focused = true; return true end,
-			get_centered_frame = function(width, height) return { x = 0, y = 0, w = width, h = height } end,
-			show_webview = function(options)
-				context.options = options
-				local view = { deleted = 0 }
-				function view:delete() self.deleted = self.deleted + 1; return true end
-				function view:evaluateJavaScript(script) context.scripts[#context.scripts + 1] = script; return self end
-				context.views[#context.views + 1] = view
-				options.on_webview_created(view)
-				return view
-			end,
-		},
-		["hotstrings.engine.expander"] = {
-			palette_mappings = function()
-				return {
-					{ trigger = "brb", output = "be right back", repl = "be right back", group = "personal",
-						section = "main", personal = true, kind = "text" },
-					{ trigger = "go", output = "", repl = "{Left}", group = "magickey", section = "s", kind = "keys" },
-				}
-			end,
-			get_meta_description = function() return nil end,
-		},
 		["hotstrings.engine.expander.utils"] = {
 			emit_text = function(text) context.typed[#context.typed + 1] = text; return #text end,
 			tokens_from_repl = function(repl) return { repl } end,
@@ -65,32 +47,24 @@ local function with_window(run)
 		},
 	}
 	local digits = { [18] = "&", [19] = "é", [20] = "\"", [21] = "'", [23] = "(", [22] = "§", [26] = "è", [28] = "!", [25] = "ç" }
-	-- The suite's own hs stays behind the native owners this test replaces.
-	_G.hs = setmetatable({
-		keycodes = { map = digits },
-		application = { frontmostApplication = function()
-			return { activate = function() context.activated = context.activated + 1 end }
-		end },
-		webview = { windowMasks = { titled = 1, closable = 2, resizable = 8 }, usercontent = { new = function(name)
-			context.bridge = name
-			return { setCallback = function(self, callback)
-				if callback then context.callbacks[#context.callbacks + 1] = callback end
-				return self
-			end }
-		end } },
-	}, { __index = current_hs })
-	local saved, names = {}, { "hotstrings.ui.hotstring_palette" }
-	for name in pairs(stubs) do names[#names + 1] = name end
-	for _, name in ipairs(names) do saved[name] = { package.loaded[name] }; package.loaded[name] = stubs[name] end
-	local ok, detail = xpcall(function() run(require("hotstrings.ui.hotstring_palette"), context) end, debug.traceback)
-	for _, name in ipairs(names) do package.loaded[name] = saved[name][1] end
-	_G.hs = current_hs
-	if not ok then error(detail, 0) end
+	SessionWindow.with_window("hotstrings.ui.hotstring_palette", {
+		size = { width = 600, height = 480 },
+		stubs = stubs,
+		hs = {
+			keycodes = { map = digits },
+			application = { frontmostApplication = function()
+				return { activate = function() context.activated = context.activated + 1 end }
+			end },
+		},
+	}, context, function(window)
+		window.init(keymap)
+		run(window, context)
+	end)
 end
 
 --- The state the page last received.
 local function last_state(context)
-	return Json.decode(context.scripts[#context.scripts]:match("receiveHotstringPalette%((.*)%)$"))
+	return SessionWindow.last_state(context, "receiveHotstringPalette")
 end
 
 helpers.describe("hotstring palette window (macOS)", function()

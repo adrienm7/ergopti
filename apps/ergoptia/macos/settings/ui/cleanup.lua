@@ -6,26 +6,10 @@ local Logger = require("core.logger.engine.logger")
 local ui_builder = require("core.ui.ui.builder")
 local Session = require("settings.engine.migration.cleanup_session")
 local WebviewResult = require("core.ui.adapters.webview_result")
+local WebviewChannel = require("core.ui.adapters.webview_channel")
 local LOG = "config_cleanup"
 local BRIDGE = "config_cleanup_bridge"
 local active, retiring
-
---- Settles exact native handles without reviving their page authority.
---- @param owner table Retired window owner.
---- @return boolean released
-local function release(owner)
-	if owner.controller then
-		local ok, result = pcall(owner.controller.setCallback, owner.controller, nil)
-		if not ok or result == false then return false end
-		owner.controller = nil
-	end
-	if owner.view then
-		local ok, result = pcall(owner.view.delete, owner.view)
-		if not ok or result == false then return false end
-		owner.view = nil
-	end
-	return true
-end
 
 --- Revokes callbacks before any native close operation can reenter the host.
 --- @param owner table Current window owner.
@@ -37,7 +21,7 @@ local function close(owner, native_closed)
 	owner.session:close()
 	if native_closed then owner.view = nil end
 	retiring = owner
-	if not release(owner) then
+	if not WebviewChannel.release(owner) then
 		Logger.error(LOG, "Configuration cleanup retained native close ownership.")
 		return false
 	end
@@ -100,7 +84,7 @@ end
 --- @return boolean opened
 function M.open(options)
 	if retiring then
-		if not release(retiring) then return false end
+		if not WebviewChannel.release(retiring) then return false end
 		retiring = nil
 	end
 	if active then

@@ -1,10 +1,10 @@
---- tests/unit/hotstrings/engine/test_import_sources.lua
+--- tests/unit/hotstrings/engine/catalogue/test_import_sources.lua
 
 --- The shared detection of installed import sources on this driver, and the
 --- driver's own ports: the payload of its pages names what a real folder holds.
 local helpers = require("tests.helpers")
 
-helpers.describe("hotstrings.engine.import_sources", function()
+helpers.describe("hotstrings.engine.catalogue.import_sources", function()
 	require("tests.lua.hotstrings.import_detection_contract")(helpers, "linux")
 
 	helpers.it("(import-detection) names a real folder and a pattern's folder, and opens no file", function()
@@ -22,7 +22,7 @@ helpers.describe("hotstrings.engine.import_sources", function()
 			if name == "XDG_CONFIG_HOME" then return nil end
 			return original(name)
 		end
-		local ok, found = pcall(helpers.load_module("hotstrings.engine.import_sources").detected)
+		local ok, found = pcall(helpers.load_module("hotstrings.engine.catalogue.import_sources").detected)
 		os.getenv = original
 		os.execute("rm -rf " .. quote(home))
 		if not ok then error(found, 0) end

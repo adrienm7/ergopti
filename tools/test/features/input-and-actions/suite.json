@@ -1008,10 +1008,18 @@
 		{
 			"id": "hotstring-import",
 			"ordinal": 856,
-			"name": "the shared hotstring import reads every corpus format to its expected rows, plans new, duplicate and conflicting triggers, applies and reverts an import, edits personal_hotstrings.toml losslessly for npm run migrate, reports unknown files by structure only, and the editor loads the readers in the command line's order",
+			"name": "the shared hotstring import reads every corpus format to its expected rows, plans new, duplicate and conflicting triggers, applies and reverts an import, reports unknown files by structure only, and the editor loads the readers in the command line's order",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import.cjs"],
 			"repro": "npm run test:hotstring-import"
+		},
+		{
+			"id": "hotstring-import-command-line",
+			"ordinal": 857,
+			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
+			"repro": "npm run test:hotstring-import-command-line"
 		}
 	]
 }

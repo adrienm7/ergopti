@@ -112,7 +112,7 @@ wizard only names them.
 - It runs while a window opens, never on the typing path. A failure is logged
   and answers an empty list.
 - The log holds a count, never a tool or a path.
-- macOS and Linux share `_shared/hotstrings/engine/import_detection.lua`,
+- macOS and Linux share `_shared/hotstrings/engine/catalogue/import_detection.lua`,
   Windows has `hotstrings/engine/import_detection.ahk` and the command line
   `detectInstalled()`; all replay
   `_shared/tests/corpus/import_detection/cases.json`.

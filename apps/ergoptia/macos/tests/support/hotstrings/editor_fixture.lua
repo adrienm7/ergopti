@@ -7,6 +7,26 @@
 --- No fixture state survives a call.
 --- ==============================================================================
 
+--- A page that counts its deletions and scripts, and refuses them as asked.
+--- @param state table The fixture state.
+--- @return table view
+local function recorded_view(state)
+	local view = { deletes = 0, javascript = 0 }
+	function view:delete()
+		self.deletes = self.deletes + 1
+		if state.refuse_delete then error("injected delete failure") end
+	end
+	function view:evaluateJavaScript(_, completion)
+		self.javascript = self.javascript + 1
+		state.completion = completion
+		if state.eval_mode == "throw" then error("private content") end
+		if state.eval_mode == "nil" then return nil end
+		if state.eval_mode == "false" then return false end
+		return self
+	end
+	return view
+end
+
 --- Runs one isolated real editor without filesystem side effects.
 --- @param test function Behavioral assertions.
 local function with_editor(test)
@@ -32,7 +52,7 @@ local function with_editor(test)
 		end }
 		package.loaded["core.fs.adapters.file_system"] = { read_with_status = function() return "source", "ok" end }
 		-- One installed import source: the disk look-up itself has its own tests.
-		package.loaded["hotstrings.engine.import_sources"] = {
+		package.loaded["hotstrings.engine.catalogue.import_sources"] = {
 			detected = function() return { { id = "espanso", path = "/virtual/espanso/match" } } end,
 		}
 		package.loaded["core.text.engine.toml.reader"] = {
@@ -64,19 +84,7 @@ local function with_editor(test)
 			get_centered_frame = function() return {} end, force_focus = function() end,
 			show_webview = function(options)
 				if state.throw_before_create then error("injected factory entry failure") end
-				local view = { deletes = 0, javascript = 0 }
-				function view:delete()
-					self.deletes = self.deletes + 1
-					if state.refuse_delete then error("injected delete failure") end
-				end
-				function view:evaluateJavaScript(_, completion)
-					self.javascript = self.javascript + 1
-					state.completion = completion
-					if state.eval_mode == "throw" then error("private content") end
-					if state.eval_mode == "nil" then return nil end
-					if state.eval_mode == "false" then return false end
-					return self
-				end
+				local view = recorded_view(state)
 				state.views[#state.views + 1] = view
 				state.options[#state.options + 1] = options
 				if options.on_webview_created then options.on_webview_created(view) end

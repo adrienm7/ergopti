@@ -80,10 +80,10 @@ helpers.describe("hotstring editor payload arrays", function()
 	end)
 
 	helpers.it("sends no installed import source as an empty JSON array (import-detection)", function()
-		local saved = package.loaded["hotstrings.engine.import_sources"]
-		package.loaded["hotstrings.engine.import_sources"] = { detected = function() return Json.array({}) end }
+		local saved = package.loaded["hotstrings.engine.catalogue.import_sources"]
+		package.loaded["hotstrings.engine.catalogue.import_sources"] = { detected = function() return Json.array({}) end }
 		local ok, encoded = pcall(pushed_payload, nil)
-		package.loaded["hotstrings.engine.import_sources"] = saved
+		package.loaded["hotstrings.engine.catalogue.import_sources"] = saved
 		if not ok then error(encoded, 0) end
 		helpers.assert_true(encoded:find('"import_detected":[]', 1, true) ~= nil)
 	end)

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/import_detection.lua
+--- _shared/hotstrings/engine/catalogue/import_detection.lua
 
 --- ==============================================================================
 --- MODULE: Import Tool Detection (Shared)

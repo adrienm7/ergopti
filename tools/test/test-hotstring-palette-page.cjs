@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const Dom = require('./support/listbox-page-dom.cjs');
 
 const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
 const page = path.join(shared, 'ui/hotstring_palette');
@@ -37,70 +38,8 @@ const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.
 
 let sandbox;
 
-/** A minimal element: text, attributes, children, listeners, classes and focus. */
-function element(tag) {
-	const classes = new Set();
-	const node = {
-		tag,
-		id: '',
-		className: '',
-		dataset: {},
-		attributes: {},
-		children: [],
-		listeners: {},
-		hidden: false,
-		dir: '',
-		text: '',
-		value: '',
-		type: '',
-		tabIndex: 0,
-		selectionStart: 0,
-		classList: {
-			add: (name) => classes.add(name),
-			remove: (name) => classes.delete(name),
-			contains: (name) => classes.has(name)
-		},
-		set textContent(value) {
-			this.text = String(value);
-			this.children = [];
-		},
-		get textContent() {
-			return this.text + this.children.map((child) => child.textContent).join('');
-		},
-		get firstChild() {
-			return this.children[0] || null;
-		},
-		setAttribute(name, value) {
-			this.attributes[name] = String(value);
-		},
-		getAttribute(name) {
-			return name in this.attributes ? this.attributes[name] : null;
-		},
-		removeAttribute(name) {
-			delete this.attributes[name];
-		},
-		appendChild(child) {
-			child.parent = this;
-			this.children.push(child);
-		},
-		addEventListener(name, callback) {
-			(this.listeners[name] = this.listeners[name] || []).push(callback);
-		},
-		focus() {
-			sandbox.document.activeElement = this;
-		},
-		closest(selector) {
-			for (let at = this; at; at = at.parent) {
-				if (selector === 'li[role="option"]' && at.attributes.role === 'option') return at;
-				if (selector === '[role="menuitem"]' && at.attributes.role === 'menuitem') return at;
-				if (selector === 'button.pill' && at.tag === 'button' && /\bpill\b/.test(at.className))
-					return at;
-			}
-			return null;
-		}
-	};
-	return node;
-}
+/** An element of this page's document. */
+const element = (tag) => Dom.element(tag, () => sandbox.document);
 
 const elements = {};
 for (const match of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"[^>]*>/g)) {

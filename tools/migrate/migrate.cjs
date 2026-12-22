@@ -110,53 +110,47 @@ function printRemaps(report, Remap, out) {
 	);
 }
 
-/**
- * Runs the command line.
- * @param {string[]} argv - The arguments after the script.
- * @param {function(string): void} out - Where to print.
- * @returns {number} The exit code.
- */
-function main(argv, out) {
-	const { options, paths } = parseArguments(argv);
-	const { Import, Remap, catalog: remapCatalog } = Loader.loadAll();
+/** Prints the usage of this file's header. */
+function printUsage(out) {
+	out(
+		fs
+			.readFileSync(__filename, 'utf8')
+			.split('USAGE:')[1]
+			.split(' * ====')[0]
+			.replace(/^ \* ?/gm, '')
+	);
+}
+
+/** Prints every format the importers read. */
+function printFormats({ Import, Remap }, out) {
+	for (const format of Import.formats)
+		out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name}`);
+	for (const format of Remap.formats)
+		out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name} (remaps)`);
+}
+
+/** Prints the supported tools whose data folder exists here. */
+function printDetected(out) {
 	const catalogue = JSON.parse(
 		fs.readFileSync(shared('hotstrings', 'data', 'import_sources.json'), 'utf8')
 	);
-	if (options.help || (!paths.length && !options.detect && !options.formats && !options.undo)) {
+	const found = File.detectInstalled(catalogue);
+	if (!found.length)
 		out(
-			fs
-				.readFileSync(__filename, 'utf8')
-				.split('USAGE:')[1]
-				.split(' * ====')[0]
-				.replace(/^ \* ?/gm, '')
+			'No supported tool keeps its data in its default folder here; export from the tool instead.'
 		);
-		return paths.length || options.help ? 0 : 2;
-	}
-	if (options.formats) {
-		for (const format of Import.formats)
-			out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name}`);
-		for (const format of Remap.formats)
-			out(`${format.id.padEnd(26)} ${Import.catalogueEntry(format.id).name} (remaps)`);
-		return 0;
-	}
-	const target =
-		typeof options.target === 'string' ? path.resolve(options.target) : File.personalFile();
-	if (options.undo) {
-		out(File.undo(target));
-		return 0;
-	}
-	if (options.detect) {
-		const found = File.detectInstalled(catalogue);
-		if (!found.length)
-			out(
-				'No supported tool keeps its data in its default folder here; export from the tool instead.'
-			);
-		for (const entry of found) out(`${entry.name}: ${entry.path}`);
-		return 0;
-	}
-	const before = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-	const model = File.readModel(before);
-	const chosen = typeof options.format === 'string' ? options.format : undefined;
+	for (const entry of found) out(`${entry.name}: ${entry.path}`);
+}
+
+/**
+ * Reads the given sources and prints the report of each remap file.
+ * @param {string[]} paths - Files and folders to read.
+ * @param {string|undefined} chosen - The format every source has, if given.
+ * @param {Object} library - Loader.loadAll().
+ * @param {function(string): void} out - Where to print.
+ * @returns {Array<Object>} The hotstring results.
+ */
+function readSources(paths, chosen, { Import, Remap, catalog }, out) {
 	const results = [];
 	for (const given of paths) {
 		const { name, entries } = Loader.readEntries(path.resolve(given));
@@ -167,11 +161,24 @@ function main(argv, out) {
 			: Remap.reports(source, Import.detect(source), Import.catalogueEntry);
 		// A script holding both gets both reports; a source nothing recognizes
 		// goes to the hotstring importer, which prints its structure.
-		if (reports.remaps) printRemaps(Remap.parse(source, remapCatalog, reports.remaps), Remap, out);
+		if (reports.remaps) printRemaps(Remap.parse(source, catalog, reports.remaps), Remap, out);
 		if (reports.hotstrings) results.push(Import.parse(source, reports.hotstrings));
 		else if (!reports.remaps) results.push(Import.parse(source));
 	}
-	if (!results.length) return 0;
+	return results;
+}
+
+/**
+ * Plans the import into a file, prints it and writes it when asked to.
+ * @param {string} target - The personal file.
+ * @param {Array<Object>} results - The hotstring results.
+ * @param {Object} options - The command line's options.
+ * @param {Object} Import - HOTSTRING_IMPORT.
+ * @param {function(string): void} out - Where to print.
+ */
+function importInto(target, results, options, Import, out) {
+	const before = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+	const model = File.readModel(before);
 	const planned = Import.plan(results, model, {
 		defaultCategory: typeof options.category === 'string' ? options.category : DEFAULT_CATEGORY
 	});
@@ -189,20 +196,39 @@ function main(argv, out) {
 			options.report,
 			JSON.stringify({ target, groups: planned.groups, summary }, null, '\t') + '\n'
 		);
-	if (!options.write) {
-		out(`Preview only: add --write to import into ${target}.`);
-		return 0;
-	}
-	if (!applied.changes.length) {
-		out('Nothing to write.');
-		return 0;
-	}
+	if (!options.write) return out(`Preview only: add --write to import into ${target}.`);
+	if (!applied.changes.length) return out('Nothing to write.');
 	const after = File.editText(before, applied.changes, Import);
 	File.verify(after, applied.data);
 	const written = File.writeImport(target, before, after, new Date());
 	out(
 		`Imported into ${target}${written.backup ? ` (backup: ${written.backup})` : ''}. Undo with: npm run migrate -- --undo`
 	);
+}
+
+/**
+ * Runs the command line.
+ * @param {string[]} argv - The arguments after the script.
+ * @param {function(string): void} out - Where to print.
+ * @returns {number} The exit code.
+ */
+function main(argv, out) {
+	const { options, paths } = parseArguments(argv);
+	const library = Loader.loadAll();
+	if (options.help || (!paths.length && !options.detect && !options.formats && !options.undo)) {
+		printUsage(out);
+		return paths.length || options.help ? 0 : 2;
+	}
+	const target =
+		typeof options.target === 'string' ? path.resolve(options.target) : File.personalFile();
+	if (options.formats) printFormats(library, out);
+	else if (options.undo) out(File.undo(target));
+	else if (options.detect) printDetected(out);
+	else {
+		const chosen = typeof options.format === 'string' ? options.format : undefined;
+		const results = readSources(paths, chosen, library, out);
+		if (results.length) importInto(target, results, options, library.Import, out);
+	}
 	return 0;
 }
 

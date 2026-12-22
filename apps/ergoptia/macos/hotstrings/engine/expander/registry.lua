@@ -37,6 +37,7 @@ local RI          = require("hotstrings.engine.expander.registry_index")
 for k, v in pairs(RI) do M[k] = v end
 
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Collisions = require("hotstrings.engine.matcher.collisions")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
@@ -1043,8 +1044,6 @@ end
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, repl }.
 function M.palette_mappings()
 	if not require_state("palette_mappings") then return {} end
-	-- Read at call time: the expander's init requires this module.
-	local personal_group = require("hotstrings.engine.expander").PERSONAL_GROUP_NAME
 	local list = {}
 	for _, m in ipairs(_state.mappings) do
 		local kind = "text"
@@ -1054,7 +1053,7 @@ function M.palette_mappings()
 		list[#list + 1] = {
 			trigger = m.trigger, output = kind == "keys" and m.plain_repl or m.repl, repl = m.repl,
 			group = m.group, section = m.section, is_private = m.is_private == true,
-			personal = m.group == personal_group or m.personal_source ~= nil, kind = kind,
+			personal = m.group == PERSONAL_CATEGORY or m.personal_source ~= nil, kind = kind,
 		}
 	end
 	return list

@@ -361,7 +361,7 @@ local function load_js_data(open_mode)
 		actions          = _choice_sources and _choice_sources.actions() or nil,
 		workflows        = _choice_sources and (_choice_sources.workflows() or {}) or nil,
 		-- The tools the import dialog names first: existence checks only.
-		import_detected  = require("hotstrings.engine.import_sources").detected(),
+		import_detected  = require("hotstrings.engine.catalogue.import_sources").detected(),
 	}
 end
 

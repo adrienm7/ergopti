@@ -406,6 +406,16 @@ local function _load_handler(app_name)
 	return nil
 end
 
+--- Opens an app through its bridge, which prepares the session its page asks
+--- for: how an engine opens a window without naming the UI module behind it.
+--- @param app_name string The shared-UI app directory name.
+--- @param options table|nil What the bridge's open() takes.
+--- @return boolean opened
+function M.open_app(app_name, options)
+	local handler = _load_handler(app_name)
+	return type(handler) == "table" and type(handler.open) == "function" and handler.open(options) == true
+end
+
 --- Names the bridge module an app loads, so a test can stand in for it
 --- without restating the table above.
 --- @param app_name string The shared-UI app directory name.

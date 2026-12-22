@@ -1773,16 +1773,8 @@ checkPrivacyTriggerControls();
 		const controls = uniqueStatement(tokens, 'Controls := MenuRenderer_TemplateRows(');
 		const content = uniqueStatement(tokens, 'PersonalRows := MenuRenderer_TemplateRows(');
 		const render = uniqueStatement(tokens, '_HS_CategoryMenu("Personal", "", PersonalRows,');
-		if (
-			!(
-				capture >= 0 &&
-				capture < importCapture &&
-				importCapture < controls &&
-				controls < content &&
-				content < render
-			)
-		)
-			return false;
+		const inOrder = [capture, importCapture, controls, content, render];
+		if (!inOrder.every((at, index) => at > (index === 0 ? -1 : inOrder[index - 1]))) return false;
 		const controlArgs = callArguments(tokens, controls + 3);
 		const contentArgs = callArguments(tokens, content + 3);
 		return (

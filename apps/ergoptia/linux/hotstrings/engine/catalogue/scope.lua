@@ -39,10 +39,7 @@ local Codec = require("core.text.engine.toml_codec")
 local Planner = require("hotstrings.engine.scope_overrides")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 
--- The category personal.toml loads as (hotstrings/ui/hotstring_editor/bridge.lua).
-local PERSONAL_CATEGORY = "personal"
---- The category personal.toml loads as, for the readers of its group.
-M.PERSONAL_CATEGORY = PERSONAL_CATEGORY
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local ScopeFile = require("settings.engine.scope.file")
 local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")

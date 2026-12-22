@@ -42,7 +42,7 @@ const path = require('path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
-const { packIco, unpackIco } = require('./codegen-windows-app-icons.cjs');
+const { packIco, unpackIco, samePictures } = require('./codegen-windows-app-icons.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const LOGO_SVG = repoPaths.abs('site_img', 'logo', 'logo_simple.svg');
@@ -85,9 +85,6 @@ const BADGE = Object.freeze({
 	barHeight: 0.22,
 	barGap: 0.065
 });
-
-/** Largest channel difference treated as the same pixel (see module header). */
-const PIXEL_TOLERANCE = 2;
 
 // ==========================================
 // ==========================================
@@ -188,23 +185,14 @@ function currentImages(entry) {
 }
 
 /**
- * Tells whether an existing output holds the rendered pictures within PIXEL_TOLERANCE.
+ * Tells whether an existing output holds the rendered pictures.
  * @param {{output: string, kind: string}} entry Output declaration.
  * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
  * @returns {Promise<boolean>}
  */
 async function isCurrent(entry, rendered) {
-	const sharp = require('sharp');
 	const current = currentImages(entry);
-	if (current === null || current.length !== rendered.length) return false;
-	for (let i = 0; i < rendered.length; i++) {
-		if (current[i].size !== rendered[i].size) return false;
-		const raw = await sharp(current[i].png).ensureAlpha().raw().toBuffer();
-		if (raw.length !== rendered[i].raw.length) return false;
-		for (let k = 0; k < raw.length; k++)
-			if (Math.abs(raw[k] - rendered[i].raw[k]) > PIXEL_TOLERANCE) return false;
-	}
-	return true;
+	return current !== null && samePictures(current, rendered);
 }
 
 /**
@@ -239,10 +227,7 @@ async function main() {
 	console.log('[OK] Paused tray icons are current.');
 }
 
-module.exports = { OUTPUTS, ICO_SIZES, BADGE, badgeSvg, badgeColours };
-
-if (require.main === module)
-	main().catch((err) => {
-		console.error(`[ERROR] ${err.message}`);
-		process.exit(1);
-	});
+main().catch((err) => {
+	console.error(`[ERROR] ${err.message}`);
+	process.exit(1);
+});

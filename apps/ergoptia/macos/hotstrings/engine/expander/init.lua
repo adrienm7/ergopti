@@ -1178,7 +1178,7 @@ M.is_known_trigger   = Registry.is_known_trigger
 -- it on save. Exported so the two cannot drift: reloading under a different name
 -- left both copies alive, and the sort tie-break handed the win to whichever loaded
 -- first — always the boot one — so an edited hotstring kept expanding to its old text.
-M.PERSONAL_GROUP_NAME = "personal"
+M.PERSONAL_GROUP_NAME = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 
 M.has_trigger_prefix = Registry.has_trigger_prefix
 M.has_trigger_suffix = Registry.has_trigger_suffix

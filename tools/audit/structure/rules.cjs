@@ -1153,13 +1153,11 @@ function strippedName(oldRel, newRel) {
 
 module.exports = {
 	FEATURES,
-	CORE_DOMAINS,
 	PLATFORM_DOMAINS,
 	SUBS,
 	ALIASES,
 	OS_SPECIFIC,
 	SPLITS,
-	classStem,
 	strippedName,
 	RUNTIME_PREFIXES,
 	RUNTIME_EDITS,

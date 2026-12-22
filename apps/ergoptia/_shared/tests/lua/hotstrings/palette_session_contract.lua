@@ -61,13 +61,9 @@ local function session(overrides)
 	return Session.new(ports), calls
 end
 
---- Registers the contract on a driver's test helpers.
---- @param helpers table The driver's test helpers (describe/it/assert_*).
---- @param vectors_path string Path of share_vectors.json.
-function M.register(helpers, vectors_path)
-	local Session = require("hotstrings.engine.catalogue.palette_session")
-
-	helpers.describe("hotstring palette session (shared contract)", function()
+--- The catalogue on ready, and one action on an offered entry.
+local function offered_entries(helpers)
+	helpers.describe("hotstring palette session (shared contract): offered entries", function()
 		helpers.it("sends the catalogue, the history and the opening filter on ready", function()
 			local s = session({ query = "#personal " })
 			local state = s:handle("ready")
@@ -117,7 +113,12 @@ function M.register(helpers, vectors_path)
 			s:handle({ action = "share", session = s.token, id = "s1" })
 			helpers.assert_eq(calls[1].args[1], '"cv★" = { output = "ça va" }')
 		end)
+	end)
+end
 
+--- The pause, the new hotstring and the way out.
+local function other_requests(helpers, Session)
+	helpers.describe("hotstring palette session (shared contract): pause, creation and history", function()
 		helpers.it("pauses for whole minutes within the page's bound only", function()
 			local s, calls = session()
 			s:handle("ready")
@@ -169,7 +170,12 @@ function M.register(helpers, vectors_path)
 			local ok = pcall(Session.new, { entries = function() end })
 			helpers.assert_true(not ok, "an incomplete host is refused")
 		end)
+	end)
+end
 
+--- The rows a host builds, and the line it shares.
+local function catalogue_rows(helpers, Session, vectors_path)
+	helpers.describe("hotstring palette session (shared contract): rows and « Share »", function()
 		helpers.it("lists each hotstring once, masks a private output and leaves out what types no text", function()
 			local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 			local asked = 0
@@ -207,6 +213,16 @@ function M.register(helpers, vectors_path)
 			end
 		end)
 	end)
+end
+
+--- Registers the contract on a driver's test helpers.
+--- @param helpers table The driver's test helpers (describe/it/assert_*).
+--- @param vectors_path string Path of share_vectors.json.
+function M.register(helpers, vectors_path)
+	local Session = require("hotstrings.engine.catalogue.palette_session")
+	offered_entries(helpers)
+	other_requests(helpers, Session)
+	catalogue_rows(helpers, Session, vectors_path)
 end
 
 return M

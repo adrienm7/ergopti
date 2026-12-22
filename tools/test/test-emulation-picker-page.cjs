@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
+const Dom = require('./support/listbox-page-dom.cjs');
 
 const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
 const page = path.join(shared, 'ui/emulation_picker');
@@ -33,54 +34,8 @@ const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');
 const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
-/** A minimal element: text, attributes, children, listeners and focus. */
-function element(tag) {
-	const node = {
-		tag,
-		id: '',
-		className: '',
-		dataset: {},
-		attributes: {},
-		children: [],
-		listeners: {},
-		disabled: false,
-		dir: '',
-		text: '',
-		value: '',
-		set textContent(value) {
-			this.text = String(value);
-			this.children = [];
-		},
-		get textContent() {
-			return this.text + this.children.map((child) => child.textContent).join('');
-		},
-		setAttribute(name, value) {
-			this.attributes[name] = String(value);
-		},
-		getAttribute(name) {
-			return name in this.attributes ? this.attributes[name] : null;
-		},
-		removeAttribute(name) {
-			delete this.attributes[name];
-		},
-		appendChild(child) {
-			child.parent = this;
-			this.children.push(child);
-		},
-		addEventListener(name, callback) {
-			(this.listeners[name] = this.listeners[name] || []).push(callback);
-		},
-		focus() {
-			sandbox.document.activeElement = this;
-		},
-		closest(selector) {
-			for (let at = this; at; at = at.parent)
-				if (selector === 'li[role="option"]' && at.attributes.role === 'option') return at;
-			return null;
-		}
-	};
-	return node;
-}
+/** An element of this page's document. */
+const element = (tag) => Dom.element(tag, () => sandbox.document);
 
 const elements = {};
 for (const match of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"[^>]*>/g)) {

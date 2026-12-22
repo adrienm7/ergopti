@@ -221,7 +221,8 @@ const HOSTS = {
 	},
 	linux: {
 		wizard: read('linux', 'onboarding', 'ui', 'bridge.lua'),
-		sends: /import_detected = require\("hotstrings\.engine\.import_sources"\)\.detected\(\)/,
+		sends:
+			/import_detected = require\("hotstrings\.engine\.catalogue\.import_sources"\)\.detected\(\)/,
 		stores: /ImportRequest\.record\(storage, import_now\)/,
 		boot: read('linux', 'ergopti_hotstrings.lua'),
 		opens:

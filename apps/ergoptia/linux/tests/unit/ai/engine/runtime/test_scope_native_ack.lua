@@ -10,6 +10,38 @@ local function isolated(names, body)
 	if not ok then error(err, 0) end
 end
 
+--- The real renderer over a GTK window that obeys the returned state.
+--- @return table renderer
+--- @return table window
+--- @return table gtk { visible, refuse = hide() changes nothing, raises, on_hide, on_show, refuse_show }.
+local function gtk_renderer()
+	local gtk = { visible = true, refuse = true }
+	local noop = function() end
+	local window = setmetatable({
+		get_screen = function() return { get_rgba_visual = function() return nil end } end,
+		get_visible = function() return gtk.visible end,
+		show_all = function()
+			if gtk.on_show then gtk.on_show() end
+			gtk.visible = true
+			if gtk.refuse_show then return false end
+		end,
+		hide = function()
+			if gtk.raises then error("GTK refusal") end
+			if gtk.refuse then return end
+			if gtk.on_hide then gtk.on_hide() end
+			gtk.visible = false
+		end,
+	}, { __index = function() return noop end })
+	local renderer = require("core.ui.adapters.graphics_renderer")
+	renderer._set_binding_for_test({ Gtk = { Window = function() return window end },
+		Pango = { FontDescription = { from_string = function() return { set_size = noop } end } },
+		PangoCairo = { create_layout = function() return { set_font_description = noop,
+			set_text = noop, get_pixel_size = function() return 10, 10 end } end },
+		cairo = { Context = { create = noop }, ImageSurface = { create = noop }, Region = { create = noop } },
+	})
+	return renderer, window, gtk
+end
+
 helpers.describe("LLM scope native acknowledgements", function()
 	for _, kind in ipairs({ "api_ollama", "api_remote" }) do
 		helpers.it("retains " .. kind .. " ownership when transport cancellation refuses", function()
@@ -61,24 +93,7 @@ helpers.describe("LLM scope native acknowledgements", function()
 		isolated({ "core.ui.adapters.graphics_renderer", "core.ui.engine.tooltip.layout", "core.ui.engine.tooltip.tint" }, function()
 			package.loaded["core.ui.engine.tooltip.layout"] = { compute_position = function() return { x = 0, y = 0 } end }
 			package.loaded["core.ui.engine.tooltip.tint"] = { mix = function() return {} end }
-			local visible, refuse, raises, on_hide, on_show, refuse_show = true, true, false, nil, nil, false
-			local noop = function() end
-			local window = setmetatable({
-				get_screen = function() return { get_rgba_visual = function() return nil end } end,
-				get_visible = function() return visible end,
-				show_all = function() if on_show then on_show() end; visible = true; if refuse_show then return false end end,
-				hide = function()
-					if raises then error("GTK refusal") end
-					if not refuse then if on_hide then on_hide() end; visible = false end
-				end,
-			}, { __index = function() return noop end })
-			local renderer = require("core.ui.adapters.graphics_renderer")
-			renderer._set_binding_for_test({ Gtk = { Window = function() return window end },
-				Pango = { FontDescription = { from_string = function() return { set_size = noop } end } },
-				PangoCairo = { create_layout = function() return { set_font_description = noop,
-					set_text = noop, get_pixel_size = function() return 10, 10 end } end },
-				cairo = { Context = { create = noop }, ImageSurface = { create = noop }, Region = { create = noop } },
-			})
+			local renderer, window, gtk = gtk_renderer()
 			local options = { style = {
 				fonts = { main = "sans" }, sizes = { main = 12 },
 				-- Every key the shipped config requires (core/ui/ui/tooltip/config.lua), the
@@ -88,17 +103,17 @@ helpers.describe("LLM scope native acknowledgements", function()
 			} }
 			helpers.assert_true(renderer.show({{ text = "offer" }}, options))
 			local during_show
-			on_show = function() during_show = { renderer.destroy(), renderer.hide() } end
+			gtk.on_show = function() during_show = { renderer.destroy(), renderer.hide() } end
 			helpers.assert_true(renderer.show({{ text = "offer" }}, options))
 			helpers.assert_eq(during_show, { false, false }, "a draw must retain its native window until it finishes")
-			on_show = function() error("draw failed") end
+			gtk.on_show = function() error("draw failed") end
 			local called = pcall(renderer.show, { { text = "offer" } }, options)
 			helpers.assert_eq(called, false)
-			on_show = nil
-			refuse_show = true
+			gtk.on_show = nil
+			gtk.refuse_show = true
 			helpers.assert_eq(renderer.show({ { text = "offer" } }, options), false,
 				"an explicit native refusal must not acknowledge a completed draw")
-			refuse_show = false
+			gtk.refuse_show = false
 			for _, method in ipairs({ "resize", "move", "queue_draw" }) do
 				local original = window[method]
 				window[method] = function() return false end
@@ -109,7 +124,7 @@ helpers.describe("LLM scope native acknowledgements", function()
 			-- Following the caret moves the drawn window and draws nothing again.
 			local moved_to, shown = nil, 0
 			window.move = function(_, x, y) moved_to = { x, y } end
-			on_show = function() shown = shown + 1 end
+			gtk.on_show = function() shown = shown + 1 end
 			package.loaded["core.ui.engine.tooltip.layout"].compute_position = function(anchor, size, screen)
 				return { x = anchor.x, y = anchor.y + size.h + screen.h }
 			end
@@ -123,14 +138,14 @@ helpers.describe("LLM scope native acknowledgements", function()
 			window.move = function() return false end
 			helpers.assert_eq(renderer.move({ type = "caret", x = 90, y = 7, h = 18 }), false, "a refused move is reported")
 			helpers.assert_eq(renderer.position().x, 41, "and leaves the last place")
-			window.move, on_show, options.screen = nil, nil, nil
+			window.move, gtk.on_show, options.screen = nil, nil, nil
 			helpers.assert_eq(renderer.hide(), false, "a void hide call does not prove the window disappeared")
 			helpers.assert_true(renderer.is_visible())
-			raises = true
+			gtk.raises = true
 			helpers.assert_eq(renderer.hide(), false)
-			raises, refuse = false, false
+			gtk.raises, gtk.refuse = false, false
 			local nested
-			on_hide = function() nested = { renderer.destroy(), renderer.show({ { text = "new" } }, options), renderer.hide() } end
+			gtk.on_hide = function() nested = { renderer.destroy(), renderer.show({ { text = "new" } }, options), renderer.hide() } end
 			helpers.assert_true(renderer.hide())
 			helpers.assert_eq(nested, { false, false, false }, "a hide callback cannot replace or retire the native window")
 			helpers.assert_eq(renderer.is_visible(), false)

@@ -16,18 +16,30 @@ local TimedPause = require("shortcuts.engine.timed_pause")
 
 local M = {}
 local LOG = "timed_pause"
-local _pause = nil
+local _script_control, _pause = nil, nil
+
+--- Binds the timed pause to the driver's pause. The shortcut engine hands its
+--- script control over when it loads, so this owner never imports the engine
+--- whose actions open the palette. A new load of the engine takes the pause over
+--- and ends the timer of the previous one.
+--- @param script_control table { is_paused, pause_all, resume_all }
+function M.install(script_control)
+	if type(script_control) ~= "table" then error("the timed pause needs the script control", 2) end
+	M._reset()
+	_script_control = script_control
+end
 
 --- The driver's timed pause, built on first use from the script control.
 --- @return table
 local function controller()
 	if _pause ~= nil then return _pause end
-	local ScriptControl = require("shortcuts.engine.script_control")
+	if _script_control == nil then error("the timed pause is not installed", 3) end
+	local script_control = _script_control
 	local Scheduler = require("core.events.timer_scheduler")
 	_pause = TimedPause.new({
-		is_paused = ScriptControl.is_paused,
-		pause = function() ScriptControl.pause_all() end,
-		resume = function() ScriptControl.resume_all() end,
+		is_paused = script_control.is_paused,
+		pause = function() script_control.pause_all() end,
+		resume = function() script_control.resume_all() end,
 		schedule = Scheduler.after,
 		cancel = Scheduler.cancel,
 		on_resumed = function(minutes) Logger.success(LOG, "Timed pause of %d min over: resumed.", minutes) end,
@@ -52,10 +64,10 @@ function M.changed(paused)
 	if _pause ~= nil then _pause.changed(paused) end
 end
 
---- Test seam: forgets the timed pause.
+--- Test seam: forgets the timed pause and its script control.
 function M._reset()
 	if _pause ~= nil then _pause.stop() end
-	_pause = nil
+	_pause, _script_control = nil, nil
 end
 
 return M
