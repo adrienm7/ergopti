@@ -31652,7 +31652,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 853,
+			"js_checks": 854,
 			"windows_ahk_files": 2059,
 			"macos_lua_files": 2418,
 			"linux_lua_files": 1058,
