@@ -37,7 +37,7 @@ local TELEMETRY_COUNT_TIMEOUT = 20
 --- @type table { { table, prefix, kinds } } in report order
 M.TABLES = {
 	{ table = "events_window_topo", prefix = "topo", kinds = require("metrics.engine.system.window_topology").KINDS },
-	{ table = "events_av", prefix = "av", kinds = require("metrics.engine.capture_presence").KINDS },
+	{ table = "events_av", prefix = "av", kinds = require("metrics.engine.system.capture_presence").KINDS },
 	{ table = "events_network", prefix = "network", kinds = require("metrics.engine.system.network_transitions").KINDS },
 }
 

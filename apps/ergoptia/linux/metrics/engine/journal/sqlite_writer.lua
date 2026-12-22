@@ -1345,7 +1345,7 @@ end
 _raw_sql.window_topo = _kind_meta_rows("events.window_topo", require("metrics.engine.system.window_topology").KINDS)
 
 --- Capture-program presence as the Windows events_av rows.
-_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.capture_presence").KINDS)
+_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.system.capture_presence").KINDS)
 
 --- Renders the portable trigger ROI payload without dropping its typed metadata.
 --- @param events table Array of { ts, date, kind, app, meta }.

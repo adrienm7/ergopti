@@ -1854,7 +1854,7 @@ function M.record_topology_event(kind, fields)
 	if not may_record() then return end
 	-- The raw family of each kind: events_window_topo or events_av.
 	local family, allowed = "window_topo", require("metrics.engine.system.window_topology").KINDS[kind]
-	if not allowed then family, allowed = "av", require("metrics.engine.capture_presence").KINDS[kind] end
+	if not allowed then family, allowed = "av", require("metrics.engine.system.capture_presence").KINDS[kind] end
 	assert(allowed, "not a window-topology or capture-presence kind: " .. tostring(kind))
 	local app = M.last_app() or "unknown"
 	if M.is_unrecorded_app(app) then return end
