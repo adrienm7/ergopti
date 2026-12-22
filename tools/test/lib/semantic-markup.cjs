@@ -354,6 +354,29 @@ function openingTag(source, offset) {
 }
 
 /**
+ * The calls of a script that create an element from the tag they are given:
+ * createElement, the pages' shared `el`, and each function of the file that
+ * passes its first parameter on to createElement. A page may name its own
+ * helper anything, and an unknown name would hide the elements it creates.
+ * @param {string} text Script source without comments.
+ * @returns {string} An alternation of escaped names, for a pattern.
+ */
+function creatorNames(text) {
+	const names = new Set(['createElement', 'el']);
+	const helper =
+		/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(\s*([A-Za-z_$][\w$]*)|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\(?\s*([A-Za-z_$][\w$]*)[^=;{}]*=>/g;
+	for (const match of text.matchAll(helper)) {
+		const parameter = escapeRegExp(match[2] || match[4]);
+		const rest = text.slice(match.index + match[0].length);
+		const next = rest.search(/\bfunction\b|=>/);
+		const body = next < 0 ? rest : rest.slice(0, next);
+		if (new RegExp('\\bcreateElement\\(\\s*' + parameter + '\\s*\\)').test(body))
+			names.add(match[1] || match[3]);
+	}
+	return [...names].map(escapeRegExp).join('|');
+}
+
+/**
  * Every generic element a file writes.
  * @param {string} source
  * @param {'html'|'js'} kind
@@ -370,7 +393,9 @@ function genericOccurrences(source, kind) {
 			via: 'markup'
 		});
 	if (kind === 'js')
-		for (const match of text.matchAll(/\b(?:createElement|el)\(\s*(['"`])(div|span)\1/g))
+		for (const match of text.matchAll(
+			new RegExp('\\b(?:' + creatorNames(text) + ')\\(\\s*([\'"`])(div|span)\\1', 'g')
+		))
 			found.push({
 				tag: match[2],
 				line: lineOf(text, match.index),
@@ -411,8 +436,12 @@ function variableScope(text, name, from) {
 function interactiveCalls(source) {
 	const text = blankComments(source, 'js');
 	const problems = [];
-	const declared =
-		/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:document\.)?(?:createElement|el)\(\s*(['"`])(div|span)\2/g;
+	const declared = new RegExp(
+		'\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:document\\.)?(?:' +
+			creatorNames(text) +
+			')\\(\\s*([\'"`])(div|span)\\2',
+		'g'
+	);
 	for (const match of text.matchAll(declared)) {
 		const [, name, , tag] = match;
 		const escaped = escapeRegExp(name);

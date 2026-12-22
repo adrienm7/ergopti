@@ -70,6 +70,26 @@ function checkScanner() {
 		['div@2', 'span@3', 'span@4'],
 		'Script occurrences: calls and templates, not comments'
 	);
+	const helper = [
+		'function part(tag, name) {',
+		'	var node = document.createElement(tag);',
+		'	return node;',
+		'}',
+		'function label(text) { return text; }',
+		"row.append(part('span', 'x'), label('div'));",
+		"var chip = part('span', 'chip');",
+		"chip.addEventListener('click', go);"
+	].join('\n');
+	assert.deepEqual(
+		scanner.genericOccurrences(helper, 'js').map((each) => each.tag + '@' + each.line),
+		['span@6', 'span@7'],
+		"A page's own element helper is seen under any name, another function is not"
+	);
+	assert.equal(
+		scanner.interactiveCalls(helper).length,
+		1,
+		'A span its own helper created with a click listener fails'
+	);
 	const reason = 'The grid cell only places its children; no element names a position.';
 	const entries = [{ tag: 'div', where: 'class="a"', count: 1, reason }];
 	assert.deepEqual(

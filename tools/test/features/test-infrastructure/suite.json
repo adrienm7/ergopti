@@ -752,6 +752,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-gate-evidence.cjs"],
 			"repro": "npm run test:gate-evidence"
+		},
+		{
+			"id": "js-browser-scenarios",
+			"ordinal": 893,
+			"name": "page test scenarios all run, one per browser, and every fault is reported",
+			"cmd": "node",
+			"args": ["tools/test/test-browser-scenarios.cjs"],
+			"repro": "npm run test:browser-scenarios"
 		}
 	]
 }
