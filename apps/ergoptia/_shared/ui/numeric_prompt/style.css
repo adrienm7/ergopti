@@ -103,7 +103,7 @@ button:hover {
 .save-button {
 	background: var(--scale-accent-fill);
 	border-color: var(--scale-accent-fill);
-	color: var(--scale-strong);
+	color: var(--scale-on-accent-fill);
 }
 
 .save-button:hover {
