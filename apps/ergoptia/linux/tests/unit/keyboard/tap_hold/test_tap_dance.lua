@@ -397,6 +397,17 @@ helpers.describe("tap dance: the shared file on Linux", function()
 		end)
 	end)
 
+	helpers.it("(tap-dance-query) tells a key that dances apart, its single tap staying native", function()
+		with_session(HEAD .. '[tap_hold.keys.left_shift]\ntap_action = ""\ntap_action_2 = "copy"\n'
+			.. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n', function(_, s)
+			helpers.assert_true((s.manager.get_tap_action("left_shift") or "") == "", "its tap says nothing of the dance")
+			helpers.assert_eq(s.manager.has_tap_dance("left_shift"), true)
+			helpers.assert_eq(s.manager.has_tap_dance("caps_lock"), false, "a tap and a hold are no dance")
+			helpers.assert_eq(s.manager.has_tap_dance("no_such_key"), false)
+			helpers.assert_eq(s.manager.has_tap_dance(nil), false)
+		end)
+	end)
+
 	helpers.it("(tap-dance-config) ignores a slot that is not a string and keeps the key", function()
 		local text = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\ntap_action_2 = 3\n'
 		with_session(text, function(drive, s)

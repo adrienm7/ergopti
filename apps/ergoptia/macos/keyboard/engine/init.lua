@@ -4990,6 +4990,15 @@ function M.get_dance_slot(key_id, field)
 	return require("keyboard.engine.runtime.key_binding").action(_state.tap_hold_config[key_id], field)
 end
 
+--- Whether a key has a tap dance. Its tap may still be "none", so a caller that
+--- reads the key's own lone taps asks this as well as M.get_tap_action.
+--- @param key_id string Key id.
+--- @return boolean
+function M.has_tap_dance(key_id)
+	if not require_state("has_tap_dance") then return false end
+	return require("keyboard.engine.runtime.key_binding").has_dance(_state.tap_hold_config[key_id])
+end
+
 --- Sets or clears one tap-dance slot of a key and saves the user config, as
 --- M.set_tap_action and M.set_hold_action do. Does NOT regenerate.
 --- @param key_id string Key id.
