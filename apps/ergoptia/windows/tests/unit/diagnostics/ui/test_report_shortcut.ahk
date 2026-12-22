@@ -52,14 +52,12 @@ Test("report shortcut: the layout emulation hands our chord over (report-shortcu
 	_TRS_EmulationHandsOverOurChord)
 
 _TRS_OneReportPerPress() {
-	global _ReportShortcutLast
-	Saved := _ReportShortcutLast, Counts := Map("n", 0)
-	try {
-		_ReportShortcutLast := 0
-		AssertTrue(_ReportShortcut_Start(1000, 2000, _TRS_Count.Bind(Counts)))
-		AssertFalse(_ReportShortcut_Start(1500, 2000, _TRS_Count.Bind(Counts)), "a held key opens no second form")
-		AssertTrue(_ReportShortcut_Start(3500, 2000, _TRS_Count.Bind(Counts)))
-		AssertEqual(2, Counts["n"])
-	} finally _ReportShortcutLast := Saved
+	Counts := Map("n", 0)
+	; Later than any report of this run: the last one is the function's own.
+	Now := A_TickCount + 10000
+	AssertTrue(_ReportShortcut_Start(Now, 2000, _TRS_Count.Bind(Counts)))
+	AssertFalse(_ReportShortcut_Start(Now + 500, 2000, _TRS_Count.Bind(Counts)), "a held key opens no second form")
+	AssertTrue(_ReportShortcut_Start(Now + 2500, 2000, _TRS_Count.Bind(Counts)))
+	AssertEqual(2, Counts["n"])
 }
 Test("report shortcut: one report per press (report-shortcut-repeat)", _TRS_OneReportPerPress)
