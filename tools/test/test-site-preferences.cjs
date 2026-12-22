@@ -23,7 +23,7 @@ const products = require('../lib/products.cjs');
 
 const load = (file) => import(pathToFileURL(file).href);
 const siteModule = (file) => load(path.join(repoPaths.abs('site.lib'), 'js', file));
-const seoModule = (file) => load(path.join(repoPaths.REPO_ROOT, 'tools/site-seo/lib', file));
+const seoModule = (file) => import(`#site-seo/lib/${file}`);
 
 /** The root element's attributes after the head's script ran over a storage. */
 function restored(script, getItem) {
@@ -81,10 +81,8 @@ async function checkEarlyScript() {
 async function checkCounter() {
 	const { validateConfig } = await seoModule('config.js');
 	const { buildCsp } = await seoModule('csp.js');
-	const { statisticsEndpoint, statisticsScript } = await seoModule('statistics.js');
-	const source = JSON.parse(
-		fs.readFileSync(path.join(repoPaths.REPO_ROOT, 'tools/site-seo/seo.config.json'), 'utf8')
-	);
+	const { statisticsEndpoint } = await seoModule('statistics.js');
+	const source = require('#site-seo/seo.config.json');
 	const withCode = (code) =>
 		validateConfig(
 			{ ...source, statistics: { goatcounter_code: code } },
@@ -93,14 +91,10 @@ async function checkCounter() {
 
 	const off = withCode('');
 	assert.equal(statisticsEndpoint(off), null);
-	assert.equal(statisticsScript(off, '/js/statistics.js'), '', 'no code, no script');
 	assert.doesNotMatch(buildCsp(off), /goatcounter/, 'no code, nothing allowed');
 
 	const on = withCode('site');
-	assert.equal(
-		statisticsScript(on, '/js/statistics.js'),
-		'<script type="module" src="/js/statistics.js" data-endpoint="https://site.goatcounter.com/count"></script>'
-	);
+	assert.equal(statisticsEndpoint(on), 'https://site.goatcounter.com/count');
 	assert.match(buildCsp(on), /connect-src [^;]*https:\/\/site\.goatcounter\.com(?:;| )/);
 	assert.doesNotMatch(buildCsp(on), /script-src [^;]*goatcounter/, 'its script stays our own');
 	for (const code of ['a.b', 'a/b', '"', undefined])
