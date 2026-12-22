@@ -72,7 +72,7 @@ bundles. Thresholds are named once in `tools/lib/quality/limits.cjs`.
 | Kind             | Counted when                                                                                                          |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
 | long_file        | once per started 100 lines above 500                                                                                  |
-| long_function    | a function longer than 80 lines                                                                                       |
+| long_function    | a function longer than 80 lines; a module wrapper invoked at the top of a file is the file (long_file)                |
 | complex_function | a function of McCabe complexity above 15                                                                              |
 | duplicate_block  | a run of 80 or more tokens that also occurs elsewhere (one per run)                                                   |
 | import_cycle     | the file is on a cycle of relative `require`/`import` (JS) or `require("a.b")` (Lua, resolved within the file's tree) |
