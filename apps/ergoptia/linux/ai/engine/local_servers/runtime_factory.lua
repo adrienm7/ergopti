@@ -15,6 +15,22 @@ local M = {}
 -- ======= 1/ Native Composition ===========
 -- ========================================
 
+--- The environment as sorted "KEY=value" rows, as libuv spawns a child with.
+--- @param values any What native.os_environ() returned.
+--- @return table|nil rows nil when the environment is unreadable or ambiguous.
+local function environment_rows(values)
+	if type(values) ~= "table" then return nil end
+	local keys = {}
+	for key, value in pairs(values) do
+		if type(key) ~= "string" or type(value) ~= "string" or key:find("=", 1, true) then return nil end
+		keys[#keys + 1] = key
+	end
+	table.sort(keys)
+	local rows = {}
+	for _, key in ipairs(keys) do rows[#rows + 1] = key .. "=" .. values[key] end
+	return rows
+end
+
 --- Creates the actual per-user runtime composition after explicit UI intent.
 --- @param engine table Lexical state/publication hooks and canonical backend key.
 --- @param profiles table Existing profile preference writer.
@@ -52,7 +68,9 @@ function M.new(engine, profiles)
 		archive_factory = require("updater.engine.archive_output"),
 		admission = require("ai.engine.ollama.install_admission"),
 		install_phase = require("ai.engine.ollama.install_phase"), process = process,
-		-- The shared page's ollama_install kind: bytes, then the outcome's class.
+		-- The shared page's ollama_install kind: bytes, then the outcome's class,
+		-- and the failed transfer's own curl receipt, which the page classifies
+		-- with the managed-network contract (a missing network is a calm notice).
 		install_window = function(asset)
 			local window = require("updater.ui.download_window.install_progress").open("ollama_install",
 				"Ollama " .. tostring(asset.version), "ollama.install_subtitle")
@@ -62,7 +80,8 @@ function M.new(engine, profiles)
 				finished = function(result)
 					local ok = type(result) == "table" and result.ok == true
 					window.finished(ok, require("core.i18n.engine.i18n").get(ok and "download_window.done_success"
-						or (require("ai.engine.ollama.install_error_messages").for_result(result))))
+						or (require("ai.engine.ollama.install_error_messages").for_installer(result))),
+						not ok and type(result) == "table" and result.failure_receipt or nil)
 				end,
 			}
 		end,
@@ -78,19 +97,7 @@ function M.new(engine, profiles)
 				timings = Relay.timings, timeout_ms = Relay.timings().probe_ms },
 			probe = require("core.network.adapters.tcp_probe").probe, relay_address = require("core.network.adapters.tcp_probe").relay_address,
 			probe_timeout_ms = Timings.ms("llm", "managed_proxy_probe_timeout_ms") },
-		environment = function()
-			local values = native.os_environ()
-			if type(values) ~= "table" then return nil end
-			local keys = {}
-			for key, value in pairs(values) do
-				if type(key) ~= "string" or type(value) ~= "string" or key:find("=", 1, true) then return nil end
-				keys[#keys + 1] = key
-			end
-			table.sort(keys)
-			local rows = {}
-			for _, key in ipairs(keys) do rows[#rows + 1] = key .. "=" .. values[key] end
-			return rows
-		end,
+		environment = function() return environment_rows(native.os_environ()) end,
 	})
 	local owner = { controller = controller, source = source }
 	--- Captures read-only native managed runtime identities before offering UI.

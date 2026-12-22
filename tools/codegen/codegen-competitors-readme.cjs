@@ -17,7 +17,7 @@
  * 3. --check writes nothing and exits 1 listing each stale README; the gate
  *    test-competitors.cjs runs the same comparison.
  *
- * USAGE:  node tools/codegen/codegen-competitors-readme.cjs [--check]
+ * USAGE:  node {tools.codegen}/codegen-competitors-readme.cjs [--check]
  * ==============================================================================
  */
 

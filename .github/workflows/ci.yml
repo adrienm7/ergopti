@@ -112,7 +112,36 @@ jobs:
           node tools/ci/js-feature-matrix.cjs plan
 
   # ─────────────────────────────────────────────────
-  # 1.1) Validate the release inputs and resolve the plan
+  # 1.1) Load the Windows driver before its lane starts
+  # ─────────────────────────────────────────────────
+  # A reserved word or a missing include stops every AutoHotkey test at once, and
+  # the Windows matrix then takes ten minutes to say so on fourteen runners. The
+  # pinned interpreter loads the driver and both test runners here, under Wine and
+  # without running them. It starts with the release plan and ends before it, so
+  # it adds nothing to the critical path. The Windows lane stays the authority:
+  # no test runs here, because its runners give the real answer minutes later.
+  windows-load:
+    name: 'Load the Windows driver (Wine)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Install Wine and the pinned AutoHotkey
+        run: |
+          set -euo pipefail
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends wine wine64 xvfb unzip
+          node tools/test/lib/wine-host.cjs --install
+
+      - name: Load the driver and its test runners
+        run: node tools/test/run-ahk-wine-suite.cjs --load-check
+
+  # ─────────────────────────────────────────────────
+  # 1.2) Validate the release inputs and resolve the plan
   # ─────────────────────────────────────────────────
   # Resolve the plan once, retaining bounded fetch retries and strict tag checks.
   # The shared JS suites use their own depth-1 checkout in core, so deepening
@@ -172,6 +201,8 @@ jobs:
       # retry, since one network error here stops every lane. An attempt can
       # fail after it has completed the clone, and --unshallow refuses a
       # complete clone, so it is passed only while the clone is still shallow.
+      # File contents are most of the history and the plan reads almost none:
+      # --filter=blob:none leaves them out, and Git fetches those a diff needs.
       # A third failure, or a clone still shallow afterwards, fails the step
       # rather than planning from a partial history, which would number a tag
       # that is already taken and publish nothing, silently.
@@ -184,7 +215,7 @@ jobs:
               if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
                   unshallow=(--unshallow)
               fi
-              if git fetch --prune "${unshallow[@]}" --tags origin; then
+              if git fetch --prune --filter=blob:none "${unshallow[@]}" --tags origin; then
                   break
               fi
               if [ "$attempt" = 3 ]; then
@@ -507,7 +538,8 @@ jobs:
   # The private signing secrets are passed only on a release run, so no pull
   # request or dispatch run, even from a branch of this repository, can read
   # them; SPARKLE_PUBLIC_KEY is public and keeps every CI package launchable.
-  # Each caller needs the root alone, so Common and the three OS lanes start together.
+  # Each caller needs the roots alone, so Common and the three OS lanes start together;
+  # only Windows also waits for its load check, which ends before the release plan.
 
   # ─────────────────────────────────────────────────
   # 2.1) macOS — Hammerspoon, Swift launcher, Ergoptia.app + launch gate
@@ -539,7 +571,7 @@ jobs:
   # ─────────────────────────────────────────────────
   windows:
     name: 'Windows'
-    needs: [validate, prepare-common]
+    needs: [validate, prepare-common, windows-load]
     if: needs.validate.outputs.lane_windows == 'true'
     uses: ./.github/workflows/ci-windows.yml
     # A called job's token cannot exceed this one: SignPath reads the build

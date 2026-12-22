@@ -347,6 +347,19 @@ local function _render_event(name, dialect, params)
 	return Queries.render(name, dialect, params)
 end
 
+--- Renders a row once a vault, when there is one, has sealed its texts.
+--- @param name string Catalogue name of the INSERT.
+--- @param table_name string One of the plan's sealed tables.
+--- @param params table The row's values, changed in place.
+--- @return string|nil sql nil when a text cannot be sealed: the row is not written in clear.
+local function _render_sealed(name, table_name, params)
+	if not MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params) then
+		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, params.id)
+		return nil
+	end
+	return _render_event(name, "cli_json", params)
+end
+
 --- Reads the canonical schema file from the _shared tree.
 --- @return string|nil Schema SQL, or nil on failure.
 local function _read_schema()
@@ -1083,7 +1096,7 @@ end
 _raw_sql.hotstrings = function(device_id, events, first_id)
 	local statements = {}
 	for i, ev in ipairs(events) do
-		statements[#statements + 1] = _render_event("events.hotstring", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.hotstring", "events_hotstring", {
 			device_id = device_id, id = first_id + i - 1,
 			ts = _text(ev.ts or os.date("!%Y-%m-%d %H:%M:%S")),
 			date = _text(ev.date or os.date("%Y-%m-%d")),
@@ -1141,7 +1154,7 @@ _raw_sql.llm = function(device_id, events, first_id)
 			Logger.error(LOG, "LLM event batch refused: '%s' is not an events_llm kind.", tostring(kind))
 			return nil
 		end
-		statements[i] = _render_event("events.llm", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.llm", "events_llm", {
 			device_id = device_id, id = first_id + i - 1,
 			ts = ev.ts or os.date("!%Y-%m-%d %H:%M:%S"), date = ev.date or os.date("%Y-%m-%d"),
 			app = ev.app or "unknown", kind = kind,
@@ -1332,7 +1345,7 @@ end
 _raw_sql.window_topo = _kind_meta_rows("events.window_topo", require("metrics.engine.system.window_topology").KINDS)
 
 --- Capture-program presence as the Windows events_av rows.
-_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.capture_presence").KINDS)
+_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.system.capture_presence").KINDS)
 
 --- Renders the portable trigger ROI payload without dropping its typed metadata.
 --- @param events table Array of { ts, date, kind, app, meta }.
@@ -1348,7 +1361,7 @@ _raw_sql.roi = function(device_id, events, first_id)
 			end
 			assert(type(event.meta.session_saved) == "number" and type(event.meta.session_fired) == "number", "Incomplete ROI snapshot")
 		end
-		statements[index] = _render_event("events.roi", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.roi", "events_roi", {
 			device_id = device_id, id = first_id + index - 1,
 			ts = event.ts, date = event.date, kind = event.kind, app = event.app,
 			meta_json = Json.encode(event.meta),

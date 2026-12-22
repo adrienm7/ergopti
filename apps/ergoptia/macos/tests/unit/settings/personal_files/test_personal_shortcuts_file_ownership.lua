@@ -129,6 +129,22 @@ helpers.describe("personal shortcuts: exact file ownership", function()
 		end)
 	end)
 
+	-- Regression personal-template-starts-off: every personal part starts off
+	-- (shortcuts.personal defaults false), and the starter file says so, as the
+	-- Windows and Linux ones do.
+	helpers.it("the starter file says every personal part starts off", function()
+		local created
+		local fs = {
+			read_with_status = function() return nil, "absent" end,
+			create_if_absent = function(_, content) created = content; return false, "exists" end,
+		}
+		with_runtime(fs, function(personal) personal.load() end)
+		helpers.assert_true(type(created) == "string", "the template reaches the create-only transaction")
+		local prose = created:gsub("\n%-%-%-? ?", " "):gsub("%s+", " ")
+		helpers.assert_true(prose:find("Every personal part starts off", 1, true) ~= nil,
+			"the template says every personal part starts off")
+	end)
+
 	helpers.it("a concurrent readable winner is an idempotent success", function()
 		local fs = {
 			read_with_status = function() return nil, "absent" end,

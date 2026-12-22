@@ -7,7 +7,7 @@
 ; off (ai/off_variant.ahk selects it): every symbol of the runtime the rest of
 ; the driver reads without an IsSet guard, with its answer when nothing of the
 ; AI runs. About a fifth of the parse is left out
-; (docs/design/windows-ai-parse-split.md).
+; ({ergoptia.docs}/design/windows-ai-parse-split.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Same names and parameters as the runtime:

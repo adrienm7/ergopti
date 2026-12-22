@@ -75,7 +75,8 @@ with tempfile.TemporaryDirectory(prefix="ngram-collector-") as owned:
                     tag = event[2]["st"]
                     tags[tag] = tags.get(tag, 0) + 1
                 else:
-                    eq(event[2] if len(event) > 2 else [], [])
+                    # A typed key carries no source: its metadata object is empty.
+                    eq(event[2] if len(event) > 2 else {}, {})
                     tags["manual"] = tags.get("manual", 0) + 1
             eq(
                 tags,

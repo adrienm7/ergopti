@@ -27,7 +27,7 @@ local function fixture(body, handler)
 		send = function(text) notices[#notices + 1] = text; return true end,
 	}
 	Shell._set_runner(function(command)
-		if command == "xdg-mime query default text/plain" then
+		if command == helpers.program("xdg-mime") .. " query default text/plain" then
 			return { ok = true, output = handler or "" }
 		end
 		if command:match("^" .. helpers.program("mkdir") .. " ") then return true end

@@ -2,6 +2,8 @@
 --- Drives production Crypto with the real OpenSSL native binding on Linux. The
 --- shared independent byte vectors include NUL, UTF-8 and shell metacharacters.
 --- No primitive is mocked; no keyboard or graphical session is required.
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Crypto = require("core.crypto.crypto")
 local checks, failures = 0, 0
 for _, row in ipairs(require("tests.support.crypto_vectors")) do

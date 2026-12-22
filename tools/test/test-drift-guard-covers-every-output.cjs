@@ -64,11 +64,35 @@ function runGuardNative(root) {
 	return { ...result, out: (result.stdout || '') + (result.stderr || '') };
 }
 
+/**
+ * Checks that a guard run names exactly the perturbed outputs as drifted.
+ * @param {object} result runGuard() result.
+ * @param {string[]} perturbed Repository-relative outputs.
+ * @returns {string[]} What is wrong with its receipt, one entry per output.
+ */
+function driftReceiptProblems(result, perturbed) {
+	const output = (result.out || '').replace(/\x1b\[[0-9;]*m/g, '');
+	const drifted =
+		!result.error &&
+		!result.signal &&
+		result.status === 1 &&
+		output.includes('[ERROR] generated output has drifted from its source:');
+	const reported = output.split(/\r?\n/).filter((line) => line.startsWith('  - '));
+	const named = (rel) => (line) =>
+		line.startsWith(`  - ${rel} differs from what \`npm run gen\` produces`);
+	return [
+		...perturbed
+			.filter((rel) => !drifted || !reported.some(named(rel)))
+			.map((rel) => `${rel}: no valid, path-specific drift receipt\n${output}`),
+		...reported
+			.filter((line) => !perturbed.some((rel) => named(rel)(line)))
+			.map((line) => `the drift receipt names an output nobody perturbed:\n${line}`)
+	];
+}
+
 /** Exercises detection and byte preservation through the actual coverage path. */
 function runCoverage({ fs: io = fs, runGuard = runGuardNative, root = ROOT } = {}) {
 	const errors = [];
-	const cleanExit = (result, expected) =>
-		!result.error && !result.signal && result.status === expected;
 	function callGuard() {
 		const before = new Map(
 			PREVIOUSLY_UNGUARDED.map((rel) => {
@@ -115,52 +139,50 @@ function runCoverage({ fs: io = fs, runGuard = runGuardNative, root = ROOT } = {
 			}
 		}
 	}
-	const base = callGuard();
-	if (!cleanExit(base, 0)) {
-		return [...errors, 'The drift guard already fails before perturbation.', base.out || ''];
-	}
+	// Every pass runs every generator, so one pass perturbs all the outputs: it
+	// must name exactly them, which also proves the tree had no drift of its own,
+	// and a second pass over the restored tree must be green.
+	const originals = new Map();
 	for (const rel of PREVIOUSLY_UNGUARDED) {
 		const abs = path.join(root, rel);
-		if (!io.existsSync(abs)) {
-			errors.push(`${rel}: expected generated output is missing`);
-			continue;
+		if (io.existsSync(abs)) originals.set(rel, io.readFileSync(abs));
+		else errors.push(`${rel}: expected generated output is missing`);
+	}
+	let perturbationFailure;
+	try {
+		for (const [rel, original] of originals) {
+			const marker = rel.endsWith('.toml') ? '#' : '--';
+			io.writeFileSync(
+				path.join(root, rel),
+				Buffer.concat([original, Buffer.from(`\n${marker} drift-guard coverage probe\n`)])
+			);
 		}
-		const original = io.readFileSync(abs);
-		const marker = rel.endsWith('.toml') ? '#' : '--';
-		const perturbed = Buffer.concat([
-			original,
-			Buffer.from(`\n${marker} drift-guard coverage probe\n`)
-		]);
-		let perturbationFailure;
-		try {
-			io.writeFileSync(abs, perturbed);
-			const result = callGuard();
-			const output = (result.out || '').replace(/\x1b\[[0-9;]*m/g, '');
-			const reportsDrift =
-				output.includes('[ERROR] generated output has drifted from its source:') &&
-				output
-					.split(/\r?\n/)
-					.some((line) => line.startsWith(`  - ${rel} differs from what \`npm run gen\` produces`));
-			if (!cleanExit(result, 1) || !reportsDrift) {
-				errors.push(`${rel}: no valid, path-specific drift receipt\n${output}`);
-			}
-		} catch (error) {
-			perturbationFailure = error;
-			throw error;
-		} finally {
+		const result = callGuard();
+		errors.push(...driftReceiptProblems(result, [...originals.keys()]));
+	} catch (error) {
+		perturbationFailure = error;
+		throw error;
+	} finally {
+		const failures = [];
+		for (const [rel, original] of originals)
 			try {
-				io.writeFileSync(abs, original);
+				io.writeFileSync(path.join(root, rel), original);
 			} catch (error) {
-				const failures = [
+				failures.push(
 					new Error(`${rel}: original restoration failed: ${error.message}`, { cause: error })
-				];
-				if (perturbationFailure !== undefined) failures.unshift(perturbationFailure);
-				throw new AggregateError(failures, 'Drift perturbation recovery failed');
+				);
 			}
+		if (failures.length > 0) {
+			// A failed recovery of the guard run already carries its own causes.
+			if (perturbationFailure instanceof AggregateError)
+				failures.unshift(...perturbationFailure.errors);
+			else if (perturbationFailure !== undefined) failures.unshift(perturbationFailure);
+			throw new AggregateError(failures, 'Drift perturbation recovery failed');
 		}
 	}
 	const final = callGuard();
-	if (!cleanExit(final, 0)) errors.push('The drift guard did not return to green.');
+	if (final.error || final.signal || final.status !== 0)
+		errors.push(`The drift guard is not green on the restored tree.\n${final.out || ''}`);
 	return errors;
 }
 

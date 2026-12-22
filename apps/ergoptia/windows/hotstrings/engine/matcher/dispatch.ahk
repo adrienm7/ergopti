@@ -11,13 +11,17 @@
 ; 1. Atomic SendInput burst — backspaces + replacement + end-char injected
 ;    as one unit so no physical keystroke can splice into the middle.
 ; 2. Raw-callback path — migrated native AHK Hotstring() registrations (e.g.
-;    E-circumflex deadkey, ellipsis) dispatch through _HSE_DispatchRawCallback
+;    E-circumflex deadkey) dispatch through _HSE_DispatchRawCallback
 ;    with their own variable-length send contract.
 ; 3. Suppression via PrefixWatcherSuppress (refcount) so the InputHook ignores
 ;    AHK-generated characters during the burst.
 ;
 ; Included by hotstrings/engine/matcher/engine_main.ahk.
 ; ==============================================================================
+
+; HSE_TERMINAL_INPUT_EXES reads the policy while this file loads, so the
+; dependency cannot wait for another module to include it.
+#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
 
 ; Number of milliseconds we wait after the SendEvent burst before
 ; releasing HSE_Suppressed. Just enough margin for the OS message loop
@@ -56,17 +60,7 @@ global _HSE_BurstInputHook := 0
 ; A zero-delay run of Backspaces can therefore collapse onto one stale snapshot,
 ; after which the replacement is appended to the untouched trigger. Keep the
 ; host list narrow: ordinary GUI controls retain the faster SendInput path.
-global HSE_TERMINAL_INPUT_EXES := Map(
-		"windowsterminal.exe", true,
-		"openconsole.exe", true,
-		"conhost.exe", true,
-		"wezterm-gui.exe", true,
-		"alacritty.exe", true,
-		"kitty.exe", true,
-		"mintty.exe", true,
-		"tabby.exe", true,
-		"hyper.exe", true
-)
+global HSE_TERMINAL_INPUT_EXES := InsertionPolicyProcesses("terminal")
 global _HSE_TerminalOwner := 0
 global _HSE_TerminalOwnerSerial := 0
 global _HSE_TerminalReplayPending := 0
@@ -80,6 +74,19 @@ global _HSE_EntryActionHook := 0
 ; The restored characters the undo gives the last-sent ring: as many as the
 ; catalogue's previous-character gates read (GetLastSentCharacterAt(-4)).
 global _HSE_UNDO_LSC_UNITS := 4
+
+; Test seam: () => Boolean, 0 for the desktop's focused field.
+global _HSE_SecureFieldProbe := 0
+
+; Whether the focused field takes no expansion (SFD_WithholdsExpansion).
+; @returns {Boolean}
+HSE_ExpansionWithheld() {
+		global _HSE_SecureFieldProbe
+		if HasMethod(_HSE_SecureFieldProbe, "Call")
+				return _HSE_SecureFieldProbe.Call() ? true : false
+		; IsSet-guarded: a headless runner may load the matcher without the detector.
+		return IsSet(SFD_WithholdsExpansion) && SFD_WithholdsExpansion()
+}
 
 /** Known terminal executables need no cross-process caption to select pacing. */
 _HSE_OutputHostNeedsTitle(Exe) {
@@ -736,7 +743,10 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 				? "{Text}" . Owner["PlainInsertedText"] . TrailingText
 				: Owner["SendPayload"]
 					. (TrailingText != "" ? "{Text}" . TrailingText : "")
-			OutputSucceeded := _HSE_SendTerminalPaced(
+			OutputSucceeded := Owner.Has("InsertionSteps")
+				? _HSE_SendWithAltGrUp(HSE_InsertionPlay.Bind(Owner,
+					Owner["Backspaces"] + _TextCodepointLength(TrailingText), TrailingText))
+				: _HSE_SendTerminalPaced(
 				Owner["Backspaces"] + _TextCodepointLength(TrailingText),
 				Tail, Owner["DelayMs"],
 				Owner.Has("PublicationCurrent") ? _HSE_EmitOwnedTerminalBurst.Bind(Owner) : Owner["EmitFn"],
@@ -1192,16 +1202,16 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 	}
 }
 
-; Dispatch a "raw callback" hotstring (the natives migrated into the HSE: the
-; E-circumflex deadkey and the "..." ellipsis). The callback does ALL of its own
+; Dispatch a "raw callback" hotstring (the native migrated into the HSE: the
+; E-circumflex deadkey). The callback does ALL of its own
 ; conditional, variable-length sending/backspacing and returns an { Ok, Bs, Ins }
 ; transaction. Ok is true only after output succeeds; Bs chars are then removed
 ; from the buffer's right and Ins appended. A false Ok means either a deliberate
 ; decline or a contained send failure. We wrap it with the same prefix suppression +
 ; keystats synthetic-marking the Replacement path uses, and resync HSE_Buffer from
 ; the effect so the next keystroke matches the post-expansion screen. This is what
-; lets those two former native AHK Hotstring() registrations live in the HSE — no
-; A_InputLevel dependency remains, so they register on the normal (and live-rebuild)
+; lets that former native AHK Hotstring() registration live in the HSE — no
+; A_InputLevel dependency remains, so it registers on the normal (and live-rebuild)
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 		global HSE_SUPPRESS_RELEASE_DELAY_MS, HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_StartIsWordBoundary
@@ -1210,7 +1220,7 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 				return false
 		}
 		; Whether the callback actually expanded. A raw callback is allowed to DECLINE
-		; (the E-circumflex deadkey and ellipsis guards refuse in the wrong context) by
+		; (the E-circumflex deadkey guard refuses in the wrong context) by
 		; returning {Ok:false, Bs:0, Ins:""} — the caller must not then log a fire or
 		; strip the preview buffer for an expansion the user never saw.
 		Fired := false
@@ -1603,11 +1613,17 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		if (Spec == "") {
 				return false
 		}
+		; Nothing expands in a password field or a password manager, whatever fired
+		; it: a hotstring, the repeat key, the dictionary or the user's own code.
+		if HSE_ExpansionWithheld() {
+				HotPath_RecordLatency("HSE.Refused.secure_field", 0, 5)
+				return false
+		}
 		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
 		; the per-application languages name the executable it fired in.
 		LanguageConflicts_NoteFired(Spec)
-		; Raw-callback specs (the natives migrated into the HSE: E-circumflex deadkey,
-		; "..." ellipsis) do all their own conditional, variable-length send/backspace;
+		; Raw-callback specs (the native migrated into the HSE: the E-circumflex
+		; deadkey) do all their own conditional, variable-length send/backspace;
 		; route them to _HSE_DispatchRawCallback so the engine never auto-strips a
 		; trigger the callback may have left in place.
 		if (Spec.HasOwnProp("RawCallback") and Spec.RawCallback) {
@@ -1754,6 +1770,19 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; read first, and the deferred owner below types the expansion then.
 					IsInlineProbe := !IsObject(EntryAction) && !IsNotepadApp && !IsTerminalApp
 						&& HSE_InlineCompletionWanted(OutputHost, BSCount)
+					; An application that cuts a fast burst, a text too long to type, or a
+					; line break that must not press Enter leaves the burst for the
+					; deferred owner (insertion_output.ahk). An action entry keeps its
+					; burst: the soft line breaks alone are taken from the plan.
+					InsertionRule := InsertionPolicyRule(exe)
+					InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0
+						: HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
+					if (InsertionSteps is Array) && IsObject(EntryAction) {
+						Replacement := InsertionPolicyTypedKeys(InsertionSteps)
+						OnlyText := false
+						InsertionSteps := 0
+					}
+					IsInsertion := InsertionSteps is Array
 					SentBurst := ""   ; exactly what we injected — captured for the fire-trace
 					ReplacementPart := OnlyText ? ("{Text}" . Replacement) : Replacement
 					; Consume the end-char when it is explicitly listed as consumed —
@@ -1773,7 +1802,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
-				} else if IsTerminalApp || IsInlineProbe {
+				} else if IsTerminalApp || IsInlineProbe || IsInsertion {
 						; OpenTUI/React-style prompts commit deletion state once per render
 						; turn. SendInput's zero-delay Backspace array makes every handler see
 						; the same pre-deletion value; the following text then appends to the
@@ -1783,7 +1812,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						; terminal before the native capture replays later physical input.
 						; A browser's owner is not paced: it waits only for the field's
 						; selection, then types the burst unpaced as the atomic branch does.
-						TerminalDelayMs := IsInlineProbe ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
+						TerminalDelayMs := (IsInlineProbe || IsInsertion) ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 						_AtCrit := Critical("On")
 						try {
 								if _SendHook {
@@ -1829,8 +1858,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									DeferredOwner["PublicationCurrent"] := Spec.PublicationCurrent
 								if Spec.HasOwnProp("UserCodeGeneration")
 									DeferredOwner["UserCodeOwned"] := true
-								if IsInlineProbe
+								if IsInlineProbe || IsInsertion
 									DeferredOwner["UndoRoute"] := _HSE_UndoRoute(OutputHost)
+								if IsInsertion {
+									DeferredOwner["InsertionRule"] := InsertionRule
+									DeferredOwner["InsertionSteps"] := InsertionSteps
+									DeferredOwner["InsertionTail"] := Plan["tail"]
+								}
 								TerminalOwnershipTransferred := true
 								BeginResult := IsInlineProbe
 									? _HSE_BeginOwnedTerminalTransaction(DeferredOwner,

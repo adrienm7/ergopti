@@ -27,9 +27,12 @@ pages:
   - lab-compare
   - lab-optimise
   - ergopti-benchmarks
+history:
+  - path: packages/analysis/analyzer/docs/layout-analysis.md
+    text: '## Global score'
 sources:
   - title: Layout analysis engine (Global score, Graded costs, Mark, Ways of typing)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Default weights of the global layout score
@@ -41,7 +44,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Scores of the other layout analysers (Taken into the Ergopti score)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/analyser-scores.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/analyser-scores.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Cyanophage keyboard layout optimiser

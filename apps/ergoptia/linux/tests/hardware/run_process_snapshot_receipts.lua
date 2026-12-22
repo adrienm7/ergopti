@@ -13,6 +13,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Life = require("core.process.adapters.lifecycle")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-process-snapshot-XXXXXX"))
 local marker_a, marker_b = "epA" .. root:sub(-6), "epB" .. root:sub(-6)

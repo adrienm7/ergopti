@@ -1,0 +1,70 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": "ctrl"
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:caps"
+		},
+		{
+			"maps": false,
+			"reason": "key_not_in_catalog",
+			"setting": null,
+			"key": "a",
+			"tap": "a",
+			"hold": {
+				"modifiers": ["shift"]
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:a"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_layer": "nav"
+			},
+			"key": "space",
+			"tap": "space",
+			"hold": {
+				"layer": "nav"
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:spc"
+		},
+		{
+			"maps": false,
+			"reason": "macro",
+			"setting": null,
+			"key": "alt_gr",
+			"kind": "macro",
+			"where": "config.kbd:ralt"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_modifier": "ctrl+shift+alt"
+			},
+			"key": "tab",
+			"tap": "tab",
+			"hold": {
+				"modifiers": ["ctrl", "shift", "alt"]
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:tab"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.space]\ntap_action = \"\"\nhold_layer = \"nav\"\n\n[tap_hold.keys.tab]\ntap_action = \"\"\nhold_modifier = \"ctrl+shift+alt\"\n"
+}

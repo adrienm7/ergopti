@@ -43,7 +43,7 @@ helpers.describe("Main selected payload cache boundary", function()
 				{ is_paused = function() return false end }, { withdraw = function() state.allowed = false; owner.cancel() end },
 				{ blocks_text = function() return false end, current_context = function() return context end },
 				{ is_password_app = function() return false end, is_unrecorded_app = function() return false end, suppress = function() end, unsuppress = function() end,
-					record_correction = function() corrections = corrections + 1 end,
+					row_marker = function() end, record_correction = function() corrections = corrections + 1 end,
 					discard_roi = function() error("an admitted control must keep its joined ROI context") end,
 					record_roi_key = function(key, detail, observed, known)
 						helpers.assert_eq(key, "backspace")

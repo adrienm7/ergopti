@@ -54,6 +54,8 @@ _MAD_Source(Root, OwnerReceipt) {
 		. 'global _ConfigDir := _MAD_Root . "\config\"' . "`n"
 		. 'global _LogsDir := _MAD_Root . "\logs\"' . "`n"
 		. 'global _VendorDir := _MAD_DriverDir . "\vendor"' . "`n"
+		; The vault's device key and the transfer work folders stay in this store
+		. 'AppFoldersRoot() => _MAD_Root . "\local\"' . "`n"
 	for Vendor in ["ComVar.ahk", "Promise.ahk", "WebView2.ahk"]
 		Source .= "#Include " . _DriverDir . "\vendor\" . Vendor . "`n"
 	ButtonHelper := _DriverDir . "\tests\fixtures\core\native_owned_button.ahk"

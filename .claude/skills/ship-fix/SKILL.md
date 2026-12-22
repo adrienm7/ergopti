@@ -1,6 +1,6 @@
 ---
 name: ship-fix
-description: Fix a bug from root cause through regression proof and local commit. Use for error reports and requested corrections.
+description: Fix a bug from root cause through a regression test that fails before the fix, the check of the other two operating systems, proportional gates and one local commit. Use for error reports, crash logs and requested corrections, or for "corrige ce bug", "ça ne marche plus", "fix this", "it crashes".
 ---
 
 # Shipping a fix
@@ -29,7 +29,7 @@ contract in `AGENTS.md`.
 
 Check whether the same mistake exists at sibling call sites. Per
 `project-ahk-invariant-incomplete-application` in
-`docs/memory/windows-ahk.md`, the recurring pattern here is the ONE missed
+`apps/ergoptia/docs/memory/windows-ahk.md`, the recurring pattern here is the ONE missed
 sibling site — audit the whole class.
 
 ### Check the other two operating systems
@@ -76,11 +76,13 @@ Put it in the suite covering the affected layer:
 
 **Encode the root cause, and exploit the harness so a regression actually
 fails.** Canonical example: the `DYN_HOTSTRINGS_DEFAULT_DELAY` startup crash came
-from a menu-build global living in the late-loaded `hotstrings/hotstrings.ahk`
-instead of the early `hotstrings_config.ahk`. The guard test asserts the constant
-is defined — and works precisely because the AHK suite loads
-`hotstrings_config.ahk` but NOT `hotstrings/hotstrings.ahk`, so moving it back makes
-the constant undefined and fails the test.
+from a menu-build global living in the late-loaded menu file
+(`hotstrings/ui/menu/hotstrings.ahk`) instead of the early
+`hotstrings/engine/catalogue/config.ahk`. The guard test
+(`tests/unit/hotstrings/engine/catalogue/test_config.ahk`) asserts the constant
+is defined, and works precisely because `run_all.ahk` includes the catalogue
+config but NOT the menu file: moving the constant back makes it undefined and
+fails the test.
 
 Guard tests should enumerate the **whole class** of call sites, not the single
 site the bug was found at.

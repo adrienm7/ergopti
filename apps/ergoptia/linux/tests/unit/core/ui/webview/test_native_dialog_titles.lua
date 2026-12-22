@@ -347,6 +347,9 @@ h.describe("native caption consumer inventory", function()
 			-- The blocking and the asynchronous entry compose their caption;
 			-- test_text_prompt_async proves the asynchronous one.
 			["core.ui.ui.text_prompt"] = 2,
+			-- Every asynchronous dialog composes its caption in one place;
+			-- test_async_dialog proves it.
+			["core.ui.ui.async_dialog"] = 1,
 			-- The picker, its verification error and the open_path picker retain
 			-- their composed caption; test_app_chooser proves the error dialog.
 			["apps.ui.chooser"] = 3,

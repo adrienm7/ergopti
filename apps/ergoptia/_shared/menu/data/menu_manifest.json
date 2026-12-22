@@ -1686,12 +1686,44 @@
 			"type": "group",
 			"id": "keep_awake",
 			"i18n": "menu.keep_awake.title",
-			"independent_of_category": true
+			"independent_of_category": true,
+			"caption_count_policy": {
+				"value_getter": "keep_awake_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "group",
 			"id": "caps_word_auto_off",
-			"i18n": "menu.caps_word.title"
+			"i18n": "menu.caps_word.title",
+			"caption_count_policy": {
+				"value_getter": "caps_word_auto_off_total",
+				"present_getter": "shortcut_count_present",
+				"visibility": {
+					"ahk": "always",
+					"hs": "always",
+					"linux": "always"
+				},
+				"style": {
+					"ahk": "space",
+					"hs": "space",
+					"linux": "space"
+				},
+				"format": "%s (%s)",
+				"maximum": 9007199254740991
+			}
 		},
 		{
 			"type": "---"
@@ -2700,6 +2732,40 @@
 				"metrics_encrypt_enabled"
 			],
 			"disabled_when": [
+				"keystats_enabled",
+				"metrics_vault_absent"
+			],
+			"disabled_reason_key": "menu.metrics.encrypt_vault_reason"
+		},
+		{
+			"type": "command",
+			"id": "vault_show_code",
+			"i18n": "menu.metrics.vault_show_code",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "vault_transfer",
+			"i18n": "menu.metrics.vault_transfer",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "vault_import",
+			"i18n": "menu.metrics.vault_import",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "metrics_backup",
+			"i18n": "menu.metrics.backup_to",
+			"disabled_when": [
 				"keystats_enabled"
 			]
 		},
@@ -3029,6 +3095,11 @@
 			"unavailable": "hide"
 		},
 		{
+			"type": "command",
+			"id": "hotstring_palette_open",
+			"i18n": "menu.hotstrings.palette"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_params",
 			"i18n": "menu.hotstrings.params"
@@ -3044,6 +3115,10 @@
 		{
 			"type": "list",
 			"id": "hotstring_disabled_apps"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_personal_only_apps"
 		},
 		{
 			"type": "group",
@@ -3158,6 +3233,14 @@
 			"disabled_when": [
 				"personal_hotstring_editor_ready"
 			]
+		},
+		{
+			"type": "command",
+			"id": "personal_hotstring_import",
+			"i18n": "menu.hotstrings.import",
+			"disabled_when": [
+				"personal_hotstring_editor_ready"
+			]
 		}
 	],
 	"word_expanders_menu": [
@@ -3233,7 +3316,15 @@
 		},
 		{
 			"type": "list",
-			"id": "preview_bubbles"
+			"id": "preview_bubbles",
+			"status_rows": {
+				"wayland": [
+					{
+						"type": "label",
+						"i18n": "menu.hotstrings.tooltip_caret_wayland"
+					}
+				]
+			}
 		},
 		{
 			"type": "check",
@@ -4820,6 +4911,14 @@
 		{
 			"type": "list",
 			"id": "parameter_preview_presence"
+		},
+		{
+			"type": "list",
+			"id": "parameter_preview_placement",
+			"platforms": [
+				"linux"
+			],
+			"reason_key": "platform_reason.tooltip_caret_needs_x11"
 		},
 		{
 			"type": "---"

@@ -7,7 +7,7 @@
 --- a region into a grayscale image, find library images in it, recognise its
 --- text, and find text targets among the recognised words. The anti-sleep
 --- auto-clicker, the Ctrl+O text capture and the user workflows call only this
---- interface (docs/design/screen-vision.md), never the capture or OCR modules.
+--- interface ({ergoptia.docs}/design/screen-vision.md), never the capture or OCR modules.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner: init() binds the X transport and the shared folding table
@@ -42,6 +42,7 @@ local TextTarget = require("shortcuts.engine.keep_awake.text_target")
 local Capture = require("platform.system.vision.x11_capture")
 local DisplayScale = require("platform.system.vision.display_scale")
 local Ocr = require("platform.system.vision.tesseract_ocr")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.system.vision.screen_vision"
 
@@ -343,11 +344,11 @@ end
 local IMPORT_SCRIPT = table.concat({
 	'src="$1"; out="$2"',
 	'has() { command -v "$1" >/dev/null 2>&1; }',
-	'whole_png() { [ "$(tail -c 8 -- "$1" | od -An -tx1 | tr -d \' \\n\')" = 49454e44ae426082 ]; }',
-	'if has magick; then magick "${src}[0]" -strip "PNG32:$out" || exit 1',
-	'elif has convert; then convert "${src}[0]" -strip "PNG32:$out" || exit 1',
+	'whole_png() { [ "$(@{tail} -c 8 -- "$1" | @{od} -An -tx1 | @{tr} -d \' \\n\')" = 49454e44ae426082 ]; }',
+	'if has @{magick}; then @{magick} "${src}[0]" -strip "PNG32:$out" || exit 1',
+	'elif has @{convert}; then @{convert} "${src}[0]" -strip "PNG32:$out" || exit 1',
 	'else exit 3; fi',
-	'whole_png "$out" || { rm -f -- "$out"; exit 1; }',
+	'whole_png "$out" || { @{rm} -f -- "$out"; exit 1; }',
 }, "\n")
 
 --- Converts an image file of any common format into a library PNG.
@@ -356,8 +357,8 @@ local IMPORT_SCRIPT = table.concat({
 --- @param callback function (out_path|nil, reason): import_tool_missing without ImageMagick.
 function M.import_image(path, out_path, callback)
 	require_init()
-	local handle = require("core.process.adapters.shell_runner").run_async("sh",
-		{ "-c", IMPORT_SCRIPT, "ergopti-import", path, out_path },
+	local handle = require("core.process.adapters.shell_runner").run_async("/bin/sh",
+		{ "-c", SystemCommands.fill(IMPORT_SCRIPT), "ergopti-import", path, out_path },
 		{ timeout_ms = require("core.timing.engine.timings").ms("screen_vision", "ocr_timeout_ms") }, function(result)
 			if result.ok then return callback(out_path) end
 			if result.code == 3 then return callback(nil, "import_tool_missing") end

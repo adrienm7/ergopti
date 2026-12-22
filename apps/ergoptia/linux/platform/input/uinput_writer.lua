@@ -192,13 +192,8 @@ local function pack_uint_le(value, width)
 	return table.concat(bytes)
 end
 
---- Packs a signed 32-bit integer little-endian (two's complement).
---- @param value integer
---- @return string
-local function pack_i32_le(value)
-	if value < 0 then value = value + 0x100000000 end
-	return pack_uint_le(value, 4)
-end
+-- Both time fields as every forwarded and typed key sends them: zero.
+local ZERO_TIMES = string.rep("\0", 2 * TIME_FIELD_SIZE)
 
 --- Encodes one `struct input_event`.
 ---
@@ -212,11 +207,16 @@ end
 --- @param usec integer|nil tv_usec, default 0.
 --- @return string A native-size struct.
 function M.encode_event(ev_type, code, value, sec, usec)
-	return pack_uint_le(sec or 0, TIME_FIELD_SIZE)
-		.. pack_uint_le(usec or 0, TIME_FIELD_SIZE)
-		.. pack_uint_le(ev_type, 2)
-		.. pack_uint_le(code, 2)
-		.. pack_i32_le(value)
+	local times = ZERO_TIMES
+	if sec or usec then
+		times = pack_uint_le(sec or 0, TIME_FIELD_SIZE) .. pack_uint_le(usec or 0, TIME_FIELD_SIZE)
+	end
+	-- The value is signed 32-bit, two's complement. The payload is packed in one
+	-- call: every key pressed or typed encodes four events.
+	if value < 0 then value = value + 0x100000000 end
+	local floor = math.floor
+	return times .. string.char(ev_type % 256, floor(ev_type / 256) % 256, code % 256, floor(code / 256) % 256,
+		value % 256, floor(value / 0x100) % 256, floor(value / 0x10000) % 256, floor(value / 0x1000000) % 256)
 end
 
 --- Encodes the `struct uinput_setup` handed to UI_DEV_SETUP.
@@ -271,6 +271,8 @@ local _legacy_failed = false
 -- release_pointer() or with the keyboard: { fd, write, ioctl, close }.
 local _pointer = nil
 local encode_event = M.encode_event
+-- The frame that ends every event: the same bytes each time.
+local SYN_FRAME = encode_event(EV_SYN, SYN_REPORT, 0)
 local encode_setup = M.encode_setup
 
 --- Creates the pointer device through the given native ports, once.
@@ -332,7 +334,7 @@ local function write_routed(ports, fd, event_type, code, value)
 		fd, write = pointer.fd, pointer.write
 	end
 	if write(fd, encode_event(event_type, code, value)) ~= true then return false end
-	return write(fd, encode_event(EV_SYN, SYN_REPORT, 0)) == true
+	return write(fd, SYN_FRAME) == true
 end
 
 --- The native ports of a captured output record.

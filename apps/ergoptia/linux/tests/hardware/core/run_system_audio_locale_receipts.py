@@ -14,6 +14,8 @@ import time
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Calendar = require("metrics.engine.calendar")
 local Metrics = require("metrics.engine.system.metrics")
 local interval = Metrics._sample_interval_ms()

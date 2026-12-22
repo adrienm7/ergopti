@@ -1,0 +1,58 @@
+<!-- packages/features/emulator/src/web/demo/index.html -->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-label="title"></title>
+		<link rel="stylesheet" href="./demo.css" />
+	</head>
+	<body>
+		<main class="emu">
+			<h1 data-label="title"></h1>
+			<p class="emu-status" role="status" data-label="loading"></p>
+			<form class="emu-controls" hidden>
+				<label>
+					<span data-label="layout"></span>
+					<select name="layout"></select>
+				</label>
+				<fieldset>
+					<legend data-label="features"></legend>
+					<label
+						><input type="checkbox" name="tap_hold" checked /> <span data-label="tap_hold"></span
+					></label>
+					<label
+						><input type="checkbox" name="hotstrings" checked />
+						<span data-label="hotstrings"></span
+					></label>
+					<label
+						><input type="checkbox" name="repeat_key" checked />
+						<span data-label="repeat_key"></span
+					></label>
+					<label
+						><input type="checkbox" name="nav_layer" checked /> <span data-label="nav_layer"></span
+					></label>
+				</fieldset>
+				<button type="button" name="caps_word" data-label="caps_word_toggle"></button>
+				<label>
+					<span data-label="sample"></span>
+					<select name="sample"></select>
+				</label>
+			</form>
+			<label class="emu-field">
+				<span data-label="field"></span>
+				<textarea rows="6" spellcheck="false" autocomplete="off"></textarea>
+			</label>
+			<p class="emu-sample" aria-live="polite"></p>
+			<section class="emu-metrics" aria-live="polite">
+				<h2 data-label="metrics"></h2>
+				<dl></dl>
+			</section>
+			<section class="emu-events">
+				<h2 data-label="events"></h2>
+				<ol></ol>
+			</section>
+		</main>
+		<script type="module" src="./demo.js"></script>
+	</body>
+</html>

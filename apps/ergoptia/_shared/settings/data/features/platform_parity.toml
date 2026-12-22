@@ -1,5 +1,5 @@
 # _shared/settings/data/features/platform_parity.toml
-# What the platform parity table (docs/platform-parity-table.md) cannot derive
+# What the platform parity table ({ergoptia.docs}/platform-parity-table.md) cannot derive
 # from the catalogues by itself. tools/lib/platform-parity.cjs reads it and
 # tools/test/test-linux-feature-parity.cjs fails on any entry that is missing,
 # unused or untrue. Regenerate the table with
@@ -28,8 +28,25 @@
 #
 # [unowned.<os>."<entry path>"]
 #   A supported cell no code of that driver reads: a real gap, ratcheted. Each
-#   names its PPT-nn finding of docs/platform-parity-audit.md. An entry goes
+#   names its PPT-nn finding of {ergoptia.docs}/platform-parity-audit.md. An entry goes
 #   away when the gap is fixed or the declaration is corrected.
+
+
+
+# =========================================
+# =========================================
+# ======= 0. Platform release status =======
+# =========================================
+# =========================================
+
+# [platform_status.<os>]
+#   The release status of the app on an OS still short of the others, shown
+#   as a badge beside the OS name wherever the site lists the three systems
+#   (tools/codegen/codegen-site-content.cjs reads it; the badge links to that
+#   OS's real parity gaps: the rows of kind not_yet and the unowned ledger).
+#   An OS without an entry carries no badge.
+[platform_status.linux]
+status = "beta"
 
 
 
@@ -213,7 +230,7 @@ technical = "Windows and the Linux notification daemons let no application dismi
 
 [reasons."platform_reason.ai_benchmark_runs_on_macos"]
 kind = "not_yet"
-technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
+technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (the ai-keystroke benchmark measures it from a checkout)."
 
 [reasons."platform_reason.privacy_permission_lists_are_macos"]
 kind = "os_concept"
@@ -290,6 +307,10 @@ technical = "macOS embeds the URL editor below its Ctrl+G shortcut and Windows k
 [reasons."platform_reason.only_linux_lacks_metric_sources"]
 kind = "os_api"
 technical = "Under Wayland a client gets no global cursor position, and the current desktop only from sway, Hyprland or KDE Plasma; Windows and macOS measure both on every session."
+
+[reasons."platform_reason.tooltip_caret_needs_x11"]
+kind = "os_api"
+technical = "Wayland clients get surface-local coordinates only, so AT-SPI screen extents are window-relative there and no caret can be placed on the screen; X11, Windows and macOS report it on every session."
 
 [reasons."platform_reason.only_linux_migrates_in_the_background"]
 kind = "os_concept"

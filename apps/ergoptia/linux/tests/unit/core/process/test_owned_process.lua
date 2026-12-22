@@ -291,7 +291,7 @@ test("reentrant source admission cannot overwrite another exact operation", func
 	end }, function() end)
 	assert(nested and nested.started and not nested:is_settled())
 	assert(not outer.started and outer:is_settled() and outer.error == "previous process cleanup pending")
-	assert(state.spawns == 1 and state.executable == "nested")
+	assert(state.spawns == 1 and state.executable:match("[^/]+$") == "nested")
 	local blocked = owner.start("successor", {}, { owner = "owner" }, function() end)
 	assert(not blocked.started and blocked.error == "previous process cleanup pending")
 	assert(nested:cancel() == false)

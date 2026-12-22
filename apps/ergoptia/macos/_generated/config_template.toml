@@ -31,6 +31,7 @@ reminder_mode = "off"
 typed_languages = []
 disabled_entries = []
 disabled_apps = []
+personal_only_apps = []
 expansion_delay = 0.75
 preview_ai_enabled = true
 preview_autocorrect_enabled = true

@@ -1,6 +1,6 @@
 ---
 name: bulk-edit
-description: Rewrite tracked files safely with a script. Use for edits too large or repetitive to perform by hand.
+description: Rewrite many tracked files, or one large file, with a script safely (text anchors, dry run, mojibake and LF guards, before/after proof). Use for edits too large or repetitive to do by hand, mass renames inside files, or "remplace partout", "réécris ces fichiers par script", "bulk replace", "rewrite this with a script".
 ---
 
 # Rewriting a tracked file with a script

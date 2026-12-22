@@ -43,7 +43,7 @@ let kUpdaterCommandScheme = "ergoptiplus"
 
 /// Child environment variable that hands the embedded runtime this launch's
 /// update consent token (launcherChildEnvironment, launcher_environment.lua).
-let kUpdateConsentTokenEnvironment = "ERGOPTI_UPDATE_CONSENT_TOKEN"
+let kUpdateConsentTokenEnvironment = Identifiers.MacosHost.updateConsentTokenEnv
 
 /// The per-launch secret an install command must carry to skip Sparkle's
 /// prompt: lowercase hexadecimal of [adapters] update_consent_token_characters

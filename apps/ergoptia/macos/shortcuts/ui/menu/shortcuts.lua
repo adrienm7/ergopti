@@ -38,6 +38,8 @@ local LOG           = "menu_shortcuts"
 -- The label of each script chord slot (this driver's AltGr is the right
 -- Option key), the same one the tray shows beside Suspend, Reload and Quit.
 local ScriptChordLabels = require("menu.ui.script_chord_labels")
+local Labels = require("menu.engine.labels")
+local MenuCounts = require("shortcuts.engine.menu_counts")
 local SHORTCUT_TOGGLE_CLAIM = "feature_toggle"
 local shortcut_toggle_debt = nil
 local shortcut_row_debt = {}
@@ -304,9 +306,9 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 
 	-- Wire the live getter so the eventtap always reflects current state
 	if type(shortcuts.set_wrap_pairs_getter) == "function" then
-		pcall(shortcuts.set_wrap_pairs_getter, function()
+		pcall(shortcuts.set_wrap_pairs_getter, function(typed)
 			local view = WrapMutation.view(state)
-			return text_acts.build_active_wrap_pairs(
+			return text_acts.active_wrap_pairs_for(typed,
 				view.wrap_symbol_states  or {},
 				view.custom_wrap_symbols or {}
 			)
@@ -355,9 +357,9 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 	-- at once. Order, grouping and labels all come from the shared catalogue.
 	for _, group in ipairs(text_acts.WRAP_GROUPS or {}) do
 		local group_pairs = group.pairs or {}
-		local group_all_on = true
+		local group_all_on, group_on = true, 0
 		for _, pair in ipairs(group_pairs) do
-			if not WrapPair.is_enabled(pair, sym_states) then group_all_on = false end
+			if WrapPair.is_enabled(pair, sym_states) then group_on = group_on + 1 else group_all_on = false end
 		end
 
 		local group_items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
@@ -399,10 +401,13 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			}
 		end
 
-		-- The group's name, then sample symbols generated from its own pairs.
-		local group_title = WrapPair.group_label((type(group.i18n) == "string" and group.i18n ~= "")
+		-- The group's name with the count of its symbols switched on (maintainer,
+		-- 2026-12-21, as every Shortcuts submenu counts), then sample symbols
+		-- generated from its own pairs.
+		local group_name = (type(group.i18n) == "string" and group.i18n ~= "")
 				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title"), group_pairs)
+				or i18n.get("menu.shortcuts.wrap_symbols_title")
+		local group_title = WrapPair.group_label(group_name .. " (" .. Labels.fmt_count(group_on) .. ")", group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
@@ -875,7 +880,14 @@ function M.build(ctx)
 			for _, row in ipairs(boundary_rows) do items[#items + 1] = row end
 			local external_rows = MenuUtils.rows_from_menu(ext_menu_items)
 			if not external_rows then return {} end
-			for _, row in ipairs(external_rows) do items[#items + 1] = row end
+			for _, row in ipairs(external_rows) do
+				-- « <extension> (n) »: the admitted entries of its menu, separators
+				-- and greyed rows aside (maintainer, 2026-12-21, as every Shortcuts
+				-- submenu counts).
+				-- It reads the rows the admission produced, never the raw items.
+				row.label = row.label .. " (" .. Labels.fmt_count(MenuCounts.extension_entries(row.items)) .. ")"
+				items[#items + 1] = row
+			end
 		end
 		return items
 	end
@@ -1045,12 +1057,13 @@ function M.build(ctx)
 		end
 		return count
 	end
-	sc_ctx.state_getters["personal_shortcuts_total"] = function()
-		local Personal, count = require("shortcuts.engine.personal_features"), 0
-		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-			if part.checked == true then count = count + 1 end
-		end
-		return count
+	sc_ctx.state_getters["personal_shortcuts_total"] = MenuCounts.personal_parts
+	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
+	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
+	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and Linux.
+	sc_ctx.state_getters["keep_awake_total"] = MenuCounts.awake_preset_count
+	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
+		return require("keyboard.ui.menu_caps_word").enabled_count()
 	end
 
 	-- Each stage is a named phase, as the keyboard layout row's are: one rebuild

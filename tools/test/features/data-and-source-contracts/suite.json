@@ -410,7 +410,8 @@
 			"name": "format_toml CLI behavioral test (bare invocation exits 1 = usage; --preview sorts sections/keys + styles headers, file untouched)",
 			"cmd": "node",
 			"args": ["tools/test/test-format-toml-importable.cjs"],
-			"repro": "node tools/test/test-format-toml-importable.cjs"
+			"repro": "node tools/test/test-format-toml-importable.cjs",
+			"exclusive": true
 		},
 		{
 			"id": "js-0405",
@@ -556,6 +557,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-isolation-skips-directory-links.cjs"],
 			"repro": "node tools/test/test-drift-guard-isolation-skips-directory-links.cjs",
+			"exclusive": true,
 			"requires": ["symlink"]
 		},
 		{
@@ -1285,7 +1287,7 @@
 		},
 		{
 			"id": "js-new-scaffolds",
-			"ordinal": 848,
+			"ordinal": 859,
 			"name": "npm run new:locale-key, new:hotstring, new:geometry and new:action plan files every gate accepts and refuse invalid requests",
 			"cmd": "node",
 			"args": ["tools/test/test-new-scaffolds.cjs"],
@@ -1294,7 +1296,7 @@
 		{
 			"id": "js-0568",
 			"always": true,
-			"ordinal": 849,
+			"ordinal": 860,
 			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
 			"cmd": "node",
 			"args": ["tools/test/test-competitors.cjs"],
@@ -1303,7 +1305,7 @@
 		{
 			"id": "css-quality-ratchet",
 			"always": true,
-			"ordinal": 850,
+			"ordinal": 862,
 			"name": "every stylesheet only moves toward the quality bar (no hard-coded colour, px, !important, ID selector, heavy selector or unlayered rule; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-css-quality-ratchet.cjs"],
@@ -1312,11 +1314,36 @@
 		{
 			"id": "code-quality-ratchet",
 			"always": true,
-			"ordinal": 852,
+			"ordinal": 863,
 			"name": "every JavaScript, TypeScript and Lua file only moves toward the quality bar (file and function length, complexity, clones, import cycles, dead exports; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-code-quality-ratchet.cjs"],
 			"repro": "npm run test:code-quality-ratchet"
+		},
+		{
+			"id": "site-content-generators",
+			"ordinal": 864,
+			"name": "the website content model and layout metrics match their generators, their extractors read README, changelog and API, and the history generator refuses a shallow clone",
+			"cmd": "node",
+			"args": ["tools/test/test-site-content.cjs"],
+			"repro": "npm run test:site-content"
+		},
+		{
+			"id": "markdown-links",
+			"always": true,
+			"ordinal": 866,
+			"name": "every intra-repository Markdown link names a tracked path",
+			"cmd": "node",
+			"args": ["tools/test/test-markdown-links.cjs"],
+			"repro": "npm run test:markdown-links"
+		},
+		{
+			"id": "insertion-policy-single-source",
+			"ordinal": 867,
+			"name": "insertion policy: one list decides where an expansion is typed, paced or pasted on the three drivers",
+			"cmd": "node",
+			"args": ["tools/test/test-insertion-policy-single-source.cjs"],
+			"repro": "npm run test:insertion-policy-single-source"
 		}
 	]
 }

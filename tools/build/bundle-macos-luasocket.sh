@@ -5,11 +5,9 @@ set -euo pipefail
 
 app="${1:?application bundle required}"
 work="${2:?fresh dependency build directory required}"
+engine="${3:?embedded engine bundle required}"
 test "$(uname -s)" = Darwin
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
-engine="$app/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 test -d "$engine"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$engine/Contents/Info.plist")" = 1.1.1
 mkdir "$work"

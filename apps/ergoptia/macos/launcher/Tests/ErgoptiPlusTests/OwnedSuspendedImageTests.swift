@@ -313,7 +313,7 @@ final class OwnedSuspendedImageTests: XCTestCase {
 		XCTAssertFalse(fixture.markers.contains(where: { $0.hasPrefix("V1 LISTENER_BOUND ") }))
 		XCTAssertEqual(fixture.markers.last, "V1 RETIRED 137 1 1 0 0 0 0")
 	}
-	// The macOS managed daemon's sibling sign-in relay (docs/design/proxy-auth-relay.md).
+	// The macOS managed daemon's sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md).
 	private static let relayToken = String(repeating: "0123456789abcdef", count: 4)
 	private func relayScript(pidFile: URL) -> String {
 		"#!/bin/sh\n[ \"$1\" = listen ] || exit 2\necho $$ > '\(pidFile.path)'\n"

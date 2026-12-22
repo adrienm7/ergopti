@@ -30,7 +30,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
 const products = require('../../lib/products.cjs');
-// The UX study's cases (docs/audits/layout-analysers/ux-study.md).
+// The UX study's cases (packages/analysis/analyzer/docs/layout-analysers/ux-study.md).
 const studioUx = require('./layout-editor-studio-ux.cjs');
 // The Comparer's Pareto and Trace tabs and their links.
 const studioViews = require('./studio-views.cjs');
@@ -39,6 +39,7 @@ const studioNumbers = require('./studio-numbers.cjs');
 // The ranking's compact headers and their popovers (studio-header-popovers).
 const studioHeaders = require('./studio-headers.cjs');
 const studioManage = require('./layout-studio-manage.cjs');
+const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const { catalogueShape, pageRawKeys } = require('../lib/raw-locale-keys.cjs');
 // The tab strip, the restored tabs' names, the corpus file button and the
 // buttons' colons (studio-controls).
@@ -1469,6 +1470,14 @@ async function exerciseComparerTabs(page) {
 	const results = await page.locator('#la-table tbody tr').count();
 	const visiblePanels = () =>
 		page.$$eval('.la-tab-panel', (panels) => panels.filter((p) => !p.hidden).map((p) => p.id));
+	// The hidden overview (a row per compared layout, 800 and more) is not drawn
+	// again by a tab change: it made every tab wait for a table nobody sees.
+	await page.evaluate(() => {
+		window.__overviewDrawn = 0;
+		new MutationObserver((records) => {
+			window.__overviewDrawn += records.length;
+		}).observe(document.getElementById('la-table'), { childList: true });
+	});
 	await page.focus('#la-tab-overview');
 	await page.keyboard.press('ArrowRight');
 	assert.deepEqual(await visiblePanels(), ['la-panel-fingers'], 'the arrow shows the next tab');
@@ -1478,6 +1487,7 @@ async function exerciseComparerTabs(page) {
 		'and moves the focus to it'
 	);
 	assert.equal(await page.getAttribute('#la-tab-fingers', 'aria-selected'), 'true');
+	assert.equal(await page.evaluate(() => window.__overviewDrawn), 0, 'the overview is left alone');
 	// Fingers and hands: the ideal row, then one row per layout; a gap never reads « -0.0 ».
 	assert.equal(await page.locator('#la-finger-table tbody tr').count(), results + 1);
 	assert.ok(
@@ -1994,31 +2004,6 @@ async function exerciseComparerHome(browser, origin) {
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier`);
 	await page.waitForSelector('#la-tab-overview[aria-selected="true"]');
 	assert.equal(await page.isHidden('#la-panel-home'), true, 'a link opens the ranking');
-	// Every locale names « Home ».
-	for (const lang of LOCALES) {
-		await page.goto(`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`);
-		await page.waitForSelector('#la-tab-home');
-		await page.waitForFunction(
-			() =>
-				!document.getElementById('la-tab-home').textContent.includes('layout_analysis.') &&
-				document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-		);
-		// (layout-count-locale) The layout list's count follows the strings that land.
-		const count = await page.textContent('#la-pick-count');
-		assert.ok(!count.includes('layout_analysis.'), `${lang}: the layout count reads ${count}`);
-		const label = (await page.textContent('#la-tab-home')).trim();
-		assert.ok(
-			label !== '' && !label.startsWith('layout_analysis.'),
-			`${lang}: « Home » is ${label}`
-		);
-		// (no-colon-button) No button of the Comparer holds a colon, in any tab.
-		const colons = new Set();
-		for (const tab of await page.$$eval('#la-tabs [role="tab"]', (tabs) => tabs.map((t) => t.id))) {
-			await page.click(`#${tab}`);
-			for (const text of await studioControls.colonButtons(page)) colons.add(text);
-		}
-		assert.deepEqual([...colons], [], `${lang}: Comparer buttons hold a colon`);
-	}
 	await page.close();
 }
 
@@ -3159,8 +3144,26 @@ async function exerciseKeyboardOnly(browser, origin) {
 		'0',
 		'the focused key is the Tab stop'
 	);
-	// Enter chooses the key; the render keeps the focus on it.
+	// The key colours change while a key is focused (an analysis ends, another
+	// value is chosen): the focus stays on it, where it once went back to Escape.
 	await page.keyboard.press('ArrowUp');
+	const heat = await page.evaluate(() => {
+		window.__keyDrawings = 0;
+		new MutationObserver(() => window.__keyDrawings++).observe(
+			document.querySelector('#le-board .keyviz-board'),
+			{ childList: true, subtree: true }
+		);
+		const select = document.getElementById('la-panel-heat');
+		const before = select.value;
+		select.value = 'presses';
+		select.dispatchEvent(new Event('change'));
+		return before;
+	});
+	await page.waitForFunction(() => window.__keyDrawings > 0);
+	assert.equal(await focused(), 'KeyQ', 'new key colours keep the focus');
+	await page.selectOption('#la-panel-heat', heat);
+	await page.focus('#le-board [data-code="KeyQ"] > .keyviz-button');
+	// Enter chooses the key; the render keeps the focus on it.
 	await page.keyboard.press('Enter');
 	await page.waitForSelector('#le-board [data-code="KeyQ"].le-selected');
 	assert.equal(await focused(), 'KeyQ', 'the chosen key keeps the focus');
@@ -4133,538 +4136,553 @@ async function exerciseComparerLink(browser, origin) {
 	await context.close();
 }
 
+/** One long edit of the page: keys, dead keys, imports, exports, boards and stickers. */
+async function exerciseEditor(browser, origin) {
+	const { page, errors } = await open(browser, origin, 'en');
+
+	// A key edit shows on the board and in the saved source.
+	await page.click('#le-board [data-code="KeyA"]');
+	await page.selectOption('#le-kind', 'text');
+	await page.fill('#le-text', 'æ');
+	await page.click('#le-apply');
+	assert.equal(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), 'æ');
+
+	// A tap-hold delay or a virtual key outside its shared value schema
+	// declaration is refused with the text naming the range, and nothing is
+	// applied (value-validation).
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
+	);
+	const thresholdRange = strings['dialog.value_check.range_integer_unit']
+		.replace('{1}', '1')
+		.replace('{2}', '10000')
+		.replace('{3}', strings['value_check.unit.ms']);
+	await page.click('#le-group-tap_hold summary');
+	await page.click('#le-group-key summary');
+	for (const typed of ['0', '10001', '2.5', '']) {
+		await page.fill('#le-threshold', typed);
+		await page.click('#le-tap-hold-apply');
+		assert.equal(await page.textContent('#le-message'), thresholdRange, `threshold ${typed}`);
+		assert.equal(await page.locator('#le-tap-hold-remove').count(), 0, `no tap-hold for ${typed}`);
+	}
+	const virtualKeyRange = strings['dialog.value_check.range_integer']
+		.replace('{1}', '0')
+		.replace('{2}', '255');
+	for (const typed of ['256', '-1']) {
+		await page.fill('#le-virtual-key', typed);
+		await page.click('#le-key-apply');
+		assert.equal(await page.textContent('#le-message'), virtualKeyRange, `virtual key ${typed}`);
+	}
+
+	// The name search loads the names table lazily, then maps a result to the key.
+	assert.equal(await page.evaluate(() => typeof UNICODE_NAMES_DATA), 'undefined');
+	await page.click('#le-board [data-code="KeyW"]');
+	await page.selectOption('#le-kind', 'text');
+	await page.click('.le-palette summary');
+	await page.fill('#le-name-search', 'e*acute');
+	await page.fill('#le-name-limit', '3');
+	await page.press('#le-name-search', 'Enter');
+	await page.waitForSelector('#le-name-results [data-point="U+00E9"]');
+	assert.equal(await page.locator('#le-name-results .le-glyph').count(), 3);
+	assert.match(await page.textContent('#le-name-count'), /3/);
+	await page.hover('#le-name-results [data-point="U+00E9"]');
+	assert.equal(await page.textContent('#le-magnifier-glyph'), 'é');
+	assert.match(
+		await page.textContent('#le-magnifier-rows'),
+		/U\+00E9 LATIN SMALL LETTER E WITH ACUTE · Latin-1 Supplement/
+	);
+	await page.click('#le-name-results [data-point="U+00E9"]');
+	assert.equal(await page.inputValue('#le-text'), 'é');
+	await page.click('#le-apply');
+	assert.equal(await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'), 'é');
+	// A rendered page keeps the palette open with its last answer.
+	assert.equal(await page.locator('#le-name-results [data-point="U+00E9"]').count(), 1);
+	// Dropping a result on another key maps that key to the character (the two are
+	// far apart on the page, so the drag events carry one DataTransfer directly).
+	const transfer = await page.evaluateHandle(() => new DataTransfer());
+	await page.dispatchEvent('#le-name-results [data-point="U+00C9"]', 'dragstart', {
+		dataTransfer: transfer
+	});
+	// The key's button takes the drop: its legends let the pointer through.
+	await page.dispatchEvent('#le-board [data-code="KeyE"] > .keyviz-button', 'drop', {
+		dataTransfer: transfer
+	});
+	assert.equal(await page.textContent('#le-board [data-code="KeyE"] .keyviz-legends'), 'É');
+	// Hovering a key magnifies its legend; Copy puts it on the clipboard.
+	await page.hover('#le-board [data-code="KeyE"]');
+	assert.equal(await page.textContent('#le-magnifier-glyph'), 'É');
+	await page.click('#le-magnifier-copy');
+	// The clipboard write is asynchronous: wait until it holds the glyph.
+	await page.waitForFunction(async () => (await navigator.clipboard.readText()) === 'É');
+	await page.click('#le-undo');
+	await page.click('#le-undo');
+
+	// A dead key with a rule types its composition in the preview.
+	await tool(page, 'dead_keys');
+	await page.fill('#le-dead-id', 'circ');
+	await page.fill('#le-dead-terminator', '^');
+	await page.click('#le-dead-add');
+	await page.fill('#le-rule-input', 'æ');
+	await page.fill('#le-rule-output', 'ǣ');
+	await page.click('#le-rule-add');
+	await page.click('#le-board [data-code="BracketLeft"]');
+	await page.selectOption('#le-kind', 'dead_key');
+	await page.selectOption('#le-dead', 'circ');
+	await page.click('#le-apply');
+	await page.focus('#le-preview-input');
+	await page.keyboard.press('BracketLeft');
+	await page.keyboard.press('KeyA');
+	await page.keyboard.press('BracketLeft');
+	await page.keyboard.press('BracketLeft');
+	assert.equal(await page.textContent('#le-preview-output'), 'ǣ^');
+	// (try-input-bar) « Essayer » is one input bar: the result shows inside it,
+	// the clear button sits inside it at its end, there is no separate
+	// « Clear » button, and the focused bar shows the accent ring.
+	const bar = await page.evaluate(() => {
+		const box = (node) => node.getBoundingClientRect();
+		const outer = box(document.getElementById('le-try'));
+		const inside = (node) => {
+			const inner = box(node);
+			return (
+				inner.left >= outer.left &&
+				inner.right <= outer.right &&
+				inner.top >= outer.top &&
+				inner.bottom <= outer.bottom
+			);
+		};
+		const style = getComputedStyle(document.getElementById('le-try'));
+		return {
+			output: inside(document.getElementById('le-preview-output')),
+			clear: inside(document.getElementById('le-preview-clear')),
+			field: inside(document.getElementById('le-preview-input')),
+			clearAtEnd: box(document.getElementById('le-preview-clear')).right > outer.right - 40,
+			rounded: parseFloat(style.borderTopLeftRadius) >= 8,
+			ring: style.boxShadow !== 'none',
+			buttons: document.querySelectorAll('.le-preview button').length
+		};
+	});
+	assert.deepEqual(
+		bar,
+		{
+			output: true,
+			clear: true,
+			field: true,
+			clearAtEnd: true,
+			rounded: true,
+			ring: true,
+			buttons: 1
+		},
+		'one input bar with its clear button inside'
+	);
+	await page.click('#le-preview-clear');
+	assert.equal(await page.textContent('#le-preview-output'), '', 'the bar is cleared');
+	assert.equal(
+		await page.$eval('#le-preview-clear', (node) => getComputedStyle(node).visibility),
+		'hidden',
+		'an empty bar shows no clear button'
+	);
+
+	const saved = await downloaded(page, () => page.click('#le-save'));
+	assert.equal(saved.name, 'my_layout.toml');
+	assert.match(saved.text, /format = "ergopti-layout"/);
+	assert.match(saved.text, /dead_key = "circ"/);
+
+	// Undo reverts the last edit.
+	await page.click('#le-undo');
+	assert.equal(await page.textContent('#le-board [data-code="BracketLeft"] .keyviz-legends'), '');
+
+	// A .keylayout imports verbatim, exports unchanged, then converts to editable layers.
+	await tool(page, 'details');
+	await page.selectOption('#le-import-convention', 'iso');
+	await page.setInputFiles('#le-open-file', KEYLAYOUT);
+	await page.waitForSelector('#le-preserved');
+	await tool(page, 'export');
+	assert.equal(await page.locator('#le-macos-format').count(), 0, 'an import keeps its variant');
+	assert.deepEqual(
+		(await exportFormats(page)).filter((id) => id.startsWith('macos_')),
+		['macos_iso'],
+		'an imported .keylayout offers only its own variant'
+	);
+	const exported = await downloaded(page, () => exportAs(page, 'macos_iso'));
+	assert.equal(exported.text, fs.readFileSync(KEYLAYOUT, 'utf8'));
+	await page.click('#le-convert');
+	await page.click('#le-confirm-yes');
+	await page.waitForSelector('#le-lost');
+	assert.notEqual(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), '');
+	// The converted source compiles both variants through the shared compiler.
+	// The macOS drop-down chooses the download: one .keylayout, or the bundle as one ZIP.
+	const compiled = await downloaded(page, () => exportAs(page, 'macos_ansi'));
+	assert.match(compiled.text, /<keyboard /);
+	assert.notEqual(compiled.text, fs.readFileSync(KEYLAYOUT, 'utf8'));
+	const iso = await downloaded(page, () => exportAs(page, 'macos_iso'));
+	assert.notEqual(iso.text, compiled.text, 'ISO and ANSI differ');
+	const [bundle] = await Promise.all([
+		page.waitForEvent('download'),
+		exportAs(page, 'macos_bundle')
+	]);
+	assert.match(bundle.suggestedFilename(), /\.bundle\.zip$/);
+	assert.equal(
+		fs
+			.readFileSync(await bundle.path())
+			.subarray(0, 2)
+			.toString('latin1'),
+		'PK'
+	);
+
+	// Linux XKB and Windows KLC download from the shared converters run in the page.
+	const [xkb] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'xkb')]);
+	assert.equal(xkb.suggestedFilename(), 'ergopti_xkb.zip');
+	const xkbBytes = fs.readFileSync(await xkb.path());
+	assert.equal(xkbBytes.subarray(0, 2).toString('latin1'), 'PK');
+	for (const name of ['ergopti.xkb', 'ergopti.XCompose', 'xkb_types.txt', 'export.json'])
+		assert(xkbBytes.includes(`ergopti_xkb/${name}`), `the XKB archive holds ${name}`);
+	// The KLC needs its Windows metadata first: the refusal says so.
+	await exportAs(page, 'klc');
+	await page.waitForSelector('.le-message.error');
+	await tool(page, 'windows');
+	await page.fill('#le-win-locale', 'fr-FR');
+	await page.fill('#le-win-layout-id', '0000040c');
+	await page.fill('#le-win-dll-name', 'kbdergo');
+	await page.click('#le-win-klc-apply');
+	await tool(page, 'export');
+	const [klc] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'klc')]);
+	assert.equal(klc.suggestedFilename(), 'kbdergo.klc');
+	// The site says where the Windows DLL and installer come from, and offers no
+	// in-app install or emulation.
+	assert.match(await page.textContent('#le-dll-note'), /node tools\/kbd-dll\.cjs build/);
+	// The four Windows DLLs, written in the page with no compiler.
+	const [dll] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'dll')]);
+	assert.equal(dll.suggestedFilename(), 'kbdergo-windows.zip');
+	const dllZip = fs.readFileSync(await dll.path());
+	assert.deepEqual([...dllZip.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04], 'a ZIP');
+	for (const arch of ['x86', 'wow64', 'x64', 'arm64'])
+		assert.ok(dllZip.includes(`kbdergo/${arch}/kbdergo.dll`), `${arch} image in the ZIP`);
+	// (windows-package) The generic installer and the layout.ini it reads.
+	assert.ok(dllZip.includes('kbdergo/kbdergo-setup.exe'), 'the installer in the ZIP');
+	assert.ok(dllZip.includes('kbdergo/layout.ini'), 'its layout.ini in the ZIP');
+	assert.ok(
+		dllZip.includes(Buffer.from('[layout]\r\ndll_name=kbdergo\r\n', 'utf16le')),
+		'layout.ini names the layout file'
+	);
+	assert.ok(
+		dllZip.includes(Buffer.from('KbdLayerDescriptor')),
+		'the images export KbdLayerDescriptor'
+	);
+	assert.equal(await page.locator('#le-install, #le-emulate').count(), 0);
+	const klcBytes = fs.readFileSync(await klc.path());
+	assert.deepEqual([...klcBytes.subarray(0, 2)], [0xff, 0xfe], 'MSKLC UTF-16LE with a BOM');
+	assert.match(klcBytes.toString('utf16le'), /KBD\tkbdergo\t/);
+	await page.click('#le-undo');
+
+	// Drag and drop swaps two keys; copy and paste repeats one.
+	const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
+	const [a, s] = [await legendOf('KeyA'), await legendOf('KeyS')];
+	await page.dragAndDrop('#le-board [data-code="KeyA"]', '#le-board [data-code="KeyS"]');
+	assert.deepEqual([await legendOf('KeyA'), await legendOf('KeyS')], [s, a]);
+	await page.click('#le-board [data-code="KeyA"]');
+	await page.click('#le-copy');
+	await page.click('#le-board [data-code="KeyD"]');
+	await page.click('#le-paste');
+	assert.equal(await legendOf('KeyD'), s);
+
+	// The ANSI board has no ISO extra key; Windows flags and exact stickers apply.
+	await page.selectOption('#le-board-form', 'ansi');
+	assert.equal(await page.locator('#le-board [data-code="IntlBackslash"]').count(), 0);
+	// (jis-abnt-boards) The JIS and ABNT boards draw their own keys, each named by its tooltip.
+	const drawn = async (code) => page.locator(`#le-board [data-code="${code}"]`).count();
+	await page.selectOption('#le-board-form', 'jis');
+	for (const code of ['IntlYen', 'IntlRo', 'NonConvert', 'Convert', 'KanaMode'])
+		assert.equal(await drawn(code), 1, `JIS draws ${code}`);
+	assert.equal(await drawn('IntlBackslash'), 0, 'JIS has no ISO key left of Z');
+	const henkan = await page.textContent('#le-board [data-code="Convert"] > .keyviz-button > title');
+	assert.ok(henkan && henkan !== 'Convert', `Henkan has a translated name: ${henkan}`);
+	// The keypad comma is a keypad key: drawn on the full-size format.
+	const shownFormat = await page.inputValue('#le-board-format');
+	await page.selectOption('#le-board-format', 'full');
+	await page.selectOption('#le-board-form', 'abnt');
+	for (const code of ['IntlRo', 'NumpadComma', 'IntlBackslash'])
+		assert.equal(await drawn(code), 1, `ABNT draws ${code}`);
+	assert.equal(await drawn('IntlYen'), 0, 'ABNT has no Yen');
+	await page.selectOption('#le-board-format', 'tkl');
+	assert.equal(await drawn('NumpadComma'), 0, 'a TKL board has no keypad comma');
+	await page.selectOption('#le-board-format', shownFormat);
+	await page.selectOption('#le-board-form', 'iso');
+	await tool(page, 'windows');
+	await page.fill('#le-win-flags', 'kllf_altgr');
+	await page.click('#le-win-flags-apply');
+	assert.equal(await page.inputValue('#le-win-flags'), 'kllf_altgr');
+	await tool(page, 'stickers');
+	await page.fill('#le-sticker-mm', '18');
+	await page.dispatchEvent('#le-sticker-mm', 'change');
+	assert.match(await page.getAttribute('#le-stickers', 'style'), /--le-sticker-size:18mm/);
+	await page.click('#le-undo');
+
+	// KbdEdit's automatic case mapping fills Shift, replacing it only when asked.
+	await page.click('[data-layer="base"]');
+	await page.click('#le-board [data-code="KeyD"]');
+	await page.selectOption('#le-kind', 'text');
+	await page.fill('#le-text', 'ŵ');
+	await page.check('#le-case-overwrite');
+	await page.click('#le-apply');
+	await page.click('[data-layer="shift"]');
+	assert.equal(await legendOf('KeyD'), 'Ŵ');
+	// Stickers print the chosen levels and can hide a Shift legend that is only the capital.
+	const sticker = (level) =>
+		page.evaluate(
+			(cls) =>
+				[...document.querySelectorAll(`#le-stickers .le-sticker-${cls}`)].map((e) => e.textContent),
+			level
+		);
+	assert.ok((await sticker('shift')).includes('Ŵ'));
+	await tool(page, 'stickers');
+	await page.check('#le-sticker-hide-case');
+	assert.ok(!(await sticker('shift')).includes('Ŵ'), 'the capital of the base is hidden');
+	await page.uncheck('#le-sticker-layer-shift');
+	assert.equal((await sticker('shift')).length, 0, 'an unchosen level is not printed');
+	// « Move every key »: the Shift layer's mappings go to the base layer at once.
+	await tool(page, 'layers');
+	await page.selectOption('#le-move-target', 'base');
+	await page.click('#le-move-layer');
+	assert.equal(await legendOf('KeyD'), '', 'the moved layer is empty');
+	await page.click('[data-layer="base"]');
+	assert.equal(await legendOf('KeyD'), 'Ŵ');
+	await page.click('#le-undo');
+	await page.click('#le-undo');
+
+	// The composer's job: fill the base layer from AZERTY. This loopback server
+	// has no registry folder, so the panel says the catalogue list failed.
+	await page.click('[data-layer="base"]');
+	await tool(page, 'fill');
+	// The site's start on Ergopti already asked for the list when the page opened.
+	await page.waitForSelector('#le-fill-source');
+	assert.equal(await page.locator('#le-fill .le-message.error').count(), 1);
+	await page.selectOption('#le-fill-source', 'azerty');
+	await page.selectOption('#le-fill-level', 'base');
+	await page.click('#le-fill-apply');
+	await page.click('#le-confirm-yes');
+	assert.equal(await legendOf('KeyQ'), 'a');
+
+	// The navigation layer imports as a layer and exports as layers.toml again.
+	await tool(page, 'navigation');
+	await page.selectOption('#le-nav-hold', 'CapsLock');
+	await page.setInputFiles('#le-nav-file', NAV);
+	await page.waitForSelector('[data-layer="nav"].active');
+	await tool(page, 'export');
+	// (export-format-dropdown) One « Format » drop-down lists every download, with
+	// one « Download » button; the viewer's choice survives a redraw and is kept in this browser.
+	assert.deepEqual(await exportFormats(page), [
+		'toml',
+		'macos_bundle',
+		'macos_iso',
+		'macos_ansi',
+		'xkb',
+		'klc',
+		'dll',
+		'kla',
+		'kalamine',
+		'dof',
+		'genkey',
+		'cmini',
+		'nav'
+	]);
+	assert.equal(await page.locator('#le-export button[id^="le-export-"]').count(), 1);
+	const nav = await downloaded(page, () => exportAs(page, 'nav'));
+	assert.equal(
+		await page.evaluate(() => localStorage.getItem('ergopti.studio.export_format')),
+		'nav'
+	);
+	await tool(page, 'details');
+	await tool(page, 'export');
+	assert.equal(await page.inputValue('#le-export-format'), 'nav', 'the choice survives a redraw');
+	assert.equal(nav.name, 'layers.toml');
+	assert.match(nav.text, /\[layers\.nav\.all\]/);
+
+	// Reopening the saved source restores it.
+	const reopened = path.join(require('node:os').tmpdir(), `layout-editor-${process.pid}.toml`);
+	fs.writeFileSync(reopened, saved.text);
+	await tool(page, 'details');
+	try {
+		await page.setInputFiles('#le-open-file', reopened);
+		await page.waitForFunction(() => document.querySelector('#le-name').value === 'My layout');
+	} finally {
+		fs.rmSync(reopened);
+	}
+
+	// A render that does not move the focus (the locale arriving, a host answer) while a
+	// field holds an uncommitted edit: removing the field fires its blur, whose change
+	// renders again inside the first render, and the outer replaceChildren once threw
+	// « The node to be removed is no longer a child … blur event handler » (CI 43611195865).
+	await page.fill('#le-description', 'typed, not yet committed');
+	assert.equal(
+		await page.evaluate(() => document.activeElement && document.activeElement.id),
+		'le-description',
+		'the edited field keeps the focus'
+	);
+	await page.evaluate(() => window.layoutEditor.render());
+	assert.deepEqual(errors, [], 'a render while a field is being edited throws nothing');
+	assert.equal(
+		await page.inputValue('#le-description'),
+		'typed, not yet committed',
+		'the edit is committed, not lost, by that render'
+	);
+	// A file opened while a text field holds an uncommitted edit: the edit belongs to
+	// the document being replaced, so the opened file keeps its own name (worker G's case).
+	await page.fill('#le-name', 'Uncommitted edit');
+	await page.setInputFiles('#le-open-file', SOURCE_FIXTURE);
+	await page.waitForFunction(() => document.querySelector('#le-name').value === 'Source Fixture');
+	assert.deepEqual(errors, [], 'opening a file while a field is being edited throws nothing');
+
+	// The preview types through the web emulation: a tap-hold's tap and a shortcut.
+	await page.setInputFiles('#le-open-file', SOURCE_FIXTURE);
+	await page.waitForFunction(() => document.querySelector('#le-name').value === 'Source Fixture');
+	await page.focus('#le-preview-input');
+	await page.keyboard.press('KeyA');
+	await page.keyboard.press('Space');
+	await page.keyboard.press('Control+KeyA');
+	assert.equal(await page.textContent('#le-preview-output'), 'a ⟨control+KeyB⟩');
+	assert.deepEqual(errors, []);
+	await page.close();
+}
+
+/**
+ * Checks that a locale names every visible string.
+ * @param {string} lang Locale code.
+ */
+async function exerciseLocale(browser, origin, lang) {
+	const opened = await open(browser, origin, lang);
+	await opened.page.click('#le-board [data-code="KeyQ"]');
+	for (const summary of await opened.page.$$('#le-inspector details > summary'))
+		await summary.click();
+	const raw = await rawKeys(opened.page);
+	// (no-colon-button) No button of the editor holds a colon, in any tool.
+	const colons = new Set(await studioControls.colonButtons(opened.page));
+	const tools = await opened.page.$$eval('#le-tools [data-tool]', (tabs) =>
+		tabs.map((tab) => tab.dataset.tool)
+	);
+	for (const id of tools) {
+		await tool(opened.page, id);
+		raw.push(...(await rawKeys(opened.page)));
+		for (const text of await studioControls.colonButtons(opened.page)) colons.add(text);
+	}
+	await opened.page.click('#le-shortcut-view');
+	await opened.page.click('#le-board [data-code="KeyQ"]');
+	raw.push(...(await rawKeys(opened.page)));
+	await opened.page.click('#le-tab-add');
+	for (const text of await studioControls.colonButtons(opened.page)) colons.add(text);
+	assert.deepEqual(raw, [], `${lang}: raw locale keys are shown`);
+	assert.deepEqual([...colons], [], `${lang}: editor buttons hold a colon`);
+	assert.deepEqual(opened.errors, [], `${lang}: page errors`);
+	await opened.page.close();
+}
+
+/** Names a scenario that is not a function of its own. */
+const named = (name, run) => Object.defineProperty(run, 'name', { value: name });
+
+// The longest first, so that none of them is left alone at the end.
+const SCENARIOS = [
+	studioNumbers.exerciseNumbers,
+	// Inside the layout manager window, the same editor saves through the host.
+	exerciseManager,
+	named('exerciseKeyPanelLocales', (browser, origin) =>
+		contextKeys.exerciseKeyPanelLocales(browser, origin, { open })
+	),
+	exerciseEditor,
+	exerciseDownloadWithoutLuaVm,
+	exerciseOpensOnErgopti,
+	exerciseStudioNav,
+	exerciseStudioLayout,
+	exerciseWindowsStudioStrings,
+	exerciseCompareEdited,
+	exerciseMyTypingRefresh,
+	exerciseSiteOpensOnErgopti,
+	exerciseHandedDownload,
+	exerciseLayerSelector,
+	exerciseKeyboardOnly,
+	exercisePhoneWidth,
+	exerciseLongLabels,
+	exerciseSpacingRefit,
+	exerciseShortcuts,
+	exerciseComparerLink,
+	exerciseComparerPicker,
+	exerciseComparerWholeLibrary,
+	exerciseComparerLayoutList,
+	exerciseComparerHome,
+	exerciseStudioBar,
+	studioControls.exerciseTabStrip,
+	studioControls.exerciseRestoredStartName,
+	studioControls.exerciseCorpusFileButton,
+	studioControls.exercisePlusTyping,
+	studioControls.exercisePanelPlusTyping,
+	studioControls.exerciseOptimizerPlusTyping,
+	studioControls.exerciseOptimizerButtons,
+	exerciseWorkspace,
+	exerciseAppWorkspace,
+	exerciseHeatmap,
+	layoutLevels.exerciseComparerLevels,
+	named('exerciseKeyPanel', (browser, origin) =>
+		contextKeys.exerciseKeyPanel(browser, origin, { open, downloaded })
+	),
+	studioUx.exercisePanelFirstChange,
+	studioUx.exerciseOneInfoPerRow,
+	studioUx.exerciseHistoryShortcuts,
+	studioUx.exerciseImportFormats,
+	studioUx.exerciseScoreChip,
+	studioUx.exerciseScoreChipNames,
+	studioUx.exerciseShareLinkLayouts,
+	studioViews.exercisePareto,
+	studioViews.exerciseTrace,
+	studioViews.exerciseViewLinks,
+	studioViews.exerciseMovement,
+	studioViews.exerciseWorstWords,
+	studioViews.exerciseBlend,
+	studioViews.exerciseBlendOwnText,
+	studioViews.exerciseValuesQuery,
+	studioViews.exerciseQuantiles,
+	studioViews.exerciseDensity,
+	studioViews.exerciseFrameDiff,
+	studioViews.exerciseUserMetrics,
+	studioViews.exerciseTapHolds,
+	studioViews.exercisePanelWords,
+	studioViews.exerciseFrameEverywhere,
+	studioViews.exerciseHelp,
+	studioViews.exerciseEditorOptimizerHelp,
+	studioViews.exerciseMovementPercentiles,
+	studioUx.exerciseWorstNgrams,
+	studioUx.exerciseBestSwaps,
+	studioUx.exerciseBestCycles,
+	studioUx.exerciseBoardImage,
+	studioUx.exerciseOptimizeThisLayout,
+	studioUx.exerciseWorstNgramsMore,
+	studioHeaders.exerciseHeaderPopovers,
+	studioManage.exerciseEditorPasteImport,
+	studioManage.exerciseComparerPasteImport,
+	studioManage.exerciseManageLayoutsSite,
+	studioManage.exerciseManageLayoutsStore,
+	studioManage.exercisePercentiles,
+	studioManage.exercisePresets,
+	studioManage.exerciseRankingViews,
+	studioManage.exerciseRankingCsv,
+	studioManage.exerciseTabRenameDuplicate,
+	studioManage.exerciseComparerEditCopy,
+	...LOCALES.flatMap((lang) =>
+		[studioControls.exerciseComparerLocale, exerciseLocale].map((exercise) =>
+			named(`${exercise.name} ${lang}`, (browser, origin) => exercise(browser, origin, lang))
+		)
+	)
+];
+
 (async () => {
 	const server = await serve();
-	const origin = `http://127.0.0.1:${server.address().port}`;
-	const browser = await chromium.launch(
-		process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}
-	);
+	const executablePath = process.env.CHROMIUM_EXECUTABLE;
 	try {
-		const { page, errors } = await open(browser, origin, 'en');
-
-		// A key edit shows on the board and in the saved source.
-		await page.click('#le-board [data-code="KeyA"]');
-		await page.selectOption('#le-kind', 'text');
-		await page.fill('#le-text', 'æ');
-		await page.click('#le-apply');
-		assert.equal(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), 'æ');
-
-		// A tap-hold delay or a virtual key outside its shared value schema
-		// declaration is refused with the text naming the range, and nothing is
-		// applied (value-validation).
-		const strings = fillCatalogue(
-			JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
-		);
-		const thresholdRange = strings['dialog.value_check.range_integer_unit']
-			.replace('{1}', '1')
-			.replace('{2}', '10000')
-			.replace('{3}', strings['value_check.unit.ms']);
-		await page.click('#le-group-tap_hold summary');
-		await page.click('#le-group-key summary');
-		for (const typed of ['0', '10001', '2.5', '']) {
-			await page.fill('#le-threshold', typed);
-			await page.click('#le-tap-hold-apply');
-			assert.equal(await page.textContent('#le-message'), thresholdRange, `threshold ${typed}`);
-			assert.equal(
-				await page.locator('#le-tap-hold-remove').count(),
-				0,
-				`no tap-hold for ${typed}`
-			);
-		}
-		const virtualKeyRange = strings['dialog.value_check.range_integer']
-			.replace('{1}', '0')
-			.replace('{2}', '255');
-		for (const typed of ['256', '-1']) {
-			await page.fill('#le-virtual-key', typed);
-			await page.click('#le-key-apply');
-			assert.equal(await page.textContent('#le-message'), virtualKeyRange, `virtual key ${typed}`);
-		}
-
-		// The name search loads the names table lazily, then maps a result to the key.
-		assert.equal(await page.evaluate(() => typeof UNICODE_NAMES_DATA), 'undefined');
-		await page.click('#le-board [data-code="KeyW"]');
-		await page.selectOption('#le-kind', 'text');
-		await page.click('.le-palette summary');
-		await page.fill('#le-name-search', 'e*acute');
-		await page.fill('#le-name-limit', '3');
-		await page.press('#le-name-search', 'Enter');
-		await page.waitForSelector('#le-name-results [data-point="U+00E9"]');
-		assert.equal(await page.locator('#le-name-results .le-glyph').count(), 3);
-		assert.match(await page.textContent('#le-name-count'), /3/);
-		await page.hover('#le-name-results [data-point="U+00E9"]');
-		assert.equal(await page.textContent('#le-magnifier-glyph'), 'é');
-		assert.match(
-			await page.textContent('#le-magnifier-rows'),
-			/U\+00E9 LATIN SMALL LETTER E WITH ACUTE · Latin-1 Supplement/
-		);
-		await page.click('#le-name-results [data-point="U+00E9"]');
-		assert.equal(await page.inputValue('#le-text'), 'é');
-		await page.click('#le-apply');
-		assert.equal(await page.textContent('#le-board [data-code="KeyW"] .keyviz-legends'), 'é');
-		// A rendered page keeps the palette open with its last answer.
-		assert.equal(await page.locator('#le-name-results [data-point="U+00E9"]').count(), 1);
-		// Dropping a result on another key maps that key to the character (the two are
-		// far apart on the page, so the drag events carry one DataTransfer directly).
-		const transfer = await page.evaluateHandle(() => new DataTransfer());
-		await page.dispatchEvent('#le-name-results [data-point="U+00C9"]', 'dragstart', {
-			dataTransfer: transfer
+		await runScenarios(SCENARIOS, {
+			origin: `http://127.0.0.1:${server.address().port}`,
+			launch: () => chromium.launch(executablePath ? { executablePath } : {})
 		});
-		// The key's button takes the drop: its legends let the pointer through.
-		await page.dispatchEvent('#le-board [data-code="KeyE"] > .keyviz-button', 'drop', {
-			dataTransfer: transfer
-		});
-		assert.equal(await page.textContent('#le-board [data-code="KeyE"] .keyviz-legends'), 'É');
-		// Hovering a key magnifies its legend; Copy puts it on the clipboard.
-		await page.hover('#le-board [data-code="KeyE"]');
-		assert.equal(await page.textContent('#le-magnifier-glyph'), 'É');
-		await page.click('#le-magnifier-copy');
-		// The clipboard write is asynchronous: wait until it holds the glyph.
-		await page.waitForFunction(async () => (await navigator.clipboard.readText()) === 'É');
-		await page.click('#le-undo');
-		await page.click('#le-undo');
-
-		// A dead key with a rule types its composition in the preview.
-		await tool(page, 'dead_keys');
-		await page.fill('#le-dead-id', 'circ');
-		await page.fill('#le-dead-terminator', '^');
-		await page.click('#le-dead-add');
-		await page.fill('#le-rule-input', 'æ');
-		await page.fill('#le-rule-output', 'ǣ');
-		await page.click('#le-rule-add');
-		await page.click('#le-board [data-code="BracketLeft"]');
-		await page.selectOption('#le-kind', 'dead_key');
-		await page.selectOption('#le-dead', 'circ');
-		await page.click('#le-apply');
-		await page.focus('#le-preview-input');
-		await page.keyboard.press('BracketLeft');
-		await page.keyboard.press('KeyA');
-		await page.keyboard.press('BracketLeft');
-		await page.keyboard.press('BracketLeft');
-		assert.equal(await page.textContent('#le-preview-output'), 'ǣ^');
-		// (try-input-bar) « Essayer » is one input bar: the result shows inside it,
-		// the clear button sits inside it at its end, there is no separate
-		// « Clear » button, and the focused bar shows the accent ring.
-		const bar = await page.evaluate(() => {
-			const box = (node) => node.getBoundingClientRect();
-			const outer = box(document.getElementById('le-try'));
-			const inside = (node) => {
-				const inner = box(node);
-				return (
-					inner.left >= outer.left &&
-					inner.right <= outer.right &&
-					inner.top >= outer.top &&
-					inner.bottom <= outer.bottom
-				);
-			};
-			const style = getComputedStyle(document.getElementById('le-try'));
-			return {
-				output: inside(document.getElementById('le-preview-output')),
-				clear: inside(document.getElementById('le-preview-clear')),
-				field: inside(document.getElementById('le-preview-input')),
-				clearAtEnd: box(document.getElementById('le-preview-clear')).right > outer.right - 40,
-				rounded: parseFloat(style.borderTopLeftRadius) >= 8,
-				ring: style.boxShadow !== 'none',
-				buttons: document.querySelectorAll('.le-preview button').length
-			};
-		});
-		assert.deepEqual(
-			bar,
-			{
-				output: true,
-				clear: true,
-				field: true,
-				clearAtEnd: true,
-				rounded: true,
-				ring: true,
-				buttons: 1
-			},
-			'one input bar with its clear button inside'
-		);
-		await page.click('#le-preview-clear');
-		assert.equal(await page.textContent('#le-preview-output'), '', 'the bar is cleared');
-		assert.equal(
-			await page.$eval('#le-preview-clear', (node) => getComputedStyle(node).visibility),
-			'hidden',
-			'an empty bar shows no clear button'
-		);
-
-		const saved = await downloaded(page, () => page.click('#le-save'));
-		assert.equal(saved.name, 'my_layout.toml');
-		assert.match(saved.text, /format = "ergopti-layout"/);
-		assert.match(saved.text, /dead_key = "circ"/);
-
-		// Undo reverts the last edit.
-		await page.click('#le-undo');
-		assert.equal(await page.textContent('#le-board [data-code="BracketLeft"] .keyviz-legends'), '');
-
-		// A .keylayout imports verbatim, exports unchanged, then converts to editable layers.
-		await tool(page, 'details');
-		await page.selectOption('#le-import-convention', 'iso');
-		await page.setInputFiles('#le-open-file', KEYLAYOUT);
-		await page.waitForSelector('#le-preserved');
-		await tool(page, 'export');
-		assert.equal(await page.locator('#le-macos-format').count(), 0, 'an import keeps its variant');
-		assert.deepEqual(
-			(await exportFormats(page)).filter((id) => id.startsWith('macos_')),
-			['macos_iso'],
-			'an imported .keylayout offers only its own variant'
-		);
-		const exported = await downloaded(page, () => exportAs(page, 'macos_iso'));
-		assert.equal(exported.text, fs.readFileSync(KEYLAYOUT, 'utf8'));
-		await page.click('#le-convert');
-		await page.click('#le-confirm-yes');
-		await page.waitForSelector('#le-lost');
-		assert.notEqual(await page.textContent('#le-board [data-code="KeyA"] .keyviz-legends'), '');
-		// The converted source compiles both variants through the shared compiler.
-		// The macOS drop-down chooses the download: one .keylayout, or the bundle as one ZIP.
-		const compiled = await downloaded(page, () => exportAs(page, 'macos_ansi'));
-		assert.match(compiled.text, /<keyboard /);
-		assert.notEqual(compiled.text, fs.readFileSync(KEYLAYOUT, 'utf8'));
-		const iso = await downloaded(page, () => exportAs(page, 'macos_iso'));
-		assert.notEqual(iso.text, compiled.text, 'ISO and ANSI differ');
-		const [bundle] = await Promise.all([
-			page.waitForEvent('download'),
-			exportAs(page, 'macos_bundle')
-		]);
-		assert.match(bundle.suggestedFilename(), /\.bundle\.zip$/);
-		assert.equal(
-			fs
-				.readFileSync(await bundle.path())
-				.subarray(0, 2)
-				.toString('latin1'),
-			'PK'
-		);
-
-		// Linux XKB and Windows KLC download from the shared converters run in the page.
-		const [xkb] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'xkb')]);
-		assert.equal(xkb.suggestedFilename(), 'ergopti_xkb.zip');
-		const xkbBytes = fs.readFileSync(await xkb.path());
-		assert.equal(xkbBytes.subarray(0, 2).toString('latin1'), 'PK');
-		for (const name of ['ergopti.xkb', 'ergopti.XCompose', 'xkb_types.txt', 'export.json'])
-			assert(xkbBytes.includes(`ergopti_xkb/${name}`), `the XKB archive holds ${name}`);
-		// The KLC needs its Windows metadata first: the refusal says so.
-		await exportAs(page, 'klc');
-		await page.waitForSelector('.le-message.error');
-		await tool(page, 'windows');
-		await page.fill('#le-win-locale', 'fr-FR');
-		await page.fill('#le-win-layout-id', '0000040c');
-		await page.fill('#le-win-dll-name', 'kbdergo');
-		await page.click('#le-win-klc-apply');
-		await tool(page, 'export');
-		const [klc] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'klc')]);
-		assert.equal(klc.suggestedFilename(), 'kbdergo.klc');
-		// The site says where the Windows DLL and installer come from, and offers no
-		// in-app install or emulation.
-		assert.match(await page.textContent('#le-dll-note'), /node tools\/kbd-dll\.cjs build/);
-		// The four Windows DLLs, written in the page with no compiler.
-		const [dll] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'dll')]);
-		assert.equal(dll.suggestedFilename(), 'kbdergo-windows.zip');
-		const dllZip = fs.readFileSync(await dll.path());
-		assert.deepEqual([...dllZip.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04], 'a ZIP');
-		for (const arch of ['x86', 'wow64', 'x64', 'arm64'])
-			assert.ok(dllZip.includes(`kbdergo/${arch}/kbdergo.dll`), `${arch} image in the ZIP`);
-		// (windows-package) The generic installer and the layout.ini it reads.
-		assert.ok(dllZip.includes('kbdergo/kbdergo-setup.exe'), 'the installer in the ZIP');
-		assert.ok(dllZip.includes('kbdergo/layout.ini'), 'its layout.ini in the ZIP');
-		assert.ok(
-			dllZip.includes(Buffer.from('[layout]\r\ndll_name=kbdergo\r\n', 'utf16le')),
-			'layout.ini names the layout file'
-		);
-		assert.ok(
-			dllZip.includes(Buffer.from('KbdLayerDescriptor')),
-			'the images export KbdLayerDescriptor'
-		);
-		assert.equal(await page.locator('#le-install, #le-emulate').count(), 0);
-		const klcBytes = fs.readFileSync(await klc.path());
-		assert.deepEqual([...klcBytes.subarray(0, 2)], [0xff, 0xfe], 'MSKLC UTF-16LE with a BOM');
-		assert.match(klcBytes.toString('utf16le'), /KBD\tkbdergo\t/);
-		await page.click('#le-undo');
-
-		// Drag and drop swaps two keys; copy and paste repeats one.
-		const legendOf = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
-		const [a, s] = [await legendOf('KeyA'), await legendOf('KeyS')];
-		await page.dragAndDrop('#le-board [data-code="KeyA"]', '#le-board [data-code="KeyS"]');
-		assert.deepEqual([await legendOf('KeyA'), await legendOf('KeyS')], [s, a]);
-		await page.click('#le-board [data-code="KeyA"]');
-		await page.click('#le-copy');
-		await page.click('#le-board [data-code="KeyD"]');
-		await page.click('#le-paste');
-		assert.equal(await legendOf('KeyD'), s);
-
-		// The ANSI board has no ISO extra key; Windows flags and exact stickers apply.
-		await page.selectOption('#le-board-form', 'ansi');
-		assert.equal(await page.locator('#le-board [data-code="IntlBackslash"]').count(), 0);
-		// (jis-abnt-boards) The JIS and ABNT boards draw their own keys, each named by its tooltip.
-		const drawn = async (code) => page.locator(`#le-board [data-code="${code}"]`).count();
-		await page.selectOption('#le-board-form', 'jis');
-		for (const code of ['IntlYen', 'IntlRo', 'NonConvert', 'Convert', 'KanaMode'])
-			assert.equal(await drawn(code), 1, `JIS draws ${code}`);
-		assert.equal(await drawn('IntlBackslash'), 0, 'JIS has no ISO key left of Z');
-		const henkan = await page.textContent(
-			'#le-board [data-code="Convert"] > .keyviz-button > title'
-		);
-		assert.ok(henkan && henkan !== 'Convert', `Henkan has a translated name: ${henkan}`);
-		// The keypad comma is a keypad key: drawn on the full-size format.
-		const shownFormat = await page.inputValue('#le-board-format');
-		await page.selectOption('#le-board-format', 'full');
-		await page.selectOption('#le-board-form', 'abnt');
-		for (const code of ['IntlRo', 'NumpadComma', 'IntlBackslash'])
-			assert.equal(await drawn(code), 1, `ABNT draws ${code}`);
-		assert.equal(await drawn('IntlYen'), 0, 'ABNT has no Yen');
-		await page.selectOption('#le-board-format', 'tkl');
-		assert.equal(await drawn('NumpadComma'), 0, 'a TKL board has no keypad comma');
-		await page.selectOption('#le-board-format', shownFormat);
-		await page.selectOption('#le-board-form', 'iso');
-		await tool(page, 'windows');
-		await page.fill('#le-win-flags', 'kllf_altgr');
-		await page.click('#le-win-flags-apply');
-		assert.equal(await page.inputValue('#le-win-flags'), 'kllf_altgr');
-		await tool(page, 'stickers');
-		await page.fill('#le-sticker-mm', '18');
-		await page.dispatchEvent('#le-sticker-mm', 'change');
-		assert.match(await page.getAttribute('#le-stickers', 'style'), /--le-sticker-size:18mm/);
-		await page.click('#le-undo');
-
-		// KbdEdit's automatic case mapping fills Shift, replacing it only when asked.
-		await page.click('[data-layer="base"]');
-		await page.click('#le-board [data-code="KeyD"]');
-		await page.selectOption('#le-kind', 'text');
-		await page.fill('#le-text', 'ŵ');
-		await page.check('#le-case-overwrite');
-		await page.click('#le-apply');
-		await page.click('[data-layer="shift"]');
-		assert.equal(await legendOf('KeyD'), 'Ŵ');
-		// Stickers print the chosen levels and can hide a Shift legend that is only the capital.
-		const sticker = (level) =>
-			page.evaluate(
-				(cls) =>
-					[...document.querySelectorAll(`#le-stickers .le-sticker-${cls}`)].map(
-						(e) => e.textContent
-					),
-				level
-			);
-		assert.ok((await sticker('shift')).includes('Ŵ'));
-		await tool(page, 'stickers');
-		await page.check('#le-sticker-hide-case');
-		assert.ok(!(await sticker('shift')).includes('Ŵ'), 'the capital of the base is hidden');
-		await page.uncheck('#le-sticker-layer-shift');
-		assert.equal((await sticker('shift')).length, 0, 'an unchosen level is not printed');
-		// « Move every key »: the Shift layer's mappings go to the base layer at once.
-		await tool(page, 'layers');
-		await page.selectOption('#le-move-target', 'base');
-		await page.click('#le-move-layer');
-		assert.equal(await legendOf('KeyD'), '', 'the moved layer is empty');
-		await page.click('[data-layer="base"]');
-		assert.equal(await legendOf('KeyD'), 'Ŵ');
-		await page.click('#le-undo');
-		await page.click('#le-undo');
-
-		// The composer's job: fill the base layer from AZERTY. This loopback server
-		// has no registry folder, so the panel says the catalogue list failed.
-		await page.click('[data-layer="base"]');
-		await tool(page, 'fill');
-		// The site's start on Ergopti already asked for the list when the page opened.
-		await page.waitForSelector('#le-fill-source');
-		assert.equal(await page.locator('#le-fill .le-message.error').count(), 1);
-		await page.selectOption('#le-fill-source', 'azerty');
-		await page.selectOption('#le-fill-level', 'base');
-		await page.click('#le-fill-apply');
-		await page.click('#le-confirm-yes');
-		assert.equal(await legendOf('KeyQ'), 'a');
-
-		// The navigation layer imports as a layer and exports as layers.toml again.
-		await tool(page, 'navigation');
-		await page.selectOption('#le-nav-hold', 'CapsLock');
-		await page.setInputFiles('#le-nav-file', NAV);
-		await page.waitForSelector('[data-layer="nav"].active');
-		await tool(page, 'export');
-		// (export-format-dropdown) One « Format » drop-down lists every download, with
-		// one « Download » button; the viewer's choice survives a redraw and is kept in this browser.
-		assert.deepEqual(await exportFormats(page), [
-			'toml',
-			'macos_bundle',
-			'macos_iso',
-			'macos_ansi',
-			'xkb',
-			'klc',
-			'dll',
-			'kla',
-			'kalamine',
-			'dof',
-			'genkey',
-			'cmini',
-			'nav'
-		]);
-		assert.equal(await page.locator('#le-export button[id^="le-export-"]').count(), 1);
-		const nav = await downloaded(page, () => exportAs(page, 'nav'));
-		assert.equal(
-			await page.evaluate(() => localStorage.getItem('ergopti.studio.export_format')),
-			'nav'
-		);
-		await tool(page, 'details');
-		await tool(page, 'export');
-		assert.equal(await page.inputValue('#le-export-format'), 'nav', 'the choice survives a redraw');
-		assert.equal(nav.name, 'layers.toml');
-		assert.match(nav.text, /\[layers\.nav\.all\]/);
-
-		// Reopening the saved source restores it.
-		const reopened = path.join(require('node:os').tmpdir(), `layout-editor-${process.pid}.toml`);
-		fs.writeFileSync(reopened, saved.text);
-		await tool(page, 'details');
-		try {
-			await page.setInputFiles('#le-open-file', reopened);
-			await page.waitForFunction(() => document.querySelector('#le-name').value === 'My layout');
-		} finally {
-			fs.rmSync(reopened);
-		}
-
-		// A render that does not move the focus (the locale arriving, a host answer) while a
-		// field holds an uncommitted edit: removing the field fires its blur, whose change
-		// renders again inside the first render, and the outer replaceChildren once threw
-		// « The node to be removed is no longer a child … blur event handler » (CI 43611195865).
-		await page.fill('#le-description', 'typed, not yet committed');
-		assert.equal(
-			await page.evaluate(() => document.activeElement && document.activeElement.id),
-			'le-description',
-			'the edited field keeps the focus'
-		);
-		await page.evaluate(() => window.layoutEditor.render());
-		assert.deepEqual(errors, [], 'a render while a field is being edited throws nothing');
-		assert.equal(
-			await page.inputValue('#le-description'),
-			'typed, not yet committed',
-			'the edit is committed, not lost, by that render'
-		);
-		// A file opened while a text field holds an uncommitted edit: the edit belongs to
-		// the document being replaced, so the opened file keeps its own name (worker G's case).
-		await page.fill('#le-name', 'Uncommitted edit');
-		await page.setInputFiles('#le-open-file', SOURCE_FIXTURE);
-		await page.waitForFunction(() => document.querySelector('#le-name').value === 'Source Fixture');
-		assert.deepEqual(errors, [], 'opening a file while a field is being edited throws nothing');
-
-		// The preview types through the web emulation: a tap-hold's tap and a shortcut.
-		await page.setInputFiles('#le-open-file', SOURCE_FIXTURE);
-		await page.waitForFunction(() => document.querySelector('#le-name').value === 'Source Fixture');
-		await page.focus('#le-preview-input');
-		await page.keyboard.press('KeyA');
-		await page.keyboard.press('Space');
-		await page.keyboard.press('Control+KeyA');
-		assert.equal(await page.textContent('#le-preview-output'), 'a ⟨control+KeyB⟩');
-		assert.deepEqual(errors, []);
-		await page.close();
-
-		// Inside the layout manager window, the same editor saves through the host.
-		await exerciseManager(browser, origin);
-		await exerciseDownloadWithoutLuaVm(browser, origin);
-		await exerciseOpensOnErgopti(browser, origin);
-		await exerciseStudioNav(browser, origin);
-		await exerciseStudioLayout(browser, origin);
-		await exerciseWindowsStudioStrings(browser, origin);
-		await exerciseCompareEdited(browser, origin);
-		await exerciseMyTypingRefresh(browser, origin);
-		await exerciseSiteOpensOnErgopti(browser, origin);
-		await exerciseHandedDownload(browser, origin);
-		await exerciseLayerSelector(browser, origin);
-		await exerciseKeyboardOnly(browser, origin);
-		await exercisePhoneWidth(browser, origin);
-		await exerciseLongLabels(browser, origin);
-		await exerciseSpacingRefit(browser, origin);
-		await exerciseShortcuts(browser, origin);
-		await exerciseComparerLink(browser, origin);
-		await exerciseComparerPicker(browser, origin);
-		await exerciseComparerWholeLibrary(browser, origin);
-		await exerciseComparerLayoutList(browser, origin);
-		await exerciseComparerHome(browser, origin);
-		await exerciseStudioBar(browser, origin);
-		await studioControls.exerciseTabStrip(browser, origin);
-		await studioControls.exerciseRestoredStartName(browser, origin);
-		await studioControls.exerciseCorpusFileButton(browser, origin);
-		await studioControls.exercisePlusTyping(browser, origin);
-		await studioControls.exercisePanelPlusTyping(browser, origin);
-		await studioControls.exerciseOptimizerPlusTyping(browser, origin);
-		await studioControls.exerciseOptimizerButtons(browser, origin);
-		await exerciseWorkspace(browser, origin);
-		await exerciseAppWorkspace(browser, origin);
-		await exerciseHeatmap(browser, origin);
-		await layoutLevels.exerciseComparerLevels(browser, origin);
-		await contextKeys.exerciseKeyPanel(browser, origin, { open, downloaded });
-		await contextKeys.exerciseKeyPanelLocales(browser, origin, { open });
-		await studioUx.exercisePanelFirstChange(browser, origin);
-		await studioUx.exerciseOneInfoPerRow(browser, origin);
-		await studioUx.exerciseHistoryShortcuts(browser, origin);
-		await studioUx.exerciseImportFormats(browser, origin);
-		await studioUx.exerciseScoreChip(browser, origin);
-		await studioUx.exerciseScoreChipNames(browser, origin);
-		await studioUx.exerciseShareLinkLayouts(browser, origin);
-		await studioViews.exercisePareto(browser, origin);
-		await studioViews.exerciseTrace(browser, origin);
-		await studioViews.exerciseViewLinks(browser, origin);
-		await studioViews.exerciseMovement(browser, origin);
-		await studioViews.exerciseWorstWords(browser, origin);
-		await studioViews.exerciseBlend(browser, origin);
-		await studioViews.exerciseBlendOwnText(browser, origin);
-		await studioViews.exerciseValuesQuery(browser, origin);
-		await studioViews.exerciseQuantiles(browser, origin);
-		await studioViews.exerciseDensity(browser, origin);
-		await studioViews.exerciseFrameDiff(browser, origin);
-		await studioViews.exerciseUserMetrics(browser, origin);
-		await studioViews.exerciseTapHolds(browser, origin);
-		await studioViews.exercisePanelWords(browser, origin);
-		await studioViews.exerciseFrameEverywhere(browser, origin);
-		await studioViews.exerciseHelp(browser, origin);
-		await studioViews.exerciseEditorOptimizerHelp(browser, origin);
-		await studioViews.exerciseMovementPercentiles(browser, origin);
-		await studioUx.exerciseWorstNgrams(browser, origin);
-		await studioUx.exerciseBestSwaps(browser, origin);
-		await studioUx.exerciseBestCycles(browser, origin);
-		await studioUx.exerciseBoardImage(browser, origin);
-		await studioUx.exerciseOptimizeThisLayout(browser, origin);
-		await studioUx.exerciseWorstNgramsMore(browser, origin);
-		await studioNumbers.exerciseNumbers(browser, origin);
-		await studioHeaders.exerciseHeaderPopovers(browser, origin);
-		await studioManage.exerciseEditorPasteImport(browser, origin);
-		await studioManage.exerciseComparerPasteImport(browser, origin);
-		await studioManage.exerciseManageLayoutsSite(browser, origin);
-		await studioManage.exerciseManageLayoutsStore(browser, origin);
-		await studioManage.exercisePercentiles(browser, origin);
-		await studioManage.exercisePresets(browser, origin);
-		await studioManage.exerciseRankingViews(browser, origin);
-		await studioManage.exerciseRankingCsv(browser, origin);
-		await studioManage.exerciseTabRenameDuplicate(browser, origin);
-		await studioManage.exerciseComparerEditCopy(browser, origin);
-
-		// Every locale names every visible string.
-		for (const lang of LOCALES) {
-			const opened = await open(browser, origin, lang);
-			await opened.page.click('#le-board [data-code="KeyQ"]');
-			for (const summary of await opened.page.$$('#le-inspector details > summary'))
-				await summary.click();
-			const raw = await rawKeys(opened.page);
-			// (no-colon-button) No button of the editor holds a colon, in any tool.
-			const colons = new Set(await studioControls.colonButtons(opened.page));
-			const tools = await opened.page.$$eval('#le-tools [data-tool]', (tabs) =>
-				tabs.map((tab) => tab.dataset.tool)
-			);
-			for (const id of tools) {
-				await tool(opened.page, id);
-				raw.push(...(await rawKeys(opened.page)));
-				for (const text of await studioControls.colonButtons(opened.page)) colons.add(text);
-			}
-			await opened.page.click('#le-shortcut-view');
-			await opened.page.click('#le-board [data-code="KeyQ"]');
-			raw.push(...(await rawKeys(opened.page)));
-			await opened.page.click('#le-tab-add');
-			for (const text of await studioControls.colonButtons(opened.page)) colons.add(text);
-			assert.deepEqual(raw, [], `${lang}: raw locale keys are shown`);
-			assert.deepEqual([...colons], [], `${lang}: editor buttons hold a colon`);
-			assert.deepEqual(opened.errors, [], `${lang}: page errors`);
-			await opened.page.close();
-		}
 		console.log(
 			`ok - layout editor page: editing, layer selector, phone width, preview, files and ${LOCALES.length} locales`
 		);
 	} finally {
-		await browser.close();
 		server.close();
 	}
 })().catch((error) => {

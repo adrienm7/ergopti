@@ -21,11 +21,11 @@ local Engine     = require("settings.engine.migration.migrate")
 local TomlCodec  = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local NativePath = require("core.fs.engine.native_path")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local STAMP = "20990101-000000"
 local MIN_CASES_PER_DRIVER = 10
 local MIN_REGISTRY_DEFECTS = 20
-local _sequence = 0
 
 
 
@@ -50,11 +50,7 @@ end
 --- A fresh absolute config path inside the host's scratch directory.
 --- @return string
 local function new_config_path()
-	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_config_migrate_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	return ScratchPath.new("config_migrate", ".toml")
 end
 
 local function write_bytes(path, content)

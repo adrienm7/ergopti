@@ -8,6 +8,8 @@
 
 -- Native metadata controls keep existing scalar admission and malformed fallback.
 local uv=require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local W=require("metrics.engine.journal.sqlite_writer")
 local R=require("metrics.engine.reader.sqlite_reader")

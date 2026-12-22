@@ -71,7 +71,7 @@ helpers.describe("linux-screen-path-receipts", function()
 				helpers.assert_eq(handle.dir, path, "only mktemp's final protocol newline may be removed")
 				helpers.assert_eq(handle.path, path .. "/screen.png")
 				helpers.assert_eq(state.spawns, 1)
-				helpers.assert_eq(state.executable, "sh")
+				helpers.assert_eq(state.executable, "/bin/sh")
 				helpers.assert_eq(state.args[4], handle.path, "native argv and cleanup must name the same image")
 			end)
 		end)
@@ -268,7 +268,7 @@ local function run(mode, tools, wayland)
 	local outer = 'PATH="$1" LOGF="$2" WAYLAND_DISPLAY="$3" /bin/sh -c "$4" sh "$5" "$6" "$7"; echo "exit:$?"'
 	local command = "sh -c " .. ShellRunner.quote(outer) .. " sh " .. table.concat({
 		ShellRunner.quote(bin), ShellRunner.quote(log), ShellRunner.quote(wayland and "wayland-0" or ""),
-		ShellRunner.quote(ScreenCapture.SCRIPT), ShellRunner.quote(out), tostring(EDGE), mode,
+		ShellRunner.quote(require("tests.support.core.program_box").move(ScreenCapture.SCRIPT, bin, true)), ShellRunner.quote(out), tostring(EDGE), mode,
 	}, " ")
 	local output_pipe = io.popen(command)
 	local output = output_pipe:read("*a")

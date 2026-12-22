@@ -9,10 +9,15 @@
  * thresholds and the Content-Security-Policy. Every generator and the gate take
  * the validated object, so a missing or malformed value stops the build instead
  * of publishing a page with a wrong canonical or an empty robots.txt.
+ * The file names a product as {product.field} (manifest/products.json) and a
+ * published folder by its {path id} (gate.excluded_public, the public map of
+ * manifest/paths.json); both are filled before validation, so a rename or a
+ * move never leaves a stale name here.
  * ==============================================================================
  */
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,14 +48,55 @@ function requirePositiveInteger(value, name) {
 	if (!Number.isSafeInteger(value) || value <= 0) fail(`${name} must be a positive integer`);
 }
 
+/** A product field in a configuration text, as release_media of the paths manifest writes it. */
+const PRODUCT_FIELD = /\{(\w+)\.(\w+)\}/g;
+
+/** Copies a JSON value with every product field of its strings filled. */
+function fillProductFields(value, products) {
+	if (typeof value === 'string')
+		return value.replace(PRODUCT_FIELD, (placeholder, product, field) => {
+			const name = products.products?.[product]?.current?.[field];
+			if (typeof name !== 'string' || name === '') fail(`${placeholder} names no product field`);
+			return name;
+		});
+	if (Array.isArray(value)) return value.map((item) => fillProductFields(item, products));
+	if (value && typeof value === 'object')
+		return Object.fromEntries(
+			Object.entries(value).map(([key, item]) => [key, fillProductFields(item, products)])
+		);
+	return value;
+}
+
+/** Fills the product fields, and turns gate.excluded_public into excluded paths. */
+function fillConfig(config, { products, paths }) {
+	const { excluded_public: folders, ...gate } = config.gate ?? {};
+	requireStringList(folders, 'gate.excluded_public');
+	requireStringList(gate.excluded_paths, 'gate.excluded_paths');
+	const served = folders.map((folder) => {
+		const entry = paths.public.find((candidate) => folder === `{${candidate.from}}`);
+		if (!entry) fail(`the public map publishes no ${folder}`);
+		return `/${entry.url}/`;
+	});
+	return fillProductFields(
+		{ ...config, gate: { ...gate, excluded_paths: [...gate.excluded_paths, ...served] } },
+		products
+	);
+}
+
 /**
  * Validates a parsed SEO configuration and returns it frozen.
- * @param {object} config The parsed seo.config.json.
- * @returns {Readonly<object>} The same configuration, deeply frozen.
- * @throws {Error} On the first invalid or missing value.
+ * @param {object} source The parsed seo.config.json, or a configuration already filled.
+ * @param {{products: object, paths: object}} [manifests] The parsed manifest/products.json and
+ *   manifest/paths.json, which fill the names; required for the file as written.
+ * @returns {Readonly<object>} The configuration, names filled, deeply frozen.
+ * @throws {Error} On the first invalid, missing or unfilled value.
  */
-export function validateConfig(config) {
-	if (!config || typeof config !== 'object') fail('must be an object');
+export function validateConfig(source, manifests) {
+	if (!source || typeof source !== 'object') fail('must be an object');
+	const config = manifests ? fillConfig(source, manifests) : source;
+	const unfilled = JSON.stringify(config).match(PRODUCT_FIELD);
+	if (unfilled) fail(`unfilled ${unfilled[0]}; pass the manifests`);
+	if (config.gate?.excluded_public) fail('gate.excluded_public needs the manifests');
 	if (config.schema_version !== 1) fail('schema_version must be 1');
 	requireString(config.origin, 'origin');
 	if (!/^https:\/\/[a-z0-9.-]+$/.test(config.origin))
@@ -174,7 +220,12 @@ function deepFreeze(value) {
  * @returns {Readonly<object>} The validated configuration.
  */
 export function loadConfig(file = CONFIG_PATH) {
-	return validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')));
+	// Loaded here, not at the top: a page may import this module for its pure functions.
+	const require = createRequire(import.meta.url);
+	return validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), {
+		products: require('../../lib/products.cjs').manifest,
+		paths: require('../../lib/repo-paths.cjs').manifest
+	});
 }
 
 /**

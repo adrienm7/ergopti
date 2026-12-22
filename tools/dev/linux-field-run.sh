@@ -57,6 +57,9 @@ field_linux_ensure_python() {
 	local driver_root="$1/apps/ergoptia/linux" shared="$1/apps/ergoptia/_shared"
 	LUA_PATH="$driver_root/?.lua;$driver_root/?/init.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e '
 		local uv = require("luv")
+		-- This process owns the trusted command resolver, as the daemon owns its own.
+		local SystemCommands = require("core.process.engine.system_commands")
+		SystemCommands.init(SystemCommands.production_deps())
 		local Pins = require("_generated.native_runtime").managed_python
 		local outcome
 		require("layouts.engine.registry.registry").install_python(function(bytes)

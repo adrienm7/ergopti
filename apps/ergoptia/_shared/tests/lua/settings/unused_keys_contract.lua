@@ -21,7 +21,7 @@
 --- ==============================================================================
 
 local M = {}
-local NativePath = require("core.fs.engine.native_path")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local Engine    = require("settings.engine.migration.unused_keys")
 local TomlCodec = require("core.text.engine.toml_codec")
@@ -29,7 +29,6 @@ local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 
 local STAMP = "20990101-000000"
-local _sequence = 0
 
 
 
@@ -45,11 +44,7 @@ local _sequence = 0
 --- backup lands next to it, so no directory has to be created.
 --- @return string
 local function new_config_path()
-	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_unused_keys_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	return ScratchPath.new("unused_keys", ".toml")
 end
 
 local function write_bytes(path, content)

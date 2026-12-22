@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local origin = assert(os.getenv('ERGOPTI_ACCEPT_ORIGIN'))
 package.loaded['platform.focus.secure_field_detector'] = { isSecureField = function() return false end, isUrlBar = function() return false end }

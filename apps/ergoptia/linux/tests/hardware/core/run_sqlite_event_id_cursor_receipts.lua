@@ -13,6 +13,8 @@ local root = assert(uv.fs_mkdtemp("/tmp/ergopti-event-cursor-receipts-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 assert(uv.fs_mkdir(root .. "/config", 448))
 local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
@@ -22,6 +24,7 @@ assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
 local Monotonic = require("core.logger.engine.monotonic")
+local SESSION_TIMEOUT_MS = require("core.timing.engine.timings").ms("keystats", "session_timeout_ms")
 local checks, failures = 0, 0
 local serial = 0
 local function check(name, test)
@@ -73,9 +76,11 @@ local invalid = {
 for _, item in ipairs(invalid) do
 	fresh(item[2])
 	-- The session tracker measures silence on the monotonic clock the driver
-	-- passes here. A fixed 1000 ms made the flush end the session only on a host
-	-- up for more than the session timeout, so a freshly booted runner differed.
-	Keystats.on_keydown("a", math.floor(Monotonic.now_ms()), "owned-cursor-app")
+	-- passes here. A key older than the session timeout makes every case open and
+	-- end its own session, whatever the host's uptime and whatever the previous
+	-- case typed; a key typed now would continue that case's session instead and
+	-- leave this one without any session row.
+	Keystats.on_keydown("a", math.floor(Monotonic.now_ms()) - SESSION_TIMEOUT_MS - 1, "owned-cursor-app")
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
 	check("native " .. item[1] .. " cursor refuses without mutation", function()

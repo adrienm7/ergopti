@@ -1,0 +1,334 @@
+{
+	"description": "Caret rectangles in physical pixels and in the coordinates of a system DPI aware Windows process, on mixed-DPI monitors. Written from caretMonitorVectors() of _shared/core/ui/data/tooltip/caret.js, which test-tooltip-corpus-parity.cjs compares; the Windows driver replays them.",
+	"vectors": [
+		{
+			"id": "one_space",
+			"description": "Without monitors in two spaces the caret is left as it is.",
+			"input": {
+				"rect": {
+					"x": 400,
+					"y": 300,
+					"w": 1,
+					"h": 20
+				},
+				"monitors": []
+			},
+			"expected": {
+				"x": 400,
+				"y": 300,
+				"w": 1,
+				"h": 20
+			}
+		},
+		{
+			"id": "primary_unscaled",
+			"description": "The primary monitor sets the driver scale, so nothing changes on it.",
+			"input": {
+				"rect": {
+					"x": 1500,
+					"y": 900,
+					"w": 1,
+					"h": 30
+				},
+				"monitors": [
+					{
+						"physical": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						},
+						"driver": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						}
+					},
+					{
+						"physical": {
+							"x": -1920,
+							"y": 0,
+							"w": 1920,
+							"h": 1080
+						},
+						"driver": {
+							"x": -2880,
+							"y": 0,
+							"w": 2880,
+							"h": 1620
+						}
+					},
+					{
+						"physical": {
+							"x": 0,
+							"y": -2160,
+							"w": 3840,
+							"h": 2160
+						},
+						"driver": {
+							"x": 0,
+							"y": -1620,
+							"w": 2880,
+							"h": 1620
+						}
+					}
+				]
+			},
+			"expected": {
+				"x": 1500,
+				"y": 900,
+				"w": 1,
+				"h": 30
+			}
+		},
+		{
+			"id": "left_negative_x",
+			"description": "A 100 % monitor left of a 150 % primary: negative x, 1.5 driver units a pixel.",
+			"input": {
+				"rect": {
+					"x": -960,
+					"y": 540,
+					"w": 2,
+					"h": 20
+				},
+				"monitors": [
+					{
+						"physical": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						},
+						"driver": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						}
+					},
+					{
+						"physical": {
+							"x": -1920,
+							"y": 0,
+							"w": 1920,
+							"h": 1080
+						},
+						"driver": {
+							"x": -2880,
+							"y": 0,
+							"w": 2880,
+							"h": 1620
+						}
+					},
+					{
+						"physical": {
+							"x": 0,
+							"y": -2160,
+							"w": 3840,
+							"h": 2160
+						},
+						"driver": {
+							"x": 0,
+							"y": -1620,
+							"w": 2880,
+							"h": 1620
+						}
+					}
+				]
+			},
+			"expected": {
+				"x": -1440,
+				"y": 810,
+				"w": 3,
+				"h": 30
+			}
+		},
+		{
+			"id": "above_negative_y",
+			"description": "A 200 % monitor above a 150 % primary: negative y, 0.75 driver units a pixel.",
+			"input": {
+				"rect": {
+					"x": 1920,
+					"y": -1080,
+					"w": 4,
+					"h": 40
+				},
+				"monitors": [
+					{
+						"physical": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						},
+						"driver": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						}
+					},
+					{
+						"physical": {
+							"x": -1920,
+							"y": 0,
+							"w": 1920,
+							"h": 1080
+						},
+						"driver": {
+							"x": -2880,
+							"y": 0,
+							"w": 2880,
+							"h": 1620
+						}
+					},
+					{
+						"physical": {
+							"x": 0,
+							"y": -2160,
+							"w": 3840,
+							"h": 2160
+						},
+						"driver": {
+							"x": 0,
+							"y": -1620,
+							"w": 2880,
+							"h": 1620
+						}
+					}
+				]
+			},
+			"expected": {
+				"x": 1440,
+				"y": -810,
+				"w": 3,
+				"h": 30
+			}
+		},
+		{
+			"id": "straddling_line",
+			"description": "A caret whose box starts above the edge belongs to the monitor of its middle.",
+			"input": {
+				"rect": {
+					"x": 100,
+					"y": -8,
+					"w": 0,
+					"h": 24
+				},
+				"monitors": [
+					{
+						"physical": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						},
+						"driver": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						}
+					},
+					{
+						"physical": {
+							"x": -1920,
+							"y": 0,
+							"w": 1920,
+							"h": 1080
+						},
+						"driver": {
+							"x": -2880,
+							"y": 0,
+							"w": 2880,
+							"h": 1620
+						}
+					},
+					{
+						"physical": {
+							"x": 0,
+							"y": -2160,
+							"w": 3840,
+							"h": 2160
+						},
+						"driver": {
+							"x": 0,
+							"y": -1620,
+							"w": 2880,
+							"h": 1620
+						}
+					}
+				]
+			},
+			"expected": {
+				"x": 100,
+				"y": -8,
+				"w": 0,
+				"h": 24
+			}
+		},
+		{
+			"id": "just_outside",
+			"description": "A maximised window overhangs its monitor: the nearest one is used, not the primary.",
+			"input": {
+				"rect": {
+					"x": -1928,
+					"y": 100,
+					"w": 0,
+					"h": 20
+				},
+				"monitors": [
+					{
+						"physical": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						},
+						"driver": {
+							"x": 0,
+							"y": 0,
+							"w": 2880,
+							"h": 1800
+						}
+					},
+					{
+						"physical": {
+							"x": -1920,
+							"y": 0,
+							"w": 1920,
+							"h": 1080
+						},
+						"driver": {
+							"x": -2880,
+							"y": 0,
+							"w": 2880,
+							"h": 1620
+						}
+					},
+					{
+						"physical": {
+							"x": 0,
+							"y": -2160,
+							"w": 3840,
+							"h": 2160
+						},
+						"driver": {
+							"x": 0,
+							"y": -1620,
+							"w": 2880,
+							"h": 1620
+						}
+					}
+				]
+			},
+			"expected": {
+				"x": -2892,
+				"y": 150,
+				"w": 0,
+				"h": 30
+			}
+		}
+	]
+}

@@ -351,6 +351,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.personal_only_apps",
+		"family": "setting",
+		"labels": {
+			"fr": "Applications limitées aux hotstrings personnels",
+			"en": "Applications limited to personal hotstrings"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.expansion_delay",
 		"family": "setting",
 		"labels": {

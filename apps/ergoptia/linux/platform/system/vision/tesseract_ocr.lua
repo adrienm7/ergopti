@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Recognises the text of a screen vision image, or of an image file, with the
 --- tesseract command, and returns the words with their boxes
---- (docs/design/screen-vision.md). Tesseract is an optional dependency: when it
+--- ({ergoptia.docs}/design/screen-vision.md). Tesseract is an optional dependency: when it
 --- is missing, availability() says so with a reason and the callers grey their
 --- text options; image matching never needs it.
 ---

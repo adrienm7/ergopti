@@ -12,6 +12,8 @@
  * shared corpus in its own tests. A vector pins what a sentence becomes, so a
  * rule that fires inside another word (« prochaine » gave « prochaîne ») or a
  * correction that stops working fails here, whichever file the rule moved to.
+ * The words of `intact_words` are typed with both apostrophes against every
+ * catalogue file alone and all of them together, and come out unharmed.
  * ==============================================================================
  */
 
@@ -130,6 +132,36 @@ function type(matcher, text) {
 	return line;
 }
 
+/**
+ * Types every apostrophe word against each catalogue and lists the damaged ones.
+ * @param {Function} HotstringMatcher The engine's class.
+ * @param {string[]} words Words written with the typographic apostrophe.
+ * @returns {{typed: number, failures: string[]}} How many texts were typed, and what broke.
+ */
+function damagedWords(HotstringMatcher, words) {
+	const loads = new Map([['every catalogue', () => true]]);
+	for (const { group } of catalogueFiles())
+		loads.set(group, (identity) => identity.startsWith(`${group}.`));
+	const failures = [];
+	let typed = 0;
+	for (const [name, selected] of loads) {
+		const matcher = new HotstringMatcher(load(selected));
+		for (const word of words)
+			for (const cased of [word, word[0].toUpperCase() + word.slice(1), word.toUpperCase()])
+				for (const apostrophe of ['’', "'"])
+					for (const end of [' ', ',', '.']) {
+						const text = `a ${cased.replaceAll('’', apostrophe)}${end}`;
+						const actual = type(matcher, text);
+						typed += 1;
+						if (actual.replaceAll("'", '’') !== `a ${cased}${end}`)
+							failures.push(
+								`${name}: typed ${JSON.stringify(text)} gave ${JSON.stringify(actual)}`
+							);
+					}
+	}
+	return { typed, failures };
+}
+
 async function main() {
 	const { HotstringMatcher } = await import(pathToFileURL(MATCHER).href);
 	const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
@@ -167,13 +199,19 @@ async function main() {
 					`expected ${JSON.stringify(vector.expected)}`
 			);
 	}
+	const words = corpus.intact_words?.words;
+	assert.ok(Array.isArray(words) && words.length > 0, 'the corpus lists intact words');
+	for (const word of words) assert.ok(word.includes('’'), `${word} holds a typographic apostrophe`);
+	const intact = damagedWords(HotstringMatcher, words);
+	failures.push(...intact.failures);
 	if (failures.length) {
 		console.error('\x1b[31m[FAIL] shipped hotstring catalogue regressions:\x1b[0m');
 		for (const failure of failures) console.error('    - ' + failure);
 		process.exit(1);
 	}
 	console.log(
-		`\x1b[32m[OK] ${corpus.vectors.length} catalogue regression vector(s) type as expected on the shipped data.\x1b[0m`
+		`\x1b[32m[OK] ${corpus.vectors.length} catalogue regression vector(s) type as expected on the shipped data; ` +
+			`${intact.typed} apostrophe word(s) typed unharmed.\x1b[0m`
 	);
 }
 

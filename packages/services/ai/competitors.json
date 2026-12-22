@@ -1,13 +1,11 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "ai",
 	"ergopti": [
 		{
 			"key": "local-models",
 			"support": "yes",
 			"fact": "Runs local models through a managed Ollama runtime, with no account.",
-			"source": "apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json"
+			"source": "{ergoptia.shared}/ai/data/managed_ollama_runtime.json"
 		}
 	],
 	"competitors": [
@@ -85,7 +83,7 @@
 			],
 			"better": [],
 			"taken": [],
-			"differences": ["Grammarly sends text to its cloud; Ergoptia's AI runs locally by default."]
+			"differences": ["Grammarly sends text to its cloud; {@app}'s AI runs locally by default."]
 		},
 		{
 			"id": "apple-writing-tools",
@@ -156,7 +154,7 @@
 			],
 			"better": [],
 			"taken": [],
-			"differences": ["Ergoptia manages an Ollama runtime itself rather than competing with it."]
+			"differences": ["{@app} manages an Ollama runtime itself rather than competing with it."]
 		},
 		{
 			"id": "lm-studio",

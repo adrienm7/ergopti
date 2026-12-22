@@ -311,7 +311,7 @@ esac
 # can direct extraction outside the prefix). Preserve user links before any
 # dependency or payload change, without rejecting unrelated links in the tree.
 _install_payload_links_clear() {
-	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links
+	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links position
 	if [ -L "$destination" ]; then
 		printf '[install] code=linked-payload path=%q\n' "$destination" >&2
 		return 1
@@ -320,22 +320,38 @@ _install_payload_links_clear() {
 	# Enumerate the source plan, never arbitrary user subdirectories. The source
 	# directory itself is checked above; every subsequent entry maps to its
 	# exact destination, including an ancestor that a later entry would use.
-	find "$source" -mindepth 1 -print0 | while IFS= read -r -d '' item; do
+	local -a items=() overwritten=() link_counts=()
+	# Each list ends with a marker only when its command succeeded: `wait`
+	# sometimes lost the status of the ended process.
+	mapfile -d '' -t items < <(find "$source" -mindepth 1 -print0 && printf 'complete\0')
+	[ "${#items[@]}" -gt 0 ] && [ "${items[-1]}" = complete ] || return 1
+	unset 'items[-1]'
+	for item in "${items[@]}"; do
 		relative="${item#"$source"/}"
 		target="$destination/$relative"
 		if [ -L "$target" ]; then
 			printf '[install] code=linked-payload path=%q\n' "$target" >&2
-			exit 1
+			return 1
 		fi
 		# cp -r overwrites an existing regular file in place, changing all its
 		# hard links. Only source-file collisions on cp's two trees need this.
 		if [ "$copy_mode" = cp ] && [ -f "$item" ] && [ ! -L "$item" ] && [ -f "$target" ]; then
-			links="$(stat -c '%h' -- "$target")" || exit 1
-			[[ "$links" =~ ^[0-9]+$ ]] || exit 1
-			if [ "$links" -gt 1 ]; then
-				printf '[install] code=hardlinked-payload path=%q\n' "$target" >&2
-				exit 1
-			fi
+			overwritten+=("$target")
+		fi
+	done
+	[ "${#overwritten[@]}" -gt 0 ] || return 0
+	# One stat process per argument list, in the given order: one per file took
+	# several seconds of every upgrade.
+	mapfile -t link_counts < <(
+		printf '%s\0' "${overwritten[@]}" | /usr/bin/xargs -0 stat -c '%h' -- && echo complete
+	)
+	[ "${#link_counts[@]}" -eq $((${#overwritten[@]} + 1)) ] && [ "${link_counts[-1]}" = complete ] || return 1
+	for position in "${!overwritten[@]}"; do
+		links="${link_counts[$position]}"
+		[[ "$links" =~ ^[0-9]+$ ]] || return 1
+		if [ "$links" -gt 1 ]; then
+			printf '[install] code=hardlinked-payload path=%q\n' "${overwritten[$position]}" >&2
+			return 1
 		fi
 	done
 }
@@ -1296,7 +1312,10 @@ if [ -z "$NATIVE_LUV_STAGE" ] && [ -f "${LIB_DIR}/.ergopti-owned-files" ] \
 		fi
 	done < "${LIB_DIR}/.ergopti-owned-files"
 fi
-(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' -cf - .) \
+# A check or a tool running beside this copy may create and remove Python's
+# caches in a checkout; they are no part of the payload.
+(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' \
+	--exclude='*/__pycache__' -cf - .) \
 	| (cd -- "${LIB_DIR}/linux" && tar -xf -)
 # Re-read after the payload/native directory operations; a payload bin alias
 # must not become write authority for the target helper.
@@ -1317,6 +1336,7 @@ if [ -n "$NATIVE_LUV_STAGE" ]; then
 	fi
 fi
 cp -r "${SRC_SHARED}/." "${DEST_SHARED}/"
+/usr/bin/find "$DEST_SHARED" -name __pycache__ -prune -exec rm -rf -- {} +
 install_layout_registry "${SRC_REGISTRY}" "${LIB_DIR}/linux"
 # A registry or XKB helpers copied from the checkout are the installer's too, so
 # uninstall.sh removes them with the driver.

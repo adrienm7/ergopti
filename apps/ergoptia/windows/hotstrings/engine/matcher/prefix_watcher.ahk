@@ -28,5 +28,5 @@
 #Include preview_switches.ahk
 #Include ../catalogue/personal_info_mask.ahk
 #Include ../catalogue/personal_info_preview.ahk
-#Include reminder.ahk
+#Include ../expander/reminder.ahk
 #Include ../../../dictionary/engine/layer.ahk

@@ -4,7 +4,7 @@
  * ============================================================================
  * MODULE: Platform Parity Table Generator
  * DESCRIPTION:
- * Writes docs/platform-parity-table.md, the one table of every user-facing
+ * Writes {ergoptia.docs}/platform-parity-table.md, the one table of every user-facing
  * feature, bindable action, layer entry and interactive menu row with its
  * status, owner and reasons on Windows, macOS and Linux. `--check` fails when
  * the table is stale or when a parity rule of tools/lib/platform-parity.cjs is
@@ -20,13 +20,14 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const { execFileSync } = require('child_process');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
-const { withSectionReasons } = require('./codegen-feature-inventory.cjs');
+const { linkFrom, withSectionReasons } = require('./codegen-feature-inventory.cjs');
 const Parity = require('../lib/platform-parity.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { escapeTableCell } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = 'apps/ergoptia/_shared';
-const OUT_MD = 'docs/platform-parity-table.md';
+const OUT_MD = repoPaths.rel('ergoptia.docs', 'platform-parity-table.md');
 const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;
 const LOCALES_DIR = `${SHARED}/core/i18n/data/locales`;
 const OS_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
@@ -91,7 +92,7 @@ function stateCell(state) {
 	const file = state.owner.replace(/^apps\/ergoptia\//, '');
 	const more = state.owner_files > 1 ? ` +${state.owner_files - 1}` : '';
 	const rule = state.owner_rule && state.owner_rule !== 'spelled' ? ' (declared)' : '';
-	return `${mark} [${file}](../${state.owner})${more}${rule}`;
+	return `${mark} [${file}](${linkFrom(OUT_MD, state.owner)})${more}${rule}`;
 }
 
 /**

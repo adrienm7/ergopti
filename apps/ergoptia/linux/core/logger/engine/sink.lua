@@ -295,6 +295,10 @@ end
 --- @param dir string Absolute directory path.
 --- @return boolean True when the directory exists afterwards.
 local function ensure_dir(dir)
+	-- An existing folder, at every start but the first, needs no process.
+	-- Guarded: a runtime without the native backend still logs.
+	local answered, kind = pcall(NativeDirectory.target_kind, dir)
+	if answered and kind == "directory" then return true end
 	-- `mkdir -p` is idempotent, so this is safe to call on every install.
 	local ok = os.execute(require("core.process.engine.system_commands").path("mkdir") .. " -p " .. M.shell_quote(dir) .. " 2>/dev/null")
 	-- The actual log handles prove writability at install/repoint. A fixed probe

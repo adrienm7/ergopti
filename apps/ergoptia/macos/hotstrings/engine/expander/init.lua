@@ -189,15 +189,17 @@ if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local function reminder_now_ms() return TimerScheduler.hotstring_time() * 1000 end
 local Reminder = HotstringReminder.new(CoreState, {
-	erase = Expander.erase_typed_text, timings = require("core.timing.engine.timings"),
+	erase = require("hotstrings.engine.expander.typed_text_erase").new(CoreState, Expander.perform_text_replacement,
+		reminder_now_ms), timings = require("core.timing.engine.timings"),
 	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
-	is_terminal = function() return M.focused_input_is_terminal() end, is_off = LanguageFilter.hotstrings_off,
-	is_blocked = function(entry) return LanguageFilter.blocks(entry.conflicts) end,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
+	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
 	defer = function(fn)
 		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
 	end,
-	now_ms = function() return TimerScheduler.hotstring_time() * 1000 end,
+	now_ms = reminder_now_ms,
 	translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
 	show = require("hotstrings.adapters.reminder_notice").show,
 })
@@ -1104,6 +1106,7 @@ M.set_post_load_hook    = Registry.set_post_load_hook
 M.disable_group         = preview_fenced_registry_mutation(Registry.disable_group)
 M.is_group_enabled      = Registry.is_group_enabled
 M.list_groups           = Registry.list_groups
+M.palette_mappings      = Registry.palette_mappings
 M.list_toml_groups      = Registry.list_toml_groups
 M.register_lua_group    = preview_fenced_registry_mutation(Registry.register_lua_group)
 M.registry_transaction = preview_fenced_registry_mutation(Registry.registry_transaction)
@@ -1206,7 +1209,7 @@ M.is_known_trigger   = Registry.is_known_trigger
 -- it on save. Exported so the two cannot drift: reloading under a different name
 -- left both copies alive, and the sort tie-break handed the win to whichever loaded
 -- first — always the boot one — so an edited hotstring kept expanding to its old text.
-M.PERSONAL_GROUP_NAME = "personal"
+M.PERSONAL_GROUP_NAME = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 
 M.has_trigger_prefix = Registry.has_trigger_prefix
 M.has_trigger_suffix = Registry.has_trigger_suffix
@@ -1666,7 +1669,7 @@ local function run_trigger_checks()
 
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
+	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
 	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then

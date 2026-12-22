@@ -300,3 +300,37 @@ helpers.describe("tooltip render: the combined footer is measured exactly once",
 			.. "measured and then bailed. Drawn: %s", table.concat(drawn, " | ")))
 	end)
 end)
+
+--- Renders one stacked row beside a caret and returns where its canvas went.
+--- @param caret table { x, y, h } The caret, on a 1000 by 800 screen.
+--- @return table frame { x, y, w, h }
+local function stacked_frame(caret)
+	local R = helpers.load_with_stubs("core.ui.ui.tooltip.renderer")
+	local placed = nil
+	local canvas = R._build_stacked_elements(1)
+	setmetatable(canvas, { __index = {
+		minimumTextSize = function() return { w = 100, h = 20 } end,
+		frame = function(_, frame) placed = frame or placed; return placed end,
+		show = function(self) return self end,
+		hide = function(self) return self end,
+		isShowing = function() return true end,
+	} })
+	R.stacked_canvas = canvas
+	R.resolve_placement = function()
+		return { type = "caret", x = caret.x, y = caret.y, w = 0, h = caret.h }, { x = 0, y = 0, w = 1000, h = 800 }
+	end
+	helpers.assert_eq(R.render_stacked({ { text = "bonjour" } }, {}, function() end), true, "the row renders")
+	return placed
+end
+
+helpers.describe("stacked tooltip placement (caret-tooltip)", function()
+	helpers.it("shows the rows under the caret's line while the screen has room", function()
+		helpers.assert_true(stacked_frame({ x = 300, y = 100, h = 18 }).y >= 118, "the line stays readable")
+	end)
+
+	helpers.it("flips the stacked rows above the caret's line at the bottom of the screen", function()
+		local frame = stacked_frame({ x = 300, y = 770, h = 18 })
+		helpers.assert_true(frame.y + frame.h <= 770, string.format(
+			"the rows must not cover the caret's line: they end at %s, the line starts at 770", frame.y + frame.h))
+	end)
+end)

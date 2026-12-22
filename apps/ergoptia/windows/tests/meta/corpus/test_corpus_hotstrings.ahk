@@ -101,7 +101,7 @@ _CorpusHS_BackspaceCountFormula() {
 		if not Expected.Has("backspace_count") {
 			continue
 		}
-		TrigLen    := StrLen(Vec["trigger"])
+		TrigLen    := _TextCodepointLength(Vec["trigger"])
 		Consumed   := Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true
 		ExpectedBC := TrigLen + (Consumed ? 1 : 0)
 		AssertEqual(ExpectedBC, Expected["backspace_count"],
@@ -234,7 +234,7 @@ _CorpusHS_ArithmeticIsIndependentOfSuspendState() {
 			continue
 		if !Expected.Has("backspace_count")
 			continue
-		Want := StrLen(Vec["trigger"])
+		Want := _TextCodepointLength(Vec["trigger"])
 		if (Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true)
 			Want += 1
 		AssertEqual(Want, Expected["backspace_count"],
@@ -266,11 +266,11 @@ Test("hotstring corpus  --  every vector's category resolves a usable delay",
 
 _CorpusHS_Utf8BackspaceCountUsesCodepoints() {
 	; For UTF-8 triggers the corpus records backspace_count as the codepoint count,
-	; not the byte count. AHK v2 StrLen() counts UTF-16 code units (which collapses
-	; to codepoints for the BMP characters used in our triggers), so this test pins
-	; that StrLen equals the corpus backspace_count for all matched vectors --
-	; catching any future drift if AHK changes its string model.
+	; not the byte count. AHK v2 StrLen() counts UTF-16 code units, two for a
+	; character outside the BMP: this test pins the codepoint count the driver's
+	; injection plan reads (_TextCodepointLength).
 	Corpus := _CorpusHS_Parse()
+	Astral := 0
 	for Vec in Corpus["vectors"] {
 		Expected := Vec["expected"]
 		if not (Expected.Has("matched") and Expected["matched"] = true) {
@@ -281,13 +281,16 @@ _CorpusHS_Utf8BackspaceCountUsesCodepoints() {
 		}
 		Trigger    := Vec["trigger"]
 		Consumed   := Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true
-		TrigLen    := StrLen(Trigger)
+		TrigLen    := _TextCodepointLength(Trigger)
+		if (TrigLen != StrLen(Trigger))
+			Astral += 1
 		ExpectedBC := TrigLen + (Consumed ? 1 : 0)
 		AssertEqual(ExpectedBC, Expected["backspace_count"],
-			"vector '" . Vec["id"] . "': StrLen-based backspace_count must equal corpus value")
+			"vector '" . Vec["id"] . "': the codepoint count must equal the corpus value")
 	}
+	AssertTrue(Astral > 0, "a trigger outside the BMP must keep StrLen and the codepoint count apart")
 }
-Test("hotstring corpus  --  UTF-8 triggers: StrLen-based backspace_count matches corpus", _CorpusHS_Utf8BackspaceCountUsesCodepoints)
+Test("hotstring corpus  --  UTF-8 triggers: the codepoint count matches backspace_count", _CorpusHS_Utf8BackspaceCountUsesCodepoints)
 
 _CorpusHS_CaseSensitiveVectorsHaveCorrectMatchFlag() {
 	; Validates that strict vectors correctly reflect whether the buffer casing
@@ -441,10 +444,26 @@ Test("hotstring corpus  --  every collision vector resolves to the expected winn
 ; 1. Register the trigger as a star-trigger with the appropriate flags (*/?/C).
 ; 2. Feed each character of the buffer one at a time.
 ; 3. Assert the final keystroke produces a match (or not) per expected.matched.
-; 4. For matched vectors: assert Spec.Length (+1 if terminator_consumed) equals
-;    expected.backspace_count.
+; 4. For matched vectors: assert the erase of the driver's own injection plan
+;    (+1 if terminator_consumed) equals expected.backspace_count.
+; 5. The word delimiters are the shipped ones, as in a new installation, whatever
+;    set an earlier test or the engine's starting constant left.
 
 _CorpusHS_EveryVectorReplayedThroughEngine() {
+	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	SavedWords := HSE_WORD_TERMINATORS
+	SavedConsumed := HSE_CONSUMED_DELIMITERS
+	HSE_WORD_TERMINATORS := HSE_TerminatorDefaultWordDelimiters()
+	HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
+	try _CorpusHS_ReplayEveryVector()
+	finally {
+		HSE_WORD_TERMINATORS := SavedWords
+		HSE_CONSUMED_DELIMITERS := SavedConsumed
+		HSE_TestReset()
+	}
+}
+
+_CorpusHS_ReplayEveryVector() {
 	Corpus := _CorpusHS_Parse()
 	Failures := 0
 	Total    := 0
@@ -542,7 +561,10 @@ _CorpusHS_EveryVectorReplayedThroughEngine() {
 			; 4. Verify backspace count.
 			if Expected.Has("backspace_count") {
 				Consumed   := Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true
-				ExpectedBC := Match.Length + (Consumed ? 1 : 0)
+				; What the dispatch erases, not Match.Length: that one indexes the
+				; buffer in UTF-16 units and counts an emoji twice.
+				ExpectedBC := _HSE_ExpansionPlan(Match, ActualRepl, "", false, false, "")["erase"]
+					+ (Consumed ? 1 : 0)
 				if ExpectedBC != Expected["backspace_count"] {
 					Failures += 1
 					FileAppend("  FAIL '" . Id . "': backspace_count " . ExpectedBC

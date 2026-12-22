@@ -122,7 +122,7 @@ local function with_undo(options, body)
 					unsuppress = function() end, on_keydown = function() end, record_roi_text = function() end,
 					discard_roi = function() end, record_roi_key = function() end, record_hotstring = function() end,
 					-- The physical Backspace that requests the Undo is a manual correction.
-					record_correction = function() observations.corrections = (observations.corrections or 0) + 1 end },
+					row_marker = function() end, record_correction = function() observations.corrections = (observations.corrections or 0) + 1 end },
 				engine = { reset = function() end, apply_expansion = function() end,
 					-- What the one erased codepoint leaves: nothing before the trigger.
 					current_buffer = function() return options.trigger:match("[%z\1-\127\194-\244][\128-\191]*$") end,

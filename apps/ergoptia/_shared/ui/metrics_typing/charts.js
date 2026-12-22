@@ -1073,14 +1073,15 @@ function _render_activity_calendar() {
 		return `rgb(${r}, ${g}, ${b})`;
 	};
 
-	const localized_date = (d) =>
-		d.toLocaleDateString(window._i18n_locale || 'fr', {
-			weekday: 'long',
-			day: 'numeric',
-			month: 'long',
-			year: 'numeric',
-			timeZone: 'UTC'
-		});
+	// One formatter for the year's cells: toLocaleDateString() builds one per
+	// call, which took most of the calendar's time.
+	const day_format = new Intl.DateTimeFormat(window._i18n_locale || 'fr', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
 
 	let cells = '';
 	const tips = [];
@@ -1096,7 +1097,7 @@ function _render_activity_calendar() {
 		const date_str = formatMetricsDateKey(cursor.getTime());
 		const n = date_chars[date_str] || 0;
 		const fill = heat_color(n);
-		const tip = `${localized_date(cursor)} — ${n === 0 ? _t('ui_typing.calendar_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.calendar_chars')}`;
+		const tip = `${day_format.format(cursor)} — ${n === 0 ? _t('ui_typing.calendar_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.calendar_chars')}`;
 		tips.push(tip);
 		cells += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${fill}"><title>${tip}</title></rect>`;
 

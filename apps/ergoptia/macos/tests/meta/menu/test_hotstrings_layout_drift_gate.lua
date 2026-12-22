@@ -74,12 +74,16 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- Why hotstrings expand without the password-field check while macOS
 	-- Accessibility does not read the focused field (maintainer, 2026-11-25).
 	"list:hotstrings_focus_unchecked",
+	-- The hotstring palette, the quick search over every hotstring (2026-12-22).
+	"command:hotstring_palette_open",
 	"group:hotstrings_params",
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",
 	"list:hotstring_disabled_entries",
 	-- « Applications sans hotstrings » (hotstrings.disabled_apps, 2026-12-07).
 	"list:hotstring_disabled_apps",
+	-- The same picker on hotstrings.personal_only_apps (2026-12-22).
+	"list:hotstring_personal_only_apps",
 	-- The offline dictionary layer (2026-12-07): its two switches and its
 	-- language list, in a group dictionary/menu_rows.lua renders.
 	"group:hotstrings_dictionary",
@@ -286,6 +290,7 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 			"hotstring_typed_languages",
 			"hotstring_disabled_entries",
 			"hotstring_disabled_apps",
+			"hotstring_personal_only_apps",
 			"hotstring_dictionary_languages",
 			"hotstring_categories_standard",
 			"hotstring_languages",

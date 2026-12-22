@@ -24,7 +24,7 @@
 ---    key, several lines, and a trigger that saves less than min_saved_chars.
 ---    One character is what a typo correction saves (« apeler » for
 ---    « appeler »): that would teach the mistake.
---- Mirrored by windows/hotstrings/engine/matcher/opportunity.ahk, both pinned
+--- Mirrored by windows/hotstrings/engine/expander/opportunity.ahk, both pinned
 --- to _shared/tests/corpus/hotstrings/opportunity_vectors.json.
 --- ==============================================================================
 

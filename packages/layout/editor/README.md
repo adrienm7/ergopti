@@ -13,7 +13,7 @@ edit one layout source and export it to each system. This package holds that
 editing and compiling code, the same on Windows, macOS, Linux and the site:
 the editor model, the source compiler and emulation table, the target
 compilers, and the layer editor model. The design is in
-[docs/design/layout-composer.md](../../../docs/design/layout-composer.md).
+[packages/layout/editor/docs/layout-composer.md](docs/layout-composer.md).
 
 The app and the site still read these files from the `layout_editor/`,
 `layout_composer/` and `layer_editor/` folders of the app's shared UI tree:
@@ -75,6 +75,16 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).
 - **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).
+  - Microsoft's official tool for real Windows layouts.
+  - Does better: Produces native, installable Windows layouts with an official tool.
+  - Deliberate difference: Ergopti Lab edits and analyses layouts in the browser and exports them for every system.
 - **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).
+  - The reference editor for native macOS layouts.
+  - Does better: The most complete editor for macOS .keylayout files, dead keys included.
+  - Deliberate difference: Ergopti Lab works on every system and measures a layout as it is edited.
+- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, Free).
+  - A cross-platform layout generator from one text source.
+  - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.
+  - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimisation.
 
 <!-- competitors:end -->

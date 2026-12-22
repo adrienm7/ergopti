@@ -79,7 +79,7 @@ _LayoutCatalogueNotifyRefresh(Callbacks, Outcome) {
  *   shipped registry folder when omitted.
  * @param {Boolean} LocalSource - A run from a clone: it reads the published registry like a
  *   release unless the clone's registry folder differs from HEAD (maintainer decision of
- *   2026-10-31, docs/design/developer-mode.md); defaults to the updater's source mode.
+ *   2026-10-31, {ergoptia.docs}/design/developer-mode.md); defaults to the updater's source mode.
  */
 LayoutCatalogue_Refresh(LocalDir, OnDone, Transport := 0, Bundled := unset, LocalSource := unset) {
 	if !IsSet(Bundled)
@@ -187,6 +187,9 @@ _LayoutCatalogueOnIndex(Owner, LocalDir, Cached, Bundled, Status, Etag, Err, Out
 	}
 	if (Body is String)
 		Outcome := LayoutCatalogue_ResolveIndex(Status, Body, Etag, Err, Cached, Bundled, Settings["max_file_bytes"])
+	else
+		Outcome := LayoutCatalogue_Fallback(Map("code", LAYOUT_CATALOGUE_ERROR_TOO_LARGE,
+			"detail", ReadFailure != "" ? ReadFailure : "the registry index exceeds the download bound or cannot be read"), Cached, Bundled)
 	; The presentation kind of an unanswered request's managed-network report,
 	; as the Lua catalogue keeps it (catalogue.lua resolve_index)
 	if (IsObject(OutputOwner) && OutputOwner.HasProp("UnansweredRequest") && IsObject(OutputOwner.UnansweredRequest)) {
@@ -197,9 +200,6 @@ _LayoutCatalogueOnIndex(Owner, LocalDir, Cached, Bundled, Status, Etag, Err, Out
 		if (Kind != "")
 			Outcome["error"]["kind"] := Kind
 	}
-	else
-		Outcome := LayoutCatalogue_Fallback(Map("code", LAYOUT_CATALOGUE_ERROR_TOO_LARGE,
-			"detail", ReadFailure != "" ? ReadFailure : "the registry index exceeds the download bound or cannot be read"), Cached, Bundled)
 	if Outcome["store"] {
 		try {
 			if !OutputOwner.Publish(LocalDir . Settings["index_file"])

@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"name": "tap-hold",
+	"kind": "package",
+	"description": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+	"entry": "src/web/index.js",
+	"test": "npm test --workspace @ergopti/tap-hold",
+	"platforms": {
+		"windows": "The Windows driver decides tap-holds in AutoHotkey (keyboard/engine/keys); this package is its browser emulation.",
+		"macos": "The macOS driver decides tap-holds in Karabiner, at the next key's press; this package emulates the Windows and Linux semantics.",
+		"linux": "The Linux driver decides tap-holds in its own Lua engine (tap_hold/engine/engine.lua); this package is its browser port.",
+		"web": true
+	}
+}

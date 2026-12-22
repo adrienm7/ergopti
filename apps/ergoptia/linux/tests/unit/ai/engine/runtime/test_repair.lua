@@ -384,7 +384,7 @@ test('failed proxy lookup refuses the start and never launches the daemon',funct
 	w:last('network'):answer({ok=false,error='proxy_lookup_failed'})
 	eq(w:last('service'),nil);eq(r.result.ok,false);eq(r.result.error,'runtime_proxy_unavailable');eq(r:is_settled(),true)
 end)
--- docs/design/proxy-auth-relay.md: the network stage names the relay, the
+-- {ergoptia.docs}/design/proxy-auth-relay.md: the network stage names the relay, the
 -- service starts under it, and a refused sign-in keeps its own reason.
 test('(proxy-auth-relay) a relay named by the network stage reaches the service start',function()
 	local w=world({with_network=true});local r=w:start()

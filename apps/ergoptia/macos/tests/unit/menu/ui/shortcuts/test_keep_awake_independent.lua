@@ -54,9 +54,11 @@ end
 helpers.describe("Shortcuts: « Anti-veille » ignores the Shortcuts switch (menu-category-independent)", function()
 	helpers.it("keeps « Anti-veille » live and opening while Shortcuts is off", function()
 		local rows = render_shortcuts_submenu(false)
-		local keep_awake = row_starting(rows, "menu.keep_awake.title")
+		local keep_awake = row_starting(rows, "☕ Keep awake")
 		helpers.assert_true(keep_awake ~= nil, "« Anti-veille » is drawn")
-		helpers.assert_eq(keep_awake.title, "menu.keep_awake.title", "no off reason is appended")
+		-- Its title counts its presets (maintainer, 2026-12-21) and nothing else.
+		helpers.assert_true(keep_awake.title:match("^☕ Keep awake %([%d ]+%)$") ~= nil,
+			"no off reason is appended: " .. keep_awake.title)
 		helpers.assert_true(keep_awake.disabled ~= true, "« Anti-veille » is not greyed")
 		helpers.assert_true(type(keep_awake.menu) == "table" and #keep_awake.menu > 0, "it still opens")
 		local workflows = row_starting(rows, "menu.shortcuts.user_workflows")
@@ -65,7 +67,7 @@ helpers.describe("Shortcuts: « Anti-veille » ignores the Shortcuts switch (men
 	end)
 
 	helpers.it("draws the same « Anti-veille » row while Shortcuts is on", function()
-		local keep_awake = row_starting(render_shortcuts_submenu(true), "menu.keep_awake.title")
+		local keep_awake = row_starting(render_shortcuts_submenu(true), "☕ Keep awake")
 		helpers.assert_true(keep_awake ~= nil and keep_awake.disabled ~= true and type(keep_awake.menu) == "table",
 			"« Anti-veille » is live with Shortcuts on")
 	end)

@@ -10,18 +10,8 @@
 
 local helpers = require("tests.helpers")
 
-local held = {}
-
-local function replace(name, value)
-	held[name] = package.loaded[name] or false
-	package.loaded[name] = value
-end
-
-local function restore()
-	for name, value in pairs(held) do package.loaded[name] = value ~= false and value or nil end
-	held = {}
-	package.loaded["ai.engine.local_servers.model_delete"] = nil
-end
+local Doubles = require("tests.support.ai.engine.module_doubles").new("ai.engine.local_servers.model_delete")
+local replace, restore = Doubles.replace, Doubles.restore
 
 --- Loads the module over a scripted owned DELETE port.
 --- @return table Delete, table transport

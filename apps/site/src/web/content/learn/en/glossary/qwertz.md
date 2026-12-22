@@ -14,12 +14,12 @@ sources:
   - title: German keyboard layout (KBDGR)
     url: https://kbdlayout.info/kbdgr
     publisher: kbdlayout.info
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: QWERTZ
     url: https://en.wikipedia.org/wiki/QWERTZ
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The name comes from the top letter row: `Q W E R T Z`. Swapping `Y` and `Z`

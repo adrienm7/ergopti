@@ -361,7 +361,7 @@ helpers.describe("HS-010 Ollama download shared slot", function()
 		end)
 	end)
 
-	-- docs/design/proxy-auth-relay.md: the daemon Ergopti started runs without its
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: the daemon Ergopti started runs without its
 	-- proxy after a refused sign-in, so the pull is refused with the relay's message.
 	helpers.it("(proxy-auth-relay) a refused sign-in refuses the pull of Ergopti's daemon only", function()
 		local saved = package.loaded["ai.engine.api.proxy_relay_receipt"]

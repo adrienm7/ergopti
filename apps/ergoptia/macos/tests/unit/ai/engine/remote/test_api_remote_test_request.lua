@@ -170,6 +170,79 @@ helpers.describe("api_remote.test_request", function()
 		if not ok then error(err, 0) end
 	end)
 
+	-- Maintainer report 2026-12-18: an unanswered probe carried no receipt, so an
+	-- offline Mac got an error. The launcher worker asks the endpoint's origin
+	-- once, and its typed receipt becomes the failure's network report.
+	for _, case in ipairs({
+		{ name = "an offline worker names the network", worker = { ok = false, status = 0, error = "offline",
+			failure_receipt = { backend = "urlsession", stage = "connect", failure_provenance = "verified",
+				network_status = "disconnected" } }, kind = "offline" },
+		{ name = "an answering origin proves no missing network", worker = { ok = true, status = 404, body = "" } },
+	}) do
+		helpers.it("offline-api-test: " .. case.name, function()
+			local api, inference = fresh_backend()
+			local original_post = inference.post
+			local saved_worker = package.loaded["core.network.adapters.managed_http_worker"]
+			local asked = {}
+			package.loaded["core.network.adapters.managed_http_worker"] = {
+				new = function(options)
+					helpers.assert_eq(type(options.classify), "function", "the worker logs by the contract")
+					return { get = function(url, headers, callback)
+						asked[#asked + 1] = { url = url, headers = headers }
+						callback(case.worker)
+						return true
+					end }
+				end,
+			}
+			local reasons = {}
+			inference.post = function(_, _, _, callback)
+				callback({ ok = false, status = -1, body = "" })
+				return true
+			end
+			local ok, err = xpcall(function()
+				api.test_request(entry(), SPEC, function() end,
+					function(reason, detail) reasons[#reasons + 1] = { reason = reason, detail = detail } end)
+				helpers.assert_eq(#reasons, 1, "the probe fails once")
+				helpers.assert_eq(#asked, 1, "the worker asks the endpoint once")
+				helpers.assert_eq(asked[1].url, "https://fixture.invalid/", "only the origin, not the inference path")
+				helpers.assert_eq(next(asked[1].headers), nil, "the key never reaches the reachability check")
+				local report = reasons[1].detail.network_report
+				if case.kind then
+					helpers.assert_eq(report.kind, case.kind)
+					helpers.assert_eq(report.cause, "offline")
+				else
+					helpers.assert_eq(report, nil)
+				end
+			end, debug.traceback)
+			inference.post = original_post
+			package.loaded["core.network.adapters.managed_http_worker"] = saved_worker
+			if not ok then error(err, 0) end
+		end)
+	end
+
+	helpers.it("offline-api-test: an answered probe never asks the worker", function()
+		local api, inference = fresh_backend()
+		local original_post = inference.post
+		local saved_worker = package.loaded["core.network.adapters.managed_http_worker"]
+		local asked = 0
+		package.loaded["core.network.adapters.managed_http_worker"] = {
+			new = function() return { get = function() asked = asked + 1; return true end } end,
+		}
+		inference.post = function(_, _, _, callback)
+			callback({ ok = false, status = 402, body = "{}" })
+			return true
+		end
+		local ok, err = xpcall(function()
+			local seen
+			api.test_request(entry(), SPEC, function() end, function(_, detail) seen = detail end)
+			helpers.assert_eq(seen.status, 402)
+			helpers.assert_eq(asked, 0, "a server that answered proves the network")
+		end, debug.traceback)
+		inference.post = original_post
+		package.loaded["core.network.adapters.managed_http_worker"] = saved_worker
+		if not ok then error(err, 0) end
+	end)
+
 	helpers.it("reports HTTP failure without leaking the token", function()
 		local api, inference = fresh_backend()
 		local restore_parser = stub_parser(api)

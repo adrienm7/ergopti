@@ -71,6 +71,8 @@ const INVENTORY = {
 		'the dictionary autocorrection gate, its admission and lookup, on an end character',
 	'Prefix.AppendChar':
 		'the preview buffer update of an unmatched character: stale suggestion teardown and render scheduling',
+	'Reminder.Find':
+		'the search for a hotstring that gives the word just typed by hand, at a word end while the reminder is on',
 	'Prefix.RenderFlush':
 		'the whole deferred preview render (hide, decisions, Build, Present), a timer thread that otherwise bills its unsegmented time to the key callback it interrupts',
 	'Prefix.PreviewDecisions':
@@ -97,6 +99,8 @@ const INVENTORY = {
 		'the offline dictionary prefix search that offers a completion after a letter of the word being typed',
 	'Tooltip.Build': 'building the tooltip GUI rows',
 	'Tooltip.ResolvePos': 'resolving where the tooltip goes, including the UIA path',
+	'Tooltip.CaretFollow':
+		'moving a shown tooltip to the caret position the feed pushed, on every caret move',
 	'Tooltip.Present':
 		'the composite present: clamp, prepare, corners, border, reveal (sub-attributed by HotPath_BreakdownMark)',
 	'Tooltip.DequeuePresent':

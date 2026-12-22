@@ -500,6 +500,12 @@ OneShotShift() {
     _Stub_SentText.Push({ kind: "one_shot_shift" })
 }
 
+OneShotShiftRestart() {
+    global _Stub_SentText
+    _Stub_SentText.Push({ kind: "one_shot_shift_restart" })
+    return true
+}
+
 DisableCapsWord() {
     global CapsWordEnabled
     CapsWordEnabled := false
@@ -910,7 +916,7 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset, PublishC
 	return _Stub_AppendLogAccept
 }
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
 	global _Stub_FlushBufferCalls, _Stub_FlushBufferMutates
 	global _Stub_FlushBufferDeferred
 	DeferredByActiveFlush := _Stub_FlushBufferDeferred
@@ -994,6 +1000,10 @@ class Keystats {
 	static health_privacy_hits := 0
 	static _retry_snapshots := []
 	static _flush_in_progress := false
+	; The open row's last activity tick, read by the flush tick (journal/row_format.ahk).
+	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke (journal/row_format.ahk).
+	static row_opened_at := ""
     ; Ledger location + lifecycle flag, read by metrics/engine/
     ; keystats_text_migration.ahk. AHK v2 THROWS on an undeclared static, so a
     ; missing field here is a crash in the migration test rather than a skip.

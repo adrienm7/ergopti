@@ -70,6 +70,15 @@ Edits an Ergopti layout source and compiles it to every target (macOS keylayout,
 - Change the per-layer composer: [`packages/layout/editor/src/common/layout_composer/composer_model.js`](../packages/layout/editor/src/common/layout_composer/composer_model.js)
 - Change the layer editor model: [`packages/layout/editor/src/common/layer_editor/layer_model.js`](../packages/layout/editor/src/common/layer_editor/layer_model.js)
 
+### emulator
+
+Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site. (package, `@ergopti/emulator`)
+
+- The module: [`packages/features/emulator`](../packages/features/emulator)
+- Change how the web adapters are composed into one emulation: [`packages/features/emulator/src/web/emulator.js`](../packages/features/emulator/src/web/emulator.js)
+- Change the demo page the site can embed: [`packages/features/emulator/src/web/demo`](../packages/features/emulator/src/web/demo)
+- Change a demo sample text or label: [`packages/features/emulator/catalog/languages/english/demo.json`](../packages/features/emulator/catalog/languages/english/demo.json)
+
 ### ergotype
 
 The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window. (app, `@ergopti/ergotype`)
@@ -109,6 +118,8 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+- Change how the browser maps the shipped catalogue onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
+- See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
 ### hotstrings-catalog
 
@@ -139,6 +150,12 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
 
+### keyboard-web
+
+The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora. (package, `@ergopti/keyboard-web`)
+
+- The module: [`packages/features/keyboard-web`](../packages/features/keyboard-web)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)
@@ -162,12 +179,13 @@ The layout workshop of the app window and of the site's /lab page: it assembles 
 
 ### layouts
 
-The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves. (package, `@ergopti/layouts`)
+The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation. (package, `@ergopti/layouts`)
 
 - The module: [`packages/layout/layouts`](../packages/layout/layouts)
 - Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
 - Change a layout's Ergopti source: [`packages/layout/layouts/catalog/common/ergopti/sources`](../packages/layout/layouts/catalog/common/ergopti/sources)
 - Change the layout files the site serves: [`packages/layout/layouts/catalog/platforms/web`](../packages/layout/layouts/catalog/platforms/web)
+- Change how the browser types a layout (the web keylayout emulation): [`packages/layout/layouts/src/web/keylayout_emulation.js`](../packages/layout/layouts/src/web/keylayout_emulation.js)
 
 ### metrics
 
@@ -194,6 +212,12 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 - The module: [`apps/site`](../apps/site)
 - Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
 - Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)
+
+### tap-hold
+
+The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate. (package, `@ergopti/tap-hold`)
+
+- The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
 
 ### updater
 

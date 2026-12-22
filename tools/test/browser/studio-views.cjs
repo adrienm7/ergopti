@@ -5,7 +5,7 @@
  * MODULE: Studio Pareto and Trace Browser Cases
  * DESCRIPTION:
  * The Comparer's « Pareto » and « Trace » tabs (ideas seen in the Layouts Wiki
- * playground, docs/audits/layout-analysers/layouts-wiki-playground.md), driven
+ * playground, packages/analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md), driven
  * in Chromium by layout-editor.playwright.cjs on its loopback server.
  *
  * WHAT IS CHECKED:

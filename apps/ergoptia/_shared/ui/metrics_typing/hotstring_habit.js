@@ -11,10 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. The habit reads the daily totals the page already holds: no request, no
  *    new stored value. The rules are the shared ones (metrics_hotstrings.js).
- * 2. The ranking names triggers, which are user text. It draws the rows the
- *    host sends as `hotstring_usage` in its range payload, already cut to the
- *    selected dates and applications, and stays hidden when the host sends
- *    none. The page never asks for them and never keeps them elsewhere.
+ * 2. The ranking names triggers, which are user text: they come from a request
+ *    of their own (hotstring_usage.js), and the card says when some could not be
+ *    read instead of showing a ranking that looks whole.
  * ==============================================================================
  */
 
@@ -23,6 +22,8 @@ const HOTSTRING_RANKING_LIMIT = 20;
 
 // The measure both rankings are sorted by, one of METRICS_HOTSTRINGS.ORDER.
 let _hotstring_order = METRICS_HOTSTRINGS.ORDER.USES;
+// Milliseconds per character over the range, which values a saved character.
+let _hotstring_ms_per_char = 0;
 
 /**
  * Sums the manifest by day for the selected applications. A key that is no date
@@ -109,7 +110,25 @@ function render_hotstring_habit_kpi() {
 	document.getElementById('hs_habit_info').innerHTML =
 		`${INFO_SVG}<small class="tooltiptext">${_t('ui_typing.tooltip_hs_habit')}</small>`;
 	show_card_state('hs_habit', uses > 0);
-	render_hotstring_rankings(per_char);
+	_hotstring_ms_per_char = per_char;
+	update_hotstring_usage(uses);
+	render_hotstring_rankings();
+}
+
+/**
+ * The name of a hotstring family in the interface language, with the language of
+ * a pack's family.
+ * @param {string} family - A family of _generated/metrics_hotstring_families.js.
+ * @returns {string} The name.
+ */
+function hotstring_family_name(family) {
+	const known = METRICS_HOTSTRING_FAMILIES[family];
+	if (!known) return _t('ui_typing.hs_unclassified');
+	if (!known.language) return _t(known.label);
+	const language = new Intl.DisplayNames([number_locale()], { type: 'language' }).of(
+		known.language
+	);
+	return `${_t(known.label)} (${language})`;
 }
 
 /**
@@ -148,24 +167,57 @@ function hotstring_ranking_table(name_key, rows) {
 }
 
 /**
- * Draws the rankings of the rows the host sent, or hides them.
- * @param {number} per_char - Milliseconds per character over the range.
+ * What the ranking does not show: the uses the host could not read, and why.
+ * @param {object} usage - The host's answer.
+ * @returns {string} HTML, empty when the ranking is whole.
  */
-function render_hotstring_rankings(per_char) {
+function hotstring_usage_notes(usage) {
+	const notes = [];
+	if (usage.unreadable > 0)
+		notes.push(_t('ui_typing.hs_unreadable').replace('{1}', format_number(usage.unreadable)));
+	if (usage.locked) notes.push(_t('dialog.metrics.vault_needs_code'));
+	if (usage.incomplete) notes.push(_t('ui_metrics_freshness.incomplete'));
+	return notes.map(escape_html).join('<br />');
+}
+
+/** Draws the rankings, or what stands in their place while there are none. */
+function render_hotstring_rankings() {
 	const container = document.getElementById('hs_ranking_container');
-	const rows = app_state.hotstring_usage;
-	container.hidden = !rows || rows.length === 0;
-	if (container.hidden) {
-		container.innerHTML = '';
-		return;
+	const { state, answer } = _hotstring_usage;
+	const { LOADING, FAILED } = HOTSTRING_USAGE_STATE;
+	let html = '';
+	let note = '';
+	if (answer) {
+		const options = {
+			order: _hotstring_order,
+			limit: HOTSTRING_RANKING_LIMIT,
+			msPerChar: _hotstring_ms_per_char
+		};
+		if (answer.rows.length > 0) {
+			const families = METRICS_HOTSTRINGS.rankFamilies(answer.rows, options).map((row) => ({
+				...row,
+				name: hotstring_family_name(row.name)
+			}));
+			html =
+				hotstring_ranking_table(
+					'ui_typing.h2_hs',
+					METRICS_HOTSTRINGS.rankHotstrings(answer.rows, options)
+				) + hotstring_ranking_table('ui_typing.th_hs_family', families);
+		}
+		note = hotstring_usage_notes(answer);
+	} else if (state === LOADING) {
+		note = _t('ui_typing.hs_usage_loading');
+	} else if (state === FAILED) {
+		note =
+			`${_t('ui_typing.hs_usage_failed')} ` +
+			`<button type="button" class="th-sort" onclick="retry_hotstring_usage()">` +
+			`${_t('button.retry')}</button>`;
 	}
-	const options = { order: _hotstring_order, limit: HOTSTRING_RANKING_LIMIT, msPerChar: per_char };
-	container.innerHTML =
-		hotstring_ranking_table('ui_typing.h2_hs', METRICS_HOTSTRINGS.rankHotstrings(rows, options)) +
-		hotstring_ranking_table(
-			'ui_typing.th_hs_family',
-			METRICS_HOTSTRINGS.rankFamilies(rows, options)
-		);
+	container.hidden = html === '';
+	container.innerHTML = html;
+	const status = document.getElementById('hs_ranking_note');
+	status.hidden = note === '';
+	status.innerHTML = note;
 }
 
 /**
@@ -174,5 +226,5 @@ function render_hotstring_rankings(per_char) {
  */
 function sort_hotstring_rankings(order) {
 	_hotstring_order = order;
-	render_hotstring_habit_kpi();
+	render_hotstring_rankings();
 }

@@ -94,6 +94,20 @@ check(
 	'VoiceOver footer'
 );
 check(
+	sr.landmarkMismatch('Browse mode, leaving main content., information, Close, button', {
+		role: 'contentinfo',
+		name: ''
+	}) === null,
+	'Orca footer'
+);
+check(
+	sr.landmarkMismatch('main content, More information about hotstrings', {
+		role: 'contentinfo',
+		name: ''
+	}) !== null,
+	'the word « information » in a text is no footer'
+);
+check(
 	sr.landmarkMismatch('navigation landmark', { role: 'navigation', name: 'Menu principal' }) !==
 		null,
 	'a landmark without its name is refused'

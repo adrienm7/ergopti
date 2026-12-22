@@ -147,9 +147,42 @@ local function with_api_add_locale(scenario)
 	if not ok then error(err, 0) end
 end
 
+-- What the panel resolves at require time, replaced for one scenario.
+local PANEL_MODULES = {
+	"ai.engine",
+	"core.i18n.engine.i18n",
+	"core.logger.engine.logger",
+	"core.ui.engine.dialog_util",
+	"core.ui.engine.notifications",
+	"menu.engine.manifest_menu",
+	"ai.ui.menu.panels.api_panel",
+}
+
+--- Runs one scenario on a panel whose only entry is active.
+--- @param scenario function Receives { panel, entry, spec, calls, notifications }.
+local function with_active_entry(scenario)
+	helpers.with_fresh_modules(PANEL_MODULES, function()
+		local entry = {
+			id = "prod", provider = "openai", token = "live-secret",
+			model = "probe-model", label = "Prod",
+			base_url = "https://api.example.invalid/v1",
+		}
+		local spec = {
+			system_prompt = "probe sys", user_text = "ping",
+			temperature = 0, max_tokens = 16,
+		}
+		local _, calls, notifications = install_doubles({
+			entries = { entry }, active_id = "prod", spec = spec,
+		})
+		scenario({ panel = require("ai.ui.menu.panels.api_panel"), entry = entry, spec = spec,
+			calls = calls, notifications = notifications })
+	end)
+end
+
 return {
 	fixture_context = fixture_context,
 	install_doubles = install_doubles,
+	with_active_entry = with_active_entry,
 	test_row = test_row,
 	with_api_add_locale = with_api_add_locale,
 }

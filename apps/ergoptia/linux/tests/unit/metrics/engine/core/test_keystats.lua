@@ -646,15 +646,18 @@ helpers.describe("keystats events_json controls are escaped (json-controls)", fu
       kl.flush()
       helpers.assert_true(#captured >= 1 and #(captured[1] or {}) >= 1,
         "the typed events must reach the writer")
-      local payload = captured[1][1].events_json
-      helpers.assert_true(type(payload) == "string" and #payload > 0,
+      -- The Tab closes its row (the shared row rule), so the stream spans rows.
+      local parts = {}
+      for _, row in ipairs(captured[1]) do parts[#parts + 1] = row.events_json end
+      local payload = table.concat(parts)
+      helpers.assert_true(#captured[1] == 2 and #payload > 0,
         "each row must carry its encoded keystroke stream")
       helpers.assert_true(payload:find("\t", 1, true) == nil,
         "no raw tab may reach the persisted stream")
       helpers.assert_true(payload:find("\r", 1, true) == nil,
         "no raw carriage return may reach the persisted stream")
-      helpers.assert_true(payload:find("\\t", 1, true) ~= nil,
-        "a tab must travel as an escape")
+      helpers.assert_true(payload:find('"[TAB]"', 1, true) ~= nil,
+        "a tab must travel as the shared [TAB] marker")
       helpers.assert_true(payload:find("\\r", 1, true) ~= nil,
         "a carriage return must travel as an escape")
     end)
@@ -761,6 +764,7 @@ helpers.describe("physical-backspace-corrections", function()
     keystats = helpers.load_module("metrics.engine.keystats")
     if not ok then error(err, 0) end
   end)
+
   it("physical-backspace-corrections: corrections leave the live speed unchanged", function()
     local function live_wpm(stream)
       require("metrics.engine.journal.sqlite_writer").close_db()
@@ -1150,7 +1154,7 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
         helpers.assert_eq(world.document, "ADN" .. tail .. "ami ", "the actual Injector must deliver both phases")
         local manual, synthetic, erased = 0, 0, 0
         for _, event in ipairs(world.events) do
-          if event[1] == tail then
+          if event[1] == require("metrics.engine.journal.row_format").canonical_token(tail) then
             if event[3] and event[3].s then synthetic = synthetic + 1 else manual = manual + 1 end
           end
           if event[1] == "[BS]" then
@@ -1210,7 +1214,7 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
         local events = require("core.text.engine.json").decode(world.typing[#world.typing].events_json)
         helpers.assert_eq(#events, tail and 7 or 6)
         if tail then
-          helpers.assert_eq(events[#events][1], tail)
+          helpers.assert_eq(events[#events][1], require("metrics.engine.journal.row_format").canonical_token(tail))
           helpers.assert_eq(events[#events][3], { s = 1, st = "hotstring" })
         end
         helpers.assert_eq(world.hotstrings[#world.hotstrings].replacement, "ADN")
@@ -1220,4 +1224,51 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
       end)
     end)
   end
+end)
+
+helpers.describe("keystats cuts rows by the shared row rule (ledger-row-format)", function()
+  it("the periodic flush keeps an open row and writes it once closed or idle", function()
+    local RowFormat = require("metrics.engine.journal.row_format")
+    local Monotonic = require("core.logger.engine.monotonic")
+    local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]
+    local previous_now = Monotonic.now_ms
+    local rows = {}
+    package.loaded["metrics.engine.journal.sqlite_writer"] = setmetatable({
+      insert_typing_events = function(_, events)
+        for _, row in ipairs(events) do rows[#rows + 1] = row end
+        return true
+      end,
+    }, { __index = function() return function() return true end end })
+    require("tests.support.core.sqlite_flush_fake").attach(package.loaded["metrics.engine.journal.sqlite_writer"])
+    local now = 1000
+    Monotonic.now_ms = function() return now end
+    local ok, err = pcall(function()
+      package.loaded["core.fs.adapters.storage"] = Fakes.storage()
+      package.loaded["metrics.engine.keystats"] = nil
+      local kl = require("metrics.engine.keystats")
+      kl.init({})
+      require("tests.support.metrics.consent_fixture").enable(kl)
+      kl.on_keydown("a", 1000, "code")
+      kl.on_keydown("b", 1100, "code")
+      now = 1200
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 0, "the 5 s tick must not cut the open row")
+      kl.on_keydown("\n", 1300, "code")
+      now = 1400
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 1, "Enter closes the row")
+      helpers.assert_true(rows[1].events_json:find('"[ENTER]"', 1, true) ~= nil, "Enter is the shared marker")
+      helpers.assert_eq(select(2, rows[1].events_json:gsub("%],", "")) + 1, 3, "the row holds the three keys")
+      kl.on_keydown("c", 1500, "code")
+      now = 1500 + RowFormat.IDLE_CUT_MS
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 2, "a row idle for the cut is written")
+      kl.on_keydown("d", now + 10, "code")
+      kl.flush()
+      helpers.assert_eq(#rows, 3, "an explicit flush writes the open row")
+    end)
+    Monotonic.now_ms = previous_now
+    package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
+    if not ok then error(err, 0) end
+  end)
 end)

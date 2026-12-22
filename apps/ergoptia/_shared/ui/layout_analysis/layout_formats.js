@@ -10,7 +10,7 @@
  * shape back as an Ergopti layout source, a Keyboard Layout Analyzer JSON, a
  * Kalamine TOML, an Oxeylyzer DOF, a genkey layout or a cmini JSON. Every
  * reader and writer returns what it could not map instead of guessing it. The
- * formats are described in docs/design/layout-analysis.md.
+ * formats are described in packages/analysis/analyzer/docs/layout-analysis.md.
  *
  * FEATURES & RATIONALE:
  * 1. Formats read: Keyboard Layout Analyzer JSON (KLA, KLAnext and their
@@ -2086,7 +2086,7 @@ var LAYOUT_FORMATS = (function () {
 	 * keys write the magic key « # », the repeat key « $ » and the dead key
 	 * « * »; nbodinripert/kawalyzer, GPL-3.0, its format read on 2026-11-25
 	 * without copying its code) as the rules of one magic key's table
-	 * (docs/design/magic-and-repeat-keys.md). A rule maps when its keys are
+	 * (packages/layout/format/docs/magic-and-repeat-keys.md). A rule maps when its keys are
 	 * characters typed as themselves then the magic key, and its text is those
 	 * characters then the text the magic key types (a text of several
 	 * characters is kept, since a rule may type one; the « Clever Keys » such

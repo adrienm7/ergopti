@@ -35,6 +35,8 @@ if not ok_webkit then
 end
 local Gtk = lgi.require("Gtk", "3.0")
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local profile = assert(uv.fs_mkdtemp("/tmp/ergopti-typing-none-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do

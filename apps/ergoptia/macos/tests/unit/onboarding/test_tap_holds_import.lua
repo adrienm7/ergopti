@@ -36,7 +36,7 @@ local function answers(keys, config_dir)
 			operations[#operations + 1] = { path = "tap_holds.keys." .. key, value = keys[key] }
 		end
 	end
-	return { locale = "en", config_dir = config_dir or "", operations = operations }
+	return { locale = "en", import_now = false, config_dir = config_dir or "", operations = operations }
 end
 
 --- Asserts that one import named a new backup beside the remap settings.

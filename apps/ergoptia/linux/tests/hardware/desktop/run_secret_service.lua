@@ -36,6 +36,8 @@ local function check(condition, what)
 end
 
 local phase, scratch, password = assert(arg[1]), assert(arg[2]), assert(arg[3])
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local quote = require("core.text.engine.utils_core").shell_quote
 local Json = require("core.text.engine.json")

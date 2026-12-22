@@ -468,7 +468,11 @@ def main():
             def install(body):
                 wrapper.write_text("#!/bin/sh\nset -eu\n" + body + "\nexec " + real + ' "$@"\n')
                 wrapper.chmod(493)
-                env["PATH"] = str(wrappers) + os.pathsep + os.environ["PATH"]
+                # The worker never consults PATH: its fixture reads this folder.
+                env["ERGOPTI_FIXTURE_COMMANDS"] = str(wrappers)
+
+            def uninstall():
+                env.pop("ERGOPTI_FIXTURE_COMMANDS", None)
 
             tree = command("xwininfo", "-int", "-tree", "-id", str(ids["right"])).stdout
             child_rows = re.split(r"(?:child|children):", tree, maxsplit=1)[1]
@@ -491,7 +495,7 @@ def main():
                 and ids["right"] in native_chain
             ), native_chain
             print("native_descendant_input_focus=" + json.dumps(native_chain))
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             focus("active")
             install('if [ "$1" = getmouselocation ]; then sleep 0.2; fi')
             run("delayed_tool_pump_progress", True, ids["right"], minimum=100)
@@ -499,7 +503,7 @@ def main():
                 focus("active")
                 command("xdotool", "mousemove", "1500", "200")
                 run("native_" + mode + "_suppresses_late_focus", False, ids["active"], mode=mode)
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             for mode in [
                 "preactivation_canonical",
                 "preactivation_physical",
@@ -537,7 +541,7 @@ def main():
                     ids["active"],
                     mode=mode,
                 )
-                env["PATH"] = os.environ["PATH"]
+                uninstall()
             focus("active")
             write_marker.unlink(missing_ok=True)
             counter = root / "final_query_count"
@@ -558,7 +562,7 @@ def main():
                 ids["right"],
                 mode="foreign_final_acknowledged",
             )
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             focus("active")
             install(
                 'if [ "$1" = getmouselocation ]; then if [ -f '
@@ -570,12 +574,12 @@ def main():
                 + "; fi; fi"
             )
             run("cursor_moves_before_activation", False, ids["active"])
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             focus("active")
             command("xdotool", "mousemove", "1500", "200")
             install('if [ "$1" = windowactivate ]; then exit 0; fi')
             run("zero_exit_without_focus_refuses", False, ids["active"])
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             focus("active")
             before_focus = input_focus_chain()
             install(
@@ -584,7 +588,7 @@ def main():
             run("ewmh_property_without_keyboard_focus_refuses", False, ids["right"])
             assert input_focus_chain() == before_focus
             assert ids["active"] in before_focus and ids["right"] not in before_focus
-            env["PATH"] = os.environ["PATH"]
+            uninstall()
             # window_info.getAll() (one wmctrl -lp plus /proc/<pid>/comm) was covered
             # by unit tests only: prove it on a real window manager.
             # xmessage never sets _NET_WM_PID, which most toolkits do: set it on the

@@ -32,6 +32,10 @@ _KLPFW_ReadWorkerContract() {
 
 	Assert(Request != "" && RangeRequest != "" && Done != "" && Complete != "" && Worker != "",
 		"keystats prefetch worker lifecycle functions must exist")
+	; The worker reads the rows a metrics vault sealed, and the driver alone writes its file
+	Assert(InStr(Worker, "KL_Vault_Load(true)") > 0
+			&& InStr(Worker, "KL_Vault_Load(true)") < InStr(Worker, "KLR_BuildDatabase"),
+		"the worker must open the metrics vault, read-only, before it reads a row")
 	Assert(InStr(Request, "ShellRunner_Spawn") > 0 && InStr(Request, '"/force"') > 0,
 		"KLPF_RequestBuild must start a detached /force worker instead of projecting on the AHK hook thread")
 	Assert(InStr(Request, "++KLPFWorker.generation") > 0
@@ -706,3 +710,46 @@ _KLPFW_StudioReadPrecedesImageSave() {
 
 Test("keystats Studio: the read is delivered before the worker saves the reader image",
 	_KLPFW_StudioReadPrecedesImageSave)
+
+; The usage worker gets the range it counts, and its stage reaches one reader and
+; is deleted, as the Studio read: under a vault it holds sealed triggers alone.
+_KLPFW_UsageRequest() {
+	global _KLPFW_FakeArgs, _KLPFW_StageWatches, _KLPFW_StudioReads
+	old_jobs := KLPFWorker.jobs
+	old_generation := KLPFWorker.generation
+	old_spawn := KLPFWorker.spawn_fn
+	old_watch := KLPFWorker.stage_watch_fn
+	KLPFWorker.jobs := Map()
+	KLPFWorker.spawn_fn := _KLPFW_FakeSpawn
+	KLPFWorker.stage_watch_fn := _KLPFW_StageWatchTimer
+	_KLPFW_FakeArgs := []
+	_KLPFW_StageWatches := []
+	_KLPFW_StudioReads := []
+	stage := ""
+	try {
+		Query := Map("start_date", "2026-01-01", "end_date", "2026-01-31", "apps", ["Éditeur"])
+		Assert(KLPF_RequestHotstringUsage(A_Temp . "\metrics", Query, _KLPFW_StudioTerminal),
+			"the usage request must start its worker")
+		stage := KLPFWorker.jobs["usage:typing"]["stage"]
+		Args := _KLPFW_FakeArgs[1]["args"]
+		AssertEqual("2026-01-01", Args[Args.Length - 2])
+		AssertEqual("2026-01-31", Args[Args.Length - 1])
+		AssertEqual("Éditeur", KL_JsonDecode(Args[Args.Length])[1])
+		FileAppend('{"rows":[]}', stage, "UTF-8-RAW")
+		_KLPFW_FakeArgs[1]["done"].Call(0, "", "")
+		AssertEqual(1, _KLPFW_StudioReads.Length)
+		AssertEqual("ok", _KLPFW_StudioReads[1]["status"])
+		AssertEqual('{"rows":[]}', _KLPFW_StudioReads[1]["json"])
+		AssertFalse(FileExist(stage) != "", "the delivered stage is removed")
+	} finally {
+		KLPF_CancelBuild("usage:typing")
+		if stage != ""
+			try FileDelete(stage)
+		KLPFWorker.jobs := old_jobs
+		KLPFWorker.generation := old_generation
+		KLPFWorker.spawn_fn := old_spawn
+		KLPFWorker.stage_watch_fn := old_watch
+	}
+}
+Test("Hotstring usage: the worker counts the requested range and its stage is read once (hotstring-ranking)",
+	_KLPFW_UsageRequest)

@@ -1253,3 +1253,13 @@ helpers.describe("tray indicator: dbusmenu toggle export (tray-radio-export)", f
 		indicator.destroy(); indicator._set_binding_for_test(nil)
 	end)
 end)
+
+helpers.describe("tray indicator: GLib's timers in the idle wait (idle-quiet-wait)", function()
+	helpers.it("(idle-quiet-wait) passes GLib's next timer on, floored to the short wait", function()
+		local indicator = helpers.load_module("tray.adapters.appindicator")
+		local short_ms = require("core.timing.engine.timings").ms("adapters", "idle_wait_ms")
+		helpers.assert_eq(indicator.glib_limit_ms(40), 40, "a timer due in 40 ms is not late")
+		helpers.assert_eq(indicator.glib_limit_ms(0), short_ms, "a source always ready does not make the loop spin")
+		helpers.assert_eq(indicator.glib_limit_ms(-1), -1, "GLib's « never » stays never")
+	end)
+end)

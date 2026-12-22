@@ -56,8 +56,7 @@
 		"files": [
 			"linux/hotstrings/ui/hotstrings_config_window/bridge.lua",
 			"linux/hotstrings/ui/menu/hotstrings.lua",
-			"macos/core/network/adapters/http_client.lua",
-			"macos/updater/engine/auto_check.lua"
+			"macos/core/network/adapters/http_client.lua"
 		],
 		"divergent": false
 	},

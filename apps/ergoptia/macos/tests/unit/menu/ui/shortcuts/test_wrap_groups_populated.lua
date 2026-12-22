@@ -157,8 +157,9 @@ end
 
 local function wrap_row(rows, title)
 	for _, row in ipairs(rows) do if row.title == title then return row end end
-	-- A catalogue group is titled with its name, then its sample symbols.
-	local prefix = title .. require("keyboard.engine.wrap_pair").GROUP_SAMPLE_SEPARATOR
+	-- A catalogue group is titled with its name and the count of its symbols
+	-- switched on, then its sample symbols.
+	local prefix = title .. " ("
 	for _, row in ipairs(rows) do
 		if type(row.title) == "string" and row.title:sub(1, #prefix) == prefix then return row end
 	end
@@ -176,9 +177,15 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 			helpers.assert_eq(wrap.menu[4].title, "-")
 			for index, expected in ipairs(wrap_expectations.catalogue_groups) do
 				local group = wrap.menu[index + 4]
-				-- The name, then sample symbols generated from the group's own pairs.
-				helpers.assert_eq(group.title, require("keyboard.engine.wrap_pair").group_label(expected.i18n,
-					f.text.WRAP_GROUPS[index].pairs))
+				-- The name with the count of its symbols switched on, the rows it
+				-- ticks (maintainer, 2026-12-21), then sample symbols generated
+				-- from the group's own pairs.
+				local on = 0
+				for row_index = wrap_expectations.counts.group_controls + 1, #group.menu do
+					if group.menu[row_index].checked == true then on = on + 1 end
+				end
+				helpers.assert_eq(group.title, require("keyboard.engine.wrap_pair").group_label(
+					expected.i18n .. " (" .. on .. ")", f.text.WRAP_GROUPS[index].pairs))
 				helpers.assert_eq(group.menu[1].title, "menu.shortcuts.wrap_symbols_check_all")
 				helpers.assert_eq(group.menu[2].title, "menu.shortcuts.wrap_symbols_uncheck_all")
 				helpers.assert_eq(group.menu[3].title, "-")

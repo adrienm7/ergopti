@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2544,
-		"total": 14952,
-		"app": 14300,
+		"files": 2533,
+		"total": 14900,
+		"app": 14253,
 		"reverse_dns": 226,
-		"lab": 426
+		"lab": 421
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -62,7 +62,7 @@
 			"app": 2
 		},
 		".prettierignore": {
-			"app": 25
+			"app": 24
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
@@ -2857,7 +2857,7 @@
 		},
 		"apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk": {
 			"app": 1,
-			"lab": 7
+			"lab": 3
 		},
 		"apps/ergoptia/windows/metrics/engine/reader/db.ahk": {
 			"app": 1
@@ -3218,9 +3218,6 @@
 		},
 		"apps/ergoptia/windows/tests/meta/suite/test_priority_baseline_single_source.ahk": {
 			"app": 4
-		},
-		"apps/ergoptia/windows/tests/meta/suite/test_require_state_pattern.ahk": {
-			"lab": 1
 		},
 		"apps/ergoptia/windows/tests/meta/suite/test_run_all_include_integrity.ahk": {
 			"app": 3
@@ -4128,30 +4125,6 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
-			"app": 1
-		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
 		},
@@ -4677,7 +4650,7 @@
 			"app": 10
 		},
 		"tools/ci/windows-exe-av-sites.json": {
-			"app": 28
+			"app": 2
 		},
 		"tools/ci/windows-exe-av-surface.cjs": {
 			"app": 3
@@ -5380,9 +5353,6 @@
 		"tools/lint/hex-literal-baseline.json": {
 			"app": 15
 		},
-		"tools/lint/identifier-literal-baseline.json": {
-			"app": 6
-		},
 		"tools/lint/lint-conventions.js": {
 			"app": 11
 		},
@@ -5497,7 +5467,7 @@
 			"app": 1
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/features/distribution-and-updates/suite.json": {
 			"app": 4
@@ -6152,7 +6122,7 @@
 			"app": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 28
+			"app": 26
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"app": 1
@@ -6839,9 +6809,6 @@
 			"app": 2
 		},
 		"tools/test/test-macos-hammerspoon-cache.cjs": {
-			"app": 1
-		},
-		"tools/test/test-macos-launch-qualification.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-launcher-localizations.cjs": {
@@ -7613,7 +7580,7 @@
 			"app": 1
 		},
 		"tools/test/test-verify-change-full-plan.cjs": {
-			"app": 32
+			"app": 31
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"app": 2

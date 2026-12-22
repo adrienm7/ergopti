@@ -19,11 +19,11 @@
 		},
 		{
 			"id": "caret_near_bottom",
-			"description": "Caret near bottom — clamped upward so tooltip stays on screen.",
+			"description": "Caret near bottom — flipped above the caret line instead of clamped over it.",
 			"anchor": { "type": "caret", "x": 500, "y": 1020, "w": 0, "h": 20 },
 			"canvasSize": { "w": 300, "h": 80 },
 			"screenFrame": { "x": 0, "y": 0, "w": 1920, "h": 1080 },
-			"expected": { "x": 515, "y": 995 }
+			"expected": { "x": 515, "y": 922 }
 		},
 		{
 			"id": "input_box_normal",

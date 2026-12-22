@@ -6,7 +6,7 @@
 ; The AutoHotkey port of the shared dictionary layer
 ; (_shared/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
 ; deterministic autocorrection and word completion of
-; docs/design/dictionary-autocorrect.md, over the same data files. Both
+; {ergoptia.docs}/design/dictionary-autocorrect.md, over the same data files. Both
 ; answer every decision of
 ; _shared/tests/corpus/dictionary/dictionary_vectors.json
 ; (tests/unit/dictionary/test_dictionary.ahk).

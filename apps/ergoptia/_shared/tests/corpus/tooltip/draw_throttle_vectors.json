@@ -1,0 +1,106 @@
+{
+	"description": "When a requested hotstring preview is drawn (maintainer decision 2026-12-22): the first at once, then at most one draw per window, counted from the last draw. Each vector is a timeline in milliseconds: a request carries rows, a hide has none to show. The expected draws carry the time and the rows drawn; a driver may add the turn of its loop, never an earlier draw. Every driver replays them.",
+	"window_ms": 30,
+	"vectors": [
+		{
+			"id": "first_at_once",
+			"description": "Nothing was drawn before: the preview does not wait.",
+			"events": [{ "at": 0, "request": "b" }],
+			"draws": [{ "at": 0, "rows": "b" }]
+		},
+		{
+			"id": "burst_two_draws",
+			"description": "Fast keys: the first is drawn at once, the others fold into one draw of the newest rows when the window ends.",
+			"events": [
+				{ "at": 0, "request": "b" },
+				{ "at": 8, "request": "bt" },
+				{ "at": 16, "request": "btw" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "b" },
+				{ "at": 30, "rows": "btw" }
+			]
+		},
+		{
+			"id": "long_burst_never_postponed",
+			"description": "A key every 10 ms neither postpones a draw nor draws twice in one window.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 10, "request": "b" },
+				{ "at": 20, "request": "c" },
+				{ "at": 35, "request": "d" },
+				{ "at": 45, "request": "e" },
+				{ "at": 55, "request": "f" },
+				{ "at": 65, "request": "g" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "a" },
+				{ "at": 30, "rows": "c" },
+				{ "at": 60, "rows": "f" },
+				{ "at": 90, "rows": "g" }
+			]
+		},
+		{
+			"id": "slow_keys_each_at_once",
+			"description": "Keys further apart than the window are each drawn at once.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 40, "request": "b" },
+				{ "at": 120, "request": "c" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "a" },
+				{ "at": 40, "rows": "b" },
+				{ "at": 120, "rows": "c" }
+			]
+		},
+		{
+			"id": "window_end_is_at_once",
+			"description": "A request exactly one window after the last draw does not wait.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 30, "request": "b" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "a" },
+				{ "at": 30, "rows": "b" }
+			]
+		},
+		{
+			"id": "hide_drops_the_waiting_draw",
+			"description": "A draw that waits when the preview is hidden is never drawn.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 10, "request": "b" },
+				{ "at": 15, "hide": true }
+			],
+			"draws": [{ "at": 0, "rows": "a" }]
+		},
+		{
+			"id": "hide_and_back_within_window",
+			"description": "Hidden and asked for again within one window: the new preview waits for its end, so nothing flickers.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 10, "hide": true },
+				{ "at": 12, "request": "b" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "a" },
+				{ "at": 30, "rows": "b" }
+			]
+		},
+		{
+			"id": "hide_and_back_after_window",
+			"description": "After the window, a hidden preview comes back at once.",
+			"events": [
+				{ "at": 0, "request": "a" },
+				{ "at": 40, "hide": true },
+				{ "at": 45, "request": "b" }
+			],
+			"draws": [
+				{ "at": 0, "rows": "a" },
+				{ "at": 45, "rows": "b" }
+			]
+		}
+	]
+}

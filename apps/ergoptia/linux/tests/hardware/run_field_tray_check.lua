@@ -26,6 +26,8 @@ package.path = table.concat({ driver_root .. "/?.lua", driver_root .. "/?/init.l
 	driver_root .. "/../_shared/?.lua", driver_root .. "/../_shared/?/init.lua", package.path }, ";")
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local TrayMenu = require("tray.adapters.menu")
 local Indicator = require("tray.adapters.appindicator")
 local Report = require("diagnostics.engine.field_check.report")

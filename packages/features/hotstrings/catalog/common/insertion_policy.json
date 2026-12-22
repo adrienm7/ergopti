@@ -1,0 +1,222 @@
+{
+	"schema": 1,
+	"description": "How the text of an expansion reaches the application in front, on the three systems: typed, typed one key at a time (paced), or pasted once. The first matching host wins, an unknown application gets `default`. Identities ignore case: process names on Windows, bundle ids on macOS (display names for a build without one), WM classes or Wayland app_ids on Linux (whole, or their last component). `paste_above`: the codepoints above which a text is pasted, `never` for a host whose clipboard cannot be trusted. `line_breaks`: `paste` pastes a text with a line break inside and keeps an Enter that ends a single line; `soft` treats every Enter of an output as a line break, because Enter sends there; `enter` presses it. `typed_break`: the chord that types a line break when no paste is possible, one value or one per system. `paced`: wait `key_delay_ms` after each key and `pre_paste_ms` between the erase and the paste. Projected by `npm run codegen:insertion-policy`; replayed by insertion_policy_vectors.json.",
+	"key_delay_ms": 10,
+	"pre_paste_ms": 30,
+	"default": {
+		"paste_above": { "windows": 1000, "macos": 50, "linux": 1000 },
+		"line_breaks": "paste",
+		"typed_break": "shift_enter",
+		"paced": false
+	},
+	"hosts": [
+		{
+			"id": "whatsapp",
+			"windows": ["WhatsApp.exe", "WhatsApp.Root.exe"],
+			"macos": ["net.whatsapp.WhatsApp"],
+			"linux": ["zapzap", "whatsie", "wasistlos", "whatsapp-for-linux"],
+			"paste_above": { "windows": 20, "macos": 20, "linux": 20 },
+			"line_breaks": "soft",
+			"typed_break": { "windows": "shift_enter", "macos": "alt_enter", "linux": "shift_enter" },
+			"paced": true,
+			"evidence": [
+				"Typed text arrives truncated, and a paste needs 30 ms after the erase: https://circut.app/versions/",
+				"Enter sends and a raw line feed does too: https://forum.uipath.com/t/format-multiline-message-for-whatsapp-web/503737",
+				"Shift+Enter breaks a line on the web: https://www.netzwelt.de/anleitung/180525-whatsapp-web-so-fuegt-zeilenumbruch.html",
+				"On the Mac app Option+Enter breaks a line and Shift+Enter sends since May 2026: https://piunikaweb.com/2026/05/16/whatsapp-mac-update-line-break-shortcut/",
+				"Process names: https://securelist.com/whatsapp-vbs-rmm-campaign/120290/ and https://www.elastic.co/guide/en/security/8.14/potential-masquerading-as-communication-apps.html",
+				"Linux has no official application; these are its community clients: https://raw.githubusercontent.com/rafatosta/zapzap/main/share/applications/com.rtosta.zapzap.desktop"
+			]
+		},
+		{
+			"id": "messages",
+			"windows": [],
+			"macos": ["com.apple.MobileSMS"],
+			"linux": [],
+			"paste_above": { "windows": 20, "macos": 20, "linux": 20 },
+			"line_breaks": "soft",
+			"paced": true,
+			"evidence": [
+				"Typed text arrives truncated: https://circut.app/fr/testimonials/",
+				"Return sends, Option-Return or Shift-Return breaks a line: https://support.apple.com/guide/messages/ichtc78b3bff/mac",
+				"Apple ships Messages on its own systems only."
+			]
+		},
+		{
+			"id": "things",
+			"windows": [],
+			"macos": ["com.culturedcode.ThingsMac"],
+			"linux": [],
+			"paste_above": { "windows": 20, "macos": 20, "linux": 20 },
+			"paced": true,
+			"evidence": [
+				"Typed text arrives truncated: https://circut.app/fr/testimonials/",
+				"A paste in a title puts its first line in the title and the rest in the notes: https://9to5mac.com/2018/04/18/things-3-5-update/",
+				"Things exists on Apple systems only: https://culturedcode.com/things/"
+			]
+		},
+		{
+			"id": "slack",
+			"windows": ["slack.exe"],
+			"macos": ["com.tinyspeck.slackmacgap"],
+			"linux": ["slack"],
+			"paste_above": { "windows": 20, "macos": 20, "linux": 20 },
+			"line_breaks": "soft",
+			"paced": true,
+			"evidence": [
+				"Its editor sometimes swallows synthetic keystrokes: https://dev.to/howmindswork/building-a-windows-app-that-injects-text-into-any-application-what-i-learned-5477",
+				"Shift+Enter starts a new line when Enter sends: https://slack.com/help/articles/115005523006"
+			]
+		},
+		{
+			"id": "discord",
+			"windows": ["Discord.exe"],
+			"macos": ["com.hnc.Discord"],
+			"linux": ["discord"],
+			"paste_above": { "windows": 100, "macos": 50, "linux": 100 },
+			"line_breaks": "soft",
+			"evidence": [
+				"Enter sends, Shift+Enter breaks a line, a paste keeps its line breaks: https://flaviocopes.com/pasting-code-snippets-in-discord/"
+			]
+		},
+		{
+			"id": "teams",
+			"windows": ["ms-teams.exe", "Teams.exe"],
+			"macos": ["com.microsoft.teams2", "com.microsoft.teams"],
+			"linux": ["teams-for-linux", "teams_for_linux"],
+			"paste_above": { "windows": 100, "macos": 50, "linux": 100 },
+			"line_breaks": "soft",
+			"evidence": [
+				"Shift+Enter starts a new line: https://support.microsoft.com/office/2e8e2a70-e8d8-4a19-949b-4c36dd5292d2"
+			]
+		},
+		{
+			"id": "telegram",
+			"windows": ["Telegram.exe"],
+			"macos": ["com.tdesktop.Telegram", "org.telegram.desktop", "ru.keepcoder.Telegram"],
+			"linux": ["TelegramDesktop", "org.telegram.desktop", "telegram-desktop"],
+			"paste_above": { "windows": 100, "macos": 50, "linux": 100 },
+			"line_breaks": "soft",
+			"evidence": [
+				"Enter sends by default, Shift+Enter never does, a paste only inserts: https://raw.githubusercontent.com/desktop-app/lib_ui/master/ui/widgets/fields/input_field.cpp"
+			]
+		},
+		{
+			"id": "signal",
+			"windows": ["Signal.exe"],
+			"macos": ["org.whispersystems.signal-desktop"],
+			"linux": ["signal", "signal-desktop"],
+			"paste_above": { "windows": 100, "macos": 50, "linux": 100 },
+			"line_breaks": "soft",
+			"evidence": [
+				"Enter submits, Shift+Enter adds a line: https://raw.githubusercontent.com/signalapp/Signal-Desktop/main/ts/components/ShortcutGuide.dom.tsx",
+				"A paste only updates the text: https://raw.githubusercontent.com/signalapp/Signal-Desktop/main/ts/quill/signal-clipboard/index.dom.ts"
+			]
+		},
+		{
+			"id": "notepad",
+			"windows": ["notepad.exe"],
+			"macos": [],
+			"linux": [],
+			"paste_above": { "windows": "never", "macos": 50, "linux": 1000 },
+			"line_breaks": "enter",
+			"typed_break": "enter",
+			"evidence": [
+				"Windows 11's editor garbles typed text whatever the pace: the text input memory, project-windows-notepad-garbles-typed-text. The Windows driver edits it through its native messages, so nothing is pasted there."
+			]
+		},
+		{
+			"id": "remote_desktop",
+			"windows": ["mstsc.exe", "msrdc.exe", "vmconnect.exe"],
+			"macos": [],
+			"linux": ["remmina", "org.remmina.remmina", "virt-manager", "virt-viewer", "remote-viewer"],
+			"paste_above": { "windows": "never", "macos": 50, "linux": "never" },
+			"line_breaks": "enter",
+			"typed_break": "enter",
+			"evidence": [
+				"The paste would read the clipboard of the other machine, shared late or not at all, so the text stays typed as before this policy."
+			]
+		},
+		{
+			"id": "terminal",
+			"windows": [
+				"WindowsTerminal.exe",
+				"OpenConsole.exe",
+				"conhost.exe",
+				"wezterm-gui.exe",
+				"alacritty.exe",
+				"kitty.exe",
+				"mintty.exe",
+				"Tabby.exe",
+				"Hyper.exe"
+			],
+			"macos": [
+				"com.apple.Terminal",
+				"com.googlecode.iterm2",
+				"com.github.wez.wezterm",
+				"org.alacritty",
+				"net.kovidgoyal.kitty",
+				"com.mitchellh.ghostty",
+				"co.zeit.hyper",
+				"org.tabby",
+				"dev.warp.Warp-Stable",
+				"Terminal",
+				"iTerm2",
+				"WezTerm",
+				"Alacritty",
+				"kitty",
+				"Ghostty",
+				"Hyper",
+				"Tabby",
+				"Warp"
+			],
+			"linux": [
+				"terminal",
+				"gnome-terminal",
+				"gnome-terminal-server",
+				"gnome-terminal-",
+				"console",
+				"kgx",
+				"ptyxis",
+				"konsole",
+				"yakuake",
+				"kitty",
+				"alacritty",
+				"foot",
+				"footclient",
+				"wezterm",
+				"wezterm-gui",
+				"ghostty",
+				"tilix",
+				"terminator",
+				"xfce4-terminal",
+				"mate-terminal",
+				"lxterminal",
+				"qterminal",
+				"xterm",
+				"uxterm",
+				"urxvt",
+				"rxvt",
+				"st",
+				"st-256color",
+				"sakura",
+				"terminology",
+				"guake",
+				"tilda",
+				"blackbox",
+				"contour",
+				"tabby",
+				"hyper",
+				"warp",
+				"deepin-terminal",
+				"cool-retro-term"
+			],
+			"paste_above": { "windows": "never", "macos": 50, "linux": "never" },
+			"line_breaks": "enter",
+			"typed_break": "enter",
+			"evidence": [
+				"Enter runs the line, and Ctrl+V does not paste in most terminals. Their erases are paced by [debounce] terminal_hotstring_key_delay_ms: the text input memory, project-typing-order-and-atomicity."
+			]
+		}
+	]
+}

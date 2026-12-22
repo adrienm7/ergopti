@@ -30,8 +30,17 @@ _KMD_Main() {
 		"Real accepted pointer samples must generate exactly five distance units without a fabricated click or key.")
 	if A_Args[1] == "with-click-control"
 		KL_BumpMouseClick()
-	if A_Args[1] == "periodic-movement-only"
+	if A_Args[1] == "periodic-movement-only" {
+		; A pointer-only row closes once idle for the shared row cut.
 		KL_Hook_Tick()
+		_KSD_Require(Keystats.row_opened_at != "", "The tick that first sees the row must date it.")
+		; The row opened before midnight and is written after it.
+		OpenedAt := Keystats.row_opened_at := "2026-12-21 23:59:59.500"
+		Keystats.row_activity_tick -= LEDGER_ROW_IDLE_CUT_MS
+		KL_Hook_Tick()
+		_KSD_Require(Keystats._pending_entries.Length == 1 && Keystats._pending_entries[1]["timestamp"] == OpenedAt,
+			"The published row must keep the time it opened, not the time it is written.")
+	}
 	else
 		_KSD_Require(KL_FlushBuffer(), "The public direct flush must report its actual result.")
 	if KLHook.HasOwnProp("live_push_timer") && IsObject(KLHook.live_push_timer)

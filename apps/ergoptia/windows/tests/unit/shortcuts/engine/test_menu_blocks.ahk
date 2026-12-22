@@ -90,6 +90,8 @@ _SMB_ExtensionBoundary() {
 		AssertEqual(MenuSectionTitle(t(Corpus["caption_key"])), Rows[2]["label"])
 		AssertTrue(Rows[2]["disabled"])
 		AssertFalse(Rows[2].Has("action"))
+		; An extension that built nothing keeps its bare name: only a populated
+		; one counts its entries (maintainer, 2026-12-21).
 		AssertEqual("Boundary fixture", Rows[3]["label"])
 		AssertEqual(1, DllCall("GetMenuItemCount", "ptr", Rows[3]["submenu"].Handle, "int"))
 		AssertEqual(t("menu.extensions.empty"), _CTC_LabelAt(Rows[3]["submenu"], 0))
@@ -304,6 +306,44 @@ _SMB_ShortcutGroupCounts() {
 }
 Test("shortcut groups: key combinations and script shortcuts count what they set (shortcut-group-counts)",
 	_SMB_ShortcutGroupCounts)
+
+; « Anti-veille (n) » and « CapsWord (n) » (maintainer, 2026-12-21): the first
+; counts the presets of its list, the user's own included; the second the
+; delimiters and pointer kinds that end CapsWord now, the rows its submenu
+; ticks. macOS and Linux show the same counts.
+_SMB_ActionGroupCounts() {
+	Rows := _MR_GetManifestRoot()["shortcuts_menu"]
+	Declared := Map()
+	for _, Row in Rows
+		if Row.Get("type", "") == "group"
+			Declared[Row["id"]] := Row
+	for _, Id in ["keep_awake", "caps_word_auto_off"]
+		Assert(Declared.Has(Id) && Declared[Id].Has("caption_count_policy"), Id . " declares its count")
+	Getters := _SC_Getters()
+
+	SavedDoc := AutoClickOwner.doc
+	try {
+		AutoClickOwner.doc := Map("active", "a", "presets", [
+			Map("id", "a", "name", "A"), Map("id", "b", "name", "B"), Map("id", "c", "name", "C")])
+		AssertEqual(3, Getters["keep_awake_total"].Call(), "the count is the presets of the list")
+		AssertTrue(_MR_ReadTranslatedCountCaption(Declared["keep_awake"], Getters, &Caption),
+			"the anti-sleep title reads its count")
+		AssertEqual(t("menu.keep_awake.title") . " (3)", Caption)
+	} finally AutoClickOwner.doc := SavedDoc
+
+	Ticked := 0
+	for Provider in [_SC_CapsWordTerminatorRows, _SC_CapsWordPointerRows]
+		for Row in Provider()
+			if (Row is Map) && Row.Get("checked", false)
+				Ticked += 1
+	AssertTrue(Ticked > 0, "the shipped delimiters end CapsWord")
+	AssertEqual(Ticked, Getters["caps_word_auto_off_total"].Call(), "the count is the ticked rows")
+	AssertTrue(_MR_ReadTranslatedCountCaption(Declared["caps_word_auto_off"], Getters, &Caption),
+		"the CapsWord title reads its count")
+	AssertEqual(t("menu.caps_word.title") . " (" . FmtCount(Ticked) . ")", Caption)
+}
+Test("shortcut groups: Anti-veille counts its presets, CapsWord its ticked rows (action-group-counts)",
+	_SMB_ActionGroupCounts)
 
 ; « ↳ Symboles encadrant la sélection (n) » (maintainer, 2026-12-21): the title
 ; counts the symbols that wrap now, the catalogue symbols switched on plus the

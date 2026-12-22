@@ -9,7 +9,7 @@ import Security
 /// The relay fields of a suspended image request: the proxy the Python owner
 /// probed (it answered "required") and the deadlines it read from the timing
 /// registry. No credential is carried: the relay signs in with the user's
-/// Kerberos ticket (docs/design/proxy-auth-relay.md).
+/// Kerberos ticket ({ergoptia.docs}/design/proxy-auth-relay.md).
 struct ManagedProxyRelayRequest {
 	let upstream: String
 	let dialMilliseconds: UInt32
@@ -90,7 +90,7 @@ struct ManagedProxyRelayRequest {
 }
 
 /// The sibling relay the guardian starts before it resumes the daemon and ends
-/// after the daemon retires (docs/design/proxy-auth-relay.md, "macOS managed
+/// after the daemon retires ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed
 /// daemon"). The relay serves until its stdin reaches EOF, so closing that pipe
 /// stops it, and a guardian killed outright closes it too. Its token reaches the
 /// Python owner on the guardian's private stdout only, never a log.

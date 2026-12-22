@@ -2586,7 +2586,7 @@ function personalSectionChoicePublication(source, platform, manifest) {
 					'local scope_names = {} for _, name in ipairs(personal_group_names) do scope_names[#scope_names + 1] = name end if type(custom_secs) == "table" then scope_names[#scope_names + 1] = "custom" end'
 				],
 				[
-					'return { label = title_str, checked = both_enabled or nil, submenu = scope_menu(scope_names, {}, menu_items), }'
+					'return { label = title_str, checked = Labels.family_checked(any_gate_open, total_count) or nil, submenu = scope_menu(scope_names, {}, menu_items), }'
 				]
 			])
 		)

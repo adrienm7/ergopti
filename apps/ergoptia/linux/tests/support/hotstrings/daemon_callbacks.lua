@@ -53,7 +53,7 @@ end
 --- @return table environment For M.load.
 function M.environment(state, engine, own)
 	local keystats = M.silent({ "discard_roi", "record_roi_text", "suppress", "unsuppress", "on_keydown",
-		"record_hotstring", "record_suggestion", "record_roi_key", "record_correction", "record_shortcut" })
+		"record_hotstring", "record_suggestion", "record_roi_key", "row_marker", "record_correction", "record_shortcut" })
 	keystats.is_unrecorded_app = never
 	local environment = {
 		engine = engine, LOG = "test", keystats = keystats,

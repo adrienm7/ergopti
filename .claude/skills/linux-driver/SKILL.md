@@ -1,21 +1,17 @@
 ---
 name: linux-driver
-description: Apply the Linux driver's LuaJIT, evdev, ydotool, and tap-hold engine invariants. Use when writing, editing, or reviewing the Linux driver.
+description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver and tap-hold engine invariants. Use when writing, editing, or reviewing Lua under apps/ergoptia/linux, or for "corrige le driver Linux", "bug Linux", "fix the Linux daemon", "tap-hold on Linux".
 ---
 
 # Linux driver foot-guns
 
 Universal code rules live in `AGENTS.md`; the strict convention lint is the
 formatting authority. This file covers what has actually gone wrong, or is
-provably wrong today, in the Linux driver.
-
-**Rewritten 2026-08-06.** Every technical section of the previous version
-described a defect that had since been fixed — the grab, the dead evdev decoder,
-the missing ShellRunner, the race test's apostrophe hole, kanata's device flag.
-A skill is loaded automatically and read as current, so a stale one is worse
-than none: it sends the next reader to repair code that is already correct, and
-its warnings argue against decisions the driver has since made deliberately.
-Verify before you trust anything here, and rewrite it when you find it wrong.
+provably wrong today, in the Linux driver. Paths are relative to
+`apps/ergoptia/linux/`. A skill is read as current, so verify a claim before
+acting on it and correct this file when it is wrong; the stale-reference gate
+(`npm run test:agent-skills-references`) catches moved paths, not changed
+behaviour.
 
 ## What still holds
 
@@ -35,7 +31,10 @@ of your own. Inside a Flatpak the resolver trusts read-only `/app` and
 `luajit -e`) owns its resolver's `init`. A test declares the programs a
 fixture has with `helpers.with_available_programs`, or swaps the resolver's
 answer for a stand-in; it never prepends a folder to PATH or answers a
-`command -v` line, which production no longer runs. The installer scripts and module-level command tables are
+`command -v` line, which production no longer runs. A shell text kept in a
+constant or table writes a program as `@{name}` and is passed through
+`SystemCommands.fill` when it runs; an absent program then exits 127, so an
+`a || b` cascade goes on. The installer scripts are
 still `pending` in `tools/test/absolute-command-paths-allowlist.json`; never
 add a new bare name to a pending file: the gate counts them.
 
@@ -99,31 +98,20 @@ verified by reading, and validate on real hardware before shipping.
 `tests/hardware/` exists for exactly this and is the right home for anything a
 runner cannot answer.
 
-## What was fixed, so you do not go looking
+## Settled decisions, so you do not reopen them
 
-- **The grab.** `--grab` is now the DEFAULT (`opts.grab = true`); `--no-grab` is
-  the escape hatch. `get_mode()` returns `"intercept"` in production. The old
-  warning that turning it on "makes normal typing vanish entirely" is obsolete —
-  the pass-through was built.
-- **The evdev struct decoder.** `M.new`, `parse_event` and the byte-order
-  helpers were dead code with a test that asserted nothing. Both are gone;
-  `input_reader` now exports `get_layouts` and `resolve_char` only.
-- **`core/process/adapters/shell_runner.lua` exists.** New shell-outs go through it. There
-  are still ~150 direct `io.popen`/`os.execute` sites outside it; migrating one
-  is welcome, re-deriving quoting at a new site is not.
-- **The race test's apostrophe hole.** It has a case named "types an apostrophe
-  like any other character".
-- **kanata is gone (2026-09-24).** The tap-holds and the navigation layer
-  used to run in kanata, which needed a newer glibc than Debian 12 and Ubuntu
-  22.04 ship, was never started by the daemon, and broke its whole config on
-  the first free-text action. Its generator, golden file, `kanata.kbd`, the
-  kanata submenu and the parity gate are deleted. `device_finder` no longer
-  prefers a remap daemon's output; it still drops `/devices/virtual/` so the
-  daemon cannot read its own uinput device back.
+- The grab is the default (`opts.grab = true`, `--no-grab` the escape hatch;
+  `project-linux-grab-is-a-contract-not-a-flag`).
+- New shell-outs go through `core/process/adapters/shell_runner.lua`; many
+  direct `io.popen`/`os.execute` sites remain, and migrating one is welcome,
+  re-deriving quoting at a new site is not.
+- kanata is gone (2026-09-24): tap-holds and the navigation layer run in the
+  daemon. `device_finder` still drops `/devices/virtual/` so the daemon cannot
+  read its own uinput device back.
 
-## Tap-holds run in the daemon (`platform/remap/`)
+## Tap-holds run in the daemon (`tap_hold/engine/`)
 
-- **`tap_hold_engine.lua`** is pure: evdev events in, events out, with the
+- **`engine.lua`** is pure: evdev events in, events out, with the
   Windows semantics (hold taken at key-down; a tap only within the key's
   threshold, no sooner than the minimum tap duration, with no other key
   pressed, repeated or released, no click and no wheel in between). Keep it
@@ -142,23 +130,23 @@ runner cannot answer.
   holding it with a tap other than Backspace. Decided 2026-11-10: the Linux
   rule holds on every OS (Windows follows; the ordered-pair policy applies
   the same minimum to a pair's release-judged tap).
-- **`tap_hold_loader.lua`** lays the user's `tap_hold.toml` over
+- **`loader.lua`** lays the user's `tap_hold.toml` over
   `_shared/tap_hold/data/defaults.toml` key by key and field by field, but only
   when the file says `inherit_defaults = true`; otherwise it starts from no
   keys, so an empty file is the keyboard's own behaviour.
   A hold modifier drops the default layer and the reverse; `tap_action = ""`
   is the native key and `"none"` swallows it; a malformed user file is
   reported, never half-applied.
-- **`tap_hold_writer.lua`** writes only the keys the user changed, through the
+- **`writer.lua`** writes only the keys the user changed, through the
   shared TOML codec, via temp file then rename, and refuses to overwrite a file
   that does not parse. Then it reloads the manager. The section-wide restore
   and clear are not writer commands: `tap_hold/engine/scope.lua` renders them
   through `render_scope()` (the preset written explicitly, never inherited)
   and publishes both files in the shared scope transaction.
-- **`tap_hold_manager.lua`** is the single owner of "is a tap-hold active":
+- **`manager.lua`** is the single owner of "is a tap-hold active":
   the feature switch (config.toml `[tap_holds] enabled`, beside the two
   timings since config schema v22) and the daemon's pause meet in one place. It installs the engine only through
-  `keyboard_hook.set_remapper()`, which releases everything the previous
+  `set_remapper()` of `platform/input/keyboard_hook.lua`, which releases everything the previous
   engine held before swapping — so switching off, pausing, reloading or
   stopping while CapsLock is down cannot leave Ctrl pressed. Never hand the
   hook an engine any other way.

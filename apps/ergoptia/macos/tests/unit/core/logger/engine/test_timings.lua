@@ -40,7 +40,6 @@ local WIRED_MS = {
 	{ "keystats", "idle_check_interval_ms",  10000 },
 	{ "keystats", "maintenance_interval_ms",  5000 },
 	{ "keystats", "system_load_poll_ms",    300000 },
-	{ "keystats", "auto_flush_idle_ms",     120000 },
 	-- llm/prediction_engine.lua
 	{ "llm", "chain_fallback_ms",               500 },
 	{ "llm", "dependency_bootstrap_timeout_ms", 1800000 },

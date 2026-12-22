@@ -31,6 +31,8 @@
 --- the grab. Exit 0 = both verified; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local EvdevCodes = require("platform.input.evdev_codes")
 local EvdevReader = require("platform.input.evdev_reader")
 
@@ -172,12 +174,15 @@ if LLM_PORT then
 	keys:close()
 	os.execute("chmod 600 '" .. config_dir .. "/api_keys.json'")
 end
+-- The daemon's own entry owns the resolver: only the stand-ins are named before it.
+local stand_ins = os.getenv("ERGOPTI_FIXTURE_COMMANDS")
+	and " -e 'require(\"tests.support.core.system_commands_shim\")'" or ""
 os.execute(string.format(
 	-- XDG roots pinned too: a runner's XDG_CONFIG_HOME survives sudo, and the
 	-- daemon then read the runner's settings instead of the ones seeded here.
-	"HOME='%s' XDG_CONFIG_HOME='%s/.config' XDG_DATA_HOME='%s/.local/share' %s ergopti_hotstrings.lua --tray --verbose"
+	"HOME='%s' XDG_CONFIG_HOME='%s/.config' XDG_DATA_HOME='%s/.local/share' %s%s ergopti_hotstrings.lua --tray --verbose"
 		.. " --device '%s' --config tests/e2e/fixtures/daemon_keys.toml > '%s' 2>&1 & echo $! > '%s/pid'",
-	home, home, home, interpreter, keyboard_node, log, home))
+	home, home, home, interpreter, stand_ins, keyboard_node, log, home))
 local pid_fh = io.open(home .. "/pid", "r")
 local pid = pid_fh and pid_fh:read("*l") or nil
 if pid_fh then pid_fh:close() end

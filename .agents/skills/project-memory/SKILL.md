@@ -1,12 +1,15 @@
 ---
 name: project-memory
-description: Consult or maintain routed project memory without loading unrelated topics. Use for unfamiliar work or durable repository discoveries.
+description: Consult or maintain the routed project memory under docs/memory without loading unrelated topics. Use before unfamiliar work, when a bug may be a documented recurrence, after a durable discovery, or for "note-le dans la mémoire", "qu'est-ce qu'on sait déjà sur", "remember this", "is this a known issue".
 ---
 
 # Project memory
 
 `docs/memory/README.md` is the routing index for hard-won knowledge. The actual
-entries live beside it in focused files under `docs/memory/`.
+entries live in focused topic files: cross-cutting topics beside it under
+`docs/memory/`, a module's own topics in that module's `docs/memory/` folder
+(the Windows and macOS driver topics in `apps/ergoptia/docs/memory/`), each
+routed from the index.
 This catalog is shared by every developer, agent and reviewer and replaces
 agent-private memory stores.
 

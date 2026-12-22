@@ -11,6 +11,7 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
 		<link rel="stylesheet" href="../keyviz.css" />
 		<link rel="stylesheet" href="style.css" />
@@ -669,6 +670,7 @@
 						</dl>
 					</header>
 					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
+					<p class="hs-ranking-note" id="hs_ranking_note" role="status" hidden></p>
 				</section>
 			</div>
 
@@ -1328,6 +1330,13 @@
 						</tr>
 					</tbody>
 				</table>
+				<button
+					type="button"
+					id="metrics_table_more"
+					class="table-more"
+					onclick="draw_more_rows()"
+					hidden
+				></button>
 			</section>
 		</main>
 
@@ -1427,15 +1436,18 @@
 		<script src="state.js"></script>
 		<script src="../metrics_calendar.js"></script>
 		<script src="../metrics_hotstrings.js"></script>
+		<script src="../_generated/metrics_hotstring_families.js"></script>
 		<script src="../metrics_manifest_keys.js"></script>
 		<script src="format.js"></script>
 		<script src="filters.js"></script>
 		<script src="modal.js"></script>
 		<script src="data.js"></script>
+		<script src="hotstring_usage.js"></script>
 		<script src="hotstring_habit.js"></script>
 		<script src="charts.js"></script>
 		<script src="../_generated/keyviz_bundle.js"></script>
 		<script src="../layout_analysis/board/keyviz_board.js"></script>
+		<script src="table_rows.js"></script>
 		<script src="table.js"></script>
 		<script src="heatmap_win.js"></script>
 		<script src="maintenance.js"></script>
@@ -1674,6 +1686,10 @@
 						}
 						if (payload.type === 'cache_reset') {
 							window.complete_cache_reset(payload.reset_id, payload.ok);
+							return;
+						}
+						if (payload.type === 'hotstring_usage') {
+							window.receive_hotstring_usage(payload.usage, payload.request_id);
 							return;
 						}
 						if (payload.type === 'metrics_maintenance') {

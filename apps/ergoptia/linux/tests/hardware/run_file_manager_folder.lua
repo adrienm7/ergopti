@@ -14,6 +14,8 @@
 --- only real file managers prove which windows publish their folder.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local DisplayServer = require("core.ui.engine.display_server")
 assert(DisplayServer.is_x11(), "the file manager folder receipt needs an X11 display")

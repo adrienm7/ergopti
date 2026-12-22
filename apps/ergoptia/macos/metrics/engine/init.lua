@@ -40,6 +40,7 @@ local ContextTracker = require("metrics.engine.context_tracker")
 local KcBridge       = require("metrics.adapters.kc_bridge")
 local AccountingMode = require("metrics.engine.capture.physical_accounting_mode")
 local Timestamp      = require("metrics.engine.journal.timestamp")
+local RowFormat      = require("metrics.engine.journal.row_format")
 local PrivacyContext = require("metrics.engine.privacy.context")
 local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- The WPM formula lives once, in the shared metrics module. This file used to
@@ -48,6 +49,7 @@ local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- docstring says macOS uses — the shared copy existed only to be shadowed.
 local Metrics        = require("metrics.engine.metrics")
 local TriggerRoi     = require("metrics.engine.privacy.trigger_roi")
+local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 local Watchers       = require("metrics.engine.system.watchers")
 local SessionMachine = require("metrics.engine.session_machine")
 local ProcessLifecycle = require("core.process.adapters.lifecycle")
@@ -86,10 +88,6 @@ local WPM_IDLE_RESET_MS          = Timings.ms("keystats", "wpm_idle_reset_ms")
 local IDLE_CHECK_INTERVAL_SEC    = Timings.sec("keystats", "idle_check_interval_ms")
 -- How often the maintenance timer fires for day-rotation and mouse polling (seconds)
 local MAINTENANCE_INTERVAL_SEC   = Timings.sec("keystats", "maintenance_interval_ms")
-
--- Bound one detached typing row so a mechanically stuck key cannot retain an
--- ever-growing event table until a separator finally arrives.
-local BUFFER_EVENT_CAP = 1024
 
 -- How often the tap watchdog checks that the event tap is still running (seconds).
 -- Deliberately slower than the script-control watchdog: a stalled keystats tap only
@@ -299,13 +297,16 @@ local CoreState = {
 --- @param rich_chunk table|nil Rich-text fragment paired with the event.
 --- @param is_boundary boolean Whether the event terminates the typing run.
 --- @param now number Current monotonic timestamp in milliseconds.
-local function append_buffer_event(entry, rich_chunk, is_boundary, now)
+local function append_buffer_event(entry, rich_chunk, now)
 	if #CoreState.buffer_events == 0 then
 		CoreState.buffer_started_epoch = Timestamp.now_epoch()
 	end
 	table.insert(CoreState.buffer_events, entry)
 	if rich_chunk then table.insert(CoreState.rich_chunks, rich_chunk) end
-	if is_boundary or #CoreState.buffer_events >= BUFFER_EVENT_CAP then
+	-- The shared row rule (metrics.engine.journal.row_format): a boundary
+	-- marker or a full row closes the row. A space or a full stop no longer
+	-- does, as on Windows and Linux: one row a word cost ~300 bytes of SQL.
+	if RowFormat.closes_row(entry[1]) or RowFormat.is_full(#CoreState.buffer_events) then
 		LogManager.flush_buffer()
 		CoreState.last_time = now
 	end
@@ -1055,6 +1056,15 @@ local function handle_key(event_obj)
 
 		local delay = CoreState.last_time > 0 and math.floor(now - CoreState.last_time) or 0
 		CoreState.last_time = now
+		-- The shared row rule: a keystroke after a silence of the idle cut, or of
+		-- another day than the row's first one, opens a new row before its
+		-- character touches the buffer or its text.
+		local open_count = #CoreState.buffer_events
+		if open_count > 0 and RowFormat.cuts_before(open_count, delay,
+			Timestamp.day(CoreState.buffer_started_epoch), Timestamp.day(Timestamp.now_epoch())) then
+			LogManager.flush_buffer()
+			CoreState.last_time = now
+		end
 
 		-- The first keystroke after a long idle opens the session
 		SessionMachine.input(CoreState, append_session_log, SESSION_LIMITS, now, true)
@@ -1109,35 +1119,18 @@ local function handle_key(event_obj)
 		end
 		CoreState.typing_last_active = now
 
-		-- Build modifier and metadata record for this event
-		local active_mods = {}
-		for k, v in pairs(flags) do
-			if v and k ~= "capslock" then table.insert(active_mods, k) end
-		end
-		table.sort(active_mods)
-
-		local shift_side = flags.capslock and "capslock"
-			or (flags.shift and _keymap_mod and type(_keymap_mod.get_shift_side) == "function"
-				and _keymap_mod.get_shift_side()
-				or "none")
-
-		local meta = {
+		-- The compact schema of the shared row rule: s and st only on a synthetic
+		-- keystroke. The keycode is a physical credit only while the legacy
+		-- sources own accounting. A managed output keycode is not proof of a
+		-- remapped key (a passthrough Space shares 49 with a remapped Escape), so
+		-- the output is never suppressed by keycode; an admitted producer stream
+		-- owns every physical credit instead (HS-274,
+		-- capture/physical_accounting_mode.lua).
+		local meta = RowFormat.compact_meta({
 			s  = is_synthetic,
 			st = synth_type,
-			c  = flags.capslock or false,
-			ss = shift_side,
-			r  = chars,
-			m  = table.concat(active_mods, ","),
-			d  = delay,
-			dk = false,
-			cp = false,
-			-- The keycode is a physical credit only while the legacy sources own
-			-- accounting. A managed output keycode is not proof of a remapped key (a
-			-- passthrough Space shares 49 with a remapped Escape), so the output is
-			-- never suppressed by keycode; an admitted producer stream owns every
-			-- physical credit instead (HS-274, capture/physical_accounting_mode.lua).
 			kc = AccountingMode.legacy_credits() and keycode or nil,
-		}
+		})
 
 		local ev_entry = nil
 
@@ -1157,22 +1150,22 @@ local function handle_key(event_obj)
 			ev_entry = { "[BS]", delay, meta }
 			local correction = not is_synthetic and deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
-			append_buffer_event(ev_entry, correction, false, now)
+			append_buffer_event(ev_entry, correction, now)
 
 		elseif keycode == 48 then
 			-- Tab: log as bracket marker and flush (cursor navigation — breaks N-gram context)
 			ev_entry = { "[TAB]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 53 then
 			-- Escape: log then flush (cancel/navigation action, breaks N-gram context)
 			ev_entry = { "[ESC]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 57 then
 			-- Capslock toggle: log the state change (does not flush — no context break)
 			ev_entry = { "[CAPS]", delay, meta }
-			append_buffer_event(ev_entry, nil, false, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif keycode == 36 then
 			-- Enter: use bracket marker for n-gram tracking; keep "\n" only in
@@ -1185,18 +1178,18 @@ local function handle_key(event_obj)
 			append_buffer_event(ev_entry, {
 				type = is_synthetic and synth_type or "text",
 				text = "\n",
-			}, true, now)
+			}, now)
 
 		elseif F_KEY_CODES[keycode] then
 			-- F1–F12: log as bracket marker and flush (context-breaking navigation)
 			ev_entry = { "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		elseif NAV_KEY_CODES[keycode] then
 			-- Arrow keys and extended nav (Delete, Home, End, PageUp, PageDown): log as
 			-- bracket marker and flush — cursor moved, so N-gram context is broken
 			ev_entry = { "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, true, now)
+			append_buffer_event(ev_entry, nil, now)
 
 		else
 			-- Normal character — a keylayout may map one physical key to a multi-codepoint
@@ -1218,7 +1211,7 @@ local function handle_key(event_obj)
 					append_buffer_event(sub_entry, {
 						type = is_synthetic and synth_type or "text",
 						text = sub_char,
-					}, sub_char:match("[.?!]") ~= nil or sub_char == " ", now)
+					}, now)
 					-- Track only the first sub-char event for keyup matching
 					if first then
 						ev_entry = sub_entry
@@ -1234,19 +1227,10 @@ local function handle_key(event_obj)
 				append_buffer_event(ev_entry, {
 					type = is_synthetic and synth_type or "text",
 					text = chars,
-				}, chars:match("[.?!]") ~= nil or keycode == 49, now)
+				}, now)
 			end
 		end
 
-		-- Push a live update to the typing metrics UI if its webview is open.
-		-- Using package.loaded is a plain table lookup — no pcall overhead per keystroke.
-		local metrics_typing = package.loaded["metrics.ui.metrics_typing"]
-		if metrics_typing and metrics_typing._wv ~= nil then
-			LogManager.flush_buffer()
-			-- flush_buffer resets CoreState.last_time to 0; re-seed it so the
-			-- next keystroke computes a correct inter-key delay instead of 0.
-			CoreState.last_time = now
-		end
 
 	end)
 
@@ -1297,9 +1281,22 @@ function M.set_options(opts)
 	CoreState.options = type(opts) == "table" and opts or {}
 
 	local TextCipher = require("metrics.engine.privacy.text_cipher")
-	local want = CoreState.options.encrypt == true
+	-- The metrics vault (option « Coffre + code ») decides which envelope the
+	-- cipher writes; a vault that exists keeps encryption on even while it is
+	-- locked, so the cipher refuses typed text instead of storing it in clear.
+	local Vault = require("metrics.engine.privacy.vault")
+	require("metrics.adapters.transfer_host").attach(M.vault_opened)
+	if not Vault.keyring() then
+		-- The Keychain answers later: rows stored before the vault are sealed then
+		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher, function(state)
+			if state == "unlocked" then require("metrics.engine.privacy.text_migration").resume_for_posture(true) end
+		end)
+		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+	end
+	local vault_present = Vault.keyring() ~= nil and Vault.keyring().state() ~= "absent"
+	local want = CoreState.options.encrypt == true or vault_present
 	if CoreState.options.encrypt ~= false and TextCipher.prepare_roi_encryption() ~= true then return false end
-	if want and not TextCipher.is_available() then
+	if want and not vault_present and not TextCipher.is_available() then
 		Logger.error(LOG, "At-rest encryption is configured on but no key can be derived — staying off.")
 		want = false
 	end
@@ -1313,6 +1310,13 @@ function M.set_options(opts)
 
 	Logger.debug(LOG, "Options updated (at-rest encryption: %s).", tostring(want))
 	return true
+end
+
+--- Applies a vault that was just created or opened: typed text may be collected
+--- again under it, and the rows stored before it are sealed.
+--- @return boolean
+function M.vault_opened()
+	return M.set_options(CoreState.options)
 end
 
 --- Copies only plain configuration data, never native handles or metrics records.
@@ -1446,7 +1450,8 @@ function M.apply_configuration(config)
 		return false
 	end
 	if cipher.set_enabled(enabled, config.options.encrypt) ~= true then return false end
-	if cipher.is_enabled() ~= enabled then return false end
+	-- A vault stays on whatever a restored or recommended configuration says
+	if cipher.vault_state() == "absent" and cipher.is_enabled() ~= enabled then return false end
 	CoreState.options = copy_configuration(config.options)
 	sync_roi_text()
 	CoreState.disabled_apps = _physical_configuration_binding
@@ -1595,10 +1600,11 @@ local function build_deferred_synthetic_snapshot(operation)
 	--- @param char string Logical character or backspace marker.
 	local function append_virtual(char)
 		local recorded = M.recorded_char(char, operation.is_private)
+		-- An emitted line break is the [ENTER] marker the physical key records;
+		-- the formatted text keeps the line break itself.
 		table.insert(buffer_events, {
-			recorded, 0,
-			{ s = true, st = operation.source_type, c = false, ss = "none", r = recorded,
-				m = "", d = 0, dk = false, cp = false, kc = nil },
+			RowFormat.canonical_token(recorded), 0,
+			RowFormat.compact_meta({ s = true, st = operation.source_type }),
 		})
 		if char ~= "[BS]" then
 			table.insert(rich_chunks, { type = operation.source_type, text = recorded })
@@ -1748,7 +1754,7 @@ end
 --- Logs a hotstring expansion event.
 --- @param trigger string The typed trigger sequence.
 --- @param replacement string The expanded replacement text.
---- @param h_type string Hotstring category ("star", "autocorrect", "personal", …).
+--- @param h_type string|nil The mapping's group, stored as its family.
 function M.log_hotstring(trigger, replacement, h_type)
 	discard_roi_word()
 	if not M.may_persist() then return end
@@ -1764,7 +1770,7 @@ function M.log_hotstring(trigger, replacement, h_type)
 			app             = app_name,
 			trigger         = trigger,
 			replacement     = replacement,
-			h_type          = h_type or "unknown",
+			h_type          = HotstringFamily.of(h_type),
 			net_saved_chars = net_saved,
 			tag             = "<hotstring>" .. replacement .. "</hotstring>",
 		}
@@ -1895,7 +1901,7 @@ function M.log_hotstring_suggested(app_name, trigger, replacement, h_type)
 		app         = target_app,
 		trigger     = trigger,
 		replacement = replacement,
-		h_type      = h_type,
+		h_type      = HotstringFamily.of(h_type),
 	})
 	LogManager.increment_manifest_stat(target_app, "hs_suggested")
 end
@@ -1913,7 +1919,7 @@ function M.log_hotstring_dismissed(app_name, trigger, replacement, h_type)
 		app         = target_app,
 		trigger     = trigger,
 		replacement = replacement,
-		h_type      = h_type,
+		h_type      = HotstringFamily.of(h_type),
 	})
 end
 
@@ -2528,6 +2534,7 @@ function M.start(script_control)
 					invoke_runtime_callback(runtime_generation, "Maintenance timer", function()
 						Watchers.perform_maintenance()
 						tick_roi()
+						require("metrics.adapters.transfer_host").daily()
 					end)
 				end, function(candidate) _maintenance_timer = candidate end)
 			if not maintenance_committed then

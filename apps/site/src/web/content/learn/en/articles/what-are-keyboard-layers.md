@@ -261,7 +261,7 @@ layer exists only on computers where the software runs.
 ### What does Ergoptia do?
 
 [Ergoptia](page:ergoptia), the free companion app of the Ergopti layout,
-includes a navigation layer on Windows, macOS and Linux. By default you reach
+includes a navigation layer on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}. By default you reach
 it by holding the left Alt key (the left Command key on macOS); a tap on the
 same key gives Backspace. On the physical keys where QWERTY has S and D, the
 layer gives up and down arrows; on K and L, left and right; on J and ;, a word

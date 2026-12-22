@@ -133,6 +133,31 @@ TooltipRWindowSetRedraw(Hwnd, Enabled) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", WM_SETREDRAW, "Ptr", Enabled ? true : false, "Ptr", 0)
 }
 
+; The place and size of a window as one comparable text, "" when unreadable: a
+; window that moves takes its caret along without a caret event.
+TooltipRWindowOrigin(Hwnd) {
+	try {
+		WinGetPos(&X, &Y, &W, &H, "ahk_id " . Hwnd)
+		return X . "," . Y . "," . W . "," . H
+	}
+	return ""
+}
+
+; Runs one read under a per-monitor DPI thread context, held for it only, so it
+; answers physical pixels in this system DPI aware process.
+; @param ReadFn {Func} The read.
+; @returns {Any} What it answers, or 0 on a Windows before 10 1607.
+TooltipRReadPhysical(ReadFn) {
+	static DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE := -3
+	PreviousContext := 0
+	try PreviousContext := DllCall("User32\SetThreadDpiAwarenessContext",
+		"Ptr", DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, "Ptr")
+	if !PreviousContext
+		return 0
+	try return ReadFn.Call()
+	finally DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", PreviousContext, "Ptr")
+}
+
 ; Moves and resizes a window without activating it or changing its z-order.
 ; @param Hwnd {Integer} The window.
 ; @param X {Integer} Physical screen X.
@@ -144,6 +169,20 @@ TooltipRWindowSetRedraw(Hwnd, Enabled) {
 TooltipRWindowPlace(Hwnd, X, Y, W, H, Flags) {
 	return DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", 0, "Int", X, "Int", Y,
 		"Int", W, "Int", H, "UInt", Flags, "Int") != 0
+}
+
+; Moves a visible window to the top of the always-on-top band in one call,
+; without activating or resizing it.
+; @param Hwnd {Integer} The window.
+; @param X {Integer} Physical screen X.
+; @param Y {Integer} Physical screen Y.
+; @returns {Boolean} Whether Windows applied the placement (A_LastError otherwise).
+TooltipRWindowMoveOnTop(Hwnd, X, Y) {
+	static HWND_TOPMOST := -1
+	; SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW, as the reveal places a window.
+	static MOVE_ON_TOP := 0x0001 | 0x0010 | 0x0040
+	return DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", HWND_TOPMOST, "Int", X, "Int", Y,
+		"Int", 0, "Int", 0, "UInt", MOVE_ON_TOP, "Int") != 0
 }
 
 ; Invalidates, erases and repaints the window and its children now.

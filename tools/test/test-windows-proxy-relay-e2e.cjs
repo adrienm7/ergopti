@@ -33,6 +33,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -456,7 +457,7 @@ async function main() {
 			);
 		if (!findGo())
 			missing.push(
-				'no Go toolchain builds the stub daemon: see docs/tooling/proxy-relay-testing.md'
+				'no Go toolchain builds the stub daemon: see {ergoptia.docs}/tooling/proxy-relay-testing.md'
 			);
 	}
 	if (missing.length) {

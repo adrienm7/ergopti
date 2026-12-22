@@ -130,7 +130,8 @@ const calls = [];
 const context = vm.createContext({
 	module: { exports: {} },
 	__dirname,
-	process,
+	// The Windows launch: a Linux host runs this gate under Wine instead.
+	process: { ...process, platform: 'win32' },
 	console: { log() {}, error() {} },
 	require(name) {
 		if (name === 'node:fs')

@@ -1,6 +1,6 @@
 ---
 name: logger
-description: Apply the shared logging contract and lifecycle pairing. Use when adding, changing, or reviewing log statements in any driver.
+description: Apply the shared logging contract (eight variants, start/success and trace/done pairing, evidence records, throttling, English text). Use when adding, changing or reviewing log statements in any driver, for a logger-pairing failure, or for "ajoute des logs", "le log ne dit rien", "add logging", "unpaired START".
 ---
 
 # Logging
@@ -27,8 +27,10 @@ High-frequency events (per keystroke, per frame) → `debug` only.
 cosmetic: **a `START` with no matching `SUCCESS` in a log is the primary signal
 of a silent failure**, and the whole convention exists to make that visible.
 
-`tests/meta/infra/logger/test_logger_pairing.ahk` checks this. An unpaired lifecycle call
-fails the suite.
+`tools/test/test-logger-lifecycle-pairing.cjs` checks it per production file on
+every driver (AHK and Lua sources), and the Windows suite keeps
+`tests/meta/core/logger/test_pairing.ahk`. An unpaired lifecycle call fails the
+gate.
 
 Practical consequence: if a function can return early between `start` and
 `success`, every early-return path needs its own terminal log — usually an

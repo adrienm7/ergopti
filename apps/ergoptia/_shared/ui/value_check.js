@@ -330,7 +330,7 @@ function requireValue(schema, key, value) {
 }
 
 	const SCHEMA = {
-		"_comment": "The one declaration of every user-entered setting value: its file, type, inclusive bounds, whether decimals are allowed (integer refuses them) and its special values. Read by value_check.js (web pages), _shared/settings/engine/value_check.lua (macOS, Linux) and the generated windows/_generated/value_schema.ahk. Values stay in the unit the file stores; entry_scale, entry_type and entry_unit describe the unit a person types (milliseconds typed for seconds stored: entry_scale 1000). Defaults are not repeated here: they stay in the feature manifest and the timing registry, and tools/test/test-value-schema.cjs checks that each default passes its declaration. Layout and rules: docs/design/value-validation-inventory.md.",
+		"_comment": "The one declaration of every user-entered setting value: its file, type, inclusive bounds, whether decimals are allowed (integer refuses them) and its special values. Read by value_check.js (web pages), _shared/settings/engine/value_check.lua (macOS, Linux) and the generated windows/_generated/value_schema.ahk. Values stay in the unit the file stores; entry_scale, entry_type and entry_unit describe the unit a person types (milliseconds typed for seconds stored: entry_scale 1000). Defaults are not repeated here: they stay in the feature manifest and the timing registry, and tools/test/test-value-schema.cjs checks that each default passes its declaration. Layout and rules: {ergoptia.docs}/design/value-validation-inventory.md.",
 		"version": 1,
 		"settings": {
 			"tap_hold.time_activation_seconds": {

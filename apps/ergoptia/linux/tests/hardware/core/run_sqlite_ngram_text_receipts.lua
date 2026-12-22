@@ -13,6 +13,8 @@ local root = assert(uv.fs_mkdtemp("/tmp/ergopti-ngram-text-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 assert(uv.fs_mkdir(root .. "/config", 448))
 local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder

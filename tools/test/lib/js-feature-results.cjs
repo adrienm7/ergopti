@@ -23,6 +23,36 @@ function attempt(value) {
 	return Number(value);
 }
 
+/**
+ * Pairs each planned check's start with its own later result. Several workers
+ * interleave their rows, so a check is found by its place in the plan; one
+ * that is missing, repeated, finished before it started, or started while
+ * every worker was busy is refused.
+ * @param {object[]} rows Journal rows between the header and the footer.
+ * @param {number} planned Planned check count.
+ * @param {number} jobs Workers the run declared.
+ * @param {string} feature Feature id, for the refusal.
+ * @returns {{start: object, result: object}[]} One pair per planned check, in plan order.
+ */
+function pairedRows(rows, planned, jobs, feature) {
+	const pairs = Array.from({ length: planned }, () => ({ start: null, result: null }));
+	let running = 0;
+	for (const row of rows) {
+		const pair = pairs[row?.ordinal - 1];
+		const kind = row?.type;
+		requireEvidence(
+			pair &&
+				(kind === 'start'
+					? pair.start === null && running < jobs
+					: kind === 'result' && pair.start !== null && pair.result === null),
+			`${feature}: missing, repeated or unfinished results`
+		);
+		pair[kind] = row;
+		running += kind === 'start' ? 1 : -1;
+	}
+	return pairs;
+}
+
 /** Returns counts only after all declared checks completed successfully exactly once. */
 function validateFeatureJournals(inventory, journals, context) {
 	requireEvidence(
@@ -85,11 +115,17 @@ function validateFeatureJournals(inventory, journals, context) {
 			rows.length === checks.length * 2 + 2,
 			`${feature}: missing, repeated or unfinished results`
 		);
+		const jobs = header.jobs;
+		requireEvidence(
+			Number.isSafeInteger(jobs) && jobs >= 1,
+			`${feature}: invalid concurrent worker count`
+		);
+		const pairs = pairedRows(rows.slice(1, -1), checks.length, jobs, feature);
 		let childDuration = 0;
+		let longest = 0;
 		for (let index = 0; index < checks.length; index++) {
 			const check = checks[index];
-			const start = rows[index * 2 + 1];
-			const result = rows[index * 2 + 2];
+			const { start, result } = pairs[index];
 			for (const [record, type] of [
 				[start, 'start'],
 				[result, 'result']
@@ -119,6 +155,7 @@ function validateFeatureJournals(inventory, journals, context) {
 			);
 			requireEvidence(duration(result.duration_ms), `${feature}: invalid duration for ${check.id}`);
 			childDuration += result.duration_ms;
+			longest = Math.max(longest, result.duration_ms);
 		}
 		const footer = rows.at(-1);
 		requireEvidence(
@@ -134,7 +171,8 @@ function validateFeatureJournals(inventory, journals, context) {
 			`${feature}: child duration total disagrees`
 		);
 		requireEvidence(
-			duration(footer.duration_ms) && footer.duration_ms + 0.001 >= footer.child_duration_ms,
+			duration(footer.duration_ms) &&
+				footer.duration_ms + 0.001 >= Math.max(longest, footer.child_duration_ms / jobs),
 			`${feature}: invalid suite duration`
 		);
 		summaries.push({

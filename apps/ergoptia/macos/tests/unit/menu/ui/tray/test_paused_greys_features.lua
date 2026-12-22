@@ -13,6 +13,7 @@
 
 local helpers = require("tests.helpers")
 local CaptionFixture = require("tests.support.hotstrings.parent_caption_fixture")
+local EngineDoubles = require("tests.support.menu.tray_engine_doubles")
 local LayoutFixture = require("tests.support.layouts.legacy_caption_fixture")
 
 local MENU_MODULES = {
@@ -40,40 +41,11 @@ local META_ROWS = {
 
 
 
--- ===============================
--- ===============================
--- ======= 1/ Tray Doubles =======
--- ===============================
--- ===============================
-
---- Remap bridge double exposing only what the tap-hold builder reads.
---- @return table remap
-local function remap_double()
-	return {
-		DEFAULT_TAP_HOLD_TIMEOUT_MS = 200,
-		DEFAULT_STICKY_TIMEOUT_MS = 1000,
-		DEFAULT_SIMULTANEOUS_THRESHOLD_MS = 50,
-		AVAILABLE_ACTIONS = {
-			{ id = "none", label = "None", category = "Special", holdable = true, tappable = true },
-		},
-		TAP_HOLD_KEYS = { { id = "return_or_enter", label = "Enter" } },
-		MOD_COMBOS = {},
-		NON_CANONICAL_COMBOS = {},
-		get_enabled = function() return true end,
-		get_combo_symmetric = function() return false end,
-		get_tap_action = function() return "none" end,
-		get_hold_action = function() return "none" end,
-		get_tap_timeout = function() return nil end,
-		get_combo_combo_action = function() return "none" end,
-		get_combo_tap_action = function() return "none" end,
-		get_combo_hold_action = function() return "none" end,
-		get_tap_hold_timeout = function() return 200 end,
-		get_sticky_timeout = function() return 1000 end,
-		get_lone_modifier_tap_max_ms = function() return 1000 end,
-		get_simultaneous_threshold = function() return 50 end,
-		regenerate = function() error("building the tray must not regenerate") end,
-	}
-end
+-- ============================
+-- ============================
+-- ======= 1/ Real Tray =======
+-- ============================
+-- ============================
 
 --- Builds the real tray with the requested pause state.
 --- @param paused boolean Published script pause state.
@@ -109,21 +81,9 @@ local function build_tray(paused)
 		do_reload  = function() end,
 		notify_feature = function() end,
 		applyTriggerChar = function(text) return text end,
-		karabiner  = remap_double(),
-		gestures   = {
-			get_sg_names = function() return {} end,
-			get_action = function() return "none" end,
-			get_action_label = function() return "none" end,
-			get_action_parameter = function() return nil end,
-			get_mode = function() return "single" end,
-			get_sensitivity = function() return 1 end,
-		},
-		shortcuts  = {
-			list_shortcuts = function() return {} end,
-			is_enabled = function() return true end,
-			set_wrap_pairs_getter = function() end,
-			is_paused = function() return paused end,
-		},
+		karabiner  = EngineDoubles.remap(),
+		gestures   = EngineDoubles.gestures(),
+		shortcuts  = EngineDoubles.shortcuts({ is_paused = function() return paused end }),
 		script_control = { toggle = function() return true end },
 		llm_handler = { build_item = function() return llm_item end },
 	}

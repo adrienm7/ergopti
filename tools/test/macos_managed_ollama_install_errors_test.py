@@ -160,6 +160,47 @@ class InstallErrorTests(unittest.TestCase):
         self.assertEqual(evidence, "phase=download reason=connect")
         self.assertEqual(classify(evidence), "network")
 
+    def test_a_failed_download_prints_its_network_fact(self):
+        # Maintainer report 2026-12-18: the driver names a missing network from
+        # this typed fact (managed_http_protocol.lua fact_receipt), never from
+        # the evidence words.
+        runtime = self.runtime
+
+        class NativeHTTPError(Exception):
+            def __init__(self, reason):
+                self.reason = reason
+                super().__init__("Native HTTP request failed: " + reason)
+
+        native = type(sys)("_ergopti_native_http")
+        native.NativeHTTPError = NativeHTTPError
+        saved = sys.modules.get("_ergopti_native_http")
+        sys.modules["_ergopti_native_http"] = native
+        try:
+            offline = NativeHTTPError("offline")
+            offline.ergopti_install_phase = "download"
+            self.assertEqual(runtime.install_network_fact(offline), "native:offline")
+            self.assertEqual(runtime.native_request_errors(), (NativeHTTPError,))
+            self.assertEqual(
+                runtime.install_failure_evidence(offline), "phase=download reason=offline"
+            )
+            self.assertEqual(classify(runtime.install_failure_evidence(offline)), "network")
+            curl = runtime.BOOTSTRAP.BootstrapFailure("connect")
+            curl.ergopti_install_phase = "download"
+            curl.curl_exit = 6
+            self.assertEqual(runtime.install_network_fact(curl), "curl:6")
+            local = NativeHTTPError("offline")
+            self.assertIsNone(
+                runtime.install_network_fact(local), "only a download names the network"
+            )
+            plain = runtime.BOOTSTRAP.BootstrapFailure("connect")
+            plain.ergopti_install_phase = "download"
+            self.assertIsNone(runtime.install_network_fact(plain), "no typed fact, no network fact")
+        finally:
+            if saved is None:
+                sys.modules.pop("_ergopti_native_http", None)
+            else:
+                sys.modules["_ergopti_native_http"] = saved
+
     def test_free_bytes_reads_the_nearest_existing_folder(self):
         with tempfile.TemporaryDirectory() as owned:
             missing = Path(owned) / "not" / "yet"

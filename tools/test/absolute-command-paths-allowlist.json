@@ -4,20 +4,33 @@
 			"file": "{ergoptia.windows}/vendor/ergopti_crash_worker.ps1",
 			"command": "git",
 			"reason": "Git for Windows has no fixed install folder (a user or a portable install picks it); this lookup runs only for a source checkout, whose developer chose that git, never for a release, which carries its BUNDLE_COMMIT stamp."
+		},
+		{
+			"file": "{ergoptia.linux}/core/ui/engine/gui_stack.lua",
+			"command": "sudo",
+			"reason": "The driver never runs this text: it is shown for the user to paste in their own terminal, where their shell finds the program."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"command": "sudo",
+			"reason": "The driver never runs this text: it is shown for the user to paste in their own terminal, where their shell finds the program."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/access.lua",
+			"command": "bash",
+			"reason": "The driver never runs this text: it is shown for the user to paste in their own terminal, where their shell finds the program."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/access.lua",
+			"command": "id",
+			"reason": "The driver never runs this text: it is shown for the user to paste in their own terminal, where their shell finds the program."
 		}
 	],
 	"pendingReasons": {
 		"shell-script-path-fakes": "A shipped shell script whose unit tests (Lua) or XCTests inject fakes and faults through PATH: converting it to absolute paths also moves those tests to a path-rewriting seam, done file by file with the tests run on the owning OS.",
-		"linux-installer": "Runs from the Linux installer under a bare luajit, before the daemon's trusted resolver can load (libuv is not on its path yet): it converts with the installer scripts, which need a shell-side resolver with the same rules.",
-		"linux-load-time-command": "A command the Linux driver keeps in a module-level constant or table: resolving it while the module loads would stop the daemon on a machine without that optional tool, so it moves to a resolve-at-use form (each run asks the trusted resolver) in a later pass.",
-		"linux-menu-part-pinned": "A Linux tray menu part whose composed root the menu gates pin statement by statement (the closed module export of the native parent binding library and the About route check of the menu manifest gate): naming its program through the trusted resolver waits on those gates admitting the resolver's import."
+		"linux-installer": "Runs from the Linux installer under a bare luajit, before the daemon's trusted resolver can load (libuv is not on its path yet): it converts with the installer scripts, which need a shell-side resolver with the same rules."
 	},
 	"pending": [
-		{
-			"file": "{ergoptia.linux}/gestures/engine/system_actions.lua",
-			"count": 1,
-			"reason": "linux-load-time-command"
-		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
 			"count": 112,
@@ -99,19 +112,9 @@
 			"reason": "linux-installer"
 		},
 		{
-			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
-			"count": 1,
-			"reason": "linux-load-time-command"
-		},
-		{
 			"file": "{ergoptia.linux}/uninstall.sh",
-			"count": 54,
+			"count": 52,
 			"reason": "linux-installer"
-		},
-		{
-			"file": "{ergoptia.linux}/updater/ui/menu_about.lua",
-			"count": 1,
-			"reason": "linux-menu-part-pinned"
 		},
 		{
 			"file": "{ergoptia.linux}/vendor/fetch_vendor.sh",

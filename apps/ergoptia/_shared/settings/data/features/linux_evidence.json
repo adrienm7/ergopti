@@ -67,7 +67,8 @@
 				"hotstrings.typed_languages",
 				"hotstrings.typed_languages_apps",
 				"hotstrings.disabled_entries",
-				"hotstrings.disabled_apps"
+				"hotstrings.disabled_apps",
+				"hotstrings.personal_only_apps"
 			],
 			"registered": "yes",
 			"production_caller": "yes",

@@ -1,5 +1,7 @@
 // _shared/ui/onboarding/script.js
 
+/* global OnboardingImportStep */
+
 // =======================================
 // =======================================
 // ======= 1/ Constants and state ========
@@ -23,6 +25,9 @@ var CATALOGUE_SCHEMA_VERSION = 1;
 // Steps that precede the configuration pages.
 var STEP_LANGUAGE = 'language';
 var STEP_CONFIG = 'config';
+
+// The configuration page whose category switch gates every hotstring.
+var HOTSTRINGS_PAGE = 'hotstrings';
 
 // Radio value of the custom trigger-character row.
 // The default trigger the driver resolved from its layout, "" when none was passed.
@@ -478,6 +483,17 @@ function _pageAt(index) {
 }
 
 /**
+ * Whether the answers leave the hotstrings off, imported ones included. A
+ * platform without a category switch (Linux) never does.
+ * @returns {boolean}
+ */
+function _hotstringsOff() {
+	return _pages.some(function (page) {
+		return page.id === HOTSTRINGS_PAGE && !!page.master && !_pageState[page.id].answer;
+	});
+}
+
+/**
  * Draws one dot per step, marking the done and active ones. The bar is a
  * progress bar for assistive technology: « Step 3 of 8 », where the dots
  * alone told it nothing.
@@ -536,8 +552,11 @@ function _render() {
 	document.getElementById('step-config').classList.toggle('hidden', step !== STEP_CONFIG);
 	var page = _pageAt(_stepIndex);
 	document.getElementById('step-page').classList.toggle('hidden', !page);
+	var importing = step === OnboardingImportStep.STEP_ID;
+	document.getElementById('step-import').classList.toggle('hidden', !importing);
 	if (step === STEP_LANGUAGE) _renderLanguage();
 	else if (step === STEP_CONFIG) _renderConfig();
+	else if (importing) OnboardingImportStep.render(_t, _hotstringsOff());
 	else _renderPage(page);
 	_renderStepBar();
 	var back = document.getElementById('btn-back');
@@ -1085,7 +1104,8 @@ window.applyStrings = function (payload) {
  * @param {{locale: string, strings: Object, locales: Array, platform: string,
  *   capabilities: {gesture_registration: boolean},
  *   default_config_dir: string, config_dir: string, empty_config_dir: string, current: Object,
- *   metrics_path: string, system_layout?: string}} data
+ *   metrics_path: string, system_layout?: string,
+ *   import_detected?: Array<{id: string, path: string}>}} data
  */
 window.initData = function (data) {
 	var catalogue = _catalogue();
@@ -1110,8 +1130,11 @@ window.initData = function (data) {
 	_steps = [STEP_LANGUAGE, STEP_CONFIG].concat(
 		_pages.map(function (page) {
 			return page.id;
-		})
+		}),
+		// The import offer closes the flow: every platform asks it, whatever its pages.
+		OnboardingImportStep.STEP_ID
 	);
+	OnboardingImportStep.reset(data.import_detected);
 	if (typeof data.locale === 'string') {
 		_selectedLocale = data.locale;
 		window.setPageLocale(data.locale);
@@ -1266,7 +1289,12 @@ document.getElementById('btn-next').addEventListener('click', function () {
 	}
 	_post({
 		action: 'finish',
-		answers: { locale: _selectedLocale, config_dir: _configDir, operations: _operations() }
+		answers: {
+			locale: _selectedLocale,
+			config_dir: _configDir,
+			operations: _operations(),
+			import_now: OnboardingImportStep.wanted()
+		}
 	});
 });
 

@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"name": "keyboard-web",
+	"kind": "package",
+	"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+	"entry": "src/web/index.js",
+	"test": "npm test --workspace @ergopti/keyboard-web",
+	"platforms": {
+		"windows": "Browser adapter only: the Windows driver runs CapsWord, the navigation layer and the repeat key natively in AutoHotkey.",
+		"macos": "Browser adapter only: the macOS driver runs CapsWord, the navigation layer and the repeat key natively with Hammerspoon and Karabiner-Elements.",
+		"linux": "Browser adapter only: the Linux driver runs CapsWord, the navigation layer and the repeat key natively through evdev and uinput.",
+		"web": true
+	}
+}

@@ -36,6 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { app } = require('../lib/identifiers.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const { compareKnownDebt, withOrdinals } = require('../test/lib/known-debt.cjs');
 
@@ -373,13 +374,15 @@ function bundlePatternSites(members, pattern) {
 }
 
 /**
- * Reads one pattern family of the site ledger into identities with reasons.
+ * Reads one pattern family of the site ledger into identities with reasons. A
+ * file's repository folder is written as its id of the paths manifest.
  * @param {Object<string, {reason: string, sites: string[]}>} family Files of one pattern.
  * @returns {Object<string, string>} "file owner[ #n]" to its file's reason.
  */
 function familySites(family) {
 	const admitted = {};
-	for (const [file, entry] of Object.entries(family ?? {})) {
+	for (const [template, entry] of Object.entries(family ?? {})) {
+		const file = repoPaths.expand(template);
 		if (!entry || typeof entry.reason !== 'string' || entry.reason.trim() === '')
 			throw new Error(`${file} needs the reason it holds the pattern.`);
 		if (!Array.isArray(entry.sites) || entry.sites.length === 0)

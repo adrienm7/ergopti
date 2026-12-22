@@ -1,6 +1,6 @@
 ---
 name: implement-audit-findings
-description: Implement confirmed Ergopti AHK or Hammerspoon audit findings in the dedicated worktree, one local commit with regression coverage per fix. Use for "implémente l'audit", "corrige l'audit AHK", or "corrige l'audit Hammerspoon"; do not use to run a new audit.
+description: Implement confirmed AHK or Hammerspoon audit findings in the dedicated fix worktree, one local commit with a regression test and an Audit-Finding trailer per fix. Use for "implémente l'audit", "corrige l'audit AHK", "corrige l'audit Hammerspoon", "fix the audit findings"; do not use to run a new audit.
 ---
 
 # Implement driver audit findings

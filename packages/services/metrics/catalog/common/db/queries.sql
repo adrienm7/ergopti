@@ -207,6 +207,15 @@ UNION ALL SELECT {{text app}}, {{text token}}, c, td, e, esrc_json, 1 AS source_
 FROM {{table}}{{where}}{{conjunction}}NOT (typeof(c) IN ('integer','real') AND typeof(td) IN ('integer','real') AND typeof(e) IN ('integer','real'));
 
 
+-- name: hotstring.fired
+-- doc: One page of the hotstrings that fired, oldest first, for the usage ranking.
+-- doc: The trigger is sealed under a vault, so the reader opens and counts the
+-- doc: rows itself (view/hotstring_usage.lua). {{after}} is the last position read.
+SELECT rowid AS position, {{text trigger}}, h_type, net_saved_chars
+FROM events_hotstring{{where}}{{conjunction}}kind='fired' AND rowid>{{i after}}
+ORDER BY rowid LIMIT {{i page_rows}};
+
+
 -- ============================================================================
 -- 3. METADATA
 -- ============================================================================

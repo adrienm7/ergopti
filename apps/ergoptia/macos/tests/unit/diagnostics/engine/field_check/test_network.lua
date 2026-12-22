@@ -180,7 +180,7 @@ helpers.describe("network check", function()
 		helpers.assert_eq(all_direct.route_plan.value, "registry:direct+blob:direct")
 	end)
 
-	-- docs/design/proxy-auth-relay.md: the step names what the daemon's start does.
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: the step names what the daemon's start does.
 	helpers.it("(proxy-auth-relay) names the sign-in the selected relay demands", function()
 		local relay = "http://proxy.corp.example:3128"
 		local plan = { entries = {

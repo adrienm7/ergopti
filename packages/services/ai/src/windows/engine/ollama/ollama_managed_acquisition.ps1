@@ -152,6 +152,12 @@ function Invoke-OllamaManagedArchiveDownload {
 		# Where the transfer stopped, for the entry's evidence line (OLL-05).
 		$failure.Exception.Data['ollama_failure_stage'] = $state.Stage
 		$failure.Exception.Data['ollama_failure_reason'] = $state.Reason
+		# The transfer's own typed receipt (WinHTTP or .NET fields of
+		# managed_network.json), which the driver classifies with the
+		# managed-network contract: a missing network is no fault.
+		if ($state.Receipt -is [hashtable] -and $state.Receipt.Count -ne 0) {
+			$failure.Exception.Data['ollama_network_receipt'] = $state.Receipt
+		}
 		try { $failure.Exception.Data['ollama_creation_receipt'] = Get-OllamaCreationReceipt $wal }
 		catch { [Console]::Error.WriteLine('Archive refusal cannot prove its final creation journal image.') }
 		throw $failure.Exception

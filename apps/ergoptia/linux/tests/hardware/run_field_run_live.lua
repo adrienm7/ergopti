@@ -21,6 +21,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver in each of its roles.
+require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 
 ffi.cdef([[

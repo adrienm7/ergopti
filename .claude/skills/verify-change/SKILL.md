@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Select and run the gates that actually cover a change. Use after every edit and before every commit.
+description: Select and run the gates that cover a change with verify-change.cjs, on a host matching CI, and add a JS check with the right suite ordinal. Use after every edit, before every commit and push, when a gate is red, when adding a tools/test check or an npm test script, or for "lance les tests", "vérifie", "run the gates", "is this green".
 ---
 
 # Verifying a change
@@ -43,16 +43,26 @@ Two selections are added to the file rules:
   sub-area such as `core/network/` narrows to the tests naming it), each changed
   test file, and the tests that name a changed source no feature owns. The
   runners take the list with `run_all.ahk --files=<list>` and
-  `tests/run.lua --files=<list>` (paths relative to `windows/tests/` or the
-  Lua driver root). The JS gate runs the feature checks and the checks whose
-  script (or a module it requires directly) names a changed file, over three
-  runners. On Windows both Lua suites run in WSL with the Linux PATH only (the
+  `tests/run.lua --files=<list>` (paths relative to `apps/ergoptia/windows/tests/` or
+  the Lua driver root). The JS gate runs the feature checks and the checks whose
+  script (or a module it requires directly) names a changed file. On Windows both Lua suites run in WSL with the Linux PATH only (the
   appended Windows PATH makes every `command -v` probe crawl); without WSL they
   are skipped with that reason. The Lua end-to-end runners are deferred to CI
   on Windows (through WSL they took 10 to 52 min), and the format gate checks the
   change's own files (`format.cjs --check-changed`; the whole tree took 9 min).
   The complete suites run in CI and with `--all`. A tap-hold change ran 458
   AHK tests in about 4 min on the maintainer's PC.
+- **One queue over the cores**: the JS checks run over one queue, longest first
+  (`unit-durations.json`, which only orders them; refresh it from full runs
+  with `node tools/test/update-unit-durations.cjs <journals and logs>`), and
+  the Lua files in short shards (`run-lua-shards.cjs`), all under the same job
+  slots (`tools/test/lib/job-slots.cjs`). To run a complete Lua suite the same way:
+  `node tools/test/run-lua-shards.cjs --driver=macos --all` (or `linux`).
+- **What passed on this commit is not run again**: on a committed, clean tree
+  each unit that ran and passed is kept for that exact commit, history, host
+  and set of changed files (`tools/test/lib/gate-evidence.cjs`), so the pre-push hook only
+  runs what is left and a red run repeats only its reds. `--fresh` ignores it.
+  Commit before you verify: an uncommitted tree leaves no evidence.
 - **Only reds the change introduced block** (scoped runs, so the pre-push
   hook too): a red JS check whose declared host prerequisite (`"requires"` in
   its suite.json entry: `python3`, `pwsh`, `symlink`, `git-long-paths`,
@@ -60,7 +70,10 @@ Two selections are added to the file rules:
   reported as not run here; the other red checks are re-run alone, then on the
   base of the change in a temporary worktree (`tools/test/lib/change-verdict.cjs`);
   a red also red on the base is pre-existing and reported. Only a red that is
-  green or absent on the base blocks. Other gates are re-run whole on the base.
+  green or absent on the base blocks. Lua suites are judged file by file the
+  same way: a red file is excused only when that same file is red on the base.
+  Other gates are re-run whole on the base. Each base answer is kept for that
+  base commit.
   Hosted CI never skips a prerequisite. Declare `"requires"` on a check that
   needs a host tool, rather than reading its error text.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run
@@ -96,6 +109,28 @@ Fix the host instead of reading its reds: select the pinned Node (`n`, `fnm`, `n
 container starts as root with Lua 5.1 and an older Node: on 2026-10-24 about twenty "failing" gates were only these
 four differences.
 
+A Linux host runs the Windows driver's gates under Wine; install it, and every
+other tool above, with `sudo bash tools/dev/install-cloud-host.sh`. Without Wine
+those gates are deferred with that command, never passed.
+
+- `ahk-parse` loads `Ergoptia.ahk`, `tests/run_all.ahk` and
+  `tests/e2e/run_e2e.ahk` without running them (about 10 s);
+- `ahk-suite` does the same, then runs the change's test files and every meta
+  test, over one disposable Wine desktop per CPU;
+- `ahk-e2e` runs the end-to-end corpus.
+
+`tools/test/ahk-wine-ledger.json` lists the tests Wine cannot pass, each with
+its cause. It only shrinks: a red outside it blocks unless the same test is also
+red on the base, and a listed test that passes must be removed from it. Never
+weaken a test to please Wine, and never list a new red: fix it. The Windows CI
+stays the authority, a green under Wine is not a green on Windows. Replay some
+files, or the whole suite, with:
+
+```bash
+node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
+node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
+```
+
 ## 2. Two silent failures it checks first
 
 Both are instant, and both describe bugs that a **passing** suite hides.
@@ -117,7 +152,7 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
 | any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
 | `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `e2e/run_e2e.ahk`                     | behaviour, not just structure                                                           |
+| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behaviour, not just structure                                                           |
 | an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
 | `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
 | `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |
@@ -151,8 +186,29 @@ the pinned-source-read ratchet, `lint:conventions:strict`, port compliance,
 priority parity, the translations audit and the TOML format check. **A green AHK
 suite can still ship a red CI.**
 
-If `test:js` reports fewer than 66 checks or any `MODULE_NOT_FOUND`, the gate did
-not run — install dependencies first.
+If `test:js` runs fewer checks than the `planned_count` that
+`npm run test:js -- --list-features` prints, or any `MODULE_NOT_FOUND`, the gate did not run — install
+dependencies first (`npm ci`, hooks included).
+
+## 4b. Adding a JS check
+
+Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
+`tools/test/test-js-feature-inventory.cjs` refuses a check without one.
+
+1. Write the test in `tools/test/` with a file header and a root-cause note,
+   and make it able to fail (skill `false-green-tests`).
+2. Add the npm script (`"test:<name>": "node ./tools/test/<file>.cjs"`).
+3. Append the entry at the **end** of the feature's `checks` array: a unique
+   `id`, `ordinal` = the highest ordinal of every suite on your branch + 1
+   (global ordinals are contiguous from 1 and increase within each file),
+   `name`, `cmd`, `args`, `repro`; `"always": true` for a repository-wide
+   ratchet, `"requires"` for a host tool.
+4. Run `node tools/test/test-js-feature-inventory.cjs`.
+
+Two branches that each took the next ordinal collide when integrated; the
+integrator keeps both and runs
+`node tools/dev/coordinator/renumber-suite-ordinals.cjs` (skill
+`coordinate-cloud-sessions`).
 
 ## 5. Before committing
 

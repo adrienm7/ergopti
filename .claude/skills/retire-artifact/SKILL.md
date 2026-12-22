@@ -1,6 +1,6 @@
 ---
 name: retire-artifact
-description: Retire a tracked plan, report, archive, or document without losing durable information. Use before deleting any tracked document.
+description: Retire a tracked plan, report, archive or document without losing durable information (per-item verdicts, extraction to TODO.md or memory, dangling links fixed). Use before deleting any tracked document, or for "supprime ce plan", "ce document est obsolète", "archive this report", "clean up old docs".
 ---
 
 # Retiring a document

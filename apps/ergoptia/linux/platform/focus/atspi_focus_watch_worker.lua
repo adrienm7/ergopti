@@ -19,6 +19,9 @@ end
 --- role change is an event: a field turned into a password field on the same
 --- object sends no focus event (a GTK entry hidden with set_visibility), and a
 --- physical key reads this worker's last receipt without asking again.
+--- A caret move in the focused field ("object:text-caret-moved") sends its caret
+--- rectangle, geometry read from character extents: the tooltip follows the
+--- caret from these events instead of asking AT-SPI on each render.
 --- ==============================================================================
 
 local M = {}
@@ -26,7 +29,8 @@ local M = {}
 --- The AT-SPI events the worker listens to. The role event is what tells an
 --- ordinary field that becomes a password field without losing the focus.
 M.EVENT_TYPES = { "object:state-changed:focused", "window:activate", "window:deactivate",
-	"object:property-change:accessible-name", "object:property-change:accessible-role" }
+	"object:property-change:accessible-name", "object:property-change:accessible-role",
+	"object:text-caret-moved" }
 
 local G_BUS_TYPE_SESSION = 2
 local A11Y_BUS, A11Y_PATH, A11Y_STATUS = "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status"
@@ -146,6 +150,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local gobject = ffi.load("libgobject-2.0.so.0")
 	local dbus = ffi.load("libdbus-1.so.3")
 	local Focus = require("platform.focus.atspi_focus")
+	local AtspiCaret = require("platform.focus.atspi_caret")
 	local Json = require("core.text.engine.json")
 	local Monotonic = require("core.logger.engine.monotonic")
 	local timeout_ms = require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms")
@@ -159,17 +164,20 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local sequence, request, dirty, failed = 0, 0, true, false
 	local control = ffi.C.open(control_path, 2048 + 524288)
 	assert(control >= 0, "private focus request pipe could not be opened")
-	local control_source, idle_source = nil, nil
-	local control_callback, idle_callback = nil, nil
+	local control_source, idle_source, caret_source = nil, nil, nil
+	local control_callback, idle_callback, caret_callback = nil, nil, nil
 	local loop, listener, timer = nil, nil, nil
 	local event_callback, timer_callback = nil, nil
 	local registered = {}
 
 	local accessibility = nil
-	local function emit(kind, snapshot)
+	local function emit(kind, snapshot, caret)
 		sequence = sequence + 1
 		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms() }
 		if kind == "ready" then message.accessibility = accessibility end
+		if caret then
+			message.x, message.y, message.w, message.h = caret.x, caret.y, caret.w, caret.h
+		end
 		if snapshot then
 			message.role = snapshot.role
 			message.active_scope = snapshot.active_scope == true
@@ -242,6 +250,38 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			assert(idle_source ~= 0, "native focus refresh scheduling failed")
 		end
 	end
+	-- A caret move is read from an idle callback, off the event callback: the
+	-- extents calls may deliver further callbacks synchronously, as GetState does.
+	-- A read costs three bus calls, so a program that moves its caret in a loop
+	-- is read at most once per [tooltip] caret_follow_min_interval_ms; the last
+	-- move of a burst is always read.
+	local caret_interval_ms = require("core.timing.engine.timings").ms("tooltip", "caret_follow_min_interval_ms")
+	local caret_read_at = nil
+	local function schedule_caret()
+		if caret_source == nil then
+			local now = Monotonic.now_ms()
+			local wait_ms = caret_read_at and math.ceil(caret_interval_ms - (now - caret_read_at)) or 0
+			if wait_ms > 0 then
+				caret_read_at = now + wait_ms
+				caret_source = glib.g_timeout_add(wait_ms, caret_callback, nil)
+			else
+				caret_read_at = now
+				caret_source = glib.g_idle_add(caret_callback, nil)
+			end
+			assert(caret_source ~= 0, "native caret refresh scheduling failed")
+		end
+	end
+	-- The field whose caret was last located. The daemon drops the caret with
+	-- each focus change, and a field that just took the focus sends no caret
+	-- move until the user types: its caret is read once with its receipt.
+	local located_handles, located_generation = nil, nil
+	local function publish_and_locate()
+		publish()
+		if handles and (handles ~= located_handles or focus_generation ~= located_generation) then
+			located_handles, located_generation = handles, focus_generation
+			schedule_caret()
+		end
+	end
 	local ok, error_message = pcall(function()
 		emit("unknown")
 		-- Before the listener starts: an application that registers on the
@@ -256,8 +296,18 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			idle_source = nil
 			local accepted = pcall(function()
 				dirty = false
-				publish()
+				publish_and_locate()
 				if needs_scan then schedule() end
+			end)
+			if not accepted then abort() end
+			return 0
+		end)
+		caret_callback = ffi.cast("int (*)(void *)", function()
+			caret_source = nil
+			local accepted = pcall(function()
+				if publishing or not handles then return end
+				local caret = AtspiCaret.native_rect(handles)
+				if caret then emit("caret", nil, caret) end
 			end)
 			if not accepted then abort() end
 			return 0
@@ -266,6 +316,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			local accepted = pcall(function()
 				local native = ffi.cast("ErgoptiAtspiEventPrefix *", event)
 				local kind = native.type ~= nil and ffi.string(native.type) or ""
+				-- A caret move changes no focus: only the focused field's own is read.
+				if kind == "object:text-caret-moved" then
+					if handles and handles.focus == native.source then schedule_caret() end
+					return
+				end
 				-- Names of child controls or background windows do not change the
 				-- active frame policy. Compare native objects, never label text.
 				if kind == "object:property-change:accessible-name"
@@ -322,7 +377,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local bus = atspi.atspi_get_a11y_bus()
 				assert(tonumber(ffi.C.getppid()) == parent_pid and bus ~= nil
 					and dbus.dbus_connection_get_is_connected(bus) ~= 0, "focus listener authority ended")
-				if dirty then dirty = false; publish() else emit("heartbeat") end
+				if dirty then dirty = false; publish_and_locate() else emit("heartbeat") end
 				if needs_scan then schedule() end
 			end)
 			if not accepted then abort(); timer = nil; return 0 end
@@ -331,12 +386,13 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		timer = glib.g_timeout_add(heartbeat_ms, timer_callback, nil)
 		assert(timer ~= 0, "AT-SPI listener timer refused")
 		dirty = false
-		publish()
+		publish_and_locate()
 		glib.g_main_loop_run(loop)
 	end)
 	if timer then glib.g_source_remove(timer) end
 	if control_source then glib.g_source_remove(control_source) end
 	if idle_source then glib.g_source_remove(idle_source) end
+	if caret_source then glib.g_source_remove(caret_source) end
 	if listener ~= nil then
 		for _, event_type in ipairs(registered) do
 			local error_slot = ffi.new("void *[1]")
@@ -350,6 +406,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	if timer_callback then timer_callback:free() end
 	if control_callback then control_callback:free() end
 	if idle_callback then idle_callback:free() end
+	if caret_callback then caret_callback:free() end
 	Focus._release_native_watch_focus(handles)
 	atspi.atspi_exit()
 	assert(ffi.C.close(control) == 0, "private focus request pipe did not close")

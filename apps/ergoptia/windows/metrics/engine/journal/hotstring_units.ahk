@@ -3,6 +3,8 @@
 ; ==============================================================================
 ; MODULE: Hotstring Count Unit Receipts
 ; DESCRIPTION: Preserve declared Windows accounting through redaction and mixed-device replay.
+; A vault seals the trigger, and SQL cannot measure what it cannot read: the
+; reader opens each sealed trigger once and keeps its two lengths, never its text.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -47,11 +49,51 @@ class KLHotstringUnits {
 	}
 }
 
+; The condition that a stored trigger is a vault envelope.
+_KLR_SealedTriggerSql() {
+	Prefix := KL_VAULT_MARKER . ":"
+	return "substr(h.trigger,1," . StrLen(Prefix) . ")=" . SQLite_Q(Prefix)
+}
+
+; Measures the sealed triggers of a scope that were not measured yet. One that
+; cannot be opened here counts zero: its saving is stored in clear and stays right.
+; @returns {Boolean} False when the image refused the measures.
+_KLR_MeasureSealedTriggers(Db, Scope) {
+	static BATCH_ROWS := 500
+	Pending := "SELECT h.device_id,h.id,h.trigger FROM events_hotstring AS h WHERE h.kind='fired' AND "
+		. _KLR_SealedTriggerSql() . Scope . " AND NOT EXISTS(SELECT 1 FROM klr_reader_hotstring_units AS u "
+		. "WHERE u.device_id=h.device_id AND u.event_id=h.id) LIMIT " . BATCH_ROWS . ";"
+	if !SQLite_Exec(Db, "CREATE TABLE IF NOT EXISTS klr_reader_hotstring_units(device_id TEXT NOT NULL,"
+			. "event_id INTEGER NOT NULL,scalars INTEGER NOT NULL,utf16 INTEGER NOT NULL,"
+			. "PRIMARY KEY(device_id,event_id)) WITHOUT ROWID;")
+		return false
+	loop {
+		Sql := "", Rows := SQLite_Query(Db, Pending)
+		for Row in Rows {
+			Trigger := KL_Enc_Decrypt(Row["trigger"])
+			; A UTF-16 pair is one scalar
+			RegExReplace(Trigger, "[\x{10000}-\x{10FFFF}]", , &Pairs)
+			Sql .= "INSERT INTO klr_reader_hotstring_units VALUES(" . SQLite_Q(Row["device_id"]) . "," . Row["id"] . ","
+				. (StrLen(Trigger) - Pairs) . "," . StrLen(Trigger) . ");"
+		}
+		if Rows.Length && !SQLite_Exec(Db, Sql)
+			return false
+	} until Rows.Length < BATCH_ROWS
+	return true
+}
+
 KLR_RebuildHotstringCounts(Db, Dates := 0, Device := unset) {
-	Input := KLHotstringUnits.InputSql("h.trigger", "h.device_id")
 	Scope := _KLR_DateScope(Dates, "h.date")
 	if IsSet(Device)
 		Scope .= " AND h.device_id=" . SQLite_Q(Device)
+	if !_KLR_MeasureSealedTriggers(Db, Scope)
+		return false
+	Measured := "(SELECT CASE WHEN EXISTS(SELECT 1 FROM meta AS units WHERE units.key="
+		. SQLite_Q(KLHotstringUnits.Prefix) . "||h.device_id AND units.value=" . SQLite_Q(KLHotstringUnits.WindowsUnit)
+		. ") THEN u.utf16 ELSE u.scalars END FROM klr_reader_hotstring_units AS u "
+		. "WHERE u.device_id=h.device_id AND u.event_id=h.id)"
+	Input := "CASE WHEN " . _KLR_SealedTriggerSql() . " THEN " . Measured . " ELSE "
+		. KLHotstringUnits.InputSql("h.trigger", "h.device_id") . " END"
 	return KLR_ExecAggregateStep(Db, "hotstring-fired",
 		"INSERT INTO agg_app_day(device_id,date,app,hs_chars,hs_triggers,hs_input_chars) "
 		. "SELECT h.device_id,h.date,h.app,SUM(COALESCE(h.net_saved_chars,0)+(" . Input . ")),"

@@ -43,6 +43,7 @@ const tooltipDir = path.join(root, '_shared/core/ui/data/tooltip');
 
 const layoutJs = loadCjsModule(path.join(tooltipDir, 'layout.js'));
 const dequeueJs = loadCjsModule(path.join(tooltipDir, 'dequeue.js'));
+const caretJs = loadCjsModule(path.join(tooltipDir, 'caret.js'));
 
 assert.ok(
 	typeof layoutJs.layoutTestVectors === 'function',
@@ -118,8 +119,36 @@ compareCorpus(
 	dequeueJs.dequeueTestVectors()
 );
 
+compareCorpus(
+	'caret',
+	path.resolve(root, '_shared/tests/corpus/tooltip/caret_vectors.json'),
+	caretJs.caretTestVectors()
+);
+
+// The caret vectors' expectations are hand-written beside the functions they
+// pin, so the JS must also produce them: otherwise the drivers would replay a
+// ground truth that the reference implementation itself does not follow.
+for (const vector of caretJs.caretTestVectors()) {
+	sameValue(caretJs.runCaretVector(vector), vector.expected, `caret vector "${vector.id}" result`);
+}
+
+// The mixed-DPI vectors have their own corpus: only Windows has two coordinate
+// spaces, so only its driver replays them.
+compareCorpus(
+	'caret monitors',
+	path.resolve(root, '_shared/tests/corpus/tooltip/caret_monitor_vectors.json'),
+	caretJs.caretMonitorVectors()
+);
+for (const vector of caretJs.caretMonitorVectors()) {
+	sameValue(
+		caretJs.caretRectToDriver(vector.input.rect, vector.input.monitors),
+		vector.expected,
+		`caret monitor vector "${vector.id}" result`
+	);
+}
+
 console.log(
 	`\x1b[32m[OK] tooltip corpus matches the JS source of truth: ` +
-		`${layoutJs.layoutTestVectors().length} layout and ${dequeueJs.dequeueTestVectors().length} ` +
-		'dequeue vector(s), compared field by field.\x1b[0m'
+		`${layoutJs.layoutTestVectors().length} layout, ${dequeueJs.dequeueTestVectors().length} ` +
+		`dequeue and ${caretJs.caretTestVectors().length} caret vector(s), compared field by field.\x1b[0m`
 );

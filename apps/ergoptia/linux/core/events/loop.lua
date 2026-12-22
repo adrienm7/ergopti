@@ -27,6 +27,8 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local NativeTimer = require("core.timing.engine.native_timer")
+local IdleWait = require("core.events.idle_wait")
+local Timings = require("core.timing.engine.timings")
 local NumberPolicy = require("core.text.engine.number_policy")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local SystemCommands = require("core.process.engine.system_commands")
@@ -71,12 +73,6 @@ local nap = native_nap or command_nap
 -- input latency. Never a forked sleep: only the native wait is used here.
 local IDLE_YIELD_S = 0.001
 
--- The longest an idle tick sleeps when the daemon supplies an input wait. Input
--- ends the wait at once, so this bounds only the cadence of the work no
--- descriptor announces (tray, GTK pump, deferred callbacks): 8 ms is above
--- 120 Hz, finer than any frame the webviews paint.
-local IDLE_WAIT_MS = 8
-
 --- True when the luv library is available and the event loop is native.
 M.HAS_LUV = (luv ~= nil)
 
@@ -111,10 +107,16 @@ local _idle_handlers = {}   -- Extra per-tick idle callbacks (e.g. GTK context p
 local _deferred = {}        -- One-shot { fn, due_ms } callbacks, see M.defer().
 local _idle_wait = nil      -- Optional input wait supplied by run(); see _yield_idle().
 local _wake_requested = false -- The next idle tick skips its wait; see M.wake().
+local _cadence_needed = false -- An idle handler asked for the short wait this tick.
 
 local Monotonic = require("core.logger.engine.monotonic")
 local Perf = require("core.logger.engine.perf_counters")
 local PhaseStats = require("metrics.engine.perf.phase_stats")
+local _wait_policy = IdleWait.new({ luv = luv, now_ms = function() return Monotonic.now_ms() end,
+	next_after_ms = luv and require("core.events.timer_scheduler").next_after_ms or nil,
+	short_ms = Timings.ms("adapters", "idle_wait_ms"),
+	quiet_after_ms = Timings.ms("adapters", "idle_quiet_after_ms"),
+	quiet_ms = Timings.ms("adapters", "idle_quiet_wait_ms") })
 
 
 -- =========================================
@@ -124,14 +126,17 @@ local PhaseStats = require("metrics.engine.perf.phase_stats")
 -- =========================================
 
 --- Runs an idle callback. Exceptions are caught and logged so one bad callback
---- never crashes the event loop.
+--- never crashes the event loop. One that answers true keeps the short wait: it
+--- draws on this cadence and no descriptor the wait polls announces its work.
 --- @param onIdle function|nil
 local function _safe_idle(onIdle)
+	_cadence_needed = false
 	if type(onIdle) ~= "function" then return end
-	local ok, err = pcall(onIdle)
+	local ok, result = pcall(onIdle)
 	if not ok then
-		Logger.error(LOG, "onIdle callback raised: %s", ErrorDescription.describe(err))
+		Logger.error(LOG, "onIdle callback raised: %s", ErrorDescription.describe(result))
 	end
+	_cadence_needed = ok and result == true
 end
 
 --- Runs every idle handler registered via M.add_idle_handler(). Each handler is
@@ -143,10 +148,13 @@ local function _run_idle_handlers()
 	if _run_active and not _running then return end
 	local generation = _stop_generation
 	for i = 1, #_idle_handlers do
-		local ok, err = pcall(_idle_handlers[i])
+		local ok, result = pcall(_idle_handlers[i])
 		if not ok then
-			Logger.error(LOG, "Idle handler #%d raised: %s", i, ErrorDescription.describe(err))
+			Logger.error(LOG, "Idle handler #%d raised: %s", i, ErrorDescription.describe(result))
 		end
+		-- Only an explicit false lets the loop sleep long: a handler that says
+		-- nothing keeps the cadence it was written for.
+		if result ~= false then _cadence_needed = true end
 		if generation ~= _stop_generation then return end
 	end
 	if #_deferred == 0 then return end
@@ -196,7 +204,7 @@ local function _backend_finish() end
 local _backend_companion = luv and { begin = _backend_begin, finish = _backend_finish } or nil
 
 --- Yields the CPU at the end of an idle tick. With a supplied input wait the tick
---- sleeps until a descriptor is readable (at most IDLE_WAIT_MS), the loop's own
+--- sleeps until a descriptor is readable (at most what core/events/idle_wait.lua allows), the loop's own
 --- backend descriptor included; without one, or when the wait declines (nil), it
 --- sleeps a fixed millisecond, as the pump fallback does. A stop() from a
 --- callback returns at once.
@@ -208,7 +216,7 @@ local function _yield_idle()
 		return
 	end
 	if _idle_wait then
-		local ok, ready = pcall(_idle_wait, IDLE_WAIT_MS, _backend_companion)
+		local ok, ready, input = pcall(_idle_wait, _wait_policy.next_ms(_cadence_needed, _deferred), _backend_companion)
 		if not ok then
 			-- Dropped after one report: the fixed yield below keeps the loop
 			-- correct, and a raising wait must not log on every tick.
@@ -216,6 +224,9 @@ local function _yield_idle()
 				ErrorDescription.describe(ready))
 			_idle_wait = nil
 		elseif ready ~= nil then
+			-- A socket or a child's exit announces itself again: only the user's
+			-- input leaves work behind that these ticks alone carry on.
+			if ready and input ~= false then _wait_policy.note_input() end
 			Perf.count(ready and "loop.idle_wakes_input" or "loop.idle_timeouts")
 			return
 		end
@@ -428,7 +439,8 @@ end
 --- before raising the error, so a later run can retry.
 ---
 --- @param opts table|nil
----   .onIdle     function  Called on every loop iteration (pump keyboard, tray, etc.).
+---   .onIdle     function  Called on every loop iteration (pump keyboard, tray, etc.);
+---                         true keeps the short wait after it.
 ---   .onPeriodic function  Called every periodSec seconds (process_lifecycle.tick, etc.).
 ---   .periodSec  number    Interval in seconds for onPeriodic (default 0.25).
 function M.run(opts)
@@ -459,6 +471,7 @@ function M.run(opts)
 	end
 	_running = true
 	_wake_requested = false
+	_wait_policy.note_input()
 	_idle_wait = options.idleWait
 	local ran, run_error
 
@@ -527,7 +540,8 @@ end
 --- GTK main context (g_main_context_iteration) that keeps WebKit2GTK webviews
 --- responsive. Fail-fast: a non-function argument is logged as an ERROR and
 --- ignored, never silently stored.
---- @param fn function Callback invoked once per idle tick.
+--- @param fn function Callback invoked once per idle tick. It returns false when
+---   it had nothing to do, which lets a quiet loop sleep past its short wait.
 function M.add_idle_handler(fn)
 	if type(fn) ~= "function" then
 		Logger.error(LOG, "add_idle_handler() requires a function — got %s; ignoring.", type(fn))

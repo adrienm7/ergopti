@@ -31,6 +31,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const pipeline = require('./ci-pipeline.cjs');
+const laneNeeds = require('./lib/ci-lane-needs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -95,7 +96,7 @@ check('CI installs the pinned Ruff and checks the whole tree', () => {
 	const owner = pipeline.locate('prepare-common');
 	assert.strictEqual(owner.file, '.github/workflows/ci.yml');
 	for (const id of ['core', 'windows', 'macos', 'linux'])
-		assert.deepStrictEqual(pipeline.needsOf(pipeline.job(id)), ['validate', 'prepare-common']);
+		assert.deepStrictEqual(pipeline.needsOf(pipeline.job(id)), laneNeeds(id));
 	assert.strictEqual(
 		pipeline.field(pipeline.job('core'), 'uses'),
 		'./.github/workflows/ci-common.yml'

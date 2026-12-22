@@ -31,20 +31,20 @@ the site, only the link forms below.
 
 Every file starts with `---`, the YAML block, and `---`. Common keys:
 
-| Key             | Required | Meaning                                                                               |
-| --------------- | -------- | ------------------------------------------------------------------------------------- |
-| `type`          | yes      | `article`, `term` or `post`; must match the folder.                                   |
-| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                           |
-| `locale`        | yes      | The locale folder (`en`).                                                             |
-| `title`         | yes      | The page title. An article's title is the question it answers.                        |
-| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                    |
-| `description`   | yes      | The meta description, at most 160 characters.                                         |
-| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date. |
-| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources.             |
-| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                        |
-| `related`       | no       | Article and post slugs as `article:<slug>` or `post:<slug>`; each must exist.         |
-| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                        |
-| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                   |
+| Key             | Required | Meaning                                                                                                                      |
+| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `type`          | yes      | `article`, `term` or `post`; must match the folder.                                                                          |
+| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                                                                  |
+| `locale`        | yes      | The locale folder (`en`).                                                                                                    |
+| `title`         | yes      | The page title, at most 65 characters (an article's or a post's at least 10). An article's title is the question it answers. |
+| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                                                           |
+| `description`   | yes      | The meta description, 50 to 160 characters.                                                                                  |
+| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date.                                        |
+| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources.                                                    |
+| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                                                               |
+| `related`       | no       | Article and post slugs as `article:<slug>` or `post:<slug>`; each must exist.                                                |
+| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                                                               |
+| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                                                          |
 
 A `term` also has:
 
@@ -56,6 +56,24 @@ A `term` also has:
 | `demo`     | no       | A hook id of `demos.json` where the browser emulation can show it live.                                          |
 
 A term's `summary` is its one-sentence definition; the body adds the detail.
+
+A `post` also has:
+
+| Key         | Required | Meaning                                                                                      |
+| ----------- | -------- | -------------------------------------------------------------------------------------------- |
+| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told. |
+| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                        |
+
+## Dates
+
+No page types a date of publication (`published`, `date` and the like are
+refused). At build, the site's history generator
+(`tools/codegen/codegen-site-history.cjs`) dates each post by the first commit
+that added each `history` phrase to its file (`git log --follow -S <text> --
+<path>`) and by the release date of each `changelog` version, and takes the
+earliest. Like the rest of that generator, it refuses a shallow clone, whose
+dates would be the graft's. An article's and a term's `dateModified` is its
+`last_reviewed`.
 
 ## Body
 
@@ -70,6 +88,11 @@ A term's `summary` is its one-sentence definition; the body adds the detail.
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.
+- Platforms: Ergoptia's maturity on an OS is never written in the text. A
+  sentence that lists Linux with Windows and macOS follows « Linux » with
+  `{{data:platforms.ergoptia.linux.badge}}`, the status generated from the
+  platform parity matrix, which the renderer shows as a badge linking to the
+  generated list of Linux's known gaps.
 - Medical topics describe what sources say and point to a health professional;
   they make no diagnosis, treatment or prevention claim of their own.
 - Other layouts and tools are described fairly, with their own sources.

@@ -4,7 +4,7 @@
 --- MODULE: Persistent sqlite3 Child Tests (Linux)
 --- DESCRIPTION:
 --- The synchronous metrics writer runs its statements on one long-lived
---- sqlite3 (docs/design/linux-sqlite-persistent-child.md) instead of a shell and
+--- sqlite3 ({ergoptia.docs}/design/linux-sqlite-persistent-child.md) instead of a shell and
 --- a process per call. These cases drive the real sqlite3 CLI through LuaJIT
 --- FFI: one child serves the store boot; a success needs this call's random
 --- token; a refused statement rolls its batch back and ends the child; a child

@@ -83,6 +83,38 @@ A key that passed the hook before admission is already on screen and fed; the
 worker refuses to edit around it, which is logged as a warning (« yielded »),
 not an error. `(hsfix-notepad-interleave)` and `(hsfix-notepad-capture)` pin it.
 
+### project-insertion-policy
+
+`packages/features/hotstrings/catalog/common/insertion_policy.json` decides, per
+application and per text, whether an expansion is typed, typed one key at a time
+(« paced ») or pasted once. It is projected (`codegen:insertion-policy`) into Lua
+and AutoHotkey data, planned by `matcher/insertion_policy.lua` and its Windows
+twin, and replayed by `insertion_policy_vectors.json`. Each host carries its
+sources in `evidence`. What to know before changing it:
+
+- An output stores each of its line breaks as an Enter KEY (`send_input.parse_output`,
+  and the editor writes `{Enter}` for a new line), so a multi-line expansion used to
+  send a chat message line by line. `line_breaks: "soft"` (the chat applications)
+  makes every Enter of an output a line break, the last one included; elsewhere only
+  an Enter with text on both sides is one, so `ls{Enter}` still runs. The Enter the
+  user types to complete a trigger is theirs and is always pressed. To send from a
+  chat application on purpose, a template writes `{key:enter}`; `{enter}` is a line
+  break (`line_break` on its operation).
+- The paste is a plan, never a promise: a clipboard another family borrows, an
+  image, or formats that cannot be put back refuse it (decision of 6 November 2026),
+  and the text is typed with the application's own line-break chord. That chord is
+  per system: WhatsApp for Mac takes Option+Enter and SENDS on Shift+Enter (May
+  2026), Telegram sends on Option+Enter. Never use one chord for all.
+- WhatsApp pastes before it has finished deleting: `pre_paste_ms` separates the
+  erase and the paste there, which are one burst everywhere else.
+- The policy also owns the terminal lists and the Notepad rule. A terminal and a
+  remote desktop keep `line_breaks: "enter"` and are never pasted into for a length
+  or a line break (macOS terminals keep their 50-character paste).
+- Windows plays a plan in the deferred output owner (`insertion_output.ahk`), whose
+  native capture holds the keys typed meanwhile; an action entry keeps its atomic
+  burst and only takes the soft line breaks. Linux plays it in the injector's
+  transaction, macOS in `emit_tokens` with the whole batch paced.
+
 ### project-hotstring-engine-internals
 
 Each physical character enters the custom engine exactly once. Windows and macOS
@@ -264,7 +296,7 @@ field set, so a new entry key must be added to `parse_entry`, the writer and
 silently dropped on the next editor save. Drivers refuse a template entry with
 `executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` (Linux: set,
 `hotstrings/engine/template/runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
-`docs/design/hotstring-templates.md` holds the provider, env and executor
+`packages/features/hotstrings/docs/hotstring-templates.md` holds the provider, env and executor
 contract. A render refusal (an empty `{clipboard}` is `empty_value`) types
 nothing and shows the translated `hotstring_template.refusal.*` notice on all
 three drivers; macOS once only logged it, so a new refusal path must reach the
@@ -505,6 +537,22 @@ entry back on through the same write path (`enable_entry`). macOS publishes the
 settings before the groups load at boot (`init.lua`), otherwise the first load
 ignores the disabled list.
 
+### project-hotstring-application-scope
+
+`hotstrings.disabled_apps` (nothing fires) and `hotstrings.personal_only_apps`
+(only what the user wrote fires, as Circut's « Packs exclus ») have one rule,
+`packages/features/hotstrings/src/common/catalogue/app_scope.lua` (Windows twin
+`hotstrings/engine/catalogue/app_scope.ahk`), and shared vectors in
+`packages/features/hotstrings/tests/common/unit/app_scope_vectors.json`. Personal means the
+user's hotstring files, `personal_info.toml` tags and prefixes, and their code
+rules; the catalogue, the language and extension packs, the dates and the repeat
+key are not. The stricter list wins. The question is asked of each candidate, so
+a silenced pack entry leaves its place to a personal one. Dates, `@` tags, user code
+and the repeat key are no mapping and never pass the matcher's gate: each asks the
+scope itself, or it keeps firing in a listed application, as macOS did until
+2026-12-22. The dictionary has its own list. Both keys are additive with an empty
+default, so no migration step exists.
+
 ### project-layout-extension-bound-hotstrings
 
 Distance reduction, SFB reduction, rolls and the magic key's `repeat_corrections` section live in
@@ -605,7 +653,7 @@ at the shared injection choke point.
 
 ### project-dictionary-layer-is-pre-indexed-and-lowest
 
-The offline dictionary layer (`docs/design/dictionary-autocorrect.md`) runs
+The offline dictionary layer (`apps/ergoptia/docs/design/dictionary-autocorrect.md`) runs
 under the hotstrings and the AI on the three OS: macOS and Linux through
 `_shared/dictionary/engine/`, Windows through its port
 `windows/dictionary/engine/dictionary.ahk`, both held to

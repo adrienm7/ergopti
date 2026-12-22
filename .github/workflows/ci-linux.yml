@@ -3992,7 +3992,7 @@ jobs:
               exit 1
           fi
         timeout-minutes: 3
-      # The local NTLM/Negotiate relay (docs/design/proxy-auth-relay.md): fake
+      # The local NTLM/Negotiate relay ({ergoptia.docs}/design/proxy-auth-relay.md): fake
       # upstream proxies, CONNECT, refusals and the real GSS-API without a ticket.
       - name: Qualify the Go proxy sign-in relay
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}

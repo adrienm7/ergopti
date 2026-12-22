@@ -18,18 +18,21 @@ The tooling has three parts:
 
 `seo.config.json` is the single source for the origin, the locales, the verification tokens,
 the crawler policy, the share-image style, the gate thresholds and the CSP. Change a value
-there, never in a page.
+there, never in a page. It names a product as `{product.field}` of `manifest/products.json`,
+and `validateConfig` fills it from the two manifests.
 
 ## 1. In a page (SvelteKit example)
 
 ```svelte
 <script>
+	import paths from '#manifest/paths.json';
+	import products from '#manifest/products.json';
 	import seoConfig from '../../../../tools/site-seo/seo.config.json';
 	import { validateConfig } from '../../../../tools/site-seo/lib/config.js';
 	import { headTags } from '../../../../tools/site-seo/lib/head.js';
 	import * as ld from '../../../../tools/site-seo/lib/jsonld.js';
 
-	const config = validateConfig(seoConfig);
+	const config = validateConfig(seoConfig, { products, paths });
 	const head = headTags(config, {
 		path: '/layout', // the page's own path, without the base
 		title: 'Ergonomic keyboard layout for French and English — Ergopti',
@@ -138,8 +141,9 @@ fix:
 
 A page is indexable unless it sets `noindex`, redirects with `meta refresh` (the
 `LegacyRedirect` pages), has a canonical that points elsewhere, or sits on a path listed in
-`gate.excluded_paths`. An entry that ends with `/` excludes everything below it; that is how
-the app web views under `/ergopti_plus/` are kept out. Only indexable pages go into the
+`gate.excluded_paths`. An entry that ends with `/` excludes everything below it.
+`gate.excluded_public` lists `{path ids}` of `manifest/paths.json`, whose published URL is excluded
+the same way: that is how the app web views are kept out. Only indexable pages go into the
 sitemaps and `llms.txt`.
 
 On the current build (2026-12-21) the gate reports 120 findings on 20 indexable pages:

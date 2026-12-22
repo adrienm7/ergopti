@@ -1,0 +1,232 @@
+--- tests/unit/metrics/adapters/test_transfer_host.lua
+
+--- ==============================================================================
+--- MODULE: Statistics Transfer Host (macOS)
+--- DESCRIPTION:
+--- Runs the transfer service with this driver's own ports over a throw-away home
+--- and scripted panels: a statistics file written on one Mac opens on another,
+--- the daily copy lands in the chosen folder, and the recovery code reaches the
+--- clipboard only through its button, marked for clipboard managers to skip.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Quick = require("tests.lua.metrics.vault_quick")
+
+local DEVICE = "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a"
+
+local function quote(text) return "'" .. tostring(text):gsub("'", "'\\''") .. "'" end
+
+local function shell(command) return assert(os.execute(command) == true, command) end
+
+local function write(path, text)
+	local handle = assert(io.open(path, "wb"))
+	handle:write(text)
+	handle:close()
+end
+
+local function read(path)
+	local handle = io.open(path, "rb")
+	if not handle then return nil end
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
+
+--- One Mac: its folder, its answers and what it showed.
+local function mac(root)
+	shell("mkdir -p " .. quote(root .. "/config/metrics/by_device") .. " " .. quote(root .. "/cache") .. " "
+		.. quote(root .. "/config/hotstrings"))
+	return { root = root, shown = {}, log = {}, clipboard = nil, answers = {}, key = {} }
+end
+
+local MODULES = { "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner",
+	"settings.engine.paths", "core.ui.engine.dialog_util", "core.ui.adapters.file_panel", "clipboard.adapters.clipboard",
+	"metrics.engine.privacy.vault", "metrics.engine.privacy.text_migration", "core.i18n.engine.i18n",
+	"metrics.adapters.transfer_host", "core.fs.engine.dir", "core.fs.adapters.json_codec" }
+
+--- The files, folders and programs of that Mac.
+local function replace_system(machine)
+	package.loaded["core.fs.adapters.file_system"] = {
+		write = function(path, text)
+			shell("mkdir -p " .. quote(path:match("^(.*)/")))
+			write(path, text)
+			return true
+		end,
+		directory_status = function(path)
+			return os.execute("test -d " .. quote(path)) == true and "present" or "absent"
+		end,
+	}
+	package.loaded["core.process.adapters.shell_runner"] = {
+		exec_checked = function(command)
+			local pipe = io.popen(command, "r")
+			local output = pipe:read("*a")
+			return pipe:close() and output or nil
+		end,
+		spawn = function(executable, args, on_done)
+			local command = executable
+			for _, value in ipairs(args) do command = command .. " " .. quote(value) end
+			return { start = function()
+				local pipe = io.popen(command .. " 2>/dev/null", "r")
+				local output = pipe:read("*a")
+				on_done(pipe:close() and 0 or 1, output, "")
+				return true
+			end }
+		end,
+	}
+	package.loaded["settings.engine.paths"] = {
+		cache_dir = function() return machine.root .. "/cache" end,
+		metrics_dir = function() return machine.root .. "/config/metrics" end,
+		get_config_dir = function() return machine.root .. "/config/" end,
+	}
+	package.loaded["core.fs.engine.dir"] = { entries = function(folder)
+		local names = {}
+		local pipe = io.popen("ls -a " .. quote(folder))
+		for name in pipe:lines() do names[#names + 1] = name end
+		pipe:close()
+		return names
+	end }
+	package.loaded["core.fs.adapters.json_codec"] = require("core.text.engine.json")
+end
+
+--- Its panels, alerts and clipboard, answering from machine.answers.
+local function replace_dialogs(machine)
+	package.loaded["core.i18n.engine.i18n"] = { get = function(key)
+		return key .. ((key == "dialog.metrics.vault_code" or key == "dialog.metrics.backup_done") and " {1}" or "")
+	end }
+	package.loaded["core.ui.engine.dialog_util"] = {
+		block_alert = function(_, body, first, second)
+			machine.shown[#machine.shown + 1] = body
+			if second == "dialog.metrics.vault_copy_code" then
+				machine.code = body:match("(%S+)$")
+				return machine.answers.copy and second or first
+			end
+			return first
+		end,
+		text_prompt = function(_, _, _, ok) return ok, machine.answers.code end,
+	}
+	package.loaded["core.ui.adapters.file_panel"] = {
+		save_file = function(_, name) machine.name = name return machine.answers.path end,
+		choose_file = function() return machine.answers.path end,
+		choose_folder = function() return machine.answers.folder end,
+	}
+	package.loaded["clipboard.adapters.clipboard"] = {
+		write = function() error("a private text is written as one") end,
+		write_transient = function(text) machine.clipboard = text return true end,
+	}
+end
+
+--- Its vault, whose device key machine.key holds.
+local function replace_vault(machine)
+	local aes = require("core.crypto.aes_cbc")
+	local Keyring = require("metrics.engine.privacy.vault_keyring")
+	local vault_path = machine.root .. "/config/metrics/vault.key"
+	machine.keyring = machine.keyring or Keyring.new({
+		digest = require("core.crypto.engine.sha256").digest, random = require("core.crypto.engine.random_source").bytes,
+		aes_encrypt = aes.encrypt, aes_decrypt = aes.decrypt,
+		store_get = function() return machine.key.raw end, store_put = function(_, raw) machine.key.raw = raw return true end,
+		read_file = function() return read(vault_path) end, write_file = function(text) write(vault_path, text) return true end,
+		read_copy = function() return nil end, write_copy = function() return true end, warn = function() end,
+	})
+	machine.keyring.load()
+	package.loaded["metrics.engine.privacy.vault"] = {
+		keyring = function() return machine.keyring end, provision = function(on_done) on_done(true) end,
+	}
+	package.loaded["metrics.engine.privacy.text_migration"] = { is_ledger_sealed = function() return true end }
+end
+
+--- Runs a case as that Mac, everything native replaced.
+local function as(machine, body)
+	-- Loaded before the file ports are replaced: they read the shared tree
+	require("metrics.engine.transfer.transfer_job")
+	require("metrics.engine.transfer.backup_job")
+	require("metrics.engine.view.vault_commands")
+	local saved, getenv, attributes = {}, os.getenv, hs.fs.attributes
+	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name] end
+	local function record(_, format, ...) machine.log[#machine.log + 1] = string.format(format, ...) end
+	package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return record end })
+	replace_system(machine)
+	replace_dialogs(machine)
+	replace_vault(machine)
+	hs.fs.attributes = function(path)
+		if os.execute("test -f " .. quote(path)) ~= true then return nil end
+		return { mode = "file", size = #assert(read(path)) }
+	end
+	os.getenv = function(name) return name == "HOME" and machine.root or getenv(name) end
+	package.loaded["metrics.adapters.transfer_host"] = nil
+	local Host = require("metrics.adapters.transfer_host")
+	Host.attach(function() machine.opened = true end)
+	local ok, failure = pcall(Quick.run, body, Host)
+	hs.fs.attributes, os.getenv = attributes, getenv
+	for _, name in ipairs(MODULES) do package.loaded[name] = saved[name] end
+	-- Named as well, for the check that reads every file for this restoration
+	package.loaded["core.process.adapters.shell_runner"] = saved["core.process.adapters.shell_runner"]
+	if not ok then error(failure, 0) end
+end
+
+helpers.describe("statistics transfer host (vault-transfer-macos)", function()
+	helpers.it("(vault-transfer-macos) creates, copies, exports and imports through the menu's commands", function()
+		local root = os.tmpname()
+		os.remove(root)
+		root = root .. " é"
+		local ok, failure = pcall(function()
+			local old = mac(root .. "/old")
+			as(old, function(Host)
+				helpers.assert_true(Host.vault_absent())
+				Host.daily()
+				local redrawn = 0
+				Host.set_on_changed(function() redrawn = redrawn + 1 end)
+				local commands = Host.service().commands
+				commands.show_code()
+				helpers.assert_true(old.opened)
+				helpers.assert_eq(redrawn, 1)
+				helpers.assert_nil(old.clipboard, "nothing is copied unasked")
+				local first = old.code
+				old.answers.copy = true
+				commands.show_code()
+				helpers.assert_eq(old.clipboard, old.code)
+				for _, line in ipairs(old.log) do
+					helpers.assert_nil(line:find(first, 1, true), "the code is never logged")
+					helpers.assert_nil(line:find(old.code, 1, true), "the code is never logged")
+				end
+				local folder = root .. "/old/config/metrics/by_device/" .. DEVICE
+				shell("mkdir -p " .. quote(folder) .. " " .. quote(root .. "/cloud"))
+				write(folder .. "/data.sql", "sealed rows\n")
+				write(folder .. "/device.json", '{"device_id":"' .. DEVICE .. '","host_signature":"h"}')
+				write(root .. "/old/config/hotstrings/perso.toml", "a\n")
+				old.answers.folder = root .. "/cloud"
+				commands.backup()
+				helpers.assert_eq(old.shown[#old.shown], "dialog.metrics.backup_done " .. root .. "/cloud")
+				helpers.assert_eq(read(root .. "/cloud/metrics/by_device/" .. DEVICE .. "/data.sql"), "sealed rows\n")
+				helpers.assert_eq(read(root .. "/cloud/hotstrings/perso.toml"), "a\n")
+				os.remove(root .. "/cloud/metrics/vault.key")
+				Host.daily()
+				helpers.assert_nil(read(root .. "/cloud/metrics/vault.key"), "today's copy is made")
+				old.answers.path = root .. "/file"
+				commands.transfer()
+				helpers.assert_eq(old.shown[#old.shown], "dialog.metrics.transfer_done")
+			end)
+			local new = mac(root .. "/new")
+			as(new, function(Host)
+				new.answers.path, new.answers.code = root .. "/file", old.code
+				Host.service().commands.import()
+				helpers.assert_eq(new.shown[#new.shown], "dialog.metrics.import_done")
+				helpers.assert_eq(read(root .. "/new/config/metrics/by_device/" .. DEVICE .. "/data.sql"), "sealed rows\n")
+				helpers.assert_eq(new.keyring.state(), "unlocked")
+			end)
+			helpers.assert_eq(os.execute("test -z \"$(ls -A " .. quote(root .. "/old/cache") .. ")\""), true, "no work folder is left")
+		end)
+		os.execute("rm -rf " .. quote(root))
+		if not ok then error(failure, 0) end
+	end)
+
+	helpers.it("(vault-transfer-macos) names every program the shared scripts use by its absolute path", function()
+		local Host = require("metrics.adapters.transfer_host")
+		for _, list in ipairs({ require("metrics.engine.transfer.transfer_job").TOOLS,
+			require("metrics.engine.transfer.backup_job").TOOLS }) do
+			for _, name in ipairs(list) do
+				helpers.assert_true(tostring(Host.PROGRAMS[name]):match("^/usr/bin/%l+$") ~= nil
+					or tostring(Host.PROGRAMS[name]):match("^/bin/%l+$") ~= nil, name)
+			end
+		end
+	end)
+end)

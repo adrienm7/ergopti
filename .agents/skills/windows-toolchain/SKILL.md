@@ -1,6 +1,6 @@
 ---
 name: windows-toolchain
-description: Apply this Windows checkout's safe shell, Git, encoding, and Node practices. Use before scripting or committing.
+description: Apply the safe shell, Git, encoding and Node practices of a Windows checkout (commit messages through a file, Get-Content mojibake, LF, npm spawning, the runtime config and log paths, /validate only before the script). Use on Windows before scripting, encoding-sensitive edits, launching AutoHotkey or committing, or for "PowerShell", "Git Bash", "mojibake", "encodage".
 ---
 
 # Working the toolchain on this box
@@ -118,11 +118,14 @@ rather than trusting a file's name for when an entry was written.
 
 AutoHotkey v2 is at `C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe`.
 
-## `/validate` never validates — it runs the script
+## `/validate`: only where its answer is proved
 
-Do not use it, in any shell, in any position. On v2.0.26 the flag is ignored
-wherever it sits, so the file is parsed and, if it parses, **executed**. Two
-independent mechanisms get you there, so guarding against one is not enough:
+On Windows, do not use it: measured there on v2.0.26, the file was parsed and, if
+it parsed, **executed**. Under Wine, the same v2.0.26 with `/validate` before the
+script path does validate without running (measured 2026-12-22 on a valid and a
+broken script); `tools/test/run-ahk-wine-suite.cjs` repeats that proof before
+each load check. The Windows measurement has not been repeated since. Two ways
+it went wrong on Windows:
 
 - **Git Bash** rewrites `/ErrorStdOut` and `/validate` into Windows paths
   (`C:/Program Files/Git/validate`) — MSYS argument conversion — so AHK receives

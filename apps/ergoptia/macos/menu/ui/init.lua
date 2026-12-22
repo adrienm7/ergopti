@@ -1005,6 +1005,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	if core_mods.shortcuts_mod then
 		if type(core_mods.shortcuts_mod.set_on_pause_change) == "function" then
 			pcall(core_mods.shortcuts_mod.set_on_pause_change, function(is_paused)
+				-- A pause or resume by hand ends a running timed pause's claim on it.
+				local timed_ok, timed_err = pcall(require("shortcuts.engine.timed_pause_owner").changed, is_paused == true)
+				if not timed_ok then Logger.error(LOG, "The timed pause did not follow the pause: %s.", tostring(timed_err)) end
 				-- Switch keyboard layout when pausing or resuming, if the feature is enabled.
 				-- The switch MUST stay deferred: this callback runs synchronously inside
 				-- the script-control eventtap callback, and the switch spawns blocking
@@ -1095,10 +1098,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- a startup head-start, not a competing source of truth.
 		if type(core_mods.shortcuts_mod.set_wrap_pairs_getter) == "function" then
 			local ok_txt, text_acts_mod = pcall(require, "shortcuts.engine.actions.text")
-			if ok_txt and type(text_acts_mod.build_active_wrap_pairs) == "function" then
-				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function()
+			if ok_txt and type(text_acts_mod.active_wrap_pairs_for) == "function" then
+				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function(typed)
 					local wrap = WrapMutation.view(state)
-					return text_acts_mod.build_active_wrap_pairs(
+					return text_acts_mod.active_wrap_pairs_for(typed,
 						wrap.wrap_symbol_states  or {},
 						wrap.custom_wrap_symbols or {}
 					)

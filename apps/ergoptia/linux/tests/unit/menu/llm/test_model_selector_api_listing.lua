@@ -295,7 +295,7 @@ helpers.describe("Ollama install state on Linux", function()
 		State._reset()
 	end)
 
-	-- docs/design/proxy-auth-relay.md: a refused proxy sign-in leaves the models on
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: a refused proxy sign-in leaves the models on
 	-- disk usable, and names its own fix on the pull alone.
 	helpers.it("(proxy-auth-relay) a refused proxy sign-in keeps Ollama usable and refuses the pull with the relay's message", function()
 		local State = helpers.load_module("ai.engine.ollama.install_state")

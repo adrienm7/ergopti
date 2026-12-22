@@ -9,7 +9,7 @@ sources:
   - title: Tap-Hold Configuration Options
     url: https://docs.qmk.fm/tap_hold
     publisher: QMK
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Mod-Tap
     url: https://docs.qmk.fm/mod_tap
     publisher: QMK
@@ -21,15 +21,15 @@ sources:
   - title: A guide to home row mods
     url: https://precondition.github.io/home-row-mods
     publisher: precondition
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Kanata configuration guide
     url: https://raw.githubusercontent.com/jtroo/kanata/main/docs/config.adoc
     publisher: kanata
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: to_if_alone
     url: https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to-if-alone/
     publisher: Karabiner-Elements
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: to_if_held_down
     url: https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to-if-held-down/
     publisher: Karabiner-Elements
@@ -237,8 +237,29 @@ Several tools use that:
 - precondition's guide describes "bilateral combinations", a community
   add-on by Manna Harbour built on the same idea.
 
+Kanata has the same prior-idle idea, `require-prior-idle`, described in its
+configuration guide as equivalent to ZMK's.
+
 ZMK's own page includes a "timeless home row mods" example that combines the
 `balanced` flavour, `require-prior-idle-ms` and positional hold-taps.
+
+## What else can go wrong with home row mods?
+
+Timing is the main problem, not the only one.
+
+- **Mouse clicks.** A mod-tap sends its modifier only once it has decided that
+  you are holding it, so Shift+click can lag. QMK's **Speculative Hold** is
+  made to remove that delay. precondition's guide adds that keyboard firmware
+  cannot see your mouse clicks.
+- **Menus that open by themselves.** Tapping Alt or the Windows key alone can
+  open a menu. precondition's guide warns about this with QMK's "retro tap"
+  setting.
+- **Key repeat.** In Karabiner-Elements, a `to_if_alone` key sends its press
+  and release together, so it cannot auto-repeat.
+
+QMK's documentation says there is no single perfect configuration for home row
+mods. Its suggested starting point uses a 250 ms tapping term with permissive
+hold and opposite-hand rules.
 
 ## Do you need a programmable keyboard?
 
@@ -286,7 +307,7 @@ macOS and Linux. It is worth being precise about what it does:
   and make the left Alt key (the left Command key on macOS) Backspace when
   tapped and a navigation layer when held. Every key, action and delay can be changed from the menu.
 - **One global delay.** Every key follows one tap-or-hold threshold,
-  {{data:tap_hold.ergoptia.default_delay_ms}} ms by default, until you give a
+  {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give a
   key its own.
 - **Windows and Linux.** Ergoptia's own engine takes the hold at key-down for
   most keys, so a shortcut or a click works at once. A release counts as a tap
@@ -336,4 +357,4 @@ such as QMK or ZMK, or kanata, is the tool for that job.
   (kanata, Karabiner-Elements) works with any keyboard on the computer where
   it is installed.
 - [Ergoptia](page:ergoptia) offers tap-holds on the keys around the letters on
-  Windows, macOS and Linux, not on the letters themselves.
+  Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, not on the letters themselves.

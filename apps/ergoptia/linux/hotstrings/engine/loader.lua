@@ -76,7 +76,7 @@ local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
 --- Whether this driver executes the operation list of a template entry
---- (hotstrings/engine/template/runner.lua, docs/design/hotstring-templates.md).
+--- (hotstrings/engine/template/runner.lua, packages/features/hotstrings/docs/hotstring-templates.md).
 --- Off, a `template = true` entry is refused at load rather than typed with its
 --- braces.
 local LINUX_TEMPLATE_EXECUTOR = true
@@ -404,7 +404,7 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
 								-- The languages in which a word fires it, checked against the
-								-- shipped ones (matcher.language_blocked reads it), and the
+								-- shipped ones (matcher/app_gate.lua reads it), and the
 								-- trigger as written, which a disabled entry's key names.
 								conflicts         = checked_conflicts(entry.conflicts, group, sec_name),
 								source_trigger    = entry.trigger,

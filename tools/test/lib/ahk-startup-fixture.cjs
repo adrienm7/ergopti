@@ -46,7 +46,13 @@ function createStartupCodeFixture(container, sourceWindows) {
 	});
 	// The container keeps the repository layout of the manifest, so each tree
 	// the driver reads sits where it sits beside the source driver.
-	const links = [SHARED_ID, 'layouts', 'layouts.registry', 'site_img'].map((id) => [
+	const ids = [SHARED_ID, 'layouts', 'layouts.registry', 'site_img'];
+	// A tree inside another linked tree is reached through that link: creating its
+	// parent folder first would put a real folder where the outer link goes.
+	const outermost = ids.filter(
+		(id) => !ids.some((other) => repoPaths.rel(id).startsWith(`${repoPaths.rel(other)}/`))
+	);
+	const links = outermost.map((id) => [
 		path.join(container, repoPaths.rel(id)),
 		path.resolve(sourceWindows, path.posix.relative(repoPaths.rel(WINDOWS_ID), repoPaths.rel(id)))
 	]);

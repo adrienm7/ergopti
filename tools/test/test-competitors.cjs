@@ -12,13 +12,18 @@
  * 1. a valid owner and a valid reference load;
  * 2. a missing file in a required module, invalid JSON, a schema violation
  *    (missing source, bad date, malformed or non-https link, unknown key) and
- *    a module name that is not the folder are refused;
+ *    an unknown path id or product placeholder are refused;
  * 3. a product owned by two modules, a reference to a module that does not
  *    own it, and a feature fact that diverges between modules are refused;
  * 4. the README section is generated between its markers and refused when
- *    they are missing.
+ *    they are missing;
+ * 5. only a layout may omit its price, and every fact of the site projection
+ *    names its version;
+ * 6. our own « we differ » notes hold no typed figure, and the layouts and
+ *    corpora the site's metrics cover follow their JSON Schema.
+ * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
- * opt-in tools/maintainer/check-competitor-links.cjs fetches them.
+ * opt-in {tools.maintainer}/check-competitor-links.cjs fetches them.
  * ==============================================================================
  */
 
@@ -29,6 +34,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const modules = require('../lib/modules.cjs');
+const { siteProducts } = require('../lib/competitors-site.cjs');
+const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
 
 const schema = JSON.parse(
@@ -57,12 +65,11 @@ const FEATURE = Object.freeze({
 
 /**
  * Builds one competitors file.
- * @param {string} module The module name.
  * @param {object[]} entries Its competitors.
  * @returns {string} The JSON text.
  */
-function file(module, entries) {
-	return JSON.stringify({ schema: 1, module, competitors: entries });
+function file(entries) {
+	return JSON.stringify({ schema: 1, competitors: entries });
 }
 
 /**
@@ -94,13 +101,17 @@ function refused(sources, pattern) {
 	assert.throws(() => run(sources), pattern);
 }
 
+// A planted module folder, written as the files write paths.
+const ALPHA = '{packages}/features/alpha';
+const ALPHA_DIR = repoPaths.expand(ALPHA);
+
 const OWNER = {
-	dir: 'packages/features/alpha',
-	text: file('alpha', [entry({ product: PRODUCT })])
+	dir: ALPHA_DIR,
+	text: file([entry({ product: PRODUCT })])
 };
 const REFERENCE = {
 	dir: 'apps/beta',
-	text: file('beta', [entry({ product_ref: 'packages/features/alpha' })])
+	text: file([entry({ product_ref: ALPHA })])
 };
 
 // 1. Valid files load.
@@ -154,11 +165,29 @@ const REFERENCE = {
 refused([{ dir: 'apps/beta', text: null }], /missing; every user-facing module/u);
 assert.deepEqual(run([{ dir: 'apps/beta', text: null }], []), []);
 refused([{ dir: 'apps/beta', text: '{' }], /invalid JSON/u);
-refused([{ dir: 'apps/beta', text: file('beta', []) }], /at least 1 items/u);
-refused(
-	[{ dir: 'apps/beta', text: file('gamma', [entry({ product: PRODUCT })]) }],
-	/must be its folder name/u
-);
+refused([{ dir: 'apps/beta', text: file([]) }], /at least 1 items/u);
+// An unknown path id or product placeholder is refused; known ones are filled.
+for (const [bad, pattern] of [
+	[{ ...FEATURE, fact: '{@nothing} expands.' }, /Unknown product placeholder/u],
+	[{ ...FEATURE, fact: 'Lives in {nowhere}/there.' }, /unknown path id/u]
+])
+	refused(
+		[{ dir: 'apps/beta', text: file([entry({ product: PRODUCT, features: [bad] })]) }],
+		pattern
+	);
+{
+	const fact = '{@app} reads {tools.lib}/x and types {clipboard}.';
+	const [loaded] = run([
+		{
+			dir: 'apps/beta',
+			text: file([entry({ product: PRODUCT, features: [{ ...FEATURE, fact }] })])
+		}
+	]);
+	assert.equal(
+		loaded.file.competitors[0].features[0].fact,
+		`${productNames.name('app', 'display')} reads ${repoPaths.rel('tools.lib', 'x')} and types {clipboard}.`
+	);
+}
 for (const [label, bad, pattern] of [
 	['no source', { ...FEATURE, source: undefined }, /missing « source »/u],
 	['empty version', { ...FEATURE, version: 'v' }, /version: must hold at least/u],
@@ -174,9 +203,7 @@ for (const [label, bad, pattern] of [
 			run([
 				{
 					dir: 'apps/beta',
-					text: file('beta', [
-						entry({ product: PRODUCT, features: [JSON.parse(JSON.stringify(bad))] })
-					])
+					text: file([entry({ product: PRODUCT, features: [JSON.parse(JSON.stringify(bad))] })])
 				}
 			]),
 		pattern,
@@ -186,7 +213,7 @@ refused(
 	[
 		{
 			dir: 'apps/beta',
-			text: file('beta', [entry({ product: { ...PRODUCT, platforms: ['beos'] } })])
+			text: file([entry({ product: { ...PRODUCT, platforms: ['beos'] } })])
 		}
 	],
 	/must be one of windows/u
@@ -196,7 +223,7 @@ for (const missing of ['version', 'checked', 'source'])
 		[
 			{
 				dir: 'apps/beta',
-				text: file('beta', [entry({ product: { ...PRODUCT, [missing]: undefined } })])
+				text: file([entry({ product: { ...PRODUCT, [missing]: undefined } })])
 			}
 		],
 		new RegExp(`missing « ${missing} »`, 'u')
@@ -205,7 +232,7 @@ refused(
 	[
 		{
 			dir: 'apps/beta',
-			text: file('beta', [entry({ product: PRODUCT }), entry({ product: PRODUCT })])
+			text: file([entry({ product: PRODUCT }), entry({ product: PRODUCT })])
 		}
 	],
 	/listed twice/u
@@ -214,7 +241,7 @@ refused(
 	[
 		{
 			dir: 'apps/beta',
-			text: file('beta', [entry({ product: PRODUCT, product_ref: 'apps/gamma' })])
+			text: file([entry({ product: PRODUCT, product_ref: '{packages}/features/gamma' })])
 		}
 	],
 	/unknown key « product »/u
@@ -222,15 +249,15 @@ refused(
 
 // 3. One source per product.
 refused(
-	[OWNER, { dir: 'apps/beta', text: file('beta', [entry({ product: PRODUCT })]) }],
+	[OWNER, { dir: 'apps/beta', text: file([entry({ product: PRODUCT })]) }],
 	/also held by apps\/beta|also held by packages\/features\/alpha/u
 );
 refused(
-	[OWNER, { dir: 'apps/beta', text: file('beta', [entry({ product_ref: 'apps/gamma' })]) }],
+	[OWNER, { dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],
 	/is wrong; packages\/features\/alpha owns it/u
 );
 refused(
-	[{ dir: 'apps/beta', text: file('beta', [entry({ product_ref: 'apps/gamma' })]) }],
+	[{ dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],
 	/names no file that owns it/u
 );
 refused(
@@ -238,9 +265,9 @@ refused(
 		OWNER,
 		{
 			dir: 'apps/beta',
-			text: file('beta', [
+			text: file([
 				entry({
-					product_ref: 'packages/features/alpha',
+					product_ref: ALPHA,
 					features: [{ ...FEATURE, support: 'no' }]
 				})
 			])
@@ -254,7 +281,7 @@ refused(
 	const loaded = run([
 		{
 			dir: 'apps/beta',
-			text: file('beta', [
+			text: file([
 				entry({
 					product: { ...PRODUCT, checked: '2026-01-01' },
 					features: [{ ...FEATURE, checked: '2026-12-01' }]
@@ -290,6 +317,73 @@ assert.deepEqual(
 		`# Beta\n\n## Competitors\n\n${section}\n`
 	);
 	assert.throws(() => competitors.replaceReadmeSection('# Beta\n', section), /exactly once/u);
+}
+
+// 5. Only a layout may omit its price, and the site projection carries each
+// fact with the version it was checked against.
+{
+	const free = { ...PRODUCT, price: undefined };
+	refused(
+		[{ dir: 'apps/beta', text: file([entry({ product: free })]) }],
+		/missing « price »; only a layout/u
+	);
+	const layout = { ...free, category: 'layout' };
+	const [row] = siteProducts(run([{ dir: 'apps/beta', text: file([entry({ product: layout })]) }]));
+	assert.equal(row.price, undefined);
+	assert.equal(row.modules[0].features[0].version, 'Planted 2.1');
+}
+
+// 6. A figure typed in our own notes is refused; the competitor's facts and
+// notes may hold one.
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file([entry({ product: PRODUCT, differences: ['Ships 12 layouts.'] })])
+		}
+	],
+	/difference holds a typed figure \(« Ships 12 layouts\. »\)/u
+);
+run([
+	{
+		dir: 'apps/beta',
+		text: file([
+			entry({
+				product: { ...PRODUCT, notes: ['Limited to 40 characters.'] },
+				differences: ['Began as Optim7.']
+			})
+		])
+	}
+]);
+
+// The metrics selection names its schema and follows it; every layout the
+// site's metrics measure is named by the analyzer's id.
+{
+	const selection = repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json');
+	const data = JSON.parse(fs.readFileSync(selection, 'utf8'));
+	const selectionSchema = JSON.parse(
+		fs.readFileSync(path.resolve(path.dirname(selection), data.$schema), 'utf8')
+	);
+	const problems = (value) => modules.validateManifest(value, selectionSchema);
+	assert.deepEqual(problems(data), [], 'layout_metrics_selection.json breaks its schema');
+	for (const [label, planted] of [
+		['a missing list', { ...data, corpora: undefined }],
+		['an empty list', { ...data, layouts: [] }],
+		['a layout that is no text', { ...data, layouts: [1] }],
+		['another version', { ...data, schema_version: 2 }],
+		['an unknown key', { ...data, layout: [] }]
+	])
+		assert.notDeepEqual(
+			problems(JSON.parse(JSON.stringify(planted))),
+			[],
+			`the schema accepts ${label}`
+		);
+	const measured = data.layouts;
+	for (const row of siteProducts(competitors.loadCompetitors()))
+		assert.ok(
+			row.metrics_layout === undefined || measured.includes(row.metrics_layout),
+			`${row.id}: metrics_layout ${row.metrics_layout} is not measured`
+		);
 }
 
 // The repository itself. Stale facts warn; --strict-staleness makes them fail.

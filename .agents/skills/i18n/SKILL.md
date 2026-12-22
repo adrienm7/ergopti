@@ -1,6 +1,6 @@
 ---
 name: i18n
-description: Add or change localized user-facing text across every locale. Use for UI labels, dialogs, menus, tooltips, onboarding, or messages.
+description: Add or change user-facing text in all 21 locales through the i18n package (en.json first, backfill, generated driver mount, translation gates). Use for UI labels, dialogs, menus, tooltips, onboarding, WebView pages or messages, a missing or unused locale key, or "ajoute une traduction", "texte de l'interface", "traduis", "add a UI string", "translate".
 ---
 
 # User-facing text
@@ -40,8 +40,10 @@ Only the `.json` is the source. Editing a `.tsv` does nothing durable.
 2. Propagate to the other 20. `python tools/locale/check_locales.py --fix` is the
    backfill tool; review what it writes rather than trusting it blindly.
 3. Reference the key from code via the i18n accessor — never inline the text.
-4. Run the gate. `npm run test:js` carries the translations audit, and
-   `tests/meta/infra/i18n/test_locale_json_valid.ahk` enforces key parity in the AHK suite.
+4. Run `npm run gen` so the drivers' mount matches the package, then the gate:
+   `npm run test:js` carries the translations audit (`tools/lint/audit-translations.cjs`,
+   no unused key) and `tools/test/test-locale-catalogue-complete.cjs` (every locale
+   has every key of `en.json`).
 
 A missing key in one locale fails CI. Adding an English string "temporarily"
 with the intent to translate later does not survive the gate — do it in the same

@@ -13,6 +13,7 @@ local routes = {
 	date = { trigger = "td★", output = os.date("%Y_%m_%d") },
 	fields = { trigger = "@pn★", output = "ok\tyo" },
 	user = { trigger = "@u★", output = "ok" },
+	["repeat"] = { trigger = "po★", output = "poo" },
 }
 
 local jit_suspended = false
@@ -45,7 +46,8 @@ end
 --- @param options table|nil `preview` (fake preview owner), `delay` (seconds the
 ---   category cascade resolves), `pause_ms` (gap before the magic key) and
 ---   `observe(report)` (receives the offers, suggestions, delay reads, document) and
----   `disable_section` (a family switched off before typing).
+---   `disable_section` (a family switched off before typing), `apps` (the lists
+---   `disabled` and `personal_only`, the editor in front) and `repeat_key` (on).
 local function exercise(kind, dry_run, options)
 	options = options or {}
 	local previous = {}
@@ -88,7 +90,15 @@ local function exercise(kind, dry_run, options)
 			require("tests.support.dynamic_hotstrings_fixture").prefer_families(dynamic)
 			if options.disable_section then assert(dynamic.set_rule_enabled(options.disable_section, false)) end
 			local repeat_key = require("hotstrings.engine.repeat_key")
-			assert(repeat_key.set_enabled(false))
+			assert(repeat_key.set_enabled(options.repeat_key == true))
+			if options.apps then
+				local language = require("hotstrings.engine.catalogue.language_settings")
+				local settings = require("hotstrings.engine.language_conflicts").resolve({},
+					require("menu.engine.manifest_reader").default_for)
+				settings.disabled_apps, settings.personal_only_apps = options.apps.disabled or {}, options.apps.personal_only or {}
+				language._adopt_for_tests(settings)
+				language.follow_focus("owned-editor")
+			end
 			local glyphs = { [30] = "@", [25] = "p", [49] = "n", [20] = "t", [32] = "d", [22] = "u",
 				[43] = "★", [24] = "o", [37] = "k", [21] = "y", [12] = "_" }
 			for number = 0, 9 do glyphs[number == 0 and 11 or number + 1] = tostring(number) end
@@ -255,6 +265,10 @@ local function exercise(kind, dry_run, options)
 	cleanup(function() if injector then injector._set_uinput(nil); injector._set_nanosleep_for_test(nil) end end)
 	cleanup(function() if capture then capture._reset_backend() end end)
 	cleanup(function() if restore_preferences then restore_preferences() end end)
+	-- The shared matcher outlives the module sweep below, and so would its switch.
+	cleanup(function()
+		if options.apps then require("hotstrings.engine.catalogue.language_settings")._reset_for_tests() end
+	end)
 	for _, path in ipairs({ info_path, source_path, marker }) do os.remove(path) end
 	cleanup(function() assert(os.remove(directory)) end)
 	for name in pairs(package.loaded) do if previous[name] == nil then package.loaded[name] = nil end end
@@ -398,6 +412,28 @@ h.describe("Main applies the expansion delay to built-in dynamic output (dynamic
 			h.assert_eq(report.document, routes.date.output, "a zero delay never expires")
 		end })
 	end)
+end)
+
+-- hotstrings-personal-only-apps: the sources that are no mapping (dates, repeat key)
+-- obey the application lists in the daemon itself, and the bubble offers nothing
+-- that stays quiet (hotstrings.disabled_apps showed rows that never fired).
+h.describe("Main follows the application lists (hotstrings-personal-only-apps)", function()
+	local LISTED = { "owned-editor" }
+	local function case(name, kind, apps, output, offered)
+		h.it("hotstrings-personal-only-apps " .. name, function()
+			local preview, offers = recording_preview({ true })
+			exercise(kind, false, { preview = preview, apps = apps, repeat_key = kind == "repeat", observe = function(report)
+				h.assert_eq(report.document, output)
+				h.assert_eq(#rows_for(offers, routes[kind].trigger) > 0, offered, "the bubble offers what would fire")
+			end })
+		end)
+	end
+	case("a date fires in an unlisted application", "date", {}, routes.date.output, true)
+	case("no date where only personal ones run", "date", { personal_only = LISTED }, "td★", false)
+	case("the personal tag stays", "personal", { personal_only = LISTED }, "ok", true)
+	case("no personal tag, and none offered, without hotstrings", "personal", { disabled = LISTED }, "@p★", false)
+	case("the repeat key fires in an unlisted application", "repeat", {}, "poo", false)
+	case("no repeat where only personal ones run", "repeat", { personal_only = LISTED }, "po★", false)
 end)
 
 return true

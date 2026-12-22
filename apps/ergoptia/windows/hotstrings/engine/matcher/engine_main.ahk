@@ -72,20 +72,25 @@ global HSE_MAX_BUFFER_LEN := 256
 ; Word terminators: characters whose typing ends the current word and
 ; resets the buffer. The newline characters cover SendInput-injected
 ; replacements that terminate with `r`n (rare but possible).
-; Apostrophes (both ASCII U+0027 and typographic U+2019) are included so
-; that French contractions like "l'ia" let the "ia" trigger fire on the
-; next terminator — the engine must treat the char after an apostrophe
-; as the start of a new word, exactly like after a space.
-; Both apostrophes are spelled with Chr() rather than literals: a typography
-; pass once silently rewrote the ASCII apostrophe to a second U+2019, dropping
-; U+0027 from the set — Chr() makes the codepoints explicit and tamper-proof.
-global HSE_WORD_TERMINATORS := " `t`r`n.,;:?!" . Chr(0x27) . Chr(0x2019)
+; This is the starting value only: core/lifecycle/engine/boot.ahk replaces it with
+; the user's delimiters. It holds what the shared catalogue ships enabled
+; (Terminators.spec.js), minus the magic key, whose character is only known once
+; the catalogue is loaded. It listed both apostrophes, which ship disabled, so the
+; unit suite, which never runs boot.ahk, tested a set no user starts with. An ASCII
+; apostrophe opens a word anyway, being no word character: "l'ia" needs no entry.
+; {tools}/test/test-hotstring-quote-word-boundaries-single-source.cjs pins the set.
+global HSE_WORD_TERMINATORS := " `t`r`n.,;:?!"
 
 ; Characters that OPEN a word without TERMINATING a trigger. Declared HERE,
 ; next to the terminator set, because the matcher gate needs it at auto-execute
 ; time — ../catalogue/io.ahk loads later, so a reference to a constant defined
 ; there would be unassigned at boot and kill the driver outright.
-global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D)
+; The double quotes, the French opening guillemet and the two no-break spaces
+; French typography puts after it, so "« coeur" is corrected; then the curly single
+; quotes, the typographic apostrophe among them ("l’ia" as "l'ia"), and the opening
+; quotes of the other languages, » and › among them (Danish and German). The Lua drivers hold the same set
+; (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
+global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D) . Chr(0xAB) . Chr(0xA0) . Chr(0x202F) . Chr(0x2018) . Chr(0x2019) . Chr(0x201A) . Chr(0x201E) . Chr(0x2039) . Chr(0x300C) . Chr(0x300E) . Chr(0xBB) . Chr(0x203A)
 
 ; Set to true during live registry rebuilds (RebuildHotstringsLive) to prevent
 ; the OnChar reader from accessing a cleared or partially repopulated index.
@@ -1244,7 +1249,8 @@ HSE_FeedChar(Char, IsPhysical := false) {
 				return ""
 
 		HSE_Buffer .= Char
-		_HSE_TrimBufferToCapacity()
+		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
+				_HSE_TrimBufferToCapacity()
 
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
@@ -1630,7 +1636,7 @@ HSE_RepeatWindowSeconds() {
 
 HSE_TryRepeatKey(MagicKey) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_WORD_TERMINATORS, HSE_RepeatEnabled, HSE_Suppressed
-		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry
+		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry, HSE_PersonalOnly
 		; The live-rebuild fence belongs here as much as in HSE_FindMatchAtEnd. While
 		; the registry is being rewritten the matcher answers "" for EVERY sequence —
 		; that means "the registry cannot answer right now", not "no trigger claims
@@ -1642,6 +1648,9 @@ HSE_TryRepeatKey(MagicKey) {
 				or !HSE_RepeatEnabled or HSE_Suppressed) {
 				return ""
 		}
+		; The repeat is not the user's own hotstring (hotstrings.personal_only_apps).
+		if HSE_PersonalOnly
+				return ""
 		MkLen := StrLen(MagicKey)
 		BufLen := StrLen(HSE_Buffer)
 		; Buffer must contain at least <x><RepeatChar><MagicKey> = MkLen+2 chars.
@@ -1945,9 +1954,11 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 ; entry each fire produced, so the matcher owns that dependency instead of
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
+#Include %A_LineFile%\..\..\catalogue\app_scope.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
 #Include inline_completion.ahk
+#Include %A_LineFile%\..\..\expander\insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk

@@ -58,6 +58,7 @@ function journals(subject = inventory, invocation = context) {
 				mode: 'feature',
 				feature,
 				planned_count: checks.length,
+				jobs: 1,
 				inventory_sha256: subject.digest,
 				ci_source_sha: invocation.source,
 				ci_run_id: invocation.run_id,
@@ -98,6 +99,62 @@ function journals(subject = inventory, invocation = context) {
 
 assert.equal(validateFeatureJournals(inventory, journals(), context).checks, 4);
 assert.equal(validateFeatureJournals(inventory, journals().reverse(), context).checks, 4);
+// Several workers interleave their rows; each check still needs its own start
+// and its own later result, within the workers the run declared.
+{
+	/** The menus journal with its four middle rows in the given order. */
+	const interleaved = (order, change = () => {}) => {
+		const subject = journals();
+		const [header, startA, resultA, startB, resultB, footer] = subject[0];
+		const named = { startA, resultA, startB, resultB };
+		header.jobs = 2;
+		footer.duration_ms = 2.5;
+		subject[0] = [header, ...order.map((name) => structuredClone(named[name])), footer];
+		change(subject[0]);
+		return subject;
+	};
+	for (const order of [
+		['startA', 'startB', 'resultA', 'resultB'],
+		['startB', 'startA', 'resultB', 'resultA'],
+		['startB', 'resultB', 'startA', 'resultA']
+	])
+		assert.equal(validateFeatureJournals(inventory, interleaved(order), context).checks, 4);
+	for (const [why, order, change] of [
+		['a result before its start', ['resultA', 'startA', 'startB', 'resultB']],
+		['a check that never ran', ['startA', 'resultA', 'startA', 'resultA']],
+		['two results of one check', ['startA', 'startB', 'resultA', 'resultA']],
+		[
+			'more running checks than workers',
+			['startA', 'startB', 'resultA', 'resultB'],
+			([header]) => (header.jobs = 1)
+		],
+		[
+			'no worker count',
+			['startA', 'startB', 'resultA', 'resultB'],
+			([header]) => delete header.jobs
+		],
+		[
+			'a failed check',
+			['startA', 'startB', 'resultA', 'resultB'],
+			(rows) => Object.assign(rows[4], { status: 'FAIL', exit_code: 1 })
+		],
+		[
+			'another check under a planned place',
+			['startA', 'startB', 'resultA', 'resultB'],
+			(rows) => (rows[4].check_id = 'menu-readers')
+		],
+		[
+			'less time than its longest check',
+			['startA', 'startB', 'resultA', 'resultB'],
+			(rows) => (rows[5].duration_ms = 2)
+		]
+	])
+		assert.throws(
+			() => validateFeatureJournals(inventory, interleaved(order, change), context),
+			undefined,
+			`${why} is refused`
+		);
+}
 const projectedInventory = structuredClone(inventory);
 projectedInventory.checks[2].platforms = ['linux'];
 for (const platform of ['linux', 'darwin', 'win32']) {

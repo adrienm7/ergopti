@@ -1,0 +1,132 @@
+{
+	"_description": "Metrics vault codec vectors (envelope version 2, key ids, recovery codes), computed with Python's hmac and hashlib. The macOS and Linux suites replay them on _shared/metrics/engine/privacy/vault_codec.lua and the JS gate on Node's crypto. Raw bytes are hex. `sealed` holds real AES-256-CBC values and `vault_file` one whole vault.key, both made by Node's crypto. `transfer` is a whole statistics transfer file.",
+	"marker": "ergopti-enc-v2",
+	"hmac": [
+		{
+			"key": "6b6579",
+			"message": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+			"mac": "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+		},
+		{
+			"key": "",
+			"message": "",
+			"mac": "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad"
+		},
+		{
+			"key": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b",
+			"message": "6c6f6e67206b6579",
+			"mac": "5903eedefe0bba3f15b658715e41d71f1848739bddf19e497e968df5723dcd56"
+		}
+	],
+	"keys": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"mac_key": "31bc1bfcc9c9d27ffda6546cfa048811e77cfd75511a9bf4bf296eeb68776149",
+			"key_id": "997ff528eca884ce"
+		},
+		{
+			"data_key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+			"mac_key": "3ad5056cf6674e6b689778325506408d2298e37b15e60342d365aaac06c76b64",
+			"key_id": "b66b91e42bee0a56"
+		},
+		{
+			"data_key": "98ba505c98b78a963b57f3cbb6df019524bad88e3ba56a9434a9f449761c208c",
+			"mac_key": "07bd0b5d460b2827a738d05282f753fabee876d764af98928b2c24801a2779b7",
+			"key_id": "e0d6435b545c9ed3"
+		}
+	],
+	"envelopes": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"key_id": "997ff528eca884ce",
+			"iv_hex": "36710664d61b9295e5425ff00d65fbfa",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAw",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:36710664d61b9295e5425ff00d65fbfa:Y2lwaGVydGV4dCBieXRlcyAw:63ec7874eb33535dc3a5fa8d99f5eff06828e834fa07229392193a9d90351eec"
+		},
+		{
+			"data_key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+			"key_id": "b66b91e42bee0a56",
+			"iv_hex": "d579f165d6e3669acd0e075cc2e47edf",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAx",
+			"envelope": "ergopti-enc-v2:b66b91e42bee0a56:d579f165d6e3669acd0e075cc2e47edf:Y2lwaGVydGV4dCBieXRlcyAx:dd6978d6668693e5925081a0ad2af4df76e66ae8c0751119cc8220f94f918263"
+		},
+		{
+			"data_key": "98ba505c98b78a963b57f3cbb6df019524bad88e3ba56a9434a9f449761c208c",
+			"key_id": "e0d6435b545c9ed3",
+			"iv_hex": "c138675bd37c7e49318264abf3637942",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAy",
+			"envelope": "ergopti-enc-v2:e0d6435b545c9ed3:c138675bd37c7e49318264abf3637942:Y2lwaGVydGV4dCBieXRlcyAy:6ce67aaf73b24618f4a535e3e8f99f9e227864c1124e1842f366707b6e72abc4"
+		}
+	],
+	"recovery": [
+		{
+			"secret": "0000000000000000000000000000000000000000",
+			"code": "0000-0000-0000-0000-0000-0000-0000-0000-JC6R",
+			"typed": "oooo oooo oooo oooo oooo oooo oooo oooo jc6r"
+		},
+		{
+			"secret": "0102030405060708090a0b0c0d0e0f1011121314",
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+			"typed": "o4lo 6lo5 or3g g28a lc6o t3gf 2o8h 44rm rqzg"
+		},
+		{
+			"secret": "8c585378513f5f7a2e1456ee54042605fdb89039",
+			"code": "HHC5-6Y2H-7XFQ-MBGM-AVQ5-8116-0QYV-H41S-SBX9",
+			"typed": "hhc5 6y2h 7xfq mbgm avq5 8ll6 oqyv h4ls sbx9"
+		}
+	],
+	"recovery_refused": [
+		{
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZ0",
+			"reason": "check-mismatch"
+		},
+		{
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM",
+			"reason": "malformed"
+		},
+		{
+			"code": "U410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+			"reason": "malformed"
+		}
+	],
+	"sealed": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "b54c6b17f826410bbb7872ca75b5b0f3",
+			"plaintext": "a",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:b54c6b17f826410bbb7872ca75b5b0f3:7rmJhltpJuqSvt0ma9Hmjg==:fed7e4f4e3e624e5d2dc46eb637d5c6187c1662d4f06637e120db616de3e0e7c"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "2a4ad415636b84964d4b71c3051bed02",
+			"plaintext": "exactly 16 bytes",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:2a4ad415636b84964d4b71c3051bed02:WHsoP0EHYHydJBREZ17twiKib8ZTxK2eWU+9kkMB0bA=:d3e28dd24f00fb8e3ef61d6edd5b97bce6adc7b3fa8da71291b030bacf42ae4a"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "d4e92ae0203577497b23f36c08ebab53",
+			"plaintext": "Texte tapé — « déjà vu »\n\ttab",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:d4e92ae0203577497b23f36c08ebab53:WJnJ8TNFk0Nb+4zcEPWo7sL0BMkGqKPB+479Lvqg+Sh7FKO2A/9WAKqUvOTm5bDy:850197d3a05fa69e3a7b281d7a942454210596597a6435547a79481052e8b18e"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "2d6b7ab90a5f55f8c41d6c5d70c8acd4",
+			"plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:2d6b7ab90a5f55f8c41d6c5d70c8acd4:d2lvKpxbcgYuD8NsiJbOeMJ8ygVzldNh0HF5iBuoV9fOHxksWG83MS+y6TeiUPLfmEHh+bdz8mFMr8IOPhjqukpsS/5nIo0cl13P+3YA2uUlWPyBbjj6i/sVXML1c9PoNfBRdMc5sBm/34q6VpsXhBF40spLTwZgQ1wKFetZb6Gk7CKARYkD2XJL//2rqI0Jyq35Lovq/Dd4Wh3I7yO4YY7TWqOUxj4I53q6SRfVn7SvH0iZAM24rx7SX30yg86eHDLBNXCe0idCJieYPTgOupzi/mAnaLodzk7/n41EiWtFMyw+5oXCzcVow3/fvZOgi65CXm7wNNxNCddfcJ4NoGMZ1xSoLXCjt7pyyCPZ3clrlthaDzLVsLTQWNsODBTaKKsPmWzNgCIau1nDvIeSVg==:50df61235389a9116a1cfb94f923a0c6ae5620db1e60919430c30ee94e08f826"
+		}
+	],
+	"vault_file": {
+		"recovery_code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+		"device_key": "68144a455282fe71975ae0cc4e3d7ba4f8a76b86b66c85a028b940be9d76c7eb",
+		"folder_key": "3d23ad1340194ea4015c7df4c8178b3982d3eafe937866407f5cf22b9beb1ea8",
+		"former_key": "e722f8a52027dd951cb8b079eab2c887aec504366253e7772ebe88aea881a122",
+		"text": "ergopti-vault-v1\nfolder:5646fe5e71d6b8a9\nrecovery:0e46d95a082803fb1df243efe8779cd2:2048:ergopti-enc-v2:00b343fc650009de:417edbb06796974227ddcb3f920c0a1d:qXKvzqKUTLv9L9tHvYvnoegKxVdKMvBZXzarwwkp3uP7tyJj510V4WssFSCL7jmGNoXv7agdiD4p28KEOJm2+X0DfDqWPzIoQINNSlyl8iQ=:2d5d7f1b0b31122baf4b4433aa8c55b07f163e8984dee5130e61d7af7f98323b\ndevice:7aeaf0f4706b5d73:ergopti-enc-v2:7aeaf0f4706b5d73:3baa8eb8d3542260ea800fa9f517fd1e:33yg/DgvIN3hKV0OgL5pg4JSkdNbzQv0dVPUaNJAeA3bjg2Jtin5B4xwtbZrgzC7+9Xp8MQzBFa1JEtyfp0uAgg+oBIqetQFTC9rzY2R+yU=:cdd9c6c6bae11eb739119899d9280970e67e43dcbbd8f368a54d3b01c42981d8\nformer:cbde3e0a4a7a2ce2:ergopti-enc-v2:22aafc68a6a65f19:ce256baf6686849c56fbf34a73652ffb:Vua9WdvXISL0m3LUqP7D5hbemsriXyEhizf9bqh1c2Ejul7YnDu8qRuumCd4A1mk9VLrvCnkviDCchHlmV35M0bMNj3Kkh+JAhtVoLylz8g=:ee7f959ab95ba598154413f3fdc0b67d8e5d1878fa8cd0b1af712d13b4b68905\n"
+	},
+	"transfer": {
+		"file_base64": "ZXJnb3B0aS10cmFuc2Zlci12MQplcmdvcHRpLXZhdWx0LXYxCmZvbGRlcjo1NjQ2ZmU1ZTcxZDZiOGE5CnJlY292ZXJ5OjBlNDZkOTVhMDgyODAzZmIxZGYyNDNlZmU4Nzc5Y2QyOjIwNDg6ZXJnb3B0aS1lbmMtdjI6MDBiMzQzZmM2NTAwMDlkZTo0MTdlZGJiMDY3OTY5NzQyMjdkZGNiM2Y5MjBjMGExZDpxWEt2enFLVVRMdjlMOXRIdll2bm9lZ0t4VmRLTXZCWlh6YXJ3d2twM3VQN3R5Smo1MTBWNFdzc0ZTQ0w3am1HTm9YdjdhZ2RpRDRwMjhLRU9KbTIrWDBEZkRxV1B6SW9RSU5OU2x5bDhpUT06MmQ1ZDdmMWIwYjMxMTIyYmFmNGI0NDMzYWE4YzU1YjA3ZjE2M2U4OTg0ZGVlNTEzMGU2MWQ3YWY3Zjk4MzIzYgpmb3JtZXI6Y2JkZTNlMGE0YTdhMmNlMjplcmdvcHRpLWVuYy12MjoyMmFhZmM2OGE2YTY1ZjE5OmNlMjU2YmFmNjY4Njg0OWM1NmZiZjM0YTczNjUyZmZiOlZ1YTlXZHZYSVNMMG0zTFVxUDdENWhiZW1zcmlYeUVoaXpmOWJxaDFjMkVqdWw3WW5EdThxUnV1bUNkNEExbWs5VkxydkNua3ZpRENjaEhsbVYzNU0wYk1OajNLa2grSkFodFZvTHlsejhnPTplZTdmOTU5YWI5NWJhNTk4MTU0NDEzZjNmZGMwYjY3ZDhlNWQxODc4ZmE4Y2QwYjFhZjcxMmQxM2I0YjY4OTA1CnBheWxvYWQ6ZXJnb3B0aS1lbmMtdjI6NTY0NmZlNWU3MWQ2YjhhOTo0ZTI3YTZkYzk1MmJmOWZhOTA1OTZjMDJlOGYyMzQyNTpvMVJmUUJkR2VHZ2xaRC9nZ2dobTZXU1JENmYzdDZQS1Y4QVN5VkRnSTBwKzdzL3VaRVBtUDNlZUpJdWhOTDVla1VsbTd6ZEMzYXBPQmdSZDJlLzZrTW1WVjhFZDQvb0xQSG5pZTE3Lytsc2R6K3dHVVpGYVdjMTMwT2JzMXR4bmlIRzF6R3lnc29HVm9SZ1J4aW16cWM3cUdJOWhrUnZGS3BlYmZ6UTNObnJZQzJFSHpTcnlxeWIwVDJsaWQvNG06NzMxYWZkZDQ5ZTQwYmI1OTI4YTI3MjljZjQyNDRkOTZiODVjMTYwNmNhNmUxZjE1OGJmNDE1NDA1Nzc5OGM5MgoKU2FsdGVkX1/x4+OpSeRz0sZ7129rwGiHRdtspyFvwqNsMZTXE9UzcvQcCahpnDRz5q6cKoZ7jPYibMD8mLi5eZHscdb93wJ8oyCRIoeBRmbM6ji4VlbhpM9tHE0BlPD27/jc+Ds8x1Cpkv7nO43yarxtLhvIyCWWZ6k4kVlqsgai78/j6IoItBDa/6w/tmpIIHhrBStw57SRvyFrVp9ECPW/eSlQU2JlLX8VT7PBzBaZKfRWUg9w3VstFSTc47DyUyUU0Y8B6zisMbZLtNMWB5EziSdkgL242EuOIdyS7xKLxaOJLLlYm/dJ0GSIsMZs0z9k7p1FQng7++AxC2hGRtbH/6vmdvFZ/HcYMPvWa7GaH/5B1GD/y5Xms3MzaohWDSl7twKT02R6AFQt2+NeAw==",
+		"recovery_code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+		"device": "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a",
+		"data_sql": "-- ledger\nBEGIN TRANSACTION;\nCOMMIT;\n",
+		"device_json": "{\"device_id\":\"f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a\",\"name\":\"Old computer\"}\n"
+	}
+}

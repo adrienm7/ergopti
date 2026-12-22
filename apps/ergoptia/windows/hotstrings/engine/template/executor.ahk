@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Template Operation Executor (Windows)
 ; DESCRIPTION:
 ; Executes the ordered operation list the shared renderer returns for a
-; hotstring output template (docs/design/hotstring-templates.md, "The operation
+; hotstring output template (packages/features/hotstrings/docs/hotstring-templates.md, "The operation
 ; executor contract"): erases the trigger, then performs text, key, cursor,
 ; paste, notify, beep, open, workflow and wait in order.
 ;
@@ -38,10 +38,46 @@ _HsTplOperationKind(Operation) {
 }
 
 /**
+ * The operations a template runs in the application in front: a text its
+ * insertion rule pastes becomes a paste operation, and a line break ({enter},
+ * never {key:enter}) presses the chord that breaks a line there. The executor's
+ * paste waits for a busy clipboard, so no typed form is needed.
+ * @param {Array} Ops The rendered operations.
+ * @param {Map} Rule A rule of InsertionPolicyRule.
+ * @returns {Array}
+ */
+HsTplPlanOperations(Ops, Rule) {
+	static Chords := Map("enter", "enter", "shift_enter", "shift+enter", "alt_enter", "alt+enter",
+		"ctrl_enter", "ctrl+enter")
+	Parts := []
+	for Operation in Ops {
+		if Operation.Has("text")
+			Parts.Push(Map("text", Operation["text"]))
+		else if Operation.Has("line_break")
+			Parts.Push(Map("line_break", true))
+		else
+			Parts.Push(Map("key", Operation))
+	}
+	Planned := []
+	for Step in InsertionPolicyPlan(Rule, Parts) {
+		if Step.Has("key")
+			Planned.Push(Step["key"])
+		else if Step.Has("line_break")
+			Planned.Push(Map("key", Chords[Step["line_break"]]))
+		else if (Step["route"] == "paste")
+			Planned.Push(Map("paste", StrReplace(Step["text"], "`n", "`r`n")))
+		else
+			Planned.Push(Map("text", Step["text"]))
+	}
+	return Planned
+}
+
+/**
  * Runs the operations of one rendered template.
  * Options: "erase" (Backspaces before the first output), "tail" (the end
  * character, typed after a template of text only), "paste_text" (true where
- * text must be pasted), "sink" (Map: burst, paste, notify, beep, open,
+ * text must be pasted), "insertion_rule" (the rule of the application in front,
+ * optional), "sink" (Map: burst, paste, notify, beep, open,
  * workflow, after, current, chord) and "finished" (Func(Ok, Reason, Index),
  * called once when the run ends, at once or after a wait).
  */
@@ -59,6 +95,8 @@ class HsTplRun {
 			if (_HsTplOperationKind(Operation) != "text")
 				this.TextOnly := false
 		}
+		if Options.Has("insertion_rule")
+			this.Ops := HsTplPlanOperations(Ops, Options["insertion_rule"])
 	}
 
 	; Starts the run from the first operation.

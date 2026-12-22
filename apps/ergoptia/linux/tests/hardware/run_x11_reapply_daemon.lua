@@ -72,6 +72,8 @@ end
 local runner_python = (capture("command -v python3 2>/dev/null"):gsub("%s+$", ""))
 package.loaded["layouts.engine.managed_python"] = { ensure = function(_, done) done(true, runner_python) end }
 ffi.C.setenv("ERGOPTI_XKB_USER_HOME", assert(os.getenv("HOME")), 1)
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Registry = require("layouts.engine.registry.registry")
 local Reapply = require("layouts.engine.emulation.x11_layout_reapply")
 

@@ -24,6 +24,8 @@
 ---    waited for: a stalled loop shows as a missing count and a large maximum.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Names = require("platform.input.device_names")
 local Monotonic = require("core.logger.engine.monotonic")
 local EvdevReader = require("platform.input.evdev_reader")

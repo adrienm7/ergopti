@@ -357,10 +357,24 @@ _TLL_ClampsWithinTheCaretMonitor() {
 		-1920, 0, 0, 1040, Opts)
 	AssertEqual(0 - 300 - Opts.Margin, Out.X,
 		"near the right edge of the left monitor the panel is pulled back inside it")
-	AssertEqual(1040 - 90 - Opts.Margin, Out.Y, "and above the monitor's bottom work edge")
+	AssertEqual(1000 - 90 - Opts.CaretOffsetY, Out.Y,
+		"and flipped above the caret line, which a clamp to the bottom edge covered")
 }
 Test("llm tooltip placement: clamping uses the caret's own monitor frame (llm-tooltip-hs-parity)",
 	_TLL_ClampsWithinTheCaretMonitor)
+
+; A caret on the last lines of the work area: the clamp used to lift the panel
+; back over the line being typed. It now goes above that line, and never covers
+; the caret rectangle.
+_TLL_BottomCaretFlipsAboveTheTypedLine() {
+	Opts := _TLL_Opts()
+	Caret := { Type: "caret", X: 400, Y: 1000, H: 22 }
+	Out := _TooltipPlaceAnchor(Caret, 200, 80, 0, 0, 1920, 1040, Opts)
+	AssertEqual(1000 - 80 - Opts.CaretOffsetY, Out.Y, "flipped above the caret line")
+	Assert(Out.Y + 80 <= Caret.Y, "the panel ends above the caret's top edge")
+}
+Test("tooltip placement: a caret near the bottom edge flips the panel above the typed line (caret-tooltip)",
+	_TLL_BottomCaretFlipsAboveTheTypedLine)
 
 ; Every coordinate source must be read in SCREEN coordinates. AHK's per-thread
 ; CoordMode defaults to "Client", which placed the tooltip relative to the

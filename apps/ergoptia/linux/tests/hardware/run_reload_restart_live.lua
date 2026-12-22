@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Reload as a Daemon Restart, Across Real Processes
 --- DESCRIPTION:
---- Proves the pending-record protocol of docs/design/driver-control-pending-record.md
+--- Proves the pending-record protocol of {ergoptia.docs}/design/driver-control-pending-record.md
 --- between real processes: the published POSIX tool (tools/control/
 --- request_driver_reload.sh) writes a request and rings SIGUSR1; the running
 --- process, through the production core/lifecycle/engine/driver_control.lua and
@@ -19,6 +19,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver in each of its roles.
+require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 
 ffi.cdef([[

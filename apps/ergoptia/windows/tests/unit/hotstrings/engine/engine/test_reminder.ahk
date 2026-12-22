@@ -247,6 +247,21 @@ TestReminder_RefusedSendIsReminded() {
 Test("hotstring reminder: an erase the sender refused is only a reminder (hotstring-reminder)",
 	TestReminder_RefusedSendIsReminded)
 
+TestReminder_PersonalOnlyNamesNoPack() {
+	Check(World) {
+		HotstringScopePublish(true)
+		try {
+			_HRT_Type(World, "c'était ")
+			AssertEqual(0, World.Notices.Length, "a pack trigger types nothing there")
+		} finally HotstringScopePublish(false)
+		_HRT_Type(World, "c'était ")
+		AssertEqual(1, World.Notices.Length, "elsewhere it is reminded")
+	}
+	_HRT_With(Check, "reminder")
+}
+Test("hotstring reminder: only the user's own triggers are named where only those run (hotstrings-personal-only-apps)",
+	TestReminder_PersonalOnlyNamesNoPack)
+
 TestReminder_ModeIsValidated() {
 	global HSE_ReminderMode
 	for Mode in ["off", "reminder", "strict"]

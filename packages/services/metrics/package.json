@@ -4,5 +4,6 @@
 	"private": true,
 	"description": "The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers.",
 	"license": "MIT",
+	"type": "module",
 	"main": "src/common/metrics.lua"
 }

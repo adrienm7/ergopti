@@ -1,0 +1,24 @@
+{
+	"files": {
+		"page/rows.js": [
+			{
+				"tag": "span",
+				"where": "part('span', 'trigger'",
+				"count": 1,
+				"reason": "The trigger inside its option row, laid out in a column of its own; the option role already carries the row, and no phrasing element means a trigger."
+			},
+			{
+				"tag": "span",
+				"where": "part('span', 'output'",
+				"count": 1,
+				"reason": "The text a hotstring types, beside its trigger in the option row and part of the option's accessible name; no phrasing element means a hotstring's text."
+			},
+			{
+				"tag": "span",
+				"where": "part('span', 'category'",
+				"count": 1,
+				"reason": "The category of the hotstring, a side note of the option row read with it; no phrasing element means a category name."
+			}
+		]
+	}
+}

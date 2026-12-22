@@ -59,27 +59,29 @@ with tempfile.TemporaryDirectory(prefix="metrics-unicode-") as owned:
     # Existing canonical coarse shared policy is the oracle, not full Unicode
     # general-category or grapheme segmentation. Combining U+0301 is a letter
     # under that policy; Han and emoji are other, NBSP/NNBSP are explicit spaces.
+    # A line break is one keystroke recorded as the [ENTER] marker
+    # (_shared/metrics/data/ledger_rows.json), and every bracket marker is other.
     cases = {
-        "ascii": ("A1! \n", 5, (1, 1, 1, 2, 0)),
-        "accent": ("éĀ", 2, (2, 0, 0, 0, 0)),
-        "han": ("中", 1, (0, 0, 0, 0, 1)),
-        "emoji": ("🙂", 1, (0, 0, 0, 0, 1)),
-        "spaces": ("\u00a0\u202f\n", 3, (0, 0, 0, 3, 0)),
-        "combining": ("e\u0301", 2, (2, 0, 0, 0, 0)),
+        "ascii": (["A", "1", "!", " ", "[ENTER]"], (1, 1, 1, 1, 1)),
+        "accent": (["é", "Ā"], (2, 0, 0, 0, 0)),
+        "han": (["中"], (0, 0, 0, 0, 1)),
+        "emoji": (["🙂"], (0, 0, 0, 0, 1)),
+        "spaces": (["\u00a0", "\u202f", "[ENTER]"], (0, 0, 0, 2, 1)),
+        "combining": (["e", "\u0301"], (2, 0, 0, 0, 0)),
     }
     cells = next(iter(result["manifest"].values()))
-    for name, (text, length, classes) in cases.items():
+    for name, (tokens, classes) in cases.items():
         app = "manual-" + name
         row = conn.execute(
             "SELECT text,length(text),events_json FROM events_typing WHERE app=?", (app,)
         ).fetchone()
 
         def raw_check():
-            eq(row[:2], (text, length))
-            events = json.loads(row[2])
-            eq(len(events), length)
-            eq("".join(e[0] for e in events), text)
-            eq(cells[app]["chars"], length)
+            # The text column replays what was typed, its line break included.
+            text = "".join("\n" if token == "[ENTER]" else token for token in tokens)
+            eq(row[:2], (text, len(text)))
+            eq([e[0] for e in json.loads(row[2])], tokens)
+            eq(cells[app]["chars"], len(tokens))
 
         check(name + " exact native Unicode codepoint lengths/raw/Reader", raw_check)
         actual = conn.execute(
@@ -95,20 +97,18 @@ with tempfile.TemporaryDirectory(prefix="metrics-unicode-") as owned:
                 eq(cells[app][field], value)
 
         check(name + " canonical class counts/native SQL/Reader", class_check)
-    for app, text, length in [
-        ("synthetic-ascii", "abc", 3),
-        ("synthetic-unicode", "Aé中🙂e\u0301\n", 7),
+    for app, tokens in [
+        ("synthetic-ascii", ["a", "b", "c"]),
+        ("synthetic-unicode", ["A", "é", "中", "🙂", "e", "\u0301", "[ENTER]"]),
     ]:
+        length = len(tokens)
 
         def synthetic_check():
             row = conn.execute(
                 "SELECT events_json FROM events_typing WHERE app=?", (app,)
             ).fetchone()
             events = json.loads(row[0])
-            eq(len(events), length)
-            joined = "".join(e[0] for e in events)
-            eq(joined, text)
-            eq(conn.execute("SELECT length(?)", (joined,)).fetchone()[0], length)
+            eq([e[0] for e in events], tokens)
             eq(
                 conn.execute(
                     "SELECT llm_chars,llm_triggers,chars FROM agg_app_day WHERE app=?", (app,)

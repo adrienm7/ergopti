@@ -1,5 +1,5 @@
 {
-	"description": "Hotstring output template vectors (docs/design/hotstring-templates.md). `parse` vectors give the load-time verdict of a template (ok, or the closed refusal reason with the 1-based code point position of the tag and the offending name); `render` vectors give the operation list and the counter commits for an injected env, or the render refusal. `env` is the base environment; a render vector's `env` replaces its top-level keys and merges `values` key by key. A provider value is `{ value }` or `{ reason }`, keyed `name:argument`; `random` returns `min + random_offset % (max - min + 1)`; `counter` returns the entry of `counters`. Replayed by the shared Lua engine (macOS and Linux suites, _shared/tests/lua/hotstrings/template_vectors_contract.lua), the JavaScript port (tools/test/test-hotstring-template-vectors.cjs) and the AutoHotkey port, so the three cannot drift. Names printed are English unless `env.names` says otherwise; case mapping vectors stay inside characters every runtime maps alike.",
+	"description": "Hotstring output template vectors (packages/features/hotstrings/docs/hotstring-templates.md). `parse` vectors give the load-time verdict of a template (ok, or the closed refusal reason with the 1-based code point position of the tag and the offending name); `render` vectors give the operation list and the counter commits for an injected env, or the render refusal. `env` is the base environment; a render vector's `env` replaces its top-level keys and merges `values` key by key. A provider value is `{ value }` or `{ reason }`, keyed `name:argument`; `random` returns `min + random_offset % (max - min + 1)`; `counter` returns the entry of `counters`. Replayed by the shared Lua engine (macOS and Linux suites, _shared/tests/lua/hotstrings/template_vectors_contract.lua), the JavaScript port (tools/test/test-hotstring-template-vectors.cjs) and the AutoHotkey port, so the three cannot drift. Names printed are English unless `env.names` says otherwise; case mapping vectors stay inside characters every runtime maps alike.",
 	"env": {
 		"os": "linux",
 		"now": {
@@ -1254,7 +1254,8 @@
 					"text": "a"
 				},
 				{
-					"key": "enter"
+					"key": "enter",
+					"line_break": true
 				},
 				{
 					"text": "b"

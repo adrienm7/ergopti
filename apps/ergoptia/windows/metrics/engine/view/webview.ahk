@@ -33,6 +33,7 @@
 #Requires Autohotkey v2.0+
 #Include webview_range_script.ahk
 #Include webview_range_mount.ahk
+#Include hotstring_usage.ahk
 #Include ../journal/maintenance.ahk
 #Include ../apps/editor.ahk
 
@@ -676,7 +677,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 		; inert while paused. A range request is the exception only long enough to
 		; capture its request id and queue a canceled terminal for resume; it must
 		; never start the detached projection while suspended.
-		if A_IsSuspended && (action != "range") && (action != "range_consumed") {
+		if A_IsSuspended && (action != "range") && (action != "range_consumed") && (action != "hotstring_usage") {
 				NotifyPausedRefusal("A metrics page action")
 				; The page holds its range for a Reset until it hears the outcome.
 				if (action == "clear_cache") && RegExMatch(msg, '"reset_id"\s*:\s*(\d{1,15})\b', &paused)
@@ -733,6 +734,16 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 			}
 			KLPF_RequestRange(which, entry["metrics_dir"], query, Epoch,
 				KLWV_OnRangeBuildTerminal.Bind(which, Epoch, request_id))
+		case "hotstring_usage":
+			; The page asks by itself: a paused driver answers without a notice.
+			Normalized := KLWV_NormalizeRangeRequest(msg)
+			if !Normalized["request_id"]
+				return
+			Terminal := KLWV_OnHotstringUsageTerminal.Bind(which, Epoch, Normalized["request_id"])
+			if A_IsSuspended || !(Normalized["query"] is Map)
+				Terminal.Call("failed")
+			else
+				KLPF_RequestHotstringUsage(entry["metrics_dir"], Normalized["query"], Terminal)
 		case "clear_cache":
 						; The page waits for this Reset's outcome before it asks for a range.
 						if !RegExMatch(msg, '"reset_id"\s*:\s*(\d{1,15})\b', &rid) {
@@ -976,6 +987,30 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
 		catch as err {
 				try LoggerError("Keystats", "KLWV_RunMaintenance: the outcome could not reach '{1}': {2}", which, err.Message)
+				return false
+		}
+		return true
+}
+
+; Hands the hotstrings used in a range to the page that asked. The stage is small,
+; one row per distinct hotstring, so the driver reads it itself: the page could not
+; open the triggers a vault seals.
+KLWV_OnHotstringUsageTerminal(which, Epoch, RequestId, Status, Stage := "") {
+		if !KLWV_IsCurrent(which, Epoch)
+				return false
+		entry := KLWV.windows[which]
+		Usage := "null"
+		if Status = "ok" {
+				try Usage := KLR_OpenHotstringUsage(FileRead(Stage, "UTF-8"))
+				catch as err {
+						; The message may quote the stage, which names hotstrings
+						LoggerError("Keystats", "The hotstring usage could not be opened ({1} at line {2}).", Type(err), err.Line)
+				}
+		}
+		msg := '{"type":"hotstring_usage","request_id":' . RequestId . ',"usage":' . Usage . '}'
+		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
+		catch as err {
+				LoggerError("Keystats", "The hotstring usage could not reach '{1}': {2}", which, err.Message)
 				return false
 		}
 		return true

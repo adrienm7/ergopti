@@ -442,6 +442,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include settings/engine/migration/transition.ahk
 #Include settings/engine/migration/transition_runtime.ahk
 #Include platform/focus/window_info.ahk
+#Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
 #Include ../_shared/shortcuts/data/star_slot.ahk
@@ -574,6 +575,8 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include updater/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
 #Include onboarding/engine/start_at_login.ahk
+#Include onboarding/engine/import_request.ahk
+#Include hotstrings/engine/import_detection.ahk
 #Include updater/ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
 #Include diagnostics/engine/field_run/input_probe.ahk
@@ -601,6 +604,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/config.ahk
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
+#Include hotstrings/ui/hotstring_palette.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk
@@ -1574,9 +1578,11 @@ HSE_DeferredRegistrationStart()
 ; (maintainer decision, 4 December 2026). Built before ready it held the boot
 ; thread about 250 ms (field log, 3 December 2026).
 TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
+; Off the boot path too: the hotstrings learn which field holds a password.
+TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
-; boot step (docs/design/dictionary-autocorrect.md).
+; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
 TimerArmOneShotMs(DictionaryLayer_BootStart, 1)
 ; The metrics ingest replays the journal into data.sql with a durable append:
 ; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
@@ -1773,6 +1779,9 @@ if _DriverStartupSmokeDir == ""
 ; Obsolete configuration keys are a maintenance task, not a runtime error.
 ; Offer the existing backed-up cleanup only after the driver is ready.
 SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
+; The setup wizard's last answer: the import dialog it asked for before the
+; Reload that applied its answers.
+TimerSetCallback(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
 ; A configuration folder behind the network delays keystrokes; say so once.
 ConfigVolumeWarnIfRemote(_ConfigDir)
 if _LangMenuBuildPending

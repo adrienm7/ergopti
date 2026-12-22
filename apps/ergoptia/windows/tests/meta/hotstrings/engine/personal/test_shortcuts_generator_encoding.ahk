@@ -48,6 +48,23 @@ _PSGE_ReparseNeverRevealsIntermediateIcon() {
 		"settle the parse-time include before icon reveal so a necessary reparse has no transient icon")
 }
 
+; Regression personal-template-starts-off: the example read
+; RegisterPersonalFeature("lock_screen", true, ...), as if a part could start on,
+; but the second argument is ignored and every personal part starts off
+; (shortcuts.personal defaults false). The starter file now says so, as the
+; macOS and Linux ones do.
+_PSGE_TemplateSaysEveryPartStartsOff() {
+	Prose := RegExReplace(RegExReplace(PersonalShortcutsTemplate(), "\n; ?", " "), "\s+", " ")
+	Assert(InStr(Prose, "Every personal part starts off") > 0,
+		"the personal shortcuts template must say every personal part starts off")
+	Assert(InStr(Prose, 'RegisterPersonalFeature("lock_screen", false,') > 0,
+		"the template example must register its part with the off default")
+	Assert(!RegExMatch(Prose, 'RegisterPersonalFeature\("[^"]*", true\b'),
+		"the template example must never show an on default")
+}
+
 Test("meta personal-shortcuts: generator writes BOM + LF source", _PSGE_UsesBomAndLf)
+Test("meta personal-shortcuts: the template says every part starts off (personal-template-starts-off)",
+	_PSGE_TemplateSaysEveryPartStartsOff)
 Test("meta personal-shortcuts: intermediate reparse never reveals an icon (reload-icon-2026-10-02)",
 	_PSGE_ReparseNeverRevealsIntermediateIcon)

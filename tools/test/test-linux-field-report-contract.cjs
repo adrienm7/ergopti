@@ -39,6 +39,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
+const { runChecks } = require('./lib/concurrent-checks.cjs');
 
 // Before any module-level probe: the analyser description below spawns python3,
 // which on Windows is the Store alias and would throw before this skip.
@@ -97,14 +98,6 @@ const LOG_FILES = {
 	bootstrap: appDir('bootstrap_log'),
 	crashes: appDir('crash_reports_dir')
 };
-let checks = 0;
-
-/** Runs one named check. */
-async function check(name, body) {
-	await body();
-	checks++;
-	console.log(`PASS ${name}`);
-}
 
 const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-linux-field-')));
 
@@ -306,9 +299,11 @@ function read(folder, name) {
 	return fs.readFileSync(reportFile(folder, name), 'utf8');
 }
 
-(async () => {
-	try {
-		await check('the field report names come from the shared identifiers', () => {
+// Each scenario owns its fixture and mostly waits: they run side by side.
+runChecks(
+	'Linux field report collector',
+	async (check) => {
+		check('the field report names come from the shared identifiers', () => {
 			assert.deepEqual(Object.keys(names).sort(), [
 				'base_config_key',
 				'branch_prefix',
@@ -340,7 +335,7 @@ function read(folder, name) {
 				assert.match(helper, new RegExp(`\\$\\{ERGOPTI_FIELD_REPORT_${key}\\}`));
 		});
 
-		await check("the logs folder and file names are the driver's own", () => {
+		check("the logs folder and file names are the driver's own", () => {
 			assert.match(collector, /require\("settings\.engine\.paths"\)\.get_logs_dir\(\)/);
 			assert.match(collector, /require\("core.fs.engine.app_dirs"\)/);
 			assert.doesNotMatch(
@@ -350,13 +345,13 @@ function read(folder, name) {
 			);
 		});
 
-		await check('the header says what the collector does not cover and why', () => {
+		check('the header says what the collector does not cover and why', () => {
 			assert.match(collector, /^# NOT COVERED, AND WHY:$/m);
 			assert.match(collector, /A daemon that is not running gets no field run/);
 			assert.match(collector, /No diagnostics export\./);
 		});
 
-		await check(
+		check(
 			"the field run asks the daemon itself, with the shared declaration's folders and names",
 			() => {
 				assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/linux-field-run\.sh"$/m);
@@ -382,7 +377,7 @@ function read(folder, name) {
 			}
 		);
 
-		await check(
+		check(
 			'started on dev, the report goes to field/linux-<today>-dev, names its base and is pushed',
 			async () => {
 				const paths = fixture('from-dev');
@@ -576,7 +571,7 @@ function read(folder, name) {
 			}
 		);
 
-		await check(
+		check(
 			'on its field branch a later run keeps the recorded base and brings its new commit from origin',
 			async () => {
 				const paths = fixture('recorded-base', { start: 'feature/x' });
@@ -624,7 +619,7 @@ function read(folder, name) {
 			}
 		);
 
-		await check('a base that is not on origin is not updated and still reports', async () => {
+		check('a base that is not on origin is not updated and still reports', async () => {
 			const paths = fixture('local-base', { start: 'local/only', localOnly: true });
 			const result = await runCollector(paths);
 			assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -634,7 +629,7 @@ function read(folder, name) {
 			assert.match(read(folders[0], 'base.txt'), /\nbase: local\/only\n/);
 		});
 
-		await check('Ctrl-C during a step still commits the evidence, marked interrupted', async () => {
+		check('Ctrl-C during a step still commits the evidence, marked interrupted', async () => {
 			const paths = fixture('interrupted', { hang: true });
 			const result = await runCollector(paths, {
 				onStart: (child) => {
@@ -658,7 +653,7 @@ function read(folder, name) {
 			assert.equal(git(paths.clone, 'status', '--porcelain', '--untracked-files=no'), '');
 		});
 
-		await check('tracked changes are stashed and the clone reset before the run', async () => {
+		check('tracked changes are stashed and the clone reset before the run', async () => {
 			const paths = fixture('dirty');
 			fs.appendFileSync(path.join(paths.clone, '.gitignore'), '# edit\n');
 			const result = await runCollector(paths);
@@ -671,7 +666,7 @@ function read(folder, name) {
 			);
 		});
 
-		await check('without --push the report is only saved and git is left alone', async () => {
+		check('without --push the report is only saved and git is left alone', async () => {
 			const paths = fixture('local-default');
 			// A tracked edit stays: a local run never stashes or resets the clone.
 			fs.appendFileSync(path.join(paths.clone, '.gitignore'), '# edit\n');
@@ -693,11 +688,6 @@ function read(folder, name) {
 			assert.match(result.stdout, /Saved locally in .*: nothing was committed or pushed\./);
 			assert.match(result.stdout, /Attach that folder .* to an issue/);
 		});
-	} finally {
-		fs.rmSync(scratch, { recursive: true, force: true });
-	}
-	console.log(`[OK] Linux field report collector (${checks} checks).`);
-})().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
-});
+	},
+	() => fs.rmSync(scratch, { recursive: true, force: true })
+);

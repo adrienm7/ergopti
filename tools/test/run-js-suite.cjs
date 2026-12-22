@@ -17,6 +17,13 @@
  *    in isolation plus bounded opening and closing output and process status.
  * 3. Fail-fast aggregate: exits non-zero if any check fails, with a one-line
  *    summary CI annotators can surface.
+ * 4. --jobs=<n> (or auto, the host's cores) runs the checks over one shared
+ *    queue, longest first (unit-durations.json), under one timing journal.
+ *    Fixed round-robin shares left two runners idle while the third ended with
+ *    the slow checks. Each check prints its whole receipt when it ends, so
+ *    receipts never interleave. A check that plants files in the real tree
+ *    ("exclusive" in its suite.json entry) runs alone after all the others:
+ *    one of them once listed such a file and found it gone.
  * ==============================================================================
  */
 
@@ -24,8 +31,11 @@
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+// A check that runs Python must not write caches into the source folders that
+// another one copies or lists at the same time.
+process.env.PYTHONDONTWRITEBYTECODE = '1';
 
-const { spawnSync } = require('child_process');
+const { execFile, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -35,6 +45,8 @@ const { spawnPlan } = require('./lib/js-suite-spawn.cjs');
 const { SKIP_PREFIX } = require('./lib/host-capabilities.cjs');
 const { MEASURED_PREFIX } = require('./lib/bound-measurements.cjs');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
+const { hostJobs, runPool } = require('./lib/job-slots.cjs');
+const { expectedSeconds } = require('./lib/unit-durations.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 let FULL = false;
@@ -44,8 +56,9 @@ let LIST_FEATURES = false;
 // feature's checks this way); --always runs the inventory's "always": true
 // cross-cutting checks that verify-change selects for every change.
 let CHECK_IDS = null;
-// --jobs=<n> splits a --checks or --always subset over n concurrent runners.
-let JOBS = 1;
+// --jobs=<n|auto> runs the checks over n concurrent workers. A feature lot, what
+// each CI runner executes, uses the host's cores unless told otherwise.
+let JOBS = null;
 const arguments_ = process.argv.slice(2);
 for (let index = 0; index < arguments_.length; index++) {
 	const argument = arguments_[index];
@@ -55,10 +68,11 @@ for (let index = 0; index < arguments_.length; index++) {
 		FEATURE = argument === '--feature' ? arguments_[++index] : argument.slice('--feature='.length);
 		if (typeof FEATURE !== 'string' || FEATURE.length === 0)
 			throw new Error('A nonempty --feature selector is required.');
-	} else if (argument.startsWith('--jobs=') && JOBS === 1) {
-		JOBS = Number(argument.slice('--jobs='.length));
-		if (!Number.isSafeInteger(JOBS) || JOBS < 1 || JOBS > 8)
-			throw new Error('--jobs requires an integer from 1 to 8.');
+	} else if (argument.startsWith('--jobs=') && JOBS === null) {
+		const value = argument.slice('--jobs='.length);
+		JOBS = value === 'auto' ? hostJobs() : Number(value);
+		if (!Number.isSafeInteger(JOBS) || JOBS < 1)
+			throw new Error('--jobs requires a positive integer or auto.');
 	} else if (argument === '--always' && CHECK_IDS === null) {
 		CHECK_IDS = 'always';
 	} else if (argument.startsWith('--checks=') && CHECK_IDS === null) {
@@ -71,6 +85,9 @@ if ([FULL, FEATURE !== null, LIST_FEATURES, CHECK_IDS !== null].filter(Boolean).
 	throw new Error(
 		'--feature, --checks, --always, --list-features and --full are mutually exclusive.'
 	);
+
+if (FULL && JOBS !== null) throw new Error('--full runs its checks one after another.');
+if (JOBS === null) JOBS = FEATURE === null ? 1 : hostJobs();
 
 const inventory = loadInventory(ROOT);
 const CHECKS =
@@ -97,61 +114,13 @@ if (LIST_FEATURES) {
 
 requireCiEquivalentHost('test:js');
 
-if (JOBS > 1) {
-	if (CHECK_IDS === null)
-		throw new Error('--jobs runs an exact check subset only (--checks or --always).');
-	runParallel(CHECKS, JOBS).then((status) => process.exit(status));
-} else runSequential();
+runSuite();
 
 /**
- * Runs a check subset as JOBS concurrent sequential runners, each over a
- * round-robin share of the checks, and prints each runner's complete output
- * when it ends so the receipts never interleave. Used for the always-run
- * cross-cutting checks, whose total must stay short for every change.
- * @param {object[]} selected Checks in global order.
- * @param {number} jobs Runner count.
- * @returns {Promise<number>} 0 when every runner passed, else 1.
+ * Runs the selected checks, one after another or over JOBS workers, and exits
+ * with the aggregate verdict.
  */
-function runParallel(selected, jobs) {
-	const { spawn } = require('node:child_process');
-	const shares = Array.from({ length: Math.min(jobs, selected.length) }, () => []);
-	selected.forEach((check, index) => shares[index % shares.length].push(check.id));
-	const startedAt = performance.now();
-	return Promise.all(
-		shares.map(
-			(ids, index) =>
-				new Promise((resolve) => {
-					const child = spawn(process.execPath, [__filename, `--checks=${ids.join(',')}`], {
-						cwd: ROOT,
-						stdio: ['ignore', 'pipe', 'pipe']
-					});
-					let output = '';
-					child.stdout.on('data', (chunk) => (output += chunk));
-					child.stderr.on('data', (chunk) => (output += chunk));
-					child.on('error', (error) => {
-						output += `\n${error.stack}`;
-					});
-					child.on('close', (code, signal) => {
-						console.log(`\n=== JS runner ${index + 1}/${shares.length} (${ids.length} checks) ===`);
-						process.stdout.write(output);
-						resolve(code === 0 && !signal ? 0 : 1);
-					});
-				})
-		)
-	).then((statuses) => {
-		const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
-		const failed = statuses.filter((status) => status !== 0).length;
-		console.log(
-			failed === 0
-				? `\n✅  All ${selected.length} JS check(s) passed in ${seconds} s over ${shares.length} runners.`
-				: `\n❌  ${failed}/${shares.length} JS runner(s) FAILED (${seconds} s); see their receipts above.`
-		);
-		return failed === 0 ? 0 : 1;
-	});
-}
-
-/** Runs the selected checks one after another in this process. */
-function runSequential() {
+function runSuite() {
 	const SLOW_CHECKS = [
 		{
 			name: 'property-based tests (fast-check)',
@@ -199,6 +168,7 @@ function runSequential() {
 		feature: FEATURE,
 		inventory_sha256: inventory.digest,
 		planned_count: checks.length,
+		jobs: JOBS,
 		platform: process.platform,
 		architecture: process.arch,
 		node_version: process.version,
@@ -218,15 +188,28 @@ function runSequential() {
 	console.log(`Timing journal: ${timingPath}\n`);
 
 	const results = [];
+	if (JOBS > 1) {
+		const units = checks.map((check, index) => ({
+			exclusive: check.exclusive === true,
+			seconds: expectedSeconds('js', check.id),
+			run: () => runConcurrently(check, index + 1)
+		}));
+		const pool = (exclusive, jobs) =>
+			runPool(
+				units.filter((unit) => unit.exclusive === exclusive),
+				jobs
+			);
+		pool(false, JOBS)
+			.then(() => pool(true, 1))
+			.then(conclude, (error) => {
+				console.error(error);
+				process.exit(1);
+			});
+		return;
+	}
 	for (const check of checks) {
 		const ordinal = results.length + 1;
-		recordTiming({
-			type: 'start',
-			ordinal,
-			check_id: check.id,
-			global_ordinal: check.ordinal,
-			name: check.name
-		});
+		recordStart(check, ordinal);
 		console.log(`  RUNNING ${ordinal}/${checks.length} — ${check.name}`);
 		const checkStartedAt = performance.now();
 		let r;
@@ -241,7 +224,80 @@ function runSequential() {
 		} catch (error) {
 			r = { status: null, error, spawnThrew: true, stderr: error?.stack || String(error) };
 		}
-		const durationMs = milliseconds(performance.now() - checkStartedAt);
+		settle(check, ordinal, r, milliseconds(performance.now() - checkStartedAt));
+	}
+	conclude();
+
+	/** Journals a check that is about to run. */
+	function recordStart(check, ordinal) {
+		recordTiming({
+			type: 'start',
+			ordinal,
+			check_id: check.id,
+			global_ordinal: check.ordinal,
+			name: check.name
+		});
+	}
+
+	/**
+	 * Runs one check beside others, with the capture bound and the empty stdin
+	 * of the sequential run, and reports it once it has ended.
+	 * @param {object} check Inventory check.
+	 * @param {number} ordinal Its place in the plan.
+	 * @returns {Promise<void>}
+	 */
+	function runConcurrently(check, ordinal) {
+		recordStart(check, ordinal);
+		const checkStartedAt = performance.now();
+		return new Promise((resolve) => {
+			const done = (r) => {
+				settle(check, ordinal, r, milliseconds(performance.now() - checkStartedAt));
+				resolve();
+			};
+			try {
+				const plan = spawnPlan(check, process.execPath);
+				const child = execFile(
+					plan.command,
+					plan.args,
+					{ cwd: ROOT, encoding: 'utf8', maxBuffer: MAX_CAPTURE_BYTES, shell: plan.shell },
+					(error, stdout, stderr) => {
+						const exited = !error || (Number.isInteger(error.code) && !error.signal);
+						done({
+							status: child.exitCode,
+							signal: child.signalCode,
+							...(exited ? {} : { error }),
+							stdout,
+							stderr
+						});
+					}
+				);
+				// A child that never reads its input may already have closed it.
+				child.stdin.on('error', () => {});
+				child.stdin.end();
+			} catch (error) {
+				done({ status: null, error, spawnThrew: true, stderr: error?.stack || String(error) });
+			}
+		});
+	}
+
+	/**
+	 * Prints the lines of a check's output that must reach the log even when it
+	 * passes, and returns those naming a case that did not run.
+	 */
+	function printMarkedLines(stdout) {
+		const lines = String(stdout || '').split(/\r?\n/);
+		// A local host may lack a capability a case needs; name it so a PASS here
+		// never reads as having executed that case.
+		const notExecuted = lines.filter((line) => line.startsWith(SKIP_PREFIX));
+		// A value measured against a bound reaches the CI log only through here:
+		// the bound is set from what the hosted runners measure.
+		const measured = lines.filter((line) => line.startsWith(MEASURED_PREFIX));
+		for (const line of [...notExecuted, ...measured]) console.log(`    ${line}`);
+		return notExecuted;
+	}
+
+	/** Journals and prints the outcome of one check. */
+	function settle(check, ordinal, r, durationMs) {
 		const ok = r.status === 0 && !r.error && !r.signal;
 		recordTiming({
 			type: 'result',
@@ -257,16 +313,7 @@ function runSequential() {
 			duration_ms: durationMs
 		});
 		console.log(`  ${ok ? 'PASS' : 'FAIL'} ${ordinal}/${checks.length} — ${check.name}`);
-		// A local host may lack a capability a case needs; name it so a PASS here
-		// never reads as having executed that case.
-		const notExecuted = String(r.stdout || '')
-			.split(/\r?\n/)
-			.filter((line) => line.startsWith(SKIP_PREFIX));
-		for (const line of notExecuted) console.log(`    ${line}`);
-		// A value measured against a bound reaches the CI log only through here:
-		// the bound is set from what the hosted runners measure.
-		for (const line of String(r.stdout || '').split(/\r?\n/))
-			if (line.startsWith(MEASURED_PREFIX)) console.log(`    ${line}`);
+		const notExecuted = printMarkedLines(r.stdout);
 		console.log(`    duration: ${durationMs.toFixed(3)} ms (${ordinal}/${checks.length})`);
 		const result = {
 			...check,
@@ -285,48 +332,54 @@ function runSequential() {
 		if (!ok) reportFailure(result, ordinal);
 	}
 
-	const failed = results.filter((r) => !r.ok);
-	const notExecuted = results.filter((r) => r.notExecuted.length > 0);
-	recordTiming({
-		type: 'complete',
-		executed_count: results.length,
-		passed: results.length - failed.length,
-		failed: failed.length,
-		child_duration_ms: milliseconds(
-			results.reduce((total, result) => total + result.durationMs, 0)
-		),
-		duration_ms: milliseconds(performance.now() - startedAt)
-	});
+	/** Prints the suite's verdict and exits with it. */
+	function conclude() {
+		// A check that vanished between the plan and the results is never a pass.
+		if (results.length !== checks.length)
+			throw new Error(`${results.length} of ${checks.length} planned checks have a result.`);
+		const failed = results.filter((r) => !r.ok);
+		const notExecuted = results.filter((r) => r.notExecuted.length > 0);
+		recordTiming({
+			type: 'complete',
+			executed_count: results.length,
+			passed: results.length - failed.length,
+			failed: failed.length,
+			child_duration_ms: milliseconds(
+				results.reduce((total, result) => total + result.durationMs, 0)
+			),
+			duration_ms: milliseconds(performance.now() - startedAt)
+		});
 
-	console.log('\nSlowest JS checks (child wall time):');
-	for (const result of [...results].sort((a, b) => b.durationMs - a.durationMs).slice(0, 10)) {
-		console.log(`  ${result.durationMs.toFixed(3)} ms — ${result.name}`);
-		console.log(`    reproduce: ${result.repro}`);
-	}
+		console.log('\nSlowest JS checks (child wall time):');
+		for (const result of [...results].sort((a, b) => b.durationMs - a.durationMs).slice(0, 10)) {
+			console.log(`  ${result.durationMs.toFixed(3)} ms — ${result.name}`);
+			console.log(`    reproduce: ${result.repro}`);
+		}
 
-	console.log('\n' + '-'.repeat(50));
-	if (notExecuted.length > 0) {
-		const cases = notExecuted.reduce((total, r) => total + r.notExecuted.length, 0);
-		console.log(
-			`${cases} case(s) in ${notExecuted.length} check(s) were NOT EXECUTED on this host:`
-		);
-		for (const r of notExecuted) console.log(`  - ${r.name} (${r.repro})`);
-		console.log('');
-	}
-	if (failed.length === 0) {
-		console.log(`✅  All ${results.length} JS check(s) passed.`);
-		if (!FULL)
-			console.log('   (run "npm run test:js -- --full" to also run property + mutation tests)');
-		console.log('');
-		process.exit(0);
-	}
+		console.log('\n' + '-'.repeat(50));
+		if (notExecuted.length > 0) {
+			const cases = notExecuted.reduce((total, r) => total + r.notExecuted.length, 0);
+			console.log(
+				`${cases} case(s) in ${notExecuted.length} check(s) were NOT EXECUTED on this host:`
+			);
+			for (const r of notExecuted) console.log(`  - ${r.name} (${r.repro})`);
+			console.log('');
+		}
+		if (failed.length === 0) {
+			console.log(`✅  All ${results.length} JS check(s) passed.`);
+			if (!FULL)
+				console.log('   (run "npm run test:js -- --full" to also run property + mutation tests)');
+			console.log('');
+			process.exit(0);
+		}
 
-	console.log(`❌  ${failed.length}/${results.length} JS check(s) FAILED:\n`);
-	for (const f of failed) {
-		console.log(`  ✗ ${f.name}`);
-		console.log(`    reproduce: ${f.repro}`);
+		console.log(`❌  ${failed.length}/${results.length} JS check(s) FAILED:\n`);
+		for (const f of failed) {
+			console.log(`  ✗ ${f.name}`);
+			console.log(`    reproduce: ${f.repro}`);
+		}
+		process.exit(1);
 	}
-	process.exit(1);
 
 	/** Report the bounded failure before starting another potentially slow check. */
 	function reportFailure(f, ordinal) {

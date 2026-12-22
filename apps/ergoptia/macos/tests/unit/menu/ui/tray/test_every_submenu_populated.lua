@@ -19,6 +19,7 @@
 
 local helpers = require("tests.helpers")
 local CaptionFixture = require("tests.support.hotstrings.parent_caption_fixture")
+local EngineDoubles = require("tests.support.menu.tray_engine_doubles")
 local LayoutFixture = require("tests.support.layouts.legacy_caption_fixture")
 
 -- The menu modules menu/ui/init.lua loads, under the keys Builder.generate reads.
@@ -56,13 +57,10 @@ local LOSS_MARKERS = {
 	"carries both an `action`", "category switch",
 }
 
---- A platform.remap double: every getter answers, every engine call raises.
+--- The remap double with a held modifier and a chord to draw.
 --- @return table
 local function remap_double()
-	return {
-		DEFAULT_TAP_HOLD_TIMEOUT_MS = 200,
-		DEFAULT_STICKY_TIMEOUT_MS = 1000,
-		DEFAULT_SIMULTANEOUS_THRESHOLD_MS = 50,
+	return EngineDoubles.remap({
 		AVAILABLE_ACTIONS = {
 			{ id = "none", label = "None", category = "Special", holdable = true, tappable = true },
 			{ id = "ctrl", label = "Ctrl", category = "Modifiers", holdable = true, tappable = false },
@@ -70,45 +68,8 @@ local function remap_double()
 		TAP_HOLD_KEYS = { { id = "left_shift", label = "Left Shift" }, { id = "return_or_enter", label = "Enter" } },
 		MOD_COMBOS = { { id = "shift_pair", label = "Shift pair", group = "Shift",
 			from = { simultaneous = { { key_code = "left_shift" }, { key_code = "right_shift" } } } } },
-		NON_CANONICAL_COMBOS = {},
-		get_enabled = function() return true end,
-		get_combo_symmetric = function() return false end,
-		get_tap_action = function() return "none" end,
 		get_hold_action = function() return "ctrl" end,
-		get_tap_timeout = function() return nil end,
-		get_combo_combo_action = function() return "none" end,
-		get_combo_tap_action = function() return "none" end,
-		get_combo_hold_action = function() return "none" end,
-		get_tap_hold_timeout = function() return 200 end,
-		get_sticky_timeout = function() return 1000 end,
-		get_lone_modifier_tap_max_ms = function() return 1000 end,
-		get_simultaneous_threshold = function() return 50 end,
-		regenerate = function() error("building the tray must not regenerate") end,
-	}
-end
-
---- The gesture engine surface menu_gestures reads while building.
---- @return table
-local function gestures_double()
-	return {
-		get_sg_names = function() return {} end,
-		get_action = function() return "none" end,
-		get_action_label = function() return "none" end,
-		get_action_parameter = function() return nil end,
-		get_mode = function() return "single" end,
-		get_sensitivity = function() return 1 end,
-	}
-end
-
---- The shortcut engine surface menu_shortcuts reads while building.
---- @return table
-local function shortcuts_double()
-	return {
-		list_shortcuts = function() return {} end,
-		is_enabled = function() return true end,
-		set_wrap_pairs_getter = function() end,
-		is_paused = function() return false end,
-	}
+	})
 end
 
 --- Builds the real tray and records every WARNING/ERROR the build logs.
@@ -152,6 +113,9 @@ local function build_tray(observe_layout, catalogue)
 		end
 		if type(key) == "string" and key:find("^platform_reason%.") then return "Reason for " .. key end
 		if key == "menu.global.config_folder" then return CONFIG_FOLDER end
+		-- An unresolved caption prefix refuses its row, and the whole Personal
+		-- submenu with it: the import row went undrawn here unnoticed.
+		if key == "menu.hotstrings.default_category_prefix" then return "Default category: " end
 		return echo(key)
 	end
 	if catalogue then
@@ -179,8 +143,8 @@ local function build_tray(observe_layout, catalogue)
 		notify_feature = function() end,
 		applyTriggerChar = function(text) return text end,
 		karabiner  = remap_double(),
-		gestures   = gestures_double(),
-		shortcuts  = shortcuts_double(),
+		gestures   = EngineDoubles.gestures(),
+		shortcuts  = EngineDoubles.shortcuts(),
 		-- The delimiter catalogue always ships, and the consumption submenu lists it.
 		keymap     = {
 			get_terminator_defs = function() return { { key = "space", label_key = "menu.hotstrings.consumed" } } end,
@@ -476,6 +440,13 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		local i18n = require("core.i18n.engine.i18n")
 		local drawn = {}
 		for index = 1, 9 do drawn[index] = rows[index] and rows[index].title or "nil" end
+		-- « Anti-veille » and « Caps Word » count their entries in their title
+		-- (maintainer, 2026-12-21): the count is read here, then set aside.
+		for _, index in ipairs({ 7, 8 }) do
+			local caption, count = drawn[index]:match("^(.-) %(([%d ]+)%)$")
+			helpers.assert_true(caption ~= nil, "row " .. index .. " carries its count: " .. drawn[index])
+			drawn[index] = caption
+		end
 		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
 			i18n.get("menu.shortcuts.enable"),
 			i18n.get("common.restore_recommended"),
@@ -495,7 +466,8 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
 			"« Caps Word » opens its auto-off settings")
 		for _, row in ipairs(top_submenu("menu.configuration.title") or {}) do
-			helpers.assert_true(row.title ~= i18n.get("menu.keep_awake.title"), "no Anti-veille row in Configuration")
+			helpers.assert_true(tostring(row.title):find(i18n.get("menu.keep_awake.title"), 1, true) ~= 1,
+				"no Anti-veille row in Configuration")
 		end
 	end)
 

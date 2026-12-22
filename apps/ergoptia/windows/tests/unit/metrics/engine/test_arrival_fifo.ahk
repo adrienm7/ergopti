@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include ../../../fixtures/metrics/recorded_rows.ahk
+
 
 
 
@@ -21,7 +23,9 @@ _KLF_WithState(Body) {
 	global _Stub_AppendLogHook, _Stub_WpmPushCalls
 	Owners := [Keystats, KLHook, KLWatch, KLPasswordCache, MetricsFocusCache, MetricsFilters]
 	Fields := [["initialized", "_shutting_down", "lifecycle_generation", "buffer_events", "buffer_text",
-		"synth_owners", "synth_active", "synth_type", "synth_private", "health_privacy_hits", "scalar_fragment", "scalar_history", "scalar_epoch"],
+		"synth_owners", "synth_active", "synth_type", "synth_private", "health_privacy_hits", "scalar_fragment", "scalar_history", "scalar_epoch",
+		"_retry_snapshots", "row_activity_tick", "row_opened_at", "next_event_id", "rich_chunks", "last_time",
+		"session_clicks", "session_scrolls", "mouse_distance"],
 		["last_tick", "last_vk", "last_sc", "last_hint_lifecycle", "capture_queue", "capture_owner", "capture_generation", "capture_stopping", "control_char_echo", "context_transition", "context_stop", "context_observations", "context_observation_head"],
 		["is_session_active", "session_started_at", "session_generation", "last_authorized_tick", "is_idle", "idle_started_at", "idle_generation",
 		"privacy_interrupted", "privacy_started_at", "session_close", "session_close_draining", "idle_close", "system_events", "system_failure_reported"],
@@ -45,6 +49,9 @@ _KLF_WithState(Body) {
 		Keystats.lifecycle_generation := 100
 		Keystats.buffer_events := []
 		Keystats.buffer_text := ""
+		Keystats._retry_snapshots := []
+		Keystats.row_activity_tick := 0
+		Keystats.row_opened_at := ""
 		Keystats.synth_owners := []
 		Keystats.synth_active := 0
 		Keystats.synth_type := "none"
@@ -112,6 +119,13 @@ _KLF_WithState(Body) {
 	}
 }
 
+; Every accepted keystroke, the ones of the rows a boundary marker closed included.
+_KLF_Recorded() {
+	Recorded := KeystatsRecordedRows()
+	AssertEqual("", Recorded.Broken, "the accepted keystrokes are cut by the shared row rule")
+	return Recorded
+}
+
 _KLF_Allow() {
 	return false
 }
@@ -142,7 +156,7 @@ _KLF_Ordered(Kind) {
 	}
 	AssertEqual(1100, KLHook.last_tick, "both original arrival timestamps survive ordered processing")
 	AssertEqual(1100, KLWatch.last_authorized_tick, "the actual watcher consumes both timestamps in order")
-	Rows := Keystats.buffer_events
+	Rows := _KLF_Recorded().Events
 	if Kind = "shortcut" {
 		AssertEqual(1, Rows.Length)
 		AssertEqual("b", Rows[1][1])
@@ -256,9 +270,10 @@ _KLF_Ordinary(Kind) {
 	}
 	AssertEqual(1000, KLHook.last_tick)
 	AssertEqual(1000, KLWatch.last_authorized_tick)
-	AssertEqual(Kind = "shortcut" ? 0 : 1, Keystats.buffer_events.Length)
+	Rows := _KLF_Recorded().Events
+	AssertEqual(Kind = "shortcut" ? 0 : 1, Rows.Length)
 	if Kind != "shortcut"
-		AssertEqual(900, Keystats.buffer_events[1][2])
+		AssertEqual(900, Rows[1][2])
 	AssertEqual(InStr(Kind, "shortcut") ? 1 : 0, _Stub_AppendLogRows.Length)
 	AssertFalse(KL_Hook_HasPendingInput(), "every completed ordinary receipt releases its lease")
 }
@@ -525,6 +540,9 @@ _KID_ChildSource() {
 	Owner := _DriverProductionFileForSymbol("KL_Hook_OnChar", _DriverDir)
 	AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "ms)^global KLHOOK_SPECIAL := Map\(.*?^\)", &Specials) > 0)
 	Source .= Specials[0] . "`n"
+	; The ordered commit closes rows by the shared ledger row rule.
+	Source .= "#Include " . _DriverProductionFileForSymbol("KL_LedgerRowBeforePush", _DriverDir) . "`n"
+	Source .= "#Include " . _DriverDir . "\tests\fixtures\metrics\recorded_rows.ahk`n"
 	for Symbol in ["KL_Hook_NoteActivity", "KL_Hook_HasPendingInput", "_KL_Hook_CaptureInput",
 		"_KL_Hook_InputLifecycleCurrent", "_KL_Hook_PrepareInput", "_KL_Hook_InputCurrent",
 		"_KL_Hook_InvalidateTabInput", "_KL_Hook_FinishInput", "_KL_Hook_CompleteInput",
@@ -698,9 +716,10 @@ _KCE_Run(Mode) {
 	Hook := InputHook("V L0 I1") ; genuine identity; never started by protocol tests
 	if Mode == "char-only" {
 		KL_Hook_OnChar(Hook, "`n", _KLF_Allow, 1000)
-		AssertEqual(1, Keystats.buffer_events.Length)
-		AssertEqual("`n", Keystats.buffer_events[1][1])
-		AssertEqual("`n", Keystats.buffer_text)
+		Row := _KLF_Recorded()
+		AssertEqual(1, Row.Events.Length)
+		AssertEqual("`n", Row.Events[1][1])
+		AssertEqual("`n", Row.Text)
 		return
 	}
 	Vk := Mode == "reenter-tab" ? 0x09 : 0x0D
@@ -708,20 +727,22 @@ _KCE_Run(Mode) {
 	Char := Vk == 0x09 ? "`t" : "`n"
 	if InStr(Mode, "reenter-") == 1 {
 		KL_Hook_OnKeyDown(Hook, Vk, Sc, _KCE_ReenterCharThenRelease.Bind(Hook, Char, Vk, Sc), 1000, _KLF_NoShortcut)
-		AssertEqual(1, Keystats.buffer_events.Length,
+		Recorded := _KLF_Recorded()
+		AssertEqual(1, Recorded.Events.Length,
 			"A queued native echo retains its exact predecessor after a later KeyUp during classification")
-		AssertEqual(Vk == 0x09 ? "[TAB]" : "[ENTER]", Keystats.buffer_events[1][1])
-		AssertEqual(Char, Keystats.buffer_text)
+		AssertEqual(Vk == 0x09 ? "[TAB]" : "[ENTER]", Recorded.Events[1][1])
+		AssertEqual(Char, Recorded.Text)
 		return
 	}
 	KL_Hook_OnKeyDown(Hook, Vk, Sc, _KLF_Allow, 1000, _KLF_NoShortcut)
 	if Mode == "modifier-release" {
 		KL_Hook_OnKeyUp(Hook, 0x10, 0x2A)
 		KL_Hook_OnChar(Hook, Char, _KLF_Allow, 1002)
-		AssertEqual(1, Keystats.buffer_events.Length,
+		Recorded := _KLF_Recorded()
+		AssertEqual(1, Recorded.Events.Length,
 			"An unrelated modifier release cannot revoke a pending named key echo")
-		AssertEqual("[ENTER]", Keystats.buffer_events[1][1])
-		AssertEqual("`n", Keystats.buffer_text)
+		AssertEqual("[ENTER]", Recorded.Events[1][1])
+		AssertEqual("`n", Recorded.Text)
 		return
 	}
 	switch Mode {
@@ -739,11 +760,12 @@ _KCE_Run(Mode) {
 			throw Error("Unknown private control-char protocol mode.")
 	}
 	KL_Hook_OnChar(Hook, Char, _KLF_Allow, 1002)
-	AssertEqual(2, Keystats.buffer_events.Length,
+	Recorded := _KLF_Recorded()
+	AssertEqual(2, Recorded.Events.Length,
 		"Only a one-use exact native named-key echo may be discarded; standalone payloads remain")
-	AssertEqual("[ENTER]", Keystats.buffer_events[1][1])
-	AssertEqual(Char, Keystats.buffer_events[2][1])
-	AssertEqual("`n" . Char, Keystats.buffer_text)
+	AssertEqual("[ENTER]", Recorded.Events[1][1])
+	AssertEqual(Char, Recorded.Events[2][1])
+	AssertEqual("`n" . Char, Recorded.Text)
 }
 
 for _KCE_Mode in ["char-only", "modifier-release", "released", "packet-key", "different-hook", "multi-char", "one-use", "reenter-enter", "reenter-tab"]

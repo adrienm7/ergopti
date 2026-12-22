@@ -17,6 +17,11 @@ _TestStartupShortcutOwnership(Alias := false) {
 		AssertFalse(StartupShortcutOwned(Link, Target))
 		AssertTrue(SetStartupShortcut(true, Link, Target))
 		AssertTrue(StartupShortcutOwned(Link, Target))
+		; startup-shortcut-product-name: the description is the product name of
+		; manifest/products.json, never a typed literal.
+		FileGetShortcut(Link, , , , &Description)
+		AssertEqual(Identifiers.ProductNames.ByName["app"], Description,
+			"the shortcut describes itself by the application's product name")
 		AssertTrue(SetStartupShortcut(false, Link, Target))
 		AssertFalse(FileExist(Link))
 		FileCreateShortcut(Target, Link, Directory, "--foreign")

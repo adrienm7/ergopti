@@ -14,7 +14,7 @@
 --- Xvfb reads no evdev device, so the harness plays the desktop's part: before
 --- each movement report it puts the X cursor where the desktop would have put
 --- it (xdotool), the position pointer_metrics reads to measure the distance in
---- screen pixels, and an xinput on the daemon's PATH answers the libinput
+--- screen pixels, and a stand-in xinput of the daemon answers the libinput
 --- tap-to-click properties the X server would have applied to the touchpad.
 ---
 --- WHAT IT ASSERTS (pointer_metrics.lua, keystats' mouse columns):
@@ -31,6 +31,8 @@
 --- Exit 0 = every check held; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local EvdevCodes = require("platform.input.evdev_codes")
 local InputEvent = require("platform.input.event")
 local Shell = require("core.process.adapters.shell_runner")
@@ -287,9 +289,9 @@ end
 --- Starts the daemon on the keyboard and one pointer, in a private home, and
 --- waits until it is ready.
 --- @param pointer string The pinned pointer's event node.
---- @param path_prefix string|nil A directory put first on the daemon's PATH.
+--- @param stand_ins string|nil A directory of programs the daemon runs instead of the host's.
 --- @return table run { pointer, home, log, pid }
-local function start_daemon(pointer, path_prefix)
+local function start_daemon(pointer, stand_ins)
 	local home = os.tmpname()
 	os.remove(home)
 	assert(Shell.run("mkdir -p " .. Shell.quote(home)), "private home")
@@ -297,7 +299,12 @@ local function start_daemon(pointer, path_prefix)
 	_runs[#_runs + 1] = run
 	local environment = string.format("HOME=%s XDG_CONFIG_HOME=%s XDG_DATA_HOME=%s",
 		Shell.quote(home), Shell.quote(home .. "/.config"), Shell.quote(home .. "/.local/share"))
-	if path_prefix then environment = environment .. " PATH=" .. Shell.quote(path_prefix .. ":" .. os.getenv("PATH")) end
+	-- The daemon never consults PATH: its stand-ins are named before its resolver.
+	local loader = ""
+	if stand_ins then
+		environment = environment .. " ERGOPTI_FIXTURE_COMMANDS=" .. Shell.quote(stand_ins)
+		loader = " -e " .. Shell.quote('require("tests.support.core.system_commands_shim")')
+	end
 	-- A configuration file keeps the setup wizard closed. Metrics collection ships
 	-- off and is switched on as a user would, through the canonical preferences.
 	assert(Shell.run(environment .. " " .. Shell.quote(interpreter) .. " -e "
@@ -305,9 +312,9 @@ local function start_daemon(pointer, path_prefix)
 			.. 'assert(require("metrics.engine.preferences").set("metrics.enabled", true), '
 			.. '"metrics collection must be switched on")')),
 		"the live daemon configuration must be prepared before input starts")
-	os.execute(string.format("%s %s ergopti_hotstrings.lua --verbose --device %s --pointer %s"
+	os.execute(string.format("%s %s%s ergopti_hotstrings.lua --verbose --device %s --pointer %s"
 		.. " --config tests/e2e/fixtures/daemon_keys.toml > %s 2>&1 & echo $! > %s",
-		environment, Shell.quote(interpreter), Shell.quote(keyboard_node), Shell.quote(pointer),
+		environment, Shell.quote(interpreter), loader, Shell.quote(keyboard_node), Shell.quote(pointer),
 		Shell.quote(run.log), Shell.quote(home .. "/pid")))
 	run.pid = (read_file(home .. "/pid") or ""):match("%d+")
 	local ready = await(function()

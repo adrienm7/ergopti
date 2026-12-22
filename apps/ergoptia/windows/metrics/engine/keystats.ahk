@@ -115,6 +115,14 @@ class Keystats {
     static rich_chunks      := []
     static last_time        := 0
     static last_flush_time  := 0
+	; A_TickCount of the open row's last keystroke (or of its opening when it
+	; holds only pointer activity); 0 while no row is open. The flush tick
+	; publishes the open row once it is idle for the shared row rule's cut.
+	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke, or of its opening when it
+	; holds only pointer activity; "" while no row is open. It dates the row,
+	; whenever it is written (the shared row rule).
+	static row_opened_at := ""
 	; Serialises detached typing snapshots without holding Critical across focus
 	; classification or queue publication. A re-entrant fire must retry later;
 	; otherwise two rejected snapshots can restore in reverse screen order.
@@ -683,7 +691,9 @@ _KL_RestoreBufferSnapshot(Snapshot, AttemptFlushTick, PreviousFlushTime := unset
 
 #Include %A_LineFile%\..\journal\buffer_snapshot.ahk
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+; ClosedOnly publishes the rows the shared row rule already closed and leaves
+; the open row in place: the flush tick's mode until that row is idle.
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
 	DeferredByActiveFlush := false
 	if !Keystats.initialized
 		return false
@@ -707,6 +717,8 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
 			AttemptFlushTick := A_TickCount
 			Keystats._flush_in_progress := true
 		} else {
+		if ClosedOnly
+			return true
 		if (Keystats.buffer_events.Length = 0
 			&& Keystats.session_clicks = 0
 			&& Keystats.session_scrolls = 0 && Keystats.mouse_distance = 0)
@@ -734,7 +746,7 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
 	; latter now so a caller asking for a flush (notably output preparation and
 	; shutdown) still gets the historical all-buffer contract.
 	if (Published && RetryingSnapshot)
-		return KL_FlushBuffer(PublishGuard?)
+		return KL_FlushBuffer(PublishGuard?, , ClosedOnly)
 	return Published
 }
 
@@ -764,6 +776,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 	entry := Map(
 		"_event_id", Snapshot.EventId,
 		"type", "typing",
+		"timestamp", Snapshot.OpenedAt,
 		"text", Snapshot.Text,
 		"rich_text", "",
 		"app", Snapshot.App,
@@ -883,7 +896,7 @@ KL_LogHotstringSuggested(trigger, replacement, h_type := "unknown", app_name := 
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ))
 }
 
@@ -901,7 +914,7 @@ KL_LogHotstringSuggestedGuarded(trigger, replacement, h_type, PublishGuard,
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ), &RejectedBySuspend, PublishGuard, PublishCommit)
 }
 
@@ -916,7 +929,7 @@ KL_LogHotstringDismissed(trigger, replacement, h_type := "unknown", app_name := 
         "app",         app,
         "trigger",     trigger,
         "replacement", replacement,
-        "h_type",      h_type
+        "h_type",      KL_HotstringFamily(h_type)
     ))
 }
 
@@ -992,8 +1005,12 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 
 
+#Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
 #Include privacy/text_migration.ahk
+#Include ../adapters/transfer_files.ahk
+#Include transfer/transfer.ahk
+#Include transfer/backup.ahk
 #Include journal/sql.ahk
 
 
@@ -1011,6 +1028,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include journal/rollover.ahk
 
 KL_MidnightCheck() {
+    global _ConfigDir
     if A_IsSuspended
         return
     if (Keystats.today_log_date != "" && Keystats.today_log_date != KL_Today()) {
@@ -1019,6 +1037,7 @@ KL_MidnightCheck() {
         KL_Hook_SplitContextAtMidnight(Keystats.today_log_date)
         KL_DayRollover()
     }
+    KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 }
 
 
@@ -1090,6 +1109,13 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
+    ; The metrics vault's file sits at the folder's root, shared by every
+    ; device that syncs it; this device's key and its copy of that file stay in
+    ; the local app folder. Its paths outlive a metrics generation, as the
+    ; category store does; the file is read again, since a sync may have changed it.
+    if !KL_Vault_IsInitialized()
+        KL_Vault_Init(metrics_dir, AppFoldersRoot())
+    KL_Vault_Load()
     state_loaded := KL_LoadState()
 	; A prepared rotation must finish before an old offset is read against the
 	; deleted journal. Admission also keeps new producers behind this recovery.

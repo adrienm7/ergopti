@@ -37,6 +37,25 @@ valid_owned_relative() {
 	esac
 	return 1
 }
+
+# Refuses a file without a usable checksum, naming it: the path's native bytes
+# stay in one developer record.
+refuse_checksum() {
+	local record="[ownership] code=invalid_checksum"
+	printf '%s path=%q\n' "$record" "$1" >&2
+	exit 1
+}
+
+# Prints the SHA-256 of one file.
+file_digest() {
+	local line
+	line="$(sha256sum < "$1")" || return 1
+	printf '%s' "${line%% *}"
+}
+
+valid_digest() {
+	[[ "$1" =~ ^[0-9a-f]+$ ]] && [ "${#1}" -eq "$OWNERSHIP_HEX_LENGTH" ]
+}
 [ "$#" -ge 3 ] && [ $(( ($# - 3) % 2 )) -eq 0 ] || {
 	ownership_refuse usage 64
 }
@@ -74,16 +93,38 @@ prefixes=("$OWNERSHIP_DRIVER_TREE" "$OWNERSHIP_SHARED_TREE" "${EXTRA_PREFIXES[@]
 for index in "${!sources[@]}"; do
 	source="${sources[$index]}"
 	prefix="${prefixes[$index]}"
-	# Keep source paths as native bytes; checksum filename escaping must never
-	# become either a digest marker or part of the installed relative name.
-	find "$source" -type f -print0 | while IFS= read -r -d '' file; do
-		digest="$(sha256sum < "$file")"
+	# Python's caches in a checkout are not installed. The name stays out of the
+	# schema: an installed updater refuses a schema with a key it does not know.
+	# The list ends with a marker only when find succeeded. `wait` cannot tell:
+	# bash sometimes lost the status of the ended process, and one installation
+	# in some two thousand refused for no reason.
+	mapfile -d '' -t files < <(
+		find "$source" -name __pycache__ -prune -o -type f -print0 && printf 'complete\0'
+	)
+	[ "${#files[@]}" -gt 0 ] && [ "${files[-1]}" = complete ] || ownership_refuse unreadable_source 1
+	unset 'files[-1]'
+	[ "${#files[@]}" -gt 0 ] || continue
+	# One checksum process per argument list, not per file: thousands of forks
+	# took most of an installation. Each file yields one line in the given order,
+	# whose digest is read by position; its escaped spelling of an unusual name
+	# (a leading backslash marks it) never becomes part of the receipt.
+	mapfile -t checksums < <(
+		printf '%s\0' "${files[@]}" | /usr/bin/xargs -0 sha256sum -- && echo complete
+	)
+	if [ "${#checksums[@]}" -ne $((${#files[@]} + 1)) ] || [ "${checksums[-1]}" != complete ]; then
+		# Lines no longer match files one to one; only this path pays a process
+		# per file, to name the one that cannot be hashed.
+		for file in "${files[@]}"; do
+			digest="$(file_digest "$file")" || refuse_checksum "$file"
+			valid_digest "$digest" || refuse_checksum "$file"
+		done
+		ownership_refuse unreadable_source 1
+	fi
+	for position in "${!files[@]}"; do
+		file="${files[$position]}"
+		digest="${checksums[$position]#\\}"
 		digest="${digest%% *}"
-		if ! [[ "$digest" =~ ^[0-9a-f]+$ ]] || [ "${#digest}" -ne "$OWNERSHIP_HEX_LENGTH" ]; then
-			checksum_refusal="[ownership] code=invalid_checksum"
-			printf '%s path=%q\n' "$checksum_refusal" "$file" >&2
-			exit 1
-		fi
+		valid_digest "$digest" || refuse_checksum "$file"
 		relative="$prefix/${file#"$source/"}"
 		if ! valid_owned_relative "$relative"; then
 			# The caller owns localized status; native path bytes stay in one
@@ -92,12 +133,12 @@ for index in "${!sources[@]}"; do
 			printf '%s path=%q\n' "$filename_refusal" "$file" >&2
 			exit 1
 		fi
-		printf '%s\t%s\n' "$digest" "$relative" >> "$manifest"
-	done
+		printf '%s\t%s\n' "$digest" "$relative"
+	done >> "$manifest"
 done
 launcher="$INSTALL_ROOT/$OWNERSHIP_LAUNCHER"
 if [ -f "$launcher" ]; then
-	digest="$(sha256sum < "$launcher")"
-	printf '%s\t%s\n' "${digest%% *}" "$OWNERSHIP_LAUNCHER" >> "$manifest"
+	digest="$(file_digest "$launcher")"
+	printf '%s\t%s\n' "$digest" "$OWNERSHIP_LAUNCHER" >> "$manifest"
 fi
 mv -T -- "$manifest" "$target"

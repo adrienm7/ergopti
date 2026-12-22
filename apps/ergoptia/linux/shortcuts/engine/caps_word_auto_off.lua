@@ -279,6 +279,17 @@ function M.settings()
 	return copy_settings(_settings)
 end
 
+--- How many rows of the CapsWord submenu are ticked, counted in its « (n) »
+--- title: the delimiters and the pointer kinds that end CapsWord now. The cached
+--- settings hold only known delimiters and this driver's own kinds. The delay
+--- is not counted.
+--- @return number count
+function M.enabled_count()
+	local settings = M.settings()
+	return #settings.terminators
+		+ TableUtil.count_where(settings.pointer, function(enabled) return enabled == true end)
+end
+
 --- The compiled policy of the cached settings.
 --- @return table policy
 function M.policy()

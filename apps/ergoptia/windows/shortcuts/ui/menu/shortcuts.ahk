@@ -83,8 +83,9 @@ _SC_PersonalShortcutsSubmenu() {
 }
 
 ; The state getters of the Shortcuts submenu: its switch, the ticks of the
-; key-combinations and script-control group titles, and the counts the three
-; submenus of that group show in parentheses (caption_count_policy).
+; key-combinations and script-control group titles, and the counts its
+; submenus show in parentheses (caption_count_policy): the three of that group,
+; « Anti-veille » (its presets) and « CapsWord » (its ticked rows).
 _SC_Getters() {
 	return Map(
 		"shortcuts_enabled", () => IsCategoryGated("Shortcuts"),
@@ -93,6 +94,8 @@ _SC_Getters() {
 		"key_combinations_total", () => KeyCombinationAssignedCount(),
 		"script_control_total", () => ScriptShortcutAssignedCount(),
 		"personal_shortcuts_total", () => PersonalShortcutEnabledCount(),
+		"keep_awake_total", () => AutoClickPresetRows().Length,
+		"caps_word_auto_off_total", () => _SC_CapsWordAutoOffCount(),
 		"shortcut_count_present", () => true)
 }
 
@@ -135,6 +138,20 @@ _SC_CapsWordAutoOffSubmenu() {
 		"caps_word_terminators", () => _SC_CapsWordTerminatorRows(),
 		"caps_word_pointer_kinds", () => _SC_CapsWordPointerRows())
 	return MenuRenderer_Build("caps_word_auto_off_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
+}
+
+; How many rows of « CapsWord : désactivation automatique » are ticked: the
+; delimiters and pointer kinds that end CapsWord now, counted in its title. It
+; reads the submenu's own rows, so the count and the ticks cannot disagree.
+_SC_CapsWordAutoOffCount() {
+	Count := 0
+	for Rows in [_SC_CapsWordTerminatorRows(), _SC_CapsWordPointerRows()] {
+		for Row in Rows {
+			if (Row is Map) && Row.Get("checked", false)
+				Count += 1
+		}
+	}
+	return Count
 }
 
 ; One checkbox per pointer kind the manifest declares for Windows, in its
@@ -287,7 +304,13 @@ _SC_ExtensionRows() {
 			ExtMenu := ConstructorOwner.Call("shortcut_extension_construction_ahk", ExtId, ExtName, ObserverOwner, OwnedMenus)
 			if !(ExtMenu is Menu)
 				return []
-			Rows.Push(Map("label", ExtName, "submenu", ExtMenu))
+			; « <extension> (n) »: the entries its menu file added, separators and
+			; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
+			; counts). A failed, empty or missing builder left only its marker row,
+			; and the title keeps the bare name: no driver counts such an extension.
+			ExtLabel := ExtMenu.ObservedOutcome == "populated"
+				? ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")" : ExtName
+			Rows.Push(Map("label", ExtLabel, "submenu", ExtMenu))
 		}
 		Completed := true
 	} finally {
@@ -313,6 +336,19 @@ _SC_ExtensionDisposeOwnedMenus(OwnedMenus) {
 	}
 }
 
+; How many entries an extension's menu holds, counted in its « (n) » title: its
+; native items that are neither separators nor greyed, as the Lua drivers count.
+_SC_ExtensionEntryCount(MenuObj) {
+	static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
+	Count := 0
+	loop _ExtMenuItemCount(MenuObj) {
+		State := TrayMenuHandleItemState(MenuObj.Handle, A_Index - 1)
+		if !(State & (MF_SEPARATOR | MF_GRAYED | MF_DISABLED))
+			Count += 1
+	}
+	return Count
+}
+
 ; Returns how many items a Menu currently holds, via its native HMENU. Used to
 ; tell a builder that populated nothing from one that succeeded. Returns 0 if the
 ; handle is unavailable so the caller treats an inaccessible menu as empty (and
@@ -321,7 +357,7 @@ _ExtMenuItemCount(MenuObj) {
 	try {
 		HMENU := MenuObj.Handle
 		if (HMENU)
-			return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
+			return TrayMenuHandleItemCount(HMENU)
 	}
 	return 0
 }
@@ -377,7 +413,7 @@ _WS_BuildSymbolRows() {
 		if !(GroupRows is Array)
 			return []
 
-		GroupAllOn := true
+		GroupAllOn := true, GroupOn := 0
 		for _, Pair in Group["pairs"] {
 			L := Pair["left"]
 			R := Pair["right"]
@@ -390,13 +426,16 @@ _WS_BuildSymbolRows() {
 			; Capture L in the closure so the lambda references the right char
 			GroupRows.Push(Map("label", Lbl, "checked", Enabled,
 				"action", ((Ch) => (*) => _WS_MenuToggle(Ch))(L)))
-			if !Enabled {
+			if Enabled
+				GroupOn += 1
+			else
 				GroupAllOn := false
-			}
 		}
-		; The group's name, then sample symbols generated from its own pairs.
-		GroupLabel := WrapSymbols_GroupLabel((Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title"),
-			Group["pairs"])
+		; The group's name with the count of its symbols switched on (maintainer,
+		; 2026-12-21, as every Shortcuts submenu counts), then sample symbols
+		; generated from its own pairs.
+		GroupName := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		GroupLabel := WrapSymbols_GroupLabel(GroupName . " (" . FmtCount(GroupOn) . ")", Group["pairs"])
 		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
 	}
 
@@ -836,5 +875,7 @@ _SC_ObserveExtensionMenu(ExtId, ExtName, ExtMenu) {
 		LoggerWarn("Extensions", "No BuildExtMenu_{1} function found — menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))
 		MarkerOutcome := "missing"
 	}
+	; The title of the submenu reads it: only a populated menu is counted.
+	ExtMenu.ObservedOutcome := MarkerOutcome
 	return MarkerOutcome
 }

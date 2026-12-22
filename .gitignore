@@ -255,3 +255,6 @@ version.json
 
 # The site's public tree (manifest/paths.json public_tree), assembled at build.
 /.site-static/
+# The site's Git history (releases, last-updated dates), written at site build
+# by tools/codegen/codegen-site-history.cjs: it changes with every commit.
+/apps/site/src/web/content/data/_history/

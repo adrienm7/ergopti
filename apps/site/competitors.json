@@ -1,11 +1,9 @@
 {
-	"$schema": "../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "site",
 	"competitors": [
 		{
 			"id": "circut",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["presentation"],
 			"features": [],
 			"better": [
@@ -48,7 +46,7 @@
 		},
 		{
 			"id": "raycast",
-			"product_ref": "packages/features/hotstrings",
+			"product_ref": "{hotstrings}",
 			"areas": ["presentation"],
 			"features": [],
 			"better": [

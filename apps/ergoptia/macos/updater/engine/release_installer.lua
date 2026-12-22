@@ -347,27 +347,15 @@ assert(M.SWAP_READY_TICKS, "The release swap script names no boot-ready wait")
 M.BOOT_READY_CAPABILITY = M.SWAP_SCRIPT:match('%[ ! %-f "%$app(/Contents/Resources/[^"]+)" %]')
 assert(M.BOOT_READY_CAPABILITY, "The release swap script names no boot-ready capability")
 
--- The curl exit codes whose stage is proven (proxy name resolution, peer
--- certificate), as the Linux curl receipts read them.
-local CURL_STAGES = { [5] = "proxy_resolve", [60] = "tls" }
-
 --- The failure receipt of the staging script's output: the closed fact it
 --- printed, or an empty receipt (an unknown cause) when it printed none.
+--- « FAILED native:<reason> » carries a ManagedBootstrapDownload reason and
+--- « FAILED curl:<n> » a curl status; the worker protocol owns what each proves.
 --- @param stdout string|nil The script's standard output.
 --- @return table receipt Fields of _shared/core/network/data/managed_network.json.
 function M.failure_receipt(stdout)
 	local fact = type(stdout) == "string" and stdout:match("^FAILED ([%w_:]+)\n$") or nil
-	-- « FAILED native:<reason> » carries a ManagedBootstrapDownload reason; the
-	-- worker protocol owns what each one proves, and an unnamed one proves nothing
-	local reason = fact and fact:match("^native:([%w_]+)$")
-	if reason then return WorkerProtocol.failure_receipt(reason) end
-	local exit_code = fact and tonumber(fact:match("^curl:(%d+)$"))
-	if exit_code then
-		local stage = CURL_STAGES[exit_code]
-		return { backend = "curl", stage = stage or "connect", failure_provenance = stage and "verified" or "unknown",
-			curl_exit = exit_code, tls_verification = "enforced" }
-	end
-	return {}
+	return WorkerProtocol.fact_receipt(fact)
 end
 
 --- Downloads and verifies one release into a fresh staging folder; the

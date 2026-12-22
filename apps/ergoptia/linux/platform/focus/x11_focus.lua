@@ -354,6 +354,39 @@ function M.active_topology()
 	}
 end
 
+--- The root-relative frame of a window, read in this process.
+--- @param window integer|nil nil for the whole screen (the root window).
+--- @return table|nil frame { x, y, w, h }
+local function frame_of(window)
+	local x, y, w, h = _transport.geometry(window or _transport.root())
+	if type(x) ~= "number" or type(h) ~= "number" or w <= 0 or h <= 0 then return nil end
+	return { x = x, y = y, w = w, h = h }
+end
+
+--- The screen's frame: what `xdotool getdisplaygeometry` prints, without the
+--- two processes it costs. The preview asks on every draw, on the loop that
+--- reads the keyboard.
+--- @return table|nil frame { x, y, w, h }
+--- @return string|nil reason Why there is no answer (transport trouble only).
+function M.screen_frame()
+	if not _transport then return nil, "no X transport" end
+	local connected, reason = ensure_connected()
+	if not connected then return nil, reason end
+	return frame_of(nil)
+end
+
+--- The focused window's frame: what `xdotool getactivewindow
+--- getwindowgeometry` prints, in this process.
+--- @return table|nil frame { x, y, w, h }; nil without a reason when no window is active.
+--- @return string|nil reason Why there is no answer (transport trouble only).
+function M.active_frame()
+	if not _transport then return nil, "no X transport" end
+	local connected, reason = ensure_connected()
+	if not connected then return nil, reason end
+	local window = active_window()
+	return window and frame_of(window) or nil
+end
+
 --- Lists the managed top-level windows from the root window's _NET_CLIENT_LIST,
 --- as wmctrl -lp does, but in this process and without forking.
 --- @return table|nil windows Array of { id, title, pid }; nil with a reason on transport trouble.

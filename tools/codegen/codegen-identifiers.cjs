@@ -58,6 +58,7 @@ const GROUPS = [
 	'macos_host',
 	'linux_stage',
 	'hotstring_template',
+	'hotstring_import',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -86,6 +87,7 @@ const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
 	'hotstring_template',
+	'hotstring_import',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -113,8 +115,15 @@ const SWIFT_GROUPS = GROUPS.filter(
 );
 // The system-language fallback reaches AutoHotkey too: Windows falls back to the
 // same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001),
-// and the Windows template executor reads the counters file name.
-const AHK_GROUPS = [...PROJECTED_GROUPS, 'hotstring_template', 'locales', ...WINDOWS_ONLY_GROUPS];
+// the Windows template executor reads the counters file name, and the import from
+// other applications its pending request and its catalogue.
+const AHK_GROUPS = [
+	...PROJECTED_GROUPS,
+	'hotstring_template',
+	'hotstring_import',
+	'locales',
+	...WINDOWS_ONLY_GROUPS
+];
 const VALUE_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 // The field report names are repository paths and a branch prefix: slash-
 // separated plain segments, with an optional final slash for a prefix.
@@ -136,6 +145,7 @@ const GROUP_SHAPE = {
 	app: APP_SHAPE,
 	field_report: PATH_SHAPE,
 	bytecode_package: PATH_SHAPE,
+	hotstring_import: PATH_SHAPE,
 	linux_desktop: LINUX_DESKTOP_SHAPE,
 	linux_input: LINUX_INPUT_SHAPE,
 	linux_launchers: ABSOLUTE_PATH_SHAPE
@@ -328,6 +338,7 @@ ${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
 const AHK_CLASS = {
 	...SWIFT_ENUM,
 	hotstring_template: 'HotstringTemplate',
+	hotstring_import: 'HotstringImport',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'
 };

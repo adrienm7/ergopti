@@ -104,6 +104,54 @@ h.describe("owned dialog host command line (owned-dialog-host)", function()
 	end)
 end)
 
+h.describe("owned dialog host save panel and private text (vault-dialog)", function()
+	h.it("(vault-dialog) a save panel is a file chooser that asks before replacing", function()
+		local request = assert(Host.parse({ "--file-selection", "--save", "--confirm-overwrite", "--filename=/home/me/a.x" }))
+		h.assert_true(request.options.save)
+		h.assert_true(request.options["confirm-overwrite"])
+		h.assert_nil(Host.parse({ "--file-selection", "--directory", "--save" }))
+		h.assert_nil(Host.parse({ "--question", "--save" }))
+	end)
+
+	h.it("(vault-dialog) a save panel opens in the folder with the proposed name, not on a file that must exist", function()
+		local calls = {}
+		local gtk = setmetatable({
+			gtk_dialog_run = function() return -6 end,
+			gtk_file_chooser_dialog_new = function(_, _, action) calls.action = action return {} end,
+			gtk_file_chooser_set_current_folder = function(_, folder) calls.folder = folder end,
+			gtk_file_chooser_set_current_name = function(_, name) calls.name = name end,
+			gtk_file_chooser_set_do_overwrite_confirmation = function(_, confirm) calls.confirm = confirm end,
+			gtk_file_chooser_set_filename = function() calls.exists = true end,
+		}, { __index = function() return function() end end })
+		local lib = { gtk = gtk, glib = { g_dgettext = function(_, id) return id end },
+			ffi = { string = tostring, cast = function(_, value) return value end } }
+		local status = Host.main({ "--file-selection", "--save", "--confirm-overwrite", "--filename=/home/me/a.x" },
+			sink(), sink(), function() return lib end)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(calls, { action = 1, folder = "/home/me/", name = "a.x", confirm = 1 })
+	end)
+
+	h.it("(vault-dialog) a text file is shown, deleted before the window opens, and never an argument with a text", function()
+		local path = os.tmpname()
+		local file = assert(io.open(path, "wb"))
+		file:write("the code")
+		file:close()
+		local shown, there = nil, nil
+		local gtk = setmetatable({
+			gtk_dialog_run = function() return -6 end,
+			gtk_message_dialog_new = function(_, _, _, _, _, text) shown = text return {} end,
+		}, { __index = function() return function() end end })
+		local lib = { gtk = gtk, glib = { g_dgettext = function(_, id) return id end }, ffi = { string = tostring } }
+		local argv = { "--question", "--no-markup", "--text-file=" .. path }
+		local status = Host.main(argv, sink(), sink(), function() there = io.open(path, "rb") return lib end)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(shown, "the code")
+		h.assert_nil(there, "the file is gone before the window opens")
+		h.assert_eq(Host.main(argv, sink(), sink(), function() error("no window") end), Host.EXIT_IO_ERROR)
+		h.assert_nil(Host.parse({ "--question", "--text=a", "--text-file=/b" }))
+	end)
+end)
+
 h.describe("owned dialog host exit statuses (owned-dialog-host)", function()
 	h.it("(owned-dialog-host) refused arguments exit 2 before any display is opened", function()
 		local out, err, bound = sink(), sink(), false

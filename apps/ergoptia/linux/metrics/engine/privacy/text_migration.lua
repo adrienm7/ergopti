@@ -65,20 +65,20 @@ function RealBackend.available()
 	return SqliteWriter.is_available()
 end
 
-function RealBackend.count(device_id)
-	local rows = SqliteWriter.query_rows(Plan.count_sql(device_id))
+function RealBackend.count(device_id, table_name)
+	local rows = SqliteWriter.query_rows(Plan.count_sql(device_id, table_name))
 	return tonumber(rows and rows[1]) or 0
 end
 
 --- Reads one batch, hex-decoding each value (see feature 2).
 --- @return table|nil Array of { id, values }, or nil when the read failed.
-function RealBackend.fetch(device_id, after_id, limit)
+function RealBackend.fetch(device_id, after_id, limit, table_name)
 	local lines = SqliteWriter.query_rows(
-		Plan.select_batch_sql(device_id, after_id, limit, { hex = true }))
+		Plan.select_batch_sql(device_id, after_id, limit, { hex = true, table = table_name }))
 	if lines == nil then return nil end
 	local rows = {}
 	for _, line in ipairs(lines) do
-		local row_id, values = Plan.parse_hex_row(line)
+		local row_id, values = Plan.parse_hex_row(line, table_name)
 		if row_id == nil then return nil end
 		rows[#rows + 1] = { id = row_id, values = values }
 	end
@@ -89,11 +89,11 @@ end
 --- rewritten or none is, so an interruption can never leave a row with one
 --- column converted and the other still in its old state.
 --- @return boolean True on success.
-function RealBackend.apply(device_id, updates)
+function RealBackend.apply(device_id, updates, table_name)
 	if #updates == 0 then return true end
-	local statements = Plan.update_statements(device_id, updates)
+	local statements = Plan.update_statements(device_id, updates, table_name)
 	if not statements then return false end
-	return SqliteWriter.exec_sql("BEGIN;\n" .. table.concat(statements, "\n") .. "\nCOMMIT;\n")
+	return SqliteWriter.exec_sql(Plan.SECURE_DELETE_SQL .. "\nBEGIN;\n" .. table.concat(statements, "\n") .. "\nCOMMIT;\n")
 end
 
 --- Empties the formatted copy of the typed text. Linux never stores it, so

@@ -39,19 +39,19 @@ body {
 
 #sidebar {
 	background: var(--theme-hue-111113);
-	border-inline-end: 1px solid var(--theme-gray5-dark);
+	border-inline-end: 0.0625rem solid var(--theme-gray5-dark);
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
-	min-width: 180px;
+	min-width: 11.25rem;
 	overflow: hidden;
-	width: 220px;
+	width: 13.75rem;
 }
 
 #sidebar-header {
-	border-bottom: 1px solid var(--theme-gray5-dark);
+	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	flex-shrink: 0;
-	padding: 14px 12px 10px;
+	padding: 0.875rem 0.75rem 0.625rem;
 }
 
 #channel-toggle {
@@ -59,19 +59,19 @@ body {
 	/* The channels wrap rather than overflow the sidebar under a larger text
 	   or a wider spacing (WCAG 1.4.12). */
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .channel-btn {
 	background: var(--theme-gray5-dark);
-	border: 1px solid var(--theme-gray4-dark);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--theme-gray4-dark);
+	border-radius: 0.375rem;
 	color: var(--theme-grey-ccc);
 	cursor: pointer;
 	flex: 1;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 500;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 	transition:
 		background 0.15s,
 		color 0.15s,
@@ -93,29 +93,29 @@ body {
 	flex: 1;
 	list-style: none;
 	overflow-y: auto;
-	padding: 6px 0;
+	padding: 0.375rem 0;
 	scrollbar-color: var(--theme-gray4-dark) transparent;
 	scrollbar-width: thin;
 }
 
 #release-list::-webkit-scrollbar {
-	width: 4px;
+	width: 0.25rem;
 }
 #release-list::-webkit-scrollbar-thumb {
 	background: var(--theme-gray4-dark);
-	border-radius: 2px;
+	border-radius: 0.125rem;
 }
 
 /* A button drawn as a full-width row of the list. */
 .release-item {
 	background: transparent;
 	border: 0;
-	border-inline-start: 3px solid transparent;
+	border-inline-start: 0.1875rem solid transparent;
 	color: inherit;
 	cursor: pointer;
 	display: block;
 	font: inherit;
-	padding: 9px 14px;
+	padding: 0.5625rem 0.875rem;
 	text-align: start;
 	transition: background 0.1s;
 	width: 100%;
@@ -123,7 +123,7 @@ body {
 
 /* Drawn inside: the scrolling list would clip a ring outside the row. */
 .release-item:focus-visible {
-	outline-offset: -2px;
+	outline-offset: -0.125rem;
 }
 
 .release-item:hover {
@@ -143,7 +143,7 @@ body {
 	color: var(--theme-grey-e8e8ea);
 	display: block;
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 }
 
@@ -151,39 +151,39 @@ body {
 .release-item-date {
 	color: var(--theme-hue-c8c8cc);
 	display: block;
-	font-size: 11px;
-	margin-top: 2px;
+	font-size: 0.6875rem;
+	margin-top: 0.125rem;
 }
 
 .release-item-badge {
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	display: inline-block;
-	font-size: 9px;
+	font-size: 0.5625rem;
 	font-weight: 700;
 	letter-spacing: 0.03em;
-	margin-top: 3px;
-	padding: 1px 5px;
+	margin-top: 0.1875rem;
+	padding: 0.0625rem 0.3125rem;
 	text-transform: uppercase;
 }
 
 .badge-prerelease {
 	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.35);
+	border: 0.0625rem solid rgba(10, 132, 255, 0.35);
 	color: var(--theme-hue-a8d8ff);
 }
 
 .badge-latest {
 	background: rgba(48, 209, 88, 0.15);
-	border: 1px solid rgba(48, 209, 88, 0.35);
+	border: 0.0625rem solid rgba(48, 209, 88, 0.35);
 	color: var(--theme-hue-9ae6ac);
 }
 
 /* The build that runs: the row is marked and has no install button. */
 .badge-installed {
 	background: rgba(255, 214, 10, 0.12);
-	border: 1px solid rgba(255, 214, 10, 0.4);
+	border: 0.0625rem solid rgba(255, 214, 10, 0.4);
 	color: var(--theme-yellow-dark);
-	margin-inline-start: 4px;
+	margin-inline-start: 0.25rem;
 }
 
 .release-item.installed .release-item-tag {
@@ -208,13 +208,13 @@ body {
 #subscribe-banner {
 	align-items: center;
 	background: rgba(10, 132, 255, 0.08);
-	border-bottom: 1px solid rgba(10, 132, 255, 0.3);
+	border-bottom: 0.0625rem solid rgba(10, 132, 255, 0.3);
 	color: var(--theme-hue-c8c8cc);
 	flex-shrink: 0;
 	flex-wrap: wrap;
-	font-size: 12px;
-	gap: 10px;
-	padding: 8px 20px;
+	font-size: 0.75rem;
+	gap: 0.625rem;
+	padding: 0.5rem 1.25rem;
 }
 
 #subscribe-text,
@@ -226,18 +226,18 @@ body {
 #subscribe-confirm {
 	align-items: center;
 	flex-basis: 100%;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 #subscribe-banner button {
 	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.55);
-	border-radius: 6px;
+	border: 0.0625rem solid rgba(10, 132, 255, 0.55);
+	border-radius: 0.375rem;
 	color: var(--theme-hue-a8d8ff);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 4px 10px;
+	padding: 0.25rem 0.625rem;
 	white-space: nowrap;
 }
 
@@ -253,39 +253,39 @@ body {
 #content-header {
 	align-items: center;
 	background: var(--theme-gray6-dark);
-	border-bottom: 1px solid var(--theme-gray5-dark);
+	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	display: flex;
 	flex-shrink: 0;
 	/* The release's name, date and buttons wrap rather than being cut by the
 	   content's edge under a larger text (WCAG 1.4.10, 1.4.12). */
 	flex-wrap: wrap;
-	gap: 10px;
-	padding: 12px 20px;
+	gap: 0.625rem;
+	padding: 0.75rem 1.25rem;
 }
 
 #release-tag {
 	color: var(--theme-white);
 	flex: 1;
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 16px;
+	font-size: 1rem;
 	font-weight: 700;
 }
 
 #release-meta {
 	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 #btn-github {
 	background: rgba(48, 209, 88, 0.1);
-	border: 1px solid rgba(48, 209, 88, 0.4);
-	border-radius: 7px;
+	border: 0.0625rem solid rgba(48, 209, 88, 0.4);
+	border-radius: 0.4375rem;
 	color: var(--theme-hue-9ae6ac);
 	cursor: pointer;
 	display: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 5px 12px;
+	padding: 0.3125rem 0.75rem;
 	transition: background 0.15s;
 	white-space: nowrap;
 	-webkit-app-region: no-drag;
@@ -298,14 +298,14 @@ body {
 /* Installs the selected release in one click; the host backs up first. */
 #btn-install {
 	background: rgba(10, 132, 255, 0.14);
-	border: 1px solid rgba(10, 132, 255, 0.5);
-	border-radius: 7px;
+	border: 0.0625rem solid rgba(10, 132, 255, 0.5);
+	border-radius: 0.4375rem;
 	color: var(--theme-hue-a8d8ff);
 	cursor: pointer;
 	display: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 5px 12px;
+	padding: 0.3125rem 0.75rem;
 	transition: background 0.15s;
 	white-space: nowrap;
 	-webkit-app-region: no-drag;
@@ -322,24 +322,24 @@ body {
 
 #install-note {
 	background: var(--theme-gray6-dark);
-	border-bottom: 1px solid var(--theme-gray5-dark);
+	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	color: var(--theme-gray);
 	flex-shrink: 0;
-	font-size: 12px;
-	padding: 6px 20px;
+	font-size: 0.75rem;
+	padding: 0.375rem 1.25rem;
 }
 
 #install-panel,
 #restore-banner {
 	align-items: center;
 	background: rgba(10, 132, 255, 0.08);
-	border-bottom: 1px solid rgba(10, 132, 255, 0.3);
+	border-bottom: 0.0625rem solid rgba(10, 132, 255, 0.3);
 	color: var(--theme-hue-c8c8cc);
 	flex-shrink: 0;
 	flex-wrap: wrap;
-	font-size: 12px;
-	gap: 10px;
-	padding: 8px 20px;
+	font-size: 0.75rem;
+	gap: 0.625rem;
+	padding: 0.5rem 1.25rem;
 }
 
 #install-panel.failed,
@@ -358,7 +358,7 @@ body {
 /* The install download's bar takes its own line under the status text. */
 #install-bar {
 	flex-basis: 100%;
-	height: 6px;
+	height: 0.375rem;
 }
 
 #install-bar[hidden] {
@@ -370,13 +370,13 @@ body {
 #btn-install-restart,
 #btn-restore {
 	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.55);
-	border-radius: 6px;
+	border: 0.0625rem solid rgba(10, 132, 255, 0.55);
+	border-radius: 0.375rem;
 	color: var(--theme-hue-a8d8ff);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 4px 10px;
+	padding: 0.25rem 0.625rem;
 	white-space: nowrap;
 }
 
@@ -397,17 +397,17 @@ body {
 	flex: 1;
 	overflow-wrap: anywhere;
 	overflow-y: auto;
-	padding: 24px 28px;
+	padding: 1.5rem 1.75rem;
 	scrollbar-color: var(--theme-gray4-dark) transparent;
 	scrollbar-width: thin;
 }
 
 #release-body::-webkit-scrollbar {
-	width: 5px;
+	width: 0.3125rem;
 }
 #release-body::-webkit-scrollbar-thumb {
 	background: var(--theme-gray4-dark);
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 }
 
 /* ================================= */
@@ -425,86 +425,86 @@ body {
 	color: var(--theme-white);
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 20px 0 8px;
+	margin: 1.25rem 0 0.5rem;
 }
 
 #release-body .md-h1 {
-	font-size: 20px;
+	font-size: 1.25rem;
 	margin-top: 0;
 }
 #release-body .md-h2 {
-	border-bottom: 1px solid var(--theme-gray5-dark);
-	font-size: 16px;
-	padding-bottom: 6px;
+	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
+	font-size: 1rem;
+	padding-bottom: 0.375rem;
 }
 #release-body .md-h3 {
 	color: var(--theme-hue-d0d0d4);
-	font-size: 14px;
+	font-size: 0.875rem;
 }
 #release-body .md-h4,
 #release-body .md-h5,
 #release-body .md-h6 {
 	color: var(--theme-grey-ccc);
-	font-size: 13px;
+	font-size: 0.8125rem;
 }
 
 #release-body p {
 	color: var(--theme-hue-c8c8cc);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.7;
-	margin-bottom: 10px;
+	margin-bottom: 0.625rem;
 }
 
 #release-body ul,
 #release-body ol {
 	color: var(--theme-hue-c8c8cc);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.7;
-	margin: 6px 0 12px 20px;
+	margin: 0.375rem 0 0.75rem 1.25rem;
 }
 
 #release-body li {
-	margin-bottom: 4px;
+	margin-bottom: 0.25rem;
 }
 
 #release-body code {
 	background: var(--theme-gray5-dark);
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	color: var(--theme-hue-d9b3f7);
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 12px;
-	padding: 1px 5px;
+	font-size: 0.75rem;
+	padding: 0.0625rem 0.3125rem;
 }
 
 #release-body pre {
 	background: var(--theme-hue-111113);
-	border: 1px solid var(--theme-gray5-dark);
-	border-radius: 8px;
-	margin: 12px 0;
+	border: 0.0625rem solid var(--theme-gray5-dark);
+	border-radius: 0.5rem;
+	margin: 0.75rem 0;
 	overflow-x: auto;
-	padding: 14px 16px;
+	padding: 0.875rem 1rem;
 }
 
 #release-body pre code {
 	background: none;
 	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
+	font-size: 0.75rem;
 	padding: 0;
 }
 
 #release-body blockquote {
-	border-inline-start: 3px solid var(--theme-hue-4da6ff);
+	border-inline-start: 0.1875rem solid var(--theme-hue-4da6ff);
 	color: var(--theme-grey-888);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-style: italic;
-	margin: 12px 0;
-	padding: 6px 14px;
+	margin: 0.75rem 0;
+	padding: 0.375rem 0.875rem;
 }
 
 #release-body hr {
 	border: none;
-	border-top: 1px solid var(--theme-gray5-dark);
-	margin: 18px 0;
+	border-top: 0.0625rem solid var(--theme-gray5-dark);
+	margin: 1.125rem 0;
 }
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
@@ -517,8 +517,8 @@ body {
 
 #release-body li > ul,
 #release-body li > ol {
-	margin-bottom: 4px;
-	margin-top: 4px;
+	margin-bottom: 0.25rem;
+	margin-top: 0.25rem;
 }
 
 #release-body .task-list-item {
@@ -530,7 +530,7 @@ body {
 }
 
 #release-body a:hover {
-	text-decoration-thickness: 2px;
+	text-decoration-thickness: 0.125rem;
 }
 
 #release-body strong {
@@ -544,15 +544,15 @@ body {
 
 #release-body table {
 	border-collapse: collapse;
-	font-size: 13px;
-	margin: 12px 0;
+	font-size: 0.8125rem;
+	margin: 0.75rem 0;
 	width: 100%;
 }
 
 #release-body th,
 #release-body td {
-	border: 1px solid var(--theme-gray5-dark);
-	padding: 7px 12px;
+	border: 0.0625rem solid var(--theme-gray5-dark);
+	padding: 0.4375rem 0.75rem;
 	text-align: start;
 }
 
@@ -575,9 +575,9 @@ body {
 
 .empty-notes {
 	color: var(--theme-grey-555);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-style: italic;
-	margin-top: 8px;
+	margin-top: 0.5rem;
 }
 
 /* ================================= */
@@ -585,17 +585,17 @@ body {
 /* ================================= */
 
 #release-body .release-section {
-	margin-bottom: 18px;
+	margin-bottom: 1.125rem;
 }
 
 #release-body .release-section > summary {
-	border-bottom: 1px solid var(--theme-gray5-dark);
+	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	color: var(--theme-white);
 	cursor: pointer;
-	font-size: 16px;
+	font-size: 1rem;
 	font-weight: 600;
-	margin-bottom: 12px;
-	padding-bottom: 6px;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.375rem;
 }
 
 #release-body .release-section-body > :first-child {
@@ -604,24 +604,24 @@ body {
 
 #release-body .release-footer {
 	color: var(--theme-grey-666);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 #release-body .release-footer p {
 	color: var(--theme-grey-666);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 #release-body details:not(.release-section) {
-	margin: 10px 0;
+	margin: 0.625rem 0;
 }
 
 #release-body details:not(.release-section) > summary {
 	color: var(--theme-hue-d0d0d4);
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
-	margin-bottom: 6px;
+	margin-bottom: 0.375rem;
 }
 
 /* ========================================= */
@@ -637,7 +637,7 @@ body {
 	bottom: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 0.875rem;
 	justify-content: center;
 	left: 0;
 	position: absolute;
@@ -658,11 +658,11 @@ body {
 	animation: spin 0.9s linear infinite;
 	appearance: none;
 	background: transparent;
-	border: 3px solid var(--theme-gray5-dark);
+	border: 0.1875rem solid var(--theme-gray5-dark);
 	border-radius: 50%;
 	border-top-color: var(--theme-hue-4da6ff);
-	height: 32px;
-	width: 32px;
+	height: 2rem;
+	width: 2rem;
 }
 
 #loading-spinner::-webkit-progress-bar,
@@ -678,37 +678,37 @@ body {
 
 #loading-text {
 	color: var(--theme-grey-666);
-	font-size: 13px;
+	font-size: 0.8125rem;
 }
 
 #error-icon {
-	font-size: 32px;
+	font-size: 2rem;
 }
 
 #error-text {
 	color: var(--theme-grey-ccc);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.6;
-	max-width: 360px;
+	max-width: 22.5rem;
 	text-align: center;
 	white-space: pre-line;
 }
 
 #error-actions {
 	display: flex;
-	gap: 10px;
+	gap: 0.625rem;
 }
 
 #btn-retry,
 #btn-releases-page {
 	background: rgba(10, 132, 255, 0.12);
-	border: 1px solid rgba(10, 132, 255, 0.45);
-	border-radius: 7px;
+	border: 0.0625rem solid rgba(10, 132, 255, 0.45);
+	border-radius: 0.4375rem;
 	color: var(--theme-hue-a8d8ff);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 6px 16px;
+	padding: 0.375rem 1rem;
 }
 
 #btn-retry:hover,
@@ -719,7 +719,7 @@ body {
 #install-failure-actions {
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 /* ================================ */
@@ -733,7 +733,7 @@ body {
    list goes above them, the document grows with its content and scrolls, and
    the release's name and the buttons wrap instead of passing the content's
    hidden edge (tools/test/browser/app-windows-zoom). */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
 	html,
 	body {
 		height: auto;
@@ -746,7 +746,7 @@ body {
 	}
 
 	#sidebar {
-		border-block-end: 1px solid var(--theme-gray5-dark);
+		border-block-end: 0.0625rem solid var(--theme-gray5-dark);
 		border-inline-end: none;
 		max-height: 35vh;
 		min-width: 0;

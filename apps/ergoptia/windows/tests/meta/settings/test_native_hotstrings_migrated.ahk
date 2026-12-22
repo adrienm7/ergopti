@@ -65,8 +65,8 @@ _MetaCheckNativeHotstringsMigrated() {
 	Assert(InStr(Engine, "CreateRawCallbackHotstring("),
 		"hotstring_engine.ahk must define the CreateRawCallbackHotstring builder")
 
-	; The registration module must use the HSE raw-callback path for the deadkey +
-	; ellipsis, return their { Ok, Bs, Ins } transaction effects, and contain NO native
+	; The registration module must use the HSE raw-callback path for the deadkey,
+	; return its { Ok, Bs, Ins } transaction effects, and contain NO native
 	; AHK-engine deadkey flag string (":*?CB0:" was unique to the old native call).
 	; hotstrings/hotstrings.ahk is likewise a shim -- fold in hotstrings/engine/catalogue/.
 	HsShim := ""
@@ -74,9 +74,11 @@ _MetaCheckNativeHotstringsMigrated() {
 	Assert(HsShim != "", "hotstrings\hotstrings.ahk must be readable")
 	Hs := HsShim . _DriverDirConcat("hotstrings/engine/catalogue")
 	Assert(InStr(Hs, "CreateRawCallbackHotstring("),
-		"deadkey + ellipsis must register via CreateRawCallbackHotstring")
-	Assert(InStr(Hs, "_EllipsisRawCallback"),
-		"the ellipsis raw-callback (_EllipsisRawCallback) must exist")
+		"the deadkey must register via CreateRawCallbackHotstring")
+	Assert(InStr(Hs, "ShouldActivateDeadkey("),
+		"the deadkey raw-callback (ShouldActivateDeadkey) must exist")
+	Assert(!InStr(Hs, "Ellipsis"),
+		"the ellipsis is a rule of the shared catalogue, not a callback of this driver")
 	Assert(InStr(Hs, "Ok: true") and InStr(Hs, "Ok: false") and InStr(Hs, "Bs:"),
 		"the migrated callbacks must return a status-bearing { Ok, Bs, Ins } effect for HSE resync")
 	Assert(!InStr(Hs, ":*?CB0:"),
@@ -84,5 +86,5 @@ _MetaCheckNativeHotstringsMigrated() {
 		. "(the ':*?CB0:' flag string) — the deadkey is now an HSE raw-callback")
 }
 
-Test("meta hotstrings: native deadkey + ellipsis migrated into the HSE",
+Test("meta hotstrings: native deadkey migrated into the HSE, ellipsis into the catalogue",
 	_MetaCheckNativeHotstringsMigrated)

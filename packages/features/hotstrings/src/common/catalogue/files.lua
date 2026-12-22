@@ -20,6 +20,9 @@ local NativePath = require("core.fs.engine.native_path")
 
 local M = {}
 
+--- The category the personal file (personal.toml) loads as.
+M.PERSONAL_CATEGORY = "personal"
+
 
 
 

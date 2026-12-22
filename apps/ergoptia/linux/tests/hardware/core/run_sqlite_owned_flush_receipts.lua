@@ -24,8 +24,14 @@ end
 -- while SQLite, configuration and the collector remain real. No native owner is
 -- replaced with a fake success and no durability claim is made for the RAM data.
 if arg[1] == "--no-luv" then
+	-- This process owns the trusted command resolver (no test helpers here).
+	-- Stock Lua can only inspect programs through luv, so there the resolver
+	-- takes it before the rest of the driver finds it absent.
+	if not rawget(_G, "jit") then require("tests.support.core.system_commands_init") end
 	package.loaded.luv = nil
 	package.preload.luv = function() error("deliberately absent native dependency") end
+	-- LuaJIT inspects programs through its FFI, as the driver does without luv.
+	require("tests.support.core.system_commands_init")
 	require("core.lifecycle.engine.compat.utf8").install()
 	local K = require("metrics.engine.keystats")
 	local W = require("metrics.engine.journal.sqlite_writer")
@@ -80,6 +86,8 @@ if arg[1] == "--no-luv" then
 end
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 if arg[1] == "--stale-clock" then
 	local timeout = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
 	local cached = uv.now()

@@ -1,6 +1,8 @@
 --- tests/hardware/core/run_window_switch_operation.lua
 
 --- Actual X11 workers with explicit controlled kernel-source receipts.
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local Switch = require("shortcuts.adapters.window_switch")
@@ -53,7 +55,10 @@ native.fs_mkdtemp = function(template)
 end
 local ports = { native = native, runner = { spawn = function(executable, arguments, completed, admitted)
 	if mode == "foreign_initial_start" and arguments[4] == "snapshot" then replace_transport("initial") end
-	if arg[6] and arg[6] ~= "" then arguments[3] = arg[6] end
+	if arg[6] and arg[6] ~= "" then arguments[3] = arg[6]
+	elseif os.getenv("ERGOPTI_FIXTURE_COMMANDS") then
+		arguments[3] = "tests/support/shortcuts/window_switch_worker_fixture.lua"
+	end
 	return Runner.spawn(executable, arguments, completed, admitted, port)
 end } }
 local owner = Switch.new(function() return function() return allowed end end, ports)

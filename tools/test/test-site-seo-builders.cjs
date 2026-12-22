@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site SEO Builders
  * DESCRIPTION:
- * Executes the framework-agnostic SEO builders of tools/site-seo: the config
+ * Executes the framework-agnostic SEO builders of {tools}/site-seo: the config
  * validator refuses what would publish a wrong canonical or an ineffective
  * policy; JSON-LD builders and the shared validator accept built nodes and
  * refuse incomplete ones; the head builder emits a self canonical, reciprocal
@@ -18,13 +18,15 @@
 
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const path = require('node:path');
+const fs = require('node:fs');
+const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const lib = (name) => import(path.join(ROOT, 'tools/site-seo/lib', name));
+const lib = (name) => import(repoPaths.abs('tools', 'site-seo', 'lib', name));
 
 async function main() {
-	const { loadConfig, validateConfig, localeOf, localisedPath } = await lib('config.js');
+	const { CONFIG_PATH, loadConfig, validateConfig, localeOf, localisedPath } =
+		await lib('config.js');
 	const jsonld = await lib('jsonld.js');
 	const { headTagList, headTags, shareImagePath } = await lib('head.js');
 	const { buildRobots, parseSitemap } = await lib('sitemap.js');
@@ -52,7 +54,29 @@ async function main() {
 	refuse((c) => c.csp['script-src'].push("'unsafe-eval'"), /unsafe-eval/);
 	refuse((c) => (c.indexnow.key = 'short'), /indexnow.key/);
 	refuse((c) => (c.gate.title_min = 99), /minimums/);
+	refuse((c) => (c.summary = 'About {app.display}'), /unfilled/);
+	refuse((c) => (c.gate.excluded_public = ['{ergoptia}']), /excluded_public/);
 	assert.ok(Object.isFrozen(config.locales[0]), 'the validated config is frozen');
+
+	// The product names and the app's public folder come from the manifests.
+	const manifests = {
+		products: { products: { app: { current: { display: 'Name', route: 'name' } } } },
+		paths: { public: [{ url: 'served', from: 'zz_app' }] }
+	};
+	const template = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+	template.gate.excluded_public = ['{zz_app}'];
+	const filled = validateConfig(template, manifests);
+	assert.match(filled.summary, / with Name, /);
+	assert.ok(filled.llms.sections.some((section) => section.prefixes.includes('/name')));
+	assert.ok(filled.gate.excluded_paths.includes('/served/'));
+	assert.throws(
+		() => validateConfig({ ...template, tagline: '{app.nothing}' }, manifests),
+		/app\.nothing/
+	);
+	assert.throws(
+		() => validateConfig(template, { ...manifests, paths: { public: [] } }),
+		/publishes no/
+	);
 
 	// Locale mapping.
 	assert.deepEqual(localeOf(config, '/fr/layout').neutral, '/layout');
@@ -77,7 +101,7 @@ async function main() {
 			inLanguage: 'en'
 		}),
 		jsonld.softwareApplication(config, {
-			name: 'Ergopti+',
+			name: products.name('app', 'display'),
 			description: 'App',
 			path: '/app',
 			category: 'UtilitiesApplication',

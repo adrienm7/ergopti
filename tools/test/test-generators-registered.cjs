@@ -28,6 +28,8 @@ const NOT_GENERATORS = {
 	'codegen/new-driver.js': 'scaffolds a new driver tree once, on request',
 	'codegen/codegen-competitors-readme.cjs':
 		'rewrites one marked section of hand-written READMEs; test-competitors.cjs fails when a section is stale',
+	'codegen/codegen-site-history.cjs':
+		'writes the ignored site history from the Git log, which changes with every commit, at build time only',
 	'codegen/codegen-config-schema-metrics.cjs':
 		'patches one block of the hand-written config.schema.json, which Prettier keeps formatting; test-config-schema.cjs fails when that block is stale'
 };
@@ -38,7 +40,7 @@ for (const name of fs.readdirSync(path.join(ROOT, 'tools', 'codegen')).sort()) {
 	if (!/\.(cjs|js)$/.test(name)) continue;
 	const script = 'codegen/' + name;
 	const source = fs.readFileSync(path.join(ROOT, 'tools', 'codegen', name), 'utf8');
-	if (!/\bwriteFile(Sync)?\s*\(/.test(source)) continue;
+	if (!/\b(?:writeFile(?:Sync)?|writeOrCheck)\s*\(/.test(source)) continue;
 	if (registered.has(script) || NOT_GENERATORS[script]) continue;
 	missing.push(script);
 }
@@ -70,6 +72,37 @@ const regen = hook.indexOf('node tools/dev/regen-staged.cjs || exit 1');
 const format = hook.indexOf('node tools/lint/format.cjs --staged');
 assert.ok(regen !== -1, 'the pre-commit hook regenerates the projections of staged sources');
 assert.ok(format !== -1 && regen < format, 'the hook regenerates before it formats');
+
+// The article data keys are drawn from the site content, a generated file: a
+// commit that changes the second must regenerate the first.
+const { mustRun } = require('../dev/regen-staged.cjs');
+const byName = (name) => GENERATORS.find((g) => g.script === `codegen/${name}.cjs`);
+const dataKeys = byName('codegen-site-data-keys');
+const siteContent = byName('codegen-site-content').outputs;
+const staged = [path.posix.join('tools', byName('codegen-site-content').script)];
+assert.equal(
+	mustRun(dataKeys, staged, () => siteContent),
+	true,
+	'a regenerated input counts'
+);
+assert.equal(
+	mustRun(dataKeys, staged, () => []),
+	false,
+	'nothing else runs it'
+);
+assert.equal(
+	mustRun({ ...dataKeys, precommitSkip: 'no host tool' }, staged, () => siteContent),
+	false
+);
+assert.equal(
+	mustRun(byName('codegen-site-content'), staged, () => []),
+	true,
+	'a source root'
+);
+assert.equal(
+	mustRun(byName('codegen-site-content'), ['README.md'], () => []),
+	false
+);
 
 console.log(
 	`[OK] ${registered.size} generators registered, the pre-commit hook regenerates before formatting.`

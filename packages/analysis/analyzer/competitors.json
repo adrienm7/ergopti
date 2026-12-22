@@ -1,7 +1,5 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "analyzer",
 	"competitors": [
 		{
 			"id": "genkey",
@@ -79,7 +77,7 @@
 		},
 		{
 			"id": "ergo-l",
-			"product_ref": "packages/layout/layouts",
+			"product_ref": "{layouts}",
 			"areas": ["analyzer"],
 			"features": [
 				{
@@ -130,6 +128,33 @@
 				}
 			],
 			"better": ["The analyzer the AKL community quotes on Discord, with 18 pre-built corpora."],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "oxeylyzer",
+			"product": {
+				"name": "Oxeylyzer",
+				"url": "https://github.com/O-X-E-Y/oxeylyzer",
+				"version": "Oxeylyzer v0.2.0 (git tag)",
+				"version_source": "https://github.com/O-X-E-Y/oxeylyzer/tags",
+				"vendor": "O-X-E-Y",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "Apache-2.0",
+				"price": "free",
+				"source": "https://github.com/O-X-E-Y/oxeylyzer",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "generate",
+					"support": "yes",
+					"fact": "Analyzes and generates layouts from a command-line REPL or a desktop app; keys can be pinned.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer"
+				}
+			],
+			"better": [],
 			"taken": [],
 			"differences": []
 		}

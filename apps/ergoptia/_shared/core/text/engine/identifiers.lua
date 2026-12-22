@@ -79,8 +79,10 @@ return {
 	},
 	macos_host = {
 		dock_bundle_id = "com.apple.dock",
+		system_settings_bundle_id = "com.apple.systempreferences",
 		quarantine_attribute = "com.apple.quarantine",
 		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
+		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
 	},
 	linux_stage = {
 		infix = "ergopti",
@@ -89,6 +91,10 @@ return {
 	hotstring_template = {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
+	},
+	hotstring_import = {
+		request_key = "onboarding_import_request",
+		sources_file = "hotstrings/data/import_sources.json",
 	},
 	linux_launchers = {
 		package = "/usr/bin/ergoptia",

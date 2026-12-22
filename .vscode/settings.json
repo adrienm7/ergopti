@@ -8,6 +8,9 @@
 		"keymaps"
 	],
 	"editor.formatOnSave": false,
+	"json.schemas": [
+		{ "fileMatch": ["competitors.json"], "url": "./manifest/competitors.schema.json" }
+	],
 	"files.eol": "\n",
 	"prettier.prettierPath": "./node_modules/prettier",
 	"prettier.resolveGlobalModules": false,
@@ -109,6 +112,7 @@
 		"dictionary",
 		"docs",
 		"editor",
+		"emulator",
 		"ergotype",
 		"ergotype-engine",
 		"features",
@@ -122,6 +126,7 @@
 		"i18n",
 		"install",
 		"keyboard",
+		"keyboard-web",
 		"keyviz",
 		"lab",
 		"launcher",
@@ -137,6 +142,7 @@
 		"maintainer",
 		"menu",
 		"metrics",
+		"migrate",
 		"network",
 		"onboarding",
 		"optimizer",

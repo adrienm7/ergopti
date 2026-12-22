@@ -114,13 +114,17 @@ return M
 
 // Keys of other sections that Windows code reads before TimingsLoadShared():
 // a global or class static initializer of a file the driver includes above
-// core/lifecycle/engine/boot.ahk, or under the headless test runner that loads
-// no registry. Each must be a positive integer.
+// core/lifecycle/engine/boot.ahk, the disposable UIA worker process, or under the
+// headless test runner that loads no registry. Each must be a positive integer.
 const EARLY_AHK_KEYS = [
 	['adapters', 'uia_worker_start_backoff_max_ms'],
 	['adapters', 'uia_worker_spawn_max_memory_load_pct'],
 	['adapters', 'uia_worker_spawn_idle_ms'],
-	['keystats', 'warm_max_memory_load_pct']
+	['keystats', 'warm_max_memory_load_pct'],
+	['tooltip', 'caret_layer_memory_ms'],
+	['tooltip', 'caret_layer_budget_ms'],
+	['tooltip', 'caret_follow_min_interval_ms'],
+	['tooltip', 'caret_follow_retry_ms']
 ];
 for (const [section, key] of EARLY_AHK_KEYS) {
 	const value = registry[section]?.[key];

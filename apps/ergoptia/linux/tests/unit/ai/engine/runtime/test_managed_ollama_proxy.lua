@@ -423,7 +423,7 @@ it("no origin URL and no proxy ever reach the log", function()
 	end
 end)
 
--- ========== Sign-in relay (docs/design/proxy-auth-relay.md) ==========
+-- ========== Sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md) ==========
 
 local REGISTRY_AUTHORITY = ORIGINS[1]:gsub("^https://", "") .. ":443"
 

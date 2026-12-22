@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Watchers = require("core.fs.engine.file_watchers")
 assert(uv.getuid() ~= 0, "permission receipts require an ordinary user")
 local root = assert(uv.fs_mkdtemp("/var/tmp/ergopti-watch-receipts-XXXXXX"))

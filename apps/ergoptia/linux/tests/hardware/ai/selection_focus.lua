@@ -10,6 +10,8 @@
 --- This does not claim evdev/uinput or physical keyboard input.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 -- A refused AI action reports its reason only in the log. The receipts go to
 -- stdout, so the log goes to stderr (worker.log), which the harness prints

@@ -149,6 +149,28 @@ helpers.describe("hotstring reminder through the keymap: what counts as typed by
 		end)
 	end)
 
+	helpers.it("(hotstrings-personal-only-apps) an application's own scope decides which triggers are named", function()
+		local TERMINAL, EDITOR = "com.apple.Terminal", "com.microsoft.VSCode"
+		with_reminder({ mode = "reminder" }, function(w, notices)
+			local Filter = require("hotstrings.engine.expander.language_filter")
+			Filter.publish({ disabled_apps = { TERMINAL }, personal_only_apps = { EDITOR } })
+			local ok, err = pcall(function()
+				Filter.set_front(EDITOR)
+				w.type("c'était ")
+				helpers.assert_eq(#notices, 0, "a pack trigger types nothing there")
+				Filter.set_front(TERMINAL)
+				w.type("rendez-vous ")
+				helpers.assert_eq(#notices, 0, "no hotstring runs there")
+				Filter.set_front("com.apple.Notes")
+				w.type("c'était ")
+				helpers.assert_eq(#notices, 1, "elsewhere it is reminded")
+			end)
+			Filter.set_front(nil)
+			Filter.publish({})
+			if not ok then error(err, 0) end
+		end)
+	end)
+
 	helpers.it("off, a secure field, a private output and a mapping just removed stay silent", function()
 		with_reminder({ mode = "off" }, function(w, notices)
 			w.type("c'était ")

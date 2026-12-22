@@ -209,11 +209,14 @@ function M.new(ports, policy)
 			for _,callback in ipairs(pending) do notify(callback,request.result) end
 		end
 		-- install_failure: the installer's own reason and native detail, the evidence
-		-- line _shared/ai/engine/ollama/install_errors.lua classifies (OLL-05).
-		fail = function(reason, install_failure)
+		-- line _shared/ai/engine/ollama/install_errors.lua classifies (OLL-05);
+		-- failure_receipt: the failed transfer's typed receipt, which the managed-
+		-- network contract reads for a missing network.
+		fail = function(reason, install_failure, failure_receipt)
 			if entry.promoted then return end
 			if not failing then
-				failing=true; request.result={ok=false,error=reason or 'runtime_refused',install_failure=install_failure}
+				failing=true; request.result={ok=false,error=reason or 'runtime_refused',install_failure=install_failure,
+					failure_receipt=failure_receipt}
 				announce_result()
 			end
 			entry.stage='cleanup'; clean()
@@ -401,7 +404,8 @@ function M.new(ports, policy)
 							local result=held.delivered and type(held.result)=='table' and held.result or {}
 							local evidence=type(result.error)=='string' and result.error or 'install_receipt_missing'
 							if type(result.detail)=='string' and result.detail~='' then evidence=evidence .. ' ' .. result.detail end
-							fail('runtime_install_failed', evidence)
+							fail('runtime_install_failed', evidence,
+								type(result.failure_receipt)=='table' and result.failure_receipt or nil)
 						end
 					end
 				elseif entry.stage=='verify' then

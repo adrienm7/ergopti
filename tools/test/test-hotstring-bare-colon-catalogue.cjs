@@ -114,7 +114,7 @@ for (const rule of reachable) {
 }
 assert.deepEqual(
 	reachable.map((rule) => rule.trigger).sort(),
-	['r', 'ssh', 'vscode'],
+	['javascript', 'r', 'spotify', 'ssh', 'vscode'],
 	'the rules a bare colon can reach are reviewed: a new one needs the same review'
 );
 

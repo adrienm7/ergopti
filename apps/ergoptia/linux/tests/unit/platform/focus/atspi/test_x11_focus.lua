@@ -35,6 +35,11 @@ local function scripted(state)
 		disconnect = function() state.disconnects = state.disconnects + 1 end,
 		healthy = function() return not state.broken end,
 		root = function() return 1 end,
+		geometry = function(window)
+			local frame = state.frames and state.frames[window]
+			if frame then return frame[1], frame[2], frame[3], frame[4] end
+			return nil
+		end,
 		pointer = function()
 			if not state.pointer then return nil end
 			return state.pointer[1], state.pointer[2]
@@ -120,6 +125,34 @@ helpers.describe("x11_focus: what the server is asked and how it is read", funct
 		local after_first = state.interns
 		focus.query(); focus.query()
 		helpers.assert_eq(state.interns, after_first, "polls after the first intern nothing")
+	end)
+end)
+
+helpers.describe("x11_focus: the frames the preview is placed by (preview-no-fork)", function()
+	helpers.it("reads the screen and the active window in this process", function()
+		local focus = bound({ active = 7, windows = {}, frames = { [1] = { 0, 0, 1920, 1080 }, [7] = { -5, 40, 800, 600 } } })
+		helpers.assert_eq(focus.screen_frame(), { x = 0, y = 0, w = 1920, h = 1080 })
+		helpers.assert_eq(focus.active_frame(), { x = -5, y = 40, w = 800, h = 600 })
+	end)
+
+	helpers.it("answers nothing without a reason when no window is active or it is gone", function()
+		local frame, reason = bound({ windows = {}, frames = {} }).active_frame()
+		helpers.assert_nil(frame)
+		helpers.assert_nil(reason, "no active window is an answer, not transport trouble")
+		frame, reason = bound({ active = 7, windows = {}, frames = {} }).active_frame()
+		helpers.assert_nil(frame)
+		helpers.assert_nil(reason)
+	end)
+
+	helpers.it("gives a reason only for transport trouble, so the caller may ask xdotool", function()
+		local focus = bound({ windows = {}, refuse = true })
+		focus.RECONNECT_MS = 0
+		local _, screen_reason = focus.screen_frame()
+		helpers.assert_contains(screen_reason, "no server")
+		local _, frame_reason = focus.active_frame()
+		helpers.assert_contains(frame_reason, "no server")
+		local _, unbound = helpers.load_module("platform.focus.x11_focus").screen_frame()
+		helpers.assert_contains(unbound, "no X transport")
 	end)
 end)
 

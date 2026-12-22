@@ -329,3 +329,69 @@ Test("LLM nav event owner: bare-digit validation suppresses and targets slot N",
 
 
 
+
+; ================================================
+; ================================================
+; ======= 6/ Export lookup of typing paths =======
+; ================================================
+; ================================================
+
+; The median time of Lookup over Count calls, in microseconds.
+_LNEO_LookupMedianUs(Lookup, Count := 41) {
+	Times := ""
+	loop Count {
+		Started := PerfClockTicks()
+		Lookup.Call()
+		Times .= (PerfClockTicks() - Started) / PerfClockFrequency() * 1000000 . "`n"
+	}
+	return StrSplit(Sort(RTrim(Times, "`n"), "N"), "`n")[Ceil(Count / 2)] + 0
+}
+
+; Hiding a tooltip asks for two exports at every word boundary, and the loader
+; re-proves its whole image each time: about 280 us a lookup on a PC.
+Test("nav owner: a typing-path export is proved once and never outlives its image (nav-typing-export)", () => (
+	_LNEO_TypingExportFollowsTheIssuedImage()
+))
+_LNEO_TypingExportFollowsTheIssuedImage() {
+	global _LLM_NavEventOwnerModule, _LLM_NavEventOwnerExports
+	Name := "ErgoptiNav_PollReceipt"
+	Proved := _LLM_NavEventOwnerNativeExport(Name)
+	AssertTrue(Proved is Integer && Proved > 0, "the loader must issue the real export")
+	AssertEqual(Proved, _LLM_NavEventOwnerNativeTypingExport(Name), "the first lookup serves the loader's address")
+	AssertEqual(Proved, _LLM_NavEventOwnerNativeTypingExport(Name), "a repeated lookup serves the same address")
+	Module := _LLM_NavEventOwnerModule
+	Exports := _LLM_NavEventOwnerExports
+	Refused := Map("module", false, "table", false, "address", false)
+	PreviousCritical := Critical("On")
+	try {
+		_LLM_NavEventOwnerModule := 0
+		try _LLM_NavEventOwnerNativeTypingExport(Name)
+		catch
+			Refused["module"] := true
+		_LLM_NavEventOwnerModule := Module
+		_LLM_NavEventOwnerExports := Exports.Clone()
+		try _LLM_NavEventOwnerNativeTypingExport(Name)
+		catch
+			Refused["table"] := true
+		_LLM_NavEventOwnerExports := Exports
+		AssertEqual(Proved, _LLM_NavEventOwnerNativeTypingExport(Name), "the issued image is served again")
+		Exports[Name] := Proved + 1
+		try _LLM_NavEventOwnerNativeTypingExport(Name)
+		catch
+			Refused["address"] := true
+	} finally {
+		_LLM_NavEventOwnerModule := Module
+		_LLM_NavEventOwnerExports := Exports
+		Exports[Name] := Proved
+		Critical(PreviousCritical)
+	}
+	for Change, Seen in Refused
+		AssertTrue(Seen, "a changed " . Change . " must go back to the loader, which refuses it")
+	AssertEqual(Proved, _LLM_NavEventOwnerNativeTypingExport(Name), "the restored image is served again")
+	Full := _LNEO_LookupMedianUs(() => _LLM_NavEventOwnerNativeExport(Name))
+	Typing := _LNEO_LookupMedianUs(() => _LLM_NavEventOwnerNativeTypingExport(Name))
+	; Both are measured here, so the ratio does not depend on the machine: the
+	; proof is about fifty times the comparison.
+	AssertTrue(Typing * 4 < Full,
+		Format("a proved lookup must not enter the loader again ({1:.1f} us against {2:.1f} us)", Typing, Full))
+}

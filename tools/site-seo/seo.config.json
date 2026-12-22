@@ -3,7 +3,7 @@
 	"origin": "https://ergopti.fr",
 	"site_name": "Ergopti",
 	"tagline": "An ergonomic keyboard layout for French and English, with a free cross-platform app",
-	"summary": "Ergopti is a free, open-source keyboard layout optimised for typing French, English and code, with Ergopti+, a Windows, macOS and Linux app that adds hotstrings, tap-hold keys and AI autocompletion, and the Lab, a browser tool to try, compare and optimise layouts.",
+	"summary": "Ergopti is a free, open-source keyboard layout optimised for typing French, English and code, with {app.display}, a Windows, macOS and Linux app that adds hotstrings, tap-hold keys and AI autocompletion, and the Lab, a browser tool to try, compare and optimise layouts.",
 	"default_locale": "en",
 	"locales": [
 		{
@@ -147,7 +147,7 @@
 			},
 			{
 				"title": "App",
-				"prefixes": ["/app", "/ergopti-plus", "/ergoptia"]
+				"prefixes": ["/app", "/{app.route}"]
 			},
 			{
 				"title": "Lab",
@@ -170,7 +170,8 @@
 		"title_max": 65,
 		"description_min": 50,
 		"description_max": 165,
-		"excluded_paths": ["/404", "/200", "/ergopti_plus/"],
+		"excluded_paths": ["/404", "/200"],
+		"excluded_public": ["{ergoptia}"],
 		"budget": {
 			"max_requests": 60,
 			"max_third_party_requests": 4,

@@ -9,6 +9,8 @@
 --- Uses native libuv and the real monotonic clock; no physical collection claim.
 --- ==============================================================================
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local proof = arg[1]
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-source-map-XXXXXX"))

@@ -5,11 +5,13 @@
  * MODULE: Linux Tray Icon Assets Guard
  * DESCRIPTION:
  * The Linux tray and the macOS menu bar show _shared/tray/data/ergopti_tray*.png.
- * They are byte copies of the site's logos (the manifest's site_img folder):
- * logo_simple{,_disabled}.png, the logo the Windows tray draws too, and the
- * macOS second variant logo_{white,black}.png. They are kept in _shared because
- * every Linux package format and the macOS app ship that tree and none ships
- * the site's images.
+ * The running logos are byte copies of the site's logos (the manifest's
+ * site_img folder): logo_simple.png, the logo the Windows tray draws too, and
+ * the macOS second variant's logo_white.png. The paused ones carry a pause
+ * badge drawn by {tools}/codegen/codegen-tray-paused-icons.cjs, guarded by
+ * test-tray-paused-icon-shape.cjs. They are kept in _shared because every
+ * Linux package format and the macOS app ship that tree and none ships the
+ * site's images.
  *
  * ROOT CAUSE ENCODED:
  * The tray resolved its icon from an assets directory that did not exist, so
@@ -33,13 +35,8 @@ const ROOT = repoPaths.REPO_ROOT;
 const TRAY_DATA = `${SHARED_REL}/tray/data`;
 const PAIRS = [
 	[`${TRAY_DATA}/ergopti_tray.png`, repoPaths.rel('site_img', 'logo', 'logo_simple.png')],
-	[
-		`${TRAY_DATA}/ergopti_tray_paused.png`,
-		repoPaths.rel('site_img', 'logo', 'logo_simple_disabled.png')
-	],
 	// The macOS menu bar's second variant ([ui] menubar_icon v2).
-	[`${TRAY_DATA}/ergopti_tray_white.png`, repoPaths.rel('site_img', 'logo', 'logo_white.png')],
-	[`${TRAY_DATA}/ergopti_tray_black.png`, repoPaths.rel('site_img', 'logo', 'logo_black.png')]
+	[`${TRAY_DATA}/ergopti_tray_white.png`, repoPaths.rel('site_img', 'logo', 'logo_white.png')]
 ];
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -68,7 +65,10 @@ try {
 	fs.mkdirSync(path.join(sandbox, '_shared', 'tray', 'data'), { recursive: true });
 	fs.writeFileSync(path.join(sandbox, '_shared', 'tray', 'data', 'ergopti_tray.png'), logo);
 	for (const format of ['deb', 'rpm', 'appimage']) {
-		const source = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${format}.sh`), 'utf8');
+		const source = fs.readFileSync(
+			repoPaths.abs('tools.build', `build-linux-${format}.sh`),
+			'utf8'
+		);
 		const section = source.match(
 			/^# (?:\d+\. )?(?:Placeholder|Application) icon\n(?:# -+\n)?([\s\S]*?)(?=\n# -{10,})/m
 		);

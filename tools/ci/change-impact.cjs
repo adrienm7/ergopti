@@ -51,6 +51,8 @@ const REPOSITORY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.
 const SHA_PATTERN = /^[a-f0-9]{40}$/;
 // A dev push older than this many runs is too far back to be a useful baseline.
 const BASELINE_RUN_WINDOW = 30;
+// Runs whose jobs are read together: the newest ones mostly answer for every lane.
+const BASELINE_READ_AHEAD = 10;
 const VERDICT_JOB = 'Verdict (All mandatory results)';
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
@@ -904,9 +906,16 @@ function changedSince(base) {
  * @param {(endpoint: string) => object} readApi Parsed GitHub API read.
  * @param {(sha: string) => boolean} descends Whether HEAD descends from a commit.
  * @param {Record<string, string>} [runs] Filled with the run id of each baseline found.
+ * @param {(endpoints: string[]) => object[]} [readApis] Several reads at once.
  * @returns {Record<string, string|null>} Keyed by lane and site.
  */
-function laneBaselines(repository, readApi, descends, runs = {}) {
+function laneBaselines(
+	repository,
+	readApi,
+	descends,
+	runs = {},
+	readApis = (endpoints) => endpoints.map(readApi)
+) {
 	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
 	const prefix = '/repos/' + repository + '/actions';
 	const listing = readApi(
@@ -917,37 +926,64 @@ function laneBaselines(repository, readApi, descends, runs = {}) {
 	if (!listing || !Array.isArray(listing.workflow_runs))
 		throw new Error('The CI run listing is malformed.');
 	const baselines = Object.fromEntries(BASELINE_KEYS.map((key) => [key, null]));
-	for (const run of listing.workflow_runs) {
+	if (listing.workflow_runs.some((run) => !SHA_PATTERN.test(run.head_sha)))
+		throw new Error('A dev run has no valid head SHA.');
+	const candidates = listing.workflow_runs.filter((run) => run.conclusion !== 'cancelled');
+	for (let at = 0; at < candidates.length; at += BASELINE_READ_AHEAD) {
 		if (BASELINE_KEYS.every((key) => baselines[key] !== null)) break;
-		if (!SHA_PATTERN.test(run.head_sha)) throw new Error('A dev run has no valid head SHA.');
-		if (run.conclusion === 'cancelled' || !descends(run.head_sha)) continue;
-		const green = greenLaneVerdicts(prefix + '/runs/' + run.id + '/jobs?filter=latest', readApi);
-		for (const key of BASELINE_KEYS)
-			if (baselines[key] === null && green.has(key)) {
-				baselines[key] = run.head_sha;
-				runs[key] = String(run.id);
-			}
+		const ahead = candidates
+			.slice(at, at + BASELINE_READ_AHEAD)
+			.filter((run) => descends(run.head_sha));
+		const verdicts = greenLaneVerdicts(
+			ahead.map((run) => prefix + '/runs/' + run.id + '/jobs?filter=latest'),
+			readApis
+		);
+		// Newest first: a key keeps the first run that proves it.
+		ahead.forEach((run, index) => {
+			for (const key of BASELINE_KEYS)
+				if (baselines[key] === null && verdicts[index].has(key)) {
+					baselines[key] = run.head_sha;
+					runs[key] = String(run.id);
+				}
+		});
 	}
 	return baselines;
 }
 
-/** The lanes whose verdict job succeeded in one run, and site when its judge did, read page by page. */
-function greenLaneVerdicts(endpoint, readApi) {
+/**
+ * For each run, the lanes whose verdict job succeeded, and site when its judge
+ * did. The first pages are read together, then every page they announce.
+ * @param {string[]} listings Job listing endpoint of each run.
+ * @param {(endpoints: string[]) => object[]} readApis Several reads at once.
+ * @returns {Set<string>[]} In the order of the listings.
+ */
+function greenLaneVerdicts(listings, readApis) {
 	const { API_PAGE_SIZE } = require('./github-api-page.cjs');
-	const green = new Set();
-	for (let page = 1, seen = 0; ; page += 1) {
-		const answer = readApi(endpoint + '&per_page=' + API_PAGE_SIZE + '&page=' + page);
-		if (!answer || !Array.isArray(answer.jobs) || typeof answer.total_count !== 'number')
-			throw new Error('The CI job listing is malformed.');
+	const pageOf = (endpoint, page) => endpoint + '&per_page=' + API_PAGE_SIZE + '&page=' + page;
+	const read = (endpoints) => {
+		const answers = readApis(endpoints);
+		for (const answer of answers)
+			if (!answer || !Array.isArray(answer.jobs) || typeof answer.total_count !== 'number')
+				throw new Error('The CI job listing is malformed.');
+		return answers;
+	};
+	const green = listings.map(() => new Set());
+	const record = (index, answer) => {
 		for (const job of answer.jobs) {
 			if (job.conclusion !== 'success') continue;
 			for (const lane of LANES)
-				if (job.name === LANE_TITLES[lane] + ' / ' + VERDICT_JOB) green.add(lane);
-			if (job.name === SITE_BASELINE_JOB) green.add('site');
+				if (job.name === LANE_TITLES[lane] + ' / ' + VERDICT_JOB) green[index].add(lane);
+			if (job.name === SITE_BASELINE_JOB) green[index].add('site');
 		}
-		seen += answer.jobs.length;
-		if (answer.jobs.length === 0 || seen >= answer.total_count) return green;
-	}
+	};
+	const rest = [];
+	read(listings.map((endpoint) => pageOf(endpoint, 1))).forEach((answer, index) => {
+		record(index, answer);
+		for (let page = 2; page <= Math.ceil(answer.total_count / API_PAGE_SIZE); page += 1)
+			rest.push({ index, endpoint: pageOf(listings[index], page) });
+	});
+	read(rest.map((entry) => entry.endpoint)).forEach((answer, at) => record(rest[at].index, answer));
+	return green;
 }
 
 // ==================================================
@@ -969,6 +1005,7 @@ function greenLaneVerdicts(endpoint, readApi) {
  * @param {(text: string) => void} io.summary Run summary writer.
  * @param {(line: string) => void} io.log Annotation writer.
  * @param {(endpoint: string) => object} io.readApi Parsed GitHub API read.
+ * @param {(endpoints: string[]) => object[]} [io.readApis] Several reads at once.
  * @param {object} [io.repo] Repository seams for the tests.
  */
 function main(env, io) {
@@ -1004,7 +1041,8 @@ function main(env, io) {
 				env.GITHUB_REPOSITORY,
 				io.readApi,
 				(sha) => repo.changedSince(sha) !== null,
-				baseRuns
+				baseRuns,
+				io.readApis
 			);
 		}
 		const plans = new Map();
@@ -1144,9 +1182,9 @@ function nightly(repository, { readApi, dispatch, log }) {
 			return false;
 		}
 		if (run.status !== 'completed') continue;
-		const green = greenLaneVerdicts(
-			prefix + '/actions/runs/' + run.id + '/jobs?filter=latest',
-			readApi
+		const [green] = greenLaneVerdicts(
+			[prefix + '/actions/runs/' + run.id + '/jobs?filter=latest'],
+			(endpoints) => endpoints.map(readApi)
 		);
 		if (BASELINE_KEYS.every((key) => green.has(key))) {
 			log(
@@ -1237,7 +1275,7 @@ function summaryTable(scope, rows, features, details = null) {
 
 if (require.main === module) {
 	try {
-		const { readGitHubApi } = require('./github-api-read.cjs');
+		const { readGitHubApi, readGitHubApis } = require('./github-api-read.cjs');
 		const [command, ...rest] = process.argv.slice(2);
 		if (command === 'ci' && rest.length === 0) {
 			main(process.env, {
@@ -1246,7 +1284,8 @@ if (require.main === module) {
 					process.env.GITHUB_STEP_SUMMARY &&
 					fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text),
 				log: (line) => console.error('::notice::' + line),
-				readApi: (endpoint) => readGitHubApi(endpoint)
+				readApi: (endpoint) => readGitHubApi(endpoint),
+				readApis: readGitHubApis
 			});
 		} else if (command === 'nightly' && rest.length === 0) {
 			nightly(process.env.GITHUB_REPOSITORY, {

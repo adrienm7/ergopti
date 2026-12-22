@@ -1,6 +1,6 @@
 ---
 name: quality-bar
-description: Apply the maintainer's repository-wide quality bar (best solution, engineering principles, UI styling, accessibility, performance, robustness). Use when designing, writing, or reviewing any code, UI, CSS, or tooling in this repository.
+description: Apply the maintainer's repository-wide quality bar (best solution over the quickest, SOLID and DRY, no magic values, derived colour tokens, no px, zero !important, WCAG 2.2 AAA, performance budgets, robustness on strange setups). Use when designing, writing or reviewing any code, UI, CSS or tooling, or for "fais-le proprement", "la meilleure solution", "review this design".
 ---
 
 # Repository quality bar

@@ -402,6 +402,7 @@ _MI_StageHotstrings() {
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
 		; « Applications sans hotstrings » (hotstring_app_rows.ahk).
 		"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),
+		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
@@ -420,6 +421,8 @@ _MI_StageHotstrings() {
 	; is no whole-tree « all sections » row: each submenu owns its bulk rows.
 	_HotCommands := _HS_ScopeCommands()
 	_HotCommands[MenuCommand.HOTSTRINGS_TOGGLE] := MenuRenderer_CategoryGateCommand("Hotstrings")
+	; The quick search over the hotstrings, opened while paused as the editor is (EDD-1).
+	_HotCommands[MenuCommand.HOTSTRING_PALETTE_OPEN] := (*) => HotstringPalette_Open()
 	_HotGetters := Map(
 		"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),
 	)

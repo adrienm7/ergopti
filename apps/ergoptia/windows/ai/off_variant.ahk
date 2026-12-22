@@ -6,7 +6,7 @@
 ; Chooses which AI graph the next start parses and keeps the snapshot of the IA
 ; and agent submenus the variant without the AI runtime shows. The entry loads
 ; ai/graph.ahk unless _generated/ai_off/ai/graph.ahk exists, a forwarder to
-; ai/graph_off.ahk (docs/design/windows-ai-parse-split.md).
+; ai/graph_off.ahk ({ergoptia.docs}/design/windows-ai-parse-split.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. The variant serves the AI switch off and the agent mode off: the agent

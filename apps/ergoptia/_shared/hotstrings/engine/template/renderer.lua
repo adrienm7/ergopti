@@ -254,7 +254,10 @@ local function execute(context, node)
 	if name == "key" then
 		local text = chord_text(context.registry, node.chord, context.env.os)
 		for _ = 1, node.chord.count do push(context, { key = text }) end
-	elseif name == "enter" or name == "tab" then push(context, { key = name })
+	-- `{enter}` is a line break, which a chat application must not take as « send »;
+	-- `{key:enter}` presses the key everywhere.
+	elseif name == "enter" then push(context, { key = name, line_break = true })
+	elseif name == "tab" then push(context, { key = name })
 	elseif name == "space" then emit_text(context, " ")
 	elseif name == "type" then emit_text(context, node.text)
 	elseif name == "paste" then push(context, { paste = node.text })
@@ -305,7 +308,7 @@ end
 --- Renders parsed nodes into the operation list.
 --- @param registry table From `registry.index`.
 --- @param nodes table The `nodes` of a successful parse.
---- @param env table The injected providers (see docs/design/hotstring-templates.md).
+--- @param env table The injected providers (see packages/features/hotstrings/docs/hotstring-templates.md).
 --- @return table result { ok = true, ops, commits } or { ok = false, reason, name }
 function M.render(registry, nodes, env)
 	assert(type(env) == "table" and type(env.os) == "string" and type(env.provider) == "function",

@@ -132,6 +132,9 @@ M.features = {
 		path = "hotstrings.disabled_apps", id = "disabled_apps", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
 	},
 	{
+		path = "hotstrings.personal_only_apps", id = "personal_only_apps", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.personal_only_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
 		path = "hotstrings.expansion_delay", id = "expansion_delay", section = "hotstrings", default = 0.75, type = "number", description_key = "menu.hotstrings.expansion_delay", platforms = { "ahk", "hs", "linux" }, recommended = 0.75, family = "setting",
 	},
 	{

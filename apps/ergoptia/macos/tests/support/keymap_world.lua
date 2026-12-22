@@ -142,12 +142,12 @@ function M.key_event(character, keycode, flags)
 	}
 end
 
---- Fires the timers armed without a delay, or with the other one given.
+--- Fires the timers armed without a delay, or within the one given.
 --- Returns how many there were.
-local function fire_due(timers, other_delay)
+local function fire_due(timers, longest)
 	local due = {}
 	for _, timer in ipairs(timers) do
-		if timer.running and (timer.delay == 0 or timer.delay == other_delay) then table.insert(due, timer) end
+		if timer.running and timer.delay <= longest then table.insert(due, timer) end
 	end
 	for _, timer in ipairs(due) do
 		if timer.running then timer:fire() end
@@ -157,10 +157,10 @@ end
 
 --- Runs the zero-delay work the keystrokes queued.
 --- @param hs_stub table The Hammerspoon stub.
---- @param other_delay number|nil Another delay that counts as immediate.
-function M.drain(hs_stub, other_delay)
+--- @param longest number|nil The longest delay that counts as immediate, none by default.
+function M.drain(hs_stub, longest)
 	local rounds = 0
-	while fire_due(hs_stub.timer.__timers, other_delay) > 0 do
+	while fire_due(hs_stub.timer.__timers, longest or 0) > 0 do
 		rounds = rounds + 1
 		assert(rounds < 32, "immediate timer queue did not settle")
 	end

@@ -1,0 +1,175 @@
+# _shared/core/ui/data/web_theme_scale.toml
+#
+# The base hues of the app windows' colour scale and the lightness of each
+# role, in OKLCH. Every colour of the scale derives from these values:
+# changing a hue re-themes every window that reads the scale, and the
+# contracts below hold for any hue ({tools.test}/test-web-theme-scale.cjs sweeps
+# the whole wheel).
+#
+# Generated into _shared/ui/_generated/theme_scale.css by
+# {tools.codegen}/codegen-web-theme-scale.cjs as plain hex values: the oldest
+# WebViews the app supports (WebView2 87, macOS 11, WebKitGTK 2.32) know
+# neither oklch() nor color-mix(). Edit this file, then run `npm run gen`.
+
+# The two base hues (degrees) and their chroma. The neutral greys carry a
+# trace of the neutral hue; the accent is the windows' one brand colour.
+[base]
+accent_hue = 255
+accent_chroma = 0.14
+neutral_hue = 255
+neutral_chroma = 0.012
+
+# Status colours are not decoration: a passed and a failed check must read as
+# green and red whatever the brand hue, so they keep fixed hues and take
+# their lightness from the same steps as the accent.
+[status]
+ok_hue = 145
+fail_hue = 27
+chroma = 0.13
+
+# One row per role: its family (accent, neutral, ok or fail), and its
+# lightness and chroma share (of the family's chroma) in each appearance.
+# `accent` is the accent read as text (links, marks); it flips with the
+# appearance to stay at 7:1.
+[[role]]
+name = "surface"
+family = "neutral"
+light = [0.985, 0.5]
+dark = [0.2, 0.8]
+
+[[role]]
+name = "raised"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.25, 1.0]
+
+# A window's canvas and the panels set on it: a panel is a shade darker than
+# the canvas in the light appearance and a shade lighter in the dark one.
+[[role]]
+name = "canvas"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.235, 0.5]
+
+[[role]]
+name = "panel"
+family = "neutral"
+light = [0.973, 0.3]
+dark = [0.275, 0.5]
+
+[[role]]
+name = "text"
+family = "neutral"
+light = [0.24, 1.0]
+dark = [0.96, 0.5]
+
+[[role]]
+name = "muted"
+family = "neutral"
+light = [0.42, 1.0]
+dark = [0.82, 1.0]
+
+[[role]]
+name = "separator"
+family = "neutral"
+light = [0.9, 1.0]
+dark = [0.34, 1.0]
+
+[[role]]
+name = "border"
+family = "neutral"
+light = [0.6, 1.5]
+dark = [0.58, 1.5]
+
+[[role]]
+name = "code-background"
+family = "neutral"
+light = [0.22, 0.5]
+dark = [0.16, 0.5]
+
+[[role]]
+name = "code-text"
+family = "neutral"
+light = [0.88, 0.5]
+dark = [0.88, 0.5]
+
+[[role]]
+name = "accent"
+family = "accent"
+light = [0.42, 1.0]
+dark = [0.8, 0.85]
+
+# A filled control (the primary button) keeps one look in both appearances:
+# white on the deep accent. The maintainer rejected a dark variant of dark
+# text on a pale accent ({tools}/test/test-report-button-contrast.cjs).
+[[role]]
+name = "accent-fill"
+family = "accent"
+light = [0.42, 1.0]
+dark = [0.42, 1.0]
+
+[[role]]
+name = "on-accent-fill"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [1.0, 0.0]
+
+[[role]]
+name = "accent-soft"
+family = "accent"
+light = [0.93, 0.3]
+dark = [0.3, 0.35]
+
+[[role]]
+name = "ok"
+family = "ok"
+light = [0.42, 1.0]
+dark = [0.82, 1.0]
+
+[[role]]
+name = "fail"
+family = "fail"
+light = [0.42, 1.0]
+dark = [0.82, 1.0]
+
+# The contrasts every appearance must reach, for any base hue: WCAG 2.2 AAA
+# for text (1.4.6, 7:1) and the non-text floor for control edges (1.4.11, 3:1).
+[[contract]]
+fore = "text"
+back = ["surface", "raised", "canvas", "panel", "accent-soft"]
+min = 7
+
+[[contract]]
+fore = "muted"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "accent"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "on-accent-fill"
+back = ["accent-fill"]
+min = 7
+
+[[contract]]
+fore = "code-text"
+back = ["code-background"]
+min = 7
+
+[[contract]]
+fore = "ok"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "fail"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "border"
+back = ["surface", "raised", "canvas", "panel"]
+min = 3

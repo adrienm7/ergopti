@@ -21,6 +21,7 @@ const UI = 'apps/ergoptia/_shared/ui/';
 const LA = UI + 'layout_analysis/';
 const LO = UI + 'layout_optimizer/';
 const PANEL = LA + 'analysis_panel.js';
+const RANKING = LA + 'board/library_ranking.js';
 const COMPARER = LA + 'comparer_page.js';
 const ENGINE = LA + 'analysis_engine.js';
 const POPOVER = LA + 'info_popover.js';
@@ -169,7 +170,7 @@ function metricIds() {
 		...Object.keys(E.defaultWeights()),
 		...weightIds(),
 		...ctx.literal(WORST, 'EVENTS'),
-		...ctx.literal(PANEL, 'PANEL_METRICS'),
+		...ctx.literal(RANKING, 'METRICS'),
 		...ctx.literal(OPTIMIZER, 'DELTA_METRICS'),
 		...ctx.literal(COMPARER, 'BIGRAM_CLASSES'),
 		...ctx.literal(COMPARER, 'TRIGRAM_CLASSES').filter((id) => !ownLabels.includes(id)),

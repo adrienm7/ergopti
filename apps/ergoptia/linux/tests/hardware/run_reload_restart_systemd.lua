@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Reload as a Daemon Restart, Through the systemd User Unit Path
 --- DESCRIPTION:
---- The systemd half of docs/design/driver-control-pending-record.md, between real
+--- The systemd half of {ergoptia.docs}/design/driver-control-pending-record.md, between real
 --- processes. The daemon runs inside a real cgroup named after the unit
 --- (ergopti-hotstrings.service), so updater/engine/restarter.lua reads a real
 --- /proc/self/cgroup and takes the unit path: it runs
@@ -21,6 +21,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver in each of its roles.
+require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 
 ffi.cdef([[
@@ -167,7 +169,8 @@ handle:write("#!/bin/sh\n",
 	"exit 0\n")
 handle:close()
 assert(uv.fs_chmod(manager, 448))
-setenv("PATH", scratch .. "/bin:" .. (os.getenv("PATH") or ""))
+-- Each daemon generation inherits the stand-in manager.
+setenv("ERGOPTI_FIXTURE_COMMANDS", scratch .. "/bin")
 
 local function pids()
 	local list = {}

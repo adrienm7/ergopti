@@ -111,7 +111,9 @@ _SMB_ExtensionObservedNative(Outcome, Mutation := "") {
 			_SMB_ObservedRetainOwnedResultMenus(Rows, Menus)
 		AssertEqual(3, Rows.Length, "the genuine physical source retains its boundary and one native submenu")
 		Row := Rows[3]
-		AssertEqual(ExtId, Row["label"])
+		; Only a populated extension carries its « (n) » count, as on macOS and
+		; Linux: a failed, empty or missing one holds nothing but its marker row.
+		AssertEqual(Outcome == "populated" ? ExtId . " (1)" : ExtId, Row["label"])
 		AssertEqual(Outcome == "missing" ? 0 : 1, _SMB_ObservedState["calls"])
 		AssertEqual(1, DllCall("GetMenuItemCount", "ptr", Row["submenu"].Handle, "int"))
 		Actual := _CTC_LabelAt(Row["submenu"], 0)
