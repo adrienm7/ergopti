@@ -16,12 +16,13 @@
 	<body>
 		<h1 class="theme-sr-only" data-i18n="model_browser.window_title"></h1>
 		<!-- The search and the backend filter narrow the table; the count says by how much. -->
-		<search id="toolbar">
+		<search id="toolbar" class="toolbar">
 			<!-- A shown label names the field: a placeholder vanishes as one
 			     types (WCAG 3.3.2, 2.5.3). -->
 			<label for="search" data-i18n="common.search"></label>
 			<input
 				id="search"
+				class="search"
 				type="search"
 				autocomplete="off"
 				spellcheck="false"
@@ -30,32 +31,44 @@
 			/>
 			<label
 				id="backend-filter-label"
+				class="backend-filter-label"
 				for="backend-filter"
 				data-i18n="model_browser.filter_backend"
 			></label>
-			<select id="backend-filter"></select>
-			<output id="count" aria-live="polite"></output>
+			<select id="backend-filter" class="backend-filter"></select>
+			<output id="count" class="count" aria-live="polite"></output>
 		</search>
 
-		<p id="current" aria-live="polite"></p>
+		<p id="current" class="current" aria-live="polite"></p>
 
-		<main id="table-wrap">
+		<main id="table-wrap" class="table-wrap">
 			<table id="models" aria-describedby="hint">
 				<thead>
 					<tr id="head-row"></tr>
 				</thead>
 			</table>
-			<p id="empty" style="display: none" data-i18n="model_browser.no_models"></p>
+			<p id="empty" class="empty" style="display: none" data-i18n="model_browser.no_models"></p>
 		</main>
 
-		<footer id="footer">
-			<p id="hint" data-i18n="model_browser.select_hint"></p>
-			<menu id="footer-actions">
+		<footer id="footer" class="footer">
+			<p id="hint" class="hint" data-i18n="model_browser.select_hint"></p>
+			<menu id="footer-actions" class="footer-actions">
 				<li>
-					<button id="btn-disable" type="button" data-i18n="model_browser.disable_button"></button>
+					<button
+						id="btn-disable"
+						class="btn-disable"
+						type="button"
+						data-i18n="model_browser.disable_button"
+					></button>
 				</li>
 				<li>
-					<button id="btn-use" type="button" disabled data-i18n="model_browser.use_button"></button>
+					<button
+						id="btn-use"
+						class="btn-use"
+						type="button"
+						disabled
+						data-i18n="model_browser.use_button"
+					></button>
 				</li>
 			</menu>
 		</footer>
