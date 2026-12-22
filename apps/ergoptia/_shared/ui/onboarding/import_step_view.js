@@ -40,7 +40,10 @@ var OnboardingImportStepView = {
 		var text = function (id, value) {
 			document.getElementById(id).textContent = value;
 		};
-		var sources = HOTSTRING_IMPORT_SOURCES.sources;
+		// This app's own export is no other application.
+		var sources = HOTSTRING_IMPORT_SOURCES.sources.filter(function (source) {
+			return source.own !== true;
+		});
 		text('import-title', t('import.onboarding.title'));
 		text('import-desc', t('import.onboarding.description'));
 		text('import-detected-label', t('import.onboarding.detected'));
