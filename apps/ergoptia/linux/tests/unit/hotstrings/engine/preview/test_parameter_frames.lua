@@ -104,14 +104,15 @@ helpers.describe("complete shared Hotstrings parameter frames", function()
 		for _, session in ipairs({ "wayland", "x11" }) do
 			DisplayServer._set_for_test(session)
 			local ok, err = pcall(with_frames, function(rows, i18n)
-				local row = find(rows, i18n.get("menu.hotstrings.tooltip_caret_unavailable"))
+				local reason = i18n.get("platform_reason.tooltip_caret_needs_x11")
+				local row = find(rows, i18n.get("menu.hotstrings.tooltip_caret_placement") .. " — " .. reason:match("^(.-)%s*:"))
 				if session == "x11" then
 					helpers.assert_nil(row, "an X11 session places the bubbles at the caret")
 					return
 				end
 				helpers.assert_eq(row.disabled, true, "the row is a statement, not a switch")
 				helpers.assert_nil(row.fn)
-				helpers.assert_eq(row.tooltip, i18n.get("platform_reason.tooltip_caret_needs_x11"))
+				helpers.assert_eq(row.tooltip, reason)
 			end)
 			DisplayServer._set_for_test(nil)
 			if not ok then error(err, 0) end
