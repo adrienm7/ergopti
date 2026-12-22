@@ -1716,7 +1716,7 @@ _Updater_LocalTime(Epoch) {
 	for Index, Part in [SubStr(Stamp, 1, 4), SubStr(Stamp, 5, 2), 0, SubStr(Stamp, 7, 2), SubStr(Stamp, 9, 2),
 			SubStr(Stamp, 11, 2), SubStr(Stamp, 13, 2)]
 		NumPut("UShort", Integer(Part), Utc, (Index - 1) * 2)
-	LocalTime := NativeZoneLocalFromUtc(NativeDynamicTimeZone(), Utc, Epoch)
+	LocalTime := NativeZoneLocalFromUtc(0, Utc, Epoch)
 	return Format("{:04}{:02}{:02}{:02}{:02}{:02}", NumGet(LocalTime, 0, "UShort"), NumGet(LocalTime, 2, "UShort"),
 		NumGet(LocalTime, 6, "UShort"), NumGet(LocalTime, 8, "UShort"), NumGet(LocalTime, 10, "UShort"),
 		NumGet(LocalTime, 12, "UShort"))
