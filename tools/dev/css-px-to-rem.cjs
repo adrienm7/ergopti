@@ -4,8 +4,9 @@
  * ==============================================================================
  * MODULE: CSS px to rem Converter
  * DESCRIPTION:
- * Rewrites the px lengths of stylesheets as rem (declarations) and em (media
- * and container queries, which resolve against the initial font size), the
+ * Rewrites the px lengths of stylesheets as rem (declarations and container
+ * queries) and em (media queries, which resolve against the initial font size;
+ * a container query's em is the container's own font size, 16 px or not), the
  * cleanup of the `px` kind of the CSS quality ratchet
  * ({tools.test}/test-css-quality-ratchet.cjs).
  *
@@ -98,7 +99,7 @@ function convertSheet(css) {
 		}
 	});
 	root.walkAtRules(/^(?:media|container)$/i, (rule) => {
-		const r = rewrite(rule.params, 'em');
+		const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');
 		if (r.count) {
 			rule.params = r.value;
 			count += r.count;

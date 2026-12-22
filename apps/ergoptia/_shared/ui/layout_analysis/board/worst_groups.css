@@ -183,7 +183,7 @@
 
 /* A narrow card (a phone, or larger text): the share goes under the keys
    and the bar, so a row never widens the page (WCAG 1.4.10). */
-@container (max-width: 13.75em) {
+@container (max-width: 13.75rem) {
 	.la-ngram-card .la-ngram {
 		grid-template-columns: auto minmax(0, 1fr);
 	}
