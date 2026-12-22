@@ -17,7 +17,8 @@ _CWOC_Source(Root) {
 		"The shared native diagnostics source must expose its exact fixture footer.")
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
 	Source := StrReplace(Source, "_EDOS_", "_CWOC_")
-	for Symbol in ["_Updater_NewRequestContext", "_Updater_StartObservedInstall", "WMPresentWindow"] {
+	for Symbol in ["_Updater_NewRequestContext", "_Updater_StartObservedInstall", "MinimumSystem_Refusal",
+		"WMPresentWindow"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The changelog child requires its genuine whole owner: " . Symbol)
 		Source .= "#Include " . Owner . "`n"
