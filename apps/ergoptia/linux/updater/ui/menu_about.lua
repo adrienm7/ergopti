@@ -114,9 +114,13 @@ local function _about_update_rows(ctx)
 	-- (c3005e0b9) » for a source run. The identity is resolved once per daemon
 	-- by updater/engine/version.lua, so a rebuild reads no file.
 	local identity = Version.identity()
+	-- The release a check found is named on the same line.
+	local cached = up and type(up.get_cached_release) == "function" and up.get_cached_release() or nil
+	local pending_tag = type(cached) == "table" and cached.tag or nil
 	local out = {
 		{
-			label = VersionLabel.format(identity.kind, identity.version, identity.commit, i18n_safe),
+			label = VersionLabel.with_pending(
+				VersionLabel.format(identity.kind, identity.version, identity.commit, i18n_safe), pending_tag, i18n_safe),
 			-- A click opens the release notes, as the Versions row does: the
 			-- version names a build, and its notes are what the user wants to
 			-- read next (Circut-inspired).
@@ -247,6 +251,13 @@ local function _about_update_rows(ctx)
 	end
 
 	out[#out + 1] = frequency_row
+	-- When the automatic check last ran, on every build: a local version runs none.
+	out[#out + 1] = {
+		label = require("updater.engine.last_check").format(
+			not source_run and type(up.check_record) == "function" and up.check_record() or nil,
+			function(at) return os.date("*t", at) end, i18n_safe),
+		disabled = true,
+	}
 	return out
 end
 
