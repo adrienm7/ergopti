@@ -16,6 +16,12 @@
  *    classic browser script with a top-level `return`, a CommonJS file using
  *    `with`) is re-read as a script; a file neither accepts is an error.
  * 3. A branch counts in the function that owns it, never in a nested one.
+ * 4. The wrapper of a browser module, « var X = (function () { … })() », is the
+ *    file's scope, as an ES module's top level is: its inner functions are
+ *    measured and its length is the file's (long_file). Only a synchronous
+ *    function invoked where the file's own statements stand is one; an async
+ *    main or an invocation inside a function is a procedure like any other.
+ *    A wrapper's own branches still count, so a procedure cannot hide in it.
  * ==============================================================================
  */
 
@@ -93,19 +99,53 @@ function walk(root, visit) {
 	}
 }
 
+/** The expression a top-level statement evaluates or stores, or null. */
+function topLevelValues(statement) {
+	if (/^Export(Named|Default)Declaration$/.test(statement.type))
+		return statement.declaration ? topLevelValues(statement.declaration) : [];
+	if (statement.type === 'VariableDeclaration') return statement.declarations.map((d) => d.init);
+	if (statement.type !== 'ExpressionStatement') return [];
+	const { expression } = statement;
+	return [expression.type === 'AssignmentExpression' ? expression.right : expression];
+}
+
+/** The function an expression defines and invokes on the spot, or null. */
+function invokedFunction(expression) {
+	if (!expression) return null;
+	// « !function () { … }() » and « void function () { … }() »
+	if (expression.type === 'UnaryExpression') return invokedFunction(expression.argument);
+	if (expression.type !== 'CallExpression') return null;
+	const { callee } = expression;
+	// « (function () { … }).call(this) »
+	const target = callee.type === 'MemberExpression' ? callee.object : callee;
+	return /^(Arrow)?FunctionExpression$/.test(target.type) ? target : null;
+}
+
+/** The functions that only give a classic script its module scope. */
+function moduleWrappers(ast) {
+	return new Set(
+		ast.program.body
+			.flatMap(topLevelValues)
+			.map(invokedFunction)
+			.filter((fn) => fn && !fn.async && !fn.generator)
+	);
+}
+
 /**
- * The functions of a program with their length and complexity.
+ * The functions of a program with their length and complexity. A module
+ * wrapper has no length of its own: the file's is measured.
  * @param {object} ast
  * @returns {{line: number, lines: number, complexity: number}[]}
  */
 function functionsOf(ast) {
 	const functions = [];
+	const wrappers = moduleWrappers(ast);
 	const visit = (node, owner) => {
 		let current = owner;
 		if (FUNCTION_TYPES.has(node.type)) {
 			current = {
 				line: node.loc.start.line,
-				lines: node.loc.end.line - node.loc.start.line + 1,
+				lines: wrappers.has(node) ? 0 : node.loc.end.line - node.loc.start.line + 1,
 				complexity: 1
 			};
 			functions.push(current);
