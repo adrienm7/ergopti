@@ -956,6 +956,36 @@ replayed by every driver); the source that answered is asked first for
 Windows driver thread (they block the keyboard hook on a busy target): add a
 source to the worker, not to `_TooltipResolvePosition`.
 
+### project-tooltip-caret-follow
+
+A visible tooltip follows the caret from the system's own events, at most once
+per `[tooltip] caret_follow_min_interval_ms`, and never from a key callback.
+Windows: the UIA worker owns the `SetWinEventHook` calls (out of context, scoped
+to the process that holds the focus) and pushes the rectangle over WM_COPYDATA
+(`UIASW_FollowCaret`, versioned; the driver posts its subscription and never
+waits). A position written by a live feed has no age (`_TooltipPositionLifetime`):
+the 200 ms idle gate and the 600 ms cache bound only applications that announce
+no caret. macOS: `ax_caret_observer.lua` watches AXSelectedTextChanged on the
+focused field, one observer at a time. Linux: the event loop asks
+`watch.take_caret_move()` after its keys, X11 only. Move the existing windows;
+never redraw, restart an expiry or announce from a follow.
+
+### project-caret-out-of-process-limits
+
+What another process can read of the caret, from vendor documentation
+(2026-12-22). TSF (`ITfContextView::GetTextExt`) is reached by text services,
+which are COM in-process servers, so a separate driver has no route to it. IMM
+documents no cross-process use of an input context. IBus hands
+`set_cursor_location` to its engine and panel, and Fcitx 5 accepts
+`SetCursorRect` only from the client that owns the context and declares neither a
+getter nor a signal for it. Wayland's text-input and input-method protocols carry
+surface-local rectangles, and one input method per seat. Java Access Bridge does
+answer (`getCaretLocation`), but only once the user has run
+`jabswitch -enable`; no driver uses it, so a Swing editor keeps the element or
+window fallback. During an IME composition the tooltip therefore relies on the
+caret the application itself exposes. Do not add an IME or IBus reader without a
+new documented route.
+
 ### project-llm-tooltip-chords-are-exact
 
 Maintainer rule (2026-09-30), every OS: while predictions are shown, the exact
