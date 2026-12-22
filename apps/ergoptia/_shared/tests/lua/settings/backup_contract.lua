@@ -121,7 +121,7 @@ end
 --- @param helpers table Test helpers of the driver suite.
 --- @param env table { defaults = decoded _shared/updater/data/defaults.json }
 function M.register(helpers, env)
-	local Backup = require("updater.engine.config_backup_core")
+	local Backup = require("updater.engine.config_backup.core")
 	local rules = assert(Backup.rules(env.defaults))
 
 	local function fixture(opts)
