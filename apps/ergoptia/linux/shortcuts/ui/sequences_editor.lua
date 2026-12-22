@@ -97,7 +97,7 @@ local function ports(owner)
 			return Driver.claimed_modifiers(Sequences.modifiers(), TapHold.claims_tap, function(key)
 				local tap = TapHold.get_tap_action(key)
 				if tap == nil or tap == "" then return nil end
-				return require("tap_hold.ui.menu_tap_holds").action_label(tap, Gestures)
+				return require("tap_hold.ui.menu_tap_holds")._tap_hold_action_label(tap, Gestures)
 			end)
 		end,
 		manifest_default = Manifest.default_for,

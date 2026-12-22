@@ -68,8 +68,6 @@ local function _tap_hold_action_label(action, gestures)
 	return action
 end
 
-M.action_label = _tap_hold_action_label
-
 --- The hold option a key's entry matches.
 --- @param options table From the manager's hold_options().
 --- @param entry table The key's configuration.
@@ -498,5 +496,6 @@ local function _build_tap_holds(ctx)
 end
 
 M.build = _build_tap_holds
+M._tap_hold_action_label = _tap_hold_action_label
 
 return M
