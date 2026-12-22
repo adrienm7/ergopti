@@ -1610,10 +1610,9 @@ local function main()
 	end
 	-- Close the input path before the hook starts, then publish a conclusive
 	-- initial answer if the accessibility service is already usable.
-	if not privacy_owners.watch.start() or not privacy_owners.watch.wait_ready() then
-		Logger.warn(LOG, "Native accessibility focus watcher unavailable; text automation and metrics stay closed.")
-	end
-	if secure_focus_guard.prime() then publish_admitted_focus() end
+	-- The worker only starts here: it loads while the tray and the services do,
+	-- and its first answer is read below, before anything polls the focus.
+	local focus_watch_started = privacy_owners.watch.start()
 	local physical_privacy_admission = nil
 	if input_capture_gate ~= nil then error("input capture gate already initialised") end
 	input_capture_gate = InputCaptureGate.new({
@@ -3776,6 +3775,10 @@ local function main()
 	if not privacy_owners.startup_checkpoint() then return end
 	-- The snapshot, the watchers and the loop's setup, unattributed before.
 	BootProfiler.stage("watchers")
+	if not focus_watch_started or not privacy_owners.watch.wait_ready() then
+		Logger.warn(LOG, "Native accessibility focus watcher unavailable; text automation and metrics stay closed.")
+	end
+	if secure_focus_guard.prime() then publish_admitted_focus() end
 
 	-- Discover environment facts while the desktop still owns the keyboard.
 	-- Only cached metadata formatting/logging may follow the ready announcement.
