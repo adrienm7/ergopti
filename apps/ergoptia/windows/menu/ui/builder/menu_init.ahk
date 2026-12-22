@@ -658,6 +658,7 @@ _MI_BuildConfigurationMenu() {
 		MenuCommand.CONFIG_FOLDER,       FilePathsEditor,
 		MenuCommand.SETUP_WIZARD,        Onboarding_ShowFromMenu,
 		MenuCommand.PROXY_OVERRIDE,      ProxyOverride_Command,
+		MenuCommand.NETWORK_CONNECTIONS, Updater_OpenNetworkDocument,
 		MenuCommand.READING_FONT,        (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_FONT, Value),
 		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value),
 		ConfigLeaf.CONFIRM_QUIT,         (*) => QuitConfirmation_SetEnabled(!QuitConfirmation_IsEnabled())

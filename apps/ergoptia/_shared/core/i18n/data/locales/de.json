@@ -3445,6 +3445,7 @@
 	"menu.configuration.header_reset": "Zurücksetzen",
 	"menu.configuration.header_files": "Dateien und Assistent",
 	"menu.configuration.header_network": "Netzwerk",
+	"menu.configuration.network_connections": "Netzwerkverbindungen…",
 	"menu.configuration.header_accessibility": "Barrierefreiheit",
 	"menu.configuration.reading_font": "Schrift der Fenster und Menüs",
 	"menu.configuration.reading_font_windows_only": "Schrift der Fenster (Menüs folgen dem Desktop-Design)",

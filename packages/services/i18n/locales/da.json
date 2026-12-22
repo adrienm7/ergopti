@@ -3445,6 +3445,7 @@
 	"menu.configuration.header_reset": "Nulstilling",
 	"menu.configuration.header_files": "Filer og guide",
 	"menu.configuration.header_network": "Netværk",
+	"menu.configuration.network_connections": "Netværksforbindelser…",
 	"menu.configuration.header_accessibility": "Tilgængelighed",
 	"menu.configuration.reading_font": "Skrifttype i vinduer og menuer",
 	"menu.configuration.reading_font_windows_only": "Skrifttype i vinduerne (menuerne følger skrivebordets tema)",

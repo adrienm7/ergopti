@@ -3445,6 +3445,7 @@
 	"menu.configuration.header_reset": "Obnovení",
 	"menu.configuration.header_files": "Soubory a průvodce",
 	"menu.configuration.header_network": "Síť",
+	"menu.configuration.network_connections": "Síťová připojení…",
 	"menu.configuration.header_accessibility": "Přístupnost",
 	"menu.configuration.reading_font": "Písmo oken a nabídek",
 	"menu.configuration.reading_font_windows_only": "Písmo oken (nabídky se řídí motivem plochy)",

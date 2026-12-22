@@ -589,6 +589,7 @@ M.COMMAND = strict("COMMAND", {
 	MENUBAR_ICON = "menubar_icon",
 	METRICS_BACKUP = "metrics_backup",
 	METRICS_TOGGLE = "metrics_toggle",
+	NETWORK_CONNECTIONS = "network_connections",
 	NUMBER_ROW_EDGES = "number_row_edges",
 	NUMBER_ROW_MODE = "number_row_mode",
 	OPEN_ERROR_LOG = "open_error_log",

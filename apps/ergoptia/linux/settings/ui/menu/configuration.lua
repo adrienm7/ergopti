@@ -127,6 +127,21 @@ local function _build_configuration(ctx)
 		[require("settings.engine.keys").COMMAND.SETUP_WIZARD] = call_ctx("on_show_setup_wizard"),
 		-- Self-contained: the shared edit flow reads and writes its own setting.
 		[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE] = function() require("core.network.proxy_override").run() end,
+		[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+			local url = require("updater.engine.manager").network_document_url()
+			local Shell = require("core.process.adapters.shell_runner")
+			if not Shell.has_command("xdg-open") then
+				Logger.error(LOG, "No xdg-open: the list of network connections is at %s.", url)
+				show_error(url, i18n_safe("menu.configuration.network_connections"))
+				return
+			end
+			Logger.info(LOG, "Opening the list of network connections: %s", url)
+			local SystemCommands = require("core.process.engine.system_commands")
+			if Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &") ~= true then
+				Logger.error(LOG, "xdg-open could not be started for %s.", url)
+				show_error(url, i18n_safe("menu.configuration.network_connections"))
+			end
+		end,
 		[require("settings.engine.keys").LEAF.CONFIRM_QUIT] = call_ctx("on_toggle_confirm_quit"),
 	}
 

@@ -3445,6 +3445,7 @@
 	"menu.configuration.header_reset": "Скидання",
 	"menu.configuration.header_files": "Файли та майстер",
 	"menu.configuration.header_network": "Мережа",
+	"menu.configuration.network_connections": "Мережеві з’єднання…",
 	"menu.configuration.header_accessibility": "Доступність",
 	"menu.configuration.reading_font": "Шрифт вікон і меню",
 	"menu.configuration.reading_font_windows_only": "Шрифт вікон (меню дотримуються теми робочого столу)",

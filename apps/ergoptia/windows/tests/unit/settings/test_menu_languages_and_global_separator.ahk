@@ -225,7 +225,7 @@ _MLG_ConfigurationRowsInOrder() {
 	; Each group under its « — Title — » header (maintainer, 2026-11-24)
 	AssertEqual("header menu.configuration.header_reset, scope_restore, scope_clear, ---, "
 		. "header menu.configuration.header_files, clean_unused_keys, config_folder, setup_wizard, ---, "
-		. "header menu.configuration.header_network, proxy_override, ---, "
+		. "header menu.configuration.header_network, proxy_override, network_connections, ---, "
 		. "header menu.configuration.header_accessibility, reading_font, reading_spacing, ---, "
 		. "header menu.configuration.header_quit, confirm_quit",
 		_MLG_Order("configuration_menu"), "configuration_menu must declare its rows in this order")
@@ -246,6 +246,7 @@ _MLG_ConfigurationRowsInOrder() {
 			["config_folder", "FilePathsEditor"],
 			["setup_wizard", "Onboarding_ShowFromMenu"],
 			["proxy_override", "ProxyOverride_Command"],
+			["network_connections", "Updater_OpenNetworkDocument"],
 			["reading_font", "\(Value, \*\) => ReadingPrefs_Set"],
 			["reading_spacing", "\(Value, \*\) => ReadingPrefs_Set"],
 			["confirm_quit", "\(\*\) => QuitConfirmation_SetEnabled"]]

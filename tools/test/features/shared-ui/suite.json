@@ -1061,7 +1061,7 @@
 		},
 		{
 			"id": "lab-page-turns",
-			"ordinal": 910,
+			"ordinal": 911,
 			"name": "the Lab scores the layout library in slices bounded by time that stop and go on, so the editor's panel ranks 819 layouts without freezing the page",
 			"cmd": "node",
 			"args": ["tools/test/test-lab-page-turns.cjs"],
@@ -1069,7 +1069,7 @@
 		},
 		{
 			"id": "layout-analysis-walks",
-			"ordinal": 911,
+			"ordinal": 912,
 			"name": "the layout analysis counts the same stream to the last bit whether it groups the key n-grams or adds them by kind, on whole and fractional counts",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-walks.cjs"],
@@ -1077,7 +1077,7 @@
 		},
 		{
 			"id": "lab-strings",
-			"ordinal": 912,
+			"ordinal": 913,
 			"name": "the Lab fills its strings from templates parsed once: every placeholder, a value as text, a missing value visible, a fraction without decimals refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lab-strings.cjs"],
@@ -1085,7 +1085,7 @@
 		},
 		{
 			"id": "hotstring-trigger-conflicts",
-			"ordinal": 913,
+			"ordinal": 914,
 			"name": "the personal hotstring editor says whether a trigger is free, taken or shadowed by an entry that fires first (\",d\" at once hides \",date\"), lists the entries that can never fire and proposes short free triggers",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
@@ -1093,7 +1093,7 @@
 		},
 		{
 			"id": "onboarding-typography-page",
-			"ordinal": 914,
+			"ordinal": 915,
 			"name": "the first-run wizard offers typography while typing after the hotstrings on every platform, off until one click, with an example that follows the chosen rules and rules that start from the wizard's language",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typography-page.cjs"],
