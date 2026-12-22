@@ -139,17 +139,27 @@ function startDisplay() {
 }
 
 /**
+ * Whether a variable of the host is passed on to the Wine desktops.
+ * @param {string} name Variable name.
+ * @returns {boolean} False for the two kinds that break a run.
+ */
+function reachesWindows(name) {
+	// Another cloud host reported Wine 9 aborting at start with TMPDIR set
+	// (« free(): invalid pointer »); a desktop has its own temporary folder.
+	if (name === 'TMPDIR') return false;
+	// The proxy a cloud host needs is not the tested machine's: the driver reads
+	// these variables, and its network tests refuse to run under an inherited one.
+	return !/^(?:https?|all|no)_proxy$/i.test(name);
+}
+
+/**
  * The environment of one Wine desktop.
  * @param {string} prefix WINEPREFIX.
  * @param {string} display X display.
  * @returns {NodeJS.ProcessEnv} Variables for every process of that desktop.
  */
 function desktopEnv(prefix, display) {
-	// The proxy a cloud host needs is not the tested machine's: the driver reads
-	// these variables, and its network tests refuse to run under an inherited one.
-	const inherited = Object.entries(process.env).filter(
-		([name]) => !/^(?:https?|all|no)_proxy$/i.test(name)
-	);
+	const inherited = Object.entries(process.env).filter(([name]) => reachesWindows(name));
 	return {
 		...Object.fromEntries(inherited),
 		WINEPREFIX: prefix,
@@ -289,6 +299,7 @@ function windowsPath(file) {
 
 module.exports = {
 	INSTALL_COMMAND,
+	reachesWindows,
 	wineVersion,
 	unavailable,
 	openSession,

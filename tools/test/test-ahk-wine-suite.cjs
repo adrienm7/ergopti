@@ -245,6 +245,11 @@ assert.deepEqual(
 	[],
 	'a run the budget cut short is not reused as a pass'
 );
+assert.deepEqual(
+	['TMPDIR', 'HTTPS_PROXY', 'no_proxy', 'PATH', 'HOME'].filter(wine.reachesWindows),
+	['PATH', 'HOME'],
+	'neither the temporary folder of the host nor its proxy reaches a desktop'
+);
 const { GATE_COMMANDS } = require('./verify-change.cjs');
 const modes = { 'ahk-suite': 'suite', 'ahk-parse': 'load-check', 'ahk-e2e': 'e2e' };
 const without = gateOn(`Wine is not installed; install it with: ${wine.INSTALL_COMMAND}`);
