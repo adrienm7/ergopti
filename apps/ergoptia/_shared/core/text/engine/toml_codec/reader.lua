@@ -69,6 +69,15 @@ local function parse_dq_string(s, i)
 	if type(s) ~= "string" or type(i) ~= "number" then return nil, i end
 	if s:sub(i, i) ~= "\"" then return nil, i end
 
+	-- Most strings hold no escape: the first quote or backslash is their end.
+	local close = s:find('[\\"]', i + 1)
+	if close == nil then return nil, i end
+	if s:sub(close, close) == "\"" then
+		local decoded = BasicString.unescape_body(s:sub(i + 1, close - 1))
+		if decoded == nil then return nil, i end
+		return decoded, close + 1
+	end
+
 	local raw = {}
 	local j = i + 1
 	local n = #s
@@ -169,6 +178,8 @@ end
 -- ===============================
 -- ===============================
 
+local QUOTE, OPENING_BRACKET = string.byte("\"[", 1, 2)
+
 --- Parses a hotstring entry line.
 --- In a hotstring section (`hotstring`, a section the document's
 --- `[_meta] sections_order` lists) the two short forms Windows' toml_loader.ahk
@@ -219,41 +230,33 @@ local function parse_entry(line, hotstring)
 	local result = {}
 	local seen = {}
 	while i <= #line do
-		i = skip_ws(line, i)
-		local c = line:sub(i, i)
-
-		if c == "}" then break end
-		if c == "," then
-			i = i + 1
-			i = skip_ws(line, i)
+		-- One member per turn: an optional comma, a key, an equals sign. Anything
+		-- else ends the table, its closing brace first.
+		local key, value_at = line:match("^%s*,?%s*([%w_]+)%s*=%s*()", i)
+		if key == nil then
+			local bare = line:match("^%s*,?%s*([%w_]+)", i)
+			if bare and seen[bare] then return PARSE_ERROR end
+			break
 		end
-		if line:sub(i, i) == "}" then break end
-
-		local ks = i
-		i = line:find("[^%w_]", i) or (#line + 1)
-		local key = line:sub(ks, i - 1)
-		if key == "" then break end
 		if seen[key] then return PARSE_ERROR end
 		seen[key] = true
+		i = value_at
 
-		i = skip_ws(line, i)
-		if line:sub(i, i) ~= "=" then break end
-		i = skip_ws(line, i + 1)
-
-		if line:sub(i, i) == "\"" then
+		local first = line:byte(i)
+		if first == QUOTE then
 			local val, ni = parse_dq_string(line, i)
 			if val == nil then return PARSE_ERROR end
 			result[key] = val
 			i = ni
-		elseif line:sub(i, i) == "[" then
+		elseif first == OPENING_BRACKET then
 			local list, ni = parse_entry_string_array(line, i)
 			if list == nil then return PARSE_ERROR end
 			result[key] = list
 			i = ni
-		elseif line:sub(i, i + 3) == "true" then
+		elseif line:find("^true", i) then
 			result[key] = true
 			i = i + 4
-		elseif line:sub(i, i + 4) == "false" then
+		elseif line:find("^false", i) then
 			result[key] = false
 			i = i + 5
 		else
@@ -556,9 +559,11 @@ local function parse_lines(lines)
 				if value then value_depth, value_quote = RecordScanner.advance(value, 0, nil) end
 			end
 
-			-- Header comments are source-owned and are not part of a section name.
-			-- The scanner keeps a # inside a quoted semantic segment intact.
+			-- Only a line that opens with a bracket can be a header: an entry, of which
+			-- a catalogue holds thousands, goes straight to its value.
 			if line:sub(1, 1) == "[" then
+				-- Header comments are source-owned and are not part of a section name.
+				-- The scanner keeps a # inside a quoted semantic segment intact.
 				local _, _, comment_offset = RecordScanner.advance(line, 0, nil)
 				if comment_offset then
 					line = TextUtils.trim(line:sub(1, comment_offset - 1))
@@ -579,74 +584,72 @@ local function parse_lines(lines)
 						if KeyPath.header(recovered, true).segments then line = recovered end
 					end
 				end
-			end
-			-- Detect section headers
-			if line == "[_meta.sections]" then
-				mode = "meta_sections"
-				goto continue
-			end
-
-			-- Per-section meta block: [_meta.sections.<name>]
-			local metadata_header = KeyPath.header(line, true)
-			-- A partial header must not replace a healthy source with an empty parse.
-			if line:sub(1, 1) == "[" and not metadata_header.segments then semantic_ok = false; return end
-			local metadata_parts = metadata_header and not metadata_header.array and metadata_header.segments
-			local meta_sec_name = metadata_parts and #metadata_parts == 3
-				and metadata_parts[1] == "_meta" and metadata_parts[2] == "sections" and metadata_parts[3]
-			if meta_sec_name then
-				mode             = "meta_section"
-				current_meta_sec = meta_sec_name
-				ensure_meta_section(current_meta_sec)
-				goto continue
-			end
-
-			-- Per-section delay overrides: [_meta.section_delays] with
-			-- `<section> = <seconds>` lines. Kept separate from [_meta.sections]
-			-- (which holds inline lang-map descriptions) to avoid a TOML key clash.
-			if line == "[_meta.section_delays]" then
-				mode = "meta_section_delays"
-				goto continue
-			end
-
-			if line == "[_meta]" then
-				mode = "meta"
-				goto continue
-			end
-
-			-- Hotstring table array: [[name]]
-			local sec_name = line:match("^%[%[(.-)%]%]$")
-			if sec_name then
-				mode        = "section"
-				current_sec = sec_name
-				if not result.sections[current_sec] then
-					table.insert(file_order, current_sec)
-					local existing_meta = result.meta.sections[current_sec]
-					local desc = (type(existing_meta) == "table") and existing_meta.description or ""
-					result.sections[current_sec] = {
-						description = desc,
-						entries     = {},
-					}
+				-- Detect section headers
+				if line == "[_meta.sections]" then
+					mode = "meta_sections"
+					goto continue
 				end
-				goto continue
-			end
 
-			-- Simple table header: [name]
-			local simple_sec_name = line:match("^%[([%w_%-]+)%]$")
-			if simple_sec_name then
-				mode        = "section"
-				current_sec = simple_sec_name
-				if not result.sections[current_sec] then
-					table.insert(file_order, current_sec)
-					result.sections[current_sec] = {
-						description = "",
-						entries     = {},
-					}
+				-- Per-section meta block: [_meta.sections.<name>]
+				local metadata_header = KeyPath.header(line, true)
+				-- A partial header must not replace a healthy source with an empty parse.
+				if not metadata_header.segments then semantic_ok = false; return end
+				local metadata_parts = metadata_header and not metadata_header.array and metadata_header.segments
+				local meta_sec_name = metadata_parts and #metadata_parts == 3
+					and metadata_parts[1] == "_meta" and metadata_parts[2] == "sections" and metadata_parts[3]
+				if meta_sec_name then
+					mode             = "meta_section"
+					current_meta_sec = meta_sec_name
+					ensure_meta_section(current_meta_sec)
+					goto continue
 				end
-				goto continue
-			end
 
-			-- Any other [table] header resets mode (safety)
-			if line:sub(1, 1) == "[" then
+				-- Per-section delay overrides: [_meta.section_delays] with
+				-- `<section> = <seconds>` lines. Kept separate from [_meta.sections]
+				-- (which holds inline lang-map descriptions) to avoid a TOML key clash.
+				if line == "[_meta.section_delays]" then
+					mode = "meta_section_delays"
+					goto continue
+				end
+
+				if line == "[_meta]" then
+					mode = "meta"
+					goto continue
+				end
+
+				-- Hotstring table array: [[name]]
+				local sec_name = line:match("^%[%[(.-)%]%]$")
+				if sec_name then
+					mode        = "section"
+					current_sec = sec_name
+					if not result.sections[current_sec] then
+						table.insert(file_order, current_sec)
+						local existing_meta = result.meta.sections[current_sec]
+						local desc = (type(existing_meta) == "table") and existing_meta.description or ""
+						result.sections[current_sec] = {
+							description = desc,
+							entries     = {},
+						}
+					end
+					goto continue
+				end
+
+				-- Simple table header: [name]
+				local simple_sec_name = line:match("^%[([%w_%-]+)%]$")
+				if simple_sec_name then
+					mode        = "section"
+					current_sec = simple_sec_name
+					if not result.sections[current_sec] then
+						table.insert(file_order, current_sec)
+						result.sections[current_sec] = {
+							description = "",
+							entries     = {},
+						}
+					end
+					goto continue
+				end
+
+				-- Any other [table] header resets mode (safety)
 				mode = "top"
 				goto continue
 			end
