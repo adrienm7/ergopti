@@ -649,6 +649,7 @@ class MenuCommand {
 	static UNINSTALL := "uninstall"
 	static UPDATE_CHANNEL := "update_channel"
 	static UPDATE_CHECK_INTERVAL := "update_check_interval"
+	static UPDATE_MODE := "update_mode"
 	static UPPERCASE_SELECTION := "uppercase_selection"
 	static USER_WORKFLOWS_EDITOR := "user_workflows_editor"
 	static VIRTUAL_KEYBOARD := "virtual_keyboard"

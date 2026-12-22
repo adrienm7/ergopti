@@ -103,7 +103,7 @@ helpers.describe("menu_about: the check frequency (macOS)", function()
 			if candidate.title == i18n.get("menu.about.check_for_updates") then check_at = index end
 			if candidate == row then picker_at = index end
 		end
-		helpers.assert_true(check_at ~= nil and picker_at == check_at + 1, "the picker follows the check row")
+		helpers.assert_true(check_at ~= nil and picker_at == check_at + 2, "the picker follows the check row and the update mode")
 	end)
 
 	helpers.it("a preset row sets the interval through the owner", function()
@@ -114,13 +114,31 @@ helpers.describe("menu_about: the check frequency (macOS)", function()
 		helpers.assert_eq(calls, { list[1].seconds }, "the first preset's seconds are persisted")
 	end)
 
+	helpers.it("the update mode shows and sets the interval the frequency reads (update-mode)", function()
+		local i18n
+		local function mode(checks)
+			local rows = build(checks)
+			i18n = require("core.i18n.engine.i18n")
+			for index, row in ipairs(rows) do if row == picker(rows) then return rows[index - 1] end end
+		end
+		for _, case in ipairs({ { "1w", "notify", 604800 }, { "never", "off", 86400 } }) do
+			local checks, calls = fake_checks(case[1])
+			local row = mode(checks)
+			helpers.assert_eq(row.title, i18n.get("menu.about.update_mode_menu") .. ": " .. i18n.get("menu.about.update_mode." .. case[2]))
+			helpers.assert_eq(#row.menu, 2, "a notice or no check: no automatic installation is offered")
+			row.menu[1].fn()
+			row.menu[2].fn()
+			helpers.assert_eq(calls, { case[3], 0 }, "notify keeps the frequency or starts at the default; off stores never")
+		end
+	end)
+
 	helpers.it("the check row names the release the last automatic check found", function()
 		local checks = fake_checks("1d", { tag = "v0.0.0-dev.150", channel = "dev" })
 		local rows = build(checks)
 		local picker_row = picker(rows)
 		local check_row = nil
 		for index, row in ipairs(rows) do
-			if rows[index + 1] == picker_row then check_row = row end
+			if rows[index + 2] == picker_row then check_row = row end
 		end
 		helpers.assert_not_nil(check_row, "the check row precedes the picker")
 		helpers.assert_true(check_row.title:find("v0.0.0-dev.150", 1, true) ~= nil,
@@ -159,7 +177,8 @@ helpers.describe("menu_about: the check frequency (macOS)", function()
 			end
 			helpers.assert_true(found[1] ~= nil, "a local version draws the check row")
 			helpers.assert_true(found[2] ~= nil, "a local version draws the frequency row, naming the preset " .. case.code)
-			helpers.assert_eq(found[2], found[1] + 1, "the frequency row follows the check row")
+			helpers.assert_eq(found[2], found[1] + 2, "the frequency row follows the check row and the update mode")
+			helpers.assert_eq(rows[found[1] + 1].disabled, true, "the update mode is greyed too")
 			-- The channel picker, right before the check row, changes nothing for a
 			-- local version either.
 			local channel_row = rows[found[1] - 1]
