@@ -246,9 +246,9 @@ Test("tap dance: another key waits only for what is typed before it (tap-dance-i
 
 _TTD_TypingKeyUnderAModifierIsItself() {
 	Body(World) {
-		World["held"]["LAlt"] := true
+		World["held"]["Alt"] := true
 		AssertFalse(TapDanceKeyEligible("tab"), "Alt+Tab is the window switch")
-		World["held"].Delete("LAlt")
+		World["held"].Delete("Alt")
 		AssertTrue(TapDanceKeyEligible("tab"))
 	}
 	_TTD_With(Map("tab", Map(TapDanceTapFields()[1], "copy")), Body)
