@@ -41,6 +41,7 @@ const {
 } = require('./lib/ahk-startup-fixture.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
+const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
 const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
@@ -144,3 +145,29 @@ assert.throws(() => Keystroke.parseArgs(['--rounds=0']), /--rounds/);
 assert.throws(() => Keystroke.parseArgs(['--fast']), /Usage/);
 assert.equal(Keystroke.interpreterPath('/tmp/a b/x', true), 'Z:\\tmp\\a b\\x');
 console.log('[OK] the keystroke benchmark turns on what a keystroke crosses, and only that.');
+
+// The parse benchmark's merged script holds what AutoHotkey would load: each file
+// once, in place, from the folder its own includes selected.
+const graph = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-include-merge-'));
+try {
+	const write = (name, text) => {
+		fs.mkdirSync(path.dirname(path.join(graph, name)), { recursive: true });
+		fs.writeFileSync(path.join(graph, name), text);
+	};
+	write(
+		'main.ahk',
+		'\uFEFFa := 1\n#Include lib/one.ahk ; why\n#Include lib/one.ahk\n#Include *i absent.ahk\n#Include lib\n#Include two.ahk\nz := ";"\n'
+	);
+	write('lib/one.ahk', '; note\n#Include %A_LineFile%\\..\\deep\\three.ahk\none := 1 ; kept\n');
+	write('lib/two.ahk', '/*\nblock\n*/\n#Include %A_ScriptDir%/lib/deep/three.ahk\ntwo := 2\n');
+	write('lib/deep/three.ahk', 'three := 3\n');
+	const code = mergeIncludes(path.join(graph, 'main.ahk'), { strip: true });
+	assert.equal(code.files, 4);
+	assert.equal(code.text, '\uFEFFa := 1\nthree := 3\none := 1 ; kept\ntwo := 2\nz := ";"');
+	assert.match(mergeIncludes(path.join(graph, 'main.ahk')).text, /; note\n[^]*block/);
+	write('broken.ahk', '#Include nowhere.ahk\n');
+	assert.throws(() => mergeIncludes(path.join(graph, 'broken.ahk')), /missing/);
+} finally {
+	fs.rmSync(graph, { recursive: true, force: true });
+}
+console.log('[OK] the merged script holds each included file once, in its place.');

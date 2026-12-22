@@ -91,6 +91,9 @@ jobs:
           node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Split the load between opening files and parsing each subsystem
+        run: node tools/dev/bench-ahk-parse.cjs --rounds=10
+
   macos-driver-bench:
     name: macOS booted driver (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
