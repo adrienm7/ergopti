@@ -30,6 +30,7 @@ its tap list every closed tap. Both were fixed before the figures below.
 | `defaults` programs per idle minute               | 12             | under 1        | gesture recheck follows System Settings |
 | Wake-ups per idle minute                          | 672            | 284            | three polls slowed to what they watch   |
 | Boot, all stages (second boot, median CPU)        | 1933 ms        | 1619 ms        | transaction journal                     |
+| Magic-key pack off then on, Lua instructions      | 10.09 M        | 7.18 M         | transaction journal, one sort           |
 | Shared engine per key, LuaJIT (Linux), mean / p99 | 29.4 / 165 us  | 6.2 / 45 us    | suffix index                            |
 
 ## Changes
@@ -59,6 +60,9 @@ its tap list every closed tap. Both were fixed before the figures below.
   when it hides, on 18 % of the keys. The cost is native, so it is not claimed here.
 - **AI context**: 4 KB of the 14 KB left per key, two copies of the bounded window.
   Trimming it in larger steps would keep text past the configured limit.
+- **Lua heap over a session**: 2 100 more keys on the booted driver leave one
+  growing table, the ledger of synthetic events, which `RECORD_LIMIT` bounds. No
+  leak on the typing path; native objects and hours of use were not measured.
 - **HIToolbox poll**: one `defaults` program every 2 s while typing, 30 s at rest.
 
 ## What only a Mac can prove
