@@ -78,6 +78,7 @@ _SQE_World(Vector, Overrides := 0) {
 		"default", (Key) => Defaults[Key],
 		"presets", (Key) => [200, 300],
 		"suspend", (On) => Seen.Suspended.Push(On ? 1 : 0),
+		"layout_switch", () => Map("pairs", [], "stopped", true),
 		"push", (State) => Seen.Pushed.Push(State))
 	if Overrides is Map
 		for Name, Port in Overrides

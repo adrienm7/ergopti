@@ -97,15 +97,26 @@
 			: 'a sequence has 2 to ' + DATA.max_steps + ' steps';
 	}
 
+	/** Parses the two keys of a release (grammar.lua parse_release). */
+	function parseRelease(steps) {
+		if (steps.length !== 2) return { refusal: 'two keys are released together' };
+		const ranks = steps.map((key) => DATA.release_keys.indexOf(key));
+		const unknown = ranks.indexOf(-1);
+		if (unknown >= 0) return { refusal: 'unknown released key ' + steps[unknown] };
+		if (ranks[0] >= ranks[1]) return { refusal: 'released keys out of order or repeated' };
+		return { kind: 'release', steps };
+	}
+
 	/**
 	 * Parses a trigger id.
 	 * @param {string} trigger
-	 * @returns {{kind: 'taps', count: number, steps: string[]}|{kind: 'sequence', steps: string[]}|{refusal: string}}
+	 * @returns {{kind: 'taps', count: number, steps: string[]}|{kind: 'sequence'|'release', steps: string[]}|{refusal: string}}
 	 */
 	function parse(trigger) {
 		if (typeof trigger !== 'string' || trigger === '') return { refusal: 'not a string' };
 		const [head, ...steps] = trigger.split(DATA.separator);
 		if (tooManyTaps(trigger)) return { refusal: 'a key counts up to ' + DATA.max_taps + ' taps' };
+		if (head === DATA.release_kind) return parseRelease(steps);
 		const taps = DATA.tap_kinds.includes(head);
 		if (!taps && head !== DATA.sequence_kind) return { refusal: 'unknown kind ' + head };
 		const kind = taps ? 'taps' : 'sequence';
@@ -118,18 +129,18 @@
 
 	/**
 	 * Builds a trigger id, or null when it is refused.
-	 * @param {'taps'|'sequence'} kind
+	 * @param {'taps'|'sequence'|'release'} kind
 	 * @param {string[]} steps
 	 * @param {number} [count] How many taps, for 'taps'.
 	 * @returns {string|null}
 	 */
 	function id(kind, steps, count) {
-		const head =
-			kind === 'taps'
-				? DATA.tap_kinds[count - 2]
-				: kind === 'sequence'
-					? DATA.sequence_kind
-					: undefined;
+		const heads = {
+			taps: DATA.tap_kinds[count - 2],
+			sequence: DATA.sequence_kind,
+			release: DATA.release_kind
+		};
+		const head = heads[kind];
 		if (head === undefined || !Array.isArray(steps)) return null;
 		const trigger = [head, ...steps].join(DATA.separator);
 		return parse(trigger).refusal ? null : trigger;

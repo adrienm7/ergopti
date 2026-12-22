@@ -206,7 +206,7 @@ _SEQC_ClaimedTap() {
 		"step_wait_ms", 1500, "unknown", "pass", "modifier_tap_max_ms", 60000, "hints_on", false)
 	Engine := ShortcutSequenceEngine(Options)
 	Runtime := Map("engine", Engine, "options", Options, "generation", 0, "capture", "", "hints_shown", false,
-		"modifier_down", "", "modifier_at", 0, "modifier_clean", false)
+		"modifier_down", "", "modifier_at", 0, "modifier_clean", false, "chord", ReleaseChord([], 60000), "layout_switch", "")
 	Tap(VK, SC) {
 		_ShortcutSequencesOnWatchDown("", VK, SC)
 		_ShortcutSequencesOnWatchUp("", VK, SC)

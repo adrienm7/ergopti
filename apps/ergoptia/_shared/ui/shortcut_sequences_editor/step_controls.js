@@ -6,14 +6,16 @@
  * DESCRIPTION:
  * The check boxes and the list that compose one step of a trigger without
  * pressing it: one box per modifier of the host's keyboard, one list of keys.
- * The composer and the leader setting draw the same controls.
+ * The composer and the leader setting draw the same controls. A release of two
+ * keys has two lists of physical keys instead.
  * ==============================================================================
  */
 
 'use strict';
 {
 	const { DATA, parseStep } = window.ShortcutSequences;
-	const { page, t, roleLabel, keyLabel, make, option, fill } = window.ShortcutSequenceWords;
+	const { page, t, roleLabel, keyLabel, physicalLabel, make, option, fill } =
+		window.ShortcutSequenceWords;
 	const el = (id) => document.getElementById(id);
 
 	/**
@@ -66,5 +68,34 @@
 		return [...roles, el(id + '-key').value].filter((token) => token !== '').join('_');
 	}
 
-	window.ShortcutSequenceStep = { drawStep, readStep };
+	/**
+	 * The two lists of a release: the keys pressed together, in any order.
+	 * @param {HTMLElement} list The list of steps to fill.
+	 * @param {function()} onChange
+	 */
+	function drawReleaseKeys(list, onChange) {
+		fill(
+			list,
+			[0, 1].map((index) => {
+				const key = make(
+					'select',
+					{ id: 'release-' + index },
+					DATA.release_keys.map((name, rank) => option(name, physicalLabel(name), rank === index))
+				);
+				key.addEventListener('change', onChange);
+				return make('li', { className: 'field' }, [
+					make('label', { for: key.id, textContent: `${t('keyviz.key')} ${index + 1}` }),
+					key
+				]);
+			})
+		);
+	}
+
+	/** The keys the two lists name, in the order a trigger writes them. */
+	function readReleaseKeys() {
+		const chosen = [0, 1].map((index) => el('release-' + index).value);
+		return DATA.release_keys.filter((name) => chosen.includes(name));
+	}
+
+	window.ShortcutSequenceStep = { drawStep, readStep, drawReleaseKeys, readReleaseKeys };
 }

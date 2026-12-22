@@ -220,9 +220,11 @@ end
 
 --- @param helpers table Actual driver assertion helpers.
 --- @param Session table The shared session module.
+--- @return function harness (bindings, overrides) -> a session over fakes, for the release chord's contract.
 return function(helpers, Session)
 	local function harness(bindings, overrides) return new_harness(Session, bindings, overrides) end
 	modifier_taps(helpers, harness)
 	waiting_sequences(helpers, harness)
 	decisions(helpers, harness)
+	return harness
 end

@@ -8,6 +8,8 @@ return {
 	tap_kind_prefix = "tap",
 	max_taps = 5,
 	sequence_kind = "seq",
+	release_kind = "release",
+	release_keys = { "left_ctrl", "left_shift", "right_shift" },
 	leader_token = "leader",
 	cancel_key = "escape",
 	max_steps = 4,

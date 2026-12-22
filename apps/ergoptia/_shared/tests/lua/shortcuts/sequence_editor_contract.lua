@@ -47,6 +47,7 @@ local function world(Editor, fixture, case, overrides)
 		manifest_rows = function() return SHIPPED end,
 		presets = function() return { 200, 300 } end,
 		suspend = function(on) seen.suspended[#seen.suspended + 1] = on end,
+		layout_switch = function() return { pairs = {}, stopped = false } end,
 		push = function(state) seen.pushed[#seen.pushed + 1] = state end,
 	}
 	for name, port in pairs(overrides or {}) do ports[name] = port end

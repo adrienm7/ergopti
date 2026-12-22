@@ -2,7 +2,7 @@
 
 --- Replays every shared contract of the shortcut sequences (ADR 013) through a
 --- driver's unit gate: the grammar, check and engine corpus, the multi-tap
---- corpus, the session and the editor's conversations.
+--- corpus, the session, the release of two modifiers and the editor's conversations.
 local Json = require("core.text.engine.json")
 
 --- Reads one checked-in corpus below the shared tree.
@@ -30,7 +30,9 @@ return function(helpers, driver)
 		multi_tap = read_shared(helpers, "tests/corpus/keyboard/multi_tap_vectors.json"),
 	})
 
-	require("tests.lua.shortcuts.sequence_session_contract")(helpers, require("shortcuts.engine.sequences.session"))
+	local harness = require("tests.lua.shortcuts.sequence_session_contract")(helpers, require("shortcuts.engine.sequences.session"))
+	require("tests.lua.shortcuts.release_chord_contract")(helpers,
+		read_shared(helpers, "tests/corpus/shortcuts/release_chord_vectors.json"), harness)
 
 	require("tests.lua.shortcuts.sequence_editor_contract")(helpers, require("shortcuts.engine.sequences.editor"), {
 		corpus = read_shared(helpers, "tests/corpus/shortcuts/sequence_editor_vectors.json"),

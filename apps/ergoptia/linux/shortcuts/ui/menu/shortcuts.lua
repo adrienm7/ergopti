@@ -808,6 +808,14 @@ local function _build_shortcuts(ctx)
 		})
 	end
 
+	-- The system switches the layout with the keys of a bound release shortcut.
+	providers["shortcut_sequences_notices"] = function()
+		local bound = require("shortcuts.engine.sequences").release_pairs()
+		if not require("shortcuts.engine.layout_switch").meets(bound) then return {} end
+		return assert(ManifestMenu.template_rows("shortcut_sequences_layout_switch_rows", {}, {}, {}),
+			"the layout switch rows are not declared")
+	end
+
 	providers["selection_operations"] = function()
 		return selection_rows
 	end

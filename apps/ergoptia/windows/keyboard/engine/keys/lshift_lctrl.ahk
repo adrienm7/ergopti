@@ -16,6 +16,8 @@
 ;   intentional, while blocking spurious taps triggered mid-shortcut.
 ; - LCtrl: KS_IsUp("SC03A") and KS_IsUp("SC038") guards prevent a spurious
 ;   paste when CapsLock+LCtrl or LAlt+LCtrl combinations are released.
+; - A Shift or an LCtrl pressed under the other one is part of the shortcut their
+;   release together is bound to, never a tap (ShortcutSequencesUnderPartner).
 ; - LCtrl: UpdateLastSentCharacter("LControl") keeps the hotstring engine in
 ;   sync with the physical key stream.
 ; - LCtrl: ~ IS used on SC01D so Ctrl+X combos still reach the OS during KeyWait.
@@ -44,10 +46,11 @@ _LShiftHoldModKey() {
 }
 
 _LShiftHandleHold(PhysicalModifierPassthrough) {
+	Alone := !ShortcutSequencesUnderPartner("left_shift")
 	Result := TapHoldOwnImmediateModifier("left_shift", "SC02A",
 		_LShiftHoldModKey(), TapHoldDuration(TapHold, "left_shift"),
 		,,,,,, PhysicalModifierPassthrough)
-	if (Result["tap"] and Result["elapsed_ms"] >= TapMinDurationMs() and TapHoldPriorKeyIsSelf("left_shift"))
+	if (Result["tap"] and Result["elapsed_ms"] >= TapMinDurationMs() and TapHoldPriorKeyIsSelf("left_shift") and Alone)
 		_LShiftDispatch()
 }
 
@@ -66,6 +69,7 @@ _LShiftHandleHold(PhysicalModifierPassthrough) {
 #HotIf TapHoldTapAction(TapHold, "left_shift") != "" and TapHoldHoldModifier(TapHold, "left_shift") == "" and TapHoldHoldLayer(TapHold, "left_shift") == "" and not LayerEnabled
 ~*$SC02A::
 {
+	Alone := !ShortcutSequencesUnderPartner("left_shift")
 	; Pressed alone, the Shift still taps up to the lone tap window.
 	DurationSec := TapHoldTapMaxMs("left_shift", TapHoldDuration(TapHold, "left_shift")) / 1000
 	; Bounded (unlike a bare KeyWait): a lost SC02A key-up (focus stolen by a
@@ -85,6 +89,7 @@ _LShiftHandleHold(PhysicalModifierPassthrough) {
 		tap
 		and ElapsedMs >= TapMinDurationMs()
 		and TapHoldPriorKeyIsSelf("left_shift")
+		and Alone
 	) { ; A_PriorKey allows fast shortcuts under the tap threshold without triggering the tap action mid-combo
 		_LShiftDispatch()
 	} else if (LoggerIsDebugEnabled()) {
@@ -119,12 +124,13 @@ _LCtrlHandleHold(PhysicalModifierPassthrough) {
 	_TH_TakeAltGrPress("left_ctrl") ; a mark an unfinished press left
 	CapsUp := KS_IsUp("SC03A")
 	AltUp := KS_IsUp("SC038")
+	Alone := !ShortcutSequencesUnderPartner("left_ctrl")
 	Result := TapHoldOwnImmediateModifier("left_ctrl", "SC01D",
 		_LCtrlHoldModKey(), TapHoldDuration(TapHold, "left_ctrl"),
 		,,,,,, PhysicalModifierPassthrough)
 	TapHoldRecordLCtrlPress()
 	if (Result["tap"] and Result["elapsed_ms"] >= TapMinDurationMs()
-		and TapHoldPriorKeyIsSelf("left_ctrl") and CapsUp and AltUp)
+		and TapHoldPriorKeyIsSelf("left_ctrl") and CapsUp and AltUp and Alone)
 		_LCtrlDispatch()
 }
 
@@ -155,6 +161,7 @@ _LCtrlHandleTapOnly() {
 	DurationSec := TapHoldTapMaxMs("left_ctrl", TapHoldDuration(TapHold, "left_ctrl")) / 1000
 	CapsUp := KS_IsUp("SC03A") ; CapsLock must not be physically held
 	AltUp := KS_IsUp("SC038") ; LAlt must not be physically held
+	Alone := !ShortcutSequencesUnderPartner("left_ctrl") ; released with it, a shortcut
 	; Bounded (unlike a bare KeyWait): a lost SC01D key-up can never wedge
 	; this hotkey's tap/hold discrimination forever (hold-keywait-whole-class).
 	TimeBefore := A_TickCount
@@ -174,6 +181,7 @@ _LCtrlHandleTapOnly() {
 		and TapHoldPriorKeyIsSelf("left_ctrl")
 		and CapsUp ; CapsLock must not be physically held
 		and AltUp ; LAlt must not be physically held
+		and Alone
 	) {
 		_LCtrlDispatch()
 	} else if (LoggerIsDebugEnabled()) {

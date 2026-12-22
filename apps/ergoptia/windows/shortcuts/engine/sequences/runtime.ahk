@@ -24,6 +24,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\engine.ahk
+#Include %A_LineFile%\..\release_runtime.ahk
 
 global SHORTCUT_SEQUENCES_RUNTIME := ""
 
@@ -214,9 +215,11 @@ ShortcutSequencesStart(Cache) {
 		LoggerWarn("Shortcuts", "Shortcut sequence {1} not bound: {2} {3}.", Problem["trigger"], Problem["kind"], Problem["other"])
 	Runtime := Map("engine", Engine, "options", Options, "handles", [], "generation", 0, "capture", "",
 		"watcher", "", "hints_shown", false, "modifier_down", "", "modifier_at", 0, "modifier_clean", false,
-		"held", Map(), "held_steps", Map())
+		"held", Map(), "held_steps", Map(),
+		"chord", ReleaseChord(Engine.ReleasePairs(), Options["modifier_tap_max_ms"]),
+		"layout_switch", LayoutSwitchHotkey())
 	SHORTCUT_SEQUENCES_RUNTIME := Runtime
-	Roles := false
+	Roles := Engine.ReleasePairs().Length > 0
 	for Entry in Engine.FirstSteps() {
 		Part := ShortcutSequenceParseStep(Entry["step"])
 		if Part["kind"] == "modifier" {
@@ -232,6 +235,7 @@ ShortcutSequencesStart(Cache) {
 	}
 	if Roles
 		_ShortcutSequencesStartWatcher(Runtime)
+	_ShortcutSequencesWatchPointer()
 	LoggerInfo("Shortcuts", "Shortcut sequences started ({1} first step(s)).", Engine.FirstSteps().Length)
 }
 
@@ -526,6 +530,11 @@ _ShortcutSequencesOnWatchDown(Watcher, VK, SC) {
 	if Runtime == "" || A_IsSuspended
 		return
 	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))
+	Id := _ShortcutSequencesPhysicalId(Name, SC)
+	if Id != ""
+		_ShortcutSequencesModifierEdge(Runtime, Id, true)
+	else if !(SC & 0x200)
+		Runtime["chord"].Spoil()
 	; AltGr's fake left Ctrl carries the 0x200 flag in its scan code.
 	if SHORTCUT_SEQUENCES_MODIFIER_ROLES.Has(Name) && !(SC & 0x200) {
 		Runtime["modifier_clean"] := Runtime["modifier_down"] == ""
@@ -544,6 +553,9 @@ _ShortcutSequencesOnWatchUp(Watcher, VK, SC) {
 	if Runtime == "" || A_IsSuspended
 		return
 	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))
+	Id := _ShortcutSequencesPhysicalId(Name, SC)
+	if Id != ""
+		_ShortcutSequencesModifierEdge(Runtime, Id, false)
 	if !SHORTCUT_SEQUENCES_MODIFIER_ROLES.Has(Name)
 		return
 	Role := SHORTCUT_SEQUENCES_MODIFIER_ROLES[Name]

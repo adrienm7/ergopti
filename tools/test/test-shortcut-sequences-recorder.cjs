@@ -99,6 +99,30 @@ function play(platform, script, opts = {}) {
 
 const cases = [
 	[
+		'left Ctrl and left Shift let go together are a release, whichever goes first',
+		'windows',
+		['+Shift', '@40', '+Control', '@90', '-Shift', '@120', '-Control'],
+		{ trigger: 'release-left_ctrl-left_shift', kind: 'release', steps: ['left_ctrl', 'left_shift'] }
+	],
+	[
+		'the same release on a Mac, whose Ctrl is no command key',
+		'macos',
+		['+Control', '+Shift', '-Shift', '-Control'],
+		{ trigger: 'release-left_ctrl-left_shift', kind: 'release', steps: ['left_ctrl', 'left_shift'] }
+	],
+	[
+		'Ctrl+Shift+T then a letter stays a sequence',
+		'linux',
+		['+Control', '+Shift', 'T|KeyT', '-Shift', '-Control', 'x'],
+		{ trigger: 'seq-primary_shift_t-x', kind: 'sequence', steps: ['primary_shift_t', 'x'] }
+	],
+	[
+		'Ctrl and Alt let go together are no release: Alt alone opens a menu',
+		'windows',
+		['+Control', '+Alt', '-Alt', '-Control'],
+		{ refusal: 'empty' }
+	],
+	[
 		'Ctrl+C twice quickly is a double tap',
 		'windows',
 		['+Control', 'c', '@200', 'c', '-Control'],

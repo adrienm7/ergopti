@@ -50,6 +50,15 @@ local ROLE_OF_MODIFIER_CODE = {
 	[EvdevCodes.KEY_LEFTMETA] = "meta", [EvdevCodes.KEY_RIGHTMETA] = "meta",
 }
 
+-- The physical id of every modifier key, for the ones released together: AltGr
+-- included, since a chord held under it is another one.
+local ID_OF_MODIFIER_CODE = {
+	[EvdevCodes.KEY_LEFTSHIFT] = "left_shift", [EvdevCodes.KEY_RIGHTSHIFT] = "right_shift",
+	[EvdevCodes.KEY_LEFTCTRL] = "left_ctrl", [EvdevCodes.KEY_RIGHTCTRL] = "right_ctrl",
+	[EvdevCodes.KEY_LEFTALT] = "left_alt", [EvdevCodes.KEY_RIGHTALT] = "alt_gr",
+	[EvdevCodes.KEY_LEFTMETA] = "win", [EvdevCodes.KEY_RIGHTMETA] = "right_win",
+}
+
 -- The combo_emitter name of each native modifier, for the replay.
 local COMBO_MODIFIER = { ctrl = "ctrl", alt = "alt", super = "super", shift = "shift" }
 -- The combo_emitter name of the named keys a step can carry.
@@ -116,7 +125,7 @@ local function build(deps)
 	local TapHold = require("tap_hold.engine.manager")
 	local window = TapHold.is_initialized() and TapHold.lone_tap_max_ms() or 0
 	local I18n = require("core.i18n.engine.i18n")
-	return (require("shortcuts.engine.sequences.driver").session({
+	local session = require("shortcuts.engine.sequences.driver").session({
 		driver = DRIVER,
 		tag = LOG,
 		logger = Logger,
@@ -146,7 +155,9 @@ local function build(deps)
 		notify = function(title, message) deps.notify(message, { title = title }) end,
 		translate = I18n.get,
 		action_label = deps.action_label,
-	}))
+	})
+	TapHold.set_release_pairs(session:release_pairs())
+	return session
 end
 
 --- The one session of this adapter, built from the configuration.
@@ -163,8 +174,11 @@ M.start = Owner.start
 --- Rebuilds the session after a configuration change.
 M.reload = Owner.reload
 
---- Stops the adapter; start() may run again.
-M.stop = Owner.stop
+--- Stops the adapter; start() may run again. The tap-holds tap as if no pair were bound.
+function M.stop()
+	Owner.stop()
+	require("tap_hold.engine.manager").set_release_pairs({})
+end
 
 --- Lets every key through while the editor records one.
 M.suspend = Owner.suspend
@@ -195,6 +209,11 @@ end
 function M.on_physical(code, value)
 	local session, deps = Owner.session(), Owner.deps()
 	if session == nil then return end
+	local id = ID_OF_MODIFIER_CODE[code]
+	if id ~= nil and (value == KEY_DOWN or value == KEY_UP) then
+		if not deps.active() then session:key_down() end
+		session:physical_modifier(id, value == KEY_DOWN, { app = deps.app })
+	end
 	local role = ROLE_OF_MODIFIER_CODE[code]
 	if role == nil then
 		-- Any other key under a held modifier makes it a chord, not a lone tap.
@@ -204,6 +223,19 @@ function M.on_physical(code, value)
 	if value ~= KEY_DOWN and value ~= KEY_UP then return end
 	if value == KEY_UP and not deps.active() then return end
 	session:modifier(role, value == KEY_DOWN, { app = deps.app, claimed = has_tap_action(code) })
+end
+
+--- The pairs of keys bound to their release together, none while nothing runs.
+--- @return table pairs Array of { key, key }.
+function M.release_pairs()
+	local session = Owner.session()
+	return session and session:release_pairs() or {}
+end
+
+--- A pointer button or the wheel was used: a modifier held through it is no tap.
+function M.on_pointer()
+	local session = Owner.session()
+	if session ~= nil then session:key_down() end
 end
 
 --- The modifiers a lone tap can come from, for the editor: { role, key } with

@@ -33,8 +33,9 @@ local function with_window(body, run)
 	end })
 	replace("tap_hold.engine.manager", {
 		is_initialized = function() return true end, get_tap_action = function() return "copy" end,
-		claims_tap = function(id) return id == "left_shift" end,
+		claims_tap = function(id) return id == "left_shift" end, set_release_pairs = function() end,
 	})
+	replace("shortcuts.engine.layout_switch", { current = function() return { { "left_ctrl", "left_shift" } } end })
 	replace("tap_hold.ui.menu_tap_holds", { _tap_hold_action_label = function(tap) return "tap " .. tap end })
 	local ok, detail = xpcall(function()
 		local Window = require("shortcuts.ui.sequences_editor")

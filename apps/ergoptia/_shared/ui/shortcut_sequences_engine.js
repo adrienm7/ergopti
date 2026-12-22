@@ -100,7 +100,7 @@
 			this.deadline = null;
 			for (const binding of accepted) {
 				if (binding.kind === 'taps') this.addTaps(binding);
-				else this.addSequence(binding);
+				else if (binding.kind === 'sequence') this.addSequence(binding);
 			}
 		}
 		/** Hooks the step of a repeated tap. */

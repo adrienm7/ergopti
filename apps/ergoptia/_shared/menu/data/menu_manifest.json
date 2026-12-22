@@ -1790,6 +1790,15 @@
 			"i18n": "menu.shortcuts.sequences.open"
 		},
 		{
+			"type": "list",
+			"id": "shortcut_sequences_notices",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"reason_key": "platform_reason.macos_switches_input_sources_with_a_key"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -1888,6 +1897,26 @@
 			"disabled_when": [
 				"selection_caps_word_ready"
 			],
+			"platforms": [
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"shortcut_sequences_layout_switch_rows": [
+		{
+			"type": "label",
+			"id": "shortcut_sequences_layout_switch_stopped",
+			"i18n": "shortcut_sequences.editor.layout_switch.stopped",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "label",
+			"id": "shortcut_sequences_layout_switch_both",
+			"i18n": "shortcut_sequences.editor.layout_switch.both",
 			"platforms": [
 				"linux"
 			],

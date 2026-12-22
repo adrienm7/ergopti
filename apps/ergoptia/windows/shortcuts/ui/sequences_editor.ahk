@@ -80,10 +80,11 @@ class ShortcutSequencesEditorSession {
 	 *   => committed; pick(Trigger, Current, OnPicked) => opened; label(Action) =>
 	 *   text; slots () => Array; claimed () => Map("claimed", "free_roles");
 	 *   rows () => the manifest rows; default(Key); presets(Key) => Array;
-	 *   suspend(On); push(State) for an answer that comes later.
+	 *   suspend(On); push(State) for an answer that comes later; layout_switch () =>
+	 *   Map("pairs", the pairs Windows switches the layout with, "stopped", Bool).
 	 */
 	__New(Ports) {
-		for Name in ["read", "write", "pick", "label", "slots", "claimed", "rows", "default", "presets", "suspend", "push"]
+		for Name in ["read", "write", "pick", "label", "slots", "claimed", "rows", "default", "presets", "suspend", "push", "layout_switch"]
 			if !(Ports is Map) || !Ports.Has(Name) || !HasMethod(Ports[Name], "Call")
 				throw TypeError("The sequence editor needs its " . Name . " port.")
 		ShortcutSequencesEditorSession.Sequence += 1
@@ -157,7 +158,8 @@ class ShortcutSequencesEditorSession {
 		this.Bindings := this.ReadBindings(Cache)
 		State := Map("session", this.Token, "platform", "windows", "bindings", this.Bindings,
 			"slots", this.Ports["slots"].Call(), "claimed", Claimed["claimed"], "free_roles", Claimed["free_roles"],
-			"settings", this.ReadSettings(Cache), "presets", Presets, "groups", Groups)
+			"settings", this.ReadSettings(Cache), "presets", Presets, "groups", Groups,
+			"layout_switch", this.Ports["layout_switch"].Call())
 		if Notice != ""
 			State["notice"] := Notice
 		return State
@@ -376,14 +378,18 @@ ShortcutSequencesEditorJson(State) {
 	}
 	Out["settings"] := State["settings"].Clone()
 	Out["settings"][ConfigLeaf.SHOW_HINTS] := Flag(State["settings"][ConfigLeaf.SHOW_HINTS])
+	Out["layout_switch"] := Map("pairs", State["layout_switch"]["pairs"], "stopped", Flag(State["layout_switch"]["stopped"]))
 	return WorkflowJsonEncode(Out)
 }
 
-; Names a trigger: its steps, and how many times a repeated tap is pressed.
+; Names a trigger: its steps, how many times a repeated tap is pressed, and that
+; the two keys of a release are let go together.
 ShortcutSequencesTriggerLabel(Trigger, Leader := "") {
 	Parsed := ShortcutSequenceParse(Trigger)
 	if Parsed.Has("refusal")
 		throw ValueError("sequence display: " . Parsed["refusal"], -1)
+	if Parsed["kind"] == "release"
+		return _ShortcutSequencesFill(t("shortcut_sequences.editor.released"), Map("keys", KeyNameModifiersLabel(Parsed["steps"])))
 	Keys := ShortcutSequencesPathLabel(Parsed["steps"], Leader)
 	return Parsed["kind"] != "taps" ? Keys
 		: _ShortcutSequencesFill(t("shortcut_sequences.editor.times"), Map("keys", Keys, "n", String(Parsed["count"])))
@@ -483,6 +489,7 @@ ShortcutSequencesEditor_Open(OpenFn := 0) {
 		"default", (Key) => ManifestDefaultFor(Key),
 		"presets", (Key) => ManifestFindEntryByPath(Key)["preset_values"],
 		"suspend", _SequenceEditorSuspend,
+		"layout_switch", () => Map("pairs", LayoutSwitchPairs(LayoutSwitchHotkey()), "stopped", true),
 		"push", (State) => _SequenceEditorPush(Window.Host, State)))
 	LoggerInfo("ShortcutSequencesEditor", "Opening the shortcut sequence editor.")
 	; A configuration window opens while paused, as the menu does (EDD-1).

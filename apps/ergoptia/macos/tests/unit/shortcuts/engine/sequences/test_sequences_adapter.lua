@@ -39,7 +39,7 @@ local KEY_C, KEY_K, KEY_S, KEY_V, KEY_X = 8, 40, 1, 9, 7
 local function fixture(body, world)
 	restore()
 	world = world or {}
-	local seen = { executed = {}, pressed = {}, notices = {}, shown = {}, queue = {}, now = 1000 }
+	local seen = { executed = {}, pressed = {}, notices = {}, shown = {}, queue = {}, now = 1000, regenerated = 0 }
 	config_path = World.config_file(body)
 	replace("settings.engine.paths", { get = function() return config_path end })
 	replace("core.i18n.engine.i18n", { get = function(name) return EN[name] or name end })
@@ -52,6 +52,8 @@ local function fixture(body, world)
 	-- asking it for the lone-tap window there logged an ERROR (hs-e2e boot).
 	replace("keyboard.engine", {
 		claims_tap = function(id) return (world.tap_actions or {})[id] ~= nil end,
+		get_enabled = function() return true end,
+		regenerate = function() seen.regenerated = seen.regenerated + 1 end,
 		get_lone_modifier_tap_max_ms = function() error("asked the keyboard module before its init") end,
 	})
 	saved_hs.doAfter, saved_hs.absoluteTime = hs.timer.doAfter, hs.timer.absoluteTime
@@ -67,6 +69,12 @@ local function fixture(body, world)
 		action_label = function(action) return "<" .. action .. ">" end,
 	})
 	function seen.advance(to) World.advance(seen, to) end
+	--- Changes config.toml under the running adapter.
+	function seen.rewrite(text)
+		local file = assert(io.open(config_path, "wb"))
+		file:write(text)
+		file:close()
+	end
 	return Sequences, seen
 end
 
@@ -77,6 +85,19 @@ local function down(Sequences, keycode, flags, is_repeat)
 	local consumed = Sequences.on_key_down(keycode, flags or {}, is_repeat)
 	hs.keycodes.map = saved
 	return consumed
+end
+
+--- Presses left Shift then left Ctrl and lets both go, `between` run while both are down.
+local function press_both(Sequences, seen, at, between)
+	seen.advance(at)
+	Sequences.on_flags_changed(56, { shift = true })
+	seen.advance(at + 30)
+	Sequences.on_flags_changed(59, { shift = true, ctrl = true })
+	if between then between() end
+	seen.advance(at + 90)
+	Sequences.on_flags_changed(56, { ctrl = true })
+	seen.advance(at + 110)
+	Sequences.on_flags_changed(59, {})
 end
 
 helpers.describe("shortcut sequences: macOS adapter: chords and sequences", function()
@@ -183,6 +204,52 @@ helpers.describe("shortcut sequences: macOS adapter: cancelling and repeated cho
 	end)
 end)
 
+helpers.describe("shortcut sequences: macOS adapter: two modifiers released together", function()
+	helpers.it("(sequences-macos) an empty configuration opens the hotstring search when left Ctrl and left Shift are let go", function()
+		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy" } })
+		helpers.assert_eq(Sequences.release_pairs(), { { "left_ctrl", "left_shift" } }, "the Karabiner rules know the pair")
+		press_both(Sequences, seen, 1000)
+		seen.advance(1300)
+		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__release-left_ctrl-left_shift" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) a letter or a click under left Ctrl and left Shift is a chord of its own", function()
+		local Sequences, seen = fixture("")
+		press_both(Sequences, seen, 1000, function() down(Sequences, KEY_S, { ctrl = true, shift = true }) end)
+		press_both(Sequences, seen, 2000, function() Sequences.on_pointer() end)
+		seen.advance(4000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) both Shifts are told apart while one flag stays set", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\nrelease-left_shift-right_shift = "select_line"\n')
+		for index, edge in ipairs({ { 56, { shift = true } }, { 60, { shift = true } }, { 56, { shift = true } }, { 60, {} } }) do
+			seen.advance(1000 + 40 * index)
+			Sequences.on_flags_changed(edge[1], edge[2])
+		end
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, { "select_line@sequence__release-left_shift-right_shift" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) the Karabiner rules are built again when the pairs change, and only then", function()
+		local Sequences, seen = fixture("")
+		seen.advance(1100)
+		helpers.assert_eq(seen.regenerated, 0, "the boot deploys them itself")
+		Sequences.reload()
+		seen.advance(1200)
+		helpers.assert_eq(seen.regenerated, 0, "nothing changed")
+		seen.rewrite('[shortcuts.sequences]\nrelease-left_ctrl-left_shift = "none"\n')
+		Sequences.reload()
+		seen.advance(1300)
+		helpers.assert_eq(seen.regenerated, 1)
+		helpers.assert_eq(Sequences.release_pairs(), {})
+		restore()
+	end)
+end)
+
 helpers.describe("shortcut sequences: macOS adapter: modifiers tapped alone", function()
 	helpers.it("(sequences-macos) Shift tapped alone twice runs its action", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
@@ -225,27 +292,8 @@ helpers.describe("shortcut sequences: macOS adapter: modifiers tapped alone", fu
 		restore()
 	end)
 
-	helpers.it("(sequences-macos) an empty configuration opens the hotstring search on a double Shift", function()
-		local Sequences, seen = fixture("")
-		for _, at in ipairs({ 1000, 1200 }) do
-			seen.advance(at)
-			Sequences.on_flags_changed(60, { shift = true })
-			seen.advance(at + 60)
-			Sequences.on_flags_changed(60, {})
-		end
-		seen.advance(1300)
-		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__double-shift" })
-		restore()
-	end)
-
-	helpers.it("(sequences-macos) none switches the double Shift off", function()
-		local Sequences = fixture('[shortcuts.sequences]\n"double-shift" = "none"\n')
-		helpers.assert_eq(Sequences._session():first_steps(), {})
-		restore()
-	end)
-
 	helpers.it("(sequences-macos) Left Shift copying between two Right Shift taps acts once", function()
-		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy" } })
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n', { tap_actions = { left_shift = "copy" } })
 		for index, code in ipairs({ 60, 56, 60 }) do
 			local at = 1000 + 100 * index
 			seen.advance(at)

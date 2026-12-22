@@ -90,22 +90,63 @@ const CASES = [
 		'the bindings, their conflicts and the claimed taps are listed',
 		async ({ page }) => {
 			const rows = await page.locator('#bindings > li').allTextContents();
-			assert.equal(rows.length, 3);
+			assert.equal(rows.length, 4);
 			assert.match(rows[0], /Ctrl \+ K, W, V/);
 			assert.match(rows[1], /Ctrl \+ K, pressed 2 times/);
 			assert.match(rows[1], /clashes with Ctrl \+ K, W, V/);
 			assert.match(rows[2], /Shift, pressed 2 times/);
 			assert.match(rows[2], /Left Shift already runs “Copy”/);
 			assert.doesNotMatch(rows[2], /can never start/);
+			assert.match(rows[3], /Left Ctrl \+ Left Shift, released together/);
+			assert.match(rows[3], /also switches the keyboard layout with these keys: both/);
 			assert.equal(await text(page, '#binding-2-toggle'), 'Switch off');
+			assert.equal(await text(page, '#binding-3-toggle'), 'Switch off');
 			assert.equal(await text(page, '#binding-0-toggle'), 'Remove');
 		}
 	],
 	[
 		'a shortcut whose every key is claimed is said to be dead',
 		async ({ page }) =>
-			assert.match(await text(page, '#bindings > li:last-child'), /can never start/),
+			assert.match(await text(page, '#bindings > li:nth-child(3)'), /can never start/),
 		{ free_roles: ['alt'] }
+	],
+	[
+		'a layout switch the host stops is said as such',
+		async ({ page }) =>
+			assert.match(await text(page, '#bindings > li:nth-child(4)'), /they only run its action/),
+		{ layout_switch: { pairs: [['left_ctrl', 'left_shift']], stopped: true } }
+	],
+	[
+		'two modifiers let go together are recorded, whichever goes first',
+		async ({ page, last }) => {
+			await page.focus('#record');
+			await page.keyboard.press('Enter');
+			await page.keyboard.down('ShiftRight');
+			await page.keyboard.down('ControlLeft');
+			await page.keyboard.up('ShiftRight');
+			await page.keyboard.up('ControlLeft');
+			assert.equal(await text(page, '#draft'), 'Left Ctrl + Right Shift, released together');
+			await page.click('#choose');
+			assert.deepEqual(await last(), {
+				session,
+				action: 'assign',
+				trigger: 'release-left_ctrl-right_shift'
+			});
+		}
+	],
+	[
+		'the same release is composed from two lists, in any order',
+		async ({ page, last }) => {
+			await page.click('#compose summary');
+			await page.selectOption('#kind', 'release');
+			await page.selectOption('#release-0', 'right_shift');
+			await page.selectOption('#release-1', 'left_shift');
+			assert.equal(await text(page, '#draft'), 'Left Shift + Right Shift, released together');
+			await page.click('#choose');
+			assert.equal((await last()).trigger, 'release-left_shift-right_shift');
+			await page.selectOption('#release-0', 'left_shift');
+			assert.equal(await page.isDisabled('#choose'), true, 'one key twice is no release');
+		}
 	],
 	[
 		'three quick taps recorded become a trigger to bind',
@@ -251,7 +292,7 @@ const CASES = [
 			await page.evaluate(() =>
 				window.receiveShortcutSequences({ ...window.hostState, session: 'stale', bindings: [] })
 			);
-			assert.equal(await page.locator('#bindings > li').count(), 3, 'another session is ignored');
+			assert.equal(await page.locator('#bindings > li').count(), 4, 'another session is ignored');
 		}
 	]
 ];

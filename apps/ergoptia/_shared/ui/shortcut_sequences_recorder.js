@@ -20,7 +20,9 @@
  *    "meta"; AltGr is never Alt.
  * 3. A modifier pressed and released with no other key is its lone-tap step;
  *    an auto-repeat is ignored; Escape cancels the recording.
- * 4. The result goes through the page twin's grammar and conflict check, so
+ * 4. Two modifiers of the release keys pressed together and let go with nothing
+ *    else are a release, read by their physical side.
+ * 5. The result goes through the page twin's grammar and conflict check, so
  *    the editor refuses exactly what a driver would refuse.
  * ==============================================================================
  */
@@ -41,6 +43,13 @@
 		Quote: 'quote',
 		CapsLock: 'capslock',
 		Backquote: 'sc029'
+	};
+
+	// The release key each physical modifier key is.
+	const RELEASE_KEY_OF_CODE = {
+		ControlLeft: 'left_ctrl',
+		ShiftLeft: 'left_shift',
+		ShiftRight: 'right_shift'
 	};
 
 	// The key a page event's Control and Meta stand for, as role_keys names it.
@@ -122,6 +131,27 @@
 			this.cancelled = false;
 			this.modifierDown = null;
 			this.modifierClean = false;
+			// The modifier keys down now, and those pressed since the last pause.
+			this.held = new Set();
+			this.together = [];
+			this.released = null;
+		}
+
+		/** Reads the edge of a modifier key for a release of two of them. */
+		modifierEdge(code, isDown) {
+			if (isDown) {
+				if (this.held.size === 0) this.together = [];
+				this.held.add(code);
+				this.together.push(code);
+				return false;
+			}
+			this.held.delete(code);
+			if (this.held.size > 0 || this.steps.length > 0) return false;
+			const keys = this.together
+				.map((pressed) => RELEASE_KEY_OF_CODE[pressed])
+				.sort((a, b) => Core.DATA.release_keys.indexOf(a) - Core.DATA.release_keys.indexOf(b));
+			this.released = keys.includes(undefined) ? null : Core.id('release', keys);
+			return this.released !== null;
 		}
 
 		/** Records one step at a time. */
@@ -151,11 +181,13 @@
 			}
 			const role = roleOfModifier(event.key, this.roles);
 			if (role) {
+				this.modifierEdge(event.code, true);
 				this.modifierClean = this.modifierDown === null;
 				this.modifierDown = role;
 				return { ignored: true };
 			}
 			this.modifierClean = false;
+			this.together.push(event.code);
 			const key = keyOf(event);
 			if (key === null) return { ignored: true };
 			const roles = heldRoles(event, this.roles);
@@ -166,11 +198,13 @@
 		 * Reads a keyup: a modifier released with no other key is its lone tap.
 		 * @param {KeyboardEvent|object} event
 		 * @param {number} at
-		 * @returns {{step?: string, ignored?: boolean}}
+		 * @returns {{step?: string, released?: boolean, ignored?: boolean}}
 		 */
 		keyUp(event, at) {
 			const role = roleOfModifier(event.key, this.roles);
-			if (this.cancelled || role === null || role !== this.modifierDown) return { ignored: true };
+			if (this.cancelled || role === null) return { ignored: true };
+			if (this.modifierEdge(event.code, false)) return { released: true };
+			if (role !== this.modifierDown) return { ignored: true };
 			const lone = this.modifierClean;
 			this.modifierDown = null;
 			this.modifierClean = false;
@@ -184,6 +218,12 @@
 		result() {
 			if (this.cancelled) return { refusal: 'cancelled' };
 			const steps = this.steps;
+			if (this.released && steps.length === 0)
+				return {
+					trigger: this.released,
+					kind: 'release',
+					steps: Core.parse(this.released).steps
+				};
 			if (steps.length === 0) return { refusal: 'empty' };
 			const quick = this.times.every(
 				(at, index) => index === 0 || at - this.times[index - 1] <= this.doubleWindowMs

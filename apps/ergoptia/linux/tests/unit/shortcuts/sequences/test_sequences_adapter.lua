@@ -57,6 +57,7 @@ local function fixture(body, world)
 		is_active = function() return next(tap_actions) ~= nil end,
 		lone_tap_max_ms = function() return 500 end,
 		claims_tap = function(id) return tap_actions[id] ~= nil end,
+		set_release_pairs = function(list) seen.release_pairs = list end,
 	})
 	local Sequences = require("shortcuts.engine.sequences")
 	Sequences.start({
@@ -78,6 +79,19 @@ local function key(char, code, mods)
 end
 
 local KEY_C, KEY_K, KEY_S, KEY_V, KEY_X = 46, 37, 31, 47, 45
+
+--- Presses left Shift then left Ctrl and lets both go, `between` run while both are down.
+local function press_both(Sequences, seen, at, between)
+	seen.advance(at)
+	Sequences.on_physical(EvdevCodes.KEY_LEFTSHIFT, 1)
+	seen.advance(at + 30)
+	Sequences.on_physical(EvdevCodes.KEY_LEFTCTRL, 1)
+	if between then between() end
+	seen.advance(at + 90)
+	Sequences.on_physical(EvdevCodes.KEY_LEFTSHIFT, 0)
+	seen.advance(at + 110)
+	Sequences.on_physical(EvdevCodes.KEY_LEFTCTRL, 0)
+end
 
 helpers.describe("shortcut sequences: Linux adapter: chords and sequences", function()
 	helpers.it("(sequences-linux) names a chord by its neutral slot and a bare key by its id", function()
@@ -147,6 +161,37 @@ helpers.describe("shortcut sequences: Linux adapter: chords and sequences", func
 	end)
 end)
 
+helpers.describe("shortcut sequences: Linux adapter: two modifiers released together", function()
+	helpers.it("(sequences-linux) an empty configuration opens the hotstring search when left Ctrl and left Shift are let go", function()
+		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy", left_ctrl = "paste" } })
+		helpers.assert_eq(seen.release_pairs, { { "left_ctrl", "left_shift" } }, "the tap-holds know the pair")
+		press_both(Sequences, seen, 1000)
+		seen.advance(1300)
+		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__release-left_ctrl-left_shift" })
+		restore()
+		helpers.assert_eq(seen.release_pairs, {}, "stopped, the tap-holds tap again")
+	end)
+
+	helpers.it("(sequences-linux) a letter or a click under left Ctrl and left Shift is a chord of its own", function()
+		local Sequences, seen = fixture("")
+		press_both(Sequences, seen, 1000, function() Sequences.on_physical(KEY_S, 1) end)
+		press_both(Sequences, seen, 2000, function() Sequences.on_pointer() end)
+		press_both(Sequences, seen, 3000, function() Sequences.on_physical(EvdevCodes.KEY_RIGHTALT, 1) end)
+		seen.advance(4000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(sequences-linux) none switches the shipped release off", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\nrelease-left_ctrl-left_shift = "none"\n')
+		helpers.assert_eq(Sequences.release_pairs(), {})
+		press_both(Sequences, seen, 1000)
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+end)
+
 helpers.describe("shortcut sequences: Linux adapter: modifiers tapped alone", function()
 	helpers.it("(sequences-linux) Shift tapped alone twice runs its action", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
@@ -190,27 +235,8 @@ helpers.describe("shortcut sequences: Linux adapter: modifiers tapped alone", fu
 		restore()
 	end)
 
-	helpers.it("(sequences-linux) an empty configuration opens the hotstring search on a double Shift", function()
-		local Sequences, seen = fixture("")
-		for _, at in ipairs({ 1000, 1200 }) do
-			seen.advance(at)
-			Sequences.on_physical(EvdevCodes.KEY_RIGHTSHIFT, 1)
-			seen.advance(at + 60)
-			Sequences.on_physical(EvdevCodes.KEY_RIGHTSHIFT, 0)
-		end
-		seen.advance(1300)
-		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__double-shift" })
-		restore()
-	end)
-
-	helpers.it("(sequences-linux) none switches the double Shift off", function()
-		local Sequences = fixture('[shortcuts.sequences]\n"double-shift" = "none"\n')
-		helpers.assert_eq(Sequences._session():first_steps(), {})
-		restore()
-	end)
-
 	helpers.it("(sequences-linux) Left Shift copying between two Right Shift taps acts once", function()
-		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy" } })
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n', { tap_actions = { left_shift = "copy" } })
 		for index, code in ipairs({ EvdevCodes.KEY_RIGHTSHIFT, EvdevCodes.KEY_LEFTSHIFT, EvdevCodes.KEY_RIGHTSHIFT }) do
 			local at = 1000 + 100 * index
 			seen.advance(at)

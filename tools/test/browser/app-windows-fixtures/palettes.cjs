@@ -111,6 +111,16 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 						apps: [],
 						shipped: true,
 						changed: false
+					},
+					{
+						trigger: 'release-left_ctrl-left_shift',
+						action: 'hotstring_palette',
+						label: 'Search hotstrings',
+						swallow: false,
+						scope: 'all',
+						apps: [],
+						shipped: true,
+						changed: false
 					}
 				],
 				slots: ['primary_m'],
@@ -129,7 +139,8 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 					next_key_timeout_ms: [1000, 1500, 2000],
 					hint_delay_ms: [0, 200, 400]
 				},
-				groups: { 'seq-primary_k-w': 'Windows' }
+				groups: { 'seq-primary_k-w': 'Windows' },
+				layout_switch: { pairs: [['left_ctrl', 'left_shift']], stopped: false }
 			});
 		},
 		ready: '#bindings li',
@@ -142,6 +153,13 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 					await page.check('#step-0-primary');
 					await page.selectOption('#step-0-key', 'k');
 					await page.selectOption('#step-1-key', 'w');
+				}
+			},
+			{
+				name: 'composing-a-release',
+				enter: async (page) => {
+					await page.click('#compose summary');
+					await page.selectOption('#kind', 'release');
 				}
 			},
 			{
