@@ -21,8 +21,6 @@
 	const TEXT = 'shortcut_sequences.editor.';
 	const NONE = 'none';
 	const RELEASE = 'release';
-	// The keys that read as a sign rather than a name (display.lua SIGNS).
-	const SIGNS = { period: '.', comma: ',', quote: "'", sc029: '²' };
 	// The host's last answer, null until the first one.
 	const page = { state: null };
 
@@ -42,7 +40,7 @@
 
 	/** The visible name of a step's key. */
 	function keyLabel(key) {
-		if (SIGNS[key]) return SIGNS[key];
+		if (Core.DATA.key_signs[key]) return Core.DATA.key_signs[key];
 		return key.length === 1 ? key.toUpperCase() : keyNameLabel(key, page.state.platform);
 	}
 

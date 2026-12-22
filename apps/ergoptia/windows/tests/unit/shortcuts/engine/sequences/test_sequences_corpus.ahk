@@ -274,3 +274,20 @@ _SEQC_MultiTapVectors() {
 	}
 }
 Test("multi-tap: the shared vectors count the same on Windows", _SEQC_MultiTapVectors)
+
+; Every sign of the shared data names one step key both ways; a key named by
+; its scan code is still read by it, since its sign depends on the layout.
+_SEQC_KeySigns() {
+	Data := ShortcutSequencesData()
+	AssertTrue(Data.KeySigns.Count >= 4, "the shared signs are readable")
+	for Key, Sign in Data.KeySigns {
+		AssertEqual(Key, _ShortcutSequencesKeyOfName(Sign), "the key typed as " . Sign)
+		AssertEqual(Sign, _ShortcutSequencesKeyLabel(Key), "the name of " . Key)
+	}
+	AssertEqual("space", _ShortcutSequencesKeyOfName("space"))
+	AssertEqual("k", _ShortcutSequencesKeyOfName("k"))
+	AssertEqual("", _ShortcutSequencesKeyOfName("f5"), "a key no step carries")
+	AssertEqual(".", _ShortcutSequencesKeyName("primary_period"))
+	AssertEqual("sc029", _ShortcutSequencesKeyName("primary_sc029"))
+}
+Test("shortcut sequences: the shared signs name the step keys both ways on Windows", _SEQC_KeySigns)
