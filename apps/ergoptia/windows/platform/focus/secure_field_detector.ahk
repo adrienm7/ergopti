@@ -330,14 +330,9 @@ SFD_Stop() {
 	return true
 }
 
+; The focused control, or the window in front when it reports none.
 SFD_FocusedHwnd() {
-	try {
-		Hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
-		if Hwnd
-			return Hwnd
-	}
-	try return WinGetID("A")
-	return 0
+	return WIGetFocusedControlToken()
 }
 
 SFD_DetectNative(Hwnd, &Conclusive) {
