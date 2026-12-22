@@ -25,11 +25,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { CATALOGUE, load, type, matcherClass } = require('../lib/hotstring-web-replay.cjs');
+const { load, type, matcherClass } = require('../lib/hotstring-web-replay.cjs');
+const catalogue = require('../lib/hotstring-catalogue.cjs');
+const tagger = require('../build/tag-hotstring-conflicts.cjs');
 
-const ROOT = repoPaths.REPO_ROOT;
 const CORPUS = path.join(repoPaths.abs('corpus'), 'catalog');
-const DICTIONARY = path.join(ROOT, 'apps/ergoptia/_shared/dictionary/data/dictionaries/fr.txt');
+const DICTIONARY = repoPaths.abs('ergoptia.shared', 'dictionary', 'data', 'dictionaries', 'fr.txt');
 const ON = 'forgotten_accents';
 const SHARED = 'forgotten_accents_shared';
 // A second accented reading is ignored when it is this much rarer (Zipf times
@@ -115,15 +116,8 @@ function frenchLexicon() {
  * @returns {Set<string>} Lowercase words.
  */
 function englishWords() {
-	const words = new Set();
-	const dicts = path.join(ROOT, 'tools/data/wordlists/en_12dicts_2of12inf.txt');
-	for (const line of fs.readFileSync(dicts, 'utf8').split('\n'))
-		words.add(
-			line
-				.trim()
-				.replace(/[%!+]+$/, '')
-				.toLowerCase()
-		);
+	// The list the conflict tagger reads, and the subtitle one, which holds names.
+	const words = new Set(tagger.wordList('en').words);
 	const subtitles = read('languages/english/frequency/opensubtitles_2018/en_50k.txt');
 	for (const line of subtitles.split('\n')) words.add(line.split(' ')[0]);
 	return words;
@@ -154,7 +148,7 @@ function textsOf(folder) {
 
 async function main() {
 	const HotstringMatcher = await matcherClass();
-	const file = path.join(CATALOGUE, 'french', 'autocorrection.toml');
+	const file = catalogue.catalogueFile('french/autocorrection.toml');
 	const document = parse(fs.readFileSync(file, 'utf8'));
 	const rows = (section) => document[section].flatMap((block) => Object.entries(block));
 	const on = rows(ON);

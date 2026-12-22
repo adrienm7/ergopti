@@ -5,7 +5,7 @@
  * MODULE: Shipped Catalogue Replay
  * DESCRIPTION:
  * Loads sections of the SHIPPED hotstring catalogue into the dependency-free
- * engine of packages/features/hotstrings-web and types text through it, for the
+ * engine of the web driver and types text through it, for the
  * gates that pin what a typed text becomes.
  * ==============================================================================
  */
@@ -17,9 +17,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { parse } = require('smol-toml');
 const repoPaths = require('./repo-paths.cjs');
+const catalogue = require('./hotstring-catalogue.cjs');
+const { LEAF } = require('./_generated/config_keys.cjs');
 
-const ROOT = repoPaths.REPO_ROOT;
-const CATALOGUE = path.join(ROOT, 'apps', 'ergoptia', '_shared', 'hotstrings', 'data', 'catalogue');
 const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
 
 /**
@@ -27,18 +27,18 @@ const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
  * @returns {{group: string, file: string}[]} One record per catalogue file.
  */
 function catalogueFiles() {
-	const index = parse(fs.readFileSync(path.join(CATALOGUE, '_index.toml'), 'utf8'));
-	const files = index.menu.categories_order.map((stem) => ({
-		group: stem === 'magickey' ? 'magic_key' : stem,
-		file: path.join(CATALOGUE, `${stem}.toml`)
+	const index = parse(fs.readFileSync(catalogue.catalogueFile('_index.toml'), 'utf8'));
+	const neutral = index.menu.categories_order.map((stem) => ({
+		group: stem === 'magickey' ? LEAF.MAGIC_KEY : stem,
+		file: catalogue.catalogueFile(`${stem}.toml`)
 	}));
-	for (const language of index.languages.order)
-		for (const stem of index.languages[language].categories_order)
-			files.push({
-				group: `${language}_${stem}`,
-				file: path.join(CATALOGUE, language, `${stem}.toml`)
-			});
-	return files;
+	const packs = index.languages.order.flatMap((language) =>
+		index.languages[language].categories_order.map((stem) => ({
+			group: `${language}_${stem}`,
+			file: path.join(catalogue.packDir(language), `${stem}.toml`)
+		}))
+	);
+	return [...neutral, ...packs];
 }
 
 /**
@@ -106,4 +106,4 @@ async function matcherClass() {
 	return HotstringMatcher;
 }
 
-module.exports = { CATALOGUE, catalogueFiles, hotstringOf, load, type, matcherClass };
+module.exports = { catalogueFiles, hotstringOf, load, type, matcherClass };
