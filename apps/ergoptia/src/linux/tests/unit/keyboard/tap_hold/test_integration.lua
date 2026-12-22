@@ -589,3 +589,19 @@ helpers.describe("tap-holds end to end: every option of the hold picker", functi
 	end)
 
 end)
+
+helpers.describe("tap-holds: whose tap it is", function()
+	helpers.it("(claims-tap) a tap or a dance slot claims the taps, a hold alone does not", function()
+		with_session(table.concat({
+			"[tap_hold]", "inherit_defaults = false",
+			"[tap_hold.keys.left_shift]", 'tap_action = "copy"', 'hold_modifier = "shift"',
+			"[tap_hold.keys.right_shift]", 'hold_modifier = "shift"', 'tap_action_2 = "cut"',
+			"[tap_hold.keys.left_ctrl]", 'hold_modifier = "ctrl"', "",
+		}, "\n"), function(s)
+			helpers.assert_true(s.manager.claims_tap("left_shift"), "a tap action")
+			helpers.assert_true(s.manager.claims_tap("right_shift"), "a dance with no single tap")
+			helpers.assert_true(not s.manager.claims_tap("left_ctrl"), "a hold alone")
+			helpers.assert_true(not s.manager.claims_tap("left_alt"), "a key left alone")
+		end)
+	end)
+end)
