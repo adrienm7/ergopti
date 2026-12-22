@@ -57,6 +57,77 @@ family = "neutral"
 light = [0.973, 0.3]
 dark = [0.275, 0.5]
 
+# The dashboards' cards sit on a grey page: a card is lighter than the page in
+# both appearances. A table's head and a hovered row are the steps between.
+[[role]]
+name = "page"
+family = "neutral"
+light = [0.973, 0.3]
+dark = [0.235, 0.5]
+
+[[role]]
+name = "card"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.29, 0.5]
+
+[[role]]
+name = "card-edge"
+family = "neutral"
+light = [0.87, 1.0]
+dark = [0.4, 1.0]
+
+[[role]]
+name = "head"
+family = "neutral"
+light = [0.945, 0.8]
+dark = [0.31, 0.8]
+
+[[role]]
+name = "head-hover"
+family = "neutral"
+light = [0.92, 1.0]
+dark = [0.345, 0.8]
+
+[[role]]
+name = "row-hover"
+family = "neutral"
+light = [0.962, 0.8]
+dark = [0.325, 0.8]
+
+[[role]]
+name = "strong"
+family = "neutral"
+light = [0.24, 1.0]
+dark = [1.0, 0.0]
+
+# A tooltip and the details window stay dark in both appearances.
+[[role]]
+name = "night"
+family = "neutral"
+light = [0.27, 0.8]
+dark = [0.2, 0.8]
+
+[[role]]
+name = "on-night"
+family = "neutral"
+light = [0.96, 0.5]
+dark = [0.96, 0.5]
+
+[[role]]
+name = "on-night-muted"
+family = "neutral"
+light = [0.84, 1.0]
+dark = [0.84, 1.0]
+
+# A shadow under a card and the shade behind an open dialog: a page lays its
+# channels at the opacity it needs.
+[[role]]
+name = "shadow"
+family = "neutral"
+light = [0.0, 0.0]
+dark = [0.0, 0.0]
+
 [[role]]
 name = "text"
 family = "neutral"
@@ -66,8 +137,8 @@ dark = [0.96, 0.5]
 [[role]]
 name = "muted"
 family = "neutral"
-light = [0.42, 1.0]
-dark = [0.82, 1.0]
+light = [0.4, 1.0]
+dark = [0.86, 1.0]
 
 [[role]]
 name = "separator"
@@ -96,8 +167,8 @@ dark = [0.88, 0.5]
 [[role]]
 name = "accent"
 family = "accent"
-light = [0.42, 1.0]
-dark = [0.8, 0.85]
+light = [0.41, 1.0]
+dark = [0.83, 0.75]
 
 # A filled control (the primary button) keeps one look in both appearances:
 # white on the deep accent. The maintainer rejected a dark variant of dark
@@ -132,21 +203,88 @@ family = "fail"
 light = [0.42, 1.0]
 dark = [0.82, 1.0]
 
+# The hues that tell one measure from another on the dashboards. Like the
+# status colours they mean something, so they keep fixed hues whatever the
+# brand; each is one line here, and `steps` derives all it is painted with.
+[categories.hue]
+red = 27
+orange = 60
+amber = 78
+yellow = 95
+lime = 125
+green = 147
+teal = 188
+cyan = 222
+sky = 240
+blue = 253
+indigo = 277
+purple = 306
+fuchsia = 325
+pink = 356
+# A warm grey: its own share of the chroma.
+stone = 60
+
+[categories.share]
+stone = 0.08
+
+# What a category is painted with, [lightness, chroma] in each appearance:
+#   series - a chart's line and fill, a card's tint and edge (its channels, so
+#            a tint is rgba(var(--scale-red-series-rgb), a)); not text;
+#   title  - a card's heading and headline value: large text, 4.5:1;
+#   ink    - its small figures: 7:1;
+#   deep   - a tooltip's ground under white text.
+[categories.steps.series]
+light = [0.57, 0.2]
+dark = [0.64, 0.22]
+
+[categories.steps.title]
+light = [0.4, 0.17]
+dark = [0.715, 0.2]
+
+[categories.steps.ink]
+light = [0.38, 0.17]
+dark = [0.88, 0.1]
+
+[categories.steps.deep]
+light = [0.38, 0.09]
+dark = [0.4, 0.09]
+
+# The contrasts every category must reach over each ground. `veil` is the
+# strongest tint of the category's own series a page lays between the two, in
+# the light and the dark appearance.
+[[categories.contract]]
+fore = "ink"
+back = ["page", "card"]
+veil = [0.1, 0.16]
+min = 7
+
+[[categories.contract]]
+fore = "title"
+back = ["page", "card"]
+veil = [0.05, 0.1]
+min = 4.5
+
+[[categories.contract]]
+fore = "series"
+back = ["page", "card"]
+veil = [0, 0]
+min = 3
+
 # The contrasts every appearance must reach, for any base hue: WCAG 2.2 AAA
 # for text (1.4.6, 7:1) and the non-text floor for control edges (1.4.11, 3:1).
 [[contract]]
 fore = "text"
-back = ["surface", "raised", "canvas", "panel", "accent-soft"]
+back = ["surface", "raised", "canvas", "panel", "accent-soft", "page", "card", "head", "head-hover", "row-hover"]
 min = 7
 
 [[contract]]
 fore = "muted"
-back = ["surface", "raised", "canvas", "panel"]
+back = ["surface", "raised", "canvas", "panel", "page", "card", "head", "head-hover", "row-hover"]
 min = 7
 
 [[contract]]
 fore = "accent"
-back = ["surface", "raised", "canvas", "panel"]
+back = ["surface", "raised", "canvas", "panel", "page", "card", "head", "row-hover"]
 min = 7
 
 [[contract]]
@@ -157,6 +295,21 @@ min = 7
 [[contract]]
 fore = "code-text"
 back = ["code-background"]
+min = 7
+
+[[contract]]
+fore = "on-night"
+back = ["night"]
+min = 7
+
+[[contract]]
+fore = "on-night-muted"
+back = ["night"]
+min = 7
+
+[[contract]]
+fore = "strong"
+back = ["page", "card", "head", "row-hover"]
 min = 7
 
 [[contract]]
