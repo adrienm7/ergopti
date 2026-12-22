@@ -12,12 +12,16 @@ ffi.cdef[[
 -- Own and reap fixture descendants after their wrapper exits, rather than
 -- leaving zombies to the container's init. This changes only this process.
 assert(ffi.C.prctl(36, 1, 0, 0, 0) == 0, "native fixture requires Linux child-subreaper support")
--- This process owns the trusted command resolver (no test helpers here).
+-- This process owns the trusted command resolver (no test helpers here). The
+-- driver starts sha256sum from its trusted file, never from PATH, so the
+-- wrappers' folder is named to the resolver before it loads.
+local root = assert(uv.fs_mkdtemp("/tmp/ergopti-cli-exits-XXXXXX"))
+local previous_commands = uv.os_getenv("ERGOPTI_FIXTURE_COMMANDS")
+assert(uv.os_setenv("ERGOPTI_FIXTURE_COMMANDS", root))
 require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 local Http = require("core.network.adapters.http_client")
 local Digest = require("core.fs.adapters.file_digest")
-local root = assert(uv.fs_mkdtemp("/tmp/ergopti-cli-exits-XXXXXX"))
 local previous_path = assert(uv.os_getenv("PATH"))
 local previous_mode = uv.os_getenv("ERGOPTI_NATIVE_EXIT_RECEIPT")
 local previous_receipt = uv.os_getenv("ERGOPTI_NATIVE_DESCENDANT_RECEIPT")
@@ -291,6 +295,8 @@ close(server)
 uv.run("nowait")
 assert(not uv.loop_alive(), "native fixture leaked handles")
 assert(uv.os_setenv("PATH", previous_path))
+if previous_commands then assert(uv.os_setenv("ERGOPTI_FIXTURE_COMMANDS", previous_commands))
+else assert(uv.os_unsetenv("ERGOPTI_FIXTURE_COMMANDS")) end
 if previous_mode then assert(uv.os_setenv("ERGOPTI_NATIVE_EXIT_RECEIPT", previous_mode))
 else assert(uv.os_unsetenv("ERGOPTI_NATIVE_EXIT_RECEIPT")) end
 if previous_receipt then assert(uv.os_setenv("ERGOPTI_NATIVE_DESCENDANT_RECEIPT", previous_receipt))
