@@ -148,7 +148,7 @@ end
 --- @param intent table { kind, trigger, output? }
 --- @return boolean opened
 local function open_editor(intent)
-	return require("hotstrings.ui.hotstring_editor").open("menu", intent) ~= false
+	return require("hotstrings.ui.hotstring_editor").open_with_intent(intent) ~= false
 end
 
 --- The ports of one palette session.

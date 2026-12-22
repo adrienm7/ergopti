@@ -589,15 +589,10 @@ end
 
 --- Opens the Hotstring Editor window.
 --- @param open_mode string|nil The context of opening ("menu" or "shortcut").
---- @param intent table|nil The hotstring palette's request: { kind = "create",
----   trigger, output } or { kind = "edit", trigger }.
-function M.open(open_mode, intent)
+--- @param intent table|nil Internal: the palette request set by M.open_with_intent.
+local function open_editor(open_mode, intent)
 	if _owner and (_owner.constructing or _owner.closing) then return false end
 	_pending_mode = type(open_mode) == "string" and open_mode or "menu"
-	if intent ~= nil and (type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
-		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string")) then
-		error("hotstring editor: not a palette intent", 2)
-	end
 	_pending_intent = intent
 
 	-- Early return: Reuse the webview if it is already open to strictly preserve user input and focus
@@ -702,6 +697,22 @@ function M.open(open_mode, intent)
 	_usercontent = uc
 	_webview = webview
 	return true
+end
+
+--- Opens the Hotstring Editor window.
+--- @param open_mode string|nil The context of opening ("menu" or "shortcut").
+function M.open(open_mode)
+	return open_editor(open_mode, nil)
+end
+
+--- Opens the editor on the hotstring palette's request, bringing it forward.
+--- @param intent table { kind = "create", trigger, output } or { kind = "edit", trigger }.
+function M.open_with_intent(intent)
+	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
+		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
+		error("hotstring editor: not a palette intent", 2)
+	end
+	return open_editor("menu", intent)
 end
 
 --- Returns true when the editor window is currently open.

@@ -61,7 +61,7 @@ local function with_window(run)
 			write = function(text) context.copied = text; return true end,
 		},
 		["hotstrings.ui.hotstring_editor"] = {
-			open = function(mode, intent) context.intents[#context.intents + 1] = { mode = mode, intent = intent }; return true end,
+			open_with_intent = function(intent) context.intents[#context.intents + 1] = { intent = intent }; return true end,
 		},
 	}
 	local digits = { [18] = "&", [19] = "é", [20] = "\"", [21] = "'", [23] = "(", [22] = "§", [26] = "è", [28] = "!", [25] = "ç" }
