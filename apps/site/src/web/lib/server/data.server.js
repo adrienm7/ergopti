@@ -193,8 +193,13 @@ export function homeRow() {
  */
 export function board(layers) {
 	const view = buildViewModel(model, getGeometry('iso'), layers);
-	return renderSvg(view, { keyRole: 'img' })
-		.replace(/<desc[\s\S]*?<\/desc>/g, '')
-		.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
-		.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+	return (
+		renderSvg(view, { keyRole: 'img' })
+			.replace(/<desc[\s\S]*?<\/desc>/g, '')
+			.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
+			// Attributes any stylesheet overrides: without one, a key is an outline, not a black block.
+			.replace(/class="keyviz-cap"/g, '$& fill="white" stroke="black"')
+			.replace(/class="keyviz-(?:shadow|top|dead-hatch)"/g, '$& fill="none"')
+			.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
+	);
 }
