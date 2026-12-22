@@ -54,7 +54,7 @@ Test("hotstring palette: the catalogue lists each live hotstring once", _HSPT_Ca
 _HSPT_Session(Calls, Overrides := 0) {
 	Record(Name, Result) => (Args*) => (Calls.Push([Name, Args.Length ? Args[1] : ""]), Result)
 	Ports := Map(
-		"entries", () => HSP_BuildCatalogue(_HSPT_Registry(), Map()),
+		"entries", () => HSP_BuildCatalogue(_HSPT_Registry(), Map("off.s", true)),
 		"insert", Record("insert", true), "copy", Record("copy", true), "share", Record("share", true),
 		"edit", Record("edit", true), "create", Record("create", true), "pause", Record("pause", true),
 		"clipboard", () => Map("concealed", true),
