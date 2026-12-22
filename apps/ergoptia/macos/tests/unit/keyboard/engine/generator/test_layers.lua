@@ -402,7 +402,8 @@ helpers.describe("Generator.build_karabiner_json: a layer key on a layer another
 		helpers.assert_nil(layer_variable(alone.to), "Space must not enable navigation before the typing threshold")
 		helpers.assert_true(layer_variable(alone.to_if_held_down) ~= nil,
 			"Space holds the configured layer after the typing threshold")
-		helpers.assert_eq(alone.to_delayed_action.to_if_canceled, { { key_code = "spacebar" } },
+		local rolled = alone.to_delayed_action.to_if_canceled
+		helpers.assert_eq({ #rolled, rolled[1].key_code }, { 1, "spacebar" },
 			"another press before the threshold must type Space instead of starting navigation")
 	end)
 end)

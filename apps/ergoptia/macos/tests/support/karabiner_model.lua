@@ -33,9 +33,17 @@
 ---     or pressing a claimed Caps Lock into a sticky Caps Lock change, which
 ---     key_event_dispatcher.hpp sends to macOS as a Caps Lock key press: each
 ---     is recorded as a "lock" emission of caps_lock.
---- Held-down and delayed-action timers use an explicit advance() clock; both
---- cancel at another key-down and are retired at their owner's key-up, matching
---- basic.hpp and its to_if_held_down.hpp / to_delayed_action.hpp helpers.
+--- Held-down and delayed-action timers use an explicit advance() clock.
+---   - to_if_held_down.hpp: any key-down and its owner's key-up retire it.
+---   - to_delayed_action.hpp: only a key-down cancels it, never its owner's
+---     key-up, so to_if_invoked and to_if_canceled can run after the release.
+---   - manipulator_manager.hpp: one key-down passes the manipulators in rule
+---     order, and basic.hpp cancels a manipulator's delayed action as the
+---     key-down reaches it, before matching it. A manipulator that takes the
+---     key therefore posts its `to` before the to_if_canceled of the ones after
+---     it, whose conditions read the variables that `to` set (queue.hpp updates
+---     them when an event is queued). A key nothing takes is posted last.
+---   - An expression reads system.now.milliseconds, here the advance() clock.
 --- Lazy modifier dispatch, keyboard repeat and sticky-modifier flag
 --- bookkeeping are not modelled: the flags recorded for a key are the
 --- modifier_flag_manager state an application reads at that key's key_down,
@@ -46,7 +54,7 @@
 --- compared with v16.0.0 after discarding mechanical rewrites (namespaces,
 --- override, nodiscard, (void)). Nothing modelled above changed. What did change
 --- and is not modelled: the held-down and delayed-action timers became
---- debounced tasks that still cancel on the next key-down and at key-up; the
+--- debounced tasks that cancel at the same events; the
 --- console user server client is now a peer; power or eject with command and
 --- option, and Escape at the login window, are posted 500 ms late; a manipulated
 --- event's time stamp is rounded instead of truncated. src/share/event_queue
@@ -175,11 +183,42 @@ function M.test_modifiers(modifiers, pressed)
 	return claimed
 end
 
+-- The clock name Karabiner refreshes before it reads any expression
+-- (condition_manager.hpp, queue.hpp set_variable_system_now_milliseconds).
+local NOW_NAME = "system.now.milliseconds"
+
+--- Evaluates the expressions the generator emits: a sum of names and whole
+--- numbers, or one comparison of two such sums.
+--- @param expression string
+--- @param variables table Variable name → value; an unset one reads 0.
+--- @param now number The advance() clock.
+--- @return number value 1 or 0 for a comparison.
+local function evaluate(expression, variables, now)
+	local function sum(text)
+		local total = 0
+		for term in (text .. "+"):gmatch("%s*(.-)%s*%+") do
+			if term == NOW_NAME then total = total + now
+			elseif tonumber(term) then total = total + tonumber(term)
+			else
+				assert(term:match("^[%a_][%w_]*$"), "unmodelled Karabiner expression '" .. tostring(expression) .. "'")
+				total = total + (variables[term] or 0)
+			end
+		end
+		return total
+	end
+	local left, operator, right = expression:match("^(.-)([<>]=)(.*)$")
+	if not left then return sum(expression) end
+	left, right = sum(left), sum(right)
+	if operator == "<=" then return left <= right and 1 or 0 end
+	return left >= right and 1 or 0
+end
+
 --- Evaluates one manipulator or to-event condition.
 --- @param condition table Karabiner condition.
 --- @param variables table Variable name → value; unset variables read 0.
+--- @param now number The advance() clock.
 --- @return boolean holds
-local function condition_holds(condition, variables)
+local function condition_holds(condition, variables, now)
 	if condition.type == "variable_if" or condition.type == "variable_unless" then
 		local value = variables[condition.name]
 		if value == nil then value = 0 end
@@ -187,8 +226,7 @@ local function condition_holds(condition, variables)
 		return value ~= condition.value
 	end
 	if condition.type == "expression_if" or condition.type == "expression_unless" then
-		local value = tonumber(condition.expression)
-		assert(value ~= nil, "unmodelled Karabiner expression '" .. tostring(condition.expression) .. "'")
+		local value = evaluate(condition.expression, variables, now)
 		if condition.type == "expression_if" then return value ~= 0 end
 		return value == 0
 	end
@@ -198,10 +236,11 @@ end
 --- Evaluates a condition list; an absent list always holds.
 --- @param conditions table|nil Karabiner conditions.
 --- @param variables table Variable name → value.
+--- @param now number The advance() clock.
 --- @return boolean holds
-local function conditions_hold(conditions, variables)
+local function conditions_hold(conditions, variables, now)
 	for _, condition in ipairs(conditions or {}) do
-		if not condition_holds(condition, variables) then return false end
+		if not condition_holds(condition, variables, now) then return false end
 	end
 	return true
 end
@@ -238,6 +277,7 @@ function M.new(rules, options)
 		variables = {},
 		counts    = {},
 		sessions  = {},
+		delayed   = {},
 		emitted   = {},
 		now       = 0,
 	}, Engine)
@@ -329,7 +369,7 @@ end
 local function filtered(engine, events)
 	local kept = {}
 	for _, event in ipairs(events or {}) do
-		if conditions_hold(event.conditions, engine.variables) then kept[#kept + 1] = event end
+		if conditions_hold(event.conditions, engine.variables, engine.now) then kept[#kept + 1] = event end
 	end
 	return kept
 end
@@ -342,6 +382,8 @@ local function post_other(engine, phase, event)
 	local variable = event.set_variable
 	if type(variable) == "table" and variable.value ~= nil then
 		engine.variables[variable.name] = variable.value
+	elseif type(variable) == "table" and variable.expression ~= nil then
+		engine.variables[variable.name] = evaluate(variable.expression, engine.variables, engine.now)
 	end
 	record(engine, phase, event)
 end
@@ -454,18 +496,24 @@ local function release_held(engine, session)
 end
 
 -- Manipulators by physical key, in rule order, for each rule graph, so find()
--- scans only one key's candidates. Weak keys release an index with its graph.
+-- scans only one key's candidates, and the place of each manipulator in that
+-- order. Weak keys release an index with its graph.
 local KEY_INDEX = setmetatable({}, { __mode = "k" })
+local PLACES = setmetatable({}, { __mode = "k" })
 
 --- Returns the per-key manipulator index of one rule graph.
 --- @param rules table The profile's complex_modifications rules.
 --- @return table index Key code → manipulators, in rule order.
+--- @return table places Manipulator → its place in rule order.
 local function key_index(rules)
 	local index = KEY_INDEX[rules]
-	if index ~= nil then return index end
+	if index ~= nil then return index, PLACES[rules] end
 	index = {}
+	local places, place = {}, 0
 	for _, rule in ipairs(rules) do
 		for _, manipulator in ipairs(rule.manipulators or {}) do
+			place = place + 1
+			places[manipulator] = place
 			local from = manipulator.from or {}
 			if from.key_code ~= nil and from.simultaneous == nil then
 				local list = index[from.key_code] or {}
@@ -474,8 +522,8 @@ local function key_index(rules)
 			end
 		end
 	end
-	KEY_INDEX[rules] = index
-	return index
+	KEY_INDEX[rules], PLACES[rules] = index, places
+	return index, places
 end
 
 --- Finds the manipulator Karabiner runs for one key: the first, in rule order,
@@ -485,9 +533,10 @@ end
 --- @return table|nil claimed Flags it claims.
 function Engine:find(key_code)
 	local pressed = self:pressed()
-	for _, manipulator in ipairs(key_index(self.rules)[key_code] or {}) do
+	local index = key_index(self.rules)
+	for _, manipulator in ipairs(index[key_code] or {}) do
 		local claimed = M.test_modifiers(manipulator.from.modifiers, pressed)
-		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables) then
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 			return manipulator, claimed
 		end
 	end
@@ -518,7 +567,8 @@ local function start_session(engine, manipulator, claimed)
 		session.held_due = engine.now + assert(parameters["basic.to_if_held_down_threshold_milliseconds"])
 	end
 	if manipulator.to_delayed_action then
-		session.delayed_due = engine.now + assert(parameters["basic.to_delayed_action_delay_milliseconds"])
+		engine.delayed[manipulator] = { session = session,
+			due = engine.now + assert(parameters["basic.to_delayed_action_delay_milliseconds"]) }
 	end
 	return session
 end
@@ -529,30 +579,51 @@ function Engine:advance(milliseconds)
 	assert(type(milliseconds) == "number" and milliseconds >= 0 and milliseconds < math.huge)
 	local target = self.now + milliseconds
 	while true do
-		local next_session, kind, due
+		local held, delayed, due
 		for _, session in pairs(self.sessions) do
-			for _, candidate in ipairs({ "held_due", "delayed_due" }) do
-				local time = session[candidate]
-				if time and time <= target and (due == nil or time < due) then
-					next_session, kind, due = session, candidate, time
-				end
+			local time = session.held_due
+			if time and time <= target and (due == nil or time < due) then held, due = session, time end
+		end
+		for manipulator, pending in pairs(self.delayed) do
+			if pending.due <= target and (due == nil or pending.due < due) then
+				held, delayed, due = nil, manipulator, pending.due
 			end
 		end
-		if not next_session then break end
+		if due == nil then break end
 		self.now = due
-		next_session[kind] = nil
-		local manipulator = next_session.manipulator
-		if kind == "held_due" then
-			release_held(self, next_session)
-			press_lifted(self, next_session)
-			lift_claimed(self, next_session)
-			post_to(self, manipulator.to_if_held_down, next_session)
-			if not last_is_modifier_key(manipulator.to_if_held_down) then press_lifted(self, next_session) end
+		if held then
+			local manipulator = held.manipulator
+			held.held_due = nil
+			release_held(self, held)
+			press_lifted(self, held)
+			lift_claimed(self, held)
+			post_to(self, manipulator.to_if_held_down, held)
+			if not last_is_modifier_key(manipulator.to_if_held_down) then press_lifted(self, held) end
 		else
-			post_saved_extra(self, next_session, "timer", manipulator.to_delayed_action.to_if_invoked)
+			local session = self.delayed[delayed].session
+			self.delayed[delayed] = nil
+			post_saved_extra(self, session, "timer", delayed.to_delayed_action.to_if_invoked)
 		end
 	end
 	self.now = target
+end
+
+--- Cancels the pending delayed actions of the manipulators the current
+--- key-down has reached, in rule order.
+--- @param engine table Engine.
+--- @param last integer|nil Place of the last manipulator reached, nil for all.
+local function cancel_delayed(engine, last)
+	local _, places = key_index(engine.rules)
+	local reached = {}
+	for manipulator in pairs(engine.delayed) do
+		if last == nil or places[manipulator] <= last then reached[#reached + 1] = manipulator end
+	end
+	table.sort(reached, function(left, right) return places[left] < places[right] end)
+	for _, manipulator in ipairs(reached) do
+		local session = engine.delayed[manipulator].session
+		engine.delayed[manipulator] = nil
+		post_saved_extra(engine, session, "tap", manipulator.to_delayed_action.to_if_canceled)
+	end
 end
 
 --- Presses one physical key.
@@ -563,20 +634,25 @@ function Engine:down(key_code)
 	for _, session in pairs(self.sessions) do
 		session.alone = false
 		session.held_due = nil
-		if session.delayed_due then
-			session.delayed_due = nil
-			post_saved_extra(self, session, "tap", session.manipulator.to_delayed_action.to_if_canceled)
+	end
+	local index, places = key_index(self.rules)
+	for _, manipulator in ipairs(index[key_code] or {}) do
+		cancel_delayed(self, places[manipulator])
+		local claimed = M.test_modifiers(manipulator.from.modifiers, self:pressed())
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+			self.sessions[key_code] = start_session(self, manipulator, claimed)
+			local own = self.delayed[manipulator]
+			self.delayed[manipulator] = nil
+			cancel_delayed(self)
+			self.delayed[manipulator] = own
+			return manipulator
 		end
 	end
-	local manipulator, claimed = self:find(key_code)
-	if manipulator == nil then
-		if MODIFIER_KEY_CODES[key_code] then change(self, key_code, 1) end
-		record(self, "down", { key_code = key_code })
-		self.sessions[key_code] = { passthrough = true, alone = true }
-		return nil
-	end
-	self.sessions[key_code] = start_session(self, manipulator, claimed)
-	return manipulator
+	cancel_delayed(self)
+	if MODIFIER_KEY_CODES[key_code] then change(self, key_code, 1) end
+	record(self, "down", { key_code = key_code })
+	self.sessions[key_code] = { passthrough = true, alone = true }
+	return nil
 end
 
 --- Presses a simultaneous chord, its keys in the given order within the
@@ -589,6 +665,7 @@ function Engine:chord(keys)
 		assert(self.sessions[key_code] == nil, key_code .. " is already down")
 	end
 	for _, session in pairs(self.sessions) do session.alone = false end
+	cancel_delayed(self)
 	local pressed = self:pressed()
 	for _, rule in ipairs(self.rules) do
 		for _, manipulator in ipairs(rule.manipulators or {}) do
@@ -609,7 +686,7 @@ function Engine:chord(keys)
 					end
 				end
 				local claimed = matches and M.test_modifiers(from.modifiers, pressed) or nil
-				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables) then
+				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 					local session = start_session(self, manipulator, claimed)
 					session.remaining = {}
 					session.key_up_when = options.key_up_when or "any"

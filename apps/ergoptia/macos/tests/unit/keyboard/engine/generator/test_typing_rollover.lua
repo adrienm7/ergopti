@@ -80,6 +80,22 @@ helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapt
 				helpers.assert_eq(typed(model), { key })
 				helpers.assert_eq(model:pressed(), {})
 			end)
+			helpers.it("typing-rollover " .. key .. " tapped then followed at once types its tap only once", function()
+				-- Karabiner cancels a delayed action at the next key-down even after
+				-- its key came up (to_delayed_action.hpp), so the cancelled branch
+				-- ran after the tap the release had already typed.
+				local model = engine(key)
+				model:down(key)
+				model:advance(60)
+				model:up(key, true)
+				model:advance(60)
+				model:down("a")
+				helpers.assert_eq(typed(model), { key, "a" })
+				model:up("a", true)
+				model:tap(key)
+				model:tap(key)
+				helpers.assert_eq(typed(model), { key, "a", key, key })
+			end)
 			helpers.it("typing-rollover " .. key .. " long hold activates exactly at its threshold", function()
 				local model = engine(key)
 				model:down(key)
