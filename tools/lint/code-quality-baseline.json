@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4219,
-		"total": 18691,
-		"complex_function": 3191,
-		"long_function": 5070,
-		"dead_export": 911,
-		"duplicate_block": 3430,
+		"files": 4217,
+		"total": 18684,
+		"complex_function": 3190,
+		"long_function": 5068,
+		"dead_export": 910,
+		"duplicate_block": 3427,
 		"long_file": 5836,
 		"import_cycle": 253
 	},
@@ -7049,7 +7049,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/macos/tests/e2e/boot/world.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"dead_export": 5,
 			"duplicate_block": 1,
 			"long_file": 10,
@@ -9052,10 +9052,6 @@
 		"apps/ergoptia/macos/tests/unit/core/ui/tooltip/test_preview_announcements.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/macos/tests/unit/core/ui/tooltip/test_preview_render_reuse.lua": {
-			"duplicate_block": 1,
-			"long_function": 2
-		},
 		"apps/ergoptia/macos/tests/unit/core/ui/tooltip/test_user_callback_visibility.lua": {
 			"long_function": 1
 		},
@@ -9475,7 +9471,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/dynamic/injection/test_personal_preview_static_ownership.lua": {
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/dynamic/injection/test_prefix_expansion_never_logs_pii.lua": {
@@ -9708,7 +9704,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/expander/preview/test_render_off_hid_thread.lua": {
-			"duplicate_block": 1,
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/expander/preview/test_respects_terminator_state.lua": {
@@ -13627,9 +13622,6 @@
 			"complex_function": 3,
 			"duplicate_block": 4,
 			"long_function": 1
-		},
-		"tools/codegen/codegen-windows-app-icons.cjs": {
-			"dead_export": 1
 		},
 		"tools/codegen/gen-architecture-diagram.cjs": {
 			"dead_export": 5

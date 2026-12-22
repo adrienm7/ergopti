@@ -292,14 +292,15 @@ val_chord_release_timeout_ms = 5000
 # Windows: the tooltip dequeue poll during a dequeue cycle. AHK: core/ui/ui/tooltip/core.ahk.
 dequeue_poll_ms = 100
 
-# The hotstring preview draws at most once per this window while typing
-# (maintainer decision 2026-12-12). The first keystroke arms one render; later
-# keystrokes fold into it and it draws the latest rows, off the keyboard
-# callback. A throttle, not a trailing debounce: typing never postpones it.
+# The shortest time between two draws of the hotstring preview while typing. The
+# first preview is drawn at once, off the keyboard callback; keystrokes within
+# this window of the last draw fold into one draw of the latest rows at its end
+# (maintainer decision 2026-12-22, _shared/core/ui/engine/tooltip/draw_throttle.lua).
+# A throttle, not a trailing debounce: typing never postpones it.
 # AHK: hotstrings/engine/matcher/inputhook.ahk _PrefixScheduleRender.
 # HS:  ai/engine/bridge.lua PREVIEW_RENDER_THROTTLE_SEC, and the keyDown
 #      dismissal of core/ui/ui/tooltip/hotstring.lua.
-# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_SEC.
+# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_MS.
 preview_render_throttle_ms = 30
 
 # How long a process keeps the caret source that last located its caret: that
