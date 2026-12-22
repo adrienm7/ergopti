@@ -38,7 +38,7 @@ return function(helpers)
 		end
 
 		helpers.it("asks for the buffer only when a rule reads it", function()
-			local engine = Typography.new(rules, { language = "french", apostrophe = true, quotes = true,
+			local engine = Typography.new(rules, { language = "fr", apostrophe = true, quotes = true,
 				spaces = true, ellipsis = true, dashes = true })
 			local reads = 0
 			local function before()

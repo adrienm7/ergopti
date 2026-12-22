@@ -30,13 +30,13 @@ export {
 	lowerCase,
 	type MatcherOptions
 } from './matcher.js';
-export {
-	TypographyEngine,
-	type TypographyData,
-	type TypographyEdit,
-	type TypographyProfile,
-	type TypographySettings
-} from './typography.js';
+export { TypographyEngine } from './typography.js';
+export type {
+	TypographyData,
+	TypographyEdit,
+	TypographyProfile,
+	TypographySettings
+} from './typography_types.js';
 export { DEFAULT_UNDO_WINDOW_MS, ExpansionUndo, type UndoEdit, type UndoRecord } from './undo.js';
 export {
 	DEFAULT_LABELS,
