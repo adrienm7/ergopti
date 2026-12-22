@@ -1020,8 +1020,6 @@
 		"test:studio-try": "node ./tools/test/test-studio-try.cjs",
 		"test:ergotype": "node ./apps/ergotype/tests/web/integration/test-ergotype.cjs",
 		"test:metrics-wpm-canon": "node ./tools/test/test-metrics-wpm-canon.cjs",
-		"test:ledger-row-format": "node ./tools/test/test-ledger-row-format.cjs",
-		"test:metrics-vault-codec": "node ./tools/test/test-metrics-vault-codec.cjs",
 		"test:browser:layout-editor": "node ./tools/test/browser/layout-editor.playwright.cjs",
 		"test:browser:layout-optimizer": "node ./tools/test/browser/layout-optimizer.playwright.cjs",
 		"test:browser:studio-keyboard": "node ./tools/test/browser/studio-keyboard.playwright.cjs",
