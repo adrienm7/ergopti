@@ -53,6 +53,9 @@ local PERSONAL_GROUP_FALLBACK = "personal"
 
 local STAR_CANONICAL    = "★"
 
+-- A library larger than this is not a text expander's export.
+local IMPORT_FILE_MAX_BYTES = 32 * 1024 * 1024
+
 -- Absolute path to the assets folder. The hotstring-editor frontend (index.html,
 -- script.js, style.css) lives in the cross-driver _shared/ui/ tree so the Windows
 -- WebView2 host and this macOS host render the exact same UI; we resolve it
@@ -363,6 +366,8 @@ local function load_js_data(open_mode)
 		-- The page asks the host which system it runs on (the template panel's
 		-- availability and shortcut modifiers depend on it).
 		platform         = "macos",
+		-- WKWebView opens no file input here: the import dialog asks this host.
+		file_picker      = true,
 		actions          = _choice_sources and _choice_sources.actions() or nil,
 		workflows        = _choice_sources and (_choice_sources.workflows() or {}) or nil,
 		-- The tools the import dialog names first: existence checks only.
@@ -586,6 +591,11 @@ local function handle_message(msg, owner)
 			return FilePanel.save_file(i18n.get("editor.hotstrings.export"), default_name)
 		end,
 		write_file = function(path, text) return FileSystem.write(path, text) == true end,
+		pick_files = function() return FilePanel.choose_files(i18n.get("import.choose_files")) end,
+		read_file = function(path)
+			local bytes, status = FileSystem.read_with_status(path, nil, IMPORT_FILE_MAX_BYTES)
+			return status == "ok" and bytes or nil
+		end,
 		read_store = function() return FileSystem.read_with_status(EditorRequests.store_path(_toml_path)) end,
 		write_store = function(text)
 			return FileSystem.write(EditorRequests.store_path(_toml_path), text) == true
