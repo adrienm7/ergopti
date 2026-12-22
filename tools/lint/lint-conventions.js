@@ -570,8 +570,8 @@ function checkWebUiAntiPatterns() {
 
 	try {
 		const style = readFileSync(stylePath, 'utf8');
-		if (!style.match(/#btn-github\s*\{[^}]*display:\s*none;/)) {
-			warn(stylePath, null, `Does not hide #btn-github by default.`);
+		if (!style.match(/\.btn-github\s*\{[^}]*display:\s*none;/)) {
+			warn(stylePath, null, `Does not hide .btn-github by default.`);
 		}
 	} catch (e) {
 		/* ignore if missing */
