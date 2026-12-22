@@ -52,6 +52,8 @@ var HotstringImportWizard = (function () {
 	const ROW_COLUMNS = ['status', 'trigger', 'output', 'category', 'resolution'];
 	const RESOLUTIONS = ['keep', 'replace', 'rename'];
 	const REMAP_COLUMNS = ['key', 'kind', 'result'];
+	// A path reads left to right inside a right-to-left sentence (Unicode isolates).
+	const isolated = (path) => `\u2066${path}\u2069`;
 	const CHOOSE_FILES_ID = 'import-choose-files';
 
 	let sources = [];
@@ -302,7 +304,7 @@ var HotstringImportWizard = (function () {
 			);
 			return el('li', {
 				text: shown.length
-					? t('import.where_folder', { tool: row.name, path: shown.join(', ') })
+					? t('import.where_folder', { tool: row.name, path: shown.map(isolated).join(', ') })
 					: t('import.where_export', { tool: row.name })
 			});
 		});
