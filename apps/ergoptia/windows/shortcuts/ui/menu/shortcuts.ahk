@@ -657,6 +657,7 @@ _SC_ScopeCommands(Options := unset) {
 		MenuCommand.SHORTCUTS_TOGGLE, MenuRenderer_CategoryGateCommand("Shortcuts"),
 		MenuCommand.EDIT_SHORTCUTS, OpenPersonalShortcuts,
 		MenuCommand.USER_WORKFLOWS_EDITOR, WorkflowsEditorOpen,
+		MenuCommand.SHORTCUT_SEQUENCES_OPEN, (*) => ShortcutSequencesEditor_Open(),
 		MenuCommand.SCOPE_RESTORE, (*) => _SC_ApplyScope("recommended", OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => _SC_ApplyScope("clear", OwnedOptions))
 }
@@ -826,6 +827,12 @@ ShortcutsScopeFollow(Changes, RebuildFn := 0) {
 	}
 	if KeyboardShortcutsFollowCategory() != true
 		Settled := false
+	; config.toml is the only store of the double taps and sequences.
+	try ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))
+	catch as Err {
+		Settled := false
+		LoggerError("Shortcuts", "The shortcut sequences could not take the restored settings: {1}.", Err.Message)
+	}
 	try _CapsWordAutoOffRearmActive()
 	catch as Err {
 		Settled := false

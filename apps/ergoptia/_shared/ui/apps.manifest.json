@@ -35,6 +35,14 @@
 			"min_height": 320,
 			"vhost": "ergopti.hotstringpalette"
 		},
+		"shortcut_sequences_editor": {
+			"title_key": "menu.shortcuts.sequences",
+			"width": 720,
+			"height": 720,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.shortcutsequences"
+		},
 		"action_picker": {
 			"title_key": "dialog.action_picker.label",
 			"width": 460,

@@ -64,6 +64,7 @@ M.APP_BRIDGES = {
 	personal_info_editor     = "hsPersonalInfo",
 	prompt_editor            = "prompt_bridge",
 	update_check             = "update_check_bridge",
+	shortcut_sequences_editor = "shortcut_sequences_bridge",
 	user_workflows           = "hsWorkflows",
 	keep_awake_library       = "hsKeepAwake",
 }

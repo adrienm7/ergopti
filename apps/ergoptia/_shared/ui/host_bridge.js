@@ -37,6 +37,7 @@
 //   numeric_prompt_bridge     — _shared/ui/numeric_prompt
 //   prompt_bridge             — _shared/ui/prompt_editor
 //   release_notes_bridge      — _shared/ui/release_notes (Windows update prompt)
+//   shortcut_sequences_bridge — _shared/ui/shortcut_sequences_editor
 //   token_bridge              — _shared/ui/token_prompt
 //   update_check_bridge       — _shared/ui/update_check
 //   healthcheck               — _shared/ui/healthcheck

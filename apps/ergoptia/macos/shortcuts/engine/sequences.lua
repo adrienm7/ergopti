@@ -66,13 +66,15 @@ local REPLAY_KEY = { space = "space", enter = "return", period = ".", comma = ",
 local _tooltip_cleanup = nil
 
 --- Reads the decoded config.toml ({} when absent); raises on an unreadable file.
-local function read_config()
+--- @return table decoded
+--- @return table source The exact { status, content } it was read from, for a conditional write.
+function M.read_config()
 	local content, status, detail = Writer.read_classified(ConfigPaths.get("ConfigTomlPath"), FileSystem)
-	if status == "absent" then return {} end
+	if status == "absent" then return {}, { status = status } end
 	if status ~= "ok" then error("shortcut sequences: cannot read configuration: " .. tostring(detail), 0) end
 	local decoded = Codec.decode(content or "")
 	if type(decoded) ~= "table" then error("shortcut sequences: malformed configuration", 0) end
-	return decoded
+	return decoded, { status = status, content = content }
 end
 
 --- The step a key press is: its neutral slot when a modifier is held, its key
@@ -120,7 +122,7 @@ end
 local function build(deps)
 	local I18n = require("core.i18n.engine.i18n")
 	local Keys = require("settings.engine.keys")
-	local decoded = read_config()
+	local decoded = M.read_config()
 	-- The lone-tap window is read from config.toml, never asked of the keyboard
 	-- module: the shortcuts start before that module is initialized at boot.
 	local stored = type(decoded[Keys.KEY.TAP_HOLDS]) == "table" and decoded[Keys.KEY.TAP_HOLDS][Keys.LEAF.LONE_MODIFIER_TAP_MAX_MS] or nil
@@ -181,6 +183,9 @@ M.reload = Owner.reload
 --- Stops the adapter; start() may run again.
 M.stop = Owner.stop
 
+--- Lets every key through while the editor records one.
+M.suspend = Owner.suspend
+
 --- The keyDown tap's question: whether the press is swallowed.
 --- @param keycode number
 --- @param flags table hs.eventtap flags.
@@ -214,6 +219,19 @@ function M.on_flags_changed(keycode, flags)
 	local down = flags[FLAG_OF_ROLE[role]] == true
 	if not down and not deps.active() then return end
 	session:modifier(role, down, { app = deps.app, claimed = has_tap_action(keycode) })
+end
+
+--- The modifiers a lone tap can come from, for the editor: { role, key } with
+--- the tap-hold id of the ones that have one, in a fixed order.
+--- @return table modifiers
+function M.modifiers()
+	local codes, list = {}, {}
+	for code in pairs(ROLE_OF_MODIFIER_KEYCODE) do codes[#codes + 1] = code end
+	table.sort(codes)
+	for _, code in ipairs(codes) do
+		list[#list + 1] = { role = ROLE_OF_MODIFIER_KEYCODE[code], key = TAP_HOLD_ID_OF_KEYCODE[code] }
+	end
+	return list
 end
 
 --- Test seam: the running session.

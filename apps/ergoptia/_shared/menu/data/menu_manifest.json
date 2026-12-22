@@ -1785,6 +1785,11 @@
 			]
 		},
 		{
+			"type": "command",
+			"id": "shortcut_sequences_open",
+			"i18n": "menu.shortcuts.sequences.open"
+		},
+		{
 			"type": "---"
 		},
 		{

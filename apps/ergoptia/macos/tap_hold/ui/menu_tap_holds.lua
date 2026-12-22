@@ -362,6 +362,14 @@ local function short_action_label(action_index, action_id)
 	return def.short_label or def.label
 end
 
+--- The label of an action a key's tap runs, for a window that names it.
+--- @param karabiner table The keyboard module.
+--- @param action_id string
+--- @return string
+function M.action_label(karabiner, action_id)
+	return short_action_label(build_action_index(karabiner), action_id)
+end
+
 --- Formats a timeout value in ms as a human-readable string.
 --- @param ms number Milliseconds.
 --- @return string e.g. "500 ms" or "1 s" or "1,5 s".

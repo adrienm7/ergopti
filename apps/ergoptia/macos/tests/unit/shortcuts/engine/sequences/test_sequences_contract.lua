@@ -28,3 +28,9 @@ require("tests.lua.shortcuts.sequences_contract")(helpers, {
 })
 
 require("tests.lua.shortcuts.sequence_session_contract")(helpers, require("shortcuts.engine.sequences.session"))
+
+require("tests.lua.shortcuts.sequence_editor_contract")(helpers, require("shortcuts.engine.sequences.editor"), {
+	corpus = read_shared("tests/corpus/shortcuts/sequence_editor_vectors.json"),
+	driver = "macos",
+	is_null = function(value) return type(value) ~= "string" end,
+})

@@ -85,6 +85,10 @@ const UI = `/${APP_FOLDER}/_shared/ui/`;
 const MANIFEST = JSON.parse(
 	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'))
 );
+// The browser to use when it is not the one this Playwright installs.
+const LAUNCH = process.env.CHROMIUM_EXECUTABLE
+	? { executablePath: process.env.CHROMIUM_EXECUTABLE }
+	: {};
 const BASELINE_PATH = path.join(__dirname, 'app-windows-accessibility-baseline.json');
 // The HTML_CodeSniffer ratchet: error messages per window, scheme, state and
 // code, the rule written « htmlcs:<code> ».
@@ -367,7 +371,7 @@ async function auditWindows(chromium, windows, family, port) {
 	const htmlcsSource = htmlcs.htmlcsSource();
 	const server = await serveStatic(STATIC_ROOT, port);
 	const origin = `http://127.0.0.1:${server.address().port}`;
-	const browser = await chromium.launch();
+	const browser = await chromium.launch(LAUNCH);
 	const findings = [];
 	const htmlcsScans = [];
 	const htmlcsOthers = [];
@@ -750,7 +754,7 @@ async function htmlcsSelfCheck(browser) {
 }
 
 async function selfCheck(chromium) {
-	const browser = await chromium.launch();
+	const browser = await chromium.launch(LAUNCH);
 	try {
 		await cognitiveSelfCheck(browser);
 		const page = await browser.newPage();

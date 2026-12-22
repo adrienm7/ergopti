@@ -896,6 +896,10 @@ local function _build_shortcuts(ctx)
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.user_workflows_bridge").open()
 	end
+	-- The double taps and sequences open in their shared window.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+		return require("shortcuts.ui.sequences_editor").open()
+	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return enabled end
 	sc_ctx.state_getters["key_combinations_enabled"] = function()
 		return require("shortcuts.engine.key_combinations").is_enabled() == true

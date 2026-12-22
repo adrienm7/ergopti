@@ -1035,6 +1035,10 @@ function M.build(ctx)
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.menu.user_workflows").open()
 	end
+	-- The double taps and sequences open in their shared window.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+		return require("shortcuts.ui.sequences_editor").open()
+	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return state.shortcuts and true or false end
 	-- Ticks « Raccourcis de gestion du script » while its switch is on.
 	sc_ctx.state_getters["script_control_enabled"] = function() return state.script_control_enabled == true end
