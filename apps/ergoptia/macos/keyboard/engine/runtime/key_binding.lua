@@ -17,26 +17,43 @@
 
 local M = {}
 
-local Defaults = require("keyboard.engine.runtime.defaults")
-
 local NONE = "none"
 
+--- The shipped defaults in force, read at each use: one owner holds them, and
+--- a copy kept here would outlive its reload.
+local function defaults()
+	return require("keyboard.engine.runtime.defaults")
+end
+
+--- The tap-dance fields of a binding.
+local function dance_fields()
+	return defaults().tap_dance_fields.all
+end
+
 --- Every field that holds an action, the tap and the hold first.
-M.ACTION_FIELDS = { "tap", "hold" }
-for _, field in ipairs(Defaults.tap_dance_fields.all) do M.ACTION_FIELDS[#M.ACTION_FIELDS + 1] = field end
+--- @return table fields
+function M.action_fields()
+	local out = { "tap", "hold" }
+	for _, field in ipairs(dance_fields()) do out[#out + 1] = field end
+	return out
+end
 
 --- Every field of a binding.
-M.FIELDS = { "timeout_ms" }
-for index, field in ipairs(M.ACTION_FIELDS) do table.insert(M.FIELDS, index, field) end
-
-local DANCE = {}
-for _, field in ipairs(Defaults.tap_dance_fields.all) do DANCE[field] = true end
+--- @return table fields
+function M.fields()
+	local out = M.action_fields()
+	out[#out + 1] = "timeout_ms"
+	return out
+end
 
 --- Whether a field is a tap-dance slot.
 --- @param field any
 --- @return boolean
 function M.is_dance_field(field)
-	return DANCE[field] == true
+	for _, name in ipairs(dance_fields()) do
+		if name == field then return true end
+	end
+	return false
 end
 
 --- A detached copy, its tap and hold filled in.
@@ -44,7 +61,7 @@ end
 --- @return table binding
 function M.copy(cfg)
 	local out = {}
-	for _, field in ipairs(M.FIELDS) do out[field] = (cfg or {})[field] end
+	for _, field in ipairs(M.fields()) do out[field] = (cfg or {})[field] end
 	out.tap, out.hold = out.tap or NONE, out.hold or NONE
 	return out
 end
@@ -61,9 +78,9 @@ end
 --- @param key_id string Key id of tap_hold_keys.json.
 --- @return table binding
 function M.recommended(key_id)
-	local preset = Defaults.tap_hold[key_id] or {}
+	local preset = defaults().tap_hold[key_id] or {}
 	local out = M.copy({ tap = preset[1], hold = preset[2] })
-	for field in pairs(DANCE) do out[field] = preset[field] end
+	for _, field in ipairs(dance_fields()) do out[field] = preset[field] end
 	return out
 end
 
@@ -72,7 +89,7 @@ end
 --- @param right table|nil
 --- @return boolean
 function M.same_actions(left, right)
-	for _, field in ipairs(M.ACTION_FIELDS) do
+	for _, field in ipairs(M.action_fields()) do
 		if M.action(left, field) ~= M.action(right, field) then return false end
 	end
 	return true
@@ -88,19 +105,19 @@ end
 --- A binding with one field changed.
 --- @param key_id string Key id of tap_hold_keys.json.
 --- @param cfg table|nil The binding in force.
---- @param field string One of M.FIELDS.
+--- @param field string One of M.fields().
 --- @param value any The new value; nil or "none" clears a tap-dance slot.
 --- @return table binding
 function M.with(key_id, cfg, field, value)
 	local out = M.copy(cfg)
 	if (field == "tap" or field == "hold") and out[field] ~= value then
 		local shipped, inherited = M.recommended(key_id), true
-		for name in pairs(DANCE) do
+		for _, name in ipairs(dance_fields()) do
 			if M.action(out, name) ~= M.action(shipped, name) then inherited = false end
 		end
-		if inherited then for name in pairs(DANCE) do out[name] = nil end end
+		if inherited then for _, name in ipairs(dance_fields()) do out[name] = nil end end
 	end
-	if DANCE[field] and value == NONE then value = nil end
+	if M.is_dance_field(field) and value == NONE then value = nil end
 	out[field] = value
 	return out
 end

@@ -61,6 +61,7 @@ local function with_config_fixture(callback)
 				sticky_timeout_ms = 300,
 				simultaneous_threshold_ms = 100,
 				combo_symmetric = false,
+				tap_dance_fields = { all = {}, max_count = 1 }, tap_dance_risky_keys = {}, tap_hold = {},
 			}
 			package.loaded["layouts.engine.layout"] = {
 				keyboard_form = function() return "ansi" end,
