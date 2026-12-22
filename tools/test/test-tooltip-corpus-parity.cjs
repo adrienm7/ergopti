@@ -132,6 +132,21 @@ for (const vector of caretJs.caretTestVectors()) {
 	sameValue(caretJs.runCaretVector(vector), vector.expected, `caret vector "${vector.id}" result`);
 }
 
+// The mixed-DPI vectors have their own corpus: only Windows has two coordinate
+// spaces, so only its driver replays them.
+compareCorpus(
+	'caret monitors',
+	path.resolve(root, '_shared/tests/corpus/tooltip/caret_monitor_vectors.json'),
+	caretJs.caretMonitorVectors()
+);
+for (const vector of caretJs.caretMonitorVectors()) {
+	sameValue(
+		caretJs.caretRectToDriver(vector.input.rect, vector.input.monitors),
+		vector.expected,
+		`caret monitor vector "${vector.id}" result`
+	);
+}
+
 console.log(
 	`\x1b[32m[OK] tooltip corpus matches the JS source of truth: ` +
 		`${layoutJs.layoutTestVectors().length} layout, ${dequeueJs.dequeueTestVectors().length} ` +
