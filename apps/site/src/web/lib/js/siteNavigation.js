@@ -87,34 +87,14 @@ export const ERGOPTIA_PAGES = Object.freeze([
 		summary: 'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.'
 	}),
 	Object.freeze({
-		route: '/ergoptia/hotstrings',
-		label: 'Hotstrings',
-		summary: 'Expansions, corrections et vos propres hotstrings.'
-	}),
-	Object.freeze({
-		route: '/ergoptia/ia',
-		label: 'IA',
-		summary: 'Prédictions par IA locale ou distante, modèles et profils.'
-	}),
-	Object.freeze({
 		route: '/ergoptia/fonctionnalites',
 		label: 'Fonctionnalités',
 		summary: 'Tap-holds, raccourcis, gestes trackpad et métriques de frappe.'
 	}),
 	Object.freeze({
-		route: '/ergoptia/configuration',
-		label: 'Configuration',
-		summary: 'Réglages, langues d’interface et vie privée.'
-	}),
-	Object.freeze({
 		route: '/ergoptia/installation',
 		label: 'Installation',
 		summary: 'Démarrer en quelques étapes et télécharger pour Windows, macOS ou Linux.'
-	}),
-	Object.freeze({
-		route: '/ergoptia/faq',
-		label: 'FAQ',
-		summary: 'Les réponses aux questions fréquentes.'
 	})
 ]);
 
@@ -156,6 +136,16 @@ export const LAB_PAGES = Object.freeze([
 	})
 ]);
 
+const APP = ERGOPTIA_PAGES[0].route;
+
+/** The app's former French sub-pages, by the English page that replaced each. */
+const REPLACED_APP_PAGES = Object.freeze({
+	hotstrings: `${APP}/text-expansion`,
+	ia: `${APP}/ai`,
+	configuration: `${APP}/settings`,
+	faq: `${APP}/help`
+});
+
 /**
  * Anchors of the former one-page app site and the Ergoptia sub-page that
  * now holds each of them. The overview keeps #ep-demo and #ep-promesses.
@@ -164,18 +154,18 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 	'ep-pourqui': '/ergoptia/presentation',
 	'ep-ergopti': '/ergoptia/presentation',
 	'ep-comparatif': '/ergoptia/presentation',
-	'ep-hotstrings': '/ergoptia/hotstrings',
-	'ep-perso-hotstrings': '/ergoptia/hotstrings',
-	'ep-ia': '/ergoptia/ia',
+	'ep-hotstrings': `${APP}/text-expansion`,
+	'ep-perso-hotstrings': `${APP}/text-expansion`,
+	'ep-ia': `${APP}/ai`,
 	'ep-tapholds': '/ergoptia/fonctionnalites',
 	'ep-raccourcis': '/ergoptia/fonctionnalites',
 	'ep-trackpad': '/ergoptia/fonctionnalites',
 	'ep-metriques': '/ergoptia/fonctionnalites',
-	'ep-personnalisation': '/ergoptia/configuration',
-	'ep-confidentialite': '/ergoptia/configuration',
+	'ep-personnalisation': `${APP}/settings`,
+	'ep-confidentialite': `${APP}/settings`,
 	'ep-demarrer': '/ergoptia/installation',
 	'ep-telecharger': '/ergoptia/installation',
-	'ep-faq': '/ergoptia/faq'
+	'ep-faq': `${APP}/help`
 });
 
 /**
@@ -210,6 +200,15 @@ export const LEGACY_PAGES = Object.freeze({
 	// layout variant keeps its name. The overview's former address
 	// also sends the anchors of the one-page site to the sub-page holding them.
 	'/ergopti-plus': Object.freeze({ target: '/ergoptia', anchors: ERGOPTI_PLUS_ANCHORS }),
+	// Pages whose English version replaced them on the new site.
+	...Object.fromEntries(
+		Object.entries(REPLACED_APP_PAGES).flatMap(([former, target]) =>
+			[`${APP}/`, '/ergopti-plus/'].map((section) => [
+				section + former,
+				Object.freeze({ target, anchors: Object.freeze({}) })
+			])
+		)
+	),
 	...Object.fromEntries(
 		ERGOPTIA_PAGES.slice(1).map((entry) => [
 			entry.route.replace(/^\/ergoptia\//, '/ergopti-plus/'),
@@ -258,9 +257,6 @@ export function resolveWithQuery(target, resolveRoute) {
 	const at = target.indexOf('?');
 	return at < 0 ? resolveRoute(target) : resolveRoute(target.slice(0, at)) + target.slice(at);
 }
-
-/** Every anchor of the former home page now lives on the layout presentation. */
-export const LEGACY_HOME_ANCHOR_TARGET = '/ergopti/presentation';
 
 /**
  * Whether a pathname is the given section route or one of its sub-pages.
