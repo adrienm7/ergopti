@@ -33,9 +33,10 @@ local M = {}
 
 local Plan = require("metrics.engine.privacy.text_migration_core")
 local SqliteLiteral = require("core.fs.engine.sqlite.literal")
+local trim = require("core.text.engine.utils_core").trim
 
 --- Bytes read per block.
-M.READ_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
+local REWRITE_BLOCK_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
 
 local INSERT_PREFIX = "^INSERT OR IGNORE INTO ([%w_]+)%s*%("
 
@@ -129,7 +130,7 @@ local function split_list(sql, open)
 end
 
 local function trimmed(sql, field)
-	return (sql:sub(field[1], field[2]):match("^%s*(.-)%s*$"))
+	return trim(sql:sub(field[1], field[2]))
 end
 
 
@@ -329,7 +330,7 @@ function M.new(options)
 	local function copy_until(deadline)
 		local text = ""
 		while true do
-			local block = files.read(state.source + #text, M.READ_BYTES)
+			local block = files.read(state.source + #text, REWRITE_BLOCK_BYTES)
 			if type(block) ~= "string" then return nil, "failed", "the ledger could not be read" end
 			text = text .. block
 			local consumed, reason = copy(text, deadline)
