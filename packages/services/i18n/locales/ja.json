@@ -8022,7 +8022,6 @@
 	"menu.tapholds.key_dance_hold": "タップ ×%s の後にホールド → %s",
 	"menu.tapholds.key_dance_risk": "⚠ 続けて何度も押されることが多いキー: これらの操作が誤って実行されることがあります",
 	"menu.tapholds.key_dance_several_keys": "このキーでは使えません: Windows は複数のキーとして同時に送るため、タップを数えられません",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS では使えません。macOS のタップホールドは Karabiner のルールです。Karabiner は次のキーで待機中のタップを破棄します。同じキーと別のキーを区別できないため、タップを数えられません。",
 	"menu.metrics.vault_show_code": "新しい復旧コードを表示…",
 	"menu.metrics.vault_transfer": "統計を新しいコンピューターへ移す…",
 	"menu.metrics.vault_import": "インポート…",

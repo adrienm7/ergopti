@@ -1666,10 +1666,9 @@ function project(menuKey, platform, visiting = new Set(), rowId, keep = visibleO
 	const assert = require('node:assert/strict');
 	const root = manifest.tap_hold_key_rows;
 	// 7 rows, then a separator, the tap-dance header, its warning and the list of
-	// its slots, which macOS hides (hidden_row_reasons.json tap_hold_key_dance_tail),
-	// and on Windows a separator, the header and why AltGr and Copilot have none.
+	// its slots, and on Windows a separator, the header and why AltGr and Copilot have none.
 	assert.equal(project('tap_hold_key_rows', 'ahk').length, 14);
-	assert.equal(project('tap_hold_key_rows', 'hs').length, 7);
+	assert.equal(project('tap_hold_key_rows', 'hs').length, 11);
 	assert.equal(project('tap_hold_key_rows', 'linux').length, 11);
 	const original = root.slice();
 	try {

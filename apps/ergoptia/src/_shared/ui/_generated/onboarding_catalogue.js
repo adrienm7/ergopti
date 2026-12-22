@@ -4105,6 +4105,12 @@
 													[
 														{
 															"key": "sg_actions.copy"
+														},
+														{
+															"text": " / ×2 "
+														},
+														{
+															"key": "sg_actions.cut"
 														}
 													],
 													[

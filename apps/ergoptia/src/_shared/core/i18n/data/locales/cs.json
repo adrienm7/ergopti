@@ -8022,7 +8022,6 @@
 	"menu.tapholds.key_dance_hold": "Klepnutí ×%s, pak držení → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Klávesa se často stiskne několikrát za sebou: tyto akce se mohou spustit omylem",
 	"menu.tapholds.key_dance_several_keys": "Na této klávese ne: Windows ji posílá jako několik kláves najednou, takže její klepnutí nelze počítat",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Ne v macOS: tam jsou tap-holdy pravidla Karabineru. Karabiner zahodí čekající klepnutí při další klávese. Nerozliší tutéž klávesu od jiné, a proto nemůže klepnutí počítat.",
 	"menu.metrics.vault_show_code": "Zobrazit nový záchranný kód…",
 	"menu.metrics.vault_transfer": "Přenést moje statistiky do nového počítače…",
 	"menu.metrics.vault_import": "Importovat…",

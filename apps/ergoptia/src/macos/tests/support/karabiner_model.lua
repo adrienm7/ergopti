@@ -594,7 +594,7 @@ end
 function Engine:up(key_code, within_timeout)
 	local session = assert(self.sessions[key_code], key_code .. " is not down")
 	self.sessions[key_code] = nil
-	if session.manipulator and session.manipulator.to_if_held_down then
+	if session.manipulator and session.manipulator.to_if_held_down and session.manipulator.to_if_alone then
 		local limit = session.manipulator.parameters["basic.to_if_alone_timeout_milliseconds"]
 		within_timeout = within_timeout and self.now - session.key_down_at < limit
 	end

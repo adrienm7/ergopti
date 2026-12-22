@@ -1167,10 +1167,18 @@ function createKarabinerLabels(labels) {
  * @returns {{tap: object[], hold: object[]}} Segments.
  */
 function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, context) {
+	/** The counts of its tap dance, after the single tap: « Copy / ×2 Cut ». */
+	const dance = (slots, label) =>
+		[...TapDanceFields.load().taps]
+			.filter(([, field]) => typeof slots[field] === 'string' && slots[field] !== '')
+			.flatMap(([taps, field]) => [
+				{ text: ` / ×${taps} ` },
+				...label(slots[field], `${context} ×${taps}`)
+			]);
 	if (platform === 'hs') {
 		const slots = defaults.hs_tap_hold[key];
 		return {
-			tap: karabinerLabel(slots.tap, `${context} tap`),
+			tap: [...karabinerLabel(slots.tap, `${context} tap`), ...dance(slots, karabinerLabel)],
 			hold: karabinerLabel(slots.hold, `${context} hold`)
 		};
 	}
@@ -1179,12 +1187,7 @@ function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, cont
 		typeof preset.tap_action === 'string' && preset.tap_action !== ''
 			? [{ key: labels.actionLabelKey(preset.tap_action, `${context} tap`) }]
 			: [{ key: labels.requireKey('tap_hold.tap.none', context) }];
-	// The counts of its tap dance, after the single tap: « Copy / ×2 Cut ».
-	for (const [taps, field] of TapDanceFields.load().taps) {
-		if (typeof preset[field] !== 'string' || preset[field] === '') continue;
-		tap.push({ text: ` / ×${taps} ` });
-		tap.push({ key: labels.actionLabelKey(preset[field], `${context} ×${taps}`) });
-	}
+	tap.push(...dance(preset, (action, where) => [{ key: labels.actionLabelKey(action, where) }]));
 	let hold;
 	if (typeof preset.hold_layer === 'string' && preset.hold_layer !== '') {
 		hold = [{ key: labels.requireKey(`tap_hold.hold.${preset.hold_layer}_layer`, context) }];
