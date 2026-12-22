@@ -19,6 +19,8 @@
 
 import { Marked } from 'marked';
 import YAML from 'yaml';
+import history from '../../content/data/_history/site_history.json';
+import glossarySet from '../../content/learn/en/glossary-set.json';
 import pages from '../../content/learn/pages.json';
 import { translator } from '../i18n/index.js';
 import { dataValue } from './data.server.js';
@@ -93,6 +95,7 @@ function printValue(key) {
  */
 function render(source) {
 	const contents = [];
+	let tables = 0;
 	const marked = new Marked({
 		renderer: {
 			heading({ tokens, depth, text }) {
@@ -117,7 +120,7 @@ function render(source) {
 						})
 						.join('');
 				const body = token.rows.map((row) => `<tr>${cells(row, 'td', '')}</tr>`).join('');
-				return `<div class="scroll" role="region" tabindex="0" aria-label="${t('learn.table')}"><table><thead><tr>${cells(token.header, 'th', ' scope="col"')}</tr></thead><tbody>${body}</tbody></table></div>\n`;
+				return `<div class="scroll" role="region" tabindex="0" aria-label="${t('learn.table', { count: ++tables })}"><table><thead><tr>${cells(token.header, 'th', ' scope="col"')}</tr></thead><tbody>${body}</tbody></table></div>\n`;
 			}
 		}
 	});
@@ -137,15 +140,42 @@ export function slugs(folder) {
 		.sort();
 }
 
+export { glossarySet };
+
+/** The day a post was first written, from the Git history; undefined for the other pages. */
+function publishedOn(folder, slug) {
+	if (folder !== 'posts') return undefined;
+	const post = history.posts[`en/${slug}`];
+	if (!post) throw new Error(`learn: no publication date for the post ${slug}`);
+	return post.published.slice(0, 10);
+}
+
 /**
  * The card of a page: what a list shows of it.
  * @param {string} folder The content folder.
  * @param {string} slug The page.
- * @returns {{href: string, title: string, summary: string}} The card.
+ * @returns {{href: string, title: string, summary: string, published?: string, category?: string, aliases: string[]}} The card.
  */
 export function card(folder, slug) {
 	const { href, data } = entries.get(`${folder}/${slug}`);
-	return { href, title: data.term ?? data.title, summary: data.summary };
+	return {
+		href,
+		title: data.term ?? data.title,
+		summary: data.summary,
+		category: data.category,
+		aliases: data.aliases ?? [],
+		published: publishedOn(folder, slug)
+	};
+}
+
+/**
+ * Every post, newest first; posts of one day in alphabetical order.
+ * @returns {ReturnType<typeof card>[]} The cards.
+ */
+export function posts() {
+	return slugs('posts')
+		.map((slug) => card('posts', slug))
+		.sort((a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title, 'en'));
 }
 
 /**
@@ -160,7 +190,11 @@ export function readPage(folder, slug) {
 	const { data, body, href } = entry;
 	return {
 		href,
-		title: data.title,
+		folder,
+		title: data.term ?? data.title,
+		pageTitle: data.title,
+		aliases: data.aliases ?? [],
+		published: publishedOn(folder, slug),
 		summary: data.summary,
 		description: data.description,
 		reviewed: data.last_reviewed,
