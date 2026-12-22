@@ -282,6 +282,14 @@ About two thirds of the parse remains in the shipped executable: merging the
 710 ms under Wine (110 ms for an empty script), and removing the comments took
 another 20 ms (2026-12-22). The rest is the opening of the files.
 
+On hosted Windows with warm caches the first key is served 1.07 to 1.35 s after the
+start and the driver is ready 0.1 s later; the load is half of it, and no
+subsystem is more than 15 % of that load. Wine and cold caches both mislead
+(2026-12-22: a cold registry cache tripled one step, and three saved file reads,
+75 ms under Wine, gave 22 ms there). Measure a start-up change with the bench
+job's `baseline` input, which times both versions in turn on one machine: two
+runs of the job differ by up to a factor of two.
+
 ### project-wine-times-that-are-not-the-driver
 
 Three waits in a Wine measurement belong to the harness (2026-12-22):
