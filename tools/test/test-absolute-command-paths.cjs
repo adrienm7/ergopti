@@ -1007,7 +1007,10 @@ const LINUX_SHELL_CALLS = [
 	'Runner.run',
 	'Runner.exec',
 	'Runner.exec_checked',
-	'Runner.exec_line'
+	'Runner.exec_line',
+	// The machine readers' two ways of running a command (metrics/engine/system/metrics.lua).
+	'ask.line',
+	'ask.text'
 ];
 // Calls whose first argument is an executable path.
 const LUA_EXEC_CALLS = [

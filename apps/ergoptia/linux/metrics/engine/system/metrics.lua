@@ -141,13 +141,13 @@ local function first_line(output)
 end
 
 local BLOCKING = {
-	text = function(command) return Shell.exec(command) end,
-	line = function(command) return Shell.exec_line(command) end,
+	text = function(shell_text) return Shell.exec(shell_text) end,
+	line = function(shell_text) return Shell.exec_line(shell_text) end,
 }
 
 local YIELDING = {
-	text = function(command) return coroutine.yield(command) end,
-	line = function(command) return first_line(coroutine.yield(command)) end,
+	text = function(shell_text) return coroutine.yield(shell_text) end,
+	line = function(shell_text) return first_line(coroutine.yield(shell_text)) end,
 }
 
 --- Battery charge as a percentage.

@@ -14,7 +14,7 @@
 --- 3. A reading of the four settings stays below READ_BUDGET_MS, a fifth of
 ---    what starting one child costs.
 ---
---- HOW TO RUN IT, with a private bus and home so no real setting changes:
+--- HOW TO RUN IT (run_desktop_actions_live.sh does it in CI), with a private bus and home so no real setting changes:
 ---   HOME=$(mktemp -d) LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" \
 ---     dbus-run-session -- luajit tests/hardware/core/run_accessibility_settings.lua
 --- Exit 0 = every assertion held. 1 = a failure. 2 = no lgi, gsettings or bus.
@@ -52,7 +52,7 @@ local function read()
 end
 
 set("org.gnome.desktop.a11y.interface", "high-contrast", "false")
-table.insert(Settings.KEYS, { schema = "org.ergoptia.missing", key = "nothing", field = "missing_schema", on = true })
+table.insert(Settings.KEYS, { schema = "org.example.missing", key = "nothing", field = "missing_schema", on = true })
 table.insert(Settings.KEYS, { schema = "org.gnome.desktop.interface", key = "nothing", field = "missing_key", on = true })
 assert(Settings.start(now))
 local first = read()
