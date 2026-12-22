@@ -838,9 +838,9 @@ _KCT_EveryKeyHasItsPairHotkeys() {
 		if !RegExMatch(A_LoopField, "^#Include \S*/(\w+)\.ahk$", &Found)
 			continue
 		Other := Found[1]
-		; The tap-hold loader and roll come first: the pair hotkeys read them.
+		; The tap-hold loader, roll and tap-dance logic come first: the pair hotkeys read them.
 		if (Other == "constants" || Other == "combination_keys"
-			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll)\.ahk$"))
+			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll|tap_dance)\.ahk$"))
 			continue
 		Assert(InStr(Remap, A_LoopField) > Mine, Other . ".ahk declares hotkeys and must come after the pair hotkeys")
 		Later += 1
