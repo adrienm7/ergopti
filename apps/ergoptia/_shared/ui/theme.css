@@ -274,41 +274,21 @@
 /* ===================================================== */
 
 :root {
-	--theme-dialog-text: #1a1a1a;
-	--theme-dialog-muted: var(--theme-hue-48484c);
-	--theme-dialog-background: #fff;
-	--theme-dialog-panel: #f6f6f6;
-	--theme-dialog-border: #e0e0e0;
-	--theme-dialog-code-background: #1e1e1e;
-	--theme-dialog-code-text: #d4d4d4;
-	--theme-dialog-accent: var(--theme-hue-004a99);
-	--theme-dialog-accent-text: #fff;
-	--theme-dialog-ok: #0f5f27;
-	--theme-dialog-fail: #951a13;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-dialog-text: #e6e6e6;
-		--theme-dialog-muted: #c8c8c8;
-		--theme-dialog-background: #1f1f1f;
-		--theme-dialog-panel: #2a2a2a;
-		--theme-dialog-border: #3a3a3a;
-		--theme-dialog-code-background: #111;
-		--theme-dialog-ok: #5fd37a;
-		--theme-dialog-fail: #ffb3ae;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-dialog-text: #e6e6e6;
-	--theme-dialog-muted: #c8c8c8;
-	--theme-dialog-background: #1f1f1f;
-	--theme-dialog-panel: #2a2a2a;
-	--theme-dialog-border: #3a3a3a;
-	--theme-dialog-code-background: #111;
-	--theme-dialog-ok: #5fd37a;
-	--theme-dialog-fail: #ffb3ae;
+	/* The dialog look reads the generated colour scale (theme_scale.css, from
+	   the two base hues of web_theme_scale.toml): the scale flips with the
+	   appearance itself and holds every text at 7:1 for any hue. */
+	--theme-dialog-text: var(--scale-text);
+	--theme-dialog-muted: var(--scale-muted);
+	--theme-dialog-background: var(--scale-canvas);
+	--theme-dialog-panel: var(--scale-panel);
+	--theme-dialog-border: var(--scale-separator);
+	--theme-dialog-code-background: var(--scale-code-background);
+	--theme-dialog-code-text: var(--scale-code-text);
+	/* The primary button: white on the deep accent in both appearances. */
+	--theme-dialog-accent: var(--scale-accent-fill);
+	--theme-dialog-accent-text: var(--scale-on-accent-fill);
+	--theme-dialog-ok: var(--scale-ok);
+	--theme-dialog-fail: var(--scale-fail);
 }
 
 /* =========================================== */
