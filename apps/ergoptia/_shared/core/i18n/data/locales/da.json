@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Vælg alle layouts",
 	"layout_analysis.layouts.clear": "Fravælg alle",
 	"layout_analysis.layouts.letters": "Gå til et bogstav",
+	"layout_analysis.layouts.unavailable": "Layoutet {name} kunne ikke indlæses. Tjek forbindelsen, og prøv igen.",
 	"layout_analysis.layouts.jump": "Layouts, der begynder med {letter}",
 	"layout_analysis.layouts.all": "Vælg alle viste",
 	"layout_analysis.layouts.none": "Fravælg alle viste",

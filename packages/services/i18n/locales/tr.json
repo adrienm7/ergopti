@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Tümünü seç",
 	"layout_analysis.layouts.clear": "Tüm seçimleri kaldır",
 	"layout_analysis.layouts.letters": "Bir harfe git",
+	"layout_analysis.layouts.unavailable": "{name} düzeni yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.",
 	"layout_analysis.layouts.jump": "{letter} ile başlayan düzenler",
 	"layout_analysis.layouts.all": "Gösterilenlerin tümünü seç",
 	"layout_analysis.layouts.none": "Gösterilenlerin seçimini kaldır",

@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Отметить все",
 	"layout_analysis.layouts.clear": "Снять все",
 	"layout_analysis.layouts.letters": "Перейти к букве",
+	"layout_analysis.layouts.unavailable": "Не удалось загрузить раскладку {name}. Проверьте подключение и повторите попытку.",
 	"layout_analysis.layouts.jump": "Раскладки на букву {letter}",
 	"layout_analysis.layouts.all": "Выбрать все показанные",
 	"layout_analysis.layouts.none": "Снять все показанные",

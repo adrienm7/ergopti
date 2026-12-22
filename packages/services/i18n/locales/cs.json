@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Zaškrtnout všechna",
 	"layout_analysis.layouts.clear": "Zrušit všechna",
 	"layout_analysis.layouts.letters": "Přejít na písmeno",
+	"layout_analysis.layouts.unavailable": "Rozložení {name} se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
 	"layout_analysis.layouts.jump": "Rozložení začínající na {letter}",
 	"layout_analysis.layouts.all": "Vybrat všechna zobrazená",
 	"layout_analysis.layouts.none": "Zrušit výběr zobrazených",

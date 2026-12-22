@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "모두 선택",
 	"layout_analysis.layouts.clear": "모두 해제",
 	"layout_analysis.layouts.letters": "글자로 이동",
+	"layout_analysis.layouts.unavailable": "{name} 레이아웃을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
 	"layout_analysis.layouts.jump": "{letter}(으)로 시작하는 배열",
 	"layout_analysis.layouts.all": "표시된 항목 모두 선택",
 	"layout_analysis.layouts.none": "표시된 항목 모두 해제",

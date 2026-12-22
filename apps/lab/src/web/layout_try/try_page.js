@@ -25,6 +25,9 @@
  * 3. Every visible string is a locale key of layout_try.* (21 locales).
  * 4. Fail fast: a library without the default layout throws; a ?layout= the
  *    library lacks is refused in words, and the page types with Ergopti.
+ * 5. On the site most layouts are names until one is chosen
+ *    (library_layouts.js): the page says it loads them, types with the layout
+ *    it had meanwhile, and says so when they cannot be loaded.
  * ==============================================================================
  */
 
@@ -38,6 +41,7 @@ var LAYOUT_TRY_PAGE = (function () {
 	// ============================
 
 	const PREFIX = 'layout_try.';
+	const LIBRARY = window.LAYOUT_ANALYSIS_LIBRARY;
 	// The message that tells the Studio which layout is typed (apps/site/src/web/routes/studio/essayer).
 	const LAYOUT_MESSAGE = 'ergopti-studio:try-layout';
 	// The layout typed when the address names none (maintainer, 2026-11-21).
@@ -94,7 +98,7 @@ var LAYOUT_TRY_PAGE = (function () {
 	/**
 	 * Mounts the page.
 	 * @param {HTMLElement} root - The element the page fills.
-	 * @returns {{choose: function(string): void}}
+	 * @returns {{choose: function(string): Promise<void>}}
 	 */
 	function mount(root) {
 		if (!root || root.dataset.mounted) throw new Error('layout try: mount needs one fresh root');
@@ -108,8 +112,12 @@ var LAYOUT_TRY_PAGE = (function () {
 			throw new Error(`layout try: the library has no ${DEFAULT_LAYOUT} layout`);
 		const asked = params.get('layout');
 		const state = {
-			layout: asked && byId.has(asked) ? asked : DEFAULT_LAYOUT,
+			// The layout typed, and the one asked for, not the same while it loads.
+			layout: DEFAULT_LAYOUT,
+			asked: asked && byId.has(asked) ? asked : DEFAULT_LAYOUT,
 			refused: asked && !byId.has(asked) ? asked : null,
+			// The layout asked for whose keys could not be loaded.
+			unavailable: null,
 			typist: null,
 			// Right Alt held: the AltGr level on an OS layout without AltGr.
 			altRight: false,
@@ -155,15 +163,20 @@ var LAYOUT_TRY_PAGE = (function () {
 			if (unknown)
 				throw new Error(`layout try: ${unknown.id} has the unknown origin ${unknown.origin}`);
 			select.replaceChildren(...groups.filter((group) => group.children.length));
-			select.value = state.layout;
+			select.value = state.asked;
 		}
 
 		function sayRefused() {
 			const node = $('lt-layout-error');
-			node.hidden = !state.refused;
-			node.textContent = state.refused
-				? t(`${PREFIX}unknown_layout`, { id: state.refused, name: byId.get(DEFAULT_LAYOUT).name })
-				: '';
+			node.hidden = !state.refused && !state.unavailable;
+			if (state.unavailable)
+				node.textContent = t('layout_analysis.layouts.unavailable', {
+					name: byId.get(state.unavailable).name
+				});
+			else
+				node.textContent = state.refused
+					? t(`${PREFIX}unknown_layout`, { id: state.refused, name: byId.get(DEFAULT_LAYOUT).name })
+					: '';
 		}
 
 		/** The keyboard of the level held, the last key pressed marked. */
@@ -187,16 +200,49 @@ var LAYOUT_TRY_PAGE = (function () {
 			});
 		}
 
-		/** The waiting dead key, said politely; nothing while none waits. */
+		/** The layout loading or the waiting dead key, said politely; else nothing. */
 		function sayStatus() {
+			if (state.asked !== state.layout) {
+				$('lt-status').textContent = t('common.loading');
+				return;
+			}
 			const waiting = state.typist.pending();
 			$('lt-status').textContent =
 				waiting === null ? '' : t(`${PREFIX}status.dead`, { char: waiting || '◌' });
 		}
 
-		/** Types with another layout of the library. */
-		function choose(id) {
+		/**
+		 * Types with another layout of the library, once its keys are loaded.
+		 * @param {string} id
+		 * @returns {Promise<void>} Resolved when it is typed, refused in words or
+		 *   replaced by a later choice.
+		 */
+		async function choose(id) {
 			if (!byId.has(id)) throw new Error(`layout try: the library has no layout ${id}`);
+			state.asked = id;
+			state.unavailable = null;
+			sayRefused();
+			if (!LIBRARY.isWhole(byId.get(id))) {
+				select.value = id;
+				sayStatus();
+				try {
+					await LIBRARY.complete(byId.get(id));
+				} catch (error) {
+					console.error(error);
+					if (state.asked !== id) return;
+					state.asked = state.layout;
+					state.unavailable = id;
+					select.value = state.layout;
+					sayRefused();
+					sayStatus();
+					return;
+				}
+				if (state.asked !== id) return;
+			}
+			typeWith(id);
+		}
+
+		function typeWith(id) {
 			state.layout = id;
 			state.typist = window.LAYOUT_TRY_TYPING.create(byId.get(id));
 			state.pressed = null;
@@ -265,9 +311,10 @@ var LAYOUT_TRY_PAGE = (function () {
 		});
 		select.addEventListener('change', () => {
 			state.refused = null;
-			sayRefused();
 			choose(select.value);
 		});
+		// The list is about to be used: the layouts load while it is read.
+		select.addEventListener('focus', LIBRARY.prepare);
 		$('lt-clear').addEventListener('click', () => {
 			area.value = '';
 			state.typist.reset();
@@ -278,12 +325,16 @@ var LAYOUT_TRY_PAGE = (function () {
 		state.typist = window.LAYOUT_TRY_TYPING.create(byId.get(state.layout));
 		applyStrings();
 		document.addEventListener('i18n:applied', applyStrings);
-		// Ready: the field takes keys once the typist is built (the site's smoke test waits for it).
-		area.disabled = false;
-		area.setAttribute('aria-busy', 'false');
-		area.dataset.emulationState = 'ready';
-		// An old anchor of the former page (#input-text) lands in the text area.
-		if (location.hash === '#input-text') area.focus();
+		// Ready: the field takes keys once the layout asked for is there (the site's smoke test waits for it).
+		const ready = () => {
+			area.disabled = false;
+			area.setAttribute('aria-busy', 'false');
+			area.dataset.emulationState = 'ready';
+			// An old anchor of the former page (#input-text) lands in the text area.
+			if (location.hash === '#input-text') area.focus();
+		};
+		if (state.asked === state.layout) ready();
+		else choose(state.asked).then(ready);
 		return { choose };
 	}
 

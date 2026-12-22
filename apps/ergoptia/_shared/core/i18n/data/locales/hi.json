@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "सभी लेआउट चुनें",
 	"layout_analysis.layouts.clear": "सभी का चयन हटाएँ",
 	"layout_analysis.layouts.letters": "किसी अक्षर पर जाएँ",
+	"layout_analysis.layouts.unavailable": "लेआउट {name} लोड नहीं हो सका। कनेक्शन जाँचें और फिर से प्रयास करें।",
 	"layout_analysis.layouts.jump": "{letter} से शुरू होने वाले लेआउट",
 	"layout_analysis.layouts.all": "दिखाए गए सभी चुनें",
 	"layout_analysis.layouts.none": "दिखाए गए सभी का चयन हटाएँ",

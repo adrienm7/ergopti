@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Seleziona tutti",
 	"layout_analysis.layouts.clear": "Deseleziona tutti",
 	"layout_analysis.layouts.letters": "Vai a una lettera",
+	"layout_analysis.layouts.unavailable": "Impossibile caricare il layout {name}. Controlla la connessione e riprova.",
 	"layout_analysis.layouts.jump": "Layout che iniziano con {letter}",
 	"layout_analysis.layouts.all": "Seleziona tutti quelli mostrati",
 	"layout_analysis.layouts.none": "Deseleziona tutti quelli mostrati",

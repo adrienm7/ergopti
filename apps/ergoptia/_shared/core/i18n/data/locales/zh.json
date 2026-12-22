@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "全部勾选",
 	"layout_analysis.layouts.clear": "全部取消",
 	"layout_analysis.layouts.letters": "跳转到字母",
+	"layout_analysis.layouts.unavailable": "无法加载布局 {name}。请检查网络连接后重试。",
 	"layout_analysis.layouts.jump": "以 {letter} 开头的布局",
 	"layout_analysis.layouts.all": "全选显示的布局",
 	"layout_analysis.layouts.none": "取消全选显示的布局",

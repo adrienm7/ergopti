@@ -13,6 +13,7 @@
  * 3. ?layout=bepo selects bépo, which types its own characters; a ?layout=
  *    the library lacks is refused in words and Ergopti is typed.
  * 4. The former page's #input-text anchor lands in the text area.
+ * 5. As the site publishes it, the library loads on demand (library-on-demand.cjs).
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
@@ -25,6 +26,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { exercisePartialDrawing } = require('./keyviz-partial-drawing.cjs');
+const { exerciseLibraryOnDemand } = require('./library-on-demand.cjs');
 const { shared } = require('../../lib/paths.cjs');
 
 const TYPES = {
@@ -178,6 +180,8 @@ async function main() {
 		assert.deepEqual(errors, [], 'page errors');
 		await context.close();
 		console.log('ok - the board draws again only the keys that changed');
+		await exerciseLibraryOnDemand(browser, origin);
+		console.log('ok - on the site, a layout is loaded when it is chosen, or said not to be');
 		await ergopti(browser, origin);
 		console.log('ok - Ergopti types, dead keys and AltGr included');
 		await chosen(browser, origin);

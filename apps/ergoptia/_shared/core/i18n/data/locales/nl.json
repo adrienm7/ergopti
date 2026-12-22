@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Alles aanvinken",
 	"layout_analysis.layouts.clear": "Alles uitvinken",
 	"layout_analysis.layouts.letters": "Naar een letter springen",
+	"layout_analysis.layouts.unavailable": "De indeling {name} kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
 	"layout_analysis.layouts.jump": "Lay-outs die met {letter} beginnen",
 	"layout_analysis.layouts.all": "Alle getoonde selecteren",
 	"layout_analysis.layouts.none": "Alle getoonde deselecteren",

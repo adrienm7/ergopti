@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "Позначити всі",
 	"layout_analysis.layouts.clear": "Зняти всі",
 	"layout_analysis.layouts.letters": "Перейти до літери",
+	"layout_analysis.layouts.unavailable": "Не вдалося завантажити розкладку {name}. Перевірте з’єднання та спробуйте ще раз.",
 	"layout_analysis.layouts.jump": "Розкладки на літеру {letter}",
 	"layout_analysis.layouts.all": "Вибрати всі показані",
 	"layout_analysis.layouts.none": "Зняти всі показані",

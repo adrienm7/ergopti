@@ -6454,6 +6454,7 @@
 	"layout_analysis.layouts.every": "בחירת כל הפריסות",
 	"layout_analysis.layouts.clear": "ביטול בחירת הכול",
 	"layout_analysis.layouts.letters": "מעבר לאות",
+	"layout_analysis.layouts.unavailable": "לא ניתן היה לטעון את הפריסה {name}. בדקו את החיבור ונסו שוב.",
 	"layout_analysis.layouts.jump": "פריסות שמתחילות ב-{letter}",
 	"layout_analysis.layouts.all": "בחירת כל המוצגות",
 	"layout_analysis.layouts.none": "ביטול בחירת כל המוצגות",
