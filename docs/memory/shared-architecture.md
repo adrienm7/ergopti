@@ -365,8 +365,8 @@ measure's hue is one line under `categories` in `web_theme_scale.toml`.
 
 Every colour that flips lives in that file: `theme.css` has no dark block, and
 `test-shared-ui-theme.cjs` refuses one. A palette validated as a set (the
-charts') goes under `[fixed]` as a light and dark pair. A window that keeps one
-look pins it with `<html data-theme="dark">` (or `light`), which also gives its
+charts') goes under `[fixed]` as a light and dark pair. Every window follows the
+system except the onboarding (`maintainer-decisions.md`), which pins its look with `<html data-theme="dark">` (or `light`), which also gives its
 bare fields, scrollbars and focus ring the right appearance; without it a light
 system hands a dark window light values. A script reads a `theme.css` token as
 `ThemeTokens.color('name')`, without the `--theme-` prefix: search for both
