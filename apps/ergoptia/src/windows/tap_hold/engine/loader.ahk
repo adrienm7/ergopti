@@ -163,6 +163,7 @@ LoadTapHoldToml(FilePath, DefaultsFilePath := "", CapturedSource := unset) {
 			Result["keys"][k] := Map()
 		; hold_modifier / hold_layer are mutually exclusive: evict the opposite
 		; field that may have come from the defaults overlay.
+		_TapHoldDropInheritedDance(Result["keys"][k], v)
 		if v.Has("hold_modifier") and Result["keys"][k].Has("hold_layer")
 			Result["keys"][k].Delete("hold_layer")
 		else if v.Has("hold_layer") and Result["keys"][k].Has("hold_modifier")
@@ -184,6 +185,10 @@ LoadTapHoldToml(FilePath, DefaultsFilePath := "", CapturedSource := unset) {
 			LCfg.Has("hold_modifier") ? LCfg["hold_modifier"] : "<unset>",
 			LCfg.Has("hold_layer") ? LCfg["hold_layer"] : "<unset>",
 			InheritDefaults ? "true" : "false")
+	}
+	for KeyId, Entry in Result["keys"] {
+		if TapDanceIsRisky(KeyId) && TapDanceEntryHasSlot(Entry) && Entry.Get("enabled", true)
+			_TapHoldReportRiskyDance(FilePath, KeyId)
 	}
 
 	; Truncated-write sentinel: the user file exists yet the merged config has
@@ -766,6 +771,45 @@ _TapHoldReportDanceLimit(KeyId, Field) {
 	return true
 }
 
+; Warns that a tap dance is set on a key often pressed several times in a row:
+; the log at every load, the notice once per run.
+; @param FilePath {String} The user's tap_hold.toml.
+; @param KeyId {String} Tap-hold key id.
+; @returns {Boolean} True when the notice was sent now, false when already told.
+_TapHoldReportRiskyDance(FilePath, KeyId) {
+	global _TapHoldUnknownHoldNotify
+	static Told := Map()
+	try LoggerWarn("TapHoldLoader", "'{1}': the tap dance of '{2}' can run by accident — that key is often pressed several times in a row.",
+		FilePath, KeyId)
+	if Told.Has(KeyId)
+		return false
+	Told[KeyId] := true
+	KeyLabel := KeyId
+	try KeyLabel := KeyNameLabel(KeyId)
+	try _TapHoldUnknownHoldNotify.Call(Format(t("notify.tap_dance_risky_key"), KeyLabel))
+	catch as Err
+		try LoggerError("TapHoldLoader", "The risky tap-dance notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)
+	return true
+}
+
+; Drops the shipped tap dance of a key whose tap or hold the user changed: it was
+; chosen for the shipped ones (tap_hold/engine/loader.lua on Linux).
+; @param Shipped {Map} The shipped fields of the key, edited in place.
+; @param Chosen {Map} The user's fields.
+_TapHoldDropInheritedDance(Shipped, Chosen) {
+	Changed := false
+	for Field in ["tap_action", "hold_modifier", "hold_layer"] {
+		if Chosen.Has(Field) && Chosen[Field] != Shipped.Get(Field, "")
+			Changed := true
+	}
+	if !Changed
+		return
+	for Fields in [TapDanceTapFields(), TapDanceHoldFields()]
+		for Field in Fields
+			if Shipped.Has(Field)
+				Shipped.Delete(Field)
+}
+
 ; Whether a hold_modifier value names at least one modifier and nothing else.
 ; @param ModifierValue {String}
 ; @returns {Boolean}
@@ -1006,7 +1050,8 @@ TapHoldFieldKinds() {
 ; written in that file only. Throws on an unusable spec, shipped data.
 ; @returns {Map} "max", "taps" and "holds" (the field of each press from the
 ;          second, in order), "tap_prefix" and "hold_prefix", and "at_once", the
-;          set of the key ids whose taps never wait.
+;          set of the key ids whose taps never wait, and "risky", the set of
+;          those often pressed several times in a row.
 _TapHoldReadDanceSpec() {
 	global _SharedDir
 	return TapDanceDeriveSpec(ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml").Get("tap_dance", ""))
@@ -1021,12 +1066,15 @@ TapDanceDeriveSpec(Section) {
 	Maximum := Section.Get("max_tap_count", "")
 	if !(Maximum is Integer) || Maximum < 2
 		throw ValueError("[tap_dance] max_tap_count is a whole number from 2.", -1, Maximum)
-	AtOnce := Section.Get("at_once_keys", "")
-	if !(AtOnce is Array)
-		throw ValueError("[tap_dance] at_once_keys is a list of key ids.", -1)
-	Spec := Map("max", Maximum, "taps", [], "holds", [], "at_once", Map())
-	for KeyId in AtOnce
-		Spec["at_once"][KeyId] := true
+	Spec := Map("max", Maximum, "taps", [], "holds", [])
+	for Name in ["at_once", "risky"] {
+		KeyIds := Section.Get(Name . "_keys", "")
+		if !(KeyIds is Array)
+			throw ValueError("[tap_dance] " . Name . "_keys is a list of key ids.", -1)
+		Spec[Name] := Map()
+		for KeyId in KeyIds
+			Spec[Name][KeyId] := true
+	}
 	for Kind in ["tap", "hold"] {
 		Template := Section.Get(Kind . "_field", "")
 		if !(Template is String) || !RegExMatch(Template, "^([a-z][a-z_]*_)\{n\}$", &Found)
@@ -1078,6 +1126,13 @@ TapDanceEntryHasSlot(Entry) {
 TapDanceIsAtOnce(KeyId) {
 	global TAPHOLD_DANCE
 	return TAPHOLD_DANCE["at_once"].Has(KeyId)
+}
+
+; Whether KeyId is often pressed several times in a row, so an action of several
+; taps there can run by accident.
+TapDanceIsRisky(KeyId) {
+	global TAPHOLD_DANCE
+	return TAPHOLD_DANCE["risky"].Has(KeyId)
 }
 
 ; The most taps a dance counts.
