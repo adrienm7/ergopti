@@ -9525,7 +9525,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:version-compare-contract\n```\n\n`test:update-channels-contract`, `test:update-schedule-contract`,\n`test:release-install-contract` and `test:update-asset-signature` cover the\nrest of the shared contract; each driver's updater tests still live in its\n`tests/` folder and run on its own system."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:version-compare-contract\n```\n\n`test:update-channels-contract`, `test:update-schedule-contract`,\n`test:release-install-contract` and `test:update-asset-signature` cover the\nrest of the shared contract. `tests/common/unit/` holds the feeds, release\nbodies and check sessions every driver replays; each driver's updater tests still live in its\n`tests/` folder and run on its own system."
 					},
 					{
 						"heading": "How to add…",

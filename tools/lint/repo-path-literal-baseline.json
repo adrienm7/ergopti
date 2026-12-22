@@ -459,15 +459,6 @@
 		"apps/ergoptia/_shared/tests/corpus/tap_hold_migrations/cases.toml": {
 			"slash": 1
 		},
-		"apps/ergoptia/_shared/tests/corpus/updater/asset_signature_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/feed_install_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_body_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/_shared/tests/corpus/workflows/validation_vectors.json": {
 			"slash": 1
 		},
@@ -2579,6 +2570,15 @@
 			"slash": 1
 		},
 		"packages/services/updater/src/windows/engine/core.ahk": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/common/unit/feed_install_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/common/unit/release_body_vectors.json": {
 			"slash": 1
 		},
 		"pyproject.toml": {
