@@ -621,6 +621,13 @@ function M.timer_scheduler()
 		end
 		return true
 	end
+	function fake.next_after_ms(longest)
+		local soonest = longest
+		for _, handle in pairs(fake.pending) do
+			if not handle.repeating then soonest = math.min(soonest, math.max(0, handle.at - fake.now) * 1000) end
+		end
+		return soonest
+	end
 	function fake.cancelAll()
 		for _, handle in pairs(fake.pending) do
 			handle.armed = false

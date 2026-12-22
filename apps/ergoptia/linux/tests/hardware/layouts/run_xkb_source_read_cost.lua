@@ -115,7 +115,7 @@ check(ratio < READ_BUDGET_ROUND_TRIPS, string.format("such a read costs %.1f bar
 
 local CORE_KEYBOARD = 0x100
 local two_groups = os.execute("setxkbmap us,fr")
-assert(two_groups == 0 or two_groups == true, "setxkbmap refused two groups")
+assert(two_groups == true or two_groups == 0, "setxkbmap refused two groups")
 local both = server_keymap()
 Probe.read(both, 2)
 local first = Probe.read(both, 2)
