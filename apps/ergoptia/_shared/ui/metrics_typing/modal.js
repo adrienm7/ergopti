@@ -221,7 +221,9 @@ function render_app_list() {
 
 		const checked = app_state.selected_apps.has(app) ? 'checked' : '';
 		const icon_src =
-			window.app_icons && Object.hasOwn(window.app_icons, app) ? window.app_icons[app] : null;
+			window.app_icons && Object.prototype.hasOwnProperty.call(window.app_icons, app)
+				? window.app_icons[app]
+				: null;
 		const icon_html = icon_src
 			? `<img src="${icon_src}" class="app-icon-img" alt="" />`
 			: // Shaded so its white initial holds 7:1 on every palette hue (WCAG 1.4.6).

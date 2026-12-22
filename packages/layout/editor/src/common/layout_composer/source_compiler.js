@@ -492,7 +492,8 @@ var LayoutSourceCompiler = (function () {
 		const variant = options.variant || 'iso';
 		const platform = options.platform || 'macos';
 		if (!VARIANTS.includes(variant)) fail('source_variant', String(variant));
-		if (!Object.hasOwn(TARGETS, platform)) fail('source_platform', String(platform));
+		if (!Object.prototype.hasOwnProperty.call(TARGETS, platform))
+			fail('source_platform', String(platform));
 		if (source.imported_keylayout) fail('source_imported_preserved', 'imported_keylayout');
 		const tokens = options.tokens || platformTokens(platform, source);
 		const table = keyTable(tables, 'iso');
@@ -877,7 +878,8 @@ var LayoutSourceCompiler = (function () {
 	function compileEmulation(source, tables, options = {}) {
 		LayoutSource.validate(source);
 		const platform = options.platform || 'macos';
-		if (!Object.hasOwn(TARGETS, platform)) fail('source_platform', String(platform));
+		if (!Object.prototype.hasOwnProperty.call(TARGETS, platform))
+			fail('source_platform', String(platform));
 		if (source.imported_keylayout) fail('source_imported_preserved', 'imported_keylayout');
 		const table = keyTable(tables, 'iso');
 		const custom = new Set((source.modifiers || []).map((modifier) => modifier.id));

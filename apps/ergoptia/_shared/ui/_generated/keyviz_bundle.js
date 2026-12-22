@@ -94,7 +94,7 @@ var KEYVIZ = (function(exports) {
 	* @throws {Error} On an unknown convention.
 	*/
 	function macCodeTable(convention) {
-		if (!Object.hasOwn(SWAPPED, convention)) throw new Error(`keyviz: unknown key code convention « ${convention} »`);
+		if (!Object.prototype.hasOwnProperty.call(SWAPPED, convention)) throw new Error(`keyviz: unknown key code convention « ${convention} »`);
 		return new Map(FIXED.concat(SWAPPED[convention]).map(([code, mac]) => [mac, code]));
 	}
 	// packages/layout/keyviz/src/common/keylayout.js
@@ -232,7 +232,7 @@ var KEYVIZ = (function(exports) {
 			let scalar;
 			if (token.startsWith("#x")) scalar = parseInt(token.slice(2), 16);
 			else if (token.startsWith("#")) scalar = parseInt(token.slice(1), 10);
-			else return Object.hasOwn(NAMED_ENTITIES, token) ? NAMED_ENTITIES[token] : all;
+			else return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, token) ? NAMED_ENTITIES[token] : all;
 			if (!(scalar <= MAX_SCALAR) || scalar >= 55296 && scalar <= 57343) throw new KeylayoutError("keylayout_entity", all);
 			return String.fromCodePoint(scalar);
 		});
@@ -325,7 +325,7 @@ var KEYVIZ = (function(exports) {
 			if (token === "") continue;
 			const isOptional = token.endsWith("?");
 			const name = isOptional ? token.slice(0, -1) : token;
-			if (!Object.hasOwn(MODIFIER_TOKENS, name)) throw new KeylayoutError("keylayout_modifier_token", token);
+			if (!Object.prototype.hasOwnProperty.call(MODIFIER_TOKENS, name)) throw new KeylayoutError("keylayout_modifier_token", token);
 			(isOptional ? optional : required).add(MODIFIER_TOKENS[name]);
 		}
 		return {
@@ -894,7 +894,7 @@ var KEYVIZ = (function(exports) {
 	* @throws {Error} On an unknown id or look.
 	*/
 	function legend(id, names = {}, look = LOOKS[0]) {
-		if (!Object.hasOwn(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
+		if (!Object.prototype.hasOwnProperty.call(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
 		const { symbol, classic, name } = LEGENDS[id];
 		return {
 			symbol: checkLook(look) === "classic" && classic !== void 0 ? classic : symbol,
@@ -2998,7 +2998,7 @@ var KEYVIZ = (function(exports) {
 	* @throws {Error} On an unknown id.
 	*/
 	function getGeometry(id) {
-		if (!Object.hasOwn(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
+		if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
 		return GEOMETRIES[id];
 	}
 	// packages/layout/keyviz/src/common/text.js
@@ -3055,7 +3055,7 @@ var KEYVIZ = (function(exports) {
 		const chars = Array.from(text);
 		return chars.map((char, index) => {
 			const code = char.codePointAt(0);
-			if (chars.length === 1 && Object.hasOwn(STAND_INS, code)) return STAND_INS[code];
+			if (chars.length === 1 && Object.prototype.hasOwnProperty.call(STAND_INS, code)) return STAND_INS[code];
 			if (code === 160 || code === 8239) return STAND_INS[160];
 			if (code < 32) return String.fromCodePoint(9216 + code);
 			if (isCombining(code) && index === 0) return DOTTED_CIRCLE + char;
@@ -3154,10 +3154,10 @@ var KEYVIZ = (function(exports) {
 	* @returns {boolean}
 	*/
 	function layerStateAvailable(model, state, overlays = {}) {
-		if (state.deadKey !== null && !Object.hasOwn(model.deadKeys, state.deadKey)) return false;
+		if (state.deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, state.deadKey)) return false;
 		if (VIEWS.includes(state.layer)) return true;
-		if (state.layer === "layer" || Object.hasOwn(overlays, state.layer)) return state.deadKey === null && Object.hasOwn(overlays, state.layer);
-		return Object.hasOwn(model.combinations, state.layer);
+		if (state.layer === "layer" || Object.prototype.hasOwnProperty.call(overlays, state.layer)) return state.deadKey === null && Object.prototype.hasOwnProperty.call(overlays, state.layer);
+		return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 	}
 	/**
 	* The state after an action, or the same state when the action is refused.
@@ -3214,7 +3214,7 @@ var KEYVIZ = (function(exports) {
 			deadKey: state.deadKey,
 			layerState: state
 		};
-		if (state.layer === "layer" || Object.hasOwn(overlays, state.layer)) options.overlay = overlays[state.layer] ?? void 0;
+		if (state.layer === "layer" || Object.prototype.hasOwnProperty.call(overlays, state.layer)) options.overlay = overlays[state.layer] ?? void 0;
 		else if (state.layer === "base") options.single = "base";
 		else if (state.layer !== "all") options.single = state.layer;
 		else if (state.deadKey !== null) options.slots = ["base", "shift"];
@@ -3500,7 +3500,7 @@ var KEYVIZ = (function(exports) {
 		const labels = mergeLabels(options.labels);
 		const look = checkLook(options.look ?? LOOKS[0]);
 		const deadKey = options.deadKey ?? null;
-		if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey)) throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
+		if (deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, deadKey)) throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
 		const ids = new Set(geometry.keys.map((key) => key.id));
 		for (const id of options.only ?? []) if (!ids.has(id)) throw new Error(`keyviz: only names key « ${id} », not in ${geometry.id}`);
 		for (const group of ["remap", "keys"]) for (const id of Object.keys(options[group] ?? {})) if (!ids.has(id)) throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
@@ -3515,7 +3515,7 @@ var KEYVIZ = (function(exports) {
 			if (options.hands && key.hand !== void 0 && !options.hands.includes(key.hand)) continue;
 			if (options.only && !options.only.includes(key.id)) continue;
 			const remap = options.remap?.[key.id];
-			const remapped = options.remap !== void 0 && Object.hasOwn(options.remap, key.id);
+			const remapped = options.remap !== void 0 && Object.prototype.hasOwnProperty.call(options.remap, key.id);
 			const source = remap === null ? void 0 : typeof remap === "object" ? remap.code : remapped ? remap : key.code;
 			const view = {
 				id: key.id,
@@ -3954,7 +3954,7 @@ var KEYVIZ = (function(exports) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
 		if (entry.corner) return "corner";
 		if (entry.stack) return "stacked";
-		if (entry.kind === "caption") return Object.hasOwn(scale, "caption") ? "caption" : "single";
+		if (entry.kind === "caption") return Object.prototype.hasOwnProperty.call(scale, "caption") ? "caption" : "single";
 		if (entry.slot === "single") return Array.from(entry.text).length <= 2 ? "single" : "word";
 		if (entry.span) return "merged";
 		return "slot";
@@ -4388,7 +4388,7 @@ var KEYVIZ = (function(exports) {
 	function renderMagnifier(view, key, names) {
 		const cells = key.legends.map((entry) => magnifierCell(entry, view, names));
 		const empty = cells.length === 0 ? `<div class="keyviz-mag-cell keyviz-mag-wide"><span class="keyviz-mag-name">${escapeXml(view.labels.legendEmpty)}</span></div>` : "";
-		return `<div class="keyviz-mag-cap${key.legends.some((entry) => Object.hasOwn(GRID, entry.slot) || entry.span) ? " keyviz-mag-grid" : ""}">${cells.join("")}${empty}</div>` + (key.description ? `<p class="keyviz-mag-finger">${escapeXml(key.description)}</p>` : "");
+		return `<div class="keyviz-mag-cap${key.legends.some((entry) => Object.prototype.hasOwnProperty.call(GRID, entry.slot) || entry.span) ? " keyviz-mag-grid" : ""}">${cells.join("")}${empty}</div>` + (key.description ? `<p class="keyviz-mag-finger">${escapeXml(key.description)}</p>` : "");
 	}
 	/** A small cap drawn with the board's classes, for a legend. */
 	function swatch(classes, inner = "") {
@@ -4921,7 +4921,7 @@ var KEYVIZ = (function(exports) {
 			if (next.deadKey !== null && next.deadKey !== previous.deadKey) return format(labels.deadKeyOpen, { key: deadKeyText(state.model.deadKeys[next.deadKey].terminator) });
 			if (next.deadKey === null && previous.deadKey !== null) return labels.deadKeyClosed;
 			if (next.layer === "all") return labels.deadKeyClosed;
-			const layer = Object.hasOwn(overlays(), next.layer) ? overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer : labels.layers[next.layer] ?? next.layer;
+			const layer = Object.prototype.hasOwnProperty.call(overlays(), next.layer) ? overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer : labels.layers[next.layer] ?? next.layer;
 			return format(labels.layerShown, { layer });
 		}
 		/** Moves the board to a layer state, or asks the page that owns it to. */
@@ -5021,9 +5021,9 @@ var KEYVIZ = (function(exports) {
 			const target = event.target.closest("[data-key-id]");
 			if (!target) return;
 			const keyId = target.getAttribute("data-key-id");
-			if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
+			if (Object.prototype.hasOwnProperty.call(ARROWS, event.key) || Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)) {
 				const from = view.keys.find((key) => key.id === keyId);
-				const next = Object.hasOwn(ARROWS, event.key) ? nearestKey(view.keys, from, ARROWS[event.key]) : rowEdge(view.keys, from, ROW_EDGES[event.key]);
+				const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key) ? nearestKey(view.keys, from, ARROWS[event.key]) : rowEdge(view.keys, from, ROW_EDGES[event.key]);
 				if (next) {
 					move(next.id);
 					showMagnifier(next.id);

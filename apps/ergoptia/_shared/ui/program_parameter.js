@@ -82,7 +82,7 @@ var ProgramParameter = (() => {
 	 * @returns {{executable: string, arguments: string[]} | null} The parameter.
 	 */
 	function parse(raw, syntax) {
-		if (!Object.hasOwn(EXECUTABLE_SYNTAXES, syntax)) return null;
+		if (!Object.prototype.hasOwnProperty.call(EXECUTABLE_SYNTAXES, syntax)) return null;
 		try {
 			if (!uniqueFields(raw)) return null;
 			const data = JSON.parse(raw);

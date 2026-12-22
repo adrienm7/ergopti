@@ -83,7 +83,9 @@ export function renderMagnifier(view, key, names) {
 		cells.length === 0
 			? `<div class="keyviz-mag-cell keyviz-mag-wide"><span class="keyviz-mag-name">${escapeXml(view.labels.legendEmpty)}</span></div>`
 			: '';
-	const grid = key.legends.some((entry) => Object.hasOwn(GRID, entry.slot) || entry.span);
+	const grid = key.legends.some(
+		(entry) => Object.prototype.hasOwnProperty.call(GRID, entry.slot) || entry.span
+	);
 	return (
 		`<div class="keyviz-mag-cap${grid ? ' keyviz-mag-grid' : ''}">${cells.join('')}${empty}</div>` +
 		(key.description ? `<p class="keyviz-mag-finger">${escapeXml(key.description)}</p>` : '')

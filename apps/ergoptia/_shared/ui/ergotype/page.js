@@ -442,7 +442,9 @@
 						: DEFAULT_LAYOUT,
 			drill: DRILLS.DRILLS.includes(prefs.drill) ? prefs.drill : DEFAULT_DRILL,
 			finger: prefs.finger || null,
-			language: Object.hasOwn(LANGUAGE_CORPORA, prefs.language) ? prefs.language : DEFAULT_LANGUAGE,
+			language: Object.prototype.hasOwnProperty.call(LANGUAGE_CORPORA, prefs.language)
+				? prefs.language
+				: DEFAULT_LANGUAGE,
 			textId: prefs.text || null,
 			mode: SESSION.MODES.includes(prefs.mode) ? prefs.mode : SESSION.DEFAULT_MODE,
 			native: prefs.native === true,

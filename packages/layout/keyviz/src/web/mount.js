@@ -374,7 +374,7 @@ export function mountKeyviz(container, config) {
 			});
 		if (next.deadKey === null && previous.deadKey !== null) return labels.deadKeyClosed;
 		if (next.layer === 'all') return labels.deadKeyClosed;
-		const layer = Object.hasOwn(overlays(), next.layer)
+		const layer = Object.prototype.hasOwnProperty.call(overlays(), next.layer)
 			? (overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer)
 			: (labels.layers[next.layer] ?? next.layer);
 		return format(labels.layerShown, { layer });
@@ -488,9 +488,12 @@ export function mountKeyviz(container, config) {
 		const target = event.target.closest('[data-key-id]');
 		if (!target) return;
 		const keyId = target.getAttribute('data-key-id');
-		if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
+		if (
+			Object.prototype.hasOwnProperty.call(ARROWS, event.key) ||
+			Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)
+		) {
 			const from = view.keys.find((key) => key.id === keyId);
-			const next = Object.hasOwn(ARROWS, event.key)
+			const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key)
 				? nearestKey(view.keys, from, ARROWS[event.key])
 				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
 			if (next) {

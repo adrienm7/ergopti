@@ -114,7 +114,10 @@ function decodeEntities(value) {
 		let scalar;
 		if (token.startsWith('#x')) scalar = parseInt(token.slice(2), 16);
 		else if (token.startsWith('#')) scalar = parseInt(token.slice(1), 10);
-		else return Object.hasOwn(NAMED_ENTITIES, token) ? NAMED_ENTITIES[token] : all;
+		else
+			return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, token)
+				? NAMED_ENTITIES[token]
+				: all;
 		if (!(scalar <= MAX_SCALAR) || (scalar >= 0xd800 && scalar <= 0xdfff))
 			throw new KeylayoutError('keylayout_entity', all);
 		return String.fromCodePoint(scalar);
@@ -210,7 +213,7 @@ function parseModifierKeys(keys) {
 		if (token === '') continue;
 		const isOptional = token.endsWith('?');
 		const name = isOptional ? token.slice(0, -1) : token;
-		if (!Object.hasOwn(MODIFIER_TOKENS, name))
+		if (!Object.prototype.hasOwnProperty.call(MODIFIER_TOKENS, name))
 			throw new KeylayoutError('keylayout_modifier_token', token);
 		(isOptional ? optional : required).add(MODIFIER_TOKENS[name]);
 	}
