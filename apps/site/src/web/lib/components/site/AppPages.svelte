@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { translator } from '#lib/i18n/index.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { ROUTES, isAt } from '#lib/navigation.js';
 
 	const { t } = translator();
 	const PAGES = ['app', 'expansion', 'ai', 'settings', 'help'];
@@ -19,7 +19,7 @@
 			<li>
 				<a
 					href={resolve(ROUTES[id])}
-					aria-current={page.url.pathname === ROUTES[id] ? 'page' : undefined}>{name(id)}</a
+					aria-current={isAt(page.route.id, ROUTES[id]) ? 'page' : undefined}>{name(id)}</a
 				>
 			</li>
 		{/each}
