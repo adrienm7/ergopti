@@ -9,7 +9,8 @@
  * README, changelog, public API and platforms), every settings module of the
  * feature manifest with its defaults, the action catalogue with each OS's
  * availability and reason, the hotstring families, the layout registry, the
- * product names and the feature counts. The site renders this file; nothing
+ * compared products of every competitors.json, the product names and the
+ * feature counts. The site renders this file; nothing
  * on a page is typed a second time.
  *
  * FEATURES & RATIONALE:
@@ -39,6 +40,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
+const competitors = require('../lib/competitors.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
@@ -510,6 +512,7 @@ function buildModel() {
 		hotstrings: hotstringSummary,
 		layouts: layoutRows,
 		platforms: platformStatus(en),
+		comparisons: competitors.siteProducts(competitors.loadCompetitors()),
 		counts: counts({ modules, actionRows, hotstringSummary, layoutRows }),
 		gaps: {
 			missing_english_labels: [...new Set(missingLabels)].sort(),

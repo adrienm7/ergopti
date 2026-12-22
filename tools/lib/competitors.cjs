@@ -40,6 +40,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('./repo-paths.cjs');
 const modules = require('./modules.cjs');
+const productNames = require('./products.cjs');
 
 /** The file every user-facing module folder holds. */
 const COMPETITORS_FILE = 'competitors.json';
@@ -199,6 +200,8 @@ function validateCompetitors(sources, { schema, required }) {
 		for (const entry of file.competitors) {
 			for (const key of duplicates(entry.features.map((f) => f.key)))
 				problems.push(`${label}: ${entry.id} feature « ${key} » is listed twice`);
+			if (entry.product && entry.product.category !== 'layout' && entry.product.price === undefined)
+				problems.push(`${label}: ${entry.id} missing « price »; only a layout may omit it`);
 			if (entry.product)
 				for (const url of duplicates((entry.product.references || []).map((r) => r.url)))
 					problems.push(`${label}: ${entry.id} reference ${url} is listed twice`);
@@ -400,8 +403,10 @@ function renderReadmeSection(module, byId) {
 			})
 			.join(', ');
 		lines.push(
-			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ${p.licence}, ${p.price}).`
+			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ` +
+				`${p.licence || 'licence not stated'}${p.price ? `, ${p.price}` : ''}).`
 		);
+		if (entry.summary) lines.push(`  - ${productNames.fillText(entry.summary)}`);
 		if (entry.product_ref !== undefined)
 			lines.push(
 				`  Shared facts: [${entry.product_ref}](${path.posix.relative(module.dir, entry.product_ref)}/${COMPETITORS_FILE}).`
@@ -410,7 +415,8 @@ function renderReadmeSection(module, byId) {
 			lines.push(`  - [${r.label}](${r.url})${r.why ? `: ${r.why}` : ''}`);
 		for (const b of entry.better) lines.push(`  - Does better: ${b}`);
 		for (const t of entry.taken) lines.push(`  - Taken: ${t.what} (${t.ref.replace(':', ' ')})`);
-		for (const d of entry.differences) lines.push(`  - Deliberate difference: ${d}`);
+		for (const d of entry.differences)
+			lines.push(`  - Deliberate difference: ${productNames.fillText(d)}`);
 		if (entry.notes) lines.push(`  - ${entry.notes}`);
 	}
 	lines.push('', README_END);
@@ -435,6 +441,34 @@ function replaceReadmeSection(readme, section) {
 	)
 		throw new Error(`the README must hold « ${README_BEGIN} » … « ${README_END} » exactly once`);
 	return readme.slice(0, begin) + section + readme.slice(end + README_END.length);
+}
+
+/**
+ * Projects every product for the website's model: the product's facts, then
+ * what each module says about it, placeholders filled. No revision of ours is
+ * included, so the committed model changes only with the files.
+ * @param {ReturnType<typeof validateCompetitors>} files The parsed files.
+ * @returns {object[]} One row per product id, sorted by id.
+ */
+function siteProducts(files) {
+	const fill = (list) => list.map((text) => productNames.fillText(text));
+	return [...products(files)]
+		.sort(([a], [b]) => (a < b ? -1 : 1))
+		.map(([id, product]) => ({
+			id,
+			...product,
+			modules: files.flatMap(({ module, file }) =>
+				file.competitors
+					.filter((entry) => entry.id === id)
+					.map((entry) => ({
+						module,
+						...(entry.summary ? { summary: productNames.fillText(entry.summary) } : {}),
+						features: entry.features.map((f) => ({ ...f, ...factContext(f, product) })),
+						they_do_better: fill(entry.better),
+						we_differ: fill(entry.differences)
+					}))
+			)
+		}));
 }
 
 /**
@@ -508,5 +542,6 @@ module.exports = Object.freeze({
 	ownRevision,
 	renderReadmeSection,
 	replaceReadmeSection,
-	comparisonTable
+	comparisonTable,
+	siteProducts
 });

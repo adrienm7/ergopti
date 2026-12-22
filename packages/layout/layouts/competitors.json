@@ -14,7 +14,42 @@
 				"licence": "open-source",
 				"price": "free",
 				"source": "https://bepo.fr/wiki/Accueil",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Community project started by Thomas Tempé and Fabien Jobin; Nicolas Dumoulin and Nicolas Chartier joined in 2004 (Chartier described as main architect of the base layout)",
+						"source": "https://bepo.fr/wiki/Historique"
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://bepo.fr/wiki/Accueil"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2008",
+						"source": "https://bepo.fr/wiki/Historique",
+						"note": "1.0rc1 (renamed 0.6.7) released 2008-08-05; the project started in May/June 2003, earlier 0.6.x drivers existed in 2007-2008, and the final 1.0 was released in March 2009."
+					},
+					{
+						"key": "design-goals",
+						"value": "A French-oriented, ergonomic and free layout based on a statistical study of French, placing the most frequent letters on the home row to limit effort.",
+						"source": "https://bepo.fr/wiki/Accueil"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "About twenty dead keys giving over 500 diacritic characters; AltGr layer for further symbols.",
+						"source": "https://bepo.fr/wiki/Accueil",
+						"note": "AltGr use is not described on the home page; it is visible in the xkeyboard-config fr(bepo) four-level definitions."
+					}
+				],
+				"strengths": [
+					"The most established French ergonomic layout, with a community project running since 2003.",
+					"Ships with Linux, BSD and other free systems out of the box.",
+					"Its 1.1 revision became part of the French national standard NF Z71-300."
+				]
 			},
 			"features": [
 				{
@@ -28,11 +63,35 @@
 					"support": "yes",
 					"fact": "Downloads for GNU/Linux and Unix, Windows, macOS and others.",
 					"source": "https://bepo.fr/wiki/Accueil"
+				},
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: installer. Installable driver from bepo.fr (AHK or Portable Keyboard Layout without admin rights). The Windows 11 built-in 'French (Standard, BÉPO)' is the AFNOR 1.1 variant, see bepo_afnor.",
+					"source": "https://bepo.fr/wiki/Installation"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: installer. Drivers from bepo.fr; no Apple source found showing a built-in Bépo layout.",
+					"source": "https://bepo.fr/wiki/Installation"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: fr bepo). xkeyboard-config symbols/fr marks fr(bepo) as the 1.0rc2 version integrated into XOrg in 2008. Also fr bepo_latin9.",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				}
 			],
-			"better": [],
+			"better": [
+				"A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.",
+				"Widely supported by trainers and tools."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"{@layout} keeps the common shortcuts on the left hand and the digits on the top row; compare both on the generated metrics."
+			],
+			"summary": "The most established French ergonomic layout."
 		},
 		{
 			"id": "optimot",
@@ -46,7 +105,44 @@
 				"licence": "source-available",
 				"price": "free",
 				"source": "https://optimot.fr/pilotes.html",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"released": "2024-01-23",
+				"metrics_layout": "optimot",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Patrick Jamet",
+						"source": "https://optimot.fr/"
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://optimot.fr/presentation.html",
+						"note": "Designed for French and English."
+					},
+					{
+						"key": "first-release-year",
+						"value": "2023",
+						"source": "https://optimot.fr/release-notes.html",
+						"note": "First listed release: drivers v1.6 on all platforms and official site launch, 2023-06-16. Earlier versions are not documented; site copyright starts in 2022."
+					},
+					{
+						"key": "design-goals",
+						"value": "Builds on Bépo experience to further reduce finger movement and fatigue for French and English, on staggered, ortholinear and split keyboards.",
+						"source": "https://optimot.fr/presentation.html"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Many dead keys giving access to symbol tables (some pressed once or twice); programming symbols direct or via AltGr or the ^ key.",
+						"source": "https://optimot.fr/presentation.html"
+					}
+				],
+				"strengths": [
+					"Explicitly designed to address criticisms of Bépo.",
+					"Very large character repertoire (about 2500 characters) for scientific and literary use.",
+					"Drivers for Windows, macOS and Linux, plus ortholinear 6-column support."
+				]
 			},
 			"features": [
 				{
@@ -54,11 +150,32 @@
 					"support": "partial",
 					"fact": "CC BY-NC-SA: free to modify and share; commercial exploitation has conditions.",
 					"source": "https://optimot.fr/"
+				},
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: installer. Installable driver (KbdEdit Layout Installer, standard and Mini) or a portable AutoHotkey executable.",
+					"source": "https://optimot.fr/win.html"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: installer. Optimot.bundle / .keylayout placed in Keyboard Layouts.",
+					"source": "https://optimot.fr/mac.html"
+				},
+				{
+					"key": "os-linux",
+					"support": "partial",
+					"fact": "Linux: third-party (XKB + XCompose files from optimot.fr). Not in xkeyboard-config (no optimot variant in rules/base.xml).",
+					"source": "https://optimot.fr/linux.html"
 				}
 			],
-			"better": [],
+			"better": ["A very large character repertoire for scientific and literary text."],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"{@layout} is MIT-licensed, where Optimot's licence restricts commercial use."
+			],
+			"summary": "A French layout designed to answer criticisms of Bépo."
 		},
 		{
 			"id": "ergo-l",
@@ -72,7 +189,45 @@
 				"spdx": "WTFPL",
 				"price": "free",
 				"source": "https://ergol.org/installation/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"released": "2024-05-23",
+				"metrics_layout": "ergol",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Members of the QWERTY-Lafayette and Bépo projects; 1.0.0 published by Nuclear Squid",
+						"source": "https://ergol.org/",
+						"note": "Repository LICENSE reads 'Copyright © 2024 Léo Cazenave'."
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://ergol.org/",
+						"note": "Optimised for French and English, and for code."
+					},
+					{
+						"key": "first-release-year",
+						"value": "2024",
+						"source": "https://ergol.org/",
+						"note": "Ergo-L 1.0.0 published 2024-05-23 after 'more than four years of work'; earlier pre-1.0 versions are undated."
+					},
+					{
+						"key": "design-goals",
+						"value": "Remove uncomfortable movements for French, English and code while keeping common shortcuts (Colemak-like) and direct digit access, on keyboards from 33 to 105 keys.",
+						"source": "https://ergol.org/"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "A single dead key (★) for French accents, cedillas, digraphs and quotes; AltGr layer fully dedicated to programming symbols.",
+						"source": "https://github.com/Nuclear-Squid/ErgoL"
+					}
+				],
+				"strengths": [
+					"Keeps the most common shortcuts in place, which eases migration from QWERTY.",
+					"Built into Linux and has installers for Windows and macOS.",
+					"Designed for compact keyboards as well as full-size ones."
+				]
 			},
 			"features": [
 				{
@@ -86,11 +241,34 @@
 					"support": "yes",
 					"fact": "Works on keyboards from 33 to 105 keys.",
 					"source": "https://ergol.org/"
+				},
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: installer. ergol_kbd.exe installer; portable AutoHotkey option.",
+					"source": "https://ergol.org/installation/"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: installer. Single ergol.keylayout file placed in /Library/Keyboard Layouts.",
+					"source": "https://ergol.org/installation/"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: fr ergol, fr ergol_iso). Included since xkeyboard-config 2.42; confirmed in rules/base.xml.",
+					"source": "https://ergol.org/installation/"
 				}
 			],
-			"better": [],
+			"better": [
+				"Built into Linux, with installers for Windows and macOS; designed for compact boards."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"{@layout} and Ergo-L make different trade-offs; the generated metrics compare them on the same corpora."
+			],
+			"summary": "A modern French layout built for shortcuts and compact keyboards."
 		},
 		{
 			"id": "colemak",
@@ -103,7 +281,41 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://colemak.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "colemak",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Shai Coleman",
+						"source": "https://colemak.com/FAQ"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://colemak.com/"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2006",
+						"source": "https://colemak.com/FAQ",
+						"note": "Released 2006-01-01."
+					},
+					{
+						"key": "design-goals",
+						"value": "Efficient and ergonomic touch typing in English as a modern alternative to QWERTY and Dvorak.",
+						"source": "https://colemak.com/"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Punctuation stays in QWERTY positions; AltGr sequences can be remapped to frequent punctuation.",
+						"source": "https://colemak.com/FAQ"
+					}
+				],
+				"strengths": [
+					"Keeps many QWERTY shortcuts (Z, X, C, V) in place.",
+					"Built into Windows 11, macOS and Linux."
+				]
 			},
 			"features": [
 				{
@@ -111,11 +323,30 @@
 					"support": "yes",
 					"fact": "Pre-installed on Mac, Linux and Windows newer than Windows 11 24H2; downloads for older Windows.",
 					"source": "https://colemak.com/"
+				},
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (Colemak, KLID 00060409, Windows 11 24H2)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: built-in. colemak.com says pre-installed on Mac; no Apple page found, version not stated.",
+					"source": "https://colemak.com/"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us colemak)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				}
 			],
-			"better": [],
+			"better": ["Low switching cost from QWERTY and built into all three systems."],
 			"taken": [],
-			"differences": []
+			"differences": ["{@layout} is designed for French and English together."],
+			"summary": "The most popular English alternative layout."
 		},
 		{
 			"id": "workman",
@@ -128,7 +359,38 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://workmanlayout.org/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "workman",
+				"facts": [
+					{
+						"key": "author",
+						"value": "OJ Bucao",
+						"source": "https://workmanlayout.org/"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://workmanlayout.org/"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2010",
+						"source": "https://workmanlayout.org/",
+						"note": "Philosophy post dated 2010-09-06."
+					},
+					{
+						"key": "design-goals",
+						"value": "Keep frequent keys within natural finger motion, reduce lateral movement and balance load between hands.",
+						"source": "https://workmanlayout.org/"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Base layout has none; xkeyboard-config offers us workman-intl with dead keys.",
+						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+					}
+				],
+				"strengths": ["Explicitly penalises lateral index-finger stretches.", "Built into Linux."]
 			},
 			"features": [
 				{
@@ -142,11 +404,30 @@
 					"support": "yes",
 					"fact": "ZXCV shortcuts stay reachable with one hand; 21 keys differ from QWERTY.",
 					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "os-windows",
+					"support": "partial",
+					"fact": "Windows: third-party (files from the project's GitHub repository)",
+					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "os-macos",
+					"support": "partial",
+					"fact": "macOS: third-party (files from the project's GitHub repository)",
+					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us workman, us workman-intl)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				}
 			],
-			"better": [],
+			"better": ["Built into Linux; a clear design rationale."],
 			"taken": [],
-			"differences": []
+			"differences": ["{@layout} is designed for French and English together."],
+			"summary": "An English layout that penalises lateral stretches."
 		},
 		{
 			"id": "canary",
@@ -161,7 +442,26 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Apsu with members of the AKL community",
+						"source": "https://github.com/Apsu/Canary"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://github.com/Apsu/Canary"
+					},
+					{
+						"key": "design-goals",
+						"value": "High rolls (over 55% of trigrams), low pinky load and almost no same-finger bigrams.",
+						"source": "https://github.com/Apsu/Canary"
+					}
+				],
+				"strengths": ["Community-designed with explicit roll and pinky-load targets."]
 			},
 			"features": [
 				{
@@ -169,6 +469,24 @@
 					"support": "yes",
 					"fact": "Designed for almost 0% SFBs and few redirects.",
 					"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md"
+				},
+				{
+					"key": "os-windows",
+					"support": "partial",
+					"fact": "Windows: third-party. README says premade downloads exist on the Releases page; not verified.",
+					"source": "https://github.com/Apsu/Canary"
+				},
+				{
+					"key": "os-macos",
+					"support": "partial",
+					"fact": "macOS: third-party. Same as Windows.",
+					"source": "https://github.com/Apsu/Canary"
+				},
+				{
+					"key": "os-linux",
+					"support": "partial",
+					"fact": "Linux: third-party. Same as Windows; not in xkeyboard-config.",
+					"source": "https://github.com/Apsu/Canary"
 				}
 			],
 			"better": [],
@@ -188,7 +506,35 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://api.keyman.com/keyboard/engram_en",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"released": "2025-10-31",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Arno Klein",
+						"source": "https://github.com/binarybottle/engram"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://github.com/binarybottle/engram",
+						"note": "Engram-en; an Engram-es variant also exists."
+					},
+					{
+						"key": "first-release-year",
+						"value": "2021",
+						"source": "https://github.com/binarybottle/engram"
+					},
+					{
+						"key": "design-goals",
+						"value": "Comfortable and efficient touch typing, optimised from measured human typing preferences and language n-grams.",
+						"source": "https://github.com/binarybottle/engram"
+					}
+				],
+				"strengths": [
+					"Backed by a peer-reviewed study (International Journal of Human-Computer Interaction)."
+				]
 			},
 			"features": [
 				{
@@ -220,7 +566,36 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://colemakmods.github.io/mod-dh/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "colemak_dh",
+				"facts": [
+					{
+						"key": "author",
+						"value": "SteveP",
+						"source": "https://colemakmods.github.io/mod-dh/"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://colemakmods.github.io/mod-dh/"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2014",
+						"source": "https://colemakmods.github.io/mod-dh/",
+						"note": "October 2014; xkeyboard-config comment reads '2014-10-25 by SteveP'."
+					},
+					{
+						"key": "design-goals",
+						"value": "Move the heavily used D and H off the centre column to easier bottom-row positions while keeping Colemak's strengths.",
+						"source": "https://colemakmods.github.io/mod-dh/"
+					}
+				],
+				"strengths": [
+					"Halves centre-column use compared with Colemak, per its author.",
+					"Variants for ANSI, ISO, wide and ortholinear keyboards ship with Linux."
+				]
 			},
 			"features": [
 				{
@@ -240,11 +615,24 @@
 					"support": "yes",
 					"fact": "Keeps Colemak's low rate of same-finger bigrams; no key changes finger.",
 					"source": "https://colemakmods.github.io/mod-dh/"
+				},
+				{
+					"key": "os-windows",
+					"support": "no",
+					"fact": "Windows: not built-in. Microsoft's list has Colemak but no Colemak-DH; community downloads are linked from the mod-dh site but were not verified.",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us colemak_dh, plus _iso, _wide, _ortho variants; gb colemak_dh)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				}
 			],
-			"better": [],
+			"better": ["Variants for many keyboard shapes ship with Linux."],
 			"taken": [],
-			"differences": []
+			"differences": ["{@layout} covers French characters natively."],
+			"summary": "Colemak with less centre-column use."
 		},
 		{
 			"id": "graphite",
@@ -258,7 +646,26 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://github.com/rdavison/graphite-layout",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout",
+				"facts": [
+					{
+						"key": "author",
+						"value": "rdavison",
+						"source": "https://github.com/rdavison/graphite-layout"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://github.com/rdavison/graphite-layout"
+					},
+					{
+						"key": "design-goals",
+						"value": "High alternation and rolls, balanced heatmap and low finger speed; generated with Oxeylyzer then adjusted for punctuation and Shift.",
+						"source": "https://github.com/rdavison/graphite-layout"
+					}
+				],
+				"strengths": ["Keeps punctuation on the same layer as QWERTY to avoid shortcut conflicts."]
 			},
 			"features": [
 				{
@@ -266,6 +673,12 @@
 					"support": "partial",
 					"fact": "The author's repository ships installation files for macOS only.",
 					"source": "https://github.com/rdavison/graphite-layout/blob/main/INSTALL.md"
+				},
+				{
+					"key": "os-macos",
+					"support": "partial",
+					"fact": "macOS: third-party. Repository has a macos folder; contents not verified.",
+					"source": "https://github.com/rdavison/graphite-layout"
 				}
 			],
 			"better": [],
@@ -291,7 +704,8 @@
 						"why": "the repository itself is GPL-3.0"
 					}
 				],
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout"
 			},
 			"features": [
 				{
@@ -305,6 +719,538 @@
 					"support": "partial",
 					"fact": "QMK firmware and Karabiner rules; no Windows or Linux system layout in the repository.",
 					"source": "https://github.com/moutis/HandsDown"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "bepo-afnor",
+			"product": {
+				"name": "Bépo 1.1 (AFNOR NF Z71-300)",
+				"url": "https://bepo.fr/wiki/Version_1.1",
+				"version": "Bépo 1.1 (AFNOR NF Z71-300) 1.1rc2",
+				"platforms": ["windows", "linux"],
+				"source": "https://www.boutique.afnor.org/en-gb/standard/nf-z71300/user-interfaces-french-keyboard-layouts-for-office/fa188960/1792",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"version_source": "https://bepo.fr/wiki/Version_1.1",
+				"metrics_layout": "bepo",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Bépo community (Ergodis association), standardised by AFNOR",
+						"source": "https://bepo.fr/wiki/Historique"
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://www.afnor.org/en/news/clavier-francais-norme-volontaire-ecriture-francais/"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2019",
+						"source": "https://bepo.fr/wiki/Historique",
+						"note": "NF Z71-300, covering improved AZERTY and Bépo v1.1, was published by AFNOR on 2019-04-04."
+					},
+					{
+						"key": "standard-body",
+						"value": "AFNOR (NF Z71-300, voluntary standard)",
+						"source": "https://www.afnor.org/en/news/clavier-francais-norme-volontaire-ecriture-francais/"
+					},
+					{
+						"key": "design-goals",
+						"value": "A minor revision of Bépo 1.0 prepared for inclusion in AFNOR's French keyboard standard.",
+						"source": "https://bepo.fr/wiki/Version_1.1"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Four-level layout with AltGr and dead keys (inherits the Bépo dead-key system).",
+						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/symbols/fr",
+						"note": "Characterised from the four-level key definitions of fr(bepo_afnor); not a quoted statement."
+					}
+				],
+				"strengths": [
+					"Part of the French national keyboard standard alongside improved AZERTY.",
+					"Built into Windows 11 and Linux, so no third-party driver is needed there."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (French (Standard, BÉPO), KLID 0002040C, Windows 11)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: fr bepo_afnor)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": ["Built into Windows 11 and Linux: no driver needed there."],
+			"taken": [],
+			"differences": ["{@layout} needs its own driver on each system."],
+			"summary": "Bépo 1.1, part of the French standard NF Z71-300."
+		},
+		{
+			"id": "azerty",
+			"product": {
+				"name": "AZERTY (French traditional)",
+				"url": "https://en.wikipedia.org/wiki/AZERTY",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://en.wikipedia.org/wiki/AZERTY",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "azerty",
+				"facts": [
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://en.wikipedia.org/wiki/AZERTY"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Circumflex dead key (^, Shift+^ for diaeresis); AltGr for the third character on keys.",
+						"source": "https://en.wikipedia.org/wiki/AZERTY"
+					}
+				],
+				"strengths": [
+					"Universal in France: every shop keyboard and every computer has it.",
+					"Built into all three major operating systems."
+				],
+				"notes": [
+					"Microsoft states the legacy layout lacks characters needed for French, such as æ, œ, « » and some accented capitals (https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english)."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (French (Legacy, AZERTY), KLID 0000040C)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: built-in (French). The Apple layout differs from the Windows one (based on the Belgian variant, different @ and € positions, grave accent on a dedicated key).",
+					"source": "https://en.wikipedia.org/wiki/AZERTY"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: fr, fr azerty, fr oss and others)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": ["Already on every keyboard and computer in France: nothing to learn or install."],
+			"taken": [],
+			"differences": [
+				"{@layout} is designed for comfort; the generated metrics show the difference in same-finger bigrams and travel."
+			],
+			"summary": "The French default."
+		},
+		{
+			"id": "azerty-afnor",
+			"product": {
+				"name": "AZERTY AFNOR (NF Z71-300)",
+				"url": "https://norme-azerty.fr/",
+				"version": "AZERTY AFNOR (NF Z71-300) NF Z71-300",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://www.boutique.afnor.org/en-gb/standard/nf-z71300/user-interfaces-french-keyboard-layouts-for-office/fa188960/1792",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"released": "2019-04-04",
+				"metrics_layout": "azerty_afnor",
+				"facts": [
+					{
+						"key": "author",
+						"value": "AFNOR (French national standards body)",
+						"source": "https://www.afnor.org/en/news/clavier-francais-norme-volontaire-ecriture-francais/"
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english"
+					},
+					{
+						"key": "first-release-year",
+						"value": "2019",
+						"source": "https://www.afnor.org/en/news/clavier-francais-norme-volontaire-ecriture-francais/",
+						"note": "Published in early April 2019 (2019-04-04 per bepo.fr history)."
+					},
+					{
+						"key": "standard-body",
+						"value": "AFNOR (NF Z71-300, voluntary standard)",
+						"source": "https://www.afnor.org/en/news/clavier-francais-norme-volontaire-ecriture-francais/"
+					},
+					{
+						"key": "design-goals",
+						"value": "An improved AZERTY that keeps letters and digits in place while adding the characters French needs (É, Ç, æ, œ, « », dashes) and grouping symbols logically.",
+						"source": "https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Heavy AltGr use (accented capitals, ligatures) and about twenty dead keys, including Greek, currency and extra European layers.",
+						"source": "https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english"
+					}
+				],
+				"strengths": [
+					"Lowest switching cost for AZERTY users: letters and digits stay in place.",
+					"Can type all French characters, regional languages of France and Latin EU languages.",
+					"Built into Windows 11 and Linux."
+				],
+				"notes": [
+					"Dell states only French (Legacy, AZERTY) matches the printing on its AZERTY laptops (https://www.dell.com/support/kbdoc/en-in/000424091/dell-azerty-laptop-keyboards-do-not-match-certain-microsoft-french-keyboard-layouts)."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (French (Standard, AZERTY), KLID 0001040C, Windows 11 24H2)",
+					"source": "https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: installer. Ministry of Culture (2019-06-18) says drivers are available for Windows and Mac OS X at norme-azerty.fr; no Apple built-in found.",
+					"source": "https://www.culture.gouv.fr/Sites-thematiques/Langue-francaise-et-langues-de-France/Actualites/Des-avancees-pour-le-clavier-azerty-normalise"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: fr afnor)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": [
+				"Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux."
+			],
+			"taken": [],
+			"differences": ["{@layout} changes the letters to reduce effort, which takes relearning."],
+			"summary": "The improved AZERTY of the French standard."
+		},
+		{
+			"id": "qwerty-us",
+			"product": {
+				"name": "QWERTY (US)",
+				"url": "https://en.wikipedia.org/wiki/QWERTY",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://en.wikipedia.org/wiki/QWERTY",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "qwerty",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Christopher Latham Sholes (finalised by Remington mechanics)",
+						"source": "https://en.wikipedia.org/wiki/QWERTY"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://en.wikipedia.org/wiki/QWERTY"
+					},
+					{
+						"key": "first-release-year",
+						"value": "1873",
+						"source": "https://en.wikipedia.org/wiki/QWERTY",
+						"note": "Devised in the early 1870s; rights sold to Remington in 1873; popularised by the Remington No. 2 in 1878."
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "No dead keys or AltGr layer; no provision for accents.",
+						"source": "https://en.wikipedia.org/wiki/QWERTY"
+					}
+				],
+				"strengths": [
+					"The global reference layout; shortcuts and programming documentation assume it.",
+					"Built into every operating system."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (US, KLID 00000409)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: built-in (U.S.). Apple lists the US English ANSI keyboard; the software layout name was not quoted from Apple.",
+					"source": "https://support.apple.com/en-us/102743"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": ["Universal, and assumed by shortcuts and programming documentation."],
+			"taken": [],
+			"differences": ["{@layout} types French natively and keeps shortcuts on the left hand."],
+			"summary": "The global reference."
+		},
+		{
+			"id": "qwerty-us-intl",
+			"product": {
+				"name": "QWERTY US-International",
+				"url": "https://en.wikipedia.org/wiki/QWERTY",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"facts": [
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://en.wikipedia.org/wiki/QWERTY",
+						"note": "Intended for English plus accented Western European languages."
+					},
+					{
+						"key": "design-goals",
+						"value": "Type accented characters on a US keyboard by making some punctuation keys dead keys.",
+						"source": "https://en.wikipedia.org/wiki/QWERTY"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Dead keys on ' \" ` ~ ^ (Windows / us intl); the altgr-intl variant keeps punctuation live and puts dead keys on AltGr.",
+						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+					}
+				],
+				"strengths": [
+					"Keeps QWERTY intact while allowing French accents.",
+					"Built into all three major operating systems."
+				],
+				"notes": [
+					"Dead apostrophe and quote keys interfere with programming unless followed by space."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (United States-International, KLID 00020409)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: built-in (U.S. International – PC). Only Apple Community discussions found, no official Apple documentation.",
+					"source": "https://discussions.apple.com/thread/7334013"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us intl; us altgr-intl uses AltGr dead keys instead)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": ["No relearning for QWERTY typists, built into every system."],
+			"taken": [],
+			"differences": ["{@layout} types accented letters directly."],
+			"summary": "QWERTY with accents through dead keys."
+		},
+		{
+			"id": "qwerty-lafayette",
+			"product": {
+				"name": "QWERTY-Lafayette",
+				"url": "https://qwerty-lafayette.org/",
+				"version": "QWERTY-Lafayette 0.9",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "WTFPL",
+				"source": "https://qwerty-lafayette.org/",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"released": "2024-06-03",
+				"facts": [
+					{
+						"key": "author",
+						"value": "Fabien Cazenave (kazé)",
+						"source": "https://qwerty-lafayette.org/",
+						"note": "Inferred from the linked repository github.com/fabi1cazenave/qwerty-lafayette; the page itself does not name the author."
+					},
+					{
+						"key": "primary-language",
+						"value": "fr",
+						"source": "https://qwerty-lafayette.org/",
+						"note": "QWERTY with French accents via a dead key."
+					},
+					{
+						"key": "design-goals",
+						"value": "Type all French letters and typographic punctuation within the 3x10 alphabetic block of a QWERTY keyboard, suited to compact keyboards.",
+						"source": "https://qwerty-lafayette.org/"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "One home-row dead key (★) for French accents, diaeresis, guillemets and dashes; optional AltGr layer for programming symbols.",
+						"source": "https://qwerty-lafayette.org/"
+					}
+				],
+				"strengths": [
+					"No relearning of letters for QWERTY typists who write French.",
+					"Drivers for all three systems, including a portable no-admin archive."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: installer",
+					"source": "https://qwerty-lafayette.org/"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: installer. .keylayout file.",
+					"source": "https://qwerty-lafayette.org/"
+				},
+				{
+					"key": "os-linux",
+					"support": "partial",
+					"fact": "Linux: third-party (xkb_custom file / XKalamine). Not in xkeyboard-config (no lafayette variant in rules/base.xml).",
+					"source": "https://qwerty-lafayette.org/"
+				}
+			],
+			"better": ["Keeps the QWERTY letters, with drivers for all three systems."],
+			"taken": [],
+			"differences": ["{@layout} reorganises the letters for French and English comfort."],
+			"summary": "QWERTY adapted for French."
+		},
+		{
+			"id": "dvorak",
+			"product": {
+				"name": "Dvorak",
+				"url": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"metrics_layout": "dvorak",
+				"facts": [
+					{
+						"key": "author",
+						"value": "August Dvorak and William Dealey",
+						"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
+					},
+					{
+						"key": "primary-language",
+						"value": "en",
+						"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
+					},
+					{
+						"key": "first-release-year",
+						"value": "1936",
+						"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+						"note": "Completed 1932; US patent 2,040,248 granted 1936."
+					},
+					{
+						"key": "standard-body",
+						"value": "ANSI (X4.22-1983, alternative standard)",
+						"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
+					},
+					{
+						"key": "design-goals",
+						"value": "Hand alternation with the most common letters on the home row and the least common on the bottom row.",
+						"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Base layout has none; xkeyboard-config offers us dvorak-intl with dead keys.",
+						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+					}
+				],
+				"strengths": [
+					"The oldest ergonomic alternative, formally recognised by ANSI.",
+					"Built into all three major operating systems."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "yes",
+					"fact": "Windows: built-in (United States-Dvorak, KLID 00010409, plus left/right-hand)",
+					"source": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts"
+				},
+				{
+					"key": "os-macos",
+					"support": "yes",
+					"fact": "macOS: built-in (Dvorak, Left-Handed, Right-Handed, QWERTY ⌘)",
+					"source": "https://support.apple.com/guide/mac-help/mh27976/mac"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: us dvorak and variants, fr dvorak)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
+				}
+			],
+			"better": ["Standardised by ANSI and built into every system."],
+			"taken": [],
+			"differences": ["{@layout} is designed for French and keeps common shortcuts in reach."],
+			"summary": "The oldest ergonomic alternative."
+		},
+		{
+			"id": "neo2",
+			"product": {
+				"name": "Neo 2",
+				"url": "https://neo-layout.org/",
+				"version": "Neo 2 2",
+				"platforms": ["windows", "macos", "linux"],
+				"source": "https://neo-layout.org/",
+				"checked": "2026-12-21",
+				"category": "layout",
+				"version_source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/symbols/de",
+				"facts": [
+					{
+						"key": "primary-language",
+						"value": "de",
+						"source": "https://neo-layout.org/"
+					},
+					{
+						"key": "design-goals",
+						"value": "An ergonomic layout optimised for German.",
+						"source": "https://neo-layout.org/"
+					},
+					{
+						"key": "uses-dead-key-or-altgr",
+						"value": "Six layers (Ebene 1 to 6) reached with modifiers.",
+						"source": "https://neo-layout.org/"
+					}
+				],
+				"strengths": [
+					"Rich layer system covering symbols, navigation and Greek.",
+					"Built into Linux."
+				]
+			},
+			"features": [
+				{
+					"key": "os-windows",
+					"support": "partial",
+					"fact": "Windows: third-party (ReNeo or kbdneo)",
+					"source": "https://neo-layout.org/"
+				},
+				{
+					"key": "os-macos",
+					"support": "partial",
+					"fact": "macOS: third-party. Setup guide exists; mechanism not verified.",
+					"source": "https://neo-layout.org/"
+				},
+				{
+					"key": "os-linux",
+					"support": "yes",
+					"fact": "Linux: built-in (xkeyboard-config: de neo)",
+					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				}
 			],
 			"better": [],

@@ -54,7 +54,8 @@ const CHANGELOG_VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 
 /** The sources whose last change the site quotes beside the modules. */
 const SOURCES = Object.freeze([
-	repoPaths.rel('site', 'content/data/catalog'),
+	// The other modules' competitors.json files sit in folders already listed.
+	`${repoPaths.rel('ergoptia')}/competitors.json`,
 	repoPaths.rel('layouts.registry'),
 	repoPaths.rel('ergoptia.hotstrings_catalogue')
 ]);

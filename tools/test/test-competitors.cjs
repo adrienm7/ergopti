@@ -16,7 +16,10 @@
  * 3. a product owned by two modules, a reference to a module that does not
  *    own it, and a feature fact that diverges between modules are refused;
  * 4. the README section is generated between its markers and refused when
- *    they are missing.
+ *    they are missing;
+ * 5. only a layout may omit its price, and the site projection fills product
+ *    placeholders and refuses an unknown one.
+ * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
  * opt-in tools/maintainer/check-competitor-links.cjs fetches them.
  * ==============================================================================
@@ -29,6 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
 
 const schema = JSON.parse(
@@ -292,6 +296,30 @@ assert.deepEqual(
 	assert.throws(() => competitors.replaceReadmeSection('# Beta\n', section), /exactly once/u);
 }
 
+// 5. Only a layout may omit its price; the site projection fills placeholders
+// and refuses an unknown one.
+{
+	const free = { ...PRODUCT, price: undefined };
+	refused(
+		[{ dir: 'apps/beta', text: file('beta', [entry({ product: free })]) }],
+		/missing « price »; only a layout/u
+	);
+	const loaded = run([
+		{
+			dir: 'apps/beta',
+			text: file('beta', [
+				entry({ product: { ...free, category: 'layout' }, differences: ['{@app} differs.'] })
+			])
+		}
+	]);
+	const [row] = competitors.siteProducts(loaded);
+	assert.equal(row.price, undefined);
+	assert.equal(row.modules[0].features[0].version, 'Planted 2.1');
+	assert.doesNotMatch(row.modules[0].we_differ[0], /\{@/u);
+	loaded[0].file.competitors[0].differences = ['{@nothing} differs.'];
+	assert.throws(() => competitors.siteProducts(loaded), /Unknown product placeholder/u);
+}
+
 // The repository itself. Stale facts warn; --strict-staleness makes them fail.
 (async () => {
 	const loaded = competitors.loadCompetitors();
@@ -313,6 +341,25 @@ assert.deepEqual(
 		[],
 		`stale Competitors README sections; run ${competitors.REGENERATE}`
 	);
+	// Every layout the site's metrics measure is named by the analyzer's id, and a
+	// positioning note names our products by placeholder only.
+	const measured = JSON.parse(
+		fs.readFileSync(repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json'))
+	).layouts;
+	const typedNames = productNames.spellings();
+	for (const row of competitors.siteProducts(loaded))
+		assert.ok(
+			row.metrics_layout === undefined || measured.includes(row.metrics_layout),
+			`${row.id}: metrics_layout ${row.metrics_layout} is not measured`
+		);
+	for (const { dir, file: data } of loaded)
+		for (const item of data.competitors.filter((c) => c.summary))
+			for (const text of [item.summary, ...item.differences])
+				for (const spelling of typedNames)
+					assert.ok(
+						!text.includes(spelling),
+						`${dir}: ${item.id}: « ${spelling} » typed, use a placeholder`
+					);
 	console.log(
 		`competitors: ${loaded.length} module files, ${competitors.products(loaded).size} products, README sections current`
 	);
