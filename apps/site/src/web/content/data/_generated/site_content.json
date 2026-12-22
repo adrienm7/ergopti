@@ -3525,11 +3525,11 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site lets visitors try Ergoptia without installing it. This package routes\neach physical key event through the web adapters in the drivers' own order and\nreturns the edits a text field must apply. It decides nothing itself: every\nrule belongs to an adapter, and each adapter replays the drivers' shared\ncorpora, so the emulation types what a driver types.\n\n| Step                            | Adapter (package)                                     | Twin of                                     |\n| ------------------------------- | ----------------------------------------------------- | ------------------------------------------- |\n| tap or hold                     | `@ergopti/tap-hold`                                   | the Linux engine (follows Windows)          |\n| navigation layer                | `@ergopti/keyboard-web` `createNavLayer`              | the layer loader on every driver            |\n| layout, dead keys, Ergopti+     | `@ergopti/layouts`                                    | `keylayout_emulation.lua` and its AHK twin  |\n| CapsWord                        | `@ergopti/keyboard-web` `createCapsWord`              | `caps_word_auto_off.lua`, the Linux manager |\n| repeat (magic) key              | `@ergopti/keyboard-web` `repeatKey`                   | Linux `repeat_key.lua`                      |\n| hotstrings, families, Backspace | `@ergopti/hotstrings/web` + `@ergopti/hotstrings-web` | the shared hotstring engine                 |\n| metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyser          |"
+						"markdown": "The site lets visitors try Ergoptia without installing it. This package routes\neach physical key event through the web adapters in the drivers' own order and\nreturns the edits a text field must apply. It decides nothing itself: every\nrule belongs to an adapter, and each adapter replays the drivers' shared\ncorpora, so the emulation types what a driver types.\n\n| Step                            | Adapter (package)                                     | Twin of                                     |\n| ------------------------------- | ----------------------------------------------------- | ------------------------------------------- |\n| tap or hold                     | `@ergopti/tap-hold`                                   | the Linux engine (follows Windows)          |\n| navigation layer                | `@ergopti/keyboard-web` `createNavLayer`              | the layer loader on every driver            |\n| layout, dead keys, Ergopti+     | `@ergopti/layouts`                                    | `keylayout_emulation.lua` and its AHK twin  |\n| CapsWord                        | `@ergopti/keyboard-web` `createCapsWord`              | `caps_word_auto_off.lua`, the Linux manager |\n| repeat (magic) key              | `@ergopti/keyboard-web` `repeatKey`                   | Linux `repeat_key.lua`                      |\n| hotstrings, families, Backspace | `@ergopti/hotstrings/web` + `@ergopti/hotstrings-web` | the shared hotstring engine                 |\n| typography                      | `@ergopti/hotstrings-web` `TypographyEngine`          | the shared typography rules                 |\n| metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyser          |"
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`.\n\n```js\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle\n```\n\n- `createEmulator(parts)`: `typist` is required; every other part is optional,\n  so a page loads only what it demos:\n  - `tapHold: { engine, names }`: `createTapHoldEngine(...)` and `createKeyNames(TAP_HOLD_DATA)`.\n  - `nav`: `createNavLayer({ os, layer })`, entered by a tap-hold `hold_layer`.\n  - `capsWord`: `createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy)`; a tap action\n    `caps_word` or `toggleCapsWord(at)` switches it.\n  - `repeat: { magicKey, delimiterChars, resolve: repeatKey }`.\n  - `hotstrings: { matcher, undo?, expand? }`: a `HotstringMatcher` over\n    `loadCatalogue(...)`, an `ExpansionUndo`, `expandOutput`.\n  - `recorder`: `createRecorder(...)`; it receives every typed, erased, expanded and\n    repeated character.\n- The emulator: `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`\n  (a click: the typed buffer and a pending dead key are forgotten, CapsWord may end),\n  `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Each call returns operations\n  (`OPS`): `insert {text}`, `delete {count}`, `pass {code}` (a key the browser\n  handles: Backspace, Enter, arrows), `key {key, mods}` (a navigation keystroke),\n  `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}`,\n  `caps_word {active, reason}`. Times never go back; a bad part throws.\n- `fromKeyboardEvent(event)`: the emulator's event of a browser `KeyboardEvent`\n  (AltGraph read as the layout's AltGr).\n- `applyOps(state, ops)`: applies the operations to `{value, start, end}` as a\n  textarea would (a synthetic keystroke moves no caret) and returns the\n  operations it cannot apply, to show.\n- `textPlanner(model, keyOf)`: how a layout types a text, for the tap-hold\n  one-shot Shift and for scripted demos.\n- `BROWSER_LIMITS`: the features below, by id, with the simulation each takes.\n\n### The demo page\n\n`src/web/demo/` is the smallest working assembly of every adapter, without a\nframework. Run it from the repository root with `npm run demo:emulator` (Vite,\nalready a repository tool, resolves the workspace packages and compiles\n`@ergopti/hotstrings-web`'s TypeScript; `vite.config.js` holds the aliases the\nsite needs too). Its words come from `catalog/languages/english/demo.json`, its\nlook from the custom properties at the top of `demo.css`, which a page maps to\nits own design tokens."
+						"markdown": "The public entry is `src/web/index.js`.\n\n```js\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle\n```\n\n- `createEmulator(parts)`: `typist` is required; every other part is optional,\n  so a page loads only what it demos:\n  - `tapHold: { engine, names }`: `createTapHoldEngine(...)` and `createKeyNames(TAP_HOLD_DATA)`.\n  - `nav`: `createNavLayer({ os, layer })`, entered by a tap-hold `hold_layer`.\n  - `capsWord`: `createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy)`; a tap action\n    `caps_word` or `toggleCapsWord(at)` switches it.\n  - `repeat: { magicKey, delimiterChars, resolve: repeatKey }`.\n  - `hotstrings: { matcher, undo?, expand? }`: a `HotstringMatcher` over\n    `loadCatalogue(...)`, an `ExpansionUndo`, `expandOutput`.\n  - `typography: { engine, undo }`: a `TypographyEngine` over the hotstrings\n    package's `catalog/common/typography.json`, and an `ExpansionUndo` of its own.\n  - `recorder`: `createRecorder(...)`; it receives every typed, erased, expanded and\n    repeated character.\n- The emulator: `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`\n  (a click: the typed buffer and a pending dead key are forgotten, CapsWord may end),\n  `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Each call returns operations\n  (`OPS`): `insert {text}`, `delete {count}`, `pass {code}` (a key the browser\n  handles: Backspace, Enter, arrows), `key {key, mods}` (a navigation keystroke),\n  `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}`,\n  `caps_word {active, reason}`. Times never go back; a bad part throws.\n- `fromKeyboardEvent(event)`: the emulator's event of a browser `KeyboardEvent`\n  (AltGraph read as the layout's AltGr).\n- `applyOps(state, ops)`: applies the operations to `{value, start, end}` as a\n  textarea would (a synthetic keystroke moves no caret) and returns the\n  operations it cannot apply, to show.\n- `textPlanner(model, keyOf)`: how a layout types a text, for the tap-hold\n  one-shot Shift and for scripted demos.\n- `BROWSER_LIMITS`: the features below, by id, with the simulation each takes.\n\n### The demo page\n\n`src/web/demo/` is the smallest working assembly of every adapter, without a\nframework. Run it from the repository root with `npm run demo:emulator` (Vite,\nalready a repository tool, resolves the workspace packages and compiles\n`@ergopti/hotstrings-web`'s TypeScript; `vite.config.js` holds the aliases the\nsite needs too). Its words come from `catalog/languages/english/demo.json`, its\nlook from the custom properties at the top of `demo.css`, which a page maps to\nits own design tokens."
 					},
 					{
 						"heading": "What the browser cannot run",
@@ -3541,7 +3541,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/emulator\n```\n\n`tests/web/integration/` types through the emulator with every real adapter\n(Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord, the\nrepeat key, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,\nloaded with Node's type stripping). It pins the routing; each adapter's parity\nwith the drivers is its own package's test."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/emulator\n```\n\n`tests/web/integration/` types through the emulator with every real adapter\n(Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord, the\nrepeat key, the typography rules, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,\nloaded with Node's type stripping). It pins the routing; each adapter's parity\nwith the drivers is its own package's test."
 					},
 					{
 						"heading": "How to add…",
@@ -3552,7 +3552,7 @@
 					{
 						"section": "Public API",
 						"language": "js",
-						"code": "import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle"
+						"code": "import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle"
 					},
 					{
 						"section": "Tests",
@@ -3566,7 +3566,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Created."
+						"Created.",
+						"Typography while typing: the optional `typography` part and its demo switch."
 					]
 				}
 			],
@@ -3620,6 +3621,12 @@
 								"type": "{matcher: object, undo?: object, expand?: Function}",
 								"optional": true,
 								"description": "A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput."
+							},
+							{
+								"name": "parts.typography",
+								"type": "{engine: object, undo: object}",
+								"optional": true,
+								"description": "A @ergopti/hotstrings-web TypographyEngine and an ExpansionUndo of its own."
 							},
 							{
 								"name": "parts.recorder",
@@ -14850,6 +14857,263 @@
 					"active_by_default": false,
 					"label": "Applications without the dictionary",
 					"label_key": "menu.hotstrings.dictionary.disabled_apps",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
+			"path": "hotstrings.typography",
+			"label": "Typography while typing",
+			"label_key": "menu.hotstrings.typography",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "hotstrings.typography.active",
+					"id": "active",
+					"family": "feature",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Correct the typography while typing",
+					"label_key": "menu.hotstrings.typography.active",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.apostrophe",
+					"id": "apostrophe",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Apostrophes: l' → l’",
+					"label_key": "menu.hotstrings.typography.apostrophe",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.quotes",
+					"id": "quotes",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Quotation marks: \"…\" → « … »",
+					"label_key": "menu.hotstrings.typography.quotes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.spaces",
+					"id": "spaces",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "No-break spaces before ? ! : ;",
+					"label_key": "menu.hotstrings.typography.spaces",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.ellipsis",
+					"id": "ellipsis",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Ellipsis: ... → …",
+					"label_key": "menu.hotstrings.typography.ellipsis",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.dashes",
+					"id": "dashes",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Dashes: -- → —",
+					"label_key": "menu.hotstrings.typography.dashes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.language",
+					"id": "language",
+					"family": "setting",
+					"type": "string",
+					"default": "fr",
+					"recommended": "fr",
+					"enum_values": [
+						"fr",
+						"en"
+					],
+					"active_by_default": false,
+					"label": "Typographic rules",
+					"label_key": "menu.hotstrings.typography.language",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -33412,13 +33676,13 @@
 			"macos": 271,
 			"linux": 248
 		},
-		"settings": 378,
+		"settings": 385,
 		"settings_per_os": {
-			"windows": 265,
-			"macos": 342,
-			"linux": 323
+			"windows": 272,
+			"macos": 349,
+			"linux": 330
 		},
-		"settings_modules": 38,
+		"settings_modules": 39,
 		"layouts": 6,
 		"ui_languages": [
 			"ar",
@@ -33449,9 +33713,9 @@
 		],
 		"tests": {
 			"js_checks": 874,
-			"windows_ahk_files": 2064,
-			"macos_lua_files": 2424,
-			"linux_lua_files": 1067,
+			"windows_ahk_files": 2065,
+			"macos_lua_files": 2425,
+			"linux_lua_files": 1069,
 			"shared_lua_files": 2
 		}
 	},

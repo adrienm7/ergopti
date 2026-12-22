@@ -39,6 +39,7 @@ local Registry   = require("hotstrings.engine.expander.registry")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
+local TypographyLayer = require("hotstrings.engine.typography.layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -612,6 +613,13 @@ function M.set_dictionary_settings(dictionary)
 		return false
 	end
 	return true
+end
+
+--- Publishes the hotstrings.typography settings (hotstrings/engine/typography/layer.lua).
+--- @param typography table Its leaves; an absent one is its manifest default.
+--- @return boolean committed
+function M.set_typography_settings(typography)
+	return require("hotstrings.engine.typography.typography_settings").publish(typography or {})
 end
 
 --- Returns whether a mouse click starts a new word.
@@ -1640,6 +1648,17 @@ local function run_trigger_checks()
 		end
 	end
 
+	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+	-- dashes (docs/design/typography.md), never in a field nobody could read.
+	if TypographyLayer.is_on() and not is_ignored then
+		if _tc_window_mode or require("hotstrings.engine.expander.language_filter").hotstrings_off() then
+			TypographyLayer.forget()
+		elseif require("hotstrings.engine.typography.typography_output")
+			.try(CoreState, chars, Expander.apply_typography) then
+			return true
+		end
+	end
+
 	return false
 end
 
@@ -1962,6 +1981,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		local edits_word = keyCode == Keycodes.BACKSPACE
 			and not (flags.cmd or flags.ctrl or flags.alt)
 		if not edits_word and (CoreState.buffer ~= "" or not CoreState.start_is_word_boundary) then
+			-- The caret has not moved: a quotation opened before the pause stays open.
+			if CoreState.llm_private_mark == "" then TypographyLayer.hold(CoreState.buffer) end
 			CoreState.buffer = ""
 			CoreState.start_is_word_boundary = true
 			CoreState.start_is_line_start = false

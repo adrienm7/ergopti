@@ -112,6 +112,7 @@ _HotstringsScopeFollow(OverridePath) {
 		_HS_InvalidatePersonalCache()
 		_HS_InvalidateCaches()
 		_DictionaryLayer_ApplyWritten()
+		TypographyLayer_Sync()
 		Rebuilt := RebuildHotstringsLive()
 	} catch as Err {
 		try LoggerError("HotstringsScope",

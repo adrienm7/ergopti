@@ -196,6 +196,11 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
 
+# Typography while typing: docs/design/typography.md.
+[sections.hotstrings.typography]
+description_key = "menu.hotstrings.typography"
+platforms = ["ahk", "hs", "linux"]
+
 
 
 # ===================
@@ -1732,6 +1737,83 @@ recommended = []
 family = "setting"
 type = "array"
 description_key = "menu.hotstrings.dictionary.disabled_apps"
+
+
+# =======================================
+# ===== 3.2.9 hotstrings.typography =====
+# =======================================
+
+# Typography while typing (docs/design/typography.md): apostrophes, quotes,
+# no-break spaces, the ellipsis and dashes, corrected as they are typed. The one
+# switch starts off until the maintainer decides its default (asked on
+# 2026-12-22); the kinds under it are on, so it is enough. The rules are
+# hotstrings/engine/typography.lua (macOS, Linux) and its Windows and browser
+# ports, held together by typography_vectors.json. The switch is not named
+# `enabled`: Windows reads a section with that leaf as one feature.
+[[features.hotstrings.typography]]
+id = "active"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.typography.active"
+
+[[features.hotstrings.typography]]
+id = "apostrophe"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.apostrophe"
+
+[[features.hotstrings.typography]]
+id = "quotes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.quotes"
+
+[[features.hotstrings.typography]]
+id = "spaces"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.spaces"
+
+[[features.hotstrings.typography]]
+id = "ellipsis"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.ellipsis"
+
+[[features.hotstrings.typography]]
+id = "dashes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.dashes"
+
+# Whose rules apply: the quotes, and whether a sign takes a no-break space.
+[[features.hotstrings.typography]]
+id = "language"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "fr"
+recommended = "fr"
+family = "setting"
+type = "string"
+enum_values = ["fr", "en"]
+description_key = "menu.hotstrings.typography.language"
 
 
 # ===================

@@ -558,6 +558,17 @@ disabled_apps = []
 
 
 
+[hotstrings.typography]
+active = false
+apostrophe = true
+quotes = true
+spaces = true
+ellipsis = true
+dashes = true
+language = "fr"
+
+
+
 
 
 [llm]

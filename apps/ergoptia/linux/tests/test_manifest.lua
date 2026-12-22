@@ -823,6 +823,8 @@ return {
 	"tests.unit.layouts.engine.registry.test_channel",
 	"tests.unit.hotstrings.engine.expander.test_studio_corpus_text",
 	"tests.unit.hotstrings.engine.typography.test_typography_contract",
+	"tests.unit.hotstrings.engine.typography.test_typography_daemon",
+	"tests.unit.hotstrings.engine.typography.test_typography_settings",
 	"tests.unit.ai.engine.settings.test_settings",
 	"tests.unit.ai.engine.prediction.test_messages",
 	"tests.unit.ai.engine.prediction.test_parser_spacing",

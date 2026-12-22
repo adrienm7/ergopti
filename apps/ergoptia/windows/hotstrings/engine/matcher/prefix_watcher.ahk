@@ -14,7 +14,7 @@
 ;   ../catalogue/personal_info_preview.ahk — the @-trigger candidate source.
 ;   ../../../dictionary/engine/layer.ahk — the dictionary correction and completion
 ;     the watcher asks when no hotstring answers.
-;   ../typography/typography.ahk — the typography rules, asked last of all.
+;   ../typography/layer.ahk — the typography while typing, asked last of all.
 ;
 ; The personal-info pair is loaded from here rather than from the entry point so
 ; the provider is registered wherever the watcher is: the headless test harness
@@ -28,4 +28,4 @@
 #Include ../catalogue/personal_info_mask.ahk
 #Include ../catalogue/personal_info_preview.ahk
 #Include ../../../dictionary/engine/layer.ahk
-#Include ../typography/typography.ahk
+#Include ../typography/layer.ahk

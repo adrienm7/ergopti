@@ -83,6 +83,9 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- The offline dictionary layer (2026-12-07): its two switches and its
 	-- language list, in a group dictionary/menu_rows.lua renders.
 	"group:hotstrings_dictionary",
+	-- Typography while typing (2026-12-22): its switches and its language list, in
+	-- a group hotstrings/ui/menu/typography_rows.lua renders.
+	"group:hotstrings_typography",
 	-- No whole-tree « all sections » row since 2026-10-17: it switched on the
 	-- packs of every language at once. Each submenu owns its bulk rows.
 	"---",
