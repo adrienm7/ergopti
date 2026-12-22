@@ -41,29 +41,6 @@
 		[parts.KIND.OTHER]: parts.REASON.UNREADABLE
 	};
 
-	/** The tap_action of a remap ('' for the key itself), or undefined when no action does it. */
-	function tapAction(item, catalog) {
-		if (item.tap === item.key) return '';
-		const action = parts.KEY_TAP_ACTIONS[item.tap];
-		if (action && catalog.actions.has(action)) return action;
-		return item.tap === 'none' || catalog.actions.has(item.tap) ? item.tap : undefined;
-	}
-
-	/** What a hold becomes: { setting } or { reason }. */
-	function holdSetting(hold, catalog) {
-		if (!hold) return { setting: { hold_modifier: '' } };
-		if (hold.layer !== undefined)
-			return catalog.layers.has(hold.layer)
-				? { setting: { hold_layer: hold.layer } }
-				: { reason: parts.REASON.LAYER_NOT_AVAILABLE };
-		const modifiers = hold.modifiers || [];
-		if (!modifiers.length || modifiers.some((modifier) => !catalog.modifiers.has(modifier)))
-			return { reason: parts.REASON.HOLD_NOT_AVAILABLE };
-		// The order of the hold picker, as tap_hold.toml writes it.
-		const ordered = [...catalog.modifiers].filter((modifier) => modifiers.includes(modifier));
-		return { setting: { hold_modifier: ordered.join('+') } };
-	}
-
 	/**
 	 * Decides what Ergoptia can do with one remap.
 	 * @param {Object} item - { key, tap, hold, kind, where, label }.
@@ -87,10 +64,10 @@
 			});
 		const setting = {};
 		if (item.tap !== undefined && item.tap !== null) {
-			setting.tap_action = tapAction(item, catalog);
+			setting.tap_action = parts.tapAction(item, catalog);
 			if (setting.tap_action === undefined) return fail(parts.REASON.TAP_NOT_AN_ACTION);
 		}
-		const hold = holdSetting(item.hold, catalog);
+		const hold = parts.holdSetting(item.hold, catalog);
 		if (hold.reason) return fail(hold.reason);
 		return Object.assign(result, { maps: true, setting: Object.assign(setting, hold.setting) });
 	}

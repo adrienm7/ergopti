@@ -56,10 +56,10 @@ const CORE_SCRIPTS = [
 	...['bytes', 'files', 'delimited', 'spreadsheet', 'entities', 'html'].map(
 		(name) => `readers/${name}`
 	),
-	...['plist_scanner', 'plist', 'rtf', 'table', 'date_dialects', 'dates'].map(
+	...['plist_scanner', 'plist', 'rtf', 'table_row', 'table', 'date_dialects', 'dates'].map(
 		(name) => `readers/${name}`
 	),
-	...['output_text', 'output', 'collector', 'translate', 'diagnose', 'parsing'].map(
+	...['output_text', 'output', 'collector', 'translate', 'structure', 'diagnose', 'parsing'].map(
 		(name) => `core/${name}`
 	),
 	...['names', 'plan', 'import_model', 'apply', 'revert', 'toml'].map((name) => `plan/${name}`),
@@ -68,7 +68,7 @@ const CORE_SCRIPTS = [
 
 /** The modules of the remap core, core.js, which publishes them, last. */
 const REMAP_CORE_SCRIPTS = [
-	...['vocabulary', 'sexp', 'judge', 'parsing', 'report'].map((name) => `core/${name}`),
+	...['vocabulary', 'sexp', 'settings', 'judge', 'parsing', 'report'].map((name) => `core/${name}`),
 	'core'
 ].map((name) => `remap_import/${name}.js`);
 

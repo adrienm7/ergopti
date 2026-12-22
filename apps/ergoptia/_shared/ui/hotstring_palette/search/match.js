@@ -14,48 +14,9 @@
 (function (parts) {
 	'use strict';
 
-	var BLANKS = /\s+/;
 	var fold = parts.fold;
 	var triggerWord = parts.triggerWord;
 	var wordOf = parts.wordOf;
-
-	/**
-	 * Splits a query into its words and its « #category » filters.
-	 * @param {string} query
-	 * @return {{terms: string[], categories: string[]}}
-	 */
-	function parse(query) {
-		var terms = [];
-		var categories = [];
-		String(query || '')
-			.trim()
-			.split(BLANKS)
-			.forEach(function (token) {
-				if (token === '') return;
-				if (token.charAt(0) === '#') {
-					if (token.length > 1) categories.push(fold(token.slice(1)));
-					return;
-				}
-				terms.push(fold(token));
-			});
-		return { terms: terms, categories: categories };
-	}
-
-	/**
-	 * Whether an entry belongs to every category the query names, by its id or
-	 * its label, from their start.
-	 * @param {object} entry
-	 * @param {string[]} categories Folded category filters.
-	 * @return {boolean}
-	 */
-	function inCategories(entry, categories) {
-		return categories.every(function (wanted) {
-			return (
-				fold(entry.category).indexOf(wanted) === 0 ||
-				fold(entry.category_label).indexOf(wanted) === 0
-			);
-		});
-	}
 
 	/**
 	 * Whether one folded word is found in the entry: its trigger (or the
@@ -98,10 +59,10 @@
 	 * @return {object[]}
 	 */
 	function search(entries, query) {
-		var parsed = parse(query);
+		var parsed = parts.parse(query);
 		var kept = [];
 		entries.forEach(function (entry, index) {
-			if (!inCategories(entry, parsed.categories)) return;
+			if (!parts.inCategories(entry, parsed.categories)) return;
 			if (
 				!parsed.terms.every(function (term) {
 					return hasTerm(entry, term);
@@ -121,5 +82,5 @@
 		});
 	}
 
-	Object.assign(parts, { parse, search });
+	Object.assign(parts, { search });
 })(HOTSTRING_PALETTE_SEARCH_PARTS);

@@ -14,35 +14,8 @@
 (function (parts) {
 	'use strict';
 
-	const DIAGNOSTIC_KEYS_MAX = 60;
-	const DIAGNOSTIC_LIST_SAMPLE = 5;
 	const DIAGNOSTIC_LINE_SAMPLE = 20;
 	const PRINTABLE_SAMPLE_CHARS = 4096;
-
-	/** Adds the key paths of a JSON value, with their types, to a bounded set. */
-	function addKeyPaths(value, prefix, keys) {
-		if (keys.size >= DIAGNOSTIC_KEYS_MAX || !value || typeof value !== 'object') return;
-		if (Array.isArray(value)) {
-			keys.add(`${prefix}[]`);
-			for (const child of value.slice(0, DIAGNOSTIC_LIST_SAMPLE))
-				addKeyPaths(child, `${prefix}[]`, keys);
-			return;
-		}
-		for (const [key, child] of Object.entries(value)) {
-			keys.add(`${prefix}.${key}:${Array.isArray(child) ? 'array' : typeof child}`);
-			addKeyPaths(child, `${prefix}.${key}`, keys);
-		}
-	}
-
-	/** The element names of a markup text, bounded. */
-	function elementNames(text) {
-		const names = new Set();
-		for (const match of text.matchAll(/<([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=)?)/g)) {
-			names.add(match[1]);
-			if (names.size >= DIAGNOSTIC_KEYS_MAX) break;
-		}
-		return [...names];
-	}
 
 	/** The line statistics that describe any other text. */
 	function lineStatistics(text) {
@@ -60,11 +33,11 @@
 	/** The structure of one text, by the kind its first character announces. */
 	function textStructure(text) {
 		const first = text.trimStart()[0];
-		if (first === '<') return { kind: 'xml', elements: elementNames(text) };
+		if (first === '<') return { kind: 'xml', elements: parts.elementNames(text) };
 		if (first === '{' || first === '[')
 			try {
 				const keys = new Set();
-				addKeyPaths(JSON.parse(text), '$', keys);
+				parts.addKeyPaths(JSON.parse(text), '$', keys);
 				return { kind: 'json', keys: [...keys] };
 			} catch (_) {
 				// Not that structure: the line statistics below still describe it.

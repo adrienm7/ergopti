@@ -15,7 +15,7 @@
 const ctx = require('./context.cjs');
 
 const IMPORT = ctx.repoRel('ergoptia.shared', 'ui/hotstring_import/');
-const GROUP = IMPORT + 'wizard/group.js';
+const GROUP = IMPORT + 'wizard/group_parts.js';
 const ROWS = IMPORT + 'wizard/rows.js';
 const ADVICE = IMPORT + 'wizard/advice.js';
 const REMAPS = IMPORT + 'wizard/remaps.js';
