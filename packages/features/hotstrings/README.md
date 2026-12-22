@@ -225,7 +225,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Built-in AI help to write and find snippets.
   - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.
   - Deliberate difference: It is a cloud-account product aimed at teams.
-  - Deliberate difference: A 2026 community report describes part of the trigger left behind on macOS 26.4.
   - Deliberate difference: Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.
   - Deliberate difference: It runs on Linux, which TextExpander does not.
 - **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
@@ -256,7 +255,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Maintenance mode notice](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode): Project status
   - [PCWorld review](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html): Summary of the user manual and release notes
   - Does better: Very simple GUI for a personal snippet list.
-  - Deliberate difference: It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.
   - Deliberate difference: It never types the output, unlike Ergoptia which types keystrokes.
   - Deliberate difference: Ergoptia adds curated catalogues, autocorrection and key features, and runs on macOS and Linux.
 - **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).
@@ -303,7 +301,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)
   - Deliberate difference: The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.
   - Deliberate difference: The ending-character set is global rather than per entry.
-  - Deliberate difference: Abbreviations are limited to 40 characters, and the first matching definition wins.
   - Deliberate difference: Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.
   - Deliberate difference: It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.
   - Deliberate difference: Ergoptia is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux.

@@ -88,7 +88,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Taken: Tap-hold decision vectors: threshold plus and minus 1 ms, roll into a thumb key, tap then hold without quick-tap, double tap (branch research-software)
   - Deliberate difference: ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.
   - Deliberate difference: Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.
-  - Deliberate difference: The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms.
   - Deliberate difference: Ergoptia works on ordinary keyboards and adds hotstrings, predictions and metrics on the computer.
 - **[Kanata](https://github.com/jtroo/kanata)**, compared with Kanata v1.13.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   - The closest cross-platform alternative for layers and tap-hold.
@@ -148,7 +147,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Reloads its configuration live from a watched JSON file.
   - Does better: A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.
   - Does better: Public-domain licence and a long, stable release history.
-  - Deliberate difference: Ergoptia installs a remapping engine only on the user's click (maintainer decision of 2026-12-19).
+  - Deliberate difference: Ergoptia installs a remapping engine only on the user's click (maintainer decision).
   - Deliberate difference: It offers primitives rather than a tap-hold decision model.
   - Deliberate difference: to_if_alone sends down and up together, so a tapped key cannot auto-repeat.
   - Deliberate difference: Ergoptia's macOS driver builds on Karabiner rules plus Hammerspoon.

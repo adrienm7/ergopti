@@ -196,6 +196,18 @@ function lacksPrice(entry) {
 }
 
 /**
+ * Lists our own notes that hold a typed figure. A number about the project is
+ * generated from its sources and a competitor's own number belongs to its
+ * facts or notes: typed among the differences, either would go stale unseen.
+ * A digit inside a name (Optim7, X11) is no figure.
+ * @param {object} entry A competitor entry.
+ * @returns {string[]} The faulty notes.
+ */
+function typedFigures(entry) {
+	return entry.differences.filter((text) => /(?<!\p{L})\d/u.test(text));
+}
+
+/**
  * Validates every competitors.json and the rules that span files.
  * @param {{dir: string, text: string | null}[]} sources Each module folder
  * that must or may hold a file, with its content (null when absent).
@@ -244,6 +256,8 @@ function validateCompetitors(sources, { schema, required }) {
 		for (const entry of file.competitors) {
 			for (const key of duplicates(entry.features.map((f) => f.key)))
 				problems.push(`${label}: ${entry.id} feature « ${key} » is listed twice`);
+			for (const text of typedFigures(entry))
+				problems.push(`${label}: ${entry.id} difference holds a typed figure (« ${text} »)`);
 			if (lacksPrice(entry))
 				problems.push(`${label}: ${entry.id} missing « price »; only a layout may omit it`);
 			if (entry.product)

@@ -50,7 +50,8 @@
 					"Open source under GPL-3.0 with an optional account for long-term speed history."
 				],
 				"notes": [
-					"The official site is a JavaScript application; facts were taken from the GitHub repository rather than the rendered site."
+					"The official site is a JavaScript application; facts were taken from the GitHub repository rather than the rendered site.",
+					"About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor."
 				]
 			},
 			"features": [
@@ -169,7 +170,6 @@
 			"taken": [],
 			"differences": [
 				"It is test-centric rather than lesson-centric.",
-				"About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor.",
 				"{@trainer} trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test."
 			],
 			"areas": ["typing trainer", "typing test"],

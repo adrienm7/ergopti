@@ -203,7 +203,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: A very large character repertoire for scientific and literary text.
   - Deliberate difference: Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.
   - Deliberate difference: Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.
-  - Deliberate difference: Ergopti began in 2022 as Optim7, a direct derivative of Optimot.
+  - Deliberate difference: Ergopti began as Optim7, a direct derivative of Optimot.
   - Deliberate difference: Ergopti is MIT-licensed, where Optimot's licence restricts commercial use.
   - Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md
 - **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
@@ -346,7 +346,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Comparison applet](https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard/compare): Author's distance comparison
   - Does better: It optimises the programming-symbol layer as its own problem with its own code corpus, placing symbols by what follows them.
   - Deliberate difference: Arensito needs a contoured keyboard with thumb clusters, while Ergopti targets ordinary ISO keyboards.
-  - Deliberate difference: Arensito is English only and has been unmaintained since 2004.
   - Deliberate difference: Linux is listed because the author ships an xmodmap file; no other driver was found.
   - Design rationale and criticisms: packages/layout/layouts/docs/research/arensito.md
 - **[Gallium](https://github.com/GalileoBlues/Gallium)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated, free).

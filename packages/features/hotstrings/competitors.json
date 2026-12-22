@@ -380,7 +380,8 @@
 					"Built-in AI help for writing and finding snippets."
 				],
 				"notes": [
-					"Free plan with no time limit; new accounts get a 30-day preview of advanced features."
+					"Free plan with no time limit; new accounts get a 30-day preview of advanced features.",
+					"A 2026 community report describes part of the trigger left behind on macOS 26.4."
 				]
 			},
 			"features": [
@@ -486,7 +487,6 @@
 			"differences": [
 				"TextExpander is a cloud subscription; Ergopti is free and local.",
 				"It is a cloud-account product aimed at teams.",
-				"A 2026 community report describes part of the trigger left behind on macOS 26.4.",
 				"{@app} is free, open source and local-first: no account, and typing data stays on the machine.",
 				"It runs on Linux, which TextExpander does not."
 			],
@@ -772,7 +772,8 @@
 				"released": "2022-12-31",
 				"strengths": ["Free, MIT-licensed, simple GUI text expander for Windows."],
 				"notes": [
-					"README says the project is in maintenance mode: major fixes only, no new features."
+					"README says the project is in maintenance mode: major fixes only, no new features.",
+					"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only."
 				]
 			},
 			"features": [
@@ -840,7 +841,6 @@
 			"better": ["Very simple GUI for a personal snippet list."],
 			"taken": [],
 			"differences": [
-				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.",
 				"It never types the output, unlike {@app} which types keystrokes.",
 				"{@app} adds curated catalogues, autocorrection and key features, and runs on macOS and Linux."
 			],
@@ -1304,7 +1304,10 @@
 					"Per-window context via #HotIf.",
 					"Free, GPL-licensed, with a large community and long history."
 				],
-				"notes": ["A full scripting language, not only a remapper."]
+				"notes": [
+					"A full scripting language, not only a remapper.",
+					"Abbreviations are limited to 40 characters, and the first matching definition wins."
+				]
 			},
 			"features": [
 				{
@@ -1417,7 +1420,6 @@
 			"differences": [
 				"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.",
 				"The ending-character set is global rather than per entry.",
-				"Abbreviations are limited to 40 characters, and the first matching definition wins.",
 				"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.",
 				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver.",
 				"{@app} is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux."

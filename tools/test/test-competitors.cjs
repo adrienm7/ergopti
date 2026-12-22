@@ -18,7 +18,9 @@
  * 4. the README section is generated between its markers and refused when
  *    they are missing;
  * 5. only a layout may omit its price, and every fact of the site projection
- *    names its version.
+ *    names its version;
+ * 6. our own « we differ » notes hold no typed figure, and the layouts and
+ *    corpora the site's metrics cover follow their JSON Schema.
  * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
  * opt-in {tools.maintainer}/check-competitor-links.cjs fetches them.
@@ -32,6 +34,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const modules = require('../lib/modules.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
 const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
@@ -330,10 +333,52 @@ assert.deepEqual(
 	assert.equal(row.modules[0].features[0].version, 'Planted 2.1');
 }
 
-// Every layout the site's metrics measure is named by the analyzer's id.
+// 6. A figure typed in our own notes is refused; the competitor's facts and
+// notes may hold one.
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file([entry({ product: PRODUCT, differences: ['Ships 12 layouts.'] })])
+		}
+	],
+	/difference holds a typed figure \(« Ships 12 layouts\. »\)/u
+);
+run([
+	{
+		dir: 'apps/beta',
+		text: file([
+			entry({
+				product: { ...PRODUCT, notes: ['Limited to 40 characters.'] },
+				differences: ['Began as Optim7.']
+			})
+		])
+	}
+]);
+
+// The metrics selection names its schema and follows it; every layout the
+// site's metrics measure is named by the analyzer's id.
 {
 	const selection = repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json');
-	const measured = JSON.parse(fs.readFileSync(selection, 'utf8')).layouts;
+	const data = JSON.parse(fs.readFileSync(selection, 'utf8'));
+	const selectionSchema = JSON.parse(
+		fs.readFileSync(path.resolve(path.dirname(selection), data.$schema), 'utf8')
+	);
+	const problems = (value) => modules.validateManifest(value, selectionSchema);
+	assert.deepEqual(problems(data), [], 'layout_metrics_selection.json breaks its schema');
+	for (const [label, planted] of [
+		['a missing list', { ...data, corpora: undefined }],
+		['an empty list', { ...data, layouts: [] }],
+		['a layout that is no text', { ...data, layouts: [1] }],
+		['another version', { ...data, schema_version: 2 }],
+		['an unknown key', { ...data, layout: [] }]
+	])
+		assert.notDeepEqual(
+			problems(JSON.parse(JSON.stringify(planted))),
+			[],
+			`the schema accepts ${label}`
+		);
+	const measured = data.layouts;
 	for (const row of siteProducts(competitors.loadCompetitors()))
 		assert.ok(
 			row.metrics_layout === undefined || measured.includes(row.metrics_layout),

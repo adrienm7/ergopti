@@ -288,7 +288,7 @@
 			"differences": [
 				"Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.",
 				"Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.",
-				"Ergopti began in 2022 as Optim7, a direct derivative of Optimot.",
+				"Ergopti began as Optim7, a direct derivative of Optimot.",
 				"{@layout} is MIT-licensed, where Optimot's licence restricts commercial use."
 			],
 			"notes": "Design rationale and criticisms: {layouts}/docs/research/optimot.md Design rationale and criticisms: {layouts}/docs/research/optimot.md",
@@ -1995,7 +1995,8 @@
 				"price": "free",
 				"source": "https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard",
 				"checked": "2026-12-21",
-				"category": "layout"
+				"category": "layout",
+				"notes": ["Arensito is English only and has been unmaintained since 2004."]
 			},
 			"features": [
 				{
@@ -2041,7 +2042,6 @@
 			"taken": [],
 			"differences": [
 				"Arensito needs a contoured keyboard with thumb clusters, while Ergopti targets ordinary ISO keyboards.",
-				"Arensito is English only and has been unmaintained since 2004.",
 				"Linux is listed because the author ships an xmodmap file; no other driver was found."
 			],
 			"notes": "Design rationale and criticisms: {layouts}/docs/research/arensito.md"

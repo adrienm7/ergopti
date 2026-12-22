@@ -229,7 +229,10 @@
 					"Modern MIT-licensed firmware built for wireless keyboards.",
 					"Runtime keymap editing through ZMK Studio."
 				],
-				"notes": ["Built on Zephyr; designed with wireless support."]
+				"notes": [
+					"Built on Zephyr; designed with wireless support.",
+					"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms."
+				]
 			},
 			"areas": ["tap-hold", "layers", "combos", "firmware"],
 			"features": [
@@ -354,7 +357,6 @@
 			"differences": [
 				"ZMK needs a programmable, usually wireless, keyboard; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.",
-				"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms.",
 				"{@app} works on ordinary keyboards and adds hotstrings, predictions and metrics on the computer."
 			],
 			"summary": "Firmware for wireless custom keyboards."
@@ -1068,7 +1070,7 @@
 			],
 			"taken": [],
 			"differences": [
-				"{@app} installs a remapping engine only on the user's click (maintainer decision of 2026-12-19).",
+				"{@app} installs a remapping engine only on the user's click (maintainer decision).",
 				"It offers primitives rather than a tap-hold decision model.",
 				"to_if_alone sends down and up together, so a tapped key cannot auto-repeat.",
 				"{@app}'s macOS driver builds on Karabiner rules plus Hammerspoon.",

@@ -77,7 +77,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: A polished test with many modes and themes, a large community and leaderboards.
   - Does better: Many layouts and languages built in, Ergopti among them.
   - Deliberate difference: It is test-centric rather than lesson-centric.
-  - Deliberate difference: About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor.
   - Deliberate difference: Ergotype trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test.
 - **[Keybr](https://www.keybr.com/)**, compared with web, no version on 2026-12-21 (web; open-source, not stated on the pages read).
   - The best-known adaptive trainer.
