@@ -761,7 +761,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 
 	Rows.Push(FrequencyRow)
 	; When the automatic check last ran, whatever its outcome.
-	Rows.Push(Map("label", Updater_LastCheckRowLabel(_Updater_CheckState()), "disabled", true))
+	Rows.Push(Map("label", Updater_MenuLastCheckLabel(), "disabled", true))
 	return Rows
 }
 

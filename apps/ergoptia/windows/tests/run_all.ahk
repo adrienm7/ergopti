@@ -187,7 +187,7 @@ OnError(_FatalErrorHandler)
 #Include ../tray/adapters/startup_click.ahk
 #Include ../tray/adapters/startup_commands.ahk
 #Include ../_generated/second_launch.ahk
-#Include ../core/lifecycle/second_launch.ahk
+#Include ../platform/system/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk

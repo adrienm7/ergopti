@@ -134,7 +134,7 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; the projection could never publish. _DriverIsDetachedWorker, resolved at the
 ; top of this file, is the single definition of a worker invocation.
 #Include _generated/second_launch.ahk
-#Include core/lifecycle/second_launch.ahk
+#Include platform/system/second_launch.ahk
 #Include core/lifecycle/engine/reload/second_launch.ahk
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
 #Include core/lifecycle/engine/legacy_exe_rename.ahk
