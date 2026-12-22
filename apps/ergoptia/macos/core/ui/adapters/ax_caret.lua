@@ -199,25 +199,15 @@ local function resolve_anchor(pid, max_height)
 	return type(position) == "table" and position or nil, false
 end
 
---- The frontmost application's bundle identifier, without an AX read.
---- @param pid number
---- @return string|nil
-local function bundle_id_of(pid)
-	local ok, bundle = pcall(function()
-		local app = hs.application.applicationForPID(pid)
-		return app and app:bundleID() or nil
-	end)
-	return ok and type(bundle) == "string" and bundle or nil
-end
-
 --- Resolves the caret anchor of the frontmost application.
 --- @param pid number|nil Its pid; nil when unknown, which only skips the switch.
 --- @param max_height number Shared max_caret_height, in screen points.
 --- @return table|nil anchor { x, y, h, type } with type "caret" or "input_box".
 --- @return boolean unanswered True when the application left a read unanswered.
 function M.resolve(pid, max_height)
-	if pid ~= nil and WebAccessibility.ensure(pid, require("hs.axuielement"), bundle_id_of(pid),
-		AXResponsiveness.UNANSWERED_ERROR) == "unanswered" then return nil, true end
+	if pid ~= nil and WebAccessibility.ensure(pid, AXResponsiveness.UNANSWERED_ERROR) == "unanswered" then
+		return nil, true
+	end
 	return resolve_anchor(pid, max_height)
 end
 
