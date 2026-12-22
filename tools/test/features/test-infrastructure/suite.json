@@ -756,7 +756,7 @@
 		},
 		{
 			"id": "js-browser-scenarios",
-			"ordinal": 898,
+			"ordinal": 897,
 			"name": "page test scenarios all run, one per browser, and every fault is reported",
 			"cmd": "node",
 			"args": ["tools/test/test-browser-scenarios.cjs"],
