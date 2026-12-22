@@ -256,6 +256,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/vault_data.lua",
+			"from": ["{metrics}/_generated/privacy/vault_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
 			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
 			"generated": true

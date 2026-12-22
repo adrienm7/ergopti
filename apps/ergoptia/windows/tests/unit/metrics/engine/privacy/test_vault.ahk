@@ -212,7 +212,7 @@ _KLV_WriteRefusedBody(Root) {
 	KL_Vault_Init(Root . "\missing", Root . "\local")
 	AssertEqual("absent", KL_Vault_Load())
 	AssertEqual("", KL_Vault_Create(&Reason), "no code is shown for a vault that is not on disk")
-	AssertTrue(InStr(Reason, "write-failed") == 1, Reason)
+	AssertEqual("write-failed", Reason)
 	AssertEqual("absent", KL_VAULT_State, "and nothing is sealed under its key")
 }
 Test("Metrics vault: a vault that cannot be written is not created (vault-durable-write)", _KLV_WriteRefused)

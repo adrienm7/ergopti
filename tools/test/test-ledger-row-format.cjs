@@ -19,15 +19,11 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.join(__dirname, '..', '..');
-const APP = path.join(ROOT, 'apps/ergoptia');
-const read = (relative) => fs.readFileSync(path.join(APP, relative), 'utf8');
+const read = (relative) =>
+	fs.readFileSync(path.join(repoPaths.abs('ergoptia.shared'), '..', relative), 'utf8');
 
 const catalog = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, repoPaths.rel('metrics', 'catalog', 'common', 'ledger_rows.json')),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('metrics', 'catalog', 'common', 'ledger_rows.json'), 'utf8')
 );
 const tokens = JSON.parse(read('_shared/metrics/data/keystats_tokens.json'));
 const vectors = JSON.parse(read('_shared/tests/corpus/keystats/ledger_row_vectors.json'));
@@ -35,7 +31,7 @@ const metaKeys = new Set(Object.keys(catalog.meta_keys));
 
 const codegen = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/codegen/codegen-ledger-rows.cjs'), '--check'],
+	[repoPaths.abs('tools.codegen', 'codegen-ledger-rows.cjs'), '--check'],
 	{
 		encoding: 'utf8'
 	}
@@ -53,7 +49,7 @@ for (const marker of [...catalog.boundary_markers, ...Object.values(catalog.cont
 
 /**
  * Collects the metadata keys one source writes, by the pattern its driver uses.
- * @param {string} relative Driver source path under apps/ergoptia.
+ * @param {string} relative Driver source path under the drivers' root.
  * @param {RegExp} pattern Global pattern whose first group is a key.
  * @returns {string[]} The keys found.
  */

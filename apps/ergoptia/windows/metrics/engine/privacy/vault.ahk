@@ -39,25 +39,8 @@
 ; ============================
 ; ============================
 
-global KL_VAULT_MARKER := "ergopti-enc-v2"
-global KL_VAULT_MAC_CONTEXT := "ergopti-vault-mac-v1"
-global KL_VAULT_KEY_ID_CONTEXT := "ergopti-vault-key-id-v1"
-global KL_VAULT_RECOVERY_CHECK_CONTEXT := "ergopti-recovery-check-v1"
-global KL_VAULT_KEY_ID_HEX_LENGTH := 16
-global KL_VAULT_KEY_BYTES := 32
-global KL_VAULT_RECOVERY_BYTES := 20
-global KL_VAULT_ALPHABET := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-
-global KL_VAULT_FILE_HEADER := "ergopti-vault-v1"
-global KL_VAULT_FILE_NAME := "vault.key"
-global KL_VAULT_DEVICE_FILE_NAME := "vault_device.key"
-global KL_VAULT_COPY_FILE_NAME := "vault_copy.key"
-global KL_VAULT_DPAPI_ENTROPY := "ergopti-metrics-vault-device"
-global KL_VAULT_RECOVERY_ITERATIONS := 2048
-global KL_VAULT_MAX_RECOVERY_ITERATIONS := 100000
-global KL_VAULT_FORMER_CONTEXT := "ergopti-vault-former-v1"
-global KL_VAULT_SALT_BYTES := 16
-global KL_VAULT_IV_BYTES := 16
+; Formats, sizes and file names: the shared catalog's, generated for every driver.
+#Include ../../../_generated/metrics_vault.ahk
 
 ; Keyring state: "" before KL_Vault_Load, then "absent", "locked" or "unlocked".
 global KL_VAULT_State := ""
@@ -514,7 +497,8 @@ _KL_Vault_KeepCopy(Text) {
 _KL_Vault_Publish(VaultFile, &Reason) {
 	Text := KL_Vault_SerializeFile(VaultFile)
 	if !_KL_Vault_Replace(KL_VAULT_FilePath, Text, &Detail) {
-		Reason := "write-failed: " . Detail
+		LoggerWarn("Keystats", "The vault file could not be written ({1}).", Detail)
+		Reason := "write-failed"
 		return false
 	}
 	Written := _KL_Vault_ReadText(KL_VAULT_FilePath, &Status)
@@ -553,7 +537,8 @@ _KL_Vault_DeviceKey(Create, &Reason) {
 		return ""
 	}
 	if !_KL_Vault_Replace(KL_VAULT_DeviceKeyPath, CryptoBase64Encode(Blob), &Detail) {
-		Reason := "store-failed: " . Detail
+		LoggerWarn("Keystats", "This device's vault key could not be stored ({1}).", Detail)
+		Reason := "store-failed"
 		return ""
 	}
 	return Key
