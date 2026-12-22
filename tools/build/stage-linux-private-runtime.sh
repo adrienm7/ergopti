@@ -5,7 +5,7 @@
 # runtime.py, built on the oldest supported LTS) into another package's tree,
 # so every format runs the same pinned LuaJIT, luv, luafilesystem, luaposix,
 # curl, sqlite3, openssl and zstd instead of the host's (owned runtimes, PIN;
-# docs/design/owned-runtimes.md section 6.4).
+# {ergoptia.docs}/design/owned-runtimes.md section 6.4).
 #
 # The prefix holds bin/, lib/ (the ELF closure, Lua C modules and the fallback
 # tray in lib/tray) and share/ (Lua packages and the build identities). It

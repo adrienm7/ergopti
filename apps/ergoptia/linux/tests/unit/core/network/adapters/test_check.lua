@@ -226,7 +226,7 @@ helpers.describe("network field check: the Linux ports", function()
 		helpers.assert_true(not tostring(mixed.route_plan.value):find("secret", 1, true), "no relay address in the report")
 	end)
 
-	-- docs/design/proxy-auth-relay.md: the step names what the daemon's start does.
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: the step names what the daemon's start does.
 	helpers.it("(proxy-auth-relay) the proxy_relay step reports the sign-in the selected relay demands", function()
 		local function through(proxy, answer)
 			local collaborators, calls = deps({ lookup = function(url, _, callback)

@@ -7,7 +7,7 @@
 ; prediction engine and its keyboard bridge, the agent, the Ollama installer,
 ; the AI tooltip and the IA menu. About a seventh of the driver's code, so about
 ; a seventh of the parse that runs before the first statement
-; (docs/design/windows-ai-parse-split.md).
+; ({ergoptia.docs}/design/windows-ai-parse-split.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. One include point: a variant of the driver that leaves the AI runtime out

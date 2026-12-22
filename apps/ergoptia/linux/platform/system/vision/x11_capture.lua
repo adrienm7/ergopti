@@ -6,7 +6,7 @@
 --- Reads the pixels of one window, or of a rectangle of the root window, from
 --- the X server through libxcb (GetImage, ZPixmap), in this process, and turns
 --- them into the shared grayscale image of the screen vision service
---- (docs/design/screen-vision.md).
+--- ({ergoptia.docs}/design/screen-vision.md).
 ---
 --- FEATURES & RATIONALE:
 --- 1. A window is read from its own drawable, not from the root: an XWayland

@@ -8,7 +8,7 @@
 --- editor's folder, so they survive the window, a reload and a crash. Shared
 --- by the macOS and Linux drivers through their layout registries; Windows'
 --- studio_store.ahk applies the same rules. The page's contract is
---- LAYOUT_ANALYSIS_HOST.store (docs/design/layout-analysis.md).
+--- LAYOUT_ANALYSIS_HOST.store (packages/analysis/analyzer/docs/layout-analysis.md).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Stored as given: the page sends each layout as JSON text and receives

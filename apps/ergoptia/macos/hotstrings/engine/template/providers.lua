@@ -8,7 +8,7 @@
 --- the application, the user, the machine, the locale, the battery, a personal
 --- information field and a file of the personal folder. Each provider answers a
 --- value (empty text is a value) or `nil` plus one reason of the closed
---- vocabulary of docs/design/hotstring-templates.md (`unavailable`,
+--- vocabulary of packages/features/hotstrings/docs/hotstring-templates.md (`unavailable`,
 --- `permission_missing`, `no_browser_url`, `not_supported`, `cancelled`,
 --- `not_found`), never a guess.
 ---

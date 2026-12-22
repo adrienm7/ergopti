@@ -32,7 +32,9 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
+const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { html, loadPage } = require('./lib/onboarding-page.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,12 +49,10 @@ const ROOT = path.resolve(__dirname, '../..');
 const SP = path.join(ROOT, 'apps/ergoptia');
 const SHARED = path.join(SP, '_shared');
 const source = fs.readFileSync(path.join(SHARED, 'ui/onboarding/script.js'), 'utf8');
-const hostBridge = fs.readFileSync(path.join(SHARED, 'ui/host_bridge.js'), 'utf8');
 const catalogueScript = fs.readFileSync(
 	path.join(SHARED, 'ui/_generated/onboarding_catalogue.js'),
 	'utf8'
 );
-const html = fs.readFileSync(path.join(SHARED, 'ui/onboarding/index.html'), 'utf8');
 const LOCALE_DIR = path.join(SHARED, 'core/i18n/data/locales');
 const TAP_HOLD_DEFAULTS = TOML.parse(
 	fs.readFileSync(path.join(SHARED, 'tap_hold/data/defaults.toml'), 'utf8')
@@ -74,6 +74,9 @@ const APPROVED_ORDER = [
 	'metrics'
 ];
 
+// The language and folder steps before the pages, the import offer after them.
+const STEP_COUNT = 2 + APPROVED_ORDER.length + 1;
+
 // Each driver's own generated manifest: the independent authority on which
 // paths exist for it.
 const DRIVER_MANIFESTS = {
@@ -93,16 +96,11 @@ const DRIVER_MANIFESTS = {
 	}
 };
 
-/**
- * Reads one locale file as a flat key -> string map.
- * @param {string} code
- * @returns {Object<string, string>}
- */
-function locale(code) {
-	return fillCatalogue(
-		JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^﻿/, ''))
-	);
-}
+/** One locale file as a flat, frozen key -> string map, read once. */
+const locale = memoizeBySource((code) => {
+	const text = fs.readFileSync(path.join(LOCALE_DIR, `${code}.json`), 'utf8');
+	return deepFreeze(fillCatalogue(JSON.parse(text.replace(/^\ufeff/, ''))));
+});
 
 /**
  * Counts non-overlapping occurrences of needle in haystack.
@@ -157,168 +155,8 @@ function declaredPaths(driver) {
 }
 
 // ======================================
-// ======= 2/ Minimal DOM ===============
+// ======= 2/ Page and host =============
 // ======================================
-
-/**
- * Builds a fresh page with every id declared in index.html.
- * @returns {object} Page handle.
- */
-function loadPage() {
-	const elements = new Map();
-	const messages = [];
-
-	function makeElement(tag, id) {
-		const classes = new Set();
-		const listeners = {};
-		const el = {
-			tagName: tag.toUpperCase(),
-			id,
-			// As in a real DOM: an element's text is its children's, and setting it
-			// replaces them.
-			ownText: '',
-			get textContent() {
-				return this.children.length > 0
-					? this.children.map((child) => child.textContent).join('')
-					: this.ownText;
-			},
-			set textContent(value) {
-				this.children = [];
-				this.ownText = String(value);
-			},
-			value: '',
-			placeholder: '',
-			hidden: false,
-			disabled: false,
-			checked: false,
-			indeterminate: false,
-			type: '',
-			name: '',
-			src: '',
-			alt: '',
-			maxLength: -1,
-			scrollTop: 0,
-			style: {},
-			dataset: {},
-			children: [],
-			get className() {
-				return [...classes].join(' ');
-			},
-			set className(value) {
-				classes.clear();
-				String(value)
-					.split(/\s+/)
-					.filter(Boolean)
-					.forEach((name) => classes.add(name));
-			},
-			classList: {
-				add: (...names) => names.forEach((n) => classes.add(n)),
-				remove: (...names) => names.forEach((n) => classes.delete(n)),
-				toggle: (n, force) => {
-					const on = force === undefined ? !classes.has(n) : !!force;
-					if (on) classes.add(n);
-					else classes.delete(n);
-					return on;
-				},
-				contains: (n) => classes.has(n)
-			},
-			addEventListener(type, fn) {
-				(listeners[type] = listeners[type] || []).push(fn);
-			},
-			dispatch(type) {
-				(listeners[type] || []).slice().forEach((fn) => fn({ target: el }));
-			},
-			click() {
-				el.dispatch('click');
-			},
-			appendChild(child) {
-				el.children.push(child);
-				return child;
-			},
-			set innerHTML(_) {
-				el.children = [];
-			},
-			get innerHTML() {
-				return '';
-			},
-			querySelectorAll(selector) {
-				const wanted = selector.split('.').filter(Boolean);
-				const out = [];
-				(function walk(node) {
-					node.children.forEach((child) => {
-						if (wanted.every((n) => child.classList.contains(n))) out.push(child);
-						walk(child);
-					});
-				})(el);
-				return out;
-			},
-			querySelector(selector) {
-				return el.querySelectorAll(selector)[0] || null;
-			},
-			scrollIntoView() {},
-			focus() {},
-			attributes: {},
-			setAttribute(name, value) {
-				el.attributes[name] = String(value);
-			},
-			getAttribute(name) {
-				return Object.prototype.hasOwnProperty.call(el.attributes, name)
-					? el.attributes[name]
-					: null;
-			},
-			removeAttribute(name) {
-				delete el.attributes[name];
-			}
-		};
-		return el;
-	}
-
-	for (const match of html.matchAll(/<(\w+)([^>]*)\sid="([^"]+)"([^>]*)>/g)) {
-		const el = makeElement(match[1], match[3]);
-		const attributes = match[2] + ' ' + match[4];
-		const classMatch = attributes.match(/class="([^"]*)"/);
-		if (classMatch) el.className = classMatch[1];
-		el.checked = /\schecked(\s|$|\/)/.test(attributes);
-		elements.set(match[3], el);
-	}
-
-	const document = {
-		readyState: 'complete',
-		title: '',
-		getElementById: (id) => elements.get(id) || null,
-		createElement: (tag) => makeElement(tag, ''),
-		addEventListener() {},
-		documentElement: makeElement('html', '')
-	};
-	document.documentElement.lang = 'en';
-	document.documentElement.dir = '';
-	document.documentElement.ownerDocument = document;
-	const window = {
-		addEventListener() {},
-		webkit: {
-			messageHandlers: {
-				hsOnboarding: { postMessage: (m) => messages.push(JSON.parse(JSON.stringify(m))) }
-			}
-		}
-	};
-	const context = vm.createContext({ console, window, document, JSON });
-	vm.runInContext(hostBridge, context);
-	// The page loads a11y_prefs.js first in its head: the reading lists above
-	// the languages read and apply its choices.
-	vm.runInContext(fs.readFileSync(path.join(SHARED, 'ui/a11y_prefs.js'), 'utf8'), context);
-	// The page loads page_locale.js in its head; the wizard sets its locale through it.
-	vm.runInContext(fs.readFileSync(path.join(SHARED, 'ui/page_locale.js'), 'utf8'), context);
-	vm.runInContext(catalogueScript, context);
-	vm.runInContext(source, context);
-	return {
-		window,
-		document,
-		elements,
-		messages,
-		el: (id) => elements.get(id),
-		click: (id) => elements.get(id).click()
-	};
-}
 
 /**
  * The catalogue the page renders.
@@ -529,8 +367,8 @@ function cataloguePaths(driver) {
 		const page = openWizard({ platform: driver });
 		assert.equal(
 			page.el('step-bar').children.length,
-			2 + APPROVED_ORDER.length,
-			`${driver}: language, folder, then one dot per page`
+			STEP_COUNT,
+			`${driver}: language, folder, one dot per page, then the import offer`
 		);
 		// The dots told the step by hue alone: the bar says it in words (a11y-cvd-2026-11-18).
 		const bar = page.el('step-bar');
@@ -539,7 +377,7 @@ function cataloguePaths(driver) {
 			bar.getAttribute('aria-valuetext'),
 			locale('en')
 				['onboarding.step_progress'].replace('{1}', '1')
-				.replace('{2}', String(2 + APPROVED_ORDER.length)),
+				.replace('{2}', String(STEP_COUNT)),
 			`${driver}: the bar names the step and the count`
 		);
 		assert.ok(
@@ -570,6 +408,7 @@ function cataloguePaths(driver) {
 			}
 			page.click('btn-next');
 		}
+		page.click('btn-next');
 		assert.ok(asked >= 5, `${driver}: most pages ask their question`);
 		const done = page.messages.find((m) => m.action === 'finish');
 		assert.ok(done, `${driver}: the last page finishes`);
@@ -611,6 +450,7 @@ function cataloguePaths(driver) {
 			if (!page.el('page-question').classList.contains('hidden')) answer(page, true);
 			page.click('btn-next');
 		}
+		page.click('btn-next');
 		const done = page.messages.find((m) => m.action === 'finish');
 		assert.ok(
 			done.answers.operations.length > APPROVED_ORDER.length,

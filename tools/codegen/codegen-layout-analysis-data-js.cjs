@@ -44,6 +44,7 @@ const vm = require('vm');
 const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { publicUrl } = require('../build/build-site-static.cjs');
+const { derived } = require('../lib/derived-cache.cjs');
 const KeyboardForms = require('../lib/keyboard-forms.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../lib/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
@@ -875,12 +876,97 @@ function corpusText(corpus) {
 }
 
 /**
+ * The n-gram tables of one built-in corpus, counted by the engine itself.
+ * @param {object} engine - LAYOUT_ANALYSIS.
+ * @param {object} scores - LAYOUT_ANALYSER_SCORES.
+ * @param {object} corpus - Its corpora.json entry.
+ * @returns {{tables: object, countedAs: string|undefined}} And a count table's rule.
+ */
+function countCorpus(engine, scores, corpus) {
+	const text = corpusText(corpus);
+	const format = corpus.format || 'text';
+	const counts =
+		format === 'word_frequencies'
+			? wordListCounts(text, corpus.id)
+			: format === 'count_table'
+				? countTableCounts(text, corpus.id)
+				: engine.ngramsFromText(text);
+	// A text gives the analysers that read it whole their own counts
+	// (genkey's and Oxeylyzer's skipgrams of every gap); a word list or a
+	// count table has no text to count them from.
+	const ownCounts = counts.breaks ? scores.textTables(text) : null;
+	// What keycraft takes over its reference layouts on this corpus, so the
+	// page does not score them itself (every corpus: they read the tables).
+	const references = scores.referenceTables(counts);
+	// Its most frequent words, counted from the same text by the engine's rule;
+	// a count table brings its own, counted by the importer from its source.
+	const words =
+		format === 'word_frequencies'
+			? engine.wordTable(wordListWords(engine, text))
+			: format === 'count_table'
+				? counts.words
+				: engine.wordsFromText(text);
+	const sorted = (table) =>
+		Object.fromEntries(Object.entries(table).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
+	const tables = {
+		chars: sorted(counts.chars),
+		bigrams: sorted(counts.bigrams),
+		trigrams: sorted(counts.trigrams)
+	};
+	// The n-grams with a line break or a tab, for the analysers that type
+	// Enter and Tab (a text's only: word lists and count tables have none).
+	if (counts.breaks) {
+		const b = counts.breaks;
+		tables.breaks = {
+			chars: sorted(b.chars),
+			bigrams: sorted(b.bigrams),
+			trigrams: sorted(b.trigrams)
+		};
+	}
+	if (ownCounts) {
+		const o = ownCounts.oxeylyzer;
+		tables.analysers = {
+			genkey: { skipgrams: sorted(ownCounts.genkey.skipgrams) },
+			oxeylyzer: {
+				chars: o.chars,
+				totals: o.totals,
+				bigrams: sorted(o.bigrams),
+				skipgrams: o.skipgrams.map(sorted)
+			}
+		};
+	}
+	tables.references = references;
+	if (words) tables.words = words;
+	return { tables, countedAs: counts.countedAs };
+}
+
+/**
+ * countCorpus(), computed once for the same text, entry, analyser constants and
+ * counting code: the corpora take most of every generator pass.
+ */
+function countedTables(engine, scores, corpus, analysers) {
+	const code = [__filename, ENGINE_PATH, ANALYSER_SCORES_PATH, SHORTCUT_TYPING_PATH];
+	return derived(
+		'corpus-counts',
+		[
+			fs.readFileSync(path.join(REPO_ROOT, repoPaths.expand(corpus.file))),
+			JSON.stringify(corpus),
+			JSON.stringify(analysers),
+			...code.map((file) => fs.readFileSync(file))
+		],
+		() => countCorpus(engine, scores, corpus)
+	);
+}
+
+/**
  * The n-gram tables of every built-in corpus, counted by the engine itself.
  * @param {object} engine - LAYOUT_ANALYSIS.
+ * @param {object} analysers - buildAnalysers() output.
  * @returns {{catalogue: object[], tables: object}} The list the page shows and
  *   the tables by corpus id.
  */
-function buildCorpora(engine, scores) {
+function buildCorpora(engine, analysers) {
+	const scores = loadAnalyserScores(analysers);
 	const manifest = JSON.parse(fs.readFileSync(CORPORA_PATH, 'utf8'));
 	const register = corpusRegister();
 	const catalogue = [];
@@ -893,63 +979,11 @@ function buildCorpora(engine, scores) {
 			throw new Error(
 				`corpora.json: ${corpus.id} is not cleared to ship in ${CORPUS_REGISTER_REL}`
 			);
-		const text = corpusText(corpus);
 		const format = corpus.format || 'text';
-		const counts =
-			format === 'word_frequencies'
-				? wordListCounts(text, corpus.id)
-				: format === 'count_table'
-					? countTableCounts(text, corpus.id)
-					: engine.ngramsFromText(text);
-		// A text gives the analysers that read it whole their own counts
-		// (genkey's and Oxeylyzer's skipgrams of every gap); a word list or a
-		// count table has no text to count them from.
-		const ownCounts = counts.breaks ? scores.textTables(text) : null;
-		// What keycraft takes over its reference layouts on this corpus, so the
-		// page does not score them itself (every corpus: they read the tables).
-		const references = scores.referenceTables(counts);
-		// Its most frequent words, counted from the same text by the engine's rule;
-		// a count table brings its own, counted by the importer from its source.
-		const words =
-			format === 'word_frequencies'
-				? engine.wordTable(wordListWords(engine, text))
-				: format === 'count_table'
-					? counts.words
-					: engine.wordsFromText(text);
-		const sorted = (table) =>
-			Object.fromEntries(
-				Object.entries(table).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-			);
-		tables[corpus.id] = {
-			chars: sorted(counts.chars),
-			bigrams: sorted(counts.bigrams),
-			trigrams: sorted(counts.trigrams)
-		};
-		// The n-grams with a line break or a tab, for the analysers that type
-		// Enter and Tab (a text's only: word lists and count tables have none).
-		if (counts.breaks) {
-			const b = counts.breaks;
-			tables[corpus.id].breaks = {
-				chars: sorted(b.chars),
-				bigrams: sorted(b.bigrams),
-				trigrams: sorted(b.trigrams)
-			};
-		}
-		if (ownCounts) {
-			const o = ownCounts.oxeylyzer;
-			tables[corpus.id].analysers = {
-				genkey: { skipgrams: sorted(ownCounts.genkey.skipgrams) },
-				oxeylyzer: {
-					chars: o.chars,
-					totals: o.totals,
-					bigrams: sorted(o.bigrams),
-					skipgrams: o.skipgrams.map(sorted)
-				}
-			};
-		}
-		tables[corpus.id].references = references;
-		if (words) tables[corpus.id].words = words;
-		const characters = Object.values(counts.chars).reduce((sum, n) => sum + n, 0);
+		const table = countedTables(engine, scores, corpus, analysers);
+		tables[corpus.id] = table.tables;
+		const words = table.tables.words;
+		const characters = Object.values(table.tables.chars).reduce((sum, n) => sum + n, 0);
 		// A localized name, for a title that describes rather than names a work.
 		if (
 			corpus.title_key !== undefined &&
@@ -972,7 +1006,7 @@ function buildCorpora(engine, scores) {
 			// Its n-grams stay inside words (layout_analysis.corpus.word_list).
 			word_list:
 				format === 'word_frequencies' ||
-				(format === 'count_table' && counts.countedAs === 'word_list'),
+				(format === 'count_table' && table.countedAs === 'word_list'),
 			licence: entry.licence,
 			attribution: entry.attribution,
 			source: entry.source,
@@ -1311,7 +1345,7 @@ function checkRequiredCharacters(model) {
 /**
  * Rejects a similar mark gap the optimizer could not compare with: the %
  * of the best existing layout's mark under which an existing layout does
- * the job of the optimized one (docs/design/layout-optimizer.md, « Existing
+ * the job of the optimized one (packages/analysis/optimizer/docs/layout-optimizer.md, « Existing
  * layouts »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a gap that is not a finite number ≥ 0.
@@ -1325,7 +1359,7 @@ function checkSimilarMarkGap(model) {
 /**
  * Rejects a change penalty the optimizer could not offer: each preset a
  * finite weight ≥ 0 within the slider's largest weight, the free preset 0,
- * the default one of the presets, the default limit an integer ≥ 0 (docs/design/layout-optimizer.md).
+ * the default one of the presets, the default limit an integer ≥ 0 (packages/analysis/optimizer/docs/layout-optimizer.md).
  * @param {object} penalty - score_weights.json change_penalty.
  * @throws {Error} On a broken penalty.
  */
@@ -1354,7 +1388,7 @@ function checkChangePenalty(penalty) {
  * Rejects thumb keys the engine could not measure: each a physical key, each
  * rest key one of them, and on every keyboard that has one (a board, or a
  * JIS keyboard's extra fingers) pressed by a thumb. A thumb-letter layout
- * types its thumbs there (docs/design/layout-analysis.md, « Thumb keys »).
+ * types its thumbs there (packages/analysis/analyzer/docs/layout-analysis.md, « Thumb keys »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a broken thumb key.
  */
@@ -1387,7 +1421,7 @@ function checkThumbKeys(model) {
 
 /**
  * Rejects board-only keys (board_only_keys: the keys of a board that have no
- * KeyboardEvent code, docs/design/layout-analysis.md « ErgoDox keys ») that
+ * KeyboardEvent code, packages/analysis/analyzer/docs/layout-analysis.md « ErgoDox keys ») that
  * could be mistaken for a physical key or measured nowhere: none is a code of
  * the drivers' registry (physical_keys.json) or of a row-staggered keyboard,
  * each is on a board, and each one a thumb presses is a thumb key or an idle
@@ -1548,7 +1582,7 @@ function buildData() {
 	const weights = JSON.parse(fs.readFileSync(WEIGHTS_PATH, 'utf8'));
 	const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
 	const engine = loadEngine();
-	const corpora = buildCorpora(engine, loadAnalyserScores(buildAnalysers()));
+	const corpora = buildCorpora(engine, buildAnalysers());
 	checkIdealLoad(model.ideal_finger_load);
 	// The engine keeps an edited load in the same order (analysis_engine.js idealLoad).
 	model.ideal_finger_load_hands = HAND_FINGERS;

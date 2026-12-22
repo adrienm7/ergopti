@@ -26,6 +26,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
+const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
 const MacRoles = require('../ci/macos-stage-roles.cjs');
@@ -226,8 +227,7 @@ function timerSummary() {
 			Object.keys(timerContract.deliveries).length,
 		nonce: 'a'.repeat(32),
 		pid: 42,
-		executable:
-			'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon',
+		executable: INSTALLED_ENGINE,
 		preference_restored: true
 	};
 }
@@ -239,8 +239,7 @@ function karabinerSummary() {
 		version: '1.1.1',
 		nonce: 'a'.repeat(32),
 		pid: 42,
-		executable:
-			'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon',
+		executable: INSTALLED_ENGINE,
 		variant_count: 8,
 		manipulator_count: 480,
 		preference_restored: true

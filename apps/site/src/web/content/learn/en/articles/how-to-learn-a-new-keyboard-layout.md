@@ -9,31 +9,31 @@ sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines, Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747
     publisher: CDC Stacks
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/
     publisher: Aalto University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Learn (Colemak)
     url: https://colemak.com/Learn
     publisher: colemak.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: colemak.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: From QWERTY to Colemak (Hidde Wieringa, 22 June 2019)
     url: https://dev.to/hiddewie/from-qwerty-to-colemak-1nmo
     publisher: DEV Community
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Why I'm Glad I Switched from QWERTY to Colemak (Dan Kelch, 2 February 2019)
     url: https://spin.atomicobject.com/switching-to-colemak/
     publisher: Atomic Object
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keybr.com source and README
     url: https://github.com/aradzie/keybr.com
     publisher: GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keybr.com
     url: https://www.keybr.com/
     publisher: keybr.com
@@ -41,7 +41,7 @@ sources:
   - title: Monkeytype source and README
     url: https://github.com/monkeytypegame/monkeytype
     publisher: GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Monkeytype
     url: https://monkeytype.com/
     publisher: Monkeytype
@@ -49,8 +49,32 @@ sources:
   - title: Repetitive strain injury (RSI)
     url: https://www.nhs.uk/conditions/repetitive-strain-injury-rsi/
     publisher: NHS
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: 'Analysis of Alternative Keyboards Using Learning Curves, full accepted manuscript (Anderson et al.)'
+    url: https://dr.lib.iastate.edu/server/api/core/bitstreams/ec373572-340a-49ba-be66-a29c8bee9d3b/content
+    publisher: Iowa State University Digital Repository
+    accessed: 2026-12-22
+  - title: 'Keith N, Ericsson KA (2007), A deliberate practice account of typing proficiency in everyday typists (abstract, PMID 17924799)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17924799&resultType=core&format=json
+    publisher: Europe PMC
+    accessed: 2026-12-22
+  - title: Monkeytype configuration descriptions (metadata.tsx)
+    url: https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/frontend/src/ts/config/metadata.tsx
+    publisher: Monkeytype on GitHub
+    accessed: 2026-12-22
+  - title: 'Layout emulation no longer working (keybr.com issue 386)'
+    url: https://github.com/aradzie/keybr.com/issues/386
+    publisher: GitHub
+    accessed: 2026-12-22
+  - title: 'No œ support (Monkeytype issue 7921)'
+    url: https://github.com/monkeytypegame/monkeytype/issues/7921
+    publisher: GitHub
+    accessed: 2026-12-22
+  - title: 'Count letters that need two key presses as two characters (keybr.com issue 242)'
+    url: https://github.com/aradzie/keybr.com/issues/242
+    publisher: GitHub
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - touch-typing
   - learning-plateau
@@ -164,31 +188,28 @@ of a study, but it is a sensible default.
    common words, then sentences and your own kind of text (emails, code).
 8. **Measure progress weekly, not hourly.** Daily speed jumps around.
 
-## Why does my progress stop for days?
+## What helps when progress stops?
 
-Most learners hit a [learning plateau](term:learning-plateau): a period where
-speed stays flat even though you keep practising. Learners commonly describe
-them, but there is no reliable figure for how long they last or when they come.
+A [learning plateau](term:learning-plateau) is a period where speed stays flat
+even though you keep practising. Two findings can help, though neither comes
+from a study of layout switching:
 
-Common advice, which has not been tested in studies:
-
-- **Change the material.** Switch from drills to real text, or the reverse.
-- **Slow down on purpose.** Typing a bit slower and cleanly often breaks a
-  plateau faster than forcing speed.
-- **Look at your weak keys.** Tools that track each key show which letters or
-  pairs slow you down.
+- **Aim to type fast on purpose.** A study of 60 university students found the
+  best typing among those who had taken a typing class and who reported trying
+  to type quickly in everyday work. Years of use alone are not the whole story.
+- **Look at your weak keys.** Tools that track each key show which letters slow
+  you down.
 
 A study of 168,000 online typists found that rollover, pressing the next key
 before releasing the previous one, is surprisingly common and can indicate
-faster typing. Fluency on a new
-layout comes when frequent pairs and words become single movements, not
-letter-by-letter decisions. That takes repetition.
+faster typing.
 
 ## Can I keep my QWERTY or AZERTY speed?
 
-Usually, yes, at least partly. Colemak's FAQ says most people who learn
-Colemak can still type QWERTY, though some notice a small, lasting drop in
-QWERTY speed and accuracy, and others do not. Its learning page suggests
+Usually, yes, at least partly. Colemak's FAQ says most people who have mastered
+both layouts switch between them easily. QWERTY speed may fall while you are
+still learning, and some people notice a small, lasting drop in QWERTY speed
+and accuracy, while others do not. Its learning page suggests
 typing 5 to 10 minutes of QWERTY a day if you want to keep that skill, and
 even allows looking at the keyboard when using QWERTY so the two layouts stay
 separate in your mind.
@@ -216,6 +237,28 @@ or a programmable keyboard that carries your layout with it; see
 If you want to know how [words per minute](term:words-per-minute) and
 accuracy are computed, see [Typing metrics explained](article:typing-metrics-explained).
 
+## Can a typing site teach your new layout?
+
+Often, but check these points first. Some sites can emulate a layout, which
+means they translate your keys themselves while your computer stays on the old
+one.
+
+- **Dead keys may break.** Monkeytype's own description of its layout setting
+  says it "is best kept off, as it can break things like dead keys and alt
+  layers".
+- **French layouts may not be emulated.** A [report on keybr.com](https://github.com/aradzie/keybr.com/issues/386),
+  opened by Ergopti's author in February 2025 and still open in December 2026, says emulation failed
+  for Optimot and Ergopti. The maintainer replied that emulation skips layouts
+  with dead keys.
+- **French characters may be refused.** A [Monkeytype report](https://github.com/monkeytypegame/monkeytype/issues/7921),
+  opened in May 2026 and still open in December 2026, says that words with œ
+  cannot be typed as "o" then "e".
+- **Two-press letters can look slow.** [Another keybr.com request](https://github.com/aradzie/keybr.com/issues/242),
+  opened in June 2024 and still open in December 2026, says that letters needing
+  two key presses lower the measured speed.
+
+If the layout is installed on your computer, the site has nothing to emulate.
+
 ## How do I avoid strain while learning?
 
 Learning a layout means many repetitions of unfamiliar movements, often while
@@ -234,6 +277,6 @@ professional if you have symptoms.
 - Choose a plan: all at once, or gradual with daily practice until you reach
   about two thirds of your old speed.
 - Practise a little every day, accuracy first, then real text.
-- Plateaus are normal; change the material and slow down.
+- When progress stops, work on your weak keys and aim to type faster on purpose.
 - You can usually keep QWERTY or AZERTY with a few minutes a day.
 - Use [Ergotype](page:ergotype), keybr.com or Monkeytype, and stop if it hurts.

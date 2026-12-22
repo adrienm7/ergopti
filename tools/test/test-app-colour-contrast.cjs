@@ -40,7 +40,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
 
-const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
+// The generated colour scale first: theme.css maps its dialog look onto it.
+const THEME =
+	fs.readFileSync(shared('ui', '_generated', 'theme_scale.css'), 'utf8') +
+	fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
 const KEYVIZ_BOARD_CSS = fs.readFileSync(
 	shared('ui', 'layout_analysis', 'board', 'keyviz_board.css'),
@@ -311,8 +314,17 @@ function themeColour(name, dark) {
 	const full = (hex) => hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
 	if (!dark) return full(resolve(token(THEME, name)));
 	for (const match of THEME.matchAll(/:root\[data-theme='dark'\] \{([^}]*)\}/g))
-		if (match[1].includes('--' + name + ':')) return full(resolve(token(match[1], name)));
-	return assert.fail('No dark --' + name);
+		if (match[1].includes('--' + name + ':')) return themeColourOf(token(match[1], name), true);
+	// Not redeclared for dark: the light declaration applies, and the tokens it
+	// reads resolve in the dark appearance, as the browser resolves them.
+	return themeColourOf(token(THEME, name), true);
+}
+
+/** A declared value's painted colour: a reference resolves in the given appearance. */
+function themeColourOf(value, dark) {
+	const ref = value.match(/^var\(--([a-z0-9-]+)\)$/);
+	if (ref) return themeColour(ref[1], dark);
+	return value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
 }
 const SURFACES = ['theme-surface', 'theme-surface-2', 'theme-bg'];
 for (const dark of [false, true]) {
@@ -375,12 +387,8 @@ const TEXT_ON_GROUNDS = [
 ];
 for (const dark of [false, true]) {
 	const mode = dark ? 'dark' : 'light';
-	/** A token's painted colour in this mode; a dark token that only light sets keeps it. */
-	const colourOf = (name) => {
-		const dialogDark =
-			dark && !THEME.match(new RegExp(":root\\[data-theme='dark'\\] \\{[^}]*--" + name + ':'));
-		return themeColour(name, dark && !dialogDark);
-	};
+	/** A token's painted colour in this mode (themeColour reads a light-only token's references in dark). */
+	const colourOf = (name) => themeColour(name, dark);
 	const fills = [
 		['theme-white', 'theme-accent-fill'],
 		['theme-dialog-accent-text', 'theme-dialog-accent']

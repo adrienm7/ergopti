@@ -18,6 +18,7 @@ for (const mode of [
 	'healthy',
 	'healthy-read-only',
 	'drift',
+	'single-drift',
 	'write',
 	'unlink',
 	'read',
@@ -68,12 +69,13 @@ for (const mode of [
 			if (name === 'fs') return io;
 			if (name === 'path') return path;
 			if (name === '../build/generators.cjs') return registry;
-			if (name === 'child_process')
+			if (name === '../build/run-generator.cjs')
 				return {
-					execFileSync() {
+					runGenerator() {
 						generated = true;
 						if (!mode.startsWith('healthy')) {
-							for (const rel of outputs) files.set(path.join(root, rel), Buffer.from('generated'));
+							const written = mode === 'single-drift' ? outputs.slice(-1) : outputs;
+							for (const rel of written) files.set(path.join(root, rel), Buffer.from('generated'));
 						}
 						if (mode === 'generator-write') throw new Error('original generator failure');
 					}
@@ -107,7 +109,14 @@ for (const mode of [
 		mode.startsWith('healthy') ? 0 : 1,
 		`${mode}: native refusal never becomes success`
 	);
-	if (!mode.startsWith('healthy') && mode !== 'drift') {
+	// The end-to-end coverage perturbs its outputs together: that one alone is
+	// enough, and is the only one named, is proved here on the same guard.
+	if (mode === 'single-drift')
+		assert.deepEqual(
+			diagnostics.filter((line) => line.startsWith('  - ')).map((line) => line.split(' ')[3]),
+			outputs.slice(-1)
+		);
+	if (!mode.startsWith('healthy') && !mode.endsWith('drift')) {
 		assert.ok(
 			diagnostics.some((line) => line.includes(outputs[0]) && line.includes('refused')),
 			`${mode}: preserve the failed operation and exact target`

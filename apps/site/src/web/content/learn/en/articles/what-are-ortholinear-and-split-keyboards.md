@@ -9,11 +9,11 @@ sources:
   - title: QWERTY
     url: https://en.wikipedia.org/wiki/QWERTY
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Improvement in type-writing machines, US patent 207,559 (C. Latham Sholes, 1878)
     url: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/0207559
     publisher: United States Patent and Trademark Office
@@ -21,48 +21,56 @@ sources:
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Corne keyboard (crkbd) README
     url: https://raw.githubusercontent.com/foostan/crkbd/main/README.md
     publisher: foostan/crkbd on GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split keyboard (QMK)
     url: https://docs.qmk.fm/features/split_keyboard
     publisher: QMK
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split keyboards (ZMK)
     url: https://zmk.dev/docs/features/split-keyboards
     publisher: ZMK
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: ZMK Firmware
     url: https://zmk.dev/
     publisher: ZMK
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Baker NA, Cidboy EL (2006), The effect of three alternative keyboard designs on forearm pronation, wrist extension, and ulnar deviation, a meta-analysis (abstract, PMID 16541983)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16541983&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Rempel D et al. (2007), The effect of six keyboard designs on wrist and forearm postures, Applied Ergonomics (abstract, PMID 16806042)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16806042&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Rempel D et al. (2009), The effects of split keyboard geometry on upper body postures, Ergonomics (abstract, PMID 19308823)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19308823&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Tittiranonda P et al. (1999), Effect of four computer keyboards in computer users with upper extremity musculoskeletal disorders (abstract, PMID 10332518)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10332518&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hoe VC et al. (2018), Ergonomic interventions for preventing work-related musculoskeletal disorders of the upper limb and neck among office workers (abstract, PMID 30350850)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30350850&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: Corne (crkbd) layouts in QMK (info.json)
+    url: https://raw.githubusercontent.com/qmk/qmk_firmware/master/keyboards/crkbd/info.json
+    publisher: QMK on GitHub
+    accessed: 2026-12-22
+  - title: The Different Keyboard Sizes and Layouts Explained
+    url: https://switchandclick.com/keyboard-sizes/
+    publisher: Switch and Click
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - row-stagger
   - ortholinear-keyboard
@@ -104,8 +112,8 @@ but they take time to learn.
 Look at a laptop: the Q row starts a bit left of the A row, which starts left of the Z row. This
 [row stagger](term:row-stagger) is a leftover from typewriters. In early typewriters such as
 Christopher Latham Sholes's, patented in the United States in 1878, each key sat on a lever. The
-offset let the levers pass each other. Computer keyboards no longer have levers, but they kept the
-shape, so people could move between machines.
+offset let the levers pass each other. Computer keyboards no longer have levers, but most kept the
+shape.
 
 The stagger has a side effect. Your fingers move mostly straight up and down, but the keys above and
 below are offset to the side. On a standard [ISO keyboard](term:iso-keyboard), the bottom row is shifted
@@ -126,7 +134,7 @@ What people like:
 
 What people find hard:
 
-- years of habit expect the stagger, so typists often miss keys for the first weeks;
+- your habits expect the stagger, so you may have to relearn where some keys are;
 - many grid boards are small, so some keys move to [layers](term:layer).
 
 ## What is a columnar-stagger keyboard?
@@ -172,9 +180,9 @@ reaches the same goal with [tap-hold](term:tap-hold) keys instead.
 
 ## What do 40% and compact keyboards mean?
 
-A [compact keyboard](term:compact-keyboard) drops keys you can reach another way. Sizes are often
-named by the share of a full board they keep: a "60%" board drops the function keys, arrows and
-number pad; a "40%" board also drops the number row. The Corne, with its 42 keys, is in this small
+A [compact keyboard](term:compact-keyboard) drops keys you can reach another way. Compact sizes have
+nicknames: a "60%" board drops the function keys, arrows and number pad; a "40%" board also drops
+the number row. The Corne, with its 42 keys, is in this small
 class.
 
 The missing keys move to layers. You hold a key, and the letters turn into digits, symbols or arrows,
@@ -228,18 +236,17 @@ available research does not provide conclusive evidence that using these keyboar
 discomfort and injury". Our article on [typing ergonomics and RSI](article:typing-ergonomics-and-rsi)
 covers the wider evidence.
 
-Note that these studies tested split and tented boards. We found no comparable trial of ortholinear
-or column-staggered boards on their own.
+Note that these studies tested split and tented boards, not ortholinear or column-staggered boards
+on their own.
 
 ## What are the trade-offs?
 
-| Question                 | Standard row-staggered       | Ortholinear or column-staggered     | Split and tented                       |
-| ------------------------ | ---------------------------- | ----------------------------------- | -------------------------------------- |
-| Price                    | Cheap, everywhere            | Usually more expensive, often a kit | Usually the most expensive             |
-| Learning                 | None                         | Weeks of misses on bottom-row keys  | Weeks; each hand must keep to its side |
-| Laptops and shared desks | Built in                     | Extra device to carry               | Two halves to carry and place          |
-| Customising              | Through the operating system | Often full firmware control         | Often full firmware control            |
-| Posture evidence         | Reference                    | Little direct research              | Some posture benefits, pain unclear    |
+| Question                 | Standard row-staggered       | Ortholinear or column-staggered | Split and tented                    |
+| ------------------------ | ---------------------------- | ------------------------------- | ----------------------------------- |
+| Learning                 | None if you use one already  | Some keys are in new places     | Each hand must keep to its side     |
+| Laptops and shared desks | Built in                     | Extra device to carry           | Two halves to carry and place       |
+| Customising              | Through the operating system | Often programmable firmware     | Often programmable firmware         |
+| Posture evidence         | Reference                    | Not tested in the studies above | Some posture benefits, pain unclear |
 
 Switching board and [layout](article:how-to-learn-a-new-keyboard-layout) at the same time doubles
 the learning load. Many people change one thing first, then the other.
@@ -263,7 +270,7 @@ choose the same board for every layout in [Ergopti Lab's comparer](page:lab-comp
 
 ## What should you remember?
 
-- Row stagger comes from typewriter levers, not from any study of hands.
+- Row stagger comes from typewriter levers.
 - Ortholinear means a straight grid; columnar stagger follows finger lengths; split boards put each
   hand in front of its shoulder; tenting tilts the halves.
 - Thumb clusters and layers replace many keys on compact boards such as the Corne.

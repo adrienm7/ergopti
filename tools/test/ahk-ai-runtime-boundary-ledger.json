@@ -1,4 +1,4 @@
 {
-	"_comment": "Ledger of tools/test/test-ahk-ai-runtime-boundary.cjs: every symbol of the Windows AI runtime (ai/graph.ahk) that the rest of the driver reads without an IsSet guard and that the AI-off port (ai/graph_off.ahk) does not define, with the files that read it. Empty since the port landed, and it only shrinks: --update-baseline refuses a new entry (docs/design/windows-ai-parse-split.md).",
+	"_comment": "Ledger of tools/test/test-ahk-ai-runtime-boundary.cjs: every symbol of the Windows AI runtime (ai/graph.ahk) that the rest of the driver reads without an IsSet guard and that the AI-off port (ai/graph_off.ahk) does not define, with the files that read it. Empty since the port landed, and it only shrinks: --update-baseline refuses a new entry ({ergoptia.docs}/design/windows-ai-parse-split.md).",
 	"references": {}
 }

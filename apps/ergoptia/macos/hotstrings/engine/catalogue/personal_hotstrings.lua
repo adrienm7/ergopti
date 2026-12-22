@@ -31,6 +31,7 @@ local fs_dir           = require("core.fs.engine.dir")
 local menu_paths       = require("settings.engine.paths")
 local keymap           = require("hotstrings.engine.expander")
 local hotstring_editor = require("hotstrings.ui.hotstring_editor")
+local hotstring_palette = require("hotstrings.ui.hotstring_palette")
 
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local Adoption = require("settings.engine.preferences.personal_file_adoption")
@@ -87,6 +88,7 @@ function M.load(ctx)
 			end
 		end
 	end
+	hotstring_palette.init(keymap)
 	hotstring_editor.init(personal_path, keymap, nil, personal_default_priority, {
 		-- Read when the page opens, after the shortcut engine has loaded.
 		actions = function() return require("gestures.engine.actions").get_hotstring_action_choices() end,

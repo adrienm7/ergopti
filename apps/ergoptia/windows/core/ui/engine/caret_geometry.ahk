@@ -88,6 +88,43 @@ CaretGeomIsPlausible(Rect, Frame, MaxHeight) {
 
 
 
+/**
+ * The caret rectangle in the coordinates the driver places windows in: the
+ * Windows port of caretRectToDriver. MSAA and UI Automation answer physical
+ * pixels to the worker, while this process is system DPI aware (AutoHotkey's
+ * manifest): on a monitor of another scale than the primary one Windows gives
+ * it scaled coordinates, and scales what it draws there back.
+ * @param {Object} Rect - Physical { X, Y, W, H }.
+ * @param {Array} Monitors - { Physical, Driver } rectangles of each monitor;
+ *   empty when the two spaces are one.
+ * @returns {Object} { X, Y, W, H } in driver units.
+ */
+CaretGeomToDriver(Rect, Monitors) {
+	MidY := Rect.Y + Rect.H / 2
+	Nearest := 0
+	NearestDistance := 0
+	for Monitor in Monitors {
+		P := Monitor.Physical
+		Distance := Max(P.X - Rect.X, 0, Rect.X - (P.X + P.W - 1))
+			+ Max(P.Y - MidY, 0, MidY - (P.Y + P.H - 1))
+		if (!IsObject(Nearest) || Distance < NearestDistance) {
+			Nearest := Monitor
+			NearestDistance := Distance
+		}
+	}
+	if !IsObject(Nearest)
+		return { X: Rect.X, Y: Rect.Y, W: Rect.W, H: Rect.H }
+	P := Nearest.Physical
+	D := Nearest.Driver
+	ScaleX := D.W / P.W
+	ScaleY := D.H / P.H
+	return { X: D.X + (Rect.X - P.X) * ScaleX, Y: D.Y + (Rect.Y - P.Y) * ScaleY,
+		W: Rect.W * ScaleX, H: Rect.H * ScaleY }
+}
+
+
+
+
 ; ===============================================
 ; ===============================================
 ; ======= 2/ Source order =======================

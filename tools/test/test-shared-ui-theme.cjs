@@ -39,11 +39,15 @@ function code(css) {
 	return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-/** Lists the shared stylesheets other than the theme, as paths under ui/. */
+/**
+ * Lists the shared stylesheets other than the theme, as paths under ui/. The
+ * generated colour scale is left out: it is computed from its base hues, and
+ * test-web-theme-scale.cjs holds its source instead.
+ */
 function pageStylesheets() {
 	const out = [];
 	for (const entry of fs.readdirSync(UI, { withFileTypes: true })) {
-		if (!entry.isDirectory() || entry.name === 'vendor') continue;
+		if (!entry.isDirectory() || entry.name === 'vendor' || entry.name === '_generated') continue;
 		for (const file of fs.readdirSync(path.join(UI, entry.name))) {
 			if (file.endsWith('.css')) out.push(`${entry.name}/${file}`);
 		}

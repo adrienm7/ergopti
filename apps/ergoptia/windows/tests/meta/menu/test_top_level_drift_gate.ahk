@@ -429,6 +429,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			')',
 			'_HotCommands := _HS_ScopeCommands()',
 			'_HotCommands["hotstrings_toggle"] := MenuRenderer_CategoryGateCommand("Hotstrings")',
+			'_HotCommands["hotstring_palette_open"] := (*) => HotstringPalette_Open()',
 			'_HotGetters := Map(',
 			'"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),',
 			')',

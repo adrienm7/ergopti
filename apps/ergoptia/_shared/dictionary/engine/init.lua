@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Layer (Shared)
 --- DESCRIPTION:
 --- The offline, deterministic autocorrection and word completion of
---- docs/design/dictionary-autocorrect.md, used by the macOS and Linux drivers.
+--- {ergoptia.docs}/design/dictionary-autocorrect.md, used by the macOS and Linux drivers.
 --- The Windows port is windows/dictionary/engine/dictionary.ahk; both are held
 --- to _shared/tests/corpus/dictionary/dictionary_vectors.json.
 ---

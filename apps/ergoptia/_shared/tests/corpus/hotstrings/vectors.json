@@ -253,6 +253,36 @@
 			}
 		},
 		{
+			"id": "utf8_trigger_with_a_character_outside_the_bmp",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): 🙂 is one codepoint but two UTF-16 units: the expansion replaces two characters, not three.",
+			"trigger": "x🙂",
+			"replacement": "smile",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "ab x🙂",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "smile",
+				"backspace_count": 2
+			}
+		},
+		{
+			"id": "utf8_trigger_after_a_character_outside_the_bmp",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): A character outside the BMP just before the trigger stays whole.",
+			"trigger": "btw",
+			"replacement": "smile",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "🙂btw",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "smile",
+				"backspace_count": 3
+			}
+		},
+		{
 			"id": "word_boundary_after_newline",
 			"description": "is_word trigger fires when preceded by a newline (\\n is a word boundary). Declares is_case_sensitive because its replacement is not lower-case: the cased FAMILY conforms the output to the typed trigger, and the lower variant is the LOWER-CASED replacement on Windows — so a family registration would silently discard the casing this vector is written with. Literal registration is what a real entry with an upper-case output uses, and it keeps the vector about the rule it names.",
 			"trigger": "the",
@@ -867,6 +897,20 @@
 			}
 		},
 		{
+			"id": "word_boundary_blocked_after_typographic_apostrophe",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): The typographic apostrophe ships disabled among the word delimiters, so it is a word character: l’the does not fire until the user enables it.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "l’the",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
 			"id": "word_boundary_blocked_after_digit",
 			"description": "Research 2026-12-21 (edge-cases.md): A digit is a word character: 2the does not fire a word-start trigger.",
 			"trigger": "the",
@@ -925,8 +969,8 @@
 			}
 		},
 		{
-			"id": "word_boundary_blocked_after_narrow_no_break_space",
-			"description": "Research 2026-12-21 (edge-cases.md): The current rule: U+202F is no word opener unless the nnbsp delimiter is enabled, so a word-start trigger after the space the layout types inside French guillemets does not fire. Open question in the feature-gaps research note.",
+			"id": "word_boundary_after_narrow_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): U+202F opens a word on every OS, as a space does, whether or not the nnbsp delimiter is enabled.",
 			"trigger": "the",
 			"replacement": "THE",
 			"is_word": true,
@@ -935,18 +979,67 @@
 			"buffer": "a the",
 			"terminator": " ",
 			"expected": {
-				"matched": false
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
 			}
 		},
 		{
-			"id": "word_boundary_blocked_after_guillemet",
-			"description": "Research 2026-12-21 (edge-cases.md): The current rule: « is a word character on every OS, so «the does not fire.",
+			"id": "word_boundary_after_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): U+00A0 opens a word on every OS, as a space does.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "a the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_guillemet",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): the French opening guillemet opens a word, as the curly quotes do, so «the fires.",
 			"trigger": "the",
 			"replacement": "THE",
 			"is_word": true,
 			"auto_expand": true,
 			"is_case_sensitive": true,
 			"buffer": "«the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_guillemet_and_narrow_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): French typography, a no-break space after the guillemet: « coeur becomes « cœur.",
+			"trigger": "coeur",
+			"replacement": "cœur",
+			"is_word": true,
+			"auto_expand": true,
+			"buffer": "« coeur",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "cœur",
+				"backspace_count": 5
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_closing_guillemet",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): only the opening guillemet is in the set; a closing one stays a word character, so »the does not fire.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "»the",
 			"terminator": " ",
 			"expected": {
 				"matched": false

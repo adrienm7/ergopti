@@ -91,7 +91,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "One engine scores a layout on a corpus for the `/lab/comparer` page of the\nsite and the Lab window of the app (Windows, macOS and Linux: the\nsame shared WebView page on every system). The design, the metrics and their\nsources are in [docs/design/layout-analysis.md](../../../docs/design/layout-analysis.md).\nThe corpora come from the corpus module and the key geometry from the app's\nkeycode tables; the optimizer (`@ergopti/optimizer`) searches layouts under\nthis engine's score.\n\nThe app and the site still read these files from\nthe `layout_analysis/` folder of the app's shared UI tree: that folder is a generated\nmount of `src/common/`, `src/web/` and `_generated/` (manifest/paths.json\n`mounts`, restructure plan section 9.12). Edit the files here, never the\nmount; `npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "One engine scores a layout on a corpus for the `/lab/comparer` page of the\nsite and the Lab window of the app (Windows, macOS and Linux: the\nsame shared WebView page on every system). The design, the metrics and their\nsources are in [packages/analysis/analyzer/docs/layout-analysis.md](docs/layout-analysis.md).\nThe corpora come from the corpus module and the key geometry from the app's\nkeycode tables; the optimizer (`@ergopti/optimizer`) searches layouts under\nthis engine's score.\n\nThe app and the site still read these files from\nthe `layout_analysis/` folder of the app's shared UI tree: that folder is a generated\nmount of `src/common/`, `src/web/` and `_generated/` (manifest/paths.json\n`mounts`, restructure plan section 9.12). Edit the files here, never the\nmount; `npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -138,7 +138,7 @@
 						"name": "METRICS",
 						"kind": "value",
 						"signature": "METRICS",
-						"description": "Every metric: unit, direction and what it is a share of. The definitions\nare in docs/design/layout-analysis.md.",
+						"description": "Every metric: unit, direction and what it is a share of. The definitions\nare in packages/analysis/analyzer/docs/layout-analysis.md.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -149,7 +149,7 @@
 						"name": "GRADES",
 						"kind": "value",
 						"signature": "GRADES",
-						"description": "The graded costs (score_weights.json « grades », maintainer 2026-11-21):\neach factor table scales its metric's weight by the kind of event. An\nSFB by the rows its finger crosses (same row, one row, two or more); a\nrow jump (two fingers of one hand on different rows) by how far apart\nthe fingers are (adjacent, one finger between, index and pinky) times\nthe rows it crosses (one, two or more); the travel by the finger that\nmoves. Two tables are not factors (GRADE_KINDS): the alternation reward\non or off, and hand_run's progressive scale (the multiplier of a\nkeystroke by the length of the same-hand run it is in, one per length\nup to the last, then a linear growth). The definitions are in\ndocs/design/layout-analysis.md, « Graded costs ».",
+						"description": "The graded costs (score_weights.json « grades », maintainer 2026-11-21):\neach factor table scales its metric's weight by the kind of event. An\nSFB by the rows its finger crosses (same row, one row, two or more); a\nrow jump (two fingers of one hand on different rows) by how far apart\nthe fingers are (adjacent, one finger between, index and pinky) times\nthe rows it crosses (one, two or more); the travel by the finger that\nmoves. Two tables are not factors (GRADE_KINDS): the alternation reward\non or off, and hand_run's progressive scale (the multiplier of a\nkeystroke by the length of the same-hand run it is in, one per length\nup to the last, then a linear growth). The definitions are in\npackages/analysis/analyzer/docs/layout-analysis.md, « Graded costs ».",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -220,7 +220,7 @@
 						"name": "ACCESS_WEIGHTS",
 						"kind": "value",
 						"signature": "ACCESS_WEIGHTS",
-						"description": "The access weights: the costs of the way a character is reached (a held\nShift or AltGr, the AltGr layer, a dead key's extra press). The choice\nof ways reads the user's own (the other keystroke metrics choose by the\ndefaults), so an edit of one of them analyses again, and rescore()\nrefuses it (docs/design/layout-analysis.md, « Ways of typing »).",
+						"description": "The access weights: the costs of the way a character is reached (a held\nShift or AltGr, the AltGr layer, a dead key's extra press). The choice\nof ways reads the user's own (the other keystroke metrics choose by the\ndefaults), so an edit of one of them analyses again, and rescore()\nrefuses it (packages/analysis/analyzer/docs/layout-analysis.md, « Ways of typing »).",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -1253,7 +1253,7 @@
 						"name": "markIndex",
 						"kind": "function",
 						"signature": "markIndex(total, reference)",
-						"description": "The mark of a total: an index on QWERTY, like Alt Alpha Ranker's\n(maintainer, 2026-11-24; docs/design/layout-analysis.md, « Mark »).\nA layout's cost is minus its total (the penalties less the rewards, in\npoints), and the mark is 100 × (2 − cost / QWERTY's cost) on the same\ncorpus, board and settings: QWERTY reads 100, a layout costing 23 %\nless than QWERTY reads 123, one costing nothing reads 200, and a net\nreward reads above 200, with no ceiling. The index is linear in the\ntotal, so it ranks as the total does and its differences are points\nscaled by one number; a ratio of costs would not survive a cost at or\nbelow 0, which the best layouts approach.",
+						"description": "The mark of a total: an index on QWERTY, like Alt Alpha Ranker's\n(maintainer, 2026-11-24; packages/analysis/analyzer/docs/layout-analysis.md, « Mark »).\nA layout's cost is minus its total (the penalties less the rewards, in\npoints), and the mark is 100 × (2 − cost / QWERTY's cost) on the same\ncorpus, board and settings: QWERTY reads 100, a layout costing 23 %\nless than QWERTY reads 123, one costing nothing reads 200, and a net\nreward reads above 200, with no ceiling. The index is linear in the\ntotal, so it ranks as the total does and its differences are points\nscaled by one number; a ratio of costs would not survive a cost at or\nbelow 0, which the best layouts approach.",
 						"params": [
 							{
 								"name": "total",
@@ -2947,7 +2947,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The optimizer runs a search over key swaps, scored by `@ergopti/analyzer`,\nfor the `/lab/optimiser` page of the site and the Lab window of the\napp on Windows, macOS and Linux. Its design is in\n[docs/design/layout-optimizer.md](../../../docs/design/layout-optimizer.md).\n\nThe app and the site still read these files from\nthe `layout_optimizer/` folder of the app's shared UI tree: that folder is a generated\nmount of `src/common/` and `src/web/` (manifest/paths.json `mounts`,\nrestructure plan section 9.12). Edit the files here, never the mount;\n`npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "The optimizer runs a search over key swaps, scored by `@ergopti/analyzer`,\nfor the `/lab/optimiser` page of the site and the Lab window of the\napp on Windows, macOS and Linux. Its design is in\n[packages/analysis/optimizer/docs/layout-optimizer.md](docs/layout-optimizer.md).\n\nThe app and the site still read these files from\nthe `layout_optimizer/` folder of the app's shared UI tree: that folder is a generated\nmount of `src/common/` and `src/web/` (manifest/paths.json `mounts`,\nrestructure plan section 9.12). Edit the files here, never the mount;\n`npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -6164,7 +6164,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The Lab's layout editor (`@ergopti/lab`) and the layout manager of the app\nedit one layout source and export it to each system. This package holds that\nediting and compiling code, the same on Windows, macOS, Linux and the site:\nthe editor model, the source compiler and emulation table, the target\ncompilers, and the layer editor model. The design is in\n[docs/design/layout-composer.md](../../../docs/design/layout-composer.md).\n\nThe app and the site still read these files from the `layout_editor/`,\n`layout_composer/` and `layer_editor/` folders of the app's shared UI tree:\neach folder is a generated mount of this package's `src/common/<folder>/`,\n`src/web/<folder>/` and `_generated/<folder>/` (manifest/paths.json `mounts`,\nrestructure plan section 9.12). Edit the files here, never the mount;\n`npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "The Lab's layout editor (`@ergopti/lab`) and the layout manager of the app\nedit one layout source and export it to each system. This package holds that\nediting and compiling code, the same on Windows, macOS, Linux and the site:\nthe editor model, the source compiler and emulation table, the target\ncompilers, and the layer editor model. The design is in\n[packages/layout/editor/docs/layout-composer.md](docs/layout-composer.md).\n\nThe app and the site still read these files from the `layout_editor/`,\n`layout_composer/` and `layer_editor/` folders of the app's shared UI tree:\neach folder is a generated mount of this package's `src/common/<folder>/`,\n`src/web/<folder>/` and `_generated/<folder>/` (manifest/paths.json `mounts`,\nrestructure plan section 9.12). Edit the files here, never the mount;\n`npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -27519,6 +27519,28 @@
 			}
 		},
 		{
+			"path": "sg_actions.hotstring_palette",
+			"kind": "single",
+			"label": "🔎 Search hotstrings",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -33352,11 +33374,11 @@
 		"hotstrings": 3824,
 		"hotstring_sections": 75,
 		"hotstring_families": 10,
-		"actions": 302,
+		"actions": 303,
 		"actions_per_os": {
-			"windows": 259,
-			"macos": 271,
-			"linux": 248
+			"windows": 260,
+			"macos": 272,
+			"linux": 249
 		},
 		"settings": 378,
 		"settings_per_os": {
@@ -33394,10 +33416,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 874,
-			"windows_ahk_files": 2065,
-			"macos_lua_files": 2433,
-			"linux_lua_files": 1077,
+			"js_checks": 895,
+			"windows_ahk_files": 2070,
+			"macos_lua_files": 2440,
+			"linux_lua_files": 1083,
 			"shared_lua_files": 2
 		}
 	},

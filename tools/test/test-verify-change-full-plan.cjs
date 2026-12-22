@@ -239,9 +239,9 @@ for (const gate of ['report-style', 'ahk-encoding', 'ahk-suite', 'ahk-parse', 'a
 	assert(mixedAhk.has(gate), `mixed report and production AHK must retain ${gate}`);
 }
 for (const file of [
-	'docs/memory/windows-ahk.md',
+	repoPaths.rel('ergoptia.docs', 'memory/windows-ahk.md'),
 	'.agents/skills/verify-change/SKILL.md',
-	'apps/ergoptia/docs/architecture.md',
+	repoPaths.rel('ergoptia.docs', 'architecture.md'),
 	'docs/audits/ahk/report.md',
 	'docs/audits/performance/probe.json'
 ]) {

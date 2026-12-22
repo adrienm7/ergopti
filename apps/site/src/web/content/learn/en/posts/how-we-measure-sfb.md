@@ -28,15 +28,15 @@ pages:
   - lab
   - ergopti-benchmarks
 history:
-  - path: docs/design/layout-analysis.md
+  - path: packages/analysis/analyzer/docs/layout-analysis.md
     text: 'Same-finger bigram: two consecutive keys on one finger'
 sources:
   - title: Layout analysis engine (Model, Metrics, Ways of typing)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Scores of the other layout analysers
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/analyser-scores.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/analyser-scores.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Default weights of the global layout score

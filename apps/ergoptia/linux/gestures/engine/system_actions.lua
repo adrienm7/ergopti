@@ -372,6 +372,9 @@ M.HANDLERS = {
 		Logger.error(LOG, "clear_notifications: none of %s is installed; this desktop's notifications"
 			.. " cannot be cleared by a command.", table.concat(M.NOTIFICATION_CLIENTS, ", "))
 	end,
+	hotstring_palette = function()
+		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
+	end,
 	open_emoji_picker = function(deps)
 		local command = M.first_installed(M.EMOJI_PICKERS, ShellRunner.has_command)
 		if not command then

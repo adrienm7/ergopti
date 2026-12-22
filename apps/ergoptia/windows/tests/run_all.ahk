@@ -311,6 +311,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../hotstrings/ui/hotstring_palette.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -360,6 +361,8 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
 #Include ../onboarding/engine/start_at_login.ahk
+#Include ../onboarding/engine/import_request.ahk
+#Include ../hotstrings/engine/import_detection.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
@@ -573,6 +576,7 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_position_cache_receipt.ahk
 #Include unit/core/ui/tooltip/test_position_refinement.ahk
 #Include unit/core/ui/tooltip/test_caret_sources.ahk
+#Include unit/core/ui/tooltip/test_caret_follow.ahk
 #Include unit/ai/tooltip/test_grace.ahk
 #Include unit/ai/tooltip/test_render.ahk
 #Include unit/ai/tooltip/test_layout.ahk
@@ -1006,6 +1010,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_manager_host.ahk
 #Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
+#Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
@@ -1165,6 +1170,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
 #Include unit/onboarding/test_metrics_path.ahk
+#Include unit/onboarding/test_import_request.ahk
+#Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
 #Include unit/gestures/engine/test_binding_identity.ahk
@@ -1566,6 +1573,7 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
 #Include unit/keyboard/engine/tap_hold/test_key_history.ahk
+#Include unit/keyboard/engine/tap_hold/test_one_shot_second_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_owned_press.ahk
 #Include unit/keyboard/engine/tap_hold/test_prior_key.ahk
 #Include unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk

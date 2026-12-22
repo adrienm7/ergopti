@@ -500,6 +500,12 @@ OneShotShift() {
     _Stub_SentText.Push({ kind: "one_shot_shift" })
 }
 
+OneShotShiftRestart() {
+    global _Stub_SentText
+    _Stub_SentText.Push({ kind: "one_shot_shift_restart" })
+    return true
+}
+
 DisableCapsWord() {
     global CapsWordEnabled
     CapsWordEnabled := false

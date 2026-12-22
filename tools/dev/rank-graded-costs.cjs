@@ -11,7 +11,7 @@
  * by a graded scale (score_weights.json's shipped one, or a candidate file),
  * and prints the comparison as Markdown: each corpus's top 30 by the graded
  * scale beside its flat rank, Ergopti's layouts, the largest moves and the
- * rank correlation. docs/audits/layout-analysers/graded-costs-ranking.md is
+ * rank correlation. packages/analysis/analyzer/docs/layout-analysers/graded-costs-ranking.md is
  * written from its output.
  *
  * FEATURES & RATIONALE:

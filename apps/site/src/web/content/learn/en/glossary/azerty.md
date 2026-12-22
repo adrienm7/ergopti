@@ -14,20 +14,20 @@ sources:
   - title: French (Legacy, AZERTY) keyboard layout
     url: https://kbdlayout.info/kbdfr
     publisher: kbdlayout.info
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: AZERTY
     url: https://en.wikipedia.org/wiki/AZERTY
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 AZERTY is a variant of [QWERTY](term:qwerty) that appeared in France at the

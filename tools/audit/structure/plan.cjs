@@ -1312,6 +1312,8 @@ function hasSharedRoot(text) {
 
 /** Applies the shared Lua root switch to one file's text. */
 function sharedRootRewrite(text) {
+	// Every form names the retired folder.
+	if (!text.includes('lua')) return text;
 	return SHARED_ROOT_REWRITES.reduce((out, [re, to]) => out.replace(re, to), text);
 }
 

@@ -1,5 +1,14 @@
 # Linux audit closeout, 28 October 2026
 
+> The binary archives named below left the working tree on 22 December 2026;
+> their conclusions are in this folder's reports. Their exact bytes stay in Git
+> history. Recover them into the current folder with:
+
+```sh
+git show 6d46dc93:docs/audits/linux/2026-10-28-closeout/evidence.tar.gz > evidence.tar.gz
+git show 6d46dc93:docs/audits/linux/2026-10-28-closeout/ci-evidence.tar.gz > ci-evidence.tar.gz
+```
+
 This archive preserves the completed Linux audit work and the known outstanding
 items before the execution container is deleted. All times use Europe/Paris.
 The audit is closed at the user's request; it does not certify that every bug
@@ -24,7 +33,7 @@ and OS scope. These include test-infrastructure repairs and comments-only gate
 repairs; they are not 30 independent production defects. Normal upstream merges
 are excluded from the atomic-fix count.
 
-[evidence.tar.gz](evidence.tar.gz) contains the selected original receipts and
+`evidence.tar.gz` contains the selected original receipts and
 old-red/new-green diagnostics. [The manifest](evidence-manifest.json) records
 archive paths, original provenance paths, sizes and SHA-256 digests. Extract
 with `tar -xzf evidence.tar.gz` and use archive-relative paths from that manifest.
@@ -141,7 +150,7 @@ Required aggregate results:
 
 The full attempt-specific job collection contains **69 jobs**.
 [CI.json](CI.json) records the terminal result, counts and precise source bound.
-[ci-evidence.tar.gz](ci-evidence.tar.gz) preserves the dispatch intent,
+`ci-evidence.tar.gz` preserves the dispatch intent,
 preflight/admission, actual run and all paginated jobs, source blob mapping,
 documentation gates, normal push receipt and completed worktree retirement.
 [Its manifest](ci-evidence-manifest.json) supplies archive paths and hashes.

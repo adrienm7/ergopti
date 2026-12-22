@@ -67,6 +67,7 @@ local OnlySelector = require("tests.support.only_selector")
 local ModuleGroups = require("tests.support.module_groups")
 local Discovery = require("tests.lua.core.runner_discovery")
 local RunnerFiles = require("tests.lua.core.runner_files")
+local RunnerRedFile = require("tests.lua.core.runner_red_file")
 
 -- --only accepts an exact test module path/name or a historical case-name
 -- substring, so one file or behaviour can be re-run from a red message
@@ -74,16 +75,18 @@ local RunnerFiles = require("tests.lua.core.runner_files")
 -- --module selects one domain group so CI can shard the suite.
 -- --files names a list of test files, the tests of the features a change touches
 -- (or ERGOPTI_TEST_FILES, below).
+-- --red-file writes which modules are red (runner_red_file.lua).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
+local red_file = nil
 if arg then
 	local index = 1
 	while index <= #arg do
 		local option, value = arg[index]:match("^(%-%-[%w%-]+)=(.*)$")
 		local separated = option == nil
 		option = option or arg[index]
-		if option ~= "--only" and option ~= "--module" and option ~= "--files" then
+		if option ~= "--only" and option ~= "--module" and option ~= "--files" and option ~= "--red-file" then
 			io.stderr:write("tests/run.lua: unknown argument " .. tostring(arg[index]) .. "\n")
 			os.exit(2)
 		end
@@ -94,6 +97,7 @@ if arg then
 		end
 		if option == "--only" then only_filter = value
 		elseif option == "--files" then files_list = value
+		elseif option == "--red-file" then red_file = value
 		else module_group = value end
 		index = index + (separated and 2 or 1)
 	end
@@ -218,6 +222,8 @@ print(string.format(
 	"\n========================================\nOVERALL RESULTS:\nTotal modules: %d\nPassed tests:  %d\nFailed tests:  %d\n========================================",
 	total_modules, r.passed, r.failed
 ))
+
+RunnerRedFile.publish(red_file, total_modules, r, helpers.timing_failed())
 
 if r.failed > 0 then
 	print("\n--- DETAILED FAILURES ---")

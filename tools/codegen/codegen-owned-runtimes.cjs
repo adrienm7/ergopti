@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtimes Table Generator
  * DESCRIPTION:
- * Writes the tables of docs/design/owned-runtimes.md (headline counts, and the
+ * Writes the tables of {ergoptia.docs}/design/owned-runtimes.md (headline counts, and the
  * macOS, Linux and Windows rows) from _shared/core/network/data/owned_runtimes.json.
  *
  * FEATURES & RATIONALE:

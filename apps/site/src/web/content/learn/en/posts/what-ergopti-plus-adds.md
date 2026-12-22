@@ -37,7 +37,11 @@ sources:
     url: https://ballerboo.github.io/boolayout/
     publisher: ballerboo
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: Exclusive Ergopti+ features (Ergoptia page source)
+    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte
+    publisher: Ergopti repository
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Ergopti is a keyboard layout. **Ergopti+** is its extended version, designed

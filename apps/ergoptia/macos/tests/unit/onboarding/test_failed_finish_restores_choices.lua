@@ -21,7 +21,7 @@ local OLD_DIR = "/old-config/"
 local NEW_DIR = "/new-config/"
 
 local ANSWERS = {
-	locale = "de", config_dir = NEW_DIR,
+	locale = "de", import_now = false, config_dir = NEW_DIR,
 	operations = { { path = "gestures.enabled", value = false } },
 }
 

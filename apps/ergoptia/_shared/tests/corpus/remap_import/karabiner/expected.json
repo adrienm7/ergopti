@@ -1,0 +1,89 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": ""
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"kind": "remap",
+			"where": "karabiner.json#simple1"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": "ctrl"
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "karabiner.json#rule1.1",
+			"label": "Caps: Ctrl when held, Escape alone"
+		},
+		{
+			"maps": false,
+			"reason": "key_not_in_catalog",
+			"setting": null,
+			"key": "a",
+			"tap": "a",
+			"hold": {
+				"modifiers": ["shift"]
+			},
+			"kind": "tap_hold",
+			"where": "karabiner.json#rule2.1",
+			"label": "Home-row mod on A"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_layer": "nav"
+			},
+			"key": "space",
+			"tap": "space",
+			"hold": {
+				"layer": "nav"
+			},
+			"kind": "tap_hold",
+			"where": "karabiner.json#rule3.1",
+			"label": "Space: navigation layer"
+		},
+		{
+			"maps": false,
+			"reason": "macro",
+			"setting": null,
+			"key": "j",
+			"kind": "macro",
+			"where": "karabiner.json#rule4.1",
+			"label": "Cmd+J opens something"
+		},
+		{
+			"maps": false,
+			"reason": "combo",
+			"setting": null,
+			"key": "j+k",
+			"kind": "combo",
+			"where": "karabiner.json#rule5.1",
+			"label": "jk together is Escape"
+		},
+		{
+			"maps": false,
+			"reason": "app_specific",
+			"setting": null,
+			"key": "alt_gr",
+			"kind": "tap_hold",
+			"where": "karabiner.json#rule6.1",
+			"label": "Only in Terminal"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.space]\ntap_action = \"\"\nhold_layer = \"nav\"\n"
+}

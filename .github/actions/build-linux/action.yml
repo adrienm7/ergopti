@@ -55,7 +55,7 @@ runs:
           libglib2.0-dev glib-networking dconf-gsettings-backend \
           gsettings-desktop-schemas
 
-    # The bundle builds the proxy sign-in relay (docs/design/proxy-auth-relay.md)
+    # The bundle builds the proxy sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md)
     # with the repository's one Go pin, the one the managed Ollama build uses.
     - name: Read the pinned Go toolchain
       id: go-pin

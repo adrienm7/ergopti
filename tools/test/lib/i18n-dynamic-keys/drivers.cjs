@@ -50,6 +50,7 @@ const MENU_COMMAND_MODE_SITES = [
 const LINUX_GESTURES = ROOT + 'linux/gestures/engine/manager.lua';
 const LINUX_CONFLICTS = ROOT + 'linux/gestures/ui/conflicts.lua';
 const LINUX_HOTSTRINGS = ROOT + 'linux/hotstrings/ui/menu/hotstrings.lua';
+const LINUX_PALETTE = ROOT + 'linux/hotstrings/ui/hotstring_palette.lua';
 const LINUX_BACKEND_ROWS = ROOT + 'linux/ai/ui/menu/backend_rows.lua';
 const LINUX_TAP_KEYS = ROOT + 'linux/shortcuts/engine/tap_keys.lua';
 const LINUX_ACCENTED = ROOT + 'linux/shortcuts/engine/accented_shortcuts.lua';
@@ -323,10 +324,11 @@ module.exports = [
 	},
 	{
 		prefix: 'category.',
-		files: [LINUX_HOTSTRINGS],
+		files: [LINUX_HOTSTRINGS, LINUX_PALETTE],
 		source:
 			'the hotstring group ids of menu.toml [menu.hotstring_groups] outside the language packs of ' +
-			'_index.toml (those are named by their own pack description), and the PERSONAL_CATEGORY id',
+			'_index.toml (those are named by their own pack description), and the PERSONAL_CATEGORY id; ' +
+			'the hotstring palette names a group by the same key, its description otherwise',
 		keys: () => {
 			const languages = ctx.toml(HOTSTRING_INDEX).languages.order;
 			const groups = Object.values(ctx.toml(MENU_TOML).menu.hotstring_groups)

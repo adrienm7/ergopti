@@ -2865,6 +2865,16 @@ status_rows.focus_unchecked = [{ type = "label", i18n = "menu.hotstrings.focus_u
 platforms = ["hs"]
 unavailable = "hide"
 
+# The quick search over the user's hotstrings (_shared/ui/hotstring_palette):
+# typed, copied, edited or shared from one window, opened here, by a bound
+# shortcut (action hotstring_palette) or by a {palette:#category} hotstring.
+# It follows the switch group, whose separator the menu-first-group rule
+# requires right after scope_clear.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "hotstring_palette_open"
+i18n = "menu.hotstrings.palette"
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"
@@ -2895,7 +2905,7 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
-# The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
+# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
@@ -3025,6 +3035,15 @@ id = "personal_hotstring_open_editor"
 i18n = "menu.hotstrings.open_editor"
 disabled_when = ["personal_hotstring_editor_ready"]
 
+# The import of another text expander's snippets: the same editor, opened on its
+# import dialog (_shared/ui/hotstring_import/wizard.js). npm run migrate is the
+# same import without the application.
+[[menu.personal_hotstring_commands]]
+type = "command"
+id = "personal_hotstring_import"
+i18n = "menu.hotstrings.import"
+disabled_when = ["personal_hotstring_editor_ready"]
+
 [[menu.word_expanders_menu]]
 type = "command"
 id = "word_expanders_enable_all"
@@ -3121,6 +3140,8 @@ type = "---"
 [[menu.hotstrings_params_group]]
 type = "list"
 id = "preview_bubbles"
+# Linux draws it in `parameter_preview_placement` in a Wayland session.
+status_rows.wayland = [{ type = "label", i18n = "menu.hotstrings.tooltip_caret_wayland" }]
 
 # Preview checkbox declarations retain the existing presence/style positions.
 [[menu.preview_colored_control]]
@@ -4047,7 +4068,7 @@ caption_format = "numbered"
 platforms = ["ahk"]
 unavailable = "hide"
 
-# A listed game's chat detection on screen (phase 2, docs/design/game-chat-mode.md)
+# A listed game's chat detection on screen (phase 2, {ergoptia.docs}/design/game-chat-mode.md)
 # on Windows, after its chat keys: why its looks stopped, then the capture of
 # its open chat box (greyed until its window was seen in front) or, once it has
 # a reference, the row that removes it. macOS and Linux draw the same rows from
@@ -4325,6 +4346,15 @@ id = "parameter_preview_magic"
 [[menu.hotstrings_preview_frame]]
 type = "list"
 id = "parameter_preview_presence"
+
+# Why the bubbles are not at the text caret: Wayland gives an application no
+# position outside its own window. One inert row with its reason, drawn only in
+# such a session; Windows, macOS and an X11 session place them at the caret.
+[[menu.hotstrings_preview_frame]]
+type = "list"
+id = "parameter_preview_placement"
+platforms = ["linux"]
+reason_key = "platform_reason.tooltip_caret_needs_x11"
 
 [[menu.hotstrings_preview_frame]]
 type = "---"

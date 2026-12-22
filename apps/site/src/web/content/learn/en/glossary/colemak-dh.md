@@ -14,12 +14,12 @@ sources:
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/
     publisher: ColemakMods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak
     url: https://colemak.com/
     publisher: colemak.com
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The name says what it does: it moves the `D` and `H` keys. On standard
@@ -33,7 +33,7 @@ left hand it also applies the [angle mod](term:angle-mod) to `Z`, `X` and
 without relearning everything.
 
 SteveP launched the original Mod-DH in October 2014, with a small revision in
-May 2017. There are separate versions for [ISO](term:iso-keyboard),
+May 2017 that was undone in October 2020. There are separate versions for [ISO](term:iso-keyboard),
 [ANSI](term:ansi-keyboard) and matrix-like boards such as
 [ortholinear keyboards](term:ortholinear-keyboard). The matrix one was once
 called Colemak-DHm. Colemak's own site calls Mod-DH an unofficial variant.

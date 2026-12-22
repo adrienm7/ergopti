@@ -210,6 +210,11 @@ end
 -- about a real child (CI 43024025237: each attempt ended "done" at once).
 local PROCESS_OWNERS = { "core.process.adapters.owned_process", "core.process.adapters.shell_runner", "diagnostics.engine.adapter_errors" }
 
+-- What fresh() replaces for one case.
+local CASE_MODULES = { "ai.engine.api.api_remote", "ai.engine.local_servers.catalogue",
+	"ai.engine.policy.provider_config_policy", "ai.engine.local_servers.auth", "ai.engine.settings.api_token_store",
+	"ai.engine.settings.api_entries", "ai.engine.settings.api_key_migration" }
+
 -- Longest wait for a child to answer: a bound on a loaded runner, never a
 -- timing the case relies on.
 local SETTLE_MS = 20000
@@ -217,7 +222,8 @@ local SETTLE_MS = 20000
 --- Runs a case over a fresh migration, always shutting it down after.
 --- @param fn function Receives (migration, entries, store, scheduler, log).
 local function with_migration(fn)
-	local saved = {}
+	local loaded, saved = {}, {}
+	for name, module in pairs(package.loaded) do loaded[name] = module end
 	for _, name in ipairs(PROCESS_OWNERS) do
 		saved[name] = package.loaded[name]
 		package.loaded[name] = nil
@@ -234,6 +240,9 @@ local function with_migration(fn)
 		if not called then error(failure, 0) end
 	end)
 	for _, name in ipairs(PROCESS_OWNERS) do package.loaded[name] = saved[name] end
+	-- The real secret-tool store and the entries bound to it leave with the case:
+	-- a later module would otherwise save its keys through this host's keyring.
+	for _, name in ipairs(CASE_MODULES) do package.loaded[name] = loaded[name] end
 	if not ok then error(err, 0) end
 end
 
@@ -401,5 +410,35 @@ helpers.describe("api_key_migration: an attempt overtaken by a save or a shutdow
 		helpers.assert_eq(migration.shutdown(), true)
 		helpers.assert_eq(world.cleared, { "secret-service:a#2" }, "no stored key is left named by no file")
 		world.restore()
+	end)
+end)
+
+helpers.describe("api token store: the programs it starts", function()
+	helpers.it("hands a key only to the trusted secret-tool, never to PATH's (api-key-trusted-tool)", function()
+		local SystemCommands = require("core.process.engine.system_commands")
+		local saved_store = package.loaded["ai.engine.settings.api_token_store"]
+		local Store = helpers.load_module("ai.engine.settings.api_token_store")
+		local started = {}
+		SystemCommands._set_available(function() return true end)
+		Store._set_backend_for_test(nil)
+		Store._set_async_start_for_test(function(program, args)
+			started[#started + 1] = { program = program, args = args }
+			return {}
+		end)
+		local ok, err = pcall(function()
+			local tool = SystemCommands.path("secret-tool")
+			Store.store_async("cerebras-1", "csk", 1000, function() end)
+			Store.clear_async("secret-service:cerebras-1#1", 1000, function() end)
+			Store.probe_lock_async(1000, function() end)
+			helpers.assert_eq(started[1].program, "/bin/sh", "the key is fed by the system shell")
+			helpers.assert_eq(started[1].args[3], tool, "to the trusted tool")
+			helpers.assert_eq(started[2].program, tool, "which also clears a key")
+			helpers.assert_eq(started[3].program, SystemCommands.path("gdbus"), "the lock is read by the trusted gdbus")
+		end)
+		Store._set_async_start_for_test(nil)
+		SystemCommands._set_available(nil)
+		-- This store has no stand-in backend: a later module would use the real keyring.
+		package.loaded["ai.engine.settings.api_token_store"] = saved_store
+		if not ok then error(err, 0) end
 	end)
 end)

@@ -1,0 +1,79 @@
+[
+	{
+		"source": "comboList.json",
+		"format": "beeftext",
+		"items": [
+			{
+				"trigger": "!thx",
+				"output": "Thanks!\n{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "comboList.json#1"
+			},
+			{
+				"trigger": "!now",
+				"output": "{datetime:+1d,dddd DD MMMM YYYY HH:mm}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["date_token_approximated"],
+				"where": "comboList.json#2"
+			},
+			{
+				"trigger": "!p",
+				"output": "{clipboard}{key:enter*2}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "comboList.json#3"
+			},
+			{
+				"trigger": "!old",
+				"output": "old format",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "comboList.json#6"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": "!ask",
+				"where": "comboList.json#4",
+				"detail": "#{input:Name}"
+			},
+			{
+				"code": "disabled",
+				"label": "!off",
+				"where": "comboList.json#5",
+				"detail": null
+			}
+		],
+		"warnings": []
+	}
+]

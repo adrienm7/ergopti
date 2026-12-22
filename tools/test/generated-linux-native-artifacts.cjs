@@ -8,7 +8,7 @@
  * canonical builder, no-replace publication and mandatory bundle check agree.
  * This proves the source recipe; actual compiler/ELF/package qualification is
  * a separate native gate. Generated binaries never enter the tracked tree.
- * The proxy sign-in relay (docs/design/proxy-auth-relay.md) is admitted the
+ * The proxy sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md) is admitted the
  * same way, from its Go sources and its own no-replace builder.
  * ==============================================================================
  */

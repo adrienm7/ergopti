@@ -445,7 +445,7 @@ assemble_native_runtime() {
 	done
 	lipo -create "$switcher_build/arm64" "$switcher_build/x86_64" \
 		-output "$APP_PATH/Contents/MacOS/SystemSwitcherState"
-	# The local NTLM/Negotiate relay (docs/design/proxy-auth-relay.md): one
+	# The local NTLM/Negotiate relay ({ergoptia.docs}/design/proxy-auth-relay.md): one
 	# universal binary beside the launcher, where field_check_ports.lua and
 	# network-retry.sh resolve it. Its cgo half opens GSS.framework with dlopen,
 	# so each slice is compiled with the clang of its own architecture.

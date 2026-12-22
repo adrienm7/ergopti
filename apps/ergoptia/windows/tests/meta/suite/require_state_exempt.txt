@@ -1,0 +1,50 @@
+# Stateful modules exempt from the guard scan of test_require_state_pattern.ahk.
+# Kept small and re-verified: a line naming a file that does not exist fails.
+# One driver path per line, with the reason above it for every new entry.
+ai/engine/api/common.ahk
+ai/engine/api_ollama/init.ahk
+ai/engine/api/remote.ahk
+ai/engine/settings/models.ahk
+ai/engine/settings/profiles.ahk
+metrics/engine/capture/hook.ahk
+tap_hold/engine/loader.ahk
+ai/engine/bridge.ahk
+menu/ui/tray_menu.ahk
+gestures/engine/actions.ahk
+ai/engine/ollama/deps_checker.ahk
+layouts/engine/layout.ahk
+# _HardwareCapsLockOn — a self-initialising flag, not injected state. It is
+# seeded from the real toggle at its declaration and thereafter written only
+# by ToggleCapsLock, so there is no init to guard: a require_state early
+# return would sit in UpdateCapsLockLED, which runs on the CapsWord path.
+# It exists precisely BECAUSE the previous design had no such variable and
+# re-derived the hardware intent from GetKeyState — the bit the same function
+# writes — which made the CapsLock LED self-latching.
+shortcuts/engine/capsword.ahk
+# _ComposerCheckBusy — a re-entrancy flag, not injected state. It starts false
+# at its declaration, ComposerCheck_Run sets it for the one running check and
+# that check's terminal step clears it; there is no init for a guard to wait on.
+layouts/ui/layout_manager/composer_check.ahk
+# _ProxyOverrideDeclaration is a lazy cache of a shipped file and _ProxyOverrideStored
+# is written with the published value; a reader before boot sees "automatic", the
+# declared empty value, by design. There is no injected state for a guard to wait on.
+core/network/adapters/proxy_override.ahk
+# _LayEdWin_StudioCache — a lazy cache of the last typing-statistics
+# projection, keyed by the keystats folder stamp. It starts empty at its
+# declaration and the editor window fills it after a complete worker read;
+# an empty cache only means the next read starts a worker.
+layouts/ui/layout_manager/editor_window.ahk
+# _HSP_History — the past searches the palette's up arrow recalls, for the
+# driver's life. It starts empty at its declaration and only the palette's own
+# session fills it; an empty list only means there is nothing to recall.
+hotstrings/ui/hotstring_palette.ahk
+# _TimedPauseTimer, _TimedPauseOwned, _TimedPauseMinutes — the running timed
+# pause. All three start empty at their declaration, TimedPause_Start sets
+# them and TimedPause_Changed or the timer's end clears them; empty means no
+# timed pause runs, which every reader accepts.
+shortcuts/engine/timed_pause.ahk
+# _WorkflowEditorCreation — a pending-request slot, not injected state. It
+# starts 0 at its declaration, the action picker's « New workflow… » fills it
+# and the next save that adds a workflow empties it; a newer request replaces
+# it by design, so there is no init for a guard to wait on.
+shortcuts/engine/workflows/editor_host.ahk

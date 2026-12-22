@@ -1,0 +1,197 @@
+[
+	{
+		"source": "hotstrings.ahk",
+		"format": "autohotkey",
+		"items": [
+			{
+				"trigger": "btw",
+				"output": "by the way",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:3"
+			},
+			{
+				"trigger": "@@",
+				"output": "someone@example.org",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:4"
+			},
+			{
+				"trigger": "ing",
+				"output": "ING",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:5"
+			},
+			{
+				"trigger": "CPU",
+				"output": "central processing unit",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:6"
+			},
+			{
+				"trigger": "raw",
+				"output": "{{}Enter{}} stays literal",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:7"
+			},
+			{
+				"trigger": "addr",
+				"output": "12 Main Street{Enter}Springfield{Left 3}",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:8"
+			},
+			{
+				"trigger": "copyall",
+				"output": "{key:ctrl+a}{key:ctrl+c} done",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:9"
+			},
+			{
+				"trigger": "uni",
+				"output": "café",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:10"
+			},
+			{
+				"trigger": "esc",
+				"output": "line\nnext\ttab",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:11"
+			},
+			{
+				"trigger": "sig",
+				"output": "Best regards,\nAda",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:13"
+			},
+			{
+				"trigger": "omit",
+				"output": "omitted",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["option_ignored"],
+				"where": "hotstrings.ahk:22"
+			},
+			{
+				"trigger": "call",
+				"output": "from a call",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "hotstrings.ahk:26"
+			}
+		],
+		"skipped": [
+			{
+				"code": "script",
+				"label": "run",
+				"where": "hotstrings.ahk:12",
+				"detail": null
+			},
+			{
+				"code": "script",
+				"label": "code",
+				"where": "hotstrings.ahk:18",
+				"detail": null
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_line",
+				"where": "hotstrings.ahk:28",
+				"detail": null
+			}
+		]
+	}
+]
