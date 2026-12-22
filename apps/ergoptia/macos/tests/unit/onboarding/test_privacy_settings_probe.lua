@@ -61,6 +61,9 @@ helpers.describe("privacy settings probe (permissions-assistant-drag)", function
 	helpers.it("the drag icon passes its app and its point as separate arguments", function()
 		local argv = DragPanel.argv("/Applications/A.app", 12, 34.25)
 		helpers.assert_eq(table.concat(argv, "|"), "--permission-drag-panel|--app|/Applications/A.app|--at|12.0,34.2")
+		helpers.assert_eq(table.concat(DragPanel.argv("/Applications/A.app", 12, 34.25, "4242"), "|"),
+			"--permission-drag-panel|--app|/Applications/A.app|--at|12.0,34.2|--launcher|4242",
+			"the icon passes a quit on to this launcher (drag-icon-passes-quit-on)")
 		helpers.assert_throws(function() DragPanel.show("relative.app", 1, 2) end)
 		helpers.assert_throws(function() DragPanel.point(0 / 0, 1) end, "a NaN point is refused")
 	end)
