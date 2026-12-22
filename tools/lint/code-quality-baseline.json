@@ -950,7 +950,7 @@
 		"apps/ergoptia/src/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/keyboard/tap_hold_migrate_contract.lua": {
+		"apps/ergoptia/src/_shared/tests/lua/keyboard/tap_hold_decision_contract.lua": {
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/layouts/catalogue_source_contract.lua": {
@@ -4287,9 +4287,6 @@
 		"apps/ergoptia/src/linux/tests/unit/keyboard/layers/test_nav_layer_repeat_and_pointer.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/keyboard/tap_hold/test_capability_fix.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/tests/unit/keyboard/tap_hold/test_engine_modifier_key.lua": {
 			"complex_function": 1,
 			"long_file": 3,
@@ -4568,7 +4565,7 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/menu/structure/test_matches_manifest.lua": {
 			"complex_function": 2,
-			"duplicate_block": 8,
+			"duplicate_block": 7,
 			"long_file": 14,
 			"long_function": 9
 		},
@@ -6103,7 +6100,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/init.lua": {
-			"complex_function": 43,
+			"complex_function": 41,
 			"dead_export": 5,
 			"import_cycle": 1,
 			"long_file": 74,
@@ -9511,7 +9508,6 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_bulk_owner_bulk_settings.lua": {
@@ -13483,9 +13479,6 @@
 		},
 		"tools/codegen/codegen-config-keys.cjs": {
 			"dead_export": 2
-		},
-		"tools/codegen/codegen-config-schema-metrics.cjs": {
-			"dead_export": 1
 		},
 		"tools/codegen/codegen-contracts-json.cjs": {
 			"dead_export": 1
