@@ -52,6 +52,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Calendar = require("metrics.engine.calendar")
 local TableUtil = require("core.text.engine.table_util")
 local StorageOwned = require("core.fs.engine.storage_owned")
+local ProcLoad = require("metrics.engine.system.proc_load")
 
 local LOG = "metrics.engine.system.metrics"
 
@@ -107,8 +108,7 @@ local _probe = new_probe()
 local _events = {}
 
 -- The kernel files CPU and memory are read from: these, or a test's fixtures.
-local PROC_STAT_PATH, MEMINFO_PATH = "/proc/stat", "/proc/meminfo"
-local _proc = { stat = PROC_STAT_PATH, meminfo = MEMINFO_PATH }
+local _proc = ProcLoad.PATHS
 
 -- How often CPU and memory are sampled, the interval macOS and Windows use.
 local SYSTEM_LOAD_POLL_MS = require("core.timing.engine.timings").ms("keystats", "system_load_poll_ms")
@@ -297,67 +297,6 @@ local function read_machine(ask)
 	return { battery = read_battery(ask), ssid = ssid, ssid_source = ssid_source,
 		locked = read_locked(ask), muted = read_muted(ask) }
 end
-
---- Reads a whole small kernel file.
---- @param path string
---- @return string|nil
-local function read_proc(path)
-	local fh = io.open(path, "rb")
-	if not fh then return nil end
-	local ok, text = pcall(fh.read, fh, "*a")
-	pcall(fh.close, fh)
-	if not ok or type(text) ~= "string" then return nil end
-	return text
-end
-
---- The aggregate CPU counters of /proc/stat's first line, in clock ticks.
---- @return table|nil { total, idle, user }
-local function read_cpu()
-	local text = read_proc(_proc.stat)
-	local line = text and text:match("^cpu%s+([^\n]+)")
-	if not line then return nil end
-	local fields = {}
-	for value in line:gmatch("%d+") do fields[#fields + 1] = tonumber(value) end
-	if #fields < 4 then return nil end
-	-- user nice system idle iowait irq softirq steal: guest time is already
-	-- inside user and nice, so the first eight fields are the whole.
-	local total = 0
-	for index = 1, math.min(#fields, 8) do total = total + fields[index] end
-	return { total = total, idle = fields[4] + (fields[5] or 0), user = fields[1] + fields[2] }
-end
-
---- Physical memory from /proc/meminfo, in kibibytes.
---- @return number|nil total
---- @return number|nil available
-local function read_memory()
-	local text = read_proc(_proc.meminfo)
-	if not text then return nil end
-	local total = tonumber(text:match("MemTotal:%s+(%d+) kB"))
-	local available = tonumber(text:match("MemAvailable:%s+(%d+) kB"))
-	if not total or total <= 0 or not available or available > total then return nil end
-	return total, available
-end
-
---- One system-load sample: overall CPU since the previous one, and memory now.
---- @param previous table|nil The previous CPU counters.
---- @return table metadata Possibly empty.
---- @return table|nil cpu The counters now.
-local function sample_load(previous)
-	local meta, cpu = {}, read_cpu()
-	if cpu and previous and cpu.total > previous.total then
-		local span = cpu.total - previous.total
-		meta.cpu_pct = math.max(0, math.min(100, math.floor((1 - (cpu.idle - previous.idle) / span) * 100 + 0.5)))
-		meta.cpu_user_percent = math.floor(math.max(0, math.min(100, (cpu.user - previous.user) / span * 100)) * 10 + 0.5) / 10
-	end
-	local total, available = read_memory()
-	if total then
-		meta.ram_used_pct = math.floor((1 - available / total) * 100 + 0.5)
-		meta.ram_total_mb = math.floor(total / 1024 + 0.5)
-		meta.ram_free_mb = math.floor(available / 1024 + 0.5)
-	end
-	return meta, cpu
-end
-
 
 
 
@@ -576,7 +515,7 @@ function M.sample(readings)
 	end
 
 	if not _last.load_at_ms or now_ms - _last.load_at_ms >= SYSTEM_LOAD_POLL_MS then
-		local load, cpu = sample_load(_last.cpu)
+		local load, cpu = ProcLoad.sample(_proc, _last.cpu)
 		_last.load_at_ms, _last.cpu = now_ms, cpu
 		if next(load) ~= nil then transition("system_load", load) end
 	end
@@ -732,7 +671,7 @@ function M._reset()
 	_last, _probe = new_last(), new_probe()
 	_wireless_path = WIRELESS_PATH
 	_audio_source = nil
-	_proc = { stat = PROC_STAT_PATH, meminfo = MEMINFO_PATH }
+	_proc = ProcLoad.PATHS
 	_desktop = { read = nil, reason = "platform_reason.desktop_changes_need_workspace_interface" }
 end
 

@@ -126,7 +126,9 @@ helpers.describe("system metrics: a tick never waits (linux-system-sample-blocks
 			helpers.assert_eq(metrics.current().battery_count, 2, "the interval runs between ticks, not between answers")
 		end)
 	end)
+end)
 
+helpers.describe("system metrics: an answer that comes late or not at all (linux-system-sample-blocks-keys)", function()
 	helpers.it("samples nothing when the driver was paused meanwhile", function()
 		with_tick(function(metrics, at, pending)
 			at(0, function() return false end)
