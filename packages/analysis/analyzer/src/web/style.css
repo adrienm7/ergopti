@@ -1461,7 +1461,7 @@ body:has(> main.layout-analysis) {
 .layout-analysis .la-tab[aria-selected='true'] {
 	background: var(--la-surface);
 	border-bottom-color: var(--la-tab-accent);
-	box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.12);
+	box-shadow: 0 0.0625rem 0.1875rem rgba(var(--scale-shadow-rgb), 0.12);
 	color: inherit;
 	font-weight: 700;
 }
