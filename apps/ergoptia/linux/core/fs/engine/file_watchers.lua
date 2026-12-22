@@ -36,6 +36,8 @@ local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local reload_gate = require("core.lifecycle.engine.reload.gate")
 local FileSystem = require("core.fs.adapters.file_system")
+local NativeDirectory = require("core.fs.engine.native_directory")
+local SourceTree = require("core.fs.engine.source_tree")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
 local Shell = require("core.process.adapters.shell_runner")
 local NativePath = require("core.fs.engine.native_path")
@@ -201,7 +203,7 @@ local function _mtime(path)
 end
 
 --- Lists directory entries, skipping . and ..
---- Prefers posix.dir() when available (no shell spawn); falls back to ls.
+--- Prefers posix.dir(), then libuv (no shell spawn either); falls back to ls.
 --- @param dir string Directory path.
 --- @return table List of entry names.
 local function _list_dir(dir)
@@ -217,8 +219,9 @@ local function _list_dir(dir)
 			return result
 		end
 	end
-	-- Fallback: ls -1 (POSIX).
+	if luv and luv.fs_opendir then return NativeDirectory.visible_names(dir) end
 	local entries = {}
+	-- Fallback: ls -1 (POSIX).
 	local ok, fh = pcall(io.popen, SystemCommands.path("ls") .. " -1 " .. TextUtils.shell_quote(dir) .. " 2>/dev/null", "r")
 	if ok and fh then
 		for line in fh:lines() do
@@ -229,15 +232,21 @@ local function _list_dir(dir)
 	return entries
 end
 
+--- stat(2) of a path through libuv, which `test -d` runs in a process of its own.
+--- @param path string
+--- @param read function luv.fs_stat, or luv.fs_lstat to refuse a symbolic link.
+--- @return boolean
+local function _stat_is_dir(path, read)
+	local ok, stat = pcall(read, path)
+	return ok and type(stat) == "table" and stat.type == "directory"
+end
+
 --- Checks if a path is a directory.
 --- @param path string
 --- @param nofollow boolean|nil Refuse a symbolic link to a directory.
 --- @return boolean
 local function _is_dir(path, nofollow)
-	if nofollow and luv and type(luv.fs_lstat) == "function" then
-		local ok, stat = pcall(luv.fs_lstat, path)
-		return ok and type(stat) == "table" and stat.type == "directory"
-	end
+	if nofollow and luv and luv.fs_lstat then return _stat_is_dir(path, luv.fs_lstat) end
 	if posix and posix.stat then
 		local ok, st = pcall(posix.stat, path)
 		if ok and st and st.type then
@@ -246,6 +255,8 @@ local function _is_dir(path, nofollow)
 			return st.mode == "directory"
 		end
 	end
+	-- luaposix is optional, and rarely installed.
+	if not nofollow and luv and luv.fs_stat then return _stat_is_dir(path, luv.fs_stat) end
 	-- Fallback.
 	local quoted = TextUtils.shell_quote(path)
 	local link_guard = nofollow and (" && test ! -L " .. quoted) or ""
@@ -477,34 +488,6 @@ end
 -- ======= 7/ Pump Backend (mtime poll) ====
 -- =========================================
 -- =========================================
-
---- Lists the folders and .lua files of a developer source tree, without test
---- folders and hidden folders, with one find(1) per kind: a stat per entry would
---- spawn a process for each of the tree's files when posix is absent.
---- @param root string Absolute source tree.
---- @param kind string "d" for folders, "f" for .lua files.
---- @return table paths Absolute paths.
-local function _source_tree(root, kind)
-	local quoted = TextUtils.shell_quote(root)
-	local predicate = kind == "d" and "-type d -print0" or "-type f -name '*.lua' -print0"
-	local command = SystemCommands.path("find") .. " " .. quoted .. " -mindepth 1 -type d \\( -name tests -o -name '.*' \\) -prune -o "
-		.. predicate .. " 2>/dev/null"
-	local paths = kind == "d" and { root } or {}
-	-- LF is valid filename data, including in a checkout's absolute root.
-	-- A failed or truncated walk cannot establish complete reload coverage.
-	local completed, output, detail = Shell.exec_checked(command)
-	if completed ~= true or type(output) ~= "string" then
-		error("Developer source enumeration failed: " .. tostring(detail), 0)
-	end
-	if output ~= "" and output:sub(-1) ~= "\0" then
-		error("Developer source enumeration has incomplete NUL framing", 0)
-	end
-	for path in output:gmatch("([^%z]*)%z") do
-		if path == "" then error("Developer source enumeration returned an empty path", 0) end
-		paths[#paths + 1] = path
-	end
-	return paths
-end
 
 --- Registers a pump-mode entry.
 --- @param path string Absolute path to watch.
@@ -1083,14 +1066,14 @@ function M.start(opts)
 		for _, root in ipairs(opts.source_dirs) do
 			assert(type(root) == "string" and _is_dir(root), "Developer source tree is not a folder: " .. tostring(root))
 			_source_dirs[#_source_dirs + 1] = root
-			local dirs = _source_tree(root, "d")
+			local dirs = SourceTree.list(root, "d")
 			if luv then
 				for _, dir in ipairs(dirs) do
 					_arm_luv_watcher(dir, function(fname) return _is_watched_lua(dir .. "/" .. fname) end)
 				end
 			else
 				for _, dir in ipairs(dirs) do _add_pump_entry(dir, nil, true) end
-				for _, file in ipairs(_source_tree(root, "f")) do
+				for _, file in ipairs(SourceTree.list(root, "f")) do
 					_add_pump_entry(file, function() return true end, false)
 				end
 			end

@@ -62,9 +62,9 @@ end
 helpers.describe("shared engine: typed languages block tagged entries", function()
 	for _, case in ipairs(VECTORS.match) do
 		helpers.it("(language-conflicts-match) " .. case.name, function()
-			Engine.set_blocked_languages(Conflicts.blocked_set(case.languages))
+			require("hotstrings.engine.matcher.app_gate").set_blocked_languages(Conflicts.blocked_set(case.languages))
 			local ok, screen = pcall(replay, engine_of(case.rules), case.typed)
-			Engine.set_blocked_languages(nil)
+			require("hotstrings.engine.matcher.app_gate").set_blocked_languages(nil)
 			assert(ok, screen)
 			helpers.assert_eq(screen, case.expect)
 		end)
@@ -89,9 +89,9 @@ helpers.describe("shared engine: typed languages block tagged entries", function
 	helpers.it("(language-conflicts-preview) a blocked entry is not offered in the preview", function()
 		local engine = engine_of({ { trigger = "diner", output = "dîner", conflicts = { "en" } } })
 		for ch in ("diner"):gmatch(".") do engine:on_char(ch, { is_terminator = false }) end
-		Engine.set_blocked_languages({ en = true })
+		require("hotstrings.engine.matcher.app_gate").set_blocked_languages({ en = true })
 		local blocked_ok, blocked = pcall(engine.candidates, engine)
-		Engine.set_blocked_languages(nil)
+		require("hotstrings.engine.matcher.app_gate").set_blocked_languages(nil)
 		local open = engine:candidates()
 		assert(blocked_ok, blocked)
 		helpers.assert_eq(#blocked, 0, "nothing offered while English is typed")

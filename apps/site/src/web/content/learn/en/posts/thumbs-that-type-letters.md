@@ -29,9 +29,9 @@ pages:
   - ergopti
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Thumbs that type letters'
-  - path: docs/research/layouts/maltron.md
+  - path: packages/layout/layouts/docs/research/maltron.md
     text: 'Maltron is the first layout to put a letter on a thumb'
 sources:
   - title: L. G. Malt, Keyboard design in the electronic era (PIRA, 1977), p. 6:6

@@ -501,7 +501,6 @@ KL_Watchers_DetectShortcut(vk, sc, KeyIsDownFn := 0) {
 		LAlt  := KeyIsDownFn.Call("LAlt")
 		AltGr := KeyIsDownFn.Call(KS_AltGrKeyName())
 		Win   := KeyIsDownFn.Call("LWin") or KeyIsDownFn.Call("RWin")
-		Shift := KeyIsDownFn.Call("LShift") or KeyIsDownFn.Call("RShift")
 
 		; On a standard AltGr layout AltGr is RAlt + a synthetic LCtrl injected
 		; by Windows. When LAlt is NOT pressed, this Ctrl+Alt combo is the AltGr
@@ -516,9 +515,11 @@ KL_Watchers_DetectShortcut(vk, sc, KeyIsDownFn := 0) {
 		; as another modifier or a layer by its tap-hold (AltGrKeyIsAltGr), the
 		; key is suppressed and the application sees no Alt.
 		Alt := LAlt or (AltGr and !KS_LayoutHasAltGr() and AltGrKeyIsAltGr())
-		; Plain Shift+letter is capitalisation, never a shortcut.
+		; Plain Shift+letter is capitalisation, never a shortcut: Shift is read only
+		; to name one, not on every key typed.
 		if (!Ctrl and !Alt and !Win)
 				return ""
+		Shift := KeyIsDownFn.Call("LShift") or KeyIsDownFn.Call("RShift")
 
 		parts := []
 		if Ctrl

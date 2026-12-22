@@ -77,6 +77,38 @@ _LRP_WindowsRows() {
 Test("layout rows: the Windows rows are read from the shared registry (layout-row-scopes)", _LRP_WindowsRows)
 
 /**
+ * The criterion the hook waits for reads the switch of the pressed key's own row,
+ * never the three others (layout-row-own-switch).
+ */
+_LRP_KeyFollowsItsOwnRow() {
+	global Features, LAYOUT_ROWS_POLICY_IDS
+	Saved := Features
+	try {
+		for Off in LAYOUT_ROWS_POLICY_IDS {
+			Layout := Map()
+			for Row in LAYOUT_ROWS_POLICY_IDS
+				Layout["emulate_" . Row] := Row != Off
+			Features := Map("layout", Layout)
+			AssertEqual(LAYOUT_ROWS_POLICY_IDS.Length, LayoutRowSwitches().Count, "without a row, every switch is read")
+			for Row, Keys in LayoutEmulationRows()
+				for Key in Keys {
+					AssertEqual(Row != Off, LayoutRowIsEmulated(Key), Off . " off: " . Key)
+					AssertEqual(Row != Off, LayoutRowIsEmulatedHotkey("SC138 & " . Key), Off . " off: AltGr + " . Key)
+				}
+			AssertTrue(LayoutRowIsEmulated("SC039"), Off . " off: the space bar sits in no row")
+		}
+		; A switch the file does not hold keeps its manifest default.
+		Features := Map("layout", Map())
+		for Row, Keys in LayoutEmulationRows()
+			AssertEqual(ManifestDefaultFor("layout.emulate_" . Row), LayoutRowIsEmulated(Keys[1]), Row . " at its default")
+		; Another row's unreadable switch cannot take this key down.
+		Features := Map("layout", Map("emulate_top_row", true, "emulate_home_row", "broken"))
+		AssertTrue(LayoutRowIsEmulated("SC010"), "a broken home-row switch leaves the top row typed")
+	} finally Features := Saved
+}
+Test("layout rows: a key follows the switch of its own row (layout-row-own-switch)", _LRP_KeyFollowsItsOwnRow)
+
+/**
  * A registry layout with its number row switched off: the ordering, its
  * availability and « symbols first » are the OS layout's row, typed by the
  * driver's own hotkeys, since the registry layout's action machine stands down
@@ -137,8 +169,7 @@ _LRPS_ChildSource(BodyName := "fixtures\layouts\row_passthrough_body.ahk", Extra
 	GameKeysOwner := _DriverProductionFileForSymbol("GameKeys_PassThrough")
 	AssertTrue(GameKeysOwner != "", "the genuine game keys must have one production owner")
 	Code .= "#Include " . GameKeysOwner . "`n"
-	for Name in ["LayoutEmulationRows", "LayoutRowOf", "LayoutRowSwitches",
-		"LayoutRowsAllEmulated", "LayoutRowIsEmulated"] {
+	for Name in ["LayoutEmulationRows", "LayoutRowOf", "LayoutRowSwitches", "LayoutRowIsEmulated"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the real row policy helper must exist: " . Name)
 		Code .= Definition . "`n"

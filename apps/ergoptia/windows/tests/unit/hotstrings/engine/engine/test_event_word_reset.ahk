@@ -486,3 +486,37 @@ _HEWR_LoaderAndMenuWiring() {
 Test("event word reset: defaults come from the manifest", _HEWR_DefaultsAreTheManifests)
 Test("event word reset: toggles persist and publish", _HEWR_TogglesPersistAndPublish)
 Test("event word reset: loader, menu and tap-hold wiring", _HEWR_LoaderAndMenuWiring)
+
+; Every character goes through this keydown: asking twice whether it is struck
+; as a shortcut cost up to twenty-eight key-state reads for one plain letter.
+_HEWR_OneModifierReadingPerKey() {
+	global _PrefixModifierIsDown
+	Saved := _PrefixModifierIsDown
+	Reads := Map()
+	Held := Map()
+	_PrefixModifierIsDown := (Name) => (Reads[Name] := Reads.Get(Name, 0) + 1, Held.Has(Name))
+	try {
+		for Probe in [[0x41, 0x1E, ""], [0x46, 0x21, ""], [0x20, 0x39, ""], [0x08, 0x0E, ""], [0x41, 0x1E, "LWin"]] {
+			Reads.Clear()
+			Held.Clear()
+			if Probe[3] != ""
+				Held[Probe[3]] := true
+			; A Backspace of another test must not still own an expansion undo.
+			_PrefixTakeUndoOnKeyDown(0x41)
+			_OnPrefixKeyDown(0, Probe[1], Probe[2])
+			; HS_ShortcutWordResetKey and the select-all rule re-read only for a shortcut.
+			Limit := Probe[3] == "" ? 1 : 3
+			AssertTrue(Reads.Count > 0, Format("vk{1:X}: the key is judged on the live modifiers", Probe[1]))
+			for Name, Count in Reads
+				AssertTrue(Count <= Limit, Format("vk{1:X}: {2} was read {3} times", Probe[1], Name, Count))
+		}
+		; An arrow is an arrow under any modifier: it never asks.
+		Reads.Clear()
+		Held.Clear()
+		_OnPrefixKeyDown(0, 0x25, 0x14B)
+		AssertEqual(0, Reads.Count, "an arrow does not read the modifiers")
+	} finally _PrefixModifierIsDown := Saved
+}
+
+Test("event word reset: one reading of the modifiers decides a key (keydown-single-modifier-read)",
+	_HEWR_OneModifierReadingPerKey)

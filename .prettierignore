@@ -89,6 +89,7 @@ apps/ergoptia/macos/ai/engine/managed-python-downloads.json
 **/_shared/ui/metrics_calendar.js
 **/_shared/ui/metrics_chart_values.js
 **/_shared/ui/metrics_freshness.js
+**/_shared/ui/metrics_hotstrings.js
 **/_shared/ui/metrics_manifest_keys.js
 **/_shared/ui/metrics_rebuild_banner.js
 **/_shared/hotstrings/engine/

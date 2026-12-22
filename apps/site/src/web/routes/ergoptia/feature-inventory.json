@@ -276,6 +276,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.reminder_mode",
+		"family": "setting",
+		"labels": {
+			"fr": "Rappel quand le texte d'un hotstring est tapé à la main",
+			"en": "Reminder when you type a hotstring's text by hand"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.typed_languages",
 		"family": "setting",
 		"labels": {
@@ -326,6 +341,21 @@
 		"labels": {
 			"fr": "Applications sans hotstrings",
 			"en": "Applications without hotstrings"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.personal_only_apps",
+		"family": "setting",
+		"labels": {
+			"fr": "Applications limitées aux hotstrings personnels",
+			"en": "Applications limited to personal hotstrings"
 		},
 		"platforms": {
 			"windows": true,

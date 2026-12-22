@@ -595,6 +595,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
 			"repro": "npm run test:metrics-formatter-reuse"
+		},
+		{
+			"id": "metrics-hotstrings",
+			"ordinal": 879,
+			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-hotstrings.cjs"],
+			"repro": "npm run test:metrics-hotstrings"
+		},
+		{
+			"id": "ui-translated-elements-hold-text-only",
+			"ordinal": 881,
+			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
+			"cmd": "node",
+			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
+			"repro": "npm run test:ui-translated-elements-hold-text-only"
 		}
 	]
 }

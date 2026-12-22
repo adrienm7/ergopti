@@ -3166,7 +3166,12 @@ var LayoutEditorPage = (function () {
 					tooltip: `${custom.tooltip}\n${heat.titles[code]}`
 				};
 			}
-			KEYS.draw(boardBox, { ...config, options: { ...config.options, keys } });
+			// The key focused since the board was built keeps the focus: the colours
+			// of an analysis arrive while the reader moves over the keys.
+			const focusKey = Object.prototype.hasOwnProperty.call(options, state.boardFocus)
+				? state.boardFocus
+				: config.focusKey;
+			KEYS.draw(boardBox, { ...config, focusKey, options: { ...config.options, keys } });
 			wireBoardKeys();
 		}
 

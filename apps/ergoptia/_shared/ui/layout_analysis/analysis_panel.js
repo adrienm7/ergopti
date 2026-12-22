@@ -64,31 +64,15 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
+	const TURN = window.ERGOPTI_PAGE_TURN;
+	const RANKING = window.LAYOUT_ANALYSIS_RANKING;
 	const SCORES = window.LAYOUT_ANALYSER_SCORES;
 	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
 	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
 	const t = INFO.t;
 	// How many corpus words the drill-down of a worst n-gram names.
 	const WORDS_SHOWN = 12;
-	// The metrics the panel lists; the Comparer shows them all.
-	const PANEL_METRICS = [
-		'sfb',
-		'sfs',
-		'lsb',
-		'scissors',
-		'redirect_bad',
-		'roll_in',
-		'alternation',
-		'home_row',
-		'distance',
-		'pinky_load',
-		'finger_imbalance',
-		'shortcut_left',
-		'unsupported',
-		'distinct_chars',
-		'coverage_bonus',
-		'simplicity'
-	];
+	const PANEL_METRICS = RANKING.METRICS;
 	// How many characters the « typed via » line names.
 	const TYPING_ROWS = 3;
 	// Every keyboard of the model, in its order.
@@ -262,8 +246,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			previous: null,
 			// drawnSignature() of the analysis shown, null when none is.
 			drawn: null,
-			library: null,
-			libraryKey: '',
+			// The ranking kept (rankingFor), null when none is.
+			ranking: null,
 			timer: null,
 			generation: 0
 		};
@@ -632,52 +616,62 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 
 		/** What a ranking depends on: corpus, keyboard, format, settings and the ranked layouts. */
 		function rankKey(settings, pool) {
-			return JSON.stringify([
-				state.corpus,
-				textMode(),
-				typedKey(),
-				state.keyboard,
-				keyboardFormat(),
+			return RANKING.keyOf({
+				corpus: state.corpus,
+				textMode: textMode(),
+				typed: typedKey(),
+				keyboard: state.keyboard,
+				format: keyboardFormat(),
 				settings,
-				pool.map((layout) => layout.id)
-			]);
+				pool
+			});
+		}
+
+		/** The ranking a corpus, keyboard and settings need: the one kept, or a new one. */
+		function rankingFor(settings) {
+			const pool = rankPool();
+			const key = rankKey(settings, pool);
+			if (!state.ranking || state.ranking.key !== key) state.ranking = { key, pool, scores: [] };
+			return state.ranking;
+		}
+
+		/** Whether every layout of a ranking is scored. */
+		function isRanked(ranking) {
+			return ranking.scores.length === ranking.pool.length;
 		}
 
 		/**
-		 * The ranked layouts' standings on these settings (whether each is
-		 * complete, and its score: what E.rankOrder compares), computed once.
+		 * Scores the layouts of a ranking still to score, or takes the scores the
+		 * site published for it. The page answers meanwhile, and a ranking stopped
+		 * by an edit goes on from where it was, since the edited layout is not in it.
+		 * @param {object} ranking - rankingFor()'s; its scores follow its pool.
+		 * @param {function(object): object} tablesOf - A layout's own tables (its
+		 *   magic key character, when typed with the shortcuts), as the Comparer
+		 *   ranks them.
+		 * @param {object} settings - comparerSettings().
+		 * @param {function(): boolean} wanted - Whether to go on.
+		 * @returns {Promise<boolean>} Whether every layout is scored.
 		 */
-		function libraryScores(tablesOf, settings) {
-			const pool = rankPool();
+		async function scoreRanking(ranking, tablesOf, settings, wanted) {
+			const { pool, scores } = ranking;
 			const libraryIds = new Set(E.libraryLayouts().map((layout) => layout.id));
-			const key = rankKey(settings, pool);
-			if (state.libraryKey !== key) {
-				const options = {
-					keyboard: state.keyboard,
-					format: keyboardFormat(),
-					weights: settings.weights,
-					floors: settings.floors,
-					grades: settings.grades,
-					idealLoad: settings.idealLoad,
-					shortcuts: settings.shortcuts,
-					formWeights: settings.formWeights,
-					profile: settings.profile
-				};
-				// Each layout on its own tables (its magic key character, when typed
-				// with the shortcuts), as the Comparer ranks them.
-				state.library = E.rank(
-					pool.map((layout) => E.analyse(layout, tablesOf(layout), options))
-				).map((r) => ({
-					incomplete: r.incomplete,
+			const add = (score) =>
+				scores.push({
+					...score,
 					// A library layout (not the user's own): the percentiles' references.
-					library: libraryIds.has(r.layout.id),
-					score: { total: r.score.total },
-					// The listed metrics, for each one's percentile among the ranked layouts.
-					metrics: Object.fromEntries(PANEL_METRICS.map((id) => [id, r.metrics[id]]))
-				}));
-				state.libraryKey = key;
+					library: libraryIds.has(pool[scores.length].id)
+				});
+			if (scores.length === 0) {
+				const published = await window.LAYOUT_ANALYSIS_PUBLISHED_RANKING.publishedFor(ranking.key);
+				if (!wanted()) return false;
+				if (published) for (const score of published) add(score);
 			}
-			return state.library;
+			const options = { keyboard: state.keyboard, format: keyboardFormat(), ...settings };
+			return TURN.inSlices(
+				pool.length,
+				(at) => add(RANKING.scoreOf(pool[at], tablesOf(pool[at]), options)),
+				{ from: scores.length, wanted }
+			);
 		}
 
 		function showError(text) {
@@ -785,12 +779,18 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			note.textContent = settings.profile
 				? `${t('layout_analysis.panel.weights_note')} ${t('layout_analysis.fingering.custom')}`
 				: t('layout_analysis.panel.weights_note');
-			if (state.libraryKey !== rankKey(settings, rankPool()))
-				headline.textContent = t('layout_analysis.panel.ranking');
-			// The first ranking of a corpus takes a moment: let the page paint first.
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			if (mine !== state.generation) return;
-			const scores = libraryScores(tablesOf, settings);
+			const ranking = rankingFor(settings);
+			if (!isRanked(ranking)) headline.textContent = t('layout_analysis.panel.ranking');
+			// It takes seconds: a newer run, a folded panel or other tables stop it.
+			const wanted = () => mine === state.generation && node.open && ranking === state.ranking;
+			await TURN.nextTask();
+			if (!wanted() || !(await scoreRanking(ranking, tablesOf, settings, wanted))) return;
+			// What the panel shows changed during the ranking: analyse that instead.
+			if (signature !== drawnSignature()) {
+				schedule();
+				return;
+			}
+			const { scores } = ranking;
 			// A complete layout ranks before an incomplete one, then by score.
 			const rank = 1 + scores.filter((other) => E.rankOrder(other, result) < 0).length;
 			headline.className = 'la-panel-score';
@@ -1083,8 +1083,10 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		}
 
 		/**
-		 * Each analyser's official score now, its score with the user's finger
-		 * model on the next tick (an analysis that started since drops it).
+		 * Each analyser's official score, then its score with the user's finger
+		 * model, in slices after the panel is drawn: one analyser takes up to a
+		 * fifth of a second on a phone, and there are fifteen. An analysis that
+		 * started since drops the rest.
 		 */
 		function drawAnalysers(layout, prepared, settings, mine) {
 			// The corner names nothing: a plain cell; the column headers say
@@ -1105,27 +1107,38 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 					' ',
 					el('small', 'la-muted', t(`layout_analysis.analysers.better.${analyser.better}`))
 				);
-				const official = SCORES.score(analyser.id, layout, prepared, {
-					keyboard: state.keyboard,
-					fingering: 'official'
-				});
+				const official = el('td', '', PENDING_TEXT);
 				const custom = el('td', '', PENDING_TEXT);
-				tr.append(th, el('td', '', scoreText(analyser, official)), custom);
-				return { analyser, tr, custom };
+				tr.append(th, official, custom);
+				return { analyser, tr, official, custom };
 			});
 			analysers.replaceChildren(head, ...rows.map((row) => row.tr));
-			setTimeout(() => {
-				if (mine !== state.generation) return;
-				for (const row of rows)
-					row.custom.textContent = scoreText(
+			const { keyboard } = state;
+			const scores = rows
+				.map((row) => [row.analyser, row.official, { keyboard, fingering: 'official' }])
+				.concat(
+					rows.map((row) => [
 						row.analyser,
-						SCORES.score(row.analyser.id, layout, prepared, {
-							keyboard: state.keyboard,
-							profile: settings.profile,
-							fingering: 'custom'
-						})
-					);
-			}, 0);
+						row.custom,
+						{ keyboard, profile: settings.profile, fingering: 'custom' }
+					])
+				);
+			const wanted = () => mine === state.generation;
+			TURN.nextTask().then(
+				() =>
+					wanted() &&
+					TURN.inSlices(
+						scores.length,
+						(at) => {
+							const [analyser, cell, options] = scores[at];
+							cell.textContent = scoreText(
+								analyser,
+								SCORES.score(analyser.id, layout, prepared, options)
+							);
+						},
+						{ wanted }
+					)
+			);
 		}
 
 		function tellHeat(heat) {
@@ -1284,7 +1297,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			}
 			state.previous = null;
 			state.drawn = null;
-			state.libraryKey = '';
+			state.ranking = null;
 			schedule();
 		}
 		document.addEventListener(NGRAMS_EVENT, (event) => useMyTyping(event.detail));

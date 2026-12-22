@@ -65,13 +65,13 @@ local function load_preview()
 	return P, calls, scheduler, restore
 end
 
---- Counts the armed one-shot timers due exactly one throttle window from now.
+--- Counts the armed one-shot timers due on the loop's next turn.
 --- @param scheduler table
 --- @return integer
 local function armed_draws(scheduler)
 	local count = 0
 	for _, handle in pairs(scheduler.pending) do
-		if not handle.repeating and math.abs(handle.at - scheduler.now - THROTTLE_SEC) < 1e-9 then
+		if not handle.repeating and handle.at <= scheduler.now then
 			count = count + 1
 		end
 	end
@@ -111,12 +111,12 @@ helpers.describe("linux preview: draws are throttled (preview-render-throttle)",
 			end
 			helpers.assert_eq(#calls.shows, 0, "nothing is drawn inside the keystroke's handling")
 			helpers.assert_eq(armed_draws(scheduler), 1,
-				"three keystrokes inside the window arm a single draw, not one per key")
+				"three keystrokes before the next turn arm a single draw, not one per key")
 			helpers.assert_true(P.is_offered(), "the keyboard path sees the requested preview at once")
 			helpers.assert_eq(THROTTLE_MS, 30, "the window is 30 ms (maintainer decision 2026-12-12)")
 
-			scheduler.test.advance(THROTTLE_SEC)
-			helpers.assert_eq(#calls.shows, 1, "the window draws exactly once")
+			scheduler.test.advance(0)
+			helpers.assert_eq(#calls.shows, 1, "the first preview is drawn at once, exactly once (preview-draw-at-once)")
 			helpers.assert_true(drew(calls.shows[1], "btw (expanded)"), "and it draws the latest rows")
 			helpers.assert_eq(#drawn, 1, "only the drawn offer reaches the observer")
 			helpers.assert_eq(drawn[1], "btw", "the observer receives the rows that were drawn")

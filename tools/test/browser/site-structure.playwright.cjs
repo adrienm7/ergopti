@@ -672,6 +672,20 @@ function drawnLegend(board, id) {
 }
 
 /**
+ * (dead-key-keycaps) An open dead key prints its outputs as keycaps do: a
+ * letter shows its capital, as in the keycap view of the layout itself.
+ */
+async function assertDeadKeyOutput(board, outputs, id) {
+	const { base, shift } = outputs[id];
+	assert.equal(shift?.text, base.text.toLocaleUpperCase(), `${id} gives a letter and its capital`);
+	assert.equal(
+		await drawnLegend(board, id),
+		shift.text,
+		`The circumflex prints ${shift.text} on ${id}`
+	);
+}
+
+/**
  * (keylayout-keyboard) The drawing renders the layout's .keylayout through
  * @ergopti/keyviz: a named group of keys, each a button named by its
  * characters, the base layer showing the file's characters, every dead key of
@@ -732,15 +746,9 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(circumflex, 'Ergopti has a circumflex dead key on its base layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	// An open dead key shows the keycap view: the capital is printed, as « A » is
-	// without it, and the key's name says the character drawn.
 	for (const id of ['KeyA', 'KeyE']) {
+		await assertDeadKeyOutput(board, outputs, id);
 		const { shift } = outputs[id];
-		assert.equal(
-			await drawnLegend(board, id),
-			shift.text,
-			`The circumflex shows ${shift.text} on ${id}`
-		);
 		const name = await board
 			.locator(`[data-key-id="${id}"] > .keyviz-button`)
 			.getAttribute('aria-label');
@@ -803,13 +811,7 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	// The keycap view of an open dead key prints capitals, as on Ergopti's board.
-	for (const id of ['KeyA', 'KeyF'])
-		assert.equal(
-			await drawnLegend(board, id),
-			outputs[id].shift.text,
-			`the circumflex gives ${outputs[id].shift.text}`
-		);
+	for (const id of ['KeyA', 'KeyF']) await assertDeadKeyOutput(board, outputs, id);
 	await select.selectOption('ergopti');
 	assert.ok(
 		!(await page.locator('#version-selection').isDisabled()),

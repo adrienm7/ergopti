@@ -31,7 +31,10 @@ of your own. Inside a Flatpak the resolver trusts read-only `/app` and
 `luajit -e`) owns its resolver's `init`. A test declares the programs a
 fixture has with `helpers.with_available_programs`, or swaps the resolver's
 answer for a stand-in; it never prepends a folder to PATH or answers a
-`command -v` line, which production no longer runs. The installer scripts and module-level command tables are
+`command -v` line, which production no longer runs. A shell text kept in a
+constant or table writes a program as `@{name}` and is passed through
+`SystemCommands.fill` when it runs; an absent program then exits 127, so an
+`a || b` cascade goes on. The installer scripts are
 still `pending` in `tools/test/absolute-command-paths-allowlist.json`; never
 add a new bare name to a pending file: the gate counts them.
 

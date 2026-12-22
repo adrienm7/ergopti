@@ -26,6 +26,8 @@ require("tests.lua.hotstrings.template_entry_contract").register(helpers, helper
 require("tests.lua.core.text_migration_driver_contract").register(helpers)
 require("tests.lua.core.text_cipher_raw_ingress_contract").register(helpers)
 require("tests.lua.hotstrings.user_code_driver_contract").register(helpers)
+require("tests.lua.hotstrings.suffix_index_contract").register(helpers)
+require("tests.lua.core.engine_cost_contracts").register(helpers)
 require("tests.lua.layouts.physical_position_observation_contract").register(helpers)
 require("tests.lua.shared_helpers_contract").register(helpers)
 require("tests.lua.driver_shared_logic_contract").register(helpers)

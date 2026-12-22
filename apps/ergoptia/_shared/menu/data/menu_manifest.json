@@ -3117,6 +3117,10 @@
 			"id": "hotstring_disabled_apps"
 		},
 		{
+			"type": "list",
+			"id": "hotstring_personal_only_apps"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_dictionary",
 			"i18n": "menu.hotstrings.dictionary"
@@ -3512,6 +3516,31 @@
 					"value": 10,
 					"i18n": "menu.hotstrings.cascade_max_arrows_unit",
 					"label_prefix": "10 "
+				}
+			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "choice",
+			"id": "reminder_mode",
+			"path": "hotstrings.reminder_mode",
+			"i18n": "menu.hotstrings.reminder_mode",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "off",
+					"i18n": "menu.hotstrings.reminder_mode.off"
+				},
+				{
+					"value": "reminder",
+					"i18n": "menu.hotstrings.reminder_mode.reminder"
+				},
+				{
+					"value": "strict",
+					"i18n": "menu.hotstrings.reminder_mode.strict"
 				}
 			]
 		}

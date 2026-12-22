@@ -55,6 +55,12 @@ helpers.describe("default configuration folder preparation (locale-creates-confi
 			helpers.assert_eq(is_directory(root .. "/" .. FOLDER), false, "the folder starts missing")
 			helpers.assert_true(Paths.prepare_default_config_dir())
 			helpers.assert_true(is_directory(root .. "/" .. FOLDER), "the default folder is created")
+			local execute, popen, started = os.execute, io.popen, 0
+			os.execute = function(...) started = started + 1; return execute(...) end
+			io.popen = function(...) started = started + 1; return popen(...) end
+			local called, ready = pcall(Paths.prepare_default_config_dir)
+			os.execute, io.popen = execute, popen
+			helpers.assert_eq({ called, ready, started }, { true, true, 0 }, "a folder already there starts no process")
 		end)
 		os.execute("rmdir " .. string.format("%q", root .. "/" .. FOLDER))
 		os.execute("rmdir " .. string.format("%q", root))

@@ -111,6 +111,20 @@ helpers.describe("trusted system command resolver (linux-system-commands)", func
 		helpers.assert_contains(errors[1], "'ls' has no trusted copy")
 	end)
 
+	helpers.it("names the programs of a constant shell text when it runs (linux-command-fill)", function()
+		local SystemCommands = load(system_tree(), "/home/u/.local/bin:/usr/bin")
+		helpers.assert_eq(SystemCommands.fill('win=$(@{xdotool} getactivewindow) && echo "${win}"'),
+			'win=$(/usr/bin/xdotool getactivewindow) && echo "${win}"', "shell variables are left alone")
+		-- A cascade must go on past a missing tool, never to the copy on PATH.
+		local cascade = SystemCommands.fill("@{ls} / || printf next")
+		helpers.assert_eq(cascade, SystemCommands.ABSENT_DIR .. "/ls / || printf next")
+		local pipe = assert(io.popen("( " .. cascade .. " ) 2>/dev/null"))
+		helpers.assert_eq(pipe:read("*a"), "next")
+		pipe:close()
+		local refused = helpers.assert_throws(function() SystemCommands.fill("@{@{xdotool}} key a") end)
+		helpers.assert_contains(tostring(refused), "malformed program marker")
+	end)
+
 	helpers.it("refuses a group- or other-writable program and a user-owned one", function()
 		local tree = system_tree()
 		tree["/usr/bin/grep"] = { type = FILE, uid = 0, mode = 511 }

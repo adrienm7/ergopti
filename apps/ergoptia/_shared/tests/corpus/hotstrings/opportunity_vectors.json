@@ -1,0 +1,778 @@
+{
+	"description": "The hotstring a user could have typed for a text they typed by hand (opportunity.lua, and opportunity.ahk on Windows). `hand_typed` counts the buffer's last code points typed one by one; `erase` counts code points, the white space included; `expected` null means nothing is offered.",
+	"min_saved_chars": 2,
+	"max_closing_marks": 4,
+	"entries": [
+		{
+			"trigger": "ct★",
+			"output": "c’était",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 1
+		},
+		{
+			"trigger": "c★",
+			"output": "c’est",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 2
+		},
+		{
+			"trigger": "ctb★",
+			"output": "c’est très bien",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 3
+		},
+		{
+			"trigger": "tb★",
+			"output": "très bien",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 4
+		},
+		{
+			"trigger": "ctc★",
+			"output": "Est-ce que cela te convient ?",
+			"mode": "fold",
+			"priority": 0,
+			"seq": 5
+		},
+		{
+			"trigger": "rdv★",
+			"output": "rendez-vous",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 6
+		},
+		{
+			"trigger": "rd★",
+			"output": "rendez-vous",
+			"mode": "conform",
+			"priority": 5,
+			"seq": 7
+		},
+		{
+			"trigger": "rendv",
+			"output": "rendez-vous",
+			"mode": "conform",
+			"priority": 9,
+			"seq": 8
+		},
+		{
+			"trigger": "bjr",
+			"output": "Bonjour",
+			"mode": "fold",
+			"priority": 0,
+			"seq": 9
+		},
+		{
+			"trigger": "bjr2",
+			"output": "bonjour",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 10
+		},
+		{
+			"trigger": "apeler",
+			"output": "appeler",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 11
+		},
+		{
+			"trigger": "ya",
+			"output": "ya",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 12
+		},
+		{
+			"trigger": "abc",
+			"output": "xyz",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 13
+		},
+		{
+			"trigger": "iban★",
+			"output": "FR7612345678",
+			"mode": "fold",
+			"is_private": true,
+			"priority": 0,
+			"seq": 14
+		},
+		{
+			"trigger": "sig★",
+			"output": "Cordialement, Jean",
+			"mode": "conform",
+			"opaque": true,
+			"priority": 0,
+			"seq": 15
+		},
+		{
+			"trigger": "adr★",
+			"output": "1 rue X\nParis",
+			"mode": "fold",
+			"priority": 0,
+			"seq": 16
+		},
+		{
+			"trigger": "fb",
+			"output": "facebook",
+			"mode": "conform",
+			"priority": 1,
+			"seq": 17
+		},
+		{
+			"trigger": "fb",
+			"output": "Facebook Inc",
+			"mode": "fold",
+			"priority": 2,
+			"seq": 18
+		},
+		{
+			"trigger": "prv★",
+			"output": "prévisionnel",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 19
+		},
+		{
+			"trigger": "prv★",
+			"output": "secret value",
+			"mode": "fold",
+			"priority": 8,
+			"is_private": true,
+			"seq": 20
+		},
+		{
+			"trigger": "din★",
+			"output": "dînatoire",
+			"mode": "conform",
+			"conflicts": ["en"],
+			"priority": 0,
+			"seq": 21
+		},
+		{
+			"trigger": "etc★",
+			"output": "etc., etc.",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 22
+		},
+		{
+			"trigger": "s ",
+			"output": "sans doute ",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 23
+		},
+		{
+			"trigger": "eme★",
+			"output": "événement",
+			"mode": "conform",
+			"priority": 0,
+			"seq": 24
+		},
+		{
+			"trigger": "PIB★",
+			"output": "produit intérieur brut",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 25
+		},
+		{
+			"trigger": "bsr",
+			"output": "bonsoir",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 26
+		},
+		{
+			"trigger": "Bsr",
+			"output": "Bonsoir",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 27
+		},
+		{
+			"trigger": "BSR",
+			"output": "BONSOIR",
+			"mode": "exact",
+			"priority": 0,
+			"seq": 28
+		}
+	],
+	"cases": [
+		{
+			"name": "the maintainer's example",
+			"buffer": "c’était ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c’était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a straight apostrophe is the same text",
+			"buffer": "c'était ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the sentence capital offers the capital trigger",
+			"buffer": "C'était ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "Ct★",
+				"typed": "C'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "all capitals offer the all-capital trigger",
+			"buffer": "C'ÉTAIT ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "CT★",
+				"typed": "C'ÉTAIT",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a casing no trigger gives is silent",
+			"buffer": "c'ÉtaiT ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a missing accent is another word",
+			"buffer": "c'etait ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a letter never asks",
+			"buffer": "c'était",
+			"hand_typed": 7,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a word that only starts with the output",
+			"buffer": "c'étaient ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a word that only ends with the output",
+			"buffer": "xc'était ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the output continued by a hyphen",
+			"buffer": "rendez-vous-là ",
+			"hand_typed": 15,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the output inside an address",
+			"buffer": "facebook.com ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "after another word",
+			"buffer": "hier c'était ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "after an opening guillemet and its narrow no-break space",
+			"buffer": "« c'était ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the text before was expanded, the word was typed",
+			"buffer": "C’est là c'était ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the first letters came from an expansion",
+			"buffer": "c'était ",
+			"hand_typed": 5,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the whole word came from an expansion",
+			"buffer": "c'était ",
+			"hand_typed": 1,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "nothing typed by hand",
+			"buffer": "c'était ",
+			"hand_typed": 0,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the buffer starts inside an unknown word",
+			"buffer": "c'était ",
+			"hand_typed": 8,
+			"start_is_boundary": false,
+			"expected": null
+		},
+		{
+			"name": "an unknown start does not matter after a space",
+			"buffer": "a c'était ",
+			"hand_typed": 10,
+			"start_is_boundary": false,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a full stop then a space",
+			"buffer": "c'était. ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 9,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a closing quote and a comma",
+			"buffer": "c'était\", ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a French exclamation mark with its narrow space",
+			"buffer": "c'était ! ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the narrow space before the mark already ends the word",
+			"buffer": "c'était ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a no-break space ends the word",
+			"buffer": "c'était ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a full stop alone is not judged yet",
+			"buffer": "c'était.",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "too many marks are not a sentence end",
+			"buffer": "c'était..... ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "Enter reminds but never erases",
+			"buffer": "c'était\n",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": false
+			}
+		},
+		{
+			"name": "Tab reminds but never erases",
+			"buffer": "c'était\t",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": false
+			}
+		},
+		{
+			"name": "the longest output wins",
+			"buffer": "c'est très bien ",
+			"hand_typed": 16,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ctb★",
+				"typed": "c'est très bien",
+				"erase": 16,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a shorter output inside a longer text",
+			"buffer": "il est très bien ",
+			"hand_typed": 17,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "tb★",
+				"typed": "très bien",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "spaces inside an output have one spelling",
+			"buffer": "c'est très bien ",
+			"hand_typed": 16,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ctb★",
+				"typed": "c'est très bien",
+				"erase": 16,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an output that ends on its own mark",
+			"buffer": "Est-ce que cela te convient ? ",
+			"hand_typed": 30,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ctc★",
+				"typed": "Est-ce que cela te convient ?",
+				"erase": 30,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an output kept in its own casing",
+			"buffer": "est-ce que cela te convient ? ",
+			"hand_typed": 30,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the shortest of several triggers",
+			"buffer": "rendez-vous ",
+			"hand_typed": 12,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "rd★",
+				"typed": "rendez-vous",
+				"erase": 12,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a verbatim output matches its exact casing",
+			"buffer": "Bonjour ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "bjr",
+				"typed": "Bonjour",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an exact trigger is offered for its own output",
+			"buffer": "bonjour ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "bjr2",
+				"typed": "bonjour",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "the cased variants of one hotstring keep their own trigger",
+			"buffer": "Bonsoir ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "Bsr",
+				"typed": "Bonsoir",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a typo correction saves one character",
+			"buffer": "appeler ",
+			"hand_typed": 8,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "an identity rule",
+			"buffer": "ya ",
+			"hand_typed": 3,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "an output as long as its trigger",
+			"buffer": "xyz ",
+			"hand_typed": 4,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a private output is never offered",
+			"buffer": "FR7612345678 ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a template or an action is never offered",
+			"buffer": "Cordialement, Jean ",
+			"hand_typed": 19,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "an output of several lines is never offered",
+			"buffer": "1 rue X\nParis ",
+			"hand_typed": 14,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a trigger another rule wins is not offered",
+			"buffer": "facebook ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "the rule that wins the trigger is offered",
+			"buffer": "Facebook Inc ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "fb",
+				"typed": "Facebook Inc",
+				"erase": 13,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a private rule holding the trigger silences the lower one",
+			"buffer": "prévisionnel ",
+			"hand_typed": 13,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a rule of a typed language is not in force",
+			"buffer": "dînatoire ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"blocked_languages": ["en"],
+			"expected": null
+		},
+		{
+			"name": "the same rule without that language",
+			"buffer": "dînatoire ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "din★",
+				"typed": "dînatoire",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an output with inner marks",
+			"buffer": "etc., etc. ",
+			"hand_typed": 11,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "etc★",
+				"typed": "etc., etc.",
+				"erase": 11,
+				"erasable": true
+			}
+		},
+		{
+			"name": "a trailing space of the output is not typed twice",
+			"buffer": "sans doute ",
+			"hand_typed": 11,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "s ",
+				"typed": "sans doute",
+				"erase": 11,
+				"erasable": true
+			}
+		},
+		{
+			"name": "accents inside the word",
+			"buffer": "événement ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "eme★",
+				"typed": "événement",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "accents and all capitals",
+			"buffer": "ÉVÉNEMENT ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "EME★",
+				"typed": "ÉVÉNEMENT",
+				"erase": 10,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an exact trigger keeps its spelling",
+			"buffer": "produit intérieur brut ",
+			"hand_typed": 23,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "PIB★",
+				"typed": "produit intérieur brut",
+				"erase": 23,
+				"erasable": true
+			}
+		},
+		{
+			"name": "two spaces: the second ends nothing",
+			"buffer": "c'était  ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a space alone",
+			"buffer": " ",
+			"hand_typed": 1,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "an empty buffer",
+			"buffer": "",
+			"hand_typed": 0,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "an emoji before the word",
+			"buffer": "😀 c'était ",
+			"hand_typed": 10,
+			"start_is_boundary": true,
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
+		},
+		{
+			"name": "an emoji glued to the word",
+			"buffer": "😀c'était ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": null
+		},
+		{
+			"name": "a digit glued to the word",
+			"buffer": "1c'était ",
+			"hand_typed": 9,
+			"start_is_boundary": true,
+			"expected": null
+		}
+	]
+}

@@ -3342,17 +3342,21 @@ pump_paced_batch = function(batch)
 		return
 	end
 	owner.status = "running"
+	if owner.settle_ticks > 0 and owner.ordinal == owner.delete_event_count + 1 then
+		owner.settle_ticks = owner.settle_ticks - 1
+		return
+	end
 	if not owner.handoff_published then
 		publish_action_epoch(batch)
 		owner.handoff_published = true
 	end
 
 	local stop_index = #owner.events
-	if owner.ordinal <= owner.delete_event_count then
+	if owner.ordinal <= owner.paced_event_count then
 		-- If keyDown succeeded and keyUp refused, retry only that up event on the
 		-- next tick; never open a second delete pair in the same render turn.
 		stop_index = owner.ordinal + (owner.ordinal % 2 == 1 and 1 or 0)
-		stop_index = math.min(stop_index, owner.delete_event_count)
+		stop_index = math.min(stop_index, owner.paced_event_count)
 	end
 	for index = owner.ordinal, stop_index do
 		if owner.publication_cancelled or publication_allowed(batch.tx.publication, true) ~= true then
@@ -3482,14 +3486,13 @@ end
 --- @param delete_pairs number Number of leading Backspace pairs to pace.
 --- @param delay_us number Inter-pair delay in microseconds.
 --- @param app userdata|table Target hs.application.
+--- @param erase_settle_us number|nil Set for an application that loses fast keys:
+---   every pair of the batch is paced, not the erases alone, and what follows the
+---   erases waits this long for the field to finish deleting.
 --- @return table|nil owner Prepared owner, or nil outside a callback batch.
-function M.prepare_collected_paced(tx, delete_pairs, delay_us, app)
+function M.prepare_collected_paced(tx, delete_pairs, delay_us, app, erase_settle_us)
 	tx = require_transaction(tx)
-	assert(type(delete_pairs) == "number" and delete_pairs >= 1
-		and delete_pairs == math.floor(delete_pairs),
-		"adapters.synthetic_input.prepare_collected_paced: delete_pairs must be a positive integer")
-	assert(type(delay_us) == "number" and delay_us >= 1000,
-		"adapters.synthetic_input.prepare_collected_paced: delay must be at least 1000 us")
+	require("platform.input.paced_batch").require_valid(delete_pairs, delay_us, erase_settle_us)
 	assert(app ~= nil,
 		"adapters.synthetic_input.prepare_collected_paced: target application is required")
 
@@ -3502,6 +3505,7 @@ function M.prepare_collected_paced(tx, delete_pairs, delay_us, app)
 	local delete_event_count = delete_pairs * 2
 	assert(#batch.events >= delete_event_count,
 		"adapters.synthetic_input.prepare_collected_paced: collected batch is shorter than its deletion prefix")
+	local paced_event_count, settle_ticks = require("platform.input.paced_batch").extent(#batch.events, delete_event_count, delay_us, erase_settle_us)
 
 	local selected = {}
 	local events = {}
@@ -3538,11 +3542,13 @@ function M.prepare_collected_paced(tx, delete_pairs, delay_us, app)
 		remaining = remaining,
 		ordinal = 1,
 		delete_event_count = delete_event_count,
+		paced_event_count = paced_event_count,
+		settle_ticks = settle_ticks,
 		delay_sec = delay_us / 1000000,
 		-- Worst-case owned cadence when the timer-zero wake is unavailable: one
-		-- tick per delete pair, one for the contiguous suffix, and one settlement
+		-- tick per paced pair, one for the contiguous suffix, and one settlement
 		-- tick before transaction lifecycle callbacks may run.
-		settlement_budget_sec = (delete_pairs + M.PACED_TRAILING_TICKS)
+		settlement_budget_sec = (paced_event_count / 2 + settle_ticks + M.PACED_TRAILING_TICKS)
 			* (delay_us / 1000000),
 		app = app,
 		target_pid = application_pid(app),

@@ -69,6 +69,21 @@ function M.known_trigger(index, word)
 	return index[lower_key(word)] == true
 end
 
+--- The same question asked of the mappings a typed word can still end with: a
+--- driver whose matcher already finds them needs no index of its whole registry.
+--- Two texts of one ROI key always share their matching fold, so none is missed.
+--- @param candidates table|nil Mappings whose trigger folds to an ending of the word.
+--- @param word string
+--- @return boolean|nil
+function M.known_among(candidates, word)
+	if M.utf16_length(word) == nil then return nil end
+	local key = lower_key(word)
+	for _, mapping in ipairs(candidates or {}) do
+		if lower_key(mapping.trigger) == key then return true end
+	end
+	return false
+end
+
 --- Creates one process-lifetime accounting state; restarting capture must reuse it.
 --- @param now_ms number Monotonic start time.
 --- @param text_enabled boolean True only when encryption is known to be neither requested nor active.

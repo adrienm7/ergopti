@@ -25,6 +25,9 @@
 local M = {}
 
 local META_PATTERN = '<meta%s+[^>]-http%-equiv%s*=%s*["\']Content%-Security%-Policy["\'][^>]*>%s*'
+local META_OPENING = "<meta"
+local SCRIPT_OPENING = "<script"
+local SCRIPT_PATTERN = "<script[^>]*>"
 local NONCE_PATTERN = "^[%w+/=_-]+$"
 
 
@@ -57,6 +60,34 @@ end
 -- ===================================
 -- ===================================
 
+--- Rewrites every tag that opens with a literal text. A page holds over a
+--- megabyte of inlined assets for a few such tags: gsub copies it character by
+--- character, twice, where a plain search jumps from one tag to the next.
+--- @param html string
+--- @param opening string Literal start of the tag.
+--- @param pattern string Pattern of the whole tag, starting with that literal.
+--- @param replacement function Tag text -> text put in its place.
+--- @return string
+local function rewrite_tags(html, opening, pattern, replacement)
+	local anchored = "^(" .. pattern .. ")()"
+	local parts, copied, from = {}, 1, 1
+	while true do
+		local at = html:find(opening, from, true)
+		if not at then break end
+		local tag, after = html:match(anchored, at)
+		if tag then
+			parts[#parts + 1] = html:sub(copied, at - 1)
+			parts[#parts + 1] = replacement(tag)
+			copied, from = after, after
+		else
+			from = at + #opening
+		end
+	end
+	if copied == 1 then return html end
+	parts[#parts + 1] = html:sub(copied)
+	return table.concat(parts)
+end
+
 --- Replaces every source policy of a generated document with the single
 --- driver policy, injected first in <head> so it covers every script.
 --- @param html string Generated document with inlined assets.
@@ -67,13 +98,13 @@ function M.apply(html, nonce)
 	if type(html) ~= "string" then return nil, "document is not a string" end
 	if not html:find("<head[^>]*>") then return nil, "document has no <head> element" end
 	local script_sources = "'unsafe-inline'"
-	local rewritten = html:gsub(META_PATTERN, "")
+	local rewritten = rewrite_tags(html, META_OPENING, META_PATTERN, function() return "" end)
 	if nonce ~= nil then
 		if type(nonce) ~= "string" or not nonce:match(NONCE_PATTERN) then
 			return nil, "nonce is not a CSP base64 value"
 		end
-		rewritten = rewritten:gsub("<script([^>]*)>", function(attributes)
-			return '<script nonce="' .. nonce .. '"' .. attributes .. ">"
+		rewritten = rewrite_tags(rewritten, SCRIPT_OPENING, SCRIPT_PATTERN, function(tag)
+			return SCRIPT_OPENING .. ' nonce="' .. nonce .. '"' .. tag:sub(#SCRIPT_OPENING + 1)
 		end)
 		script_sources = "'nonce-" .. nonce .. "'"
 	end

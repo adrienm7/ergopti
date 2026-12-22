@@ -60,6 +60,8 @@ const CHANGELOG_VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 const LEGAL = repoPaths.rel('site', 'content/legal');
 
 const SOURCES = Object.freeze([
+	// The other modules' competitors.json files sit in folders already listed.
+	`${repoPaths.expand('{ergoptia}')}/competitors.json`,
 	...['en', 'fr'].flatMap((language) =>
 		['notice', 'privacy', 'licences'].map((page) => `${LEGAL}/${language}/${page}.md`)
 	),

@@ -30,6 +30,13 @@
 
 #Requires Autohotkey v2.0+
 
+; DllCall loads a library that is not in the process, then unloads it as soon as
+; the call returns. One digest makes seven bcrypt calls and one Base64 text two
+; Crypt32 calls, and the boot hashes some thirty texts: kept loaded, both are read
+; once per process.
+#DllLoad "bcrypt.dll"
+#DllLoad "Crypt32.dll"
+
 ; CNG algorithm identifier and the two property names used to size the hash
 ; object and its digest. Named because a typo in any of them must fail through
 ; the port's empty-string sentinel rather than silently changing algorithms.

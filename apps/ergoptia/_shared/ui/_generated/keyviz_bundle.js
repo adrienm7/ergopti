@@ -4262,17 +4262,14 @@ var KEYVIZ = (function(exports) {
 	}
 	const KEY_ROLES = Object.freeze(["button", "img"]);
 	/**
-	* The keyboard as one SVG element.
+	* The keyboard's SVG in parts, for a page that draws again only the keys that
+	* changed: what opens it (the element and its description), one element per
+	* key, in the view's order, and what closes it.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
-	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
-	*   the role of the keys (`button` by default, `img` for a board that only shows),
-	*   and, in a browser, `ink(text,
-	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink.
-	* @returns {string} The SVG markup.
+	* @param {object} [options] - As renderSvg.
+	* @returns {{open: string, keys: string[], close: string}} Markup.
 	*/
-	function renderSvg(view, options = {}) {
+	function renderSvgParts(view, options = {}) {
 		const drawing = {
 			...DRAWING,
 			...options.look === "classic" ? CLASSIC_DRAWING : {},
@@ -4299,7 +4296,26 @@ var KEYVIZ = (function(exports) {
 			`keyviz-look-${drawing.look}`
 		];
 		if (view.deadKey !== null) classes.push("keyviz-dead-mode");
-		return `<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(" ")}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" aria-describedby="${escapeXml(id)}-instructions"><desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>` + keys.join("") + "</svg>";
+		return {
+			open: `<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(" ")}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" aria-describedby="${escapeXml(id)}-instructions"><desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>`,
+			keys,
+			close: "</svg>"
+		};
+	}
+	/**
+	* The keyboard as one SVG element.
+	* @param {object} view - From buildViewModel.
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
+	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
+	*   the role of the keys (`button` by default, `img` for a board that only shows),
+	*   and, in a browser, `ink(text,
+	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
+	*   em box's middle, which places the classic look's stacked marks on their ink.
+	* @returns {string} The SVG markup.
+	*/
+	function renderSvg(view, options = {}) {
+		const { open, keys, close } = renderSvgParts(view, options);
+		return open + keys.join("") + close;
 	}
 	/**
 	* The same data as a table: one row per key that shows something.
@@ -4686,6 +4702,7 @@ var KEYVIZ = (function(exports) {
 	function legendOpen() {
 		return typeof sessionStorage !== "undefined" && sessionStorage.getItem(LEGEND_OPEN_KEY) === "true";
 	}
+	const KEYS_AFTER = 1;
 	const MAGNIFIER_GAP = 8;
 	const DRAG_THRESHOLD = 6;
 	/** A labelled select of the toolbar. */
@@ -4834,6 +4851,15 @@ var KEYVIZ = (function(exports) {
 		root.append(toolbar, deadPanel, board, magnifier, status, legend);
 		if (config.table !== false) root.append(details);
 		container.replaceChildren(root);
+		let drawnParts = null;
+		const altered = /* @__PURE__ */ new Set();
+		const alterations = new MutationObserver(noteAltered);
+		alterations.observe(board, {
+			attributes: true,
+			characterData: true,
+			childList: true,
+			subtree: true
+		});
 		const keyElement = (keyId) => board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 		const controlled = () => typeof state.onLayerState === "function";
 		const ink = inkMeter(root);
@@ -4890,12 +4916,12 @@ var KEYVIZ = (function(exports) {
 			root.dataset.look = look;
 			if (typeof state.onMove === "function") root.dataset.movable = "true";
 			else delete root.dataset.movable;
-			board.innerHTML = renderSvg(view, {
+			drawKeys(renderSvgParts(view, {
 				focusId,
 				id,
 				look,
 				ink
-			});
+			}));
 			renderToolbar();
 			deadText.textContent = deadPanelText(view);
 			deadClose.textContent = view.labels.deadPanelClose;
@@ -4905,9 +4931,48 @@ var KEYVIZ = (function(exports) {
 				open: legendOpen()
 			});
 			summary.textContent = view.labels.tableView;
-			tableHost.innerHTML = renderTable(view);
+			if (config.table !== false) tableHost.innerHTML = renderTable(view);
 			hideMagnifier();
-			if (keepFocus && focusId) keyElement(focusId)?.focus();
+			if (keepFocus && focusId) refocus(keyElement(focusId));
+		}
+		/** Gives the focus back to a key after a drawing, its magnifier with it. */
+		function refocus(button) {
+			if (!button) return;
+			if (document.activeElement === button) onFocusIn({ target: button });
+			else button.focus();
+		}
+		/**
+		* Draws the board, only the keys whose markup changed when it is the same
+		* board: a trainer's board marks one or two keys at each key typed, and
+		* drawing all of them made the browser style, lay out and paint sixty.
+		* A key altered since the last drawing, by this file (the tab stop, the
+		* magnifier) or by the page (its marks), is drawn again whatever its markup.
+		* @param {{open: string, keys: string[], close: string}} parts - From renderSvgParts.
+		*/
+		function drawKeys(parts) {
+			noteAltered(alterations.takeRecords());
+			const svg = board.firstElementChild;
+			if (drawnParts !== null && svg !== null && svg.childElementCount === parts.keys.length + KEYS_AFTER && drawnParts.open === parts.open && drawnParts.keys.length === parts.keys.length) {
+				const nodes = Array.from(svg.children).slice(KEYS_AFTER);
+				const changed = nodes.map((_, i) => i).filter((i) => altered.has(nodes[i]) || drawnParts.keys[i] !== parts.keys[i]);
+				if (changed.length > 0) {
+					const fresh = document.createElementNS(svg.namespaceURI, "svg");
+					fresh.innerHTML = changed.map((i) => parts.keys[i]).join("");
+					const drawn = Array.from(fresh.children);
+					changed.forEach((i, at) => svg.replaceChild(drawn[at], nodes[i]));
+				}
+			} else board.innerHTML = parts.open + parts.keys.join("") + parts.close;
+			drawnParts = parts;
+			altered.clear();
+			alterations.takeRecords();
+		}
+		/** Remembers the keys these changes touched, so the next drawing draws them again. */
+		function noteAltered(records) {
+			for (const { target } of records) {
+				const key = (target.closest ? target : target.parentElement)?.closest("[data-key-id]");
+				if (key) altered.add(key);
+				else drawnParts = null;
+			}
 		}
 		function move(toId) {
 			const previous = keyElement(focusId);
@@ -5252,6 +5317,7 @@ var KEYVIZ = (function(exports) {
 				destroyed = true;
 				document.fonts?.removeEventListener("loadingdone", remeasure);
 				for (const [target, type, listener, capture] of listeners) target.removeEventListener(type, listener, capture === true);
+				alterations.disconnect();
 				root.remove();
 				MOUNTED.delete(container);
 			}

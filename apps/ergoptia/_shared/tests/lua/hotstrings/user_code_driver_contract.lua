@@ -200,6 +200,20 @@ function M.register(helpers)
 			helpers.assert_nil(module.preview("x@c"))
 		end)
 
+		helpers.it("(user-code-driver-contract) asks for a claim only when a user suffix is typed", function()
+			-- The claim resolves every hotstring of the magic key, and a preview is
+			-- asked for on every key (hs-perf-user-code-claim).
+			local asked = 0
+			local module, fixture = build({ optional = { claims = function() asked = asked + 1; return false end } })
+			fixture.source = SOURCE_OK
+			module.start(fixture.native)
+			module.set_enabled(true)
+			helpers.assert_nil(module.preview("bonjour"))
+			helpers.assert_eq(asked, 0, "ordinary text needs no claim")
+			helpers.assert_eq(module.preview("x@c").preview, "Clock")
+			helpers.assert_eq(asked, 1)
+		end)
+
 		helpers.it("(user-code-driver-contract) shapes a preview through the driver's port", function()
 			local module, fixture = build({ optional = { preview_view = function(row) return row.preview end } })
 			fixture.source = SOURCE_OK

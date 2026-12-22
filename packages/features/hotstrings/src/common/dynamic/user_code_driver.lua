@@ -326,9 +326,11 @@ function M.new(ports)
 	--- @param buffer string Observed text before the magic key.
 	--- @return any|nil preview The static descriptor, in the shape the driver reads.
 	function module.preview(buffer)
-		if ports.claims and _native and ports.claims(_native, buffer) then return nil end
 		local row = _owner and _owner.preview(buffer)
 		if row == nil then return nil end
+		-- Asked last: the claim resolves every hotstring the magic key completes,
+		-- and this runs on every key while almost no text ends a user suffix.
+		if ports.claims and _native and ports.claims(_native, buffer) then return nil end
 		if ports.preview_view then return ports.preview_view(row) end
 		return row
 	end

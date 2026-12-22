@@ -50,7 +50,7 @@ helpers.describe("llm_bridge: the preview render leaves the keyboard callback", 
 		local throttle_at = code:find("local function schedule_preview_render", 1, true)
 		local schedule_at = callback_at and code:find("schedule_preview_render(render_preview)", at, true)
 		helpers.assert_true(owner_at ~= nil and throttle_at ~= nil and owner_at < throttle_at
-				and code:find("schedule_prediction_deferred_after(PREVIEW_RENDER_THROTTLE_SEC", throttle_at, true) ~= nil,
+				and code:find("schedule_prediction_deferred_after(wait_ms", throttle_at, true) ~= nil,
 			"the throttled render must arm the shared exact timer owner, so PAUSE can join it")
 		helpers.assert_true(callback_at ~= nil and schedule_at ~= nil,
 			"the render must cross the owned deferral boundary off the keyboard callback. "

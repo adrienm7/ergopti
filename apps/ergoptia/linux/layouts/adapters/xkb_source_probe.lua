@@ -457,12 +457,16 @@ local function property_cookie(native, connection, event)
 	return facts
 end
 
-local function drain(native, connection)
+--- Counts every notification the server sent so far.
+--- @param replied boolean|nil True right after a reply, which the server sends
+---   after them: they are queued already, without a synchronizing round trip.
+--- @return boolean drained, string|nil reason
+local function drain(native, connection, replied)
 	if connection.draining or connection.retired or connection.cookie_debt then return false, "native-queue-unavailable" end
 	connection.draining = true
 	local lifetime = connection.lifetime
 	local called, reason = pcall(function()
-		connection.sync(connection.display, 0)
+		if not replied then connection.sync(connection.display, 0) end
 		local event = native.ports.new("ErgoptiXkbEvent[1]")
 		while connection_current(native, connection, lifetime, connection.cursor) and connection.pending(connection.display) > 0 do
 			if not connection_current(native, connection, lifetime, connection.cursor) then return "native-queue-owner-retired" end
@@ -1152,6 +1156,26 @@ local function build_receiving_map(ffi, native, connection, association, token, 
 	return { inspect = inspect, current = current }
 end
 
+--- The downloaded keymap text while no keymap notification was counted since.
+--- @param connection table
+--- @return string|nil text
+local function reusable_keymap(connection)
+	return _downloaded.connection == connection and _downloaded.events == _keymap_events and _downloaded.text or nil
+end
+
+--- Reads the state and its keymap in one round trip, which each typed character
+--- pays for. The state's reply comes after every notification that precedes it:
+--- once those are counted, a text none of them outdated is the server's keymap.
+--- @param state cdata ErgoptiXkbState[1], filled.
+--- @return string|nil text nil to read the keymap again, string|nil reason nothing can be read.
+local function read_at_one_reply(native, connection, state)
+	if not reusable_keymap(connection) then return nil end
+	if native.x11.XkbGetState(connection.display, CORE_KEYBOARD, state) ~= 0 then return nil, "native-group-unavailable" end
+	local drained, reason = drain(native, connection, true)
+	if not drained then return nil, reason end
+	return reusable_keymap(connection)
+end
+
 --- Reads actual native server state, requiring the capture owner's exact map.
 --- @param expected string Canonical serialization of the loaded native keymap.
 --- @param groups integer Number of groups in that loaded native keymap.
@@ -1161,9 +1185,8 @@ end
 --- notification was drained since it was downloaded (see _downloaded).
 --- @return string|nil text, string|nil reason
 local function download_keymap(native, connection)
-	if _downloaded.connection == connection and _downloaded.events == _keymap_events and _downloaded.text then
-		return _downloaded.text
-	end
+	local reused = reusable_keymap(connection)
+	if reused then return reused end
 	local events = _keymap_events
 	local device = native.xkb11.xkb_x11_get_core_keyboard_device_id(connection.xcb)
 	if device < 0 then return nil, "native-keyboard-unavailable" end
@@ -1192,16 +1215,22 @@ local function read(expected, groups, require_locked, require_input)
 	local connection
 	connection, reason = connect(native, display_name)
 	if not connection then return nil, reason end
-	local drained, drain_reason = drain(native, connection)
-	if not drained then return nil, drain_reason end
 	local before, after = native.ffi.new("ErgoptiXkbState[1]"), native.ffi.new("ErgoptiXkbState[1]")
-	if native.x11.XkbGetState(connection.display, CORE_KEYBOARD, before) ~= 0 then return nil, "native-group-unavailable" end
-	-- The drain above synchronized with the server: a keymap change made before
-	-- it has been counted, and one made after it is counted by the drain below,
-	-- which then reports the race exactly as a fresh download would.
-	local actual, download_reason = download_keymap(native, connection)
-	if actual == nil and download_reason ~= "native-keymap-identity-unavailable" then return nil, download_reason end
-	if native.x11.XkbGetState(connection.display, CORE_KEYBOARD, after) ~= 0 then return nil, "native-group-unavailable" end
+	local actual, download_reason = read_at_one_reply(native, connection, before)
+	if download_reason then return nil, download_reason end
+	local one_reply, drained, drain_reason = actual ~= nil, nil, nil
+	if one_reply then
+		after = before
+	else
+		drained, drain_reason = drain(native, connection)
+		if not drained then return nil, drain_reason end
+		if native.x11.XkbGetState(connection.display, CORE_KEYBOARD, before) ~= 0 then return nil, "native-group-unavailable" end
+		-- A keymap change before the drain above has been counted, and one after it
+		-- is counted by the drain below, which reports the race.
+		actual, download_reason = download_keymap(native, connection)
+		if actual == nil and download_reason ~= "native-keymap-identity-unavailable" then return nil, download_reason end
+		if native.x11.XkbGetState(connection.display, CORE_KEYBOARD, after) ~= 0 then return nil, "native-group-unavailable" end
+	end
 	local group = tonumber(after[0].group)
 	local locked = tonumber(after[0].locked_mods)
 	local effective, depressed, latched = tonumber(after[0].mods), tonumber(after[0].base_mods), tonumber(after[0].latched_mods)
@@ -1231,8 +1260,10 @@ local function read(expected, groups, require_locked, require_input)
 	end
 	local acknowledged_epoch, acknowledged_locked = _generation, _locked_generation
 	local acknowledged_input = _input_generation
-	drained, drain_reason = drain(native, connection)
-	if not drained then return nil, drain_reason end
+	if not one_reply then -- Else nothing was asked since that reply: no race.
+		drained, drain_reason = drain(native, connection)
+		if not drained then return nil, drain_reason end
+	end
 	if _generation ~= acknowledged_epoch then return nil, "native-source-raced" end
 	if require_locked and _locked_generation ~= acknowledged_locked then return nil, "native-locked-modifiers-raced" end
 	if require_input and _input_generation ~= acknowledged_input then return nil, "native-input-modifiers-raced" end

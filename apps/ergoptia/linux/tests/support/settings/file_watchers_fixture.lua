@@ -15,16 +15,13 @@ local reload_gate = require("core.lifecycle.engine.reload.gate")
 local native_ok, native_luv = pcall(require, "luv")
 
 -- ------------------------------------------------------------------
--- Temp-directory helpers.  A sequence counter guarantees uniqueness
--- even when os.clock() does not advance between tests.
+-- Temp-directory helpers.  The part files run in parallel processes, so
+-- the system reserves each name.
 -- ------------------------------------------------------------------
-local _dir_seq = 0
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local function make_temp_dir()
-	local base = os.getenv("TEMP") or os.getenv("TMPDIR") or "/tmp"
-	_dir_seq = _dir_seq + 1
-	local suffix = string.format("ergopti_fw_%d_%d", os.time(), _dir_seq)
-	local dir = base .. "/" .. suffix
+	local dir = ScratchPath.new("fw")
 	os.execute("mkdir -p '" .. dir:gsub("'", "'\\''") .. "' 2>/dev/null")
 	return dir
 end
@@ -147,7 +144,6 @@ return {
 	reload_gate = reload_gate,
 	native_ok = native_ok,
 	native_luv = native_luv,
-	_dir_seq = _dir_seq,
 	make_temp_dir = make_temp_dir,
 	make_non_tmp_dir = make_non_tmp_dir,
 	write_file = write_file,

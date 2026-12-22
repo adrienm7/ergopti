@@ -71,6 +71,8 @@ const INVENTORY = {
 		'the dictionary autocorrection gate, its admission and lookup, on an end character',
 	'Prefix.AppendChar':
 		'the preview buffer update of an unmatched character: stale suggestion teardown and render scheduling',
+	'Reminder.Find':
+		'the search for a hotstring that gives the word just typed by hand, at a word end while the reminder is on',
 	'Prefix.RenderFlush':
 		'the whole deferred preview render (hide, decisions, Build, Present), a timer thread that otherwise bills its unsegmented time to the key callback it interrupts',
 	'Prefix.PreviewDecisions':

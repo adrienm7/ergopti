@@ -47,6 +47,7 @@ local hotstrings_config = require("hotstrings.engine.catalogue.config")
 local expander         = require("hotstrings.engine.expander.expander")
 local DictionaryLayer  = require("dictionary.engine.dictionary_layer")
 local TimerScheduler   = require("core.events.timer_scheduler")
+local DrawThrottle     = require("core.ui.engine.tooltip.draw_throttle")
 local ManifestReader = require("menu.engine.manifest_reader")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
 local Timings          = require("core.timing.engine.timings")
@@ -104,11 +105,12 @@ local ARROW_NAVIGATION_DELTA = {
 -- with no deadline carries duration 0, which TooltipConfig turns into the shared
 -- safety lifetime (TWD-1).
 local INFINITE_TOOLTIP_SEC       = Timings.sec("tooltip", "infinite_ttl_ms")  -- 24h stand-in for "never auto-dismiss"
--- The preview draws at most once per this window while typing, as on Windows and
--- Linux: the first keystroke arms one render, the next ones only replace the
--- rows it will draw. Rendering on every character (a runloop tick after it)
--- cost a canvas layout, an anchor query and a VoiceOver notice per key.
-local PREVIEW_RENDER_THROTTLE_SEC = Timings.sec("tooltip", "preview_render_throttle_ms")
+-- The shortest time between two draws of the preview. The first is drawn on the
+-- next runloop tick, and keystrokes that follow within the window fold into one
+-- draw of the newest rows (core.ui.engine.tooltip.draw_throttle, the rule of the
+-- three drivers): a canvas layout, an anchor query and a VoiceOver notice each.
+local PREVIEW_DRAW_WINDOW_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
+local MILLISECONDS_PER_SECOND = 1000
 -- Tiny offset added on top of the tooltip timeout when chaining LLM after a hotstring,
 -- so the LLM fires just after the tooltip would normally close.
 local HOTSTRING_CHAIN_OFFSET_SEC = 0.05
@@ -208,6 +210,15 @@ local _prediction_deferred_handles = {}
 -- so a burst draws once, from the latest rows.
 local _preview_throttle_handle = nil
 local _preview_throttle_render = nil
+-- When the preview last reached the screen, on preview_clock_ms; nil until it
+-- has. Hiding it does not reset this, so a preview cannot flicker back.
+local _preview_drawn_ms = nil
+
+--- The clock of the draws: monotonic, and running while the Mac sleeps.
+--- @return number milliseconds
+local function preview_clock_ms()
+	return TimerScheduler.hotstring_time() * MILLISECONDS_PER_SECOND
+end
 
 -- A finite-delay literal auto can outlive its nominal gate on screen if a native
 -- tooltip timer fires late. While that exact committed row is still visible, the
@@ -299,8 +310,8 @@ local function schedule_prediction_deferred_after(delay_sec, label, callback, on
 end
 
 
---- Queues a preview render behind the throttle window. The first request arms
---- one timer; a request while it is armed only replaces the render it runs.
+--- Queues a preview render for the next runloop tick, or for the end of the
+--- window the last draw opened. A request while a render waits only replaces it.
 --- Each request is noted, so the tooltip's keyDown dismissal leaves the pixels
 --- to this render instead of hiding them first.
 --- @param render function The render of the newest rows.
@@ -312,7 +323,8 @@ local function schedule_preview_render(render)
 	if _preview_throttle_handle ~= nil then return _preview_throttle_handle, true end
 	-- Forward-declared: both closures compare against the handle being created.
 	local handle, committed
-	handle, committed = schedule_prediction_deferred_after(PREVIEW_RENDER_THROTTLE_SEC,
+	local wait_ms = DrawThrottle.wait_ms(preview_clock_ms(), _preview_drawn_ms, PREVIEW_DRAW_WINDOW_MS)
+	handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
 		"hotstring preview render", function()
 			local latest = _preview_throttle_render
 			_preview_throttle_render = nil
@@ -1399,6 +1411,7 @@ local function update_preview_body(buf)
 						if my_generation == _preview_render_generation then M.reset_predictions(false) end
 						return
 					end
+					_preview_drawn_ms = preview_clock_ms()
 					if my_generation ~= _preview_render_generation then return end
 					publish_visible_match()
 				end, debug.traceback)

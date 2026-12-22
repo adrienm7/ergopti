@@ -29,9 +29,9 @@ pages:
   - lab
   - ergopti-benchmarks
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: "Lillian Malt's 1977 tables: reproducing a forgotten benchmark"
-  - path: docs/research/layouts/maltron.md
+  - path: packages/layout/layouts/docs/research/maltron.md
     text: "Malt's Brown-corpus tables could serve as"
 sources:
   - title: Keyboard design in the electronic era, p. 6:1

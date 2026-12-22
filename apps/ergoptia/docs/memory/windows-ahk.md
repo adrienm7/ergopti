@@ -95,6 +95,20 @@ followed. Action: never hook a high-rate object event system-wide; read the
 state at the moment it matters (the caption is compared at read time) or scope
 the hook to one process.
 
+### project-expansions-ask-the-field-when-they-fire
+
+A hotstring expanded inside a password until 2026-12-22, unlike macOS and Linux.
+`HSE_DispatchMatch` asks `SFD_WithholdsExpansion` when an expansion is about to
+fire, never per key: a cached process name, one window class and one style, no
+wait. Do not gate it on `SFD_IsSecureField`: that answers « secure » for a field
+nobody read, which every browser field is after a focus change, so hotstrings
+would die there (« window mode », maintainer 2026-11-25). An unread field expands,
+except in a control whose last field read was a password (`SFD_PASSWORD_LATCH`,
+moved only by a verdict that names its element). A focus change asks the UIA worker
+for the new field once (`SFD_StartFieldWatch`), so a password field is usually known
+before the first trigger; typing without the 250 ms pause the probe waits for stays
+unread. No tray row names it: opening the tray menu moves the focus off the field.
+
 ### project-config-folder-io-is-on-the-hook-path
 
 The configuration folder can be a network share (`ConfigDirPath`), and the
@@ -161,6 +175,15 @@ snapshot tests in another module's file.
 `--isolate` runs each file in its own process: a red that disappears there is a
 leak, not a Wine limit. That is how a deferred submenu left busy by a failed
 diagnostic sample was found, a defect of the driver itself.
+
+Debian's and Ubuntu's `wineserver` aborts with `free(): invalid pointer` when
+`/run/user/<uid>` is missing (a container user): create it and export
+`XDG_RUNTIME_DIR`. The whole driver boots there too, through the startup smoke's
+`_DriverStartupSmokeInspect` seam; Wine has no Windows PowerShell, so the private
+copy must leave out `ShellRunner_CheckWinPsAtStart`, which waits forever inside
+the boot. `tools/dev/bench-ahk-keystroke.cjs --wine` does both. A native call
+costs far more than on Windows (`GetKeyState` about 20 us): give the script time
+and the number of native calls beside a Wine duration.
 
 ### project-ahk-session-tests-need-no-resident-driver
 
@@ -254,6 +277,22 @@ otherwise), and a change to the IA or agent menu is checked by the smoke's
 `ai-and-agent-off` fixture, which boots both graphs and compares their menus.
 `tools/dev/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
 
+About two thirds of the parse remains in the shipped executable: merging the
+669 included files into one, as Ahk2Exe does, took `/validate` from 1,045 to
+710 ms under Wine (110 ms for an empty script), and removing the comments took
+another 20 ms (2026-12-22). The rest is the opening of the files.
+
+### project-wine-times-that-are-not-the-driver
+
+Three waits in a Wine measurement belong to the harness (2026-12-22):
+`ShowWindow(SW_HIDE)` waits 2 s for a window manager the bare X server lacks,
+so hiding a preview takes 4 s; the startup smoke pumps for 650 ms in place of
+the onboarding, inside « Tray reset + onboarding »; `SendInput` costs about
+7 ms a character in a five-line script too. To time an expansion, stand in for
+`_AHK_SendBatch` and measure up to its call. A thread that polls for a preview
+must lower its priority below `PREVIEW_RENDER_TIMER_PRIORITY`, or the render
+timer never runs.
+
 ### project-ahk-v2-static-unset-unreadable
 
 An unset static is not a safe sentinel when reading it raises. Initialize
@@ -288,6 +327,17 @@ parameter (VkKeyScanExW) the callee then reads the address's low bits as the
 character: the digit-row probe got -1 on every layout, whose high byte read
 as Shift. Action: pass a character as `"UShort", Ord(Char)` and treat -1 as
 "not on this layout" (`KS_LayoutDigitsAreShifted`).
+
+### project-ahk-dllcall-reloads-a-library-nobody-holds
+
+`DllCall("bcrypt\...")` loads a library that is not in the process and unloads it
+when the call returns. A digest makes seven bcrypt calls: 13.4 ms against 0.03 ms
+once bcrypt stays loaded (Wine 9, 2026-12-22), and the boot computes 28 digests.
+An object or a function pointer such a call returned also dangles afterwards
+(Oleacc). Action: a module calling a library AutoHotkey does not import declares
+it with `#DllLoad "name.dll"`, unless a rare window owns its own load and release
+(GDI+). To list the libraries nobody holds, ask `GetModuleHandleW` for each name
+in a booted driver.
 
 ### project-ahk-map-delete-raises-on-missing-key
 

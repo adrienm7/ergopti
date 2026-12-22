@@ -124,11 +124,13 @@ export function foldCase(text: string): string {
 }
 
 /**
- * The non-ASCII characters that open a word: the curly double quotes, the French
- * opening guillemet and the two no-break spaces, as the desktop engines
+ * The non-ASCII characters that open a word: the curly quotes and the typographic
+ * apostrophe, the French opening guillemet, the two no-break spaces and the other
+ * languages' opening quotes, as the desktop engines
  * (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
  */
-const QUOTE_WORD_BOUNDARIES = '\u201C\u201D\u00AB\u00A0\u202F';
+const QUOTE_WORD_BOUNDARIES =
+	'\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E\u00BB\u203A';
 
 /** Whether a code point continues a word for the word-start rule. */
 export function isWordChar(cp: string): boolean {

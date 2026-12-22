@@ -220,7 +220,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "diagnostics/adapters/session_check_ports.lua" = "the field run's session check reads the grab and the device access"
 
 [detection.linux.xdotool]
-content = ['["\x27]xdotool[ "\x27]']
+content = ['["\x27]xdotool[ "\x27]', '@\{xdotool\}']
 
 [detection.linux.xdotool.owners]
 "gestures/" = ["gestures.*"]
@@ -231,23 +231,15 @@ content = ['["\x27]xdotool[ "\x27]']
 # The active file manager window behind the open_terminal_here and
 # new_text_file_here gesture actions (gestures/engine/system_actions.lua).
 "core/fs/adapters/file_manager_folder.lua" = ["gestures.*"]
-"core/ui/ui/tooltip/preview.lua" = [
-	"hotstrings.preview_ai_enabled",
-	"hotstrings.preview_announcements",
-	"hotstrings.preview_autocorrect_enabled",
-	"hotstrings.preview_category_glyphs",
-	"hotstrings.preview_colored_tooltips",
-	"hotstrings.preview_star_enabled",
-	"llm.display.*",
-]
 
 [detection.linux.xdotool.plumbing]
+"core/ui/ui/tooltip/placement_frames.lua" = "the tooltip takes the screen and window frames from the daemon's own X connection; xdotool is only its fallback when that connection is in trouble"
 "platform/focus/window_info.lua" = "the focused-window port answers through libxcb in process; xdotool is only its fallback when libxcb is missing"
 "shortcuts/engine/actions/auto_click.lua" = "the anti-sleep auto-clicker is not a manifest feature on Linux; without xdotool its switch is refused with a named reason"
 "shortcuts/engine/workflows.lua" = "user workflows are not a manifest feature: only a pointer step the user writes reaches xdotool, and without it that step fails"
 
 [detection.linux.wmctrl]
-content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"']
+content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"', '@\{wmctrl\}']
 
 [detection.linux.wmctrl.owners]
 "gestures/engine/system_actions.lua" = ["gestures.*"]

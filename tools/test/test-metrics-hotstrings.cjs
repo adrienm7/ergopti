@@ -1,0 +1,219 @@
+// tools/test/test-metrics-hotstrings.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Hotstring Statistics Gate
+ * DESCRIPTION:
+ * Proves the shared hotstring ranking and habit rules (metrics_hotstrings.js)
+ * and the card that draws them on the real typing dashboard page, for the
+ * three hosts: the habit from the daily totals, the ranking only from rows the
+ * host sends, and every trigger drawn as text.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { shared } = require('../lib/paths.cjs');
+const { loadMetricsTypingPage } = require('./support/metrics-apps-page.cjs');
+
+const context = vm.createContext({});
+vm.runInContext(fs.readFileSync(shared('ui', 'metrics_hotstrings.js'), 'utf8'), context);
+const Rules = vm.runInContext('METRICS_HOTSTRINGS', context);
+// A value of the page's realm, compared by content.
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+const ROWS = [
+	{ trigger: 'ct', family: 'French', uses: 3, saved_chars: 15 },
+	{ trigger: 'rdv', family: 'French', uses: 5, saved_chars: 10 },
+	{ trigger: 'ct', family: 'French', uses: 1, saved_chars: 5 },
+	{ trigger: 'ct', family: 'Personal', uses: 1, saved_chars: 30 },
+	{ trigger: 'longer', family: 'Personal', uses: 1, saved_chars: -4 },
+	{ trigger: 'never', family: 'Personal', uses: 0, saved_chars: 0 }
+];
+
+// ===================================
+// ===================================
+// ======= 1/ Shared rules ===========
+// ===================================
+// ===================================
+
+const byUses = plain(
+	Rules.rankHotstrings(ROWS, { order: Rules.ORDER.USES, limit: 10, msPerChar: 200 })
+);
+assert.deepEqual(
+	byUses.map((row) => [row.name, row.family, row.uses, row.saved_chars, row.saved_ms]),
+	[
+		['rdv', 'French', 5, 10, 2000],
+		['ct', 'French', 4, 20, 4000],
+		['ct', 'Personal', 1, 30, 6000],
+		['longer', 'Personal', 1, 0, 0]
+	],
+	'same trigger and family are one row; an equal use count is broken by time; a longer trigger saves nothing'
+);
+assert.equal(
+	byUses.reduce((sum, row) => sum + row.share, 0),
+	1,
+	'the shares are of all uses'
+);
+
+const bySaved = Rules.rankHotstrings(ROWS, { order: Rules.ORDER.SAVED, limit: 2, msPerChar: 200 });
+assert.deepEqual(
+	plain(bySaved).map((row) => [row.name, row.family]),
+	[
+		['ct', 'Personal'],
+		['ct', 'French']
+	],
+	'the most time saved comes first, cut to the limit'
+);
+assert.ok(bySaved[0].share < 0.1, 'a cut ranking keeps the shares of the whole');
+
+assert.deepEqual(
+	plain(Rules.rankFamilies(ROWS, { order: Rules.ORDER.USES, msPerChar: 0 })).map((row) => [
+		row.name,
+		row.uses,
+		row.saved_ms
+	]),
+	[
+		['French', 9, 0],
+		['Personal', 2, 0]
+	]
+);
+assert.deepEqual(
+	plain(Rules.rankHotstrings([], { order: Rules.ORDER.USES, limit: 5, msPerChar: 1 })),
+	[]
+);
+assert.throws(
+	() => Rules.rankHotstrings(ROWS, { order: 'name', limit: 5, msPerChar: 1 }),
+	/unknown order/
+);
+assert.throws(
+	() =>
+		Rules.rankHotstrings([{ trigger: 'x', uses: NaN, saved_chars: 1 }], {
+			order: Rules.ORDER.USES,
+			limit: 5,
+			msPerChar: 1
+		}),
+	/uses must be a count/
+);
+
+const DAYS = [
+	{ ordinal: 100, uses: 10, chars: 2000 },
+	{ ordinal: 101, uses: 0, chars: 0 },
+	{ ordinal: 102, uses: 10, chars: 1000 },
+	{ ordinal: 103, uses: 5, chars: 1000 }
+];
+const grown = plain(Rules.habitProgress(DAYS, 102, 103));
+assert.deepEqual(grown.current, { uses: 15, chars: 2000, rate: 7.5 });
+assert.equal(grown.previous.rate, 5, 'the previous period has the same length');
+assert.equal(grown.change, 0.5, 'the habit is a rate: 15 uses for as much text as 10 before');
+assert.equal(
+	Rules.habitProgress(DAYS, 100, 103).change,
+	null,
+	'nothing typed before is no comparison'
+);
+assert.equal(
+	Rules.habitProgress(
+		[
+			{ ordinal: 1, uses: 1, chars: Rules.MIN_COMPARED_CHARS - 1 },
+			{ ordinal: 2, uses: 9, chars: 9000 }
+		],
+		2,
+		2
+	).change,
+	null,
+	'too little typing before is no comparison'
+);
+assert.throws(() => Rules.habitProgress(DAYS, 5, 4), /range 5 to 4/);
+
+// ==============================================
+// ==============================================
+// ======= 2/ The card on the real page =======
+// ==============================================
+// ==============================================
+
+const DAY = (hs_triggers, chars) => ({
+	Editor: {
+		chars,
+		time: chars * 200,
+		hs_triggers,
+		hs_chars: hs_triggers * 10,
+		hs_input_chars: hs_triggers * 2
+	},
+	Browser: { chars: 1000, time: 1, hs_triggers: 500, hs_chars: 1, hs_input_chars: 0 }
+});
+
+for (const host of ['macos', 'windows', 'linux']) {
+	const page = loadMetricsTypingPage(host);
+	const run = (code) => vm.runInContext(code, page.context);
+	page.context.window.metrics_manifest = {
+		'2026-03-01': DAY(10, 1920),
+		'2026-03-02': DAY(10, 920)
+	};
+	run(`app_state.manifest_dates_sorted = ['2026-03-01', '2026-03-02'];
+		app_state.available_apps = ['Editor', 'Browser'];
+		app_state.selected_apps = new Set(['Editor']);
+		app_state.app_selection_mode = APP_SELECTION_MODE.SUBSET;
+		app_state.range_data_landed = true;`);
+	page.elements.get('date_start').value = '2026-03-02';
+	page.elements.get('date_end').value = '2026-03-02';
+	run('render_hotstring_habit_kpi()');
+	const text = (id) => {
+		const node = page.elements.get(id);
+		return node.textContent || node.innerHTML;
+	};
+	assert.match(text('hs_habit_val'), /^10</, `${host}: 10 uses for 1,000 characters of text`);
+	assert.match(text('hs_habit_uses'), /10/, `${host}: only the selected application counts`);
+	assert.match(text('hs_habit_change'), /\+100/, `${host}: twice the rate of the day before`);
+	assert.match(text('hs_habit_time'), /^16[.,]0 s$/, `${host}: 80 characters at 200 ms`);
+	assert.equal(page.elements.get('hs_habit_details').style.display, 'flex');
+	const ranking = page.elements.get('hs_ranking_container');
+	assert.equal(ranking.hidden, true, `${host}: no ranking when the host sends no usage`);
+	assert.equal(ranking.innerHTML, '');
+
+	run(`app_state.hotstring_usage = [
+		{ trigger: '<b>x</b>', family: 'A&B', uses: 1, saved_chars: 90 },
+		{ trigger: 'ct', family: 'French', uses: 4, saved_chars: 20 }];
+		render_hotstring_habit_kpi()`);
+	assert.equal(ranking.hidden, false);
+	assert.ok(ranking.innerHTML.includes('&lt;b&gt;x&lt;/b&gt;'), `${host}: a trigger is text`);
+	assert.ok(!ranking.innerHTML.includes('<b>x</b>'));
+	assert.ok(ranking.innerHTML.includes('A&amp;B'), `${host}: a family is text`);
+	const order = () => [
+		ranking.innerHTML.indexOf('>ct<') < ranking.innerHTML.indexOf('&lt;b&gt;'),
+		ranking.innerHTML.match(/aria-sort="descending"/g).length
+	];
+	assert.deepEqual(order(), [true, 2], `${host}: most used first in both tables`);
+	run('sort_hotstring_rankings(METRICS_HOTSTRINGS.ORDER.SAVED)');
+	assert.deepEqual(order(), [false, 2], `${host}: most time saved first`);
+
+	// The range payload is the one way in, and a payload without usage hides it.
+	const receive = (extra) =>
+		run(
+			`(payload) => { app_state.active_range_request_id = 3; return receive_range_data(payload, 3); }`
+		)({ historical: {}, today: {}, ...extra });
+	assert.equal(receive({ hotstring_usage: [{ trigger: 'ok', uses: 2, saved_chars: 1 }] }), true);
+	assert.ok(ranking.innerHTML.includes('>ok<'), `${host}: the payload's rows are drawn`);
+	assert.equal(receive({}), true);
+	assert.equal(ranking.hidden, true, `${host}: the previous range's triggers are gone`);
+}
+
+// The last 30 days are 30 days, today included, through the page's own control.
+{
+	const page = loadMetricsTypingPage('macos');
+	page.elements.get('quick_range').value = '30d';
+	vm.runInContext('apply_quick_date_range()', page.context);
+	const day = (id) => Date.parse(`${page.elements.get(id).value}T00:00:00Z`) / 86400000;
+	assert.equal(day('date_end') - day('date_start') + 1, 30, 'the preset covers 30 days');
+	assert.ok(page.html.includes('<option value="30d"></option>'), 'the page offers it');
+	// A translated element's text is replaced whole: a button inside it is lost.
+	assert.match(
+		page.html,
+		/<h2>\s*<span data-i18n="ui_typing.h2_hs_habit"><\/span>\s*<button[^>]*id="hs_habit_info"/,
+		'the card title keeps its explanation button through a translation'
+	);
+}
+
+console.log('[OK] hotstring statistics: shared rules and card on the three hosts.');

@@ -25,6 +25,11 @@
 --- 3. No silent exit: when no launcher received the report (a plain Hammerspoon
 ---    run, a harness), the error is raised again for Hammerspoon to show, as it
 ---    did before; the durable boot log still holds it.
+--- 4. The garbage collector waits for the boot to end. Two thirds of what a boot
+---    allocates is garbage and the rest lives as long as the driver, so each cycle
+---    walked modules it could not free, for a sixth of the boot. Every boot comes
+---    back through here, one that fails or stops at the onboarding included, so
+---    the collector always starts again before the run loop does.
 --- ==============================================================================
 
 local M = {}
@@ -86,6 +91,20 @@ function M.is_guarded(first)
 	return EntryGuard.is_guarded(first)
 end
 
+--- Runs the guarded entry point with the garbage collector paused.
+--- @param entry string Absolute path of init.lua.
+--- @param load function|nil Test seam replacing loadfile.
+--- @return boolean booted, any failure, string|nil traceback As EntryGuard.run.
+local function run_without_collection(entry, load)
+	local was_running = collectgarbage("isrunning")
+	collectgarbage("stop")
+	-- pcall: an entry point that does not even compile raises here.
+	local ran, booted, failure, traceback = pcall(EntryGuard.run, entry, load)
+	if was_running then collectgarbage("restart") end
+	if not ran then error(booted, 0) end
+	return booted, failure, traceback
+end
+
 --- Runs the entry point once more, inside xpcall, and handles its failure.
 --- @param entry string Absolute path of init.lua.
 --- @param deps table|nil Test seams: loadfile, report(failure, traceback), exit(code).
@@ -95,7 +114,7 @@ function M.run(entry, deps)
 	deps = type(deps) == "table" and deps or {}
 	local report = deps.report or M.report
 	local exit = deps.exit or os.exit
-	local booted, failure, traceback = EntryGuard.run(entry, deps.loadfile)
+	local booted, failure, traceback = run_without_collection(entry, deps.loadfile)
 	if booted then return true end
 	local notified_ok, notified = pcall(report, failure, traceback)
 	if notified_ok and notified == true then

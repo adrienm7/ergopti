@@ -34,6 +34,10 @@ local function native_transport()
 		long write(int fd, const void *buffer, unsigned long count);
 		int close(int fd);
 	]])
+	-- evdev_reader declares the same structure; whichever loads second is refused.
+	pcall(ffi.cdef, "struct pollfd { int fd; short events; short revents; };")
+	ffi.cdef("int poll(struct pollfd *fds, unsigned long nfds, int timeout);")
+	local awaited = ffi.new("struct pollfd[1]")
 	local directory = assert(uv.fs_mkdtemp("/tmp/ergopti-focus-XXXXXX"))
 	local transport = { directory = directory, events_path = directory .. "/events", control_path = directory .. "/control" }
 	local events_fd, control_fd = nil, nil
@@ -91,6 +95,11 @@ local function native_transport()
 		if code == 4 then return "" end -- EINTR retries within the pump's work bound.
 		return nil, "read failed"
 	end
+	--- Sleeps until the worker writes, or for `longest_ms`.
+	function transport.wait(longest_ms)
+		awaited[0].fd, awaited[0].events = events_fd or -1, 1 -- POLLIN; a negative descriptor only times out.
+		ffi.C.poll(awaited, 1, longest_ms)
+	end
 	function transport.request(request, selection)
 		if control_fd == nil then return false end
 		local encoded = (selection == true and "S" or "R") .. tostring(request) .. "\n"
@@ -118,11 +127,11 @@ function M.new(options)
 	local restore_accessibility = options.restore_accessibility or require("platform.focus.atspi_switch").restore
 	local lease_ms = Timings.ms("privacy", "atspi_probe_timeout_ms")
 	local barrier_ms = Timings.ms("privacy", "focus_barrier_timeout_ms")
-	local pause = options.pause or function()
-		require("luv").sleep(Timings.ms("privacy", "focus_pump_sleep_ms"))
-	end
 	local watcher = {}
 	local transport, operation, callback = nil, nil, nil
+	--- Waits for the worker's next message: an expansion waits here before its
+	--- erase and again before its text, so the answer itself ends the wait.
+	local pause = options.pause or function(longest_ms) transport.wait(longest_ms) end
 	local active, ready, failed = false, false, false
 	local receipt, last_at, sequence, request = nil, nil, 0, 0
 	local pending, received = "", false
@@ -378,8 +387,10 @@ function M.new(options)
 				if answered_at <= deadline and now_ms() - answered_at <= lease_ms then return true end
 				break
 			end
-			if now_ms() > deadline then break end
-			pause()
+			local left_ms = deadline - now_ms()
+			-- A listener told of a changed field may have stopped this watcher.
+			if left_ms < 0 or not transport then break end
+			pause(math.max(1, math.ceil(left_ms)))
 		end
 		publish(nil)
 		return false

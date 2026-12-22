@@ -855,6 +855,24 @@ _TextSenderHostTakesTextByPaste() {
 	return OutputHostTakesTextByPaste(OutputHostResolve())
 }
 
+; Whether "auto" pastes Text: past the port's threshold, or because the insertion
+; policy of the foreground application pastes it (its length there, or a line break
+; that would press Enter and send the message). IsSet-guarded as above.
+; @param Text {String}
+; @return {Boolean}
+_TextSenderPastesText(Text) {
+	global TEXT_CLIPBOARD_THRESHOLD
+	if (StrLen(Text) > TEXT_CLIPBOARD_THRESHOLD)
+		return true
+	if !IsSet(OutputHostResolve) or !IsSet(InsertionPolicyPlanText)
+		return false
+	Host := OutputHostResolve()
+	if !Host["Valid"]
+		return false
+	Steps := InsertionPolicyPlanText(InsertionPolicyRule(Host["Exe"]), Text)
+	return (Steps is Array) and Steps.Length == 1 and Steps[1].Get("route", "") == "paste"
+}
+
 ; TextSender emits at SendLevel 0 (or through SendInput or a paste), which the
 ; CapsWord auto-off InputHook never sees: a checked delimiter in text it types
 ; or has queued to type ends CapsWord as if typed.
@@ -906,9 +924,13 @@ TextSend(Text, Opts, Callback) {
 	}
 
 	; Notepad uses its verified editor worker; other long payloads use the paste FIFO.
-	if Mode = "auto"
+	if Mode = "auto" {
 		Mode := _TextSenderHostTakesTextByPaste() ? "native"
-			: (StrLen(Text) > TEXT_CLIPBOARD_THRESHOLD ? "clipboard" : "direct")
+			: (_TextSenderPastesText(Text) ? "clipboard" : "direct")
+		; Windows text holds a line break as two characters.
+		if (Mode = "clipboard")
+			Text := StrReplace(StrReplace(Text, "`r`n", "`n"), "`n", "`r`n")
+	}
 
 	if Mode = "native" {
 		if _TextSenderQueueNative(Text, Opts, Callback)

@@ -246,6 +246,7 @@
 	const WPM = window.METRICS_WPM;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
+	const LIBRARY = window.LAYOUT_ANALYSIS_LIBRARY;
 
 	const scripts = new Map();
 	/** Loads one classic script of the shared tree, once, relative to this page. */
@@ -467,6 +468,8 @@
 			// The layout the app's driver types ('' for the system's), or null
 			// outside the app; the page reads the driver's text when it trains it.
 			hostLayout: null,
+			// The name of the layout whose keys could not be loaded.
+			unavailable: null,
 			// The board redraw waiting for the next frame (scheduleBoard).
 			boardPending: false,
 			boardStroke: null,
@@ -681,15 +684,40 @@
 			return getGeometry(id);
 		}
 
-		/** Trains with another layout. */
-		function choose(id) {
+		/**
+		 * Trains with another layout, once its keys are loaded (on the site most
+		 * of the library is names until one is chosen: library_layouts.js).
+		 */
+		async function choose(id) {
 			const layout = findLayout(id);
 			if (!layout) throw new Error(`typing trainer: no layout ${id}`);
 			state.layoutId = id;
+			state.unavailable = null;
+			if (!LIBRARY.isWhole(layout)) {
+				select.value = id;
+				setReady(false);
+				try {
+					await LIBRARY.complete(layout);
+				} catch (error) {
+					console.error(error);
+					if (state.layoutId !== id) return;
+					// Back to the layout trained before, with a new text.
+					state.layoutId = state.layout.trainId || state.layout.id;
+					state.unavailable = layout.name;
+					trainWith(state.layout);
+					return;
+				}
+				if (state.layoutId !== id) return;
+			}
+			trainWith(layout);
+		}
+
+		/** Trains with a whole layout, the one state.layoutId names. */
+		function trainWith(layout) {
 			state.layout = layout;
 			state.strokes = KEYS.strokeIndex(layout, TYPIST);
 			state.input = KEYS.emulatedInput(layout, TYPIST);
-			select.value = id;
+			select.value = state.layoutId;
 			fillFingers();
 			drawNative();
 			const geometry = boardOf(layout);
@@ -795,7 +823,9 @@
 				return;
 			}
 			if (generation !== state.generation) return;
-			showError(null);
+			showError(
+				state.unavailable && t('layout_analysis.layouts.unavailable', { name: state.unavailable })
+			);
 			start(text);
 		}
 
@@ -1268,6 +1298,8 @@
 		// ----- Settings -----
 
 		select.addEventListener('change', () => choose(select.value));
+		// The list is about to be used: the layouts load while it is read.
+		select.addEventListener('focus', LIBRARY.prepare);
 		$('tr-drill').addEventListener('change', () => {
 			state.drill = $('tr-drill').value;
 			fillChoices();
@@ -1417,7 +1449,9 @@
 
 		// ----- Start -----
 
-		state.layout = findLayout(state.layoutId);
+		// Drawn with until the layout asked for is whole.
+		const first = findLayout(state.layoutId);
+		state.layout = LIBRARY.isWhole(first) ? first : byId.get(DEFAULT_LAYOUT);
 		applyStrings();
 		document.addEventListener('i18n:applied', applyStrings);
 		if (!hosted()) {

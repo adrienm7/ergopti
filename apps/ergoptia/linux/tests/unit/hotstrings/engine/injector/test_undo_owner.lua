@@ -8,29 +8,9 @@
 --- The initial expansion ACK is scripted; Undo output and refusal are real Lua.
 --- ==============================================================================
 local helpers = require("tests.helpers")
+local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
 local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 local Fixture = require("tests.support.core.text_owner_fixture")
-
---- Extracts the actual two callbacks without reproducing their Undo protocol.
---- @param environment table Controlled callback dependencies.
---- @return function character
---- @return function control
---- @return function undo Current Undo receipt.
-local function main_callbacks(environment)
-	local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
-	local source = file:read("*a"); assert(file:close())
-	local first = assert(source:find("\tlocal function handle_char(", 1, true))
-	local last = assert(source:find("\n\ton_char = input_capture_gate.guard(handle_char)", first, true))
-	local body = "local _undoable; local on_char; " .. source:sub(first, last - 1)
-	first = assert(source:find("\tlocal function handle_control(", 1, true))
-	last = assert(source:find("\n\tlocal on_control = input_capture_gate.guard(handle_control)", first, true))
-	body = body .. source:sub(first, last - 1)
-		.. "\non_char=handle_char; return handle_char,handle_control,function() return _undoable end"
-	local chunk
-	if loadstring then chunk = assert(loadstring(body)); setfenv(chunk, environment)
-	else chunk = assert(load(body, "actual Main hotstring Undo callbacks", "t", environment)) end
-	return chunk()
-end
 
 --- The text without its last user-perceived character.
 --- @param text string
@@ -153,7 +133,7 @@ local function with_undo(options, body)
 						is_private = options.private == true }
 				end }, Logger = logger, injector = wrapped,
 			}, { __index = _G })
-			local character, control, undo = main_callbacks(environment)
+			local character, control, undo = DaemonCallbacks.load(environment)
 			character("x", 30)
 			helpers.assert_type(undo(), "table", "Main must arm the Undo through its real expansion ACK path")
 			control("backspace", {})

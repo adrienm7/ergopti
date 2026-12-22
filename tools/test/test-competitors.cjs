@@ -16,7 +16,12 @@
  * 3. a product owned by two modules, a reference to a module that does not
  *    own it, and a feature fact that diverges between modules are refused;
  * 4. the README section is generated between its markers and refused when
- *    they are missing.
+ *    they are missing;
+ * 5. only a layout may omit its price, and every fact of the site projection
+ *    names its version;
+ * 6. our own « we differ » notes hold no typed figure, and the layouts and
+ *    corpora the site's metrics cover follow their JSON Schema.
+ * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
  * opt-in {tools.maintainer}/check-competitor-links.cjs fetches them.
  * ==============================================================================
@@ -29,6 +34,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const modules = require('../lib/modules.cjs');
+const { siteProducts } = require('../lib/competitors-site.cjs');
 const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
 
@@ -162,14 +169,14 @@ refused([{ dir: 'apps/beta', text: file([]) }], /at least 1 items/u);
 // An unknown path id or product placeholder is refused; known ones are filled.
 for (const [bad, pattern] of [
 	[{ ...FEATURE, fact: '{@nothing} expands.' }, /Unknown product placeholder/u],
-	[{ ...FEATURE, fact: 'Lives in {nowhere}.' }, /unknown path id/u]
+	[{ ...FEATURE, fact: 'Lives in {nowhere}/there.' }, /unknown path id/u]
 ])
 	refused(
 		[{ dir: 'apps/beta', text: file([entry({ product: PRODUCT, features: [bad] })]) }],
 		pattern
 	);
 {
-	const fact = '{@app} reads {tools.lib}.';
+	const fact = '{@app} reads {tools.lib}/x and types {clipboard}.';
 	const [loaded] = run([
 		{
 			dir: 'apps/beta',
@@ -178,7 +185,7 @@ for (const [bad, pattern] of [
 	]);
 	assert.equal(
 		loaded.file.competitors[0].features[0].fact,
-		`${productNames.name('app', 'display')} reads ${repoPaths.rel('tools.lib')}.`
+		`${productNames.name('app', 'display')} reads ${repoPaths.rel('tools.lib', 'x')} and types {clipboard}.`
 	);
 }
 for (const [label, bad, pattern] of [
@@ -310,6 +317,73 @@ assert.deepEqual(
 		`# Beta\n\n## Competitors\n\n${section}\n`
 	);
 	assert.throws(() => competitors.replaceReadmeSection('# Beta\n', section), /exactly once/u);
+}
+
+// 5. Only a layout may omit its price, and the site projection carries each
+// fact with the version it was checked against.
+{
+	const free = { ...PRODUCT, price: undefined };
+	refused(
+		[{ dir: 'apps/beta', text: file([entry({ product: free })]) }],
+		/missing « price »; only a layout/u
+	);
+	const layout = { ...free, category: 'layout' };
+	const [row] = siteProducts(run([{ dir: 'apps/beta', text: file([entry({ product: layout })]) }]));
+	assert.equal(row.price, undefined);
+	assert.equal(row.modules[0].features[0].version, 'Planted 2.1');
+}
+
+// 6. A figure typed in our own notes is refused; the competitor's facts and
+// notes may hold one.
+refused(
+	[
+		{
+			dir: 'apps/beta',
+			text: file([entry({ product: PRODUCT, differences: ['Ships 12 layouts.'] })])
+		}
+	],
+	/difference holds a typed figure \(« Ships 12 layouts\. »\)/u
+);
+run([
+	{
+		dir: 'apps/beta',
+		text: file([
+			entry({
+				product: { ...PRODUCT, notes: ['Limited to 40 characters.'] },
+				differences: ['Began as Optim7.']
+			})
+		])
+	}
+]);
+
+// The metrics selection names its schema and follows it; every layout the
+// site's metrics measure is named by the analyzer's id.
+{
+	const selection = repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json');
+	const data = JSON.parse(fs.readFileSync(selection, 'utf8'));
+	const selectionSchema = JSON.parse(
+		fs.readFileSync(path.resolve(path.dirname(selection), data.$schema), 'utf8')
+	);
+	const problems = (value) => modules.validateManifest(value, selectionSchema);
+	assert.deepEqual(problems(data), [], 'layout_metrics_selection.json breaks its schema');
+	for (const [label, planted] of [
+		['a missing list', { ...data, corpora: undefined }],
+		['an empty list', { ...data, layouts: [] }],
+		['a layout that is no text', { ...data, layouts: [1] }],
+		['another version', { ...data, schema_version: 2 }],
+		['an unknown key', { ...data, layout: [] }]
+	])
+		assert.notDeepEqual(
+			problems(JSON.parse(JSON.stringify(planted))),
+			[],
+			`the schema accepts ${label}`
+		);
+	const measured = data.layouts;
+	for (const row of siteProducts(competitors.loadCompetitors()))
+		assert.ok(
+			row.metrics_layout === undefined || measured.includes(row.metrics_layout),
+			`${row.id}: metrics_layout ${row.metrics_layout} is not measured`
+		);
 }
 
 // The repository itself. Stale facts warn; --strict-staleness makes them fail.

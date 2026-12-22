@@ -191,6 +191,10 @@
 			"verdict": "self_explained",
 			"why": "says what the key does"
 		},
+		"hotstrings_params_group.reminder_mode": {
+			"verdict": "self_explained",
+			"why": "says when it speaks; each value says what then happens, the strict one that the text is erased"
+		},
 		"hotstrings_params_group.shortcut_resets_word": {
 			"verdict": "self_explained",
 			"why": "says what a shortcut does"

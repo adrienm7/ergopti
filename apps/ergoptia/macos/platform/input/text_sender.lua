@@ -33,6 +33,7 @@ local ClipboardBorrowers = require("clipboard.borrowers")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TimerScheduler = require("core.events.timer_scheduler")
 local CapsWordOutput = require("keyboard.engine.capsword_output")
+local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
 
 local LOG = "platform.input.text_sender"
 
@@ -55,33 +56,6 @@ local CLIPBOARD_RESTORE_DELAY_S = Timings.sec("debounce", "clipboard_restore_ms"
 -- Paste keystroke on macOS.
 local PASTE_KEY      = "v"
 local PASTE_MODIFIER = { "cmd" }
-
--- Terminal hosts whose prompt controls may batch a zero-delay Backspace run
--- against one stale render. Bundle IDs are normalized before lookup; app-name
--- fallbacks cover unsigned/custom builds that expose no stable bundle ID.
-local TERMINAL_BUNDLE_IDS = {
-	["com.apple.terminal"] = true,
-	["com.googlecode.iterm2"] = true,
-	["com.github.wez.wezterm"] = true,
-	["org.alacritty"] = true,
-	["net.kovidgoyal.kitty"] = true,
-	["com.mitchellh.ghostty"] = true,
-	["co.zeit.hyper"] = true,
-	["org.tabby"] = true,
-	["dev.warp.warp-stable"] = true,
-}
-
-local TERMINAL_APP_NAMES = {
-	["terminal"] = true,
-	["iterm2"] = true,
-	["wezterm"] = true,
-	["alacritty"] = true,
-	["kitty"] = true,
-	["ghostty"] = true,
-	["hyper"] = true,
-	["tabby"] = true,
-	["warp"] = true,
-}
 
 -- Serialised clipboard save/restore state. Two clipboard sends within
 -- CLIPBOARD_RESTORE_DELAY_S of each other must NOT each save() — the second would
@@ -109,9 +83,20 @@ local _paste_mutations = 0
 --- @param app_name string|nil Application display name.
 --- @return boolean is_terminal
 function M.isTerminalInputHost(bundle_id, app_name)
-	local bundle = type(bundle_id) == "string" and bundle_id:lower() or ""
-	local name = type(app_name) == "string" and app_name:lower() or ""
-	return TERMINAL_BUNDLE_IDS[bundle] == true or TERMINAL_APP_NAMES[name] == true
+	return M.insertionRule(bundle_id, app_name).id == "terminal"
+end
+
+--- The insertion rule of an application (matcher/insertion_policy.lua): by its
+--- bundle id, or by its display name for an unsigned or custom build whose
+--- bundle id is not declared.
+--- @param bundle_id string|nil macOS bundle identifier.
+--- @param app_name string|nil Application display name.
+--- @return table rule
+function M.insertionRule(bundle_id, app_name)
+	local policy = InsertionPolicy.shipped("macos")
+	local rule = policy.rule(bundle_id)
+	if rule.id == "default" then rule = policy.rule(app_name) end
+	return rule
 end
 
 --- The application that receives typing: the frontmost one.
@@ -145,13 +130,18 @@ function M.focusedAppIdentity()
 	return ok_bundle and bundle or nil, ok_name and name or nil, app
 end
 
---- Returns the focused terminal application to use for targeted paced output.
---- A nil result keeps the ordinary callback-return batch path.
+--- Returns the focused application whose output must be paced: a terminal, whose
+--- erases alone are, or an application that loses fast keys, whose whole output
+--- is. A nil result keeps the ordinary callback-return batch path.
 --- @return userdata|table|nil app
+--- @return table|nil pace { key_delay_us, erase_settle_us }, nil for a terminal.
 function M.terminalInputTarget()
 	local bundle, name, app = M.focusedAppIdentity()
-	if app ~= nil and M.isTerminalInputHost(bundle or "", name or "") then
-		return app
+	if app == nil then return nil end
+	local rule = M.insertionRule(bundle, name)
+	if rule.id == "terminal" then return app end
+	if rule.paced then
+		return app, { key_delay_us = rule.key_delay_ms * 1000, erase_settle_us = rule.pre_paste_ms * 1000 }
 	end
 	return nil
 end

@@ -345,7 +345,7 @@ local function _build_about(ctx)
 			end
 			local url = ctx.updater.releases_page_url()
 			Logger.info(LOG, "Opening releases page: %s", url)
-			pcall(function() os.execute("xdg-open " .. shell_quote(url) .. " 2>/dev/null &") end)
+			pcall(function() os.execute(require("core.process.engine.system_commands").path("xdg-open") .. " " .. shell_quote(url) .. " 2>/dev/null &") end)
 		end,
 	}
 

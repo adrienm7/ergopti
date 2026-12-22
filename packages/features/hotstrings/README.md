@@ -192,21 +192,124 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.
   - Deliberate difference: Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.
 - **[Espanso](https://espanso.org/)**, compared with Espanso 2.4.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free (donations)).
+  - The leading open-source cross-platform text expander.
+  - [Match basics](https://espanso.org/docs/matches/basics/): Trigger, word boundary and case propagation rules
+  - [Configuration options](https://espanso.org/docs/configuration/options/): Separators, Backspace handling, backends and timing defaults
+  - [Regex triggers](https://espanso.org/docs/matches/regex-triggers/): Regex buffer limit and named groups
+  - [Linux install](https://espanso.org/docs/install/linux/): evdev and Wayland caveats
   - Does better: One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.
+  - Does better: Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.
+  - Does better: Offers fill-in forms that ask for fields during expansion.
+  - Does better: Has a search bar to pick a snippet by name.
+  - Does better: Supports regex triggers.
+  - Does better: Switches automatically to clipboard paste for long replacements.
+  - Does better: A shared package hub and plain YAML files that are easy to version and share.
+  - Does better: Forms, scripts and per-app configurations for advanced snippets.
+  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)
   - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.
+  - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.
+  - Deliberate difference: The output of an expansion never triggers another match.
+  - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labelled experimental.
+  - Deliberate difference: Non-US layouts must be declared in keyboard_layout on Linux.
+  - Deliberate difference: Ergoptia ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.
+  - Deliberate difference: It also handles keys (tap-holds, layers) and gestures, which Espanso does not.
 - **[TextExpander](https://textexpander.com/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, web, iOS, Android; proprietary, free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually).
+  - A commercial snippet manager aimed at teams.
+  - [Expansion settings](https://textexpander.com/learn/using/preferences/expansion-settings): Expansion modes, delimiters, case and app scope
+  - [Preventing expansion](https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion): Key log reset rules
+  - [Advanced functions](https://textexpander.com/learn/using/snippets/more-advanced-functions): Cursor macro, fill-ins and script snippets
   - Does better: Team libraries and sharing for companies.
+  - Does better: Offers fill-in fields inside snippets.
+  - Does better: Has a snippet search UI.
+  - Does better: Team sharing, administration and a polished cross-device experience, including mobile.
+  - Does better: Built-in AI help to write and find snippets.
   - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.
+  - Deliberate difference: It is a cloud-account product aimed at teams.
+  - Deliberate difference: Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.
+  - Deliberate difference: It runs on Linux, which TextExpander does not.
 - **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
+  - A very low-cost text expander.
+  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour
+  - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
+  - [Third-party listing](https://techyorker.com/products/atext/): Price figures
+  - Does better: Can insert long text through the clipboard automatically.
+  - Does better: Has a snippet search hotkey.
+  - Does better: Inexpensive and simple on both Windows and macOS.
+  - Deliberate difference: Boundary and expansion rules are set per group rather than per entry.
+  - Deliberate difference: Ergoptia is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list.
 - **[Typinator](https://www.ergonis.com/products/typinator/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, iOS; proprietary, from $39.99; Basic one-time Mac-only, Advanced/Business yearly).
+  - A commercial text expander for Mac, Windows and iOS.
+  - [Word break or match](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match): Boundary options (search extract of the help centre)
+  - [Case options](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180): Case matching modes (search extract)
+  - [Set settings](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator): Per-set defaults (search extract)
+  - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842): Regex abbreviations
+  - Does better: Supports regex abbreviations on Mac.
+  - Does better: Imports snippets from aText and TextExpander.
+  - Does better: Offers fill-in forms.
+  - Does better: Expands rich content (images, formulas, dates) and runs on iOS.
+  - Deliberate difference: The Windows release is new, and its feature parity with the Mac version is not documented.
+  - Deliberate difference: Ergoptia is free and open source, runs on Linux, and also handles keys and gestures.
 - **[Beeftext](https://beeftext.org/)**, compared with Beeftext 16.0 (git tag) on 2026-12-21 (Windows; open-source, free).
+  - A free, simple text expander for Windows.
+  - [Beeftext wiki](https://github.com/xmichelo/Beeftext/wiki): Matching modes and clipboard variable
+  - [Maintenance mode notice](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode): Project status
+  - [PCWorld review](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html): Summary of the user manual and release notes
+  - Does better: Very simple GUI for a personal snippet list.
+  - Deliberate difference: It never types the output, unlike Ergoptia which types keystrokes.
+  - Deliberate difference: Ergoptia adds curated catalogues, autocorrection and key features, and runs on macOS and Linux.
 - **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).
+  - A feature-rich commercial text expander.
+  - [Autotext trigger options](https://phraseexpress.com/doc/edit/trigger): Length limit, boundary, confirmation and case options
+  - [FAQ](https://phraseexpress.com/faq): Output methods and licensing (search extract)
+  - Does better: Can ask for confirmation before expanding.
+  - Does better: Offers fill-in forms.
+  - Does better: Free for personal use with many integrations, including cloud and local AI models.
+  - Does better: Mature tooling for organisations.
+  - Deliberate difference: The macOS edition supports only a subset of the Windows features.
+  - Deliberate difference: Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text.
 - **[Text Blaze](https://blaze.today/)**, compared with web, no version on 2026-12-21 (web, Windows, macOS; proprietary, free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly).
 - **[Rocket Typist](https://witt-software.com/rockettypist/)**, compared with Rocket Typist 3.0 on 2026-12-21 (macOS, iOS; proprietary, free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)).
 - **[Alfred (snippets)](https://www.alfredapp.com/)**, compared with Alfred 6 on 2026-12-21 (macOS; proprietary, core free; snippets need the Powerpack (£40)).
+  - [Snippets help](https://www.alfredapp.com/help/features/snippets/): Auto-expansion, keyword case and secure fields
+  - [Powerpack](https://www.alfredapp.com/powerpack/): Price of the paid tier that includes auto-expansion
+  - Does better: Never expands in secure password fields on its platform.
+  - Does better: Has a snippet search window.
+  - Deliberate difference: Snippets are part of a launcher rather than a keyboard driver.
 - **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).
+  - A launcher whose snippets come free with it.
+  - [Snippets manual](https://manual.raycast.com/snippets.md): Expansion modes, timing, exclusions and import
+  - [Windows changelog v0.58](https://www.raycast.com/changelog/windows/4): Removal of the expand-within-words toggle on Windows
+  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0): Windows general availability
+  - [Pricing](https://www.raycast.com/pricing): Free and Pro plans
+  - Does better: Imports snippets from several other expanders.
+  - Does better: Excludes password managers by default.
+  - Does better: Has a snippet search window.
+  - Does better: Snippets live inside a launcher with many other productivity extensions.
+  - Does better: Dynamic placeholders and per-app exclusions with no setup.
+  - Deliberate difference: Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.
+  - Deliberate difference: Ergoptia focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.
+  - Deliberate difference: It is open source and runs on Linux.
 - **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+  - The Windows automation language Ergoptia itself uses on Windows.
+  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
+  - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset
+  - [Changelog](https://www.autohotkey.com/docs/v2/ChangeLog.htm): Hotstring fixes useful as test cases
+  - [Buffered hotstrings (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479): Community workaround for keys typed during expansion
+  - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry
+  - Does better: A complete scripting language: anything scriptable on Windows can be built with it.
+  - Does better: A very large community and decades of examples.
+  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)
   - Deliberate difference: The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.
+  - Deliberate difference: The ending-character set is global rather than per entry.
+  - Deliberate difference: Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.
+  - Deliberate difference: It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.
+  - Deliberate difference: Ergoptia is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux.
 - **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, compared with macOS 27 on 2026-12-21 (macOS; proprietary, free (built into macOS)).
+  - [Apple support](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac): Where replacements live and which apps apply them
+  - [Obsidian forum](https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269): Electron app without support
+  - [Mozilla bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1149826): Historical Firefox lack of support
+  - [MacStadium blog](https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync): iCloud sync reliability
+  - Deliberate difference: The exact trigger rule is not documented by Apple.
+  - Deliberate difference: It is an OS service rather than a keyboard hook, so it depends on each app.
 
 <!-- competitors:end -->

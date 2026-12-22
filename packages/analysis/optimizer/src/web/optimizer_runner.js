@@ -29,7 +29,7 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 	'use strict';
 
 	// Time one slice may take before the thread yields (ms).
-	const SLICE_MS = 40;
+	const SEARCH_SLICE_MS = 40;
 	// Iterations between two clock reads inside a slice.
 	const STEP = 4;
 	// Progress is posted at least this often (ms), and at once on a new best.
@@ -98,7 +98,7 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 			timer = null;
 			let state;
 			try {
-				const until = Date.now() + SLICE_MS;
+				const until = Date.now() + SEARCH_SLICE_MS;
 				do state = search.step(STEP);
 				while (!search.done() && Date.now() < until);
 				const improved = state.best > lastBest;
@@ -187,7 +187,7 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 		function tick() {
 			if (stopped) return;
 			try {
-				const until = Date.now() + SLICE_MS;
+				const until = Date.now() + SEARCH_SLICE_MS;
 				do {
 					const layout = layouts[at];
 					at += 1;

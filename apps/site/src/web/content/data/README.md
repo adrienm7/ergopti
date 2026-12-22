@@ -70,20 +70,16 @@ and catalogue, in Paris time. It needs the full history and the tags; in a
 shallow clone the generator stops, and `--allow-incomplete` writes the file
 with `complete: false` and the reasons, for a page that then hides the dates.
 
-## Catalogue (`catalog/`, hand-edited)
+## Comparisons
 
-- `software_alternatives.json`, `typing_trainers.json`,
-  `layouts_facts.json`: each fact is `{value, source_url, retrieved, note?}`,
-  null with a note when no page read confirmed it.
-- `positioning.json`: a short honest note per competitor (`they_do_better`,
-  `we_differ`), product names as `{@...}` placeholders.
-- `layout_metrics_selection.json`: the layouts and corpora the metrics cover.
+The products the site compares are not listed here: each module keeps them in
+its own `competitors.json` (schema `manifest/competitors.schema.json`), and
+`site_content.json` carries them under `comparisons`, one row per product with
+its `category`, sourced features and descriptive facts, and per module what the
+product does better and how the project differs. An absent value is unknown,
+never a no. `tools/test/test-competitors.cjs` is the gate.
 
-Each file names its JSON Schema in `catalog/schema/` (`$schema`), so an
-editor such as VS Code flags a missing source, a malformed date or a null
-without note as it is typed.
-`tools/test/test-site-content-catalog.cjs` checks the catalogue's shape and
-sources; `tools/test/test-site-content.cjs` checks the extractors and the
-generators.
+`catalog/layout_metrics_selection.json` (hand-edited, with its schema in
+`catalog/schema/`) names the layouts and corpora the metrics cover.
 
 English only for now: French will come through the `i18n` skill.

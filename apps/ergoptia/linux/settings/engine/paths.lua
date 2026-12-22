@@ -159,6 +159,9 @@ end
 --- @param normalized string Absolute override, or empty for the default.
 --- @return boolean prepared
 local function make_directory(target)
+	-- A folder already there is what mkdir -p would acknowledge: every start but
+	-- the first one, before the keyboard is served.
+	if require("core.fs.engine.native_directory").target_kind(target) == "directory" then return true end
 	local Shell = require("core.process.adapters.shell_runner")
 	local called, ready = pcall(Shell.run, SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(target) .. " 2>/dev/null")
 	return called and ready == true

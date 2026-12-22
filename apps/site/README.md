@@ -71,6 +71,10 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Linear](https://linear.app/)**, compared with web, no version on 2026-12-21 (web; proprietary, Free $0; Basic $10 and Business $16 per user/month billed yearly).
 - **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
+  - [Snippets manual](https://manual.raycast.com/snippets.md): Expansion modes, timing, exclusions and import
+  - [Windows changelog v0.58](https://www.raycast.com/changelog/windows/4): Removal of the expand-within-words toggle on Windows
+  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0): Windows general availability
+  - [Pricing](https://www.raycast.com/pricing): Free and Pro plans
   - Does better: Full on-screen keyboard graphics and realistic interface mockups (seen on raycast.com on 2026-12-21).
 - **[Stripe Docs](https://docs.stripe.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free to read).
 - **[teenage engineering](https://teenage.engineering/)**, compared with web, no version on 2026-12-21 (web; proprietary, free to read).

@@ -1470,6 +1470,14 @@ async function exerciseComparerTabs(page) {
 	const results = await page.locator('#la-table tbody tr').count();
 	const visiblePanels = () =>
 		page.$$eval('.la-tab-panel', (panels) => panels.filter((p) => !p.hidden).map((p) => p.id));
+	// The hidden overview (a row per compared layout, 800 and more) is not drawn
+	// again by a tab change: it made every tab wait for a table nobody sees.
+	await page.evaluate(() => {
+		window.__overviewDrawn = 0;
+		new MutationObserver((records) => {
+			window.__overviewDrawn += records.length;
+		}).observe(document.getElementById('la-table'), { childList: true });
+	});
 	await page.focus('#la-tab-overview');
 	await page.keyboard.press('ArrowRight');
 	assert.deepEqual(await visiblePanels(), ['la-panel-fingers'], 'the arrow shows the next tab');
@@ -1479,6 +1487,7 @@ async function exerciseComparerTabs(page) {
 		'and moves the focus to it'
 	);
 	assert.equal(await page.getAttribute('#la-tab-fingers', 'aria-selected'), 'true');
+	assert.equal(await page.evaluate(() => window.__overviewDrawn), 0, 'the overview is left alone');
 	// Fingers and hands: the ideal row, then one row per layout; a gap never reads « -0.0 ».
 	assert.equal(await page.locator('#la-finger-table tbody tr').count(), results + 1);
 	assert.ok(
@@ -1995,35 +2004,6 @@ async function exerciseComparerHome(browser, origin) {
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier`);
 	await page.waitForSelector('#la-tab-overview[aria-selected="true"]');
 	assert.equal(await page.isHidden('#la-panel-home'), true, 'a link opens the ranking');
-	await page.close();
-}
-
-/**
- * Checks that a locale names the Comparer's « Home », its layout count and,
- * without a colon, the buttons of every tab.
- * @param {string} lang Locale code.
- */
-async function exerciseComparerLocale(browser, origin, lang) {
-	const page = await browser.newPage();
-	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`);
-	await page.waitForSelector('#la-tab-home');
-	await page.waitForFunction(
-		() =>
-			!document.getElementById('la-tab-home').textContent.includes('layout_analysis.') &&
-			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-	);
-	// (layout-count-locale) The layout list's count follows the strings that land.
-	const count = await page.textContent('#la-pick-count');
-	assert.ok(!count.includes('layout_analysis.'), `${lang}: the layout count reads ${count}`);
-	const label = (await page.textContent('#la-tab-home')).trim();
-	assert.ok(label !== '' && !label.startsWith('layout_analysis.'), `${lang}: « Home » is ${label}`);
-	// (no-colon-button) No button of the Comparer holds a colon, in any tab.
-	const colons = new Set();
-	for (const tab of await page.$$eval('#la-tabs [role="tab"]', (tabs) => tabs.map((t) => t.id))) {
-		await page.click(`#${tab}`);
-		for (const text of await studioControls.colonButtons(page)) colons.add(text);
-	}
-	assert.deepEqual([...colons], [], `${lang}: Comparer buttons hold a colon`);
 	await page.close();
 }
 
@@ -3164,8 +3144,26 @@ async function exerciseKeyboardOnly(browser, origin) {
 		'0',
 		'the focused key is the Tab stop'
 	);
-	// Enter chooses the key; the render keeps the focus on it.
+	// The key colours change while a key is focused (an analysis ends, another
+	// value is chosen): the focus stays on it, where it once went back to Escape.
 	await page.keyboard.press('ArrowUp');
+	const heat = await page.evaluate(() => {
+		window.__keyDrawings = 0;
+		new MutationObserver(() => window.__keyDrawings++).observe(
+			document.querySelector('#le-board .keyviz-board'),
+			{ childList: true, subtree: true }
+		);
+		const select = document.getElementById('la-panel-heat');
+		const before = select.value;
+		select.value = 'presses';
+		select.dispatchEvent(new Event('change'));
+		return before;
+	});
+	await page.waitForFunction(() => window.__keyDrawings > 0);
+	assert.equal(await focused(), 'KeyQ', 'new key colours keep the focus');
+	await page.selectOption('#la-panel-heat', heat);
+	await page.focus('#le-board [data-code="KeyQ"] > .keyviz-button');
+	// Enter chooses the key; the render keeps the focus on it.
 	await page.keyboard.press('Enter');
 	await page.waitForSelector('#le-board [data-code="KeyQ"].le-selected');
 	assert.equal(await focused(), 'KeyQ', 'the chosen key keeps the focus');
@@ -4667,7 +4665,7 @@ const SCENARIOS = [
 	studioManage.exerciseTabRenameDuplicate,
 	studioManage.exerciseComparerEditCopy,
 	...LOCALES.flatMap((lang) =>
-		[exerciseComparerLocale, exerciseLocale].map((exercise) =>
+		[studioControls.exerciseComparerLocale, exerciseLocale].map((exercise) =>
 			named(`${exercise.name} ${lang}`, (browser, origin) => exercise(browser, origin, lang))
 		)
 	)

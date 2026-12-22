@@ -82,6 +82,16 @@ global SFD_UIA_REQUEST_FN := 0
 global SFD_UIA_START_FN := 0
 global SFD_UIA_CONTEXT_MATCH_FN := 0
 
+; The control whose last field read by UIA was a password field, 0 for none. One
+; control holds many fields in a browser: until another of them is read, the text
+; may still go into the password (« password_field_latched » on macOS and Linux).
+global SFD_PASSWORD_LATCH := 0
+
+; () => Boolean, whether a focus change asks for the new field's verdict, so a
+; password field is known before the first expansion typed in it; 0 until
+; SFD_StartFieldWatch.
+global SFD_FIELD_WATCH := 0
+
 
 
 
@@ -139,6 +149,73 @@ SFD_IsSecureField(KnownFocusedHwnd := unset) {
 	SFD_ScheduleUiaProbe(Hwnd, Focus.Generation)
 	SFD_CommitFieldVerdict(Hwnd, Secure, Focus.Generation, "")
 	return Secure
+}
+
+; Whether an expansion must not be typed into the focused field: a password
+; manager, a password field, or a control whose last field read was one. Unlike
+; SFD_IsSecureField, a field nobody could read yet does NOT withhold it: a browser
+; field is unknown for a moment after each focus change, and plain hotstrings keep
+; working there on the three systems (maintainer decision of 25 November 2026,
+; « window mode »); the AI and the metrics still need a verdict.
+;
+; Asked when an expansion is about to fire, never per key, and it waits for
+; nothing: a cached process name, one window class and one style. An unknown field
+; asks the worker for the next time.
+; @param KnownFocusedHwnd {Integer} The focused control, read when omitted.
+; @return {Boolean}
+SFD_WithholdsExpansion(KnownFocusedHwnd := unset) {
+	global SFD_PASSWORD_LATCH
+	Hwnd := IsSet(KnownFocusedHwnd) ? KnownFocusedHwnd : WIGetFocusedControlToken()
+	; No focused control: nothing here can be a password field.
+	if !(Hwnd is Integer) || Hwnd <= 0
+		return false
+	if SFD_IsSecureAppWindow(Hwnd)
+		return true
+	Conclusive := false
+	Secure := SFD_DetectNative(Hwnd, &Conclusive)
+	if Conclusive
+		return Secure
+	SFD_ReadFieldLater(Hwnd)
+	return SFD_PASSWORD_LATCH == Hwnd
+}
+
+; Asks the worker for the focused field's verdict unless it was already read since
+; the last focus change.
+; @param Hwnd {Integer} The focused control, whose native class is inconclusive.
+SFD_ReadFieldLater(Hwnd) {
+	; A verdict nothing could invalidate is worth no probe.
+	if !SFD_EnsureFocusTracking()
+		return
+	Focus := SFD_FocusSnapshot()
+	if (Focus.ElementId == "")
+		SFD_ScheduleUiaProbe(Hwnd, Focus.Generation)
+}
+
+; Reads the field each focus change leaves, off the keyboard path: the worker is
+; asked once per focus change, after the idle wait every probe takes.
+; @param WantedFn {Func} () => Boolean: whether anything needs the verdict now.
+SFD_StartFieldWatch(WantedFn) {
+	global SFD_FIELD_WATCH
+	if !HasMethod(WantedFn, "Call")
+		throw TypeError("SFD_StartFieldWatch expects a function.")
+	if IsObject(SFD_FIELD_WATCH)
+		throw Error("The field watch is already started.")
+	SFD_FIELD_WATCH := WantedFn
+	SFD_EnsureFocusTracking()
+}
+
+; The timer of a focus change (SFD_FocusEventCallback).
+SFD_ReadFocusedField() {
+	global SFD_FIELD_WATCH
+	if A_IsSuspended || !SFD_FIELD_WATCH.Call()
+		return
+	Hwnd := WIGetFocusedControlToken()
+	if !Hwnd || SFD_IsSecureAppWindow(Hwnd)
+		return
+	Conclusive := false
+	SFD_DetectNative(Hwnd, &Conclusive)
+	if !Conclusive
+		SFD_ReadFieldLater(Hwnd)
 }
 
 ; Binds the higher-level disposable worker at the composition root. The adapter
@@ -224,8 +301,14 @@ SFD_InvalidateFocus(*) {
 }
 
 SFD_FocusEventCallback(*) {
+	global SFD_FIELD_WATCH, SFD_UIA_IDLE_REQUIRED_MS
 	HotPath_NoteWinEvent()
-	try SFD_InvalidateFocus()
+	try {
+		SFD_InvalidateFocus()
+		; One named timer, so a burst of focus changes reads the last field only.
+		if IsObject(SFD_FIELD_WATCH)
+			SetTimer(SFD_ReadFocusedField, -SFD_UIA_IDLE_REQUIRED_MS)
+	}
 	catch as Err
 		try LoggerError("SecureField", "Focus invalidation callback failed: {1}.",
 			Err.Message)
@@ -330,14 +413,9 @@ SFD_Stop() {
 	return true
 }
 
+; The focused control, or the window in front when it reports none.
 SFD_FocusedHwnd() {
-	try {
-		Hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
-		if Hwnd
-			return Hwnd
-	}
-	try return WinGetID("A")
-	return 0
+	return WIGetFocusedControlToken()
 }
 
 SFD_DetectNative(Hwnd, &Conclusive) {
@@ -368,9 +446,13 @@ SFD_DetectNative(Hwnd, &Conclusive) {
 }
 
 SFD_CommitFieldVerdict(Hwnd, Secure, FocusGeneration, ElementId := "") {
-	global SFD_FIELD_CACHE
+	global SFD_FIELD_CACHE, SFD_PASSWORD_LATCH
 	PreviousCritical := Critical("On")
 	try {
+		; Only a field that was read moves the latch: an unknown one is committed
+		; as secure with no element.
+		if (ElementId != "")
+			SFD_PASSWORD_LATCH := Secure ? Hwnd : 0
 		; Verdict, timestamp and identity form one publication. Key-last alone
 		; still exposes the old identity while earlier fields already changed.
 		SFD_FIELD_CACHE["secure"] := !!Secure

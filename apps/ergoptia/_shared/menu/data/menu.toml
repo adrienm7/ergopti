@@ -2905,6 +2905,12 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
+# « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps):
+# the same picker on the second list, where only the user's own hotstrings fire.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_personal_only_apps"
+
 # The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
@@ -3291,6 +3297,20 @@ id = "cascade_max_arrows"
 path = "hotstrings.cascade_max_arrows"
 i18n = "menu.hotstrings.cascade_max_arrows"
 choice_registry = "hotstrings.cascade_max_arrows"
+show_current_choice = true
+current_choice_label_value = true
+
+# What a text typed by hand does when an active hotstring produces it
+# (hotstrings.reminder_mode): nothing, a reminder of the trigger, or the
+# reminder and the text erased.
+[[menu.hotstrings_params_group]]
+type = "---"
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "reminder_mode"
+path = "hotstrings.reminder_mode"
+i18n = "menu.hotstrings.reminder_mode"
 show_current_choice = true
 current_choice_label_value = true
 
