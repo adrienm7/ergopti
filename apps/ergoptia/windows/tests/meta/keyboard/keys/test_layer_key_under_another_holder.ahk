@@ -110,6 +110,8 @@ _LKAH_EveryVariantStandsDownOnTheLayer() {
 			continue ; the key's own claimed press, never one made on another key's layer
 		if _LKAH_IsAltGrOwnerCriterion(C)
 			continue ; called below
+		if RegExMatch(C, '^TapDanceKeyEligible\("' . Keys[Hotkey.Key] . '"(, true)?\)$')
+			continue ; a function, called under another key's layer in test_tap_dance.ahk
 		if (InStr(C, "CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey(") == 1)
 			continue ; CapsWord's own Space and Enter, a separate mode
 		; A key combination the user bound, held first key and all. The parse-time
