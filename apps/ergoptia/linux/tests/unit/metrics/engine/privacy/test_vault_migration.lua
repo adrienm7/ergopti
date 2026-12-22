@@ -94,9 +94,12 @@ helpers.describe("metrics vault migration (Linux)", function()
 			settle(keystats)
 			local ledger = folder .. "/metrics/by_device/" .. device .. "/data.sql"
 			helpers.assert_true(read(ledger):find(SECRET, 1, true) ~= nil, "the ledger held them in clear")
+			helpers.assert_eq(keystats.is_vault_sealed(), false, "no vault")
 			assert(vault.keyring().create())
 			helpers.assert_true(keystats.migrate_stored_text())
+			helpers.assert_eq(keystats.is_vault_sealed(), false, "the stored rows still wait")
 			settle(keystats)
+			helpers.assert_eq(keystats.is_vault_sealed(), true, "a transfer or a copy may leave now (vault-sealed-answer)")
 			helpers.assert_nil(read(ledger):find(SECRET, 1, true), "the ledger is regenerated from sealed rows")
 			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true),
 				"the store keeps no replaced text in its free space")
