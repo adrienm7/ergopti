@@ -736,6 +736,7 @@ return {
 	"tests.unit.core.ui.tooltip.test_preview_render_throttle",
 	"tests.unit.core.ui.tooltip.test_caret_corpus",
 	"tests.unit.core.ui.tooltip.test_preview_caret_anchor",
+	"tests.unit.core.ui.tooltip.test_preview_prewarm",
 	"tests.unit.hotstrings.engine.injector.test_caps_lock",
 	"tests.unit.hotstrings.engine.injector.test_erase_pacing",
 	"tests.unit.hotstrings.engine.injector.test_inline_completion_erase",
