@@ -211,8 +211,7 @@ function resolve(value, local = '', source = THEME) {
 	const own = local.match(new RegExp('--' + ref[1] + ':\\s*([^;]+);'));
 	return resolve(own ? own[1].trim() : token(source, ref[1]), local, source);
 }
-// The windows pinned to the dark appearance (<html data-theme="dark">) read
-// the dark values of the scale, whatever the system's appearance.
+// The dark values of the scale first: what a page reads on a dark system.
 const DARK_THEME = block(THEME, ":root[data-theme='dark']") + THEME;
 // 4/ The onboarding and the download window (a11y-cvd-2026-11-18)
 const ONBOARDING_CSS = fs.readFileSync(shared('ui', 'onboarding', 'style.css'), 'utf8');
@@ -282,11 +281,11 @@ for (const [what, colour] of [
 		contrast(paint(colour), page) >= NON_TEXT_CONTRAST,
 		'step dot ' + what + ' must stand out of the page'
 	);
-// The windows that stay dark pin the appearance, or a light system would hand
-// them the light values of the scale. Their small texts and buttons keep the
-// enhanced contrast (WCAG 1.4.6): the statistics were #888 (4.4:1), Cancel 4.1:1
+// The windows that were always dark or always light follow the system
+// (maintainer, 2026-12-22). Their small texts and buttons keep the enhanced
+// contrast (WCAG 1.4.6) in both appearances: the statistics were #888 (4.4:1), Cancel 4.1:1
 // on its wash, the empty release list #555 (2.3:1) and the release footer #666.
-const DARK_WINDOWS = {
+const FOLLOWING_WINDOWS = {
 	download_window: ['.model', '.subtitle', '.stats', '.detail-line', '.pct.error', '.btn-cancel'],
 	changelog: [
 		'.release-list-empty',
@@ -295,25 +294,36 @@ const DARK_WINDOWS = {
 		'.btn-github'
 	],
 	token_prompt: ['.link-section', '.instruction', '.btn-validate:hover'],
-	numeric_prompt: ['.prompt-hint', '.range-hint', '.error', 'button']
+	numeric_prompt: ['.prompt-hint', '.range-hint', '.error', 'button', '.save-button:hover'],
+	model_browser: ['.chip', '.chip.default', '.btn-use'],
+	paths_editor: ['.subtitle', '.tag-default', '.tag-modified', '.btn-browse'],
+	personal_info_editor: ['.cancel', '.save'],
+	release_notes: ['.empty-notes']
 };
-for (const [id, selectors] of Object.entries(DARK_WINDOWS)) {
-	assert.match(
+const APPEARANCES = [THEME, DARK_THEME];
+for (const [id, selectors] of Object.entries(FOLLOWING_WINDOWS)) {
+	assert.doesNotMatch(
 		fs.readFileSync(shared('ui', id, 'index.html'), 'utf8'),
-		/<html [^>]*data-theme="dark"/,
-		id + ' must pin the dark appearance'
+		/<html [^>]*data-theme=/,
+		id + ' must follow the system, not pin an appearance'
 	);
 	const css = fs.readFileSync(shared('ui', id, 'style.css'), 'utf8');
-	const windowGround = ground(css, DARK_THEME);
-	for (const selector of selectors) {
-		const rule = block(css, '\n' + selector);
-		// A hover rule sets its background and keeps the text of the button's own rule.
-		const text = /\bcolor:/.test(rule) ? rule : block(css, '\n' + selector.replace(/:hover$/, ''));
-		const back = /background:/.test(rule)
-			? paint(prop(rule, 'background'), windowGround, DARK_THEME)
-			: windowGround;
-		const ratio = contrast(paint(prop(text, 'color'), windowGround, DARK_THEME), back);
-		assert.ok(ratio >= ENHANCED_CONTRAST, `${id} ${selector}: ${ratio.toFixed(2)}:1`);
+	const own = [...css.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+	for (const source of APPEARANCES) {
+		const windowGround = ground(css, own + source);
+		for (const selector of selectors) {
+			const rule = block(css, '\n' + selector);
+			// A hover rule sets its background and keeps the text of the button's own rule.
+			const text = /\bcolor:/.test(rule)
+				? rule
+				: block(css, '\n' + selector.replace(/:hover$/, ''));
+			const back = /background:/.test(rule)
+				? paint(prop(rule, 'background'), windowGround, own + source)
+				: windowGround;
+			const ratio = contrast(paint(prop(text, 'color'), windowGround, own + source), back);
+			const mode = source === THEME ? 'light' : 'dark';
+			assert.ok(ratio >= ENHANCED_CONTRAST, `${mode} ${id} ${selector}: ${ratio.toFixed(2)}:1`);
+		}
 	}
 }
 

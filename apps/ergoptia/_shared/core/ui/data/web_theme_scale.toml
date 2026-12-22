@@ -297,7 +297,7 @@ min = 7
 [[categories.contract]]
 fore = "ink"
 back = ["canvas"]
-veil = [0.1, 0.28]
+veil = [0.22, 0.28]
 min = 7
 
 [[categories.contract]]
