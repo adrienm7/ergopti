@@ -518,6 +518,15 @@ new owner in `BOOT_WORK_OWNERS` only with its reason, and compare boots by the s
 `process_cpu` of the BootProfile resource lines over interleaved baseline and
 candidate runs on the smoke fixtures, never by one wall-clock run.
 
+### project-boot-keys-before-metrics
+
+The boot installs every keyboard owner, then starts the metrics, then builds the
+menu. Metrics that start earlier cost the first key twice: their own recovery,
+which grows with the history, and the timers they arm, which interrupt the
+hotstring registration (60 to 75 ms under Wine for a 22 ms stage). A key struck
+while they start is served and not counted. Action: put boot work that serves no
+keystroke after `ReloadTimingKeysServed`, or after ready.
+
 ### project-ahk-dynamic-hotkeys-cost-their-square
 
 AutoHotkey re-manifests every hotkey after each enabled `Hotkey()` call, so
