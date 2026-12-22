@@ -665,6 +665,7 @@
 			UNINSTALL: "uninstall",
 			UPDATE_CHANNEL: "update_channel",
 			UPDATE_CHECK_INTERVAL: "update_check_interval",
+			UPDATE_MODE: "update_mode",
 			UPPERCASE_SELECTION: "uppercase_selection",
 			USER_WORKFLOWS_EDITOR: "user_workflows_editor",
 			VAULT_IMPORT: "vault_import",

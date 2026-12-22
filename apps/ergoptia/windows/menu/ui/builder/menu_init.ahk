@@ -741,6 +741,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 	; The preset in force, which both the live picker and its greyed stand-in name
 	; (a live value outside the presets reads as its nearest preset, the one a
 	; reload would load).
+	ModeRow := _MI_UpdateModeRow(SetIntervalFn, IsLocal)
 	FrequencyRow := _MI_FrequencyPickerRow(SetIntervalFn, IsLocal)
 
 	if IsLocal {
@@ -752,7 +753,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 			Map("about_source_release_ready", () => !IsLocal))
 		if SourceRow is Map
 			Rows.Push(SourceRow)
-		Rows.Push(FrequencyRow)
+		Rows.Push(ModeRow, FrequencyRow)
 		Rows.Push(Map("label", Updater_LastCheckRowLabel(0), "disabled", true))
 		return Rows
 	}
@@ -762,10 +763,29 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		"action",   Updater_OneClickUpdate,
 		"disabled", (Updater_GetUpdateState() == "checking")))
 
-	Rows.Push(FrequencyRow)
+	Rows.Push(ModeRow, FrequencyRow)
 	; When the automatic check last ran, whatever its outcome.
 	Rows.Push(Map("label", Updater_MenuLastCheckLabel(), "disabled", true))
 	return Rows
+}
+
+/** The « New versions » choice over the same interval owner as the frequency. */
+_MI_UpdateModeRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {
+	if !IsObject(SetIntervalFn)
+		SetIntervalFn := Updater_SetCheckInterval
+	return MenuRenderer_ChoiceRow("about_update_mode_menu", MenuCommand.UPDATE_MODE,
+		Map(MenuCommand.UPDATE_MODE, _MI_SetUpdateMode.Bind(SetIntervalFn)),
+		Map(ConfigKey.UPDATER_CHECK_INTERVAL_SECONDS, _MI_UpdateModeChoice, "installed_build", () => !IsLocal))
+}
+
+_MI_UpdateModeChoice(*) {
+	global UPDATER_CHECK_INTERVAL
+	return UpdateSchedule_ModeChoice(UPDATER_CHECK_INTERVAL)
+}
+
+_MI_SetUpdateMode(SetIntervalFn, Choice) {
+	global UPDATER_CHECK_INTERVAL
+	return SetIntervalFn.Call(UpdateSchedule_IntervalForMode(Choice, UPDATER_CHECK_INTERVAL))
 }
 
 /** Supplies the registered cadence row to its acknowledged native owner. */

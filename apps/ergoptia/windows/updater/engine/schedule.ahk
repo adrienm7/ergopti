@@ -301,3 +301,29 @@ UpdateSchedule_CheckHealth(State, Now, Interval) {
 		Health.Stale := Now - LastSuccessAt >= UpdateSchedule_Timing()["stale_success_sec"] + Interval
 	return Health
 }
+
+
+
+
+
+; =====================================
+; ===== 1.6) Mode =====================
+; =====================================
+
+; The « New versions » choice a stored interval stands for. The mode is no
+; second setting: « off » is the interval 0, « notify » any other, so the two
+; menu rows cannot disagree. No mode installs a release by itself.
+; @param Interval {Integer} Stored interval in seconds (0 = never).
+; @returns {Integer} 0 for off, the default interval for notify.
+UpdateSchedule_ModeChoice(Interval) {
+	return Interval == 0 ? 0 : UpdateSchedule_Timing()["default_check_interval_sec"]
+}
+
+; The interval a click on a « New versions » choice stores: notify keeps the
+; frequency in force and starts at the default when checks were off.
+; @param Choice {Integer} An UpdateSchedule_ModeChoice value.
+; @param Interval {Integer} Stored interval in seconds.
+; @returns {Integer}
+UpdateSchedule_IntervalForMode(Choice, Interval) {
+	return (Choice == 0 || Interval == 0) ? Choice : Interval
+}

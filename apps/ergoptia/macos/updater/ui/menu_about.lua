@@ -150,6 +150,27 @@ local function channel_picker(owner, subscribed)
 	})
 end
 
+--- The « New versions » choice over the same interval owner.
+--- @param checks table|nil The menu session's automatic-check owner.
+--- @param stored_seconds number|nil A source run's snapped interval, without an owner.
+--- @return table row A provider row with its items.
+local function mode_picker(checks, stored_seconds)
+	local Schedule = require("updater.engine.schedule")
+	local function interval() return stored_seconds ~= nil and stored_seconds or checks.interval() end
+	return ManifestMenu.choice_row("about_update_mode_menu", require("settings.engine.keys").COMMAND.UPDATE_MODE, {
+		update_mode = function(choice)
+			if type(checks) ~= "table" then return false end
+			Logger.info(LOG, "User chose %s.", choice == 0 and "no update check" or "a notice of new versions")
+			return checks.set_interval(Schedule.interval_for_mode(choice, interval())) == true
+		end,
+	}, {
+		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
+			return Schedule.mode_choice(interval(), require("updater.engine.auto_check").load_config().timing)
+		end,
+		installed_build = function() return not is_local_source() end,
+	})
+end
+
 --- The check-frequency picker: one row per shared preset, ticked on the
 --- interval in force, whose click persists through the automatic-check owner.
 --- @param checks table|nil The menu session's automatic-check owner.
@@ -292,6 +313,7 @@ function M.build(ctx, actions)
 			table.insert(menu_items, check_row)
 		end
 		if type(checks) == "table" then
+			table.insert(menu_items, mode_picker(checks))
 			table.insert(menu_items, frequency_picker(checks))
 		else
 			Logger.error(LOG, "No automatic update-check owner in the menu context — the frequency rows are left out.")
@@ -306,6 +328,7 @@ function M.build(ctx, actions)
 			[require("settings.engine.keys").COMMAND.ABOUT_SOURCE_CHECK] = function() return false end,
 		}, { ["about_source_release_ready"] = function() return not local_src end })
 		if source_row then table.insert(menu_items, source_row) end
+		table.insert(menu_items, mode_picker(nil, seconds))
 		table.insert(menu_items, frequency_picker(nil, seconds))
 	end
 

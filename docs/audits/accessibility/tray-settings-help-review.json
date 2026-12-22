@@ -13,6 +13,10 @@
 			"verdict": "self_explained",
 			"why": "its values are durations"
 		},
+		"about_update_mode_menu.update_mode": {
+			"verdict": "self_explained",
+			"why": "its two values say what happens when a new version comes out"
+		},
 		"agent_linux_system_backend_record.agent_system_backend": {
 			"verdict": "self_explained",
 			"why": "its label is the backend’s own name"
