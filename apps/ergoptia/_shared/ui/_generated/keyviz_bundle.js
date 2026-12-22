@@ -5029,7 +5029,9 @@ var KEYVIZ = (function(exports) {
 						names.set(char, null);
 						answer.then((name) => {
 							names.set(char, name ?? null);
-							if (!destroyed && shownKeyId) refreshMagnifier();
+							if (destroyed || !shownKeyId) return;
+							refreshMagnifier();
+							placeMagnifier();
 						});
 					} else names.set(char, answer ?? null);
 				}
@@ -5044,6 +5046,21 @@ var KEYVIZ = (function(exports) {
 			if (!key) return hideMagnifier();
 			magnifier.innerHTML = renderMagnifier(view, key, textName);
 		}
+		/** Puts the magnifier above its key, or under it where there is no room. */
+		function placeMagnifier() {
+			const button = keyElement(shownKeyId);
+			if (!button) return;
+			magnifier.style.left = "0";
+			const keyBox = button.getBoundingClientRect();
+			const rootBox = root.getBoundingClientRect();
+			const box = magnifier.getBoundingClientRect();
+			let left = keyBox.left - rootBox.left + keyBox.width / 2 - box.width / 2;
+			left = Math.max(0, Math.min(left, rootBox.width - box.width));
+			let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
+			if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
+			magnifier.style.left = `${Math.round(left)}px`;
+			magnifier.style.top = `${Math.round(top)}px`;
+		}
 		function showMagnifier(keyId) {
 			if (state.magnifier === false) return;
 			const button = keyElement(keyId);
@@ -5054,15 +5071,7 @@ var KEYVIZ = (function(exports) {
 			button.setAttribute("aria-describedby", magnifier.id);
 			refreshMagnifier();
 			magnifier.hidden = false;
-			const keyBox = button.getBoundingClientRect();
-			const rootBox = root.getBoundingClientRect();
-			const box = magnifier.getBoundingClientRect();
-			let left = keyBox.left - rootBox.left + keyBox.width / 2 - box.width / 2;
-			left = Math.max(0, Math.min(left, rootBox.width - box.width));
-			let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
-			if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
-			magnifier.style.left = `${Math.round(left)}px`;
-			magnifier.style.top = `${Math.round(top)}px`;
+			placeMagnifier();
 		}
 		function unmark() {
 			const button = shownKeyId ? keyElement(shownKeyId) : null;
