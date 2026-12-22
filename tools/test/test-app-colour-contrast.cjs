@@ -86,10 +86,11 @@ function token(declarations, name) {
 /** The chart look's tokens of one theme, the surface and text resolved. */
 function theme(dark) {
 	const chart = THEME.slice(THEME.indexOf('5/ Chart look'));
+	const scale = dark ? block(THEME, ":root[data-theme='dark']") : THEME;
 	const tokens = dark ? block(chart, ":root[data-theme='dark']") : block(chart, ':root');
 	return {
-		surface: dark ? token(THEME, 'theme-gray5-dark') : '#ffffff',
-		text: dark ? '#ffffff' : token(THEME, 'theme-label'),
+		surface: token(scale, 'scale-card'),
+		text: token(scale, 'scale-strong'),
 		low: token(tokens, 'theme-chart-ramp-low'),
 		edge: token(tokens, 'theme-chart-ramp-edge'),
 		cats: [1, 2, 3, 4].map((n) => token(tokens, 'theme-chart-cat-' + n))
