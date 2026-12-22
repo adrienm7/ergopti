@@ -14,8 +14,8 @@ import { Marked } from 'marked';
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escape = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char]);
-/** README headings start at level three under the page's own section headings. */
-const HEADING_BASE = 1;
+/** The page heads each README section with an h2, so what is inside starts at level three. */
+const FIRST_LEVEL = 3;
 
 /**
  * Render a Markdown passage.
@@ -28,7 +28,7 @@ export function renderReadme(markdown, link) {
 		renderer: {
 			html: ({ text }) => escape(text),
 			heading({ tokens, depth }) {
-				const level = Math.min(6, Math.max(3, depth + HEADING_BASE));
+				const level = Math.max(FIRST_LEVEL, depth);
 				return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;
 			},
 			link({ href, tokens }) {

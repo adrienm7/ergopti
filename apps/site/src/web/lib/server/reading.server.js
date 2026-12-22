@@ -62,7 +62,7 @@ export function readingPage(folder, slug) {
 		page,
 		head: pageHead({
 			path: page.href,
-			title: page.pageTitle,
+			title: folder === 'glossary' ? t('learn.term_title', { term: page.title }) : page.pageTitle,
 			description: page.description,
 			modified: page.reviewed,
 			jsonld: [breadcrumbList(seo, trail), ...(folder === 'glossary' ? [] : [articleNode(page)])]
