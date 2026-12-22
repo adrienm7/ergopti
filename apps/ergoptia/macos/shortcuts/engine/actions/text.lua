@@ -1928,6 +1928,8 @@ end
 --- AXSelectedText (notably Electron apps such as VS Code). Callers MUST treat nil
 --- as "cannot wrap" and let the raw symbol type through, never swallow it.
 --- @return string|nil The selected text, or nil when unavailable.
+--- @return boolean|nil answered True when the element itself answered, so that nil
+---   then means nothing is selected.
 function M.read_ax_selection()
 	local ok_ax, ax = pcall(require, "hs.axuielement")
 	if not ok_ax or not ax then return nil end
@@ -1937,7 +1939,7 @@ function M.read_ax_selection()
 
 	local ok_sel, sel = pcall(function() return el:attributeValue("AXSelectedText") end)
 	if not ok_sel then return nil end
-	return (type(sel) == "string" and sel ~= "") and sel or nil
+	return (type(sel) == "string" and sel ~= "") and sel or nil, type(sel) == "string"
 end
 
 --- The full built-in WRAP_PAIRS catalogue exposed for external inspection.

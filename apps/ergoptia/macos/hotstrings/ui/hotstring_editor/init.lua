@@ -734,8 +734,9 @@ function M.open(open_mode)
 	return open_editor(open_mode, nil)
 end
 
---- Opens the editor on the hotstring palette's request, bringing it forward.
---- @param intent table { kind = "create", trigger, output } or { kind = "edit", trigger }.
+--- Opens the editor on the hotstring palette's request, or the shortcut's with
+--- the selected text (source "selection"), bringing it forward.
+--- @param intent table { kind = "create", trigger, output, source?, too_long? } or { kind = "edit", trigger }.
 function M.open_with_intent(intent)
 	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
 		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then

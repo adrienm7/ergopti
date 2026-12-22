@@ -339,6 +339,9 @@ jobs:
       - name: Test the shared hotstring editor clipboard prefill
         run: npm run test:browser:hotstrings-clipboard
 
+      - name: Test the shared hotstring editor selected text
+        run: npm run test:browser:hotstrings-selection
+
       - name: Test the shared hotstring editor export
         run: npm run test:browser:hotstrings-export
 

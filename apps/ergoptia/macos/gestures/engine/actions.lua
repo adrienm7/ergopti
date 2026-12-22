@@ -1645,7 +1645,7 @@ local WINDOW_ACTIONS = {
 }
 M.WINDOW_ACTIONS = WINDOW_ACTIONS
 for action_id, page in pairs(WINDOW_ACTIONS) do
-	sg(action_id, function() return require("core.ui.ui.window_toggle").toggle(page) end)
+	sg(action_id, function() return require("core.ui.ui.window_toggle").press(page) end)
 end
 sg("open_script_source",               function()
 	return AuxOwner.open(hs.configdir, "open script source", nil, current_action_parent())

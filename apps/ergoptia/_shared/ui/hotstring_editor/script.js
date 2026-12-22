@@ -1734,6 +1734,7 @@ window.initData = function (d) {
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
 	render();
+	SELECTED_TEXT.describe();
 	LIBRARY_HISTORY.start();
 	EDITOR_STORE.start();
 	EDITOR_STORE.load();
@@ -1747,14 +1748,23 @@ window.initData = function (d) {
 	}
 };
 
+/** @return {number} The section of a new hotstring: the default one, else the first. */
+function newEntrySection() {
+	return Math.max(
+		D.sections.findIndex((s) => s.name === defaultSec),
+		0
+	);
+}
+
 /**
- * Carries out what the hotstring palette asked when it opened the editor: a new
- * hotstring filled with its trigger and text, in the default section or the
- * first one, or an existing hotstring opened for editing by its trigger.
- * @param {{kind: string, trigger: string, output?: string}|undefined} intent
+ * Carries out what opened the editor: the hotstring palette's new hotstring,
+ * filled with its trigger and text, or existing one, by its trigger; or a new
+ * hotstring with the text selected when the shortcut was pressed.
+ * @param {{kind: string, trigger: string, output?: string, source?: string}|undefined} intent
  * @return {boolean} Whether an intent was carried out.
  */
 function openIntent(intent) {
+	if (intent && intent.source === 'selection') return SELECTED_TEXT.receive(intent);
 	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
 	if (intent.kind === 'edit') {
 		for (let si = 0; si < D.sections.length; si += 1) {
@@ -1767,10 +1777,8 @@ function openIntent(intent) {
 		return false;
 	}
 	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
-	const found = D.sections.findIndex((s) => s.name === defaultSec);
-	const si = found >= 0 ? found : 0;
 	setTimeout(() => {
-		showAddEntry(si);
+		showAddEntry(newEntrySection());
 		setTrigContent(document.getElementById('e-trig'), intent.trigger);
 		setEditorContent(document.getElementById('e-out'), intent.output, false);
 		updateHints();

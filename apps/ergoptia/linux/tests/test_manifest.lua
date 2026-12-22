@@ -445,6 +445,7 @@ return {
 	"tests.unit.hotstrings.ui.test_color_palette",
 	"tests.unit.hotstrings.ui.test_hotstring_palette_session",
 	"tests.unit.hotstrings.ui.test_hotstring_palette_bridge",
+	"tests.unit.hotstrings.ui.test_selected_text_opening",
 	"tests.unit.metrics.engine.perf.test_phase_stats",
 	"tests.unit.metrics.engine.test_init_spawns_nothing",
 	"tests.unit.platform.focus.atspi.test_x11_focus",
