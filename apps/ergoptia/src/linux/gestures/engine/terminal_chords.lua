@@ -1,0 +1,40 @@
+--- gestures/engine/terminal_chords.lua
+
+--- ==============================================================================
+--- MODULE: Terminal Chords (Linux)
+--- DESCRIPTION:
+--- Turns the ordinary chord of Copy, Cut and Paste into the focused terminal's
+--- own, so that a copy never interrupts the program running in it.
+---
+--- FEATURES & RATIONALE:
+--- 1. Ctrl+C in a terminal is an interrupt. The chords are
+---    _shared/shortcuts/data/actions/terminal_chords.toml's.
+--- 2. An application nobody could name may be a terminal: its Copy is
+---    Ctrl+Insert, which toolkits and browsers copy with and no terminal takes
+---    for an interrupt. Its Cut and Paste stay the ordinary ones.
+--- 3. A terminal cannot cut what it shows: Cut copies there.
+--- ==============================================================================
+
+local M = {}
+
+local Chords = require("_generated.terminal_chords")
+local WordReset = require("hotstrings.engine.word_reset")
+
+-- The chord of Chords.apps each action sends.
+local CHORD_OF_ACTION = { copy = "copy", cut = "copy", paste = "paste" }
+
+--- The chord one action sends to the focused application.
+--- @param action string An action id.
+--- @param ordinary string Its chord of actions.toml.
+--- @param app_id string|nil Focused application id or WM_CLASS, nil when unknown.
+--- @return string|nil combo Nil when this terminal has no chord for it.
+function M.combo(action, ordinary, app_id)
+	local kind = CHORD_OF_ACTION[action]
+	if kind == nil then return ordinary end
+	if app_id == nil then return action == "copy" and Chords.unnamed or ordinary end
+	if not WordReset.is_terminal_app(app_id) then return ordinary end
+	local chords = Chords.apps[app_id:lower():match("([^%.]+)$")] or Chords.fallback
+	return chords[kind] ~= "" and chords[kind] or nil
+end
+
+return M

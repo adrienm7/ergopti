@@ -144,6 +144,7 @@ local KEYSYM_TO_CODE = {
 	Down      = 108, -- KEY_DOWN
 	Home      = 102, -- KEY_HOME
 	End       = 107, -- KEY_END
+	Insert    = 110, -- KEY_INSERT
 	Prior     = 104, -- KEY_PAGEUP
 	Next      = 109, -- KEY_PAGEDOWN
 
