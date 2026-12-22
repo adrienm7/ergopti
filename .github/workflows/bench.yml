@@ -1,9 +1,14 @@
 # .github/workflows/bench.yml
 #
-# Hotstring scan performance benchmark.
-# Runs on every push to main; fails if p95 latency exceeds 5 ms or regresses
-# more than 20% versus the stored baseline in scripts/bench-baseline.json.
-# Not triggered on PRs to avoid slowing the review cycle.
+# Performance benchmarks.
+# hotstring-bench runs on every push to main; it fails if p95 latency exceeds
+# 5 ms or regresses more than 20% versus the stored baseline in
+# scripts/bench-baseline.json.
+# windows-driver-bench times the real Windows driver, a keystroke and a boot, on
+# a real Windows. It only reports: a hosted runner's load moves these times by a
+# factor of two, so the figures are read side by side, never against a limit.
+# Not triggered on PRs to avoid slowing the review cycle; start it by hand on any
+# branch to compare it with another.
 
 name: bench
 
@@ -14,6 +19,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   hotstring-bench:
@@ -36,3 +42,47 @@ jobs:
 
       - name: Run hotstring benchmark
         run: npm run bench:hotstring
+
+  windows-driver-bench:
+    name: Windows driver (keystroke and boot, report only)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the authenticated AutoHotkey runtime
+        shell: pwsh
+        run: |
+          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
+          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
+          Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
+          $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
+          Expand-Archive -LiteralPath $archive -DestinationPath $directory
+          "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+
+      - name: Time the callbacks of a keystroke
+        run: npm run bench:ahk-keystroke
+
+      - name: Time the boot over the neutral configuration
+        shell: pwsh
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP 'bench-config'
+          New-Item -ItemType Directory -Force -Path (Join-Path $config 'autohotkey') | Out-Null
+          $driver = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.windows')"
+          Copy-Item (Join-Path $driver '_generated/config_template.toml') (Join-Path $config 'autohotkey/config.toml')
+          node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
