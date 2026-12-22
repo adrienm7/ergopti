@@ -132,7 +132,7 @@ local function with_field(case, body)
 				keystats = { is_password_app = function() return false end, is_unrecorded_app = function() return false end,
 					suppress = function() end, unsuppress = function() end, on_keydown = function() end,
 					record_roi_text = function() end, discard_roi = function() end, record_roi_key = function() end,
-					record_hotstring = function() end, record_correction = function() end },
+					record_hotstring = function() end, row_marker = function() end, record_correction = function() end },
 				engine = engine,
 				injector = { _is_injecting = function() return false end, _begin_injection = function() end,
 					_end_injection = function() return {} end, caret_steps = function(text) return utf8.len(text) end,

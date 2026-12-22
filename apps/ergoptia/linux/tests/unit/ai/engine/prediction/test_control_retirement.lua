@@ -751,7 +751,7 @@ do
 			  move = yes, active_index = function() return 1 end }
 			local policy = require("metrics.engine.keystats")
 			-- Metrics persistence is outside this semantic audit; privacy policy methods remain real.
-			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "cancel_hold_intervals" }) do policy[name] = noop end
+			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "row_marker", "record_marker", "cancel_hold_intervals" }) do policy[name] = noop end
 			local watch = require("tests.support.focus_watch_fixture").new()
 			local original_barrier, original_snapshot = watch.barrier, watch.snapshot
 			watch.barrier = function() local receipt = original_barrier(); receipt.role = role; return receipt end

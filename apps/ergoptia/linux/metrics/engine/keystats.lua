@@ -984,7 +984,8 @@ end
 --- @param timestamp_ms number  Monotonic timestamp in ms.
 --- @param app_id       string|nil  The focused app identifier (from window_info).
 --- @param scancode     number|nil  Physical evdev code captured at keydown.
-local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
+--- @param marker       boolean|nil True for a key that types nothing (`ch` is its marker).
+local function ingest_keydown(ch, timestamp_ms, app_id, scancode, marker)
 	if not may_record() then return end
 	local clock = capture_input_clock()
 
@@ -992,7 +993,9 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 	-- counts it: the Windows widget is pushed for characters only and macOS
 	-- leaves Backspace out of its typing rings. Counting it would make every
 	-- held Backspace read as a burst of fast typing.
-	local is_correction = ch == BACKSPACE_MARKER
+	-- A key that types nothing does not feed them either; its physical press
+	-- already told the burst what it does (record_physical_key).
+	local is_correction = marker == true or ch == BACKSPACE_MARKER
 	if type(timestamp_ms) == "number" then queue_session_events(_session.input(timestamp_ms, true), clock) end
 	-- Forward to the base metrics collector if available.
 	if Metrics and not is_correction then
@@ -1003,7 +1006,7 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 	if not is_correction and type(ch) == "string" and ch ~= "" and ch ~= "\n" and ch ~= "\r" and ch ~= "\t"
 		and type(timestamp_ms) == "number" then
 		LiveWpm.record_input(_live, timestamp_ms)
-	elseif type(ch) == "string" and ch ~= "" and type(timestamp_ms) == "number" then
+	elseif not marker and type(ch) == "string" and ch ~= "" and type(timestamp_ms) == "number" then
 		-- A correction, a new line or a Tab keeps a live burst going (TWD-2).
 		LiveWpm.observe_key(_live, "neutral", nil, false, timestamp_ms)
 	end
@@ -1028,7 +1031,7 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 			delay = math.max(0, math.min(timestamp_ms - previous_at, MAX_TYPING_INTERVAL_MS))
 		end
 		_typing_last_key_at[resolved_app] = timestamp_ms
-		pending.text[#pending.text + 1] = ch
+		if not marker then pending.text[#pending.text + 1] = ch end
 		-- [text, inter-key delay, metadata] is the portable events_json shape
 		-- consumed by the macOS/Windows projectors. `sk` deliberately identifies
 		-- the physical source key; synthetic output never receives one.
@@ -1061,6 +1064,32 @@ function M.on_keydown(ch, timestamp_ms, app_id, scancode)
 	local started = Perf.clock()
 	Perf.count("keystats.ingests")
 	ingest_keydown(ch, timestamp_ms, app_id, scancode)
+	Perf.span("keystats.ingest", started)
+end
+
+--- The ledger marker of a key that types nothing and closes the row it ends:
+--- Escape, an arrow, Delete, Home, End, a page key or F1 to F12
+--- (row_format_data.lua). Enter and Tab reach the metrics as text.
+--- @param key_name string The hook's name for the key.
+--- @param detail table|nil { mods }; a Ctrl, Alt or Super chord is a shortcut.
+--- @return string|nil marker
+function M.row_marker(key_name, detail)
+	local mods = type(detail) == "table" and type(detail.mods) == "table" and detail.mods or {}
+	if mods.ctrl or mods.alt or mods.meta or key_name == "enter" or key_name == "tab" then return nil end
+	local marker = "[" .. (key_name == "escape" and "ESC" or tostring(key_name):upper()) .. "]"
+	return RowFormat.closes_row(marker) and marker or nil
+end
+
+--- Records one press of such a key.
+--- @param app_id       string|nil Focused application identifier.
+--- @param marker       string     What row_marker answered.
+--- @param timestamp_ms number     Monotonic timestamp in ms.
+--- @param scancode     number|nil Physical evdev code of the press.
+function M.record_marker(app_id, marker, timestamp_ms, scancode)
+	assert(RowFormat.closes_row(marker), "record_marker needs a marker that closes a row")
+	local started = Perf.clock()
+	Perf.count("keystats.ingests")
+	ingest_keydown(marker, timestamp_ms, app_id, scancode, true)
 	Perf.span("keystats.ingest", started)
 end
 
@@ -1250,8 +1279,16 @@ function M.record_physical_release(scancode)
 	LiveWpm.observe_release(_live, scancode, Monotonic.now_ms())
 end
 
---- Ends the typing burst: the focus moved to another window.
+--- Closes the ledger row left open: its application or window is no longer the
+--- one typed in, so coming back never continues it (the shared row rule).
+function _ledger.close_row()
+	local left = _ledger.row_app and _pending_typing_events[_ledger.row_app]
+	if left and #left.runs > 0 then left.runs[#left.runs].closed = true end
+end
+
+--- Ends the typing burst, and the ledger row: the focus moved to another window.
 function M.end_typing_burst()
+	_ledger.close_row()
 	LiveWpm.record_break(_live, Monotonic.now_ms())
 end
 
@@ -1259,6 +1296,11 @@ ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
 	assert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")
 	local pending = _pending_typing_events[app_id]
 	if not pending then pending = { runs = {} }; _pending_typing_events[app_id] = pending end
+	-- A key typed in another application closes the row left open there
+	if _ledger.row_app ~= app_id then
+		_ledger.close_row()
+		_ledger.row_app = app_id
+	end
 	local run = pending.runs[#pending.runs]
 	-- A run is one events_typing row: the shared row rule closes it after a
 	-- boundary marker or when full (run.closed), and before a keystroke that
