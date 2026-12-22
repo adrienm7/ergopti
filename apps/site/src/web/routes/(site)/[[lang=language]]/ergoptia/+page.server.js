@@ -12,11 +12,10 @@ import products from '#manifest/products.json' with { type: 'json' };
 
 // The data keys name the app by its folder.
 const app = products.products.app.current.slug;
-const SHOWN = ['asap★', 'gpo★', 'fb★', 'coeur'];
 
 /** The app page's data, read at build time. */
 export function load({ params }) {
-	const { t } = translator(params.lang);
+	const { t, list } = translator(params.lang);
 	const { counts } = content;
 	return {
 		head: pageHead({
@@ -34,7 +33,7 @@ export function load({ params }) {
 				})
 			]
 		}),
-		expansions: SHOWN.map(hotstring),
+		expansions: list('app.expansion.shown').map(hotstring),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
 		actions: counts.actions,
 		threshold: requiredValue(`tap_hold.${app}.default_activation_ms`),

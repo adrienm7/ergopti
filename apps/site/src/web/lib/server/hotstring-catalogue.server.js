@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
+import { withFrenchSpaces } from '../i18n/core.js';
 import { repoPaths } from './driver-files.server.js';
 
 /** The folder of the catalogue the drivers load. */
@@ -44,7 +45,13 @@ function loadCatalogueSections(file, lang) {
 				return /** @type {[string, string]} */ ([trigger, entry.output]);
 			})
 		);
-		sections.push({ id, label: title.fr, labelEn: title.en ?? title.fr, lang, entries });
+		sections.push({
+			id,
+			label: withFrenchSpaces(title.fr),
+			labelEn: title.en ?? title.fr,
+			lang,
+			entries
+		});
 	}
 	return sections;
 }
