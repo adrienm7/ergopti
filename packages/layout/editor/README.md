@@ -3,7 +3,7 @@
 # @ergopti/editor
 
 Edits an Ergopti layout source and compiles it to every target (macOS
-keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer
+keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer
 and the layer editor the Lab assembles.
 
 ## Purpose

@@ -4,13 +4,13 @@
 
 ## Unreleased
 
-- Added page marks for the Lab's boards. `keys[id].style` holds CSS custom properties, such as a heat colour.
-  `keys[id].name` and `keys[id].description` say what the key means on the page. `keys[id].pressed` is a toggle
-  key the page selects. `keys[id].badge` is a short corner mark, such as an n-gram's order. An invalid mark is
-  refused.
+- Added page marks for the Lab's boards. The mark `keys[id].style` holds CSS custom properties, such as a heat
+  colour. The texts `keys[id].name` and `keys[id].description` say what the key means on the page. The state
+  `keys[id].pressed` is a toggle key the page selects. The text `keys[id].badge` is a short corner mark, such as
+  an n-gram's order. An invalid mark is refused.
 - Added `onMove` and `focusKey` to `mountKeyviz`. A key dragged onto another asks the page to move its outputs,
-  or to copy them with Ctrl or Alt, with pointer events an SVG key receives. `focusKey` says where the board's
-  tab stop is.
+  or to copy them with Ctrl or Alt, with pointer events an SVG key receives. The option `focusKey` says where
+  the board's tab stop is.
 - Home and End move the board's focus to the first and the last key of its row (`rowEdge`), as in a grid.
 - Added `keys[id].tooltip`, the text a pointer hovering the key shows (its button's SVG title). Added
   `layerKeys: false` for a board whose page owns every key: activating a dead key or a modifier there calls

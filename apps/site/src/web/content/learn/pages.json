@@ -8,7 +8,7 @@
 	},
 	"ergopti-benchmarks": { "route": "/compare", "title": "Ergopti benchmarks" },
 	"ergoptia": { "route": "/ergoptia", "title": "Ergoptia, the app" },
-	"ergoptia-hotstrings": { "route": "/ergoptia", "title": "Ergoptia hotstrings" },
+	"ergoptia-hotstrings": { "route": "/ergoptia/text-expansion", "title": "Ergoptia hotstrings" },
 	"ergoptia-features": { "route": "/ergoptia", "title": "Ergoptia features" },
 	"ergoptia-installation": { "route": "/download", "title": "Install Ergoptia" },
 	"lab": { "route": "/lab", "title": "Ergopti Lab" },

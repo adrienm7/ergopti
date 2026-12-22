@@ -20,63 +20,60 @@
 	parent={{ route: ROUTES.expansion, label: t('expansion.name') }}
 />
 
-{#if data.sections.length > 1}
-	<nav class="wrap parts" aria-label={t('expansion.family.sections')}>
-		<ul>
-			{#each data.sections as { id, label, entries } (id)}
-				<li><a href="#{id}">{label}</a> <small>{number(entries.length)}</small></li>
-			{/each}
-		</ul>
-	</nav>
-{/if}
-
-{#each data.sections as { id, label, entries } (id)}
-	<section class="wrap part" {id}>
-		<h2>{label}</h2>
-		<table class="matrix">
-			<caption class="spoken">{label}</caption>
-			<thead>
-				<tr>
-					<th scope="col">{t('expansion.family.typed')}</th>
-					<th scope="col">{t('expansion.family.written')}</th>
-				</tr>
-			</thead>
-			<tbody lang={data.lang}>
-				{#each entries as [typed, written] (typed)}
+<!-- Folded, a list of a thousand rows costs no layout; a family of one part shows it at once. -->
+<div class="wrap parts">
+	{#each data.sections as { id, label, entries } (id)}
+		<details class="part" open={data.sections.length === 1}>
+			<summary>
+				<h2 {id}>{label}</h2>
+				<small>{number(entries.length)}</small>
+			</summary>
+			<table class="matrix">
+				<caption class="spoken">{label}</caption>
+				<thead>
 					<tr>
-						<td><code>{typed}</code></td>
-						<td>{written}</td>
+						<th scope="col">{t('expansion.family.typed')}</th>
+						<th scope="col">{t('expansion.family.written')}</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</section>
-{/each}
+				</thead>
+				<tbody lang={data.lang}>
+					{#each entries as [typed, written] (typed)}
+						<tr>
+							<td><code>{typed}</code></td>
+							<td>{written}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</details>
+	{/each}
+</div>
 
 <style>
 	@layer page {
-		.parts li {
-			align-items: center;
-			color: var(--muted);
-			display: flex;
-			gap: 0.75rem;
+		.parts {
+			padding-block-end: var(--band);
 		}
 
-		.parts a {
-			align-items: center;
-			display: inline-flex;
-			min-block-size: var(--target);
-		}
-
-		/* A list of a thousand rows is laid out as the reader reaches it. */
 		.part {
-			contain-intrinsic-size: auto 40rem;
-			content-visibility: auto;
-			padding-block: 2rem;
+			border-block-start: var(--hairline) solid var(--line);
+		}
+
+		summary {
+			cursor: pointer;
+			min-block-size: var(--target);
+			padding-block: 1rem;
 		}
 
 		h2 {
+			display: inline;
 			font-size: var(--title-small);
+		}
+
+		small {
+			color: var(--muted);
+			font-size: var(--text-small);
+			margin-inline-start: 0.5rem;
 		}
 
 		.matrix {

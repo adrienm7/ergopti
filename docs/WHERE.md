@@ -62,7 +62,7 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 
 ### editor
 
-Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)
+Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)
 
 - The module: [`packages/layout/editor`](../packages/layout/editor)
 - Change how the editor edits a layout source: [`packages/layout/editor/src/common/layout_editor/editor_model.js`](../packages/layout/editor/src/common/layout_editor/editor_model.js)

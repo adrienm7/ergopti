@@ -26,12 +26,12 @@ modules, and the Unicode character names to the page that mounts it.
   a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).
   Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table
   shows the same data.
-- **Two looks** (`LOOKS`). `contrast`, the default, holds every legend at 7:1 on light or dark keys. `classic`
-  draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge under each
-  key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift output
-  stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at 7:1 too.
-  The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as reaches it.
-  They keep their hue and their edges.
+- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,
+  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge
+  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift
+  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at
+  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as
+  reaches it. They keep their hue and their edges.
 - **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,
   AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys
   are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every
@@ -70,10 +70,11 @@ keyboard.update({ geometry: getGeometry('ergodox') });
 keyboard.destroy();
 ```
 
-The layer a board shows is a small state, `{layer, deadKey}`. `layer` is `all` (every slot), `base`, a modifier
-combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). `deadKey` is an
-open dead key. A page with its own controls owns the state. It passes `layerState` and `onLayerState`, and
-redraws the board when the board asks for another state. The board and the controls then always agree.
+The layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a
+modifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The
+`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and
+`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then
+always agree.
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -89,13 +90,13 @@ const keyboard = mountKeyviz(element, {
 });
 ```
 
-A page marks keys of its own through `options.keys`, by key id. `classes` adds classes, and `style` holds CSS
-custom properties, such as a heat colour its stylesheet reads. `name` and `description` say to assistive
-technology what the key means on that page. `pressed` makes the key a toggle button. `badge` puts up to three
-characters in its corner; they are hidden from assistive technology, so the page says them in words. `tooltip`
-is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let the reader drag a key onto
-another. `focusKey` says which key holds the board's tab stop. `layerKeys: false` makes every key the page's to
-choose, dead keys and modifiers included:
+A page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`
+holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
+to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
+`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
+them in words. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
+`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -131,15 +132,16 @@ const table = renderTable(view);
 ```
 
 The model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is
-`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. `deadKeys[state].keys`
-gives the same map after that dead key. `readKeylayout` returns the lower-level canonical form (schema 1) shared
-with Ergopti's other readers.
+`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map
+`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level
+canonical form (schema 1) shared with Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
 `--keyviz-dead`…). Set `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"`
-to colour keys by finger. The classic look reads its own properties. `--keyviz-classic-hue`, `-saturation`,
-`-lightness` and `-opacity` colour the edge and border. `-face-saturation` and `-face-lightness` colour the face
-under the type. A page tints a key by setting its hue and face, as the site does for its frequency heat map.
+to colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,
+`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and
+`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site
+does for its frequency heat map.
 
 ## Data
 
@@ -157,10 +159,11 @@ npm test --workspace @ergopti/keyviz
 
 `tests/common/unit/` tests the DOM-free code of `src/common/` with the `.keylayout` fixtures of
 `tests/common/unit/fixtures/`; `tests/web/unit/` tests the browser board's DOM-free rules. Both run under Node
-on every platform, with no browser. Three gates sit outside the package. `tools/test/test-keyviz-boundary.cjs`
-holds its import boundary. `tools/test/test-keyviz-keylayout-parity.cjs` checks it reads the shipped layouts as
-the web composer does. `tools/test/test-keyboards-use-keyviz.cjs` checks that every keyboard Ergopti displays is
-drawn by keyviz.
+on every platform, with no browser. Three gates sit outside the package. The first,
+`tools/test/test-keyviz-boundary.cjs`, holds its import boundary. The second,
+`tools/test/test-keyviz-keylayout-parity.cjs`, checks it reads the shipped layouts as the web composer does. The
+third, `tools/test/test-keyboards-use-keyviz.cjs`, checks that every keyboard Ergopti displays is drawn by
+keyviz.
 
 ## How to add…
 
