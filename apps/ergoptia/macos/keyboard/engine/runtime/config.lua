@@ -1288,7 +1288,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			and (state.sticky_timeout_ms == nil or state.sticky_timeout_ms == STICKY_TIMEOUT_MS_DEFAULT)
 			and (state.lone_modifier_tap_max_ms == nil
 				or state.lone_modifier_tap_max_ms == M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT)
-			and bindings_neutral(state.tap_hold_config, KeyBinding.FIELDS)) then
+			and bindings_neutral(state.tap_hold_config, KeyBinding.fields())) then
 			local tap_holds = table_at(document, ConfigKeys.KEY.TAP_HOLDS)
 			assign_boolean(tap_holds, ConfigKeys.KEY.TAP_HOLDS, "enabled", state.tap_holds_enabled,
 				Manifest.default_for(ConfigKeys.KEY.TAP_HOLDS_ENABLED), tap_holds_switch)
@@ -1309,8 +1309,8 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			assign_timing(tap_holds, ConfigKeys.KEY.TAP_HOLDS, ConfigKeys.LEAF.LONE_MODIFIER_TAP_MAX_MS,
 				state.lone_modifier_tap_max_ms, M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT, lone_tap_leaf)
 			if not preserve_array(tap_holds.config, { ConfigKeys.KEY.TAP_HOLDS, "config" },
-				bindings_neutral(state.tap_hold_config, KeyBinding.FIELDS)) then
-				merge_bindings(table_at(tap_holds, "config"), state.tap_hold_config, KeyBinding.FIELDS, ConfigKeys.KEY.TAP_HOLDS)
+				bindings_neutral(state.tap_hold_config, KeyBinding.fields())) then
+				merge_bindings(table_at(tap_holds, "config"), state.tap_hold_config, KeyBinding.fields(), ConfigKeys.KEY.TAP_HOLDS)
 				if next(tap_holds.config) == nil then tap_holds.config = nil end
 			end
 			if next(tap_holds) == nil then document.tap_holds = nil end

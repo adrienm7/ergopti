@@ -6001,7 +6001,7 @@ end
 				-- Right Command stays generated for Script-Control with Tap-Holds off.
 				if baseline.tap_holds_enabled or definition.from and definition.from.key_code == "right_command" then
 					local Binding = require("keyboard.engine.runtime.key_binding")
-					for _, field in ipairs(Binding.ACTION_FIELDS) do
+					for _, field in ipairs(Binding.action_fields()) do
 						if metadata.activators[Binding.action(cfg, field)] == true then enters = true end
 					end
 				end
