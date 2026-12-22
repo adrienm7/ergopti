@@ -217,7 +217,7 @@ function parseJobs(text) {
  */
 function builderVerifiesBeforeTar(text) {
 	const verify = text.search(/write_build_stamp\.sh"?\s+verify\s+"\$BUILD_DIR\/_shared"/);
-	const tar = text.search(/^\s*tar\s+-czf\b/m);
+	const tar = text.search(/^\s*tar\s+(?:-czf|--sort=name\s+-c)\b/m);
 	return verify >= 0 && tar > verify;
 }
 

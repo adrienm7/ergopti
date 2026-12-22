@@ -57,6 +57,7 @@ try {
 		try {
 			const env = {
 				...process.env,
+				DPKG_DEB_COMPRESSOR_TYPE: 'none',
 				ERGOPTI_BUILD_VERSION: '1.0.3',
 				DPKG_DEB_COMPRESSOR_TYPE: 'none'
 			};

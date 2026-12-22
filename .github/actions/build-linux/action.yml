@@ -51,7 +51,7 @@ runs:
       # luajit of its own build container instead, see the next step.
       shell: bash
       run: |
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config \
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config libdeflate-tools \
           libglib2.0-dev glib-networking dconf-gsettings-backend \
           gsettings-desktop-schemas
 

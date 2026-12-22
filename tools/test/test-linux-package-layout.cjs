@@ -633,7 +633,7 @@ const TREE = viaBuilder ? '"\\$STAGE"' : 'build\\/linux';
 
 // Tolerant of a shell line continuation: the archive command may be written on
 // one line or split across two, and the members are what matter either way.
-const tarLine = workflowSrc.match(new RegExp(`tar -czf[\\s\\S]{0,200}?-C ${TREE} ([^\\n]*)`));
+const tarLine = workflowSrc.match(new RegExp(`tar --sort=name -c -C ${TREE} ([^\\n|]*)`));
 if (!tarLine) {
 	errors.push(
 		`${WORKFLOW}: the Linux release must archive the driver bundle. Publishing ` +

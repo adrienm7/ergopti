@@ -192,7 +192,11 @@ sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
 # built for that architecture: rpmbuild refuses arch-dependent binaries in a
 # noarch package. The release asset carries the same architecture in its
 # name, Ergoptia-linux-$ARCH.rpm (ci-linux.yml renames the rpmbuild output).
+#
+# The payload is xz at its best level: rpm's own default varies with the build
+# host and is larger, and every rpm since 4.6 reads xz.
 cat > "$RPM_ROOT/SPECS/${PACKAGE_NAME}.spec" << SPEC_EOF
+%global _binary_payload w9.xzdio
 Name:           $PACKAGE_NAME
 Version:        $VERSION
 Release:        $RELEASE%{?dist}
