@@ -40,8 +40,8 @@ MinimumSystem_Parse(Text) {
 		return Floors
 	; The page's feed reader escapes the dots as Markdown
 	for _, Entry in StrSplit(StrReplace(Line[1], "\"), ",")
-		if RegExMatch(Entry, "^\s*([A-Za-z0-9]+) ([0-9]+[.0-9]*)\s*\z", &Floor)
-			Floors[Floor[1]] := Floor[2]
+		if RegExMatch(Entry, "^\s*([A-Za-z0-9]+) ([0-9]+[.0-9]*)\s*\z", &Stated)
+			Floors[Stated[1]] := Stated[2]
 	return Floors
 }
 
