@@ -196,8 +196,9 @@ h1 {
 	opacity: 0.8;
 }
 
+/* The secondary greys hold 7:1 on a card and on the page (WCAG 1.4.6). */
 .busy {
-	color: var(--theme-grey-888);
+	color: var(--theme-hue-48484c);
 	flex-grow: 1;
 	font-size: 11px;
 	font-style: italic;
@@ -206,14 +207,14 @@ h1 {
 
 /* Why a greyed action cannot run on this system, beside its button. */
 .action-reason {
-	color: var(--theme-grey-888);
+	color: var(--theme-hue-48484c);
 	flex-basis: 100%;
 	font-size: 11px;
 	margin: 0;
 }
 
 .empty {
-	color: var(--theme-grey-888);
+	color: var(--theme-hue-48484c);
 	font-size: 12px;
 	text-align: center;
 }
@@ -306,7 +307,10 @@ button.danger {
 	/* On the dark card the meta grey, the pale blue and the pale red all hold
 	   7:1 (WCAG 1.4.6). */
 	.subtitle,
-	.layout-meta {
+	.layout-meta,
+	.busy,
+	.action-reason,
+	.empty {
 		color: var(--theme-grey-ccc);
 	}
 
