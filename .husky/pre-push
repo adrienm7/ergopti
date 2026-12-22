@@ -39,7 +39,10 @@ VERDICT_FILE=$(mktemp)
 while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 	# A deleted remote ref pushes no commit.
 	[ "$LOCAL_SHA" = "$ZERO" ] && continue
-	if [ "$REMOTE_SHA" != "$ZERO" ] && git cat-file -e "$REMOTE_SHA^{commit}" 2>/dev/null; then
+	# A rebased branch no longer holds its old tip: the difference with it is all
+	# that dev gained meanwhile, verified there already. Its own commits count
+	# from dev, like a new branch's.
+	if [ "$REMOTE_SHA" != "$ZERO" ] && git merge-base --is-ancestor "$REMOTE_SHA" "$LOCAL_SHA" 2>/dev/null; then
 		BASE="$REMOTE_SHA"
 	else
 		BASE=$(git merge-base origin/dev "$LOCAL_SHA") || {

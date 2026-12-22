@@ -560,10 +560,14 @@ jobs:
       # marked != 'xctest' and the "runtime" cell every step marked
       # != 'runtime'. The Apple-silicon cell has no scenario and runs both.
       # Steps that run in both Intel cells name their uploads by scenario.
+      # The composition check needs this commit's whole ancestry. The steps read
+      # files at this commit only, so the contents of older ones stay on the
+      # server; Git fetches one if a check ever asks for it.
       # Retained original role: managed-ollama-native
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
         env:
           GOTOOLCHAIN: 'local'
           ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"

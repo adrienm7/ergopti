@@ -1591,9 +1591,10 @@ function startLuaFiles(gate, files) {
 		child.on('close', (status, signal) => {
 			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
 			const inRepo = (names) => names.map((name) => `${Features.APP_ROOT}/${driver}/${name}`);
-			const shards = outcome.shards?.map(({ files: ran, red }) => ({
+			const shards = outcome.shards?.map(({ files: ran, red, names }) => ({
 				files: inRepo(ran),
-				red: inRepo(red)
+				red: inRepo(red),
+				names: Object.fromEntries(red.map((file) => [inRepo([file])[0], names[file]]))
 			}));
 			resolve({
 				status,
@@ -1989,23 +1990,28 @@ async function luaFilesRedAlone(gate, files) {
 		lists: inDriver(driver, files).map((file) => [file]),
 		jobs: hostJobs()
 	});
-	return files.filter((_, index) => shards[index].red.length > 0);
+	return new Map(
+		files.flatMap((file, index) => {
+			const [red] = shards[index].red;
+			return red === undefined ? [] : [[file, shards[index].names[red]]];
+		})
+	);
 }
 
 /**
- * Turns a red Lua gate into the verdict of change-verdict.cjs, file by file:
+ * Turns a red Lua gate into the verdict of change-verdict.cjs, test by test:
  * only the red files are re-run, alone and on the base.
  * @param {string} gate Lua gate name.
  * @param {object} info Its selection.
  * @param {object} res Its red result, with the shards that ran.
  * @param {object} baseline baselineContext().
- * @param {(gate: string, files: string[]) => Promise<string[]>} [redAlone]
- *   Re-runs files on the change; answers those red alone.
+ * @param {(gate: string, files: string[]) => Promise<Map<string, string[]>>} [redAlone]
+ *   Re-runs files on the change; answers the failing tests of those red alone.
  * @returns {Promise<object>} A red result, or one carrying preExisting.
  */
 async function judgeLuaRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
 	// A runner that died before its report leaves every file of the change red.
-	const shards = res.shards || [{ files: info.files, red: info.files }];
+	const shards = res.shards || [{ files: info.files, red: info.files, names: {} }];
 	// A red run whose shards are all green failed outside any file: it blocks.
 	if (shards.every((shard) => shard.red.length === 0)) return res;
 	return conclude(
@@ -2014,7 +2020,7 @@ async function judgeLuaRed(gate, info, res, baseline, redAlone = luaFilesRedAlon
 		await Verdict.classifyLuaFiles({
 			shards,
 			redAlone: (files) => redAlone(gate, files),
-			baseline: (lists) => baseline.lua(gate, lists)
+			baseline: (questions) => baseline.lua(gate, questions)
 		})
 	);
 }

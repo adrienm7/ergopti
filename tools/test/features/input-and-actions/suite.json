@@ -1023,7 +1023,7 @@
 		},
 		{
 			"id": "hotstring-template-locales",
-			"ordinal": 896,
+			"ordinal": 898,
 			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-template-locales.cjs"],
@@ -1031,7 +1031,7 @@
 		},
 		{
 			"id": "hotstring-choice-page",
-			"ordinal": 897,
+			"ordinal": 899,
 			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
@@ -1039,7 +1039,7 @@
 		},
 		{
 			"id": "hotstring-editor-results",
-			"ordinal": 898,
+			"ordinal": 900,
 			"name": "hotstring editor: other results in order, errors as typed, and functions added to the variable at the caret",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-results.cjs"],
