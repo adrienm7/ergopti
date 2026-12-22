@@ -29,6 +29,11 @@
 		display: flex;
 	}
 
+	/* A part that only a script brings to life. */
+	:where(html:not([data-script])) .live {
+		display: none;
+	}
+
 	.settings {
 		background: var(--raised);
 		border: var(--hairline) solid var(--edge);
