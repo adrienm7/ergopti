@@ -142,23 +142,44 @@ function redFiles(files, status, receipt) {
 	return red;
 }
 
+// The name of a red its runner could not attribute to a test: a process that
+// died, or an exit status no line of the log explains.
+const UNNAMED = '(no test named)';
+
 /**
- * Reads the red modules a runner's output names, for a run without a receipt.
+ * Reads the failures a runner's output names. Every base prints them, one older
+ * than the red-module receipt included.
  * @param {string} output Runner output.
- * @returns {Set<string>} Modules with a failed case, load or end-of-module check.
+ * @returns {Map<string, string[]>} Failed cases, loads and end-of-module checks per module.
  */
-function redModulesOfLog(output) {
-	const red = new Set();
+function failuresOfLog(output) {
+	const failures = new Map();
+	const add = (module, name) => {
+		const names = failures.get(module) || [];
+		if (!names.includes(name)) names.push(name);
+		failures.set(module, names);
+	};
 	for (const line of output.split('\n')) {
 		if (line.startsWith(TIMING_PREFIX)) {
 			const row = JSON.parse(line.slice(TIMING_PREFIX.length));
-			if (row.status !== 'pass') red.add(row.module);
+			if (row.status !== 'pass') add(row.kind === 'module' ? row.name : row.module, row.name);
 		} else {
-			const failed = /^ {2}FAIL (tests\.\S+) — /.exec(line);
-			if (failed) red.add(failed[1]);
+			const failed = /^ {2}FAIL (tests\.\S+) — (.*)$/.exec(line);
+			// A table prints another address in each process.
+			if (failed) add(failed[1], failed[2].replace(/0x[0-9a-f]+/gi, '0x'));
 		}
 	}
-	return red;
+	return failures;
+}
+
+/**
+ * Names what is red in one file of a finished run.
+ * @param {string} file Test file relative to the driver.
+ * @param {Map<string, string[]>} failures failuresOfLog().
+ * @returns {string[]} Never empty.
+ */
+function redNames(file, failures) {
+	return failures.get(moduleOf(file)) || [UNNAMED];
 }
 
 /**
@@ -169,7 +190,8 @@ function redModulesOfLog(output) {
  * @param {string[]} options.files Files relative to the driver.
  * @param {boolean} [options.receipt] Ask for the red-module receipt; a base
  *   older than the receipt answers with its exit status alone.
- * @returns {Promise<{files: string[], red: string[], status: number|null, signal: string|null, output: string, seconds: number}>}
+ * @returns {Promise<{files: string[], red: string[], names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
+ *   names holds what is red in each red file.
  */
 function runShard({ runtime, driverRoot, files, receipt = true }) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-shard-'));
@@ -205,12 +227,15 @@ function runShard({ runtime, driverRoot, files, receipt = true }) {
 			fs.rmSync(folder, { recursive: true, force: true });
 			const code = failure ? null : status;
 			const red = receipt ? redFiles(files, code, text) : code === 0 ? [] : [...files];
+			const output = Buffer.concat(chunks).toString('utf8');
+			const failures = failuresOfLog(output);
 			resolve({
 				files,
 				red,
+				names: Object.fromEntries(red.map((file) => [file, redNames(file, failures)])),
 				status: code,
 				signal,
-				output: Buffer.concat(chunks).toString('utf8') + (failure ? `\n${failure.stack}\n` : ''),
+				output: output + (failure ? `\n${failure.stack}\n` : ''),
 				seconds: (Date.now() - started) / 1000
 			});
 		});
@@ -267,7 +292,9 @@ module.exports = {
 	moduleOf,
 	planShards,
 	redFiles,
-	redModulesOfLog,
+	UNNAMED,
+	failuresOfLog,
+	redNames,
 	runLuaShards,
 	suiteOrder
 };

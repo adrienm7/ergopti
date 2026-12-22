@@ -5,7 +5,9 @@
  * MODULE: Generator Launcher
  * DESCRIPTION:
  * Runs one registered generator. `npm run gen`, the pre-commit hook and the
- * no-drift guard share it, so all three write through generated-writes.cjs.
+ * no-drift guard share it, so all three write through generated-writes.cjs;
+ * `npm run build:domain`, whose steps are npm scripts, takes the same preload
+ * from generatorEnvironment.
  * ==============================================================================
  */
 
@@ -29,4 +31,18 @@ function runGenerator(script) {
 	});
 }
 
-module.exports = { runGenerator };
+/**
+ * The environment under which an npm script's generators write the same way.
+ * @param {NodeJS.ProcessEnv} [environment] Environment to extend.
+ * @returns {NodeJS.ProcessEnv}
+ */
+function generatorEnvironment(environment = process.env) {
+	// NODE_OPTIONS reads a backslash inside quotes as an escape.
+	const preload = `--require "${WRITES.replaceAll('\\', '/')}"`;
+	return {
+		...environment,
+		NODE_OPTIONS: [environment.NODE_OPTIONS, preload].filter(Boolean).join(' ')
+	};
+}
+
+module.exports = { generatorEnvironment, runGenerator };
