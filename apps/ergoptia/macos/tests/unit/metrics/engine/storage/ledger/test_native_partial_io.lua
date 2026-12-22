@@ -77,7 +77,7 @@ print("PASS: actual ledger short write "+case)
 	local executable = os.getenv("LUA") or arg[-1]
 	assert(type(executable) == "string" and executable ~= "", "actual suite Lua executable required")
 	local case = cache_loss and "cache_loss" or "retry"
-	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..")
+	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 		.. " " .. quote(executable) .. " " .. quote(source) .. " " .. quote(case) .. " 2>&1"
 	local pipe = assert(io.popen(command, "r"))
 	local output = assert(pipe:read("*a"))

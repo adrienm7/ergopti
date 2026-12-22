@@ -18,20 +18,23 @@
 
 local M = {}
 
+local NativePath = require("core.fs.engine.native_path")
 local ids = require("core.text.engine.repo_paths").ids
 
 local parent = assert(ids["ergoptia.shared"]:match("^(.+)/[^/]+$"), "the shared tree has no parent folder")
 for _, tree in ipairs({ "ergoptia.windows", "ergoptia.macos", "ergoptia.linux" }) do
 	assert(ids[tree]:match("^(.+)/[^/]+$") == parent, tree .. " is not beside the shared tree")
 end
-local UP = ids["ergoptia.shared"]:gsub("[^/]+", "..")
+
+-- The way up from a tree to the repository root, without slashes at its ends.
+M.UP = ids["ergoptia.shared"]:gsub("[^/]+", "..")
 
 --- A repository path as seen from a driver folder or the shared folder.
 --- @param relative string Repository-relative path, read from a setting.
 --- @return string path Relative path, without a leading slash.
 function M.from_tree(relative)
 	assert(type(relative) == "string" and relative ~= "", "a repository-relative path is required")
-	return UP .. "/" .. relative
+	return M.UP .. "/" .. relative
 end
 
 --- A manifest entry as seen from a driver folder or the shared folder.
@@ -49,8 +52,8 @@ end
 --- @return string root Absolute path, without a trailing slash.
 function M.above(folder, id)
 	local suffix = "/" .. assert(ids[id], "unknown manifest path id: " .. tostring(id))
-	local plain = folder:gsub("[/\\]$", "")
-	assert(plain:sub(-#suffix):gsub("\\", "/") == suffix, folder .. " is not " .. id)
+	local plain = NativePath.without_trailing_separators(folder)
+	assert(plain:sub(-#suffix) == suffix, folder .. " is not " .. id)
 	return plain:sub(1, #plain - #suffix)
 end
 

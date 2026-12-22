@@ -132,7 +132,7 @@ print("PASS: real SQLite media fingerprint "+case)
 ]]
 	local executable = os.getenv("LUA") or arg[-1]
 	assert(type(executable) == "string" and executable ~= "", "The actual suite Lua executable is required")
-	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..")
+	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 		.. " " .. quote(executable) .. " " .. quote(source) .. " " .. quote(case) .. " 2>&1"
 	local pipe = assert(io.popen(command, "r"))
 	local output = pipe:read("*a")

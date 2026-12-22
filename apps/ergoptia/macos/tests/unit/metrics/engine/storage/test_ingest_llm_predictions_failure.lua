@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-raw-json-') as tmp:
 print('PASS: LLM prediction failure retains event')
 ]=]
   local lua=os.getenv('LUA') or arg[-1]
-  local command='python3 -c '..quote(script)..' '..quote(helpers.driver_root()..'../../..')..' '..quote(lua)..' '..quote(source)..' '..quote(case)..' '..quote(field)..' 2>&1'
+  local command='python3 -c '..quote(script)..' '..quote(helpers.driver_root()..require("core.text.engine.repo_root").UP)..' '..quote(lua)..' '..quote(source)..' '..quote(case)..' '..quote(field)..' 2>&1'
   local pipe=assert(io.popen(command,'r'));local output=pipe:read('*a');local ok=pipe:close()
   helpers.assert_eq(ok,true,output);helpers.assert_eq(output,'PASS: LLM prediction failure retains event\n')
  end)

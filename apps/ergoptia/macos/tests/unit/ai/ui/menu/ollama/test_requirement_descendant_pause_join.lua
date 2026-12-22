@@ -11,7 +11,7 @@ local Foreground = assert(loadfile(helpers.driver_root()
 -- Match the original manager's literal loopback probe port; no native endpoint
 -- or daemon traffic is synthesized by these controlled task ports.
 Foreground.PORT = 11434
-local source_root = helpers.driver_root() .. "../../.."
+local source_root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 
 local function foreground_fixture(options)
 	local previous_path = package.path
