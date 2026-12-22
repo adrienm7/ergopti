@@ -732,6 +732,7 @@
 		"test:tap-hold-key-catalog-single-source": "node ./tools/test/test-tap-hold-key-catalog-single-source.cjs",
 		"test:tap-hold-one-shot-results-single-source": "node ./tools/test/test-tap-hold-one-shot-results-single-source.cjs",
 		"test:tap-dance-fields-single-source": "node ./tools/test/test-tap-dance-fields-single-source.cjs",
+		"test:terminal-copy-never-interrupts": "node ./tools/test/test-terminal-copy-never-interrupts.cjs",
 		"test:tap-hold-migrations": "node ./tools/test/test-tap-hold-migrations.cjs",
 		"test:hotstring-category-submenu-order": "node ./tools/test/test-hotstring-category-submenu-order.cjs",
 		"test:hotstring-language-packs": "node ./tools/test/test-hotstring-language-packs.cjs",
