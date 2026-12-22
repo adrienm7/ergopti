@@ -7960,6 +7960,7 @@
 	"menu.shortcuts.sequences.leader": "Ledartangent",
 	"menu.shortcuts.sequences.unknown_continuation": "När en sekvens får en okänd tangent",
 	"menu.shortcuts.sequences.show_hints": "Visa möjliga nästa tangenter medan en sekvens väntar",
+	"menu.shortcuts.sequences.double_shift": "Dubbeltryck på Skift",
 	"menu.shortcuts.sequences.hint_delay": "Fördröjning innan möjliga nästa tangenter visas",
 	"shortcut_sequences.waiting": "{keys} … väntar på nästa tangent (Esc avbryter)",
 	"shortcut_sequences.unknown": "{keys} är inget kortkommando.",

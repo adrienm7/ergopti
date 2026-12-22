@@ -7960,6 +7960,7 @@
 	"menu.shortcuts.sequences.leader": "Klawisz wiodący",
 	"menu.shortcuts.sequences.unknown_continuation": "Gdy sekwencja otrzyma nieznany klawisz",
 	"menu.shortcuts.sequences.show_hints": "Pokazuj możliwe następne klawisze, gdy sekwencja czeka",
+	"menu.shortcuts.sequences.double_shift": "Dwukrotne naciśnięcie klawisza Shift",
 	"menu.shortcuts.sequences.hint_delay": "Opóźnienie przed pokazaniem możliwych następnych klawiszy",
 	"shortcut_sequences.waiting": "{keys} … czeka na następny klawisz (Esc anuluje)",
 	"shortcut_sequences.unknown": "{keys} nie jest skrótem.",

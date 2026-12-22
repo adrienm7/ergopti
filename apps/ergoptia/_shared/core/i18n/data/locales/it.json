@@ -7960,6 +7960,7 @@
 	"menu.shortcuts.sequences.leader": "Tasto leader",
 	"menu.shortcuts.sequences.unknown_continuation": "Quando una sequenza riceve un tasto sconosciuto",
 	"menu.shortcuts.sequences.show_hints": "Elencare i tasti successivi possibili mentre una sequenza attende",
+	"menu.shortcuts.sequences.double_shift": "Doppia pressione di Maiusc",
 	"menu.shortcuts.sequences.hint_delay": "Ritardo prima di elencare i tasti successivi possibili",
 	"shortcut_sequences.waiting": "{keys} … in attesa del tasto successivo (Esc annulla)",
 	"shortcut_sequences.unknown": "{keys} non è una scorciatoia.",

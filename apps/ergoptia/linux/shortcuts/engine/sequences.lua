@@ -126,6 +126,7 @@ local function build(deps)
 		decoded = read_config(),
 		slots = require("shortcuts.engine.sequences.driver").assigned_slots(),
 		manifest_default = Manifest.default_for,
+		manifest_rows = Manifest.declared_section_entries,
 		-- A strict tap-hold (0) still lets a modifier tap alone for the hold delay.
 		modifier_tap_max_ms = window > 0 and window or Timings.ms("tap_hold", "default_activation_ms"),
 		now = function() return math.floor(Monotonic.now_ms()) end,

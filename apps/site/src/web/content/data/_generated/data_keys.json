@@ -43451,23 +43451,23 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 398,
+			"value": 399,
 			"unit": null
 		},
 		"counts.settings_modules": {
-			"value": 40,
+			"value": 41,
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 342,
+			"value": 343,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 362,
+			"value": 363,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 284,
+			"value": 285,
 			"unit": null
 		},
 		"counts.tests.js_checks": {

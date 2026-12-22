@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set: consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
+	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time, the bindings read from the [shortcuts.sequences] table over the manifest rows (\"rows\", each expected binding as [trigger, action]) and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set: consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
 	"defaults": {
 		"double_window_ms": 300,
 		"step_wait_ms": 1500,
@@ -157,6 +157,46 @@
 			"bindings": [{ "trigger": "double-primary_space", "action": "a1" }],
 			"accepted": ["double-primary_space"],
 			"problems": [["double-primary_space", "os_reserved", "primary_space"]]
+		}
+	],
+	"bindings": [
+		{
+			"id": "an empty table takes the trigger bound out of the box",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": {},
+			"expected": [["double-shift", "a1"]]
+		},
+		{
+			"id": "none switches a shipped trigger off",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "double-shift": "none" },
+			"expected": []
+		},
+		{
+			"id": "the user's action replaces the shipped one",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "double-shift": "a2" },
+			"expected": [["double-shift", "a2"]]
+		},
+		{
+			"id": "a shipped trigger is read after the user's own, so a conflict never refuses the user's",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "seq-shift-s": "a2" },
+			"expected": [
+				["seq-shift-s", "a2"],
+				["double-shift", "a1"]
+			],
+			"problems": [["double-shift", "double_vs_sequence", "seq-shift-s"]]
+		},
+		{
+			"id": "a switched-off trigger of the user's is unbound, not invalid",
+			"rows": [],
+			"table": {
+				"double-primary_c": "none",
+				"seq-primary_k-s": { "action": "a2", "swallow": false }
+			},
+			"expected": [["seq-primary_k-s", "a2"]],
+			"problems": []
 		}
 	],
 	"vectors": [

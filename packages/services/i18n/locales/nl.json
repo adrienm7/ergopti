@@ -7960,6 +7960,7 @@
 	"menu.shortcuts.sequences.leader": "Leidertoets",
 	"menu.shortcuts.sequences.unknown_continuation": "Als een reeks een onbekende toets krijgt",
 	"menu.shortcuts.sequences.show_hints": "Mogelijke volgende toetsen tonen terwijl een reeks wacht",
+	"menu.shortcuts.sequences.double_shift": "Tweemaal op Shift drukken",
 	"menu.shortcuts.sequences.hint_delay": "Vertraging voordat de mogelijke volgende toetsen verschijnen",
 	"shortcut_sequences.waiting": "{keys} … wacht op de volgende toets (Esc annuleert)",
 	"shortcut_sequences.unknown": "{keys} is geen sneltoets.",
