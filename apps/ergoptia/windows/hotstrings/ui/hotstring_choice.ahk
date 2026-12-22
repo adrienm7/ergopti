@@ -147,14 +147,14 @@ HotstringPalette_Pick(Catalogue, Chosen, Cancelled, OpenFn := 0) {
 }
 
 ; Opens the palette's window for a session a template waits on. A palette already
-; open belongs to someone else.
+; open belongs to someone else. Unlike the palette itself, this window ends in
+; typing: a pause made while it is open holds its answer (no RunsWhilePaused).
 _HSP_Present(Session, Answer, Opts, OpenFn) {
 	if !HasMethod(OpenFn, "Call") {
 		if WebViewHost.IsOpen("hotstring_palette")
 			return false
 		OpenFn := (Opts) => WebViewHost.TryOpen("hotstring_palette", Opts)
 	}
-	Opts["RunsWhilePaused"] := true
 	Opts["OnReady"] := (Host) => HotstringPalette_Deliver(Host, Session, "ready")
 	Opts["OnMessage"] := (Host, Message) => HotstringPalette_Deliver(Host, Session, Message)
 	Opts["OnClosed"] := ObjBindMethod(Answer, "Decline")

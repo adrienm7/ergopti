@@ -169,6 +169,7 @@ _TCH_Opening() {
 	AssertTrue(HotstringPalette_Choose(["a"], Never, Never, Open))
 	AssertTrue(Opened[1].Has("Place"), "the list opens at the caret")
 	AssertTrue(Opened[1].Has("OnClosed"), "a window closed by the system is heard")
+	AssertFalse(Opened[1].Has("RunsWhilePaused"), "a window that ends in typing waits while the driver is paused")
 	AssertTrue(HotstringPalette_Pick(_TCH_Catalogue(), Never, Never, Open))
 	AssertFalse(Opened[2].Has("Place"), "the palette keeps its usual place")
 	AssertFalse(HotstringPalette_Choose(["a"], Never, Never, (Opts) => ""), "a refused window says so")
