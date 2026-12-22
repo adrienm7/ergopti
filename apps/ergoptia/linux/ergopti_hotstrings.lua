@@ -94,8 +94,13 @@ do
 	local entry = assert(debug.getinfo(1, "S").source:match("^@(.+)$"), "the entry point has no file")
 	local EntryGuard = assert(loadfile(shared_tree_of(SCRIPT_DIR) .. "/core/lifecycle/engine/entry_guard.lua"))()
 	if not EntryGuard.is_guarded(boot_guard) then
+		-- Loading the modules makes about 24 MB, most of it kept: collecting eight
+		-- times on the way found little to free. main() turns the collector on
+		-- again; the boot after it leaves garbage that would stay as memory.
+		collectgarbage("stop")
 		-- getfenv: the guarded run keeps the globals this run was given.
 		local booted, failure, traceback = EntryGuard.run(entry, nil, getfenv and getfenv(1) or _ENV)
+		collectgarbage("restart")
 		if booted then return end
 		local Sink = package.loaded["core.logger.engine.sink"]
 		local BootLogger = package.loaded["core.logger.engine.shim"]
@@ -1042,6 +1047,8 @@ end
 -- =========================================
 
 local function main()
+	-- Stopped by the boot guard while the modules loaded.
+	collectgarbage("restart")
 	-- Keep main within older LuaJIT's 60-upvalue budget; these dependencies remain mandatory.
 	local UserHotstringRuntime = require("hotstrings.engine.user_hotstring_runtime")
 	local PreviewSettings = require("hotstrings.engine.preview_settings")
