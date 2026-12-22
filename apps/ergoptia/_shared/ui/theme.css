@@ -38,7 +38,6 @@
 
 	/* Apple system greys and label colours. */
 	--theme-label: #1d1d1f;
-	--theme-gray4: #d1d1d6;
 	--theme-gray5: #e5e5ea;
 	--theme-gray6: #f2f2f7;
 	--theme-gray4-dark: #3a3a3c;
@@ -119,7 +118,6 @@
 	--theme-hue-111113: #111113;
 	--theme-hue-12121e: #12121e;
 	--theme-hue-154218: #154218;
-	--theme-hue-183060: #183060;
 	--theme-hue-1a1a1c: #1a1a1c;
 	--theme-hue-1a1a2e: #1a1a2e;
 	--theme-hue-1a2e1a: #1a2e1a;
@@ -181,7 +179,6 @@
 	--theme-hue-d0d0d4: #d0d0d4;
 	--theme-hue-d4d4d6: #d4d4d6;
 	--theme-hue-d9b3f7: #d9b3f7;
-	--theme-hue-d70015: #d70015;
 	--theme-hue-dceaff: #dceaff;
 	--theme-hue-dd1111: #dd1111;
 	--theme-hue-ddeeff: #ddeeff;
@@ -219,47 +216,21 @@
 /* ======================================= */
 
 :root {
-	--theme-bg: var(--theme-gray6);
-	--theme-surface: #fff;
-	--theme-surface-2: #f6f6f9;
-	--theme-separator: var(--theme-gray4);
-	--theme-text: var(--theme-label);
-	--theme-sub: var(--theme-hue-48484c);
-	--theme-accent: var(--theme-hue-004a99);
-	--theme-accent-soft: rgba(0, 122, 255, 0.12);
-	/* Behind white text (filled buttons, chips): no appearance's accent holds
-	   4.5:1 there, the dark one being made to be read on dark surfaces. */
-	--theme-accent-fill: var(--theme-hue-004a99);
-	--theme-danger: var(--theme-red);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-bg: var(--theme-gray6-dark);
-		--theme-surface: var(--theme-gray5-dark);
-		--theme-surface-2: #242426;
-		--theme-separator: var(--theme-gray4-dark);
-		--theme-text: #fff;
-		--theme-sub: rgba(235, 235, 245, 0.8);
-		/* Read as text on the dark surfaces: 8.2:1 on the surface and 9.1:1 on
-		   the second one, where the Apple blue gives 3.8:1 and 4.3:1 (WCAG 1.4.6). */
-		--theme-accent: var(--theme-hue-9ccaff);
-		--theme-accent-soft: rgba(10, 132, 255, 0.22);
-		--theme-danger: var(--theme-red-dark);
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-bg: var(--theme-gray6-dark);
-	--theme-surface: var(--theme-gray5-dark);
-	--theme-surface-2: #242426;
-	--theme-separator: var(--theme-gray4-dark);
-	--theme-text: #fff;
-	--theme-sub: rgba(235, 235, 245, 0.8);
-	/* The dark accent of the system appearance above, chosen in the settings. */
-	--theme-accent: var(--theme-hue-9ccaff);
-	--theme-accent-soft: rgba(10, 132, 255, 0.22);
-	--theme-danger: var(--theme-red-dark);
+	/* Read from the generated colour scale (theme_scale.css), which flips with
+	   the appearance and holds the text, the muted text and the accent at 7:1
+	   on every ground below, for any base hue (WCAG 1.4.6). */
+	--theme-bg: var(--scale-page);
+	--theme-surface: var(--scale-card);
+	--theme-surface-2: var(--scale-inset);
+	--theme-separator: var(--scale-card-edge);
+	--theme-text: var(--scale-strong);
+	--theme-sub: var(--scale-muted);
+	--theme-accent: var(--scale-accent);
+	--theme-accent-soft: var(--scale-accent-soft);
+	/* Behind white text (filled buttons, chips): the deep accent in both
+	   appearances, since the dark one's accent is made to be read. */
+	--theme-accent-fill: var(--scale-accent-fill);
+	--theme-danger: var(--scale-red-series);
 }
 
 /* ===================================================== */
