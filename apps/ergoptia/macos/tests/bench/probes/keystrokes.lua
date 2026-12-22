@@ -96,6 +96,8 @@ local function keys_by_character(hs)
 	for _, flags in ipairs(LEVELS) do
 		for keycode = 0, LAST_TYPING_KEYCODE do
 			local key = { code = keycode, flags = flags }
+			-- A dead key scanned just before would compose this one.
+			Emulation.reset()
 			local press = event_of(hs, types.keyDown, key)
 			local typed = not Emulation.key_down(press, keycode) and press.typed or ""
 			Emulation.key_up(event_of(hs, types.keyUp, key), keycode)
