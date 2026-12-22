@@ -243,6 +243,58 @@ function uniqueJSON(bytes, maximum = 1048576) {
 	if (result !== null && typeof result === 'object') numericTokens.set(result, integers);
 	return result;
 }
+// The largest committed input admitted; a larger one is refused.
+const MAX_INPUT_BYTES = 8388608;
+/**
+ * Reads the committed bytes of files at one commit, in one Git process: a
+ * process per file made one receipt cost over a hundred of them.
+ * @param {string} repository Checkout.
+ * @param {string} candidate Full commit id.
+ * @param {string[]} paths Repository-relative paths.
+ * @returns {Map<string, Buffer>} Bytes per path; every path answers or it throws.
+ */
+function committedInputs(repository, candidate, paths) {
+	requireFact(
+		paths.length > 0 && paths.every((relative) => !/[\r\n]/.test(relative)),
+		'Committed input path refused'
+	);
+	const output = execFileSync('git', ['cat-file', '--batch'], {
+		cwd: repository,
+		input: paths.map((relative) => candidate + ':' + relative + '\n').join(''),
+		stdio: 'pipe',
+		maxBuffer: paths.length * MAX_INPUT_BYTES
+	});
+	const committed = new Map();
+	let offset = 0;
+	for (const relative of paths) {
+		const end = output.indexOf(10, offset);
+		const header = /^([0-9a-f]{40}) blob (0|[1-9][0-9]*)$/.exec(
+			end < 0 ? '' : output.toString('latin1', offset, end)
+		);
+		requireFact(header, 'Committed input unavailable');
+		const size = Number(header[2]);
+		const bytes = output.subarray(end + 1, end + 1 + size);
+		offset = end + 1 + size + 1;
+		requireFact(
+			size <= MAX_INPUT_BYTES && bytes.length === size && output[offset - 1] === 10,
+			'Committed input frame refused'
+		);
+		const identity = crypto.createHash('sha1').update('blob ' + size + '\0');
+		requireFact(identity.update(bytes).digest('hex') === header[1], 'Committed input corrupt');
+		committed.set(relative, bytes);
+	}
+	requireFact(offset === output.length, 'Unrequested committed input refused');
+	return committed;
+}
+/** Refuses a file Git does not track; throws on the first batch holding one. */
+function requireTracked(repository, paths) {
+	for (let offset = 0; offset < paths.length; offset += TRACKING_BATCH_SIZE)
+		execFileSync(
+			'git',
+			['ls-files', '--error-unmatch', '--', ...paths.slice(offset, offset + TRACKING_BATCH_SIZE)],
+			{ cwd: repository, stdio: 'pipe' }
+		);
+}
 function sourceReceipt(repository, epoch) {
 	const admitted = baseSource.context(
 		epoch.candidate,
@@ -269,16 +321,15 @@ function sourceReceipt(repository, epoch) {
 		.toString()
 		.split('\0')
 		.filter(Boolean);
+	const cachedModules = new Set();
 	for (const relative of implicit) {
 		const match =
 			/^(.*)\/__pycache__\/([A-Za-z0-9_]+)\.cpython-[0-9]{2,3}(?:\.opt-[12])?\.pyc$/.exec(relative);
 		requireFact(match, 'Unbound Python shadow input refused');
-		execFileSync('git', ['ls-files', '--error-unmatch', '--', match[1] + '/' + match[2] + '.py'], {
-			cwd: repository,
-			stdio: 'pipe'
-		});
+		cachedModules.add(match[1] + '/' + match[2] + '.py');
 		implicitCache[relative] = sha(regularBytes(path.join(repository, relative)));
 	}
+	requireTracked(repository, [...cachedModules]);
 
 	const sources = {},
 		loaders = {};
@@ -288,25 +339,11 @@ function sourceReceipt(repository, epoch) {
 		[LOADERS, loaders]
 	]) {
 		// Refuse a missing tracked input before acquiring this complete source list.
-		for (let offset = 0; offset < inputs.length; offset += TRACKING_BATCH_SIZE)
-			execFileSync(
-				'git',
-				[
-					'ls-files',
-					'--error-unmatch',
-					'--',
-					...inputs.slice(offset, offset + TRACKING_BATCH_SIZE)
-				],
-				{ cwd: repository, stdio: 'pipe' }
-			);
+		requireTracked(repository, inputs);
+		const committed = committedInputs(repository, admitted.candidate, inputs);
 		for (const relative of inputs) {
 			const actual = regularBytes(path.join(repository, relative));
-			const committed = execFileSync('git', ['show', admitted.candidate + ':' + relative], {
-				cwd: repository,
-				stdio: 'pipe',
-				maxBuffer: 8388608
-			});
-			requireFact(actual.equals(committed), 'Candidate source bytes diverged');
+			requireFact(actual.equals(committed.get(relative)), 'Candidate source bytes diverged');
 			output[relative] = sha(actual);
 			if (Object.hasOwn(original.sources, relative))
 				requireFact(
