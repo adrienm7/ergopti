@@ -707,8 +707,10 @@ entries. The registry mirrors `src/shared/layouts/registry` and
 2026-12-20 (section 1.6), which took `src/` and `static/layouts` with them.
 `static/ergopti/linux` (the installer reads the XKB files beside it, and the
 Linux driver reaches it by relative path) moves after the app batch, and
-`static/ergopti_plus/old` (the site's kalamine version list and the keylayout
-parity test still read it) goes with the app.
+`static/ergopti_plus/old` went with the app, then on 2026-12-22 to
+`packages/layout/layouts/docs/history/kalamine` (`layouts.kalamine`): the site's
+Kalamine version list and the keylayout parity test read it there, and the site
+keeps its `/ergopti_plus/old/kalamine/` URLs through a public map entry.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its
