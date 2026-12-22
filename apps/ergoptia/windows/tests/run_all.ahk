@@ -1891,7 +1891,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
-#Include meta/corpus/test_corpus_tap_dance.ahk
+#Include meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
 #Include meta/corpus/test_corpus_keymap_layers.ahk
 #Include meta/corpus/test_corpus_hotstring_matcher.ahk
 ; LLM parser corpus -- tests LLM_ParseOllamaResponse and _LLMRemoteParseResponse
