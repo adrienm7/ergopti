@@ -8,6 +8,11 @@
 		"sections": "Optional: the \"group.section\" identities loaded, as config.toml names them (magic_key for the neutral magic-key file)."
 	},
 	"vectors": [
+		{ "id": "ellipsis-after-a-letter", "typed": "attends... ", "expected": "attends… " },
+		{ "id": "ellipsis-after-an-accent", "typed": "cet été...", "expected": "cet été…" },
+		{ "id": "ellipsis-keeps-the-capital", "typed": "OK... bon ", "expected": "OK… bon " },
+		{ "id": "ellipsis-leaves-a-spread", "typed": "[...a, ...b] ", "expected": "[...a, ...b] " },
+		{ "id": "ellipsis-leaves-a-number", "typed": "1...5 ", "expected": "1...5 " },
 		{
 			"id": "prochaine-keeps-its-spelling",
 			"typed": "la prochaine fois ",

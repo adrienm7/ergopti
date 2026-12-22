@@ -227,13 +227,12 @@ _HOF_PastedOutputIsNotFedBack() {
 	_HNP_Run(_HOF_NotepadImpl)
 }
 
-; The two hotstrings that still decide at fire time (the ellipsis and the ê dead
-; key) used to type with SendEvent at the caller's level.
+; The raw callbacks (the fixture, and the driver's own ê dead key) used to type with SendEvent at the caller's level.
 _HOF_RawCallbacksImpl() {
 	global _HOF_Sends
 	_LSCResetFrom(["a", ".", ".", "."])
 	SendLevel(2)
-	Verdict := _EllipsisRawCallback("")
+	Verdict := _RCF_DotsAfterALetter("")
 	AssertTrue(Verdict.Ok, "the ellipsis callback must report its expansion")
 	AssertEqual(1, _HOF_Sends.Length, "the ellipsis is one burst")
 	AssertEqual("{BackSpace 3}…", _HOF_Sends[1].Keys, "the ellipsis must erase the dots and type …")

@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "गंतव्य फ़ाइल पहले से मौजूद है। ओवरराइट करें?",
 	"autocorrection.caps": "ब्रांड और संक्षिप्त नामों में बड़े अक्षर: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "एपॉस्ट्रोफी हाइफ़न की तरह काम करती है: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "\"!\" या \"?\" को कई बार टाइप करने पर प्रत्येक वर्ण के बीच नॉन-ब्रेकिंग स्पेस नहीं जुड़ती",
+	"autocorrection.multiplepunctuationmarks": "\"!\" या \"?\" को कई बार टाइप करने पर प्रत्येक वर्ण के बीच नॉन-ब्रेकिंग स्पेस नहीं जुड़ती; a... = a…",
 	"autocorrection.ou": "[où ] टाइप करने के बाद पूर्णविराम या अल्पविराम पहले जोड़ी गई स्पेस अपने आप हटा देता है",
 	"autocorrection.suffixesachaining": "कई प्रत्ययों को क्रमबद्ध करें, जैसे aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ चमक",

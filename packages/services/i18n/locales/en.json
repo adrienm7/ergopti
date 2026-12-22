@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "A destination file already exists. Overwrite?",
 	"autocorrection.caps": "Capitalisation of brands and acronyms: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Typing “!” or “?” several times in a row inserts no non-breaking space between them",
+	"autocorrection.multiplepunctuationmarks": "Typing “!” or “?” several times in a row inserts no non-breaking space between them; a... = a…",
 	"autocorrection.ou": "Typing [où ] then a period or comma automatically removes the previously added space",
 	"autocorrection.suffixesachaining": "Chain multiple suffixes, e.g. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Brightness",

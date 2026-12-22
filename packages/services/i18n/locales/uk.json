@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Цільовий файл вже існує. Перезаписати?",
 	"autocorrection.caps": "Великі літери в брендах і абревіатурах: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Апостроф діє як дефіс: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Багаторазовий ввід \"!\" або \"?\" не вставляє нерозривний пробіл між кожним символом",
+	"autocorrection.multiplepunctuationmarks": "Багаторазовий ввід \"!\" або \"?\" не вставляє нерозривний пробіл між кожним символом; a... = a…",
 	"autocorrection.ou": "Введення [où ], а потім крапки чи коми автоматично видаляє раніше доданий пробіл",
 	"autocorrection.suffixesachaining": "Ланцюжок кількох суфіксів, напр. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Яскравість",

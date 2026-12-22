@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Esiste già un file di destinazione. Sovrascrivere?",
 	"autocorrection.caps": "Maiuscole di marchi e sigle: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "L’apostrofo funge da trattino: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Digitare \"!\" o \"?\" più volte di fila non aggiunge spazio non divisibile tra ogni carattere",
+	"autocorrection.multiplepunctuationmarks": "Digitare \"!\" o \"?\" più volte di fila non aggiunge spazio non divisibile tra ogni carattere; a... = a…",
 	"autocorrection.ou": "Digitare [où ] poi un punto o virgola rimuove automaticamente lo spazio precedentemente aggiunto",
 	"autocorrection.suffixesachaining": "Concatenare più suffissi, come aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Luminosità",

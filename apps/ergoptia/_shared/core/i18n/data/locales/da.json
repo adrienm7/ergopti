@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "En destinationsfil findes allerede. Overskriv?",
 	"autocorrection.caps": "Store bogstaver i mærker og akronymer: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrof fungerer som bindestreg: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Gentagen tastning af \"!\" eller \"?\" indsætter ikke et ikke-brydende mellemrum mellem hvert tegn",
+	"autocorrection.multiplepunctuationmarks": "Gentagen tastning af \"!\" eller \"?\" indsætter ikke et ikke-brydende mellemrum mellem hvert tegn; a... = a…",
 	"autocorrection.ou": "Tastning af [où ] efterfulgt af punktum eller komma fjerner automatisk det tidligere tilføjede mellemrum",
 	"autocorrection.suffixesachaining": "Kæde flere suffikser, f.eks. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Lysstyrke",

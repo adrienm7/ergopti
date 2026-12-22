@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Cílový soubor již existuje. Přepsat?",
 	"autocorrection.caps": "Velká písmena ve značkách a zkratkách: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrof funguje jako pomlčka: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Opakované psaní \"!\" nebo \"?\" nevkládá nezalomitelnou mezeru mezi znaky",
+	"autocorrection.multiplepunctuationmarks": "Opakované psaní \"!\" nebo \"?\" nevkládá nezalomitelnou mezeru mezi znaky; a... = a…",
 	"autocorrection.ou": "Psaní [où ] a pak tečky nebo čárky automaticky odstraní dříve přidanou mezeru",
 	"autocorrection.suffixesachaining": "Řetězit více přípon, např. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Jas",

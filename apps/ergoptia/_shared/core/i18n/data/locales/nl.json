@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Er bestaat al een doelbestand. Overschrijven?",
 	"autocorrection.caps": "Hoofdletters van merken en acroniemen: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrof fungeert als koppelteken: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Meerdere malen \"!\" of \"?\" typen voegt geen vaste spatie in tussen elk teken",
+	"autocorrection.multiplepunctuationmarks": "Meerdere malen \"!\" of \"?\" typen voegt geen vaste spatie in tussen elk teken; a... = a…",
 	"autocorrection.ou": "Het typen van [où ] gevolgd door een punt of komma verwijdert automatisch de eerder toegevoegde spatie",
 	"autocorrection.suffixesachaining": "Meerdere achtervoegsels aan elkaar koppelen, bijv. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Helderheid",

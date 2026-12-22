@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Eine Zieldatei existiert bereits. Überschreiben?",
 	"autocorrection.caps": "Großschreibung von Marken und Akronymen: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostroph wirkt als Bindestrich: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Mehrfaches Tippen von \"!\" oder \"?\" fügt kein geschütztes Leerzeichen zwischen die Zeichen ein",
+	"autocorrection.multiplepunctuationmarks": "Mehrfaches Tippen von \"!\" oder \"?\" fügt kein geschütztes Leerzeichen zwischen die Zeichen ein; a... = a…",
 	"autocorrection.ou": "Tippen von [où ] gefolgt von Punkt oder Komma entfernt automatisch das zuvor eingefügte Leerzeichen",
 	"autocorrection.suffixesachaining": "Mehrere Suffixe verketten, z.B. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Helligkeit",

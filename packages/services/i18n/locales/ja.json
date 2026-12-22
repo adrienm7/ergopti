@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "同名のファイルが既に存在します。上書きしますか？",
 	"autocorrection.caps": "ブランド名と略語の大文字表記：chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "アポストロフィがハイフンとして機能：ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "\"!\" や \"?\" を連続入力しても各文字間にノーブレークスペースは挿入されない",
+	"autocorrection.multiplepunctuationmarks": "\"!\" や \"?\" を連続入力しても各文字間にノーブレークスペースは挿入されない；a... = a…",
 	"autocorrection.ou": "[où ] を入力後にピリオドやカンマを入力すると、前に追加されたスペースが自動的に削除される",
 	"autocorrection.suffixesachaining": "複数のサフィックスを連鎖させる（例：aim|able|ement = aimablement）",
 	"ax_actions.brightness": "☀ 明るさ",

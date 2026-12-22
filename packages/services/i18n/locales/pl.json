@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Plik docelowy już istnieje. Nadpisać?",
 	"autocorrection.caps": "Wielkie litery w markach i akronimach: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrof działa jako łącznik: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Wielokrotne wpisanie „!” lub „?” nie wstawia twardej spacji między znakami",
+	"autocorrection.multiplepunctuationmarks": "Wielokrotne wpisanie „!” lub „?” nie wstawia twardej spacji między znakami; a... = a…",
 	"autocorrection.ou": "Wpisanie [où ] a następnie kropki lub przecinka automatycznie usuwa wcześniej dodaną spację",
 	"autocorrection.suffixesachaining": "Łączyć wiele sufiksów, np. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Jasność",

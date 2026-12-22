@@ -31139,7 +31139,7 @@
 			"question",
 			"colon"
 		],
-		"total": 3824,
+		"total": 3868,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -32341,7 +32341,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 872,
+				"count": 916,
 				"sections": [
 					{
 						"id": "french_autocorrection.circumflex",
@@ -32697,9 +32697,9 @@
 						"id": "french_autocorrection.multiple_punctuation_marks",
 						"section": "multiple_punctuation_marks",
 						"language": "fr",
-						"label": "Typing “!” or “?” several times in a row inserts no non-breaking space between them",
+						"label": "Typing “!” or “?” several times in a row inserts no non-breaking space between them; a... = a…",
 						"priority": 10,
-						"count": 8,
+						"count": 52,
 						"examples": [
 							{
 								"trigger": "! !",
@@ -32718,12 +32718,12 @@
 								"output": "??"
 							},
 							{
-								"trigger": " ! !",
-								"output": " !!"
+								"trigger": "a...",
+								"output": "a…"
 							},
 							{
-								"trigger": " ! ?",
-								"output": " !?"
+								"trigger": "à...",
+								"output": "à…"
 							}
 						]
 					},
@@ -42280,7 +42280,7 @@
 		}
 	],
 	"counts": {
-		"hotstrings": 3824,
+		"hotstrings": 3868,
 		"hotstring_sections": 75,
 		"hotstring_families": 10,
 		"actions": 303,

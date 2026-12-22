@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "En destinationsfil finns redan. Skriv över?",
 	"autocorrection.caps": "Versaler i varumärken och akronymer: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "Apostrof fungerar som bindestreck: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Upprepat skrivande av \"!\" eller \"?\" infogar inte ett hårt mellanslag mellan varje tecken",
+	"autocorrection.multiplepunctuationmarks": "Upprepat skrivande av \"!\" eller \"?\" infogar inte ett hårt mellanslag mellan varje tecken; a... = a…",
 	"autocorrection.ou": "Att skriva [où ] följt av punkt eller komma tar automatiskt bort det tidigare tillagda mellanslaget",
 	"autocorrection.suffixesachaining": "Kedja flera suffix, t.ex. aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Ljusstyrka",

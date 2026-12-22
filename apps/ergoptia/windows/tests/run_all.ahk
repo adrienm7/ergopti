@@ -133,6 +133,7 @@ _TestResultsBeginRun()
 ; AppState fields directly, and before any infra/ file that reads AppState.
 #Include ../core/lifecycle/engine/app_state.ahk
 #Include support/core/native_cli_diagnostics.ahk
+#Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
 #Include support/core/native_keyboard_walk.ahk
 #Include support/pixel_probe.ahk

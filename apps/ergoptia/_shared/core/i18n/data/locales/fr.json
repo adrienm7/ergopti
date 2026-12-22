@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Un fichier de destination existe déjà. Écraser ?",
 	"autocorrection.caps": "Majuscules des marques et des sigles : chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "L’apostrophe sert de trait d’union : ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Taper « ! » ou « ? » plusieurs fois d’affilée n’insère pas d’espace insécable entre eux",
+	"autocorrection.multiplepunctuationmarks": "Taper « ! » ou « ? » plusieurs fois d’affilée n’insère pas d’espace insécable entre eux ; a... = a…",
 	"autocorrection.ou": "Taper [où ] puis un point ou une virgule supprime automatiquement l’espace ajouté avant",
 	"autocorrection.suffixesachaining": "Enchaîner plusieurs fois des suffixes, comme aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Luminosité",

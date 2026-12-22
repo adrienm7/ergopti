@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "يوجد ملف وجهة بالفعل. هل تريد الكتابة فوقه؟",
 	"autocorrection.caps": "الأحرف الكبيرة في العلامات التجارية والاختصارات: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "الفاصلة العليا تعمل كواصلة: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "كتابة \"!\" أو \"?\" مرات متعددة لا تضيف مسافة غير قابلة للكسر بين الأحرف",
+	"autocorrection.multiplepunctuationmarks": "كتابة \"!\" أو \"?\" مرات متعددة لا تضيف مسافة غير قابلة للكسر بين الأحرف؛ a... = a…",
 	"autocorrection.ou": "كتابة [où ] ثم نقطة أو فاصلة تحذف تلقائياً المسافة المضافة مسبقاً",
 	"autocorrection.suffixesachaining": "تسلسل عدة لواحق، مثل aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ سطوع",

@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "קובץ יעד כבר קיים. להחליף?",
 	"autocorrection.caps": "אותיות גדולות בשמות מותגים ובראשי תיבות: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "גרש פועל כמקף: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "הקלדת \"!\" או \"?\" מספר פעמים לא מוסיפה רווח קשיח בין כל תו",
+	"autocorrection.multiplepunctuationmarks": "הקלדת \"!\" או \"?\" מספר פעמים לא מוסיפה רווח קשיח בין כל תו; a... = a…",
 	"autocorrection.ou": "הקלדת [où ] ואחריה נקודה או פסיק מוחקת אוטומטית את הרווח שנוסף קודם",
 	"autocorrection.suffixesachaining": "שרשור מספר סיומות, למשל aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ בהירות",

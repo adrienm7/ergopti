@@ -128,7 +128,7 @@
 	"apps.encryptor.warn_overwrite": "Já existe um arquivo de destino. Substituir?",
 	"autocorrection.caps": "Maiúsculas de marcas e siglas: chatgpt = ChatGPT, api = API, …",
 	"autocorrection.minusapostrophe": "O apóstrofo funciona como hífen: ai’je = ai-je, a’t’il = a-t-il, …",
-	"autocorrection.multiplepunctuationmarks": "Escrever \"!\" ou \"?\" várias vezes seguidas não adiciona espaço não separável entre cada carácter",
+	"autocorrection.multiplepunctuationmarks": "Escrever \"!\" ou \"?\" várias vezes seguidas não adiciona espaço não separável entre cada carácter; a... = a…",
 	"autocorrection.ou": "Escrever [où ] e depois um ponto ou vírgula remove automaticamente o espaço adicionado anteriormente",
 	"autocorrection.suffixesachaining": "Encadear vários sufixos, como aim|able|ement = aimablement",
 	"ax_actions.brightness": "☀ Brilho",
