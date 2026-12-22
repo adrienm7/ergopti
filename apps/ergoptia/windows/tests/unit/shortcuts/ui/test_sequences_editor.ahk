@@ -157,3 +157,26 @@ _SQE_RefusedWrite() {
 	AssertEqual("a1", State["bindings"][1]["action"], "the file is shown as it is")
 }
 Test("shortcut sequence editor: a refused write says so", _SQE_RefusedWrite)
+
+; The window's own writer, against a file another transaction holds.
+_SQE_WriterReturnsTheRefusal() {
+	global ConfigurationFile, SHORTCUT_SEQUENCES_RUNTIME
+	WasSet := IsSet(ConfigurationFile), Saved := WasSet ? ConfigurationFile : ""
+	Source := '[script]`nlog_level = "INFO"`n'
+	ConfigurationFile := A_Temp . "\ergopti_sequence_writer_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	AssertTrue(FSWriteCreateDurable(ConfigurationFile, Source))
+	Runtime := SHORTCUT_SEQUENCES_RUNTIME
+	Holder := _ConfigWriteLeaseTryAcquire(ConfigurationFile)
+	try {
+		AssertTrue(Holder is Object, "the test holds the file")
+		AssertEqual(false, _SequenceEditorWrite([{ Section: ConfigKey.SHORTCUTS_SEQUENCES, Key: "double-shift", Value: "none" }]))
+		AssertTrue(FSUtf8ExactMatches(ConfigurationFile, Source), "a refused write leaves the file as it was")
+		AssertEqual(Runtime, SHORTCUT_SEQUENCES_RUNTIME, "and restarts no shortcut")
+	} finally {
+		if Holder is Object
+			_ConfigWriteLeaseRelease(Holder)
+		FileDelete(ConfigurationFile)
+		ConfigurationFile := WasSet ? Saved : unset
+	}
+}
+Test("shortcut sequence editor: the window's writer returns a refused commit and reloads nothing", _SQE_WriterReturnsTheRefusal)
