@@ -82,13 +82,33 @@ function M.assigned_slots()
 	return slots
 end
 
+--- What the tap-holds take from the lone modifier taps, for the editor.
+--- @param modifiers table Array of { role, key } (key: the tap-hold key id, nil when it has none).
+--- @param claims function (key) -> whether the tap-hold engine runs that key's taps.
+--- @param label function (key) -> what one tap runs, nil when only a dance does.
+--- @return table claimed Array of { role, key, label? }.
+--- @return table free_roles The roles with at least one key left free.
+function M.claimed_modifiers(modifiers, claims, label)
+	local claimed, free, seen = {}, {}, {}
+	for _, modifier in ipairs(modifiers) do
+		if modifier.key ~= nil and claims(modifier.key) == true then
+			claimed[#claimed + 1] = { role = modifier.role, key = modifier.key, label = label(modifier.key) }
+		elseif not seen[modifier.role] then
+			seen[modifier.role] = true
+			free[#free + 1] = modifier.role
+		end
+	end
+	table.sort(free)
+	return claimed, free
+end
+
 --- The lifecycle owner of a driver adapter: one session at a time.
 --- @param spec table { tag, logger, required = { dependency names }, build = function(deps) -> session }.
---- @return table owner { start(deps), reload(), stop(), session(), deps() }.
+--- @return table owner { start(deps), reload(), stop(), suspend(on), session(), deps() }.
 function M.owner(spec)
 	assert(type(spec) == "table" and type(spec.build) == "function" and type(spec.required) == "table",
 		"sequence driver: owner spec required")
-	local session, deps = nil, nil
+	local session, deps, suspended = nil, nil, false
 	local owner = {}
 
 	--- Starts the adapter; a second start is refused.
@@ -121,11 +141,20 @@ function M.owner(spec)
 	function owner.stop()
 		if session == nil then return end
 		session:stop()
-		session, deps = nil, nil
+		session, deps, suspended = nil, nil, false
 		spec.logger.info(spec.tag, "Shortcut sequences stopped.")
 	end
 
-	function owner.session() return session end
+	--- Lets every key through, or reads them again: the editor records keys that
+	--- a running shortcut would otherwise take.
+	--- @param on boolean
+	function owner.suspend(on)
+		if on and session ~= nil then session:cancel() end
+		suspended = on == true
+	end
+
+	--- The running session, nil while there is none or it is suspended.
+	function owner.session() return not suspended and session or nil end
 	function owner.deps() return deps end
 	return owner
 end

@@ -44,6 +44,8 @@ const PAUSE_POLICY = Object.freeze({
 		configuration: false,
 		reason: 'types the chosen text in place of a trigger, so a pause holds it'
 	},
+	// Edits the double taps and sequences, as the menu would while paused (EDD-1).
+	'windows/shortcuts/ui/sequences_editor.ahk': { configuration: true },
 	// The typing trainer types in its own page, not through the driver.
 	'windows/layouts/ui/typing_trainer_window.ahk': { configuration: true },
 	// Removes the unused keys of config.toml (LTP-10).

@@ -869,6 +869,7 @@ class WebViewHost {
 						return
 				}
 				Saved := (this.Gui != 0) ? this.Gui : 0
+				FirstClose := !this.ResetDone
 				this._Reset(true)
 				try {
 						if Saved
@@ -879,7 +880,9 @@ class WebViewHost {
 				if WebViewHost._Instances.Has(this.AppId)
 						&& WebViewHost._Instances[this.AppId] == this
 						WebViewHost._Instances.Delete(this.AppId)
-				if this.Opts.Has("OnClosed")
+				; Told once, however the window closed (its page, the title bar, a
+				; reload): an owner gives back what it held for the page.
+				if FirstClose && this.Opts.Has("OnClosed")
 						this.Opts["OnClosed"].Call()
 		}
 
