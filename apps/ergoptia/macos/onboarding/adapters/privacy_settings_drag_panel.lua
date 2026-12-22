@@ -27,6 +27,9 @@
 ---    Dock tile (field report 2026-12-20). Every launch goes through the shared
 ---    relaunch breaker: early exits back off, then stop with one error, and
 ---    gave_up() tells the assistant to show the + path alone until reset().
+--- 6. The launcher it belongs to: the role shares the app's bundle, so a quit
+---    sent to the app can reach the icon. It is told the launcher's process id
+---    and passes that quit on (drag-icon-passes-quit-on).
 --- ==============================================================================
 
 local M = {}
@@ -80,9 +83,15 @@ end
 --- @param app_path string App bundle to drag.
 --- @param x number Global x of the slot's top left corner.
 --- @param y number Global y of the slot's top left corner.
+--- @param launcher_pid string|nil Launcher process id, nil in a source run.
 --- @return table argv
-function M.argv(app_path, x, y)
-	return { "--permission-drag-panel", "--app", app_path, "--at", M.point(x, y) }
+function M.argv(app_path, x, y, launcher_pid)
+	local argv = { "--permission-drag-panel", "--app", app_path, "--at", M.point(x, y) }
+	if launcher_pid ~= nil then
+		argv[#argv + 1] = "--launcher"
+		argv[#argv + 1] = launcher_pid
+	end
+	return argv
 end
 
 --- Terminates the running icon, if any.
@@ -146,7 +155,8 @@ function M.show(app_path, x, y)
 	end
 	Logger.start(LOG, "Showing the drag icon of %s…", app_path)
 	local panel = { app_path = app_path, at = at, said = "" }
-	panel.handle = require("core.process.adapters.shell_runner").spawn(launcher, M.argv(app_path, x, y),
+	local launcher_pid = require("updater.engine.release_installer").launcher_pid()
+	panel.handle = require("core.process.adapters.shell_runner").spawn(launcher, M.argv(app_path, x, y, launcher_pid),
 		function(code, _, stderr)
 			if _panel == panel then _panel = nil end
 			-- A streaming task hands over what it says as it says it, so the exit alone may carry no reason.
