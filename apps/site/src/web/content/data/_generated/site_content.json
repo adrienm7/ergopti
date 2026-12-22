@@ -7216,6 +7216,7 @@
 						"Moved to `packages/layout/keyviz` with the universal module layout: the DOM-free code in `src/common/`, the browser board and exports in `src/web/`.",
 						"Added the classic look (`look: 'classic'`, `LOOKS`, `CLASSIC_TYPE_SCALE`), Ergopti's first site drawing. It has the finger rainbow, key relief, light type, black function keys and the Win and Option words. A different Shift output is stacked over the base. Function keys carry `keyviz-function`, and the SVG and PNG exports keep the classic shadows. Its keys are flat, with the first site's 0.064-key corners, line box, symbol weights and Backspace, AltGr and Option sizes. Its lighter faces are darkened just enough to hold white type at 7:1. Every key's rim is a lighter tone of its face, by one rule.",
 						"Dead keys are hatched: a dead output hatches the part of the key its legend sits on. That is the upper half for Shift and the lower one for the base. It is the whole face when both are dead, or in a view of one layer. The classes are `keyviz-dead-hatched` and `keyviz-dead-whole|upper|lower`. The classic look keeps the live half in its face.",
+						"The caption of an open dead key shows under the board: above it, it pushed the board down, so the pointer was on another key, whose magnifier covered the dead key to close.",
 						"Fixed the magnifier covering its key, which then could not be clicked: it is measured at its full width, and placed again when the characters' names arrive."
 					]
 				}
