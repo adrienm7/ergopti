@@ -67,16 +67,6 @@ function catalogueSources(category) {
 }
 
 /**
- * List every ★ text replacement, section by section.
- * @returns {ReturnType<typeof loadCatalogueSections>}
- */
-export function loadTextReplacements() {
-	return catalogueSources('magickey').flatMap(({ file, lang }) =>
-		loadCatalogueSections(file, lang)
-	);
-}
-
-/**
  * Every hotstring that works on any layout, one family per catalogue file.
  * @returns {Array<{id: string, category: string, pack: string|null, lang: string|null, count: number, sections: ReturnType<typeof loadCatalogueSections>}>}
  */
