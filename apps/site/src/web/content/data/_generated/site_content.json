@@ -33443,7 +33443,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 897,
+			"js_checks": 898,
 			"windows_ahk_files": 2073,
 			"macos_lua_files": 2433,
 			"linux_lua_files": 1075,
