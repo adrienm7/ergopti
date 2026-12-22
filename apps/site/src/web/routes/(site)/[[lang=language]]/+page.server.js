@@ -25,7 +25,7 @@ const ARTICLES = [
 
 /** The home page's data, read at build time. */
 export function load({ params }) {
-	const { t } = translator(params.lang);
+	const { t, list } = translator(params.lang);
 	const { counts } = content;
 	return {
 		head: pageHead({
@@ -37,7 +37,7 @@ export function load({ params }) {
 		svg: board({ single: 'base' }),
 		version: layoutVersion,
 		homeRow: homeRow(),
-		expansion: hotstring('asap★'),
+		expansion: hotstring(list('app.expansion.shown')[0]),
 		french: ranking(FRENCH, RANKED),
 		sfb: betterOn(FRENCH, 'sfb', RANKED),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
