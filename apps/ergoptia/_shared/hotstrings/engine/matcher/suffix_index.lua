@@ -137,7 +137,7 @@ local function walk(index, last, previous, typed)
 		local reached = node.pending or node.ended
 		if reached then
 			found, sources = found or {}, sources + 1
-			for _, position in ipairs(reached) do found[#found + 1] = position end
+			for slot = 1, #reached do found[#found + 1] = reached[slot] end
 		end
 		if node.pending or last == 0 then break end
 		local character
@@ -147,7 +147,7 @@ local function walk(index, last, previous, typed)
 	end
 	if not found then return nil end
 	if sources > 1 then table.sort(found) end
-	for slot, position in ipairs(found) do found[slot] = index.mappings[position] end
+	for slot = 1, #found do found[slot] = index.mappings[found[slot]] end
 	return found
 end
 
