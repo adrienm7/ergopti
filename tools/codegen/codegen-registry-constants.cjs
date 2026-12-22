@@ -127,7 +127,9 @@ const EARLY_AHK_KEYS = [
 	['ui', 'second_launch_poll_ms'],
 	['ui', 'session_file_max_bytes'],
 	['tooltip', 'caret_layer_memory_ms'],
-	['tooltip', 'caret_layer_budget_ms']
+	['tooltip', 'caret_layer_budget_ms'],
+	['tooltip', 'caret_follow_min_interval_ms'],
+	['tooltip', 'caret_follow_retry_ms']
 ];
 for (const [section, key] of EARLY_AHK_KEYS) {
 	const value = registry[section]?.[key];

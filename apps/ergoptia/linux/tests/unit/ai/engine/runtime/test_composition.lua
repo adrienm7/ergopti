@@ -286,7 +286,7 @@ test('the bypass rows of the route plan replace the inherited bypass copies',fun
 	end
 	eq(#bypass,2);eq(bypass[1],'NO_PROXY=intranet,blob.example');eq(bypass[2],'no_proxy=intranet,blob.example');eq(kept,true)
 end)
--- docs/design/proxy-auth-relay.md: the relay serves the daemon for its lifetime.
+-- {ergoptia.docs}/design/proxy-auth-relay.md: the relay serves the daemon for its lifetime.
 test('(proxy-auth-relay) a proxy that demands a sign-in starts the daemon under the relay',function()
 	local w=fixture({network=network('/opt/ergopti/bin/ergopti-proxy-relay')})
 	w.options.environment={'HTTPS_PROXY=http://proxy.corp.example:3128'}

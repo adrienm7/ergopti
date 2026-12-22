@@ -146,12 +146,16 @@ Updater_MenuLastCheckLabel() {
 	return Updater_LastCheckRowLabel(_Updater_CheckState())
 }
 
-; What the update-check window says of the check record.
-; @returns {Object|Integer} UpdateSchedule_CheckHealth's answer, 0 for an unreadable record.
-Updater_CheckHealthNow() {
+/**
+ * When a check last succeeded, and whether a week of failures may point at a
+ * firewall (UpdateSchedule_CheckHealth), for the update window. It reads the
+ * schedule's record and never decides or starts a check.
+ * @returns {Object|String} { Stale, LastSuccessAt }, or "" when the record cannot be read.
+ */
+Updater_CheckHealth() {
 	global UPDATER_CHECK_INTERVAL
 	Record := _Updater_CheckState()
-	return Record is Map ? UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL) : 0
+	return Record is Map ? UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL) : ""
 }
 
 ; Returns the persisted check record, loading it once. An invalid field is
@@ -214,10 +218,6 @@ _Updater_RecordBackgroundCheck(Ok, Request) {
 	_Updater_SaveCheckState(Next)
 	try LoggerInfo("Updater", "Background check recorded: {1} (consecutive failures: {2}).",
 		Ok ? "success" : "failure", Next["failures"])
-	; The About row names this check. The tray is redrawn off this callback.
-	try TimerArmOneShotMs((*) => _Updater_RebuildMenu(), 50)
-	catch as Err
-		try LoggerError("Updater", "The menu could not be redrawn after a background check: {1}.", Err.Message)
 }
 
 ; Persists the release the user was just told about.

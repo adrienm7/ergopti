@@ -23,6 +23,10 @@ sources:
     url: https://xkbcommon.org/doc/current/keymap-text-format-v1-v2.html
     publisher: libxkbcommon
     accessed: 2026-12-21
+  - title: Change Keyboard settings for accessibility on Mac
+    url: https://support.apple.com/guide/mac-help/change-keyboard-settings-for-accessibility-mchlae61a6de/mac
+    publisher: Apple
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 
@@ -37,8 +41,9 @@ it. ZMK calls the same idea a sticky key (`&sk LSHIFT`); by default it waits
 one second for the next key, set by `release-after-ms`. On Linux, XKB calls
 this state "latched": active from one press until the next non-modifier key.
 
-One-shot keys are often confused with the operating systems' "Sticky Keys"
-accessibility setting, which applies the same idea to every modifier.
+Operating systems have a related accessibility setting, called Sticky Keys on a
+Mac. It lets you press the keys of a shortcut one at a time instead of holding
+them together.
 
 [Ergoptia](page:ergoptia-features) has a one-shot Shift on Windows, macOS and
 Linux. By default on Windows and Linux it is the tap of the right Ctrl key. It

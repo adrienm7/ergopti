@@ -277,7 +277,7 @@ _UpdateCheck_ReleaseNotes(Release) {
 ; record was logged by its reader and leaves the answer without it.
 ; @param State {Map} A failed answer's window state; it is modified.
 _UpdateCheck_AddHealth(State) {
-	Health := Updater_CheckHealthNow()
+	Health := Updater_CheckHealth()
 	if !IsObject(Health)
 		return
 	State["stale"] := Health.Stale

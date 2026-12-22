@@ -674,7 +674,7 @@
 		},
 		{
 			"id": "js-contributor-templates",
-			"ordinal": 846,
+			"ordinal": 848,
 			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
 			"cmd": "node",
 			"args": ["tools/test/test-contributor-templates.cjs"],
@@ -682,7 +682,7 @@
 		},
 		{
 			"id": "js-doctor",
-			"ordinal": 851,
+			"ordinal": 853,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
@@ -690,7 +690,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 869,
+			"ordinal": 883,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 871,
+			"ordinal": 886,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -706,7 +706,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 872,
+			"ordinal": 887,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -715,15 +715,47 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 873,
+			"ordinal": 888,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
 			"repro": "npm run test:agent-skills-references"
 		},
 		{
+			"id": "js-parallel-runners",
+			"ordinal": 889,
+			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
+			"cmd": "node",
+			"args": ["tools/test/test-parallel-runners.cjs"],
+			"repro": "npm run test:parallel-runners"
+		},
+		{
+			"id": "js-lua-shards",
+			"ordinal": 890,
+			"name": "the sharded Lua suites run every listed file and name each red one",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-shards.cjs"],
+			"repro": "npm run test:lua-shards"
+		},
+		{
+			"id": "js-derived-cache",
+			"ordinal": 891,
+			"name": "a cached computation is reused only for the exact inputs that made it",
+			"cmd": "node",
+			"args": ["tools/test/test-derived-cache.cjs"],
+			"repro": "npm run test:derived-cache"
+		},
+		{
+			"id": "js-gate-evidence",
+			"ordinal": 892,
+			"name": "a gate that passed is reused only on the exact commit, history, host and files",
+			"cmd": "node",
+			"args": ["tools/test/test-gate-evidence.cjs"],
+			"repro": "npm run test:gate-evidence"
+		},
+		{
 			"id": "js-0570",
-			"ordinal": 876,
+			"ordinal": 897,
 			"name": "AHK reserved words (no variable named after a word AutoHotkey refuses at load, which ends the whole suite)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reserved-words.cjs"],

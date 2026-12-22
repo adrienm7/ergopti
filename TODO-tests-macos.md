@@ -39,7 +39,7 @@ terminal): coverage table, verdicts and what no run can test in
 
 - [ ] <!-- field-point: pac_real --> PAC route lists with a real PAC (dead relay then DIRECT or a live relay): field report: `field_network` (`route_lookup`) and `field_pac_fallback` on a network with a PAC; the injected route-list cases of `ManagedProxyRouteWorkerTests` do not close application receiving with a real PAC.
 
-- [ ] <!-- field-point: managed_ollama_proxy_relay --> Managed Ollama behind a Negotiate proxy (sign-in relay beside the Swift-owned daemon, [proxy-auth-relay.md « macOS managed daemon »](docs/design/proxy-auth-relay.md#macos-managed-daemon)): on a network whose proxy answers 407 with Negotiate, with a Kerberos ticket (`klist` lists one), `launchctl setenv HTTPS_PROXY http://<proxy>:<port>` and restart Ergopti: the log shows `Managed Ollama proxy sign-in relay: required negotiate.` then `started.`, a model pull with Ergopti's own Ollama completes, and `ps -o ppid= -p $(pgrep -f 'ergopti-proxy-relay listen')` names the `--owned-suspended-image-guardian` process; quit Ergopti: no `ergopti-proxy-relay` remains. Then `kdestroy`, restart: the log shows `refused sign_in_unavailable`, the models on disk answer, the pull is refused with the sign-in message, and `~/Library/Caches/Ergoptia/proxy_relay_refusal` holds `sign_in_unavailable`. Undo with `launchctl unsetenv HTTPS_PROXY`.
+- [ ] <!-- field-point: managed_ollama_proxy_relay --> Managed Ollama behind a Negotiate proxy (sign-in relay beside the Swift-owned daemon, [proxy-auth-relay.md « macOS managed daemon »](apps/ergoptia/docs/design/proxy-auth-relay.md#macos-managed-daemon)): on a network whose proxy answers 407 with Negotiate, with a Kerberos ticket (`klist` lists one), `launchctl setenv HTTPS_PROXY http://<proxy>:<port>` and restart Ergopti: the log shows `Managed Ollama proxy sign-in relay: required negotiate.` then `started.`, a model pull with Ergopti's own Ollama completes, and `ps -o ppid= -p $(pgrep -f 'ergopti-proxy-relay listen')` names the `--owned-suspended-image-guardian` process; quit Ergopti: no `ergopti-proxy-relay` remains. Then `kdestroy`, restart: the log shows `refused sign_in_unavailable`, the models on disk answer, the pull is refused with the sign-in message, and `~/Library/Caches/Ergoptia/proxy_relay_refusal` holds `sign_in_unavailable`. Undo with `launchctl unsetenv HTTPS_PROXY`.
 
 - [ ] <!-- field-point: minimum_tap --> Minimum tap: with CapsLock set to Enter on tap and Ctrl on hold, a bounce of about 20 ms types nothing and leaves no Ctrl held, a 60 ms tap types Enter, and Space still types at once in fast typing (owned runtime `to_delayed_action` timing, generator `apply_tap_minimum`).
 - [ ] <!-- field-point: lalt_one_shot --> Left Command's one-shot Shift (2026-11-12): with Left Command tapping the one-shot Shift and holding nothing, a tap then a letter types it capitalised, holding it shifts each key typed under it, and under a held Right Option, Caps Lock, Left Shift or Fn it fires nothing, as Windows' `lalt.ahk` 4.1 (generator `HELD_SHIFT_ONE_SHOT_TAPS`, model test `lalt-one-shot-held-shift`).
@@ -87,7 +87,7 @@ checks in the developer app, writes the report under `docs/field-reports/`, comm
 the report is only saved locally). Needs Go, the Xcode Command
 Line Tools and python3 3.11.4 or newer; `swift test` needs full Xcode.app (install once from the App Store). Read a
 red step with its `proves` line in `apps/ergoptia/macos/diagnostics/data/field_run.json` and
-[project-macos-field-run-step-details](docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
+[project-macos-field-run-step-details](apps/ergoptia/docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
 
 Field run, no person needed (read the next report):
 
@@ -301,7 +301,7 @@ Hands needed:
       548 `hs.keycodes.map` lookups) and the slow-callback attributions name the half of the 230 ms cold phase to
       reduce.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([handoff](docs/tooling/one-folder-name-handoff.md)): after the first launch of 1.2.1,
+      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
       `~/Library/Application Support/Ergoptia/` holds `paths.toml` and `RemapRuntime/`, `~/Library/Logs/Ergoptia/` the
       logs, `~/.config/ergoptia/` the configuration (or the custom `ConfigDirPath`, untouched), and the `Ergopti`,
       `ErgoptiPlus` and `ergopti_plus` folders of Application Support, Logs, Caches and `~/.config` are gone (a clash
@@ -327,7 +327,7 @@ Hands needed:
       hotstring and AI previews are opaque within a second; note what else should follow Reduce motion.
 - [ ] <!-- field-point: owned_runtime_wp9 --> Owned Karabiner runtime, the WP9 pass
       ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
-      [handoff](docs/tooling/next-release-handoff.md)): the handoff checklist on a physical Mac, on the CI-signed dev
+      [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)): its checklist on a physical Mac, on the CI-signed dev
       build (never the ad hoc developer app), once a signed dev build is authorized; the shared-mode deletion follows
       it.
 - [ ] <!-- field-point: migrations_registry_parse --> Boot cost of `migrations.toml`
@@ -477,7 +477,7 @@ Hands needed:
 - [ ] <!-- field-point: karabiner_variants_signed --> **[RELEASE] The eight Karabiner variants on a Developer ID build (item 40):** the default, recommended and switch variants run on a Developer ID signed build (the ad hoc signed receipt passed in run 42929436137).
 - [ ] <!-- field-point: config_folder_dot_config --> **Config folder `~/.config/ergoptia` (`kMacOSConfigHomeRelativePath`) and its one-time migration:** compile the Swift launcher (it only gets the regenerated `kMacOSConfigHomeRelativePath`), boot a Mac with the old folder: the log names the move and `<support>/config-moved-to-dot-config.txt` exists; with a custom `ConfigDirPath` nothing moves.
 - [ ] <!-- field-point: game_keys_letters --> **Game keys ([decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)):** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games keep the physical place (the greyed note).
-- [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](docs/design/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`CoreState.buffer`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
+- [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](packages/layout/format/docs/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`CoreState.buffer`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 - [ ] <!-- field-point: repeat_magic_text_bound --> **Repeat or magic rule text of 256 characters:** typed through the event tap, which macOS disables when a callback overruns its deadline: the whole text arrives and the tap stays on; if input drops, lower `types_max` in `analysis_model.json`.
 
 ## Layout matrix plan (code work)

@@ -13,10 +13,10 @@ const keys = Object.freeze({
 	safe: 'windows/menu/engine/startup_commands.ahk'
 });
 function tokensOf(source) {
-	const tokens = scriptTokens(source, '.ahk');
-	for (let i = 0; i < tokens.length; i++)
-		tokens[i].lineBefore = i > 0 && /\n/.test(source.slice(tokens[i - 1].end, tokens[i].start));
-	return tokens;
+	return scriptTokens(source, '.ahk').map((token, i, tokens) => ({
+		...token,
+		lineBefore: i > 0 && /\n/.test(source.slice(tokens[i - 1].end, token.start))
+	}));
 }
 function lex(source) {
 	if (typeof source !== 'string' || !source) return null;

@@ -57,44 +57,8 @@
 
 #Requires AutoHotkey v2.0
 
-; Modules deliberately exempt. Kept SMALL and re-verified — an entry naming a
-; file that does not exist suppresses nothing and merely hides that its
-; successor was never triaged. Every path below was confirmed to exist.
-_REQUIRE_STATE_ALLOWLIST := Map(
-	"ai/engine/api/common.ahk", true,
-	"ai/engine/api_ollama/init.ahk", true,
-	"ai/engine/api/remote.ahk", true,
-	"ai/engine/settings/models.ahk", true,
-	"ai/engine/settings/profiles.ahk", true,
-	"metrics/engine/capture/hook.ahk", true,
-	"tap_hold/engine/loader.ahk", true,
-	"ai/engine/bridge.ahk", true,
-	"menu/ui/tray_menu.ahk", true,
-	"gestures/engine/actions.ahk", true,
-	"ai/engine/ollama/deps_checker.ahk", true,
-	"layouts/engine/layout.ahk", true,
-	; _HardwareCapsLockOn — a self-initialising flag, not injected state. It is
-	; seeded from the real toggle at its declaration and thereafter written only
-	; by ToggleCapsLock, so there is no init to guard: a require_state early
-	; return would sit in UpdateCapsLockLED, which runs on the CapsWord path.
-	; It exists precisely BECAUSE the previous design had no such variable and
-	; re-derived the hardware intent from GetKeyState — the bit the same function
-	; writes — which made the CapsLock LED self-latching.
-	"shortcuts/engine/capsword.ahk", true,
-	; _ComposerCheckBusy — a re-entrancy flag, not injected state. It starts false
-	; at its declaration, ComposerCheck_Run sets it for the one running check and
-	; that check's terminal step clears it; there is no init for a guard to wait on.
-	"layouts/ui/layout_manager/composer_check.ahk", true,
-	; _ProxyOverrideDeclaration is a lazy cache of a shipped file and _ProxyOverrideStored
-	; is written with the published value; a reader before boot sees "automatic", the
-	; declared empty value, by design. There is no injected state for a guard to wait on.
-	"core/network/adapters/proxy_override.ahk", true,
-	; _LayEdWin_StudioCache — a lazy cache of the last Ergopti Studio keystats
-	; projection, keyed by the keystats folder stamp. It starts empty at its
-	; declaration and the editor window fills it after a complete worker read;
-	; an empty cache only means the next read starts a worker.
-	"layouts/ui/layout_manager/editor_window.ahk", true
-)
+; The modules deliberately exempt are listed in require_state_exempt.txt beside this
+; file, each new one with its reason.
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state
 ; predicate. See the module header: this is a drift baseline, not a defect count.
@@ -106,24 +70,25 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 ; other. The paths live in a data file so this source does not pin them.
 
 /**
- * Reads the admitted drift from require_state_drift.txt beside this file: one
- * driver path per line, "#" lines are comments.
+ * Reads a list of driver paths beside this file: one per line, "#" lines are
+ * comments.
+ * @param FileName {String} require_state_drift.txt or require_state_exempt.txt.
  * @returns {Map} Path to true.
  */
-_MetaRequireStateDrift() {
+_MetaRequireStatePaths(FileName) {
 	SplitPath(A_LineFile, , &OwnDir)
-	Drift := Map()
-	for Line in StrSplit(FileRead(OwnDir . "\require_state_drift.txt", "UTF-8"), "`n", "`r") {
+	Paths := Map()
+	for Line in StrSplit(FileRead(OwnDir . "\" . FileName, "UTF-8"), "`n", "`r") {
 		Line := Trim(Line)
 		if Line == "" || SubStr(Line, 1, 1) == "#"
 			continue
-		if Drift.Has(Line)
-			throw Error("require_state_drift.txt lists " . Line . " twice")
-		Drift[Line] := true
+		if Paths.Has(Line)
+			throw Error(FileName . " lists " . Line . " twice")
+		Paths[Line] := true
 	}
-	if !Drift.Count
-		throw Error("require_state_drift.txt admits nothing; delete the file and its reader instead")
-	return Drift
+	if !Paths.Count
+		throw Error(FileName . " admits nothing; delete the file and its reader instead")
+	return Paths
 }
 
 _MetaListAhkFilesGuardV2(Dir) {
@@ -168,12 +133,15 @@ _MetaRequireStateHasGuard(Body) {
 }
 
 _MetaGuardRatchet() {
-	global _REQUIRE_STATE_ALLOWLIST
-	Drift := _MetaRequireStateDrift()
+	Exempt := _MetaRequireStatePaths("require_state_exempt.txt")
+	Drift := _MetaRequireStatePaths("require_state_drift.txt")
 	SplitPath(A_ScriptDir, , &_DriverRootRaw)
 	DriverRoot := StrReplace(_DriverRootRaw, "\", "/") . "/"
 	Violations := []
 	ScannedCount := 0
+	for Rel in Exempt
+		Assert(FileExist(DriverRoot . Rel) != "",
+			"require_state_exempt.txt exempts " . Rel . ", which does not exist: it hides that its successor was never checked")
 
 	; All four trees that hold production code. modules/ alone was the original
 	; blind spot: the stateful code largely lives elsewhere now.
@@ -186,7 +154,7 @@ _MetaGuardRatchet() {
 			}
 			NormRoot := StrReplace(DriverRoot, "\", "/")
 			Rel := SubStr(StrReplace(AbsPath, "\", "/"), StrLen(NormRoot) + 1)
-			if (_REQUIRE_STATE_ALLOWLIST.Has(Rel))
+			if (Exempt.Has(Rel))
 				continue
 
 			; Module-level MUTABLE state. Constants are UPPER_SNAKE by
@@ -217,7 +185,7 @@ _MetaGuardRatchet() {
 	for Rel in Violations {
 		Unguarded[Rel] := true
 		Assert(Drift.Has(Rel),
-			Rel . " holds unguarded module-level state and is not in require_state_drift.txt. This is a DRIFT signal, not a proven defect: check whether it holds genuinely injected state (guard it) or is another lazy cache or flag (then it belongs in the allowlist WITH a reason). Do not add it to the drift ledger.")
+			Rel . " holds unguarded module-level state and is not in require_state_drift.txt. This is a DRIFT signal, not a proven defect: check whether it holds genuinely injected state (guard it) or is another lazy cache or flag (then it belongs in require_state_exempt.txt WITH a reason). Do not add it to the drift ledger.")
 	}
 	for Rel in Drift
 		Assert(Unguarded.Has(Rel),

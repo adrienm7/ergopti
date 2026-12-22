@@ -52,6 +52,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
@@ -155,9 +156,18 @@ function readKey(lines, marker, keyIndent, what) {
  * prove its own check can fail.
  * @param {string} source Workflow YAML.
  * @param {string} rel The path to report.
- * @returns {Array<{id: string, file: string, line: number, body: string}>}
+ * @returns {Array<{id: string, file: string, line: number, body: string}>} Frozen, one per text.
  */
 function jobsOfText(source, rel) {
+	return slicedJobs(`${rel}\n${source}`);
+}
+
+const slicedJobs = memoizeBySource((key) => {
+	const at = key.indexOf('\n');
+	return deepFreeze(sliceJobs(key.slice(at + 1), key.slice(0, at)));
+});
+
+function sliceJobs(source, rel) {
 	const lines = source.split('\n');
 	const jobsAt = lines.findIndex((line) => /^jobs:\s*$/.test(line));
 	if (jobsAt < 0) fail(`${rel} has no top-level jobs: block`);
@@ -264,9 +274,15 @@ function needsOf(body) {
  * Splits a job body into its steps, refusing any layout the step checks cannot
  * read.
  * @param {string} body Job body from job().
- * @returns {Array<{name: string, body: string}>}
+ * @returns {Array<{name: string, body: string}>} Frozen, and shared by body.
  */
 function steps(body) {
+	return slicedSteps(body);
+}
+
+const slicedSteps = memoizeBySource((body) => deepFreeze(sliceSteps(body)));
+
+function sliceSteps(body) {
 	const lines = body.split('\n');
 	const at = lines.findIndex((line) => /^ {4}steps:\s*$/.test(line));
 	if (at < 0) return [];

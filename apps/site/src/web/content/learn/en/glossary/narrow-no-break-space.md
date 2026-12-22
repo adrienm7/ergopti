@@ -14,16 +14,20 @@ sources:
   - title: General Punctuation code chart (U+2000–U+206F)
     url: https://www.unicode.org/charts/PDF/U2000.pdf
     publisher: Unicode Consortium
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: La typographie française
     url: https://www.debian.org/international/french/typographie
     publisher: Debian French translation team
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Types d'espacement
     url: https://vitrinelinguistique.oqlf.gouv.qc.ca/24565/la-typographie/espacement/types-despacement
     publisher: Office québécois de la langue française
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: French (Standard, BÉPO) keyboard layout
+    url: https://kbdlayout.info/KBDFRNB/
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Unicode describes U+202F as a narrow form of the no-break space, the same

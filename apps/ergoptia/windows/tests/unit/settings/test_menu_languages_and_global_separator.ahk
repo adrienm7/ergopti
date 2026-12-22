@@ -155,7 +155,8 @@ _MLG_FlagIsLoadedOnce() {
 			return _I18nLoadFlagBitmap(Path, Options)
 		}
 		Icon := I18nFlagMenuIcon("fr", CountingLoad)
-		AssertTrue(RegExMatch(Icon, "^HBITMAP:\*[1-9]\d*$"), "the French flag is a loaded bitmap handle, got " . Icon)
+		; A handle is a signed integer here, and AutoHotkey reads it back signed.
+		AssertTrue(RegExMatch(Icon, "^HBITMAP:\*-?[1-9]\d*$"), "the French flag is a loaded bitmap handle, got " . Icon)
 		AssertEqual(Icon, I18nFlagMenuIcon("fr", CountingLoad), "a second build reuses the loaded flag")
 		AssertEqual(1, Loads.Length, "the flag file is read once")
 		AssertEqual(I18nFlagIconPath("fr"), Loads[1], "from the flag the selector ships")
@@ -173,6 +174,8 @@ _MLG_FlagIsLoadedOnce() {
 		; included: start from an empty cache so the failing loader is called.
 		Cache.Clear()
 		AssertEqual("", I18nFlagMenuIcon("xx", CountingLoad), "a locale without a flag draws none")
+		AssertEqual("HBITMAP:*-553318049", I18nFlagMenuIcon("de", (*) => -553318049), "a handle with its sign bit set is kept")
+		Cache.Clear()
 		Refusals := []
 		RefusingLoad(Path, Options) {
 			Refusals.Push(Path)

@@ -214,54 +214,54 @@ helpers.describe("updater: a manual check answers the update-check window (Linux
 	end)
 end)
 
-helpers.describe("menu: the check row opens the update-check window (Linux)", function()
-	--- The About rows over a fake updater, with the bridge replaced by a recorder.
-	local function check_row(opened)
-		local recorded = { opens = {}, checks = 0 }
-		local saved = package.loaded["updater.ui.update_check"]
-		package.loaded["updater.ui.update_check"] = {
-			open = function(ctx) recorded.opens[#recorded.opens + 1] = ctx; return opened end,
-		}
-		local real = require("updater.engine.manager")
-		local fake = {
-			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
-			get_channel = function() return "dev" end,
-			get_check_interval = function() return 3600 end,
-			current_version = function() return "0.0.0-dev.133" end,
-			get_menu_label = function() return "check" end,
-			get_state = function() return "idle" end,
-			get_cached_release = function() return nil end,
-			check_for_updates = function(_, callback)
-				recorded.checks = recorded.checks + 1
-				callback(false, nil, nil, { state = "up_to_date", channel = "dev", current = "0.0.0-dev.133", others = {} })
-				return true
-			end,
-		}
-		local mb = helpers.load_module("menu.ui.builder.builder")
-		local hooks = {
-			on_menu_changed = function() end,
-			on_update_finished = function() end,
-			on_open_today_log = function() return true end,
-			on_update_checked = function(result) recorded.notified = result end,
-		}
-		-- An installed build's rows: the checkout the suite runs from greys them.
-		local Installation = require("core.lifecycle.engine.installation")
-		local real_is_source_run = Installation.is_source_run
-		Installation.is_source_run = function() return false end
-		local built, rows = pcall(mb._about_update_rows, {
-			updater = fake, on_menu_changed = hooks.on_menu_changed, on_update_finished = hooks.on_update_finished,
-			on_open_today_log = hooks.on_open_today_log, on_update_checked = hooks.on_update_checked,
-		})
-		Installation.is_source_run = real_is_source_run
-		if not built then error(rows, 0) end
-		for _, row in ipairs(rows) do
-			if row.label == "check" then row.action() end
-		end
-		package.loaded["updater.ui.update_check"] = saved
-		recorded.fake, recorded.hooks = fake, hooks
-		return recorded
+--- The About rows over a fake updater, with the bridge replaced by a recorder.
+local function check_row(opened)
+	local recorded = { opens = {}, checks = 0 }
+	local saved = package.loaded["updater.ui.update_check"]
+	package.loaded["updater.ui.update_check"] = {
+		open = function(ctx) recorded.opens[#recorded.opens + 1] = ctx; return opened end,
+	}
+	local real = require("updater.engine.manager")
+	local fake = {
+		CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
+		get_channel = function() return "dev" end,
+		get_check_interval = function() return 3600 end,
+		current_version = function() return "0.0.0-dev.133" end,
+		get_menu_label = function() return "check" end,
+		get_state = function() return "idle" end,
+		get_cached_release = function() return nil end,
+		check_for_updates = function(_, callback)
+			recorded.checks = recorded.checks + 1
+			callback(false, nil, nil, { state = "up_to_date", channel = "dev", current = "0.0.0-dev.133", others = {} })
+			return true
+		end,
+	}
+	local mb = helpers.load_module("menu.ui.builder.builder")
+	local hooks = {
+		on_menu_changed = function() end,
+		on_update_finished = function() end,
+		on_open_today_log = function() return true end,
+		on_update_checked = function(result) recorded.notified = result end,
+	}
+	-- An installed build's rows: the checkout the suite runs from greys them.
+	local Installation = require("core.lifecycle.engine.installation")
+	local real_is_source_run = Installation.is_source_run
+	Installation.is_source_run = function() return false end
+	local built, rows = pcall(mb._about_update_rows, {
+		updater = fake, on_menu_changed = hooks.on_menu_changed, on_update_finished = hooks.on_update_finished,
+		on_open_today_log = hooks.on_open_today_log, on_update_checked = hooks.on_update_checked,
+	})
+	Installation.is_source_run = real_is_source_run
+	if not built then error(rows, 0) end
+	for _, row in ipairs(rows) do
+		if row.label == "check" then row.action() end
 	end
+	package.loaded["updater.ui.update_check"] = saved
+	recorded.fake, recorded.hooks = fake, hooks
+	return recorded
+end
 
+helpers.describe("menu: the check row opens the update-check window (Linux)", function()
 	helpers.it("opens the window over the updater and the menu's hooks", function()
 		local recorded = check_row(true)
 		helpers.assert_eq(#recorded.opens, 1, "the click opens the update-check window")
@@ -273,6 +273,29 @@ helpers.describe("menu: the check row opens the update-check window (Linux)", fu
 		helpers.assert_true(ctx.on_open_today_log == recorded.hooks.on_open_today_log)
 		helpers.assert_eq(recorded.checks, 0, "the window runs the check, not the row")
 		helpers.assert_nil(recorded.notified, "no notification when the window answers")
+	end)
+
+	-- Circut-inspired: the version names a build, and a click opens its notes.
+	helpers.it("opens the release notes from the version row", function()
+		local shown = {}
+		local mb = helpers.load_module("menu.ui.builder.builder")
+		local real = require("updater.engine.manager")
+		local fake = {
+			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
+			get_channel = function() return "dev" end,
+			get_check_interval = function() return 3600 end,
+			get_menu_label = function() return "check" end,
+			get_state = function() return "idle" end,
+			get_cached_release = function() return nil end,
+		}
+		local rows = mb._about_update_rows({
+			updater = fake,
+			webview = { show = function(id) shown[#shown + 1] = id end },
+		})
+		helpers.assert_true(rows[1].disabled ~= true, "the version row is not greyed")
+		helpers.assert_eq(type(rows[1].action), "function", "a click on the version row does something")
+		rows[1].action()
+		helpers.assert_eq(shown, { "changelog" }, "the click opens the release notes window")
 	end)
 
 	helpers.it("notifies the answer only when the window cannot open", function()
@@ -351,29 +374,6 @@ helpers.describe("updater: the fallback notification words the check's answer (c
 end)
 
 helpers.describe("menu: the About rows of the version and the last check (Linux)", function()
-	-- Circut-inspired: the version names a build, and a click opens its notes.
-	helpers.it("opens the release notes from the version row", function()
-		local shown = {}
-		local mb = helpers.load_module("menu.ui.builder.builder")
-		local real = require("updater.engine.manager")
-		local fake = {
-			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
-			get_channel = function() return "dev" end,
-			get_check_interval = function() return 3600 end,
-			get_menu_label = function() return "check" end,
-			get_state = function() return "idle" end,
-			get_cached_release = function() return nil end,
-		}
-		local rows = mb._about_update_rows({
-			updater = fake,
-			webview = { show = function(id) shown[#shown + 1] = id end },
-		})
-		helpers.assert_true(rows[1].disabled ~= true, "the version row is not greyed")
-		helpers.assert_eq(type(rows[1].action), "function", "a click on the version row does something")
-		rows[1].action()
-		helpers.assert_eq(shown, { "changelog" }, "the click opens the release notes window")
-	end)
-
 	helpers.it("(last-check-row) names the found release and closes with the last automatic check", function()
 		local mb = helpers.load_module("menu.ui.builder.builder")
 		local real = require("updater.engine.manager")

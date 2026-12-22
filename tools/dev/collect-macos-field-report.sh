@@ -84,7 +84,7 @@
 # clone, which any tester builds, with no release and no certificate. The
 # owned Karabiner runtime installs only under the stable certificate the CI
 # signs with, so the steps field_run.json marks signed_app are left out there
-# and run only with --installed (docs/tooling/next-release-handoff.md, WP9).
+# and run only with --installed (apps/ergoptia/docs/tooling/owned-karabiner-runtime.md).
 #
 # Each step records its exit status in steps.txt; a failed step never hides
 # the others, and the summary names it. Ctrl-C or a TERM never loses the
@@ -409,7 +409,8 @@ elif ! git -C "${REPO_ROOT}" diff --quiet -- '*.scpt'; then
 fi
 # The process names of _shared/ai/data/local_servers.json (discovery) too,
 # so a report shows which local API server runs
-step processes sh -c 'pgrep -ilf "ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|llama-server|local-ai|LM Studio|llmster|Jan" || true'
+step processes sh -c 'pgrep -ilf "$1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|llama-server|local-ai|LM Studio|llmster|Jan" || true' \
+	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"
 step launchd sh -c 'launchctl list | grep -iE "ergopti|pqrs" || true'
 # Unfiltered: a server renamed by setproctitle (oMLX's Python shows as
 # "Python" to lsof) or listening on a port set by the user must still appear.
@@ -437,7 +438,8 @@ step power sh -c 'uptime; pmset -g batt | head -2; pmset -g log | grep -E " (Sle
 # Whether a proxy or a PAC file is set, never its address.
 step proxy sh -c 'scutil --proxy | sed -nE "s/^ *([A-Za-z]+Enable) : ([0-9]+)$/\1: \2/p; s/^ *([A-Za-z]*(Proxy|URLString)) : .+$/\1: set/p"; for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy; do eval "x=\${$v:-}"; [ -n "$x" ] && echo "$v: set" || echo "$v: unset"; done'
 # Crash reports of the day of the processes Ergopti runs or drives: named, not copied.
-step crash_reports sh -c 'names="$(find "${HOME}/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mtime -1 2>/dev/null | sed "s#.*/##" | grep -iE "^(ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|python|uv)[-_. ]")"; [ -n "$names" ] && printf "%s\n" "$names" || echo "no crash report today"'
+step crash_reports sh -c 'names="$(find "${HOME}/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mtime -1 2>/dev/null | sed "s#.*/##" | grep -iE "^($1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|python|uv)[-_. ]")"; [ -n "$names" ] && printf "%s\n" "$names" || echo "no crash report today"' \
+	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"
 step launch_agents sh -c 'ls "${HOME}/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons 2>/dev/null | grep -iE "ergopti|pqrs|karabiner|ollama|hammerspoon" || echo "none"'
 step disk sh -c 'df -h / "${TMPDIR:-/tmp}" | sed "s#${HOME}#~#g"'
 # One user folder name (maintainer decision of 2026-12-14): every user-level

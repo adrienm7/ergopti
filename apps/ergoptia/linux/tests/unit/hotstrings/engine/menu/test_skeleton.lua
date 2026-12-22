@@ -204,7 +204,8 @@ helpers.describe("shared personal editor command", function()
 	helpers.it("shared-personal-editor: the actual personal provider follows a changed shared label", function()
 		local Menu = require("menu.engine.manifest_menu")
 		local declaration = Menu.get_array("personal_hotstring_commands")
-		helpers.assert_eq(#declaration, 1)
+		helpers.assert_eq(#declaration, 2, "the editor, then the import from another application")
+		helpers.assert_eq(declaration[2].id, "personal_hotstring_import")
 		local before = declaration[1].i18n
 		local calls, found = 0, nil
 		local ok, err = pcall(function()

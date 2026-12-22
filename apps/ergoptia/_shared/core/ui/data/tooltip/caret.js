@@ -274,6 +274,106 @@ function memoryVectors() {
 }
 
 /**
+ * The caret rectangle in the coordinates the driver places windows in.
+ *
+ * Accessibility answers physical pixels, while Windows gives a process that is
+ * not per-monitor DPI aware its own rectangle of each monitor, scaled between
+ * the two. On a monitor of another scale than the primary one the two spaces
+ * differ, so a physical caret is mapped through the monitor that holds it. The
+ * tooltip is then sized in driver units, which Windows scales to that monitor:
+ * its size on the glass follows the monitor's own scale.
+ * @param {{x:number,y:number,w:number,h:number}} rect Physical caret rectangle.
+ * @param {{physical:object,driver:object}[]} monitors Each monitor's rectangle
+ *   in both spaces; empty when they are one.
+ * @returns {{x:number,y:number,w:number,h:number}} The same caret, driver units.
+ */
+function caretRectToDriver(rect, monitors) {
+	const midY = rect.y + rect.h / 2;
+	const beyond = (value, start, size) => Math.max(start - value, 0, value - (start + size - 1));
+	let nearest = null;
+	let nearestDistance = Infinity;
+	for (const monitor of monitors) {
+		const p = monitor.physical;
+		const distance = beyond(rect.x, p.x, p.w) + beyond(midY, p.y, p.h);
+		if (distance < nearestDistance) {
+			nearest = monitor;
+			nearestDistance = distance;
+		}
+	}
+	if (!nearest) return { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+	const { physical, driver } = nearest;
+	const scaleX = driver.w / physical.w;
+	const scaleY = driver.h / physical.h;
+	return {
+		x: driver.x + (rect.x - physical.x) * scaleX,
+		y: driver.y + (rect.y - physical.y) * scaleY,
+		w: rect.w * scaleX,
+		h: rect.h * scaleY
+	};
+}
+
+/**
+ * Cross-driver test vectors of caretRectToDriver, replayed by the Windows
+ * driver: macOS and X11 have one coordinate space.
+ * @returns {object[]} Vectors { id, description, input, expected }.
+ */
+function caretMonitorVectors() {
+	// Primary at 150 %, a 100 % monitor on its left and a 200 % one above it.
+	const primary = {
+		physical: { x: 0, y: 0, w: 2880, h: 1800 },
+		driver: { x: 0, y: 0, w: 2880, h: 1800 }
+	};
+	const left = {
+		physical: { x: -1920, y: 0, w: 1920, h: 1080 },
+		driver: { x: -2880, y: 0, w: 2880, h: 1620 }
+	};
+	const above = {
+		physical: { x: 0, y: -2160, w: 3840, h: 2160 },
+		driver: { x: 0, y: -1620, w: 2880, h: 1620 }
+	};
+	const mixed = [primary, left, above];
+	return [
+		{
+			id: 'one_space',
+			description: 'Without monitors in two spaces the caret is left as it is.',
+			input: { rect: { x: 400, y: 300, w: 1, h: 20 }, monitors: [] },
+			expected: { x: 400, y: 300, w: 1, h: 20 }
+		},
+		{
+			id: 'primary_unscaled',
+			description: 'The primary monitor sets the driver scale, so nothing changes on it.',
+			input: { rect: { x: 1500, y: 900, w: 1, h: 30 }, monitors: mixed },
+			expected: { x: 1500, y: 900, w: 1, h: 30 }
+		},
+		{
+			id: 'left_negative_x',
+			description: 'A 100 % monitor left of a 150 % primary: negative x, 1.5 driver units a pixel.',
+			input: { rect: { x: -960, y: 540, w: 2, h: 20 }, monitors: mixed },
+			expected: { x: -1440, y: 810, w: 3, h: 30 }
+		},
+		{
+			id: 'above_negative_y',
+			description: 'A 200 % monitor above a 150 % primary: negative y, 0.75 driver units a pixel.',
+			input: { rect: { x: 1920, y: -1080, w: 4, h: 40 }, monitors: mixed },
+			expected: { x: 1440, y: -810, w: 3, h: 30 }
+		},
+		{
+			id: 'straddling_line',
+			description: 'A caret whose box starts above the edge belongs to the monitor of its middle.',
+			input: { rect: { x: 100, y: -8, w: 0, h: 24 }, monitors: mixed },
+			expected: { x: 100, y: -8, w: 0, h: 24 }
+		},
+		{
+			id: 'just_outside',
+			description:
+				'A maximised window overhangs its monitor: the nearest one is used, not the primary.',
+			input: { rect: { x: -1928, y: 100, w: 0, h: 20 }, monitors: mixed },
+			expected: { x: -2892, y: 150, w: 0, h: 30 }
+		}
+	];
+}
+
+/**
  * The vectors every driver replays.
  * @returns {object[]}
  */
@@ -302,4 +402,4 @@ function runCaretVector(vector) {
 	}
 }
 
-module.exports = { caretTestVectors, runCaretVector };
+module.exports = { caretTestVectors, runCaretVector, caretRectToDriver, caretMonitorVectors };

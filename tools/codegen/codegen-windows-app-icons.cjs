@@ -161,14 +161,14 @@ async function render(svgPath) {
 }
 
 /**
- * Tells whether an output's images show the rendered pictures within PIXEL_TOLERANCE.
- * @param {{size: number, png: Buffer}[]|null} current The images it holds, null without a file.
+ * Tells whether decoded pictures hold the rendered ones within PIXEL_TOLERANCE.
+ * @param {{size: number, png: Buffer}[]} current Pictures of an existing output.
  * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
  * @returns {Promise<boolean>}
  */
-async function sameImages(current, rendered) {
-	if (current === null || current.length !== rendered.length) return false;
+async function samePictures(current, rendered) {
 	const sharp = require('sharp');
+	if (current.length !== rendered.length) return false;
 	for (let i = 0; i < rendered.length; i++) {
 		if (current[i].size !== rendered[i].size) return false;
 		const raw = await sharp(current[i].png).ensureAlpha().raw().toBuffer();
@@ -180,52 +180,42 @@ async function sameImages(current, rendered) {
 }
 
 /**
- * Writes the outputs whose pictures changed; with --check, names them and exits 1.
- * @param {{output: string, render: function(): Promise<object[]>, read: function(Buffer): object[],
- *   pack: function(object[]): Buffer}[]} entries One per output: its fresh images, the images
- *   its file holds and the bytes of new ones.
- * @param {string} script Path of the generator from the root, for its messages.
- * @param {string} subject What the outputs are, for the last line.
+ * Tells whether an existing .ico holds the rendered pictures.
+ * @param {string} icoPath Existing output.
+ * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
+ * @returns {Promise<boolean>}
  */
-async function publishIcons(entries, script, subject) {
+async function isCurrent(icoPath, rendered) {
+	if (!fs.existsSync(icoPath)) return false;
+	return samePictures(unpackIco(fs.readFileSync(icoPath)), rendered);
+}
+
+async function main() {
 	const check = process.argv.includes('--check');
 	let stale = 0;
-	for (const entry of entries) {
-		const rendered = await entry.render();
-		const current = fs.existsSync(entry.output) ? entry.read(fs.readFileSync(entry.output)) : null;
-		if (await sameImages(current, rendered)) continue;
-		const relative = path.relative(ROOT, entry.output).replace(/\\/g, '/');
+	for (const app of appIcons()) {
+		const rendered = await render(app.svg);
+		const relative = path.relative(ROOT, app.output).replace(/\\/g, '/');
+		if (await isCurrent(app.output, rendered)) continue;
 		if (check) {
-			console.error(`[ERROR] ${relative} is stale; run node ${script}`);
+			console.error(
+				`[ERROR] ${relative} is stale; run node tools/codegen/codegen-windows-app-icons.cjs`
+			);
 			stale++;
 			continue;
 		}
-		fs.mkdirSync(path.dirname(entry.output), { recursive: true });
-		fs.writeFileSync(entry.output, entry.pack(rendered));
+		fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+		fs.writeFileSync(app.output, packIco(rendered));
 		console.log(`[OK] Generated ${relative}.`);
 	}
 	if (stale > 0) process.exit(1);
-	console.log(`[OK] ${subject} are current.`);
+	console.log('[OK] Windows bundled app icons are current.');
 }
 
-/** Runs publishIcons as a script: a failure is one line and exit status 1. */
-function runIconGenerator(entries, script, subject) {
-	publishIcons(entries, script, subject).catch((err) => {
+module.exports = { SIZES, appId, appIcons, packIco, unpackIco, samePictures };
+
+if (require.main === module)
+	main().catch((err) => {
 		console.error(`[ERROR] ${err.message}`);
 		process.exit(1);
 	});
-}
-
-module.exports = { SIZES, appId, appIcons, packIco, unpackIco, runIconGenerator };
-
-if (require.main === module)
-	runIconGenerator(
-		appIcons().map((app) => ({
-			output: app.output,
-			render: () => render(app.svg),
-			read: unpackIco,
-			pack: packIco
-		})),
-		path.relative(ROOT, __filename).replace(/\\/g, '/'),
-		'Windows bundled app icons'
-	);

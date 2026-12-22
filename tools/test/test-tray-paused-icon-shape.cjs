@@ -7,7 +7,7 @@
  * The paused logo of every tray (the Windows .ico, the Linux tray's and macOS
  * menu bar's two PNG variants) differs from the running logo by its outline,
  * not only by its colours, and each badged file is the current output of
- * codegen-tray-paused-icons.cjs.
+ * {tools}/codegen/codegen-tray-paused-icons.cjs.
  *
  * ROOT CAUSE ENCODED:
  * The paused logo was the running logo turned grey: its alpha mask was the
@@ -105,7 +105,7 @@ async function main() {
 
 	const check = spawnSync(
 		process.execPath,
-		[repoPaths.abs('tools.codegen', 'codegen-tray-paused-icons.cjs'), '--check'],
+		[require.resolve('../codegen/codegen-tray-paused-icons.cjs'), '--check'],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(check.status, 0, `the paused icons are stale:\n${check.stdout}${check.stderr}`);

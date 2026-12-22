@@ -215,11 +215,11 @@
 	/**
 	 * The failed check's health line: the last success, or none, and a week of
 	 * failures flagged with its likely cause.
-	 * @param {string} view The state shown.
+	 * @param {string} status The state's phase.
 	 */
-	function renderHealth(view) {
+	function renderHealth(status) {
 		var line = document.getElementById('health');
-		var failed = ['error', 'offline', 'unavailable'].indexOf(view) !== -1;
+		var failed = status === 'error' || status === 'offline' || status === 'unavailable';
 		var known = failed && (typeof state.last_success_at === 'number' || isTrue(state.stale));
 		show('health', known);
 		line.className = known && isTrue(state.stale) ? 'health stale' : 'health';

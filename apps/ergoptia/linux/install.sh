@@ -311,7 +311,7 @@ esac
 # can direct extraction outside the prefix). Preserve user links before any
 # dependency or payload change, without rejecting unrelated links in the tree.
 _install_payload_links_clear() {
-	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links
+	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links position
 	if [ -L "$destination" ]; then
 		printf '[install] code=linked-payload path=%q\n' "$destination" >&2
 		return 1
@@ -320,22 +320,34 @@ _install_payload_links_clear() {
 	# Enumerate the source plan, never arbitrary user subdirectories. The source
 	# directory itself is checked above; every subsequent entry maps to its
 	# exact destination, including an ancestor that a later entry would use.
-	find "$source" -mindepth 1 -print0 | while IFS= read -r -d '' item; do
+	local -a items=() overwritten=() link_counts=()
+	mapfile -d '' -t items < <(find "$source" -mindepth 1 -print0)
+	wait "$!" || return 1
+	for item in "${items[@]}"; do
 		relative="${item#"$source"/}"
 		target="$destination/$relative"
 		if [ -L "$target" ]; then
 			printf '[install] code=linked-payload path=%q\n' "$target" >&2
-			exit 1
+			return 1
 		fi
 		# cp -r overwrites an existing regular file in place, changing all its
 		# hard links. Only source-file collisions on cp's two trees need this.
 		if [ "$copy_mode" = cp ] && [ -f "$item" ] && [ ! -L "$item" ] && [ -f "$target" ]; then
-			links="$(stat -c '%h' -- "$target")" || exit 1
-			[[ "$links" =~ ^[0-9]+$ ]] || exit 1
-			if [ "$links" -gt 1 ]; then
-				printf '[install] code=hardlinked-payload path=%q\n' "$target" >&2
-				exit 1
-			fi
+			overwritten+=("$target")
+		fi
+	done
+	[ "${#overwritten[@]}" -gt 0 ] || return 0
+	# One stat process per argument list, in the given order: one per file took
+	# several seconds of every upgrade.
+	mapfile -t link_counts < <(printf '%s\0' "${overwritten[@]}" | /usr/bin/xargs -0 stat -c '%h' --)
+	wait "$!" || return 1
+	[ "${#link_counts[@]}" -eq "${#overwritten[@]}" ] || return 1
+	for position in "${!overwritten[@]}"; do
+		links="${link_counts[$position]}"
+		[[ "$links" =~ ^[0-9]+$ ]] || return 1
+		if [ "$links" -gt 1 ]; then
+			printf '[install] code=hardlinked-payload path=%q\n' "${overwritten[$position]}" >&2
+			return 1
 		fi
 	done
 }

@@ -76,16 +76,23 @@ const SYNTAX_BY_EXTENSION = {
  * @returns {string} Code without comments; newlines are kept.
  */
 function stripComments(source, syntax) {
-	let out = '';
+	// Kept text is copied in whole ranges: one character at a time, the strings
+	// of every driver file cost more in garbage collection than the scan.
+	const kept = [];
+	let from = 0;
+	/** Keeps the text up to `at` and goes on from `next`. */
+	const skipTo = (at, next) => {
+		if (at > from) kept.push(source.slice(from, at));
+		from = next;
+		return next;
+	};
 	let quote = null;
 	let lineStart = true;
 	let i = 0;
 	while (i < source.length) {
 		const ch = source[i];
 		if (quote !== null) {
-			out += ch;
 			if (ch === syntax.escape && i + 1 < source.length) {
-				out += source[i + 1];
 				i += 2;
 				continue;
 			}
@@ -97,7 +104,7 @@ function stripComments(source, syntax) {
 			const open = /^--\[(=*)\[/.exec(source.slice(i, i + 64));
 			if (open) {
 				const close = source.indexOf(`]${open[1]}]`, i + open[0].length);
-				i = close < 0 ? source.length : close + open[1].length + 2;
+				i = skipTo(i, close < 0 ? source.length : close + open[1].length + 2);
 				continue;
 			}
 		}
@@ -107,8 +114,8 @@ function stripComments(source, syntax) {
 		if (block) {
 			const close = source.indexOf(block[1], i + block[0].length);
 			const skipped = source.slice(i, close < 0 ? source.length : close + block[1].length);
-			out += skipped.replace(/[^\n]/g, '');
-			i += skipped.length;
+			i = skipTo(i, i + skipped.length);
+			kept.push(skipped.replace(/[^\n]/g, ''));
 			continue;
 		}
 		const line = syntax.line.find(
@@ -117,16 +124,16 @@ function stripComments(source, syntax) {
 		);
 		if (line) {
 			const end = source.indexOf('\n', i);
-			i = end < 0 ? source.length : end;
+			i = skipTo(i, end < 0 ? source.length : end);
 			continue;
 		}
 		if (syntax.quotes.includes(ch)) quote = ch;
 		if (ch === '\n') lineStart = true;
 		else if (!/\s/.test(ch)) lineStart = false;
-		out += ch;
 		i += 1;
 	}
-	return out;
+	skipTo(source.length, source.length);
+	return kept.join('');
 }
 
 /**

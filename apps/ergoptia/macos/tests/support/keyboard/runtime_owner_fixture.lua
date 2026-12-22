@@ -159,4 +159,45 @@ function M.load_owner()
 	return require("keyboard.adapters.runtime.owner")
 end
 
+--- Builds an admitted owner.
+--- @param tweak function|nil Receives the world before the owner starts.
+--- @return table owner
+--- @return table world
+function M.admitted(tweak)
+	local owner, world = M.load_owner(), M.new_world()
+	if tweak then tweak(world) end
+	owner.init(world.ports)
+	owner.start({ close_other_instances = true })
+	helpers.assert_eq(owner.status().state, "admitted")
+	return owner, world
+end
+
+--- Requests the capture and returns the callback record.
+--- @param owner table Owner.
+--- @return table record { accepted, calls }
+function M.start_peers(owner)
+	local record = { calls = {} }
+	record.accepted = owner.ensure_peers(function(ok, why) record.calls[#record.calls + 1] = { ok, why } end)
+	return record
+end
+
+--- Makes the capture admit its first stream and lets the owner look.
+--- @param world table World.
+function M.admit_stream(world)
+	world.capture_state = "admitted"
+	world.tick()
+end
+
+--- Counts how many times the owner reported one state.
+--- @param world table World.
+--- @param name string State name.
+--- @return integer count
+function M.visits(world, name)
+	local total = 0
+	for _, state in ipairs(world.calls.states) do
+		if state == name then total = total + 1 end
+	end
+	return total
+end
+
 return M

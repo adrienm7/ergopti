@@ -2703,6 +2703,17 @@ schedule_boot_deferral("WebKit warm-up", require("core.timing.engine.timings").s
 	pcall(function() require("core.ui.ui.builder").warmup_webkit() end)
 end)
 
+-- The setup wizard's last answer: the import dialog it asked for before the
+-- reload that applied its answers, once the menu and its editor are up.
+schedule_boot_deferral("setup wizard import", 0, function()
+	require("onboarding.engine.import_request").open_pending(Storage,
+		function() return require("hotstrings.ui.hotstring_editor").open("import") == true end,
+		function()
+			require("core.ui.engine.notifications").notify(i18n.get("common.error_title"),
+				i18n.get("import.onboarding.open_failed"), "error")
+		end)
+end)
+
 -- Name once each config.toml entry no reader of this build uses, as the
 -- Windows loader does at startup: the warning behind what « Nettoyer
 -- config.toml » offers. Off the boot critical path; a failure is logged with

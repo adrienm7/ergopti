@@ -31,7 +31,7 @@
  * libvips (sharp) may differ by a least-significant bit between hosts; see
  * codegen-macos-app-icon.cjs.
  *
- * USAGE:  node {tools.codegen}/codegen-tray-paused-icons.cjs [--check]
+ * USAGE:  node {tools}/codegen/codegen-tray-paused-icons.cjs [--check]
  * ==============================================================================
  */
 
@@ -42,7 +42,7 @@ const path = require('path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
-const { packIco, runIconGenerator, unpackIco } = require('./codegen-windows-app-icons.cjs');
+const { packIco, unpackIco, samePictures } = require('./codegen-windows-app-icons.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const LOGO_SVG = repoPaths.abs('site_img', 'logo', 'logo_simple.svg');
@@ -174,6 +174,28 @@ async function render(entry, colours) {
 }
 
 /**
+ * Decodes the images an existing output holds.
+ * @param {{output: string, kind: string}} entry Output declaration.
+ * @returns {{size: number, png: Buffer}[]|null} Null when the file is missing.
+ */
+function currentImages(entry) {
+	if (!fs.existsSync(entry.output)) return null;
+	const bytes = fs.readFileSync(entry.output);
+	return entry.kind === 'ico' ? unpackIco(bytes) : [{ size: CANVAS, png: bytes }];
+}
+
+/**
+ * Tells whether an existing output holds the rendered pictures.
+ * @param {{output: string, kind: string}} entry Output declaration.
+ * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
+ * @returns {Promise<boolean>}
+ */
+async function isCurrent(entry, rendered) {
+	const current = currentImages(entry);
+	return current !== null && samePictures(current, rendered);
+}
+
+/**
  * The badge colours, read from the logo.
  * @returns {{fill: string, ring: string}}
  */
@@ -182,14 +204,28 @@ function badgeColours() {
 	return { fill: logoToken(svg, '--background'), ring: logoToken(svg, '--border') };
 }
 
-const colours = badgeColours();
-runIconGenerator(
-	OUTPUTS.map((entry) => ({
-		output: entry.output,
-		render: () => render(entry, colours),
-		read: entry.kind === 'ico' ? unpackIco : (bytes) => [{ size: CANVAS, png: bytes }],
-		pack: entry.kind === 'ico' ? packIco : (rendered) => rendered[0].png
-	})),
-	path.relative(ROOT, __filename).replace(/\\/g, '/'),
-	'Paused tray icons'
-);
+async function main() {
+	const check = process.argv.includes('--check');
+	const colours = badgeColours();
+	let stale = 0;
+	for (const entry of OUTPUTS) {
+		const rendered = await render(entry, colours);
+		const relative = path.relative(ROOT, entry.output).replace(/\\/g, '/');
+		if (await isCurrent(entry, rendered)) continue;
+		if (check) {
+			console.error(`[ERROR] ${relative} is stale; run npm run gen`);
+			stale++;
+			continue;
+		}
+		const bytes = entry.kind === 'ico' ? packIco(rendered) : rendered[0].png;
+		fs.writeFileSync(entry.output, bytes);
+		console.log(`[OK] Generated ${relative}.`);
+	}
+	if (stale > 0) process.exit(1);
+	console.log('[OK] Paused tray icons are current.');
+}
+
+main().catch((err) => {
+	console.error(`[ERROR] ${err.message}`);
+	process.exit(1);
+});

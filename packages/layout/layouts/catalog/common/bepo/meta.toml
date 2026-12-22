@@ -21,7 +21,7 @@ variants = []
 source_url = "https://cdn.bepo.fr/macosx/fr-dvorak-bepo-macosx-1.1rc2.dmg"
 source_sha256 = "1ae285b4d523e3969474eab01084fdf09145f00cdb4daae1245ac2d52e30b6ba"
 # Windows emulates registry layouts in AutoHotkey; its replay of bépo's chained
-# dead keys is checked by the PC agent first (docs/tooling/windows-pc-agent-handoff.md).
+# dead keys is checked by the PC agent first ({ergoptia.docs}/tooling/windows-pc-agent-handoff.md).
 platforms = ["linux", "macos"]
 # The ISO default map set: the key left of 1 is macOS code 10 and the ISO key
 # left of Z code 50 (the Apple ISO numbering).

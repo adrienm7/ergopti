@@ -37,6 +37,7 @@ local RI          = require("hotstrings.engine.expander.registry_index")
 for k, v in pairs(RI) do M[k] = v end
 
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Collisions = require("hotstrings.engine.matcher.collisions")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
@@ -705,7 +706,7 @@ function M.add(trigger, replacement, opts)
 	-- are text, resolved once here so the matcher, the case forms and the preview
 	-- see the characters. A key token is always "final": the caret is no longer
 	-- behind this text, so nothing can chain off it.
-	-- A template entry (docs/design/hotstring-templates.md) keeps its output as
+	-- A template entry (packages/features/hotstrings/docs/hotstring-templates.md) keeps its output as
 	-- written: its braces belong to the template grammar, which the loader already
 	-- compiled onto `opts.template`. It presses keys and reads the desktop, so it
 	-- is final like any output that does.
@@ -1036,6 +1037,27 @@ end
 -- ======= 3/ Module API =======
 -- =============================
 -- =============================
+
+--- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- catalogue/palette_catalogue.lua): the enabled groups' mappings, each with
+--- what it types. A key output lists its typed text and keeps its keys to press.
+--- @return table Array of { trigger, output, group, section, is_private, personal, kind, repl }.
+function M.palette_mappings()
+	if not require_state("palette_mappings") then return {} end
+	local list = {}
+	for _, m in ipairs(_state.mappings) do
+		local kind = "text"
+		if m.action ~= nil or m.workflow ~= nil then kind = "action"
+		elseif m.template ~= nil then kind = "template"
+		elseif m.plain_repl ~= nil and m.plain_repl ~= m.repl then kind = "keys" end
+		list[#list + 1] = {
+			trigger = m.trigger, output = kind == "keys" and m.plain_repl or m.repl, repl = m.repl,
+			group = m.group, section = m.section, is_private = m.is_private == true,
+			personal = m.group == PERSONAL_CATEGORY or m.personal_source ~= nil, kind = kind,
+		}
+	end
+	return list
+end
 
 --- Lists the shipped hotstrings the developer field run may type to prove a
 --- real expansion: enabled, from a bundled file, expanded by a terminator, a

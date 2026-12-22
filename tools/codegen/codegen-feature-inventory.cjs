@@ -15,6 +15,7 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { derived } = require('../lib/derived-cache.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
@@ -22,15 +23,25 @@ const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const OUT_JSON = repoPaths.rel('site.routes', 'ergoptia/feature-inventory.json');
-const OUT_MD = 'docs/feature-inventory.md';
+const OUT_MD = repoPaths.rel('ergoptia.docs', 'feature-inventory.md');
 const OUT_ACTIONS = repoPaths.rel('site.routes', 'ergoptia/action-inventory.json');
 const OUT_MENU = repoPaths.rel('site.routes', 'ergoptia/menu-gaps.json');
 const OUT_INPUT = repoPaths.rel('site.routes', 'ergoptia/input-inventory.json');
 const OUT_BEHAVIORS = repoPaths.rel('site.routes', 'ergoptia/behavior-inventory.json');
-const OUT_BEHAVIOR_MD = 'docs/behavior-inventory.md';
+const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', 'behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
 const OUT_HIDDEN_REASONS = 'apps/ergoptia/_shared/menu/data/hidden_row_reasons.json';
+
+/**
+ * The relative link from a generated Markdown file to a repository file.
+ * @param {string} from Repository path of the Markdown file.
+ * @param {string} target Repository path of the linked file.
+ * @returns {string} Link target.
+ */
+function linkFrom(from, target) {
+	return path.posix.relative(path.posix.dirname(from), target);
+}
 
 // The reason of every hidden restricted menu row, keyed by `section` or `section.row`.
 function loadHiddenReasons() {
@@ -325,7 +336,7 @@ function render(
 		behaviorLines.push('', `## ${behavior.path}`, '');
 		for (const os of Object.keys(OS)) {
 			behaviorLines.push(
-				`- ${os}: ${behavior.evidence[os].map((owner) => `[${owner.file}](../${owner.file}) — \`${owner.symbol}\`, SHA-256 \`${owner.sha256}\``).join('; ')}.`
+				`- ${os}: ${behavior.evidence[os].map((owner) => `[${owner.file}](${linkFrom(OUT_BEHAVIOR_MD, owner.file)}) — \`${owner.symbol}\`, SHA-256 \`${owner.sha256}\``).join('; ')}.`
 			);
 		}
 	}
@@ -340,8 +351,24 @@ function render(
 	};
 }
 
-/** Format owned outputs without applying the manual formatter's ignore policy. */
+/**
+ * Format owned outputs without applying the manual formatter's ignore policy.
+ * One output takes the formatter about half a second and one verification asks
+ * for the same ones dozens of times, so the text is kept per formatter version,
+ * configuration and source.
+ */
 function formatOwnedOutput(source, filepath) {
+	const formatter = JSON.parse(
+		fs.readFileSync(require.resolve('prettier/package.json'), 'utf8')
+	).version;
+	const configuration = fs.readFileSync(path.join(ROOT, '.prettierrc'), 'utf8');
+	return derived('formatted-outputs', [formatter, configuration, filepath, source], () =>
+		runFormatter(source, filepath)
+	);
+}
+
+/** Runs the formatter over one text. */
+function runFormatter(source, filepath) {
 	return execFileSync(
 		process.execPath,
 		[
@@ -416,4 +443,4 @@ if (require.main === module) {
 			fs.writeFileSync(path.join(ROOT, name), content);
 }
 
-module.exports = { render, check, withSectionReasons };
+module.exports = { render, check, linkFrom, withSectionReasons };

@@ -18,8 +18,15 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { readWithServerRetry, fetchGitHubApi } = require('../ci/github-api-read.cjs');
+const {
+	readWithServerRetry,
+	readGitHubApis,
+	readAll,
+	retryServerErrors,
+	fetchGitHubApi
+} = require('../ci/github-api-read.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -42,6 +49,54 @@ function scripted(answers) {
 			return { ok: answer < 300, status: answer, json: async () => ({ answer }) };
 		}
 	};
+}
+
+/** Several reads at once: bounded, answered in order, refused as one. */
+async function sideBySideReads() {
+	// Reads side by side answer in the order asked, a bounded number at a time.
+	let running = 0;
+	let most = 0;
+	const items = Array.from({ length: 30 }, (_, index) => index);
+	const doubled = await readAll(items, async (item) => {
+		most = Math.max(most, ++running);
+		await new Promise((resolve) => setTimeout(resolve, (30 - item) % 7));
+		running--;
+		return item * 2;
+	});
+	assert.deepEqual(
+		doubled,
+		items.map((item) => item * 2)
+	);
+	assert.ok(most > 1 && most <= 8, `${most} reads ran at once`);
+	await assert.rejects(
+		readAll(items, async (item) => {
+			if (item === 20) throw new Error('one refusal');
+		}),
+		/one refusal/
+	);
+
+	// The synchronous caller gets every answer, or the refusal of one of them.
+	if (process.platform !== 'win32') {
+		const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-gh-'));
+		const inherited = process.env.PATH;
+		try {
+			const gh = '#!/bin/sh\n[ "$2" = /refused ] && { echo "HTTP 404" >&2; exit 1; }\n';
+			fs.writeFileSync(path.join(folder, 'gh'), gh + 'echo "{\\"asked\\":\\"$2\\"}"\n', {
+				mode: 0o755
+			});
+			process.env.PATH = folder + path.delimiter + inherited;
+			assert.deepEqual(readGitHubApis(['/a', '/b', '/c']), [
+				{ asked: '/a' },
+				{ asked: '/b' },
+				{ asked: '/c' }
+			]);
+			assert.deepEqual(readGitHubApis([]), []);
+			assert.throws(() => readGitHubApis(['/a', '/refused', '/c']));
+		} finally {
+			process.env.PATH = inherited;
+			fs.rmSync(folder, { recursive: true, force: true });
+		}
+	}
 }
 
 async function main() {
@@ -87,6 +142,16 @@ async function main() {
 	};
 	assert.throws(() => readWithServerRetry(failing, [1, 1]), /gh failed/);
 	assert.equal(reads, 2, 'a 502 is read again, a 404 is not');
+
+	// Its asynchronous twin too.
+	reads = 0;
+	await assert.rejects(
+		retryServerErrors(async () => failing(), [1, 1]),
+		/gh failed/
+	);
+	assert.equal(reads, 2);
+
+	await sideBySideReads();
 
 	// No CI script fetches the API outside the shared reader.
 	const reader = require('../lib/repo-paths.cjs').rel('tools.ci', 'github-api-read.cjs');

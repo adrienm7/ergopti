@@ -4,7 +4,7 @@
 --- MODULE: Studio Hotstrings (Shared)
 --- DESCRIPTION:
 --- The user's own hotstrings as Ergopti Studio types a corpus with them
---- (LAYOUT_ANALYSIS_HOST.loadHotstrings, docs/design/layout-analysis.md « Typed
+--- (LAYOUT_ANALYSIS_HOST.loadHotstrings, packages/analysis/analyzer/docs/layout-analysis.md « Typed
 --- with the Ergopti+ shortcuts »): the catalogue sections enabled in their
 --- configuration, the entries of their enabled personal sections, their end
 --- characters and their cascade bound. The macOS and Linux hosts answer the

@@ -18,6 +18,8 @@
 ; invisible modal dialog while the shared adapter is loaded.
 LoggerDebug(Args*) => ""
 LoggerError(Args*) => ""
+; Nor a stall report: its window events are counted in the driver's process only.
+HotPath_NoteWinEvent() => 0
 
 #Include %A_ScriptDir%\..\..\..\vendor\UIA.ahk
 #Include %A_ScriptDir%\..\..\..\platform\focus\window_info.ahk

@@ -32,6 +32,7 @@ const path = require('path');
 const vm = require('vm');
 // The application's folder names (manifest/products.json via app_dirs).
 const { folderName } = require('./lib/app-dirs.cjs');
+const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -44,67 +45,16 @@ const fail = (message) => failures.push(message);
 
 const en = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
-// =============================
-// =============================
-// ======= 1/ A Tiny DOM =======
-// =============================
-// =============================
-
-/** One element: the few properties and methods the page touches. */
-function element(id, tag) {
-	return {
-		id,
-		tagName: (tag || 'div').toUpperCase(),
-		textContent: '',
-		className: '',
-		disabled: false,
-		hidden: false,
-		listeners: {},
-		addEventListener(type, handler) {
-			(this.listeners[type] = this.listeners[type] || []).push(handler);
-		},
-		dispatch(type) {
-			for (const handler of this.listeners[type] || []) handler({ target: this });
-		}
-	};
-}
-
-/** Builds the document of index.html, element ids and states read from the real file. */
-function makeDocument() {
-	const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
-	const elements = {};
-	for (const match of html.matchAll(/<(\w+)([^>]*)\bid="([^"]+)"([^>]*)>/g)) {
-		const el = element(match[3], match[1]);
-		const attributes = match[2] + match[4];
-		el.disabled = /\bdisabled\b/.test(attributes);
-		el.hidden = /\bhidden\b/.test(attributes);
-		elements[match[3]] = el;
-	}
-	return {
-		elements,
-		// i18n.js gives the root the active locale (WCAG 3.1.1, ce1740a67a).
-		// a11y_prefs.js writes the reading preferences on the root (none here).
-		documentElement: {
-			lang: (/<html lang="([^"]+)"/.exec(html) || [])[1],
-			setAttribute() {},
-			removeAttribute() {},
-			getAttribute: () => null
-		},
-		readyState: 'complete',
-		addEventListener() {},
-		getElementById(id) {
-			return elements[id] || null;
-		},
-		querySelectorAll() {
-			return [];
-		}
-	};
-}
+// ==========================
+// ==========================
+// ======= 1/ The Page =======
+// ==========================
+// ==========================
 
 /** Loads the page into a sandbox and returns what the host sees of it. */
 function loadPage() {
 	const posted = [];
-	const document = makeDocument();
+	const document = makeDocument(PAGE);
 	const sandbox = { document, console, posted };
 	sandbox.window = sandbox;
 	// a11y_prefs.js listens for a storage change made by another document.
@@ -150,11 +100,11 @@ const ERROR = {
 	more: 0
 };
 
-// =============================
-// =============================
+// ==========================
+// ==========================
 // ======= 2/ The Checks =======
-// =============================
-// =============================
+// ==========================
+// ==========================
 
 {
 	const page = loadPage();

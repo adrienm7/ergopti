@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2535,
-		"total": 14911,
-		"app": 14259,
+		"files": 2533,
+		"total": 14903,
+		"app": 14252,
 		"reverse_dns": 226,
-		"lab": 426
+		"lab": 425
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -62,7 +62,7 @@
 			"app": 2
 		},
 		".prettierignore": {
-			"app": 25
+			"app": 24
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
@@ -3219,9 +3219,6 @@
 		"apps/ergoptia/windows/tests/meta/suite/test_priority_baseline_single_source.ahk": {
 			"app": 4
 		},
-		"apps/ergoptia/windows/tests/meta/suite/test_require_state_pattern.ahk": {
-			"lab": 1
-		},
 		"apps/ergoptia/windows/tests/meta/suite/test_run_all_include_integrity.ahk": {
 			"app": 3
 		},
@@ -5470,7 +5467,7 @@
 			"app": 1
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/features/distribution-and-updates/suite.json": {
 			"app": 4
@@ -6125,7 +6122,7 @@
 			"app": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 28
+			"app": 26
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"app": 1
@@ -6812,9 +6809,6 @@
 			"app": 2
 		},
 		"tools/test/test-macos-hammerspoon-cache.cjs": {
-			"app": 1
-		},
-		"tools/test/test-macos-launch-qualification.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-launcher-localizations.cjs": {
@@ -7586,7 +7580,7 @@
 			"app": 1
 		},
 		"tools/test/test-verify-change-full-plan.cjs": {
-			"app": 32
+			"app": 31
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"app": 2

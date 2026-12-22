@@ -10,7 +10,7 @@ score, for the Lab and the site optimiser page.
 The optimizer runs a search over key swaps, scored by `@ergopti/analyzer`,
 for the `/lab/optimiser` page of the site and the Lab window of the
 app on Windows, macOS and Linux. Its design is in
-[docs/design/layout-optimizer.md](../../../docs/design/layout-optimizer.md).
+[packages/analysis/optimizer/docs/layout-optimizer.md](docs/layout-optimizer.md).
 
 The app and the site still read these files from
 the `layout_optimizer/` folder of the app's shared UI tree: that folder is a generated

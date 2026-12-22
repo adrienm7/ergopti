@@ -73,6 +73,18 @@ SIHO_IsOwned(Token, Hook) {
 	} finally Critical(PreviousCritical)
 }
 
+; The live hook a named owner armed, or 0. The caller keeps its query and its use
+; of the hook in one Critical, as with SIHO_IsOwned.
+; @param Owner {String} The name given to SIHO_StartOwned.
+; @returns {Object|Integer}
+SIHO_HookOf(Owner) {
+	global _SIHO_Owners
+	for _, Record in _SIHO_Owners
+		if (Record["owner"] == Owner)
+			return Record["hook"]
+	return 0
+}
+
 ; Stops and unregisters one exact owner as a single terminal transaction. A
 ; refused native Stop leaves the record intact so lifecycle teardown can retry.
 SIHO_StopOwned(Token, Hook) {

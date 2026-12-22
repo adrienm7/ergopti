@@ -42,6 +42,8 @@ function run(failure, options = {}) {
 							'./lib/js-feature-inventory.cjs',
 							'./lib/js-suite-spawn.cjs',
 							'./lib/host-capabilities.cjs',
+							'./lib/job-slots.cjs',
+							'./lib/unit-durations.cjs',
 							'./lib/bound-measurements.cjs'
 						].includes(name)
 					)

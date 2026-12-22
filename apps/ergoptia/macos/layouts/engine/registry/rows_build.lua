@@ -4,7 +4,7 @@
 --- MODULE: Layout Rows Build (macOS live replace)
 --- DESCRIPTION:
 --- Installs a layout that types the number-row options and makes it the typing
---- layout with no logout (docs/design/layout-option-emulation.md, section 3.1).
+--- layout with no logout (packages/layout/editor/docs/layout-option-emulation.md, section 3.1).
 --- macOS keeps typing the cells it cached for a keyboard it has seen (probe M3),
 --- so every build is a NEW loose .keylayout under its own name and id
 --- (layouts/engine/composer/keylayout_rows.lua): written, enabled through the enabled-sources

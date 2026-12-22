@@ -109,6 +109,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit decline the hotstring editor's confirmations in
 	// every way; the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs',
+	// Real Chromium and WebKit use the import dialog with the keyboard; the same
+	// browser lane runs it as its own step.
+	repoPaths.rel('tools.test', 'browser', 'hotstring-import-dialog.playwright.cjs'),
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;

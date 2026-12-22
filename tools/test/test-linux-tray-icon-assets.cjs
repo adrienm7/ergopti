@@ -8,7 +8,7 @@
  * The running logos are byte copies of the site's logos (the manifest's
  * site_img folder): logo_simple.png, the logo the Windows tray draws too, and
  * the macOS second variant's logo_white.png. The paused ones carry a pause
- * badge drawn by codegen-tray-paused-icons.cjs, guarded by
+ * badge drawn by {tools}/codegen/codegen-tray-paused-icons.cjs, guarded by
  * test-tray-paused-icon-shape.cjs. They are kept in _shared because every
  * Linux package format and the macOS app ship that tree and none ships the
  * site's images.
@@ -65,7 +65,10 @@ try {
 	fs.mkdirSync(path.join(sandbox, '_shared', 'tray', 'data'), { recursive: true });
 	fs.writeFileSync(path.join(sandbox, '_shared', 'tray', 'data', 'ergopti_tray.png'), logo);
 	for (const format of ['deb', 'rpm', 'appimage']) {
-		const source = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${format}.sh`), 'utf8');
+		const source = fs.readFileSync(
+			repoPaths.abs('tools.build', `build-linux-${format}.sh`),
+			'utf8'
+		);
 		const section = source.match(
 			/^# (?:\d+\. )?(?:Placeholder|Application) icon\n(?:# -+\n)?([\s\S]*?)(?=\n# -{10,})/m
 		);

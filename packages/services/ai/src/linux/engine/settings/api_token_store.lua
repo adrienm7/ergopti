@@ -43,6 +43,7 @@ local M = {}
 local Logger      = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Identifiers = require("core.text.engine.identifiers")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.settings.api_token_store"
 
@@ -51,6 +52,14 @@ M.REFERENCE_PREFIX = "secret-service:"
 local TOOL = "secret-tool"
 -- The stand-in tool a test installed, or nil.
 local _tool_override = nil
+
+--- The secret-tool to run: the trusted copy the availability check found, never
+--- PATH's first one, which would be handed the API keys.
+--- @return string path
+local function tool()
+	return _tool_override or SystemCommands.path(TOOL)
+end
+
 local APPLICATION_ATTRIBUTE = "application"
 -- The application value every stored item carries since the first release.
 -- It is a storage identity, not the product name: renaming it with the
@@ -105,7 +114,7 @@ end
 --- @return string output Its standard output, byte for byte.
 --- @return string stderr What it wrote on its standard error.
 local function run_tool(args, input)
-	local words = { ShellRunner.quote(_tool_override or TOOL) }
+	local words = { ShellRunner.quote(tool()) }
 	for _, arg in ipairs(args) do words[#words + 1] = ShellRunner.quote(arg) end
 	local uv = require("luv")
 	local dir = uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-secret-tool-XXXXXX")
@@ -448,8 +457,8 @@ function M.store_async(entry_id, token, timeout_ms, callback)
 	local env = environment_rows()
 	if not env then callback(nil, "the process environment is unreadable") return end
 	env[#env + 1] = SECRET_INPUT_VARIABLE .. "=" .. token
-	return run_async("sh", {
-		"-c", FEED_SCRIPT, _tool_override or TOOL, "store",
+	return run_async("/bin/sh", {
+		"-c", FEED_SCRIPT, tool(), "store",
 		"--label=" .. Identifiers.app.name .. " API key " .. name,
 		APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	}, env, timeout_ms, function(status, _, stderr, reason)
@@ -478,7 +487,7 @@ function M.clear_async(reference, timeout_ms, callback)
 		callback(ok == true, ok == true and nil or tostring(reason))
 		return
 	end
-	return run_async(_tool_override or TOOL, {
+	return run_async(tool(), {
 		"clear", APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	}, nil, timeout_ms, function(status, _, stderr, reason)
 		if status == 0 then
@@ -503,9 +512,11 @@ function M.probe_lock_async(timeout_ms, callback)
 		callback(locked == true and "locked" or locked == false and "unlocked" or "unknown")
 		return
 	end
-	local tool = _probe_tool_override or "gdbus"
-	if not ShellRunner.has_command(tool, true) then callback("unknown", "gdbus is not installed") return end
-	return run_async(tool, {
+	if not ShellRunner.has_command(_probe_tool_override or "gdbus", true) then
+		callback("unknown", "gdbus is not installed")
+		return
+	end
+	return run_async(_probe_tool_override or SystemCommands.path("gdbus"), {
 		"call", "--session", "--dest", "org.freedesktop.secrets",
 		"--object-path", "/org/freedesktop/secrets/aliases/default",
 		"--method", "org.freedesktop.DBus.Properties.Get", "org.freedesktop.Secret.Collection", "Locked",

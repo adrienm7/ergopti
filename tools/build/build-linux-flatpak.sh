@@ -159,7 +159,7 @@ default-branch: stable
 runtime: org.freedesktop.Platform
 runtime-version: '24.08'
 sdk: org.freedesktop.Sdk
-# The proxy sign-in relay (docs/design/proxy-auth-relay.md) is Go: it is built
+# The proxy sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md) is Go: it is built
 # with the SDK's own toolchain, like every other ELF in /app.
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.golang

@@ -1,0 +1,85 @@
+[
+	{
+		"source": "snippets.json",
+		"format": "raycast",
+		"items": [
+			{
+				"trigger": "@@",
+				"output": "ada@example.org",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "snippets.json#1"
+			},
+			{
+				"trigger": "!meet",
+				"output": "Meeting on {date:+7d,dddd DD MMMM} at {time}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["date_token_approximated"],
+				"where": "snippets.json#2"
+			},
+			{
+				"trigger": "!shout",
+				"output": "{clipboard|upper}!{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "snippets.json#3"
+			},
+			{
+				"trigger": "!old",
+				"output": "{clipboard_history:2}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["clipboard_history"],
+				"where": "snippets.json#5"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": "!ask",
+				"where": "snippets.json#4",
+				"detail": "{argument name=\"who\"}"
+			},
+			{
+				"code": "no_trigger",
+				"label": "No keyword",
+				"where": "snippets.json#6",
+				"detail": null
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_entry",
+				"where": "snippets.json#7",
+				"detail": null
+			}
+		]
+	}
+]

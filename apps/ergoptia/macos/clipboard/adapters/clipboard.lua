@@ -116,7 +116,24 @@ end
 -- Paste) read to leave an item out of their history: transient, since the
 -- driver restores the user's clipboard right after the paste, and concealed,
 -- since an expansion or an LLM answer may hold private text.
-M.TRANSIENT_TYPES = { "org.nspasteboard.TransientType", "org.nspasteboard.ConcealedType" }
+-- The marker a password manager (1Password, Bitwarden, KeePassXC) puts on a copied secret.
+local CONCEALED_TYPE = "org.nspasteboard.ConcealedType"
+local TRANSIENT_TYPES = { "org.nspasteboard.TransientType", CONCEALED_TYPE }
+
+--- Reads the clipboard for a window that shows it (the hotstring palette's New
+--- form): never a password manager's secret, which carries the concealed
+--- marker. A pasteboard whose types cannot be read is not shown either.
+--- @return table preview { text? } or { concealed = true }; {} when unreadable.
+function M.read_for_preview()
+	local ok, types = pcall(hs.pasteboard.contentTypes)
+	if not ok or type(types) ~= "table" then return {} end
+	for _, uti in ipairs(types) do
+		if uti == CONCEALED_TYPE then return { concealed = true } end
+	end
+	local text = M.read()
+	if text == nil or text == "" then return {} end
+	return { text = text }
+end
 
 --- Adds the transient markers to the payload the caller has just written. The
 --- add form keeps the payload and the change count; NSPasteboard refuses it
@@ -124,7 +141,7 @@ M.TRANSIENT_TYPES = { "org.nspasteboard.TransientType", "org.nspasteboard.Concea
 --- a user's copy. A refusal leaves the paste valid, only visible to managers.
 --- @return boolean marked True when every marker was added.
 function M.mark_transient()
-	for _, uti in ipairs(M.TRANSIENT_TYPES) do
+	for _, uti in ipairs(TRANSIENT_TYPES) do
 		local ok, added = pcall(hs.pasteboard.writeDataForUTI, uti, "", true)
 		if not ok or added ~= true then
 			Logger.warn(LOG, "Transient pasteboard marker %s was not added (%s).", uti, tostring(added))

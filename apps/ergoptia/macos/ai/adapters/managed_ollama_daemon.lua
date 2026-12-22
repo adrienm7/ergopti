@@ -17,7 +17,7 @@ local MAX_PROTOCOL_BYTES = require("core.process.adapters.owned_program_runner")
 local REFUSAL_PATTERN = "Managed Ollama daemon admission refused: [%w_.:=, %-]+%."
 local DIAGNOSTIC_LIMIT = 4096
 -- The serve owner's sign-in relay decisions (ai/engine/ollama/managed_ollama_proxy_relay.py,
--- docs/design/proxy-auth-relay.md): fixed words only, logged as they arrive.
+-- {ergoptia.docs}/design/proxy-auth-relay.md): fixed words only, logged as they arrive.
 local RELAY_PATTERN = "^Managed Ollama proxy sign%-in relay: ([a-z_]+) ?([a-z_]*)%.$"
 local RELAY_WARNINGS = { not_installed = true, refused = true, receipt_failed = true }
 

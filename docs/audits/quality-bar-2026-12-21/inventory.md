@@ -148,3 +148,14 @@ bound by these floors):
    `@layer` they are the only way to do it, so they stay until the floor
    moves; the others are removed by fixing the specificity they fight.
 4. `:where()` cannot lower specificity on WebView2 87 either.
+
+Note: `theme.css` already uses `:where()` and `:is()` (focus ring, target
+sizes, reading preferences), so on WebView2 87 those rules are dropped today;
+the effective Windows floor for them is Chromium 88.
+
+## Progress
+
+| Date       | Change                                                                                                                                                                                                                           | Effect                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 2026-12-22 | px to rem in the 26 shared app window sheets (`tools/dev/css-px-to-rem.cjs`)                                                                                                                                                     | px 1,868 → 0 on that surface; browser zoom, reading and accessibility suites unchanged |
+| 2026-12-22 | Colour scale generated from two base hues (`_shared/core/ui/data/web_theme_scale.toml` → `_shared/ui/_generated/theme_scale.css`), hue-sweep test `tools/test/test-web-theme-scale.cjs`; the dialog look of `theme.css` reads it | colour −25 in `theme.css`; dialog text AAA in both appearances for every hue           |

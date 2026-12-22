@@ -117,7 +117,7 @@ replays separately. No G4 latency or long-duration memory measurement is made.
 
 ## Automatic review and its limits
 
-The live [behavior inventory](../../../behavior-inventory.md) supplements the
+The live [behavior inventory](../../../../apps/ergoptia/docs/behavior-inventory.md) supplements the
 existing configuration/action/menu inventories. Its authored source is
 `static/ergopti_plus/_shared/modules/features/behaviors.json`; the regular feature
 inventory generator, website prebuild and generated-output drift gate own its

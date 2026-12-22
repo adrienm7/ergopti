@@ -300,6 +300,10 @@ local function _probe_gtk()
 		Logger.debug(LOG, "lgi.WebKit2 not available — webview rendering disabled.")
 		return false
 	end
+	if require("core.ui.engine.gui_stack").display_absent(lgi) then
+		Logger.debug(LOG, "GTK has no display to draw on — webview rendering disabled.")
+		return false
+	end
 	_lgi = lgi
 	Logger.success(LOG, "GTK/WebKit2GTK available via lgi — webview rendering enabled.")
 	return true, type(native) == "table" or type(native) == "userdata"
@@ -365,6 +369,7 @@ local BRIDGE_MODULES = {
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
 	hotstring_editor      = "hotstrings.ui.hotstring_editor.bridge",
+	hotstring_palette     = "hotstrings.ui.hotstring_palette",
 	-- Keyed by the DIRECTORY name. It read "hotstrings_config" until 2026-08-05,
 	-- which gave that name a working bridge and no page: resolve_app_dir() looks
 	-- for _shared/ui/<name>/index.html and there is no _shared/ui/hotstrings_config,
@@ -403,6 +408,16 @@ local function _load_handler(app_name)
 	end
 	Logger.warn(LOG, "Bridge handler not found or invalid: %s", module_name)
 	return nil
+end
+
+--- Opens an app through its bridge, which prepares the session its page asks
+--- for: how an engine opens a window without naming the UI module behind it.
+--- @param app_name string The shared-UI app directory name.
+--- @param options table|nil What the bridge's open() takes.
+--- @return boolean opened
+function M.open_app(app_name, options)
+	local handler = _load_handler(app_name)
+	return type(handler) == "table" and type(handler.open) == "function" and handler.open(options) == true
 end
 
 --- Names the bridge module an app loads, so a test can stand in for it
@@ -499,10 +514,12 @@ M.TRAY_COMMAND_PAGES = {
 	layout_manager = "layout_manager", -- config-key-literal-ok: the page directory, named like its row
 	llm_model_selector = "model_browser",
 	personal_hotstring_open_editor = "hotstring_editor",
+	personal_hotstring_import = "hotstring_editor",
 	setup_wizard = "onboarding",
 	show_apps = "metrics_apps",
 	show_typing = "metrics_typing",
 	[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = "ergotype",
+	[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
 }
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge

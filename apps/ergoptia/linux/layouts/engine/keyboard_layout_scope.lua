@@ -17,7 +17,7 @@
 ---    sections and fields of config.toml survive.
 --- 3. Acknowledged by the session: the participant settles only once the layout
 ---    manager reports the new layout read back from the running session
----    (docs/design/layout-option-emulation.md, section 5). A choice this session
+---    (packages/layout/editor/docs/layout-option-emulation.md, section 5). A choice this session
 ---    cannot apply (no layout of ours, a desktop without a live path) is stored
 ---    and acknowledged with its reason, as Windows keeps an inert choice. A load
 ---    the session refuses reverts the rows, so the file never claims options the

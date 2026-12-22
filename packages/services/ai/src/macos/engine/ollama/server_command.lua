@@ -13,7 +13,7 @@
 --- relay variables and a managed network lets nothing else out. A relay that
 --- demands an NTLM or Negotiate sign-in is answered by Ergopti's local relay
 --- (run_with_proxy_sign_in_relay in network-retry.sh,
---- docs/design/proxy-auth-relay.md), with deadlines from the timings registry.
+--- {ergoptia.docs}/design/proxy-auth-relay.md), with deadlines from the timings registry.
 --- A refused sign-in starts it without the proxy and leaves a receipt
 --- (ai/engine/api/proxy_relay_receipt.lua) that refuses the pull. The managed
 --- daemon's owner (managed_ollama_serve.py) asks the same relay for its captured
@@ -59,7 +59,7 @@ local function resolve_log_dir(unified_log_file)
 end
 
 --- The sign-in relay arguments of the managed serve owner
---- (docs/design/proxy-auth-relay.md, "macOS managed daemon"): the receipt a
+--- ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon"): the receipt a
 --- refusal lands in, which the pull reads whichever owner started the daemon,
 --- the registry's CONNECT authority and the relay deadlines.
 --- @return string|nil arguments Shell-quoted, with a leading space.

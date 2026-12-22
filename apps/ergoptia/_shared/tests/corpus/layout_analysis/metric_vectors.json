@@ -1,5 +1,5 @@
 {
-	"_description": "Reference vectors of the layout analysis engine (tools/test/test-layout-analysis-engine.cjs): a layout of the shared library, a keyboard, a tiny text and the metric values computed by hand from the definitions of docs/design/layout-analysis.md. Percentages are shares of the key bigrams or trigrams without a thumb key, of keystrokes or of characters, as each definition says.",
+	"_description": "Reference vectors of the layout analysis engine (tools/test/test-layout-analysis-engine.cjs): a layout of the shared library, a keyboard, a tiny text and the metric values computed by hand from the definitions of packages/analysis/analyzer/docs/layout-analysis.md. Percentages are shares of the key bigrams or trigrams without a thumb key, of keystrokes or of characters, as each definition says.",
 	"schema_version": 1,
 	"vectors": [
 		{

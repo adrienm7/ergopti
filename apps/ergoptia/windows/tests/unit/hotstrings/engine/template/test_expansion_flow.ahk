@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Template Expansion Order (Windows)
 ; DESCRIPTION:
 ; A fired template entry (expansion.ahk) against fake ports, in the order of
-; docs/design/hotstring-templates.md: the secure-field gate before any source;
+; packages/features/hotstrings/docs/hotstring-templates.md: the secure-field gate before any source;
 ; the prefetch and the render before anything is typed; a refusal types
 ; nothing, keeps the trigger, logs one warning, shows the translated notice and
 ; types back an end key the expansion held; a change of input cancels; the

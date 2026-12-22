@@ -25,7 +25,7 @@ M.MISSING_TITLE = "⚠︎"
 -- The logo of each [ui] menubar_icon variant, by pause state, under the shared
 -- tray/data folder: the running ones are byte copies of the site's logo_simple
 -- and logo_white, the paused ones its logo_simple_disabled and logo_black with
--- a pause badge (codegen-tray-paused-icons.cjs), so the paused
+-- a pause badge ({tools}/codegen/codegen-tray-paused-icons.cjs), so the paused
 -- item differs by its outline, not only by its colours.
 local FILES = {
 	v1 = { active = "ergopti_tray.png",       paused = "ergopti_tray_paused.png" },
