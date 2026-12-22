@@ -6,4 +6,4 @@
 --- Replays the shared repository-root contract from this driver's folder.
 --- ==============================================================================
 
-require("tests.lua.core.repo_root_contract").run(require("tests.helpers"), "ergoptia.macos")
+require("tests.lua.core_text.repo_root_contract").run(require("tests.helpers"), "ergoptia.macos")

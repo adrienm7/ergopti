@@ -18,7 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const repoPaths = require('../lib/repo-paths.cjs');
+const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
 const DRIVER = 'tools/build/build-linux-driver.sh';
 const BUILDER = 'tools/build/build-linux-native-output.sh';
@@ -169,8 +169,8 @@ function generatedNativeRecipe(root, rev = null) {
 
 /** Match the resolved static-tree key without crossing the actual Linux driver root. */
 function isGeneratedLinuxAsset(target, artifacts) {
-	// A package target starts with the app folder's name, as the clone does.
-	const app = `${path.posix.basename(repoPaths.rel('ergoptia'))}/`;
+	// A package target starts below the folder that holds the app, as the clone does.
+	const app = `${PACKAGE_TREES}/`;
 	return (
 		typeof target === 'string' &&
 		target.startsWith(`${app}linux/`) &&

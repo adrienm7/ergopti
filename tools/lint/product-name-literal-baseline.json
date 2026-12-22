@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2445,
-		"total": 14687,
-		"app": 14040,
+		"files": 2442,
+		"total": 14666,
+		"app": 14019,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -4305,9 +4305,6 @@
 		"tools/audit/source-areas.py": {
 			"app": 1
 		},
-		"tools/audit/structure/apply-step.cjs": {
-			"app": 1
-		},
 		"tools/audit/structure/census.cjs": {
 			"app": 2
 		},
@@ -5522,7 +5519,7 @@
 			"app": 2
 		},
 		"tools/test/generated-linux-native-artifacts.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/lib/app-cloner-identity-probe.py": {
 			"reverse_dns": 2
@@ -6108,7 +6105,7 @@
 			"app": 1
 		},
 		"tools/test/test-e2e-gate-symmetry.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-editors-ime-keyboard.cjs": {
 			"app": 1
@@ -6964,7 +6961,7 @@
 			"app": 4
 		},
 		"tools/test/test-packaging-paths-exist.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test-page-direction.cjs": {
 			"app": 2
@@ -7154,22 +7151,22 @@
 			"app": 1
 		},
 		"tools/test/test-structure-ahk-basename.cjs": {
-			"app": 7
+			"app": 3
 		},
 		"tools/test/test-structure-ahk-dir-scans.cjs": {
 			"app": 1
 		},
 		"tools/test/test-structure-ahk-fixture-paths.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test-structure-ahk-scriptdir.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test-structure-folder-gain-lists.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-structure-gain-scope.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-structure-guard-needles.cjs": {
 			"app": 1
@@ -7184,10 +7181,7 @@
 			"app": 2
 		},
 		"tools/test/test-structure-path-forms.cjs": {
-			"app": 52
-		},
-		"tools/test/test-structure-platform-markers.cjs": {
-			"app": 1
+			"app": 51
 		},
 		"tools/test/test-structure-published-records.cjs": {
 			"app": 3
@@ -7196,9 +7190,6 @@
 			"app": 1
 		},
 		"tools/test/test-structure-python-sibling-imports.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-regex-tail-paths.cjs": {
 			"app": 1
 		},
 		"tools/test/test-structure-repin.cjs": {
@@ -7214,19 +7205,19 @@
 			"app": 1
 		},
 		"tools/test/test-structure-shared-driver-paths.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/test-structure-shared-root-switch.cjs": {
 			"app": 9
 		},
 		"tools/test/test-structure-shell-paths.cjs": {
-			"app": 6
+			"app": 3
 		},
 		"tools/test/test-structure-tool-lua-roots.cjs": {
 			"app": 6
 		},
 		"tools/test/test-structure-widened-join.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-structure-windows-tool-paths.cjs": {
 			"app": 4

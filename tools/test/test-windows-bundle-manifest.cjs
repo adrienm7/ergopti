@@ -487,29 +487,19 @@ for (const [label, pattern] of [
 	const compiled = entry.match(
 		/SplitPath\(_BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\), , &_AppDir\)/
 	);
-	if (
-		!compiled ||
-		!Object.hasOwn(repoPaths.ids, compiled[1]) ||
-		path.posix.dirname(repoPaths.rel(compiled[1])) !== APP_REL
-	)
+	if (path.posix.dirname(repoPaths.ids[compiled?.[1]] ?? '') !== APP_REL)
 		errors.push(
 			`${ENTRY_REL} no longer assigns the compiled _AppDir this gate maps bundle paths with.`
 		);
 }
 
-// _StaticDir is the folder that holds the whole application: both runs name the
-// application by the same path id, whose folder contains the driver's.
+// _StaticDir holds the whole application: both runs name it by the same path id.
 const appIds = [
 	/SplitPath\(_BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\), , &_StaticDir\)/,
 	/SplitPath\(RepoPaths\.Abs\("([\w.]+)", A_ScriptDir\), , &_StaticDir\)/
 ].map((pattern) => (entry.match(pattern) || [])[1]);
-if (
-	!Object.hasOwn(repoPaths.ids, appIds[0]) ||
-	appIds[0] !== appIds[1] ||
-	!DRIVER_REL.startsWith(`${repoPaths.rel(appIds[0])}/`)
-)
+if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]]}/`))
 	errors.push(`${ENTRY_REL} no longer assigns the _StaticDir this gate maps bundle paths with.`);
-
 // Every tree a runtime root global reaches: _SharedDir, _ExtensionsDir, the
 // registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported

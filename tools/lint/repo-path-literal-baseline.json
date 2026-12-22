@@ -2,8 +2,8 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2221,
-		"total": 10525,
-		"slash": 9050,
+		"total": 10510,
+		"slash": 9035,
 		"hop": 967,
 		"piecewise": 469,
 		"backslash": 39
@@ -6908,29 +6908,29 @@
 		},
 		"tools/test/test-structure-ahk-basename.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 3
 		},
 		"tools/test/test-structure-ahk-dir-scans.cjs": {
 			"slash": 1
 		},
 		"tools/test/test-structure-ahk-fixture-paths.cjs": {
 			"hop": 7,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-structure-ahk-scriptdir.cjs": {
 			"hop": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-structure-folder-bounds.cjs": {
 			"slash": 5
 		},
 		"tools/test/test-structure-folder-gain-lists.cjs": {
 			"hop": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-structure-gain-scope.cjs": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-structure-guard-needles.cjs": {
 			"hop": 8,
@@ -6957,7 +6957,7 @@
 		},
 		"tools/test/test-structure-platform-markers.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-structure-published-records.cjs": {
 			"hop": 1,
@@ -6972,7 +6972,7 @@
 		},
 		"tools/test/test-structure-regex-tail-paths.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-structure-repin.cjs": {
 			"slash": 5
@@ -6989,14 +6989,14 @@
 		},
 		"tools/test/test-structure-shared-driver-paths.cjs": {
 			"hop": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-structure-shared-root-switch.cjs": {
 			"slash": 13
 		},
 		"tools/test/test-structure-shell-paths.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 4
 		},
 		"tools/test/test-structure-tool-lua-roots.cjs": {
 			"hop": 3,
@@ -7005,7 +7005,7 @@
 		},
 		"tools/test/test-structure-widened-join.cjs": {
 			"hop": 2,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-structure-windows-tool-paths.cjs": {
 			"hop": 1,

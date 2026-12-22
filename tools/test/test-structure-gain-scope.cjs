@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FILE = 'apps/ergoptia/macos/infra/zz_probe_sections.lua';
@@ -35,7 +36,7 @@ function run() {
 		)
 	);
 	const leaving = step && step.moves.find(([o]) => o.startsWith('windows/tests/unit/ui/'));
-	if (!leaving || !fs.existsSync(path.join(REPO, 'apps/ergoptia', leaving[0]))) {
+	if (!leaving || !fs.existsSync(path.join(REPO, TREES_REL, leaving[0]))) {
 		console.log('[OK] folder gains stay in their driver: the ui step has landed.');
 		return;
 	}

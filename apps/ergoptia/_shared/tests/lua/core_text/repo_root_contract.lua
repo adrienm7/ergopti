@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/repo_root_contract.lua
+--- _shared/tests/lua/core_text/repo_root_contract.lua
 
 --- ==============================================================================
 --- MODULE: Repository Root Contract

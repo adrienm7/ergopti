@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
 
 const { RULES, GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
-const { appPath } = require('../lib/paths.cjs');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
 const failures = [];
@@ -146,7 +146,7 @@ for (const { driver, runner } of runners) {
 		const spec = GATE_COMMANDS[gate] || {};
 		if (spec.ahk) return spec.ahk.endsWith(runnerFile);
 		if (spec.npm)
-			return (PKG.scripts[spec.npm] || '').includes(runner.replace(/^apps\/ergoptia\/[^/]+\//, ''));
+			return (PKG.scripts[spec.npm] || '').includes(runner.slice(`${TREES_REL}/${driver}/`.length));
 		return false;
 	});
 	check(
