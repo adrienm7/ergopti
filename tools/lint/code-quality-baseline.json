@@ -1,14 +1,14 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4192,
-		"total": 18550,
+		"files": 4190,
+		"total": 18545,
 		"complex_function": 3183,
 		"long_function": 4968,
 		"dead_export": 903,
 		"duplicate_block": 3414,
 		"long_file": 5833,
-		"import_cycle": 249
+		"import_cycle": 244
 	},
 	"files": {
 		"apps/ergoptia/_shared/apps/engine/program_provider_picker.lua": {
@@ -2210,75 +2210,6 @@
 		"apps/ergoptia/linux/menu/ui/transactions/uninstall.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/adapters/wpm_surface.lua": {
-			"duplicate_block": 1,
-			"long_file": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/aggregate_walker.lua": {
-			"complex_function": 2
-		},
-		"apps/ergoptia/linux/metrics/engine/apps/category_file.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/focus_guard.lua": {
-			"complex_function": 9,
-			"dead_export": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/journal/sqlite_child.lua": {
-			"complex_function": 2
-		},
-		"apps/ergoptia/linux/metrics/engine/journal/sqlite_command.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/journal/sqlite_writer.lua": {
-			"complex_function": 9,
-			"long_file": 19,
-			"long_function": 2
-		},
-		"apps/ergoptia/linux/metrics/engine/keystats.lua": {
-			"complex_function": 16,
-			"dead_export": 2,
-			"long_file": 34,
-			"long_function": 2
-		},
-		"apps/ergoptia/linux/metrics/engine/ledger.lua": {
-			"complex_function": 3,
-			"dead_export": 7,
-			"duplicate_block": 1,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/ledger_import.lua": {
-			"complex_function": 3,
-			"dead_export": 2,
-			"duplicate_block": 1,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/ledger_rebuild.lua": {
-			"complex_function": 2,
-			"dead_export": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/pointer_metrics.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/preferences.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/reader/sqlite_reader.lua": {
-			"complex_function": 3,
-			"long_file": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/system/metrics.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_file": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/metrics/ui/flush_bridge.lua": {
@@ -5751,7 +5682,6 @@
 		"apps/ergoptia/macos/core/events/timer_scheduler.lua": {
 			"complex_function": 2,
 			"duplicate_block": 2,
-			"import_cycle": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -5863,9 +5793,6 @@
 		},
 		"apps/ergoptia/macos/core/process/adapters/task_output_turn.lua": {
 			"dead_export": 1
-		},
-		"apps/ergoptia/macos/core/text/engine/toml/reader.lua": {
-			"import_cycle": 1
 		},
 		"apps/ergoptia/macos/core/text/engine/toml/record_editor.lua": {
 			"complex_function": 2
@@ -6559,113 +6486,6 @@
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/adapters/kc_bridge.lua": {
-			"complex_function": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/aggregator/core.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/aggregator/events.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/aggregator/sql.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/host_signature.lua": {
-			"dead_export": 2
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_baseline.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_capture.lua": {
-			"complex_function": 10,
-			"long_file": 5,
-			"long_function": 3
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_clock.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_context.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_delivery.lua": {
-			"complex_function": 2,
-			"long_function": 3
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_history_session.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/macos/metrics/engine/capture/physical_transport.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/context_tracker.lua": {
-			"complex_function": 5,
-			"long_file": 10,
-			"long_function": 5
-		},
-		"apps/ergoptia/macos/metrics/engine/init.lua": {
-			"complex_function": 5,
-			"duplicate_block": 5,
-			"long_file": 23,
-			"long_function": 6
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/log_manager.lua": {
-			"complex_function": 13,
-			"dead_export": 7,
-			"duplicate_block": 2,
-			"long_file": 30,
-			"long_function": 6
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/rotation.lua": {
-			"complex_function": 3,
-			"long_file": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/sqlite_writer.lua": {
-			"complex_function": 2,
-			"long_file": 6,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/perf/phase_stats.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/privacy/context.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/export.lua": {
-			"complex_function": 2,
-			"duplicate_block": 2,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/ledger_replay.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/rebuild_snapshot.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/sqlite_reader.lua": {
-			"complex_function": 3,
-			"duplicate_block": 2,
-			"long_file": 7,
-			"long_function": 2
-		},
-		"apps/ergoptia/macos/metrics/engine/system/watchers.lua": {
-			"complex_function": 3,
-			"duplicate_block": 1,
-			"long_file": 5,
-			"long_function": 3
 		},
 		"apps/ergoptia/macos/metrics/ui/menu/metrics.lua": {
 			"complex_function": 3,
@@ -12953,6 +12773,177 @@
 			"complex_function": 3,
 			"dead_export": 2,
 			"long_file": 4
+		},
+		"packages/services/metrics/src/linux/adapters/wpm_surface.lua": {
+			"duplicate_block": 1,
+			"long_file": 1
+		},
+		"packages/services/metrics/src/linux/engine/aggregate_walker.lua": {
+			"complex_function": 2
+		},
+		"packages/services/metrics/src/linux/engine/apps/category_file.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/focus_guard.lua": {
+			"complex_function": 9,
+			"dead_export": 1,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/journal/sqlite_child.lua": {
+			"complex_function": 2
+		},
+		"packages/services/metrics/src/linux/engine/journal/sqlite_command.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua": {
+			"complex_function": 9,
+			"long_file": 19,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/linux/engine/keystats.lua": {
+			"complex_function": 16,
+			"dead_export": 2,
+			"long_file": 34,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/linux/engine/ledger.lua": {
+			"complex_function": 3,
+			"dead_export": 7,
+			"duplicate_block": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/ledger_import.lua": {
+			"complex_function": 3,
+			"dead_export": 2,
+			"duplicate_block": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/ledger_rebuild.lua": {
+			"complex_function": 2,
+			"dead_export": 1
+		},
+		"packages/services/metrics/src/linux/engine/pointer_metrics.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/preferences.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
+			"complex_function": 3,
+			"long_file": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/engine/system/metrics.lua": {
+			"complex_function": 2,
+			"long_file": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/adapters/kc_bridge.lua": {
+			"complex_function": 1,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/aggregator/core.lua": {
+			"duplicate_block": 1
+		},
+		"packages/services/metrics/src/macos/engine/aggregator/events.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/aggregator/sql.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/capture/host_signature.lua": {
+			"dead_export": 2
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_baseline.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_capture.lua": {
+			"complex_function": 10,
+			"long_file": 5,
+			"long_function": 3
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_clock.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_context.lua": {
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_delivery.lua": {
+			"complex_function": 2,
+			"long_function": 3
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_history_session.lua": {
+			"complex_function": 2,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/engine/capture/physical_transport.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/context_tracker.lua": {
+			"complex_function": 5,
+			"long_file": 10,
+			"long_function": 5
+		},
+		"packages/services/metrics/src/macos/engine/init.lua": {
+			"complex_function": 5,
+			"duplicate_block": 5,
+			"long_file": 23,
+			"long_function": 6
+		},
+		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
+			"complex_function": 13,
+			"dead_export": 7,
+			"duplicate_block": 2,
+			"long_file": 30,
+			"long_function": 6
+		},
+		"packages/services/metrics/src/macos/engine/journal/rotation.lua": {
+			"complex_function": 3,
+			"long_file": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
+			"complex_function": 2,
+			"long_file": 6,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/privacy/context.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/reader/export.lua": {
+			"complex_function": 2,
+			"duplicate_block": 2,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/engine/reader/ledger_replay.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/reader/rebuild_snapshot.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/engine/reader/sqlite_reader.lua": {
+			"complex_function": 3,
+			"duplicate_block": 2,
+			"long_file": 7,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/engine/system/watchers.lua": {
+			"complex_function": 3,
+			"duplicate_block": 1,
+			"long_file": 5,
+			"long_function": 3
 		},
 		"packages/services/metrics/src/web/metrics_freshness.js": {
 			"duplicate_block": 1
