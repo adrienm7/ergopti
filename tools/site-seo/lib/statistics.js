@@ -20,16 +20,3 @@ export function statisticsEndpoint(config) {
 	const code = config.statistics.goatcounter_code;
 	return code === '' ? null : `https://${code}.goatcounter.com/count`;
 }
-
-/**
- * The counter's script element, for the end of a page's body.
- * @param {Readonly<object>} config The validated configuration.
- * @param {string} source The address of js/statistics.js.
- * @returns {string} The element, or nothing while no code is set.
- */
-export function statisticsScript(config, source) {
-	const endpoint = statisticsEndpoint(config);
-	return endpoint === null
-		? ''
-		: `<script type="module" src="${source}" data-endpoint="${endpoint}"></script>`;
-}
