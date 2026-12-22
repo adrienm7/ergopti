@@ -116,6 +116,7 @@ if ok_sr then SqliteReader = sr_mod end
 -- At-rest encryption of the typed-text columns. Hard require: the setting must
 -- never silently degrade into "stored in clear".
 local TextCipher = require("metrics.engine.privacy.text_cipher")
+local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 -- Bulk conversion of rows written BEFORE the setting changed. Without it the
 -- toggle only ever protects the future, which is not what a user with a year of
 -- logs is asking for when they tick it.
@@ -1291,7 +1292,7 @@ end
 --- @param trigger string Typed hotstring trigger.
 --- @param replacement string Generated replacement text.
 --- @param timestamp_ms number Event timestamp.
---- @param h_type string|nil Expansion kind, as the dashboard groups them.
+--- @param h_type string|nil The mapping's group, stored as its family.
 --- @param deletes number|nil Characters erased before the replacement was typed.
 --- @param is_private boolean|nil True when the payload is PII.
 ---   Two sinks are affected, and only one of them is skipped. The per-character
@@ -1482,7 +1483,7 @@ function M.record_hotstring(app_id, trigger, replacement, timestamp_ms, h_type, 
 		kind = "fired",
 		trigger = trigger or "",
 		replacement = replacement,
-		h_type = h_type or "static",
+		h_type = HotstringFamily.of(h_type),
 		net_saved_chars = char_count(replacement) - char_count(trigger),
 	}
 end

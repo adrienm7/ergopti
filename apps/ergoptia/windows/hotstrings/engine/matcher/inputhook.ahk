@@ -2776,7 +2776,7 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 		"app",         Keystats.session_app,
 		"trigger",     trigger,
 		"replacement", replacement,
-		"h_type",      h_type
+		"h_type",      KL_HotstringFamily(h_type)
 	))
 }
 
