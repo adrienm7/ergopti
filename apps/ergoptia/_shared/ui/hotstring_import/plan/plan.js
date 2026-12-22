@@ -29,9 +29,7 @@
 	/** New, duplicate or conflict: an item against the hotstring its trigger has. */
 	function statusAgainst(item, other) {
 		if (!other) return parts.STATUS.NEW;
-		return other.output === item.output && (other.template === true) === item.template
-			? parts.STATUS.DUPLICATE
-			: parts.STATUS.CONFLICT;
+		return parts.sameResults(other, item) ? parts.STATUS.DUPLICATE : parts.STATUS.CONFLICT;
 	}
 
 	/** What happens to a row unless the user decides otherwise: a snippet the source had off arrives off. */
@@ -47,7 +45,7 @@
 		const before = index.existing.get(item.trigger);
 		const earlier = index.seen.get(item.trigger);
 		const status = statusAgainst(item, before || earlier);
-		if (!earlier) index.seen.set(item.trigger, { output: item.output, template: item.template });
+		if (!earlier) index.seen.set(item.trigger, item);
 		return {
 			item,
 			status,

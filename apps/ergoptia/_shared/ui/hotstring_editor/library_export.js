@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One readable JSON format on the three systems, with only the options an
- *    entry really has.
+ *    entry really has, its other results included.
  * 2. An entry that runs an action is left out and counted: the action belongs to
  *    this computer, and the import refuses it.
  * 3. The answer is said in words; a cancelled dialog says nothing.
@@ -41,6 +41,10 @@ var LIBRARY_EXPORT = (function () {
 		FLAGS.forEach((flag) => {
 			if (entry[flag] === true) out[flag] = true;
 		});
+		if (Array.isArray(entry.alternatives) && entry.alternatives.length) {
+			out.alternatives = entry.alternatives.slice();
+			if (entry.pick) out.pick = entry.pick;
+		}
 		if (typeof entry.priority === 'number') out.priority = entry.priority;
 		if (entry.enabled === false) out.enabled = false;
 		return out;

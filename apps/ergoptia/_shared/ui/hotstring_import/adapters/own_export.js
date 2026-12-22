@@ -13,7 +13,8 @@
  * 1. The outputs are already in the application's spelling: they are taken as written,
  *    and a template is compiled again before it is offered, since the file may
  *    come from anyone.
- * 2. Every option travels, the priority and the off state included.
+ * 2. Every option travels, the other results, the priority and the off state
+ *    included.
  * 3. A hotstring that runs an action is listed, never imported: the preview
  *    shows a text, and a file must not bring an action nobody saw.
  * ==============================================================================
@@ -47,7 +48,7 @@ HOTSTRING_IMPORT.registerFormat({
 						return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
 					collect.item({
 						trigger: entry.trigger,
-						builder: ctx.written(entry.output, entry.template === true),
+						builder: ctx.written(entry),
 						skip: entry.action ? { code: ctx.SKIP.ACTION, detail: String(entry.action) } : null,
 						flags: {
 							is_word: entry.is_word === true,

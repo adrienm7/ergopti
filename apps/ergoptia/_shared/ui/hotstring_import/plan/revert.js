@@ -17,7 +17,8 @@
 		const section = next.sections.find((candidate) => candidate.name === change.section);
 		const index = section
 			? section.entries.findIndex(
-					(entry) => entry.trigger === change.entry.trigger && entry.output === change.entry.output
+					(entry) =>
+						entry.trigger === change.entry.trigger && parts.sameResults(entry, change.entry)
 				)
 			: -1;
 		if (index < 0) return true;

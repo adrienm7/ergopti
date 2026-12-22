@@ -45,10 +45,19 @@
 		]);
 	}
 
-	/** The output of an item, shortened, its braces as typed and not as their {{} escapes. */
-	function shownOutput(item) {
-		const shown = item.template ? item.output : item.output.replace(/\{([{}])\}/g, '$1');
+	/** A text of an item, shortened, its braces as typed and not as their {{} escapes. */
+	function shownText(text, template) {
+		const shown = template ? text : text.replace(/\{([{}])\}/g, '$1');
 		return shown.length > OUTPUT_PREVIEW_CHARS ? shown.slice(0, OUTPUT_PREVIEW_CHARS) + '…' : shown;
+	}
+
+	/** The other results of an item, numbered after its first one, or null. */
+	function otherResults({ alternatives }) {
+		if (!alternatives) return null;
+		const results = alternatives.map((text) =>
+			el('li', {}, [el('code', { text: shownText(text, true) })])
+		);
+		return el('ol', { start: 2, 'aria-label': t('editor.hotstrings.results.legend') }, results);
 	}
 
 	/** The category a row goes to: an existing one by its title, or a new one. */
@@ -72,7 +81,8 @@
 					el('td', { text: t('import.status.' + row.status) + place }),
 					el('th', { scope: 'row' }, [el('code', { text: row.item.trigger })]),
 					el('td', {}, [
-						el('code', { text: shownOutput(row.item) }),
+						el('code', { text: shownText(row.item.output, row.item.template) }),
+						otherResults(row.item),
 						checks.length ? el('ul', { className: 'import-checks' }, checks) : null
 					]),
 					el('td', { text: categoryName(row.category) }),

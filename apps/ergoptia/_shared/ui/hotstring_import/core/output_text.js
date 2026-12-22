@@ -78,16 +78,48 @@
 		};
 	}
 
+	/** The other results of an entry as an item carries them, or null for one text. */
+	function severalResults(entry) {
+		if (entry.alternatives === undefined && entry.pick === undefined) return null;
+		const { alternatives, pick, output, template } = entry;
+		const check = parts.deps
+			.results()
+			.compile(engine(), { output, template: template === true, alternatives, pick });
+		if (!check.ok) return { refusal: { reason: check.reason, name: check.name || null } };
+		return { alternatives: alternatives.slice(), pick: check.pick };
+	}
+
 	/**
-	 * An output already in the application's spelling (its own export), as a builder.
-	 * @param {string} text - The output.
-	 * @param {boolean} template - Whether it is a template, compiled again here.
+	 * An entry already in the application's spelling (its own export), as a builder.
+	 * @param {Object} entry - { output, template, alternatives, pick }; a template,
+	 *   and each result of an entry that has several, is compiled again here.
 	 * @returns {Object} A builder: empty and build().
 	 */
-	const written = (text, template) => ({
-		empty: text === '',
-		build: () => ({ ...checkedText(text, template), lookalikes: [] })
+	const written = (entry) => ({
+		empty: entry.output === '',
+		build: () => ({
+			...checkedText(entry.output, entry.template === true),
+			...severalResults(entry),
+			lookalikes: []
+		})
 	});
 
-	Object.assign(parts, { PLAIN_KEY_NAMES, escapeArgument, outputText, written });
+	/**
+	 * Whether two entries type the same: one text, or the same results taken the same way.
+	 * @param {Object} a - An entry or an item.
+	 * @param {Object} b - Another one.
+	 * @returns {boolean} Whether they do.
+	 */
+	function sameResults(a, b) {
+		const key = ({ output, template, alternatives, pick }) =>
+			JSON.stringify([
+				output,
+				template === true,
+				alternatives || [],
+				(alternatives && pick) || 'choose'
+			]);
+		return key(a) === key(b);
+	}
+
+	Object.assign(parts, { PLAIN_KEY_NAMES, escapeArgument, outputText, written, sameResults });
 })(HOTSTRING_IMPORT_PARTS);

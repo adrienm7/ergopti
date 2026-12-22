@@ -53,6 +53,8 @@
 				};
 				// Like the personal file, an item says `enabled` only when it is off.
 				if (entry.enabled === false) item.enabled = false;
+				if (built.alternatives)
+					Object.assign(item, { alternatives: built.alternatives, pick: built.pick });
 				if (Number.isInteger(entry.priority)) item.priority = entry.priority;
 				result.items.push(item);
 			},
