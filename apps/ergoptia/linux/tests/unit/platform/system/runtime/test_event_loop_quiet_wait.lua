@@ -111,7 +111,9 @@ helpers.describe("event loop quiet wait", function()
 		asked = asked_waits({ waits = SHORT_WAITS + 2, before = function(loop) loop.add_idle_handler(function() return false end) end })
 		helpers.assert_eq(asked[SHORT_WAITS + 2], QUIET_WAIT_MS, "a handler with nothing to do lets the loop sleep")
 	end)
+end)
 
+helpers.describe("event loop quiet wait: older luv", function()
 	helpers.it("(idle-quiet-wait) keeps its length on a luv that cannot tell when a timer is due", function()
 		local SCHEDULER, native = "core.events.timer_scheduler", package.loaded.luv
 		package.loaded.luv = setmetatable({ timer_get_due_in = false }, { __index = luv })

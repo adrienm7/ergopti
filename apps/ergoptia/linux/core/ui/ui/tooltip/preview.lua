@@ -46,10 +46,6 @@ local LOG = "core.ui.ui.tooltip.preview"
 -- Never inside the keystroke's own handling: an anchor lookup and a cairo draw.
 local RENDER_THROTTLE_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
 
--- What the prewarm measures and paints off screen: a label, a glyph and a text,
--- so Pango opens the main font and its symbol fallback.
-local PREWARM_ROWS = { { text = "Aa", label = "a", glyph = "✎" } }
-
 -- How many candidates a preview shows. Beyond this the panel is taller than it
 -- is useful and covers the text it annotates.
 local MAX_ROWS = 6
@@ -696,7 +692,7 @@ function M.prewarm()
 	if not _style or not (_enabled.star or _enabled.autocorrect or _enabled.ai) then return false end
 	if not Renderer.is_available() then return false end
 	Prewarm.start({
-		function() Renderer.paint_offscreen(PREWARM_ROWS, { style = _style }) end,
+		function() Renderer.paint_offscreen(Prewarm.ROWS, { style = _style }) end,
 		Renderer.realize_window,
 	})
 	return true

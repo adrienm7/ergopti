@@ -637,14 +637,6 @@ function M.timer_scheduler()
 		return true
 	end
 
-	function fake.next_after_ms(longest)
-		local soonest = longest
-		for _, handle in pairs(fake.pending) do
-			if not handle.repeating then soonest = math.min(soonest, math.max(0, handle.at - fake.now) * 1000) end
-		end
-		return soonest
-	end
-
 	--- Moves the clock forward and runs whatever was due.
 	--- @param seconds number
 	--- @return integer How many callbacks fired.

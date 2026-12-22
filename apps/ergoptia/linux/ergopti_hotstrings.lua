@@ -4325,42 +4325,16 @@ local function main()
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
-	event_loop.defer(function()
-		local started, failure = pcall(function()
-			local Layer = require("dictionary.engine.dictionary_layer")
-			local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
-			local Conflicts = require("hotstrings.engine.language_conflicts")
-			Layer.init({
-				data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
-				dictionary = require("dictionary.engine"),
-				decode_toml = require("core.text.engine.toml_codec.codec").decode,
-				settings = require("dictionary.engine.dictionary_settings"),
-				typed_languages = function(app) return (Conflicts.languages_for(LanguageSettings.current(), "linux", app)) end,
-				typed_language_lists = function()
-					local typed = LanguageSettings.current()
-					local lists = { typed.languages }
-					for _, list in pairs(typed.apps) do lists[#lists + 1] = list end
-					return lists
-				end,
-				defer = event_loop.defer,
-				overlay = llm_overlay,
-				prediction = prediction_engine,
-				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
-				capture_text_owner = function() return secure_focus_guard.capture_text_owner() end,
-				blocks_text = function() return secure_focus_guard.blocks_text() == true end,
-				inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
-				-- An accepted completion joins the typing ledger as the corrections do.
-				record_completion = function(typed, output, erase, category)
-					keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
-						category, erase, false)
-				end,
-				engine = engine,
-				dry_run = opts.dry_run == true,
-			})
-			Layer.apply_settings("startup")
-		end)
-		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
-	end)
+	require("dictionary.engine.daemon_start").start({
+		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
+		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true,
+		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
+		-- An accepted completion joins the typing ledger as the corrections do.
+		record_completion = function(typed, output, erase, category)
+			keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
+				category, erase, false)
+		end,
+	})
 
 	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })
 

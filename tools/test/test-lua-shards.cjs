@@ -33,7 +33,8 @@ const {
 	redFiles,
 	redNames,
 	runLuaShards,
-	suiteOrder
+	suiteOrder,
+	linuxManifest
 } = require('./lib/lua-shards.cjs');
 const { expectedSeconds } = require('./lib/unit-durations.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
@@ -63,11 +64,10 @@ for (const driver of ['macos', 'linux']) {
 // The Linux runner follows its manifest whatever the list says: a shard replayed
 // on the base must name the same earlier files.
 const LINUX = path.join(REPO_ROOT, APP_ROOT, 'linux');
-const manifest = [
-	...fs
-		.readFileSync(path.join(LINUX, 'tests', 'test_manifest.lua'), 'utf8')
-		.matchAll(/^\s*"(tests\.[^"]+)"/gm)
-].map((match) => `${match[1].replaceAll('.', '/')}.lua`);
+const manifest = linuxManifest(LINUX).map((name) => `${name.replaceAll('.', '/')}.lua`);
+assert.ok(
+	manifest.some((file) => file.startsWith('tests/meta/')) && manifest[0].startsWith('tests/unit/')
+);
 assert.ok(manifest.length > 1000, 'the Linux manifest lists the suite');
 assert.notDeepEqual(manifest, [...manifest].sort(), 'its order is its own');
 assert.deepEqual(suiteOrder('linux', LINUX, [...manifest].sort()), manifest);
