@@ -37,8 +37,8 @@ HotstringListedApps(Leaf, FeaturesSource := unset) {
  * @returns {Array} One row.
  */
 _HS_DisabledAppRows(Apps := unset, OpenFn := 0) {
-	return _HS_AppListRows(IsSet(Apps) ? Apps : HotstringListedApps(ConfigLeaf.DISABLED_APPS), OpenFn,
-		ConfigLeaf.DISABLED_APPS, "menu.hotstrings.disabled_apps", "menu.metrics.disabled_in_label")
+	return [_HS_AppListRow(IsSet(Apps) ? Apps : HotstringListedApps(ConfigLeaf.DISABLED_APPS), OpenFn,
+		ConfigLeaf.DISABLED_APPS, "menu.hotstrings.disabled_apps", "menu.metrics.disabled_in_label")]
 }
 
 /**
@@ -49,19 +49,19 @@ _HS_DisabledAppRows(Apps := unset, OpenFn := 0) {
  * @returns {Array} One row.
  */
 _HS_PersonalOnlyAppRows(Apps := unset, OpenFn := 0) {
-	return _HS_AppListRows(IsSet(Apps) ? Apps : HotstringListedApps(ConfigLeaf.PERSONAL_ONLY_APPS), OpenFn,
-		ConfigLeaf.PERSONAL_ONLY_APPS, "menu.hotstrings.personal_only_apps", "menu.hotstrings.personal_only_in_label")
+	return [_HS_AppListRow(IsSet(Apps) ? Apps : HotstringListedApps(ConfigLeaf.PERSONAL_ONLY_APPS), OpenFn,
+		ConfigLeaf.PERSONAL_ONLY_APPS, "menu.hotstrings.personal_only_apps", "menu.hotstrings.personal_only_in_label")]
 }
 
 ; The row of one list: its title, or its count once an application is listed.
-_HS_AppListRows(Apps, OpenFn, Leaf, TitleKey, CountedKey) {
+_HS_AppListRow(Apps, OpenFn, Leaf, TitleKey, CountedKey) {
 	if !HasMethod(OpenFn, "Call")
 		OpenFn := (*) => _HS_OpenAppListPicker(Leaf, TitleKey)
 	Count := Apps.Length
 	Label := Count > 0
 		? StrReplace(StrReplace(t(CountedKey), "%d", Count), "%s", Count > 1 ? "s" : "")
 		: t(TitleKey)
-	return [Map("label", Label, "action", OpenFn)]
+	return Map("label", Label, "action", OpenFn)
 }
 
 ; Opens the shared application picker on one list.

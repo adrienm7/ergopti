@@ -1718,7 +1718,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				HotPath_SpanTrace("hotstring.expand")
 				_HseDispatchTick := HotPath_Now()
 				; A match is not necessarily a FIRE: a raw callback may decline (the
-				; E-circumflex deadkey and ellipsis guards refuse in the wrong context), and
+				; E-circumflex deadkey guard refuses in the wrong context), and
 				; the time-activation / mixed-case gates bail too. HSE_DispatchMatch reports
 				; which happened so we do not log an expansion the user never saw.
 				; A personal-info mapping carries the user's IBAN / card / SSN in its

@@ -11,7 +11,7 @@
 ; 1. Atomic SendInput burst — backspaces + replacement + end-char injected
 ;    as one unit so no physical keystroke can splice into the middle.
 ; 2. Raw-callback path — migrated native AHK Hotstring() registrations (e.g.
-;    E-circumflex deadkey, ellipsis) dispatch through _HSE_DispatchRawCallback
+;    E-circumflex deadkey) dispatch through _HSE_DispatchRawCallback
 ;    with their own variable-length send contract.
 ; 3. Suppression via PrefixWatcherSuppress (refcount) so the InputHook ignores
 ;    AHK-generated characters during the burst.
@@ -1198,16 +1198,16 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 	}
 }
 
-; Dispatch a "raw callback" hotstring (the natives migrated into the HSE: the
-; E-circumflex deadkey and the "..." ellipsis). The callback does ALL of its own
+; Dispatch a "raw callback" hotstring (the native migrated into the HSE: the
+; E-circumflex deadkey). The callback does ALL of its own
 ; conditional, variable-length sending/backspacing and returns an { Ok, Bs, Ins }
 ; transaction. Ok is true only after output succeeds; Bs chars are then removed
 ; from the buffer's right and Ins appended. A false Ok means either a deliberate
 ; decline or a contained send failure. We wrap it with the same prefix suppression +
 ; keystats synthetic-marking the Replacement path uses, and resync HSE_Buffer from
 ; the effect so the next keystroke matches the post-expansion screen. This is what
-; lets those two former native AHK Hotstring() registrations live in the HSE — no
-; A_InputLevel dependency remains, so they register on the normal (and live-rebuild)
+; lets that former native AHK Hotstring() registration live in the HSE — no
+; A_InputLevel dependency remains, so it registers on the normal (and live-rebuild)
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 		global HSE_SUPPRESS_RELEASE_DELAY_MS, HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_StartIsWordBoundary
@@ -1216,7 +1216,7 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 				return false
 		}
 		; Whether the callback actually expanded. A raw callback is allowed to DECLINE
-		; (the E-circumflex deadkey and ellipsis guards refuse in the wrong context) by
+		; (the E-circumflex deadkey guard refuses in the wrong context) by
 		; returning {Ok:false, Bs:0, Ins:""} — the caller must not then log a fire or
 		; strip the preview buffer for an expansion the user never saw.
 		Fired := false
@@ -1618,8 +1618,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
 		; the per-application languages name the executable it fired in.
 		LanguageConflicts_NoteFired(Spec)
-		; Raw-callback specs (the natives migrated into the HSE: E-circumflex deadkey,
-		; "..." ellipsis) do all their own conditional, variable-length send/backspace;
+		; Raw-callback specs (the native migrated into the HSE: the E-circumflex
+		; deadkey) do all their own conditional, variable-length send/backspace;
 		; route them to _HSE_DispatchRawCallback so the engine never auto-strips a
 		; trigger the callback may have left in place.
 		if (Spec.HasOwnProp("RawCallback") and Spec.RawCallback) {

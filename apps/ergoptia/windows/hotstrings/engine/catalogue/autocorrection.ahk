@@ -6,9 +6,8 @@
 ; Registers the autocorrection categories: every section each language pack's
 ; autocorrection file declares, then the selectable common families. The
 ; sections come from the catalogue's [_meta] sections_order, so a section added
-; to the data registers with no list to edit here. Two French sections carry a
-; Windows companion registered right after them: the elision guards and the
-; « … » ellipsis raw callback.
+; to the data registers with no list to edit here. One French section carries a
+; Windows companion registered right after it: the elision guards.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk

@@ -128,6 +128,7 @@ _TIP_Play(Output, ClipboardWorks, Tail := "") {
 		AssertTrue(_THTO_Runner.Call() ? true : false, "the output commits")
 	} finally {
 		_SendHook := SavedHook
+		_PrefixCancelRender() ; a committed output schedules a preview
 		_THTO_Reset()
 	}
 	return _TIP_Join(Received)
@@ -175,6 +176,7 @@ _TIP_StopsWhenTheTargetChanged() {
 		AssertEqual("SendInsertionResult", _TIP_Join(Received), "the paste never reaches the other window")
 	} finally {
 		_SendHook := SavedHook
+		_PrefixCancelRender() ; a committed output schedules a preview
 		_THTO_Reset()
 	}
 }

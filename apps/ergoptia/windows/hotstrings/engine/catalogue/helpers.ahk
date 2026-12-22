@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Module-scope (non-function-body) declarations for the hotstrings orchestrator:
 ; deferred-registration constants and functions, the emoji/symbol and text-expansion
-; sub-register helpers, and the deadkey / ellipsis raw-callback helpers. These are
+; sub-register helpers, and the deadkey raw-callback helpers. These are
 ; defined at module scope so they can be called from any context (timers, live
 ; rebuilds, callbacks) without being tied to a specific function's lifetime.
 ; ==============================================================================
