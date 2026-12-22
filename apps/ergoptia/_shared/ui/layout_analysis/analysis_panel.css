@@ -43,7 +43,7 @@
 }
 
 /* Two columns: the score beside the finger load, the fingering board below. */
-@container (min-width: 40em) {
+@container (min-width: 40rem) {
 	.la-panel-body {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -54,7 +54,7 @@
 }
 
 /* Three columns; the fingering board gets the width of its full keyboard. */
-@container (min-width: 73.75em) {
+@container (min-width: 73.75rem) {
 	.la-panel-body {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(35rem, 1.2fr);
 	}
@@ -365,7 +365,7 @@
 /* A narrow panel (a phone, or larger text): the tables' cells wrap and each
    finger's value goes under its name and bar, so the panel never scrolls the
    page sideways (WCAG 1.4.10). */
-@container (max-width: 18.75em) {
+@container (max-width: 18.75rem) {
 	.la-panel-metrics {
 		table-layout: fixed;
 	}
