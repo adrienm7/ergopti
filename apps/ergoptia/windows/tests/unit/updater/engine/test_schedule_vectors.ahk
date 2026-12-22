@@ -130,3 +130,15 @@ _UpdSchedTest_HealthVectors() {
 	}
 }
 Test("Update schedule: a week of failed checks is reported like the shared vectors", _UpdSchedTest_HealthVectors)
+
+_UpdSchedTest_ModeVectors() {
+	Vectors := _UpdSchedTest_Vectors()["mode"]
+	AssertTrue(Vectors.Length >= 4, "mode vectors: >=4 expected")
+	Notify := UpdateSchedule_Timing()["default_check_interval_sec"]
+	for _, V in Vectors {
+		AssertEqual(V["choice"], UpdateSchedule_ModeChoice(V["interval"]), "mode vector " . V["id"] . " choice")
+		AssertEqual(V["notify"], UpdateSchedule_IntervalForMode(Notify, V["interval"]), "mode vector " . V["id"] . " notify")
+		AssertEqual(V["off"], UpdateSchedule_IntervalForMode(0, V["interval"]), "mode vector " . V["id"] . " off")
+	}
+}
+Test("Update schedule: the update mode follows the shared vectors (update-mode)", _UpdSchedTest_ModeVectors)

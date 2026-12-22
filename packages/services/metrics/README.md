@@ -43,17 +43,30 @@ scripts of `src/web/` define the dashboard helpers' globals
 
 `metrics_hotstrings.js` ranks hotstrings and families and measures the habit of
 using them. The typing dashboard draws the habit from the daily totals it
-already holds. It draws the rankings only from `hotstring_usage`, an optional
-field of the range payload the host answers (`receive_range_data`):
+already holds. The rankings name triggers, which are user text, so the page
+asks for them apart: action `hotstring_usage` with `request_id`, `start_date`,
+`end_date` and `apps`, sent only while the card is on screen. The host answers
+`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could
+not read its store:
 
 ```json
-[{ "trigger": "ct★", "family": "French", "uses": 12, "saved_chars": 72 }]
+{
+	"rows": [{ "trigger": "ct★", "family": "magickey", "uses": 12, "saved_chars": 72 }],
+	"unreadable": 0,
+	"locked": false,
+	"incomplete": false
+}
 ```
 
-The host cuts the rows to the requested dates and applications, never sends a
-private hotstring, and names the family in the interface language. No driver
-sends the field yet: the triggers are user text, so the reader waits for the
-encrypted metrics vault. Without the field the rankings stay hidden.
+`unreadable` counts the uses whose trigger the vault could not open, `locked`
+says the vault is locked on this computer, `incomplete` that a query failed.
+The answer never joins the range payload, which macOS and Windows save in clear
+so the next window opens at once. The rules live in
+`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and
+`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in
+clear, so it holds a shipped family's name and nothing else, `personal` for a
+group the user made and `extensions` for a pack's. Windows runs twins of both
+and replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).
 
 The engine still requires these modules of the app's shared tree, an explicit
 dependency until they get a home of their own (the services and core
@@ -80,6 +93,13 @@ batches):
   `tools/codegen/codegen-metrics-vault.cjs` into
   `_generated/privacy/vault_data.lua` and the Windows driver's
   `_generated/metrics_vault.ahk`.
+- `catalog/common/hotstring_families.json`: the hotstring families and the text
+  naming each, generated with the shipped catalogue's language packs by
+  `tools/codegen/codegen-hotstring-families.cjs` into
+  `_generated/privacy/hotstring_family_data.lua`,
+  `_generated/web/metrics_hotstring_families.js` and the Windows driver's
+  `_generated/hotstring_families.ahk`. A shipped category without a family stops
+  the build.
 - `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the
   n-gram markers and the trigger lowercasing profile the codegens project.
 - `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon

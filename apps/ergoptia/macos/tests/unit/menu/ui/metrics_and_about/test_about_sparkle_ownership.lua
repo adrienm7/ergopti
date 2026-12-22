@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 helpers.describe("menu_about: Sparkle owns every update mutation", function()
 	helpers.it("contains only the narrow native update command", function()
-		local source = helpers.read_driver_source('require("updater.adapters.update_launcher")')
+		local source = helpers.read_driver_source('local UpdateLauncher = require("updater.adapters.update_launcher")')
 		helpers.assert_true(source ~= nil, "menu_about.lua source must be locatable")
 		local code = source:gsub("%-%-[^\n]*", "")
 

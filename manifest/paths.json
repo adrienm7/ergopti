@@ -274,6 +274,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/hotstring_family_data.lua",
+			"from": ["{metrics}/_generated/privacy/hotstring_family_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
 			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
 			"generated": true
@@ -319,6 +324,11 @@
 		{
 			"to": "{lab.ui}/metrics_rebuild_banner.js",
 			"from": ["{metrics}/src/web/metrics_rebuild_banner.js"]
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_hotstring_families.js",
+			"from": ["{metrics}/_generated/web/metrics_hotstring_families.js"],
+			"generated": true
 		},
 		{
 			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
@@ -532,6 +542,34 @@
 		{
 			"to": "{ergoptia.linux}/metrics/adapters",
 			"from": ["{metrics}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/engine",
+			"from": ["{hotstrings}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/engine",
+			"from": ["{hotstrings}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/engine",
+			"from": ["{hotstrings}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/hotstrings.ahk",
+			"from": ["{hotstrings}/src/windows/hotstrings.ahk"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

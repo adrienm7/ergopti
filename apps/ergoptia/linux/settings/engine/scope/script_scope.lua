@@ -22,6 +22,7 @@ local ALIAS_NAMES = {
 	[ConfigKeys.KEY.SCRIPT_SHOW_ERROR_DIALOG] = ConfigKeys.KEY.SCRIPT_SHOW_ERROR_DIALOG,
 	[ConfigKeys.KEY.SCRIPT_READING_FONT] = ConfigKeys.KEY.SCRIPT_READING_FONT,
 	[ConfigKeys.KEY.SCRIPT_READING_SPACING] = ConfigKeys.KEY.SCRIPT_READING_SPACING,
+	[ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT] = ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT,
 }
 
 --- Native field owner module of each directly declared script row.
@@ -31,6 +32,7 @@ local NATIVE_OWNERS = {
 	[ConfigKeys.KEY.SCRIPT_SHOW_ERROR_DIALOG] = "diagnostics.ui.error_dialog",
 	[ConfigKeys.KEY.SCRIPT_READING_FONT] = "core.ui.engine.webview.reading_font",
 	[ConfigKeys.KEY.SCRIPT_READING_SPACING] = "core.ui.engine.webview.reading_spacing",
+	[ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT] = "core.lifecycle.engine.shutdown.quit_confirmation",
 }
 
 --- Binds the actual native aliases; policy and available rows come from metadata.
@@ -166,7 +168,7 @@ function M.edit_setting(key, value)
 	end
 	local owner = M.new({ path = path, backup_path = backup,
 		storage_backup_path = storage_backup,
-		files = require("core.fs.adapters.file_system"), allow_invalid_source = true, edit_key = key, allow_boolean = key == ConfigKeys.KEY.SCRIPT_SHOW_ERROR_DIALOG,
+		files = require("core.fs.adapters.file_system"), allow_invalid_source = true, edit_key = key, allow_boolean = Manifest.find_entry_by_path(key).type == "boolean",
 		aliases = { [key] = { alias = alias, native = require(native_name) } }, only = { [key] = true },
 		prepare_batch = prepare, preserve_unchanged = true,
 		validate_update = function(scope, row)

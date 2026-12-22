@@ -94,4 +94,18 @@ function M.format(kind, version, commit, translate)
 	return fill(translate(key), { version = version or "", commit = shown_commit })
 end
 
+-- The locale key of the row once a newer release was found.
+local PENDING_KEY = "menu.about.version_pending"
+
+--- Adds the release a check found to the version row, so the line naming the
+--- build also says that it is no longer the newest.
+--- @param label string From M.format.
+--- @param tag string|nil The offered release; nil or "" keeps the label.
+--- @param translate function Locale lookup.
+--- @return string label
+function M.with_pending(label, tag, translate)
+	if type(tag) ~= "string" or tag == "" then return label end
+	return fill(translate(PENDING_KEY), { label = label, tag = tag })
+end
+
 return M

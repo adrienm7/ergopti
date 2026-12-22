@@ -22,6 +22,10 @@
  * 3. A preview never reads the user's clipboard or screen: the editor passes
  *    sample values.
  *
+ * 4. The text, number and date functions and the entries with several results are
+ *    the sibling scripts hotstring_template_text.js, _numbers.js, _dates.js and
+ *    _results.js, loaded before this one.
+ *
  * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
  * ==============================================================================
  */
@@ -36,8 +40,6 @@ var HOTSTRING_TEMPLATE = (function () {
 	const NAME_PATTERN = /^[A-Za-z0-9_]+$/;
 	const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 	const MILLISECONDS_PER_SECOND = 1000;
-	const SECONDS_PER_DAY = 86400;
-	const THURSDAY = 4;
 	const DECIMALS_SCALE = 1e10;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
@@ -75,8 +77,13 @@ var HOTSTRING_TEMPLATE = (function () {
 		year: 'YYYY',
 		hour: 'HH',
 		minute: 'mm',
-		second: 'ss'
+		second: 'ss',
+		week: 'WW',
+		quarter: 'Q',
+		day_of_year: 'DDD'
 	};
+	const RANDOM_TEXTS = new Set(['password', 'short_id', 'hex_id']);
+	const LANGUAGE_PATTERN = /^[A-Za-z]{2}-?[A-Za-z]*$/;
 	const PROVIDER_REFUSALS = new Set([
 		'permission_missing',
 		'no_browser_url',
@@ -98,8 +105,6 @@ var HOTSTRING_TEMPLATE = (function () {
 	const SHORTHAND = { d: DIGIT, w: WORD, s: SPACE };
 	const CONTROL = { n: '\n', t: '\t', r: '\r' };
 	const COMPLEX = { complex: true };
-	const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-	const UNIT_SECONDS = { s: 1, min: 60, h: 3600, d: SECONDS_PER_DAY, w: 7 * SECONDS_PER_DAY };
 
 	// ====================================
 	// ====================================
@@ -111,9 +116,6 @@ var HOTSTRING_TEMPLATE = (function () {
 	const length = (text) => chars(text).length;
 	const codepoint = (character) => character.codePointAt(0);
 	const isWhitespace = (character) => WHITESPACE.includes(character);
-	const mod = (a, b) => ((a % b) + b) % b;
-	const floorDiv = (a, b) => Math.floor(a / b);
-	const two = (value) => String(value).padStart(2, '0');
 
 	function trim(text) {
 		const list = chars(text);
@@ -664,168 +666,7 @@ var HOTSTRING_TEMPLATE = (function () {
 
 	// ====================================
 	// ====================================
-	// ======= 4/ Dates ===================
-	// ====================================
-	// ====================================
-
-	const isLeap = (year) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-	const monthLength = (year, month) =>
-		month === 2 && isLeap(year) ? 29 : DAYS_IN_MONTH[month - 1];
-
-	function daysFromCivil(yearInput, month, day) {
-		const year = month <= 2 ? yearInput - 1 : yearInput;
-		const era = floorDiv(year, 400);
-		const yearOfEra = year - era * 400;
-		const shifted = month > 2 ? month - 3 : month + 9;
-		const dayOfYear = floorDiv(153 * shifted + 2, 5) + day - 1;
-		const dayOfEra =
-			yearOfEra * 365 + floorDiv(yearOfEra, 4) - floorDiv(yearOfEra, 100) + dayOfYear;
-		return era * 146097 + dayOfEra - 719468;
-	}
-
-	function civilFromDays(daysInput) {
-		const days = daysInput + 719468;
-		const era = floorDiv(days, 146097);
-		const dayOfEra = days - era * 146097;
-		const yearOfEra = floorDiv(
-			dayOfEra - floorDiv(dayOfEra, 1460) + floorDiv(dayOfEra, 36524) - floorDiv(dayOfEra, 146096),
-			365
-		);
-		const dayOfYear =
-			dayOfEra - (365 * yearOfEra + floorDiv(yearOfEra, 4) - floorDiv(yearOfEra, 100));
-		const shifted = floorDiv(5 * dayOfYear + 2, 153);
-		const day = dayOfYear - floorDiv(153 * shifted + 2, 5) + 1;
-		const month = shifted < 10 ? shifted + 3 : shifted - 9;
-		const year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0);
-		return [year, month, day];
-	}
-
-	const weekdayOf = (days) => mod(days + THURSDAY, 7);
-
-	function weeksInYear(year) {
-		const p = (y) => mod(y + floorDiv(y, 4) - floorDiv(y, 100) + floorDiv(y, 400), 7);
-		return p(year) === 4 || p(year - 1) === 3 ? 53 : 52;
-	}
-
-	function isoWeek(year, month, day) {
-		const days = daysFromCivil(year, month, day);
-		const isoWeekday = mod(weekdayOf(days) + 6, 7) + 1;
-		const dayOfYear = days - daysFromCivil(year, 1, 1) + 1;
-		const week = floorDiv(dayOfYear - isoWeekday + 10, 7);
-		if (week < 1) return weeksInYear(year - 1);
-		if (week > weeksInYear(year)) return 1;
-		return week;
-	}
-
-	function addUnit(now, amount, unit) {
-		if (unit === 'm' || unit === 'y') {
-			const months = now.year * 12 + now.month - 1 + (unit === 'y' ? amount * 12 : amount);
-			const year = floorDiv(months, 12);
-			const month = mod(months, 12) + 1;
-			return {
-				year,
-				month,
-				day: Math.min(now.day, monthLength(year, month)),
-				hour: now.hour,
-				min: now.min,
-				sec: now.sec
-			};
-		}
-		const total =
-			daysFromCivil(now.year, now.month, now.day) * SECONDS_PER_DAY +
-			now.hour * 3600 +
-			now.min * 60 +
-			now.sec +
-			amount * UNIT_SECONDS[unit];
-		const days = floorDiv(total, SECONDS_PER_DAY);
-		const rest = total - days * SECONDS_PER_DAY;
-		const [year, month, day] = civilFromDays(days);
-		return {
-			year,
-			month,
-			day,
-			hour: floorDiv(rest, 3600),
-			min: floorDiv(mod(rest, 3600), 60),
-			sec: mod(rest, 60)
-		};
-	}
-
-	function shiftTime(now, offsets) {
-		let current = now;
-		for (const offset of offsets || []) current = addUnit(current, offset.amount, offset.unit);
-		return current;
-	}
-
-	const weekdayIndex = (time) => weekdayOf(daysFromCivil(time.year, time.month, time.day));
-
-	function parseDateFormat(format, tokenList) {
-		const list = chars(format);
-		const tokens = [];
-		let index = 0;
-		const addLiteral = (text) => {
-			const last = tokens[tokens.length - 1];
-			if (last && last.literal !== undefined) last.literal += text;
-			else tokens.push({ literal: text });
-		};
-		while (index < list.length) {
-			const character = list[index];
-			let closing = -1;
-			if (character === '[') {
-				for (let scan = index + 1; scan < list.length; scan++) {
-					if (list[scan] === ']') {
-						closing = scan;
-						break;
-					}
-				}
-			}
-			if (closing >= 0) {
-				addLiteral(list.slice(index + 1, closing).join(''));
-				index = closing + 1;
-			} else {
-				const rest = list.slice(index, index + 4).join('');
-				const matched = tokenList.find((token) => rest.startsWith(token));
-				if (matched) {
-					tokens.push({ token: matched });
-					index += matched.length;
-				} else {
-					addLiteral(character);
-					index += 1;
-				}
-			}
-		}
-		return tokens;
-	}
-
-	function formatTime(time, tokens, names, shortChars) {
-		const shortName = (full, shortList, position) =>
-			(shortList && shortList[position]) || chars(full).slice(0, shortChars).join('');
-		let out = '';
-		for (const token of tokens) {
-			if (token.literal !== undefined) {
-				out += token.literal;
-				continue;
-			}
-			const name = token.token;
-			if (name === 'YYYY') out += String(time.year).padStart(4, '0');
-			else if (name === 'YY') out += two(mod(time.year, 100));
-			else if (name === 'MM') out += two(time.month);
-			else if (name === 'DD') out += two(time.day);
-			else if (name === 'HH') out += two(time.hour);
-			else if (name === 'mm') out += two(time.min);
-			else if (name === 'ss') out += two(time.sec);
-			else if (name === 'dddd') out += names.weekdays[weekdayIndex(time)];
-			else if (name === 'ddd') {
-				const position = weekdayIndex(time);
-				out += shortName(names.weekdays[position], names.weekdays_short, position);
-			} else if (name === 'MMMM') out += names.months[time.month - 1];
-			else out += shortName(names.months[time.month - 1], names.months_short, time.month - 1);
-		}
-		return out;
-	}
-
-	// ====================================
-	// ====================================
-	// ======= 5/ Engine ==================
+	// ======= 4/ Engine ==================
 	// ====================================
 	// ====================================
 
@@ -836,10 +677,8 @@ var HOTSTRING_TEMPLATE = (function () {
 		const filterTable = new Map(data.filters.map((filter) => [filter.id, filter]));
 		const keySet = new Set(data.keys);
 		const piFields = new Set(data.pi_fields);
-		const fold = new Map();
-		for (const [target, group] of Object.entries(data.slug_fold)) {
-			for (const character of chars(group)) fold.set(character, target);
-		}
+		const texts = HOTSTRING_TEMPLATE_TEXT.create(data);
+		const numbers = HOTSTRING_TEMPLATE_NUMBERS.create(data);
 
 		function fail(reason, pos, name) {
 			throw { refusal: { ok: false, reason, pos, name } };
@@ -893,10 +732,40 @@ var HOTSTRING_TEMPLATE = (function () {
 			return { modifiers, key, count };
 		}
 
-		function dateFormat(text, pos) {
+		/** The weekday an offset such as `+mon` starts with (0 is Sunday), or -1. */
+		const offsetWeekday = (text) =>
+			/^[+-]/.test(text) ? data.offset_weekdays.findIndex((id) => text.startsWith(id, 1)) : -1;
+		const startsOffset = (text) => /^[+-]\d/.test(text) || offsetWeekday(text) >= 0;
+
+		/** The style of a whole format such as `long`; one the variable lacks is refused. */
+		function dateStyle(name, format, pos) {
+			if (!data.date_styles.date.includes(format)) return null;
+			if (!data.date_styles[name].includes(format)) fail('bad_argument', pos, name);
+			return format;
+		}
+
+		/** Reads one `+7d` or `+mon` offset; returns it and the text after it. */
+		function readOffset(rest, pos) {
+			const direction = rest[0] === '-' ? -1 : 1;
+			const weekday = offsetWeekday(rest);
+			if (weekday >= 0) {
+				const width = data.offset_weekdays[weekday].length;
+				return [{ amount: direction, weekday }, rest.slice(1 + width)];
+			}
+			const digits = /^\d+/.exec(rest.slice(1))[0];
+			const unit = data.offset_units.find((id) => rest.startsWith(id, 1 + digits.length));
+			if (!unit || digits.length > 6 || Number(digits) > limits.offset_amount_max)
+				fail('bad_argument', pos);
+			return [
+				{ amount: direction * Number(digits), unit },
+				rest.slice(1 + digits.length + unit.length)
+			];
+		}
+
+		function dateFormat(name, text, pos) {
 			const offsets = [];
 			let format = text;
-			if (/^[+-]\d/.test(text)) {
+			if (startsOffset(text)) {
 				let head = text;
 				let tail;
 				const comma = findUnescaped(text, ',');
@@ -906,25 +775,40 @@ var HOTSTRING_TEMPLATE = (function () {
 				}
 				let rest = head;
 				while (rest !== '') {
-					const digitsEnd = rest.slice(1).search(/\D/);
-					if (digitsEnd < 0) fail('bad_argument', pos);
-					const endIndex = digitsEnd + 1;
-					const sign = rest[0];
-					const amount = rest.slice(1, endIndex);
-					const unit = data.offset_units.find((candidate) => rest.startsWith(candidate, endIndex));
-					if (!unit || amount.length > 6) fail('bad_argument', pos);
-					const value = Number(amount);
-					if (value > limits.offset_amount_max) fail('bad_argument', pos);
-					offsets.push({ amount: sign === '-' ? -value : value, unit });
-					rest = rest.slice(endIndex + unit.length);
-					if (rest !== '' && !/^[+-]\d/.test(rest)) fail('bad_argument', pos);
+					if (!startsOffset(rest)) fail('bad_argument', pos);
+					const [offset, after] = readOffset(rest, pos);
+					offsets.push(offset);
+					rest = after;
 				}
 				format = tail;
 			}
-			let tokens = null;
-			if (format !== undefined && format !== '')
-				tokens = parseDateFormat(unescapeTag(format), data.date_tokens);
-			return { offsets, tokens };
+			if (format === undefined || format === '') return { offsets };
+			const style = dateStyle(name, format, pos);
+			if (style) return { offsets, style };
+			return {
+				offsets,
+				tokens: HOTSTRING_TEMPLATE_DATES.parseFormat(unescapeTag(format), data)
+			};
+		}
+
+		/** Which option of a number filter a text is: its slot and value, or null. */
+		function numberOption(kind, option, pos) {
+			if (data.number_marks.includes(option)) return ['mark', option];
+			if (kind === 'number_format' && /^\d+$/.test(option))
+				return ['decimals', integer(option, 0, limits.number_max_decimals, pos)];
+			if (!LANGUAGE_PATTERN.test(option)) return null;
+			const known = kind === 'number_format' ? numbers.locale(option) : numbers.wordsFor(option);
+			return known ? ['language', option] : null;
+		}
+
+		/** Reads a language, a decimal mark and a decimal count into a filter node. */
+		function numberOptions(node, kind, text, pos) {
+			if (text === '') return;
+			for (const option of split(text, ',')) {
+				const read = numberOption(kind, option, pos);
+				if (!read || node[read[0]] !== undefined) fail('bad_argument', pos, node.name);
+				node[read[0]] = read[1];
+			}
 		}
 
 		function relativePath(text, pos) {
@@ -949,6 +833,27 @@ var HOTSTRING_TEMPLATE = (function () {
 			return clean;
 		}
 
+		/** The `#category` of a draw: any text of one line after the `#`. */
+		function categoryOf(text, name, pos) {
+			const category = trim(text.slice(1));
+			if (
+				text[0] !== '#' ||
+				category === '' ||
+				/[\x00-\x1f\x7f]/.test(category) ||
+				length(category) > limits.category_max_chars
+			)
+				fail('bad_argument', pos, name);
+			return category;
+		}
+
+		/** The draw a whole output is; a draw with anything around it is refused. */
+		function wholeDraw(nodes, found) {
+			if (!found) return null;
+			if (nodes.length !== 1 || nodes[0] !== found || found.filters.length > 0)
+				fail('not_whole_output', found.pos, found.name);
+			return { from: found.name, category: found.category };
+		}
+
 		function choices(text, separator, pos) {
 			const options = split(text, separator).map(literal);
 			if (options.length < 1) fail('bad_argument', pos);
@@ -958,9 +863,9 @@ var HOTSTRING_TEMPLATE = (function () {
 		function parseFilter(segment, pos, state) {
 			const colon = findUnescaped(segment, ':');
 			const name = colon >= 0 ? segment.slice(0, colon) : segment;
-			const argument = colon >= 0 ? segment.slice(colon + 1) : undefined;
 			const filter = filterTable.get(name);
 			if (!filter) fail('unknown_filter', pos, name);
+			const argument = colon >= 0 ? segment.slice(colon + 1) : filter.arg_default;
 			const kind = filter.arg;
 			const node = { name, sink: filter.sink };
 			if (kind === 'none') {
@@ -982,6 +887,11 @@ var HOTSTRING_TEMPLATE = (function () {
 				if (!node.program || argument === '') fail('bad_regex', pos, name);
 			} else if (kind === 'text') {
 				node.text = literal(argument);
+			} else if (kind === 'choice') {
+				if (!filter.values.includes(argument)) fail('bad_argument', pos, name);
+				node.text = argument;
+			} else if (kind === 'number_format' || kind === 'number_words') {
+				numberOptions(node, kind, argument, pos);
 			} else if (kind === 'pad') {
 				const pieces = split(argument, ',');
 				node.n = integer(pieces[0], 1, 999, pos);
@@ -1019,6 +929,8 @@ var HOTSTRING_TEMPLATE = (function () {
 			} else if (separator === '|') {
 				filters = split(rest, '|');
 			}
+			if (variable.secret) state.secret = true;
+			if (argument === undefined) argument = variable.arg_default;
 			const kind = variable.arg;
 			const node = { t: 'var', name, pos, filters: [] };
 			if (kind === 'none') {
@@ -1038,7 +950,9 @@ var HOTSTRING_TEMPLATE = (function () {
 					node.field = unescapeTag(argument);
 					if (!piFields.has(node.field)) fail('bad_argument', pos, name);
 				} else if (kind === 'relpath') node.path = relativePath(argument, pos);
-				else if (kind === 'date_format') node.date = dateFormat(argument, pos);
+				else if (kind === 'date_format') node.date = dateFormat(name, argument, pos);
+				else if (kind === 'category' || (kind === 'random_range' && argument[0] === '#'))
+					node.category = categoryOf(unescapeTag(argument), name, pos);
 				else if (kind === 'random_range') {
 					const range = /^(\d+)-(\d+)$/.exec(argument);
 					if (!range) fail('bad_argument', pos, name);
@@ -1101,6 +1015,7 @@ var HOTSTRING_TEMPLATE = (function () {
 				value = literal(text.slice(operatorAt + 1));
 			}
 			const subject = parseVariable(left, pos, state);
+			if (subject.category !== undefined) fail('not_whole_output', pos, subject.name);
 			const variable = variables.get(subject.name);
 			if (!(FILTERABLE_FAMILY.has(variable.family) || subject.name === 'get'))
 				fail('bad_condition', pos, subject.name);
@@ -1115,7 +1030,7 @@ var HOTSTRING_TEMPLATE = (function () {
 
 		function compile(template, options) {
 			if (typeof template !== 'string') throw new Error('template output must be a string');
-			const state = { os: options && options.os, locals: new Set() };
+			const state = { os: options && options.os, locals: new Set(), secret: false };
 			try {
 				if (length(template) > limits.template_max_chars) fail('template_too_long', 1);
 				const root = [];
@@ -1197,6 +1112,7 @@ var HOTSTRING_TEMPLATE = (function () {
 							}
 						} else {
 							const node = parseVariable(body, pos, state);
+							if (node.category !== undefined && !state.draw) state.draw = node;
 							if (node.name === 'cursor') {
 								if (cursorPosition !== null) fail('duplicate_cursor', pos);
 								for (const open of stack) {
@@ -1219,7 +1135,7 @@ var HOTSTRING_TEMPLATE = (function () {
 					fail('unclosed_block', open.pos, open.kind);
 				}
 				if (state.locals.size > limits.locals_max) fail('too_many_locals', 1);
-				return { ok: true, nodes: root };
+				return { ok: true, nodes: root, secret: state.secret, draw: wholeDraw(root, state.draw) };
 			} catch (failure) {
 				if (failure && failure.refusal) return failure.refusal;
 				throw failure;
@@ -1269,10 +1185,8 @@ var HOTSTRING_TEMPLATE = (function () {
 		}
 
 		function slug(value) {
-			const folded = chars(value.toLowerCase())
-				.map((character) => fold.get(character) || character)
-				.join('');
-			return folded
+			return texts
+				.unaccent(value.toLowerCase())
 				.replace(/[^a-z0-9]+/g, '-')
 				.replace(/^-+/, '')
 				.replace(/-+$/, '');
@@ -1293,8 +1207,13 @@ var HOTSTRING_TEMPLATE = (function () {
 			return rest;
 		}
 
-		function applyFilter(filter, value) {
+		function applyFilter(filter, value, context) {
 			const name = filter.name;
+			const own = texts.filters[name] || numbers.filters[name];
+			if (own) {
+				const result = own(filter, value, context);
+				return typeof result === 'string' ? { value: result } : result;
+			}
 			if (name === 'upper') return { value: value.toUpperCase() };
 			if (name === 'lower') return { value: value.toLowerCase() };
 			if (name === 'title') return { value: titleCase(value) };
@@ -1396,19 +1315,42 @@ var HOTSTRING_TEMPLATE = (function () {
 				if (length(answer) > limits.value_max_chars) refuse('value_too_long', name);
 				return answer;
 			};
+			const language = env.lang || data.default_language;
+			const styleFormat = (locale, name, style) => {
+				if (name === 'time') return locale.time[style];
+				return name === 'date' ? locale.date[style] : `${locale.date[style]} ${locale.time.short}`;
+			};
 			const clock = (node, tokenText) => {
 				if (!env.now) throw new Error('template env.now is required for date and time variables');
-				const time = shiftTime(env.now, node.date && node.date.offsets);
-				const tokens =
-					node.date && node.date.tokens
-						? node.date.tokens
-						: parseDateFormat(tokenText || data.default_formats[node.name], data.date_tokens);
-				return formatTime(
-					time,
-					tokens,
-					env.names || data.english_names,
-					data.limits.short_name_chars
+				const locale = data.locales[language];
+				if (!locale) throw new Error('template env.lang names no driver language: ' + language);
+				const { offsets, style, tokens } = node.date || {};
+				const format = style
+					? styleFormat(locale, node.name, style)
+					: tokenText || data.default_formats[node.name];
+				return HOTSTRING_TEMPLATE_DATES.format(
+					HOTSTRING_TEMPLATE_DATES.shift(env.now, offsets),
+					tokens || HOTSTRING_TEMPLATE_DATES.parseFormat(format, data),
+					locale
 				);
+			};
+			const drawn = (name, count) => {
+				const draw = (low, high) => {
+					const value = env.secureRandom(low, high);
+					if (value === null || value === undefined) refuse('provider_unavailable', name);
+					return value;
+				};
+				const classes = data.alphabets[name].map(chars);
+				const out = [];
+				for (let index = 0; index < count; index++) {
+					const source = (classes.length > 1 && classes[index]) || classes.flat();
+					out.push(source[draw(1, source.length) - 1]);
+				}
+				for (let index = count; classes.length > 1 && index > 1; index--) {
+					const other = draw(1, index);
+					[out[index - 1], out[other - 1]] = [out[other - 1], out[index - 1]];
+				}
+				return out.join('');
 			};
 			const lorem = (count) => {
 				const out = [];
@@ -1419,6 +1361,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const rawValue = (node) => {
 				const name = node.name;
+				if (node.category !== undefined) throw new Error('a draw is resolved by the driver');
 				if (PROVIDER_VARIABLES.has(name)) return provider(name);
 				if (name === 'domain') return domainOf(provider('url'));
 				if (name === 'clipboard_history') return provider(name, String(node.n));
@@ -1427,9 +1370,9 @@ var HOTSTRING_TEMPLATE = (function () {
 				if (name === 'os') return env.os;
 				if (name === 'date' || name === 'time' || name === 'datetime') return clock(node);
 				if (CLOCK_FORMATS[name]) return clock(node, CLOCK_FORMATS[name]);
-				if (name === 'week') return two(isoWeek(env.now.year, env.now.month, env.now.day));
 				if (name === 'timestamp') return String(env.timestamp);
 				if (name === 'uuid') return env.uuid();
+				if (RANDOM_TEXTS.has(name)) return drawn(name, node.n);
 				if (name === 'random') return String(env.random(node.min, node.max));
 				if (name === 'counter') {
 					let value = context.counters.get(node.nameArg);
@@ -1457,9 +1400,14 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const evaluate = (node, lenient) => {
 				const variable = variables.get(node.name);
+				// A preview names what it must not read or draw.
+				if (env.preview && variable.preview === 'name')
+					return { value: `‹${node.name}›`, sink: null };
 				const raw = rawValue(node);
 				let value = raw;
 				let sink = null;
+				// A calculation writes its decimals with a dot until a function rewrites it.
+				const filterContext = { lang: language, mark: node.name === 'calc' ? 'dot' : null };
 				const hasDefault = node.filters.some((filter) => filter.name === 'default');
 				const hasHide = node.filters.some((filter) => filter.name === 'hide');
 				if (variable.text && raw === '' && !hasDefault && !lenient)
@@ -1474,10 +1422,11 @@ var HOTSTRING_TEMPLATE = (function () {
 					} else if (name === 'hide') value = '';
 					else if (name === 'store') context.locals.set(filter.nameArg, value);
 					else {
-						const result = applyFilter(filter, value);
+						const result = applyFilter(filter, value, filterContext);
 						if (result.value === undefined)
 							refuse(result.reason || 'provider_unavailable', node.name);
 						value = result.value;
+						filterContext.mark = null;
 					}
 				}
 				if (variable.text && value === '' && !hasDefault && !hasHide && !lenient)
@@ -1542,7 +1491,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			}
 		}
 
-		function requirements(compiled) {
+		function requirements(compiled, preview) {
 			const seen = new Set();
 			const list = [];
 			let acts = false;
@@ -1555,6 +1504,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			};
 			const visitVariable = (node) => {
 				const name = node.name;
+				if (preview && variables.get(name).preview === 'name') return;
 				if (PROVIDER_VARIABLES.has(name)) need(name);
 				else if (name === 'domain') need('url');
 				else if (name === 'clipboard_history') need(name, String(node.n));
@@ -1579,7 +1529,23 @@ var HOTSTRING_TEMPLATE = (function () {
 			return { providers: list, acts };
 		}
 
-		return Object.freeze({ registry: data, limits, compile, render, requirements });
+		/** One line that shows what a template would type now, or its refusal. */
+		function preview(compiled, env) {
+			const result = render(compiled, { ...env, preview: true });
+			return result.ok
+				? { ok: true, text: HOTSTRING_TEMPLATE_RESULTS.describe(result.ops) }
+				: result;
+		}
+
+		return Object.freeze({
+			registry: data,
+			limits,
+			compile,
+			render,
+			preview,
+			requirements: (compiled) => requirements(compiled, false),
+			previewRequirements: (compiled) => requirements(compiled, true).providers
+		});
 	}
 
 	return Object.freeze({ create, providerKey: (name, argument) => name + ':' + (argument || '') });

@@ -81,17 +81,20 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 	/**
 	 * @param {object} registry The template registry.
 	 * @param {object} engine The template engine port built over that registry.
+	 * @param {string} [lang] The driver language, whose dates the previews show.
 	 * @returns {object} The picker model.
 	 */
-	function create(registry, engine) {
+	function create(registry, engine, lang = registry.preview.lang) {
 		const preview = registry.preview;
 
 		/** The sample env of the previews: the registry's values, never the user's. */
 		function sampleEnv(os) {
+			let draws = 0;
 			return {
 				os,
 				now: preview.now,
 				timestamp: preview.timestamp,
+				lang,
 				provider: (name, argument) => {
 					const entry = preview.values[name + ':' + (argument || '')];
 					if (!entry) return { reason: 'unavailable' };
@@ -99,6 +102,7 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 				},
 				uuid: () => preview.uuid,
 				random: (low, high) => low + (preview.random_offset % (high - low + 1)),
+				secureRandom: (low, high) => low + ((preview.secure_step * ++draws) % (high - low + 1)),
 				counter: (name) => (preview.counters[name] !== undefined ? preview.counters[name] : null)
 			};
 		}
@@ -124,6 +128,8 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 		function previewOf(template, os) {
 			const compiled = engine.compile(template, { os });
 			if (!compiled.ok) return { ok: false, ...compiled };
+			// A draw types another hotstring: there is nothing to render here.
+			if (compiled.draw) return { ok: true, ops: [], text: '[#' + compiled.draw.category + ']' };
 			const result = engine.render(compiled, sampleEnv(os));
 			if (!result.ok) return { ok: false, ...result };
 			return { ok: true, ops: result.ops, text: describeOps(result.ops) };
@@ -266,11 +272,21 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 			return { specific, portable };
 		}
 
+		/** The sample time in one date format, or '' when it is refused. */
+		function sampleOf(format, os) {
+			const rendered = previewOf('{date:' + format + '}', os);
+			return rendered.ok ? rendered.text : '';
+		}
+
 		/** The date format tokens with their rendering of the sample time. */
 		function dateTokens(os) {
 			return registry.date_tokens.map((token) => {
-				const rendered = previewOf('{date:' + token + '}', os);
-				return { token, sample: rendered.ok ? rendered.text : '' };
+				if (!registry.twelve_hour_tokens.includes(token))
+					return { token, sample: sampleOf(token, os) };
+				// An hour of the 12-hour clock is a token only beside a day half, and back.
+				const isHour = token.startsWith('h');
+				const pair = isHour ? token + '[\\|]A' : 'h[\\|]' + token;
+				return { token, sample: sampleOf(pair, os).split('|')[isHour ? 0 : 1] || '' };
 			});
 		}
 

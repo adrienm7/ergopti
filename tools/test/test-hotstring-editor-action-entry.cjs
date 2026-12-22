@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = repoPaths.abs('lab.ui', 'hotstring_editor/script.js');
@@ -97,6 +98,8 @@ function runModel({ seed, editIndex, picker, eraseChecked, output, body }) {
 		__fields: fields
 	});
 	context.window = context;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	vm.runInContext(
 		`

@@ -120,6 +120,28 @@ function selfTest() {
 	assert.deepEqual(js(fn(branches)), { complex_function: 1 });
 	assert.deepEqual(js(fn(longBody)), { long_function: 1 });
 	assert.deepEqual(js('x = 1;\n'.repeat(601)), { long_file: 2 });
+	// A browser module's wrapper is the file's scope: its length is the file's,
+	// its inner functions and its own branches are still measured.
+	for (const wrap of [
+		(body) => `var X = (function () {\n${body}\n})();`,
+		(body) => `(function () {\n${body}\n}());`,
+		(body) => `(() => {\n${body}\n})();`,
+		(body) => `!function () {\n${body}\n}();`,
+		(body) => `window.X = (function () {\n${body}\n}).call(this);`,
+		(body) => `export const X = (function () {\n${body}\n})();`
+	]) {
+		assert.deepEqual(js(wrap(longBody)), {}, wrap('…'));
+		assert.deepEqual(js(wrap(fn(longBody))), { long_function: 1 }, wrap('long inner function'));
+		assert.deepEqual(js(wrap(branches)), { complex_function: 1 }, wrap('its own branches'));
+	}
+	// Not a module's scope: an async main, a nested invocation, a function kept for later.
+	for (const procedure of [
+		`(async () => {\n${longBody}\n})();`,
+		`function f() {\n\treturn (function () {\n${longBody}\n\t})();\n}`,
+		`var X = function () {\n${longBody}\n};`,
+		`run(function () {\n${longBody}\n});`
+	])
+		assert.ok(js(procedure).long_function >= 1, procedure.slice(0, 40));
 	// Lua blocks: keywords inside strings and comments open nothing.
 	const lua =
 		'local M = {}\nfunction M.f(a)\n\tlocal s = "end if do"\n\t-- end\n\tif a and a.end then return 1 end\nend\nreturn M\n';

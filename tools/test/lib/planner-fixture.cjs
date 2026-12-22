@@ -39,6 +39,8 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/source-bound-gates.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-gate.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-host.cjs'),
+	repoPaths.rel('tools.test', 'lib/wine-kernel32.cjs'),
+	repoPaths.rel('tools.test', 'lib/pe-export-forwards.cjs'),
 	repoPaths.rel('tools.test', 'lib/ahk-wine-ledger.cjs'),
 	// The CI change impact planner owns the file-to-lane rule verify-change uses,
 	// and plans each lane's Unit scope.

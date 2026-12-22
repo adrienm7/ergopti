@@ -246,8 +246,14 @@ chmod -R u=rwX,go=rX "$DEB_ROOT"
 # ----------------------------------------------------------------------
 # 10. Build the .deb (Linux only)
 # ----------------------------------------------------------------------
+# xz at its best level: 2.3 MB less than the build host's zstd default for one
+# more second of unpacking, and dpkg reads zstd only from Debian 12 on. These are
+# dpkg-deb's own variables; a test that builds several packages asks for « none ».
+export DPKG_DEB_COMPRESSOR_TYPE="${DPKG_DEB_COMPRESSOR_TYPE:-xz}"
+export DPKG_DEB_COMPRESSOR_LEVEL="${DPKG_DEB_COMPRESSOR_LEVEL:-9}"
 print_packaging_command() {
-  printf '%s dpkg-deb --root-owner-group --build %q %q\n' "$1" "$DEB_ROOT" "$DEB_FILE"
+  printf '%s DPKG_DEB_COMPRESSOR_TYPE=%q DPKG_DEB_COMPRESSOR_LEVEL=%q dpkg-deb --root-owner-group --build %q %q\n' \
+    "$1" "$DPKG_DEB_COMPRESSOR_TYPE" "$DPKG_DEB_COMPRESSOR_LEVEL" "$DEB_ROOT" "$DEB_FILE"
 }
 
 if [ "$SKIP_DEB" = true ]; then

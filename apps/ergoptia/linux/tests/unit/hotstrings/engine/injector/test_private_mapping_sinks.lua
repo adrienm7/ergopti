@@ -51,7 +51,7 @@ local BULLET = "\226\128\162"  -- U+2022, the character macOS substitutes too
 --- persisting the secret by a different route.
 --- @param is_private boolean|nil
 --- @return table { hotstrings = rows, typing = rows, app_days = fields }
-local function flush_expansion(is_private)
+local function flush_expansion(is_private, group)
 	local calls = { typing = {}, hotstrings = {}, app_days = {} }
 	local fake_writer = {
 		open_db = function() return true end,
@@ -95,7 +95,7 @@ local function flush_expansion(is_private)
 		kl.init({ sqlite_path = "/tmp/ergopti_private_sinks.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(kl)
 		kl.on_app_focus("app.test", 1000)
-		kl.record_hotstring("app.test", "FR7630", IBAN, 1100, "static", 6, is_private)
+		kl.record_hotstring("app.test", "FR7630", IBAN, 1100, group or "static", 6, is_private)
 		kl.on_app_focus("other", 2000)
 		kl.flush()
 	end)
@@ -121,6 +121,11 @@ helpers.describe("private mapping: the hotstring event row", function()
 		local rows = flush_expansion(false).hotstrings
 		helpers.assert_eq(#rows, 1, "an ordinary expansion reaches the database")
 		helpers.assert_eq(rows[1].replacement, IBAN)
+	end)
+
+	helpers.it("(hotstring-ranking) stores the group's family, never a name the user chose", function()
+		helpers.assert_eq(flush_expansion(false, "french_magickey").hotstrings[1].h_type, "french_magickey")
+		helpers.assert_eq(flush_expansion(false, "Clients secrets").hotstrings[1].h_type, "personal")
 	end)
 
 	helpers.it("writes NO row for a private expansion", function()

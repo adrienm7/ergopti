@@ -833,6 +833,12 @@
 			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the prefix watcher layer and the rules are unit-tested (test_typography_layer, test_typography)."
+		},
+		{
 			"id": "address_bar_retitle_keeps_word",
 			"title": "A title change keeps the word being typed",
 			"checks": [],

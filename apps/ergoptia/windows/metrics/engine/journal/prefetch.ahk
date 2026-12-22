@@ -97,7 +97,7 @@ class KLPFWorker {
 		static owner_id := KLPF_NewOwnerId()
 		static process_id := DllCall("Kernel32\GetCurrentProcessId", "UInt")
 		static jobs := Map()
-		; Studio workers whose read was delivered while they still save the reader
+		; Workers whose private read was delivered while they still save the reader
 		; image: generation -> process handle, kept until the worker exits.
 		static settling := Map()
 		; Test seam: production watches the Studio stage through SetTimer.
@@ -287,7 +287,7 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 	Loop Files Directory . "\ergopti_metrics_range_*.stage.*.json", "F" {
 		Name := A_LoopFileName
 		if RegExMatch(Name,
-				"^ergopti_metrics_range_(?:typing|apps)\.stage\.([1-9]\d{0,9})\.([0-9A-Fa-f-]+)\.\d+\.json$",
+				"^ergopti_metrics_range_(?:typing|apps|usage)\.stage\.([1-9]\d{0,9})\.([0-9A-Fa-f-]+)\.\d+\.json$",
 				&Match) {
 			OwnerPid := Integer(Match[1])
 			; Only a representable Windows PID can establish process ownership.
@@ -318,7 +318,7 @@ KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
 		if InStr(A_LoopFileAttrib, "L")
 			continue
 		if !RegExMatch(A_LoopFileName,
-				"^ergopti_metrics_range_(?:typing|apps)\.stage\.([1-9]\d{0,9})\."
+				"^ergopti_metrics_range_(?:typing|apps|usage)\.stage\.([1-9]\d{0,9})\."
 				. "[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\.\d+\.json\.mount$", &Match)
 			continue
 		OwnerPid := Integer(Match[1])
@@ -756,6 +756,28 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
  * @returns {Boolean} Whether the worker was started.
  */
 KLPF_RequestStudio(metrics_dir, on_terminal) {
+		return _KLPF_RequestPrivateRead("studio", "Ergopti Studio", "ergopti_studio_ngrams", metrics_dir, [], on_terminal)
+}
+
+/**
+ * Asks a worker for the hotstrings used in a range (mode "usage"), delivered as
+ * KLPF_RequestStudio's read is. Its triggers are sealed when a vault is open.
+ * @param metrics_dir {String} The keystats folder.
+ * @param query {Map} { start_date, end_date, apps } (KLWV_NormalizeRangeRequest).
+ * @param on_terminal {Func} Called with (status, stage).
+ * @returns {Boolean} Whether the worker was started.
+ */
+KLPF_RequestHotstringUsage(metrics_dir, query, on_terminal) {
+		return _KLPF_RequestPrivateRead("usage", "hotstring usage", "ergopti_metrics_range_usage", metrics_dir,
+				[query["start_date"], query["end_date"], KL_JsonEncode(query["apps"])], on_terminal)
+}
+
+; Starts a worker whose staged read is handed to one caller, then deleted.
+; @param mode {String} The worker's mode, also the job's kind.
+; @param label {String} What a log line calls this read.
+; @param stage_name {String} The stage's file name prefix.
+; @param extra_args {Array} Arguments after the timings.
+_KLPF_RequestPrivateRead(mode, label, stage_name, metrics_dir, extra_args, on_terminal) {
 		global _ConfigDir
 		if A_IsSuspended || (metrics_dir = "") || !HasMethod(on_terminal, "Call") {
 				KLPFWorker.last_cancel_reason := "the driver was paused"
@@ -767,7 +789,7 @@ KLPF_RequestStudio(metrics_dir, on_terminal) {
 				KLPF_InvokeTerminal(on_terminal, "canceled")
 				return false
 		}
-		job_key := "studio:typing"
+		job_key := mode . ":typing"
 		if KLPFWorker.jobs.Has(job_key) {
 				KLPF_CancelBuild(job_key)
 				if KLPFWorker.jobs.Has(job_key) {
@@ -776,27 +798,28 @@ KLPF_RequestStudio(metrics_dir, on_terminal) {
 				}
 		}
 		generation := ++KLPFWorker.generation
-		stage := A_Temp . "\ergopti_studio_ngrams.stage." . KLPFWorker.process_id . "."
+		stage := A_Temp . "\" . stage_name . ".stage." . KLPFWorker.process_id . "."
 				. KLPFWorker.owner_id . "." . generation . ".json"
 		job := Map("generation", generation, "epoch", 0, "stage", stage, "handle", 0,
-				"kind", "studio", "mode", "studio", "on_terminal", on_terminal)
+				"kind", mode, "mode", mode, "label", label, "on_terminal", on_terminal)
 		KLPFWorker.jobs[job_key] := job
 		if !KLPF_DeletePrivateStage(stage) {
-				try LoggerError("KLReader", "Could not clear the Ergopti Studio stage before dispatch.")
+				try LoggerError("KLReader", "Could not clear the {1} stage before dispatch.", label)
 				KLPF_CompleteJob(job_key, generation, "failed")
 				return false
 		}
 		executable := A_IsCompiled ? A_ScriptFullPath : A_AhkPath
 		args := A_IsCompiled
-				? ["/force", "/ErrorStdOut", "--keystats-prefetch-worker", "typing", metrics_dir, "studio", stage, _ConfigDir]
-				: ["/force", "/ErrorStdOut", A_ScriptFullPath, "--keystats-prefetch-worker", "typing", metrics_dir, "studio", stage, _ConfigDir]
+				? ["/force", "/ErrorStdOut", "--keystats-prefetch-worker", "typing", metrics_dir, mode, stage, _ConfigDir]
+				: ["/force", "/ErrorStdOut", A_ScriptFullPath, "--keystats-prefetch-worker", "typing", metrics_dir, mode, stage, _ConfigDir]
 		for TimingArg in KLPF_WorkerTimingArgs()
 				args.Push(TimingArg)
+		args.Push(extra_args*)
 		done := KLPF_OnWorkerDone.Bind(job_key, generation)
 		spawn := IsObject(KLPFWorker.spawn_fn) ? KLPFWorker.spawn_fn : ShellRunner_SpawnTreeOwned
 		try handle := spawn.Call(executable, args, done)
 		catch as err {
-				try LoggerError("KLReader", "Could not spawn the Ergopti Studio projection worker: {1}", err.Message)
+				try LoggerError("KLReader", "Could not spawn the {1} projection worker: {2}", label, err.Message)
 				KLPF_CompleteJob(job_key, generation, "failed")
 				return false
 		}
@@ -812,7 +835,7 @@ KLPF_RequestStudio(metrics_dir, on_terminal) {
 		}
 		try started := handle.start()
 		catch as err {
-				try LoggerError("KLReader", "Could not start the Ergopti Studio projection worker: {1}", err.Message)
+				try LoggerError("KLReader", "Could not start the {1} projection worker: {2}", label, err.Message)
 				KLPF_CompleteJob(job_key, generation, "failed")
 				return false
 		}
@@ -827,7 +850,7 @@ KLPF_RequestStudio(metrics_dir, on_terminal) {
 		return true
 }
 
-; Arm the watcher that hands a Studio read over as soon as its stage exists.
+; Arm the watcher that hands a private read over as soon as its stage exists.
 ; The worker writes the stage atomically, then saves the reader image (a whole
 ; copy of it, 6 to 26 s on a 1.1 GB store); the read does not wait for that save.
 ; The worker's exit stays the terminal when the watcher cannot be armed.
@@ -846,7 +869,7 @@ _KLPF_WatchStudioStage(job_key, generation) {
 				return true
 		} catch as Err {
 				Token.Delete("callback")
-				try LoggerError("KLReader", "Could not watch the Ergopti Studio stage; the read is delivered when its worker exits: {1}.", Err.Message)
+				try LoggerError("KLReader", "Could not watch the stage of '{1}'; the read is delivered when its worker exits: {2}.", job_key, Err.Message)
 				return false
 		}
 }
@@ -865,11 +888,11 @@ _KLPF_StopStudioStageWatch(Token) {
 }
 
 /**
- * One tick of a Studio stage watcher: delivers the read once its stage exists,
+ * One tick of a private stage watcher: delivers the read once its stage exists,
  * and keeps the worker's process handle in KLPFWorker.settling until it exits,
  * so the image save it is running completes instead of being killed with it.
  * @param Token {Map} The watcher's own token.
- * @param job_key {String} "studio:typing".
+ * @param job_key {String} "studio:typing" or "usage:typing".
  * @param generation {Integer} The job this watcher belongs to.
  * @returns {Boolean} True when the read was delivered by this tick.
  */
@@ -900,7 +923,7 @@ KLPF_PollStudioStage(Token, job_key, generation, *) {
 		return true
 }
 
-; Retire a Studio worker whose read was delivered before it exited. Its only
+; Retire a worker whose private read was delivered before it exited. Its only
 ; remaining work was the reader image save, so a failure costs the next worker
 ; the same catch-up, never the read already shown.
 ; @returns {Boolean} True when the worker ended cleanly.
@@ -908,7 +931,7 @@ KLPF_SettleStudioWorker(generation, exit_code, stdout := "", stderr := "") {
 		KLPFWorker.settling.Delete(generation)
 		if exit_code = 0
 				return true
-		try LoggerWarn("KLReader", "The Ergopti Studio worker failed after its read was delivered; the reader image was not saved (exit={1}): {2}", KLPF_WorkerExitText(exit_code), KLPF_WorkerDiagnostic(stdout, stderr))
+		try LoggerWarn("KLReader", "A metrics worker failed after its read was delivered; the reader image was not saved (exit={1}): {2}", KLPF_WorkerExitText(exit_code), KLPF_WorkerDiagnostic(stdout, stderr))
 		return false
 }
 
@@ -1027,7 +1050,7 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 				; dashboard open reads the history again.
 				delivery_stage := owned_stage
 		} else if (status = "ok") {
-				if (job["kind"] = "range" || job["kind"] = "delta" || job["kind"] = "studio") {
+				if (job["kind"] = "range" || job["kind"] = "delta" || job["kind"] = "studio" || job["kind"] = "usage") {
 						delivery_stage := owned_stage
 				} else {
 						publish := IsObject(KLPFWorker.publish_fn) ? KLPFWorker.publish_fn : KLPF_MoveAtomic
@@ -1067,7 +1090,7 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 		; Delta delivery is synchronous: the recipient reads its captured stage
 		; before returning. Unlike range fetches, it never transfers file ownership;
 		; neither does an incomplete snapshot, which is read the same way.
-		if ((job["kind"] = "delta") || (job["kind"] = "studio") || (job["kind"] = "range" && !delivered)
+		if ((job["kind"] = "delta") || (job["kind"] = "studio") || (job["kind"] = "usage") || (job["kind"] = "range" && !delivered)
 						|| (job["kind"] = "prefetch" && status = "incomplete")) && (delivery_stage != "")
 				KLPF_DeletePrivateStage(delivery_stage)
 		if KLPFWorker.jobs.Has(job_key)
@@ -1273,14 +1296,14 @@ KLPF_WorkerMain() {
 				KLWConst.AUTO_REPEAT_MAX_DELAY_MS := Integer(A_Args[flag + 10])
 				KLWConst.HOLD_THRESHOLD_MS := Integer(A_Args[flag + 11])
 				phase := "projection"
-				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && mode != "studio")
+				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && mode != "studio" && mode != "usage")
 						KLPF_WorkerRefuse("unsupported dashboard/mode pair")
 				; This process reads the rows the driver sealed
 				phase := "vault"
 				KL_Vault_Init(metrics_dir, AppFoldersRoot())
 				KL_Vault_Load(true)
 				phase := "projection"
-				if mode != "range" && mode != "studio" && A_Args.Length >= flag + 13 {
+				if mode != "range" && mode != "studio" && mode != "usage" && A_Args.Length >= flag + 13 {
 						Snapshot := JsonParse(A_Args[flag + 13])
 						if !KLR_ForegroundSnapshotValid(Snapshot)
 								throw ValueError("Detached foreground snapshot is invalid.")
@@ -1299,6 +1322,25 @@ KLPF_WorkerMain() {
 						; (KLPF_PollStudioStage); the image save below runs after.
 						; A failed save never deletes that stage: the resident may be
 						; reading it, and it owns its cleanup either way.
+						phase := "snapshot"
+						try KLPF_SettleReaderCache(true)
+						catch as Err {
+								KLPF_WorkerReportFailure(phase, Err)
+								ExitApp(1)
+						}
+				} else if (mode = "usage") {
+						phase := "projection"
+						if (A_Args.Length < flag + 14)
+								KLPF_WorkerRefuse("usage mode expects at least 14 arguments after "
+										. "the flag, received " . (A_Args.Length - flag))
+						apps := KL_JsonDecode(A_Args[flag + 14])
+						if !(apps is Array)
+								KLPF_WorkerRefuse("usage mode received a non-array app filter")
+						db := KLR_BuildDatabase(metrics_dir)
+						if !db
+								KLPF_WorkerFail(stage, phase)
+						if !KLPF_WriteAtomic(stage, KLR_BuildHotstringUsageJson(db, A_Args[flag + 12], A_Args[flag + 13], apps))
+								KLPF_WorkerFail(stage, phase)
 						phase := "snapshot"
 						try KLPF_SettleReaderCache(true)
 						catch as Err {

@@ -15,7 +15,7 @@ glyph_name_key = "hs_config.cat_magickey"
 delay = 2.0
 show_tooltip = true
 description = { fr = "Touche ★ et expansion de texte", en = "★ key and text expansion", de = "★-Taste und Texterweiterung", es = "Tecla ★ y expansión de texto", zh = "★ 键与文本扩展", ar = "مفتاح ★ وتوسيع النص", cs = "Klávesa ★ a rozšíření textu", da = "★-tast og tekstudvidelse", he = "מקש ★ והרחבת טקסט", hi = "★ कुंजी और टेक्स्ट विस्तार", it = "Tasto ★ e espansione testo", ja = "★キーとテキスト展開", ko = "★ 키와 텍스트 확장", nl = "★-toets en tekstuitbreiding", no = "★-tast og tekstutvidelse", pl = "Klawisz ★ i rozszerzenie tekstu", pt = "Tecla ★ e expansão de texto", ru = "Клавиша ★ и расширение текста", sv = "★-tangent och textutvidgning", tr = "★ tuşu ve metin genişletme", uk = "Клавіша ★ та розширення тексту" }
-sections_order = ["abbreviations_everyday", "abbreviations_work", "abbreviations_tech", "-", "ordinals", "places", "-", "text_expansion_emojis"]
+sections_order = ["abbreviations_everyday", "abbreviations_work", "abbreviations_tech", "polite_formulas", "-", "ordinals", "places", "-", "text_expansion_emojis"]
 
 
 
@@ -27,6 +27,7 @@ sections_order = ["abbreviations_everyday", "abbreviations_work", "abbreviations
 abbreviations_everyday = { fr = "Abréviations du quotidien : c★ = c’est, pex★ = par exemple, …", en = "Everyday abbreviations: c★ = c’est, pex★ = par exemple, …", de = "Alltagsabkürzungen: c★ = c’est, pex★ = par exemple, …", es = "Abreviaturas cotidianas: c★ = c’est, pex★ = par exemple, …", zh = "日常缩写：c★ = c’est, pex★ = par exemple, …", ar = "اختصارات يومية: c★ = c’est, pex★ = par exemple, …", cs = "Běžné zkratky: c★ = c’est, pex★ = par exemple, …", da = "Hverdagsforkortelser: c★ = c’est, pex★ = par exemple, …", he = "קיצורים יומיומיים: c★ = c’est, pex★ = par exemple, …", hi = "रोज़मर्रा के संक्षिप्त रूप: c★ = c’est, pex★ = par exemple, …", it = "Abbreviazioni quotidiane: c★ = c’est, pex★ = par exemple, …", ja = "日常の略語：c★ = c’est, pex★ = par exemple, …", ko = "일상 약어: c★ = c’est, pex★ = par exemple, …", nl = "Alledaagse afkortingen: c★ = c’est, pex★ = par exemple, …", no = "Hverdagsforkortelser: c★ = c’est, pex★ = par exemple, …", pl = "Skróty codzienne: c★ = c’est, pex★ = par exemple, …", pt = "Abreviações do dia a dia: c★ = c’est, pex★ = par exemple, …", ru = "Повседневные сокращения: c★ = c’est, pex★ = par exemple, …", sv = "Vardagliga förkortningar: c★ = c’est, pex★ = par exemple, …", tr = "Günlük kısaltmalar: c★ = c’est, pex★ = par exemple, …", uk = "Повсякденні скорочення: c★ = c’est, pex★ = par exemple, …" }
 abbreviations_work = { fr = "Abréviations professionnelles : cdt★ = cordialement, rdv★ = rendez-vous, …", en = "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …", de = "Berufliche Abkürzungen: cdt★ = cordialement, rdv★ = rendez-vous, …", es = "Abreviaturas profesionales: cdt★ = cordialement, rdv★ = rendez-vous, …", zh = "工作缩写：cdt★ = cordialement, rdv★ = rendez-vous, …", ar = "اختصارات مهنية: cdt★ = cordialement, rdv★ = rendez-vous, …", cs = "Pracovní zkratky: cdt★ = cordialement, rdv★ = rendez-vous, …", da = "Arbejdsforkortelser: cdt★ = cordialement, rdv★ = rendez-vous, …", he = "קיצורים לעבודה: cdt★ = cordialement, rdv★ = rendez-vous, …", hi = "कार्य संबंधी संक्षिप्त रूप: cdt★ = cordialement, rdv★ = rendez-vous, …", it = "Abbreviazioni professionali: cdt★ = cordialement, rdv★ = rendez-vous, …", ja = "仕事の略語：cdt★ = cordialement, rdv★ = rendez-vous, …", ko = "업무 약어: cdt★ = cordialement, rdv★ = rendez-vous, …", nl = "Werkafkortingen: cdt★ = cordialement, rdv★ = rendez-vous, …", no = "Arbeidsforkortelser: cdt★ = cordialement, rdv★ = rendez-vous, …", pl = "Skróty zawodowe: cdt★ = cordialement, rdv★ = rendez-vous, …", pt = "Abreviações profissionais: cdt★ = cordialement, rdv★ = rendez-vous, …", ru = "Рабочие сокращения: cdt★ = cordialement, rdv★ = rendez-vous, …", sv = "Arbetsförkortningar: cdt★ = cordialement, rdv★ = rendez-vous, …", tr = "İş kısaltmaları: cdt★ = cordialement, rdv★ = rendez-vous, …", uk = "Робочі скорочення: cdt★ = cordialement, rdv★ = rendez-vous, …" }
 abbreviations_tech = { fr = "Abréviations techniques : algo★ = algorithme, config★ = configuration, …", en = "Technical abbreviations: algo★ = algorithme, config★ = configuration, …", de = "Technische Abkürzungen: algo★ = algorithme, config★ = configuration, …", es = "Abreviaturas técnicas: algo★ = algorithme, config★ = configuration, …", zh = "技术缩写：algo★ = algorithme, config★ = configuration, …", ar = "اختصارات تقنية: algo★ = algorithme, config★ = configuration, …", cs = "Technické zkratky: algo★ = algorithme, config★ = configuration, …", da = "Tekniske forkortelser: algo★ = algorithme, config★ = configuration, …", he = "קיצורים טכניים: algo★ = algorithme, config★ = configuration, …", hi = "तकनीकी संक्षिप्त रूप: algo★ = algorithme, config★ = configuration, …", it = "Abbreviazioni tecniche: algo★ = algorithme, config★ = configuration, …", ja = "技術系の略語：algo★ = algorithme, config★ = configuration, …", ko = "기술 약어: algo★ = algorithme, config★ = configuration, …", nl = "Technische afkortingen: algo★ = algorithme, config★ = configuration, …", no = "Tekniske forkortelser: algo★ = algorithme, config★ = configuration, …", pl = "Skróty techniczne: algo★ = algorithme, config★ = configuration, …", pt = "Abreviações técnicas: algo★ = algorithme, config★ = configuration, …", ru = "Технические сокращения: algo★ = algorithme, config★ = configuration, …", sv = "Tekniska förkortningar: algo★ = algorithme, config★ = configuration, …", tr = "Teknik kısaltmalar: algo★ = algorithme, config★ = configuration, …", uk = "Технічні скорочення: algo★ = algorithme, config★ = configuration, …" }
+polite_formulas = { fr = "Formules de politesse : brec★ = bonne réception, cmcv★ = comme convenu, …", en = "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …", de = "Höflichkeitsformeln: brec★ = bonne réception, cmcv★ = comme convenu, …", es = "Fórmulas de cortesía: brec★ = bonne réception, cmcv★ = comme convenu, …", zh = "礼貌用语：brec★ = bonne réception, cmcv★ = comme convenu, …", ar = "عبارات المجاملة: brec★ = bonne réception, cmcv★ = comme convenu, …", cs = "Zdvořilostní fráze: brec★ = bonne réception, cmcv★ = comme convenu, …", da = "Høflighedsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …", he = "נוסחאות נימוס: brec★ = bonne réception, cmcv★ = comme convenu, …", hi = "शिष्टाचार वाक्यांश: brec★ = bonne réception, cmcv★ = comme convenu, …", it = "Formule di cortesia: brec★ = bonne réception, cmcv★ = comme convenu, …", ja = "定型の挨拶文：brec★ = bonne réception, cmcv★ = comme convenu, …", ko = "정중한 인사말: brec★ = bonne réception, cmcv★ = comme convenu, …", nl = "Beleefdheidsformules: brec★ = bonne réception, cmcv★ = comme convenu, …", no = "Høflighetsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …", pl = "Formuły grzecznościowe: brec★ = bonne réception, cmcv★ = comme convenu, …", pt = "Fórmulas de cortesia: brec★ = bonne réception, cmcv★ = comme convenu, …", ru = "Формулы вежливости: brec★ = bonne réception, cmcv★ = comme convenu, …", sv = "Artighetsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …", tr = "Nezaket kalıpları: brec★ = bonne réception, cmcv★ = comme convenu, …", uk = "Формули ввічливості: brec★ = bonne réception, cmcv★ = comme convenu, …" }
 ordinals = { fr = "Nombres ordinaux : 1er★ = premier, 3e★ = troisième, …", en = "Ordinal numbers: 1er★ = premier, 3e★ = troisième, …", de = "Ordnungszahlen: 1er★ = premier, 3e★ = troisième, …", es = "Números ordinales: 1er★ = premier, 3e★ = troisième, …", zh = "序数词：1er★ = premier, 3e★ = troisième, …", ar = "الأعداد الترتيبية: 1er★ = premier, 3e★ = troisième, …", cs = "Řadové číslovky: 1er★ = premier, 3e★ = troisième, …", da = "Ordenstal: 1er★ = premier, 3e★ = troisième, …", he = "מספרים סודרים: 1er★ = premier, 3e★ = troisième, …", hi = "क्रमसूचक संख्याएँ: 1er★ = premier, 3e★ = troisième, …", it = "Numeri ordinali: 1er★ = premier, 3e★ = troisième, …", ja = "序数：1er★ = premier, 3e★ = troisième, …", ko = "서수: 1er★ = premier, 3e★ = troisième, …", nl = "Rangtelwoorden: 1er★ = premier, 3e★ = troisième, …", no = "Ordenstall: 1er★ = premier, 3e★ = troisième, …", pl = "Liczebniki porządkowe: 1er★ = premier, 3e★ = troisième, …", pt = "Números ordinais: 1er★ = premier, 3e★ = troisième, …", ru = "Порядковые числительные: 1er★ = premier, 3e★ = troisième, …", sv = "Ordningstal: 1er★ = premier, 3e★ = troisième, …", tr = "Sıra sayıları: 1er★ = premier, 3e★ = troisième, …", uk = "Порядкові числівники: 1er★ = premier, 3e★ = troisième, …" }
 places = { fr = "Lieux : idf★ = Île-de-France, usa★ = États-Unis, …", en = "Places: idf★ = Île-de-France, usa★ = États-Unis, …", de = "Orte: idf★ = Île-de-France, usa★ = États-Unis, …", es = "Lugares: idf★ = Île-de-France, usa★ = États-Unis, …", zh = "地名：idf★ = Île-de-France, usa★ = États-Unis, …", ar = "الأماكن: idf★ = Île-de-France, usa★ = États-Unis, …", cs = "Místa: idf★ = Île-de-France, usa★ = États-Unis, …", da = "Steder: idf★ = Île-de-France, usa★ = États-Unis, …", he = "מקומות: idf★ = Île-de-France, usa★ = États-Unis, …", hi = "स्थान: idf★ = Île-de-France, usa★ = États-Unis, …", it = "Luoghi: idf★ = Île-de-France, usa★ = États-Unis, …", ja = "地名：idf★ = Île-de-France, usa★ = États-Unis, …", ko = "장소: idf★ = Île-de-France, usa★ = États-Unis, …", nl = "Plaatsen: idf★ = Île-de-France, usa★ = États-Unis, …", no = "Steder: idf★ = Île-de-France, usa★ = États-Unis, …", pl = "Miejsca: idf★ = Île-de-France, usa★ = États-Unis, …", pt = "Lugares: idf★ = Île-de-France, usa★ = États-Unis, …", ru = "Места: idf★ = Île-de-France, usa★ = États-Unis, …", sv = "Platser: idf★ = Île-de-France, usa★ = États-Unis, …", tr = "Yerler: idf★ = Île-de-France, usa★ = États-Unis, …", uk = "Місця: idf★ = Île-de-France, usa★ = États-Unis, …" }
 text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, koala★ = 🐨, …", en = "Emoji text expansion: voiture★ = 🚗, koala★ = 🐨, …", de = "Emoji-Texterweiterung: voiture★ = 🚗, koala★ = 🐨, …", es = "Expansión de texto con emojis: voiture★ = 🚗, koala★ = 🐨, …", zh = "表情文本扩展：voiture★ = 🚗，koala★ = 🐨，…", ar = "توسيع النص بالإيموجي: voiture★ = 🚗, koala★ = 🐨, …", cs = "Emoji rozšíření textu: voiture★ = 🚗, koala★ = 🐨, …", da = "Emoji tekstudvidelse: voiture★ = 🚗, koala★ = 🐨, …", he = "הרחבת טקסט אמוג'י: voiture★ = 🚗, koala★ = 🐨, …", hi = "इमोजी टेक्स्ट विस्तार: voiture★ = 🚗, koala★ = 🐨, …", it = "Espansione testo emoji: voiture★ = 🚗, koala★ = 🐨, …", ja = "絵文字テキスト展開：voiture★ = 🚗, koala★ = 🐨, …", ko = "이모지 텍스트 확장: voiture★ = 🚗, koala★ = 🐨, …", nl = "Emoji tekstuitbreiding: voiture★ = 🚗, koala★ = 🐨, …", no = "Emoji tekstutvidelse: voiture★ = 🚗, koala★ = 🐨, …", pl = "Rozszerzenie tekstu emoji: voiture★ = 🚗, koala★ = 🐨, …", pt = "Expansão de texto emoji: voiture★ = 🚗, koala★ = 🐨, …", ru = "Расширение текста эмодзи: voiture★ = 🚗, koala★ = 🐨, …", sv = "Emoji textutvidgning: voiture★ = 🚗, koala★ = 🐨, …", tr = "Emoji metin genişletme: voiture★ = 🚗, koala★ = 🐨, …", uk = "Розширення тексту емодзі: voiture★ = 🚗, koala★ = 🐨, …" }
@@ -48,12 +49,14 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "abr★" = { output = "abréviation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "actu★" = { output = "actualité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "add★" = { output = "addresse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"adr★" = { output = "adresse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ae★" = { output = "æ", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ah★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ajd★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "alpha★" = { output = "alphabétique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "amélio★" = { output = "amélioration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "amé★" = { output = "amélioration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"amphi★" = { output = "amphithéâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "anc★" = { output = "ancien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "anniv★" = { output = "anniversaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "apad★" = { output = "à partir de", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -61,16 +64,20 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "appart★" = { output = "appartement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "appli★" = { output = "application", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "app★" = { output = "application", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"askip★" = { output = "à ce qu’il paraît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "atd★" = { output = "attend", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "att★" = { output = "attention", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aud★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "auj★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "auto★" = { output = "automatique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "au★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"avr★" = { output = "avril", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "avvd★" = { output = "avez-vous déjà", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "avv★" = { output = "avez-vous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "av★" = { output = "avant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a★" = { output = "ainsi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"banniv★" = { output = "bon anniversaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bât★" = { output = "bâtiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bbc★" = { output = "barbecue", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bbq★" = { output = "barbecue", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bcp★" = { output = "beaucoup", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -79,9 +86,14 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "bea★" = { output = "beaucoup", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "biblio★" = { output = "bibliographie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bib★" = { output = "bibliographie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bjn★" = { output = "bonne journée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bjr★" = { output = "bonjour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bjs★" = { output = "bisous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bnt★" = { output = "bonne nuit", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "br★" = { output = "bonjour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bso★" = { output = "bonne soirée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bsr★" = { output = "bonsoir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bvac★" = { output = "bonnes vacances", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bvd★" = { output = "boulevard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bvn★" = { output = "bienvenue", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bv★" = { output = "bravo", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -95,7 +107,10 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "ccé★" = { output = "copié-collé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cc★" = { output = "copier-coller", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chap★" = { output = "chapitre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chim★" = { output = "chimie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chq★" = { output = "chaque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chr★" = { output = "chercher", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chui★" = { output = "je suis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ci★" = { output = "ci-joint", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cj★" = { output = "ci-joint", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cnp★" = { output = "ce n’est pas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -117,6 +132,8 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "cv★" = { output = "ça va ?", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "c★" = { output = "c’est", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dac★" = { output = "d’accord", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dc★" = { output = "donc", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dde★" = { output = "demande", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dec★" = { output = "décembre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "déc★" = { output = "décembre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dedt★" = { output = "d’emploi du temps", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -127,13 +144,19 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "dico★" = { output = "dictionnaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "difft★" = { output = "différent", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "diff★" = { output = "différence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"diss★" = { output = "dissertation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "distrib★" = { output = "distributeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "distri★" = { output = "distributeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dj★" = { output = "déjà", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dmd★" = { output = "demande", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dmn★" = { output = "demain", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dm★" = { output = "donne-moi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dp★" = { output = "de plus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dr★" = { output = "de rien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dslée★" = { output = "désolée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dslé★" = { output = "désolé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dsl★" = { output = "désolé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dsole★" = { output = "désolé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dtm★" = { output = "détermine", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "echants★" = { output = "échantillons", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "échants★" = { output = "échantillons", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -162,6 +185,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "evtlt★" = { output = "éventuellement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "evtl★" = { output = "éventuel", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "exo★" = { output = "exercice", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"exple★" = { output = "exemple", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "expo★" = { output = "exposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "exp★" = { output = "expérience", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "extra★" = { output = "extraordinaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -169,14 +193,19 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "e★" = { output = "est", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "é★" = { output = "écart", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ê★" = { output = "être", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fac★" = { output = "faculté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fam★" = { output = "famille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"févr★" = { output = "février", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fev★" = { output = "février", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fév★" = { output = "février", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fig★" = { output = "figure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fl★" = { output = "falloir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "freq★" = { output = "fréquence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "frs★" = { output = "français", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "f★" = { output = "faire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gd★" = { output = "grand", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"géom★" = { output = "géométrie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"géo★" = { output = "géographie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gf★" = { output = "j’ai fait", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ght★" = { output = "j’ai acheté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gmag★" = { output = "j’ai mis à jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -193,13 +222,18 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "infos★" = { output = "informations", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "info★" = { output = "information", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "inf★" = { output = "inférieur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"interro★" = { output = "interrogation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "inter★" = { output = "international", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jann★" = { output = "joyeux anniversaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "janv★" = { output = "janvier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ja★" = { output = "jamais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jcp★" = { output = "je ne sais pas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jms★" = { output = "jamais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jm★" = { output = "j’aime", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jnsp★" = { output = "je ne sais pas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jpp★" = { output = "j’en peux plus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jsp★" = { output = "je ne sais pas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jsuis★" = { output = "je suis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "js★" = { output = "je suis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jtm★" = { output = "je t’aime", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ju'★" = { output = "jusqu’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -210,13 +244,20 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "ju★" = { output = "jusque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "j★" = { output = "bonjour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "kdo" = { output = "cadeau", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"km2★" = { output = "km²", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "kn★" = { output = "construction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "k★" = { output = "contacter", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ledt★" = { output = "l’emploi du temps", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "lex★" = { output = "l’exemple", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "lê★" = { output = "l’être", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lgtps★" = { output = "longtemps", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "lim★" = { output = "limite", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"litt★" = { output = "littérature", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lsq★" = { output = "lorsque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lun★" = { output = "lundi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "l★" = { output = "elle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"m2★" = { output = "m²", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"m3★" = { output = "m³", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "majs★" = { output = "mises à jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "màjs★" = { output = "mises à jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "maj★" = { output = "mise à jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -224,6 +265,8 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "manip★" = { output = "manipulation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "max★" = { output = "maximum", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ma★" = { output = "madame", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mcb★" = { output = "merci beaucoup", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mci★" = { output = "merci", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mdl★" = { output = "modèle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mdps★" = { output = "mots de passe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mdp★" = { output = "mot de passe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -237,12 +280,16 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "mom★" = { output = "moi-même", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "moy★" = { output = "moyenne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mq★" = { output = "montre que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mrcb★" = { output = "merci beaucoup", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mrc★" = { output = "merci", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mr★" = { output = "monsieur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "msg★" = { output = "message", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mtnt★" = { output = "maintenant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mtn★" = { output = "maintenant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mvt★" = { output = "mouvement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "m★" = { output = "mais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nbses★" = { output = "nombreuses", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nbx★" = { output = "nombreux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "nb★" = { output = "nombre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "nean★" = { output = "néanmoins", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "newe★" = { output = "nouvelle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -261,12 +308,15 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "nrj★" = { output = "énergie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ns★" = { output = "nous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "num★" = { output = "numéro", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nvlle★" = { output = "nouvelle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nvx★" = { output = "nouveaux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "n★" = { output = "nouveau", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "o+★" = { output = "au plus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "o-★" = { output = "au moins", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "obs★" = { output = "observation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "oct★" = { output = "octobre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "oe★" = { output = "œ", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ojd★" = { output = "aujourd’hui", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "oqp★" = { output = "occupé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ordi★" = { output = "ordinateur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ortho★" = { output = "orthographe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -275,7 +325,11 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "ouv★" = { output = "ouverture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "p//★" = { output = "par rapport", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "par★" = { output = "paragraphe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pbms★" = { output = "problèmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pbm★" = { output = "problème", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pbs★" = { output = "problèmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pb★" = { output = "problème", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pcke★" = { output = "parce que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pckil★" = { output = "parce qu’il", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pckon★" = { output = "parce qu’on", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pck★" = { output = "parce que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -294,20 +348,27 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "pè★" = { output = "problème", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pê★" = { output = "peut-être", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pg★" = { output = "pas grave", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"philo★" = { output = "philosophie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"phys★" = { output = "physique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pk★" = { output = "pourquoi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poss★" = { output = "possible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poum★" = { output = "plus ou moins", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pourcent★" = { output = "pourcentage", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pq★" = { output = "pourquoi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prd★" = { output = "produit", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"probas★" = { output = "probabilités", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prob★" = { output = "problème", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prof★" = { output = "professeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "props★" = { output = "propriétés", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prop★" = { output = "propriété", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "psb★" = { output = "possible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pske★" = { output = "parce que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"psq★" = { output = "puisque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "psycha★" = { output = "psychanalyse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "psycho★" = { output = "psychologie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "psy★" = { output = "psychologie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ptetre★" = { output = "peut-être", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ptet★" = { output = "peut-être", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ptn★" = { output = "putain", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pts★" = { output = "points", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pt★" = { output = "point", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -317,26 +378,45 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "qcq'★" = { output = "qu’est-ce qu’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qcq★" = { output = "qu’est-ce que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qc★" = { output = "qu’est-ce", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qd★" = { output = "quand", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qqch★" = { output = "quelque chose", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qqfois★" = { output = "quelquefois", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qqf★" = { output = "quelquefois", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qqn★" = { output = "quelqu’un", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qqpart★" = { output = "quelque part", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qqp★" = { output = "quelque part", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qqs★" = { output = "quelques", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qques★" = { output = "quelques", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qqun★" = { output = "quelqu’un", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qq★" = { output = "quelque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qte★" = { output = "quantité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qté★" = { output = "quantité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "quasi★" = { output = "quasiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ques★" = { output = "question", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "quid★" = { output = "qu’en est-il de", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "q★" = { output = "question", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rapidt★" = { output = "rapidement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rdc★" = { output = "rez-de-chaussée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"repr★" = { output = "réponse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rmq★" = { output = "remarque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rps★" = { output = "réponse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rpz★" = { output = "représente", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rs★" = { output = "résultat", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "r★" = { output = "rien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sam★" = { output = "samedi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sécu★" = { output = "sécurité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"semd★" = { output = "semaine dernière", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"semp★" = { output = "semaine prochaine", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sem★" = { output = "semaine", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sept★" = { output = "septembre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sep★" = { output = "septembre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "simpl★" = { output = "simplement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "situ★" = { output = "situation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"slt★" = { output = "salut", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"solu★" = { output = "solution", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"srt★" = { output = "surtout", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "srx★" = { output = "sérieux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"stats★" = { output = "statistiques", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stp★" = { output = "s’il te plaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "st★" = { output = "s’était", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sufft★" = { output = "suffisamment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -348,6 +428,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "syn★" = { output = "synonyme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sys★" = { output = "système", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tb★" = { output = "très bien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tél★" = { output = "téléphone", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "temp★" = { output = "temporaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "teqs★" = { output = "telles que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "teq★" = { output = "telle que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -355,18 +436,30 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "tfk★" = { output = "qu’est-ce que tu fais ?", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tjr★" = { output = "toujours", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tj★" = { output = "toujours", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tkt★" = { output = "t’inquiète", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tllt★" = { output = "tellement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tlmt★" = { output = "tellement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tlm★" = { output = "tout le monde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tmtc★" = { output = "toi-même tu sais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tout★" = { output = "toutefois", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tps★" = { output = "temps", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tqs★" = { output = "tels que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tqt★" = { output = "t’inquiète", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tq★" = { output = "tel que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trad★" = { output = "traduction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trkl★" = { output = "tranquille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ttes★" = { output = "toutes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tte★" = { output = "toute", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ttlm★" = { output = "tout le monde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tts★" = { output = "tous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tv★" = { output = "télévision", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "typo★" = { output = "typographie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t★" = { output = "très", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "une amé★" = { output = "une amélioration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "uniq★" = { output = "uniquement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"univ★" = { output = "université", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vav★" = { output = "vis-à-vis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ven★" = { output = "vendredi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vocab★" = { output = "vocabulaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "voit★" = { output = "voiture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vrmt★" = { output = "vraiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -399,22 +492,31 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "approx★" = { output = "approximation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "archi★" = { output = "architecture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "arg★" = { output = "argument", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"auth★" = { output = "authentification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cnx★" = { output = "connexion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "coeff★" = { output = "coefficient", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "config★" = { output = "configuration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dbg★" = { output = "débogage", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "défs★" = { output = "définitions", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "def★" = { output = "définition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "déf★" = { output = "définition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déploi★" = { output = "déploiement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"deps★" = { output = "dépendances", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "devt★" = { output = "développement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dev★" = { output = "développeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dév★" = { output = "développeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dim★" = { output = "dimension", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dpl★" = { output = "déploiement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dst★" = { output = "data scientist", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ds★" = { output = "data science", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dvlp★" = { output = "développe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"envt★" = { output = "environnement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "eq★" = { output = "équation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "éq★" = { output = "équation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fct★" = { output = "fonction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fc★" = { output = "fonction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"foncs★" = { output = "fonctionnalités", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fonc★" = { output = "fonctionnalité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ftg★" = { output = "fine-tuning", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fti★" = { output = "fine-tuning", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ft★" = { output = "fine-tune", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -422,12 +524,18 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "ia★" = { output = "intelligence artificielle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "imgs★" = { output = "images", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "img★" = { output = "image", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"implem★" = { output = "implémentation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"impl★" = { output = "implémentation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "infra★" = { output = "infrastructure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"init★" = { output = "initialisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "intart★" = { output = "intelligence artificielle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"intég★" = { output = "intégration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"itf★" = { output = "interface", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "llm★" = { output = "large language model", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "maths★" = { output = "mathématiques", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "math★" = { output = "mathématique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mep★" = { output = "mise en production", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"migr★" = { output = "migration", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mle★" = { output = "machine learning engineer", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ml★" = { output = "machine learning", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "nav★" = { output = "navigation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -435,12 +543,19 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "param★" = { output = "paramètre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pgm★" = { output = "programme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poc★" = { output = "proof of concept", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pprod★" = { output = "préproduction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"préprod★" = { output = "préproduction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prg★" = { output = "programme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "proba★" = { output = "probabilité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prog★" = { output = "programme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rag★" = { output = "RAG", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rep★" = { output = "répertoire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rép★" = { output = "répertoire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"reqs★" = { output = "requêtes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"req★" = { output = "requête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"specs★" = { output = "spécifications", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"spec★" = { output = "spécification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"srv★" = { output = "serveur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stat★" = { output = "statistique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stream★" = { output = "streaming", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "syncro★" = { output = "synchronisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -450,6 +565,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "tnr★" = { output = "test de non-régression", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tu★" = { output = "test unitaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "var★" = { output = "variable", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"vm★" = { output = "machine virtuelle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
 
@@ -464,40 +580,66 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 [[abbreviations_work]]
 "afr★" = { output = "à faire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ano★" = { output = "anomalie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"anx★" = { output = "annexe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "asso★" = { output = "association", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aug★" = { output = "augmentation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bav★" = { output = "Bien à vous", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"bcdt★" = { output = "Bien cordialement", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"bdc★" = { output = "bon de commande", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bdl★" = { output = "bon de livraison", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "brain★" = { output = "brainstorming", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "camp★" = { output = "campagne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ccl★" = { output = "conclusion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cdes★" = { output = "commandes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cde★" = { output = "commande", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cdlt★" = { output = "cordialement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cdt★" = { output = "cordialement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "certif★" = { output = "certification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chgt★" = { output = "changement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chg★" = { output = "charge", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cjt★" = { output = "ci-jointe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"clts★" = { output = "clients", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"clt★" = { output = "client", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"collabs★" = { output = "collaborateurs", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"collab★" = { output = "collaborateur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "comm★" = { output = "communication", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"compta★" = { output = "comptabilité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "contrib★" = { output = "contribution", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cpta★" = { output = "comptabilité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"crr★" = { output = "compte rendu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cr★" = { output = "compte-rendu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dep★" = { output = "département", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "desc★" = { output = "description", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dg★" = { output = "directeur général", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dimi★" = { output = "diminution", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dispo★" = { output = "disponible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "docs★" = { output = "documents", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "doc★" = { output = "document", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dvs★" = { output = "devis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"éch★" = { output = "échéance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ent★" = { output = "entreprise", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ets★" = { output = "établissements", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fiè★" = { output = "financière", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fi★" = { output = "financier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fourn★" = { output = "fournisseur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "g1r★" = { output = "j’ai une réunion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gars★" = { output = "garanties", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gar★" = { output = "garantie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ges★" = { output = "gestion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gouv★" = { output = "gouvernement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gvt★" = { output = "gouvernement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ht★" = { output = "hors taxes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "indiv★" = { output = "individuel", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "intro★" = { output = "introduction", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jh★" = { output = "jour-homme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "la dispo★" = { output = "la disposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "la doc★" = { output = "la documentation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"livr★" = { output = "livraison", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mdav★" = { output = "merci d’avance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mdb★" = { output = "merci de bien vouloir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mgr★" = { output = "manager", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "modif★" = { output = "modification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mt★" = { output = "montant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mutu★" = { output = "mutualiser", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "obj★" = { output = "objectif", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "odj★" = { output = "ordre du jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -505,6 +647,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "opti★" = { output = "optimise", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "orga★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "org★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pdg★" = { output = "président-directeur général", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "perfs★" = { output = "performances", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "perf★" = { output = "performance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pf★" = { output = "portefeuille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -521,30 +664,39 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "prov★" = { output = "provision", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pro★" = { output = "professionnel", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ptf★" = { output = "portefeuille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rdvs★" = { output = "rendez-vous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rdv★" = { output = "rendez-vous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "reco★" = { output = "recommandation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"recrut★" = { output = "recrutement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ref★" = { output = "référence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rému★" = { output = "rémunération", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "résil★" = { output = "résiliation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"resp★" = { output = "responsable", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rés★" = { output = "réunions", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rex★" = { output = "retour d’expérience", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ré★" = { output = "réunion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rgt★" = { output = "règlement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rh★" = { output = "ressources humaines", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "segm★" = { output = "segment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "seg★" = { output = "segment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "simu★" = { output = "simulation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sté★" = { output = "société", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "strat★" = { output = "stratégique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surv★" = { output = "survenance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "synth★" = { output = "synthèse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ta dispo★" = { output = "ta disposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tdm★" = { output = "table des matières", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "transfo★" = { output = "transformation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trav★" = { output = "travail", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tra★" = { output = "travail", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ttc★" = { output = "toutes taxes comprises", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ttm★" = { output = "time to market", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tt★" = { output = "télétravail", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "une dispo★" = { output = "une disposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "une doc★" = { output = "une documentation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "verif★" = { output = "vérification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vérif★" = { output = "vérification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"visio★" = { output = "visioconférence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "volat★" = { output = "volatilité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
@@ -594,6 +746,52 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "la★" = { output = "Los Angeles", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ny★" = { output = "New York", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "usa★" = { output = "États-Unis", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+
+
+
+
+
+# ===============================
+# ===============================
+# ======= Polite_formulas =======
+# ===============================
+# ===============================
+
+[[polite_formulas]]
+"bjm★" = { output = "Bonjour Madame, Monsieur,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"brbm★" = { output = "Bien reçu, merci.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"brec★" = { output = "bonne réception", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bréc★" = { output = "bonne réception", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cmcv★" = { output = "comme convenu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dlavr★" = { output = "Dans l’attente de votre retour", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"dlda★" = { output = "dans l’attente de", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dsrdr★" = { output = "Désolé pour la réponse tardive.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"dsrd★" = { output = "désolé pour le retard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jbr★" = { output = "J’ai bien reçu votre message.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jqtvb★" = { output = "J’espère que tu vas bien.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jqvab★" = { output = "J’espère que vous allez bien.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jrtd★" = { output = "Je reste à ta disposition.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jrvd★" = { output = "Je reste à votre disposition pour tout renseignement complémentaire.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jrvt★" = { output = "je reviens vers toi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jrvv★" = { output = "je reviens vers vous", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"jvpa★" = { output = "Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"jvtcj★" = { output = "Je vous transmets ci-joint", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"mdvc★" = { output = "merci de votre compréhension", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mdvr★" = { output = "merci de votre retour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mmes★" = { output = "Madame, Monsieur,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"mpvc★" = { output = "merci pour votre confiance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mpvm★" = { output = "merci pour votre message", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mpvr★" = { output = "merci pour votre retour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nhpa★" = { output = "n’hésitez pas à", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nhpmc★" = { output = "N’hésitez pas à me contacter.", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"nhp★" = { output = "n’hésitez pas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pmi★" = { output = "Pour information,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"pva★" = { output = "Pouvez-vous me confirmer", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"sact★" = { output = "Suite à notre conversation téléphonique,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"salc★" = { output = "Salutations cordiales", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"sinc★" = { output = "Sincères salutations", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"svm★" = { output = "Suite à votre message,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"vtcj★" = { output = "Veuillez trouver ci-joint", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 
 
 

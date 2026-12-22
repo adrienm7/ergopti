@@ -264,6 +264,18 @@ name_embedded_engine() {
 	done
 }
 
+# Empties the engine's own API documentation, 7.9 MB that only the « help() » of
+# its Lua console prints and hammerspoon.org publishes. The files stay, as the
+# empty list of modules the engine's hs.doc registers when it loads.
+empty_engine_api_documentation() {
+	local resources="$1/Contents/Resources"
+	local file
+	for file in docs.json lua.json; do
+		[ -f "$resources/$file" ] || fail "The embedded engine has no $file: its documentation moved."
+		printf '[]\n' > "$resources/$file" || fail "The embedded engine's $file could not be emptied."
+	done
+}
+
 # Reject an unknown developer switch value and a developer build that would
 # ship: a release or a published archive must only ever carry the payload Lua.
 check_dev_source_configuration() {
@@ -595,6 +607,7 @@ assemble_app() {
 	plutil -replace CFBundleDisplayName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	# Its permission prompts and localized names say so too.
 	name_embedded_engine "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
+	empty_engine_api_documentation "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	# It also shows under that name in Get Info: it states the application's
 	# copyright and keeps Hammerspoon's own, which its MIT licence requires.
 	local hs_copyright
@@ -631,6 +644,10 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# The app's Lua carries no comment; every statement keeps its line number, so
+	# a trace names the repository's lines. Before codesign seals the resources.
+	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
+		|| fail "The staged Lua sources could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.

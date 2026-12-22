@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2236,
-		"total": 10723,
-		"slash": 9122,
-		"hop": 979,
+		"files": 2233,
+		"total": 10719,
+		"slash": 9121,
+		"hop": 976,
 		"piecewise": 583,
 		"backslash": 39
 	},
@@ -532,7 +532,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/_shared/ui/hotstring_editor/script.js": {
-			"slash": 4
+			"slash": 3
 		},
 		"apps/ergoptia/_shared/ui/hotstring_editor/style.css": {
 			"slash": 1
@@ -661,27 +661,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/linux/gestures/engine/tap_detector.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/dynamic/manager.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/engine.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/expansion_delay.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/loader.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/executor.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/providers.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/runner.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/linux/install/ergopti-hotstrings": {
@@ -1101,24 +1080,6 @@
 		},
 		"apps/ergoptia/macos/gestures/engine/actions.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/macos/hotstrings/adapters/template_desktop.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/hotstrings/engine/expander/expander.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/hotstrings/engine/expander/init.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/hotstrings/engine/expander/registry.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/macos/hotstrings/engine/template/executor.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/hotstrings/engine/template/providers.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/macos/hotstrings/ui/hotstring_editor/init.lua": {
 			"slash": 1
@@ -1572,42 +1533,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/windows/gestures/engine/config.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/catalogue.ahk": {
-			"hop": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/language_conflicts.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/personal_file_controls.ahk": {
-			"hop": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/personal_toml_io.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/magic_key_rules.ahk": {
-			"hop": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/template/api.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/template/executor.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/template/expansion.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/template/renderer.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/template/sources.ahk": {
 			"slash": 1
 		},
 		"apps/ergoptia/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
@@ -2216,6 +2141,72 @@
 			"slash": 2
 		},
 		"packages/features/hotstrings/src/common/template/renderer.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/dynamic/manager.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/engine.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/expansion_delay.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/loader.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/linux/engine/template/executor.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/template/providers.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/linux/engine/template/runner.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/macos/adapters/template_desktop.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/expander/expander.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/expander/registry.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/macos/engine/template/executor.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/template/providers.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/language_conflicts.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/engine_main.ahk": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/inputhook.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/template/api.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/template/executor.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/template/expansion.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/template/renderer.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
 		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {

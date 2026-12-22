@@ -281,6 +281,29 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 		}
 }
 
+; Draws an integer in [Low, High] from the system's cryptographic generator
+; (BCryptGenRandom), for the texts nobody may guess. A draw past the largest
+; multiple of the range is thrown away, so every value has the same chance.
+; @param Low Integer
+; @param High Integer
+; @return Integer, or "" when Windows gives no random bytes: there is no weaker fallback.
+CryptoRandomInteger(Low, High) {
+	static ByteCount := 6, Range := 1 << 48
+	if (High < Low)
+		throw ValueError("CryptoRandomInteger needs a range that is not empty")
+	Span := High - Low + 1
+	Limit := Range - Mod(Range, Span)
+	Bytes := Buffer(8, 0)
+	Loop {
+		; 2 is BCRYPT_USE_SYSTEM_PREFERRED_RNG.
+		if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", ByteCount, "UInt", 2, "UInt") != 0
+			return ""
+		Value := NumGet(Bytes, 0, "Int64")
+		if (Value < Limit)
+			return Low + Mod(Value, Span)
+	}
+}
+
 ; Base64-encodes a Buffer, single line (no CR/LF), matching openssl -base64 -A.
 ; @param buf Buffer
 ; @return String

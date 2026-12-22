@@ -330,6 +330,33 @@ jobs:
       - name: Hotstring import dialog
         run: npm run test:browser:hotstring-import
 
+      - name: Test the shared hotstring editor trigger insight
+        run: npm run test:browser:hotstrings-trigger-insight
+
+      - name: Test the shared hotstring editor library import
+        run: npm run test:browser:hotstrings-import
+
+      - name: Test the shared hotstring editor clipboard prefill
+        run: npm run test:browser:hotstrings-clipboard
+
+      - name: Test the shared hotstring editor selected text
+        run: npm run test:browser:hotstrings-selection
+
+      - name: Test the shared hotstring editor export
+        run: npm run test:browser:hotstrings-export
+
+      - name: Test the shared hotstring editor drafts, versions and places
+        run: npm run test:browser:hotstrings-store
+
+      - name: Test the shared hotstring editor test zone and list keyboard
+        run: npm run test:browser:hotstrings-test-zone
+
+      - name: Test the shared hotstring editor turned-off entries
+        run: npm run test:browser:hotstrings-turned-off
+
+      - name: Test the shared hotstring editor undo and redo
+        run: npm run test:browser:hotstrings-history
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 

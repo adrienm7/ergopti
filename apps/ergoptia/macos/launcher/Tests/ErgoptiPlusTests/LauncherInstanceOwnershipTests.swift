@@ -64,6 +64,7 @@ final class LauncherInstanceOwnershipTests: XCTestCase {
 		let first = LauncherInstanceLock(path: lockPath)
 		XCTAssertEqual(first.acquire(), .acquired)
 		var seeded: [String] = []
+		var refused: [SecondLaunchRefusal] = []
 		let handedOver = expectation(description: "the second launcher exits")
 		let delegate = AppDelegate(
 			launcherIdentityReader: { _ in (device: "11", inode: "22") },
@@ -73,11 +74,14 @@ final class LauncherInstanceOwnershipTests: XCTestCase {
 			loggerWorkerFactory: { nil },
 			instanceLock: LauncherInstanceLock(path: lockPath),
 			runningApplicationsReader: { _ in [] },
-			hammerspoonConfigSeeder: { seeded.append($0) }
+			hammerspoonConfigSeeder: { seeded.append($0) },
+			secondLaunchReporter: { refused.append($0) },
+			environment: [:]
 		)
 		delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
 		wait(for: [handedOver], timeout: 20)
 		XCTAssertEqual(seeded, [], "only the lock holder writes MJConfigFile")
+		XCTAssertEqual(refused, [.unidentified], "a launch that does not start says why (second-launch-visible)")
 		first.release()
 	}
 
@@ -105,13 +109,56 @@ final class LauncherInstanceOwnershipTests: XCTestCase {
 				// The running launcher's controlled exit ends with its lock released.
 				DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { first.release() }
 				return 1
-			}
+			},
+			secondLaunchReporter: { XCTFail("unexpected refusal: \($0)") },
+			environment: ["__CFBundleIdentifier": kErgoptiBundleId]
 		)
 		delegate.acquireSoleLauncherOwnership(attempt: 0) { tookOver.fulfill() }
 		wait(for: [tookOver], timeout: 10)
 		XCTAssertEqual(asked, 1, "the running launcher is asked to quit once")
 		XCTAssertTrue(second.isHeld)
 		second.release()
+	}
+
+	/// An App Cloner clone of the application is another application: it must not
+	/// close the original, and says why it cannot run beside it (second-launch-clone).
+	@MainActor
+	func testAnAppClonerCloneNeverAsksTheOriginalToQuit() {
+		let first = LauncherInstanceLock(path: lockPath)
+		XCTAssertEqual(first.acquire(), .acquired)
+		var refused: [SecondLaunchRefusal] = []
+		let ended = expectation(description: "the clone exits")
+		let delegate = AppDelegate(
+			launcherIdentityReader: { _ in (device: "11", inode: "22") },
+			applicationLauncher: { _, _, _ in XCTFail("a refused clone starts no runtime") },
+			fatalReporter: { XCTFail("unexpected fatal: \($0)") },
+			applicationTerminator: { _ in ended.fulfill() },
+			loggerWorkerFactory: { nil },
+			instanceLock: LauncherInstanceLock(path: lockPath),
+			runningApplicationsReader: { _ in [] },
+			hammerspoonConfigSeeder: { _ in },
+			launcherQuitRequester: {
+				XCTFail("a clone asked the original to quit")
+				return 1
+			},
+			secondLaunchReporter: { refused.append($0) },
+			environment: ["__CFBundleIdentifier": "\(kAppCloneBundlePrefix)0A1B2C3D-0000-4000-8000-000000000000"]
+		)
+		// The last retry: the wait before it is the update-relaunch window.
+		delegate.acquireSoleLauncherOwnership(attempt: kLauncherLockRetryAttempts - 1) {
+			XCTFail("the original still owns the keyboard")
+		}
+		wait(for: [ended], timeout: 10)
+		XCTAssertEqual(refused, [.clone])
+		XCTAssertTrue(first.isHeld)
+		first.release()
+	}
+
+	func testOnlyAppClonersIdentifierMarksAClone() {
+		XCTAssertTrue(launchedByAppCloner(environment: ["__CFBundleIdentifier": kAppCloneBundlePrefix + "X"]))
+		for other in [[:], ["__CFBundleIdentifier": kErgoptiBundleId], ["__CFBundleIdentifier": "com.apple.Terminal"]] {
+			XCTAssertFalse(launchedByAppCloner(environment: other))
+		}
 	}
 
 	func testADuplicateAcquireOnTheSameOwnerIsRefused() {

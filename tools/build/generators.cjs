@@ -288,6 +288,14 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-hotstring-families.cjs',
+		outputs: [
+			'{metrics}/_generated/privacy/hotstring_family_data.lua',
+			'{metrics}/_generated/web/metrics_hotstring_families.js',
+			'{ergoptia}/windows/_generated/hotstring_families.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-metrics-vault.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/vault_data.lua',
@@ -494,6 +502,10 @@ const GENERATORS = [
 			'{ergoptia}/linux/_generated/locale_table.lua',
 			'{ergoptia}/windows/_generated/locale_table.ahk'
 		]
+	},
+	{
+		script: 'codegen/codegen-second-launch.cjs',
+		outputs: ['{ergoptia}/windows/_generated/second_launch.ahk']
 	},
 	{
 		script: 'codegen/codegen-linux-shell-messages.cjs',

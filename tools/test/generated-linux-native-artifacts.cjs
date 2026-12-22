@@ -58,7 +58,9 @@ function classifyGeneratedNativeArtifacts(sources) {
 	const driver = executableLines(sources[DRIVER]);
 	const builder = executableLines(sources[BUILDER]);
 	const required = /REQUIRED_FILES=\(([\s\S]*?)\n\)/.exec(driver);
-	const copy = driver.indexOf('copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude vendor');
+	const copy = driver.indexOf(
+		'copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude-groups "${BUNDLE_MANIFEST}" --target linux'
+	);
 	// The driver hands the backend build its own bundle's bin directory, so the
 	// generated library lands where the mandatory bundle check looks for it.
 	const generate = driver.indexOf(

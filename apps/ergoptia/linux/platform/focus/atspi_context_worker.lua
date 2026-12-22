@@ -11,6 +11,24 @@ end
 --- The parent owns the only deadline and process group; no nested timeout exists.
 local M = {}
 
+--- Answers one selected range, or why the field itself has none to give.
+--- @param field table The native field receipt.
+--- @param mode string "selection" or "span".
+--- @param first string|nil Original inserted span start; for a selection, how much
+---   text to read around the caret when there is none.
+--- @param last string|nil Expected collapsed caret and inserted span end.
+--- @return boolean completed
+local function answer_selection(field, mode, first, last)
+	assert(mode == "selection" or mode == "span", "unknown context worker operation")
+	local span = mode == "span" and { first = tonumber(first), last = tonumber(last) } or nil
+	local snapshot, conclusive, reason, around = require("platform.focus.atspi_focus")
+		._get_native_selection_snapshot(field, span, mode == "selection" and tonumber(first) or nil)
+	if conclusive ~= true or not (snapshot or reason) then os.exit(2) end
+	local answer = { field = field, selection = snapshot, reason = not snapshot and reason or nil, around = around }
+	io.write("SELECTION:" .. require("core.text.engine.json").encode(answer))
+	return true
+end
+
 --- Runs one private native observation only in the directly owned CLI child.
 --- @param bus string Native field bus.
 --- @param path string Native field path.
@@ -43,14 +61,7 @@ function M.run(bus, path, role, shared, parent_pid, mode, first, last)
 	assert(tonumber(ffi.C.getppid()) == parent_pid, "context worker parent already exited")
 	local Json = require("core.text.engine.json")
 	local field = { bus = bus, path = path, role = tonumber(role) }
-	if mode ~= nil then
-		assert(mode == "selection" or mode == "span", "unknown context worker operation")
-		local span = mode == "span" and { first = tonumber(first), last = tonumber(last) } or nil
-		local snapshot, conclusive = require("platform.focus.atspi_focus")._get_native_selection_snapshot(field, span)
-		if conclusive ~= true or not snapshot then os.exit(2) end
-		io.write("SELECTION:" .. Json.encode({ field = field, selection = snapshot }))
-		return true
-	end
+	if mode ~= nil then return answer_selection(field, mode, first, last) end
 	local ok, context = pcall(function()
 		local snapshot, conclusive = require("platform.focus.atspi_focus")._get_native_context_snapshot()
 		if conclusive ~= true then return nil end

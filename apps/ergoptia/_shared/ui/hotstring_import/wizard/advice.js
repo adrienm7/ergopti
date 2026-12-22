@@ -28,6 +28,7 @@
 			const values = {
 				trigger: entry.triggers[0],
 				triggers: entry.triggers.join(TRIGGER_SEPARATOR),
+				other: entry.triggers[1] || '',
 				word: entry.word || '',
 				suggestion: entry.suggestion || ''
 			};

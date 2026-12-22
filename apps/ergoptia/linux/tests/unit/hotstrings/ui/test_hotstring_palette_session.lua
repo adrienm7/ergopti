@@ -4,10 +4,10 @@
 --- MODULE: Hotstring Palette Session Test (Linux driver)
 --- DESCRIPTION:
 --- Holds the Linux host of the hotstring palette to the page contract the
---- three drivers share (_shared/tests/lua/hotstrings/palette_session_contract.lua).
+--- three drivers share (_shared/tests/lua/hotstrings/editor/palette_session_contract.lua).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.hotstrings.palette_session_contract").register(helpers,
+require("tests.lua.hotstrings.editor.palette_session_contract").register(helpers,
 	require("core.fs.engine.paths").shared("tests/corpus/hotstring_palette/share_vectors.json"))

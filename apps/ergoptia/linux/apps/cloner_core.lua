@@ -236,6 +236,25 @@ local function is_web_url(value)
 	return type(value) == "string" and value:match("^[Hh][Tt][Tt][Pp][Ss]?://") ~= nil
 end
 
+--- Whether a desktop entry starts this application: its command, or the wrapper
+--- `/bin/bash "<path>" --tray` install/desktop_entry.sh writes. Its launcher
+--- reads the clone's marker, so that a clone never closes the original, nor the
+--- original a clone (install/launch.sh). Any other clone gets no marker: it would
+--- hand it to the original it may start.
+--- @param program string First word of Exec.
+--- @param words table The other words.
+--- @return boolean
+local function is_own_program(program, words)
+	local own = require("core.fs.engine.app_dirs").linux.folder_name
+	for _, word in ipairs({ program, words[1] or "" }) do
+		local name = (NativePath.basename(word) or ""):lower()
+		-- The command, an AppImage named after it and its version, or the name the
+		-- commands keep from before the rename.
+		if name == own or name:sub(1, #own + 1) == own .. "-" or name == "ergopti-hotstrings" then return true end
+	end
+	return false
+end
+
 --- Plans a clone: the files to write and the folders to create.
 --- @param request table { source = parsed entry, source_path, name, open_item, icon,
 ---   catalogue, data_home, home, has_marker, taken }
@@ -292,6 +311,7 @@ function M.plan(request)
 
 	local lines = { "#!/bin/sh", "# Ergopti App Cloner launcher, generated for one clone; edit through App Cloner.",
 		"# Source: " .. (request.source_path or "?"):gsub("[\r\n]", " ") }
+	if is_own_program(program, words) then lines[#lines + 1] = "export ERGOPTI_APP_CLONE=" .. quote(id) end
 	if family == "native" then
 		for _, pair in ipairs({ { "XDG_CONFIG_HOME", "config" }, { "XDG_DATA_HOME", "data" },
 			{ "XDG_CACHE_HOME", "cache" }, { "XDG_STATE_HOME", "state" } }) do

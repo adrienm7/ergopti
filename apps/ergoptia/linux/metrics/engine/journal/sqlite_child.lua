@@ -13,9 +13,8 @@
 ---    socketpair, pipe2, posix_spawnp with file actions, poll, read, send,
 ---    waitpid. M.available() is false on stock Lua, whose writer keeps one
 ---    process per call.
---- 2. Each success is acknowledged by a `.print` of a per-call random token,
----    drawn from /dev/urandom after the script is known and absent from it, so
----    neither the script nor a stored row can forge the acknowledgement.
+--- 2. Each success is acknowledged by a `.print` of a per-call random token
+---    that neither the script nor a stored row can forge (sqlite_frame.lua).
 --- 3. `-bail` still ends the child on the first refused statement, which
 ---    closes its connection and rolls an open batch back, exactly as one
 ---    process per call did. End of file before the token is that refusal: the
@@ -34,6 +33,7 @@
 local M = {}
 local Logger = require("core.logger.engine.shim")
 local PrivacyPolicy = require("core.fs.engine.sqlite_privacy_policy")
+local Frame = require("core.fs.engine.sqlite_frame")
 
 local LOG = "metrics.engine.journal.sqlite_child"
 
@@ -60,9 +60,6 @@ local _native = nil
 
 -- The live child: { pid, stdin, stdout, stderr, db_path }, or nil.
 local _child = nil
-
--- /dev/urandom, opened on the first token.
-local _random = nil
 
 
 
@@ -241,20 +238,6 @@ end
 -- =====================================
 -- =====================================
 
---- Draws one token absent from the script.
-local function draw_token(script)
-	if not _random then
-		_random = io.open("/dev/urandom", "rb")
-		if not _random then error("sqlite child: /dev/urandom could not be opened", 0) end
-	end
-	while true do
-		local bytes = _random:read(16)
-		if type(bytes) ~= "string" or #bytes ~= 16 then error("sqlite child: /dev/urandom read failed", 0) end
-		local token = "ERGOPTI_SQL_ACK_" .. (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
-		if not script:find(token, 1, true) then return token end
-	end
-end
-
 --- Reads what one descriptor holds now; "" at end of file, nil when nothing is ready.
 local function read_ready(n, fd)
 	local count = n.C.ergopti_sqlite_child_read(fd, n.buffer, n.buffer_size)
@@ -428,11 +411,8 @@ function M.run(program, db_path, script, deadline_ms)
 		Logger.debug(LOG, "Persistent sqlite3 child started (pid %d).", child.pid)
 	end
 	local child = _child
-	local token = draw_token(script)
-	-- The `;` completes a final statement without one, which the end of a
-	-- heredoc used to complete. BEGIN fails, and so refuses the script, when
-	-- the script left a transaction open: a fresh process rolled it back.
-	local payload = script .. "\n;\n.output stdout\nBEGIN;\nROLLBACK;\n.print " .. token .. "\n"
+	local token = Frame.draw_token(script)
+	local payload = Frame.payload(script, token)
 	local outcome, output, stderr = exchange(n, child, payload, token, deadline_ms)
 	if outcome == "ack" then
 		local trailing, eof = drain_now(n, child.stdout)

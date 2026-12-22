@@ -35,6 +35,8 @@
 
 #Requires Autohotkey v2.0+
 
+#Include ../privacy/hotstring_family.ahk
+
 
 
 
@@ -58,7 +60,8 @@
  *
  * @param {String} trigger - The abbreviation that fired.
  * @param {String} replacement - The resolved expansion.
- * @param {String} h_type - Category tag ("star", "endchar", or the TOML group).
+ * @param {String} h_type - Category tag ("star", "endchar", or the TOML group),
+ *     stored as its family when category is empty.
  * @param {String} app_name - Overrides the session app when non-empty.
  * @param {String} category - TOML category, for the WPM widget's colouring.
  * @param {String} section - TOML section, for the WPM widget's colouring.
@@ -118,7 +121,7 @@ KL_LogHotstring(trigger, replacement, h_type := "unknown", app_name := "", categ
 		"app",             app,
 		"trigger",         logged_trigger,
 		"replacement",     logged_replacement,
-		"h_type",          h_type,
+		"h_type",          KL_HotstringFamily(category != "" ? category : h_type),
 		"net_saved_chars", net_saved,
 		; The SECOND place the replacement is written. A fix that redacts the
 		; field above and forgets this marker leaves the value in the log in

@@ -94,7 +94,7 @@ check("core healthy Reader and dashboard remain two after unrelated corrections"
 	assert(cell(R.read_manifest(path), "owned-healthy").chars == 2)
 	assert(cell(dashboard(), "owned-healthy").chars == 2)
 end)
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

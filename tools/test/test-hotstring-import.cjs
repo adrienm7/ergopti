@@ -90,7 +90,10 @@ function summary(result) {
 			flags: item.flags,
 			category: item.category,
 			lookalikes: item.lookalikes,
-			where: item.where
+			where: item.where,
+			...(item.enabled === undefined ? {} : { enabled: item.enabled }),
+			...(item.priority === undefined ? {} : { priority: item.priority }),
+			...(item.alternatives ? { alternatives: item.alternatives, pick: item.pick } : {})
 		})),
 		skipped: result.skipped,
 		warnings: result.warnings
@@ -398,6 +401,33 @@ for (const section of tripped.sections) {
 		for (const flag of ['is_word', 'auto_expand', 'is_case_sensitive', 'final_result'])
 			assert.equal(read[flag], entry[flag]);
 	}
+}
+checks++;
+
+// An entry with several results: planned, written, read back and undone whole.
+{
+	const own = Import.parse(corpusSources(path.join(CORPUS, 'own_export'))[0]);
+	own.items = own.items.filter((item) => item.alternatives);
+	const [item] = own.items;
+	const options = { defaultCategory: 'Imported' };
+	const empty = { sections: [] };
+	const { data, changes } = Import.apply(Import.plan([own], empty, options), empty);
+	const [entry] = data.sections[0].entries;
+	same(plain([entry.alternatives, entry.pick]), [['Hi {{you}}', 'Hey{enter}'], 'random']);
+	const read = TOML.parse(Import.renderEntry(entry))[item.trigger];
+	same([read.alternatives, read.pick], [entry.alternatives, entry.pick]);
+
+	const statusIn = (model) => Import.plan([own], model, options).groups[0].rows[0].status;
+	assert.equal(statusIn(data), 'duplicate');
+	const edited = JSON.parse(JSON.stringify(data));
+	edited.sections[0].entries[0].alternatives.pop();
+	assert.equal(statusIn(edited), 'conflict', 'one result less is another hotstring');
+	assert.equal(Import.revert(data, changes).data.sections.length, 0);
+	assert.equal(
+		Import.revert(edited, changes).edited,
+		1,
+		'an edited result is the work of the user'
+	);
 }
 checks++;
 

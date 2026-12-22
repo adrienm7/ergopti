@@ -160,14 +160,23 @@ prefixes and the displays. Without a display the first window creation fails and
 the script exits silently. Two runs must never share a prefix (#SingleInstance
 Force kills the first) nor a display (clipboard and focus belong to it).
 On 2026-12-22 (4 cores, Wine 9.0) the load check took 9 s, the end-to-end corpus
-31 s and the whole suite 27 min: 16,839 passed, 852 failed, and a second run
-failed the same tests but 13. `tools/test/ahk-wine-ledger.json` gives each its
-cause. Half come from one gap: Wine exports `SystemTimeToTzSpecificLocalTimeEx`
-from kernelbase and not from kernel32, so every dated metrics event throws. The
-rest needs PowerShell, national layouts, mandatory file locks or UI Automation,
-which still need a Windows runner or the maintainer's PC. The installer adds the
-official Windows `curl.exe`, which Windows ships and Wine lacks: it turned 55 of
-the 60 curl reds green.
+31 s and the whole suite about half an hour. `tools/test/ahk-wine-ledger.json`
+gives the cause of each test Wine cannot pass. It fell from 855 to 416 entries
+that day, mostly through the prefix rather than the tests:
+
+- Windows' own `curl.exe`, which Wine lacks, turned 55 tests green;
+- two time-zone exports kernel32 has on Windows and not in Wine 9 or 10 turned 340
+  green. `tools/test/lib/wine-kernel32.cjs` forwards them to Wine's functions
+  without the « Ex » suffix. Wine declares the « Ex » names in kernelbase too, but
+  as stubs that abort: finding a name in a DLL does not prove it is implemented.
+  The forward applies this year's daylight rules to every year, so a test of
+  another year's rules still needs Windows.
+
+Look for such a shared cause before listing tests one by one. What is left needs
+PowerShell, national layouts, mandatory file locks or UI Automation, hence a
+Windows runner or the maintainer's PC. A newer Wine is no shortcut: Ubuntu 26.04
+ships Wine 10 with the same gaps, and WineHQ's packages took half an hour to
+download from a cloud host.
 
 One process per batch of the runner's order also shows what the CI's split by
 module hides: a fixture that left the configured locale behind broke nine
@@ -281,6 +290,14 @@ About two thirds of the parse remains in the shipped executable: merging the
 669 included files into one, as Ahk2Exe does, took `/validate` from 1,045 to
 710 ms under Wine (110 ms for an empty script), and removing the comments took
 another 20 ms (2026-12-22). The rest is the opening of the files.
+
+On hosted Windows with warm caches the first key is served 1.07 to 1.35 s after the
+start and the driver is ready 0.1 s later; the load is half of it, and no
+subsystem is more than 15 % of that load. Wine and cold caches both mislead
+(2026-12-22: a cold registry cache tripled one step, and three saved file reads,
+75 ms under Wine, gave 22 ms there). Measure a start-up change with the bench
+job's `baseline` input, which times both versions in turn on one machine: two
+runs of the job differ by up to a factor of two.
 
 ### project-wine-times-that-are-not-the-driver
 
@@ -501,6 +518,15 @@ new owner in `BOOT_WORK_OWNERS` only with its reason, and compare boots by the s
 `process_cpu` of the BootProfile resource lines over interleaved baseline and
 candidate runs on the smoke fixtures, never by one wall-clock run.
 
+### project-boot-keys-before-metrics
+
+The boot installs every keyboard owner, then starts the metrics, then builds the
+menu. Metrics that start earlier cost the first key twice: their own recovery,
+which grows with the history, and the timers they arm, which interrupt the
+hotstring registration (60 to 75 ms under Wine for a 22 ms stage). A key struck
+while they start is served and not counted. Action: put boot work that serves no
+keystroke after `ReloadTimingKeysServed`, or after ready.
+
 ### project-ahk-dynamic-hotkeys-cost-their-square
 
 AutoHotkey re-manifests every hotkey after each enabled `Hotkey()` call, so
@@ -710,6 +736,24 @@ Force`. Its predecessor can exit0 with an unfinished test plan. Serialize these
 invocations and require a complete manifest before accepting a zero exit, or run
 them under the interpreter's `/force` switch, as
 [the parallel runner](../tooling/windows-ahk-parallel-tests.md) does.
+
+### project-ahk-a-renamed-copy-asks-the-mutex-owner
+
+`#SingleInstance` finds a previous instance by its window title, which is its
+path: a renamed or relocated copy finds none and reaches the mutex while the
+owner lives. That launch reads the owner's process id from `session.json`
+(former folders included), requires the same Windows session, a start older than
+the file, and the driver's own product name or entry script, holds a process
+handle meanwhile, then posts `WM_CLOSE` and waits `[ui] user_quit_deadline_ms`
+plus `quit_handshake_margin_ms`
+(`core/lifecycle/engine/reload/second_launch.ahk`). A reload successor and a
+rollback recovery copy only wait: a reload successor that asked would end the
+instance that started it, which then stops the successor. An App Cloner clone of
+the driver is a second shortcut to the same executable on Windows, so opening it
+is a second launch. Action: never search the owner by program name, never kill
+it, and add every new bootstrap line to the patterns of
+`_LoggerBootstrapMessage`, which withholds any other text: the line that named
+the mutex was withheld in every compiled build until 2026-12-22.
 
 ### project-ahk-getmenustate-counts-rows-in-the-high-byte
 

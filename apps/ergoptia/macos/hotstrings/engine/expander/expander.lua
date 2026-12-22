@@ -26,6 +26,7 @@ local text_utils = require("core.text.engine.utils")
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -43,6 +44,7 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
+local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
 local CapsWordOutput   = require("keyboard.engine.capsword_output")
 local ConfigKeys = require("settings.engine.keys")
@@ -367,6 +369,8 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 	-- From this point through ownership publication every operation is a bounded
 	-- Lua table mutation. Native clocks, timers, target lookup, callback
 	-- registration and snapshot validation all completed while rollback was exact.
+	-- The caret has not moved: a quotation around the hotstring stays open.
+	if suppress_deadline and not is_private then TypographyLayer.hold(_state.buffer) end
 	if suppress_deadline then _state.commit_suppress_rescan(suppress_deadline) end
 	if paced_owner then SyntheticInput.commit_collected_paced(paced_owner) end
 	if replay_owner then TerminatorReplay.commit_prepared(replay_owner) end
@@ -505,6 +509,7 @@ function M.undo_on_backspace(undo)
 		false, false, "hotstring", "undo", undo.is_private)
 	if restored ~= true then return false end
 	if undo.on_undone then undo.on_undone() end
+	TypographyLayer.undone(text)
 	if undo.is_private then
 		Logger.info(LOG, "Undo: restored a private trigger (content withheld).")
 	else
@@ -1163,6 +1168,15 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 	return winner
 end
 
+--- Wipes the buffer like any output that presses a key: the caret is no longer
+--- behind the typed text.
+local function forget_buffer()
+	_state.buffer = ""
+	_state.start_is_word_boundary = false
+	_state.start_is_line_start = false
+	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+end
+
 --- Lets the text an expansion produced complete further hotstrings, until the
 --- chain holds the configured number of arrows (expansions), and returns ONE net
 --- edit for the whole chain.
@@ -1192,10 +1206,7 @@ end
 --- @param m table The matched mapping.
 --- @return boolean true: the expansion fired.
 local function run_entry_action(m)
-	_state.buffer = ""
-	_state.start_is_word_boundary = false
-	_state.start_is_line_start = false
-	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+	forget_buffer()
 	require("hotstrings.engine.action_runner").run({ action = m.action, workflow = m.workflow })
 	return true
 end
@@ -1224,24 +1235,12 @@ end
 --- @return boolean consumed Whether the key that completed the trigger is consumed.
 local function fire_template(m, spec)
 	local executor = TemplateRuntime.executor()
-	local compiled = m.template
-	local private = executor.is_private(compiled)
-
 	-- Whether the expansion is still wanted: the guard compares the driver's state
 	-- with what it was when the trigger was typed (hotstrings/engine/template/runtime.lua).
 	local current = TemplateRuntime.guard(_state, km_utils)
 
-	--- Wipes the buffer like any output that presses a key: the caret is no longer
-	--- behind the typed text.
-	local function forget_buffer()
-		_state.buffer = ""
-		_state.start_is_word_boundary = false
-		_state.start_is_line_start = false
-		if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
-	end
-
 	--- Erases the trigger and executes the rendered operations as one transaction.
-	local function replace(rendered, event_on_screen)
+	local function replace(rendered, event_on_screen, private, mark_typed)
 		local execution = executor.begin(rendered, { current = current, finished = function() end })
 		local injection = InjectionPlan.build({
 			path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
@@ -1273,6 +1272,7 @@ local function fire_template(m, spec)
 			return false
 		end
 		execution.settled()
+		mark_typed()
 		-- The trigger and the text are never persisted: the output may hold a
 		-- password or an address the expansion read from the desktop.
 		if keystats and type(keystats.log_private_hotstring) == "function" then
@@ -1281,29 +1281,52 @@ local function fire_template(m, spec)
 		return true
 	end
 
-	if not executor.is_deferred(compiled) then
-		local rendered
-		executor.resolve(compiled, function(result) rendered = result end)
-		if not rendered or not rendered.ok then return false end
-		return replace(rendered, spec.is_ignored == true)
-	end
-
-	-- A slow provider: the trigger stays on screen while the values arrive.
+	-- The held key that completed the trigger, as it is typed back.
 	local kept = ActionEntry.plan({
 		path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
 		event_on_screen = spec.is_ignored == true, nbsp_stripped = spec.nbsp_stripped, event_text = spec.event_text,
 		terminator = spec.terminator, consume_terminator = spec.consume_term, output = "", erase_trigger = false,
 	})
-	local typed_back = M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
-		forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
-	if not typed_back then return false end
+	local function type_back(private)
+		return M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
+			forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
+	end
+
+	if TemplateChooser.handles(m.template) then
+		local place = km_utils.capture_text_destination()
+		return TemplateChooser.run(m.template, {
+			executor = executor, palette = TemplateRuntime.palette(), random = TemplateRuntime.random, vocabulary = km_utils.send_vocabulary,
+			replace = function(rendered, private, typed) return replace(rendered, spec.is_ignored == true, private, typed) end,
+			type_back = function() type_back(true) end,
+			forget = forget_buffer,
+			resume = function()
+				if place and not km_utils.is_back_at(place) then return false end
+				current = TemplateRuntime.guard(_state, km_utils)
+				return current()
+			end,
+			wanted = function() return (current()) end,
+		})
+	end
+
+	-- An entry with several results in random mode types one of them.
+	local compiled, mark_typed = TemplateRuntime.take(m.template)
+	local private = executor.is_private(compiled)
+	if not executor.is_deferred(compiled) then
+		local rendered
+		executor.resolve(compiled, function(result) rendered = result end)
+		if not rendered or not rendered.ok then return false end
+		return replace(rendered, spec.is_ignored == true, private, mark_typed)
+	end
+
+	-- A slow provider: the trigger stays on screen while the values arrive.
+	if not type_back(private) then return false end
 	executor.resolve(compiled, function(result)
 		local wanted, why = current()
 		if not wanted then
 			Logger.warn(LOG, "A template hotstring was cancelled before it ran: %s.", why)
 			return
 		end
-		if result.ok then replace(result, true) end
+		if result.ok then replace(result, true, private, mark_typed) end
 	end)
 	return true
 end
@@ -1507,7 +1530,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 		Logger.debug(LOG, "Auto-expand: private mapping fired (content withheld).")
 	else
 		if keystats and type(keystats.log_hotstring) == "function" then
-			pcall(keystats.log_hotstring, trigger, repl_text)
+			pcall(keystats.log_hotstring, trigger, repl_text, m.group)
 		end
 		Logger.debug(LOG, "Auto-expand: '%s' → '%s'.", typed, repl_text)
 	end
@@ -1683,7 +1706,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 			Logger.debug(LOG, "Terminator-expand: private mapping fired (content withheld).")
 		else
 			if keystats and type(keystats.log_hotstring) == "function" then
-				pcall(keystats.log_hotstring, trigger, repl_text)
+				pcall(keystats.log_hotstring, trigger, repl_text, m.group)
 			end
 			Logger.debug(LOG, "Terminator-expand: '%s' → '%s'.", typed_trigger, repl_text)
 		end
@@ -1842,6 +1865,17 @@ function M.try_dictionary_correction(correction, chars, char_len)
 		buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
+end
+
+--- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)
+--- as an immediate hotstring; the key typed is held back, not yet on screen.
+--- @param edit table { erase, insert, undoable, opens_word }: the layer's answer.
+--- @param chars string The character typed, the end of `edit.erase` and of the buffer.
+--- @return boolean fired
+function M.apply_typography(edit, chars)
+	if not require_state("apply_typography") then return false end
+	return require("hotstrings.engine.dynamic.typography.typography_output").send(_state,
+		{ replace = M.perform_text_replacement, remember_undo = remember_undo }, edit, chars)
 end
 
 --- Types an accepted dictionary completion: the missing letters when the

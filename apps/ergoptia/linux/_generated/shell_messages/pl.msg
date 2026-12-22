@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Źródło zawiera folder modułów natywnych n
 install.xdg_autostart=autostart XDG: {1}
 launch.already_running=Ergoptia już działa w tej sesji ({1} jest zajęty); to uruchomienie zostało odrzucone.
 launch.authorization_failed=Autoryzacja dostępu do wejścia została anulowana lub nie powiodła się.
+launch.clone_running=Ergoptia i jego klony z App Cloner korzystają z jednej klawiatury, więc naraz może działać tylko jeden. Zakończ działający z jego menu, a potem otwórz ten ponownie.
 launch.groups_unavailable=Sesja nie mogła uzyskać skonfigurowanych grup wejścia.
 launch.restarting=Ergoptia działa już w tej sesji; zostanie poproszony o zamknięcie, a następnie uruchomiony ponownie.
 launch.session_lock_invalid=Katalog blokady sesji musi być ścieżką bezwzględną.

@@ -60,9 +60,12 @@ end
 --- Types a trigger into the real matcher and returns the result that fired.
 --- @param output string Template output.
 --- @return table result The matcher result, carrying the compiled template.
-local function fired(output)
+--- @param more table|nil { alternatives, pick } of an entry with several results.
+local function fired(output, more)
 	local engine = TemplateEntry.shared_engine(Paths.shared)
-	local admitted, refusal = TemplateEntry.admit(engine, { template = true, output = output },
+	more = more or {}
+	local admitted, refusal = TemplateEntry.admit(engine,
+		{ template = true, output = output, alternatives = more.alternatives, pick = more.pick },
 		{ os = "linux", executor = true })
 	helpers.assert_true(admitted ~= nil, "the example must compile: " .. tostring(refusal and refusal.reason))
 	local matcher = Matcher.new()
@@ -92,10 +95,12 @@ local function fire(output, options)
 	local destination = DESTINATION
 	if options.destination ~= nil then destination = options.destination or nil end
 	if options.no_destination then destination = nil end
-	local outcome = Runner.fire(fired(output), destination, {
+	local outcome = Runner.fire(options.matched or fired(output), destination, {
 		sink = sink, provider_sources = sources, clock = CLOCK, counters_path = options.counters_path or fresh_counters_path(),
 		uuid = function() return "123e4567-e89b-42d3-a456-426614174000" end,
 		random = function(low) return low end,
+		secure_random = function(low) return low end,
+		language = function() return "fr" end,
 		notify = function(text) notices[#notices + 1] = text end,
 		deadline_ms = options.deadline_ms or 1500,
 		now_ms = options.now_ms or function() return 0 end,
@@ -160,6 +165,47 @@ helpers.describe("template runner: the worked examples end to end (hotstring-tem
 	helpers.it("types the selection and a generated id (hotstring-templates)", function()
 		local _, events = fire("{selection|upper} {uuid} {random:5-9}")
 		helpers.assert_eq(screen_of(events, TRIGGER), "SELECTED WORDS 123e4567-e89b-42d3-a456-426614174000 5")
+	end)
+end)
+
+helpers.describe("template runner: several results, languages and passwords (hotstring-templates)", function()
+	helpers.it("types one of several results, never the same twice, and draws again after a refusal (hotstring-templates)", function()
+		local matched = fired("one", { alternatives = { "two {clipboard}", "three" }, pick = "random" })
+		local clip = "ready"
+		local function typed()
+			local outcome, events = fire(nil, { matched = matched,
+				sources = { clipboard = { read_checked = function() return true, clip end } } })
+			return screen_of(events, TRIGGER), outcome
+		end
+		-- The random source answers its lower bound: the first result that is not the last.
+		helpers.assert_eq(typed(), "one")
+		clip = ""
+		local _, refused = typed()
+		helpers.assert_eq(refused.reason, "empty_value", "the drawn result is refused as any template")
+		clip = "ready"
+		helpers.assert_eq(typed(), "two ready", "a refused draw was not remembered")
+		helpers.assert_eq(typed(), "one")
+	end)
+
+	helpers.it("types the date and an amount in the driver language (hotstring-templates)", function()
+		local _, events = fire("{date:full}: {clipboard|amount_words}", {
+			sources = { clipboard = { read_checked = function() return true, "80,71" end } } })
+		helpers.assert_eq(screen_of(events, TRIGGER),
+			"mercredi 2 décembre 2026: quatre-vingts euros et soixante et onze centimes")
+	end)
+
+	helpers.it("types a password and logs none of it (hotstring-templates)", function()
+		local lines, Logger, originals = {}, require("core.logger.engine.shim"), {}
+		for _, level in ipairs({ "trace", "done", "debug", "info", "warn", "error" }) do
+			originals[level] = Logger[level]
+			Logger[level] = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
+		end
+		local _, events = fire("{password:8}")
+		for level, original in pairs(originals) do Logger[level] = original end
+		local typed = screen_of(events, TRIGGER)
+		helpers.assert_eq(#typed, 8, "eight characters")
+		helpers.assert_true(#lines > 0, "the run is logged")
+		helpers.assert_eq(table.concat(lines, "\n"):find(typed, 1, true), nil, "no log line holds the password")
 	end)
 end)
 

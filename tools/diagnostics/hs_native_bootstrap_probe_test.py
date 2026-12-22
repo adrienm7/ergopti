@@ -674,6 +674,8 @@ class NativeScriptFixture(NativeFixture):
                 ("script.show_error_dialog", True),
                 ("script.reading_font", "default"),
                 ("script.reading_spacing", "default"),
+                ("script.confirm_quit", False),
+                ("script.dock_icon_with_windows", False),
             ),
             1,
         ):
@@ -706,6 +708,8 @@ class NativeScriptFixture(NativeFixture):
             "error_dialog": True,
             "reading_font": "default",
             "reading_spacing": "default",
+            "confirm_quit": False,
+            "dock_icon_with_windows": False,
         }
         receipt = dict(
             self.owner.identity,
@@ -772,7 +776,7 @@ class NativeScriptOwnershipTests(unittest.TestCase):
             fixture = NativeScriptFixture(Path(root))
             fixture.leftover = script_probe.NEUTRAL_LOCALE
             summary = fixture.observe(self, "script_scope")
-            self.assertEqual(summary["measurement"]["alias_count"], 5)
+            self.assertEqual(summary["measurement"]["alias_count"], 7)
             self.assertTrue(summary["measurement"]["participant_inverse"])
             self.assertTrue(summary["process_retired"])
             self.assertTrue(summary["preference_restored"])

@@ -55,7 +55,7 @@ for i, fixture in ipairs(fixtures) do
 			date = native_date("%Y-%m-%d", instant), ts = native_date("!%Y-%m-%d %H:%M:%S", instant) }
 	end
 	local path = root .. "/owned-" .. i .. ".sqlite"
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	local ok, err = xpcall(function()
 		Keystats.init({ sqlite_path = path, log_dir = root .. "/logs" })
 		assert(Keystats.is_enabled() and Writer.is_available())
@@ -92,7 +92,7 @@ for i, fixture in ipairs(fixtures) do
 		io.stderr:write("FAIL " .. fixture.name .. ": " .. tostring(err) .. "\n")
 	end
 end
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(path)
 	local stat = assert(uv.fs_lstat(path))
 	if stat.type == "directory" then

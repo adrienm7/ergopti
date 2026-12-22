@@ -199,6 +199,16 @@ function updaterIntervalChoices() {
 	}));
 }
 
+/** Projects the two update modes: a notice at the default interval, or 0, no check. */
+function updaterModeChoices() {
+	const timing = JSON.parse(readFileSync(shared('updater/data/defaults.json'), 'utf8')).timing;
+	validateTiming(timing);
+	return [
+		{ value: timing.default_check_interval_sec, i18n: 'menu.about.update_mode.notify' },
+		{ value: 0, i18n: 'menu.about.update_mode.off' }
+	];
+}
+
 /** Projects signed display offsets from their numeric feature catalogue. */
 function indentationChoices(feature) {
 	const values = feature?.choice_values;
@@ -352,6 +362,7 @@ const CHOICE_REGISTRIES = {
 	},
 	'llm.indentation': { path: KEY.LLM_DISPLAY_PRED_INDENT, project: indentationChoices },
 	'updater.channels': { path: KEY.UPDATER_CHANNEL, project: updaterChannelChoices },
+	'updater.modes': { path: KEY.UPDATER_CHECK_INTERVAL_SECONDS, project: updaterModeChoices },
 	'updater.check_intervals': {
 		path: KEY.UPDATER_CHECK_INTERVAL_SECONDS,
 		project: updaterIntervalChoices

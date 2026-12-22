@@ -38,7 +38,8 @@ Ergoptia is the companion software — a complete typing-automation layer that r
 on **any** layout (AZERTY, QWERTY, Bépo, …). The Ergopti layout unlocks extra
 bonuses, but is entirely optional. Everything is **free, open-source and
 local-first, with no account and no telemetry**: typing data never leaves the
-machine, and the AI runs locally or through the API you choose.
+machine unless you choose a remote AI API instead of a local model. The app's
+[network connections](network-connections.md) are all listed.
 
 ![Base layer +](../apps/site/src/web/static/img/ergopti_plus.jpg)
 

@@ -1,0 +1,165 @@
+// packages/features/hotstrings-web/src/web/typography.ts
+
+/**
+ * Typography while typing (design page typography.md): the browser's port of
+ * the shared rules (packages/features/hotstrings/src/common/dynamic/typography/).
+ *
+ * Given the text before the caret and the character just typed, it answers
+ * the edit that makes them typographic, or null. The caller passes the data
+ * of packages/features/hotstrings/catalog/common/typography.json and applies
+ * the edits like hotstring expansions, Backspace undo included.
+ *
+ * 1. A character outside the few the rules concern costs one lookup.
+ * 2. A sign converted from a typed space stays provisional: the next
+ *    character confirms it or gives the typed text back.
+ * 3. `hold` keeps the text a buffer reset forgets while the caret stays where
+ *    it is (a pause in typing), so a quote still finds its opening one.
+ */
+
+import { isCode } from './typography_code.js';
+import { quoteSides } from './typography_text.js';
+import { dispatch, settle, type TypographyRule } from './typography_rules.js';
+import type {
+	TypographyData,
+	TypographyEdit,
+	TypographySettings,
+	TypographyState
+} from './typography_types.js';
+
+/** How much text before a restored place identifies it. */
+const PLACE_CHARS = 32;
+
+/** An edit's place: the end of the text before it and what it took away. */
+interface Place {
+	before: string;
+	erase: string;
+}
+
+/** The rules with their memory of the current text. */
+export class TypographyEngine {
+	private readonly state: TypographyState;
+	private readonly rules: Map<string, TypographyRule>;
+	private held = '';
+	private heldIsFresh = false;
+	private last: Place | null = null;
+	private kept: Place | null = null;
+
+	/**
+	 * @param data The content of typography.json.
+	 * @param settings The switches and the language, one of `data.languages`.
+	 */
+	constructor(data: TypographyData, settings: TypographySettings) {
+		const profile = data.languages[settings.language];
+		if (profile === undefined)
+			throw new RangeError(`unknown typography language ${settings.language}`);
+		this.rules = dispatch(data, settings, profile);
+		this.state = {
+			data,
+			settings,
+			profile,
+			...quoteSides(data, profile),
+			provisional: null,
+			spacedQuote: false,
+			quoteOpen: false,
+			quoteOpenOnLine: false,
+			braces: 0
+		};
+	}
+
+	/** Forgets everything: the caret went elsewhere. */
+	forget(): void {
+		this.held = '';
+		this.heldIsFresh = false;
+		this.last = null;
+		this.kept = null;
+		Object.assign(this.state, {
+			provisional: null,
+			spacedQuote: false,
+			quoteOpen: false,
+			quoteOpenOnLine: false,
+			braces: 0
+		});
+	}
+
+	/**
+	 * Keeps the text a buffer reset is about to forget although the caret does not move.
+	 * @param buffer The buffer before the reset.
+	 */
+	hold(buffer: string): void {
+		this.held = (this.held + buffer).slice(-this.state.data.context_chars);
+		this.heldIsFresh = true;
+	}
+
+	/**
+	 * Records that Backspace just undid an edit: its place is left alone.
+	 * @param erase The text given back, the edit's `erase`.
+	 */
+	undone(erase: string): void {
+		if (this.last !== null && this.last.erase === erase) this.kept = this.last;
+		this.last = null;
+	}
+
+	/**
+	 * Answers one typed character.
+	 * @param char What the key typed.
+	 * @param before The buffer before it.
+	 * @param startKnown Whether that buffer begins at a word start.
+	 */
+	typed(char: string, before: string, startKnown: boolean): TypographyEdit | null {
+		if (before === '') {
+			if (!this.heldIsFresh && this.held !== '') this.forget();
+			this.heldIsFresh = false;
+		}
+		this.last = null;
+		if (this.state.provisional === null && !this.rules.has(char)) return null;
+		// What a reset forgot, then the buffer, until the buffer alone fills the context.
+		const text = before.length < this.state.data.context_chars ? this.held + before : before;
+		const edit = settle(this.state, char, text) ?? this.convert(char, text, startKnown);
+		if (edit === null || !edit.undoable) return edit;
+		const start = text.length + char.length - edit.erase.length;
+		if (this.isKept(text + char, start)) {
+			this.state.provisional = null;
+			return null;
+		}
+		// After a pause the edit may reach into the held text: the buffer that
+		// follows it then holds that part.
+		if (edit.erase.length > before.length + char.length) this.held = text.slice(0, start);
+		this.last = { before: text.slice(0, start).slice(-PLACE_CHARS), erase: edit.erase };
+		return edit;
+	}
+
+	/** Whether an edit from `start` would touch the place an undo restored. */
+	private isKept(full: string, start: number): boolean {
+		if (this.kept === null) return false;
+		const { before, erase } = this.kept;
+		const found = full.lastIndexOf(before + erase);
+		return (
+			// A shorter beginning is the whole text before the place.
+			(before.length < PLACE_CHARS ? found === 0 : found >= 0) &&
+			start < found + before.length + erase.length &&
+			full.length > found + before.length
+		);
+	}
+
+	/** The rule of the typed character, unless the caret is in code. */
+	private convert(char: string, text: string, startKnown: boolean): TypographyEdit | null {
+		const edit = this.rules.get(char)?.(this.state, text, startKnown, char) ?? null;
+		if (edit === null) return null;
+		if (isCode(this.state, text, startKnown)) {
+			this.state.provisional = null;
+			return null;
+		}
+		if (edit.kind === 'quotes') this.noteQuote(edit.insert);
+		return edit;
+	}
+
+	/** Remembers whether a quotation is open, for a text longer than the context. */
+	private noteQuote(insert: string): void {
+		const { quote_close, quote_space } = this.state.profile;
+		// The two marks may be the same one: only an opening one awaits what follows.
+		const opens = this.state.provisional?.kind === 'quote';
+		if (!opens && insert !== quote_space + quote_close) return;
+		this.state.quoteOpen = this.state.quoteOpenOnLine = opens;
+		this.state.spacedQuote = false;
+	}
+}

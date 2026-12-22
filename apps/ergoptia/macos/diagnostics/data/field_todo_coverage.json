@@ -1286,6 +1286,12 @@
 			"not_testable": "Runs for many minutes over installed runtimes and models behind its own consent dialog, which the field run does not start. The sweep is unit-tested (test_benchmark)."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the keymap wiring and the shared rules are unit-tested (test_typography_keymap, test_typography_contract)."
+		},
+		{
 			"id": "dictionary_layer",
 			"title": "Dictionary correction and completion typed on a Mac",
 			"checks": [],
