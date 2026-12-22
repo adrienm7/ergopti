@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Transferir mis estadísticas a un nuevo ordenador…",
 	"menu.metrics.vault_import": "Importar…",
 	"menu.metrics.backup_to": "Guardar una copia de mis estadísticas en…",
-	"menu.metrics.encrypt_vault_reason": "La caja fuerte mantiene cifrado el texto escrito.",
+	"menu.metrics.encrypt_vault_reason": "Caja fuerte activa: el texto escrito permanece cifrado",
 	"dialog.metrics.vault_title": "Caja fuerte de estadísticas",
 	"dialog.metrics.vault_create": "Una caja fuerte cifrará todo el texto escrito, pasado y futuro. Se abre sola en este ordenador. En otro, solo se abre con un código de recuperación que se muestra una sola vez: conviene tener algo para anotarlo.",
 	"dialog.metrics.vault_renew": "Se mostrará una sola vez un nuevo código de recuperación. El anterior dejará de funcionar.",

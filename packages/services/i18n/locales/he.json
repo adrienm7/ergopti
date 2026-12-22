@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "העברת הסטטיסטיקות שלי למחשב חדש…",
 	"menu.metrics.vault_import": "ייבוא…",
 	"menu.metrics.backup_to": "שמירת עותק של הסטטיסטיקות שלי ב…",
-	"menu.metrics.encrypt_vault_reason": "הכספת שומרת על הטקסט שהוקלד מוצפן.",
+	"menu.metrics.encrypt_vault_reason": "הכספת פעילה: הטקסט שהוקלד נשאר מוצפן",
 	"dialog.metrics.vault_title": "כספת הסטטיסטיקות",
 	"dialog.metrics.vault_create": "כספת תצפין את כל הטקסט שהוקלד, בעבר ובעתיד. במחשב הזה היא נפתחת מעצמה. במחשב אחר היא נפתחת רק עם קוד שחזור, שמוצג פעם אחת: כדאי להכין משהו לרשום בו.",
 	"dialog.metrics.vault_renew": "קוד שחזור חדש יוצג פעם אחת. הקוד הקודם יפסיק לפעול.",

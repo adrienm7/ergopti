@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Mijn statistieken naar een nieuwe computer overzetten…",
 	"menu.metrics.vault_import": "Importeren…",
 	"menu.metrics.backup_to": "Een kopie van mijn statistieken bewaren in…",
-	"menu.metrics.encrypt_vault_reason": "De kluis houdt de getypte tekst versleuteld.",
+	"menu.metrics.encrypt_vault_reason": "Kluis actief: de getypte tekst blijft versleuteld",
 	"dialog.metrics.vault_title": "Statistiekenkluis",
 	"dialog.metrics.vault_create": "Een kluis versleutelt alle getypte tekst, van vroeger en later. Op deze computer gaat hij vanzelf open. Op een andere gaat hij alleen open met een herstelcode, die één keer wordt getoond: houd iets klaar om hem op te schrijven.",
 	"dialog.metrics.vault_renew": "Er wordt één keer een nieuwe herstelcode getoond. De vorige werkt dan niet meer.",

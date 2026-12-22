@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Överför min statistik till en ny dator…",
 	"menu.metrics.vault_import": "Importera…",
 	"menu.metrics.backup_to": "Behåll en kopia av min statistik i…",
-	"menu.metrics.encrypt_vault_reason": "Valvet håller den skrivna texten krypterad.",
+	"menu.metrics.encrypt_vault_reason": "Valvet är aktivt: den skrivna texten förblir krypterad",
 	"dialog.metrics.vault_title": "Statistikvalv",
 	"dialog.metrics.vault_create": "Ett valv krypterar all skriven text, både tidigare och kommande. Det öppnas av sig självt på den här datorn. På en annan öppnas det bara med en återställningskod som visas en enda gång: ha något till hands att skriva ner den med.",
 	"dialog.metrics.vault_renew": "En ny återställningskod visas en enda gång. Den tidigare slutar att fungera.",

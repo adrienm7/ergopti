@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Overfør min statistik til en ny computer…",
 	"menu.metrics.vault_import": "Importér…",
 	"menu.metrics.backup_to": "Gem en kopi af min statistik i…",
-	"menu.metrics.encrypt_vault_reason": "Boksen holder den indtastede tekst krypteret.",
+	"menu.metrics.encrypt_vault_reason": "Boksen er aktiv: den indtastede tekst forbliver krypteret",
 	"dialog.metrics.vault_title": "Statistikboks",
 	"dialog.metrics.vault_create": "En boks krypterer al indtastet tekst, både tidligere og kommende. Den åbner af sig selv på denne computer. På en anden åbner den kun med en gendannelseskode, der vises én gang: hav noget klar til at skrive den ned med.",
 	"dialog.metrics.vault_renew": "En ny gendannelseskode vises én gang. Den tidligere holder op med at virke.",

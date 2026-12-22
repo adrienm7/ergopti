@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Trasferisci le mie statistiche su un nuovo computer…",
 	"menu.metrics.vault_import": "Importa…",
 	"menu.metrics.backup_to": "Conserva una copia delle mie statistiche in…",
-	"menu.metrics.encrypt_vault_reason": "La cassaforte mantiene cifrato il testo digitato.",
+	"menu.metrics.encrypt_vault_reason": "Cassaforte attiva: il testo digitato resta cifrato",
 	"dialog.metrics.vault_title": "Cassaforte delle statistiche",
 	"dialog.metrics.vault_create": "Una cassaforte cifrerà tutto il testo digitato, passato e futuro. Su questo computer si apre da sola. Su un altro si apre solo con un codice di recupero, mostrato una sola volta: tieni pronto qualcosa per annotarlo.",
 	"dialog.metrics.vault_renew": "Un nuovo codice di recupero verrà mostrato una sola volta. Il precedente smetterà di funzionare.",

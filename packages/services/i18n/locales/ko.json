@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "내 통계를 새 컴퓨터로 옮기기…",
 	"menu.metrics.vault_import": "가져오기…",
 	"menu.metrics.backup_to": "내 통계 사본을 보관할 위치…",
-	"menu.metrics.encrypt_vault_reason": "보관함이 입력한 텍스트를 암호화된 상태로 유지합니다.",
+	"menu.metrics.encrypt_vault_reason": "보관함 사용 중: 입력한 텍스트는 암호화된 상태로 유지됩니다",
 	"dialog.metrics.vault_title": "통계 보관함",
 	"dialog.metrics.vault_create": "보관함은 지금까지와 앞으로 입력한 모든 텍스트를 암호화합니다. 이 컴퓨터에서는 저절로 열립니다. 다른 컴퓨터에서는 한 번만 표시되는 복구 코드로만 열립니다. 적어 둘 것을 준비하세요.",
 	"dialog.metrics.vault_renew": "새 복구 코드가 한 번만 표시됩니다. 이전 코드는 더 이상 작동하지 않습니다.",
