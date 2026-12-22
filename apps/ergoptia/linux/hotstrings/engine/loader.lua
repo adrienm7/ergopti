@@ -404,7 +404,7 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
 								-- The languages in which a word fires it, checked against the
-								-- shipped ones (matcher.blocked_here reads it), and the
+								-- shipped ones (matcher/app_gate.lua reads it), and the
 								-- trigger as written, which a disabled entry's key names.
 								conflicts         = checked_conflicts(entry.conflicts, group, sec_name),
 								source_trigger    = entry.trigger,

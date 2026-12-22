@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/matcher/opportunity.ahk
+﻿; hotstrings/engine/expander/opportunity.ahk
 
 ; ==============================================================================
 ; MODULE: Missed Hotstring Opportunity (Windows)

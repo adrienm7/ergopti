@@ -19,7 +19,7 @@
 --- 4. Strict mode erases only when the driver says it is safe and the word
 ---    ended on a space; otherwise it reminds.
 --- 5. Nothing typed is logged or stored, only counts.
---- Mirrored by windows/hotstrings/engine/matcher/opportunity.ahk.
+--- Mirrored by windows/hotstrings/engine/expander/opportunity.ahk.
 --- ==============================================================================
 
 local M = {}

@@ -1851,15 +1851,14 @@ local function main()
 		local hotstrings_on = require("layouts.engine.game_keys_focus").hotstrings_on(scancode,
 			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
 		if not hotstrings_on then result = nil end
-		-- hotstrings.personal_only_apps: the repeat is not the user's own hotstring.
-		local personal_only = require("hotstrings.engine.catalogue.language_settings").personal_only()
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
-		-- dynamic engine owns below: the repeat must not claim it first.
-		if not result and hotstrings_on and not personal_only and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+		-- dynamic engine owns below: the repeat, never the user's own, must not claim it.
+		if not result and hotstrings_on and RepeatKey.is_enabled()
+			and not require("hotstrings.engine.catalogue.language_settings").personal_only() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
 			-- The repeat answers the magic key within its category's window, the
@@ -1886,11 +1885,9 @@ local function main()
 			end
 		end
 
-		-- hotstrings.reminder_mode: a text typed by hand although a hotstring
-		-- produces it is reminded, or in strict mode erased as an expansion to
-		-- nothing. Only in a field whose verdict is known, as the text is shown.
+		-- hotstrings.reminder_mode shows the text: only in a field whose verdict is known.
 		if not result and hotstrings_on and _metrics_admitted then
-			result = require("hotstrings.engine.reminder").on_char(ch, _cached_app_id)
+			result = require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)
 		end
 
 		-- The dictionary layer when nothing else matched: the word this end
@@ -2492,7 +2489,7 @@ local function main()
 			-- and AltGr text retain their existing handling.
 			-- The application's own undo brings an erased text back: the user keeps it.
 			if _undoable and _undoable.erased and key == "z" and mods.ctrl then
-				require("hotstrings.engine.reminder").declined(_undoable)
+				require("hotstrings.engine.expander.reminder").declined(_undoable)
 			end
 			-- Withdraw before dispatch so a bound action can start its own request.
 			if prediction_engine and ((mods.ctrl and not (mods.alt or mods.meta or mods.altgr)
@@ -2613,7 +2610,7 @@ local function main()
 		-- hotstrings.backspace_restore_window_ms after the commit, inclusive; a
 		-- later Backspace is an ordinary one and edits the buffer below.
 		local BackspaceRestore = require("hotstrings.engine.backspace_restore")
-		local Reminder = _undoable and _undoable.erased and require("hotstrings.engine.reminder")
+		local Reminder = _undoable and _undoable.erased and require("hotstrings.engine.expander.reminder")
 		if one_character and _undoable and not opts.dry_run
 			and BackspaceRestore.within_window(_undoable.committed_ms, Monotonic.now_ms(),
 				Reminder and Reminder.DISPLAY_MS or WordReset.backspace_restore_window_ms()) then
@@ -2624,13 +2621,7 @@ local function main()
 			_undoable = nil
 			local restored = BackspaceRestore.restored_text(undo.trigger, undo.magic_key, undo.replayed)
 			local remaining = injector.caret_steps(undo.replacement .. (undo.replayed or ""))
-			if undo.erased then
-				-- Nothing was typed in place of an erased text: the Backspace removed
-				-- what stood before it, and the undo types both back.
-				restored, undo.buffer_before = Reminder.restored_text(undo)
-				remaining = restored and 1 or 0
-				if restored then Reminder.declined(undo) end
-			end
+			if undo.erased then restored, remaining = Reminder.undo(undo) end
 			if restored == "" then
 				-- The repeat key's lone magic key: the Backspace already removed the
 				-- repeated character and nothing else comes back ("po★" -> "poo" ->
@@ -4371,23 +4362,7 @@ local function main()
 		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
 	end)
 
-	-- The reminder of a text typed by hand although a hotstring produces it: its
-	-- index is built on a later turn, and only when hotstrings.reminder_mode is on.
-	event_loop.defer(function()
-		local started, failure = pcall(function()
-			require("hotstrings.engine.reminder").init({
-				engine = engine,
-				defer = event_loop.defer,
-				notify = function(text)
-					if notifier then notifier.send(text, { level = "info", private = true, transient = true }) end
-				end,
-				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
-				caret_steps = injector.caret_steps,
-				is_blocked = require("hotstrings.engine.matcher").blocked_here,
-			})
-		end)
-		if not started then Logger.error(LOG, "The hotstring reminder was not started: %s.", tostring(failure)) end
-	end)
+	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait
 	-- allocates nothing.

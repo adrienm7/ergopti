@@ -1,4 +1,4 @@
---- hotstrings/engine/reminder.lua
+--- hotstrings/engine/expander/reminder.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Reminder (Linux)
@@ -30,6 +30,7 @@ local Opportunity = require("hotstrings.engine.matcher.opportunity")
 local Timings = require("core.timing.engine.timings")
 local TextUtils = require("core.text.engine.utils_core")
 local WordReset = require("hotstrings.engine.word_reset")
+local AppGate = require("hotstrings.engine.matcher.app_gate")
 
 local LOG = "hotstrings.reminder"
 
@@ -63,6 +64,24 @@ function M.init(ports)
 	})
 	_layer.set_mode(WordReset.reminder_mode())
 	Logger.success(LOG, "Hotstring reminder initialised (%s).", WordReset.reminder_mode())
+end
+
+--- Starts the reminder on a later turn: the boot never waits for it, and its
+--- index is built only when hotstrings.reminder_mode is on.
+--- @param daemon table { engine, defer, caret_steps, notifier = the desktop
+---   notifier or nil }.
+function M.start(daemon)
+	daemon.defer(function()
+		local started, failure = pcall(M.init, {
+			engine = daemon.engine, defer = daemon.defer, caret_steps = daemon.caret_steps,
+			notify = function(text)
+				if daemon.notifier then daemon.notifier.send(text, { level = "info", private = true, transient = true }) end
+			end,
+			translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+			is_blocked = AppGate.blocks,
+		})
+		if not started then Logger.error(LOG, "The hotstring reminder was not started: %s.", tostring(failure)) end
+	end)
 end
 
 --- Judges a character no hotstring took. Called on every one of them.
@@ -112,6 +131,19 @@ function M.restored_text(undo)
 		end
 	end
 	return nil, before
+end
+
+--- The undo of an erase, in place of an expansion's: nothing was typed over the
+--- erased text, so the Backspace removed what stood before it and both come back.
+--- @param undo table The daemon's undo record; its buffer_before is updated.
+--- @return string|nil restored The text to type.
+--- @return number remaining The Backspaces still to send.
+function M.undo(undo)
+	local restored
+	restored, undo.buffer_before = M.restored_text(undo)
+	if restored == nil then return nil, 0 end
+	M.declined(undo)
+	return restored, 1
 end
 
 --- The user undid an erase, with Backspace or the application's own undo.

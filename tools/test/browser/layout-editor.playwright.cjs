@@ -2008,35 +2008,6 @@ async function exerciseComparerHome(browser, origin) {
 }
 
 /**
- * Checks that a locale names the Comparer's « Home », its layout count and,
- * without a colon, the buttons of every tab.
- * @param {string} lang Locale code.
- */
-async function exerciseComparerLocale(browser, origin, lang) {
-	const page = await browser.newPage();
-	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`);
-	await page.waitForSelector('#la-tab-home');
-	await page.waitForFunction(
-		() =>
-			!document.getElementById('la-tab-home').textContent.includes('layout_analysis.') &&
-			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-	);
-	// (layout-count-locale) The layout list's count follows the strings that land.
-	const count = await page.textContent('#la-pick-count');
-	assert.ok(!count.includes('layout_analysis.'), `${lang}: the layout count reads ${count}`);
-	const label = (await page.textContent('#la-tab-home')).trim();
-	assert.ok(label !== '' && !label.startsWith('layout_analysis.'), `${lang}: « Home » is ${label}`);
-	// (no-colon-button) No button of the Comparer holds a colon, in any tab.
-	const colons = new Set();
-	for (const tab of await page.$$eval('#la-tabs [role="tab"]', (tabs) => tabs.map((t) => t.id))) {
-		await page.click(`#${tab}`);
-		for (const text of await studioControls.colonButtons(page)) colons.add(text);
-	}
-	assert.deepEqual([...colons], [], `${lang}: Comparer buttons hold a colon`);
-	await page.close();
-}
-
-/**
  * (studio-menu-bar) The Studio window's menu bar: « Ergopti Studio » and its
  * mark on the left, then the tabs, each with a hidden icon in its mark and
  * named by its text, the chosen one marked by more than colour, the arrows
@@ -4694,7 +4665,7 @@ const SCENARIOS = [
 	studioManage.exerciseTabRenameDuplicate,
 	studioManage.exerciseComparerEditCopy,
 	...LOCALES.flatMap((lang) =>
-		[exerciseComparerLocale, exerciseLocale].map((exercise) =>
+		[studioControls.exerciseComparerLocale, exerciseLocale].map((exercise) =>
 			named(`${exercise.name} ${lang}`, (browser, origin) => exercise(browser, origin, lang))
 		)
 	)

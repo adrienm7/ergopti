@@ -1,4 +1,4 @@
-﻿; tests/meta/corpus/test_corpus_hotstring_opportunity.ahk
+﻿; tests/meta/hotstrings/engine/engine/test_opportunity_corpus.ahk
 
 ; ==============================================================================
 ; MODULE: Missed Hotstring Opportunity Corpus (hotstring-reminder)

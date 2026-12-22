@@ -253,6 +253,22 @@ function manifestLabelKeys() {
 }
 
 /**
+ * Lists the key families a source builds at run time.
+ * @param {string} content The source.
+ * @returns {string[]} Their prefixes, each ending in a dot.
+ */
+function builtPrefixes(content) {
+	// A template literal that builds a key (`keyviz.${key}`) names its family.
+	const template = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
+	// i18n.js names each option of such a select `<prefix>.<value>`.
+	const options = /data-i18n-option-prefix="([A-Za-z0-9_.-]+)"/g;
+	return [
+		...[...content.matchAll(template)].map(([, prefix]) => prefix),
+		...[...content.matchAll(options)].map(([, prefix]) => `${prefix}.`)
+	];
+}
+
+/**
  * Finds the keys of en.json that no source names.
  * @param {Set<string>} available The English keys.
  * @returns {string[]} The unused keys, sorted.
@@ -261,10 +277,6 @@ function findUnusedKeys(available) {
 	const literals = new Set();
 	const prefixes = new Set();
 	const literal = /["'`]([A-Za-z0-9_.-]+)["'`]/g;
-	// A template literal that builds a key (`keyviz.${key}`) names its family.
-	const templatePrefix = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
-	// i18n.js names each option of such a select `<prefix>.<value>`.
-	const optionPrefix = /data-i18n-option-prefix="([A-Za-z0-9_.-]+)"/g;
 	// The drivers and tools, the site and the packages it renders with: each
 	// reads the shared catalogue.
 	const roots = [DRIVERS_DIR, ...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))];
@@ -293,9 +305,7 @@ function findUnusedKeys(available) {
 				literals.add(match[1]);
 				if (match[1].endsWith('.')) prefixes.add(match[1]);
 			}
-			templatePrefix.lastIndex = 0;
-			while ((match = templatePrefix.exec(content)) !== null) prefixes.add(match[1]);
-			for (const [, prefix] of content.matchAll(optionPrefix)) prefixes.add(`${prefix}.`);
+			for (const prefix of builtPrefixes(content)) prefixes.add(prefix);
 			// The other HTML attributes are quoted, so the literal scan already saw them.
 		}
 	}

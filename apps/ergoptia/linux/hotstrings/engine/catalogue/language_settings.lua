@@ -25,6 +25,7 @@ local TableUtil = require("core.text.engine.table_util")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local AppGate = require("hotstrings.engine.matcher.app_gate")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 
@@ -93,10 +94,9 @@ end
 --- Tells the shared matcher what is blocked in the application in front.
 local function publish_blocked()
 	local settings = M.current()
-	local Matcher = require("hotstrings.engine.matcher")
-	Matcher.set_blocked_languages(Conflicts.blocked_set((Conflicts.languages_for(settings, "linux", _front))))
+	AppGate.set_blocked_languages(Conflicts.blocked_set((Conflicts.languages_for(settings, "linux", _front))))
 	_personal_only = AppScope.scope(settings.disabled_apps, settings.personal_only_apps, "linux", _front) == AppScope.PERSONAL
-	Matcher.set_personal_only(_personal_only)
+	AppGate.set_personal_only(_personal_only)
 end
 
 --- Reloads the settings from config.toml.
@@ -274,8 +274,8 @@ end
 --- Forgets the cached settings and focus (test seam).
 function M._reset_for_tests()
 	_settings, _front, _last, _personal_only = nil, nil, nil, false
-	require("hotstrings.engine.matcher").set_blocked_languages(nil)
-	require("hotstrings.engine.matcher").set_personal_only(false)
+	AppGate.set_blocked_languages(nil)
+	AppGate.set_personal_only(false)
 end
 
 return M

@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
 local Engine = require("hotstrings.engine.engine")
 
-local REMINDER = "hotstrings.engine.reminder"
+local REMINDER = "hotstrings.engine.expander.reminder"
 local WORD_RESET = "hotstrings.engine.word_reset"
 
 local function codepoints(text)
@@ -102,7 +102,7 @@ local function daemon(options)
 		notify = function(text) state.notices[#state.notices + 1] = text end,
 		translate = function(key) return key .. " {1} {2}" end,
 		caret_steps = injector.caret_steps,
-		is_blocked = require("hotstrings.engine.matcher").blocked_here,
+		is_blocked = require("hotstrings.engine.matcher.app_gate").blocks,
 	})
 	local world = { engine = engine, state = state }
 	function world.settle()
@@ -253,8 +253,8 @@ end)
 
 helpers.describe("hotstring reminder in the daemon callbacks: the application's own scope", function()
 	helpers.it("(hotstrings-personal-only-apps) only the user's own triggers are named where only those run", function()
-		local Matcher = require("hotstrings.engine.matcher")
-		Matcher.set_personal_only(true)
+		local AppGate = require("hotstrings.engine.matcher.app_gate")
+		AppGate.set_personal_only(true)
 		local ok, err = pcall(function()
 			local world = daemon({ mappings = {
 				{ trigger = "ct★", replacement = "c’était", is_word = true, auto_expand = true, group = "rolls" },
@@ -265,16 +265,21 @@ helpers.describe("hotstring reminder in the daemon callbacks: the application's 
 			world.type("rendez-vous ")
 			helpers.assert_eq(world.state.notices, { notice("notice", "rendez-vous", "rdv") })
 		end)
-		Matcher.set_personal_only(false)
+		AppGate.set_personal_only(false)
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("the daemon hands the reminder every port it needs", function()
-		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
-		local source = file:read("*a")
-		assert(file:close())
-		local name = assert(source:match('is_blocked = require%("hotstrings%.engine%.matcher"%)%.([%w_]+)'), "Main lost the reminder's port")
-		helpers.assert_eq(type(require("hotstrings.engine.matcher")[name]), "function", "is_blocked")
+	helpers.it("the daemon's own start gives the reminder every port it needs", function()
+		local reminder = helpers.load_module(REMINDER)
+		local turns, sent = {}, {}
+		reminder.start({ engine = Engine.new(), defer = function(fn) turns[#turns + 1] = fn end,
+			caret_steps = function(text) return #text end,
+			notifier = { send = function(text, options) sent = { text, options } end } })
+		helpers.assert_eq(#turns, 1, "the boot does not wait for it")
+		turns[1]()
+		helpers.assert_eq(pcall(reminder.init, {}), false, "it is started: a second start is refused")
+		helpers.assert_eq(select(2, pcall(reminder.init, {})):find("already initialised", 1, true) ~= nil, true)
+		reminder._reset_for_tests()
 	end)
 end)
 

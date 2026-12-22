@@ -189,15 +189,17 @@ if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local function reminder_now_ms() return TimerScheduler.hotstring_time() * 1000 end
 local Reminder = HotstringReminder.new(CoreState, {
-	erase = Expander.erase_typed_text, timings = require("core.timing.engine.timings"),
+	erase = require("hotstrings.engine.expander.typed_text_erase").new(CoreState, Expander.perform_text_replacement,
+		reminder_now_ms), timings = require("core.timing.engine.timings"),
 	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
 	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
 	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
 	defer = function(fn)
 		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
 	end,
-	now_ms = function() return TimerScheduler.hotstring_time() * 1000 end,
+	now_ms = reminder_now_ms,
 	translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
 	show = require("hotstrings.adapters.reminder_notice").show,
 })

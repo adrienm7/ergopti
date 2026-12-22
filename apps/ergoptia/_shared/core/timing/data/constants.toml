@@ -1154,8 +1154,8 @@ atspi_browser_walk_max_nodes = 6000
 # worth a bubble: one character is what a typo correction saves. Once reminded,
 # or once its erase is undone, a trigger stays silent for the pause. The bubble
 # stays long enough to be read while the typing goes on.
-# HS: hotstrings/engine/expander/reminder.lua. LX: hotstrings/engine/reminder.lua.
-# AHK: hotstrings/engine/matcher/opportunity.ahk.
+# HS: hotstrings/engine/expander/reminder.lua. LX: hotstrings/engine/expander/reminder.lua.
+# AHK: hotstrings/engine/expander/opportunity.ahk.
 reminder_min_saved_chars = 2
 reminder_trigger_pause_ms = 300000
 reminder_display_ms = 4000

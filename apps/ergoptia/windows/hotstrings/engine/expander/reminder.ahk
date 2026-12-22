@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/matcher/reminder.ahk
+﻿; hotstrings/engine/expander/reminder.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Reminder (Windows)

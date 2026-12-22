@@ -674,7 +674,7 @@ description_key = "menu.hotstrings.cascade_max_arrows"
 # typed. Judged in memory when a white space ends the word; nothing typed is
 # stored. Off by default: it is a learning aid the user asks for. The rule is
 # _shared/hotstrings/engine/matcher/opportunity.lua and reminder.lua, and their
-# Windows twin hotstrings/engine/matcher/opportunity.ahk, held together by
+# Windows twin hotstrings/engine/expander/opportunity.ahk, held together by
 # _shared/tests/corpus/hotstrings/opportunity_vectors.json.
 [[features.hotstrings]]
 id = "reminder_mode"
