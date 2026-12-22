@@ -95,6 +95,36 @@
 		fill: var(--glow, var(--edge));
 	}
 
+	/* A key that gives nothing here is an outline; the one that starts the shown dead key stands out. */
+	.board .keyviz-blank:where(.keyviz-key) :where(.keyviz-cap) {
+		fill: transparent;
+	}
+
+	.board .keyviz-dead-open :where(.keyviz-cap) {
+		stroke: var(--accent);
+		stroke-width: 0.1875rem;
+	}
+
+	/* Two drawings, one per width; the chosen one takes the place of both. */
+	.layered :where(.narrow),
+	.layered[data-drawn] :where([data-layer]),
+	.layered[data-chosen] :where(figcaption .wide, figcaption .narrow) {
+		display: none;
+	}
+
+	.layer-choice {
+		align-items: center;
+		display: none;
+		font-weight: 600;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-block-start: 1.25rem;
+	}
+
+	[data-script] .layer-choice {
+		display: flex;
+	}
+
 	/* A dark line in both themes: a light one under light type takes it below 7:1. */
 	.board .keyviz-dead-hatch {
 		stroke: var(--hatch);
@@ -145,6 +175,14 @@
 		/* A drawing takes the screen's whole width, every key and character on it. */
 		.board {
 			margin-inline: calc(-1 * var(--gutter));
+		}
+
+		.layered :where(.narrow) {
+			display: block;
+		}
+
+		.layered :where(.wide) {
+			display: none;
 		}
 
 		/* Keys to tap are 2.75 rem wide: the board scrolls inside its box, uncut. */
