@@ -37,6 +37,7 @@
 		"test:hotstrings-web": "npm --prefix packages/features/hotstrings-web ci && npm --prefix packages/features/hotstrings-web run coverage",
 		"test:linux:nix-native": "node ./tools/test/run-linux-nix-native.cjs",
 		"test:linux:nix-source": "node ./tools/test/test-linux-nix-native.cjs",
+		"test:linux-bundle-payload": "node ./tools/test/test-linux-bundle-payload.cjs",
 		"test:linux-managed-phase-late-term": "node ./tools/test/test-linux-managed-phase-late-term.cjs",
 		"predev": "node ./tools/dev/write-branch.js && node ./tools/build/build-site-static.cjs",
 		"dev": "vite dev",

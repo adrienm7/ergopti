@@ -46,6 +46,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const PayloadExclusions = require('../lib/payload-exclusions.cjs');
+
+const { globToRegExp } = PayloadExclusions;
 
 // Repository-relative location of the one payload declaration
 const MANIFEST_REL = 'tools/build/macos-bundle-manifest.json';
@@ -54,7 +57,6 @@ const MANIFEST_REL = 'tools/build/macos-bundle-manifest.json';
 const MANIFEST_KEYS = new Set(['description', 'trees', 'external', 'exclude']);
 const TREE_KEYS = new Set(['source', 'target', 'reason', 'only']);
 const EXTERNAL_KEYS = new Set(['target', 'owner', 'reason', 'condition', 'root']);
-const EXCLUDE_KEYS = new Set(['group', 'reason', 'patterns', 'except']);
 
 // ===========================================
 // ===========================================
@@ -93,31 +95,6 @@ function requireRelativePath(value, label) {
 	) {
 		throw new Error(`${label} is not a clean relative path: ${JSON.stringify(value)}`);
 	}
-}
-
-/**
- * Converts a manifest glob into an anchored regular expression. `**` spans
- * directories, `*` and `?` stay inside one path segment.
- * @param {string} pattern Glob relative to the static root.
- * @return {RegExp}
- */
-function globToRegExp(pattern) {
-	let source = '';
-	for (let index = 0; index < pattern.length; index += 1) {
-		const character = pattern[index];
-		if (character === '*' && pattern[index + 1] === '*') {
-			const slashFollows = pattern[index + 2] === '/';
-			source += slashFollows ? '(?:.*/)?' : '.*';
-			index += slashFollows ? 2 : 1;
-		} else if (character === '*') {
-			source += '[^/]*';
-		} else if (character === '?') {
-			source += '[^/]';
-		} else {
-			source += character.replace(/[.+^${}()|[\]\\]/g, '\\$&');
-		}
-	}
-	return new RegExp(`^${source}$`);
 }
 
 /**
@@ -183,33 +160,7 @@ function parseManifest(text) {
 			throw new Error(`${label}.root must be "resources" when given`);
 		}
 	});
-	const groups = new Set();
-	manifest.exclude.forEach((group, index) => {
-		const label = `manifest.exclude[${index}]`;
-		rejectUnknownKeys(group, EXCLUDE_KEYS, label);
-		if (typeof group.group !== 'string' || !/^[a-z][a-z-]*$/.test(group.group)) {
-			throw new Error(`${label}.group must be a lowercase kebab-case name`);
-		}
-		if (groups.has(group.group)) throw new Error(`${label}.group is duplicated: ${group.group}`);
-		groups.add(group.group);
-		if (typeof group.reason !== 'string' || group.reason === '') {
-			throw new Error(`${label}.reason must say why the runtime never reads the group`);
-		}
-		if (!Array.isArray(group.patterns) || group.patterns.length === 0) {
-			throw new Error(`${label}.patterns must be a non-empty array`);
-		}
-		if (group.except !== undefined && (!Array.isArray(group.except) || group.except.length === 0)) {
-			throw new Error(`${label}.except must be a non-empty array when present`);
-		}
-		const compile = (pattern) => {
-			if (typeof pattern !== 'string' || pattern === '' || pattern.startsWith('/')) {
-				throw new Error(`${label} has an invalid pattern: ${JSON.stringify(pattern)}`);
-			}
-			return { pattern, regex: globToRegExp(pattern) };
-		};
-		group.matchers = group.patterns.map(compile);
-		group.exceptMatchers = (group.except || []).map(compile);
-	});
+	PayloadExclusions.compileExclusionGroups(manifest.exclude);
 	return manifest;
 }
 
@@ -264,13 +215,7 @@ function trackedFiles(root, manifest) {
  * @return {{group: string, pattern: string}|null}
  */
 function exclusionFor(manifest, target) {
-	for (const group of manifest.exclude) {
-		const matcher = group.matchers.find((candidate) => candidate.regex.test(target));
-		if (!matcher) continue;
-		if (group.exceptMatchers.some((candidate) => candidate.regex.test(target))) continue;
-		return { group: group.group, pattern: matcher.pattern };
-	}
-	return null;
+	return PayloadExclusions.exclusionFor(manifest.exclude, target);
 }
 
 /**
@@ -285,7 +230,7 @@ function exclusionFor(manifest, target) {
 function resolvePayload(manifest, tracked) {
 	const files = [];
 	const unfiltered = new Set();
-	const patternHits = new Map();
+	const patternHits = new Set();
 	for (const tree of manifest.trees) {
 		const prefix = `${tree.source}/`;
 		const only = tree.only ? new Set(tree.only) : null;
@@ -300,7 +245,7 @@ function resolvePayload(manifest, tracked) {
 			if (only) seenOnly.add(relative);
 			const excluded = exclusionFor(manifest, target);
 			if (excluded) {
-				patternHits.set(excluded.pattern, (patternHits.get(excluded.pattern) || 0) + 1);
+				patternHits.add(excluded.pattern);
 				if (only)
 					throw new Error(
 						`${tree.source}: "only" file ${relative} is excluded by ${excluded.group}`
@@ -318,27 +263,11 @@ function resolvePayload(manifest, tracked) {
 		}
 		if (staged === 0) throw new Error(`${tree.source}: the tree stages no file`);
 	}
-	for (const group of manifest.exclude) {
-		for (const matcher of group.matchers) {
-			if (!patternHits.has(matcher.pattern)) {
-				throw new Error(
-					`exclusion ${group.group}: pattern ${matcher.pattern} matches no tracked file`
-				);
-			}
-		}
-		for (const exception of group.exceptMatchers) {
-			const kept = files.some(
-				(file) =>
-					exception.regex.test(file.target) &&
-					group.matchers.some((matcher) => matcher.regex.test(file.target))
-			);
-			if (!kept) {
-				throw new Error(
-					`exclusion ${group.group}: exception ${exception.pattern} keeps no staged file`
-				);
-			}
-		}
-	}
+	PayloadExclusions.requireLiveExclusions(
+		manifest.exclude,
+		patternHits,
+		files.map((file) => file.target)
+	);
 	files.sort((left, right) =>
 		left.target < right.target ? -1 : left.target > right.target ? 1 : 0
 	);

@@ -303,6 +303,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
 			"repro": "npm run test:linux-ownership-receipt"
+		},
+		{
+			"id": "js-linux-bundle-payload",
+			"ordinal": 9001,
+			"name": "Linux bundle payload",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-bundle-payload.cjs"],
+			"repro": "npm run test:linux-bundle-payload"
 		}
 	]
 }
