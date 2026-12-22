@@ -218,7 +218,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				// Its preview: a script read as hotstrings and as remaps, a conflict
 				// and its resolution, advice, a skipped snippet and an unknown file.
 				name: 'import preview',
-				enter: async (page) => {
+				enter: async (page, speech) => {
 					await page.click('#import-btn');
 					await page.locator('#import-modal.on').waitFor();
 					const text = (name, lines) => ({
@@ -240,6 +240,9 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 						text('unknown.bin', ['nothing here'])
 					]);
 					await page.locator('.import-table').nth(1).waitFor();
+					// The status names the sources read: the next click must not cut it
+					// off before it is said (Orca missed it).
+					if (speech) await speech.settle();
 					await page.click('#import-skipped-0 > summary');
 				}
 			},
