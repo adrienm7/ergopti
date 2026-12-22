@@ -998,7 +998,7 @@
 		{
 			"id": "css-px-to-rem",
 			"ordinal": 869,
-			"name": "the px to rem converter turns declaration lengths into rem and query lengths into em at the 16 px root, leaves strings and selectors alone and refuses a sheet whose root sets its font size",
+			"name": "the px to rem converter turns declaration lengths into rem and query lengths into em at the 16 px root, leaves strings and selectors alone and refuses a sheet whose root sets its font size, and no app window stylesheet sizes its root",
 			"cmd": "node",
 			"args": ["tools/test/test-css-px-to-rem.cjs"],
 			"repro": "npm run test:css-px-to-rem"
