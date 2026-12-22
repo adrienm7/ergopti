@@ -129,7 +129,7 @@ function getCmdGroups() {
  */
 function normToken(name) {
 	const key = name.toLowerCase();
-	return Object.hasOwn(TOKEN_NORM, key) ? TOKEN_NORM[key] : name;
+	return Object.prototype.hasOwnProperty.call(TOKEN_NORM, key) ? TOKEN_NORM[key] : name;
 }
 
 /**
@@ -249,7 +249,9 @@ const MODAL_FOCUSABLE =
  * frame. The autocomplete popup serves the entry form and stays live.
  */
 function syncModalInertness() {
-	const top = openModals.length ? document.getElementById(openModals.at(-1).id) : null;
+	const top = openModals.length
+		? document.getElementById(openModals[openModals.length - 1].id)
+		: null;
 	for (const child of document.body.children) {
 		if (child.tagName === 'SCRIPT' || child.id === 'ac-popup') continue;
 		child.inert = top !== null && child !== top;
