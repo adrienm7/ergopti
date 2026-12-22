@@ -140,6 +140,13 @@ KL_Backup_Now(MetricsDir, ConfigDir) {
 	return Finish(_KL_Backup_Remember(Folder, _KL_Backup_Now()) ? "" : KL_BACKUP_COPY_FAILED . "state")
 }
 
+; The result as the page of a host action reads it: ok is a JSON boolean, which a
+; Map cannot hold as one.
+KL_Backup_ResultJson(Result) {
+	return '{"ok":' . (Result["ok"] ? "true" : "false") . ',"folder":' . KL_JsonEncode(Result["folder"])
+		. ',"copied":' . KL_JsonEncode(Result["copied"]) . ',"reason":' . KL_JsonEncode(Result["reason"]) . "}"
+}
+
 ; Whether an automatic copy is due.
 KL_Backup_IsDue(CopiedAt, Now) {
 	return !CopiedAt || Now < CopiedAt || Now - CopiedAt >= KL_BACKUP_INTERVAL_SECONDS
