@@ -165,8 +165,11 @@ async function main() {
 	});
 	assert.deepEqual(
 		scripts,
-		['search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'],
-		'the search page has the only script of the new pages'
+		[
+			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
+			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
+		],
+		'the search page and the playground have the only scripts of the new pages'
 	);
 
 	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
