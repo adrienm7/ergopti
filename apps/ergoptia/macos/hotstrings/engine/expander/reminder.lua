@@ -37,7 +37,7 @@ local function entries(mappings)
 		out[#out + 1] = {
 			trigger = mapping.trigger, output = mapping.plain_repl, mode = mapping.match_mode,
 			priority = mapping.priority, seq = mapping.seq, conflicts = mapping.conflicts,
-			is_private = mapping.is_private,
+			is_private = mapping.is_private, group = mapping.group, personal_source = mapping.personal_source,
 			opaque = mapping.repl ~= mapping.plain_repl or mapping.action ~= nil or mapping.template ~= nil,
 		}
 	end

@@ -231,7 +231,7 @@ _HotstringReminder_Judge(Buffer, HandUnits) {
 		return false
 	Started := HotPath_Now()
 	Found := HotstringOpportunity_Find(State.Index, Buffer, _TextCodepointLength(SubStr(Buffer, -HandUnits)),
-		HSE_StartIsWordBoundary, (Entry) => _HSE_LanguageBlocks(Entry.Spec))
+		HSE_StartIsWordBoundary, (Entry) => _HSE_BlockedHere(Entry.Spec))
 	HotPath_LogIfSlow("Reminder.Find", Started)
 	if !IsObject(Found)
 		return false

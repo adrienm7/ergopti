@@ -102,7 +102,7 @@ local function daemon(options)
 		notify = function(text) state.notices[#state.notices + 1] = text end,
 		translate = function(key) return key .. " {1} {2}" end,
 		caret_steps = injector.caret_steps,
-		is_blocked = require("hotstrings.engine.matcher").language_blocked,
+		is_blocked = require("hotstrings.engine.matcher").blocked_here,
 	})
 	local world = { engine = engine, state = state }
 	function world.settle()
@@ -232,6 +232,31 @@ helpers.describe("hotstring reminder in the daemon callbacks: what counts as typ
 		world.backspace()
 		world.type("it ")
 		helpers.assert_eq(#world.state.notices, 1)
+	end)
+
+	helpers.it("(hotstrings-personal-only-apps) only the user's own triggers are named where only those run", function()
+		local Matcher = require("hotstrings.engine.matcher")
+		Matcher.set_personal_only(true)
+		local ok, err = pcall(function()
+			local world = daemon({ mappings = {
+				{ trigger = "ct★", replacement = "c’était", is_word = true, auto_expand = true, group = "rolls" },
+				{ trigger = "rdv", replacement = "rendez-vous", is_word = true, group = "personal" },
+			} })
+			world.type("c'était ")
+			helpers.assert_eq(#world.state.notices, 0, "the pack's trigger types nothing there")
+			world.type("rendez-vous ")
+			helpers.assert_eq(world.state.notices, { notice("notice", "rendez-vous", "rdv") })
+		end)
+		Matcher.set_personal_only(false)
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("the daemon hands the reminder every port it needs", function()
+		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
+		local source = file:read("*a")
+		assert(file:close())
+		local name = assert(source:match('is_blocked = require%("hotstrings%.engine%.matcher"%)%.([%w_]+)'), "Main lost the reminder's port")
+		helpers.assert_eq(type(require("hotstrings.engine.matcher")[name]), "function", "is_blocked")
 	end)
 
 	helpers.it("off, an unread or refused field, a listed application, a pause and a private output stay silent", function()

@@ -4361,7 +4361,7 @@ local function main()
 				end,
 				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
 				caret_steps = injector.caret_steps,
-				is_blocked = require("hotstrings.engine.matcher").language_blocked,
+				is_blocked = require("hotstrings.engine.matcher").blocked_here,
 			})
 		end)
 		if not started then Logger.error(LOG, "The hotstring reminder was not started: %s.", tostring(failure)) end

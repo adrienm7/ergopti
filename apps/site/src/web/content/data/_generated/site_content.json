@@ -4059,6 +4059,27 @@
 						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
 					},
 					{
+						"name": "blocked_here",
+						"kind": "function",
+						"signature": "blocked_here(mapping)",
+						"description": "Whether a mapping is out in the application in front: its languages are typed\nthere, or it is not the user's own where only those run.",
+						"params": [
+							{
+								"name": "mapping",
+								"type": "table",
+								"optional": false,
+								"description": "A mapping, or an entry of engine:opportunity_entries."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
+					},
+					{
 						"name": "mapping_fires",
 						"kind": "function",
 						"signature": "mapping_fires(mapping, buf_cps, body_len, start_is_boundary)",

@@ -269,9 +269,9 @@ end
 
 --- Whether a mapping is out in the application in front: its languages are typed
 --- there, or it is not the user's own where only those run.
---- @param mapping table
+--- @param mapping table A mapping, or an entry of engine:opportunity_entries.
 --- @return boolean
-local function blocked_here(mapping)
+function M.blocked_here(mapping)
 	if _personal_only and not AppScope.is_personal(mapping) then return true end
 	return language_blocked(mapping)
 end
@@ -292,7 +292,7 @@ end
 --- @return boolean|nil is_noop True when it matched but would replace text with itself.
 function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
-	if blocked_here(mapping) then return nil end
+	if M.blocked_here(mapping) then return nil end
 	local tlen = mapping.tlen
 	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
 
@@ -430,7 +430,7 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
 		-- A mapping blocked in this application is not offered at all, not even struck through.
-		if blocked_here(mapping) then goto next_candidate end
+		if M.blocked_here(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
@@ -927,7 +927,7 @@ function M.new()
 				entries[#entries + 1] = {
 					trigger = mapping.trigger, output = mapping.replacement, mode = mapping.match_mode,
 					priority = mapping.priority, seq = mapping.seq, conflicts = mapping.conflicts,
-					is_private = mapping.is_private,
+					is_private = mapping.is_private, group = mapping.group, personal_source = mapping.personal_source,
 					opaque = mapping.has_key_tokens or mapping.action ~= nil or mapping.template ~= nil,
 				}
 			end

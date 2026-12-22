@@ -192,8 +192,8 @@ local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local Reminder = HotstringReminder.new(CoreState, {
 	erase = Expander.erase_typed_text, timings = require("core.timing.engine.timings"),
 	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
-	is_terminal = function() return M.focused_input_is_terminal() end, is_off = LanguageFilter.hotstrings_off,
-	is_blocked = function(entry) return LanguageFilter.blocks(entry.conflicts) end,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
+	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
 	defer = function(fn)
 		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
 	end,
