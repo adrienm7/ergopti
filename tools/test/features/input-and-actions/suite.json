@@ -817,6 +817,7 @@
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
+			"always": true,
 			"repro": "npm run test:hotstring-bare-colon-catalogue"
 		},
 		{
