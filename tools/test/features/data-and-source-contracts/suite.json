@@ -410,7 +410,8 @@
 			"name": "format_toml CLI behavioral test (bare invocation exits 1 = usage; --preview sorts sections/keys + styles headers, file untouched)",
 			"cmd": "node",
 			"args": ["tools/test/test-format-toml-importable.cjs"],
-			"repro": "node tools/test/test-format-toml-importable.cjs"
+			"repro": "node tools/test/test-format-toml-importable.cjs",
+			"exclusive": true
 		},
 		{
 			"id": "js-0405",
@@ -556,6 +557,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-isolation-skips-directory-links.cjs"],
 			"repro": "node tools/test/test-drift-guard-isolation-skips-directory-links.cjs",
+			"exclusive": true,
 			"requires": ["symlink"]
 		},
 		{
