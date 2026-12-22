@@ -46,6 +46,13 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	// and plans each lane's Unit scope.
 	repoPaths.rel('tools.ci', 'change-impact.cjs'),
 	repoPaths.rel('tools.ci', 'unit-scope.cjs'),
+	repoPaths.rel('tools.ci', 'impact-classes.cjs'),
+	repoPaths.rel('tools.ci', 'job-ledger.cjs'),
+	repoPaths.rel('tools.ci', 'part-plan.cjs'),
+	repoPaths.rel('tools.ci', 'common-scope.cjs'),
+	repoPaths.rel('tools.ci', 'common-lots.cjs'),
+	repoPaths.rel('tools.ci', 'plan-summary.cjs'),
+	repoPaths.rel('tools.ci', 'js-feature-matrix.cjs'),
 	// The closed commit scope list, which verify-change checks over a pushed range.
 	repoPaths.rel('tools.lib', 'commit-scopes.cjs'),
 	repoPaths.rel('tools.lib', 'modules.cjs'),

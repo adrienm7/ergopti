@@ -12,6 +12,9 @@ const UnitScope = require('./unit-scope.cjs');
 // A scalar plan carries no logs or assets; bound its complete retained image.
 const MAX_PLAN_BYTES = 64 * 1024;
 
+// The longest scalar a plan field may hold.
+const MAX_FIELD = 4096;
+
 const FIELDS = Object.freeze([
 	'release',
 	'version',
@@ -27,6 +30,11 @@ const FIELDS = Object.freeze([
 	'unit_rows_windows',
 	'unit_rows_macos',
 	'unit_rows_linux',
+	'tail_windows',
+	'tail_macos',
+	'tail_linux',
+	'common_checks',
+	'carried_reds',
 	'common_site',
 	'site_source_run',
 	'site_source_sha'
@@ -64,19 +72,30 @@ function narrows(c, p) {
 }
 
 /**
- * Validates the Unit scopes and the site chain decision: a full Unit stage
- * and a running site chain unless the plan narrows, and a skipped site chain
- * on a dev push names the green run whose tested site the deployment reuses.
+ * Validates the Unit scopes, the later stages, Common's checks and the site
+ * chain decision: everything runs unless the plan narrows, only a narrowed run
+ * carries older reds, and a skipped site chain on a dev push names the green
+ * run whose tested site the deployment reuses.
  */
 function validateNarrowing(c, p) {
 	for (const os of ['windows', 'macos', 'linux']) {
-		const scope = UnitScope.parseSummary(p['unit_rows_' + os], UnitScope.allRows(os));
+		const scope = UnitScope.parseSummary(p['unit_rows_' + os], UnitScope.everyRow(os));
 		if (scope.mode !== UnitScope.FULL)
 			assert.ok(
 				narrows(c, p) && p['lane_' + os] === 'true',
 				'Only a narrowed lane scopes its Unit rows.'
 			);
+		assert.ok(['true', 'false'].includes(p['tail_' + os]), 'Invalid later stages decision.');
+		if (p['tail_' + os] !== p['lane_' + os])
+			assert.ok(
+				narrows(c, p) && p['lane_' + os] === 'true',
+				'Only a narrowed lane leaves its later stages out.'
+			);
 	}
+	assert.match(p.common_checks, /^(?:full|scoped:[a-f0-9]{64})$/, 'Invalid Common checks.');
+	if (p.common_checks !== UnitScope.FULL)
+		assert.ok(narrows(c, p), 'Only a narrowed run scopes the Common checks.');
+	if (p.carried_reds !== '') assert.ok(narrows(c, p), 'Only a narrowed run carries older reds.');
 	assert.ok(['true', 'false'].includes(p.common_site), 'Invalid site chain decision.');
 	if (p.common_site === 'false' && c.event === 'push') {
 		assert.ok(narrows(c, p), 'Only a narrowed run skips the site chain.');
@@ -114,7 +133,7 @@ function context(env) {
 	for (const key of CONTEXT)
 		assert.ok(
 			typeof result[key] === 'string' &&
-				result[key].length <= 4096 &&
+				result[key].length <= MAX_FIELD &&
 				!/[\r\n\0]/.test(result[key]),
 			`Invalid publication context: ${key}`
 		);
@@ -148,7 +167,7 @@ function validate(record) {
 	const p = record.plan;
 	for (const key of FIELDS)
 		assert.ok(
-			typeof p[key] === 'string' && p[key].length <= 4096 && !/[\r\n\0]/.test(p[key]),
+			typeof p[key] === 'string' && p[key].length <= MAX_FIELD && !/[\r\n\0]/.test(p[key]),
 			`Invalid publication field: ${key}`
 		);
 	assert.ok(['true', 'false'].includes(p.release));
@@ -189,6 +208,11 @@ function create(env) {
 	});
 }
 
+/** The older reds a plan runs again, for a refusal or a log line. */
+function carried(plan) {
+	return plan.carried_reds === '' ? '' : ' (older reds run again: ' + plan.carried_reds + ')';
+}
+
 /** Accepts retained earlier-attempt plans only within the same source and run. */
 function receive(record, env, jobs) {
 	validate(record);
@@ -214,7 +238,12 @@ function receive(record, env, jobs) {
 		for (const [name, job] of Object.entries(jobs))
 			if (name !== 'core' && laneLeftOut(record.context, record.plan, name))
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
-			else assert.equal(job?.result, 'success', 'A publication lane did not succeed.');
+			else
+				assert.equal(
+					job?.result,
+					'success',
+					'A publication lane did not succeed: ' + name + carried(record.plan)
+				);
 	}
 	return record.plan;
 }
@@ -281,6 +310,8 @@ function main(argv, env) {
 	} else {
 		const plan = receive(read(argv[1]), env, JSON.parse(env.CI_JOB_RESULTS));
 		assert.ok(env.GITHUB_OUTPUT, 'Publication output port is missing.');
+		if (plan.carried_reds !== '')
+			console.log('::notice::Older reds this run proved green: ' + plan.carried_reds + '.');
 		fs.appendFileSync(
 			env.GITHUB_OUTPUT,
 			FIELDS.map((key) => `${key}=${plan[key]}\n`).join(''),

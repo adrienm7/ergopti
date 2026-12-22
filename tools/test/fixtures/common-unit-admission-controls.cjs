@@ -421,7 +421,8 @@ async function run() {
 		GITHUB_RUN_ID: '123',
 		GITHUB_RUN_ATTEMPT: '2',
 		COMMON_PREDECESSOR_RESULT: 'success',
-		COMMON_PLAN: encoded
+		COMMON_PLAN: encoded,
+		COMMON_SCOPE: '{"mode":"full","lots":{}}'
 	};
 	const model = () => {
 		const value = fixture();

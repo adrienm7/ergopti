@@ -500,7 +500,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'e2e-ahk',
 			'package-windows',
 			'launch-windows',
-			'windows-ok'
+			'windows-ok',
+			'windows-rows-ok'
 		],
 		'ci-macos.yml': [
 			'test-hs',
@@ -509,7 +510,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'e2e-hs',
 			'package-macos',
 			'launch',
-			'macos-ok'
+			'macos-ok',
+			'macos-rows-ok'
 		],
 		'ci-linux.yml': [
 			'test-linux',
@@ -517,7 +519,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'e2e-linux',
 			'package-linux',
 			'install-linux',
-			'linux-ok'
+			'linux-ok',
+			'linux-rows-ok'
 		]
 	};
 	const ordinaryConditions = {
@@ -531,9 +534,19 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		// The site chain runs unless the persisted change impact plan skipped it.
 		'common-e2e': 'inputs.site',
 		'common-e2e-studio': 'inputs.site',
-		'windows-ok': 'always()',
-		'macos-ok': 'always()',
-		'linux-ok': 'always()'
+		// The Wine load gate belongs to the Windows lane.
+		'windows-load': "needs.validate.outputs.lane_windows == 'true'",
+		// A lane whose changes only reach its Unit rows stops there: its later
+		// stages wait for the plan, and one verdict or the other always reports.
+		'integration-ahk': 'inputs.tail',
+		'integration-hs': 'inputs.tail',
+		'integration-linux': 'inputs.tail',
+		'windows-ok': 'always() && inputs.tail',
+		'macos-ok': 'always() && inputs.tail',
+		'linux-ok': 'always() && inputs.tail',
+		'windows-rows-ok': 'always() && !inputs.tail',
+		'macos-rows-ok': 'always() && !inputs.tail',
+		'linux-rows-ok': 'always() && !inputs.tail'
 	};
 	let jobs = 0,
 		steps = 0;
@@ -608,8 +621,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 38);
-	assert.equal(jobs, 39);
+	assert.equal(jobs - 1, 41);
+	assert.equal(jobs, 42);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');

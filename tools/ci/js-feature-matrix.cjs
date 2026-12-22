@@ -144,9 +144,21 @@ if (require.main === module) {
 			process.env.COMMON_PLAN,
 			stage
 		);
+		const CommonScope = require('./common-scope.cjs');
+		const features = createMatrix(inventory, context.ref).include.map(({ feature }) => feature);
+		const scope = CommonScope.readScope(process.env.COMMON_SCOPE || '', inventory, features);
+		const { run, checks } = CommonScope.decisionOf(scope, row.feature);
 		fs.appendFileSync(
 			process.env.GITHUB_OUTPUT,
-			'suite=' + row.suite + '\nfeature=' + row.feature + '\n'
+			// A lot left out runs nothing under a suite name of its own, so no step
+			// can take it for one that ran.
+			'suite=' +
+				(run ? row.suite : 'left-out') +
+				'\nfeature=' +
+				row.feature +
+				'\nchecks=' +
+				(checks || []).join(',') +
+				'\n'
 		);
 	}
 }

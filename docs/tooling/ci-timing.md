@@ -147,7 +147,7 @@ sources."). Once a dev run is green, record it here with
 `tools/ci/change-impact.cjs` replaces the docs and site scope, which never
 fired: it counted from the last green dev run, and none had been green since
 2026-12-16. A dev push or a pull request now runs only the native lanes its
-changed files affect; each lane counts from its own last green verdict, and
+changed files affect; each part counts from its own last green run, and
 Common always runs. Plan design and next steps: restructure plan section 9.11.
 
 Lane ends and runner minutes of the two latest dev runs that reached every
@@ -230,7 +230,8 @@ main, so it starts working when main holds it.
 
 ### Why no run narrows
 
-The planner counts each lane from its own last green verdict. Over the 30
+The planner counted each lane from its own last green verdict (each part of the run
+from its own last green since 2026-12-23). Over the 30
 finished dev pushes from 2026-12-20 14:13 to 2026-12-22 11:38 no lane had one:
 Common, Windows and Linux had a real red in all 30, macOS in 26. Seven runs
 lacked a machine for at least one job; it was the only red of macOS in four.

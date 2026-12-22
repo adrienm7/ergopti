@@ -424,12 +424,21 @@ concurrency group, and never run Release / Publish, which stays push-only.
 A dev push that publishes nothing, or a pull request, runs only the native
 lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
-counts each lane's changes from the newest dev push whose verdict for that
-lane was green, so a red lane keeps running until a push turns it green.
-Workflows, `manifest/`, `tools/ci`, `tools/lib`, the lockfile, toolchain pins
-and unclassified paths run every lane; a tools file runs the lanes whose
-workflow closure reaches it; a docs, site or driver file another lane quotes
-keeps that lane. The Release preflight requires every lane the plan left out
+counts the changes of each part of the run (a Unit row, a lane's stages after
+Unit, a Common lot, the site chain) from the newest dev run that proved that
+part green (`job-ledger.cjs`; nightly and manual runs count). A part a newer run
+left red runs again whole, whatever the push changes, until it is green; the run
+summary and the persisted plan name it. The stages after Unit run only when a
+change can reach a package or a launch. `impact-classes.cjs` names what breaks
+less than a lane: packaged hotstring TOML and ratchet baselines run no OS lane,
+translations and shared window assets only the unit tests that read them, one
+unit test only itself, a lane's workflow only that lane, new npm scripts only
+the lanes that run them. Common runs the checks the pre-push hook would select
+(`common-scope.cjs`). `ci.yml`, `manifest/`, `tools/ci`, `tools/lib`, the
+lockfile, toolchain pins and unclassified paths run everything, and
+`test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
+the lanes whose workflow closure reaches it; a docs, site or driver file another
+lane quotes keeps that lane. The Release preflight requires every lane the plan left out
 skipped. main, manual runs and every publishing run keep every lane, and
 `ci-nightly.yml` dispatches a full dev run each night unless the dev head is
 already proven on every lane. The run summary lists why each lane ran. The VoiceOver walk of
