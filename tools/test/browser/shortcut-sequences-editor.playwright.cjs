@@ -82,52 +82,34 @@ async function open(browser, port, changes = {}) {
 const text = (page, selector) =>
 	page.locator(selector).evaluate((node) => node.textContent.replace(/\s+/g, ' ').trim());
 
-async function main() {
-	const server = await serve();
-	const { port } = server.address();
-	const browser = await chromium.launch({
-		headless: true,
-		...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}),
-		args: ['--no-sandbox']
-	});
-	const session = 'shortcut-sequences-1';
-	let passed = 0;
-	const check = async (name, run, changes) => {
-		const world = await open(browser, port, changes);
-		try {
-			await run(world);
-			assert.deepEqual(world.failures, [], 'the page raised nothing');
-			passed += 1;
-		} catch (error) {
-			error.message = `${name}: ${error.message}`;
-			throw error;
-		} finally {
-			await world.page.close();
+const session = 'shortcut-sequences-1';
+
+/** Each case: its name, what it does with the page, the host state it changes. */
+const CASES = [
+	[
+		'the bindings, their conflicts and the claimed taps are listed',
+		async ({ page }) => {
+			const rows = await page.locator('#bindings > li').allTextContents();
+			assert.equal(rows.length, 3);
+			assert.match(rows[0], /Ctrl \+ K, W, V/);
+			assert.match(rows[1], /Ctrl \+ K, pressed 2 times/);
+			assert.match(rows[1], /clashes with Ctrl \+ K, W, V/);
+			assert.match(rows[2], /Shift, pressed 2 times/);
+			assert.match(rows[2], /Left Shift already runs “Copy”/);
+			assert.doesNotMatch(rows[2], /can never start/);
+			assert.equal(await text(page, '#binding-2-toggle'), 'Switch off');
+			assert.equal(await text(page, '#binding-0-toggle'), 'Remove');
 		}
-	};
-	try {
-		await check(
-			'the bindings, their conflicts and the claimed taps are listed',
-			async ({ page }) => {
-				const rows = await page.locator('#bindings > li').allTextContents();
-				assert.equal(rows.length, 3);
-				assert.match(rows[0], /Ctrl \+ K, W, V/);
-				assert.match(rows[1], /Ctrl \+ K, pressed 2 times/);
-				assert.match(rows[1], /clashes with Ctrl \+ K, W, V/);
-				assert.match(rows[2], /Shift, pressed 2 times/);
-				assert.match(rows[2], /Left Shift already runs “Copy”/);
-				assert.doesNotMatch(rows[2], /can never start/);
-				assert.equal(await text(page, '#binding-2-toggle'), 'Switch off');
-				assert.equal(await text(page, '#binding-0-toggle'), 'Remove');
-			}
-		);
-		await check(
-			'a shortcut whose every key is claimed is said to be dead',
-			async ({ page }) =>
-				assert.match(await text(page, '#bindings > li:last-child'), /can never start/),
-			{ free_roles: ['alt'] }
-		);
-		await check('three quick taps recorded become a trigger to bind', async ({ page, last }) => {
+	],
+	[
+		'a shortcut whose every key is claimed is said to be dead',
+		async ({ page }) =>
+			assert.match(await text(page, '#bindings > li:last-child'), /can never start/),
+		{ free_roles: ['alt'] }
+	],
+	[
+		'three quick taps recorded become a trigger to bind',
+		async ({ page, last }) => {
 			await page.focus('#record');
 			await page.keyboard.press('Enter');
 			assert.deepEqual(await last(), { session, action: 'recording', on: true });
@@ -140,23 +122,32 @@ async function main() {
 			await page.focus('#choose');
 			await page.keyboard.press('Enter');
 			assert.deepEqual(await last(), { session, action: 'assign', trigger: 'tap3-primary_c' });
-		});
-		await check('Tab leaves the recording: the focus is never trapped', async ({ page, last }) => {
+		}
+	],
+	[
+		'Tab leaves the recording: the focus is never trapped',
+		async ({ page, last }) => {
 			await page.focus('#record');
 			await page.keyboard.press('Enter');
 			await page.keyboard.press('Tab');
 			assert.notEqual(await page.evaluate(() => document.activeElement.id), 'record');
 			assert.deepEqual(await last(), { session, action: 'recording', on: false });
-		});
-		await check('Escape ends a recording, then closes the window', async ({ page, last }) => {
+		}
+	],
+	[
+		'Escape ends a recording, then closes the window',
+		async ({ page, last }) => {
 			await page.focus('#record');
 			await page.keyboard.press('Enter');
 			await page.keyboard.press('Escape');
 			assert.deepEqual(await last(), { session, action: 'recording', on: false });
 			await page.keyboard.press('Escape');
 			assert.deepEqual(await last(), { action: 'cancel', session });
-		});
-		await check('a trigger is composed without pressing it', async ({ page, last }) => {
+		}
+	],
+	[
+		'a trigger is composed without pressing it',
+		async ({ page, last }) => {
 			await page.click('#compose summary');
 			await page.selectOption('#kind', '5');
 			await page.check('#step-0-alt');
@@ -170,8 +161,11 @@ async function main() {
 			assert.equal(await text(page, '#draft'), 'Ctrl + K, W');
 			assert.equal(await page.isDisabled('#choose'), true, 'a longer sequence starts the same way');
 			assert.match(await text(page, '#draft-problems'), /clashes with Ctrl \+ K, W, V/);
-		});
-		await check('a taken slot and a bare key are refused with the reason', async ({ page }) => {
+		}
+	],
+	[
+		'a taken slot and a bare key are refused with the reason',
+		async ({ page }) => {
 			await page.click('#compose summary');
 			await page.check('#step-0-primary');
 			await page.selectOption('#step-0-key', 'm');
@@ -182,60 +176,66 @@ async function main() {
 			await page.uncheck('#step-0-primary');
 			assert.match(await text(page, '#draft-problems'), /start with a modifier/);
 			assert.equal(await page.isDisabled('#choose'), true);
-		});
-		await check('a new trigger says what it displaces', async ({ page }) => {
+		}
+	],
+	[
+		'a new trigger says what it displaces',
+		async ({ page }) => {
 			await page.click('#compose summary');
 			await page.selectOption('#kind', 'sequence');
 			await page.check('#step-0-shift');
 			await page.selectOption('#step-1-key', 's');
 			assert.match(await text(page, '#draft-problems'), /Shift, pressed 2 times will stop working/);
 			assert.equal(await page.isDisabled('#choose'), false);
-		});
-		await check(
-			'settings, options and group names are sent as they change',
-			async ({ page, last }) => {
-				await page.selectOption('#double_tap_window_ms', '500');
-				assert.deepEqual(await last(), {
-					session,
-					action: 'setting',
-					key: 'double_tap_window_ms',
-					value: 500
-				});
-				await page.uncheck('#show_hints');
-				assert.deepEqual(await last(), {
-					session,
-					action: 'setting',
-					key: 'show_hints',
-					value: false
-				});
-				await page.check('#leader-step-alt');
-				assert.deepEqual(await last(), { session, action: 'setting', key: 'leader', value: 'alt' });
-				await page.fill('#group-0', 'Panes');
-				await page.press('#group-0', 'Tab');
-				assert.deepEqual(await last(), {
-					session,
-					action: 'group',
-					prefix: 'seq-primary_k-w',
-					label: 'Panes'
-				});
-				await page.click('#binding-1-options');
-				await page.check('#binding-1-swallow');
-				await page.selectOption('#binding-1-scope', 'except');
-				await page.click('#binding-1-save');
-				assert.equal(await text(page, '#status'), 'Name at least one application.');
-				await page.fill('#binding-1-apps', 'code,  firefox ,');
-				await page.click('#binding-1-save');
-				assert.deepEqual(await last(), {
-					session,
-					action: 'options',
-					trigger: 'double-primary_k',
-					swallow: true,
-					scope: 'except',
-					apps: ['code', 'firefox']
-				});
-			}
-		);
-		await check('a redraw keeps the focus and an open panel, and says it', async ({ page }) => {
+		}
+	],
+	[
+		'settings, options and group names are sent as they change',
+		async ({ page, last }) => {
+			await page.selectOption('#double_tap_window_ms', '500');
+			assert.deepEqual(await last(), {
+				session,
+				action: 'setting',
+				key: 'double_tap_window_ms',
+				value: 500
+			});
+			await page.uncheck('#show_hints');
+			assert.deepEqual(await last(), {
+				session,
+				action: 'setting',
+				key: 'show_hints',
+				value: false
+			});
+			await page.check('#leader-step-alt');
+			assert.deepEqual(await last(), { session, action: 'setting', key: 'leader', value: 'alt' });
+			await page.fill('#group-0', 'Panes');
+			await page.press('#group-0', 'Tab');
+			assert.deepEqual(await last(), {
+				session,
+				action: 'group',
+				prefix: 'seq-primary_k-w',
+				label: 'Panes'
+			});
+			await page.click('#binding-1-options');
+			await page.check('#binding-1-swallow');
+			await page.selectOption('#binding-1-scope', 'except');
+			await page.click('#binding-1-save');
+			assert.equal(await text(page, '#status'), 'Name at least one application.');
+			await page.fill('#binding-1-apps', 'code,  firefox ,');
+			await page.click('#binding-1-save');
+			assert.deepEqual(await last(), {
+				session,
+				action: 'options',
+				trigger: 'double-primary_k',
+				swallow: true,
+				scope: 'except',
+				apps: ['code', 'firefox']
+			});
+		}
+	],
+	[
+		'a redraw keeps the focus and an open panel, and says it',
+		async ({ page }) => {
 			await page.click('#binding-1-options');
 			await page.focus('#binding-1-scope');
 			await page.evaluate(() =>
@@ -252,7 +252,34 @@ async function main() {
 				window.receiveShortcutSequences({ ...window.hostState, session: 'stale', bindings: [] })
 			);
 			assert.equal(await page.locator('#bindings > li').count(), 3, 'another session is ignored');
-		});
+		}
+	]
+];
+
+async function main() {
+	const server = await serve();
+	const { port } = server.address();
+	const browser = await chromium.launch({
+		headless: true,
+		...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}),
+		args: ['--no-sandbox']
+	});
+	let passed = 0;
+	const check = async (name, run, changes) => {
+		const world = await open(browser, port, changes);
+		try {
+			await run(world);
+			assert.deepEqual(world.failures, [], 'the page raised nothing');
+			passed += 1;
+		} catch (error) {
+			error.message = `${name}: ${error.message}`;
+			throw error;
+		} finally {
+			await world.page.close();
+		}
+	};
+	try {
+		for (const [name, run, changes] of CASES) await check(name, run, changes);
 	} finally {
 		await browser.close();
 		server.close();

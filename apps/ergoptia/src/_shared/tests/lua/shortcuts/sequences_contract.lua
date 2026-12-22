@@ -5,50 +5,56 @@
 --- corpus (_shared/tests/corpus/keyboard/multi_tap_vectors.json) through a
 --- driver's unit gate. macOS and Linux register it; the AutoHotkey port and the
 --- page script replay the same files, so the three engines cannot drift.
---- @param helpers table Actual driver assertion helpers.
---- @param modules table { Grammar, Engine, MultiTap, Config }.
---- @param fixture table { driver = "macos"|"linux", corpus = table, multi_tap = table }.
-return function(helpers, modules, fixture)
-	local Grammar, Engine, MultiTap = modules.Grammar, modules.Engine, modules.MultiTap
-	local corpus, driver = fixture.corpus, fixture.driver
-	assert(corpus.version == 1 and #corpus.vectors >= 25 and #corpus.checks >= 9
-		and #corpus.bindings >= 5 and #corpus.grammar.valid >= 9 and #corpus.grammar.invalid >= 16,
-		"sequence corpus must keep its independent inventory")
-	assert(fixture.multi_tap.version == 1 and #fixture.multi_tap.vectors >= 5,
-		"multi-tap corpus must keep its independent inventory")
-
-	--- JSON null decodes to a sentinel in some decoders: read it as nil.
-	local function value(item)
-		if item == nil or type(item) == "userdata" or (type(item) == "table" and next(item) == nil and getmetatable(item) ~= nil) then
-			return nil
-		end
-		return item
+--- JSON null decodes to a sentinel in some decoders: read it as nil.
+local function value(item)
+	if item == nil or type(item) == "userdata" or (type(item) == "table" and next(item) == nil and getmetatable(item) ~= nil) then
+		return nil
 	end
+	return item
+end
 
-	--- The option table of a vector, its defaults filled in.
-	local function options(vector)
-		local result = {}
-		for key, item in pairs(corpus.defaults) do result[key] = item end
-		for key, item in pairs(vector.options or {}) do result[key] = item end
-		result.bindings = vector.bindings
-		return result
+--- The option table of a vector, its defaults filled in.
+local function options(corpus, vector)
+	local result = {}
+	for key, item in pairs(corpus.defaults) do result[key] = item end
+	for key, item in pairs(vector.options or {}) do result[key] = item end
+	result.bindings = vector.bindings
+	return result
+end
+
+--- What a decision sets, in the corpus's shape.
+local function normalize(decision)
+	local result = {}
+	if decision == nil then return result end
+	if decision.consume then result.consume = true end
+	if decision.fire then result.fire = decision.fire.action end
+	if decision.replay then result.replay = decision.replay end
+	if decision.replay_times then result.replay_times = decision.replay_times end
+	if decision.waiting then result.waiting = true end
+	if decision.cancelled then result.cancelled = decision.cancelled end
+	if decision.unknown then result.unknown = decision.unknown end
+	return result
+end
+
+--- Plays one event of a behaviour vector.
+--- @return table|nil decision
+--- @return table expected
+local function play(engine, event)
+	local kind = event[1]
+	if kind == "press" then
+		local ctx = { app = value(event[4].app), is_repeat = event[4]["repeat"] == true }
+		return engine:press(event[2], event[3], ctx), event[5]
 	end
+	if kind == "tick" then return engine:tick(event[2]), event[3] end
+	if kind == "interrupt" then return engine:interrupt(), event[3] end
+	if kind == "cancel" then return engine:cancel(), event[3] end
+	error("unknown corpus event " .. tostring(kind))
+end
 
-	--- What a decision sets, in the corpus's shape.
-	local function normalize(decision)
-		local result = {}
-		if decision == nil then return result end
-		if decision.consume then result.consume = true end
-		if decision.fire then result.fire = decision.fire.action end
-		if decision.replay then result.replay = decision.replay end
-		if decision.replay_times then result.replay_times = decision.replay_times end
-		if decision.waiting then result.waiting = true end
-		if decision.cancelled then result.cancelled = decision.cancelled end
-		if decision.unknown then result.unknown = decision.unknown end
-		return result
-	end
-
-	helpers.describe("shortcut sequences (" .. driver .. "): shared contract", function()
+--- The grammar.
+local function grammar_cases(helpers, modules, fixture)
+	local Grammar, corpus = modules.Grammar, fixture.corpus
+	helpers.describe("shortcut sequences (" .. fixture.driver .. "): the grammar", function()
 		for _, case in ipairs(corpus.grammar.valid) do
 			helpers.it("(sequences) parses " .. case.trigger, function()
 				local parsed, reason = Grammar.parse(case.trigger)
@@ -80,7 +86,13 @@ return function(helpers, modules, fixture)
 				helpers.assert_type(reason, "string", leader)
 			end)
 		end
+	end)
+end
 
+--- The check.
+local function check_cases(helpers, modules, fixture)
+	local Engine, corpus = modules.Engine, fixture.corpus
+	helpers.describe("shortcut sequences (" .. fixture.driver .. "): the check", function()
 		for _, case in ipairs(corpus.checks) do
 			helpers.it("(sequences) check: " .. case.id, function()
 				local opts = case.options or {}
@@ -103,26 +115,20 @@ return function(helpers, modules, fixture)
 				end
 			end)
 		end
+	end)
+end
 
+--- The behaviour.
+local function vector_cases(helpers, modules, fixture)
+	local Engine, corpus = modules.Engine, fixture.corpus
+	helpers.describe("shortcut sequences (" .. fixture.driver .. "): the behaviour", function()
 		for _, vector in ipairs(corpus.vectors) do
 			helpers.it("(sequences) " .. vector.id, function()
-				local engine = Engine.new(options(vector))
+				local engine = Engine.new(options(corpus, vector))
 				helpers.assert_eq(#engine:problems(), 0, "a behaviour vector loads without problems")
 				if vector.first_steps then helpers.assert_eq(engine:first_steps(), vector.first_steps) end
 				for index, event in ipairs(vector.events) do
-					local kind, decision, expected = event[1], nil, nil
-					if kind == "press" then
-						local ctx = { app = value(event[4].app), is_repeat = event[4]["repeat"] == true }
-						decision, expected = engine:press(event[2], event[3], ctx), event[5]
-					elseif kind == "tick" then
-						decision, expected = engine:tick(event[2]), event[3]
-					elseif kind == "interrupt" then
-						decision, expected = engine:interrupt(), event[3]
-					elseif kind == "cancel" then
-						decision, expected = engine:cancel(), event[3]
-					else
-						error("unknown corpus event " .. tostring(kind))
-					end
+					local decision, expected = play(engine, event)
 					helpers.assert_eq(normalize(decision), expected, vector.id .. " event " .. index)
 				end
 				if vector.hints then
@@ -135,7 +141,13 @@ return function(helpers, modules, fixture)
 				end
 			end)
 		end
+	end)
+end
 
+--- The settings and the bindings read.
+local function engine_cases(helpers, modules, fixture)
+	local Engine, corpus = modules.Engine, fixture.corpus
+	helpers.describe("shortcut sequences (" .. fixture.driver .. "): the settings and the bindings read", function()
 		helpers.it("(sequences) fails fast on invalid timings and settings", function()
 			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 0, step_wait_ms = 1500, unknown = "pass" }))
 			helpers.assert_true(not pcall(Engine.new, { double_window_ms = 300, step_wait_ms = 1.5, unknown = "pass" }))
@@ -144,7 +156,7 @@ return function(helpers, modules, fixture)
 		end)
 
 		helpers.it("(sequences) an ordinary key never needs the engine", function()
-			local engine = Engine.new(options({ bindings = { { trigger = "seq-primary_k-s", action = "a1" } } }))
+			local engine = Engine.new(options(corpus, { bindings = { { trigger = "seq-primary_k-s", action = "a1" } } }))
 			helpers.assert_true(not engine:is_hooked("primary_v"))
 			helpers.assert_true(engine:is_hooked("primary_k"))
 			engine:press("primary_k", 0, {})
@@ -170,7 +182,13 @@ return function(helpers, modules, fixture)
 				end
 			end)
 		end
+	end)
+end
 
+--- The shared multi-tap counter.
+local function multi_tap_cases(helpers, modules, fixture)
+	local MultiTap = modules.MultiTap
+	helpers.describe("shortcut sequences (" .. fixture.driver .. "): the multi-tap counter", function()
 		for _, vector in ipairs(fixture.multi_tap.vectors) do
 			helpers.it("(multi-tap) " .. vector.id, function()
 				local counter = MultiTap.new({ window_ms = vector.window_ms, max_count = vector.max_count })
@@ -196,4 +214,21 @@ return function(helpers, modules, fixture)
 			end)
 		end
 	end)
+end
+
+--- @param helpers table Actual driver assertion helpers.
+--- @param modules table { Grammar, Engine, MultiTap, Config }.
+--- @param fixture table { driver = "macos"|"linux", corpus = table, multi_tap = table }.
+return function(helpers, modules, fixture)
+	local corpus = fixture.corpus
+	assert(corpus.version == 1 and #corpus.vectors >= 25 and #corpus.checks >= 9
+		and #corpus.bindings >= 5 and #corpus.grammar.valid >= 9 and #corpus.grammar.invalid >= 16,
+		"sequence corpus must keep its independent inventory")
+	assert(fixture.multi_tap.version == 1 and #fixture.multi_tap.vectors >= 5,
+		"multi-tap corpus must keep its independent inventory")
+	grammar_cases(helpers, modules, fixture)
+	check_cases(helpers, modules, fixture)
+	vector_cases(helpers, modules, fixture)
+	engine_cases(helpers, modules, fixture)
+	multi_tap_cases(helpers, modules, fixture)
 end
