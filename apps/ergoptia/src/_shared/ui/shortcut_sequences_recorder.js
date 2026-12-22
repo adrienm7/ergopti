@@ -5,8 +5,8 @@
  * MODULE: Shortcut Sequence Recorder (pages)
  * DESCRIPTION:
  * Records a double tap or a chord sequence the way the user will press it
- * (ADR 013): Ctrl+C twice quickly is a double tap, Shift tapped alone twice
- * is a double Shift, Ctrl+K then S is a sequence, and a first step equal to
+ * (ADR 013): Ctrl+C twice quickly is a double tap, Shift tapped alone three
+ * times is a triple Shift, Ctrl+K then S is a sequence, and a first step equal to
  * the leader is written with the leader token. The editor page feeds it the
  * keydown and keyup events of its record field and draws its steps as
  * keycaps; nothing here touches the DOM.
@@ -114,7 +114,11 @@
 
 		/** Records one step at a time. */
 		push(step, at) {
-			if (this.steps.length >= Core.DATA.max_steps) return { full: true };
+			// The same step again may still be a run of taps, which counts further.
+			const limit = this.steps.every((earlier) => earlier === step)
+				? Math.max(Core.DATA.max_steps, Core.DATA.max_taps)
+				: Core.DATA.max_steps;
+			if (this.steps.length >= limit) return { full: true };
 			this.steps.push(step);
 			this.times.push(at);
 			return { step };
@@ -169,13 +173,14 @@
 			if (this.cancelled) return { refusal: 'cancelled' };
 			const steps = this.steps;
 			if (steps.length === 0) return { refusal: 'empty' };
-			if (
-				steps.length === 2 &&
-				steps[0] === steps[1] &&
-				this.times[1] - this.times[0] <= this.doubleWindowMs
-			) {
-				const trigger = Core.id('double', [steps[0]]);
-				return trigger ? { trigger, kind: 'double', steps: [steps[0]] } : { refusal: 'invalid' };
+			const quick = this.times.every(
+				(at, index) => index === 0 || at - this.times[index - 1] <= this.doubleWindowMs
+			);
+			if (steps.length > 1 && quick && steps.every((step) => step === steps[0])) {
+				const trigger = Core.id('taps', [steps[0]], steps.length);
+				return trigger
+					? { trigger, kind: 'taps', count: steps.length, steps: [steps[0]] }
+					: { refusal: 'invalid' };
 			}
 			if (steps.length === 1) return { refusal: 'one_step' };
 			const written =

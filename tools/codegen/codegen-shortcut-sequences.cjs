@@ -13,7 +13,8 @@
  * FEATURES & RATIONALE:
  * 1. One source: the separator, the kinds, the cancel key, the step limit,
  *    the closed setting values, the key space and the reserved chords are
- *    typed once; every engine reads its projection.
+ *    typed once; every engine reads its projection. The most taps a trigger
+ *    counts is the tap dance's own maximum, read from its file.
  * 2. Fails on a reserved chord that is not a valid neutral slot, on a key id
  *    that carries the separator and on a repeated key id.
  * 3. Output is deterministic and carries no timestamp, so the drift gate holds.
@@ -24,6 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const toml = require('smol-toml');
 const { shared, SHARED_DIR, REPO_ROOT } = require('../lib/paths.cjs');
 
 const DRIVERS = ['windows', 'macos', 'linux'];
@@ -34,6 +36,13 @@ const readShared = (...parts) => JSON.parse(fs.readFileSync(shared(...parts), 'u
 const grammar = readShared('shortcuts', 'data', 'shortcut_sequences.json');
 const chords = readShared('shortcuts', 'data', 'actions', 'modifier_chords.json');
 const roles = readShared('shortcuts', 'data', 'actions', 'slot_roles.json');
+// The most taps any key counts: written once, for the tap dance and these triggers.
+const SHARED_FILE = shared('tap_hold', 'data', 'shared_file.toml');
+const maxTaps = toml.parse(fs.readFileSync(SHARED_FILE, 'utf8')).tap_dance?.max_tap_count;
+if (!Number.isInteger(maxTaps) || maxTaps < 2)
+	throw new Error('[tap_dance] max_tap_count must be a whole number of at least 2');
+if (!/^[a-z]+\{n\}$/.test(grammar.kinds.taps))
+	throw new Error('kinds.taps must be a lower-case word followed by {n}');
 
 const separator = grammar.separator;
 if (typeof separator !== 'string' || separator.length !== 1 || separator === '_')
@@ -73,7 +82,12 @@ if (!Number.isInteger(grammar.max_steps) || grammar.max_steps < 2)
 
 const model = {
 	separator,
-	double_kind: grammar.kinds.double,
+	// The head of each number of taps, from two: "double", then "tap3" and on.
+	tap_kinds: Array.from({ length: maxTaps - 1 }, (_, index) =>
+		index === 0 ? grammar.kinds.double : grammar.kinds.taps.replace('{n}', String(index + 2))
+	),
+	tap_kind_prefix: grammar.kinds.taps.replace('{n}', ''),
+	max_taps: maxTaps,
 	sequence_kind: grammar.kinds.sequence,
 	leader_token: grammar.leader_token,
 	cancel_key: grammar.cancel_key,
@@ -89,6 +103,7 @@ const SELF = path.relative(REPO_ROOT, __filename).split(path.sep).join('/');
 const below = (file) => path.relative(SHARED_DIR, file).split(path.sep).join('/');
 const SOURCES = [
 	'_shared/' + below(shared('shortcuts', 'data', 'shortcut_sequences.json')),
+	path.basename(SHARED_FILE),
 	'modifier_chords.json',
 	'slot_roles.json'
 ].join(', ');
@@ -105,7 +120,9 @@ const lua = [
 	`--- Source: ${SOURCES}.`,
 	'return {',
 	`\tseparator = ${q(model.separator)},`,
-	`\tdouble_kind = ${q(model.double_kind)},`,
+	`\ttap_kinds = ${luaList(model.tap_kinds)},`,
+	`\ttap_kind_prefix = ${q(model.tap_kind_prefix)},`,
+	`\tmax_taps = ${model.max_taps},`,
 	`\tsequence_kind = ${q(model.sequence_kind)},`,
 	`\tleader_token = ${q(model.leader_token)},`,
 	`\tcancel_key = ${q(model.cancel_key)},`,
@@ -131,7 +148,9 @@ const ahk = [
 	'ShortcutSequencesData() {',
 	'\tstatic Data := {',
 	`\t\tSeparator: ${ahkString(model.separator)},`,
-	`\t\tDoubleKind: ${ahkString(model.double_kind)},`,
+	`\t\tTapKinds: ${ahkArray(model.tap_kinds)},`,
+	`\t\tTapKindPrefix: ${ahkString(model.tap_kind_prefix)},`,
+	`\t\tMaxTaps: ${model.max_taps},`,
 	`\t\tSequenceKind: ${ahkString(model.sequence_kind)},`,
 	`\t\tLeaderToken: ${ahkString(model.leader_token)},`,
 	`\t\tCancelKey: ${ahkString(model.cancel_key)},`,

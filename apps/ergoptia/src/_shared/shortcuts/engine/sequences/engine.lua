@@ -36,7 +36,7 @@ local Data = Grammar.data
 --- The problems check() reports. Refusals drop the binding; warnings keep it.
 M.REFUSALS = {
 	invalid = true, no_leader = true, duplicate = true, prefix = true,
-	double_vs_sequence = true, slot_taken = true, invalid_scope = true,
+	too_many_taps = true, double_vs_sequence = true, slot_taken = true, invalid_scope = true,
 }
 M.WARNINGS = { os_reserved = true }
 
@@ -122,7 +122,9 @@ function M.check(bindings, opts)
 		local parsed = Grammar.parse(trigger)
 		local scope = normalize_scope(binding.scope)
 		local steps = parsed and Grammar.expand(parsed, leader)
-		if parsed == nil or type(binding.action) ~= "string" or binding.action == "" then
+		if Grammar.too_many_taps(trigger) then
+			report(trigger, "too_many_taps", tostring(Data.max_taps))
+		elseif parsed == nil or type(binding.action) ~= "string" or binding.action == "" then
 			report(trigger, "invalid")
 		elseif scope == nil then
 			report(trigger, "invalid_scope")
@@ -135,7 +137,7 @@ function M.check(bindings, opts)
 			for _, other in ipairs(accepted) do
 				if scopes_meet(scope, other.scope) then
 					local a, b = steps, other.steps
-					if parsed.kind == other.kind and joined(a) == joined(b) then
+					if parsed.kind == other.kind and parsed.count == other.count and joined(a) == joined(b) then
 						clash = { "duplicate", other.trigger }
 					elseif parsed.kind ~= other.kind and a[1] == b[1] then
 						clash = { "double_vs_sequence", other.trigger }
@@ -155,7 +157,7 @@ function M.check(bindings, opts)
 					report(trigger, "os_reserved", steps[1])
 				end
 				accepted[#accepted + 1] = {
-					trigger = trigger, action = binding.action, kind = parsed.kind,
+					trigger = trigger, action = binding.action, kind = parsed.kind, count = parsed.count,
 					steps = steps, display = parsed.steps,
 					swallow = binding.swallow == true, scope = scope,
 				}
@@ -178,22 +180,23 @@ function M.new(opts)
 		step_wait_ms = opts.step_wait_ms,
 		unknown = opts.unknown,
 		problems_list = problems,
-		doubles = {},
+		taps = {},
 		root = { children = {}, display = {} },
 		first = {},
-		counter = MultiTap.new({ window_ms = opts.double_window_ms, max_count = 2 }),
+		counter = MultiTap.new({ window_ms = opts.double_window_ms, max_count = Data.max_taps }),
 		deferred = nil,
+		due = nil,
 		node = nil,
 		path = nil,
 		deadline = nil,
 	}, M)
 	for _, binding in ipairs(accepted) do
 		local first = binding.steps[1]
-		if binding.kind == Grammar.DOUBLE then
-			local list = self.doubles[first] or {}
+		if binding.kind == Grammar.TAPS then
+			local list = self.taps[first] or {}
 			list[#list + 1] = binding
-			self.doubles[first] = list
-			self.first[first] = self.first[first] or { step = first, double = true, sequence = false, swallow = false }
+			self.taps[first] = list
+			self.first[first] = self.first[first] or { step = first, taps = true, sequence = false, swallow = false }
 			self.first[first].swallow = self.first[first].swallow or binding.swallow
 		else
 			local node = self.root
@@ -210,7 +213,7 @@ function M.new(opts)
 			end
 			node.bindings = node.bindings or {}
 			node.bindings[#node.bindings + 1] = binding
-			self.first[first] = self.first[first] or { step = first, double = false, sequence = true, swallow = true }
+			self.first[first] = self.first[first] or { step = first, taps = false, sequence = true, swallow = true }
 		end
 	end
 	return self
@@ -220,10 +223,10 @@ end
 function M:problems() return self.problems_list end
 
 --- The steps the driver must hook, sorted by step.
---- @return table Array of { step, double, sequence, swallow }.
+--- @return table Array of { step, taps, sequence, swallow }.
 function M:first_steps()
 	local list = {}
-	for _, entry in pairs(self.first) do list[#list + 1] = { step = entry.step, double = entry.double, sequence = entry.sequence, swallow = entry.swallow } end
+	for _, entry in pairs(self.first) do list[#list + 1] = { step = entry.step, taps = entry.taps, sequence = entry.sequence, swallow = entry.swallow } end
 	table.sort(list, function(a, b) return a.step < b.step end)
 	return list
 end
@@ -231,7 +234,7 @@ end
 --- Whether a step needs the engine at all: false is the ordinary-key fast path.
 --- @param step string
 function M:is_hooked(step)
-	return self.node ~= nil or self.deferred ~= nil or self.first[step] ~= nil
+	return self.node ~= nil or self.deferred ~= nil or self.due ~= nil or self.first[step] ~= nil
 end
 
 --- Whether a sequence waits for its next step.
@@ -239,9 +242,11 @@ function M:waiting() return self.node ~= nil end
 
 --- The earliest moment tick() has something to do, nil when idle.
 function M:next_deadline()
-	local deferred = self.deferred and self.deferred.deadline
-	if self.deadline and deferred then return math.min(self.deadline, deferred) end
-	return self.deadline or deferred
+	local earliest = self.deadline
+	for _, waiting in ipairs({ self.deferred or false, self.due or false }) do
+		if waiting and (earliest == nil or waiting.deadline < earliest) then earliest = waiting.deadline end
+	end
+	return earliest
 end
 
 --- Resolves the application of a context once.
@@ -299,43 +304,96 @@ function M:reset_sequence()
 	self.node, self.deadline = nil, nil
 end
 
---- Drops a deferred first press, returning the step to replay.
-local function flush_deferred(self)
-	local deferred = self.deferred
-	self.deferred = nil
-	return deferred and deferred.step or nil
+--- Ends a run of taps with what it reached: the swallowed presses to replay, or
+--- the binding of the count reached, held back while a longer run was possible.
+--- @param decision table Receives replay, replay_times (past one) and fire.
+--- @return table decision
+local function end_run(self, decision)
+	local deferred, due = self.deferred, self.due
+	self.deferred, self.due = nil, nil
+	if deferred ~= nil then
+		decision.replay = deferred.step
+		if deferred.times > 1 then decision.replay_times = deferred.times end
+	end
+	if due ~= nil then
+		self.counter:reset()
+		decision.fire = due.binding
+	end
+	return decision
 end
 
 --- Another key, which the engine does not hook, went down.
---- @return table decision { replay? }: a swallowed first press to send before that key.
+--- @return table decision { replay?, replay_times?, fire? }: what to run before that key.
 function M:interrupt()
 	self.counter:interrupt()
-	return { replay = flush_deferred(self) }
+	return end_run(self, {})
 end
 
 --- Cancels everything (Escape, the feature switched off, a reload).
 --- @return table decision { cancelled = "escape", consume = true }.
 function M:cancel()
 	self.counter:reset()
-	self.deferred = nil
+	self.deferred, self.due = nil, nil
 	local was_waiting = self.node ~= nil
 	self:reset_sequence()
 	return { cancelled = "escape", consume = was_waiting }
 end
 
---- Advances time: a sequence past its step timeout ends, a swallowed first
---- press past the double-tap window is replayed.
+--- Advances time: a sequence past its step timeout ends, and a run of taps past
+--- the window ends with what it reached.
 --- @param now_ms number
---- @return table|nil decision { cancelled = "timeout" } and/or { replay = step }, nil when nothing expired.
+--- @return table|nil decision { cancelled = "timeout" }, { replay = step } and/or { fire = binding }, nil when nothing expired.
 function M:tick(now_ms)
 	local decision
 	if self.deadline ~= nil and now_ms > self.deadline then
 		self:reset_sequence()
 		decision = { cancelled = "timeout" }
 	end
-	if self.deferred ~= nil and now_ms > self.deferred.deadline then
-		decision = decision or {}
-		decision.replay = flush_deferred(self)
+	local run = self.deferred or self.due
+	if run ~= nil and now_ms > run.deadline then decision = end_run(self, decision or {}) end
+	return decision
+end
+
+--- The bindings of a step's repeated taps that apply in the context.
+--- @return table|nil run { by_count, last, swallow }, nil when none does.
+local function live_taps(self, step, ctx)
+	local list = self.taps[step]
+	if list == nil then return nil end
+	local run = { by_count = {}, last = 0, swallow = false }
+	for _, binding in ipairs(list) do
+		if run.by_count[binding.count] == nil and in_scope(binding.scope, app_of(ctx)) then
+			run.by_count[binding.count] = binding
+			run.last = math.max(run.last, binding.count)
+			run.swallow = run.swallow or binding.swallow
+		end
+	end
+	return run.last > 0 and run or nil
+end
+
+--- One tap of a step bound to repeated taps. The longest count bound fires at its
+--- press; a shorter one waits for the window, or for another key, since the run
+--- may still grow. A count nothing is bound to does nothing by itself.
+local function tap(self, run, step, now_ms, decision)
+	local held = self.deferred or self.due
+	if held ~= nil and held.step ~= step then
+		end_run(self, decision)
+		self.counter:interrupt()
+	end
+	local count = self.counter:tap(step, now_ms)
+	local binding, deadline = run.by_count[count], now_ms + self.counter.window_ms
+	self.due = nil
+	if binding ~= nil then
+		self.deferred = nil
+		decision.consume = true
+		if count < run.last then
+			self.due = { step = step, binding = binding, deadline = deadline }
+		else
+			self.counter:reset()
+			decision.fire = binding
+		end
+	elseif run.swallow then
+		self.deferred = { step = step, deadline = deadline, times = count }
+		decision.consume = true
 	end
 	return decision
 end
@@ -344,10 +402,13 @@ end
 --- @param step string The step pressed (a slot, a lone modifier tap, a key, or the cancel key).
 --- @param now_ms number The press's time.
 --- @param ctx table|nil { app = string|function, is_repeat = boolean }.
---- @return table decision { consume?, fire?, replay?, waiting?, cancelled?, unknown? }.
+--- @return table decision { consume?, fire?, replay?, replay_times?, waiting?, cancelled?, unknown? }.
 function M:press(step, now_ms, ctx)
 	local expired = self:tick(now_ms)
-	local decision = { replay = expired and expired.replay or nil }
+	local decision = {}
+	if expired ~= nil then
+		decision.replay, decision.replay_times, decision.fire = expired.replay, expired.replay_times, expired.fire
+	end
 	local is_repeat = ctx ~= nil and ctx.is_repeat == true
 
 	if self.node ~= nil then
@@ -385,43 +446,25 @@ function M:press(step, now_ms, ctx)
 
 	if is_repeat then
 		self.counter:repeat_seen(step)
-		local held = self.deferred ~= nil and self.deferred.step == step
-		if held then decision.replay = flush_deferred(self) end
+		-- A held key is no further tap: the run ends with what it reached.
+		local held = self.deferred or self.due
+		if held ~= nil and held.step == step then end_run(self, decision) end
 		decision.consume = self.first[step] ~= nil and self.first[step].sequence == true
 		return decision
 	end
 
-	local double = pick(self.doubles[step], ctx)
-	if double ~= nil then
-		if self.deferred ~= nil and self.deferred.step ~= step then
-			decision.replay = flush_deferred(self)
-			self.counter:interrupt()
-		end
-		local count = self.counter:tap(step, now_ms)
-		if count == 2 then
-			self.counter:reset()
-			self.deferred = nil
-			decision.consume, decision.fire = true, double
-			return decision
-		end
-		if double.swallow then
-			self.deferred = { step = step, deadline = now_ms + self.counter.window_ms }
-			decision.consume = true
-		end
-		return decision
-	end
+	local run = live_taps(self, step, ctx)
+	if run ~= nil then return tap(self, run, step, now_ms, decision) end
 
+	end_run(self, decision)
+	self.counter:interrupt()
 	local child = self.root.children[step]
 	if live(child, ctx) then
-		if self.deferred ~= nil then decision.replay = flush_deferred(self) end
-		self.counter:interrupt()
 		self.node, self.deadline = child, now_ms + self.step_wait_ms
 		decision.consume, decision.waiting = true, true
 		return decision
 	end
 
-	if self.deferred ~= nil then decision.replay = flush_deferred(self) end
-	self.counter:interrupt()
 	return decision
 end
 
