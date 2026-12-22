@@ -23,6 +23,7 @@
 			<input
 				type="search"
 				id="search"
+				class="search"
 				role="combobox"
 				aria-autocomplete="list"
 				aria-expanded="true"
@@ -33,8 +34,8 @@
 			/>
 		</header>
 		<main>
-			<ul id="choices" role="listbox" tabindex="0" aria-labelledby="title"></ul>
-			<p id="status" role="status" aria-live="polite"></p>
+			<ul id="choices" class="choices" role="listbox" tabindex="0" aria-labelledby="title"></ul>
+			<p id="status" class="picker-status" role="status" aria-live="polite"></p>
 		</main>
 		<footer class="buttons">
 			<button type="button" id="btn-cancel" data-i18n="button.cancel"></button>
