@@ -304,6 +304,9 @@ function M.run(options)
 			-- The typing path's settings are read once before the hook starts,
 			-- not on the first key (its own case: tests/e2e first-key reads).
 			return { current = function() record("typing.settings"); return {} end }
+		elseif name == "hotstrings.engine.expander.reminder" then
+			-- Its start is deferred past this slice (its own case: test_reminder_daemon).
+			return { start = noop }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end

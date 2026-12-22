@@ -198,6 +198,8 @@ end
 --- @param longest number The answer when none is due sooner.
 --- @return number milliseconds
 function M.next_after_ms(longest)
+	-- An older luv cannot tell: the sleep keeps its length, as in idle_wait.lua.
+	if type(luv.timer_get_due_in) ~= "function" then return longest end
 	local soonest = longest
 	for _, handle in pairs(_live_timers) do
 		if handle.once and handle.armed then

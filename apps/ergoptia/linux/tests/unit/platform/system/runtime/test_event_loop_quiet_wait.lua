@@ -22,6 +22,8 @@ local function asked_waits(options)
 	local native_now, now = Monotonic.now_ms, 1000
 	local asked = {}
 	local ok, failure = pcall(function()
+		-- An earlier file may have left a scheduler over its own double of luv.
+		helpers.load_module("core.events.timer_scheduler")
 		local loop = helpers.load_module("core.events.loop")
 		if options.before then options.before(loop) end
 		Monotonic.now_ms = function() return now end
@@ -108,5 +110,20 @@ helpers.describe("event loop quiet wait", function()
 		helpers.assert_eq(asked[SHORT_WAITS + 2], 8, "a handler that says nothing keeps the cadence it was written for")
 		asked = asked_waits({ waits = SHORT_WAITS + 2, before = function(loop) loop.add_idle_handler(function() return false end) end })
 		helpers.assert_eq(asked[SHORT_WAITS + 2], QUIET_WAIT_MS, "a handler with nothing to do lets the loop sleep")
+	end)
+
+	helpers.it("(idle-quiet-wait) keeps its length on a luv that cannot tell when a timer is due", function()
+		local SCHEDULER, native = "core.events.timer_scheduler", package.loaded.luv
+		package.loaded.luv = setmetatable({ timer_get_due_in = false }, { __index = luv })
+		local ok, failure = pcall(function()
+			local scheduler = helpers.load_module(SCHEDULER)
+			local handle = scheduler.after(0.002, function() end)
+			local asked = scheduler.next_after_ms(8)
+			scheduler.cancel(handle)
+			helpers.assert_eq(asked, 8)
+		end)
+		package.loaded.luv = native
+		helpers.load_module(SCHEDULER)
+		if not ok then error(failure, 0) end
 	end)
 end)
