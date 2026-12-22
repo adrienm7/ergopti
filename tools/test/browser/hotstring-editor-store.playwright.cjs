@@ -18,51 +18,17 @@
 
 const assert = require('node:assert/strict');
 const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
-const editors = require('./app-windows-fixtures/editors.cjs');
-
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
-const TARGET = editors.find((window) => window.id === 'hotstring_editor');
-const FORM_FOCUS_SETTLE_MS = 300;
-const ENGINES = [
-	{ engine: 'chromium', family: 'windows' },
-	{ engine: 'webkit', family: 'macos' }
-];
-
-/** Opens the filled editor in English. */
-async function openEditor(browser, origin, family) {
-	const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript(installFakeHost, {
-		bridge: TARGET.bridge,
-		family,
-		locale: 'en',
-		host: null
-	});
-	await page.goto(origin + PAGE);
-	await TARGET.fill(page);
-	await page.locator(TARGET.ready).first().waitFor();
-	return { page, errors };
-}
+	checkEditor,
+	sent,
+	saveForm,
+	FORM_FOCUS_SETTLE_MS
+} = require('../lib/hotstring-editor-browser.cjs');
 
 /** The data of the last message of an action, or null. */
-const last = (page, action) =>
-	page.evaluate((name) => {
-		const sent = window.__hostMessages.filter((m) => m && m.action === name);
-		return sent.length ? sent[sent.length - 1].data : null;
-	}, action);
+const last = async (page, action) => (await sent(page, action)).at(-1) ?? null;
 
 /** How many messages of an action the page sent. */
-const count = (page, action) =>
-	page.evaluate(
-		(name) => window.__hostMessages.filter((m) => m && m.action === name).length,
-		action
-	);
+const count = async (page, action) => (await sent(page, action)).length;
 
 /** The triggers the list shows, in order. */
 const shown = (page) => page.locator('.trig-lbl').allTextContents();
@@ -75,7 +41,7 @@ async function edit(page, trigger, output) {
 		(text) => setEditorContent(document.getElementById('e-out'), text, false),
 		output
 	);
-	await page.click('#entry-modal button[onclick="saveEntry(false)"]');
+	await saveForm(page);
 }
 
 /** Checks the drafts and the earlier versions. */
@@ -104,7 +70,7 @@ async function checkStore(page, label) {
 	await page.click('#e-trig');
 	await page.keyboard.type('ltr');
 	assert.ok(await page.locator('#save-draft-item').isHidden(), `${label}: it has a trigger now`);
-	await page.click('#entry-modal button[onclick="saveEntry(false)"]');
+	await saveForm(page);
 	assert.equal(await count(page, 'save'), saves + 1);
 	assert.deepEqual(JSON.parse((await last(page, 'store_write')).content).drafts, []);
 	assert.ok(await page.locator('#drafts').isHidden());
@@ -127,7 +93,7 @@ async function checkStore(page, label) {
 
 	// A new trigger takes the versions with it.
 	await page.evaluate(() => setTrigContent(document.getElementById('e-trig'), 'home★'));
-	await page.click('#entry-modal button[onclick="saveEntry(false)"]');
+	await saveForm(page);
 	const versions = JSON.parse((await last(page, 'store_write')).content).versions;
 	assert.ok(!('adr★' in versions));
 	assert.deepEqual(
@@ -196,44 +162,9 @@ async function checkPlaces(page, label) {
 	assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input');
 }
 
-async function checkEngine(playwright, origin, { engine, family }) {
-	const browser = await playwright[engine].launch({
-		headless: true,
-		...(engine === 'chromium' && process.env.CHROMIUM_EXECUTABLE
-			? { executablePath: process.env.CHROMIUM_EXECUTABLE }
-			: {})
-	});
-	const label = `${engine}/${family}`;
-	try {
-		const { page, errors } = await openEditor(browser, origin, family);
-		await checkStore(page, label);
-		await page.close();
-		const second = await openEditor(browser, origin, family);
-		await checkPlaces(second.page, label);
-		assert.deepEqual(second.errors, [], `${label}: no page error`);
-		await second.page.close();
-		assert.deepEqual(errors, [], `${label}: no page error`);
-		console.log(`  ✓  ${label}`);
-	} finally {
-		await browser.close();
-	}
-}
-
-(async () => {
-	const playwright = require('playwright');
-	const server = await serveStatic(APP_SERVE_ROOT, 0);
-	try {
-		const origin = `http://127.0.0.1:${server.address().port}`;
-		const only = process.env.ERGOPTI_HOTSTRING_EDITOR_BROWSERS;
-		for (const target of ENGINES) {
-			if (only && !only.split(',').includes(target.engine)) continue;
-			await checkEngine(playwright, origin, target);
-		}
-		console.log('hotstring editor drafts, versions and places: ok');
-	} finally {
-		server.close();
-	}
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
+checkEditor('drafts, versions and places', async ({ openEditor, label }) => {
+	const page = await openEditor();
+	await checkStore(page, label);
+	const second = await openEditor();
+	await checkPlaces(second, label);
 });
