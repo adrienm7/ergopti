@@ -794,6 +794,7 @@ function M.add(trigger, replacement, opts)
 			-- the current registration. The identity fields above are intentionally
 			-- stable, but treating options as immutable retained stale priority,
 			-- section, privacy, and match-mode metadata from the first occurrence.
+			Groups.note_mapping_change(existing)
 			existing.repl                = r
 			existing.plain_repl          = plain_r
 			existing.is_private          = is_private
@@ -1236,6 +1237,7 @@ function M.update_trigger_char(char)
 		-- This check must use the OLD key (via m.trigger) before we rename, so
 		-- we never rely on the stale m.has_magic flag.
 		local had_magic = m.has_magic == true
+		Groups.note_mapping_change(m)
 		if had_magic then
 			local base   = m.trigger:sub(1, #m.trigger - old_len)
 			local new_tr = base .. char
