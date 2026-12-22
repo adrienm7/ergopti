@@ -15,7 +15,7 @@
 	.opening,
 	.shelf {
 		--serif: 'Instrument Serif', 'Iowan Old Style', Charter, Georgia, serif;
-		--measure: 42rem;
+		--measure: 35.5rem;
 	}
 
 	.reading {
@@ -44,6 +44,7 @@
 		align-items: center;
 		display: inline-flex;
 		min-block-size: var(--target);
+		min-inline-size: var(--target);
 		text-decoration: none;
 	}
 
@@ -144,9 +145,11 @@
 	}
 
 	.contents a {
+		align-items: center;
 		color: var(--muted);
-		display: block;
-		padding-block: 0.4375rem;
+		display: flex;
+		min-block-size: var(--target);
+		padding-block: 0.25rem;
 		text-decoration: none;
 	}
 
@@ -157,7 +160,7 @@
 
 	.prose {
 		line-height: 1.75;
-		max-inline-size: var(--measure);
+		max-inline-size: var(--measure, 35.5rem);
 	}
 
 	.prose > * + * {
@@ -292,6 +295,7 @@
 		color: var(--muted);
 		font-size: var(--text-small);
 		margin-block-start: 1rem;
+		max-inline-size: 34rem;
 		padding-inline-start: 1.5rem;
 	}
 
