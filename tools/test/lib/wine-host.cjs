@@ -40,6 +40,7 @@ const INTERPRETER = 'AutoHotkey64.exe';
 const TEMPLATE = 'prefix';
 const STAMP = 'prefix-contents';
 const CURL = 'curl.exe';
+const PRIVATE_SERVER = '/usr/lib/x86_64-linux-gnu/wine/wineserver';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 15000;
 const DISPLAY_POLL_MS = 50;
@@ -91,6 +92,29 @@ function wineVersion() {
 }
 
 /**
+ * @param {string} tool Command name.
+ * @returns {string|null} Where PATH finds it, or null.
+ */
+function onPath(tool) {
+	const folders = (process.env.PATH || '').split(path.delimiter);
+	return (
+		folders.map((folder) => path.join(folder, tool)).find((file) => fs.existsSync(file)) || null
+	);
+}
+
+/**
+ * The server that ends a prefix. Ubuntu 24.04 puts it on PATH; 26.04 keeps it in
+ * Wine's own folder, where only `wine` finds it.
+ * @param {string} [privateServer] Where Wine's own folder holds it.
+ * @returns {string} Its path.
+ */
+function wineServer(privateServer = PRIVATE_SERVER) {
+	const server = onPath('wineserver') || privateServer;
+	if (!fs.existsSync(server)) throw new Error(`no wineserver on PATH or at ${privateServer}`);
+	return server;
+}
+
+/**
  * Says why this host cannot run the Windows driver's suite, or null when it can.
  * @returns {string|null} The reason, ending with the command that repairs it.
  */
@@ -99,10 +123,8 @@ function unavailable() {
 	if (process.platform !== 'linux') return 'Wine runs the AutoHotkey suite on Linux hosts only';
 	const version = wineVersion();
 	if (version === null) return repair('Wine is not installed');
-	const folders = (process.env.PATH || '').split(path.delimiter);
 	for (const tool of ['Xvfb', 'unzip'])
-		if (!folders.some((folder) => fs.existsSync(path.join(folder, tool))))
-			return repair(`${tool} is not installed`);
+		if (onPath(tool) === null) return repair(`${tool} is not installed`);
 	const pin = pinnedRuntime();
 	if (sha256(path.join(cacheDir(), pin.asset)) !== pin.sha256)
 		return repair(`the pinned AutoHotkey ${pin.version} archive is not in ${cacheDir()}`);
@@ -229,7 +251,7 @@ function install() {
 			const env = desktopEnv(prefix, display);
 			must('wineboot', ['--init'], { env, timeout: WINEBOOT_TIMEOUT_MS });
 			// The registry reaches the disk when the prefix's server ends.
-			must('wineserver', ['--wait'], { env, timeout: WINEBOOT_TIMEOUT_MS });
+			must(wineServer(), ['--wait'], { env, timeout: WINEBOOT_TIMEOUT_MS });
 		} finally {
 			child.kill();
 		}
@@ -292,7 +314,7 @@ function openSession(count) {
 	const desktops = [];
 	const stop = (desktop) => {
 		// Exits 1 when the prefix has no server left, which is the wanted state.
-		spawnSync('wineserver', ['--kill'], { env: desktop.env, stdio: 'ignore' });
+		spawnSync(wineServer(), ['--kill'], { env: desktop.env, stdio: 'ignore' });
 	};
 	const dispose = () => {
 		for (const desktop of desktops) stop(desktop);
@@ -334,6 +356,7 @@ module.exports = {
 	INSTALL_COMMAND,
 	reachesWindows,
 	wineVersion,
+	wineServer,
 	unavailable,
 	openSession,
 	windowsPath
