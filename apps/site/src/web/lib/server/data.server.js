@@ -167,6 +167,21 @@ export function versus(corpusId, metric, other) {
 }
 
 /**
+ * One measure of ours beside the best of the other layouts, which must beat it.
+ * @param {string} corpusId The corpus.
+ * @param {string} metric The metric's id.
+ * @param {string[]} ids The layouts to compare with.
+ * @returns {{other: string, ours: number, theirs: number, unit: string, digits: number}} The values.
+ * @throws {Error} When none beats ours any more: the page must stop saying so.
+ */
+export function best(corpusId, metric, ids) {
+	const ahead = betterOn(corpusId, metric, ids);
+	if (ahead === null) throw new Error(`site data: no layout beats ours on ${metric} any more`);
+	const { unit, digits } = byId(metrics.metrics, metric);
+	return { other: ahead.other, ours: ahead.ours, theirs: ahead.theirs, unit, digits };
+}
+
+/**
  * What a shipped hotstring writes.
  * @param {string} trigger The trigger as the catalogue spells it.
  * @returns {{keys: string[], output: string}} The keys to press and the text.
@@ -191,6 +206,20 @@ export const layoutVersion = byId(content.layouts, LAYOUT).version;
  */
 export function homeRow() {
 	return HOME_KEYS.map((code) => model.keys[code].base.text);
+}
+
+/**
+ * Characters as the keys that type them on one layer.
+ * @param {string} layer A layer of the layout's file.
+ * @param {string} characters The characters.
+ * @returns {string[]} One entry per character.
+ * @throws {Error} When the layer does not type one of them.
+ */
+export function keysTyping(layer, characters) {
+	const typed = new Set(Object.values(model.keys).map((key) => key[layer]?.text));
+	const missing = [...characters].find((character) => !typed.has(character));
+	if (missing) throw new Error(`site data: the ${layer} layer does not type ${missing}`);
+	return [...characters];
 }
 
 /**
