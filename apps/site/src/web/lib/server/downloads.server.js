@@ -11,6 +11,7 @@
 
 import { LATEST_RELEASE } from '../navigation.js';
 import { content } from './data.server.js';
+import { appText } from './driver-files.server.js';
 
 const file = (name) => `${LATEST_RELEASE}/download/${name}`;
 const app = content.products.app.asset_stem;
@@ -40,13 +41,20 @@ export const DOWNLOADS = Object.freeze({
 	}
 });
 
-/** The app's downloads as the pages list them, with what each system lacks. */
-export const APP_DOWNLOADS = Object.freeze(
-	Object.entries(DOWNLOADS).map(([id, { app, appFiles }]) => ({
-		id,
-		app,
-		files: appFiles,
-		status: content.platforms[id].status,
-		gaps: content.platforms[id].status ? content.platforms[id].gaps.map(({ reason }) => reason) : []
-	}))
-);
+/**
+ * The app's downloads as the pages list them, with what each system lacks.
+ * @param {string} [language] The language of the reasons.
+ * @returns {{id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}
+ */
+export function appDownloads(language) {
+	return Object.entries(DOWNLOADS).map(([id, { app, appFiles }]) => {
+		const { status, gaps } = content.platforms[id];
+		return {
+			id,
+			app,
+			files: appFiles,
+			status,
+			gaps: status ? gaps.map(({ reason }) => appText(reason, language)) : []
+		};
+	});
+}

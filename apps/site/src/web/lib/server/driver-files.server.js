@@ -38,3 +38,17 @@ export function readJson(path) {
 export function readLocale(code) {
 	return products.fillCatalogue(readJson(resolve(LOCALES_ROOT, `${code}.json`)));
 }
+
+/**
+ * A text of the app in another of its languages, found by its English words.
+ * @param {string} english The English text, such as why a system lacks a setting.
+ * @param {string} [language] A locale code of the app; English when omitted.
+ * @returns {string} The text in that language.
+ * @throws {Error} When the app has no such text.
+ */
+export function appText(english, language = 'en') {
+	if (language === 'en') return english;
+	const found = Object.entries(readLocale('en')).find(([, text]) => text === english);
+	if (!found) throw new Error(`site: the app has no text « ${english} »`);
+	return readLocale(language)[found[0]];
+}

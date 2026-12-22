@@ -9,11 +9,11 @@ Without a script the field is not shown and the lists are complete.
 
 <script>
 	import { asset } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{lang?: string, source?: string}} The entries' language, and the file that holds them. */
 	let { lang, source } = $props();
-	const { t, list } = translator();
+	const { t, list } = pageTranslator();
 </script>
 
 <svelte:head>

@@ -1,5 +1,5 @@
 {
-	"$comment": "What the legal pages name, once for both languages. `email` is null while every contact goes through GitHub and Discord; an address set here appears in the contact list of every page. `reviewed` turns true once the publisher has confirmed every sentence: until then each page says that it is a draft, and search engines are asked to leave it out.",
+	"$comment": "What the legal pages name, once for both languages. `email` is null while every contact goes through GitHub and Discord; an address set here appears in the contact list of every page. `reviewed` turns true once the publisher has read and approved every page: until then no build contains them and nothing links to them.",
 	"reviewed": false,
 	"publisher": "Adrien MOYAUX",
 	"email": null,

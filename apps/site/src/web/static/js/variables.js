@@ -29,6 +29,8 @@ const field = form.querySelector('textarea');
 const output = form.querySelector('output');
 const { owner, failed } = form.dataset;
 const refusals = JSON.parse(form.dataset.refusals);
+/** The days and the months in the page's language, as the app names them in the user's. */
+const names = JSON.parse(form.dataset.names);
 
 /** One of the app's scripts, run in the page. */
 function load(file) {
@@ -61,7 +63,7 @@ function previews() {
 		uuid: crypto.randomUUID?.() ?? HOTSTRING_TEMPLATE_REGISTRY.preview.uuid,
 		random_offset: crypto.getRandomValues(new Uint32Array(1))[0]
 	};
-	const registry = { ...HOTSTRING_TEMPLATE_REGISTRY, preview };
+	const registry = { ...HOTSTRING_TEMPLATE_REGISTRY, preview, english_names: names };
 	return HOTSTRING_TEMPLATE_PICKER.create(registry, HOTSTRING_TEMPLATE.create(registry));
 }
 

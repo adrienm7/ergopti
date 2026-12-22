@@ -9,9 +9,8 @@
  * aliases).
  *
  * Every word the site shows comes from one catalogue per locale,
- * `locales/<code>.json`, read through `t('section.key')`. English is the only
- * locale written today; translating the site is adding one file with the same
- * keys and listing it in CATALOGUES (index.js).
+ * `locales/<code>.json`, read through `t('section.key')`. Translating the site
+ * is adding one file with the same keys (index.js).
  *
  * FEATURES & RATIONALE:
  * 1. Keys, not sentences: a key names a place on the site (`nav.layout`,
@@ -63,6 +62,24 @@ export function fillProducts(text, names) {
 		if (!Object.hasOwn(names, name)) throw new Error(`i18n: unknown product placeholder ${whole}`);
 		return names[name];
 	});
+}
+
+/** French sets its double signs and % apart by a space that never breaks. */
+const FRENCH_SIGNS = / (?=[:;!?»%])|(?<=«) /g;
+const NO_BREAK_SPACE = '\u00a0';
+
+/**
+ * A French text, or every text of a French catalogue, with its spaces before double signs unbreakable.
+ * @template T
+ * @param {T} value A text, a list or a catalogue.
+ * @returns {T} The same shape.
+ */
+export function withFrenchSpaces(value) {
+	if (typeof value === 'string') return value.replace(FRENCH_SIGNS, NO_BREAK_SPACE);
+	if (Array.isArray(value)) return value.map(withFrenchSpaces);
+	return Object.fromEntries(
+		Object.entries(value).map(([key, text]) => [key, withFrenchSpaces(text)])
+	);
 }
 
 /**

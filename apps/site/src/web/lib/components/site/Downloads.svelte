@@ -7,12 +7,12 @@ from the release itself, and sends macOS straight to its file.
 
 <script>
 	import { asset } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { LATEST_RELEASE, RELEASE_API } from '#lib/navigation.js';
 
 	/** @type {{systems: {id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}} */
 	let { systems } = $props();
-	const { t, locale } = translator();
+	const { t, locale } = pageTranslator();
 </script>
 
 <svelte:head><script type="module" src={asset('js/downloads.js')}></script></svelte:head>
