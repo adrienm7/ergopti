@@ -504,6 +504,37 @@ body {
 	padding: 0 0.3125rem;
 }
 
+/* A narrow or much enlarged window (WCAG 1.4.10): beside the trigger, the tags
+   and the buttons the text had a column one letter wide. It takes a line of its
+   own under them, and a section's name one above its buttons. */
+@media (max-width: 30rem) {
+	.sec-head {
+		flex-wrap: wrap;
+	}
+
+	.sec-heading {
+		flex-basis: 100%;
+		order: -1;
+	}
+
+	.entry-row {
+		contain-intrinsic-size: 6.5rem;
+		contain-intrinsic-size: auto 6.5rem;
+		flex-wrap: wrap;
+	}
+
+	.e-trig,
+	.e-tags {
+		flex: 1;
+		flex-wrap: wrap;
+	}
+
+	.e-out-cell {
+		flex-basis: 100%;
+		order: 1;
+	}
+}
+
 .e-del {
 	align-items: center;
 	background: none;
@@ -1203,7 +1234,8 @@ body {
 	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 0.125rem);
 }
 
-details.cmd-help {
+details.cmd-help,
+details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 0.4375rem;
 	/* Room above for the summary's overflow: this margin collapses with the
@@ -1213,7 +1245,8 @@ details.cmd-help {
 	padding: 0 0.625rem;
 }
 
-details.cmd-help summary {
+details.cmd-help summary,
+details.tpl-panel summary {
 	align-items: center;
 	color: var(--text);
 	cursor: pointer;
@@ -1231,11 +1264,13 @@ details.tpl-panel[open] {
 	padding-block-end: 0.625rem;
 }
 
-details.cmd-help summary::-webkit-details-marker {
+details.cmd-help summary::-webkit-details-marker,
+details.tpl-panel summary::-webkit-details-marker {
 	display: none;
 }
 
-details.cmd-help summary::before {
+details.cmd-help summary::before,
+details.tpl-panel summary::before {
 	border-block-end: 0.09375rem solid currentColor;
 	border-inline-end: 0.09375rem solid currentColor;
 	content: '';
@@ -1250,7 +1285,8 @@ details.cmd-help summary::before {
 	width: 0.375rem;
 }
 
-details.cmd-help[open] summary::before {
+details.cmd-help[open] summary::before,
+details.tpl-panel[open] summary::before {
 	transform: rotate(45deg);
 }
 
@@ -1457,52 +1493,6 @@ details.cmd-help[open] summary::before {
 /* ======= 11/ Output Templates === */
 /* ================================ */
 /* ================================ */
-
-details.tpl-panel {
-	background: var(--tag-bg);
-	border-radius: 0.4375rem;
-	/* Room above for the summary's overflow: this margin collapses with the
-	   10 px under the field before, so it carries the overflow plus that gap. */
-	margin-block-start: calc(var(--disclosure-overflow) + 0.625rem);
-	margin-bottom: var(--disclosure-gap);
-	padding: 0 0.625rem;
-}
-
-details.tpl-panel summary {
-	align-items: center;
-	color: var(--text);
-	cursor: pointer;
-	display: flex;
-	font-size: 0.71875rem;
-	font-weight: 500;
-	gap: 0.25rem;
-	list-style: none;
-	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
-	min-height: var(--theme-target-min);
-}
-
-details.tpl-panel summary::-webkit-details-marker {
-	display: none;
-}
-
-details.tpl-panel summary::before {
-	border-block-end: 0.09375rem solid currentColor;
-	border-inline-end: 0.09375rem solid currentColor;
-	content: '';
-	flex-shrink: 0;
-	height: 0.375rem;
-	margin-inline-end: 0.25rem;
-	transform: rotate(-45deg);
-	transition: transform 0.15s;
-	/* Centred on the capitals each summary starts with, not on the
-	   lowercase letters the line box centres. */
-	translate: 0 -0.09375rem;
-	width: 0.375rem;
-}
-
-details.tpl-panel[open] summary::before {
-	transform: rotate(45deg);
-}
 
 details.tpl-panel.tpl-disabled {
 	opacity: 0.55;
