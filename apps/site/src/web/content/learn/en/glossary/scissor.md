@@ -7,7 +7,7 @@ term: 'Scissor'
 aliases: ['full scissor', 'FSB', 'full scissor bigram', 'ciseau']
 category: metrics
 demo: scissor-visualiser
-summary: 'A scissor is a same-hand bigram on two fingers where the keys sit two rows apart in an awkward way, usually with the longer finger reaching lower than the shorter one.'
+summary: 'A scissor is a same-hand bigram on two fingers where the keys sit two rows apart in an awkward way. Usually the longer finger reaches lower than the shorter one.'
 description: 'What a scissor is in keyboard layout analysis, why tools define it differently, and how Ergopti counts it.'
 related_terms: [half-scissor, row-jump, lateral-stretch-bigram, pinky-ring-bigram]
 sources:

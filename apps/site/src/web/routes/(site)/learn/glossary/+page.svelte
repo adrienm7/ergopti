@@ -21,18 +21,18 @@
 <nav class="wrap jump" aria-label={t('learn.glossary')}>
 	<ul>
 		{#each data.groups as { id } (id)}
-			<li><a href="#{id}">{t(`learn.category.${id}`)}</a></li>
+			<li><a href="#category-{id}">{t(`learn.category.${id}`)}</a></li>
 		{/each}
 	</ul>
 </nav>
 
 {#each data.groups as { id, terms } (id)}
-	<section class="shelf wrap" {id}>
+	<section class="shelf wrap" id="category-{id}">
 		<h2>{t(`learn.category.${id}`)}</h2>
 		<dl>
 			{#each terms as term (term.href)}
 				<div id={term.href.split('/').at(-1)}>
-					<dt><a href={resolve(term.href)}>{term.title}</a></dt>
+					<dt><a class="title-link" href={resolve(term.href)}>{term.title}</a></dt>
 					<dd>{term.summary}</dd>
 				</div>
 			{/each}

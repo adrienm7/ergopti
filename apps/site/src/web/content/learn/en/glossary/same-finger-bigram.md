@@ -31,11 +31,11 @@ again, so the two presses cannot overlap. That makes same-finger bigrams slow
 and, at speed, a common source of errors. Most [layout analysers](term:layout-analyser)
 treat them as the first thing to keep low.
 
-Examples with standard touch-typing fingering: on QWERTY and AZERTY, `ed` is
-typed by the left middle finger twice (E, then D below it), and `my` on QWERTY
-by the right index (M on the bottom row, Y on the top row). The Keyboard
-Layouts Doc notes that an SFB across two rows, like `my`, is worse than one
-between neighbouring keys.
+Here are two examples with standard touch-typing fingering. On QWERTY and
+AZERTY, `ed` is typed by the left middle finger twice: E, then D below it. On
+QWERTY, `my` is typed by the right index: M on the bottom row, Y on the top row.
+The Keyboard Layouts Doc notes that an SFB across two rows, like `my`, is worse
+than one between neighbouring keys.
 
 Pressing the same key twice, as in `ll`, is a [same-key repeat](term:same-key-repeat),
 not an SFB: the finger does not move. The Ergo-L glossary calls that a

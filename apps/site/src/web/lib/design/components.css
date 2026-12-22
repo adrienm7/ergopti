@@ -26,6 +26,16 @@
 		transform: none;
 	}
 
+	/* Read aloud, not drawn. */
+	.spoken {
+		block-size: 0.0625rem;
+		clip-path: inset(50%);
+		inline-size: 0.0625rem;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+
 	.top {
 		background: var(--surface);
 		font-size: var(--text-small);
@@ -64,7 +74,9 @@
 		align-items: center;
 		color: var(--muted);
 		display: flex;
+		justify-content: center;
 		min-block-size: var(--target);
+		min-inline-size: var(--target);
 		padding-inline: 0.75rem;
 		text-decoration: none;
 	}
@@ -133,6 +145,7 @@
 			.menu a {
 				color: var(--ink);
 				font-size: 1.25rem;
+				justify-content: start;
 				min-block-size: 3.25rem;
 			}
 		}
@@ -162,6 +175,7 @@
 		color: inherit;
 		display: flex;
 		min-block-size: var(--target);
+		min-inline-size: var(--target);
 		text-decoration: none;
 	}
 
@@ -194,11 +208,15 @@
 		cursor: pointer;
 		display: inline-flex;
 		min-block-size: var(--target);
+		position: relative;
 	}
 
+	/* Over its whole label, so the browser brings the choice into view when it takes the focus. */
 	.themes input {
-		block-size: 0.0625rem;
-		inline-size: 0.0625rem;
+		block-size: 100%;
+		cursor: pointer;
+		inline-size: 100%;
+		inset: 0;
 		opacity: 0;
 		position: absolute;
 	}
@@ -312,13 +330,27 @@
 		transform: translateX(0.2em);
 	}
 
+	/* A title that is a link keeps the text's look and a finger's height. */
+	.title-link {
+		align-items: center;
+		display: inline-flex;
+		max-inline-size: 100%;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+	}
+
 	/* ======= Cards ======= */
 
 	.card {
 		background: var(--raised);
 		border: var(--hairline) solid var(--line);
 		border-radius: var(--radius);
-		padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+		padding: var(--inset);
+	}
+
+	/* A word wider than the card at 200 % breaks instead of leaving it. */
+	.card > * {
+		max-inline-size: 100%;
 	}
 
 	.card h3 {
@@ -532,7 +564,9 @@
 		align-items: center;
 		color: var(--muted);
 		display: flex;
+		justify-content: center;
 		min-block-size: 3rem;
+		min-inline-size: var(--target);
 		text-decoration: none;
 	}
 

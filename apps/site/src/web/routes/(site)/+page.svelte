@@ -132,7 +132,7 @@
 		<ul class="articles">
 			{#each data.articles as article (article.href)}
 				<li>
-					<h3><a href={resolve(article.href)}>{article.title}</a></h3>
+					<h3><a class="title-link" href={resolve(article.href)}>{article.title}</a></h3>
 					<p>{article.summary}</p>
 				</li>
 			{/each}
@@ -238,7 +238,7 @@
 		.honest {
 			border-inline-start: 0.1875rem solid var(--accent);
 			margin-block-start: var(--gap-large);
-			max-inline-size: 44rem;
+			max-inline-size: 38rem;
 			padding-inline-start: 1.5rem;
 		}
 

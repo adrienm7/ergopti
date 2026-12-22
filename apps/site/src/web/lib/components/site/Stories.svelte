@@ -16,7 +16,7 @@
 	{#each pages as page (page.href)}
 		<li>
 			<svelte:element this={`h${level}`}>
-				<a href={resolve(page.href)}>{page.title}</a>
+				<a class="title-link" href={resolve(page.href)}>{page.title}</a>
 			</svelte:element>
 			{#if page.published}
 				<time datetime={page.published}>{dates.format(new Date(page.published))}</time>

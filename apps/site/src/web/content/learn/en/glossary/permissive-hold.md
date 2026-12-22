@@ -7,7 +7,7 @@ term: Permissive hold
 aliases: [PERMISSIVE_HOLD, balanced flavor, tap-hold-release]
 category: input
 demo: tap-hold-timeline
-summary: Permissive hold is a tap-hold rule that chooses the hold when another key is pressed and released while the tap-hold key is still down, even before the tapping term ends.
+summary: Permissive hold is a tap-hold rule that chooses the hold when another key is pressed and released while the tap-hold key is still down. It does so even before the tapping term ends.
 description: What permissive hold does, how it differs from hold on other key press, and its names in QMK, ZMK and kanata.
 related_terms: [tap-hold, hold-on-other-key-press, tapping-term, home-row-mods, mod-tap]
 sources:

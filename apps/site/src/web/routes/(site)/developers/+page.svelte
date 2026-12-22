@@ -21,7 +21,11 @@
 		<ul class="bento">
 			{#each packages as entry (entry.name)}
 				<li class="card">
-					<h3><a href={resolve(`${ROUTES.developers}/${entry.name}`)}>{entry.package_name}</a></h3>
+					<h3>
+						<a class="title-link" href={resolve(`${ROUTES.developers}/${entry.name}`)}
+							>{entry.package_name}</a
+						>
+					</h3>
 					<p>{entry.description}</p>
 					<p class="count">
 						{entry.items ? t('developers.api', { count: entry.items }) : t('developers.no_api')}

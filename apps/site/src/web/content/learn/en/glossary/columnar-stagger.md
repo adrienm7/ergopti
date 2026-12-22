@@ -7,7 +7,7 @@ term: Columnar stagger
 aliases: [column stagger, columnar layout, column-staggered keyboard]
 category: hardware
 demo: keyboard-geometry-switcher
-summary: A columnar stagger is a key arrangement where each column of keys is shifted up or down to match the length of the finger that uses it, while the columns stay straight.
+summary: A columnar stagger is a key arrangement where each column of keys is shifted up or down to match the length of the finger that uses it. The columns themselves stay straight.
 description: What a column-staggered keyboard is, why it follows finger length, and how it compares with row-staggered and ortholinear boards.
 related_terms: [ortholinear-keyboard, row-stagger, split-keyboard, thumb-cluster, home-row]
 sources:

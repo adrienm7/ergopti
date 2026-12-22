@@ -3,7 +3,7 @@ type: post
 slug: the-afnor-2019-azerty-standard
 locale: en
 title: 'The AFNOR 2019 standard: how France optimised AZERTY'
-summary: In 2019 France published its first keyboard standard, NF Z71-300. It defines an improved AZERTY that keeps the letters and digits in place but moves the special characters, chosen by an optimiser trained on billions of characters and timed key presses. It also standardises BÉPO. Here is how it was built.
+summary: In 2019 France published its first keyboard standard, NF Z71-300. It defines an improved AZERTY that keeps the letters and digits in place but moves the special characters. An optimiser chose their places from billions of characters and timed key presses. It also standardises BÉPO. Here is how it was built.
 description: How the French NF Z71-300 keyboard standard was built in 2019, why its AZERTY kept the letters, and what changed for typists.
 related_terms:
   - afnor-azerty

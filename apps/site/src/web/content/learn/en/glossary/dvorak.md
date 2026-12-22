@@ -7,7 +7,7 @@ term: Dvorak
 aliases: [Dvorak Simplified Keyboard, DSK, Dvorak layout]
 category: layouts
 demo: layout-compare
-summary: Dvorak is an English keyboard layout patented in 1936 by August Dvorak and William Dealey, which puts the vowels on the left home row and the most common consonants on the right.
+summary: Dvorak is an English keyboard layout patented in 1936 by August Dvorak and William Dealey. It puts the vowels on the left home row and the most common consonants on the right.
 description: What the Dvorak layout is, who designed it, its 1936 patent, and how it compares with QWERTY.
 related_terms: [qwerty, colemak, workman, home-row, alternation, keyboard-layout]
 sources:

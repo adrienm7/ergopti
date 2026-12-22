@@ -3,7 +3,7 @@ type: article
 slug: what-is-keyboard-layout-optimisation
 locale: en
 title: What is keyboard layout optimisation?
-summary: Keyboard layout optimisation means choosing where each letter goes so that typing your usual text takes less effort. You count the letter pairs and triples of a large text, give each kind of movement a cost, add the costs up, and search for the layout with the lowest total.
+summary: Keyboard layout optimisation means choosing where each letter goes so that typing your usual text takes less effort. You count the letter pairs and triples of a large text and give each kind of movement a cost. Then you add the costs up and search for the layout with the lowest total.
 description: How keyboard layouts are measured and optimised, from QWERTY's history and Dvorak's patent to modern analysers, metrics and search methods.
 sources:
   - title: Typewriter keyboard, US patent 2,040,248 (August Dvorak and William L. Dealey)

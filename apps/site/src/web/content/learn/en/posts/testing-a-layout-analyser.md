@@ -3,7 +3,7 @@ type: post
 slug: testing-a-layout-analyser
 locale: en
 title: How we test a layout analyser, mirrors and reversed texts
-summary: An analyser's bug hides inside a believable percentage. We check Ergopti's analyser in three ways, tiny texts counted by hand, whole-text tests that flip a layout or reverse a text and know what must stay the same, and comparisons with other tools' published values.
+summary: An analyser's bug hides inside a believable percentage. We check Ergopti's analyser in three ways. We count tiny texts by hand. We flip a layout or reverse a text and check what must stay the same. And we compare with other tools' published values.
 description: How we check Ergopti's layout analyser with hand-counted examples, mirrored layouts, swapped rows, reversed texts and other analysers' published values.
 related_terms:
   - layout-analyser

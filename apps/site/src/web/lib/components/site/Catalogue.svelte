@@ -35,7 +35,7 @@ each entry does better than us, with the version read and its sources.
 				<tbody>
 					{#each entries as entry (entry.id)}
 						<tr>
-							<th scope="row"><a href="#{entry.id}">{entry.name}</a></th>
+							<th scope="row"><a class="title-link" href="#{entry.id}">{entry.name}</a></th>
 							<td>{entry.systems.join(', ')}</td>
 							{#each features as id (id)}
 								<td class:yes={entry.features[id] === true}>

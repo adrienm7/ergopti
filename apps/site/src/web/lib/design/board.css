@@ -5,6 +5,7 @@
 @layer components {
 	.board {
 		--board-overflow: 0%;
+		--hatch-strength: 0.25;
 		isolation: isolate;
 		position: relative;
 	}
@@ -96,6 +97,12 @@
 		fill: var(--glow, var(--edge));
 	}
 
+	/* A dark line in both themes: a light one under light type takes it below 7:1. */
+	.board .keyviz-dead-hatch {
+		stroke: var(--hatch);
+		stroke-opacity: var(--hatch-strength);
+	}
+
 	.board .keyviz-legend {
 		font-weight: 550;
 	}
@@ -104,8 +111,10 @@
 	.board figcaption {
 		color: var(--ink);
 		font-size: var(--text-small);
-		margin-block-start: 1.25rem;
+		margin: 1.25rem auto 0;
+		max-inline-size: 34rem;
 		text-align: center;
+		text-wrap: pretty;
 	}
 
 	@media (max-width: 47.99rem) {

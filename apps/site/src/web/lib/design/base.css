@@ -30,7 +30,9 @@
 		--gap-large: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
 		--band: clamp(3.75rem, 2rem + 6vw, 7.5rem);
 		--page: 68rem;
-		--gutter: max(5vw, 1.25rem);
+		/* Bounded by the screen too, so text at 200 % keeps its room on a phone. */
+		--gutter: max(5vw, min(1.25rem, 6.25vw));
+		--inset: min(clamp(1.5rem, 1rem + 1.5vw, 2.25rem), 7.5vw);
 
 		--hairline: 0.0625rem;
 		--radius-small: 0.5rem;
@@ -96,6 +98,8 @@
 		font-weight: 650;
 		letter-spacing: -0.022em;
 		line-height: 1.08;
+		/* A word wider than its column breaks, in a grid or a flex row too. */
+		overflow-wrap: anywhere;
 		text-wrap: balance;
 	}
 
@@ -128,15 +132,5 @@
 	::selection {
 		background: var(--accent);
 		color: var(--bg);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		html {
-			scroll-behavior: smooth;
-		}
-
-		@view-transition {
-			navigation: auto;
-		}
 	}
 }

@@ -3,7 +3,7 @@ type: post
 slug: ergopti-known-compromises-in-key-placement
 locale: en
 title: "Ergopti's known compromises in key placement"
-summary: No layout can win on every measure at once, and Ergopti's author lists its weak spots himself. K sits far away on ISO keyboards, Q and Z need a pinky stretch, J and W get spots some would give to other letters, and swapping À and È made two AltGr symbols less logical.
+summary: No layout can win on every measure at once, and Ergopti's author lists its weak spots himself. K sits far away on ISO keyboards, Q and Z need a pinky stretch, and J and W get spots some would give to other letters. Swapping À and È made two AltGr symbols less logical.
 description: The key placements the Ergopti author openly lists as compromises, K, Q, Z, J, W, À and È, and the reasons given for each one.
 related_terms:
   - lateral-stretch-bigram

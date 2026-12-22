@@ -7,7 +7,7 @@ term: Mod-tap
 aliases: [MT, modifier-tap]
 category: input
 demo: tap-hold-timeline
-summary: A mod-tap key is a tap-hold key that types a normal key when tapped and acts as a modifier such as Shift, Ctrl, Alt or the OS key when held.
+summary: A mod-tap key is a tap-hold key that types a normal key when tapped. When held, it acts as a modifier such as Shift, Ctrl, Alt or the OS key.
 description: What a mod-tap key is, how QMK, ZMK and kanata write it, and where people put mod-taps.
 related_terms: [tap-hold, layer-tap, home-row-mods, modifier-key, tapping-term]
 sources:
