@@ -86,6 +86,7 @@ install.unreviewed_native_modules=La source contient un dossier de modules natif
 install.xdg_autostart=démarrage automatique XDG : {1}
 launch.already_running=Ergoptia tourne déjà dans cette session ({1} est verrouillé) ; ce lancement a été refusé.
 launch.authorization_failed=L’autorisation d’accès au clavier a été annulée ou a échoué.
+launch.clone_running=Ergoptia et ses clones créés avec App Cloner partagent le même clavier : un seul peut tourner à la fois. Quitter depuis son menu celui qui tourne, puis rouvrir celui-ci.
 launch.groups_unavailable=La session n’a pas pu obtenir ses groupes d’accès au clavier configurés.
 launch.restarting=Ergoptia tourne déjà dans cette session ; il est invité à quitter, puis redémarré.
 launch.session_lock_invalid=Le dossier du verrou de session doit être un chemin absolu.

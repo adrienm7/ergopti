@@ -86,6 +86,7 @@ install.unreviewed_native_modules=O código-fonte contém uma pasta de módulos 
 install.xdg_autostart=início automático XDG: {1}
 launch.already_running=O Ergoptia já está em execução nesta sessão ({1} está ocupado); esta inicialização foi recusada.
 launch.authorization_failed=A autorização de acesso à entrada foi cancelada ou falhou.
+launch.clone_running=Ergoptia e os seus clones do App Cloner partilham o mesmo teclado, por isso só um pode estar em execução de cada vez. Encerre pelo menu o que está em execução e abra este novamente.
 launch.groups_unavailable=A sessão não conseguiu obter os seus grupos de entrada configurados.
 launch.restarting=O Ergoptia já está em execução nesta sessão; é-lhe pedido que termine e depois é reiniciado.
 launch.session_lock_invalid=A pasta de bloqueio da sessão deve ser um caminho absoluto.

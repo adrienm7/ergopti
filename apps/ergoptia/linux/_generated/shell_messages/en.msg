@@ -86,6 +86,7 @@ install.unreviewed_native_modules=The source holds a native module folder of unk
 install.xdg_autostart=XDG autostart: {1}
 launch.already_running=Ergoptia is already running in this session ({1} is held); this launch was refused.
 launch.authorization_failed=Input permission authorization was cancelled or failed.
+launch.clone_running=Ergoptia and its App Cloner clones share one keyboard, so only one of them can run at a time. Quit the one that is running from its menu, then open this one again.
 launch.groups_unavailable=The session could not acquire its configured input groups.
 launch.restarting=Ergoptia is already running in this session; asking it to quit, then restarting.
 launch.session_lock_invalid=The session lock root must be an absolute path.

@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Источник содержит папку �
 install.xdg_autostart=автозапуск XDG: {1}
 launch.already_running=Ergoptia уже запущен в этом сеансе ({1} занят); этот запуск отклонён.
 launch.authorization_failed=Авторизация доступа к вводу отменена или не удалась.
+launch.clone_running=Ergoptia и его клоны App Cloner используют одну клавиатуру, поэтому одновременно может работать только один из них. Завершите запущенный через его меню и снова откройте этот.
 launch.groups_unavailable=Сеанс не смог получить настроенные группы ввода.
 launch.restarting=Ergoptia уже запущен в этом сеансе; ему отправлен запрос на завершение, затем он будет перезапущен.
 launch.session_lock_invalid=Папка блокировки сеанса должна задаваться абсолютным путём.

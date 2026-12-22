@@ -86,6 +86,7 @@ install.unreviewed_native_modules=המקור מכיל תיקיית מודולי�
 install.xdg_autostart=הפעלה אוטומטית של XDG: {1}
 launch.already_running=Ergoptia כבר פועל בהפעלה זו ({1} תפוס); ניסיון ההפעלה הנוסף נדחה.
 launch.authorization_failed=הרשאת הגישה לקלט בוטלה או נכשלה.
+launch.clone_running=Ergoptia והשיבוטים שלו מ-App Cloner חולקים מקלדת אחת, ולכן רק אחד מהם יכול לפעול בכל רגע. יש לצאת מזה שפועל דרך התפריט שלו ואז לפתוח שוב את זה.
 launch.groups_unavailable=ההפעלה לא הצליחה לקבל את קבוצות הקלט שהוגדרו לה.
 launch.restarting=Ergoptia כבר פועל בהפעלה זו; הוא מתבקש להיסגר ולאחר מכן מופעל מחדש.
 launch.session_lock_invalid=תיקיית נעילת ההפעלה חייבת להיות נתיב מוחלט.

@@ -86,6 +86,7 @@ install.unreviewed_native_modules=El código fuente contiene una carpeta de mód
 install.xdg_autostart=inicio automático de XDG: {1}
 launch.already_running=Ergoptia ya se está ejecutando en esta sesión ({1} está ocupado); se rechazó este inicio.
 launch.authorization_failed=La autorización del acceso a la entrada se canceló o falló.
+launch.clone_running=Ergoptia y sus clones de App Cloner comparten un mismo teclado, así que solo uno puede ejecutarse a la vez. Cierre desde su menú el que está en ejecución y vuelva a abrir este.
 launch.groups_unavailable=La sesión no pudo obtener sus grupos de entrada configurados.
 launch.restarting=Ergoptia ya se está ejecutando en esta sesión; se le pide que se cierre y luego se reinicia.
 launch.session_lock_invalid=La carpeta de bloqueo de la sesión debe ser una ruta absoluta.

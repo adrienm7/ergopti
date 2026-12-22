@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Die Quelle enthält einen Ordner mit nativen M
 install.xdg_autostart=XDG-Autostart: {1}
 launch.already_running=Ergoptia läuft bereits in dieser Sitzung ({1} ist belegt); dieser Start wurde abgelehnt.
 launch.authorization_failed=Die Freigabe des Eingabezugriffs wurde abgebrochen oder ist fehlgeschlagen.
+launch.clone_running=Ergoptia und seine App-Cloner-Klone teilen sich eine Tastatur, daher kann nur einer davon laufen. Den laufenden über sein Menü beenden und diesen dann erneut öffnen.
 launch.groups_unavailable=Die Sitzung konnte ihre konfigurierten Eingabegruppen nicht erhalten.
 launch.restarting=Ergoptia läuft bereits in dieser Sitzung; es wird zum Beenden aufgefordert und dann neu gestartet.
 launch.session_lock_invalid=Das Verzeichnis der Sitzungssperre muss ein absoluter Pfad sein.

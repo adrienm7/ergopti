@@ -86,6 +86,7 @@ install.unreviewed_native_modules=源代码中包含来源不明的原生模块�
 install.xdg_autostart=XDG 自动启动：{1}
 launch.already_running=Ergoptia 已在此会话中运行（{1} 已被占用）；本次启动被拒绝。
 launch.authorization_failed=输入访问授权已取消或失败。
+launch.clone_running=Ergoptia 与其 App Cloner 克隆共用一个键盘，因此同一时间只能运行一个。请从菜单中退出正在运行的那个，然后重新打开这个。
 launch.groups_unavailable=会话无法获得已配置的输入组。
 launch.restarting=Ergoptia 已在此会话中运行；正在请求其退出，然后重新启动。
 launch.session_lock_invalid=会话锁定文件夹必须使用绝对路径。

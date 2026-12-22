@@ -86,6 +86,7 @@ install.unreviewed_native_modules=يحتوي المصدر على مجلد وحد
 install.xdg_autostart=التشغيل التلقائي لـ XDG: {1}
 launch.already_running=يعمل Ergoptia بالفعل في هذه الجلسة ({1} محجوز)؛ رُفض هذا التشغيل.
 launch.authorization_failed=أُلغي تفويض الوصول إلى الإدخال أو فشل.
+launch.clone_running=يتشارك Ergoptia ونُسخه المستنسخة عبر App Cloner لوحة مفاتيح واحدة، لذلك لا يمكن تشغيل أكثر من واحد في الوقت نفسه. أغلق النسخة قيد التشغيل من قائمتها، ثم افتح هذه مرة أخرى.
 launch.groups_unavailable=تعذّر على الجلسة الحصول على مجموعات الإدخال المكوّنة لها.
 launch.restarting=يعمل Ergoptia بالفعل في هذه الجلسة؛ يُطلب منه الإنهاء ثم تتم إعادة تشغيله.
 launch.session_lock_invalid=يجب أن يكون مسار مجلد قفل الجلسة مطلقًا.
