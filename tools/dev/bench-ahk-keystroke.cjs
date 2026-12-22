@@ -209,7 +209,7 @@ function runBenchmark({ ahk, windows, scratch, rounds, wine }) {
 	return fs.readFileSync(report, 'utf8');
 }
 
-function main() {
+async function main() {
 	const { rounds, wine } = parseArgs(process.argv.slice(2));
 	if (!wine && process.platform !== 'win32')
 		throw new Error('This benchmark requires Windows, or Wine with --wine.');
@@ -222,17 +222,17 @@ function main() {
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
-		fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
+		// The driver's UIA worker leaves up to 250 ms after it and holds its folder until
+		// then. Only the asynchronous removal retries a busy nested folder.
+		await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
 	}
 }
 
 if (require.main === module) {
-	try {
-		main();
-	} catch (error) {
+	main().catch((error) => {
 		console.error(error);
 		process.exitCode = 1;
-	}
+	});
 }
 
 module.exports = { benchmarkConfig, interpreterPath, parseArgs };
