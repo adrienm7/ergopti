@@ -608,9 +608,10 @@ function M.new(opts)
 	--- Fresh checks use the resident barrier; per-DOWN checks only observe RAM.
 	--- This cannot make compositor focus changes atomic with emitted keystrokes.
 	--- @param expected_focus string|nil Exact target retained by an originating action.
+	--- @param typed boolean|nil True for the character a key just typed.
 	--- @return table|nil owner Full-phase and cached-key publication guards.
-	function guard.capture_text_owner(expected_focus)
-		local owner = guard.capture_field_owner(expected_focus)
+	function guard.capture_text_owner(expected_focus, typed)
+		local owner = guard.capture_field_owner(expected_focus, typed)
 		if owner or expected_focus ~= nil or state_mode ~= "window" or stopped then return owner end
 		-- The window mode retains no field: its owner holds while no navigation,
 		-- revocation or field verdict moves the guard, and the mode still holds.
@@ -639,8 +640,12 @@ function M.new(opts)
 
 	--- Retains one exact admitted field across blocking injection phases.
 	--- @param expected_focus string|nil Exact target retained by an originating action.
+	--- @param typed boolean|nil True for the character a key just typed: the field
+	--- its admission proved is retained without a query. The application is still
+	--- handling that key, and its late answer revoked the field for the whole
+	--- word. An output still asks the worker first (owner.current).
 	--- @return table|nil owner Full-phase and cached-key publication guards.
-	function guard.capture_field_owner(expected_focus)
+	function guard.capture_field_owner(expected_focus, typed)
 		if not contextual or not watch or not detector then return nil end
 		local focus, barrier, pump, snapshot = text_owner_ports.focus, text_owner_ports.barrier, text_owner_ports.pump, text_owner_ports.snapshot
 		local epoch, verdict, policy = text_owner_ports.epoch, text_owner_ports.verdict, text_owner_ports.policy
@@ -653,7 +658,8 @@ function M.new(opts)
 				and keystats.is_context_protected == policy
 		end
 		if not ports_current() then return nil end
-		local captured, target = pcall(focus)
+		local captured, target = true, typed == true and guard.admitted_text_identity() or nil
+		if not target then captured, target = pcall(focus) end
 		if not captured or not target or (expected_focus ~= nil and target ~= expected_focus)
 			or not ports_current() or not joined_field or not joined_context then return nil end
 		local field, context, generation = joined_field, joined_context, context_generation
