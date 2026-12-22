@@ -1184,7 +1184,7 @@ function _renderInstallControls() {
 	var text = document.getElementById('install-text');
 	var retryButton = document.getElementById('btn-install-retry');
 	if (panel) panel.style.display = _install ? 'flex' : 'none';
-	if (panel) panel.className = _install && _install.phase === 'failed' ? 'failed' : '';
+	if (panel) panel.classList.toggle('failed', _install !== null && _install.phase === 'failed');
 	var statusText = _install ? _installStatusText() : '';
 	if (text) text.textContent = statusText;
 	var status = document.getElementById('install-status');
@@ -1466,7 +1466,7 @@ function _renderRestoreBanner() {
 	if (!banner) return;
 	var visible = _restorable !== null || _restoreState === 'failed';
 	banner.style.display = visible ? 'flex' : 'none';
-	banner.className = _restoreState === 'failed' ? 'failed' : '';
+	banner.classList.toggle('failed', _restoreState === 'failed');
 	var text = document.getElementById('restore-text');
 	if (text) {
 		var key = 'changelog_window.restore_available';
