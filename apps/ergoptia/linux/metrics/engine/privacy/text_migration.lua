@@ -93,9 +93,7 @@ function RealBackend.apply(device_id, updates)
 	if #updates == 0 then return true end
 	local statements = Plan.update_statements(device_id, updates)
 	if not statements then return false end
-	-- secure_delete overwrites the replaced bytes: an UPDATE alone would leave the
-	-- old text readable in the database file's free space.
-	return SqliteWriter.exec_sql("PRAGMA secure_delete = ON;\nBEGIN;\n" .. table.concat(statements, "\n") .. "\nCOMMIT;\n")
+	return SqliteWriter.exec_sql(Plan.SECURE_DELETE_SQL .. "\nBEGIN;\n" .. table.concat(statements, "\n") .. "\nCOMMIT;\n")
 end
 
 --- Empties the formatted copy of the typed text. Linux never stores it, so

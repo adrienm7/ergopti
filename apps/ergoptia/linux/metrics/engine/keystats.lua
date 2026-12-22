@@ -818,7 +818,7 @@ function M.init(opts)
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
 	_ledger.exporter, _ledger.refusal = nil, nil
-	_ledger.vault_id, _ledger.rebuilding_for = nil, nil
+	_ledger.vault_id, _ledger.rebuilding_for, _ledger.vault_pass_due = nil, nil, false
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(LedgerSetup.resolve, hostname, options.metrics_dir)
@@ -2733,12 +2733,30 @@ function M.migrate_stored_text()
 	return mode ~= nil and TextMigration.start(mode, _device_id)
 end
 
+--- Applies a vault that was just created or opened: typed text may be collected
+--- again under it, and the rows stored before it are sealed.
+function M.vault_opened()
+	Roi.sync(true)
+	-- A flush in flight owns the store; pump_migration starts the pass after it
+	_ledger.vault_pass_due = not M.migrate_stored_text()
+end
+
+--- Whether no stored row of this device is left outside the vault, in the
+--- database and in data.sql alike.
+--- @return boolean
+function M.is_vault_sealed()
+	local keyring = require("metrics.engine.privacy.vault").keyring()
+	local _, folder_id = keyring and keyring.active()
+	return folder_id ~= nil and sqlite_available() == true and SqliteWriter.get_meta(MetricsLedger.VAULT_META) == folder_id
+end
+
 --- Advances the at-rest migration by one bounded batch.
 --- Driven from the daemon's periodic tick rather than from flush(): the work is
 --- one openssl spawn per value, and the flush path runs on the keystroke side of
 --- the daemon where that cost would be felt as input lag.
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
+	if _ledger.vault_pass_due then _ledger.vault_pass_due = not M.migrate_stored_text() end
 	TextMigration.pump()
 end
 
@@ -2781,6 +2799,8 @@ function M.pump_ledger()
 	end
 	_ledger.saw_migration = false
 	if not _ledger.pending then
+		-- The day's copy, once this device's own file is up to date
+		if _ledger.vault_id ~= nil then require("metrics.engine.transfer.host").service().backup.daily() end
 		M.pump_import()
 		return
 	end

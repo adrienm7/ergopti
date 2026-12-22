@@ -72,7 +72,7 @@ M.KINDS = { question = true, info = true, warning = true, error = true, entry = 
 -- Options that take a value, written --name=value or --name value.
 local VALUE_OPTIONS = { title = true, text = true, ["ok-label"] = true, ["cancel-label"] = true,
 	["entry-text"] = true, column = true, ["print-column"] = true, ["hide-column"] = true,
-	filename = true, ["file-filter"] = true, width = true, height = true, accept = true }
+	filename = true, ["file-filter"] = true, width = true, height = true, accept = true, ["text-file"] = true }
 
 --- The answers an entry may restrict itself to (--accept=NAME): OK stays
 --- disabled until the field holds one. A wrap symbol is exactly one
@@ -85,14 +85,14 @@ M.ACCEPT_RULES = {
 
 -- Options that are switches.
 local FLAG_OPTIONS = { ["no-markup"] = true, ["default-cancel"] = true, ["hide-text"] = true,
-	["hide-header"] = true, directory = true }
+	["hide-header"] = true, directory = true, save = true, ["confirm-overwrite"] = true }
 
 -- GTK enumerations (gtk/gtkenums.h, gtk/gtkdialog.h, gtk/gtkmessagedialog.h).
 local GTK_DIALOG_MODAL = 1
 local GTK_MESSAGE_INFO, GTK_MESSAGE_WARNING, GTK_MESSAGE_QUESTION, GTK_MESSAGE_ERROR = 0, 1, 2, 3
 local GTK_BUTTONS_NONE = 0
 local GTK_RESPONSE_OK, GTK_RESPONSE_CANCEL = -5, -6
-local GTK_FILE_CHOOSER_ACTION_OPEN, GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER = 0, 2
+local GTK_FILE_CHOOSER_ACTION_OPEN, GTK_FILE_CHOOSER_ACTION_SAVE, GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER = 0, 1, 2
 local GTK_WIN_POS_CENTER = 1
 local G_TYPE_STRING = 16 * 4
 
@@ -154,6 +154,10 @@ function M.parse(argv)
 		index = index + 1
 	end
 	if not request.kind then return nil, "no dialog kind" end
+	if request.options["text-file"] ~= nil and request.options.text ~= nil then return nil, "--text and --text-file" end
+	if request.options.save and (request.kind ~= "file-selection" or request.options.directory) then
+		return nil, "--save applies to a file only"
+	end
 	if request.options.accept ~= nil then
 		if request.kind ~= "entry" then return nil, "--accept applies to an entry only" end
 		if not M.ACCEPT_RULES[request.options.accept] then return nil, "unknown --accept rule " .. request.options.accept end
@@ -276,6 +280,8 @@ local DECLARATIONS = [[
 	GtkWidget* gtk_file_chooser_dialog_new(const char *title, GtkWidget *parent, int action, const char *first, ...);
 	gboolean   gtk_file_chooser_set_filename(GtkWidget *chooser, const char *filename);
 	gboolean   gtk_file_chooser_set_current_folder(GtkWidget *chooser, const char *folder);
+	void       gtk_file_chooser_set_current_name(GtkWidget *chooser, const char *name);
+	void       gtk_file_chooser_set_do_overwrite_confirmation(GtkWidget *chooser, gboolean confirm);
 	char*      gtk_file_chooser_get_filename(GtkWidget *chooser);
 	void       gtk_file_chooser_add_filter(GtkWidget *chooser, void *filter);
 	void*      gtk_file_filter_new(void);
@@ -540,11 +546,12 @@ end
 --- @return number status, string|nil answer
 local function run_file(lib, request)
 	local ffi, gtk = lib.ffi, lib.gtk
-	local folder = request.options.directory == true
+	local folder, save = request.options.directory == true, request.options.save == true
 	local dialog = gtk.gtk_file_chooser_dialog_new(M.window_title(request), nil,
-		folder and GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER or GTK_FILE_CHOOSER_ACTION_OPEN,
+		folder and GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER or save and GTK_FILE_CHOOSER_ACTION_SAVE
+			or GTK_FILE_CHOOSER_ACTION_OPEN,
 		label(lib, request.options["cancel-label"], "_Cancel"), ffi.cast("int", GTK_RESPONSE_CANCEL),
-		label(lib, request.options["ok-label"], folder and "_Select" or "_Open"), ffi.cast("int", GTK_RESPONSE_OK),
+		label(lib, request.options["ok-label"], folder and "_Select" or save and "_Save" or "_Open"), ffi.cast("int", GTK_RESPONSE_OK),
 		ffi.cast("void *", nil))
 	frame(lib, dialog, request)
 	gtk.gtk_dialog_set_default_response(dialog, GTK_RESPONSE_OK)
@@ -552,7 +559,15 @@ local function run_file(lib, request)
 	if seed ~= nil and seed ~= "" then
 		-- A trailing slash names a folder to open in, as zenity reads it.
 		if seed:sub(-1) == "/" then gtk.gtk_file_chooser_set_current_folder(dialog, seed)
+		elseif save then
+			-- set_filename selects a file that exists; the one to write usually does not
+			local parent, name = seed:match("^(.*/)([^/]+)$")
+			if parent then gtk.gtk_file_chooser_set_current_folder(dialog, parent) end
+			gtk.gtk_file_chooser_set_current_name(dialog, name or seed)
 		else gtk.gtk_file_chooser_set_filename(dialog, seed) end
+	end
+	if save then
+		gtk.gtk_file_chooser_set_do_overwrite_confirmation(dialog, request.options["confirm-overwrite"] and 1 or 0)
 	end
 	local filter = request.options["file-filter"]
 	if filter ~= nil then
@@ -585,6 +600,18 @@ end
 -- ===========================
 -- ===========================
 
+--- Reads a --text-file and deletes it: a text no argument may hold, because every
+--- account of the computer can list the arguments of a running program.
+--- @param path string A private file the caller wrote for this one dialog.
+--- @return string|nil
+local function take_text(path)
+	local handle = io.open(path, "rb")
+	if not handle then return nil end
+	local text = handle:read("*a")
+	handle:close()
+	return os.remove(path) and text or nil
+end
+
 --- Runs one dialog from a command line and reports its exit status.
 --- @param argv table The arguments, without the program name.
 --- @param io_out table|nil io.stdout by default; where the answer is written.
@@ -597,6 +624,14 @@ function M.main(argv, io_out, io_err, binder)
 	if not request then
 		err:write("ergopti dialog: ", refusal, "\n")
 		return M.EXIT_USAGE
+	end
+	if request.options["text-file"] then
+		local text = take_text(request.options["text-file"])
+		if not text then
+			err:write("ergopti dialog: the --text-file cannot be read and removed\n")
+			return M.EXIT_IO_ERROR
+		end
+		request.options.text = text
 	end
 	local lib, reason = (binder or bind)()
 	if not lib then

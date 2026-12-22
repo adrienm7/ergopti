@@ -1307,6 +1307,13 @@ function M.set_options(opts)
 	return true
 end
 
+--- Applies a vault that was just created or opened: typed text may be collected
+--- again under it, and the rows stored before it are sealed.
+--- @return boolean
+function M.vault_opened()
+	return M.set_options(CoreState.options)
+end
+
 --- Copies only plain configuration data, never native handles or metrics records.
 --- @param value any Configuration value.
 --- @return any copy Detached value.
@@ -2522,6 +2529,7 @@ function M.start(script_control)
 					invoke_runtime_callback(runtime_generation, "Maintenance timer", function()
 						Watchers.perform_maintenance()
 						tick_roi()
+						require("metrics.adapters.transfer_host").daily()
 					end)
 				end, function(candidate) _maintenance_timer = candidate end)
 			if not maintenance_committed then

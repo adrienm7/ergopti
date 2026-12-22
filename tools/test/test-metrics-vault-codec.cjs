@@ -111,6 +111,40 @@ assert.strictEqual(
 	file.former_key
 );
 
+const transfer = Buffer.from(vectors.transfer.file_base64, 'base64');
+const headerEnd = transfer.indexOf('\n\n') + 2;
+const headerLines = transfer
+	.subarray(0, headerEnd - 2)
+	.toString()
+	.split('\n');
+const payload = transfer.subarray(headerEnd);
+assert.strictEqual(headerLines[0], 'ergopti-transfer-v1');
+assert.ok(!headerLines.some((entry) => entry.startsWith('device:')), 'no device line travels');
+const [password, payloadHash, payloadBytes] = unseal(
+	folderKey,
+	headerLines.at(-1).slice('payload:'.length)
+)
+	.toString()
+	.split(':');
+assert.strictEqual(Number(payloadBytes), payload.length);
+assert.strictEqual(crypto.createHash('sha256').update(payload).digest('hex'), payloadHash);
+assert.strictEqual(payload.subarray(0, 8).toString(), 'Salted__');
+// openssl's own derivation: SHA-256 of the previous block, the password and the salt
+const secret = Buffer.concat([Buffer.from(password), payload.subarray(8, 16)]);
+const first = crypto.createHash('sha256').update(secret).digest();
+const second = crypto.createHash('sha256').update(first).update(secret).digest();
+const material = Buffer.concat([first, second.subarray(0, 16)]);
+const opener = crypto.createDecipheriv(
+	'aes-256-cbc',
+	material.subarray(0, 32),
+	material.subarray(32)
+);
+const archive = require('zlib')
+	.gunzipSync(Buffer.concat([opener.update(payload.subarray(16)), opener.final()]))
+	.toString('latin1');
+assert.ok(archive.includes(`by_device/${vectors.transfer.device}/data.sql`));
+assert.ok(archive.includes(vectors.transfer.data_sql));
+
 assert.ok(vectors.recovery_refused.length >= 3, 'the corpus keeps its refused codes');
 
 console.log('[OK] The vault corpus matches an independent implementation.');

@@ -128,6 +128,16 @@ Once a vault exists, every new value is sealed under a random key instead of the
 
 **No key in a command line.** macOS used `openssl enc -K <key>`, readable by every process in the process table. `openssl enc` has no other way to take a raw key, and Hammerspoon has no native AES, so `macos/core/crypto/aes_cbc.lua` computes AES-256-CBC inside the driver, checked against the NIST vectors and openssl. Linux calls OpenSSL's library and Windows calls CNG, both in process.
 
+**The code on screen.** It is shown once, in one dialog, and never logged. It reaches the clipboard only when its button is pressed, and clipboard managers are then asked not to keep it. On Linux the dialog is a child process: it reads the text from a file of mode 600 that it deletes at once, because every account can list a program's arguments.
+
+### 3.2 The transfer file and the copies
+
+Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `windows/metrics/engine/transfer/`.
+
+**« Transférer mes statistiques vers un nouvel ordinateur… »** writes one file. Its header is the vault file without its device lines, so the recovery code of that moment opens it, and a code shown later does not. The ledgers and the names of the computers are archived, compressed, then encrypted under a random 256-bit password used once. The password, the size and the SHA-256 of the encrypted archive are sealed in the header, whose HMAC therefore covers the whole file: a changed or cut file is refused before anything is decrypted or written. The import never replaces the statistics of a computer that is already there.
+
+**« Garder une copie de mes statistiques dans… »** copies `vault.key`, every `data.sql` and the personal hotstring files into the chosen folder, then again once a day. What it shows to whoever reads that folder is what a synced metrics folder shows: the clear statistics listed above, and the hotstrings as they are. A `data.sql` that came from another computer is copied as that computer left it, so one whose own vault pass has not run yet keeps its clear rows. The chosen folder is kept with the driver's local state, never in `config.toml`.
+
 ---
 
 ## 4. Verification — What Was Checked

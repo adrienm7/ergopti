@@ -507,18 +507,26 @@ function M.new(ports)
 		return code
 	end
 
-	--- Opens the vault with a recovery code and adds this device's copy.
-	--- @param code string As typed by the user.
-	--- @return boolean|nil ok, string|nil reason
-	function keyring.unlock_with_recovery(code)
-		local file, reason = current_file()
-		if not file then return nil, reason end
+	--- The folder key of a parsed file, opened with a recovery code.
+	--- @return string|nil folder_key, string|nil reason "malformed", "check-mismatch", "wrong-code", …
+	local function recover(file, code)
 		local secret, code_reason = Codec.parse_recovery_code(code, ports.digest)
 		if not secret then return nil, code_reason end
 		local salt = from_hex(file.recovery.salt)
 		local wrap_key = M.pbkdf2_sha256(secret, salt, file.recovery.iterations, ports.digest)
 		local key, open_reason = open(ports, wrap_key, file.recovery.envelope, file.folder_id)
 		if not key then return nil, open_reason == "unknown-key" and "wrong-code" or open_reason end
+		return key
+	end
+
+	--- Opens the vault with a recovery code and adds this device's copy.
+	--- @param code string As typed by the user.
+	--- @return boolean|nil ok, string|nil reason
+	function keyring.unlock_with_recovery(code)
+		local file, reason = current_file()
+		if not file then return nil, reason end
+		local key, recover_reason = recover(file, code)
+		if not key then return nil, recover_reason end
 		local wrapping, wrapping_reason = device_key(true)
 		if not wrapping then return nil, wrapping_reason end
 		local copy, copy_reason = own_copy()
@@ -552,6 +560,84 @@ function M.new(ports)
 		local published, publish_reason = publish(file)
 		if not published then return nil, publish_reason end
 		return code
+	end
+
+	--- The part of the vault file that travels with a transfer: everything but the
+	--- device lines, which open nothing on another computer.
+	--- @return string|nil text, string|nil reason
+	function keyring.transfer_vault()
+		if state ~= "unlocked" then return nil, "locked" end
+		local file, reason = current_file()
+		if not file then return nil, reason end
+		if file.folder_id ~= folder_id then return nil, "key-mismatch" end
+		file.devices, file.order = {}, {}
+		return M.serialize(file)
+	end
+
+	--- Seals one short text under the folder key.
+	--- @return string|nil envelope, string|nil reason
+	function keyring.seal_text(text)
+		if state ~= "unlocked" then return nil, "locked" end
+		local iv = keyring.random_iv()
+		local payload = iv and ports.aes_encrypt(known[folder_id].key_hex, iv, text)
+		if type(payload) ~= "string" or payload == "" then return nil, "encrypt-failed" end
+		return Codec.wrap(folder_id, iv, payload, known[folder_id].mac_key, ports.digest)
+	end
+
+	--- Opens the vault part of a transfer with its recovery code. Nothing changes
+	--- on this device until adopt().
+	--- @param text string As transfer_vault() wrote it.
+	--- @param code string As typed by the user.
+	--- @return table|nil transfer {
+	---   open_text = function(envelope) -> string|nil, reason: what seal_text() sealed there,
+	---   adopt = function() -> boolean|nil, reason: makes the transferred rows readable here }
+	--- @return string|nil reason
+	function keyring.open_transfer(text, code)
+		local file, reason = M.parse(text)
+		if not file then return nil, reason end
+		local key, recover_reason = recover(file, code)
+		if not key then return nil, recover_reason end
+		local id, transfer = file.folder_id, {}
+
+		function transfer.open_text(envelope)
+			local mac_key = Codec.mac_key(key, ports.digest)
+			local fields, open_reason = Codec.unwrap(envelope, function(name) return name == id and mac_key or nil end,
+				ports.digest)
+			if not fields then return nil, open_reason end
+			local plain = ports.aes_decrypt(to_hex(key), fields.iv_hex, fields.ciphertext_b64)
+			if type(plain) ~= "string" then return nil, "decrypt-failed" end
+			return plain
+		end
+
+		--- The transferred vault becomes this device's when it has none; otherwise
+		--- its key joins this device's vault as a former key.
+		function transfer.adopt()
+			if state == "locked" then return nil, "locked" end
+			local wrapping, wrapping_reason = device_key(true)
+			if not wrapping then return nil, wrapping_reason end
+			local target, target_key = file, key
+			if state == "unlocked" then
+				local own, own_reason = current_file()
+				if not own then return nil, own_reason end
+				if own.folder_id ~= folder_id then return nil, "key-mismatch" end
+				target, target_key = own, folder_key
+				local wrapped, seal_reason = seal(ports, wrapping, key)
+				if not wrapped then return nil, seal_reason end
+				file.devices = { [Codec.key_id(wrapping, ports.digest)] = wrapped }
+				local kept, kept_reason = keep_former(own, folder_key, file, wrapping)
+				if kept == nil then return nil, kept_reason end
+				if not kept then return true end
+			else
+				local added, add_reason = add_device(target, target_key)
+				if not added then return nil, add_reason end
+			end
+			local published, publish_reason = publish(target)
+			if not published then return nil, publish_reason end
+			unlock(target_key, target)
+			return true
+		end
+
+		return transfer
 	end
 
 	--- @return string|nil state, string|nil reason
