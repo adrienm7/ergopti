@@ -2941,6 +2941,8 @@
 	"magickey.repeatcorrections": "★-tasten gjentar det sist tastede tegnet",
 	"magickey.textexpansionemojis": "Emoji-utvidelse: voiture★ = 🚗, koala★ = 🐨…",
 	"magickey.textexpansionsymbols": "Symbolsutvidelse: -->★ = ➜, (v)★ = ✓…",
+	"magickey.textexpansionemojishortcodes": "Emoji med kode: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+	"magickey.textexpansionsuperscripts": "Hevet og senket skrift: m^2 = m², CO:sub2: = CO₂",
 	"magickey.textexpansionsymbolstypst": "Typst-symboler: $eq.not$★ = ≠, $PP$★ = ℙ…",
 	"menu.about.changelog": "Versjoner",
 	"menu.about.channel_menu": "Oppdateringskanal: {channel}",

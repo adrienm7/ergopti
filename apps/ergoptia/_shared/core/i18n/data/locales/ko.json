@@ -2941,6 +2941,8 @@
 	"magickey.repeatcorrections": "★ 키가 마지막으로 입력한 문자를 반복합니다",
 	"magickey.textexpansionemojis": "이모지 확장: voiture★ = 🚗, koala★ = 🐨…",
 	"magickey.textexpansionsymbols": "기호 확장: -->★ = ➜, (v)★ = ✓…",
+	"magickey.textexpansionemojishortcodes": "코드로 이모지: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+	"magickey.textexpansionsuperscripts": "위 첨자와 아래 첨자: m^2 = m², CO:sub2: = CO₂",
 	"magickey.textexpansionsymbolstypst": "Typst 기호: $eq.not$★ = ≠, $PP$★ = ℙ…",
 	"menu.about.changelog": "릴리스",
 	"menu.about.channel_menu": "업데이트 채널: {channel}",

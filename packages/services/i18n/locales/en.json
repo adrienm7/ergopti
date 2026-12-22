@@ -2936,6 +2936,8 @@
 	"magickey.repeatcorrections": "The ★ key repeats the last typed character",
 	"magickey.textexpansionemojis": "Emoji expansion: voiture★ = 🚗, koala★ = 🐨…",
 	"magickey.textexpansionsymbols": "Symbol expansion: -->★ = ➜, (v)★ = ✓…",
+	"magickey.textexpansionemojishortcodes": "Emoji by code: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+	"magickey.textexpansionsuperscripts": "Superscripts and subscripts: m^2 = m², CO:sub2: = CO₂",
 	"magickey.textexpansionsymbolstypst": "Typst symbols: $eq.not$★ = ≠, $PP$★ = ℙ…",
 	"menu.about.changelog": "Releases",
 	"menu.about.channel_menu": "Update channel: {channel}",

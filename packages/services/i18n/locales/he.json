@@ -2941,6 +2941,8 @@
 	"magickey.repeatcorrections": "המקש ★ חוזר על התו האחרון שהוקלד",
 	"magickey.textexpansionemojis": "הרחבת אמוג'י: voiture★ = 🚗, koala★ = 🐨…",
 	"magickey.textexpansionsymbols": "הרחבת סמלים: -->★ = ➜, (v)★ = ✓…",
+	"magickey.textexpansionemojishortcodes": "אימוג׳י לפי קוד: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+	"magickey.textexpansionsuperscripts": "כתב עילי ותחתי: m^2 = m², CO:sub2: = CO₂",
 	"magickey.textexpansionsymbolstypst": "סמלי Typst: $eq.not$★ = ≠, $PP$★ = ℙ…",
 	"menu.about.changelog": "גרסאות",
 	"menu.about.channel_menu": "ערוץ עדכונים: {channel}",

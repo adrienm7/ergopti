@@ -2941,6 +2941,8 @@
 	"magickey.repeatcorrections": "Die ★-Taste wiederholt das zuletzt getippte Zeichen",
 	"magickey.textexpansionemojis": "Emoji-Erweiterung: voiture★ = 🚗, koala★ = 🐨…",
 	"magickey.textexpansionsymbols": "Symbol-Erweiterung: -->★ = ➜, (v)★ = ✓…",
+	"magickey.textexpansionemojishortcodes": "Emojis per Kürzel: :tada: = 🎉, :fete: = 🎉, :+1: = 👍",
+	"magickey.textexpansionsuperscripts": "Hoch- und Tiefstellung: m^2 = m², CO:sub2: = CO₂",
 	"magickey.textexpansionsymbolstypst": "Typst-Symbole: $eq.not$★ = ≠, $PP$★ = ℙ…",
 	"menu.about.changelog": "Versionen",
 	"menu.about.channel_menu": "Aktualisierungskanal: {channel}",

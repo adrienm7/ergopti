@@ -256,7 +256,6 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "openshift" = { output = "OpenShift", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "opentelemetry" = { output = "OpenTelemetry", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "postgresql" = { output = "PostgreSQL", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
-"powershell" = { output = "PowerShell", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "salesforce" = { output = "Salesforce", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "typescript" = { output = "TypeScript", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "vscode" = { output = "VSCode", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
