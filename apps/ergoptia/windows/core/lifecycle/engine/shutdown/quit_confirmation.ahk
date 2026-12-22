@@ -17,15 +17,16 @@
 
 #Requires AutoHotkey v2.0
 
-; The published choice; unset until boot or the menu writes it.
-global _QuitConfirmationEnabled := ""
+; Whether boot or the menu has published the choice: the tray's Quit row can be
+; clicked while the driver still starts, before there is one.
+global _QuitConfirmationReady := false
+global _QuitConfirmationEnabled := false
 global _QuitConfirmationAsking := false
 
 ; Reads the setting once at boot. A malformed value keeps the default, logged.
 ; @param Cache {Map} The parsed config.toml.
 QuitConfirmation_Init(Cache) {
-	global _QuitConfirmationEnabled
-	_QuitConfirmationEnabled := QuitConfirmation_Default()
+	_QuitConfirmation_Publish(QuitConfirmation_Default())
 	if !ConfigTomlTryReadBootValue(Cache, "script", ConfigLeaf.CONFIRM_QUIT, &Raw)
 		Raw := IniCacheGet(Cache, "script", ConfigLeaf.CONFIRM_QUIT)
 	if (Raw == "_")
@@ -34,7 +35,7 @@ QuitConfirmation_Init(Cache) {
 		LoggerError("QuitConfirmation", "{1} must be a boolean; Quit keeps the default.", ConfigKey.SCRIPT_CONFIRM_QUIT)
 		return
 	}
-	_QuitConfirmationEnabled := Raw == 1
+	_QuitConfirmation_Publish(Raw == 1)
 }
 
 ; @returns {Boolean} The manifest's default.
@@ -48,8 +49,10 @@ QuitConfirmation_Default() {
 ; Whether the tray's Quit row asks first, as the Configuration menu ticks it.
 ; @returns {Boolean}
 QuitConfirmation_IsEnabled(*) {
-	global _QuitConfirmationEnabled
-	return _QuitConfirmationEnabled == "" ? QuitConfirmation_Default() : _QuitConfirmationEnabled
+	global _QuitConfirmationReady, _QuitConfirmationEnabled
+	if !_QuitConfirmationReady
+		return QuitConfirmation_Default()
+	return _QuitConfirmationEnabled
 }
 
 ; Saves the choice: config.toml first, then the live value, then the menu.
@@ -70,8 +73,9 @@ QuitConfirmation_SetEnabled(Enabled, WriterFn := 0, NotifyFn := 0, RebuildFn := 
 }
 
 _QuitConfirmation_Publish(Enabled, *) {
-	global _QuitConfirmationEnabled
+	global _QuitConfirmationReady, _QuitConfirmationEnabled
 	_QuitConfirmationEnabled := Enabled
+	_QuitConfirmationReady := true
 }
 
 ; The tray's Quit row, and the one clicked while the driver still starts. It
