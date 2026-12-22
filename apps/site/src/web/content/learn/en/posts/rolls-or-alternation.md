@@ -102,12 +102,12 @@ each side claimed, and what the numbers actually show.
 
 ## Dvorak: let the hands take turns
 
-August Dvorak and William Dealey designed their layout for typewriters.
-TIME's 1933 report says it aimed "to make both hands do equal amounts of
-work", and quotes Dvorak's claim that "no word or syllable" can be written by
-the right hand alone. Wikipedia, a secondary source, sums up the method:
-vowels on the left home row, common consonants on the right, so that almost
-every syllable needs both hands.
+August Dvorak and William Dealey designed their layout for typewriters. TIME's
+1933 report says it aimed "to make both hands do equal amounts of work". It also
+quotes Dvorak's claim that "no word or syllable" can be written by the right
+hand alone. Wikipedia, a secondary source, sums up the method: vowels on the
+left home row, common consonants on the right, so that almost every syllable
+needs both hands.
 
 The logic was sound for the machine. While one hand strikes, the other gets
 ready. The Ergo-L glossary still describes Dvorak's preference for alternation
@@ -169,16 +169,16 @@ data." It is one typist. Common trigrams are also typed faster just because
 they are common, which Dickens measured too.
 
 Still, the pattern pointed somewhere. The optimiser's cost table rewards an
-inward roll (−40) and slightly penalises an outward one (+5). In 2010 Dickens had
-already asked whether designers were "mistaken all along" to put finger
-travel first, after the generator traded distance for inward rolls and
-very low same-finger use.
+inward roll (−40) and slightly penalises an outward one (+5). In 2010 Dickens
+had already asked whether designers were "mistaken all along" to put finger
+travel first. The generator had just traded distance for inward rolls and very
+low same-finger use.
 
 ## The modern view: rolls first, with limits
 
 Later designers mostly sided with rolls. OJ Bucao, who made Workman in 2010,
 wrote: "I preferred a high SHU (low alternation) over a low SHU (high
-alternation)", SHU being same-hand use, and that high alternation suits
+alternation)". SHU is same-hand use. He added that high alternation suits
 mechanical typewriters more than modern keyboards. Colemak's FAQ says Dvorak
 gets its higher alternation "in the expense of" more same-finger use, an
 unbalanced load and fewer "handroll combos".
@@ -230,12 +230,12 @@ Honestly, nobody knows for sure. The evidence is:
   whatever their authors already believed.
 
 What the data does suggest is narrower. Pairs on the strong fingers (index and
-middle) can be as fast as alternation; pairs on the pinky and ring finger tend
-to be slow; inward runs are often considered more comfortable than outward
-ones. A layout that gets rolls on the strong fingers and alternation elsewhere
-follows all of that. Your own comfort may differ, so try the patterns before
-you trust anyone's weights, ours included. If you have symptoms of pain while
-typing, speak to a health professional; no layout choice replaces that.
+middle) can be as fast as alternation, while pairs on the pinky and ring finger
+tend to be slow. Inward runs feel better to many people than outward ones. A
+layout that gets rolls on the strong fingers and alternation elsewhere follows
+all of that. Your own comfort may differ, so try the patterns before you trust
+anyone's weights, ours included. If you have symptoms of pain while typing,
+speak to a health professional; no layout choice replaces that.
 
 ## What to keep in mind
 

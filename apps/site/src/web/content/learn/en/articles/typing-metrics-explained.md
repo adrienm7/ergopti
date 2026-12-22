@@ -3,7 +3,7 @@ type: article
 slug: typing-metrics-explained
 locale: en
 title: What do typing metrics like SFB and rolls mean?
-summary: Layout analysers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements; scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgement call.
+summary: Layout analysers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgement call.
 description: Plain definitions of every keyboard layout metric (SFB, SFS, rolls, redirects, scissors, LSB, finger load, distance, WPM) with QWERTY examples.
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
