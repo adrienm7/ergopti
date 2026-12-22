@@ -89,8 +89,8 @@ p {
 	overflow-wrap: anywhere;
 }
 
-.health,
-.logged {
+.logged,
+.withheld {
 	color: var(--muted);
 	font-size: 0.75rem;
 	margin-bottom: 0.5rem;

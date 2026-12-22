@@ -61,6 +61,25 @@ helpers.describe("updater.engine.manager", function()
 		helpers.assert_true(type(M.INTERVAL_PRESETS) == "table", "INTERVAL_PRESETS")
 	end)
 
+	-- A release above this system's WebKitGTK was offered like any other (minimum-system)
+	helpers.it("offers the newest release this system can run", function()
+		local Parser = require("updater.engine.release_parser")
+		local real, reads = M.webkit_version, "2.34.6"
+		M.webkit_version = function() return reads end
+		local newer = release("v9.4.0", false):gsub("}$", ',"body":"Minimum system: WebKitGTK 2.36"}')
+		local list = "[" .. newer .. "," .. release("v9.3.1", false) .. "]"
+		local ok, failure = pcall(function()
+			helpers.assert_eq(Parser.parse_tag(M._select_channel_release(list, "main")), "v9.3.1")
+			reads = "2.36.0"
+			helpers.assert_eq(Parser.parse_tag(M._select_channel_release(list, "main")), "v9.4.0")
+			reads = nil
+			helpers.assert_eq(Parser.parse_tag(M._select_channel_release(list, "main")), "v9.4.0",
+				"without WebKitGTK nothing is withheld")
+		end)
+		M.webkit_version = real
+		if not ok then error(failure, 0) end
+	end)
+
 	helpers.it("current_version returns the driver version", function()
 		local v = M.current_version()
 		helpers.assert_true(type(v) == "string", "version should be a string")
