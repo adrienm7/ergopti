@@ -749,6 +749,16 @@ local function request_ports()
 				"if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
 		end,
 		read_clipboard = function() return require("clipboard.adapters.clipboard").read_for_display() end,
+		save_path = function(default_name)
+			local start = require("settings.engine.paths").home() .. "/" .. default_name
+			local path, why = require("apps.ui.chooser").pick_path(require("core.process.adapters.shell_runner"),
+				i18n_label("editor.hotstrings.export"), false, start, nil, { save = true, filter = "*.json" })
+			if not path then Logger.info(LOG, "No export file chosen: %s.", tostring(why)) end
+			return path
+		end,
+		write_file = function(path, text)
+			return require("core.fs.adapters.file_system").write(path, text) == true
+		end,
 	}
 end
 

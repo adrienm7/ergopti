@@ -1159,6 +1159,16 @@ function render() {
 			'</button></h2>';
 		html += '<small class="sec-cnt">(' + (searching ? idx.length : cnt) + ')</small>';
 		html +=
+			'<button type="button" class="sec-export btn btn-sm btn-s" aria-label="' +
+			escapeHtml(_t('editor.hotstrings.export')) +
+			' ' +
+			secName +
+			'" onclick="LIBRARY_EXPORT.section(' +
+			si +
+			')" onmousedown="event.stopPropagation()">' +
+			escapeHtml(_t('editor.hotstrings.export')) +
+			'</button>';
+		html +=
 			'<button type="button" class="sec-del" aria-label="' +
 			escapeHtml(_t('common.delete')) +
 			' ' +
@@ -2871,6 +2881,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	TEST_ZONE.wire();
 	LIST_KEYS.wire();
 	CLIPBOARD_PREFILL.wire();
+	LIBRARY_EXPORT.wire();
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

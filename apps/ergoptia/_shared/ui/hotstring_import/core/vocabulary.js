@@ -29,7 +29,8 @@ var HOTSTRING_IMPORT_PARTS = (function () {
 		EMPTY_OUTPUT: 'empty_output',
 		TEMPLATE_REFUSED: 'template_refused',
 		UNSUPPORTED_VARIABLE: 'unsupported_variable',
-		UNSUPPORTED_KIND: 'unsupported_kind'
+		UNSUPPORTED_KIND: 'unsupported_kind',
+		ACTION: 'action'
 	});
 
 	// What a reader could not read, while the rest of the file imports.

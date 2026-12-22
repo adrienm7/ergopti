@@ -264,7 +264,7 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, data}. Handled
-; actions: save, save_pref, new_clipboard, window_focus, close.
+; actions: save, save_pref, new_clipboard, export_file, window_focus, close.
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
@@ -293,6 +293,8 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_Close), -1)
 	} else if (Action == "new_clipboard") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data), -1)
+	} else if (Action == "export_file") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_ExportFile, Data), -1)
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
@@ -562,6 +564,39 @@ _HsEdWeb_NewClipboardJs(Data) {
 		return "window.newEntryClipboard({ok:false,reason:" . _HsEdWeb_JsStr(Reason) . "})"
 	}
 	return "window.newEntryClipboard({ok:true,text:" . _HsEdWeb_JsStr(Text) . "})"
+}
+
+; Saves an export where the user chooses (the page builds the text,
+; _shared/ui/hotstring_editor/library_export.js) and says how it ended.
+; @param {Map} Data { name: String, content: String }.
+; @param {Func} PickFn (DefaultName) -> chosen path or "".
+_HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {
+	_HsEdWeb_Eval(_HsEdWeb_ExportFileJs(Data, PickFn))
+}
+
+_HsEdWeb_ExportFileJs(Data, PickFn) {
+	Refuse(Reason) => "window.exportResult({ok:false,reason:" . _HsEdWeb_JsStr(Reason) . "})"
+	Name := (Data is Map) ? Data.Get("name", "") : ""
+	Content := (Data is Map) ? Data.Get("content", "") : ""
+	if !(Name is String) || Name == "" || !(Content is String) || Content == "" {
+		try LoggerWarn("HsEditor", "An export without its name or its content was refused.")
+		return Refuse("bad_request")
+	}
+	; The page proposes one file name, never a folder.
+	Path := PickFn.Call(RegExReplace(RegExReplace(Name, '[\x00-\x1f/\\:*?"<>|]', "_"), "^[.\s]+", "_"))
+	if Path == ""
+		return Refuse("cancelled")
+	if !FSWrite(Path, Content) {
+		try LoggerError("HsEditor", "The hotstring export could not be written.")
+		return Refuse("write_failed")
+	}
+	try LoggerSuccess("HsEditor", "Hotstrings exported ({1} character(s)).", StrLen(Content))
+	return "window.exportResult({ok:true,path:" . _HsEdWeb_JsStr(Path) . "})"
+}
+
+; S16 asks before overwriting.
+_HsEdWeb_PickExportPath(DefaultName) {
+	return Ui_FileSelect("S16", A_MyDocuments . "\" . DefaultName, t("editor.hotstrings.export"), "JSON (*.json)")
 }
 
 ; Closes the editor window (frontend "close" button / Esc).

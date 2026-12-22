@@ -121,6 +121,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit fill a new hotstring from the clipboard in their
 	// own step of Core / js.
 	'tools/test/browser/hotstring-editor-clipboard.playwright.cjs',
+	// Real Chromium and WebKit export hotstrings and read the file back in
+	// their own step of Core / js.
+	'tools/test/browser/hotstring-editor-export.playwright.cjs',
 	// Real Chromium and WebKit fire the test zone, mark the non-breaking spaces
 	// and drive the list keyboard in their own step of Core / js.
 	'tools/test/browser/hotstring-editor-test-zone.playwright.cjs',

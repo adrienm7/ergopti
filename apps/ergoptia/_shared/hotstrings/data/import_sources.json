@@ -11,6 +11,13 @@
 	},
 	"sources": [
 		{
+			"id": "own_export",
+			"name": "{@app}",
+			"kind": "hotstrings",
+			"extensions": ["json"],
+			"locations": {}
+		},
+		{
 			"id": "alfred",
 			"name": "Alfred",
 			"kind": "hotstrings",

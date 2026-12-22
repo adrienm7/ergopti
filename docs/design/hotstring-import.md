@@ -29,7 +29,8 @@ output builder, the four flags of the personal file, a category path, the
 look-alike codes and where it came from. What Ergoptia cannot reproduce is a
 skipped record with a closed reason (`script`, `form`, `image`, `regex`,
 `nested_snippet`, `no_trigger`, `empty_output`,
-`template_refused`, `unsupported_variable`, `unsupported_kind`); a line or
+`template_refused`, `unsupported_variable`, `unsupported_kind`,
+`action`); a line or
 entry it cannot read is a warning (`unreadable_line`, `unreadable_entry`,
 `stray_apostrophe`, `rich_text_flattened`, `encoding_replaced`) and the rest
 of the file still imports.
@@ -67,6 +68,20 @@ texts, triggers that fire at the wrong time, and triggers another entry fires
 before (`shadowed`), judged by the editor's own rules
 (`hotstring_trigger_conflicts.js`) over what would be on after the import; its
 button turns the imported one of the two off.
+
+## Ergoptia's own file
+
+The editor's « Export… » buttons (`hotstring_editor/library_export.js`) write
+a section or the ticked hotstrings as JSON, `format:
+"personal-hotstrings/1"` then `sections` of `name`, `description` and
+`entries`; an entry has `trigger`, `output` and only the options it uses
+(`is_word`, `auto_expand`, `is_case_sensitive`, `final_result`, `template`,
+`priority`, `enabled: false`). The host asks where to save it (page action
+`export_file { name, content }`, answered by `window.exportResult({ ok, path,
+reason })`). The `own_export` reader takes it back through the same preview; a
+template is compiled again, and an entry that runs an action is refused both
+ways, since the preview shows a text and a file must not bring an action
+nobody saw.
 
 ## Diagnostics
 
