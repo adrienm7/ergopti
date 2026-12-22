@@ -9,11 +9,18 @@
  * ==============================================================================
  */
 
+/** The section of the app's pages. */
+const APP = '/ergoptia';
+
 /** The route of every page another page links to. */
 export const ROUTES = Object.freeze({
 	home: '/',
 	layout: '/ergopti',
-	app: '/ergoptia',
+	app: APP,
+	expansion: `${APP}/text-expansion`,
+	ai: `${APP}/ai`,
+	settings: `${APP}/settings`,
+	help: `${APP}/help`,
 	lab: '/lab',
 	trainer: '/lab/ergotype',
 	learn: '/learn',
