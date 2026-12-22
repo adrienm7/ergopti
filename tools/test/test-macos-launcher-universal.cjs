@@ -205,6 +205,7 @@ set -euo pipefail
 REPO_ROOT="$1"
 LAUNCHER_DIR="$1/launcher"
 BUILD_DIR="$1/build"
+MINIMUM_MACOS=11.0
 APP_PATH="$1/app"
 log() { :; }
 fail() { printf 'FAIL:%s\\n' "$*" >&2; exit 1; }

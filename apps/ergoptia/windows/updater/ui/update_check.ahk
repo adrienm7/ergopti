@@ -115,7 +115,7 @@ UpdateCheck_Begin(Request, Current) {
 ; Shows the answer of one manual check. The answer of another check (superseded
 ; by a later click, or of a window closed meanwhile) is ignored.
 ; @param Request {Object} The manual check's request context.
-; @param Answer {Map} { state, current, latest?, others?, reason?, detail?, release?,
+; @param Answer {Map} { state, current, latest?, others?, withheld?, reason?, detail?, release?,
 ;   rate_limited?, server_unavailable?, network_report? }: reason names a
 ;   UC_REASONS entry for an error, whose evidence turns it into an "offline" or
 ;   "unavailable" notice (UpdateCheck_ClassifyFailure); release is the offered
@@ -133,7 +133,7 @@ UpdateCheck_ShowResult(Request, Answer) {
 		throw ValueError("Unknown update-check answer: " . Phase)
 	State := Map("state", Phase, "channel", Request.Channel,
 		"current", Answer.Get("current", ""), "latest", Answer.Get("latest", ""),
-		"others", Answer.Get("others", []))
+		"others", Answer.Get("others", []), "withheld", Answer.Get("withheld", 0))
 	if (Phase == "offline" || Phase == "unavailable")
 		throw ValueError("An update-check failure names its reason, not its phase: " . Phase)
 	if (Phase == "error") {
@@ -238,7 +238,8 @@ UpdateCheck_ClassifyFailure(Reason, RateLimited := false, ServerUnavailable := f
 UpdateCheck_ShowAvailable(Release, Request) {
 	return UpdateCheck_ShowResult(Request, Map("state", "available",
 		"current", Updater_CurrentVersion(), "latest", Release.Tag,
-		"others", _Updater_RequestOtherChannels(Request), "release", Release))
+		"others", _Updater_RequestOtherChannels(Request), "release", Release,
+		"withheld", _Updater_RequestWithheld(Request)))
 }
 
 ; Closes the window when it still shows a check that ended without an answer
@@ -300,6 +301,11 @@ _UpdateCheck_StateJson(State) {
 		. ',"others":[' . Others . ']'
 	if State.Get("check_only", false)
 		Json .= ',"check_only":true'
+	Withheld := State.Get("withheld", 0)
+	if IsObject(Withheld)
+		Json .= ',"withheld":{"tag":' . JsonStringLiteral(Withheld["tag"])
+			. ',"name":' . JsonStringLiteral(Withheld["name"])
+			. ',"minimum":' . JsonStringLiteral(Withheld["minimum"]) . '}'
 	if State.Has("notes") {
 		Notes := State["notes"]
 		Json .= ',"notes":{"body":' . JsonStringLiteral(Notes["body"], true)

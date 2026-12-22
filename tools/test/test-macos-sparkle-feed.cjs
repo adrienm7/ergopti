@@ -2300,6 +2300,8 @@ try {
 	try {
 		for (const relative of [
 			'tools/build/launcher_localizations.py',
+			repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+			repoPaths.rel('updater', 'data/minimum_system.json'),
 			'apps/ergoptia/_shared/core/text/data/identifiers.sh',
 			'apps/ergoptia/macos/ai/engine/network-retry.sh',
 			'apps/ergoptia/_shared/core/network/data/route_origins.json',

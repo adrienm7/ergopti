@@ -796,6 +796,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],
 			"repro": "npm run test:scratch-copies"
+		},
+		{
+			"id": "minimum-system",
+			"ordinal": 934,
+			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
+			"cmd": "node",
+			"args": ["tools/test/test-minimum-system.cjs"],
+			"repro": "npm run test:minimum-system"
+		},
+		{
+			"id": "changelog-minimum-system",
+			"ordinal": 935,
+			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
+			"cmd": "node",
+			"args": ["tools/test/test-changelog-minimum-system.cjs"],
+			"repro": "npm run test:changelog-minimum-system"
 		}
 	]
 }
