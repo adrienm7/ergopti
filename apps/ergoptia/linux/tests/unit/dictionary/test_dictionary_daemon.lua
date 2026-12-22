@@ -88,7 +88,7 @@ local function daemon(options)
 		_cached_app_id = options.app or "gedit",
 		keystats = { discard_roi = noop, record_roi_text = noop, is_unrecorded_app = function() return false end,
 			suppress = noop, unsuppress = noop, on_keydown = noop, record_hotstring = noop,
-			record_suggestion = noop, record_roi_key = noop, record_correction = noop },
+			record_suggestion = noop, record_roi_key = noop, row_marker = function() end, record_correction = noop },
 	}, { __index = _G })
 	local character, control = main_callbacks(environment)
 	local layer = helpers.load_module(LAYER)

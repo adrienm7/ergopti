@@ -764,6 +764,57 @@ helpers.describe("physical-backspace-corrections", function()
     keystats = helpers.load_module("metrics.engine.keystats")
     if not ok then error(err, 0) end
   end)
+  it("(ledger-markers) records Escape and the navigation keys, each closing its row as on Windows and macOS", function()
+    local captured = {}
+    local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]
+    package.loaded["metrics.engine.journal.sqlite_writer"] = setmetatable({
+      is_available = function() return true end,
+      open_db = function() return true end,
+      insert_typing_events = function(_, rows) captured[#captured + 1] = rows; return true end,
+    }, { __index = function() return function() return true end end })
+    require("tests.support.core.sqlite_flush_fake").attach(package.loaded["metrics.engine.journal.sqlite_writer"])
+    local ok, err = pcall(function()
+      package.loaded["core.fs.adapters.storage"] = Fakes.storage()
+      package.loaded["metrics.engine.keystats"] = nil
+      local kl = require("metrics.engine.keystats")
+      kl.init({})
+      require("tests.support.metrics.consent_fixture").enable(kl)
+      local markers = {}
+      for _, name in ipairs({ "escape", "left", "right", "up", "down", "delete", "home", "end", "pageup", "pagedown", "f1", "f12" }) do
+        markers[#markers + 1] = kl.row_marker(name, { mods = { shift = true } })
+      end
+      helpers.assert_eq(table.concat(markers, " "),
+        "[ESC] [LEFT] [RIGHT] [UP] [DOWN] [DELETE] [HOME] [END] [PAGEUP] [PAGEDOWN] [F1] [F12]")
+      for _, held in ipairs({ "ctrl", "alt", "meta" }) do
+        helpers.assert_nil(kl.row_marker("left", { mods = { [held] = true } }), held .. " makes it a shortcut")
+      end
+      for _, name in ipairs({ "backspace", "insert", "tab", "enter", "shortcut" }) do
+        helpers.assert_nil(kl.row_marker(name), name)
+      end
+      kl.on_keydown("a", 1000, "ledger", 30)
+      kl.record_marker("ledger", "[ESC]", 1100, 1)
+      kl.on_keydown("b", 1200, "ledger", 48)
+      kl.on_keydown("\t", 1300, "ledger", 15)
+      kl.on_keydown("c", 1400, "ledger", 46)
+      kl.flush()
+      local rows, text = {}, {}
+      for _, row in ipairs(captured[1]) do
+        local tokens = {}
+        for _, event in ipairs(require("core.text.engine.json").decode(row.events_json)) do tokens[#tokens + 1] = event[1] end
+        rows[#rows + 1], text[#text + 1] = table.concat(tokens, " "), row.text
+      end
+      helpers.assert_eq(rows, { "a [ESC]", "b [TAB]", "c" })
+      helpers.assert_eq(text, { "a", "b\t", "c" }, "a key that types nothing adds nothing to the text")
+      local first = require("core.text.engine.json").decode(captured[1][1].events_json)[2]
+      helpers.assert_eq(first[2], 100)
+      helpers.assert_eq(first[3].sk, 1, "the physical source key is Escape")
+      helpers.assert_eq(pcall(kl.record_marker, "ledger", "x", 1500), false)
+    end)
+    package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
+    package.loaded["metrics.engine.keystats"] = nil
+    keystats = helpers.load_module("metrics.engine.keystats")
+    if not ok then error(err, 0) end
+  end)
   it("physical-backspace-corrections: corrections leave the live speed unchanged", function()
     local function live_wpm(stream)
       require("metrics.engine.journal.sqlite_writer").close_db()
@@ -1265,6 +1316,20 @@ helpers.describe("keystats cuts rows by the shared row rule (ledger-row-format)"
       kl.on_keydown("d", now + 10, "code")
       kl.flush()
       helpers.assert_eq(#rows, 3, "an explicit flush writes the open row")
+      kl.on_keydown("e", now + 20, "code")
+      kl.on_keydown("f", now + 30, "mail")
+      kl.on_keydown("g", now + 40, "code")
+      kl.flush()
+      local texts = {}
+      for index = 4, #rows do texts[#texts + 1] = rows[index].text end
+      table.sort(texts)
+      helpers.assert_eq(texts, { "e", "f", "g" }, "a switch of application closes the row it leaves")
+      local before = #rows
+      kl.on_keydown("h", now + 50, "code")
+      kl.end_typing_burst()
+      kl.on_keydown("i", now + 60, "code")
+      kl.flush()
+      helpers.assert_eq(#rows - before, 2, "so does another window of the same application")
     end)
     Monotonic.now_ms = previous_now
     package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
