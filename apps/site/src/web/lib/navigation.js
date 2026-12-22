@@ -36,6 +36,9 @@ export const ROUTES = Object.freeze({
 	download: '/download',
 	developers: '/developers',
 	accessibility: '/accessibility',
+	notice: '/legal/notice',
+	privacy: '/legal/privacy',
+	licences: '/legal/licences',
 	search: '/search',
 	changelog: '/changelog',
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
@@ -54,9 +57,11 @@ export const FOOTER = Object.freeze([
 	'download',
 	...HEADER.slice(3),
 	'developers',
-	'changelog',
-	'accessibility'
+	'changelog'
 ]);
+
+/** The footer's legal pages, in order. */
+export const LEGAL = Object.freeze(['notice', 'privacy', 'licences', 'accessibility']);
 
 /** The former Lab tab where a layout is tried without installing it. */
 export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';

@@ -1,0 +1,42 @@
+---
+title: Licences et crédits
+description: La licence du projet, et les travaux d’autres auteurs qui font fonctionner le site et l’application.
+---
+
+## Notre travail
+
+La disposition, les applications, les paquets et ce site sont sous [licence MIT]({repository}/blob/main/LICENSE) : vous pouvez les utiliser, les modifier et les partager, à condition de garder la mention de droit d’auteur.
+
+## Polices
+
+Toutes sous licence SIL Open Font License 1.1, et servies par ce site.
+
+- [Inter Tight](https://github.com/rsms/inter)
+- [Instrument Serif](https://github.com/Instrument/instrument-serif)
+- [Noto Sans](https://notofonts.github.io)
+- [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/)
+- [OpenDyslexic](https://opendyslexic.org)
+
+## Ce site
+
+- [Svelte et SvelteKit](https://svelte.dev) : MIT
+- [Pagefind](https://pagefind.app) : MIT
+- [AOS](https://github.com/michalsnik/aos) : MIT
+- [tocbot](https://tscanlin.github.io/tocbot/) : MIT
+
+## L’application et le Lab
+
+Les principaux composants qu’ils contiennent. Les mentions complètes accompagnent chaque paquet et sont [dans le dépôt]({repository}).
+
+- [AutoHotkey v2](https://www.autohotkey.com) : GPL-2.0
+- [Hammerspoon](https://www.hammerspoon.org) : MIT
+- [Sparkle](https://sparkle-project.org) : MIT
+- [Lua, LuaJIT](https://www.lua.org) : MIT
+- [Chart.js](https://www.chartjs.org) : MIT
+- [fengari](https://fengari.io) : MIT
+- [smol-toml](https://github.com/squirrelchat/smol-toml) : BSD-3-Clause
+- Dictionnaires : [Lexique](http://www.lexique.org), [12dicts et AGID](http://wordlist.aspell.net), [FrequencyWords](https://github.com/hermitdave/FrequencyWords), sous CC BY-SA 4.0
+
+## Noms des autres
+
+Les dispositions, produits et sociétés que ce site nomme appartiennent à leurs propriétaires. Ils sont nommés pour les décrire ou les comparer, sans accord ni lien avec eux. GitHub et Discord sont des marques de leurs propriétaires.
