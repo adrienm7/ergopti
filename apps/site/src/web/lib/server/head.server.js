@@ -12,6 +12,7 @@
 import paths from '#manifest/paths.json' with { type: 'json' };
 import products from '#manifest/products.json' with { type: 'json' };
 import seoConfig from '#site-seo/seo.config.json';
+import { IS_COPY } from './build.server.js';
 import { validateConfig } from '#site-seo/lib/config.js';
 import { DEFAULT_LANGUAGE, LANGUAGES, inLanguage, isTranslated } from '#lib/i18n/languages.js';
 import { headTags } from '#site-seo/lib/head.js';
@@ -19,11 +20,6 @@ import { organization, person, webPage, website } from '#site-seo/lib/jsonld.js'
 
 /** The validated SEO configuration, for the JSON-LD builders. */
 export const seo = validateConfig(seoConfig, { products, paths });
-
-// The base path of this build, as vite.config.js reads it.
-const BASE = process.env.BASE_PATH ?? '';
-/** A copy of the site under a base path, such as the development site, stays out of search engines. */
-const IS_COPY = BASE !== '';
 
 /**
  * The head of a page. Every page is a WebPage node; the home page also defines
