@@ -52,7 +52,7 @@ h1 {
 /* ================================ */
 
 /* The field group keeps no frame of its own. */
-#rows {
+.rows {
 	border: 0;
 	margin: 0;
 	min-inline-size: 0;
