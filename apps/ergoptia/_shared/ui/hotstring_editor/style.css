@@ -26,7 +26,7 @@
 
 	/* A window this short (a 400 % zoom) has no room for a fixed header above the
 	   entries and a bulk bar below them: the header scrolls away with the list. */
-	@media (max-height: 20rem) {
+	@media (max-height: 25rem) {
 		:root {
 			--header-position: static;
 			--page-overflow: auto;
@@ -512,6 +512,8 @@ body {
 	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
 	flex-shrink: 0;
+	/* The category chips take a row of their own. */
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	padding: 0.5rem 1rem;
 }
@@ -1827,4 +1829,14 @@ details.tpl-panel.tpl-disabled summary {
 	flex: 1;
 	font: inherit;
 	overflow-wrap: anywhere;
+}
+
+.chip {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+/* Three ways out of a conflict beside Cancel: they wrap in a narrow window. */
+#confirm-modal .modal-foot {
+	flex-wrap: wrap;
 }
