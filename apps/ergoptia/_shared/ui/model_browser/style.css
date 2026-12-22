@@ -16,7 +16,7 @@
 	--bg-alt: var(--theme-hue-262629);
 	--bg-head: var(--theme-hue-2d2d30);
 	--row-hover: var(--theme-hue-2f3137);
-	--row-sel: var(--theme-hue-094771);
+	--row-sel: var(--theme-hue-0a3a6e);
 	--row-sel-border: var(--theme-hue-1f6feb);
 	--text: var(--theme-hue-d4d4d6);
 	/* 5.2:1 on the header and alternate rows (WCAG 1.4.3). */
@@ -189,8 +189,8 @@ tbody tr.selected {
 	box-shadow: inset 0.125rem 0 0 var(--row-sel-border);
 }
 
-/* The dim text is 3.7:1 on the selection's blue; a lighter grey keeps 4.5:1
-   (WCAG 1.4.3). */
+/* The dim text is too dark on the selection's blue; a lighter grey keeps 7:1
+   (WCAG 1.4.6). */
 tbody tr.selected td.num,
 tbody tr.selected .sub {
 	color: var(--theme-hue-d0d0d4);

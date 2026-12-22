@@ -2,8 +2,8 @@
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 98,
-		"total": 8539,
-		"colour": 1184,
+		"total": 8538,
+		"colour": 1183,
 		"id_selector": 55,
 		"specificity": 373,
 		"unlayered": 3847,
@@ -101,7 +101,7 @@
 			"unlayered": 26
 		},
 		"apps/ergoptia/_shared/ui/theme.css": {
-			"colour": 236,
+			"colour": 235,
 			"important": 20,
 			"specificity": 5,
 			"unlayered": 45
