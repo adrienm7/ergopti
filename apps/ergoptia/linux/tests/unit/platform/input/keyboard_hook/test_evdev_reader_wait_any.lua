@@ -131,7 +131,9 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 			writer:write("x"); writer:flush()
 			local luv = require("luv")
 			local started = luv.hrtime()
-			helpers.assert_eq(reader.wait_any_readable(2000), true, "data wakes the wait")
+			local ready, input = reader.wait_any_readable(2000)
+			helpers.assert_eq(ready, true, "data wakes the wait")
+			helpers.assert_eq(input, true, "and it is the input device that woke it")
 			-- Counted outcome plus a generous ceiling: a wake takes microseconds,
 			-- the timeout it replaced two seconds.
 			helpers.assert_true((luv.hrtime() - started) / 1e6 < 1500, "the wait did not return at once")
@@ -142,6 +144,26 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 		end)
 	end)
 end
+
+helpers.describe("evdev_reader: a companion's own deadline", function()
+	helpers.it("(idle-quiet-wait) cuts a long wait to a companion's own deadline", function()
+		local reader = helpers.load_module("platform.input.evdev_reader")
+		local backend = waiting_backend(false)
+		local asked = nil
+		backend.poll_many = function(_, _, timeout_ms) asked = timeout_ms; return false end
+		reader._set_backend(backend)
+		reader.open("/dev/input/event3")
+		local function asked_with(limit_ms, timeout_ms)
+			reader.wait_any_readable(timeout_ms, { { begin = function() return {}, 0, limit_ms end, finish = function() end } })
+			return asked
+		end
+		helpers.assert_eq(asked_with(40, 250), 40, "a GLib timer due in 40 ms is not late")
+		helpers.assert_eq(asked_with(-1, 250), 250, "GLib's « never »")
+		helpers.assert_eq(asked_with(nil, 250), 250)
+		helpers.assert_eq(asked_with(40, 8), 8, "a wait already shorter is never lengthened")
+		reader._reset_backend()
+	end)
+end)
 
 helpers.describe("evdev_reader: the wait companion", function()
 	helpers.it("opens and finishes the companion around a wait, with its records", function()
@@ -238,8 +260,9 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 			local companion = { begin = function() return records, 1 end, finish = function() finished = true end }
 			luv.fs_write(glib_fd, "x")
 			local started = luv.hrtime()
-			helpers.assert_eq(reader.wait_any_readable(2000, { companion }), true,
-				"the companion's descriptor wakes the wait")
+			local ready, input = reader.wait_any_readable(2000, { companion })
+			helpers.assert_eq(ready, true, "the companion's descriptor wakes the wait")
+			helpers.assert_eq(input, false, "a companion's event is not the user's input")
 			helpers.assert_true((luv.hrtime() - started) / 1e6 < 1500, "the wait did not return at once")
 			helpers.assert_true(records[0].revents ~= 0, "the companion gets its descriptor's readiness back")
 			helpers.assert_true(finished)

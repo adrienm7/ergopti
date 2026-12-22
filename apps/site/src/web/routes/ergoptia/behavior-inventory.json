@@ -44,7 +44,7 @@
 				{
 					"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "eb7ce31e6cce4c00d81599655584392c35a7b7e8d0d2bc0d26cd76f0fea6652c"
+					"sha256": "780706bbb8c9ee9ed14463faf5931a5536e165530f8bc9f6ea3f2ee673833656"
 				}
 			]
 		}
@@ -99,7 +99,7 @@
 				{
 					"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "eb7ce31e6cce4c00d81599655584392c35a7b7e8d0d2bc0d26cd76f0fea6652c"
+					"sha256": "780706bbb8c9ee9ed14463faf5931a5536e165530f8bc9f6ea3f2ee673833656"
 				}
 			]
 		}
@@ -154,7 +154,7 @@
 				{
 					"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "eb7ce31e6cce4c00d81599655584392c35a7b7e8d0d2bc0d26cd76f0fea6652c"
+					"sha256": "780706bbb8c9ee9ed14463faf5931a5536e165530f8bc9f6ea3f2ee673833656"
 				}
 			]
 		}
@@ -206,7 +206,7 @@
 				{
 					"file": "apps/ergoptia/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "e1e1824936aba6382c9c65dad8c23d79a59e570f8baed5852d7f34c1290bd9b5"
+					"sha256": "cd8eb8e60af5ea9827bf771236713bbed4606e1e3bbf2cef32b305f81b44c32c"
 				}
 			]
 		}
@@ -308,7 +308,7 @@
 				{
 					"file": "apps/ergoptia/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "e1e1824936aba6382c9c65dad8c23d79a59e570f8baed5852d7f34c1290bd9b5"
+					"sha256": "cd8eb8e60af5ea9827bf771236713bbed4606e1e3bbf2cef32b305f81b44c32c"
 				}
 			]
 		}
@@ -360,7 +360,7 @@
 				{
 					"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "eb7ce31e6cce4c00d81599655584392c35a7b7e8d0d2bc0d26cd76f0fea6652c"
+					"sha256": "780706bbb8c9ee9ed14463faf5931a5536e165530f8bc9f6ea3f2ee673833656"
 				}
 			]
 		}

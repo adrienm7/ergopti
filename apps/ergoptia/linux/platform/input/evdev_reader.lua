@@ -367,7 +367,11 @@ local function build_ffi_backend()
 					slot = slot + 1
 				end
 			end
-			return rc > 0
+			local input = false
+			for index = 0, count - 1 do
+				if many[index].revents ~= 0 then input = true; break end
+			end
+			return rc > 0, input
 		end,
 		close = function(fd)
 			if native_close(fd) == 0 then return true end
@@ -802,12 +806,17 @@ end
 --- @param timeout_ms integer Milliseconds; 0 returns at once.
 --- @param companions table|nil Other event sources polled in the same wait (the
 ---   event loop's libuv descriptor, the tray's GLib main context), an array of
----   { begin() -> pollfd-shaped records, count; finish() }. A companion that
----   raises once is retired for the process; the others stay polled.
+---   { begin() -> pollfd-shaped records, count, limit_ms; finish() }. limit_ms is
+---   how soon the companion has work no descriptor announces (a GLib timer), nil
+---   or negative for never; it shortens a longer wait, so a companion whose
+---   work can always be due gives it a floor. A companion that raises once is
+---   retired for the process; the others stay polled.
 --- @return boolean|nil ready True when a source is readable (or in error, so the
 ---   pump sees and retires it); false on timeout; nil when no wait is possible
 ---   (busy reader, no open source, or a backend without a multi-descriptor wait),
 ---   so the caller yields another way instead of treating it as a quiet wait.
+--- @return boolean|nil input Whether an input device is what woke it, not a
+---   companion; nil when the backend cannot say.
 function M.wait_any_readable(timeout_ms, companions)
 	if _busy or _native_debt or not _backend then return nil end
 	local many = rawget(_backend, "poll_many")
@@ -833,13 +842,16 @@ function M.wait_any_readable(timeout_ms, companions)
 	local opened = 0
 	for _, companion in ipairs(companions or NO_COMPANIONS) do
 		if not _refused_companions[companion] then
-			local begun, records, records_count = pcall(companion.begin)
+			local begun, records, records_count, limit_ms = pcall(companion.begin)
 			if begun then
 				opened = opened + 1
 				_wait_opened[opened] = companion
 				local group = _wait_groups[opened]
 				if not group then group = {}; _wait_groups[opened] = group end
 				group.records, group.count = records, records and records_count or 0
+				if type(limit_ms) == "number" and limit_ms >= 0 and limit_ms < timeout_ms then
+					timeout_ms = limit_ms
+				end
 			else
 				-- Retired after one report: the input wait alone stays correct. Its
 				-- finish still runs, so a half-opened begin releases what it took.
@@ -851,7 +863,7 @@ function M.wait_any_readable(timeout_ms, companions)
 	end
 	for index = opened + 1, #_wait_opened do _wait_opened[index] = nil end
 	_busy = true
-	local ok, ready = pcall(many, _wait_fds, count, timeout_ms, opened > 0 and _wait_groups or nil, opened)
+	local ok, ready, input = pcall(many, _wait_fds, count, timeout_ms, opened > 0 and _wait_groups or nil, opened)
 	_busy = false
 	for index = 1, opened do
 		local companion = _wait_opened[index]
@@ -863,7 +875,7 @@ function M.wait_any_readable(timeout_ms, companions)
 		end
 	end
 	if not ok or type(ready) ~= "boolean" then return nil end
-	return ready
+	return ready, input
 end
 
 --- Checks private provider/session identity, not an unobserved kernel state lease.
