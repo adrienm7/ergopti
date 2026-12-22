@@ -14,7 +14,7 @@ local Shell = require("core.process.adapters.shell_runner")
 
 local SECRET = "phrase tapée avant le coffre"
 local MODULES = {
-	"metrics.engine.keystats", "metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.vault", "metrics.engine.privacy.vault_pass",
+	"metrics.engine.keystats", "metrics.engine.journal.device_ledger", "metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.vault", "metrics.engine.privacy.vault_pass",
 	"metrics.engine.privacy.text_cipher", "metrics.engine.privacy.text_migration", "metrics.engine.privacy.roi_policy",
 }
 
