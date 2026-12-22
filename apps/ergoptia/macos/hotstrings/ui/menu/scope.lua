@@ -54,6 +54,7 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.EXPANSION_DELAY, setter = "set_base_delay", getter = "get_base_delay" },
 	{ key = require("settings.engine.keys").LEAF.IDLE_RESET_SECONDS, setter = "set_idle_reset_seconds", getter = "get_idle_reset_seconds" },
 	{ key = require("settings.engine.keys").LEAF.CASCADE_MAX_ARROWS, setter = "set_cascade_max_arrows", getter = "get_cascade_max_arrows" },
+	{ key = require("settings.engine.keys").LEAF.REMINDER_MODE, setter = "set_reminder_mode", getter = "get_reminder_mode" },
 	{ key = require("settings.engine.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },
@@ -80,12 +81,13 @@ local OWNERS = {
 	{ key = "dynamichotstrings_user_code_enabled", native = "dynamic",
 		setter = "set_user_code_enabled", getter = "user_code_is_enabled" },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »: the expander
-	-- reads the four together, so apply_values publishes them as one.
+	-- reads them together, so apply_values publishes them as one.
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
 	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
 	-- « Applications sans hotstrings », published with them (language_filter.lua).
 	{ key = "hotstrings_disabled_apps", language = true },
+	{ key = "hotstrings_personal_only_apps", language = true },
 	-- « Dictionnaire »: the layer reads its four leaves together
 	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
 	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
@@ -362,6 +364,7 @@ function M.new(options)
 				[LEAF.TYPED_LANGUAGES_APPS] = state[LEAF.TYPED_LANGUAGES_APPS],
 				[DISABLED] = state[DISABLED],
 				[LEAF.DISABLED_APPS] = state.hotstrings_disabled_apps,
+				[LEAF.PERSONAL_ONLY_APPS] = state.hotstrings_personal_only_apps,
 			}) ~= true then
 				return false
 			end

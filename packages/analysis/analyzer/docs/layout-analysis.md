@@ -1847,7 +1847,8 @@ keyboard's geometry, ISO for a split or ortholinear board; the other stays
 listed, unticked. A saved selection stays the user's. Scoring the whole
 library (649 layouts on 2026-11-19) takes 2.5 to 7.6 s of engine time (V8:
 some 3 to 10 ms a layout, a book to a million Wikipedia sentences), too long
-for one task, so `analyse` scores `ANALYSE_SLICE` (4) layouts at a time and
+for one task, so `analyse` scores one frame's worth of layouts at a time (`page_turn.js`), at
+most `ANALYSE_SLICE` (4), and
 yields to the page between slices (a `MessageChannel` turn, not a clamped
 timer): the status counts « Scoring the layouts: n of N », and the best so far
 (chart and leaders, not the table nor the other tabs, and nothing behind
@@ -1869,6 +1870,13 @@ load `_generated/corpus_<id>.js` by URL. `onResults` listeners get
 layout object compared. A host `store` (`{list(), save(layout), remove(id)}`, each returning a
 promise; the app's data folder, the site's IndexedDB) replaces `localStorage`
 for the layouts imported from files.
+
+On the site, the editor's default ranking (first corpus, ISO keyboard, no setting
+changed) is computed by the build (`site-library-ranking.cjs`) with the page's own
+`board/library_ranking.js`, and `board/published_ranking.js` serves it for that whole
+key only; any other case, and the app, computes. « Essayer » and the trainer read
+the library's layouts there as names until one is chosen (`site-layout-library.cjs`,
+`board/library_layouts.js`). Neither file is committed.
 
 ### Numbers, units and headers
 
@@ -1950,8 +1958,8 @@ any other entry registers its small, Title and capital forms with the output
 conformed (`trig_title`, `trig_upper` and the Shift signs of `'`, `,` and `.`),
 a trigger with an inner space also with each no-break space; an `is_word`
 trigger fires only after a character that is not a word character
-(`is_hotstring_word_char`: every non-ASCII code point is one, ’ and ★
-included); an `auto_expand` trigger fires on its last character, another on
+(`is_hotstring_word_char`: every non-ASCII code point is one, ★ included,
+except ’, the opening quotes and the no-break spaces); an `auto_expand` trigger fires on its last character, another on
 an end character (kept, or swallowed for the consumed ★), the longer of the
 two paths winning, with the no-break space before « : » and « ; » looked past;
 a `final_result` expansion resets the buffer, which keeps 256 characters.

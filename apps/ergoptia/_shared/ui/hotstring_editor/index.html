@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=13" />
+		<link rel="stylesheet" href="style.css?v=12" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -17,10 +17,10 @@
 	</head>
 	<body>
 		<!-- The spinner is drawn before the words; both say the page is loading. -->
-		<p id="loading" class="loading" role="status" data-i18n="common.loading"></p>
+		<p id="loading" role="status" data-i18n="common.loading"></p>
 
-		<main id="app" class="app" style="display: none">
-			<header id="hdr" class="hdr">
+		<main id="app" style="display: none">
+			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
 				<button
@@ -36,7 +36,7 @@
 					data-i18n="editor.hotstrings.btn_add_section"
 				></button>
 			</header>
-			<search id="search-bar" class="search-bar" aria-labelledby="search-label">
+			<search id="search-bar" aria-labelledby="search-label">
 				<!-- A shown label names the field: a placeholder vanishes as one
 				     types (WCAG 3.3.2, 2.5.3). -->
 				<label
@@ -63,9 +63,9 @@
 					style="display: none"
 				></button>
 			</search>
-			<div id="content" class="content">
+			<div id="content">
 				<!-- The sections in their order, which the user changes. -->
-				<ol id="secs-container" class="secs-container"></ol>
+				<ol id="secs-container"></ol>
 				<p
 					id="empty"
 					class="empty"
@@ -88,7 +88,7 @@
 			<p id="bulk-status" class="theme-sr-only" role="status"></p>
 		</main>
 
-		<aside id="bulk-bar" class="bulk-bar" aria-labelledby="bulk-cnt">
+		<aside id="bulk-bar" aria-labelledby="bulk-cnt">
 			<strong id="bulk-cnt" class="bulk-cnt" aria-hidden="true"></strong>
 			<hr class="bulk-sep" />
 			<!-- Shown, so the list keeps its name once an option is chosen
@@ -120,11 +120,11 @@
 			></button>
 		</aside>
 
-		<output id="save-toast" class="save-toast" data-i18n="common.saved"></output>
+		<output id="save-toast" data-i18n="common.saved"></output>
 		<!-- The suggestions for the token being typed in the output. -->
-		<ul id="ac-popup" class="ac-popup" role="listbox" aria-labelledby="e-out-label"></ul>
+		<ul id="ac-popup" role="listbox" aria-labelledby="e-out-label"></ul>
 
-		<div class="msg-modal overlay" id="msg-modal">
+		<div class="overlay" id="msg-modal">
 			<section class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-text">
 				<p id="msg-text"></p>
 				<footer class="modal-foot" style="justify-content: flex-end">
@@ -136,7 +136,7 @@
 				</footer>
 			</section>
 		</div>
-		<div class="confirm-modal overlay" id="confirm-modal">
+		<div class="overlay" id="confirm-modal">
 			<section
 				class="modal"
 				role="alertdialog"
@@ -418,6 +418,7 @@
 		<script src="../vendor/fflate.umd.js"></script>
 		<script src="../_generated/hotstring_template_registry.js"></script>
 		<script src="../hotstring_template.js"></script>
+		<script src="../page_turn.js"></script>
 		<script src="../hotstring_template_picker.js"></script>
 		<script src="../_generated/hotstring_import_sources.js"></script>
 		<script src="../hotstring_import/core/vocabulary.js"></script>

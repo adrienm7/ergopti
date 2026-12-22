@@ -44,6 +44,9 @@
 ---    in a root-owned folder, the link is the answer. Any other renaming chain
 ---    (Debian's /usr/bin/awk through /etc/alternatives to mawk) keeps the
 ---    resolved file, which names its own program.
+--- 8. A shell text kept as a constant names its programs « @{grim} »; fill()
+---    answers them when the command runs, since a module that resolved them as
+---    it loads would stop the daemon on a machine without that optional tool.
 --- ==============================================================================
 
 local M = {}
@@ -80,6 +83,10 @@ M.MOUNTINFO = "/proc/self/mountinfo"
 
 --- The rule names init() logs.
 M.RULE_ROOT_OWNED, M.RULE_FLATPAK = "root-owned system folders", "Flatpak read-only mounts"
+
+--- Never exists: the shell reports a missing program fill() names there as
+--- « not found » (exit 127), and a cascade (`grim … || maim …`) goes on.
+M.ABSENT_DIR = "/nonexistent"
 
 -- Group- and other-write permission bits.
 local GROUP_OTHER_WRITE = 18 -- 0o022
@@ -366,6 +373,18 @@ function M.path(name)
 		error("system_commands: no trusted " .. name .. ": " .. tostring(reason), 2)
 	end
 	return path
+end
+
+--- Names the programs of a constant shell text by their trusted paths. Only the
+--- driver's own texts go through it, before any user value is added to them.
+--- @param text string A shell text whose programs are written « @{name} ».
+--- @return string command The text to run, a missing program named in ABSENT_DIR.
+function M.fill(text)
+	local command = text:gsub("@{([%w][%w._+%-]*)}", function(name)
+		return (M.resolve(name)) or (M.ABSENT_DIR .. "/" .. name)
+	end)
+	if command:find("@{", 1, true) then error("system_commands.fill: malformed program marker in " .. text, 2) end
+	return command
 end
 
 --- The native ports over luv, when the runtime has it.

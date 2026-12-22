@@ -203,20 +203,27 @@ narrow). Measured runs: below, once dev has run them.
 
 ## Changes (2026-12-22): the plan, the JavaScript lots and the E2E column
 
-Run 51073069897 (dev `4c2aef4e`) against run 51036212098, job times from the
+Run 51085319080 (dev `c37aa138`) against run 51036212098, job times from the
 API, in minutes:
 
-| Job or stage                           | Before | After |
-| -------------------------------------- | -----: | ----: |
-| Release plan (every lane waits for it) |    4.5 |   1.4 |
-| Common, Unit stage, runner minutes     |     45 |    22 |
-| Common, Unit stage, longest job        |    9.4 |   4.6 |
+| Job or stage                               | Before | After |
+| ------------------------------------------ | -----: | ----: |
+| Release plan (every lane waits for it)     |    4.5 |   1.4 |
+| Common, Unit stage, runner minutes         |     45 |    19 |
+| Common, Unit stage, longest job            |    9.4 |   2.7 |
+| Common, Integration, packaging and boot    |   16.6 |   2.6 |
+| Common, Integration, generators and parity |   11.3 |   4.6 |
+| Common, E2E, Studio layout editor          |   15.6 |   7.1 |
+| Common, first job to the end of E2E        |   48.3 |  25.5 |
 
 The plan fetches the history without file contents and reads the past runs side
-by side; a JavaScript lot uses every core of its runner. The run stopped after
-Common's Unit stage on an unrelated red, so its later stages are not measured.
+by side; a JavaScript lot uses every core of its runner; the layout editor walk
+runs over one browser per core. Shared UI rendering, which had stopped on a red
+after 3.4 minutes before, ran whole in 14.8: its accessibility audit of the app
+windows took 558 s on one core and now runs over all of them (not measured in
+CI yet).
 
-Two changes follow, not measured yet. Common's E2E jobs start with Integration
+Two more changes follow, not measured yet. Common's E2E jobs start with Integration
 instead of after it. A job no hosted runner took is run once more
 (`.github/workflows/rerun-unstarted.yml`); GitHub reads that workflow from
 main, so it starts working when main holds it.

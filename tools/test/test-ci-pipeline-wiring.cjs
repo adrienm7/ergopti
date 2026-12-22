@@ -51,8 +51,9 @@
  *    which retries a failed fetch and rejects a clone still shallow. The
  *    parallel core matrix has a separate shallow checkout for its JS gates,
  *    properties and main-only mutations, pinned by test-desktop-ci-evidence.
- * 4. One root, one lane per OS: ci.yml has exactly one job without needs, the
- *    root; each lane caller needs the root alone. The publication preflight
+ * 4. Three roots, one lane per OS: the release plan and the formatter, which
+ *    every lane caller needs, and the Windows load check under Wine, which only
+ *    the Windows caller needs. The publication preflight
  *    needs core and the three lanes; release needs only that preflight.
  *    Each OS exposes Unit, E2E, Build, Testbuild and Verdict in order.
  *    macOS retains every native role inside its E2E and Testbuild matrices,
@@ -78,6 +79,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const pipeline = require('./ci-full-default.cjs');
+const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -1587,8 +1589,8 @@ function commonPlanProblems(files) {
 		for (const id of ['core', 'macos', 'windows', 'linux'])
 			assert.deepEqual(
 				root.jobs[id].needs,
-				['validate', 'prepare-common'],
-				'Every lane awaits formatting and release plan'
+				laneNeeds(id),
+				'Every lane awaits formatting and release plan, Windows also its load check'
 			);
 		assert.equal(root.jobs.core.with.common_plan, '${{ needs.prepare-common.outputs.plan }}');
 		assert.deepEqual(root.jobs.core.permissions, { contents: 'read', actions: 'read' });
@@ -4121,9 +4123,9 @@ function graphProblems(files) {
 	const roots = topLevel
 		.filter((candidate) => pipeline.needsOf(candidate.body).length === 0)
 		.map((candidate) => candidate.id);
-	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', ROOT])) {
+	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', 'windows-load', ROOT])) {
 		problems.push(
-			`ci.yml must have exactly the formatter and release-plan roots, ${ROOT}, that needs nothing; got [${roots.join(', ')}]`
+			`ci.yml must have exactly the formatter, Windows load check and release-plan roots, ${ROOT}, that need nothing; got [${roots.join(', ')}]`
 		);
 	}
 	const lanes = topLevel.filter(
@@ -4131,9 +4133,9 @@ function graphProblems(files) {
 	);
 	for (const lane of lanes) {
 		const needs = pipeline.needsOf(lane.body);
-		if (JSON.stringify(needs) !== JSON.stringify([ROOT, 'prepare-common'])) {
+		if (JSON.stringify(needs) !== JSON.stringify(laneNeeds(lane.id))) {
 			problems.push(
-				`caller ${lane.id} must need the formatter and release-plan roots, [${ROOT}], so the root fans out to one job per lane; got [${needs.join(', ')}]`
+				`caller ${lane.id} must need [${laneNeeds(lane.id).join(', ')}], so the roots fan out to one job per lane; got [${needs.join(', ')}]`
 			);
 		}
 	}
@@ -4180,15 +4182,22 @@ function graphProblems(files) {
 		problems.push('the release caller must wait for the shared core and every OS result');
 	}
 	if (
-		topLevel.length !== 7 ||
+		topLevel.length !== 8 ||
 		topLevel.some(
 			(job) =>
-				!['prepare-common', 'validate', 'core', 'macos', 'windows', 'linux', PUBLICATION].includes(
-					job.id
-				)
+				![
+					'prepare-common',
+					'windows-load',
+					'validate',
+					'core',
+					'macos',
+					'windows',
+					'linux',
+					PUBLICATION
+				].includes(job.id)
 		)
 	) {
-		problems.push('ci.yml must contain only the plan roots, the four lane callers and Release');
+		problems.push('ci.yml must contain only the three roots, the four lane callers and Release');
 	}
 	for (const rel of BOXES) {
 		const entry = files.find((candidate) => candidate.rel === rel);
@@ -4434,8 +4443,14 @@ for (const [what, rel, from, to] of [
 	[
 		'a caller that also needs another lane',
 		ENTRY,
-		"    name: 'Windows'\n    needs: [validate, prepare-common]\n",
+		"    name: 'Windows'\n    needs: [validate, prepare-common, windows-load]\n",
 		"    name: 'Windows'\n    needs: [validate, macos]\n"
+	],
+	[
+		'a Windows lane that starts before its driver loads',
+		ENTRY,
+		"    name: 'Windows'\n    needs: [validate, prepare-common, windows-load]\n",
+		"    name: 'Windows'\n    needs: [validate, prepare-common]\n"
 	],
 	[
 		'release that no longer waits for a lane',
@@ -6236,6 +6251,7 @@ function namingProblems(files) {
 							}[candidate.id] === name
 						: {
 								'prepare-common': 'Check formatting and plan shared tests',
+								'windows-load': 'Load the Windows driver (Wine)',
 								validate: 'Release plan'
 							}[candidate.id] === name
 					: entry.rel === RELEASE_BOX

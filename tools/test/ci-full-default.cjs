@@ -22,6 +22,7 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'prepare-common', null],
+	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'windows-load', null],
 	[CI_COMMON, 'shared-validation', null],
 	[CI_COMMON, 'common-integration', null],
 	[CI_COMMON, 'common-verdict', 'always()'],

@@ -98,3 +98,19 @@ _KACC_KeystatsCountsQwertyRightAlt() {
 }
 Test("kana altgr ctrl: the keystats counts QWERTY's right Alt as Alt (qwerty-keystats-ralt-alt-2026-09-27)",
 	_KACC_KeystatsCountsQwertyRightAlt)
+
+; Asked at every key the metrics record: Shift names a shortcut, it never makes one.
+_KACC_ShiftIsReadOnlyForAShortcut() {
+	Reads := Map()
+	IsDown(Held, Name) {
+		Reads[Name] := Reads.Get(Name, 0) + 1
+		return Held.Has(Name)
+	}
+	AssertEqual("", KL_Watchers_DetectShortcut(0x56, 0x2F, IsDown.Bind(Map())), "a plain letter is no shortcut")
+	AssertTrue(Reads.Has("LControl") && Reads.Has("LWin"), "a letter is judged on Ctrl, Alt and Win")
+	AssertFalse(Reads.Has("LShift") || Reads.Has("RShift"), "a letter does not read Shift")
+	AssertEqual("", KL_Watchers_DetectShortcut(0x56, 0x2F, IsDown.Bind(Map("LShift", 1))), "Shift alone is a capital")
+	AssertEqual("Ctrl+Shift+V", KL_Watchers_DetectShortcut(0x56, 0x2F, IsDown.Bind(Map("LControl", 1, "RShift", 1))),
+		"a shortcut still names Shift")
+}
+Test("keystats shortcut: Shift is read only to name a shortcut (shortcut-shift-read)", _KACC_ShiftIsReadOnlyForAShortcut)

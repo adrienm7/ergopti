@@ -20,6 +20,8 @@ outside the daemon, at the boundary a user feels:
 - a layout switch is not driven: the daemon applies one from its menu only (a
   system setxkbmap changes nothing it reports); its own layout.switch span is
   read from the log like the other spans;
+- typing with every shipped trigger enabled, two overlapping keys, and the
+  wake-ups of an untouched daemon (linux_full_catalogue.py);
 - the daemon's own spans (PerfCounters evidence line at shutdown).
 
 Usage (root, in a private mount namespace, as the container proofs run):
@@ -48,6 +50,7 @@ HARDWARE = ROOT / "apps/ergoptia/linux/tests/hardware"
 sys.path.insert(0, str(HARDWARE))
 
 import container_session as cs  # noqa: E402
+import linux_full_catalogue  # noqa: E402
 
 KEYBOARD = "Ergopti Bench Keyboard"
 EV_KEY = 1
@@ -227,8 +230,12 @@ def wait_quiet(session, cursor, quiet=0.25, timeout=3.0):
 DAEMON_DRIVER = None
 
 
-def start_daemon(session):
-    """Spawns the daemon; returns (spawn to ready ms, Popen)."""
+PINNED_TRIGGERS = str(cs.DRIVER / "tests/e2e/fixtures/daemon_keys.toml")
+
+
+def start_daemon(session, every_trigger=False):
+    """Spawns the daemon on the pinned triggers, or on the user's own choices
+    when `every_trigger`; returns the spawn to ready time in milliseconds."""
     session.log.write_text("")
     entry, cwd = "ergopti_hotstrings.lua", cs.DRIVER
     if DAEMON_DRIVER is not None:
@@ -240,8 +247,7 @@ def start_daemon(session):
             entry,
             "--verbose",
             *session.daemon_flags,
-            "--config",
-            str(cs.DRIVER / "tests/e2e/fixtures/daemon_keys.toml"),
+            *([] if every_trigger else ["--config", PINNED_TRIGGERS]),
         ],
         cwd=cwd,
         env=dict(session.env, **session.daemon_env),
@@ -410,6 +416,7 @@ def median_of(report, name):
 # Each fails on the code before the 2026-11-11 pass where the pass changed it.
 def budget_rows(report):
     slow_ms = registry_ms("logger", "hotpath_slow_ms")
+    full = report.get("full_catalogue", {})
     reopens = [
         entry["reopen"]["median"]
         for entry in report.get("tray_submenus", {}).values()
@@ -456,6 +463,38 @@ def budget_rows(report):
             12,
             "GLib descriptors in the idle wait",
         ),
+        # 3.2 to 3.6 ms before 2026-12-22 (a round trip to the accessibility worker
+        # on each character), 0.4 after.
+        (
+            "typing, every trigger on: character callback (mean)",
+            full.get("daemon_spans", {}).get("input.char", {}).get("mean_ms"),
+            1.5,
+            "a key claims its own admission and waits for nothing",
+        ),
+        # 12.1 ms before 2026-12-22 (five round trips per confirmation of the
+        # field, looked for every millisecond), 7.0 after. The number of round
+        # trips is held exactly by test_field_state.lua; this holds the whole path.
+        (
+            "expansion: last trigger key to first character (median)",
+            median_of(full, "trigger_to_first_character_ms"),
+            15,
+            "one round trip per confirmation of the field",
+        ),
+        # A count per second, 133 before 2026-12-22, about 25 after.
+        (
+            "idle daemon: wake-ups per second",
+            full.get("idle", {}).get("wakes_per_s"),
+            60,
+            "the quiet wait of the event loop",
+        ),
+        # Three before 2026-12-22 (one before the keyboard was captured, thrown
+        # away), two after: the first, and one once the input sources are listed.
+        (
+            "tray start: menu builds",
+            report.get("daemon_spans_tray", {}).get("tray.build", {}).get("n"),
+            2,
+            "the first build waits for the loop's first turn",
+        ),
         (
             "tray: root re-open (median)",
             median_of(report, "tray_root_reopen_ms"),
@@ -469,6 +508,10 @@ def budget_rows(report):
 # nothing before the exit flush, and these two have no unit seam (GTK rows,
 # a forwarded write under the grab).
 REQUIRED_SPANS = (("daemon_spans", "input.latency"), ("daemon_spans_tray", "tray.fill"))
+
+
+# The rows of budget_rows() that count instead of timing.
+COUNTED = ("boot: layout resolves", "idle daemon: wake-ups", "tray start: menu builds")
 
 
 def judge_budgets(report):
@@ -486,8 +529,8 @@ def judge_budgets(report):
     for what, value, budget, basis in budget_rows(report):
         ok = value is not None and value <= budget
         held = held and ok
-        # The one count among the durations is named by its label.
-        unit = "" if what.startswith("boot: layout resolves") else " ms"
+        # The counts among the durations are named by their labels.
+        unit = "" if what.startswith(COUNTED) else " ms"
         print(
             "  %s %s: %s%s (budget %s%s, %s)"
             % ("ok  " if ok else "FAIL", what, value, unit, budget, unit, basis)
@@ -629,6 +672,11 @@ def main():
             report["tray_error"] = tray_report
         stop_daemon(session)
         report["daemon_spans_tray"] = daemon_spans(session.log_text())
+
+        # Last: it changes the session's own trigger choices.
+        report["full_catalogue"] = linux_full_catalogue.run(
+            session, sys.modules[__name__], args.keys
+        )
     except cs.ProofFailure as failure:
         print("FAIL " + str(failure))
         return 1

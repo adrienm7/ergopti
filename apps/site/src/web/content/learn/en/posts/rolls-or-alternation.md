@@ -29,9 +29,9 @@ pages:
   - lab-compare
   - lab
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Rolls or alternation? Dvorak, Malt and the AKL disagree'
-  - path: docs/research/layouts/maltron.md
+  - path: packages/layout/layouts/docs/research/maltron.md
     text: "Rejected alternative: Dvorak's maximal alternation."
 sources:
   - title: 'Science: Digraphic Typewriter'

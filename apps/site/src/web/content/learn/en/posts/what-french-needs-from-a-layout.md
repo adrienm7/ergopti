@@ -28,7 +28,7 @@ pages:
   - ergopti
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'What French needs that English layouts ignore'
 sources:
   - title: Fréquence des caractères (bépo wiki)

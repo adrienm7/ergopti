@@ -278,3 +278,48 @@ helpers.describe("build_active_wrap_pairs: catalogue group defaults (wrap-defaul
 		helpers.assert_nil(text_acts.DEFAULT_WRAP_PAIRS["@"], "the fallback leaves the default-off groups off")
 	end)
 end)
+
+
+
+
+
+-- =====================================================
+-- =====================================================
+-- ======= The pairs one typed character may use =======
+-- =====================================================
+-- =====================================================
+
+helpers.describe("active_wrap_pairs_for: the table one key press reads (hs-perf-wrap-pairs)", function()
+	-- The wrap tap rebuilt the whole active table on every key of ordinary typing.
+	helpers.it("answers a letter without building the active table", function()
+		local WrapPair = require("keyboard.engine.wrap_pair")
+		local register, registered = WrapPair.register, 0
+		WrapPair.register = function(...) registered = registered + 1; return register(...) end
+		local ok, err = pcall(function()
+			for char in ("aeé 7★"):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+				helpers.assert_nil(text_acts.active_wrap_pairs_for(char, {}, {})[char], char .. " wraps nothing")
+			end
+			helpers.assert_eq(registered, 0, "a key that cannot wrap must build no table")
+			helpers.assert_true(text_acts.active_wrap_pairs_for("(", {}, {})["("] ~= nil)
+			helpers.assert_true(registered > 0, "the counter must see the build it forbids above")
+		end)
+		WrapPair.register = register
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("gives every key of the active table the pair the full table gives", function()
+		local custom = { { left = "a", right = "z" }, { left = "é", right = "" }, { left = "(", right = "]" } }
+		for _, states in ipairs({ {}, { ["("] = false, ["@"] = false, ["-"] = true }, { ["« "] = false } }) do
+			local everything = {}
+			for key in pairs(text_acts.WRAP_PAIRS) do everything[key] = true end
+			local full = text_acts.build_active_wrap_pairs(states, custom)
+			helpers.assert_eq(text_acts.active_wrap_pairs_for(nil, states, custom), full, "no character asks for all")
+			for key in pairs(full) do everything[key] = true end
+			for key in pairs(everything) do
+				local pair, expected = text_acts.active_wrap_pairs_for(key, states, custom)[key], full[key]
+				helpers.assert_eq(pair and pair.left, expected and expected.left, "left of " .. key)
+				helpers.assert_eq(pair and pair.right, expected and expected.right, "right of " .. key)
+			end
+		end
+	end)
+end)

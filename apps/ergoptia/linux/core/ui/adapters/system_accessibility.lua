@@ -10,8 +10,9 @@
 --- FEATURES & RATIONALE:
 --- 1. Never on the keystroke path: a preview is drawn on a keystroke, and a
 ---    gsettings child costs milliseconds. The values are answered from a cache
----    refreshed in the background (libuv children), at most every few seconds;
----    the first answer is « all off » until the first refresh lands.
+---    refreshed in the background (libuv children, one at a time, started on a
+---    later turn than the draw), at most every few seconds; the first answer is
+---    « all off » until the first refresh lands.
 --- 2. No libuv, no gsettings, or a desktop without the schemas: every setting
 ---    reads as off, reported once. The previews still draw.
 --- 3. The screen-reader setting gates the previews' announcement (decided
@@ -28,6 +29,7 @@
 
 local M = {}
 
+local EventLoop   = require("core.events.loop")
 local Logger      = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Timings     = require("core.timing.engine.timings")
@@ -54,7 +56,8 @@ local TEXT_SCALE_MIN, TEXT_SCALE_MAX = 0.5, 3.0
 
 local _settings = { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 }
 local _refreshed_at = nil
-local _pending = 0
+-- Whether a refresh is queued or running.
+local _refreshing = false
 local _refusal_reported = false
 local _started = false
 local _available = true
@@ -97,31 +100,39 @@ local function report_refusal(why)
 	Logger.info(LOG, "A desktop accessibility setting is unread (%s) — it reads as off.", tostring(why))
 end
 
---- Starts a background refresh of every setting.
-local function refresh()
-	if _pending > 0 then return end
-	for _, entry in ipairs(M.KEYS) do
-		local handle, refusal = ShellRunner.run_async(SystemCommands.path("gsettings"), { "get", entry.schema, entry.key },
-			{ timeout_ms = READ_TIMEOUT_MS }, function(result)
-				_pending = _pending - 1
-				local parse = entry.scale and M.parse_scale or M.parse_boolean
-				local value = result and result.ok and parse(result.stdout) or nil
-				if value == nil then
-					report_refusal("gsettings get " .. entry.schema .. " " .. entry.key)
-					return
-				end
+--- Reads one setting, then the next once its child has settled. One at a time:
+--- each start holds the loop that reads the keyboard for 3 to 4 ms, and the
+--- four together held a key for about 15 ms.
+--- @param index integer Position in M.KEYS.
+local function read_from(index)
+	local entry = M.KEYS[index]
+	if not entry then _refreshing = false; return end
+	local handle, refusal = ShellRunner.run_async(SystemCommands.path("gsettings"), { "get", entry.schema, entry.key },
+		{ timeout_ms = READ_TIMEOUT_MS }, function(result)
+			local parse = entry.scale and M.parse_scale or M.parse_boolean
+			local value = result and result.ok and parse(result.stdout) or nil
+			if value == nil then
+				report_refusal("gsettings get " .. entry.schema .. " " .. entry.key)
+			else
 				if not entry.scale then value = value == entry.on end
 				if _settings[entry.field] ~= value then
 					_settings[entry.field] = value
 					Logger.debug(LOG, "Desktop setting %s is now %s.", entry.field, tostring(value))
 				end
-			end)
-		if handle then
-			_pending = _pending + 1
-		else
-			report_refusal(refusal or "gsettings could not start")
-		end
+			end
+			read_from(index + 1)
+		end)
+	if not handle then
+		report_refusal(refusal or "gsettings could not start")
+		read_from(index + 1)
 	end
+end
+
+--- Starts a background refresh of every setting on a later turn of the loop,
+--- never inside the draw that found the cache stale.
+local function refresh()
+	if _refreshing then return end
+	_refreshing = EventLoop.defer(function() read_from(1) end)
 end
 
 --- Starts reading the desktop's settings. Before it, and in a process that

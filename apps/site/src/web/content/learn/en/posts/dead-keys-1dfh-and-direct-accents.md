@@ -28,7 +28,7 @@ pages:
   - ergopti
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Dead keys, 1DFH and direct accents: three answers to one problem'
 sources:
   - title: Présentation (bépo wiki)

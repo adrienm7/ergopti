@@ -367,6 +367,7 @@ _MI_StageHotstrings() {
 		MenuCommand.IDLE_RESET, (Seconds) => SetHotstringsIdleResetSeconds(Seconds),
 		"idle_reset_custom", (*) => PromptHotstringsIdleResetSeconds(),
 		MenuCommand.CASCADE_MAX_ARROWS, (Arrows) => SetHotstringsCascadeMaxArrows(Arrows),
+		MenuCommand.REMINDER_MODE, (Mode) => SetHotstringsReminderMode(Mode),
 		ConfigLeaf.CLICK_RESETS_WORD, (*) => ToggleHotstringsClickResetsWord(),
 		ConfigLeaf.ARROW_RESETS_WORD, (*) => ToggleHotstringsWordResetFlag(ConfigLeaf.ARROW_RESETS_WORD),
 		ConfigLeaf.SHORTCUT_RESETS_WORD, (*) => ToggleHotstringsWordResetFlag(ConfigLeaf.SHORTCUT_RESETS_WORD),
@@ -378,6 +379,7 @@ _MI_StageHotstrings() {
 		ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS, () => HSE_BackspaceRestoreWindowMsCurrent(),
 		ConfigKey.HOTSTRINGS_IDLE_RESET_SECONDS, () => HSE_IdleResetSecondsCurrent(),
 		ConfigKey.HOTSTRINGS_CASCADE_MAX_ARROWS, () => HSE_CascadeMaxArrowsCurrent(),
+		ConfigKey.HOTSTRINGS_REMINDER_MODE, () => HSE_ReminderModeCurrent(),
 		"hotstrings_click_resets_word", () => HSE_ClickResetsWordCurrent(),
 		"hotstrings_arrow_resets_word", () => HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD),
 		"hotstrings_shortcut_resets_word", () => HSE_WordResetFlagCurrent(ConfigLeaf.SHORTCUT_RESETS_WORD),
@@ -400,6 +402,7 @@ _MI_StageHotstrings() {
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
 		; « Applications sans hotstrings » (hotstring_app_rows.ahk).
 		"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),
+		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and

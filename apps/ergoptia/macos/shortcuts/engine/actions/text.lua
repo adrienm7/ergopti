@@ -1998,6 +1998,31 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 	return result
 end
 
+-- What a character no pair can own answers with.
+local NO_WRAP_PAIRS = {}
+
+--- The active wrapping pairs a typed character may belong to. Every key press
+--- asks, and almost none is a wrap symbol: a character that is neither a key of
+--- the whole catalogue nor a custom delimiter wraps under no choice at all, so
+--- the active table is built only for the others.
+--- @param typed string|nil The character the key types; nil for the whole table.
+--- @param symbol_states table See M.build_active_wrap_pairs.
+--- @param custom_symbols table See M.build_active_wrap_pairs.
+--- @return table {[char]={left,right}} holding `typed` whenever it wraps.
+function M.active_wrap_pairs_for(typed, symbol_states, custom_symbols)
+	local possible = typed == nil or WRAP_PAIRS[typed] ~= nil
+	if not possible and type(custom_symbols) == "table" then
+		for _, custom in ipairs(custom_symbols) do
+			if type(custom) == "table" and (custom.left == typed or custom.right == typed) then
+				possible = true
+				break
+			end
+		end
+	end
+	if not possible then return NO_WRAP_PAIRS end
+	return M.build_active_wrap_pairs(symbol_states, custom_symbols)
+end
+
 -- The pairs that wrap before any choice is read: the catalogue's defaults, so a
 -- pair shipped switched off (a dash, a full stop) never wraps from a fallback.
 M.DEFAULT_WRAP_PAIRS = M.build_active_wrap_pairs(nil, nil)

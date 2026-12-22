@@ -109,6 +109,28 @@ Fix the host instead of reading its reds: select the pinned Node (`n`, `fnm`, `n
 container starts as root with Lua 5.1 and an older Node: on 2026-10-24 about twenty "failing" gates were only these
 four differences.
 
+A Linux host runs the Windows driver's gates under Wine; install it, and every
+other tool above, with `sudo bash tools/dev/install-cloud-host.sh`. Without Wine
+those gates are deferred with that command, never passed.
+
+- `ahk-parse` loads `Ergoptia.ahk`, `tests/run_all.ahk` and
+  `tests/e2e/run_e2e.ahk` without running them (about 10 s);
+- `ahk-suite` does the same, then runs the change's test files and every meta
+  test, over one disposable Wine desktop per CPU;
+- `ahk-e2e` runs the end-to-end corpus.
+
+`tools/test/ahk-wine-ledger.json` lists the tests Wine cannot pass, each with
+its cause. It only shrinks: a red outside it blocks unless the same test is also
+red on the base, and a listed test that passes must be removed from it. Never
+weaken a test to please Wine, and never list a new red: fix it. The Windows CI
+stays the authority, a green under Wine is not a green on Windows. Replay some
+files, or the whole suite, with:
+
+```bash
+node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
+node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
+```
+
 ## 2. Two silent failures it checks first
 
 Both are instant, and both describe bugs that a **passing** suite hides.

@@ -102,20 +102,42 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	 */
 	function t(key, values) {
 		const strings = window._i18n_strings || {};
-		let text = typeof strings[key] === 'string' ? strings[key] : key;
-		for (const [name, value] of Object.entries(values || {}))
-			text = text.split(`{${name}}`).join(placeholder(key, name, value));
-		return text;
+		const text = typeof strings[key] === 'string' ? strings[key] : key;
+		if (!values) return text;
+		for (const name of Object.keys(values)) checkPlaceholder(key, name, values[name]);
+		const parts = templateParts(text);
+		let out = parts[0];
+		for (let i = 1; i < parts.length; i += 2) {
+			const name = parts[i];
+			const known = Object.prototype.hasOwnProperty.call(values, name);
+			out += (known ? placeholder(values[name]) : `{${name}}`) + parts[i + 1];
+		}
+		return out;
 	}
 
-	/** A placeholder's text: a number as format() writes it, anything else as itself. */
-	function placeholder(key, name, value) {
-		if (typeof value !== 'number') return String(value);
-		if (!Number.isInteger(value))
+	// A string's text around its placeholders and their names, by string: a
+	// ranking of every layout fills the same few strings tens of thousands of times.
+	const templates = new Map();
+	const PLACEHOLDER = /\{([^{}]+)\}/;
+
+	/** The parts of a string: text, placeholder name, text, …, ending with text. */
+	function templateParts(text) {
+		let parts = templates.get(text);
+		if (parts === undefined) templates.set(text, (parts = text.split(PLACEHOLDER)));
+		return parts;
+	}
+
+	/** Refuses a placeholder whose decimals only its caller knows. */
+	function checkPlaceholder(key, name, value) {
+		if (typeof value === 'number' && !Number.isInteger(value))
 			throw new TypeError(
 				`layout_analysis: ${key} {${name}} is ${value}; write a fraction with format(value, digits)`
 			);
-		return format(value, 0);
+	}
+
+	/** A placeholder's text: a whole number as format() writes it, anything else as itself. */
+	function placeholder(value) {
+		return typeof value === 'number' ? format(value, 0) : String(value);
 	}
 
 	// The refusal values that name a finger or a keyboard, shown by their label
@@ -179,13 +201,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		for (const source of sources) {
 			const tag = source();
 			tags.push(tag);
-			if (typeof tag !== 'string' || tag === '') continue;
-			try {
-				Intl.getCanonicalLocales(tag);
-				return tag;
-			} catch (error) {
-				if (!(error instanceof RangeError)) throw error;
-			}
+			if (typeof tag === 'string' && tag !== '' && isLanguageTag(tag)) return tag;
 		}
 		if (!warnedLocale) {
 			warnedLocale = true;
@@ -194,6 +210,25 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 			);
 		}
 		return FALLBACK_LOCALE;
+	}
+
+	// Whether each language tag met is well formed: asked for every number written.
+	const languageTags = new Map();
+
+	/** Whether Intl reads a language tag. */
+	function isLanguageTag(tag) {
+		let valid = languageTags.get(tag);
+		if (valid === undefined) {
+			try {
+				Intl.getCanonicalLocales(tag);
+				valid = true;
+			} catch (error) {
+				if (!(error instanceof RangeError)) throw error;
+				valid = false;
+			}
+			languageTags.set(tag, valid);
+		}
+		return valid;
 	}
 
 	// One formatter per language and decimals: toLocaleString with options

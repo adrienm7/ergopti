@@ -39,6 +39,8 @@
 
 local M = {}
 local SqliteLiteral = require("core.fs.engine.sqlite.literal")
+local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 local MAX_EXACT_ID = require("core.fs.engine.sqlite.event_id_policy").MAX_EXACT_LUA_CURSOR
 local MAX_EXACT_ID_TEXT = string.format("%.0f", MAX_EXACT_ID)
 
@@ -52,10 +54,10 @@ local MAX_EXACT_ID_TEXT = string.format("%.0f", MAX_EXACT_ID)
 -- ============================
 -- ============================
 
---- The only table holding literal typed text.
-M.TABLE = "events_typing"
+--- The table of the literal typed text, the one the version 1 option seals.
+M.TABLE = require("metrics.engine.privacy.vault_data").migration.typed_table
 
---- The only two columns holding what the user actually typed, with the suffix
+--- The two columns holding what the user actually typed, with the suffix
 --- each one's IV input carries. MUST stay in lockstep with the writers
 --- (linux sqlite_writer.insert_typing_events, macos _builders.typing,
 --- windows KL_BuildInsertTyping): the IV is not stored for the writer's benefit
@@ -71,9 +73,60 @@ M.COLUMNS = {
 --- on, and an encrypt pass clears the rows written before (clear_rich_text_sql).
 M.RICH_TEXT_COLUMN = "rich_text"
 
---- The two directions a migration can run in.
+--- Every table of the ledger whose text a vault seals: the columns, with the IV
+--- suffix of version 1, and the columns it empties instead because no reader
+--- opens them.
+M.SEALED_TABLES = {
+	[M.TABLE] = { columns = M.COLUMNS, cleared = { M.RICH_TEXT_COLUMN } },
+	events_hotstring = { cleared = {}, columns = {
+		{ name = "trigger", iv_suffix = "t" }, { name = "replacement", iv_suffix = "p" },
+	} },
+	-- The words that could become hotstrings, and the hotstrings not used for long
+	events_roi = { cleared = {}, columns = { { name = "meta_json", iv_suffix = "m" } } },
+	events_llm = { cleared = {}, columns = {
+		{ name = "context", iv_suffix = "c" }, { name = "predictions_json", iv_suffix = "l" },
+		{ name = "prediction", iv_suffix = "q" }, { name = "all_predictions_json", iv_suffix = "a" },
+		{ name = "deleted_text", iv_suffix = "d" },
+	} },
+}
+
+--- The tables a pass converts, in order. The version 1 option keeps its scope,
+--- the typed rows.
+local TYPED_TABLES = { M.TABLE }
+local VAULT_TABLES = { M.TABLE, "events_hotstring", "events_roi", "events_llm" }
+
+--- @param mode string One of M.MODES.
+--- @return table names
+function M.tables_for(mode)
+	return mode == M.MODE_VAULT and VAULT_TABLES or TYPED_TABLES
+end
+
+--- The convertible columns of one table.
+local function columns_of(name)
+	return assert(M.SEALED_TABLES[name], "not a sealed table: " .. tostring(name)).columns
+end
+
+--- Makes SQLite overwrite the bytes a rewrite replaces: an UPDATE alone would
+--- leave the old text readable in the database file's free space.
+M.SECURE_DELETE_SQL = "PRAGMA secure_delete = ON;"
+
+--- The directions a migration can run in. A vault pass (vault_keyring.lua) seals
+--- every clear or version 1 value under the vault's folder key; once a vault
+--- exists it is the only one, since the vault stays on.
 M.MODE_ENCRYPT = "encrypt"
 M.MODE_DECRYPT = "decrypt"
+M.MODE_VAULT = require("metrics.engine.privacy.vault_data").migration.mode
+M.MODES = { [M.MODE_ENCRYPT] = true, [M.MODE_DECRYPT] = true, [M.MODE_VAULT] = true }
+
+--- The pass that brings stored rows to the posture in force.
+--- @param encrypt_enabled boolean Whether at-rest encryption is on.
+--- @param vault_state string|nil The keyring's state.
+--- @return string|nil mode nil while the vault is locked: no pass can run.
+function M.mode_for(encrypt_enabled, vault_state)
+	if vault_state == "unlocked" then return M.MODE_VAULT end
+	if vault_state == "locked" then return nil end
+	return encrypt_enabled and M.MODE_ENCRYPT or M.MODE_DECRYPT
+end
 
 --- Rows fetched per batch. Small enough that a machine with a year of logs never
 --- holds more than a few hundred rows in memory, large enough that the per-batch
@@ -114,13 +167,14 @@ function M.exact_id(value)
 end
 
 --- Returns the identifier the per-row IV is derived from, for one column.
---- @param row_id number|string The events_typing row id.
---- @param column string        Column name, as listed in M.COLUMNS.
+--- @param row_id number|string The row id.
+--- @param column string        Column name, as listed in M.SEALED_TABLES.
+--- @param table_name string|nil Its table; the typed rows without it.
 --- @return string|nil The IV input id, or nil when the column is not migratable.
-function M.iv_event_id(row_id, column)
+function M.iv_event_id(row_id, column, table_name)
 	local id = M.exact_id(row_id)
 	if id == nil then return nil end
-	for _, spec in ipairs(M.COLUMNS) do
+	for _, spec in ipairs(columns_of(table_name or M.TABLE)) do
 		if spec.name == column then
 			return string.format("%.0f", id) .. spec.iv_suffix
 		end
@@ -132,17 +186,51 @@ end
 --- This is the whole of the restart-safety story: a value already in the target
 --- state is skipped, so re-running a half-finished migration converges instead of
 --- double-wrapping an envelope or "decrypting" text that was never encrypted.
---- @param mode         string   M.MODE_ENCRYPT or M.MODE_DECRYPT.
+--- @param mode         string   One of M.MODES.
 --- @param value        any      The stored column value.
---- @param is_encrypted function Envelope test, supplied by the codec.
+--- @param is_encrypted function Version 1 envelope test, supplied by the codec.
+--- @param is_sealed    function|nil Vault envelope test; a vault pass needs it.
 --- @return boolean True when the value must be rewritten.
-function M.needs_conversion(mode, value, is_encrypted)
+function M.needs_conversion(mode, value, is_encrypted, is_sealed)
 	if type(value) ~= "string" or value == "" then return false end
 	if type(is_encrypted) ~= "function" then return false end
-	local wrapped = is_encrypted(value) == true
+	local sealed = type(is_sealed) == "function" and is_sealed(value) == true
+	if mode == M.MODE_VAULT then return type(is_sealed) == "function" and not sealed end
+	local wrapped = sealed or is_encrypted(value) == true
 	if mode == M.MODE_ENCRYPT then return not wrapped end
 	if mode == M.MODE_DECRYPT then return wrapped end
 	return false
+end
+
+
+
+
+--- Whether a stored value still has to be sealed by the vault.
+--- @param value any
+--- @return boolean
+function M.needs_seal(value)
+	return type(value) == "string" and value ~= "" and not VaultCodec.is_envelope(value)
+end
+
+--- Seals one clear or version 1 value under the vault, and proves it: the new
+--- envelope must open to the exact text before the old form may be dropped.
+--- @param cipher table The driver's text cipher (encrypt, decrypt, legacy_available).
+--- @param device_id string The LOCAL device.
+--- @param iv_event_id string The row and column identity the cipher logs.
+--- @param value string The stored value.
+--- @return string|nil sealed nil when it cannot be sealed.
+--- @return boolean|nil keep True for a version 1 value this machine's key does
+---   not open: rewriting it would lose it, so it stays as it is.
+function M.seal(cipher, device_id, iv_event_id, value)
+	local plain = value
+	if TextCrypto.is_encrypted(value) then
+		if not cipher.legacy_available() then return nil end
+		plain = cipher.decrypt(value)
+		if type(plain) ~= "string" or plain == "" then return nil, true end
+	end
+	local sealed = cipher.encrypt(device_id, iv_event_id, plain)
+	if not VaultCodec.is_envelope(sealed) or cipher.decrypt(sealed) ~= plain then return nil end
+	return sealed
 end
 
 
@@ -162,15 +250,37 @@ function M.sql_quote(value)
 	return SqliteLiteral.escape(value)
 end
 
---- Counts the rows this migration is allowed to touch, so progress can be
---- reported as a fraction rather than as an ever-growing tally.
+--- Seals a new row's texts before it is written, when a vault exists.
+--- @param cipher table The driver's text cipher.
+--- @param table_name string One of M.SEALED_TABLES.
+--- @param device_id string The local device.
+--- @param row_id number
+--- @param values table Column values, changed in place.
+--- @return boolean|nil sealed nil when a text cannot be sealed: the row must not be written.
+function M.seal_row(cipher, table_name, device_id, row_id, values)
+	if cipher.vault_state() == "absent" then return true end
+	for _, spec in ipairs(columns_of(table_name)) do
+		local value = values[spec.name]
+		if type(value) == "string" and value ~= "" then
+			local iv_event_id = M.iv_event_id(row_id, spec.name, table_name)
+			local sealed = iv_event_id and cipher.encrypt(device_id, iv_event_id, value)
+			if not VaultCodec.is_envelope(sealed) then return nil end
+			values[spec.name] = sealed
+		end
+	end
+	return true
+end
+
+--- Counts the rows of one table this migration is allowed to touch, so progress
+--- can be reported as a fraction rather than as an ever-growing tally.
 --- @param device_id string The LOCAL device; foreign rows are never counted.
+--- @param table_name string|nil One of M.SEALED_TABLES; the typed rows without it.
 --- @return string One SELECT statement.
-function M.count_sql(device_id)
+function M.count_sql(device_id, table_name)
 	-- Aliased because the macOS reader addresses columns by name: without it the
 	-- column would be called "COUNT(*)" and the row would read back as nil.
 	return string.format("SELECT COUNT(*) AS row_count FROM %s WHERE device_id = '%s';",
-		M.TABLE, M.sql_quote(device_id))
+		table_name or M.TABLE, M.sql_quote(device_id))
 end
 
 --- Clears the formatted copy of the typed text for the local device.
@@ -194,28 +304,31 @@ end
 --- @param opts      table|nil { hex = boolean } — hex packs the row into ONE
 ---   line of hex digits, which is the only delimiter-safe way to read typed text
 ---   back through a CLI whose output separator can occur inside the text itself.
+---   opts.table names one of M.SEALED_TABLES; the typed rows without it.
 --- @return string One SELECT statement.
 function M.select_batch_sql(device_id, after_id, limit, opts)
 	after_id = M.exact_id(after_id)
 	if after_id == nil then return nil end
 	opts = opts or {}
+	local table_name = opts.table or M.TABLE
+	local columns = columns_of(table_name)
 	local projection
 	if opts.hex then
 		local fields = { "id" }
-		for _, spec in ipairs(M.COLUMNS) do
+		for _, spec in ipairs(columns) do
 			fields[#fields + 1] = string.format("COALESCE(hex(%s), '')", spec.name)
 		end
 		projection = table.concat(fields, string.format(" || '%s' || ", M.ROW_SEPARATOR))
 	else
 		local fields = { "CAST(id AS TEXT) AS id" }
-		for _, spec in ipairs(M.COLUMNS) do
+		for _, spec in ipairs(columns) do
 			fields[#fields + 1] = spec.name
 		end
 		projection = table.concat(fields, ", ")
 	end
 	return string.format(
 		"SELECT %s FROM %s WHERE device_id = '%s' AND id > %d ORDER BY id LIMIT %d;",
-		projection, M.TABLE, M.sql_quote(device_id),
+		projection, table_name, M.sql_quote(device_id),
 		math.floor(tonumber(after_id) or 0), math.floor(tonumber(limit) or M.DEFAULT_BATCH_SIZE))
 end
 
@@ -225,18 +338,19 @@ end
 --- by this statement, and encrypting them would cost every query a decryption it
 --- does not need.
 --- @param device_id   string The LOCAL device.
---- @param row_id      number The events_typing row id.
+--- @param row_id      number The row id.
 --- @param assignments table  Array of { name = column, value = new value }.
+--- @param table_name  string|nil One of M.SEALED_TABLES; the typed rows without it.
 --- @return string|nil One UPDATE statement, or nil when nothing changed.
-function M.update_row_sql(device_id, row_id, assignments)
+function M.update_row_sql(device_id, row_id, assignments, table_name)
 	if not M.exact_id(row_id) or type(assignments) ~= "table" or #assignments == 0 then return nil end
 	local sets = {}
 	for _, assignment in ipairs(assignments) do
-		if not M.is_migratable_column(assignment.name) then return nil end
+		if not M.is_migratable_column(assignment.name, table_name) then return nil end
 		sets[#sets + 1] = string.format("%s = '%s'", assignment.name, M.sql_quote(assignment.value))
 	end
 	return string.format("UPDATE %s SET %s WHERE device_id = '%s' AND id = %d;",
-		M.TABLE, table.concat(sets, ", "), M.sql_quote(device_id), math.floor(tonumber(row_id) or 0))
+		table_name or M.TABLE, table.concat(sets, ", "), M.sql_quote(device_id), math.floor(tonumber(row_id) or 0))
 end
 
 --- Composes the UPDATE statements of one batch, all or nothing: a single row
@@ -244,12 +358,13 @@ end
 --- commit half of what the runner asked for.
 --- @param device_id string The LOCAL device.
 --- @param updates   table  Array of { id, assignments }.
+--- @param table_name string|nil One of M.SEALED_TABLES; the typed rows without it.
 --- @return table|nil statements One UPDATE per row, or nil when a row has none.
 --- @return any|nil refused_id The id of the first row that produced no statement.
-function M.update_statements(device_id, updates)
+function M.update_statements(device_id, updates, table_name)
 	local statements = {}
 	for _, update in ipairs(updates) do
-		local sql = M.update_row_sql(device_id, update.id, update.assignments)
+		local sql = M.update_row_sql(device_id, update.id, update.assignments, table_name)
 		if not sql then return nil, update.id end
 		statements[#statements + 1] = sql
 	end
@@ -260,9 +375,10 @@ end
 --- A guard rather than a convenience: a typo'd or caller-supplied column name
 --- reaching update_row_sql() would UPDATE an aggregate with an encrypted blob.
 --- @param name any
+--- @param table_name string|nil One of M.SEALED_TABLES; the typed rows without it.
 --- @return boolean
-function M.is_migratable_column(name)
-	for _, spec in ipairs(M.COLUMNS) do
+function M.is_migratable_column(name, table_name)
+	for _, spec in ipairs(columns_of(table_name or M.TABLE)) do
 		if spec.name == name then return true end
 	end
 	return false
@@ -288,17 +404,19 @@ end
 
 --- Splits one line of select_batch_sql{hex=true} output into its fields.
 --- @param line any One output line.
+--- @param table_name string|nil One of M.SEALED_TABLES; the typed rows without it.
 --- @return number|nil id, table|nil { [column] = decoded value }.
-function M.parse_hex_row(line)
+function M.parse_hex_row(line, table_name)
+	local columns = columns_of(table_name or M.TABLE)
 	if type(line) ~= "string" or line == "" then return nil, nil end
 	local fields = {}
 	for field in (line .. M.ROW_SEPARATOR):gmatch("([^" .. M.ROW_SEPARATOR .. "]*)" .. M.ROW_SEPARATOR) do
 		fields[#fields + 1] = field
 	end
 	local row_id = M.exact_id(fields[1])
-	if not row_id or #fields ~= #M.COLUMNS + 1 then return nil, nil end
+	if not row_id or #fields ~= #columns + 1 then return nil, nil end
 	local values = {}
-	for index, spec in ipairs(M.COLUMNS) do
+	for index, spec in ipairs(columns) do
 		values[spec.name] = M.decode_hex(fields[index + 1])
 	end
 	return row_id, values

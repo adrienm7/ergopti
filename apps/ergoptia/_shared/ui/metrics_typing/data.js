@@ -1030,6 +1030,7 @@ function apply_local_filters() {
 	render_ergo_trigram_kpi();
 	render_errors_kpi();
 	render_roi_kpi();
+	render_hotstring_habit_kpi();
 	render_lexical_kpi();
 	render_rhythm_kpi();
 	render_sessions_kpi();
@@ -2489,6 +2490,26 @@ function sort_errors_table(col) {
 // ===============================================
 
 /**
+ * An estimate of saved time, short enough for a card or a table cell.
+ * @param {number} ms - Milliseconds.
+ * @returns {string}
+ */
+function format_saved_duration(ms) {
+	const fixed = (value, digits) =>
+		new Intl.NumberFormat(number_locale(), {
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits
+		}).format(value);
+	if (ms < 1000) return `${Math.round(ms)} ms`;
+	const sec = ms / 1000;
+	if (sec < 60) return `${fixed(sec, 1)} s`;
+	const min = sec / 60;
+	if (min < 60) return `${fixed(min, 1)} min`;
+	const hr = min / 60;
+	return `${fixed(hr, 2)} h`;
+}
+
+/**
  * Surfaces the productivity gain from hotstrings and IA: net characters saved
  * and an estimate of the time those characters would have cost to type
  * manually at the user's average cadence.
@@ -2554,16 +2575,6 @@ function render_roi_kpi() {
 	const avg_ms_per_char = manual_chars > 0 ? manual_time_ms / manual_chars : 0;
 	const time_saved_ms = total_saved * avg_ms_per_char;
 
-	const fmt_duration = (ms) => {
-		if (ms < 1000) return `${Math.round(ms)} ms`;
-		const sec = ms / 1000;
-		if (sec < 60) return `${sec.toFixed(1)} s`;
-		const min = sec / 60;
-		if (min < 60) return `${min.toFixed(1)} min`;
-		const hr = min / 60;
-		return `${hr.toFixed(2)} h`;
-	};
-
 	const set = (id, html) => {
 		const el = document.getElementById(id);
 		if (el) el.innerHTML = html;
@@ -2572,7 +2583,7 @@ function render_roi_kpi() {
 		'roi_val',
 		`${format_number(total_saved)}<span class="stat-unit">${_t('ui_typing.unit_chars_saved')}</span>`
 	);
-	set('roi_time_saved', total_saved > 0 ? fmt_duration(time_saved_ms) : '—');
+	set('roi_time_saved', total_saved > 0 ? format_saved_duration(time_saved_ms) : '—');
 	set(
 		'roi_hs_saved',
 		`${format_number(hs_saved)} (${hs_triggers} ${_t('ui_typing.unit_triggers')})`
@@ -3941,6 +3952,7 @@ function receive_range_data(payload, request_id = null) {
 		app_state.historical_cache = payload.historical;
 		app_state.historical_serial = serial;
 		app_state.historical_cache_incomplete = payload.incomplete === true;
+		app_state.hotstring_usage = payload.hotstring_usage || null;
 	}
 	const prior_today = day === app_state.today_live_date ? app_state.today_live_data : null;
 	app_state.today_live_data = merge_partial_today_data(prior_today, payload.today, partial_types);

@@ -18,20 +18,18 @@
 --- FEATURES & RATIONALE:
 --- 1. The key is derived ONCE and cached. `openssl enc -pbkdf2 -iter 600000`
 ---    costs roughly half a second per invocation, so a per-row derivation would
----    make the keystats unusable. Every later call passes the raw key with
----    -K/-iv and costs only the process spawn.
---- 2. Secrets never reach a command line. The hardware UUID and typed text are
----    written to openssl's standard input by this process
----    (ShellRunner.exec_private_stdin): an `sh -c` argument, printf operand
----    included, is readable by every local account in the process table.
+---    make the keystats unusable. Every later call uses the raw key in this
+---    process (core/crypto/aes_cbc.lua) and starts nothing.
+--- 2. Secrets never reach a command line. The hardware UUID is written to
+---    openssl's standard input by this process (ShellRunner.exec_private_stdin),
+---    and neither a key nor typed text leaves it: `openssl enc` takes a raw key
+---    only as its -K argument, readable by every local account in the process
+---    table.
 --- 3. Fail CLOSED on encryption, OPEN on decryption — identical to Linux, so a
 ---    database written on one machine reads on the other.
---- 4. Bytes and receipts are exact. Secret input is written byte for byte, NUL
----    included (a heredoc truncated it and stored the prefix's ciphertext);
----    ciphertext, which is not secret, still travels through
----    ShellRunner.exact_stdin_pipeline. Every result needs a zero exit and a
----    complete delivery: a failed openssl prints partial blocks, and a short
----    write hands it only a prefix.
+--- 4. Bytes and receipts are exact. Every byte of a value is sealed, NUL
+---    included, and a payload whose padding does not check is refused, never
+---    returned in part. The derivation needs a zero exit and a key it printed.
 --- ==============================================================================
 
 local M = {}
@@ -39,6 +37,7 @@ local M = {}
 local Logger     = require("core.logger.engine.logger")
 local Shell      = require("core.process.adapters.shell_runner")
 local Crypto     = require("core.crypto.crypto")
+local Aes        = require("core.crypto.aes_cbc")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
 
 local LOG = "metrics.engine.privacy.text_cipher_core"
@@ -73,17 +72,6 @@ local _machine_id_command_override = nil
 -- ==================================
 -- ==================================
 
---- Runs one openssl command whose stdin is ciphertext, which may appear in the
---- process table, and returns stdout after exit 0.
---- @param cmd string Composed openssl command.
---- @param input string Exact standard-input bytes.
---- @return string|nil output, string|nil reason
-local function run_with_public_stdin(cmd, input)
-	local command, reason = Shell.exact_stdin_pipeline(cmd, input)
-	if not command then return nil, reason end
-	return Shell.exec_checked(command)
-end
-
 --- Derives the key from the hardware UUID.
 --- @return string|nil The 64-hex key, or nil after logging why not.
 local function derive_key()
@@ -116,40 +104,19 @@ local function derive_key()
 	return key
 end
 
---- Encrypts one value through the openssl child.
+--- Encrypts one value in this process.
 --- @return string|nil The envelope payload, or nil after logging the refusal.
 local function encrypt_value(key, iv, plaintext)
-	local cmd, reason = TextCrypto.encrypt_command(key, iv)
-	if not cmd then
-		Logger.error(LOG, "Cannot compose the encryption command: %s.", reason)
-		return nil
-	end
-
-	-- Byte-exact stdin: trailing newlines and NUL are part of the typed value, so
-	-- "line\n\n" must never be stored as the ciphertext of "line".
-	local ciphertext, failure = Shell.exec_private_stdin(cmd, plaintext)
-	if type(ciphertext) ~= "string" or ciphertext == "" then
-		Logger.error(LOG, "Encryption refused (%s) — refusing to store plaintext.",
-			failure or "no output")
-		return nil
-	end
-	return (ciphertext:gsub("%s+$", ""))
+	local payload, reason = Aes.encrypt(key, iv, plaintext)
+	if not payload then Logger.error(LOG, "Encryption refused (%s) — refusing to store plaintext.", reason) end
+	return payload
 end
 
---- Decrypts one envelope payload through the openssl child.
+--- Decrypts one envelope payload in this process.
 --- @return string|nil The plaintext, or nil after logging the refusal.
-local function decrypt_value(key, iv, ciphertext)
-	local cmd, reason = TextCrypto.decrypt_command(key, iv)
-	if not cmd then
-		Logger.error(LOG, "Cannot compose the decryption command: %s.", reason)
-		return nil
-	end
-
-	local plaintext, failure = run_with_public_stdin(cmd, ciphertext)
-	if type(plaintext) ~= "string" then
-		Logger.error(LOG, "Encrypted row cannot be read: decryption refused (%s).", failure)
-		return nil
-	end
+local function decrypt_value(key, iv, payload)
+	local plaintext, reason = Aes.decrypt(key, iv, payload)
+	if not plaintext then Logger.error(LOG, "Encrypted row cannot be read: decryption refused (%s).", reason) end
 	return plaintext
 end
 
@@ -158,7 +125,7 @@ local Cipher = require("metrics.engine.privacy.text_cipher_core").new({
 	log = LOG,
 	sha256 = Crypto.sha256,
 	derive_key = derive_key,
-	-- The openssl child is the primitive here: nothing to probe up front.
+	-- The primitive is plain Lua: nothing to probe up front.
 	ready = function() return true end,
 	encrypt = encrypt_value,
 	decrypt = decrypt_value,
@@ -184,9 +151,12 @@ end
 -- Requested posture is independent of key readiness and starts unknown.
 local _requested_enabled = nil
 
---- Admits textual ROI only when the requested and active postures are both known off.
+--- Admits textual ROI when an open vault will seal it, or when the requested and
+--- active postures are both known off: the version 1 option does not seal it.
 --- @return boolean
 function M.roi_text_enabled()
+	local vault = Cipher.vault_state()
+	if vault ~= "absent" then return vault == "unlocked" end
 	if _requested_enabled ~= false or Cipher.is_enabled() ~= false then return false end
 	local preferences = package.loaded["settings.engine.preferences.preferences"]
 	if type(preferences) ~= "table" or type(preferences.roi_encryption_requested) ~= "function" then return false end
@@ -240,5 +210,8 @@ M.is_enabled = Cipher.is_enabled
 M.is_available = Cipher.is_available
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
+M.attach_vault = Cipher.attach_vault
+M.vault_state = Cipher.vault_state
+M.legacy_available = Cipher.legacy_available
 
 return M

@@ -29,9 +29,9 @@ pages:
   - lab
   - ergopti
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Why Colemak-DH moved D and H'
-  - path: docs/research/layouts/colemak-dh.md
+  - path: packages/layout/layouts/docs/research/colemak-dh.md
     text: Mod-DH shows how a well-chosen effort model changes which keys count as
 sources:
   - title: Colemak, Easy to learn

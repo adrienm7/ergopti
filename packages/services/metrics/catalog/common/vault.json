@@ -1,0 +1,57 @@
+{
+	"_description": "The constants of the metrics vault, of the statistics transfer file and of the statistics copy, for the three drivers. The strings and sizes under envelope, recovery, file and transfer are formats already on disk: a change needs a new version of the format they belong to. Change this file, then run npm run gen.",
+	"envelope": {
+		"marker": "ergopti-enc-v2",
+		"mac_context": "ergopti-vault-mac-v1",
+		"key_id_context": "ergopti-vault-key-id-v1",
+		"key_id_hex_length": 16,
+		"key_bytes": 32,
+		"iv_bytes": 16
+	},
+	"recovery": {
+		"bytes": 20,
+		"alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ",
+		"check_context": "ergopti-recovery-check-v1",
+		"iterations": 2048,
+		"max_iterations": 100000,
+		"salt_bytes": 16
+	},
+	"file": {
+		"name": "vault.key",
+		"header": "ergopti-vault-v1",
+		"former_context": "ergopti-vault-former-v1"
+	},
+	"device": {
+		"entry_id": "metrics-vault-device",
+		"key_name": "ergopti-metrics-vault-device",
+		"reference_file": "metrics_vault_device.ref",
+		"copy_file": "metrics_vault_copy.key",
+		"windows_key_file": "vault_device.key",
+		"windows_copy_file": "vault_copy.key"
+	},
+	"transfer": {
+		"header": "ergopti-transfer-v1",
+		"extension": "metrics-transfer",
+		"salt_mark": "Salted__",
+		"password_hex_length": 64,
+		"slice_bytes": 1048576
+	},
+	"backup": {
+		"state_file": "metrics_backup.json",
+		"interval_seconds": 86400,
+		"retry_seconds": 3600,
+		"no_folder": "no-backup-folder",
+		"vault_locked": "vault-locked",
+		"copy_failed": "copy-failed:",
+		"not_sealed": "copy-failed:ledger-not-sealed"
+	},
+	"migration": {
+		"mode": "vault",
+		"typed_table": "events_typing",
+		"ledger_meta": "ledger_vault_id",
+		"rewrite_meta": "ledger_vault_rewrite",
+		"slice_budget_ms": 15,
+		"windows_checkpoint_bytes": 16777216,
+		"windows_origin_bytes": 4096
+	}
+}

@@ -161,12 +161,6 @@ const JUDGED = [
 	},
 	{
 		file: 'hotstrings/engine/matcher/dispatch.ahk',
-		match: 'Undo: restoring the trigger failed ({1}); the context is reset.',
-		verdict: 'not-personal',
-		why: 'the interpolation is Type(Err) of the failed send or the fixed "send refused", never the restored trigger.'
-	},
-	{
-		file: 'hotstrings/engine/matcher/dispatch.ahk',
 		match: 'Undo: restoring the trigger in the terminal failed; the context is reset.',
 		verdict: 'not-personal',
 		why: 'a constant sentence: "trigger" names what failed to come back, and the call interpolates nothing.'

@@ -54,6 +54,7 @@ _TEF_Ports(Log, Sources := 0) {
 		"sink", Sink,
 		"inline", (Erase, Proceed) => false,
 		"paste_text", () => false,
+		"insertion_rule", () => InsertionPolicyRule("ordinary.exe"),
 		"notice", (Text) => Log.Push("notice:" . Text),
 		"translate", (Key) => "[" . Key . "] %1",
 		"retype", (Text) => Log.Push("retype:" . Text))

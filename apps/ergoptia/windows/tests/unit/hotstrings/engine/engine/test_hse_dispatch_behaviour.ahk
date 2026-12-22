@@ -139,7 +139,7 @@ _HDB_RawCallbackCase(Name, Seed, Invoke, Bs, Ins, Burst) {
 _HDB_RawCallbacksImpl() {
 	global _AHK04_SendCalls, LastSentCharacterKeyTime
 	_HDB_RawCallbackCase("ellipsis", ["a", ".", ".", "."],
-		(PrepareOnly) => _EllipsisRawCallback("", PrepareOnly), 3, "…", "{BackSpace 3}…")
+		(PrepareOnly) => _RCF_DotsAfterALetter("", PrepareOnly), 3, "…", "{BackSpace 3}…")
 	; The deadkey measures its delay from the "ê" just before the mapped key.
 	LastSentCharacterKeyTime["ê"] := A_TickCount
 	_HDB_RawCallbackCase("deadkey", [" ", "ê", "x"],
@@ -148,11 +148,11 @@ _HDB_RawCallbacksImpl() {
 	; The guards refuse in the wrong context without any output.
 	_LSCResetFrom(["[", ".", ".", "."])
 	_AHK04_SetSendVerdict(true)
-	Declined := _EllipsisRawCallback("", false)
+	Declined := _RCF_DotsAfterALetter("", false)
 	_HDB_AssertPlan(Declined, false, 0, "", "ellipsis after a non-letter")
 	AssertEqual(0, _AHK04_SendCalls.Length, "a declined ellipsis must send nothing")
 }
-Test("hotstrings: the real raw callbacks prepare silently and report their sender (raw-callback-canonical-effect)",
+Test("hotstrings: the raw callbacks prepare silently and report their sender (raw-callback-canonical-effect)",
 	(*) => _AHK04_RunIsolated(_HDB_RawCallbacksImpl))
 
 _HDB_ReturnPlan(Plan, *) {

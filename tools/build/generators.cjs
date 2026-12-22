@@ -160,6 +160,13 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-insertion-policy.cjs',
+		outputs: [
+			'{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua',
+			'{ergoptia}/windows/_generated/insertion_policy_data.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-window-titles.cjs',
 		outputs: [
 			'{ergoptia}/_shared/core/ui/engine/window_titles.lua',
@@ -278,6 +285,13 @@ const GENERATORS = [
 		outputs: [
 			'{metrics}/_generated/journal/row_format_data.lua',
 			'{ergoptia}/windows/_generated/ledger_rows.ahk'
+		]
+	},
+	{
+		script: 'codegen/codegen-metrics-vault.cjs',
+		outputs: [
+			'{metrics}/_generated/privacy/vault_data.lua',
+			'{ergoptia}/windows/_generated/metrics_vault.ahk'
 		]
 	},
 	{

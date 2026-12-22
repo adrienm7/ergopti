@@ -557,17 +557,14 @@ function renderKey(key, drawing, origin, focusId) {
 const KEY_ROLES = Object.freeze(['button', 'img']);
 
 /**
- * The keyboard as one SVG element.
+ * The keyboard's SVG in parts, for a page that draws again only the keys that
+ * changed: what opens it (the element and its description), one element per
+ * key, in the view's order, and what closes it.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
- *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
- *   the role of the keys (`button` by default, `img` for a board that only shows),
- *   and, in a browser, `ink(text,
- *   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
- *   em box's middle, which places the classic look's stacked marks on their ink.
- * @returns {string} The SVG markup.
+ * @param {object} [options] - As renderSvg.
+ * @returns {{open: string, keys: string[], close: string}} Markup.
  */
-export function renderSvg(view, options = {}) {
+export function renderSvgParts(view, options = {}) {
 	const drawing = {
 		...DRAWING,
 		...(options.look === 'classic' ? CLASSIC_DRAWING : {}),
@@ -596,14 +593,31 @@ export function renderSvg(view, options = {}) {
 	);
 	const classes = ['keyviz', `keyviz-geometry-${view.geometry.id}`, `keyviz-look-${drawing.look}`];
 	if (view.deadKey !== null) classes.push('keyviz-dead-mode');
-	return (
-		`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" ` +
-		`style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" ` +
-		`aria-describedby="${escapeXml(id)}-instructions">` +
-		`<desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>` +
-		keys.join('') +
-		'</svg>'
-	);
+	return {
+		open:
+			`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" ` +
+			`style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" ` +
+			`aria-describedby="${escapeXml(id)}-instructions">` +
+			`<desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>`,
+		keys,
+		close: '</svg>'
+	};
+}
+
+/**
+ * The keyboard as one SVG element.
+ * @param {object} view - From buildViewModel.
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
+ *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
+ *   the role of the keys (`button` by default, `img` for a board that only shows),
+ *   and, in a browser, `ink(text,
+ *   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
+ *   em box's middle, which places the classic look's stacked marks on their ink.
+ * @returns {string} The SVG markup.
+ */
+export function renderSvg(view, options = {}) {
+	const { open, keys, close } = renderSvgParts(view, options);
+	return open + keys.join('') + close;
 }
 
 /**

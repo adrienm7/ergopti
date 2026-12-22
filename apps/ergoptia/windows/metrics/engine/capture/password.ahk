@@ -206,12 +206,10 @@ KL_DetectPasswordCheap(hwnd, &Conclusive) {
 		return KL_PwClassStyleVerdict(Cls, Style, &Conclusive)
 }
 
+; The focused control, or the window in front when it reports none. Asked on every
+; recorded character: one native call, and the identity the UIA context compares.
 KL_FocusedHostHwnd() {
-		hwnd := 0
-		try hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
-		if !hwnd
-				try hwnd := WinGetID("A")
-		return hwnd
+		return WIGetFocusedControlToken()
 }
 
 ; WinEventProc for EVENT_OBJECT_FOCUS. It performs no COM work: invalidation is

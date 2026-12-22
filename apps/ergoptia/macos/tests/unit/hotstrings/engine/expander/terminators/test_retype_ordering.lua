@@ -186,6 +186,13 @@ local function load_fixture(options)
 		terminalInputTarget = function()
 			return options.terminal_target
 		end,
+		focusedAppIdentity = function()
+			if options.terminal_target then return "com.apple.Terminal", "Terminal", options.terminal_target end
+			return "com.apple.TextEdit", "TextEdit", {}
+		end,
+		insertionRule = function(bundle)
+			return require("hotstrings.engine.matcher.insertion_policy").shipped("macos").rule(bundle)
+		end,
 	}
 	package.loaded["core.ui.adapters.tooltip_renderer"] = {
 		hide = function() end,

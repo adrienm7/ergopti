@@ -27,9 +27,9 @@ pages:
   - lab-compare
   - lab-optimise
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Column composition: designing by finger instead of by key'
-  - path: docs/research/layouts/recurva.md
+  - path: packages/layout/layouts/docs/research/recurva.md
     text: Recurva shows column composition as a design method.
 sources:
   - title: Recurva README

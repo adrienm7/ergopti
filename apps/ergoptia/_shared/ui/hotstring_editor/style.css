@@ -115,7 +115,7 @@ body {
 	line-height: 1.5;
 }
 
-.app {
+#app {
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
@@ -123,7 +123,7 @@ body {
 	overflow-y: var(--page-overflow);
 }
 
-.hdr {
+#hdr {
 	align-items: center;
 	background: var(--surface);
 	border-bottom: 0.0625rem solid var(--border);
@@ -138,18 +138,18 @@ body {
 	-webkit-app-region: drag;
 }
 
-.hdr * {
+#hdr * {
 	-webkit-app-region: no-drag;
 }
 
-.hdr h1 {
+#hdr h1 {
 	/* Wide enough for its words: past that the buttons wrap below it. */
 	flex: 1 1 12rem;
 	font-size: 0.875rem;
 	font-weight: 600;
 }
 
-.content {
+#content {
 	flex: var(--entries-flex);
 	overflow-y: var(--entries-overflow);
 	padding: 0.875rem 1rem;
@@ -157,12 +157,12 @@ body {
 
 /* The section list, the entries of a section and their tags are lists that
    keep the look of the plain blocks they replaced. */
-.secs-container,
+#secs-container,
 .entries,
 .e-tags,
 .cbs,
 .foot-btns,
-.ac-popup {
+#ac-popup {
 	list-style: none;
 }
 
@@ -303,9 +303,17 @@ body {
 /* ============================= */
 /* ============================= */
 
+/* A row out of view keeps its place, its name for assistive technology and the
+   page's own search, but is not laid out or painted: a catalogue of 3,400
+   entries laid out whole took most of each key of the search. The height holds
+   until a row is first seen, then its own is remembered where the engine can
+   (`auto`); an older engine lays every row out as before. */
 .entry-row {
 	align-items: stretch;
 	border-bottom: 0.0625rem solid var(--row-sep);
+	contain-intrinsic-size: 3.6rem;
+	contain-intrinsic-size: auto 3.6rem;
+	content-visibility: auto;
 	cursor: pointer;
 	display: flex;
 	transition: background 0.1s;
@@ -506,7 +514,7 @@ body {
 	text-align: center;
 }
 
-.search-bar {
+#search-bar {
 	align-items: center;
 	background: var(--surface);
 	border-bottom: 0.0625rem solid var(--border);
@@ -517,7 +525,7 @@ body {
 }
 
 /* The search glyph is drawn, not read: the field is named by its label. */
-.search-bar::before {
+#search-bar::before {
 	color: var(--hint);
 	content: '⌕';
 	content: '⌕' / '';
@@ -625,8 +633,8 @@ body {
 	display: flex;
 }
 
-.msg-modal,
-.confirm-modal {
+#msg-modal,
+#confirm-modal {
 	z-index: 150;
 }
 
@@ -835,8 +843,8 @@ body {
 	padding: 0.0625rem 0.3125rem;
 }
 
-.msg-modal .modal,
-.confirm-modal .modal {
+#msg-modal .modal,
+#confirm-modal .modal {
 	max-width: 21.25rem;
 }
 
@@ -861,8 +869,8 @@ body {
 	font-weight: 400;
 }
 
-.msg-modal p,
-.confirm-modal p {
+#msg-modal p,
+#confirm-modal p {
 	color: var(--text);
 	font-size: 0.8125rem;
 	line-height: 1.5;
@@ -1142,7 +1150,7 @@ body {
 	color: var(--theme-white);
 }
 
-.ac-popup {
+#ac-popup {
 	background: var(--surface);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.5rem;
@@ -1154,7 +1162,7 @@ body {
 	z-index: 999;
 }
 
-.ac-popup.on {
+#ac-popup.on {
 	display: block;
 }
 
@@ -1323,7 +1331,7 @@ details.cmd-help[open] summary::before {
 /* =================================== */
 /* =================================== */
 
-.bulk-bar {
+#bulk-bar {
 	align-items: center;
 	background: var(--surface);
 	border: 0.0625rem solid var(--border);
@@ -1380,7 +1388,7 @@ details.cmd-help[open] summary::before {
 /* ==================================== */
 /* ==================================== */
 
-.loading {
+#loading {
 	align-items: center;
 	color: var(--sub);
 	display: flex;
@@ -1392,7 +1400,7 @@ details.cmd-help[open] summary::before {
 }
 
 /* The spinner is drawn before the words that say the page is loading. */
-.loading::before {
+#loading::before {
 	animation: spin 0.7s linear infinite;
 	border: 0.15625rem solid var(--border);
 	border-radius: 50%;
@@ -1413,7 +1421,7 @@ details.cmd-help[open] summary::before {
    window it covered a row's text for that long (WCAG 1.4.10,
    tools/test/browser/app-windows-zoom). Hidden, it stays rendered and flat,
    so its status region is already in the reader's tree when it shows. */
-.save-toast {
+#save-toast {
 	align-self: center;
 	background: var(--theme-gray6-dark);
 	border-radius: 0.5rem;
@@ -1429,7 +1437,7 @@ details.cmd-help[open] summary::before {
 	transition: opacity 0.2s;
 }
 
-.save-toast.show {
+#save-toast.show {
 	margin: 0.375rem 0 0.625rem;
 	max-height: none;
 	opacity: 1;

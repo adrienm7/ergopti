@@ -59,7 +59,7 @@
 		"apps/ergoptia/windows/updater/engine/release_install.ahk": "6be9dca0481f6d502b9b44c3e97d27b6cc1c942945ca8996e25139d21e5564a5",
 		"apps/ergoptia/windows/updater/engine/schedule.ahk": "b087bcc4c068beb13a9705ecc42138efa280ad651e9bd8fa99fbb7954094065b",
 		"apps/ergoptia/windows/updater/engine/self_update.ahk": "1836a450e2c10b729173552e9218eb3f7b6ff7f7d8f756a3f22584095bcc6314",
-		"apps/ergoptia/windows/tests/run_all.ahk": "fb2c0fdfb49d93427fc1902b7a73e2394480c06e99e192f0927a51eb6cf3ea64",
+		"apps/ergoptia/windows/tests/run_all.ahk": "26f8650a3857246c0eb4c75e3122396702228dd0442025f73e3f9ed43d318fe7",
 		"apps/ergoptia/windows/tests/test_framework.ahk": "030547a325fb5f1030da2f557c822ddb1730035db235907210a6ac8c6e27f580",
 		"apps/ergoptia/windows/tests/unit/test_config_scope_manifest.ahk": "f430f3eb8de371b81f9f871f0fac17040833b8cedf1519746fd852852007c023",
 		"apps/ergoptia/windows/tests/unit/test_updater.ahk": "a81cdcf58d4e7161cd4dc646867fc4ce81bfd7a6cd502404d1fcf2d56fe2048b",
@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "92bc762a00f6cede0131770566cf74bf01088f20",
+	"source_pin_base": "1e22d30da0a36c70a41ec0c305588b6eddf4520d",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }

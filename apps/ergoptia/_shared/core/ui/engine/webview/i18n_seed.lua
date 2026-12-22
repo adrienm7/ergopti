@@ -20,6 +20,9 @@
 --- 3. Script-safe: the catalogue lands in an inline <script>, so every "<" is
 ---    written as the JSON escape <. A translation containing "</script>"
 ---    or "<!--" can then never end or comment out the element early.
+--- 4. Encoded once per catalogue: every window shows the same thousands of
+---    strings, and encoding them took half of a window's opening. The strings
+---    themselves are compared, so no language change can be missed.
 --- ==============================================================================
 
 local M = {}
@@ -35,6 +38,23 @@ local Json = require("core.text.engine.json")
 -- ==================================
 -- ==================================
 
+-- The last statement and a private copy of the strings it was made from.
+local _last = nil
+
+--- Whether two flat string maps hold exactly the same entries.
+--- @param left table
+--- @param right table
+--- @return boolean
+local function same_entries(left, right)
+	for key, value in pairs(left) do
+		if right[key] ~= value then return false end
+	end
+	for key in pairs(right) do
+		if left[key] == nil then return false end
+	end
+	return true
+end
+
 --- Builds the JavaScript statement that seeds a page's string store.
 --- @param catalogue table Flat key → string map, as the locale core's catalogue() returns it.
 --- @return string|nil statement The statement, to place inside the boot <script>.
@@ -42,12 +62,16 @@ local Json = require("core.text.engine.json")
 function M.statement(catalogue)
 	if type(catalogue) ~= "table" then return nil, "catalogue is not a table" end
 	if next(catalogue) == nil then return nil, "catalogue is empty" end
+	if _last and same_entries(catalogue, _last.strings) then return _last.statement, nil end
 	local ok, json = pcall(Json.encode, catalogue)
 	if not ok or type(json) ~= "string" or json:sub(1, 1) ~= "{" then
 		return nil, "catalogue could not be encoded as a JSON object (" .. tostring(json) .. ")"
 	end
 	local escaped = json:gsub("<", "\\u003c")
-	return "window._i18n_strings=" .. escaped .. ";", nil
+	local statement, strings = "window._i18n_strings=" .. escaped .. ";", {}
+	for key, value in pairs(catalogue) do strings[key] = value end
+	_last = { strings = strings, statement = statement }
+	return statement, nil
 end
 
 return M

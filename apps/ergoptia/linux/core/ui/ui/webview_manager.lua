@@ -1552,10 +1552,13 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				assert(type(event_loop.add_idle_handler) == "function", "GTK event pump unavailable")
 				local accepted = event_loop.add_idle_handler(function()
 					poll_documents()
-					if next(_gtk_windows) ~= nil then
-						local ctx = GLib.MainContext.default()
-						if ctx then ctx:iteration(false) end
+					-- An open window paints and answers on this cadence; without
+					-- one the loop may sleep longer.
+					if next(_gtk_windows) == nil then
+						return next(_document_windows) ~= nil or next(_document_debts) ~= nil
 					end
+					local ctx = GLib.MainContext.default()
+					if ctx then ctx:iteration(false) end
 				end)
 				assert(accepted ~= false, "GTK event pump refused")
 			end)

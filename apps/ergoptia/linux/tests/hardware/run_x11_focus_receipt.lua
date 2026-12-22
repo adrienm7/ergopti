@@ -9,8 +9,10 @@
 --- the root's _NET_ACTIVE_WINDOW; both routes are then asked and must agree on
 --- the window id, the title and the owner. The unit tests script the transport;
 --- only a real server proves the struct layouts and the property decoding.
+--- The frames that place the preview are checked the same way.
 ---
---- Run from the Linux driver root with DISPLAY set and xdotool installed:
+--- Run from the Linux driver root with DISPLAY set, xdotool installed and a
+--- window manager running (xdotool asks it for the active window):
 ---   luajit tests/hardware/run_x11_focus_receipt.lua
 --- Exits 0 and prints "ALL SAME" when every case agrees.
 --- ==============================================================================
@@ -54,9 +56,12 @@ local function set(window, property, type_atom, format, data, length)
 	xcb.xcb_change_property(connection, 0, window, intern(property), type_atom, format, length, data)
 end
 
-local function new_window()
+--- @param parent integer|nil The root window by default.
+--- @param frame table|nil { x, y, w, h, border }, relative to the parent.
+local function new_window(parent, frame)
 	local id = xcb.xcb_generate_id(connection)
-	xcb.xcb_create_window(connection, 0, id, root, 0, 0, 10, 10, 0, 1, 0, 0, nil)
+	frame = frame or { 0, 0, 10, 10, 0 }
+	xcb.xcb_create_window(connection, 0, id, parent or root, frame[1], frame[2], frame[3], frame[4], frame[5], 1, 0, 0, nil)
 	return id
 end
 
@@ -109,6 +114,36 @@ set(multiline_window, "_NET_WM_NAME", utf8_string, 8, multiline_title, #multilin
 compare("multi-line title", multiline_window)
 
 compare("no title", new_window())
+
+--- Checks the frames the preview is placed by against where the window really
+--- is, and against the two xdotool commands they replace.
+--- @param label string
+--- @param window integer
+--- @param truth string "x,y wxh" of the window on the screen.
+--- @param tool_truth string|nil What xdotool prints instead, where it is wrong.
+local function compare_frames(label, window, truth, tool_truth)
+	activate(window)
+	local function text(frame) return frame and string.format("%d,%d %dx%d", frame.x, frame.y, frame.w, frame.h) or "none" end
+	local shell = {}
+	for key, value in ask_tool("xdotool getactivewindow getwindowgeometry --shell | tr '\\n' ' '"):gmatch("(%u+)=(%-?%d+)") do
+		shell[key] = tonumber(value)
+	end
+	local tool = string.format("%s,%s %sx%s", tostring(shell.X), tostring(shell.Y), tostring(shell.WIDTH), tostring(shell.HEIGHT))
+	local w, h = ask_tool("xdotool getdisplaygeometry"):match("^(%d+)%s+(%d+)$")
+	local native, screen = text(Focus.active_frame()), text(Focus.screen_frame())
+	local same = native == truth and tool == (tool_truth or truth)
+		and screen == string.format("0,0 %sx%s", tostring(w), tostring(h))
+	print(string.format("%-24s native={%s; %s} xdotool={%s; %sx%s} %s", label, native, screen, tool,
+		tostring(w), tostring(h), same and "SAME" or "DIFFERENT"))
+	if not same then failures = failures + 1 end
+end
+
+compare_frames("frame, top level", new_window(nil, { 37, 53, 321, 123, 0 }), "37,53 321x123")
+compare_frames("frame, off screen", new_window(nil, { -40, -20, 200, 100, 0 }), "-40,-20 200x100")
+-- A window manager reparents a client into its frame. xdotool then adds the
+-- client's offset in that frame twice; the native answer is the true place.
+local decorated = new_window(nil, { 100, 80, 420, 330, 0 })
+compare_frames("frame, reparented", new_window(decorated, { 5, 24, 410, 300, 0 }), "105,104 410x300", "110,128 410x300")
 
 print(failures == 0 and "ALL SAME" or ("DIFFERENCES: " .. failures))
 os.exit(failures == 0 and 0 or 1)

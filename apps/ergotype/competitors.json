@@ -13,7 +13,46 @@
 				"licence": "open-source",
 				"price": "free (donations)",
 				"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "numbers.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts",
+						"why": "wpm and consistency formulas"
+					},
+					{
+						"label": "stats.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts",
+						"why": "Raw, accuracy and character statistics"
+					},
+					{
+						"label": "metadata.tsx",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx",
+						"why": "Error policies, composition display, layout emulation and opposite shift"
+					},
+					{
+						"label": "layouts.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/schemas/src/layouts.ts",
+						"why": "Layout list including Ergopti"
+					}
+				],
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "Built-in list includes AZERTY, AZERTY AFNOR, Bépo, Bépo AFNOR, Ergo-L, Ergopti, Optimot, Colemak, Dvorak, Workman, QWERTZ and many more.",
+						"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/schemas/src/layouts.ts"
+					}
+				],
+				"strengths": [
+					"Very polished, minimalistic typing test with many modes, themes and live WPM/accuracy feedback.",
+					"Large built-in catalogue of layouts and languages, including several French layouts (Bépo, Ergo-L, Ergopti, Optimot) and French word lists.",
+					"Open source under GPL-3.0 with an optional account for long-term speed history."
+				],
+				"notes": [
+					"The official site is a JavaScript application; facts were taken from the GitHub repository rather than the rendered site.",
+					"About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor."
+				]
 			},
 			"features": [
 				{
@@ -27,11 +66,114 @@
 					"support": "yes",
 					"fact": "Accounts save typing-speed history.",
 					"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md"
+				},
+				{
+					"key": "wpm-formula",
+					"support": "yes",
+					"fact": "wpm divides the characters of fully correct words by five and then by the minutes elapsed, with the submitting space counted as one character.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts"
+				},
+				{
+					"key": "raw-formula",
+					"support": "yes",
+					"fact": "Raw speed counts all correct, incorrect and extra characters, whether or not the words ended up correct.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts"
+				},
+				{
+					"key": "accuracy-formula",
+					"support": "yes",
+					"fact": "Accuracy is computed from the keypress event log, so an error fixed with Backspace still counts as a miss.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts"
+				},
+				{
+					"key": "consistency-formula",
+					"support": "yes",
+					"fact": "Consistency maps the coefficient of variation of the per-second burst speed onto a 0 to 100 scale with a tanh-based function.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "partial",
+					"fact": "No lesson course; the optional weakspot funbox focuses a test on slow and mistyped letters.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/funbox/src/list.ts"
+				},
+				{
+					"key": "layout-emulation",
+					"support": "partial",
+					"fact": "A layout setting emulates other layouts, and its own description warns that it can break dead keys and AltGr layers.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "composition-display",
+					"support": "yes",
+					"fact": "A pending IME or dead-key composition can be shown underlined, below the text or in place.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "opposite-shift",
+					"support": "yes",
+					"fact": "An opposite-shift mode forces the Shift of the other hand, with a keymap variant for firmware or software remapping.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "ligature-equivalence",
+					"support": "no",
+					"fact": "Typing o then e is not accepted for the ligature œ, which standard French keyboards cannot produce, and an open issue asks for it.",
+					"source": "https://github.com/monkeytypegame/monkeytype/issues/7921"
+				},
+				{
+					"key": "french-typography",
+					"support": "yes",
+					"fact": "French tests insert a space before ! ? : and ; as French punctuation requires.",
+					"source": "https://github.com/monkeytypegame/monkeytype/issues/622"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "Layout is chosen from a large built-in list (includes azerty, azerty_AFNOR, bepo, bepo_AFNOR, ergol, ergopti, optimot, colemak, dvorak, workman, qwertz). No user-side layout editor was verified; new layouts are added to the repository.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/schemas/src/layouts.ts"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "French word lists: french, french_1k, french_2k, french_10k, french_600k, french_bitoduc.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/schemas/src/languages.ts"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "'an account system to save your typing speed history'.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/README.md"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Account system is listed as a feature for saving history; tests run without one.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/README.md"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "README: 'optional advertisements'.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/README.md"
 				}
 			],
-			"better": [],
+			"better": [
+				"Publishes exact definitions of speed, accuracy and consistency in its source.",
+				"Shows a pending dead-key composition on screen.",
+				"Has an opposite-shift drill.",
+				"Serves the test itself as its home page, so visitors can try it at once.",
+				"Runs leaderboards with server-side anti-cheat checks.",
+				"A polished test with many modes and themes, a large community and leaderboards.",
+				"Many layouts and languages built in, {@layout} among them."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"It is test-centric rather than lesson-centric.",
+				"{@trainer} trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test."
+			],
+			"areas": ["typing trainer", "typing test"],
+			"summary": "The most popular open-source typing test."
 		},
 		{
 			"id": "keybr",
@@ -44,7 +186,50 @@
 				"licence": "open-source",
 				"price": "not stated on the pages read",
 				"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "guided.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts",
+						"why": "Letter unlock loop and focused key"
+					},
+					{
+						"label": "target.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/target.ts",
+						"why": "Confidence formula"
+					},
+					{
+						"label": "emulation.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-textinput-events/lib/emulation.ts",
+						"why": "Forward and reverse layout emulation"
+					},
+					{
+						"label": "Custom keyboard guide",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/docs/custom_keyboard.md",
+						"why": "Layout map format and dead keys"
+					},
+					{
+						"label": "Premium page issue",
+						"url": "https://github.com/aradzie/keybr.com/issues/45",
+						"why": "Existence of a premium tier"
+					}
+				],
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "Many built-in layouts including French AZERTY (FR/CA/CH), Bépo, Ergo-L, Ergopti, Erglace, Optimot Ergo, plus a custom layout option.",
+						"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-keyboard/lib/layout.ts"
+					}
+				],
+				"strengths": [
+					"Best-known adaptive trainer: tracks every keystroke and builds lessons around the weakest keys.",
+					"Gradual letter unlocking toward a user-set target speed, with detailed progress graphs.",
+					"Open source (AGPL-3.0) with several French alternative layouts built in."
+				],
+				"notes": [
+					"The site is a client-side application; facts were taken from the GitHub repository."
+				]
 			},
 			"features": [
 				{
@@ -52,11 +237,101 @@
 					"support": "yes",
 					"fact": "Tracks every keystroke and builds lessons around your weakest keys.",
 					"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md"
+				},
+				{
+					"key": "confidence-formula",
+					"support": "yes",
+					"fact": "A key's confidence is the target time per character divided by its measured time, with 1 meaning at target speed.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/target.ts"
+				},
+				{
+					"key": "target-speed",
+					"support": "yes",
+					"fact": "The target speed defaults to 175 characters per minute and ranges from 75 to 750.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/settings.ts"
+				},
+				{
+					"key": "per-key-smoothing",
+					"support": "yes",
+					"fact": "Each key keeps a smoothed current time and a best time, filtered with a 0.1 parameter that reads as an exponential moving average.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-result/lib/keystats.ts"
+				},
+				{
+					"key": "recover-keys",
+					"support": "yes",
+					"fact": "By default best confidence unlocks letters, while a recover-keys option uses current confidence so a decayed key blocks progress again.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts"
+				},
+				{
+					"key": "focused-key",
+					"support": "yes",
+					"fact": "The included key with the lowest confidence below 1 becomes the focused key and is over-weighted in generated text.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts"
+				},
+				{
+					"key": "lessons-remaining-projection",
+					"support": "yes",
+					"fact": "A polynomial regression over a key's last 30 samples estimates how many lessons remain to reach the target.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/learningrate.ts"
+				},
+				{
+					"key": "layout-emulation",
+					"support": "yes",
+					"fact": "Forward emulation, the default, trusts the physical key and recomputes the character, while reverse emulation trusts the OS character and recomputes the key.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-textinput-events/lib/emulation.ts"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "partial",
+					"fact": "Layouts are code maps of up to four levels per key with dead keys, and can be generated from CLDR or KLC files.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/docs/custom_keyboard.md"
+				},
+				{
+					"key": "stroke-cost-speed-target",
+					"support": "no",
+					"fact": "Characters typed with two strokes, such as a dead key plus a vowel, are held to the same speed target, and an open issue asks to change that.",
+					"source": "https://github.com/aradzie/keybr.com/issues/242"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "French word data file exists in the repository.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-content-words/lib/data/words-fr.json"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "Per-key statistics and 'a beautiful profile page with detailed graphs'.",
+					"source": "https://github.com/aradzie/keybr.com"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Premium benefits list 'No ads' and 'No trackers', so the free tier shows ads.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/page-account/lib/SignInSection.tsx"
+				},
+				{
+					"key": "multiplayer",
+					"support": "yes",
+					"fact": "Repository contains multiplayer UI and server packages and a multiplayer page.",
+					"source": "https://github.com/aradzie/keybr.com/tree/master/packages/keybr-multiplayer-ui"
 				}
 			],
-			"better": [],
+			"better": [
+				"Offers reverse layout emulation for users whose keyboard or driver already remaps.",
+				"Distinguishes best and current confidence and focuses the weakest key.",
+				"Projects how many lessons remain per key.",
+				"Mature adaptive lessons around the weakest keys, with detailed progress graphs.",
+				"Open source, with French alternative layouts built in, {@layout} among them."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"It ships French layouts including Bépo, Ergo-L, Optimot and Ergopti.",
+				"Users report that emulation of French layouts such as Ergopti advanced the cursor only for the OS layout's keys.",
+				"{@trainer} is part of the same project as the layout and the app, so lessons, layouts and statistics share one source."
+			],
+			"areas": ["typing trainer"],
+			"summary": "The best-known adaptive trainer."
 		},
 		{
 			"id": "10fastfingers",
@@ -69,7 +344,20 @@
 				"licence": "proprietary",
 				"price": "free",
 				"source": "https://10fastfingers.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "Works with whatever OS layout is active (page names AZERTY, QWERTY, QWERTZ, Dvorak, Colemak).",
+						"source": "https://10fastfingers.com/typing-test/french"
+					}
+				],
+				"strengths": [
+					"Quick one-minute word tests in a large number of languages, including French.",
+					"Social features: live multiplayer races and 24-hour competitions with rankings."
+				],
+				"notes": ["Language count is stated inconsistently on the homepage (40+, 50+, 54)."]
 			},
 			"features": [
 				{
@@ -83,11 +371,42 @@
 					"support": "yes",
 					"fact": "Text Practice and Custom Mode accept your own text and duration.",
 					"source": "https://10fastfingers.com/"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "Layout-agnostic: the page says the test works with AZERTY, QWERTY, QWERTZ, Dvorak and Colemak; there is no layout-specific training.",
+					"source": "https://10fastfingers.com/typing-test/french"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "French language: yes.",
+					"source": "https://10fastfingers.com/typing-test/french"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "A free account saves results and tracks progress.",
+					"source": "https://10fastfingers.com/typing-test/french"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "No account is needed to take the test.",
+					"source": "https://10fastfingers.com/typing-test/french"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Page shows an 'Ad' label.",
+					"source": "https://10fastfingers.com/typing-test/french"
 				}
 			],
-			"better": [],
+			"better": ["Fast one-minute tests and social competitions with rankings."],
 			"taken": [],
-			"differences": []
+			"differences": ["{@trainer} focuses on learning a layout rather than measuring speed."],
+			"summary": "Quick word tests in many languages."
 		},
 		{
 			"id": "typingclub",
@@ -100,7 +419,27 @@
 				"licence": "proprietary",
 				"price": "free for individuals and schools; optional paid School Edition",
 				"source": "https://www.typingclub.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typingclub.com/",
+						"why": "Plans, languages, voice-over and editions"
+					}
+				],
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "QWERTY, left-/right-hand QWERTY and Dvorak lesson plans.",
+						"source": "https://www.typingclub.com/"
+					}
+				],
+				"strengths": [
+					"Structured, gamified beginner-to-advanced curriculum with hundreds of lessons.",
+					"French lesson series and strong school/classroom tooling.",
+					"Free for individuals without requiring an account."
+				]
 			},
 			"features": [
 				{
@@ -114,11 +453,673 @@
 					"support": "partial",
 					"fact": "Navigation links Dvorak and one-hand typing courses.",
 					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "layout-plans",
+					"support": "partial",
+					"fact": "Plans exist for QWERTY, Dvorak, one hand and left or right hand.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "french",
+					"support": "yes",
+					"fact": "A French plan is offered among about 20 other languages.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "voice-over",
+					"support": "yes",
+					"fact": "A voice-over reads words aloud.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "history",
+					"support": "partial",
+					"fact": "Typing playback replays a session.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts are optional.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "accessibility",
+					"support": "yes",
+					"fact": "Accessibility support is claimed.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "no",
+					"fact": "Only QWERTY, one-handed QWERTY and Dvorak lesson plans are listed; no AZERTY, Bépo or user-defined layouts mentioned.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "Language series with 'hundreds of lessons in French'.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "'Typing Playback' lets you view past performances; an optional profile saves progress.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Optional profile to save progress.",
+					"source": "https://www.typingclub.com/"
+				}
+			],
+			"better": [
+				"Hundreds of guided lessons and strong classroom tooling.",
+				"French lesson series."
+			],
+			"taken": [],
+			"differences": [
+				"It targets schools and leads with student and school counts.",
+				"{@trainer} supports alternative layouts such as {@layout}, Bépo or Ergo-L, which TypingClub does not offer."
+			],
+			"areas": ["typing trainer", "education"],
+			"summary": "A structured, gamified curriculum."
+		},
+		{
+			"id": "typing-com",
+			"product": {
+				"name": "Typing.com",
+				"url": "https://www.typing.com/",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typing.com/",
+						"why": "Lessons, teacher reporting and interface languages"
+					},
+					{
+						"label": "PLUS",
+						"url": "https://www.typing.com/plus",
+						"why": "Paid tier"
+					},
+					{
+						"label": "Accessibility",
+						"url": "https://typing.com/accessibility",
+						"why": "VPAT and accessibility statement"
+					}
+				],
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "Free, with a paid PLUS tier",
+				"source": "https://www.typing.com/plus",
+				"checked": "2026-12-21",
+				"version": "web, no version",
+				"category": "typing-trainer",
+				"strengths": [
+					"Large classroom-oriented platform with free teacher portal and real-time progress reporting.",
+					"Gamified adaptive keyboarding unit plus typing games."
+				]
+			},
+			"areas": ["typing trainer", "education"],
+			"features": [
+				{
+					"key": "adaptive-lessons",
+					"support": "partial",
+					"fact": "Lessons are described as gamified and adaptive with student-led progression.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "teacher-reporting",
+					"support": "yes",
+					"fact": "Teacher reporting is included.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "interface-languages",
+					"support": "partial",
+					"fact": "The interface is offered in US English, UK English, Spanish and Portuguese, and lesson languages are not stated.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "accessibility",
+					"support": "partial",
+					"fact": "An accessibility page and a VPAT are published.",
+					"source": "https://typing.com/accessibility"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts keep student progress.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "french-language",
+					"support": "no",
+					"fact": "Language menu lists US English, UK English, Español and Português only.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "Free edition keeps 70 days of data; PLUS has unlimited retention.",
+					"source": "https://www.typing.com/plus"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Free Edition shows ads; PLUS is 100% ad-free.",
+					"source": "https://www.typing.com/plus"
+				}
+			],
+			"better": ["Free teacher portal and real-time reporting for schools."],
+			"taken": [],
+			"differences": [
+				"It targets schools and leads with education scale figures and privacy certifications.",
+				"{@trainer} is open source with no account and supports alternative layouts."
+			],
+			"summary": "A large classroom-oriented platform."
+		},
+		{
+			"id": "typelit",
+			"product": {
+				"name": "Typelit",
+				"url": "https://www.typelit.io/",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typelit.io/",
+						"why": "Books, ranks and subscription"
+					}
+				],
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://www.typelit.io/",
+				"checked": "2026-12-21",
+				"version": "web, no version",
+				"category": "typing-trainer",
+				"strengths": [
+					"Practise by typing full public-domain novels (80+ books in 9 languages), which keeps long sessions engaging.",
+					"Free core with progress tracking and no account needed to start."
+				]
+			},
+			"areas": ["typing trainer"],
+			"features": [
+				{
+					"key": "book-texts",
+					"support": "yes",
+					"fact": "Practice texts come from more than 80 public-domain books.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "no",
+					"fact": "There is no adaptive lesson engine.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "ranks",
+					"support": "partial",
+					"fact": "Ranks give a light form of progress tracking.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts keep progress.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "Nine languages listed, including French.",
+					"source": "https://www.typelit.io/faq"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "WPM/accuracy tracking, levelling system and progress saving.",
+					"source": "https://www.typelit.io/faq"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "'free to use with no account required to start'; sign-in syncs progress.",
+					"source": "https://www.typelit.io/faq"
+				}
+			],
+			"better": ["Long, engaging sessions on real literature."],
+			"taken": [],
+			"differences": [
+				"It uses books as the hook and publishes a State of Typing report.",
+				"{@trainer} targets layout learning with drills built from the layout and corpora."
+			],
+			"summary": "Practice by typing whole novels."
+		},
+		{
+			"id": "tap-touche",
+			"product": {
+				"name": "Tap'Touche",
+				"url": "https://taptouche.com/fr/",
+				"version": "web, no version",
+				"vendor": "Druide informatique",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "paid subscription",
+				"source": "https://taptouche.com/fr/",
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Bépo wiki learning page",
+						"url": "https://bepo.fr/wiki/Apprentissage",
+						"why": "AZERTY only, no custom layouts"
+					}
+				]
+			},
+			"areas": ["typing trainer"],
+			"features": [
+				{
+					"key": "french",
+					"support": "yes",
+					"fact": "It teaches French on AZERTY.",
+					"source": "https://bepo.fr/wiki/Apprentissage"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "no",
+					"fact": "Alternative layouts such as Bépo are not offered.",
+					"source": "https://bepo.fr/wiki/Apprentissage"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "It is a web app with accounts.",
+					"source": "https://taptouche.com/fr/"
+				},
+				{
+					"key": "offline",
+					"support": "no",
+					"fact": "It runs only as a web app.",
+					"source": "https://taptouche.com/fr/"
 				}
 			],
 			"better": [],
 			"taken": [],
-			"differences": []
+			"differences": ["It is a commercial French and English trainer tied to AZERTY."]
+		},
+		{
+			"id": "ratatype",
+			"product": {
+				"name": "Ratatype",
+				"url": "https://www.ratatype.com",
+				"version": "web, no version",
+				"platforms": ["web"],
+				"price": "Freemium: free with limits; paid unlimited access (Ratatype Plus) and paid ad removal",
+				"source": "https://www.ratatype.com/faq/how-much-does-typing-course-or-certificate-cost/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "English (QWERTY, AZERTY, Dvorak), French (AZERTY), German (QWERTZ), Spanish, Italian, Brazilian Portuguese (QWERTY), Ukrainian (ЙЦУКЕН).",
+						"source": "https://www.ratatype.com/"
+					}
+				],
+				"strengths": [
+					"Simple guided course for beginners with completion certificates.",
+					"French AZERTY course and Google Classroom integration for teachers."
+				]
+			},
+			"features": [
+				{
+					"key": "custom-layouts",
+					"support": "no",
+					"fact": "Fixed list of course layouts (QWERTY, AZERTY, Dvorak, QWERTZ, ЙЦУКЕН); no user-defined layout mentioned. Bépo not listed on the page read.",
+					"source": "https://www.ratatype.com/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "French course on AZERTY.",
+					"source": "https://www.ratatype.com/"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "'Education results' page to review lessons and exercises.",
+					"source": "https://www.ratatype.com/"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Ads can be removed for a small fee.",
+					"source": "https://www.ratatype.com/faq/how-much-does-typing-course-or-certificate-cost/"
+				}
+			],
+			"better": ["Beginner-friendly course with certificates and classroom integration."],
+			"taken": [],
+			"differences": ["{@trainer} supports alternative French layouts, not only AZERTY."],
+			"summary": "A simple guided course for beginners."
+		},
+		{
+			"id": "typeracer",
+			"product": {
+				"name": "TypeRacer",
+				"url": "https://play.typeracer.com",
+				"version": "web, no version",
+				"platforms": ["web"],
+				"price": "Freemium: free; Core $12/year (turns off ads); Premium $19/year",
+				"source": "https://data.typeracer.com/pit/upgrade_account",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"strengths": [
+					"The reference multiplayer typing race, using quotes from books, movies and songs.",
+					"Private racetracks for racing friends."
+				],
+				"notes": [
+					"The play.typeracer.com page is a JavaScript application; facts come from the about and upgrade pages."
+				]
+			},
+			"features": [
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Core plan is described as 'Great for turning off ads'.",
+					"source": "https://data.typeracer.com/pit/upgrade_account"
+				},
+				{
+					"key": "multiplayer",
+					"support": "yes",
+					"fact": "'the first multiplayer typing game on the web'.",
+					"source": "https://data.typeracer.com/misc/about"
+				}
+			],
+			"better": ["Live races with friends and a long-running community."],
+			"taken": [],
+			"differences": ["{@trainer} is a learning tool rather than a racing game."],
+			"summary": "The reference multiplayer typing race."
+		},
+		{
+			"id": "klavaro",
+			"product": {
+				"name": "Klavaro",
+				"url": "https://klavaro.sourceforge.io",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0",
+				"price": "Free",
+				"source": "https://sourceforge.net/projects/klavaro/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "User-editable layouts; basic course is not tied to a specific layout.",
+						"source": "https://sourceforge.net/projects/klavaro/"
+					}
+				],
+				"strengths": [
+					"Free, open-source desktop tutor that works with any layout the user defines.",
+					"Progress charts and a basic course independent of layout."
+				]
+			},
+			"features": [
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "'supporting customizable keyboard layouts'; new layouts can be edited and saved.",
+					"source": "https://sourceforge.net/projects/klavaro/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "French is in the listed languages (may refer to interface translation rather than lesson content).",
+					"source": "https://sourceforge.net/projects/klavaro/"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "Native desktop application.",
+					"source": "https://sourceforge.net/projects/klavaro/"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "Includes charts about the learning process.",
+					"source": "https://sourceforge.net/projects/klavaro/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Native desktop application; no account mentioned.",
+					"source": "https://sourceforge.net/projects/klavaro/"
+				}
+			],
+			"better": ["Offline desktop app with user-defined layouts."],
+			"taken": [],
+			"differences": [
+				"{@trainer} runs in the browser and knows the project's layouts without setup."
+			],
+			"summary": "A free desktop tutor for any layout."
+		},
+		{
+			"id": "gtypist",
+			"product": {
+				"name": "GNU Typist (gtypist)",
+				"url": "https://www.gnu.org/software/gtypist/",
+				"version": "no version found",
+				"platforms": ["windows", "linux"],
+				"licence": "open-source",
+				"price": "Free",
+				"source": "https://www.gnu.org/software/gtypist/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "English tutorials for QWERTY, Dvorak and Colemak; other layouts via user-written lesson scripts.",
+						"source": "https://www.gnu.org/software/gtypist/"
+					}
+				],
+				"strengths": [
+					"Official GNU program, lightweight and terminal-based.",
+					"Lessons are plain scripts, so teachers can write tutorials for any layout or language."
+				],
+				"notes": ["Latest stable release 2.10.1 (February 2025) per the homepage."]
+			},
+			"features": [
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "Ships QWERTY, Dvorak and Colemak tutorials; a simple scripting language lets users write their own tutorials for any layout. No on-screen layout display.",
+					"source": "https://www.gnu.org/software/gtypist/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "'simpler exercises in German, French and Norwegian'; interface available in French.",
+					"source": "https://www.gnu.org/software/gtypist/"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "Native terminal application.",
+					"source": "https://www.gnu.org/software/gtypist/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Local terminal program; no account mentioned.",
+					"source": "https://www.gnu.org/software/gtypist/"
+				}
+			],
+			"better": ["Lightweight, offline, with scriptable lessons."],
+			"taken": [],
+			"differences": ["{@trainer} offers a graphical, adaptive experience."],
+			"summary": "The GNU terminal typing tutor."
+		},
+		{
+			"id": "tipp10",
+			"product": {
+				"name": "TIPP10",
+				"url": "https://www.tipp10.com",
+				"version": "no version found",
+				"platforms": ["web", "windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-2.0",
+				"price": "Free",
+				"source": "https://www.tipp10.com/en/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"strengths": [
+					"Free and open source, available both in the browser and as a desktop app on all three OSes."
+				]
+			},
+			"features": [
+				{
+					"key": "french-language",
+					"support": "no",
+					"fact": "Site languages: German, English, Dutch, Norwegian, Spanish; French not listed.",
+					"source": "https://www.tipp10.com/en/"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "Downloadable software version for Windows, macOS and Linux.",
+					"source": "https://www.tipp10.com/en/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Desktop version needs no account; the online version offers free registration.",
+					"source": "https://www.tipp10.com/en/"
+				}
+			],
+			"better": ["Available both online and offline on all three systems."],
+			"taken": [],
+			"differences": ["{@trainer} is tied to the project's layouts and analysis."],
+			"summary": "A free trainer for browser and desktop."
+		},
+		{
+			"id": "ktouch",
+			"product": {
+				"name": "KTouch",
+				"url": "https://apps.kde.org/ktouch/",
+				"version": "no version found",
+				"platforms": ["linux"],
+				"licence": "open-source",
+				"spdx": "GPL-2.0-or-later",
+				"price": "Free",
+				"source": "https://apps.kde.org/ktouch/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"facts": [
+					{
+						"key": "layouts-supported-note",
+						"value": "Ships many layouts and courses, including a French Bépo layout and course; user-defined layouts supported.",
+						"source": "https://github.com/KDE/ktouch/blob/master/data/keyboardlayouts/fr.bepo.xml"
+					}
+				],
+				"strengths": [
+					"Mature KDE desktop tutor with course and layout editors.",
+					"Ships a Bépo layout and course; detailed statistics for learners and teachers."
+				]
+			},
+			"features": [
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "'new user-defined layouts can be created'; includes a course editor.",
+					"source": "https://apps.kde.org/ktouch/"
+				},
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "Repository ships a French Bépo course (data/courses/fr.bepo.xml).",
+					"source": "https://github.com/KDE/ktouch/blob/master/data/courses/fr.bepo.xml"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "yes",
+					"fact": "'adjusts to different levels depending on how good you are'.",
+					"source": "https://apps.kde.org/ktouch/"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "Native desktop application.",
+					"source": "https://apps.kde.org/ktouch/"
+				},
+				{
+					"key": "statistics-history",
+					"support": "yes",
+					"fact": "'collects comprehensive statistical information'.",
+					"source": "https://apps.kde.org/ktouch/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "Native desktop application; no account mentioned.",
+					"source": "https://apps.kde.org/ktouch/"
+				}
+			],
+			"better": ["Course and layout editors, and a Bépo course included."],
+			"taken": [],
+			"differences": ["{@trainer} runs in any browser on any system."],
+			"summary": "The KDE desktop tutor."
+		},
+		{
+			"id": "ngram-type",
+			"product": {
+				"name": "Ngram Type",
+				"url": "https://ranelpadon.github.io/ngram-type/",
+				"version": "web, no version",
+				"platforms": ["web"],
+				"price": "Free",
+				"source": "https://ranelpadon.github.io/ngram-type/",
+				"checked": "2026-12-21",
+				"category": "typing-trainer",
+				"strengths": [
+					"Focused drills on the most frequent bigrams, trigrams and tetragrams, with minimum WPM/accuracy gates per round.",
+					"Lightweight, no account, settings stored locally; a French community variant exists."
+				]
+			},
+			"features": [
+				{
+					"key": "french-language",
+					"support": "yes",
+					"fact": "README links to a community French translation with its own hosted version.",
+					"source": "https://github.com/ranelpadon/ngram-type"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "no",
+					"fact": "Lessons are generated from top-N n-gram lists with WPM/accuracy thresholds, not from the user's weak keys.",
+					"source": "https://github.com/ranelpadon/ngram-type"
+				},
+				{
+					"key": "ngram-drills",
+					"support": "yes",
+					"fact": "Bigrams, trigrams, tetragrams, words, custom; Top 50/100/150/200 scopes.",
+					"source": "https://ranelpadon.github.io/ngram-type/"
+				},
+				{
+					"key": "accounts-required",
+					"support": "no",
+					"fact": "No account system; settings are saved in the browser.",
+					"source": "https://github.com/ranelpadon/ngram-type"
+				}
+			],
+			"better": [
+				"Simple, effective drills on frequent bigrams and trigrams with speed and accuracy gates."
+			],
+			"taken": [],
+			"differences": [
+				"{@trainer} builds its drills from the project's corpora for the chosen layout."
+			],
+			"summary": "Focused n-gram drills."
 		}
 	]
 }

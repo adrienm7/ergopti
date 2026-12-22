@@ -154,6 +154,8 @@ require("tests.lua.core.runner_timing_contract").run(helpers)
 
 require("tests.lua.core.runner_home_contract").run(helpers)
 
+require("tests.lua.core.scratch_path_contract").run(helpers)
+
 require("tests.lua.core.runner_replay_contract").run(helpers, "linux")
 
 helpers.describe("linux test runner: UTF-8 timing frames", function()

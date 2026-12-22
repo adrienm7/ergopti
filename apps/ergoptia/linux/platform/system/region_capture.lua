@@ -29,6 +29,7 @@
 local M = {}
 
 local Portal = require("platform.system.portal_screenshot")
+local SystemCommands = require("core.process.engine.system_commands")
 
 --- The step exit codes.
 M.EXIT_CANCELLED = 3
@@ -37,7 +38,7 @@ M.EXIT_ABSENT = 127
 -- Every step receives the destination as $1 and must leave it non-empty on success.
 local function has(...)
 	local checks = {}
-	for index, binary in ipairs({ ... }) do checks[index] = "command -v " .. binary .. " >/dev/null 2>&1" end
+	for index, binary in ipairs({ ... }) do checks[index] = "command -v @{" .. binary .. "} >/dev/null 2>&1" end
 	return table.concat(checks, " && ")
 end
 
@@ -51,22 +52,22 @@ M.STEPS = {
 	{
 		name = "grim_slurp", wayland = true,
 		script = '[ -n "$WAYLAND_DISPLAY" ] && ' .. has("grim", "slurp") .. " || exit 127; "
-			.. 'g=$(slurp) && [ -n "$g" ] || exit 3; rm -f -- "$1"; grim -g "$g" "$1" && [ -s "$1" ]',
+			.. 'g=$(@{slurp}) && [ -n "$g" ] || exit 3; @{rm} -f -- "$1"; @{grim} -g "$g" "$1" && [ -s "$1" ]',
 	},
 	{
 		name = "gnome_screenshot",
-		script = has("gnome-screenshot") .. ' || exit 127; rm -f -- "$1"; gnome-screenshot -a -f "$1" || exit 1; '
+		script = has("gnome-screenshot") .. ' || exit 127; @{rm} -f -- "$1"; @{gnome-screenshot} -a -f "$1" || exit 1; '
 			.. '[ -s "$1" ] || exit 3',
 	},
 	{
 		name = "spectacle",
-		script = has("spectacle") .. ' || exit 127; rm -f -- "$1"; spectacle -b -n -r -o "$1" || exit 1; '
+		script = has("spectacle") .. ' || exit 127; @{rm} -f -- "$1"; @{spectacle} -b -n -r -o "$1" || exit 1; '
 			.. '[ -s "$1" ] || exit 3',
 	},
 	{
 		name = "maim", x11 = true,
-		script = '[ -n "$DISPLAY" ] && ' .. has("maim") .. ' || exit 127; rm -f -- "$1"; '
-			.. 'err=$(maim -s "$1" 2>&1 >/dev/null) && [ -s "$1" ] && exit 0; '
+		script = '[ -n "$DISPLAY" ] && ' .. has("maim") .. ' || exit 127; @{rm} -f -- "$1"; '
+			.. 'err=$(@{maim} -s "$1" 2>&1 >/dev/null) && [ -s "$1" ] && exit 0; '
 			.. 'case "$err" in *[Cc]ancel*) exit 3;; esac; exit 1',
 	},
 }
@@ -113,7 +114,7 @@ function M.select(ports, callback)
 				#absent > 0 and table.concat(absent, ", ") or "none", #failed > 0 and table.concat(failed, ", ") or "none")
 			return callback(nil, reason)
 		end
-		ports.run(step.script, ports.destination, function(result)
+		ports.run(SystemCommands.fill(step.script), ports.destination, function(result)
 			if result.ok then
 				ports.log("info", "Region captured with %s.", step.name)
 				return callback(ports.destination)

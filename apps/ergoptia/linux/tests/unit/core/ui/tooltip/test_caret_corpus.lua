@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.core.tooltip_caret_contract").register(helpers, require("core.fs.engine.paths").shared)
+require("tests.lua.core_ui.tooltip_caret_contract").register(helpers, require("core.fs.engine.paths").shared)

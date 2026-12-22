@@ -133,6 +133,7 @@ _TestResultsBeginRun()
 ; AppState fields directly, and before any infra/ file that reads AppState.
 #Include ../core/lifecycle/engine/app_state.ahk
 #Include support/core/native_cli_diagnostics.ahk
+#Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
 #Include support/core/native_keyboard_walk.ahk
 #Include support/pixel_probe.ahk
@@ -592,6 +593,9 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_root_coordinator.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_pacing.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_transaction_owner.ahk
+#Include unit/hotstrings/engine/engine/test_insertion_policy.ahk
+#Include unit/hotstrings/engine/engine/test_app_scope.ahk
+#Include unit/hotstrings/engine/engine/test_secure_field_withholds.ahk
 #Include unit/hotstrings/engine/engine/test_output_host_resolver_independent_of_metrics.ahk
 #Include unit/gestures/engine/test_modifier_release_ownership.ahk
 #Include unit/gestures/engine/test_unhook_ownership.ahk
@@ -826,6 +830,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../metrics/ui/menu/metrics.ahk
 #Include ../metrics/ui/menu/actions.ahk
+#Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
@@ -1385,11 +1390,15 @@ global _AhkSubDir := ""
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
 ; with no top-level hotkeys, and keystats_sql.ahk now calls it, so it must load
 ; before the SQL builders.
+#Include ../metrics/engine/privacy/vault.ahk
 #Include ../metrics/engine/privacy/text_cipher.ahk
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/adapters/transfer_files.ahk
+#Include ../metrics/engine/transfer/transfer.ahk
+#Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 #Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
@@ -1436,6 +1445,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sql.ahk
 #Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
+#Include unit/metrics/engine/privacy/test_vault.ahk
+#Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
@@ -1871,6 +1882,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/hotstrings/engine/engine/test_opportunity_corpus.ahk
 #Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
@@ -2249,6 +2261,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary.ahk
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk

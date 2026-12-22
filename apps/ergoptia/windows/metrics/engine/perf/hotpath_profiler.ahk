@@ -659,6 +659,16 @@ _HotPathStatisticsOwner() {
 /** Adds a sample with no clock reads, formatting or I/O on the usual path. */
 HotPath_RecordLatency(Label, ElapsedMs, SlowMs) {
 	static Owner := _HotPathStatisticsOwner()
+	; The usual sample, under a millisecond and of a known label, in one statement:
+	; AutoHotkey starts an interrupting thread between lines, never inside one, so
+	; the flush cannot swap the statistics halfway and no Critical is needed. A
+	; keystroke closes about twenty-five segments.
+	if (ElapsedMs < 1 && ElapsedMs <= SlowMs && (Sample := Owner.Stats.Series.Get(Label, 0))
+			&& (Sample.TotalMs += ElapsedMs,
+				(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,
+				(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,
+				Sample.Count += 1))
+		return
 	PreviousCritical := Critical("On")
 	try {
 		Accepted := Owner.Stats.Record(Label, ElapsedMs, SlowMs)

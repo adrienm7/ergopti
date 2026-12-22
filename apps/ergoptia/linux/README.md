@@ -128,7 +128,7 @@ luajit tests/run.lua --module=infra
 infra, input, modules, ui); CI runs each group as its own job, and together
 they are exactly the whole suite (`tests/meta/harness/test_module_groups.lua`).
 Put a new test in the folder of the code it exercises and add it to
-`tests/test_manifest.lua`; split a test file along its describes before it
+`tests/test_manifest.lua` (`tests/test_manifest_meta.lua` for `tests/meta`); split a test file along its describes before it
 passes about 800 lines.
 
 Requires LuaJIT 2.x. Plain Lua 5.4 works for the meta tests (no luv dependency).

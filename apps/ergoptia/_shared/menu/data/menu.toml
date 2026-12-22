@@ -2432,6 +2432,34 @@ type = "check"
 id = "encryption"
 i18n = "menu.metrics.encrypt_toggle"
 checked_when = ["metrics_encrypt_enabled"]
+# A vault stays on: once there is one, the row shows it and cannot turn it off.
+disabled_when = ["keystats_enabled", "metrics_vault_absent"]
+disabled_reason_key = "menu.metrics.encrypt_vault_reason"
+
+# The metrics vault (option « Coffre + code », maintainer decision 2026-12-21).
+# The first row also creates the vault, the first time it is used.
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_show_code"
+i18n = "menu.metrics.vault_show_code"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_transfer"
+i18n = "menu.metrics.vault_transfer"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_import"
+i18n = "menu.metrics.vault_import"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "metrics_backup"
+i18n = "menu.metrics.backup_to"
 disabled_when = ["keystats_enabled"]
 
 # The readouts this driver answers in its log rather than in a window. They are
@@ -2877,6 +2905,12 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
+# « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps):
+# the same picker on the second list, where only the user's own hotstrings fire.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_personal_only_apps"
+
 # The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
@@ -3263,6 +3297,20 @@ id = "cascade_max_arrows"
 path = "hotstrings.cascade_max_arrows"
 i18n = "menu.hotstrings.cascade_max_arrows"
 choice_registry = "hotstrings.cascade_max_arrows"
+show_current_choice = true
+current_choice_label_value = true
+
+# What a text typed by hand does when an active hotstring produces it
+# (hotstrings.reminder_mode): nothing, a reminder of the trigger, or the
+# reminder and the text erased.
+[[menu.hotstrings_params_group]]
+type = "---"
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "reminder_mode"
+path = "hotstrings.reminder_mode"
+i18n = "menu.hotstrings.reminder_mode"
 show_current_choice = true
 current_choice_label_value = true
 

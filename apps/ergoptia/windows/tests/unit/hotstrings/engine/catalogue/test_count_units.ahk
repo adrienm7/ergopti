@@ -36,6 +36,32 @@ _KLRHU_MixedDevices(Db) {
 	}
 }
 
+; A vault seals the trigger: the counts must be those of the same rows in clear.
+_KLRHU_SealedTriggers(Db) {
+	_KLRDC_EnsureSharedDir()
+	AssertTrue(KLR_LoadSchema(Db))
+	AssertTrue(KLR_EnsureTypingProjectionTable(Db))
+	_KLT_With((Root) => _KLRHU_SealedTriggersIn(Db))
+}
+_KLRHU_SealedTriggersIn(Db) {
+	KL_Vault_Create(&Reason)
+	Trigger := Chr(0x1F600) . "é"
+	Seal := (Text) => KL_Enc_Encrypt("any", "1", Text)
+	AssertTrue(SQLite_Exec(Db, _KLRHU_Declare("win")
+		. _KLRHU_Row("win", 1, "2026-01-01", "windows", Seal(Trigger), Seal("abcdef"), 3)
+		. _KLRHU_Row("win", 2, "2026-01-01", "windows", "ab", "abcdef", 4)
+		. _KLRHU_Row("mac", 1, "2026-01-01", "mac", Seal(Trigger), Seal("abcdef"), 4)
+		. _KLRHU_Row("mac", 2, "2026-01-01", "foreign", KL_VAULT_MARKER . ":unreadable", "x", 5)))
+	AssertTrue(KLR_RebuildAggregates(Db))
+	Seen := Map()
+	for Row in SQLite_Query(Db, "SELECT app,hs_chars,hs_input_chars,hs_triggers FROM agg_app_day;")
+		Seen[Row["app"]] := Row["hs_chars"] . "/" . Row["hs_input_chars"] . "/" . Row["hs_triggers"]
+	AssertEqual("12/5/2", Seen["windows"], "three UTF-16 units, beside a clear trigger of two")
+	AssertEqual("6/2/1", Seen["mac"], "two scalars on a device that declares no unit")
+	AssertEqual("5/0/1", Seen["foreign"], "a trigger no key opens keeps its saving")
+	AssertEqual(3, SQLite_Query(Db, "SELECT COUNT(*) AS n FROM klr_reader_hotstring_units;")[1]["n"])
+}
+
 _KLRHU_FirstDeclarationRefreshesHistory() {
 	_KLRDC_EnsureSharedDir()
 	_KLRDC_Reset()
@@ -190,6 +216,8 @@ _KLRHU_UnsupportedDeclaration(Db, Unit) {
 
 Test("hotstring units: marked Windows and unmarked scalar devices coexist (hotstring-count-units)",
 	_SQLRD_WithDatabase.Bind(_KLRHU_MixedDevices))
+Test("hotstring units: triggers a vault sealed count as the same triggers in clear (vault-history)",
+	_SQLRD_WithDatabase.Bind(_KLRHU_SealedTriggers))
 Test("hotstring units: first declaration refreshes historical days (hotstring-count-units)",
 	_KLRDC_CheckTeardown.Bind(_KLRHU_FirstDeclarationRefreshesHistory))
 Test("hotstring units: writer receipts preserve native Unicode counts (hotstring-count-units)",

@@ -53,6 +53,7 @@
 							<option value="today"></option>
 							<option value="week"></option>
 							<option value="month"></option>
+							<option value="30d"></option>
 							<option value="3m"></option>
 							<option value="6m"></option>
 							<option value="year"></option>
@@ -486,7 +487,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-ergo-bigram" id="ergo_bigram_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_bigram_ergo">
+						<h2>
+							<span data-i18n="ui_typing.h2_bigram_ergo"></span>
 							<button
 								type="button"
 								class="tooltip stat-inline-tooltip"
@@ -526,7 +528,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-ergo-trigram" id="ergo_trigram_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_trigram_ergo">
+						<h2>
+							<span data-i18n="ui_typing.h2_trigram_ergo"></span>
 							<button
 								type="button"
 								class="tooltip stat-inline-tooltip"
@@ -566,7 +569,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-errors" id="errors_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_error_bigrams">
+						<h2>
+							<span data-i18n="ui_typing.h2_error_bigrams"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="errors_info"></button>
 						</h2>
 						<p class="stat-value" id="errors_val">
@@ -600,7 +604,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-roi" id="roi_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_hs_ai_prod">
+						<h2>
+							<span data-i18n="ui_typing.h2_hs_ai_prod"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="roi_info"></button>
 						</h2>
 						<p class="stat-value" id="roi_val">
@@ -633,11 +638,47 @@
 				</section>
 			</div>
 
+			<!-- Habitude hotstrings : fréquence, progression, classement. -->
+			<div class="expanded-kpi-row">
+				<section class="expanded-kpi-block card-hs-habit" id="hs_habit_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_hs_habit"></span>
+							<button type="button" class="tooltip stat-inline-tooltip" id="hs_habit_info"></button>
+						</h2>
+						<p class="stat-value" id="hs_habit_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_per_1000_chars"></span>
+						</p>
+						<p
+							class="stat-details"
+							id="hs_habit_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="hs_habit_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_hs_change">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_change"></dt>
+								<dd class="split-val"><strong id="hs_habit_change">—</strong></dd>
+							</div>
+							<div class="split-col">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_uses"></dt>
+								<dd class="split-val"><strong id="hs_habit_uses">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
+								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
+								<dd class="split-val"><strong id="hs_habit_time">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
+				</section>
+			</div>
+
 			<!-- Lexique : richesse du vocabulaire et longueur des mots. -->
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-lexical" id="lexical_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_lexicon">
+						<h2>
+							<span data-i18n="ui_typing.h2_lexicon"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="lexical_info"></button>
 						</h2>
 						<p class="stat-value" id="lexical_val">
@@ -670,7 +711,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-rhythm" id="rhythm_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_rhythm">
+						<h2>
+							<span data-i18n="ui_typing.h2_rhythm"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="rhythm_info"></button>
 						</h2>
 						<p class="stat-value" id="rhythm_val">
@@ -703,7 +745,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-sessions" id="sessions_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_sessions">
+						<h2>
+							<span data-i18n="ui_typing.h2_sessions"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="sessions_info"></button>
 						</h2>
 						<p class="stat-value" id="sessions_val">
@@ -739,7 +782,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-records" id="records_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_records">
+						<h2>
+							<span data-i18n="ui_typing.h2_records"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="records_info"></button>
 						</h2>
 						<p class="stat-value" id="records_val">
@@ -771,7 +815,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-charmix" id="charmix_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_char_mix">
+						<h2>
+							<span data-i18n="ui_typing.h2_char_mix"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="charmix_info"></button>
 						</h2>
 						<p class="stat-value" id="charmix_val">—</p>
@@ -826,7 +871,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-apps" id="apps_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_app_activity">
+						<h2>
+							<span data-i18n="ui_typing.h2_app_activity"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="apps_info"></button>
 						</h2>
 						<p class="stat-value" id="apps_val">
@@ -863,7 +909,8 @@
 			<div class="expanded-kpi-row">
 				<section class="expanded-kpi-block card-wellness" id="wellness_card">
 					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_health">
+						<h2>
+							<span data-i18n="ui_typing.h2_health"></span>
 							<button type="button" class="tooltip stat-inline-tooltip" id="wellness_info"></button>
 						</h2>
 						<p class="stat-value" id="wellness_val">—</p>
@@ -1283,6 +1330,13 @@
 						</tr>
 					</tbody>
 				</table>
+				<button
+					type="button"
+					id="metrics_table_more"
+					class="table-more"
+					onclick="draw_more_rows()"
+					hidden
+				></button>
 			</section>
 		</main>
 
@@ -1383,14 +1437,17 @@
 		<script src="key_tokens.js"></script>
 		<script src="state.js"></script>
 		<script src="../metrics_calendar.js"></script>
+		<script src="../metrics_hotstrings.js"></script>
 		<script src="../metrics_manifest_keys.js"></script>
 		<script src="format.js"></script>
 		<script src="filters.js"></script>
 		<script src="modal.js"></script>
 		<script src="data.js"></script>
+		<script src="hotstring_habit.js"></script>
 		<script src="charts.js"></script>
 		<script src="../_generated/keyviz_bundle.js"></script>
 		<script src="../layout_analysis/board/keyviz_board.js"></script>
+		<script src="table_rows.js"></script>
 		<script src="table.js"></script>
 		<script src="heatmap_win.js"></script>
 		<script src="maintenance.js"></script>

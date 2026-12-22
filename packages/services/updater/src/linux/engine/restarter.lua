@@ -44,6 +44,13 @@ M.UNIT = "ergopti-hotstrings.service"
 -- the client inherits, lets it report; it exits right after, as before.
 M.OWN_UNIT_JOB_PREFIX = "trap '' TERM; "
 
+-- How often the relay looks whether this process is gone, in seconds. The
+-- keyboard is unserved from its exit to the next daemon's first key, and half
+-- of this period is added to that on average. Text, as the shell reads it: a
+-- French locale would print the number with a comma. A clean exit takes under 0.1 s,
+-- so the relay only looks a few times.
+M.RELAY_POLL_SECONDS = "0.02"
+
 -- How many 0.1 s ticks a Flatpak restart waits for the portal to report the
 -- new instance before it refuses the restart.
 M.FLATPAK_SPAWN_TICKS = 100
@@ -273,12 +280,13 @@ function M.relay_command(pid, wrapper, args, cancel_path, start_tick, successor)
 		local marker = ShellRunner.quote(cancel_path)
 		cancel = string.format(" if [ -e %s ]; then %s -f %s; exit 0; fi;", marker, SystemCommands.path("rm"), marker)
 	end
-	local cat, sleep = SystemCommands.path("cat"), SystemCommands.path("sleep")
+	local cat, sleep = SystemCommands.path("cat"),
+		SystemCommands.path("sleep") .. " " .. M.RELAY_POLL_SECONDS
 	local script = string.format("while kill -0 %d 2>/dev/null; do "
-		.. "stat=$(%s /proc/%d/stat 2>/dev/null) || { %s 0.2; continue; }; "
+		.. "stat=$(%s /proc/%d/stat 2>/dev/null) || { %s; continue; }; "
 		.. "rest=${stat##*) }; set -- $rest; "
-		.. "[ \"$#\" -ge 20 ] || { %s 0.2; continue; }; state=$1; shift 19; "
-		.. "[ \"$1\" = %s ] || break; case \"$state\" in Z|X) break;; esac; %s 0.2; done;%s exec %s",
+		.. "[ \"$#\" -ge 20 ] || { %s; continue; }; state=$1; shift 19; "
+		.. "[ \"$1\" = %s ] || break; case \"$state\" in Z|X) break;; esac; %s; done;%s exec %s",
 		pid, cat, pid, sleep, sleep, ShellRunner.quote(start_tick), sleep, cancel,
 		successor and M.watch_command("relay", successor, launcher_argv(wrapper, args))
 		or table.concat(argv, " "))

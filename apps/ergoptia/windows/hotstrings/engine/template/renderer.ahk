@@ -297,7 +297,11 @@ _HsTplExecute(Context, Node) {
 		Chord := _HsTplChordText(Context.Registry, Node.chord, Context.Env.Os)
 		Loop Node.chord.count
 			_HsTplPush(Context, Map("key", Chord))
-	} else if (Name == "enter" || Name == "tab") {
+	} else if (Name == "enter") {
+		; A line break, which a chat application must not take as « send »;
+		; {key:enter} presses the key everywhere.
+		_HsTplPush(Context, Map("key", Name, "line_break", true))
+	} else if (Name == "tab") {
 		_HsTplPush(Context, Map("key", Name))
 	} else if (Name == "space") {
 		_HsTplEmitText(Context, " ")

@@ -16,6 +16,18 @@ helpers.describe("actual Main startup capture admission", function()
 		for index, event in ipairs(events) do if event == target then return index end end
 		error("The actual Main sequence never reached " .. target, 0)
 	end
+	helpers.it("(boot-focus-overlap) the accessibility worker loads while the tray does, and answers before the keyboard is captured", function()
+		local state = MainStartup.run()
+		assert(state.ok, state.failure)
+		helpers.assert_true(position(state.events, "tray") < position(state.events, "focus.ready"),
+			"waiting for it before the tray held the first key for the worker's whole start")
+		helpers.assert_true(position(state.events, "focus.ready") < position(state.events, "focus.prime"))
+		helpers.assert_true(position(state.events, "focus.prime") < position(state.events, "watchers"))
+		helpers.assert_true(position(state.events, "focus.prime") < position(state.events, "hook.start"))
+		local unready = MainStartup.run({ focus_unready = true })
+		helpers.assert_true(table.concat(unready.warnings, "\n"):find("focus watcher unavailable", 1, true) ~= nil,
+			"a worker that never answers is still reported")
+	end)
 	for _, boundary in ipairs({ "tray", "onboarding", "watchers" }) do
 		helpers.it("(startup-late-grab) blocked " .. boundary .. " preparation has no keyboard grab", function()
 			local state = MainStartup.run({ block = boundary })

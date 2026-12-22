@@ -276,8 +276,11 @@ function M.new(deps)
 				tokens[#tokens + 1] = { kind = "text", value = op.paste, paste = true }
 			elseif op.key then
 				local resolved = assert(deps.keys.resolve(op.key))
-				if #resolved.modifiers == 0 then
+				if op.line_break then
 					tokens[#tokens + 1] = { kind = "key", value = resolved.key }
+				elseif #resolved.modifiers == 0 then
+					-- `{key:enter}` presses the key even where a line break would not.
+					tokens[#tokens + 1] = { kind = "key", value = resolved.key, pressed = true }
 				else
 					tokens[#tokens + 1] = { kind = "chord", modifiers = resolved.modifiers, value = resolved.key }
 				end

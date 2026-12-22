@@ -1744,6 +1744,33 @@ reporter, about 300 us and 4 KB on the main thread. The unit runner's plain
 (`rawrequire`) first thing in init.lua. Action: compare a field number before
 blaming row counts, and keep that install ahead of every module load.
 
+### project-macos-collector-runs-inside-the-tap
+
+Lua 5.4 collects while it allocates, so the event tap pays for the garbage it
+makes. The default pacing (step multiplier 100, 8 KB steps) handles about 51 000
+objects per 8 KB allocated: with this driver's 35 to 70 MB heap, four keys in a
+row held 16 to 42 ms per cycle (measured 2026-12-22 on the booted driver).
+`core/lifecycle/engine/collector_pacing.lua` selects the smallest
+multiplier Lua applies (any value under 4: Lua divides by four, then applies at
+least 1). What a key pays follows what it allocates, so an expansion (107 KB)
+pays seven times a plain key (15 KB): cut allocations before pacing. A pause of
+150 % keeps the peak and the rate of cycles of Lua's own 200 % with step 4.
+Restarting the collector after each callback is worse: `restart` opens a new
+cycle every time. The boot runs with the collector stopped (`boot_guard.lua`).
+Never call `collectgarbage("collect")` on a running driver, and judge a hot-path
+change by the bytes it allocates per key: `tests/bench/bench_booted_driver.lua
+--probe=keystrokes` prints them, and they do not depend on the machine.
+
+### project-macos-registry-mappings-change-in-two-places
+
+A registry transaction restores a mapping's fields from a journal, filled by
+`Groups.note_mapping_change(mapping)` just before the first in-place edit. Only
+`registry.lua` edits a registered mapping (the entry refresh of `add_raw` and
+`update_trigger_char`); a new edit must call it first, or a refused transaction
+keeps the edit. The tail buckets are the opposite: they are replaced, never
+edited, because each suffix index is keyed by its bucket table.
+`test_transaction_journal.lua` and `test_suffix_candidates.lua` pin both.
+
 ### project-macos-eventtap-no-blocking
 
 Event-tap callbacks perform only bounded in-memory work. `doAfter(0)` leaves the

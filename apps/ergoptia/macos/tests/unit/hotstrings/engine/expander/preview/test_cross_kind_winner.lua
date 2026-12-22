@@ -10,12 +10,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local KeymapWorld = require("tests.support.keymap_world")
 -- The preview renders one throttle window after a keystroke: drained with the
 -- zero-delay work, while a row's own TTL timer stays armed.
 local PREVIEW_RENDER_SEC = require("core.timing.engine.timings").sec("tooltip", "preview_render_throttle_ms")
 
 local STAR = utf8.char(0x2605)
-local KEYCODE_LETTER = 0
 local STAR_REPLACEMENT = "STAR"
 local END_REPLACEMENT = "END"
 local SHADOW_REPLACEMENT = "SHADOW"
@@ -93,63 +93,6 @@ local function install_collaborators(effects)
 end
 
 
---- Returns the real key-down tap created by the keymap module.
---- @param hs_stub table Active Hammerspoon test stub.
---- @return table|nil tap
-local function find_keydown_tap(hs_stub)
-	for _, tap in ipairs(hs_stub.eventtap.__taps) do
-		if #tap.types == 1 and tap.types[1] == hs_stub.eventtap.event.types.keyDown then
-			return tap
-		end
-	end
-	return nil
-end
-
-
---- Builds a physical key-down event carrying one character.
---- @param character string Character observed by the keymap.
---- @return table event
-local function physical_key(character)
-	return {
-		getProperty = function() return 0 end,
-		getFlags = function() return { cmd = false, ctrl = false, alt = false, shift = false } end,
-		getKeyCode = function() return KEYCODE_LETTER end,
-		getCharacters = function() return character end,
-	}
-end
-
---- Holds the unrelated AX boundary in its already-classified normal state.
---- @return function restore
-local function force_normal_window()
-	local Utils = package.loaded["hotstrings.engine.expander.utils"]
-	helpers.assert_not_nil(Utils, "the real keymap must load its window-classification module")
-	local original_ignored = Utils.is_ignored_window
-	local original_secure = Utils.is_secure_field
-	Utils.is_ignored_window = function() return false, 0 end
-	Utils.is_secure_field = function() return false, 0 end
-	return function()
-		Utils.is_ignored_window = original_ignored
-		Utils.is_secure_field = original_secure
-	end
-end
-
---- Drains only zero-delay work; production deliberately keeps a future TTL timer.
---- @param hs_stub table Hammerspoon stub.
-local function drain_immediate_timers(hs_stub)
-	for _ = 1, 32 do
-		local snapshot = {}
-		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and (timer.delay == 0 or timer.delay == PREVIEW_RENDER_SEC) then snapshot[#snapshot + 1] = timer end
-		end
-		if #snapshot == 0 then return end
-		for _, timer in ipairs(snapshot) do
-			if timer.running then timer:fire() end
-		end
-	end
-	error("immediate timer queue did not settle", 0)
-end
-
-
 
 
 
@@ -166,7 +109,7 @@ helpers.describe("preview arbitration across mapping kinds", function()
 
 		local Keymap = helpers.load_with_stubs("hotstrings.engine.expander")
 		local hs_stub = _G.hs
-		local restore_normal_window = force_normal_window()
+		local restore_normal_window = KeymapWorld.hold_field(false)
 		Keymap.add("b" .. STAR, STAR_REPLACEMENT, {
 			auto_expand = true,
 			is_case_sensitive = true,
@@ -207,19 +150,19 @@ helpers.describe("preview arbitration across mapping kinds", function()
 		Keymap.set_preview_star_enabled(true)
 		Keymap.set_preview_autocorrect_enabled(true)
 
-		local tap = find_keydown_tap(hs_stub)
+		local tap = KeymapWorld.keydown_tap(hs_stub)
 		helpers.assert_not_nil(tap, "the real keymap must install one key-down eventtap")
 		local now = 100
 		hs_stub.timer.secondsSinceEpoch = function() return now end
 		local function press(character, elapsed)
 			now = now + (elapsed or 0.01)
-			return tap.fn(physical_key(character))
+			return tap.fn(KeymapWorld.key_event(character))
 		end
 		local ok, err = xpcall(function()
 		for _, character in ipairs({ "a", "a", "b" }) do
 			press(character)
 		end
-		drain_immediate_timers(hs_stub)
+		KeymapWorld.drain(hs_stub, PREVIEW_RENDER_SEC)
 
 		helpers.assert_true(type(effects.rows) == "table" and #effects.rows >= 2,
 			"both matching mapping kinds must reach the preview arbitration state")
@@ -254,7 +197,7 @@ helpers.describe("preview arbitration across mapping kinds", function()
 		effects.rows = nil
 		effects.emitted = {}
 		for _, character in ipairs({ "z", "x", "y" }) do press(character) end
-		drain_immediate_timers(hs_stub)
+		KeymapWorld.drain(hs_stub, PREVIEW_RENDER_SEC)
 		local equal_active = nil
 		for _, row in ipairs(effects.rows or {}) do
 			if row.dimmed == false then equal_active = row; break end
@@ -275,7 +218,7 @@ helpers.describe("preview arbitration across mapping kinds", function()
 		effects.rows = nil
 		effects.emitted = {}
 		press(" ")
-		drain_immediate_timers(hs_stub)
+		KeymapWorld.drain(hs_stub, PREVIEW_RENDER_SEC)
 		helpers.assert_true(type(effects.rows) == "table" and #effects.rows > 0,
 			"a whitespace-base mapping reachable by the engine must be previewed")
 		helpers.assert_eq(effects.rows[1].text, WHITESPACE_REPLACEMENT,
@@ -294,7 +237,7 @@ helpers.describe("preview arbitration across mapping kinds", function()
 		for _, character in ipairs({ "a", "b", "c" }) do
 			press(character)
 		end
-		drain_immediate_timers(hs_stub)
+		KeymapWorld.drain(hs_stub, PREVIEW_RENDER_SEC)
 		helpers.assert_true(effects.rows == nil or #effects.rows == 0,
 			"a terminal no-op must suppress every shorter candidate it makes unreachable")
 

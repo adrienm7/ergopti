@@ -75,6 +75,7 @@ const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 const targetSize = require('../lib/target-size.cjs');
 // HTML_CodeSniffer's WCAG2AAA errors, the second automated AAA scanner.
 const htmlcs = require('../lib/htmlcs.cjs');
+const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 
 // --root=dir serves another copy of static/ (an older commit's, to prove a fix
@@ -356,6 +357,162 @@ function statesOf(target) {
 }
 
 /**
+ * Scans one window in one state and one scheme, on a page of its own.
+ * @returns {Promise<{findings: object[], scan: object, others: object[]}>}
+ */
+async function auditState(browser, origin, { target, state, scheme }, family, sources) {
+	const findings = [];
+	const htmlcsOthers = [];
+	let scan;
+	const { context, page, errors } = await openWindow(browser, origin, target, scheme, family);
+	try {
+		if (state.enter) await state.enter(page);
+		for (const violation of await scanPage(page, sources.axe))
+			findings.push({ window: target.id, scheme, state: state.name, ...violation });
+		// Contrast depends on the scheme: both schemes, like axe.
+		const where = { window: target.id, scheme, state: state.name };
+		const sniffed = await htmlcs.scanHtmlcs(page, sources.htmlcs);
+		// A hidden element is settled across the window's states (below).
+		scan = {
+			group: target.id + ' | ' + scheme,
+			where,
+			errors: sniffed.errors,
+			rendered: sniffed.rendered
+		};
+		for (const other of sniffed.others) htmlcsOthers.push({ ...where, ...other });
+		// The walk and the texts do not depend on the colours: once per state.
+		if (scheme === 'light') {
+			// An unresolved locale key read as a name is no name at all: a
+			// window that shows one fails outright, outside the ratchet.
+			assert.deepEqual(
+				await page.evaluate(pageRawKeys, RAW_KEY_SHAPE),
+				[],
+				`${target.id} (${state.name}) shows raw locale keys`
+			);
+			// Anything a mouse can use, the keyboard must use too.
+			const rows = await page.evaluate(operability.collectOperability, {
+				pointer: operability.POINTER_EVENTS,
+				keys: operability.KEY_EVENTS,
+				roles: operability.INTERACTIVE_ROLES
+			});
+			const mouseOnly = operability.operabilityProblems(rows);
+			if (mouseOnly.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: OPERABILITY_RULE,
+					impact: 'serious',
+					help: 'Controls only a mouse can use',
+					nodes: mouseOnly.length,
+					targets: mouseOnly
+				});
+			const { problems, stops } = await walkWindow(page);
+			if (problems.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: WALK_RULE,
+					impact: 'serious',
+					help: 'Tab and Shift+Tab walk',
+					nodes: problems.length,
+					targets: problems
+				});
+			assert.ok(stops >= 1, target.id + ' (' + state.name + ') offers no keyboard stop');
+			const outline = outlineProblems(await page.evaluate(collectOutline));
+			if (outline.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: OUTLINE_RULE,
+					impact: 'moderate',
+					help: 'Heading order and landmarks',
+					nodes: outline.length,
+					targets: outline
+				});
+			const images = await page.evaluate(appChecks.imageProblems);
+			if (images.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: IMAGES_RULE,
+					impact: 'serious',
+					help: 'Images, drawings and charts have a text alternative',
+					nodes: images.length,
+					targets: images
+				});
+			const small = await page.evaluate(targetSize.targetSizeProblems, targetSize.MINIMUM_PX);
+			if (small.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: targetSize.TARGET_SIZE_RULE,
+					impact: 'minor',
+					help: 'Pointer targets of at least 44 by 44 px (WCAG 2.5.5)',
+					nodes: small.length,
+					targets: small
+				});
+			// The arrow keys and Escape change the state: they come last.
+			const operable = [
+				...(await page.evaluate(appChecks.operabilityProblems)),
+				...(await appChecks.arrowProblems(page)),
+				...(await appChecks.escapeProblems(page))
+			];
+			if (operable.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: OPERABLE_RULE,
+					impact: 'serious',
+					help: 'Everything a mouse can do, the keyboard can do',
+					nodes: operable.length,
+					targets: operable
+				});
+			// Every control shows a label its name holds (WCAG 3.3.2, 2.5.3).
+			const unlabelled = cognitive.labelProblems(
+				await page.evaluate(cognitive.collectLabels, cognitive.CONTROL_SELECTOR)
+			);
+			if (unlabelled.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: cognitive.LABEL_RULE,
+					impact: 'serious',
+					help: 'Visible labels held by the accessible name (WCAG 3.3.2, 2.5.3)',
+					nodes: unlabelled.length,
+					targets: unlabelled
+				});
+			// Last, as it moves time on: a notice a timer hides within a
+			// minute of the state, or a refresh.
+			await page.clock.fastForward(DISMISSAL_WINDOW_MS);
+			const timed = cognitive.dismissalProblems(await page.evaluate(cognitive.readDismissals));
+			if (timed.length)
+				findings.push({
+					window: target.id,
+					scheme,
+					state: state.name,
+					rule: cognitive.DISMISSAL_RULE,
+					impact: 'serious',
+					help: 'No refresh and no notice hidden by a timer (WCAG 2.2.1, 2.2.4)',
+					nodes: timed.length,
+					targets: timed
+				});
+			console.log(`  ${target.id} (${state.name}): ${stops} stops`);
+		}
+		assert.deepEqual(errors, [], target.id + ' (' + state.name + ', ' + scheme + ')');
+	} finally {
+		await context.close();
+	}
+	return { findings, scan, others: htmlcsOthers };
+}
+
+/**
  * Scans and walks every window in every state and scheme.
  * @returns {Promise<{findings: object[], htmlcs: object[], htmlcsOthers: object[]}>}
  *   Rows {window, scheme, state, rule, nodes}: the axe and own checks' rows,
@@ -363,179 +520,37 @@ function statesOf(target) {
  *   not counted).
  */
 async function auditWindows(chromium, windows, family, port) {
-	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-	const htmlcsSource = htmlcs.htmlcsSource();
+	const sources = {
+		axe: fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'),
+		htmlcs: htmlcs.htmlcsSource()
+	};
+	const units = windows.flatMap((target) =>
+		statesOf(target).flatMap((state) => COLOR_SCHEMES.map((scheme) => ({ target, state, scheme })))
+	);
+	// Kept by place: the rows come out in the order of the windows whatever
+	// browser ends first.
+	const audited = new Array(units.length);
 	const server = await serveStatic(STATIC_ROOT, port);
 	const origin = `http://127.0.0.1:${server.address().port}`;
-	const browser = await chromium.launch();
-	const findings = [];
-	const htmlcsScans = [];
-	const htmlcsOthers = [];
 	try {
-		for (const target of windows)
-			for (const state of statesOf(target))
-				for (const scheme of COLOR_SCHEMES) {
-					const { context, page, errors } = await openWindow(
-						browser,
-						origin,
-						target,
-						scheme,
-						family
-					);
-					try {
-						if (state.enter) await state.enter(page);
-						for (const violation of await scanPage(page, axeSource))
-							findings.push({ window: target.id, scheme, state: state.name, ...violation });
-						// Contrast depends on the scheme: both schemes, like axe.
-						const where = { window: target.id, scheme, state: state.name };
-						const sniffed = await htmlcs.scanHtmlcs(page, htmlcsSource);
-						// A hidden element is settled across the window's states (below).
-						htmlcsScans.push({
-							group: target.id + ' | ' + scheme,
-							where,
-							errors: sniffed.errors,
-							rendered: sniffed.rendered
-						});
-						for (const other of sniffed.others) htmlcsOthers.push({ ...where, ...other });
-						// The walk and the texts do not depend on the colours: once per state.
-						if (scheme === 'light') {
-							// An unresolved locale key read as a name is no name at all: a
-							// window that shows one fails outright, outside the ratchet.
-							assert.deepEqual(
-								await page.evaluate(pageRawKeys, RAW_KEY_SHAPE),
-								[],
-								`${target.id} (${state.name}) shows raw locale keys`
-							);
-							// Anything a mouse can use, the keyboard must use too.
-							const rows = await page.evaluate(operability.collectOperability, {
-								pointer: operability.POINTER_EVENTS,
-								keys: operability.KEY_EVENTS,
-								roles: operability.INTERACTIVE_ROLES
-							});
-							const mouseOnly = operability.operabilityProblems(rows);
-							if (mouseOnly.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: OPERABILITY_RULE,
-									impact: 'serious',
-									help: 'Controls only a mouse can use',
-									nodes: mouseOnly.length,
-									targets: mouseOnly
-								});
-							const { problems, stops } = await walkWindow(page);
-							if (problems.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: WALK_RULE,
-									impact: 'serious',
-									help: 'Tab and Shift+Tab walk',
-									nodes: problems.length,
-									targets: problems
-								});
-							assert.ok(stops >= 1, target.id + ' (' + state.name + ') offers no keyboard stop');
-							const outline = outlineProblems(await page.evaluate(collectOutline));
-							if (outline.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: OUTLINE_RULE,
-									impact: 'moderate',
-									help: 'Heading order and landmarks',
-									nodes: outline.length,
-									targets: outline
-								});
-							const images = await page.evaluate(appChecks.imageProblems);
-							if (images.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: IMAGES_RULE,
-									impact: 'serious',
-									help: 'Images, drawings and charts have a text alternative',
-									nodes: images.length,
-									targets: images
-								});
-							const small = await page.evaluate(
-								targetSize.targetSizeProblems,
-								targetSize.MINIMUM_PX
-							);
-							if (small.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: targetSize.TARGET_SIZE_RULE,
-									impact: 'minor',
-									help: 'Pointer targets of at least 44 by 44 px (WCAG 2.5.5)',
-									nodes: small.length,
-									targets: small
-								});
-							// The arrow keys and Escape change the state: they come last.
-							const operable = [
-								...(await page.evaluate(appChecks.operabilityProblems)),
-								...(await appChecks.arrowProblems(page)),
-								...(await appChecks.escapeProblems(page))
-							];
-							if (operable.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: OPERABLE_RULE,
-									impact: 'serious',
-									help: 'Everything a mouse can do, the keyboard can do',
-									nodes: operable.length,
-									targets: operable
-								});
-							// Every control shows a label its name holds (WCAG 3.3.2, 2.5.3).
-							const unlabelled = cognitive.labelProblems(
-								await page.evaluate(cognitive.collectLabels, cognitive.CONTROL_SELECTOR)
-							);
-							if (unlabelled.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: cognitive.LABEL_RULE,
-									impact: 'serious',
-									help: 'Visible labels held by the accessible name (WCAG 3.3.2, 2.5.3)',
-									nodes: unlabelled.length,
-									targets: unlabelled
-								});
-							// Last, as it moves time on: a notice a timer hides within a
-							// minute of the state, or a refresh.
-							await page.clock.fastForward(DISMISSAL_WINDOW_MS);
-							const timed = cognitive.dismissalProblems(
-								await page.evaluate(cognitive.readDismissals)
-							);
-							if (timed.length)
-								findings.push({
-									window: target.id,
-									scheme,
-									state: state.name,
-									rule: cognitive.DISMISSAL_RULE,
-									impact: 'serious',
-									help: 'No refresh and no notice hidden by a timer (WCAG 2.2.1, 2.2.4)',
-									nodes: timed.length,
-									targets: timed
-								});
-							console.log(`  ${target.id} (${state.name}): ${stops} stops`);
-						}
-						assert.deepEqual(errors, [], target.id + ' (' + state.name + ', ' + scheme + ')');
-					} finally {
-						await context.close();
-					}
-				}
+		await runScenarios(
+			units.map((unit, at) =>
+				Object.defineProperty(
+					async (browser) => {
+						audited[at] = await auditState(browser, origin, unit, family, sources);
+					},
+					'name',
+					{ value: `${unit.target.id} (${unit.state.name}, ${unit.scheme})` }
+				)
+			),
+			{ launch: () => chromium.launch(), origin }
+		);
 	} finally {
-		await browser.close();
 		await new Promise((resolve) => server.close(resolve));
 	}
+	const findings = audited.flatMap((unit) => unit.findings);
+	const htmlcsScans = audited.map((unit) => unit.scan);
+	const htmlcsOthers = audited.flatMap((unit) => unit.others);
 	// An error on an element a state hides counts unless another state of the
 	// window renders it: that state judges it (lib/htmlcs.cjs).
 	const settled = htmlcs.settleUnrendered(htmlcsScans);

@@ -45,10 +45,14 @@ local M = {}
 --- @param ports table {
 ---   logger     table     error/warn/info/start/success.
 ---   log_tag    string    Tag passed as the logger's first argument.
----   cipher     table     encrypt/decrypt of the driver's text_cipher.
+---   cipher     table     encrypt/decrypt and vault_state of the driver's text_cipher.
 ---   backend    table     The driver's real row access (see text_migration_runner).
 ---   scheduler  table|nil { after(seconds, fn) -> handle, committed, cancel(handle), gap_sec }
 ---                        When present, the module slices its own passes.
+---   follow_up  function|nil Runs one bounded step of the work a finished vault
+---                        pass leaves, and returns whether more is left; it
+---                        needs a scheduler.
+---   slice      table|nil { now_ms, budget_ms }: the time one batch may take.
 ---   device_id  function|nil Returns the LOCAL device id used when a caller gives none.
 --- }
 --- @return table|nil module
@@ -67,6 +71,7 @@ function M.new(ports)
 	local function build(backend)
 		local runner = Runner.new({
 			logger = ports.logger, log_tag = ports.log_tag, cipher = ports.cipher, backend = backend,
+			slice = ports.slice,
 		})
 		return runner
 	end
@@ -109,8 +114,11 @@ function M.new(ports)
 	-- would convert exactly one batch and stop.
 	run_slice = function()
 		_slice = nil
-		if not _runner.pump() then return end
-		arm()
+		local more = _runner.is_running() and _runner.pump()
+		if not more and ports.follow_up and _runner.get_progress().completed == Plan.MODE_VAULT then
+			more = ports.follow_up()
+		end
+		if more then arm() end
 	end
 
 	--- Installs a replacement backend (test seam); nil restores the real one.
@@ -120,7 +128,7 @@ function M.new(ports)
 	end
 
 	--- Starts a migration pass, cancelling the one in flight when sliced.
-	--- @param mode       string Plan.MODE_ENCRYPT or Plan.MODE_DECRYPT.
+	--- @param mode       string One of Plan.MODES.
 	--- @param device_id  string|nil The LOCAL device.
 	--- @return boolean True when a pass is now in flight.
 	function module.start(mode, device_id)
@@ -162,19 +170,32 @@ function M.new(ports)
 	function module.get_progress() return _runner.get_progress() end
 
 	if scheduler and ports.device_id then
-		--- Starts the pass matching a posture. Called when the user flips the setting.
+		--- The pass matching a posture: a vault, once there is one, decides alone.
+		local function posture_mode(encrypt_enabled)
+			return Plan.mode_for(encrypt_enabled, ports.cipher.vault_state())
+		end
+
+		--- Starts the pass matching a posture. Called when the user flips the
+		--- setting or opens a vault; nothing runs while the vault is locked.
 		--- @param encrypt_enabled boolean The posture now in force.
 		--- @return boolean True when a pass is now in flight.
 		function module.start_for_posture(encrypt_enabled)
-			return module.start(encrypt_enabled and Plan.MODE_ENCRYPT or Plan.MODE_DECRYPT)
+			local mode = posture_mode(encrypt_enabled)
+			return mode ~= nil and module.start(mode)
 		end
 
-		--- Resumes the pass matching a posture, if a previous run left one unfinished.
+		--- Resumes the pass matching a posture, if a previous run left one
+		--- unfinished. A vault pass always starts: a process stopped between the
+		--- opening of a vault and its first batch left no cursor to resume, and
+		--- a finished pass only reads the rows added after its cursor.
 		--- @param encrypt_enabled boolean The posture now in force.
 		--- @param device_id string|nil
 		--- @return boolean True when a pass is now in flight.
 		function module.resume_for_posture(encrypt_enabled, device_id)
-			return module.resume(encrypt_enabled and Plan.MODE_ENCRYPT or Plan.MODE_DECRYPT, device_id)
+			local mode = posture_mode(encrypt_enabled)
+			if mode == nil then return false end
+			if mode == Plan.MODE_VAULT then return module.start(mode, device_id) end
+			return module.resume(mode, device_id)
 		end
 	end
 

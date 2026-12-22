@@ -733,6 +733,20 @@ function drawnLegend(board, id) {
 }
 
 /**
+ * (dead-key-keycaps) An open dead key prints its outputs as keycaps do: a
+ * letter shows its capital, as in the keycap view of the layout itself.
+ */
+async function assertDeadKeyOutput(board, outputs, id) {
+	const { base, shift } = outputs[id];
+	assert.equal(shift?.text, base.text.toLocaleUpperCase(), `${id} gives a letter and its capital`);
+	assert.equal(
+		await drawnLegend(board, id),
+		shift.text,
+		`The circumflex prints ${shift.text} on ${id}`
+	);
+}
+
+/**
  * (keylayout-keyboard) The drawing renders the layout's .keylayout through
  * @ergopti/keyviz: a named group of keys, each a button named by its
  * characters, the base layer showing the file's characters, every dead key of
@@ -793,12 +807,7 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(circumflex, 'Ergopti has a circumflex dead key on its base layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	for (const id of ['KeyA', 'KeyE'])
-		assert.equal(
-			await drawnLegend(board, id),
-			outputs[id].base.text,
-			`The circumflex shows ${outputs[id].base.text} on ${id}`
-		);
+	for (const id of ['KeyA', 'KeyE']) await assertDeadKeyOutput(board, outputs, id);
 	assert.equal(
 		await board
 			.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`)
@@ -856,12 +865,7 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	for (const id of ['KeyA', 'KeyF'])
-		assert.equal(
-			await drawnLegend(board, id),
-			outputs[id].base.text,
-			`the circumflex gives ${outputs[id].base.text}`
-		);
+	for (const id of ['KeyA', 'KeyF']) await assertDeadKeyOutput(board, outputs, id);
 	await select.selectOption('ergopti');
 	assert.ok(
 		!(await page.locator('#version-selection').isDisabled()),

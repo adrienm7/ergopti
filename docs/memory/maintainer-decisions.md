@@ -16,6 +16,18 @@ or `@layer` on dev; then follow the plan in
 `docs/audits/quality-bar-2026-12-21/webview-floors.md`. v1.3 has to carry the
 minimum-system check, or its macOS 11 users are offered the next release.
 
+## The first hotstring preview is drawn at once (2026-12-22)
+
+Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on
+the three OSes: a requested preview is drawn on the next turn, and
+`[tooltip] preview_render_throttle_ms` only separates two draws. It replaces the
+fixed wait before every draw (2026-12-12), which was 30 of the 34 ms between a
+key and its preview. The window runs from the last draw and survives a hide, so a
+burst does not flicker. The rule is
+`_shared/core/ui/engine/tooltip/draw_throttle.lua`; every driver replays
+`_shared/tests/corpus/tooltip/draw_throttle_vectors.json`. Action: never add a
+wait before the first preview again, and never draw inside the key's own handling.
+
 ## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
 
 Decided by the maintainer on 2026-12-21. The embedded Hammerspoon.app is renamed
@@ -41,9 +53,26 @@ opened (`HOTSTRINGS_QUOTE_WORD_BOUNDARIES` on Windows,
 `test-hotstring-quote-word-boundaries-single-source.cjs` holds the four copies
 together and the `word_boundary_after_*` vectors pin the behaviour. These
 characters open a word and end no trigger: a no-break space is still looked past
-before `:` and `;` (HCD-2). The closing » and the other locales' opening quotes
-(„ ‚ ‹) were not part of the decision and stay word characters. Action: add an
-opening character to the four copies and to the vectors, never to one engine.
+before `:` and `;` (HCD-2). The next decision extended
+the set, » included. Action: add an opening character to the four copies
+and to the vectors, never to one engine.
+
+## The typographic apostrophe and foreign opening quotes open a word (2026-12-22)
+
+### decision-apostrophe-and-foreign-quotes-open-a-word
+
+Decided by the maintainer on 2026-12-22, on the three OSes: a word-start trigger
+also fires right after ’, as after the straight apostrophe, and after the other
+languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ ‚ „ ‹ › » 「 『
+in the four copies of decision-guillemet-and-no-break-space-open-a-word. These
+characters end no trigger. No shipped rule may damage a word that holds an
+apostrophe (« aujourd’hui », « quelqu’un », "don’t", "it’s"): `intact_words` in
+`catalogue_regression_vectors.json` types each one with both apostrophes against
+every catalogue file and all of them together. The maintainer added » and › the
+same day: they open a quotation in Danish and in some German books, and a word
+glued to a closing French » is rare. Action: before
+shipping a word-start trigger that is the tail of a contraction (s, t, re, hui,
+un), read that check; add a contraction to the list, never an exception to a rule.
 
 ## The date hotstrings are recommended on (2026-12-21)
 
@@ -102,9 +131,18 @@ fixed one must lower the count. Every pending reason is open work, not an
 exception: shipped shell scripts whose Lua tests or XCTests inject fakes
 through PATH (moving them means a path-rewriting test seam, the precedent
 being the App Cloner test that rewrites `/usr/libexec/PlistBuddy` in a
-script copy), the Linux installer scripts, which run before the daemon's
-resolver can load, and Linux commands kept in module-level constants or
-tables, which move to a resolve-at-use form.
+script copy), and the Linux installer scripts, which run before the
+daemon's resolver can load.
+
+Linux shell texts kept in module-level constants or tables write each
+program as `@{name}`, and the use site passes them through
+`SystemCommands.fill`: the constant stays readable, nothing is looked up at
+load, and an absent program becomes a path under `ABSENT_DIR`, so the shell
+answers 127 and an `a || b` cascade goes on as it did for a bare name. The
+owned process adapter resolves a bare argv[0] itself, because libuv searches
+PATH for one. The gate follows every form a program reaches a launch
+through (`tools/test/lib/linux-bare-programs.cjs`) and proves each on a
+planted source.
 
 Linux (maintainer decision 2026-12-20): NixOS has no `/usr/bin` or `/bin`
 tools and its wrapper puts `/nix/store` folders on PATH, so a `/usr/bin`
@@ -3698,8 +3736,9 @@ Exposé, Look up, the three-finger swipes or drag), the Ergopti slots it covers
 are greyed in the Gestures menu with a suffix of about 20 characters
 (« — pris par macOS ») and the engine does not fire them; turning the macOS
 gesture off brings them back without a reload (`gestures/conflicts.lua`
-rechecks the Trackpad and Dock preferences every `system_prefs_recheck_ms`,
-off the touch path, and never writes them). The long explanation goes in
+rechecks the Trackpad and Dock preferences within `system_prefs_recheck_ms` of
+a visit to System Settings, and every `system_prefs_idle_recheck_ms` for a
+change made elsewhere, off the touch path, and never writes them). The long explanation goes in
 « Infos… », never in a row: every menu row stays short so the menu does not
 stretch.
 
@@ -4734,3 +4773,46 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+
+## The source reorganisation is a priority and does not wait for v1.3 (2026-12-22)
+
+The orchestrator had proposed to finish moving the app's features into packages after v1.3, because about ten branches
+were editing those files. The maintainer answered to do it as soon as possible and to mark it as a priority in
+`TODO.md`. Action: move the modules no branch touches at once, and each other module as soon as its branches have
+landed; do not postpone the moves to a release.
+
+## The first preview is drawn at once (2026-12-22)
+
+The preview bubble used to wait 30 ms (`preview_render_throttle_ms`) before every draw. The maintainer chose to draw
+the first one at once on Windows, macOS and Linux and to keep the wait only between two draws, so fast typing still
+does not flicker. This replaces the earlier choice to wait before each draw. Action: do not add a delay before a first
+preview.
+
+## Typography while typing is offered during onboarding and off by default (2026-12-22)
+
+Apostrophe, quotes, no-break spaces, ellipsis and dashes are converted as the user types only once they turn it on. The
+first-run wizard offers it in one click with an example. Action: do not enable it for new users without that answer.
+
+## The app keeps every analysis corpus offline (2026-12-22)
+
+Shipping only French, English and code would save about 2.2 MB in a zip package. The maintainer kept all 61 corpora, so
+that every language works without a network. Action: shrink them by lossless packing only; do not propose downloading
+them on demand again.
+
+## Website: blue accent, one idea per block, contact without an address (2026-12-22)
+
+The maintainer chose the blue accent, kept the finger colours that start from it, and approved the plain model of the
+home and text expansion pages for every other page: one idea per block, little text, details on their own pages. Visits
+are counted by GoatCounter, without cookies, on the public site only. The legal pages give the publisher's name, no
+postal address, telephone or e-mail: contact goes through GitHub issues, its private form and the Discord channel.
+They stay a draft until the maintainer has read them. Action: never publish a personal address found in Git or in a
+screenshot.
+
+## Shortcuts, updates and macOS choices (2026-12-22)
+
+- The hotstring search opens when left Ctrl and left Shift are released together; a double Shift was refused.
+- The update choice has two modes, « Me prévenir » and « Ne pas vérifier »: never an automatic installation, and no
+  help bubble on the rows. The Quit question starts on No.
+- The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
+- The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
+- A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.

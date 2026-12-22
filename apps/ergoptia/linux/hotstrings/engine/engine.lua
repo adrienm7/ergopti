@@ -177,6 +177,7 @@ function M.new(...)
 	--- Reports a navigation key, a click or a shortcut that leaves the word buffer
 	--- alone to the AI context, whatever the hotstring word-reset options decide.
 	function engine:navigated()
+		self:forget_hand_typed()
 		if ai_context then ai_context:navigated() end
 	end
 

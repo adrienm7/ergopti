@@ -37,6 +37,36 @@ local helpers, recorder, le, owned_channel =
 -- ====================================================
 -- ====================================================
 
+helpers.describe("uinput_writer: every byte of an event frame", function()
+	helpers.it("packs every field little-endian, whatever its bytes (uinput-frame-bytes)", function()
+		local U = helpers.load_module("platform.input.uinput_writer")
+		--- One field built byte by byte, the way the kernel reads it.
+		local function field(value, width)
+			if value < 0 then value = value + 2 ^ (8 * width) end
+			local bytes = {}
+			for index = 1, width do
+				bytes[index] = string.char(value % 256)
+				value = math.floor(value / 256)
+			end
+			return table.concat(bytes)
+		end
+		local time_width = (require("platform.input.event").native_size() - 8) / 2
+		local compared = 0
+		for _, ev_type in ipairs({ 0, 1, 2, 4, 0x1f }) do
+			for _, code in ipairs({ 0, 1, 30, 255, 256, 0x130, 0x2ff }) do
+				for _, value in ipairs({ 0, 1, 2, -1, -120, 255, 256, 65536, 0x7fffffff, -0x80000000 }) do
+					local payload = field(ev_type, 2) .. field(code, 2) .. field(value, 4)
+					helpers.assert_eq(U.encode_event(ev_type, code, value), field(0, time_width):rep(2) .. payload)
+					helpers.assert_eq(U.encode_event(ev_type, code, value, 5, 700001),
+						field(5, time_width) .. field(700001, time_width) .. payload)
+					compared = compared + 1
+				end
+			end
+		end
+		helpers.assert_eq(compared, 350)
+	end)
+end)
+
 helpers.describe("uinput_writer: struct input_event encoding", function()
 	helpers.it("uses the measured 32-bit input_event ABI for output (uinput-32-bit-event)", function()
 		local Input = require("platform.input.event")

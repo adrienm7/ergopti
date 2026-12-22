@@ -37,7 +37,7 @@ end
 --- @return boolean started
 function M.open(launch)
 	assert(type(launch) == "function", "daily notes need a background launcher")
-	local ok, answer = Shell.exec_checked("xdg-mime query default text/plain")
+	local ok, answer = Shell.exec_checked(SystemCommands.fill("@{xdg-mime} query default text/plain"))
 	local handler = ok and type(answer) == "string" and TextUtils.trim(answer) or ""
 	if not require("apps.engine.parameter").is_valid(handler) then
 		Logger.warn(LOG, "Daily note refused: the desktop has no registered text/plain handler.")

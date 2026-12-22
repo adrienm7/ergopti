@@ -505,6 +505,7 @@ function M.clipboard(opts)
 	-- owner's TIMESTAMP does; unavailable is the Wayland answer.
 	fake.counter = 0
 	function fake.write(text) fake.contents = tostring(text) ; fake.counter = fake.counter + 1 ; return true end
+	fake.write_transient = fake.write
 	-- The transient hint: armed once, as the daemon's boot does.
 	function fake.arm_transient_hint()
 		if fake.transient_armed then error("the transient clipboard hint is already armed", 2) end
@@ -619,6 +620,13 @@ function M.timer_scheduler()
 			handle.fired = true
 		end
 		return true
+	end
+	function fake.next_after_ms(longest)
+		local soonest = longest
+		for _, handle in pairs(fake.pending) do
+			if not handle.repeating then soonest = math.min(soonest, math.max(0, handle.at - fake.now) * 1000) end
+		end
+		return soonest
 	end
 	function fake.cancelAll()
 		for _, handle in pairs(fake.pending) do

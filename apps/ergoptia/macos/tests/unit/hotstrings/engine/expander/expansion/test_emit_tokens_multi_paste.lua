@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local function two_segment_tokens()
 	return {
 		{ kind = "text", value = ("A"):rep(60) },
-		{ kind = "key", value = "return" },
+		{ kind = "key", value = "tab" },
 		{ kind = "text", value = ("B"):rep(60) },
 	}
 end
@@ -166,7 +166,7 @@ helpers.describe("KU.emit_tokens: multi-segment paste is serialised", function()
 		helpers.assert_eq(first.ordinal, 1)
 		helpers.assert_eq(middle.ordinal, 2)
 		helpers.assert_eq(last.ordinal, 3)
-		helpers.assert_eq(fence.events[1].key, "return")
+		helpers.assert_eq(fence.events[1].key, "tab")
 		helpers.assert_eq(fence.events[3].key, "v")
 	end)
 
@@ -174,8 +174,8 @@ helpers.describe("KU.emit_tokens: multi-segment paste is serialised", function()
 		local fixture = load_fixture()
 		local results = emit_in_callback(fixture, two_segment_tokens())
 		helpers.assert_eq(results[1], 121)
-		helpers.assert_eq(results[2], "\r")
-		helpers.assert_eq(results[3], ("A"):rep(60) .. "\r" .. ("B"):rep(60))
+		helpers.assert_eq(results[2], "\t")
+		helpers.assert_eq(results[3], ("A"):rep(60) .. "\t" .. ("B"):rep(60))
 		helpers.assert_true(results[4] > 0)
 	end)
 
@@ -212,7 +212,7 @@ helpers.describe("KU.emit_tokens: multi-segment paste is serialised", function()
 		end
 
 		local tokens = two_segment_tokens()
-		tokens[#tokens + 1] = { kind = "key", value = "tab" }
+		tokens[#tokens + 1] = { kind = "key", value = "left" }
 		local results, _, _, transaction = emit_in_callback(fixture, tokens)
 		local gap = results[4] / 2
 		helpers.assert_eq(fire_existing_delay(fixture.hs, gap), 1)
@@ -225,9 +225,9 @@ helpers.describe("KU.emit_tokens: multi-segment paste is serialised", function()
 		helpers.assert_not_nil(fence,
 			"the key ordered before the refused payload remains an exact handed-off prefix")
 		helpers.assert_eq(#fence.events, 2)
-		helpers.assert_eq(fence.events[1].key, "return")
+		helpers.assert_eq(fence.events[1].key, "tab")
 		for _, event in ipairs(fence.events) do
-			helpers.assert_true(event.key ~= "tab",
+			helpers.assert_true(event.key ~= "left",
 				"no token after the refused payload may continue")
 		end
 		for _ = 1, 8 do

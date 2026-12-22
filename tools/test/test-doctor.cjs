@@ -46,6 +46,7 @@ const ready = {
 	versions: { lua: '5.4.6', luajit: '2.1.1703358377', python: '3.13.1' },
 	storeStub: null,
 	missing: [],
+	wine: null,
 	hooksPath: '.husky',
 	dependencies: true
 };
@@ -75,6 +76,10 @@ assert.match(
 assert.match(
 	problems({ missing: [{ name: 'symlink', why: 'no symlink rights' }] }),
 	/symlink: no symlink rights/
+);
+assert.match(
+	problems({ wine: 'Wine is not installed; install it with: x' }),
+	/Windows suite is deferred on this host: Wine is not installed; install it/
 );
 assert.match(problems({ hooksPath: null }), /npx husky install/);
 assert.match(problems({ dependencies: false }), /npm ci/);

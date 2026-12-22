@@ -48,8 +48,8 @@ M.REQUEST_TIMEOUT_MS = 20000
 M.MAX_BODY_BYTES = Timings.count("limits", "network_check_body_bytes")
 
 --- gsettings and kioslaverc readers, in the order their kinds are reported.
-local GNOME_MODE = "gsettings get org.gnome.system.proxy mode 2>/dev/null"
-local GNOME_PAC = "gsettings get org.gnome.system.proxy autoconfig-url 2>/dev/null"
+local GNOME_MODE = "@{gsettings} get org.gnome.system.proxy mode 2>/dev/null"
+local GNOME_PAC = "@{gsettings} get org.gnome.system.proxy autoconfig-url 2>/dev/null"
 local KDE_READERS = { "kreadconfig6", "kreadconfig5" }
 local KDE_TYPE = " --file kioslaverc --group 'Proxy Settings' --key ProxyType 2>/dev/null"
 local KDE_PAC = " --file kioslaverc --group 'Proxy Settings' --key 'Proxy Config Script' 2>/dev/null"
@@ -64,7 +64,7 @@ local function native()
 		environment = function() return require("core.network.engine.proxy_policy").environment() end,
 		exec = function(command)
 			local Shell = require("core.process.adapters.shell_runner")
-			local ok, output = Shell.exec_checked(SystemCommands.path("timeout") .. " " .. M.SETTINGS_TIMEOUT_SECONDS .. " " .. command)
+			local ok, output = Shell.exec_checked(SystemCommands.path("timeout") .. " " .. M.SETTINGS_TIMEOUT_SECONDS .. " " .. SystemCommands.fill(command))
 			if not ok then return nil end
 			if command == GNOME_MODE or command == GNOME_PAC then
 				local value, refusal = require("core.text.engine.gvariant_string").decode(output)

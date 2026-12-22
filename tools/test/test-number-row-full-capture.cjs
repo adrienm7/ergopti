@@ -114,7 +114,8 @@ function validate(input) {
 		helper && commands.length === 4 && commands.every(Boolean),
 		'linux: the full capture must save to a file'
 	);
-	const tools = commands.map((command) => command?.split(/\s+/)[0]);
+	// The constant writes each program as @{name}: its use site resolves it.
+	const tools = commands.map((command) => command?.match(/^@\{([^}]+)\}/)?.[1]);
 	check(
 		tools.join(',') === 'grim,gnome-screenshot,spectacle,maim',
 		'linux: the full capture must retain every fallback in order'
@@ -206,10 +207,10 @@ const mutations = [
 		}
 	],
 	...[
-		['grim', 'grim -g region'],
-		['gnome-screenshot -f', 'gnome-screenshot -af'],
-		['spectacle -bno', 'spectacle -bnro'],
-		['maim', 'maim -s']
+		['@{grim}', '@{grim} -g region'],
+		['@{gnome-screenshot} -f', '@{gnome-screenshot} -af'],
+		['@{spectacle} -bno', '@{spectacle} -bnro'],
+		['@{maim}', '@{maim} -s']
 	].map(([original, replacement]) => [
 		'linux: the full capture must not',
 		(copy) => {
@@ -229,8 +230,8 @@ const mutations = [
 		'linux: the full capture must retain every fallback',
 		(copy) => {
 			copy.linux = copy.linux.replace(
-				'screenshot_to_file("maim"),',
-				'screenshot_to_file("other"),'
+				'screenshot_to_file("@{maim}"),',
+				'screenshot_to_file("@{other}"),'
 			);
 		}
 	]

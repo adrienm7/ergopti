@@ -41,6 +41,7 @@ global _MET_STATE_GETTERS := Map(
 	; The encryption row became `check` on 2026-08-07, so its tick is read here
 	; instead of being set by a handler.
 	"metrics_encrypt_enabled", () => KL_Enc_IsEnabled(),
+	"metrics_vault_absent",    () => KL_VaultMenu_Absent(),
 )
 
 ; Build the « 📊 Métriques » submenu. The caller publishes the completed tree
@@ -72,6 +73,10 @@ BuildMetricsMenu() {
 		MenuCommand.FILTER_SECURE,   ToggleFilterSecureField,
 		MenuCommand.FILTER_SYSAUTH,  ToggleFilterSystemAuth,
 		"encryption",         ToggleAtRestEncryption,
+		MenuCommand.VAULT_SHOW_CODE, KL_VaultMenu_ShowNewCode,
+		MenuCommand.VAULT_TRANSFER, KL_VaultMenu_Transfer,
+		MenuCommand.VAULT_IMPORT,   KL_VaultMenu_Import,
+		MenuCommand.METRICS_BACKUP, KL_VaultMenu_Backup,
 		MenuCommand.EDIT_WPM_WIDGET, (*) => _ToggleWpmWidgetEdit(),
 		MenuCommand.RESET_WPM_POSITION, (*) => WPMWidget_ResetPosition(),
 		MenuCommand.SHOW_TYPING,     KLUI_ToggleTyping,

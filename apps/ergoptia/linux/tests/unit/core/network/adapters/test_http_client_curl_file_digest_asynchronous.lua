@@ -115,7 +115,7 @@ helpers.describe("file_digest: asynchronous sha256sum ownership", function()
 			err = failure
 		end)
 		helpers.assert_true(dispatched and digest.isActive())
-		helpers.assert_eq(state.command, "sha256sum")
+		helpers.assert_eq(state.command, require("core.process.engine.system_commands").path("sha256sum"))
 		helpers.assert_eq(state.options.args[4], path,
 			"the file path must remain one literal argv entry")
 		helpers.assert_eq(value, nil, "hashing must return before the file has been consumed")
