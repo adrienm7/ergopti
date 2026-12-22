@@ -89,6 +89,10 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
+  - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)
+    url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
+    publisher: freedesktop.org
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 
@@ -123,7 +127,8 @@ Ergopti did not invent the A I E U order. Here are the home rows of BÉPO 1.1,
 of [Optimot](term:optimot), of the first Optim7 snapshot and of Ergopti, read
 from each layout's own files. The left side runs from the pinky to the index,
 then the inner index key; the right side runs from the inner index key, then
-index to pinky.
+index to pinky. The Optimot file is the
+ISO file kept in the Ergopti repository; it states no version number.
 
 | Layout    | Left home row | Right home row | E is under      |
 | --------- | ------------- | -------------- | --------------- |

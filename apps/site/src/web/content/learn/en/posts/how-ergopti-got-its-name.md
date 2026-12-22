@@ -35,7 +35,7 @@ sources:
     url: https://ergopti.fr
     publisher: ergopti.fr
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 A layout's name matters more than it seems: people have to find it. Ergopti

@@ -35,7 +35,7 @@ sources:
   - title: Semimak
     url: https://www.semilin.dev/blog/semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Reflection on Semimak, 3 months later
     url: https://www.semilin.dev/blog/reflection-on-semimak
     publisher: semi (semilin)
@@ -47,7 +47,7 @@ sources:
   - title: genkey config.toml
     url: https://raw.githubusercontent.com/semilin/genkey/master/config.toml
     publisher: semilin/genkey
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: OJ Bucao

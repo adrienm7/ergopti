@@ -37,36 +37,36 @@ sources:
   - title: Engram README (current family and version history)
     url: https://raw.githubusercontent.com/binarybottle/engram/main/README.md
     publisher: Arno Klein (Engram)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Engram-en
     url: https://engram-layouts.xyz/engram-en
     publisher: Arno Klein (Engram)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Engram 2021 README (Engram v2.0 and its scoring model)
     url: https://raw.githubusercontent.com/binarybottle/engram-2021/master/README.md
     publisher: Arno Klein (Engram)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Bigram Typing Preference Study, analysis pipeline README
     url: https://raw.githubusercontent.com/binarybottle/typing_preference_study/main/README.md
     publisher: Arno Klein
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Multi-Objective Keyboard Layout Optimizer README
     url: https://raw.githubusercontent.com/binarybottle/optimize_layouts/main/README.md
     publisher: Arno Klein
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layout scorers README
     url: https://raw.githubusercontent.com/binarybottle/keyboard_layout_scorers/main/README.md
     publisher: Arno Klein
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Engram layout (forum thread, March 2021)
     url: https://forum.colemak.com/topic/2724-engram-layout/
     publisher: Colemak forum
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Engram: optimizing keyboard layouts for comfort (archive record)'
     url: https://zenodo.org/records/22074579
     publisher: Zenodo
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Most layouts are scored with rules their designers chose: a same-finger pair

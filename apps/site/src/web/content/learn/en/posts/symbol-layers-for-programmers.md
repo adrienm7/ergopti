@@ -38,15 +38,15 @@ sources:
   - title: The Arensito keyboard layout
     url: https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard
     publisher: Håkon Hallingstad
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Development of the Arensito
     url: https://www.pvv.ntnu.no/~hakonhal/main.cgi/keyboard/arensito_devel
     publisher: Håkon Hallingstad
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Dossier de presse « Clavier informatique » (2 April 2019)
     url: https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergopti genesis and sources (French)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
@@ -79,11 +79,12 @@ change. Three very different projects reached the same idea: treat the
 
 ## Why symbols are a separate problem
 
-Letters follow letters. Symbols mostly follow letters, digits or spaces, and
-rarely follow each other. In prose, a bracket is rare. In code, it is one of
-the most common characters. So the [corpus](term:corpus) you measure on
-decides almost everything: a layout tuned on novels can place `{` anywhere,
-because the novels never use it ([corpora decide layouts](post:corpora-decide-layouts)).
+Symbols do not behave like letters. Which ones you type depends heavily on
+what you write. Arensito's author, for one, kept `,`, `.`, `"` and `'`
+unshifted because ordinary text uses them often, and measured the other
+symbols on code. So the [corpus](term:corpus) you measure on decides a lot: a
+layout tuned on a text that never uses `{` can place it anywhere
+([corpora decide layouts](post:corpora-decide-layouts)).
 
 Symbols also live on a different [layer](term:layer) on most layouts, behind
 Shift or [AltGr](term:altgr). That gives the designer a nearly empty set of
@@ -186,8 +187,8 @@ counts it as one.
 
 ## What to take away
 
-- A symbol layer needs its own corpus. Prose barely uses brackets; code uses
-  them constantly.
+- A symbol layer needs its own corpus: prose and code do not use the same
+  symbols.
 - Arensito measured symbols on code and placed them by what follows them,
   such as Enter.
 - AFNOR froze the letters and optimised only the other characters, under a
