@@ -52,11 +52,21 @@
 					data-i18n="import.button"
 				></button>
 				<button
+					id="backup-btn"
+					class="btn btn-sm btn-s backup-btn"
+					type="button"
+					data-i18n="editor.hotstrings.backup_now"
+					data-i18n-title="editor.hotstrings.backup_title"
+				></button>
+				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
 					data-i18n="editor.hotstrings.btn_add_section"
 				></button>
 			</header>
+			<!-- Says how a backup ended (backup.js). Always rendered, as the export's
+			     line is. -->
+			<p id="backup-note" class="hint page-note" role="status"></p>
 			<search id="search-bar" aria-labelledby="search-label">
 				<!-- A shown label names the field: a placeholder vanishes as one
 				     types (WCAG 3.3.2, 2.5.3). -->
@@ -250,6 +260,8 @@
 		<div class="overlay" id="entry-modal">
 			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
 				<h2 id="entry-modal-title" data-i18n="editor.hotstrings.entry_modal_title_new"></h2>
+				<!-- Says what changes in the open form (sayInForm). -->
+				<p id="form-status" class="theme-sr-only" role="status"></p>
 				<div class="fg">
 					<label id="e-trig-label"><span data-i18n="editor.hotstrings.trigger_label"></span></label>
 					<div class="trig-row">
@@ -259,14 +271,16 @@
 							contenteditable="true"
 							role="textbox"
 							aria-labelledby="e-trig-label"
+							aria-describedby="trig-verdict"
 							spellcheck="false"
 							data-i18n-placeholder="editor.hotstrings.trigger_placeholder"
 						></div>
 						<button class="magic-btn" id="magic-btn" onclick="insertMagicKey()"></button>
 					</div>
 					<output class="field-error-msg" id="trig-err" for="e-trig"></output>
-					<!-- Free, taken or shadowed, said as the trigger is typed. -->
-					<p id="trig-verdict" class="trig-verdict" role="status"></p>
+					<!-- Free, taken or shadowed: the field's description when the form opens,
+					     said by #form-status as the trigger is typed. -->
+					<p id="trig-verdict" class="trig-verdict"></p>
 					<p
 						id="trig-suggestions-label"
 						class="hint"
@@ -298,6 +312,7 @@
 							role="textbox"
 							aria-multiline="true"
 							aria-labelledby="e-out-label"
+							aria-describedby="clip-source"
 							aria-controls="ac-popup"
 							aria-autocomplete="list"
 						></div>
@@ -305,7 +320,7 @@
 					<output class="field-error-msg" id="out-err" for="e-out"></output>
 					<!-- A new hotstring starts with the selected text (selected_text.js) or the
 					     clipboard text (clipboard_prefill.js). -->
-					<p class="hint clip-note" id="clip-note" role="status" hidden>
+					<p class="hint clip-note" id="clip-note" hidden>
 						<small id="clip-source"></small>
 						<button
 							id="clip-clear"
@@ -670,6 +685,7 @@
 		<script src="clipboard_prefill.js?v=1"></script>
 		<script src="selected_text.js?v=1"></script>
 		<script src="library_export.js?v=1"></script>
+		<script src="backup.js?v=1"></script>
 		<script src="entry_row.js?v=1"></script>
 		<script src="entry_form.js?v=1"></script>
 		<script src="editor_store.js?v=1"></script>

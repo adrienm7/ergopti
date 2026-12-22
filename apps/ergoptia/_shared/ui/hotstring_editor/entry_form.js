@@ -22,6 +22,26 @@
 // ====================================
 // ====================================
 
+// Longer than the pause between two keys, shorter than one a reader notices.
+const FORM_SPEECH_DELAY_MS = 300;
+let formSpeech = null;
+
+/**
+ * Says a change of the open form to a screen reader. The region is empty while
+ * the form opens and the text comes a moment later: a region shown together with
+ * its text is not announced (NVDA, Orca). A later text replaces one not yet said,
+ * so fast typing says the last one only.
+ * @param {string} text - The text, or an empty one to say nothing.
+ */
+function sayInForm(text) {
+	clearTimeout(formSpeech);
+	document.getElementById('form-status').textContent = '';
+	if (text)
+		formSpeech = setTimeout(() => {
+			document.getElementById('form-status').textContent = text;
+		}, FORM_SPEECH_DELAY_MS);
+}
+
 /**
  * Puts an entry in the form.
  * @param {Object} e - The entry, a draft or an earlier version.

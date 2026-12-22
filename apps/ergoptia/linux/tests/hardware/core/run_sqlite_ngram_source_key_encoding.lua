@@ -44,6 +44,6 @@ K.on_keydown("x", math.floor(Clock.now_ms()), "owned-manual")
 require("tests.support.core.sqlite_flush_native").flush(K)
 assert(W.exec_sql("VACUUM INTO '" .. root .. "/accepted.sqlite';"))
 local sqlite_version = assert(W.query_rows("SELECT sqlite_version();"))[1]
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({ root = root, labels = labels, runtime = _VERSION,
 	libuv = uv.version_string(), sqlite = sqlite_version, clock = Clock.backend() }))

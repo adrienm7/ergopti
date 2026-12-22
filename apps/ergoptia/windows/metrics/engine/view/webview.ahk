@@ -1001,7 +1001,7 @@ KLWV_OnHotstringUsageTerminal(which, Epoch, RequestId, Status, Stage := "") {
 		entry := KLWV.windows[which]
 		Usage := "null"
 		if Status = "ok" {
-				try Usage := KLR_OpenHotstringUsage(FileRead(Stage, "UTF-8"))
+				try Usage := KLR_OpenHotstringUsage(FSReadStrict(Stage))
 				catch as err {
 						; The message may quote the stage, which names hotstrings
 						LoggerError("Keystats", "The hotstring usage could not be opened ({1} at line {2}).", Type(err), err.Line)

@@ -203,8 +203,18 @@ var TRIGGER_INSIGHT = (function () {
 		return HOTSTRING_TRIGGER_CONFLICTS.analyse(candidate(), others(), options());
 	}
 
-	/** Shows the verdict of the trigger being typed. */
-	function showVerdict() {
+	/**
+	 * Shows the verdict of the trigger, which also describes its field.
+	 * @param {boolean} [spoken] - Whether the user just changed what it judges: the
+	 *   verdict is then said too. A form that opens says nothing.
+	 */
+	function showVerdict(spoken = false) {
+		drawVerdict();
+		sayInForm(spoken ? document.getElementById('trig-verdict').textContent : '');
+	}
+
+	/** Draws the verdict and the suggestions. */
+	function drawVerdict() {
 		const out = document.getElementById('trig-verdict');
 		if (!document.getElementById('cb-enabled').checked) {
 			out.textContent = _t('editor.hotstrings.verdict_off');
@@ -262,7 +272,7 @@ var TRIGGER_INSIGHT = (function () {
 				const field = document.getElementById('e-trig');
 				setTrigContent(field, p.trigger);
 				field.focus();
-				showVerdict();
+				showVerdict(true);
 			});
 			item.appendChild(button);
 			list.appendChild(item);
@@ -292,10 +302,10 @@ var TRIGGER_INSIGHT = (function () {
 	/** Wires the form's fields once the page is ready. */
 	function wire() {
 		['e-trig', 'e-out'].forEach((id) =>
-			document.getElementById(id).addEventListener('input', showVerdict)
+			document.getElementById(id).addEventListener('input', () => showVerdict(true))
 		);
 		['cb-word', 'cb-auto', 'cb-case', 'cb-enabled'].forEach((id) =>
-			document.getElementById(id).addEventListener('change', showVerdict)
+			document.getElementById(id).addEventListener('change', () => showVerdict(true))
 		);
 		document.getElementById('conflicts-filter').addEventListener('click', toggleFilter);
 	}

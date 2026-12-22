@@ -132,7 +132,7 @@ check("min5 direct recovery admits one delta without touching raw rows", functio
 	assert(rows("SELECT c,e,json_extract(e_buckets_json,'$.1000') FROM agg_app_day_hourly_min5 WHERE device_id='owned-one';")[1] == "12|6|3")
 	assert(table.concat(rows("SELECT id,hex(text),hex(events_json) FROM events_typing ORDER BY id;"), "\n") == raw)
 end)
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

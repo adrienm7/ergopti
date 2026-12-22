@@ -52,7 +52,7 @@ local function fresh(cursor)
 	-- before the writer moves, so none lands in the new database before the
 	-- cursor exists and the case sees a foreign low ID.
 	if serial > 0 then await_flush_settled("the database changes") end
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	serial = serial + 1
 	Keystats.init({ sqlite_path = root .. "/metrics-" .. serial .. ".sqlite", log_dir = root .. "/logs" })
 	assert(Keystats.is_enabled())
@@ -133,7 +133,7 @@ check("native addition beyond the exact bound refuses the entire requested range
 	assert(number("SELECT count(*) FROM events_typing;") == 0)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned_tree(path)
 	local attributes = assert(uv.fs_lstat(path))
 	if attributes.type == "directory" then

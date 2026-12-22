@@ -164,6 +164,12 @@ async function exerciseFastKeysAndScroll(page, name) {
 	await page.waitForFunction(allRowsDrawn);
 }
 
+/** In the page: whether the last row, out of view, is not laid out. */
+function lastRowIsSkipped() {
+	const label = [...document.querySelectorAll('.entry-row')].pop().querySelector('.trig-lbl');
+	return !label.checkVisibility({ contentVisibilityAuto: true });
+}
+
 /**
  * A row out of view: not laid out, still named.
  * @param {import('playwright').Page} page
@@ -173,15 +179,9 @@ async function exerciseUnseenRows(page, name) {
 	await page.fill('#search-input', '');
 	await page.waitForFunction(allRowsDrawn);
 	const last = `tr${(SECTIONS - 1) * ENTRIES + ENTRIES - 1}★`;
-	const skipped = await page.evaluate(
-		() =>
-			CSS.supports('content-visibility', 'auto') &&
-			![...document.querySelectorAll('.entry-row')]
-				.pop()
-				.querySelector('.trig-lbl')
-				.checkVisibility({ contentVisibilityAuto: true })
-	);
-	if (name === 'chromium') assert.ok(skipped, 'a row out of view is not laid out');
+	// The browser decides what to skip as it draws a frame, after the list is in the
+	// page: the state is waited for, and a list that never skips a row times out.
+	if (name === 'chromium') await page.waitForFunction(lastRowIsSkipped);
 	assert.equal(
 		await page.getByRole('checkbox', { name: last }).count(),
 		1,

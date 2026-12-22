@@ -126,7 +126,7 @@ check("quoted Unicode punctuation label remains one literal JSON object key", fu
 	assert(map[label] == 4 and map.addon == nil)
 end)
 if proof then assert(W.exec_sql("VACUUM INTO '" .. proof .. "/second.sqlite';")) end
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

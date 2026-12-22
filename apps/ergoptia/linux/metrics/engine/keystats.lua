@@ -3575,11 +3575,9 @@ function M.flush_periodic()
 	return M.flush({ periodic = true })
 end
 
---- Quiesces producers and waits for exact native retirement, independently of
---- business success. Failed persistence remains retained and is reported; it
---- must never be mistaken for a resource still owned after its cleanup ACK.
---- @return boolean True only when no native flush work remains acquired.
-function M.stop()
+--- Quiesces the producers, then drives the last flush to its settlement.
+--- @return boolean True once no flush is left to wait for.
+local function settle_final_flush()
 	if not _flush_stopping then
 		Roi.sync(true)
 		local clock = observe_calendar()
@@ -3611,7 +3609,7 @@ function M.stop()
 	_stop_final_dispatched = true
 	if sqlite_available() then
 		if dispatch_flush() then return true end
-		if _flush_state then return M.stop() end
+		if _flush_state then return settle_final_flush() end
 		if SqliteWriter.flush_transport_available() then
 			Logger.error(LOG, "Final SQLite persistence was refused before acquisition; source remains retained.")
 		end
@@ -3624,6 +3622,15 @@ function M.stop()
 		Logger.error(LOG, "Final SQLite history remains uncommitted; summary publication cannot acknowledge its source.")
 	end
 	return true
+end
+
+--- Quiesces producers and waits for exact native retirement, independently of
+--- business success. Failed persistence remains retained and is reported; it
+--- must never be mistaken for a resource still owned after its cleanup ACK.
+--- @return boolean True only when no native flush work remains acquired.
+function M.stop()
+	if not settle_final_flush() then return false end
+	return SqliteWriter == nil or SqliteWriter.release_flush_transport() == true
 end
 
 
