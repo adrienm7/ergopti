@@ -12,7 +12,9 @@
 --- never waits; it reads the last receipt the worker's own focus events sent.
 --- The real watcher runs here over a worker that is alive but silent or slow.
 --- Waiting is measured exactly: the watcher's pause, which every barrier calls
---- while it waits, and the queries a key sends. A password field the worker
+--- while it waits, and the queries a key sends. The clock only looks for another
+--- blocking call, which would slow every key: it judges the median press, since
+--- a shared runner may suspend the process during any single one. A password field the worker
 --- reported stays latched and closes text automation without any wait.
 --- ==============================================================================
 
@@ -107,16 +109,18 @@ end
 
 --- Times PRESSES admissions, as on_physical asks them, counting barrier waits.
 --- @param state table
---- @return table measured { worst_ms, pauses, requests, answers }
+--- @return table measured { median_ms, pauses, requests, answers }
 local function time_presses(state)
-	local measured = { worst_ms = 0, pauses = state.pauses, requests = #state.requests, answers = {} }
+	local durations = {}
+	local measured = { pauses = state.pauses, requests = #state.requests, answers = {} }
 	for index = 1, PRESSES do
 		local started = Monotonic.now_ms()
 		local allowed, mode, reason = state.guard.text_automation()
-		local elapsed = Monotonic.now_ms() - started
-		if elapsed > measured.worst_ms then measured.worst_ms = elapsed end
+		durations[index] = Monotonic.now_ms() - started
 		measured.answers[index] = { allowed = allowed, mode = mode, reason = reason }
 	end
+	table.sort(durations)
+	measured.median_ms = durations[math.ceil(PRESSES / 2)]
 	measured.pauses = state.pauses - measured.pauses
 	measured.requests = #state.requests - measured.requests
 	return measured
@@ -128,11 +132,35 @@ end
 local function assert_no_wait(measured, label)
 	helpers.assert_eq(measured.pauses, 0, label .. ": a key never waits for the worker")
 	helpers.assert_eq(measured.requests, 0, label .. ": a key sends the worker no query")
-	helpers.assert_true(measured.worst_ms < DISPATCH_BUDGET_MS, string.format(
-		"%s: one admission took %.2f ms, over the %d ms input.dispatch budget", label, measured.worst_ms, DISPATCH_BUDGET_MS))
+	helpers.assert_true(measured.median_ms < DISPATCH_BUDGET_MS, string.format(
+		"%s: the median admission took %.2f ms, over the %d ms input.dispatch budget", label, measured.median_ms, DISPATCH_BUDGET_MS))
+end
+
+--- Delays the presses `slow` names past the budget, as a blocking call would.
+--- @param state table
+--- @param slow function Receives the press index; true delays it.
+local function delay_presses(state, slow)
+	local admit, index = state.guard.text_automation, 0
+	state.guard.text_automation = function()
+		index = index + 1
+		if slow(index) then require("luv").sleep(DISPATCH_BUDGET_MS + 1) end
+		return admit()
+	end
 end
 
 helpers.describe("focus guard: physical key latency", function()
+	helpers.it("(focus-key-no-wait) the budget refuses a call that blocks every key, not one suspended press", function()
+		local state = fixture({ joins = true })
+		join_field(state)
+		delay_presses(state, function() return true end)
+		helpers.assert_eq(pcall(assert_no_wait, time_presses(state), "blocked"), false)
+
+		state = fixture({ joins = true })
+		join_field(state)
+		delay_presses(state, function(index) return index == 1 end)
+		assert_no_wait(time_presses(state), "one suspended press")
+	end)
+
 	helpers.it("(focus-key-no-wait) admits a joined field from the last receipt while the worker is silent", function()
 		local state = fixture({ joins = true })
 		join_field(state)

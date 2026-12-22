@@ -81,6 +81,7 @@ async function checkSelection(page, label) {
 	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
 	assert.equal(await focused(page), 'e-trig', `${label}: the caret is in the trigger`);
 	assert.equal(await page.locator('#clip-source').textContent(), 'Filled with the selected text.');
+	assert.equal(await page.textContent('#form-status'), 'Filled with the selected text.');
 	assert.deepEqual(await sent(page, 'new_clipboard'), [], 'the clipboard is not asked');
 
 	// A form in progress stays as it is.

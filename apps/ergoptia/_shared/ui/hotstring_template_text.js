@@ -326,7 +326,8 @@ var HOTSTRING_TEMPLATE_TEXT;
 				.replace(/[ \t]*[\u0001-\u0003][ \t\u0001-\u0003]*/g, breakOf)
 				.replace(/ +/g, ' ');
 			const decoded = text.replace(/&(#?[A-Za-z0-9]+);/g, (whole, body) => {
-				if (Object.hasOwn(registry.html_entities, body)) return registry.html_entities[body];
+				if (Object.prototype.hasOwnProperty.call(registry.html_entities, body))
+					return registry.html_entities[body];
 				const character = numericEntity(body);
 				return character === null ? whole : character;
 			});

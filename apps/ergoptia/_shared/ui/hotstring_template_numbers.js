@@ -295,7 +295,8 @@ var HOTSTRING_TEMPLATE_NUMBERS;
 	 *   string|{reason: string}>}}
 	 */
 	function create(registry) {
-		const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : null);
+		const own = (table, key) =>
+			Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
 		const locale = (tag) => own(registry.locales, tag) || own(registry.locales, languageOf(tag));
 
 		function wordsFor(tag) {

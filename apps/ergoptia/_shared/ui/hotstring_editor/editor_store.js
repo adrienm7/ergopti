@@ -146,7 +146,9 @@ var EDITOR_STORE = (function () {
 		before.forEach((was, trigger) => {
 			const is = now.get(trigger);
 			if (is && is.json === was.json) return;
-			const list = Object.hasOwn(store.versions, trigger) ? store.versions[trigger] : [];
+			const list = Object.prototype.hasOwnProperty.call(store.versions, trigger)
+				? store.versions[trigger]
+				: [];
 			if (list.length && JSON.stringify(list[0].entry) === was.json) return;
 			list.unshift({ at, entry: was.entry });
 			store.versions[trigger] = list.slice(0, VERSIONS_PER_ENTRY);
@@ -163,9 +165,15 @@ var EDITOR_STORE = (function () {
 	 * @param {string} to - The new one.
 	 */
 	function renamed(from, to) {
-		if (!store || from === to || !Object.hasOwn(store.versions, from) || known.has(from)) return;
+		if (
+			!store ||
+			from === to ||
+			!Object.prototype.hasOwnProperty.call(store.versions, from) ||
+			known.has(from)
+		)
+			return;
 		const list = store.versions[from].concat(
-			Object.hasOwn(store.versions, to) ? store.versions[to] : []
+			Object.prototype.hasOwnProperty.call(store.versions, to) ? store.versions[to] : []
 		);
 		store.versions[to] = list.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, VERSIONS_PER_ENTRY);
 		delete store.versions[from];
@@ -180,7 +188,7 @@ var EDITOR_STORE = (function () {
 		const box = document.getElementById('versions');
 		const list = document.getElementById('versions-list');
 		const versions =
-			store && trigger !== null && Object.hasOwn(store.versions, trigger)
+			store && trigger !== null && Object.prototype.hasOwnProperty.call(store.versions, trigger)
 				? store.versions[trigger]
 				: [];
 		box.hidden = versions.length === 0;

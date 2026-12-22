@@ -872,6 +872,7 @@
 		"test:browser:hotstrings-clipboard": "node ./tools/test/browser/hotstring-editor-clipboard.playwright.cjs",
 		"test:browser:hotstrings-selection": "node ./tools/test/browser/hotstring-editor-selection.playwright.cjs",
 		"test:browser:hotstrings-export": "node ./tools/test/browser/hotstring-editor-export.playwright.cjs",
+		"test:browser:hotstrings-backup": "node ./tools/test/browser/hotstring-editor-backup.playwright.cjs",
 		"test:browser:hotstrings-store": "node ./tools/test/browser/hotstring-editor-store.playwright.cjs",
 		"test:browser:hotstrings-test-zone": "node ./tools/test/browser/hotstring-editor-test-zone.playwright.cjs",
 		"test:browser:hotstrings-turned-off": "node ./tools/test/browser/hotstring-editor-turned-off.playwright.cjs",
