@@ -114,28 +114,28 @@ const NOT_SUITE_ENTRIES = new Set([
 	repoPaths.rel('tools.test', 'browser', 'hotstring-import-dialog.playwright.cjs'),
 	// Real Chromium and WebKit check the editor's trigger verdicts, suggestions
 	// and conflicts filter in their own step of Core / js.
-	'tools/test/browser/hotstring-editor-trigger-insight.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-trigger-insight.playwright.cjs'),
 	// Real Chromium and WebKit preview and import other expanders' libraries in
 	// their own step of Core / js.
-	'tools/test/browser/hotstring-editor-import.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-import.playwright.cjs'),
 	// Real Chromium and WebKit fill a new hotstring from the clipboard in their
 	// own step of Core / js.
-	'tools/test/browser/hotstring-editor-clipboard.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-clipboard.playwright.cjs'),
 	// Real Chromium and WebKit export hotstrings and read the file back in
 	// their own step of Core / js.
-	'tools/test/browser/hotstring-editor-export.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-export.playwright.cjs'),
 	// Real Chromium and WebKit keep drafts and earlier versions and move through
 	// the library in their own step of Core / js.
-	'tools/test/browser/hotstring-editor-store.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-store.playwright.cjs'),
 	// Real Chromium and WebKit fire the test zone, mark the non-breaking spaces
 	// and drive the list keyboard in their own step of Core / js.
-	'tools/test/browser/hotstring-editor-test-zone.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-test-zone.playwright.cjs'),
 	// Real Chromium and WebKit save a conflict turned off or turn the other entry
 	// off in their own step of Core / js.
-	'tools/test/browser/hotstring-editor-turned-off.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-turned-off.playwright.cjs'),
 	// Real Chromium and WebKit undo and redo library edits in their own step of
 	// Core / js.
-	'tools/test/browser/hotstring-editor-history.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-history.playwright.cjs'),
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;

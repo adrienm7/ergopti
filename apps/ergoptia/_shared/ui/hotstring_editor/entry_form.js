@@ -86,7 +86,7 @@ function readEntryForm() {
 
 // Sorting uses the same normalized key for single edits and bulk moves. The
 // original trigger is never changed, and ASCII punctuation keeps its old order.
-// The comparison is French collation, as tools/format_toml.py sorts the shipped
+// The comparison is French collation, as the TOML formatter sorts the shipped
 // catalogue: « été » sorts with « e », not after « z » as raw code units put it,
 // and « cœur » with « coeur ». Two keys equal at that level keep a fixed order
 // through their code units, so « e » stays before « é ».
