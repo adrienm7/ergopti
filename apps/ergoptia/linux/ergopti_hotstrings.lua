@@ -437,6 +437,9 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local ShutdownCoordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local shutdown_runtime = prediction_engine and prediction_engine.shutdown_runtime
 local shutdown_webviews = webview_manager and webview_manager.shutdown
+if webview_manager then
+	webview_manager.own_window_key = function(event) return require("diagnostics.ui.report_shortcut").on_key_press(event) end
+end
 local runtime_shutdown_ack = not prediction_engine
 local shutdown = ShutdownCoordinator.new({
 	pre_wait = {
@@ -1186,6 +1189,7 @@ local function main()
 		-- A catalogue reload follows a configuration change: the dictionary layer
 		-- reads its switches and languages again.
 		require("dictionary.engine.dictionary_layer").on_config_changed("hotstring catalogue reload")
+		require("hotstrings.engine.dynamic.typography.typography_settings").refresh("hotstring catalogue reload")
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 	-- The delays of earlier builds are absolute; the file now stores them as offsets
@@ -1768,7 +1772,9 @@ local function main()
 		-- line a terminal Enter left (reset_after_pause).
 		if WordReset.observe_key(now_ms) then
 			_last_offered = nil
+			local text_before_pause = engine:current_buffer()
 			if engine:reset_after_pause() then
+				require("hotstrings.engine.dynamic.typography.layer").hold(text_before_pause)
 				Logger.debug(LOG, "Idle pause — the next key starts a new word.")
 			end
 		end
@@ -1905,6 +1911,13 @@ local function main()
 			})
 		end
 
+		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+		-- dashes (design page typography.md), never in a field nobody could read.
+		if not result and hotstrings_on then
+			result = require("hotstrings.engine.dynamic.typography.typography_result").of(ch, engine, _cached_app_id,
+				_metrics_admitted and not secure_focus_guard.blocks_text())
+		end
+
 		-- Ordinary and single-field dynamic expansions share the admitted field.
 		-- Tabs between explicitly configured fields keep their separate protocol.
 		if result and not destination then result = nil end
@@ -1934,7 +1947,11 @@ local function main()
 				-- providers, the secure-field gate and the operation transaction.
 				-- A refusal types nothing and leaves the trigger as it is.
 				injector._begin_injection()
-				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination)
+				-- A text chosen in a window lands later: the line is then unknown.
+				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination,
+					{ palette = function() return require("hotstrings.ui.hotstring_palette") end,
+						place = function(size) return require("core.ui.ui.tooltip.placement").at_caret(size) end,
+						landed = function() _undoable = nil; engine:reset(false) end })
 				queued_input = injector._end_injection()
 				expansion_committed = ok_run and outcome.ok == true
 				if not ok_run then
@@ -1986,7 +2003,7 @@ local function main()
 					end
 					local buffer_before = table.concat(buffer_cps, "", 1,
 						math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))
-					_undoable = not parsed_output and WordReset.backspace_restore_enabled() and {
+					_undoable = not parsed_output and not result.no_undo and WordReset.backspace_restore_enabled() and {
 						-- What the user typed, casing included, not the stored trigger.
 						trigger     = result.typed_trigger,
 						replacement = result.replacement,
@@ -2296,6 +2313,7 @@ local function main()
 			-- Selection reads and writes share the daemon's exact field identity.
 			privacy_guard = secure_focus_guard.blocks_text,
 		})
+		require("hotstrings.adapters.editor_selection").start(privacy_owners, secure_focus_guard)
 		prediction_engine.init({
 			engine        = engine,
 			context       = engine:ai_context(),
@@ -2653,6 +2671,7 @@ local function main()
 				if restored_ok then
 					engine:restore(undo.buffer_before .. restored, undo.boundary_before,
 						math.floor(Monotonic.now_ms()))
+					require("hotstrings.engine.dynamic.typography.layer").undone(restored)
 				else
 					engine:reset(false)
 				end
@@ -3443,6 +3462,9 @@ local function main()
 				if rebuild_tray_menu then rebuild_tray_menu() end
 				return true
 			end,
+			on_toggle_confirm_quit = function()
+				return require("core.lifecycle.engine.shutdown.quit_confirmation").toggle(rebuild_tray_menu)
+			end,
 			on_toggle_error_dialog = function()
 				if not ErrorDialog then
 					Logger.error(LOG, "The error window did not load; its setting cannot change.")
@@ -3672,6 +3694,8 @@ local function main()
 		gestures.init({
 			persist = true,
 			action_handlers = ActionHandlers.compose(script_actions.handlers, shortcuts, prediction_engine),
+			-- The text selected at the press starts a new hotstring.
+			window_shortcuts = { hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut },
 			is_paused = function() return opts.dry_run or script_actions.is_paused() end,
 		})
 		Logger.info(LOG, "Gestures manager initialised.")
@@ -3718,6 +3742,7 @@ local function main()
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
 				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
+				require("hotstrings.engine.dynamic.typography.typography_settings").refresh("a settings window")
 				if rebuild_tray_menu then rebuild_tray_menu() end
 			end,
 			-- A release chosen in the Versions window is installed: the daemon
@@ -3810,7 +3835,8 @@ local function main()
 		end
 		-- A paused driver dispatches no automatic check (the record is kept, so
 		-- the check runs at the first evaluation after resuming).
-		updater.init({ on_available = on_available, is_paused = script_actions.is_paused })
+		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
+			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 	end
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialised (Windows includes its
@@ -4066,7 +4092,7 @@ local function main()
 		-- module owns its sampler (this loop is at LuaJIT's upvalue limit) and
 		-- decides which probe is due; reachability answers later through libuv.
 		RuntimeGuard.call("network metrics sampler", function()
-			require("metrics.engine.system.network_metrics").daemon_tick(keystats.record_network_event)
+			require("metrics.engine.system.network_metrics").daemon_tick(keystats.record_network_event, keystats.is_collecting())
 		end)
 		-- Window moves, resizes and monitor changes (X11, in process) and the
 		-- capture-program presence (procfs); the module paces both readings.
@@ -4299,29 +4325,18 @@ local function main()
 	privacy_owners.finish_startup()
 	if not privacy_owners.startup_checkpoint() then return end
 	if event_loop.run ~= privacy_owners.startup.await_retirement then error("Startup event-loop ownership changed", 0) end
-	-- The first key used to load the shortcut assignments (a config read and a
-	-- TOML decode, about 8 ms in a measured X11 session) inside its own
-	-- dispatch. They load once per process either way; the loop's first idle
-	-- tick takes them now, after the ready announcement.
-	event_loop.defer(function()
-		local loaded, failure = pcall(require("shortcuts.engine.keyboard_shortcuts").get_assignments)
-		if not loaded then
-			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
-		end
-	end)
+	event_loop.defer(function() require("shortcuts.engine.keyboard_shortcuts").load_ahead() end)
 	-- The first preview's fonts and window, before the user is in a word.
 	if tooltip_preview then
 		event_loop.defer(function() RuntimeGuard.call("preview prewarm", tooltip_preview.prewarm) end)
 	end
-	-- A configuration folder on a network share makes every file access wait
-	-- for the network: say so at each start, which also follows a folder
-	-- change (the paths editor and the onboarding restart the daemon).
 	event_loop.defer(function()
 		RuntimeGuard.call("configuration folder volume check", function()
-			require("settings.engine.folder_volume").check(require("settings.engine.paths").get_config_dir(),
-				{ notifier = notifier })
+			require("settings.engine.folder_volume").check_at_start(notifier)
 		end)
 	end)
+	-- Typography reads its rules after « ready », only when its switch is on.
+	event_loop.defer(function() require("hotstrings.engine.dynamic.typography.typography_settings").start_or_report() end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.

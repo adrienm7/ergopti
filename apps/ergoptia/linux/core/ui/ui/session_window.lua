@@ -43,6 +43,13 @@ function Window:retire(owner)
 	owner.session:close()
 end
 
+--- Whether the page is open or opening.
+--- @return boolean
+function Window:is_open()
+	return self.active ~= nil
+		and (self.active.opening == true or webview_manager().current_epoch(self.app) == self.active.epoch)
+end
+
 --- Opens the page, or brings forward the one already open.
 --- @param create function Returns the owner of a new session: { session, ... }.
 --- @return boolean opened

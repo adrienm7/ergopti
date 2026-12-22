@@ -9,6 +9,7 @@ command line. One parser does both (`_shared/ui/hotstring_import/`, contract in
 
 ## One page per tool
 
+- [Ergoptia's own export (Windows, macOS, Linux)](own_export.md)
 - [Alfred (macOS)](alfred.md)
 - [Raycast (macOS, Windows)](raycast.md)
 - [TextExpander (macOS, Windows)](textexpander.md)
@@ -52,7 +53,8 @@ the rest cannot, with the `[tap_hold.keys.<key>]` settings to copy.
 2. Drop files or whole folders (several at once), pick them, or paste an
    export's text. Each one is recognized; change its format when it is a plain
    CSV that came from a given tool.
-3. The preview shows each source as a group: new triggers, triggers you
+3. The preview shows each source as a group: new triggers (import, import
+   turned off or leave out), triggers you
    already have with the same text, and conflicts (with your hotstrings or
    within the import), each with « keep mine », « replace it » or « import
    under another trigger »; the category each goes to (an existing one of the

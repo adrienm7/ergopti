@@ -17,6 +17,7 @@
 ;    min, sec), so env.Now reads like the corpus and the Lua env.
 ; 3. Floored division and modulo, as Lua's // and %: AutoHotkey's Mod keeps the
 ;    dividend's sign, which would shift every date before 1970.
+; 4. Names, styles and day halves come from the registry's `locales`.
 ;
 ; Pure: no logger, no clock, no I/O.
 ; ==============================================================================
@@ -138,14 +139,25 @@ _HsTplAdd(Now, Amount, Unit) {
 ; =============================
 ; =============================
 
+; The days from a civil time to the next (1) or previous (-1) wanted weekday, never zero.
+_HsTplDaysToWeekday(Now, Wanted, Direction) {
+	Distance := _HsTplFloorMod((Wanted - HsTplDateWeekday(Now)) * Direction, 7)
+	return Direction * (Distance == 0 ? 7 : Distance)
+}
+
 ; Applies a list of offsets to a civil time, left to right.
 ; @param {Map} Now year, month, day, hour, min, sec.
-; @param {Array} Offsets Objects { amount, unit }; may be empty.
+; @param {Array} Offsets Objects { amount, unit, weekday }: a unit, or a weekday
+;   (0 is Sunday) with amount 1 for the next one and -1 for the previous; may be empty.
 ; @returns {Map} The shifted civil time.
 HsTplDateShift(Now, Offsets) {
 	Current := Now
-	for Offset in Offsets
-		Current := _HsTplAdd(Current, Offset.amount, Offset.unit)
+	for Offset in Offsets {
+		if (Offset.weekday !== "")
+			Current := _HsTplAdd(Current, _HsTplDaysToWeekday(Current, Offset.weekday, Offset.amount), "d")
+		else
+			Current := _HsTplAdd(Current, Offset.amount, Offset.unit)
+	}
 	return Current
 }
 
@@ -172,59 +184,97 @@ HsTplDateWeek(Time) {
 	return Week
 }
 
-; A short name: the driver's own when it gives one, else the first ShortChars
-; characters (the registry's limits.short_name_chars).
-_HsTplShortName(Names, ShortKey, FullKey, Index, ShortChars) {
-	if Names.Has(ShortKey) && Index <= Names[ShortKey].Length
-		return Names[ShortKey][Index]
-	return HsTplJoin(HsTplChars(Names[FullKey][Index]), 1, ShortChars)
+; A month name: beside a day number Russian writes « декабря », alone « декабрь ».
+_HsTplMonthName(Locale, Key, Month, BesideDay) {
+	Alone := Key . "_alone"
+	return Locale[!BesideDay && Locale.Has(Alone) ? Alone : Key][Month]
+}
+
+_HsTplTwoDigits(Value) {
+	return Format("{:02d}", Value)
+}
+
+_HsTplTwelveHour(Hour) {
+	return Mod(Hour + 11, 12) + 1
+}
+
+_HsTplDayHalf(Time, Locale) {
+	return Locale["meridiem"][Time["hour"] < 12 ? 1 : 2]
+}
+
+_HsTplDayOfYear(Time) {
+	return _HsTplDaysFromCivil(Time["year"], Time["month"], Time["day"]) - _HsTplDaysFromCivil(Time["year"], 1, 1) + 1
+}
+
+; Each format token: Func(Time, Locale, BesideDay) -> text.
+_HsTplDateTokens() {
+	return Map(
+		"YYYY", (Time, Locale, BesideDay) => Format("{:04d}", Time["year"]),
+		"YY", (Time, Locale, BesideDay) => _HsTplTwoDigits(_HsTplFloorMod(Time["year"], 100)),
+		"Q", (Time, Locale, BesideDay) => String((Time["month"] - 1) // 3 + 1),
+		"MMMM", (Time, Locale, BesideDay) => _HsTplMonthName(Locale, "months", Time["month"], BesideDay),
+		"MMM", (Time, Locale, BesideDay) => _HsTplMonthName(Locale, "months_short", Time["month"], BesideDay),
+		"MM", (Time, Locale, BesideDay) => _HsTplTwoDigits(Time["month"]),
+		"M", (Time, Locale, BesideDay) => String(Time["month"]),
+		"WW", (Time, Locale, BesideDay) => _HsTplTwoDigits(HsTplDateWeek(Time)),
+		"DDD", (Time, Locale, BesideDay) => String(_HsTplDayOfYear(Time)),
+		"DD", (Time, Locale, BesideDay) => _HsTplTwoDigits(Time["day"]),
+		"D", (Time, Locale, BesideDay) => String(Time["day"]),
+		"dddd", (Time, Locale, BesideDay) => Locale["weekdays"][HsTplDateWeekday(Time) + 1],
+		"ddd", (Time, Locale, BesideDay) => Locale["weekdays_short"][HsTplDateWeekday(Time) + 1],
+		"HH", (Time, Locale, BesideDay) => _HsTplTwoDigits(Time["hour"]),
+		"H", (Time, Locale, BesideDay) => String(Time["hour"]),
+		"hh", (Time, Locale, BesideDay) => _HsTplTwoDigits(_HsTplTwelveHour(Time["hour"])),
+		"h", (Time, Locale, BesideDay) => String(_HsTplTwelveHour(Time["hour"])),
+		"mm", (Time, Locale, BesideDay) => _HsTplTwoDigits(Time["min"]),
+		"ss", (Time, Locale, BesideDay) => _HsTplTwoDigits(Time["sec"]),
+		"A", (Time, Locale, BesideDay) => _HsTplDayHalf(Time, Locale),
+		"a", (Time, Locale, BesideDay) => StrLower(_HsTplDayHalf(Time, Locale)))
 }
 
 ; Formats a civil time with the tokens of HsTplDateParseFormat.
 ; @param {Map} Time
 ; @param {Array} Tokens
-; @param {Map} Names months, weekdays, and optionally months_short, weekdays_short.
-; @param {Integer} ShortChars The registry's limits.short_name_chars.
+; @param {Map} Locale The registry's locales record of a language.
 ; @returns {String}
-HsTplDateFormat(Time, Tokens, Names, ShortChars) {
-	Out := ""
+HsTplDateFormat(Time, Tokens, Locale) {
+	static Writers := _HsTplDateTokens()
+	BesideDay := false
 	for Token in Tokens {
-		if (Token.kind == "literal") {
-			Out .= Token.text
-			continue
-		}
-		Name := Token.text
-		if (Name == "YYYY")
-			Out .= Format("{:04d}", Time["year"])
-		else if (Name == "YY")
-			Out .= Format("{:02d}", _HsTplFloorMod(Time["year"], 100))
-		else if (Name == "MM")
-			Out .= Format("{:02d}", Time["month"])
-		else if (Name == "DD")
-			Out .= Format("{:02d}", Time["day"])
-		else if (Name == "HH")
-			Out .= Format("{:02d}", Time["hour"])
-		else if (Name == "mm")
-			Out .= Format("{:02d}", Time["min"])
-		else if (Name == "ss")
-			Out .= Format("{:02d}", Time["sec"])
-		else if (Name == "dddd")
-			Out .= Names["weekdays"][HsTplDateWeekday(Time) + 1]
-		else if (Name == "ddd")
-			Out .= _HsTplShortName(Names, "weekdays_short", "weekdays", HsTplDateWeekday(Time) + 1, ShortChars)
-		else if (Name == "MMMM")
-			Out .= Names["months"][Time["month"]]
-		else
-			Out .= _HsTplShortName(Names, "months_short", "months", Time["month"], ShortChars)
+		if (Token.kind == "token" && (Token.text == "D" || Token.text == "DD"))
+			BesideDay := true
 	}
+	Out := ""
+	for Token in Tokens
+		Out .= Token.kind == "literal" ? Token.text : Writers[Token.text].Call(Time, Locale, BesideDay)
 	return Out
+}
+
+; Turns the 12-hour tokens back into letters unless the format holds an hour and
+; a day half, and no 24-hour hour: HHhmm still prints 14h05.
+_HsTplSettleTwelveHour(Tokens, TwelveHourTokens) {
+	Present := Map()
+	for Token in Tokens {
+		if (Token.kind == "token")
+			Present[Token.text] := true
+	}
+	if ((Present.Has("h") || Present.Has("hh")) && (Present.Has("A") || Present.Has("a"))
+		&& !Present.Has("H") && !Present.Has("HH"))
+		return
+	for Token in Tokens {
+		for Name in TwelveHourTokens {
+			if (Token.kind == "token" && Token.text == Name)
+				Token.kind := "literal"
+		}
+	}
 }
 
 ; Splits a format into tokens and literals; `[text]` is a literal.
 ; @param {String} Pattern
-; @param {Array} TokenList The registry's date_tokens, longest first.
+; @param {Object} Registry From HsTplRegistry; its date_tokens stand longest first.
 ; @returns {Array} Objects { kind: "token" | "literal", text }.
-HsTplDateParseFormat(Pattern, TokenList) {
+HsTplDateParseFormat(Pattern, Registry) {
+	TokenList := Registry.Data["date_tokens"]
 	Characters := HsTplChars(Pattern)
 	Tokens := []
 	Index := 1
@@ -262,6 +312,7 @@ HsTplDateParseFormat(Pattern, TokenList) {
 			Index += 1
 		}
 	}
+	_HsTplSettleTwelveHour(Tokens, Registry.Data["twelve_hour_tokens"])
 	return Tokens
 }
 

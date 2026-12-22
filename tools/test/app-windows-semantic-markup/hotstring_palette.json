@@ -1,5 +1,13 @@
 {
 	"files": {
+		"page/choice_list.js": [
+			{
+				"tag": "span",
+				"where": "document.createElement('span')",
+				"count": 1,
+				"reason": "The text a result types, beside its keycap in the option row and part of the option's accessible name; no phrasing element means a text to type."
+			}
+		],
 		"page/rows.js": [
 			{
 				"tag": "span",

@@ -81,7 +81,8 @@ function printGroup(group, Import, out) {
 		const target = row.category.existing
 			? row.category.existing
 			: `${row.category.name} (new category)`;
-		const resolution = row.status === 'conflict' ? `  [${row.resolution}]` : '';
+		const resolution =
+			row.status === 'conflict' || row.resolution === 'off' ? `  [${row.resolution}]` : '';
 		out(
 			`  ${mark} ${row.item.trigger} → ${JSON.stringify(row.item.output)}  #${target}${resolution}${flags}`
 		);

@@ -5,7 +5,7 @@
 local helpers = require("tests.helpers")
 
 helpers.describe("hotstrings.engine.catalogue.import_sources", function()
-	require("tests.lua.hotstrings.import_detection_contract")(helpers, "linux")
+	require("tests.lua.hotstrings.editor.import_detection_contract")(helpers, "linux")
 
 	helpers.it("(import-detection) names a real folder and a pattern's folder, and opens no file", function()
 		local quote = require("core.text.engine.utils_core").shell_quote

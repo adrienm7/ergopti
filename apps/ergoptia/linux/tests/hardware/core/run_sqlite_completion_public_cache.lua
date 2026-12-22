@@ -71,7 +71,7 @@ for _,tbl in ipairs({"agg_app_day","agg_app_day_errors","agg_app_day_session"}) 
  if ok then print("PASS independent public cache "..tbl) else failures=failures+1; io.stderr:write("FAIL independent public cache "..tbl..": "..err.."\n") end
 end
 assert(checks==3,"independent public cache subject floor")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(p)
  local st=assert(uv.fs_lstat(p))
  if st.type=="directory" then for n in uv.fs_scandir_next,assert(uv.fs_scandir(p)) do remove_owned(p.."/"..n) end; assert(uv.fs_rmdir(p)) else assert(uv.fs_unlink(p)) end

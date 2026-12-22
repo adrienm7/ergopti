@@ -86,6 +86,7 @@ install.unreviewed_native_modules=소스에 출처를 알 수 없는 네이티�
 install.xdg_autostart=XDG 자동 시작: {1}
 launch.already_running=Ergoptia가 이 세션에서 이미 실행 중입니다({1} 사용 중). 이번 실행은 거부되었습니다.
 launch.authorization_failed=입력 접근 권한 승인이 취소되었거나 실패했습니다.
+launch.clone_running=Ergoptia과(와) App Cloner 복제본은 하나의 키보드를 공유하므로 한 번에 하나만 실행할 수 있습니다. 실행 중인 것을 메뉴에서 종료한 다음 이것을 다시 여세요.
 launch.groups_unavailable=세션이 설정된 입력 그룹을 얻지 못했습니다.
 launch.restarting=Ergoptia가 이 세션에서 이미 실행 중입니다. 종료를 요청한 다음 다시 시작합니다.
 launch.session_lock_invalid=세션 잠금 폴더는 절대 경로여야 합니다.

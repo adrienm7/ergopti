@@ -52,7 +52,11 @@
 		const locals = new Map((match.vars || []).filter((v) => v && v.name).map((v) => [v.name, v]));
 		const translated = ctx.syntax('espanso', {
 			text: body.text,
-			variableOf: (name) => locals.get(name) || globals.get(name)
+			// {{clipboard}} without its declaration still means the clipboard.
+			variableOf: (name) =>
+				locals.get(name) ||
+				globals.get(name) ||
+				(name === 'clipboard' ? { type: 'clipboard' } : undefined)
 		});
 		flagOptions(match, translated.builder, ctx);
 		const word = [match.word, match.left_word, match.right_word].includes(true);

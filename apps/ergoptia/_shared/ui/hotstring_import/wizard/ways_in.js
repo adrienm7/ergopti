@@ -9,7 +9,7 @@
  * ==============================================================================
  */
 
-/* global HOTSTRING_IMPORT_WIZARD_PARTS */
+/* global HOTSTRING_IMPORT_WIZARD_PARTS, HotstringEditorPort */
 (function (parts) {
 	'use strict';
 
@@ -33,6 +33,8 @@
 		const fileInput = picker('import-files', t('import.choose_files'), false);
 		const folderInput = picker('import-folder', t('import.choose_folder'), true);
 		const className = 'btn btn-s';
+		// Dropping a folder works everywhere; its picker needs the input.
+		const hidden = HotstringEditorPort.hostPicksFiles();
 		return el(
 			'div',
 			{
@@ -43,11 +45,15 @@
 			[
 				el('p', { text: t('import.drop') }),
 				el('div', { className: 'import-actions' }, [
-					parts.button(t('import.choose_files'), () => fileInput.click(), {
-						id: parts.CHOOSE_FILES_ID,
-						className
-					}),
-					parts.button(t('import.choose_folder'), () => folderInput.click(), { className })
+					parts.button(
+						t('import.choose_files'),
+						() => HotstringEditorPort.pickFiles() || fileInput.click(),
+						{
+							id: parts.CHOOSE_FILES_ID,
+							className
+						}
+					),
+					parts.button(t('import.choose_folder'), () => folderInput.click(), { className, hidden })
 				]),
 				fileInput,
 				folderInput

@@ -555,7 +555,18 @@ helpers.describe("menu certification: published available component rows are ren
 	helpers.before_each(function()
 		if built then return end
 		built = with_agent_declaration(true, function()
-			return build_full_menu(full_context())
+			local context = full_context()
+			-- The About submenu draws its version, channel, mode and frequency rows
+			-- from the updater owner; without one they are absent.
+			context.updater = {
+				TIMING = require("updater.engine.manager").TIMING,
+				get_channel = function() return "stable" end,
+				get_check_interval = function() return 0 end,
+				get_cached_release = function() return nil end,
+				get_menu_label = function() return i18n.get("menu.about.check_for_updates") end,
+				get_state = function() return "idle" end,
+			}
+			return build_full_menu(context)
 		end)
 		titles = {}
 		for _, title in ipairs(all_titles(built)) do titles[title] = true end

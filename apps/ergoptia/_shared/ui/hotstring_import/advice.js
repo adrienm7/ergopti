@@ -24,11 +24,14 @@
  * 3. Better triggers: the app's own convention ends a trigger with the
  *    magic key (★), which no word contains; a too-short instant trigger is
  *    flagged too.
+ * 4. Lost triggers: an entry another one fires before, with the imported one
+ *    of the two to turn off.
  * ==============================================================================
  */
 
 /* global HOTSTRING_IMPORT, HOTSTRING_IMPORT_PARTS */
 HOTSTRING_IMPORT.registerAdvisor((planned, data, words, settings) => [
 	...HOTSTRING_IMPORT_PARTS.adviseTexts(planned, data),
-	...HOTSTRING_IMPORT_PARTS.adviseTriggers(planned, words, settings)
+	...HOTSTRING_IMPORT_PARTS.adviseTriggers(planned, words, settings),
+	...HOTSTRING_IMPORT_PARTS.adviseLosses(planned, data)
 ]);

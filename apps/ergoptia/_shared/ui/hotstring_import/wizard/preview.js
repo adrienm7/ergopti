@@ -50,8 +50,7 @@
 		]);
 		const count = state.planned.groups.reduce(
 			(total, group) =>
-				total +
-				group.rows.filter((row) => row.status === 'new' || row.resolution !== 'keep').length,
+				total + group.rows.filter((row) => !['keep', 'leave'].includes(row.resolution)).length,
 			0
 		);
 		const confirm = document.getElementById('import-confirm');

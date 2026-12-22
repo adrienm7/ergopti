@@ -100,7 +100,7 @@ _TOAN_CatalogueIndexesEveryPage() {
 			AssertEqual("switch", Index["entries"][Page["master"]["path"]]["kind"])
 		}
 	}
-	AssertEqual(7, Masters, "every Windows page asks through a category switch")
+	AssertEqual(8, Masters, "every Windows page asks through a switch")
 	AssertTrue(Index["entries"].Count > 20, "the catalogue lists the Windows checklist paths")
 	AssertEqual("character", Index["entries"]["hotstrings.trigger_char"]["kind"])
 	AssertEqual(1, Index["entries"]["hotstrings.trigger_char"]["max_characters"],

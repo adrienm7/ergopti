@@ -410,19 +410,19 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			"-",
 			header("menu.configuration.header_network"),
 			i18n.get("menu.debug.proxy_override"),
+			i18n.get("menu.configuration.network_connections"),
 			"-",
 			header("menu.configuration.header_accessibility"),
 		}
 		helpers.assert_eq(table.concat(drawn, " | ", 1, #expected), table.concat(expected, " | "))
-		-- The windows' reading choices close the submenu, each captioned with its
-		-- current value after its own label.
+		-- Then the reading choices, captioned with their value, the Dock row and the Quit group.
 		local reading = { "menu.configuration.reading_font", "menu.configuration.reading_spacing" }
-		-- « Anti-veille » left for the Shortcuts menu on 2026-12-20.
-		helpers.assert_eq(#drawn, #expected + #reading, "only the reading choices follow the proxy row")
+		local closing = { i18n.get("menu.configuration.dock_icon_with_windows"), "-", header("menu.configuration.header_quit"), i18n.get("menu.configuration.confirm_quit") }
+		helpers.assert_eq(#drawn, #expected + #reading + #closing, "nothing else follows the network rows")
+		helpers.assert_eq(table.concat(drawn, " | ", #drawn - #closing + 1), table.concat(closing, " | "))
 		for offset, key in ipairs(reading) do
 			local title = drawn[#expected + offset]
-			local label = i18n.get(key)
-			helpers.assert_eq(title:sub(1, #label), label, "row " .. offset .. " of the reading choices is " .. key)
+			helpers.assert_eq(title:sub(1, #i18n.get(key)), i18n.get(key), "row " .. offset .. " of the reading choices is " .. key)
 		end
 	end)
 

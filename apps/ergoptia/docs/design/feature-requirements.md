@@ -35,6 +35,8 @@ two disagree in either direction.
 | `script.show_error_dialog`                                    | —               | —                                      | `webview2`           |
 | `script.reading_font`                                         | —               | —                                      | —                    |
 | `script.reading_spacing`                                      | —               | —                                      | —                    |
+| `script.confirm_quit`                                         | —               | —                                      | —                    |
+| `script.dock_icon_with_windows`                               | —               | n/a                                    | n/a                  |
 | `script.alt_gr_is_kana_remap`                                 | n/a             | n/a                                    | —                    |
 | `hotstrings.enabled`                                          | —               | n/a                                    | n/a                  |
 | `hotstrings.dynamic.enabled`                                  | —               | `evdev`, `uinput`                      | —                    |
@@ -113,6 +115,8 @@ two disagree in either direction.
 | `hotstrings.magic_key.text_expansion_superscripts`            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_distancesreduction.suffixes_a`             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.circumflex`                 | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_autocorrection.forgotten_accents`          | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_autocorrection.forgotten_accents_shared`   | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.diaeresis`                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.ligature_oe`                | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.proper_names`               | —               | `evdev`, `uinput`                      | —                    |
@@ -131,6 +135,7 @@ two disagree in either direction.
 | `hotstrings.french_magickey.abbreviations_everyday`           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.abbreviations_work`               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.abbreviations_tech`               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_magickey.polite_formulas`                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.ordinals`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.places`                           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.text_expansion_emojis`            | —               | `evdev`, `uinput`                      | —                    |
@@ -153,6 +158,13 @@ two disagree in either direction.
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.apostrophe`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.quotes`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.spaces`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.ellipsis`                              | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.dashes`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.language`                              | —               | `evdev`, `uinput`                      | —                    |
 | `llm.enabled`                                                 | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.onboarding_seen`                                         | n/a             | n/a                                    | `ollama`, `webview2` |
 | `llm.app_profile_overrides`                                   | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |

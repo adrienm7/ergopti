@@ -133,7 +133,7 @@ check("actual native trigger refusal preserves accepted rows and healthy retry",
 	assert(tonumber(Writer.query_rows("SELECT wpm FROM events_typing WHERE app='owned-retry';")[1]) == 10.25)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

@@ -48,6 +48,7 @@
 			WARN,
 			LOOKALIKE,
 			output,
+			written: parts.written,
 			translateDate,
 			parseDelimited,
 			guessDelimiter,

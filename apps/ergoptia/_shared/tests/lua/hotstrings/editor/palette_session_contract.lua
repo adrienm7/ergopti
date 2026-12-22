@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/palette_session_contract.lua
+--- _shared/tests/lua/hotstrings/editor/palette_session_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Palette Session Contract

@@ -1,6 +1,6 @@
 // _shared/ui/onboarding/script.js
 
-/* global OnboardingImportStep */
+/* global OnboardingControlExample, OnboardingImportStep, OnboardingPracticeStep */
 
 // =======================================
 // =======================================
@@ -545,8 +545,35 @@ function _setMagicInvalid(input, maxCharacters, invalid) {
 	message.classList.toggle('hidden', !invalid);
 }
 
+/**
+ * The configuration page whose magic key the practice step types.
+ * @returns {object}
+ */
+function _practisedPage() {
+	return _pages.filter(function (page) {
+		return page.id === OnboardingPracticeStep.pageId();
+	})[0];
+}
+
+/**
+ * The steps the answers ask for. The practice step closes the flow, and only
+ * when they turn its hotstring on: it is the last one, so its coming and going
+ * moves no other step.
+ */
+function _refreshSteps() {
+	_steps = [STEP_LANGUAGE, STEP_CONFIG].concat(
+		_pages.map(function (page) {
+			return page.id;
+		}),
+		// Every platform asks the import offer, whatever its pages.
+		OnboardingImportStep.STEP_ID,
+		OnboardingPracticeStep.offered(_pageState) ? [OnboardingPracticeStep.STEP_ID] : []
+	);
+}
+
 /** Shows the current step and its footer buttons. */
 function _render() {
+	_refreshSteps();
 	var step = _steps[_stepIndex];
 	document.getElementById('step-language').classList.toggle('hidden', step !== STEP_LANGUAGE);
 	document.getElementById('step-config').classList.toggle('hidden', step !== STEP_CONFIG);
@@ -554,9 +581,12 @@ function _render() {
 	document.getElementById('step-page').classList.toggle('hidden', !page);
 	var importing = step === OnboardingImportStep.STEP_ID;
 	document.getElementById('step-import').classList.toggle('hidden', !importing);
+	var practising = step === OnboardingPracticeStep.STEP_ID;
+	document.getElementById('step-practice').classList.toggle('hidden', !practising);
 	if (step === STEP_LANGUAGE) _renderLanguage();
 	else if (step === STEP_CONFIG) _renderConfig();
 	else if (importing) OnboardingImportStep.render(_t, _hotstringsOff());
+	else if (practising) OnboardingPracticeStep.render(_t, _magicValue(_practisedPage()));
 	else _renderPage(page);
 	_renderStepBar();
 	var back = document.getElementById('btn-back');
@@ -716,6 +746,10 @@ function _renderPage(page) {
 		'page-consent',
 		page.consent ? _t('dialog.metrics.enable_warning').split('{1}').join(_metricsPath) : ''
 	);
+	_showText(
+		'page-hotstrings-off',
+		page.hotstrings_off_key && _hotstringsOff() ? _t(page.hotstrings_off_key) : ''
+	);
 	_showText('page-hint', page.hint_key ? _t(page.hint_key) : '');
 	_showText('page-note', page.note_key ? _t(page.note_key) : '');
 
@@ -728,6 +762,7 @@ function _renderPage(page) {
 	document.getElementById('page-no').checked = !state.answer;
 
 	_renderRegister(page, state);
+	OnboardingControlExample.followLocale(page, state, _selectedLocale, _current);
 	_renderControls(page, state);
 	_renderMagicKey(page, state);
 	_renderChecklist(page, state);
@@ -769,13 +804,15 @@ function _renderControls(page, state) {
 	box.innerHTML = '';
 	controls.forEach(function (control) {
 		// A fieldset: the control's choices are one group, named by its legend.
-		// A lone checkbox is no group: its row names it, in a plain block.
-		var group = document.createElement(control.kind === 'check' ? 'div' : 'fieldset');
+		// A lone checkbox or list is no group: its label names it, in a plain block.
+		var group = document.createElement(control.kind === 'choice' ? 'fieldset' : 'div');
 		group.className = 'control-group';
 		group.dataset.control = control.id;
 		var availability = _controlState(control);
 		var disabled = !availability.available || !state.answer;
-		if (control.kind === 'check') {
+		if (control.kind === 'language') {
+			OnboardingControlExample.addList(group, _t(control.label_key), control, state, disabled);
+		} else if (control.kind === 'check') {
 			group.appendChild(
 				_checkRow(
 					{ text: _t(control.label_key) },
@@ -823,6 +860,7 @@ function _renderControls(page, state) {
 		}
 		box.appendChild(group);
 	});
+	OnboardingControlExample.draw(_t, page, state);
 }
 
 /**
@@ -1127,14 +1165,8 @@ window.initData = function (data) {
 	});
 	_platform = data.platform;
 	_pages = platform.pages;
-	_steps = [STEP_LANGUAGE, STEP_CONFIG].concat(
-		_pages.map(function (page) {
-			return page.id;
-		}),
-		// The import offer closes the flow: every platform asks it, whatever its pages.
-		OnboardingImportStep.STEP_ID
-	);
 	OnboardingImportStep.reset(data.import_detected);
+	OnboardingPracticeStep.reset(platform.practice);
 	if (typeof data.locale === 'string') {
 		_selectedLocale = data.locale;
 		window.setPageLocale(data.locale);

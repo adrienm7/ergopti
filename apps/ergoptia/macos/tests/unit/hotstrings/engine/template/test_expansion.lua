@@ -13,127 +13,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local World = require("tests.support.template_world")
 local Fixture = require("tests.support.template_fixture")
 
-local OWNED = {
-	"hotstrings.engine.expander.registry",
-	"hotstrings.engine.expander.registry_groups",
-	"hotstrings.engine.expander.registry_index",
-	"hotstrings.engine.expander.expander",
-	"hotstrings.engine.expander.state",
-}
-
---- Builds the registry, the expander and the executor over a virtual screen.
---- @param options table|nil Fixture options (desktop, secure, counters, fence).
---- @return table world { state, expander, registry, fixture, screen = fn() -> text, press = fn(ch) -> consumed, deletes }
-local function world(options)
-	local fixture = Fixture.build(helpers, options)
-	package.loaded["core.ui.ui.tooltip"] = { hide = function() end, hide_forced = function() end }
-	package.loaded["metrics.engine"] = {
-		notify_synthetic = function() end, set_buffer = function() end, log_hotstring = function() end,
-		log_private_hotstring = function(trigger, text)
-			fixture.private_logged = (fixture.private_logged or "") .. trigger .. "=" .. text .. ";"
-		end,
-	}
-	for name in pairs(package.loaded) do
-		if type(name) == "string" and (helpers.in_module_family(name, "hotstrings.engine.expander", true)) then
-			package.loaded[name] = nil
-		end
-	end
-	package.loaded["core.text.engine.utils"] = nil
-	package.loaded["core.text.engine.utils_core"] = nil
-	local State = require("hotstrings.engine.expander.state")
-	local Registry = require("hotstrings.engine.expander.registry")
-	local Expander = require("hotstrings.engine.expander.expander")
-	require("hotstrings.engine.template.runtime").install(fixture.executor)
-	local state = State.new({ trigger_char = "\xe2\x98\x85", expansion_delay = 0.4 }, {})
-	Registry.init(state)
-	Expander.init(state, Registry, {
-		update_preview = function() end, get_llm_enabled = function() return false end, start_timer = function() end,
-	})
-	state.start_is_word_boundary = true
-	state.CASCADE_MAX_ARROWS = 3
-	state.last_key_time = 100
-
-	local view = { screen = "", replacements = {}, kept = {} }
-	local utils = require("hotstrings.engine.expander.utils")
-	utils.emit_text = function(text)
-		view.screen = view.screen .. text
-		view.kept[#view.kept + 1] = text
-		return require("core.text.engine.utils").utf8_len(text), text, text, 0
-	end
-	utils.is_secure_field = function() return false end
-	Expander.perform_text_replacement = function(deletes, emit_action, buffer_action, is_final, _ignored, _source,
-		_variant, is_private, terminator_spec)
-		local before = #fixture.batches
-		local chars = require("core.text.engine.utils").utf8_len(view.screen)
-		local keep = chars - deletes
-		view.screen = view.screen:sub(1, utf8.offset(view.screen, keep + 1) and utf8.offset(view.screen, keep + 1) - 1 or #view.screen)
-		emit_action()
-		buffer_action()
-		if is_final then state.suppress_rescan() end
-		local typed = {}
-		for index = before + 1, #fixture.batches do
-			for _, token in ipairs(fixture.batches[index]) do
-				if token.kind == "text" then typed[#typed + 1] = token.value end
-			end
-		end
-		view.screen = view.screen .. table.concat(typed) .. (terminator_spec and terminator_spec.chars or "")
-		view.replacements[#view.replacements + 1] = { deletes = deletes, private = is_private }
-		return true
-	end
-
-	local function add(trigger, output, flags)
-		local compiled = fixture.engine.compile(output, { os = "macos" })
-		assert(compiled.ok, "template does not compile: " .. tostring(compiled.reason))
-		flags = flags or {}
-		state.current_group = "group_" .. trigger
-		Registry.add(trigger, output, {
-			template = compiled, auto_expand = flags.auto == true, is_word = false, is_case_sensitive = true,
-			is_case_sensitive_strict = true, final_result = flags.final,
-		})
-		Registry.sort_mappings()
-	end
-	local function add_plain(trigger, output, auto)
-		state.current_group = "plain_" .. trigger
-		Registry.add(trigger, output, { auto_expand = auto == true, is_case_sensitive = true,
-			is_case_sensitive_strict = true })
-		Registry.sort_mappings()
-	end
-
-	--- One keystroke in the order of the tap: end-character entries, then immediate ones.
-	local function press(ch)
-		state.last_key_time = state.last_key_time + 1
-		local previous = state.buffer:sub(-1)
-		state.buffer = state.buffer .. ch
-		local fired = false
-		if Registry.is_terminator(ch) and previous ~= "" then
-			for _, m in ipairs(Registry.mappings_for_tail(previous) or {}) do
-				if not m.auto then
-					fired = Expander.try_terminator_expand(m, ch, 1, false)
-					if fired then break end
-				end
-			end
-		end
-		if not fired then
-			for _, m in ipairs(Registry.mappings_for_tail(ch) or {}) do
-				if m.auto then
-					fired = Expander.try_auto_expand(m, 1, false)
-					if fired then break end
-				end
-			end
-		end
-		if not fired then view.screen = view.screen .. ch end
-		return fired
-	end
-	local function type_text(text)
-		for ch in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do press(ch) end
-	end
-	local catalogue_terminator = Registry.is_terminator
-	Registry.is_terminator = function(char) return char == " " or catalogue_terminator(char) end
-	return { state = state, expander = Expander, registry = Registry, fixture = fixture, view = view, add = add,
-		add_plain = add_plain, press = press, type_text = type_text }
-end
+local world = World.new
 
 local function logged(fixture, level)
 	local parts = {}
@@ -159,10 +42,29 @@ helpers.describe("macOS template expansion: the entry in the registry (template-
 		local ok, refusal = Runtime.admit(w.fixture.compile("secret{key:f23}"))
 		helpers.assert_eq(ok, false)
 		helpers.assert_eq(refusal.reason, "unsupported_key")
+		local several = { ok = true, results = { w.fixture.compile("a"), w.fixture.compile("{key:f23}") } }
+		helpers.assert_eq((Runtime.admit(several)), false, "a key of any result is found")
+		helpers.assert_eq((Runtime.admit({ ok = true, results = { w.fixture.compile("a") } })), true)
 	end)
 end)
 
 helpers.describe("macOS template expansion: through the expander (template-expansion)", function()
+	helpers.it("types one of two results, then the other, in random mode (template-expansion)", function()
+		local w = world()
+		w.add("hey", "Hello", { auto = true, alternatives = { "Hi" }, pick = "random" })
+		local seen = {}
+		for turn = 1, 4 do
+			w.view.screen = ""
+			w.type_text("hey")
+			w.fixture.timer.run_all()
+			seen[turn] = w.view.screen
+		end
+		helpers.assert_true(seen[1] == "Hello" or seen[1] == "Hi", "one of the results: " .. seen[1])
+		helpers.assert_eq(seen[2], seen[1] == "Hello" and "Hi" or "Hello", "never the same twice in a row")
+		helpers.assert_eq(seen[3], seen[1])
+		helpers.assert_eq(seen[4], seen[2])
+	end)
+
 	helpers.it("types the sheet link from the clipboard, replacing the trigger as one transaction (template-expansion)", function()
 		local w = world({ desktop = { clipboard_text = function() return "https://docs.google.com/spreadsheets/d/1AbC/edit" end } })
 		w.add("@sheet", "https://docs.google.com/spreadsheets/d/{clipboard|between:/d/,/}/", { auto = true })

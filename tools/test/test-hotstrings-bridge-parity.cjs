@@ -63,6 +63,12 @@ const WINDOWS = {
 	}
 };
 
+// The shared handler of the editor's requests (clipboard, export, own file, import).
+const EDITOR_REQUESTS = {
+	module: 'hotstrings.engine.catalogue.editor_requests',
+	file: path.join(SP, '_shared', 'hotstrings', 'engine', 'catalogue', 'editor_requests.lua')
+};
+
 // Actions a bridge may legitimately not handle, with the reason. Empty, and it
 // should stay that way: an entry here is a control that does nothing on one
 // platform, which is the condition this gate exists to end.
@@ -86,8 +92,13 @@ const errors = [];
  * @returns {string[]} Sorted action names.
  */
 function actionsOf(name) {
-	const file = path.join(SHARED_UI, name, 'script.js');
-	const src = fs.readFileSync(file, 'utf8');
+	// Every script of the page: the editor's features live in files of their own.
+	const folder = path.join(SHARED_UI, name);
+	const src = fs
+		.readdirSync(folder)
+		.filter((file) => file.endsWith('.js'))
+		.map((file) => fs.readFileSync(path.join(folder, file), 'utf8'))
+		.join('\n');
 	const found = new Set();
 	// Both spellings the shared scripts use: the helper, and the raw object for
 	// the handful of call sites that build the message inline.
@@ -128,7 +139,17 @@ for (const name of Object.keys(WINDOWS)) {
  * @returns {boolean}
  */
 function handles(src, action) {
-	return src.includes(`"${action}"`) || src.includes(`'${action}'`);
+	if (src.includes(`"${action}"`) || src.includes(`'${action}'`)) return true;
+	// Both editor bridges hand the requests they do not answer themselves to one
+	// shared handler, whose table names them.
+	if (
+		!src.includes(`require("${EDITOR_REQUESTS.module}")`) ||
+		!src.includes('EditorRequests.handle(')
+	)
+		return false;
+	const table = /local HANDLERS = \{([^}]*)\}/.exec(fs.readFileSync(EDITOR_REQUESTS.file, 'utf8'));
+	if (!table) throw new Error(`${EDITOR_REQUESTS.file} declares no HANDLERS table`);
+	return new RegExp(`^\\s*${action} = `, 'm').test(table[1]);
 }
 
 for (const [name, drivers] of Object.entries(WINDOWS)) {

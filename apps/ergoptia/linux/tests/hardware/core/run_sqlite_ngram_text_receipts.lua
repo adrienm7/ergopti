@@ -147,7 +147,7 @@ check("native empty range keeps every n-gram family empty", function()
 	assert(next(split.today) == nil)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned_tree(path)
 	local attributes = assert(uv.fs_lstat(path))
 	if attributes.type == "directory" then

@@ -41,6 +41,7 @@ export default {
 			'@ergopti/hotstrings-web': repoPaths.abs('hotstrings_web', 'src', 'web', 'index.ts'),
 			'#layouts-registry': repoPaths.abs('layouts.registry'),
 			'#hotstrings-catalogue': repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue'),
+			'#hotstrings-data': repoPaths.abs('hotstrings.catalog', 'common'),
 			'#metrics-web': repoPaths.abs('metrics', 'src', 'web'),
 			'#metrics-generated': repoPaths.abs('metrics', '_generated', 'web'),
 			'#analyzer': repoPaths.abs('analyzer'),

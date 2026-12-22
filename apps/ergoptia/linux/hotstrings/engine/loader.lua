@@ -344,7 +344,12 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 							admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
 								{ os = "linux", executor = LINUX_TEMPLATE_EXECUTOR })
 						end
-						if action_refusal then
+						-- Turned off in the editor (`enabled = false`): kept in the file,
+						-- never registered, and not counted as a loaded entry.
+						if entry.enabled == false then
+							Logger.debug(LOG, "A hotstring of section '%s' (entry %d) is turned off.",
+								tostring(sec_name), index)
+						elseif action_refusal then
 							Logger.warn(LOG, "A hotstring of section '%s' was skipped: its action fields are invalid (%s).",
 								tostring(sec_name), action_refusal)
 						elseif template_refusal then

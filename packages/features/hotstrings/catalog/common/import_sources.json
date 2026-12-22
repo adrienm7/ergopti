@@ -1,5 +1,5 @@
 {
-	"description": "The text expanders and remappers the app imports from: the one list the import wizard, the npm run migrate command line and the how-to pages read. Each row names its reader (_shared/ui/hotstring_import/adapters/<id>.js, or the remap readers for kind shortcuts), the file extensions it recognizes, the folders the tool keeps its data in on each OS (searched by auto-detection; empty when the tool only exports on demand) and its how-to page (<id>.md in the import guides). A location is a base (an environment variable, HOME for the home folder), the fallback below HOME when that variable is unset (XDG), and path segments; a last segment ending in * matches any name. same_file_as names the other reader of the same file: a script holding both hotstrings and remaps gets both reports.",
+	"description": "The text expanders and remappers the app imports from: the one list the import wizard, the npm run migrate command line and the how-to pages read. Each row names its reader (_shared/ui/hotstring_import/adapters/<id>.js, or the remap readers for kind shortcuts), the file extensions it recognizes, the folders the tool keeps its data in on each OS (searched by auto-detection; empty when the tool only exports on demand) and its how-to page (<id>.md in the import guides). A location is a base (an environment variable, HOME for the home folder), the fallback below HOME when that variable is unset (XDG), and path segments; a last segment ending in * matches any name. same_file_as names the other reader of the same file: a script holding both hotstrings and remaps gets both reports. own marks this app's own export, which the setup wizard does not offer as another application.",
 	"version": 1,
 	"default_category_key": "import.default_category",
 	"advice": {
@@ -10,6 +10,14 @@
 		"short_instant_trigger_letters": 3
 	},
 	"sources": [
+		{
+			"id": "own_export",
+			"name": "{@app}",
+			"own": true,
+			"kind": "hotstrings",
+			"extensions": ["json"],
+			"locations": {}
+		},
 		{
 			"id": "alfred",
 			"name": "Alfred",

@@ -18,6 +18,7 @@ function M.attach(writer)
 		writer.has_private_file_debt = function() return false end
 	end
 	writer.flush_transport_available = function() return true end
+	writer.release_flush_transport = function() return true end
 	writer.start_flush = function(device, payload)
 		local ok = true
 		local raw_methods = { typing = "insert_typing_events", hotstrings = "insert_hotstring_events",

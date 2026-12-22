@@ -32,6 +32,8 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\api.ahk
+#Include %A_LineFile%\..\results.ahk
+#Include %A_LineFile%\..\draws.ahk
 #Include %A_LineFile%\..\counters.ahk
 #Include %A_LineFile%\..\sources.ahk
 #Include %A_LineFile%\..\keystrokes.ahk
@@ -57,26 +59,36 @@ global _HsTplGeneration := 0
  * @param {String} Output The entry's output, as decoded from the TOML.
  * @param {Any} Template The flag: true or false (1 or 0); anything else is refused.
  * @param {Boolean} HasAction Whether the entry also names an action.
- * @param {Map} Refusal Set to Map(reason, pos, name) when refused.
+ * @param {Map} Entry Holds `alternatives` and `pick` when the entry names them, else 0.
+ * @param {Map} Refusal Set to Map(reason, pos, name, result) when refused; result is the
+ *   place of the broken text in an entry with several, else 0.
  * @returns {Map|Integer} The compiled template, or 0 when refused.
  */
-HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0) {
+HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0, Entry := 0) {
 	Refusal := 0
 	if !(Template is Integer) || (Template != 0 && Template != 1) {
-		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "")
+		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "", "result", 0)
 		return 0
 	}
 	if HasAction {
-		Refusal := Map("reason", "template_with_action", "pos", 0, "name", "")
+		Refusal := Map("reason", "template_with_action", "pos", 0, "name", "", "result", 0)
 		return 0
 	}
 	if !(Output is String) {
-		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "")
+		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "", "result", 0)
 		return 0
 	}
-	Compiled := HsTplCompile(HsTplSharedRegistry(), Output, "windows")
+	Several := HsTplHasSeveral(Entry)
+	if (Several && !Template) {
+		Refusal := Map("reason", "alternatives_without_template", "pos", 0, "name", "", "result", 0)
+		return 0
+	}
+	Compiled := Several
+		? HsTplCompileResults(HsTplSharedRegistry(), Output, Entry.Get("alternatives", ""), Entry.Get("pick", "choose"), "windows")
+		: HsTplCompile(HsTplSharedRegistry(), Output, "windows")
 	if !Compiled["ok"] {
-		Refusal := Map("reason", Compiled["reason"], "pos", Compiled.Get("pos", 0), "name", Compiled.Get("name", ""))
+		Refusal := Map("reason", Compiled["reason"], "pos", Compiled.Get("pos", 0), "name", Compiled.Get("name", ""),
+			"result", Compiled.Get("result", 0))
 		return 0
 	}
 	return Compiled
@@ -100,14 +112,22 @@ HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0) {
  */
 class HsTplExpansion {
 	__New(Compiled, Options, Ports) {
-		this.Compiled := Compiled
+		this.MarkTyped := () => 0
 		this.Options := Options
 		this.Ports := Ports
+		this.Compiled := this.Take(Compiled)
 		this.Registry := Ports.Has("registry") ? Ports["registry"] : HsTplSharedRegistry()
 		this.Started := 0
 		this.Capture := 0
 		this.Done := false
 		this.Outcome := ""
+	}
+
+	; An entry with several results in random mode types one of them.
+	Take(Compiled) {
+		Taken := HsTplTakeResult(Compiled, this.Ports["random"], &Typed)
+		this.MarkTyped := Typed
+		return Taken
 	}
 
 	; Milliseconds left on the one prefetch deadline.
@@ -134,13 +154,30 @@ class HsTplExpansion {
 				return this.Ports["arm"].Call(ObjBindMethod(this, "Gate"), this.Ports["poll_ms"])
 			return this.Refuse("secure_field", "")
 		}
+		this.Admitted()
+	}
+
+	; The gate is open: reads the values, then renders.
+	Admitted() {
 		Requirements := HsTplRequirements(this.Compiled)
-		if (Requirements.Length > 0)
+		if (Requirements.Length > 0 || HsTplIsSecret(this.Compiled))
 			this.Options["private"] := true
+		this.Prefetch(Requirements, ObjBindMethod(this, "Render"))
+	}
+
+	; Reads values under what is left of the deadline, then calls Answer(Values).
+	Prefetch(Requirements, Answer) {
 		Fetch := HsTplFetch(Requirements, Map("deadline_ms", Max(1, this.Remaining()), "ports", this.Ports["sources"],
 			"limits", this.Registry.Limits, "poll_ms", this.Ports["poll_ms"], "arm", this.Ports["arm"],
-			"now", this.Ports["now_ms"]), ObjBindMethod(this, "Render"))
+			"now", this.Ports["now_ms"]), Answer)
 		Fetch.Start()
+	}
+
+	; What a template is rendered with, over the fetched values.
+	EnvOf(Values) {
+		return {Os: "windows", Now: this.Ports["now"].Call(), Timestamp: this.Ports["timestamp"].Call(),
+			Lang: this.Ports["language"].Call(), Provider: HsTplValuesProvider(Values), Uuid: this.Ports["uuid"],
+			Random: this.Ports["random"], SecureRandom: this.Ports["secure_random"], Counter: this.Ports["counter"]}
 	}
 
 	; The values are in: renders, then runs the operations.
@@ -149,12 +186,14 @@ class HsTplExpansion {
 			return
 		if !this.Ports["same"].Call(this.Capture)
 			return this.Cancel()
-		Env := {Os: "windows", Now: this.Ports["now"].Call(), Timestamp: this.Ports["timestamp"].Call(),
-			Names: this.Ports["names"].Call(), Provider: HsTplValuesProvider(Values),
-			Uuid: this.Ports["uuid"], Random: this.Ports["random"], Counter: this.Ports["counter"]}
-		Result := HsTplRender(this.Registry, this.Compiled, Env)
+		Result := HsTplRender(this.Registry, this.Compiled, this.EnvOf(Values))
 		if !Result["ok"]
 			return this.Refuse(Result["reason"], Result.Get("name", ""))
+		this.TypeOut(Result)
+	}
+
+	; Erases the trigger and runs an operation list.
+	TypeOut(Result) {
 		; A browser's address bar may hold an inline completion the first
 		; Backspace would only clear: the port reads it, then the output runs
 		; with its count. Not asked, the exact count is typed at once.
@@ -190,6 +229,7 @@ class HsTplExpansion {
 			return
 		}
 		this.Outcome := "done"
+		this.MarkTyped.Call()
 		if !this.Ports["commit"].Call(this.Commits)
 			LoggerError("HsTemplate", "The template ran but its counters were not saved.")
 		LoggerDebug("HsTemplate", "The template ran {1} operation(s).", Index)
@@ -352,13 +392,17 @@ HsTplDefaultPorts() {
 		"arm", _HsTplArmOnce,
 		"capture", _HsTplCapture,
 		"same", _HsTplSameInput,
+		"back", (Capture) => _HsTplSameDestination(Capture),
+		"palette", Map("catalogue", HotstringPalette_Catalogue, "open", HotstringPalette_Pick,
+			"choose", HotstringPalette_Choose),
 		"secure", () => SFD_IsSecureField(),
 		"sources", HsTplDefaultSources(),
 		"now", _HsTplNow,
 		"timestamp", () => DateDiff(A_NowUTC, "19700101000000", "Seconds"),
-		"names", () => HsTplLanguageNames(),
+		"language", () => I18nGetLocale(),
 		"uuid", HsTplDesktopUuid,
 		"random", (Low, High) => Random(Low, High),
+		"secure_random", CryptoRandomInteger,
 		"counter", (Name) => HsTplCountersNext(HsTplCountersPath(), Name),
 		"commit", (Commits) => HsTplCountersCommit(HsTplCountersPath(), Commits),
 		"reset", _HsTplResetMatcher,
@@ -402,7 +446,8 @@ HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen) {
 		Ports := _HsTplPortsOverride
 	else
 		throw TypeError("the template ports override must be a Map or 0")
-	Expansion := HsTplExpansion(Spec.EntryTemplate, Map("erase", Plan["erase"], "tail", Plan["tail"], "held", Held,
+	Runner := HsTplAsks(Spec.EntryTemplate) ? HsTplChoiceRun : HsTplExpansion
+	Expansion := Runner(Spec.EntryTemplate, Map("erase", Plan["erase"], "tail", Plan["tail"], "held", Held,
 		"private", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate ? true : false), Ports)
 	Ports["arm"].Call(ObjBindMethod(Expansion, "Run"), 1)
 	return Map("Pending", true, "Run", Expansion)

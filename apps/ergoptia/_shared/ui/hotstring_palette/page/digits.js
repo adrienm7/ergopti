@@ -32,14 +32,14 @@
 		return key >= 0 ? key : -1;
 	}
 
-	/** Reads the digit labels of the layout: the host's, else the browser's map. */
-	function loadDigits() {
-		if (
-			page.state &&
-			Array.isArray(page.state.keys.digits) &&
-			page.state.keys.digits.length === DEFAULT_DIGITS.length
-		) {
-			page.digits = page.state.keys.digits.map(String);
+	/**
+	 * Reads the digit labels of the layout: the host's, else the browser's map.
+	 * @param {object} keys The keys of the host's state.
+	 * @param {function(): void} redraw Called when labels arrive later.
+	 */
+	function loadDigits(keys, redraw) {
+		if (Array.isArray(keys.digits) && keys.digits.length === DEFAULT_DIGITS.length) {
+			page.digits = keys.digits.map(String);
 			return;
 		}
 		var keyboard = navigator.keyboard;
@@ -50,7 +50,7 @@
 					var label = map.get('Digit' + digit);
 					return typeof label === 'string' && label !== '' ? label.toUpperCase() : digit;
 				});
-				page.render();
+				redraw();
 			},
 			function () {
 				// No layout map (a policy or an older engine): the digits stay.
