@@ -166,7 +166,7 @@
 		color: var(--ink);
 		font-size: var(--text-small);
 		margin: 1.25rem auto 0;
-		max-inline-size: 34rem;
+		max-inline-size: 32rem;
 		text-align: center;
 		text-wrap: pretty;
 	}

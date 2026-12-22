@@ -425,6 +425,7 @@
 		font-weight: 600;
 		justify-content: center;
 		min-block-size: 3rem;
+		overflow-wrap: anywhere;
 		padding: 0.5rem 1.625rem;
 		text-decoration: none;
 	}
@@ -439,6 +440,8 @@
 		display: inline-flex;
 		font-weight: 600;
 		min-block-size: var(--target);
+		/* Its text is a flex item: only this lets a word wider than the window break. */
+		overflow-wrap: anywhere;
 		text-decoration: none;
 	}
 
@@ -761,7 +764,7 @@
 	.note {
 		color: var(--muted);
 		margin: 1.75rem auto 0;
-		max-inline-size: 42rem;
+		max-inline-size: 38rem;
 		text-align: center;
 	}
 
@@ -810,6 +813,7 @@
 		justify-content: space-between;
 		list-style: none;
 		min-block-size: 3.5rem;
+		overflow-wrap: anywhere;
 		padding-block: 0.75rem;
 	}
 
@@ -818,10 +822,15 @@
 	}
 
 	.fold > summary::after {
+		block-size: 1em;
 		content: '+' / '';
+		flex: none;
 		font-size: 1.5rem;
 		font-weight: 400;
+		/* A square: turned, a taller box would stick out of the window. */
+		inline-size: 1em;
 		line-height: 1;
+		text-align: center;
 		transition: rotate 0.2s;
 	}
 
