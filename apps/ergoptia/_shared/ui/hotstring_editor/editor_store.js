@@ -258,9 +258,18 @@ var EDITOR_STORE = (function () {
 		const box = document.getElementById('drafts');
 		const drafts = store ? store.drafts : [];
 		box.hidden = drafts.length === 0;
-		document.getElementById('drafts-title').textContent = _t(
-			'editor.hotstrings.drafts_title'
-		).replace('{count}', String(drafts.length));
+		// The heading exists only with drafts: an empty one is a stop for a screen reader.
+		const former = document.getElementById('drafts-title');
+		if (former) former.remove();
+		if (drafts.length) {
+			const title = document.createElement('h2');
+			title.id = 'drafts-title';
+			title.textContent = _t('editor.hotstrings.drafts_title').replace(
+				'{count}',
+				String(drafts.length)
+			);
+			box.prepend(title);
+		}
 		document.getElementById('drafts-list').replaceChildren(
 			...drafts.map((draft) => {
 				const item = document.createElement('li');

@@ -1657,11 +1657,9 @@ details.tpl-panel.tpl-disabled summary {
 }
 
 .trig-verdict[data-verdict='taken'],
-.trig-verdict[data-verdict='shadowed'] {
-	color: var(--danger);
-}
-
+.trig-verdict[data-verdict='shadowed'],
 .trig-verdict[data-verdict='shadows'] {
+	/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
 	color: var(--warning-text);
 }
 
