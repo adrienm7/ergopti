@@ -12,7 +12,7 @@
  * 2. The generated stylesheet is the one the tokens give.
  * 3. The new pages' styles hold no px, no !important, no typed colour and no ID
  *    selector, and every rule sits in a cascade layer.
- * 4. The pages of the (site) group ship no client script.
+ * 4. The pages of the (site) group ship no client script, but the search page's one.
  * 5. No text types a system's release status: it comes from the generated data.
  * 6. The code sample shown on the home page runs and draws a keyboard.
  * 7. Each style check refuses a broken sample, so none passes vacuously.
@@ -31,6 +31,8 @@ const tokensGenerator = require('../codegen/codegen-site-tokens.cjs');
 
 const SITE = repoPaths.abs('site');
 const DESIGN = path.join(SITE, 'lib', 'design');
+/** The route group of the new pages. */
+const SITE_PAGES = path.join(SITE, 'routes', '(site)');
 const STYLED = [
 	DESIGN,
 	path.join(SITE, 'lib', 'components', 'site'),
@@ -144,7 +146,7 @@ async function main() {
 	])
 		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
 
-	const group = path.join(SITE, 'routes', '(site)');
+	const group = SITE_PAGES;
 	assert.match(
 		fs.readFileSync(path.join(group, '+layout.js'), 'utf8'),
 		/export const csr = false;/
@@ -156,6 +158,16 @@ async function main() {
 				/\bcsr\b/,
 				`${file} keeps the group's rule`
 			);
+
+	const scripts = [...filesOf(SITE_PAGES, ['.svelte'])].sort().flatMap((file) => {
+		const found = fs.readFileSync(file, 'utf8').match(/<script\b[^>]*\bsrc=[^>]*>/g) ?? [];
+		return found.map((tag) => `${path.relative(SITE_PAGES, file)}: ${tag}`);
+	});
+	assert.deepEqual(
+		scripts,
+		['search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'],
+		'the search page has the only script of the new pages'
+	);
 
 	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
 	for (const file of [catalogue, ...filesOf(group, ['.svelte', '.js'])])

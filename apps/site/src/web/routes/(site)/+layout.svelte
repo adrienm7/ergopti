@@ -19,7 +19,7 @@
 
 <a class="skip" href="#content">{t('site.skip')}</a>
 <SiteHeader />
-<main id="content" tabindex="-1">
+<main id="content" tabindex="-1" data-pagefind-body>
 	{@render children()}
 </main>
 <SiteFooter />

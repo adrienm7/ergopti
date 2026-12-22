@@ -37,7 +37,8 @@
 		"developers": "Developers",
 		"accessibility": "Accessibility",
 		"changelog": "Changelog",
-		"download": "Download"
+		"download": "Download",
+		"search": "Search"
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
@@ -498,5 +499,18 @@
 		"lead": "The page you asked for does not exist, or it has moved.",
 		"home": "Go to the home page",
 		"learn": "Browse Learn"
+	},
+	"search": {
+		"title": "Search the {@layout} site",
+		"description": "Search every page of the {@layout} site: articles, glossary, comparisons, downloads and the reference of each package.",
+		"heading": "Search",
+		"label": "What are you looking for?",
+		"submit": "Search",
+		"more": "Show more results",
+		"none": "No page found. Try another word.",
+		"one": "1 page found.",
+		"other": "# pages found.",
+		"failed": "The search could not load. Check your connection, then try again.",
+		"noscript": "The search needs JavaScript. These lists do not:"
 	}
 }

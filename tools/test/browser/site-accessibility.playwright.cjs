@@ -71,7 +71,8 @@ const AUDITED_ROUTES = Object.freeze([
 	'/learn/blog/rolls-or-alternation',
 	'/learn/glossary',
 	'/learn/glossary/same-finger-bigram',
-	'/learn/what-are-home-row-mods'
+	'/learn/what-are-home-row-mods',
+	'/search'
 ]);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
