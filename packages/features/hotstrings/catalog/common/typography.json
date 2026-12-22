@@ -1,0 +1,115 @@
+{
+	"schema": 1,
+	"description": "Typography while typing (docs/design/typography.md): every character, marker and list the rules read. Each string of characters is a set of single characters. `letters` holds inclusive code point ranges. `languages`: the quotes with the space inside them, the inner quotes (empty: the outer ones again), the no-break space each sign takes before it (absent: none) and what a leading apostrophe before a letter becomes (empty: unchanged). `code`: what marks a word, a line or a string literal as code. `excluded` adds to _shared/dictionary/data/excluded_apps.json, with the same identities. Replayed by typography_vectors.json.",
+	"category": "autocorrection",
+	"section": "typography",
+	"context_chars": 256,
+	"letters": [
+		[65, 90],
+		[97, 122],
+		[192, 214],
+		[216, 246],
+		[248, 591],
+		[880, 8191]
+	],
+	"apostrophe": "’",
+	"ellipsis": "…",
+	"dash": "—",
+	"no_break": "\u00a0\u202f",
+	"signs": "?!:;",
+	"before_opening": "(«“‘’—–",
+	"before_closing": ".,?!…)]»”’%€$°*",
+	"sentence_ends": ".?!…",
+	"before_spaced_sign": ".)]»”’…%€$°*+\"'",
+	"before_glued_sign": ")»”’…%€$°",
+	"after_sign": {
+		"?": "?!.…,)]»”\"'",
+		"!": "?!.…,)]»”\"'",
+		":": "\"«“",
+		";": ""
+	},
+	"languages": {
+		"french": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "\u00a0",
+			"inner_open": "“",
+			"inner_close": "”",
+			"sign_spaces": { "?": "\u202f", "!": "\u202f", ";": "\u202f", ":": "\u00a0" },
+			"leading_apostrophe": ""
+		},
+		"english": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "‘"
+		}
+	},
+	"code": {
+		"word_chars": "/\\@_=<>{}#&|~^`[+$",
+		"line_markers": [
+			" = ",
+			"==",
+			"!=",
+			"~=",
+			":=",
+			"<=",
+			">=",
+			"+=",
+			"=>",
+			"->",
+			"()",
+			"</",
+			"/>",
+			"&&",
+			"||",
+			"${",
+			"$(",
+			"::",
+			"`"
+		],
+		"string_prefixes": ["b", "br", "f", "fr", "r", "rb", "u"],
+		"after_apostrophe": "{\\[(=$%<'",
+		"after_ellipsis": "./\\",
+		"spread_openers": "([,",
+		"url_schemes": [
+			"data",
+			"file",
+			"ftp",
+			"http",
+			"https",
+			"mailto",
+			"sftp",
+			"ssh",
+			"tel",
+			"ws",
+			"wss"
+		]
+	},
+	"excluded": {
+		"apps": [
+			{
+				"id": "remote_desktop",
+				"windows": ["mstsc.exe", "msrdc.exe", "vmconnect.exe", "TeamViewer.exe", "AnyDesk.exe"],
+				"macos": [
+					"Microsoft Remote Desktop",
+					"Windows App",
+					"Screen Sharing",
+					"TeamViewer",
+					"AnyDesk"
+				],
+				"linux": [
+					"remmina",
+					"virt-manager",
+					"virt-viewer",
+					"remote-viewer",
+					"teamviewer",
+					"anydesk"
+				]
+			}
+		]
+	}
+}
