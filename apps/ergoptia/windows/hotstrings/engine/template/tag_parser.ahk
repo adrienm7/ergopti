@@ -29,6 +29,8 @@
 #Include %A_LineFile%\..\regex.ahk
 #Include %A_LineFile%\..\calc.ahk
 #Include %A_LineFile%\..\datetime.ahk
+#Include %A_LineFile%\..\numbers.ahk
+#Include %A_LineFile%\..\number_words.ahk
 
 ; A parse or render refusal: a reason of the registry's closed vocabulary.
 class HsTplRefusal extends Error {
@@ -146,12 +148,60 @@ _HsTplChord(Registry, Source, Position) {
 	return { modifiers: Modifiers, key: KeyName, count: Count }
 }
 
-; Parses the argument of date, time and datetime: [OFFSETS,]FORMAT.
-_HsTplDateArgument(Registry, Source, Position) {
+; The weekday an offset such as +mon starts with (0 is Sunday), or -1.
+_HsTplOffsetWeekday(Registry, Source) {
+	if RegExMatch(Source, "^[+-]") {
+		for Index, Id in Registry.Data["offset_weekdays"] {
+			if (SubStr(Source, 2, StrLen(Id)) == Id)
+				return Index - 1
+		}
+	}
+	return -1
+}
+
+; Whether a text starts with a date offset.
+_HsTplStartsOffset(Registry, Source) {
+	return RegExMatch(Source, "^[+-][0-9]") > 0 || _HsTplOffsetWeekday(Registry, Source) >= 0
+}
+
+; Reads one +7d or +mon offset off the front of Rest.
+_HsTplReadOffset(Registry, &Rest, Position) {
+	if !_HsTplStartsOffset(Registry, Rest)
+		throw HsTplRefusal("bad_argument", Position)
+	Direction := SubStr(Rest, 1, 1) == "-" ? -1 : 1
+	Weekday := _HsTplOffsetWeekday(Registry, Rest)
+	if (Weekday >= 0) {
+		Rest := SubStr(Rest, 2 + StrLen(Registry.Data["offset_weekdays"][Weekday + 1]))
+		return { amount: Direction, unit: "", weekday: Weekday }
+	}
+	RegExMatch(Rest, "^[+-]([0-9]+)", &Digits)
+	UnitAt := StrLen(Digits[0]) + 1
+	for Candidate in Registry.Data["offset_units"] {
+		if (SubStr(Rest, UnitAt, StrLen(Candidate)) == Candidate) {
+			if (StrLen(Digits[1]) > 6 || Integer(Digits[1]) > Registry.Limits["offset_amount_max"])
+				break
+			Rest := SubStr(Rest, UnitAt + StrLen(Candidate))
+			return { amount: Direction * Integer(Digits[1]), unit: Candidate, weekday: "" }
+		}
+	}
+	throw HsTplRefusal("bad_argument", Position)
+}
+
+; Whether a list holds a text.
+_HsTplListHas(List, Wanted) {
+	for Item in List {
+		if (Item == Wanted)
+			return true
+	}
+	return false
+}
+
+; Parses the argument of date, time and datetime: [OFFSETS,]FORMAT or [OFFSETS,]STYLE.
+_HsTplDateArgument(Registry, Name, Source, Position) {
 	Offsets := []
 	FormatText := Source
 	HasFormat := true
-	if RegExMatch(Source, "^[+-][0-9]") {
+	if _HsTplStartsOffset(Registry, Source) {
 		Head := Source
 		HasFormat := false
 		Comma := HsTplFindUnescaped(Source, ",")
@@ -161,34 +211,41 @@ _HsTplDateArgument(Registry, Source, Position) {
 			HasFormat := true
 		}
 		Rest := Head
-		while (Rest != "") {
-			DigitsEnd := RegExMatch(Rest, "[^0-9]", , 2)
-			if !DigitsEnd
-				throw HsTplRefusal("bad_argument", Position)
-			Sign := SubStr(Rest, 1, 1)
-			Amount := SubStr(Rest, 2, DigitsEnd - 2)
-			Unit := ""
-			for Candidate in Registry.Data["offset_units"] {
-				if (SubStr(Rest, DigitsEnd, StrLen(Candidate)) == Candidate) {
-					Unit := Candidate
-					break
-				}
-			}
-			if (Unit == "" || StrLen(Amount) > 6)
-				throw HsTplRefusal("bad_argument", Position)
-			Value := Integer(Amount)
-			if (Value > Registry.Limits["offset_amount_max"])
-				throw HsTplRefusal("bad_argument", Position)
-			Offsets.Push({ amount: Sign == "-" ? -Value : Value, unit: Unit })
-			Rest := SubStr(Rest, DigitsEnd + StrLen(Unit))
-			if (Rest != "" && !RegExMatch(Rest, "^[+-][0-9]"))
-				throw HsTplRefusal("bad_argument", Position)
-		}
+		while (Rest != "")
+			Offsets.Push(_HsTplReadOffset(Registry, &Rest, Position))
 	}
-	Tokens := ""
-	if (HasFormat && FormatText != "")
-		Tokens := HsTplDateParseFormat(HsTplUnescapeTag(FormatText), Registry.Data["date_tokens"])
-	return { offsets: Offsets, tokens: Tokens }
+	if (!HasFormat || FormatText == "")
+		return { offsets: Offsets, tokens: "", style: "" }
+	Styles := Registry.Data["date_styles"]
+	if !_HsTplListHas(Styles["date"], FormatText)
+		return { offsets: Offsets, tokens: HsTplDateParseFormat(HsTplUnescapeTag(FormatText), Registry), style: "" }
+	if !_HsTplListHas(Styles[Name], FormatText)
+		throw HsTplRefusal("bad_argument", Position, Name)
+	return { offsets: Offsets, tokens: "", style: FormatText }
+}
+
+; Reads the options of the number functions into the node: a language, the mark
+; that writes the decimals and, for `number`, a decimal count; each at most once.
+_HsTplNumberOptions(Registry, Node, Kind, Source, Position) {
+	if (Source == "")
+		return
+	for Option in HsTplSplit(Source, ",") {
+		Slot := ""
+		Value := Option
+		if _HsTplListHas(Registry.Data["number_marks"], Option) {
+			Slot := "mark"
+		} else if (Kind == "number_format" && RegExMatch(Option, "^[0-9]+\z")) {
+			Slot := "decimals"
+			Value := _HsTplInteger(Option, 0, Registry.Limits["number_max_decimals"], Position)
+		} else if RegExMatch(Option, "^[A-Za-z]{2}-?[A-Za-z]*\z") {
+			Known := Kind == "number_format" ? HsTplLocaleFor(Registry, Option) : HsTplWordsFor(Registry, Option)
+			if IsObject(Known)
+				Slot := "language"
+		}
+		if (Slot == "" || Node.%Slot% !== "")
+			throw HsTplRefusal("bad_argument", Position, Node.name)
+		Node.%Slot% := Value
+	}
 }
 
 ; Checks a relative path under the personal folder.
@@ -248,8 +305,13 @@ _HsTplParseFilter(Registry, Segment, Position, State) {
 		throw HsTplRefusal("unknown_filter", Position, Name)
 	Entry := Registry.Filter[Name]
 	Kind := Entry["arg"]
+	; An optional argument has one written default, read as if the user typed it.
+	if (!HasArgument && Entry.Has("arg_default")) {
+		HasArgument := true
+		Argument := Entry["arg_default"]
+	}
 	Node := { name: Name, sink: Entry["sink"] ? true : false, n: "", first: "", second: "", program: "", text: "",
-		name_arg: "" }
+		name_arg: "", language: "", mark: "", decimals: "" }
 	if (Kind == "none") {
 		if HasArgument
 			throw HsTplRefusal("unexpected_argument", Position, Name)
@@ -272,6 +334,12 @@ _HsTplParseFilter(Registry, Segment, Position, State) {
 			throw HsTplRefusal("bad_regex", Position, Name)
 	} else if (Kind == "text") {
 		Node.text := HsTplLiteral(Argument)
+	} else if (Kind == "choice") {
+		if !_HsTplListHas(Entry["values"], Argument)
+			throw HsTplRefusal("bad_argument", Position, Name)
+		Node.text := Argument
+	} else if (Kind == "number_format" || Kind == "number_words") {
+		_HsTplNumberOptions(Registry, Node, Kind, Argument, Position)
 	} else if (Kind == "pad") {
 		Pieces := HsTplSplit(Argument, ",")
 		; The pad width bound is the Lua and JavaScript ports' own literal.
@@ -330,6 +398,12 @@ _HsTplParseVariable(Registry, Body, Position, State) {
 	} else if (Separator == "|") {
 		Filters := HsTplSplit(Rest, "|")
 	}
+	if Variable.Get("secret", false)
+		State.Secret := true
+	if (!HasArgument && Variable.Has("arg_default")) {
+		HasArgument := true
+		Argument := Variable["arg_default"]
+	}
 	Node := _HsTplVariableNode(Name, Position)
 	if (Kind == "none") {
 		if HasArgument
@@ -368,7 +442,7 @@ _HsTplParseArgument(Registry, Node, Kind, Argument, Position, State) {
 	} else if (Kind == "relpath") {
 		Node.path := _HsTplRelativePath(Registry, Argument, Position)
 	} else if (Kind == "date_format") {
-		Node.date := _HsTplDateArgument(Registry, Argument, Position)
+		Node.date := _HsTplDateArgument(Registry, Name, Argument, Position)
 	} else if (Kind == "random_range") {
 		if !RegExMatch(Argument, "^([0-9]+)-([0-9]+)\z", &Found)
 			throw HsTplRefusal("bad_argument", Position, Name)
@@ -537,9 +611,9 @@ _HsTplParseTag(Registry, State, Body, Position) {
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {String} Template The entry's output.
 ; @param {String} Os "windows", "macos" or "linux" checks availability; "" skips it.
-; @returns {Map} ok = true with nodes, or ok = false with reason, pos and name.
+; @returns {Map} ok = true with nodes and secret (a password is drawn), or ok = false with reason, pos and name.
 HsTplParse(Registry, Template, Os := "") {
-	State := { Os: Os, Locals: Map(), Cursor: false, Pending: "" }
+	State := { Os: Os, Locals: Map(), Cursor: false, Pending: "", Secret: false }
 	try {
 		if (HsTplLength(Template) > Registry.Limits["template_max_chars"])
 			throw HsTplRefusal("template_too_long", 1)
@@ -598,7 +672,7 @@ HsTplParse(Registry, Template, Os := "") {
 		}
 		if (State.Locals.Count > Registry.Limits["locals_max"])
 			throw HsTplRefusal("too_many_locals", 1)
-		return Map("ok", true, "nodes", Root)
+		return Map("ok", true, "nodes", Root, "secret", State.Secret)
 	} catch HsTplRefusal as Refusal {
 		Result := Map("ok", false, "reason", Refusal.Reason, "pos", Refusal.Pos)
 		if Refusal.HasName

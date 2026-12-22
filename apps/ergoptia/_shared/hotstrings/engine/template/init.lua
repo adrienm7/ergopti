@@ -60,6 +60,14 @@ function M.new(data)
 		return Renderer.requirements(compiled.nodes)
 	end
 
+	--- Whether a template draws a secret (a password): the driver then keeps its
+	--- text out of the statistics, the histories and the AI context.
+	--- @param compiled table A successful `compile` result.
+	--- @return boolean
+	function engine.is_secret(compiled)
+		return compiled.secret == true
+	end
+
 	--- Renders a compiled template.
 	--- @param compiled table A successful `compile` result.
 	--- @param env table See docs/design/hotstring-templates.md, "The env contract".

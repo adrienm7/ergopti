@@ -4,11 +4,13 @@
 ; MODULE: Hotstring Template Filters
 ; DESCRIPTION:
 ; The AutoHotkey reader of _shared/hotstrings/engine/template/filters.lua: the
-; text filters of `{value|filter|filter:argument}`: case, trimming, line and
-; word selection, URL encoding, slugs, replacement, the portable regex, the
-; `between` extraction and padding. Each filter takes the current text and
-; returns the new one; a filter that cannot finish (a regex over its budget)
-; reports a refusal reason instead.
+; text filters of `{value|filter|filter:argument}`. The short ones are here
+; (case, trimming, line and word selection, URL encoding, slugs, replacement,
+; the portable regex, the `between` extraction, padding); the families are in
+; the sibling modules (casing, line_tools, encodings, typography, numbers,
+; number_words). Each filter takes the current text and returns the new one; one
+; that cannot finish (a regex over its budget, a text that is no number) reports
+; a refusal reason instead.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Character-based: length, reverse, truncate and pad count Unicode code
@@ -24,6 +26,12 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\util.ahk
 #Include %A_LineFile%\..\regex.ahk
+#Include %A_LineFile%\..\casing.ahk
+#Include %A_LineFile%\..\line_tools.ahk
+#Include %A_LineFile%\..\encodings.ahk
+#Include %A_LineFile%\..\typography.ahk
+#Include %A_LineFile%\..\numbers.ahk
+#Include %A_LineFile%\..\number_words.ahk
 
 
 
@@ -34,19 +42,6 @@
 ; ======= 1/ Helpers =======
 ; ==========================
 ; ==========================
-
-; The accent fold table of the slug filter, built once per registry.
-_HsTplFoldTable(Registry) {
-	if IsObject(Registry.Fold)
-		return Registry.Fold
-	Fold := Map()
-	for Target, Group in Registry.Data["slug_fold"] {
-		for Character in HsTplChars(Group)
-			Fold[Character] := Target
-	}
-	Registry.Fold := Fold
-	return Fold
-}
 
 _HsTplTitleCase(Source) {
 	Out := ""
@@ -112,11 +107,7 @@ _HsTplUrlDecode(Source) {
 }
 
 _HsTplSlug(Registry, Source) {
-	Fold := _HsTplFoldTable(Registry)
-	Out := ""
-	for Character in HsTplChars(StrLower(Source))
-		Out .= Fold.Get(Character, Character)
-	Out := RegExReplace(Out, "[^a-z0-9]+", "-")
+	Out := RegExReplace(HsTplUnaccent(Registry, StrLower(Source)), "[^a-z0-9]+", "-")
 	return RegExReplace(RegExReplace(Out, "^-+"), "-+\z")
 }
 
@@ -159,15 +150,33 @@ _HsTplNthWord(Source, Wanted) {
 ; =============================
 ; =============================
 
+; The functions of the sibling modules, by name.
+_HsTplFilterFamilies() {
+	All := Map()
+	for Family in [HsTplCasingFilters(), HsTplLineFilters(), HsTplEncodingFilters(), HsTplTypographyFilters(),
+		HsTplNumberFilters(), HsTplNumberWordFilters()] {
+		for Name, Apply in Family {
+			if All.Has(Name)
+				throw ValueError("template filter implemented twice: " . Name)
+			All[Name] := Apply
+		}
+	}
+	return All
+}
+
 ; Applies one filter to a text.
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {Object} Filter A parsed filter node.
 ; @param {String} Value The current text.
+; @param {Object} Context lang (the driver language) and mark ("dot" when the value is a calculation's).
 ; @param {String} Reason Set to a render refusal when the filter could not finish.
 ; @returns {String} The new text ("" with Reason set on a refusal).
-HsTplFilterApply(Registry, Filter, Value, &Reason := "") {
+HsTplFilterApply(Registry, Filter, Value, Context, &Reason := "") {
+	static Families := _HsTplFilterFamilies()
 	Reason := ""
 	Name := Filter.name
+	if Families.Has(Name)
+		return Families[Name].Call(Registry, Filter, Value, Context, &Reason)
 	if (Name == "upper")
 		return StrUpper(Value)
 	if (Name == "lower")
@@ -217,6 +226,8 @@ HsTplFilterApply(Registry, Filter, Value, &Reason := "") {
 	}
 	if (Name == "length")
 		return String(HsTplLength(Value))
+	if (Name == "digits")
+		return RegExReplace(Value, "[^0-9]+", "")
 	if (Name == "replace")
 		return HsTplReplaceAll(Value, Filter.first, Filter.second)
 	if (Name == "regex") {

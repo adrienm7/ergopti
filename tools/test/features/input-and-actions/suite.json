@@ -1004,6 +1004,14 @@
 				"packages/features/keyboard-web/tests/web/unit/repeat_key.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/keyboard-web"
+		},
+		{
+			"id": "hotstring-template-locales",
+			"ordinal": 875,
+			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-template-locales.cjs"],
+			"repro": "node tools/test/test-hotstring-template-locales.cjs"
 		}
 	]
 }

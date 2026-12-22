@@ -114,8 +114,9 @@ end
 ---   caret_steps = fn(text) -> integer (user-perceived characters),
 ---   desktop = { notify, beep, open_url, run_workflow, uuid },
 ---   clock = { now = fn() -> { year, month, day, hour, min, sec }, time = fn() -> integer },
----   names = fn() -> table|nil (the driver language's month and weekday names),
+---   language = fn() -> string (the driver language code, whose dates and numbers are typed),
 ---   random = fn(min, max) -> integer,
+---   secure_random = fn(min, max) -> integer|nil (the system's cryptographic generator),
 ---   secure_field = fn() -> boolean|nil (true: a password field has the focus),
 ---   deadline_sec = number (the one prefetch deadline),
 ---   translate = fn(key) -> string (the driver's i18n lookup),
@@ -147,12 +148,13 @@ function M.new(deps)
 		return deferred
 	end
 
-	--- Whether the rendered output may carry text read from the desktop: such an
-	--- expansion is private for the logs, the statistics and the AI context.
+	--- Whether the rendered output may carry text read from the desktop or a drawn
+	--- password: such an expansion is private for the logs, the statistics and the
+	--- AI context.
 	--- @param compiled table
 	--- @return boolean
 	function executor.is_private(compiled)
-		return #deps.engine.requirements(compiled) > 0
+		return deps.engine.is_secret(compiled) or #deps.engine.requirements(compiled) > 0
 	end
 
 	--- Logs one refusal (reason and variable name only), shows its translated
@@ -170,10 +172,11 @@ function M.new(deps)
 			os = "macos",
 			now = deps.clock.now(),
 			timestamp = deps.clock.time(),
-			names = deps.names(),
+			lang = deps.language(),
 			provider = Template.values_provider(values),
 			uuid = deps.desktop.uuid,
 			random = deps.random,
+			secure_random = deps.secure_random,
 			counter = deps.counters.next_value,
 		}
 		local result = deps.engine.render(compiled, env)

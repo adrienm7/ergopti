@@ -52,12 +52,6 @@ local function counters()
 	})
 end
 
---- The month and weekday names of the driver language, or nil for the English names.
---- @return table|nil names
-local function names()
-	return require("hotstrings.adapters.template_desktop").names()
-end
-
 --- Builds the real executor.
 --- @return table executor
 local function build()
@@ -76,8 +70,9 @@ local function build()
 		caret_steps = require("keyboard.engine.composed_text").count,
 		desktop = Desktop,
 		clock = { now = function() return os.date("*t") end, time = os.time },
-		names = names,
+		language = Desktop.lang,
 		random = math.random,
+		secure_random = require("core.crypto.engine.os_random").integer,
 		secure_field = function() return (utils.is_secure_field()) end,
 		deadline_sec = Timings.sec("hotstrings", "template_prefetch_deadline_ms"),
 		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,

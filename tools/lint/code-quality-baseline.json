@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4224,
-		"total": 18739,
-		"complex_function": 3195,
+		"files": 4222,
+		"total": 18735,
+		"complex_function": 3192,
 		"long_function": 5076,
-		"dead_export": 923,
+		"dead_export": 922,
 		"duplicate_block": 3452,
 		"long_file": 5840,
 		"import_cycle": 253
@@ -1960,7 +1960,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/gestures/engine/user_actions.lua": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/linux/gestures/ui/conflicts.lua": {
@@ -12336,14 +12336,8 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"packages/features/hotstrings/src/common/template/datetime.lua": {
-			"complex_function": 1
-		},
-		"packages/features/hotstrings/src/common/template/filters.lua": {
-			"complex_function": 1
-		},
 		"packages/features/hotstrings/src/common/template/parser.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_function": 3
 		},
 		"packages/features/hotstrings/src/common/template/regex.lua": {

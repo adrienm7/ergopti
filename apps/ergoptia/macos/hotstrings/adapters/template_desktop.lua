@@ -182,37 +182,6 @@ function M.read_file(path, max_bytes)
 	return text, status
 end
 
---- The locale keys of the day and month names, Sunday and January first.
-local WEEKDAY_KEYS = {
-	"ui_typing.day_0", "ui_typing.day_1", "ui_typing.day_2", "ui_typing.day_3", "ui_typing.day_4",
-	"ui_typing.day_5", "ui_typing.day_6",
-}
-local MONTH_KEYS = {
-	"hotstring_template.month_0", "hotstring_template.month_1", "hotstring_template.month_2",
-	"hotstring_template.month_3", "hotstring_template.month_4", "hotstring_template.month_5",
-	"hotstring_template.month_6", "hotstring_template.month_7", "hotstring_template.month_8",
-	"hotstring_template.month_9", "hotstring_template.month_10", "hotstring_template.month_11",
-}
-local MONTH_SHORT_KEYS = {
-	"ui_typing.calendar_month_0", "ui_typing.calendar_month_1", "ui_typing.calendar_month_2",
-	"ui_typing.calendar_month_3", "ui_typing.calendar_month_4", "ui_typing.calendar_month_5",
-	"ui_typing.calendar_month_6", "ui_typing.calendar_month_7", "ui_typing.calendar_month_8",
-	"ui_typing.calendar_month_9", "ui_typing.calendar_month_10", "ui_typing.calendar_month_11",
-}
-
---- The month and weekday names of the driver language (Sunday first), from the
---- locale files: the full months are the template's own keys, the short months
---- and the full weekdays the metrics calendar's.
---- @return table names { months, weekdays, months_short }
-function M.names()
-	local I18n = require("core.i18n.engine.i18n")
-	local names = { months = {}, weekdays = {}, months_short = {} }
-	for index, key in ipairs(WEEKDAY_KEYS) do names.weekdays[index] = I18n.get(key) end
-	for index, key in ipairs(MONTH_KEYS) do names.months[index] = I18n.get(key) end
-	for index, key in ipairs(MONTH_SHORT_KEYS) do names.months_short[index] = I18n.get(key) end
-	return names
-end
-
 --- @return string uuid A new lowercase version 4 UUID.
 function M.uuid()
 	return (hs.host.uuid():lower())

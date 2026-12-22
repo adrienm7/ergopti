@@ -329,21 +329,3 @@ HsTplDefaultSources() {
 		"pi", _HsTplSourcePersonalInfo,
 		"file", _HsTplSourceFile)
 }
-
-; The month and weekday names of the driver language (Sunday and January
-; first): the full months are the template's own keys, the short months and the
-; full weekdays the metrics calendar's, as on macOS.
-; @param {Func} Translate (Key) -> text, t() by default.
-; @returns {Map} months, weekdays, months_short.
-HsTplLanguageNames(Translate := 0) {
-	if !HasMethod(Translate)
-		Translate := t
-	Names := Map("months", [], "weekdays", [], "months_short", [])
-	loop 12 {
-		Names["months"].Push(Translate.Call("hotstring_template.month_" . (A_Index - 1)))
-		Names["months_short"].Push(Translate.Call("ui_typing.calendar_month_" . (A_Index - 1)))
-	}
-	loop 7
-		Names["weekdays"].Push(Translate.Call("ui_typing.day_" . (A_Index - 1)))
-	return Names
-}
