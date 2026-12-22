@@ -56,6 +56,16 @@ function M.is_dance_field(field)
 	return false
 end
 
+--- Whether a binding has a tap-dance slot.
+--- @param cfg table|nil
+--- @return boolean
+function M.has_dance(cfg)
+	for _, field in ipairs(dance_fields()) do
+		if M.action(cfg, field) ~= NONE then return true end
+	end
+	return false
+end
+
 --- A detached copy, its tap and hold filled in.
 --- @param cfg table|nil
 --- @return table binding
