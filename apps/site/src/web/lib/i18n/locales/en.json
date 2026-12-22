@@ -18,19 +18,32 @@
 	"board": {
 		"layer": "Layer",
 		"failed": "This layer did not load. Check the connection and choose it again.",
-		"groups": { "keys": "Keys", "dead": "Dead keys", "whole": "All" },
+		"groups": {
+			"keys": "Keys",
+			"dead": "Dead keys",
+			"whole": "All"
+		},
 		"layers": {
 			"base": {
 				"name": "The key alone",
 				"caption": "Each key alone, with no other key held. A hatched key is a dead key: it waits for the next letter."
 			},
-			"shift": { "name": "Shift", "caption": "What each key gives while Shift is held." },
-			"option": { "name": "AltGr", "caption": "What each key gives while AltGr is held." },
+			"shift": {
+				"name": "Shift",
+				"caption": "What each key gives while Shift is held."
+			},
+			"option": {
+				"name": "AltGr",
+				"caption": "What each key gives while AltGr is held."
+			},
 			"shift-option": {
 				"name": "AltGr + Shift",
 				"caption": "What each key gives while AltGr and Shift are held."
 			},
-			"caps": { "name": "Caps Lock", "caption": "What each key gives while Caps Lock is on." },
+			"caps": {
+				"name": "Caps Lock",
+				"caption": "What each key gives while Caps Lock is on."
+			},
 			"all": {
 				"name": "All on one drawing",
 				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter."
@@ -62,7 +75,8 @@
 			"text": "Ask a question, chat with other users, or reach the author directly.",
 			"note": "The server is “bépo | ergodis”, shared by several keyboard layouts. Our channel there is “ergopti”. It needs a Discord account.",
 			"join": "Join the server"
-		}
+		},
+		"kicker": "Community"
 	},
 	"reading": {
 		"title": "Reading settings",
@@ -122,7 +136,7 @@
 		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and local AI to any layout.",
 		"hero": {
 			"title": "Let your fingers rest.",
-			"lead": "{@layout} is a free keyboard layout for French, English and code. {@app} is the app that installs it, and speeds up any other layout too.",
+			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
 			"download": "Download {@app}",
 			"layout": "See the layout",
 			"board": "The letters of {@layout} on an ISO keyboard",
@@ -130,7 +144,7 @@
 		},
 		"tools": {
 			"title": "Four tools. One project.",
-			"lead": "Each one works alone. Together they take you from your first word to a layout of your own.",
+			"lead": "Each one works alone.",
 			"layout": {
 				"kind": "The layout",
 				"text": "Frequent letters on the home row, French accents within reach, code symbols grouped by family.",
@@ -150,36 +164,60 @@
 				"kind": "The trainer",
 				"text": "Learn any layout, installed or not, with drills drawn from real text.",
 				"link": "Practise with {@trainer}"
-			}
+			},
+			"kicker": "The project"
 		},
 		"measure": {
 			"title": "Measured, not promised.",
-			"lead": "Our analyser scores every layout on the same text. QWERTY is 100, and higher is better.",
+			"lead": "Every layout scored on the same text. QWERTY is 100, higher is better.",
 			"french": "French",
-			"english": "English",
 			"corpus": "One million sentences of Wikipedia",
-			"honest_title": "Where we are not first",
 			"honest": "{other} has fewer same-finger bigrams than {@layout} in French: {theirs}% of letter pairs against {ours}%. The score weighs {metrics} measures, and we chose the weights.",
-			"link": "How we score a layout"
-		},
-		"facts": {
-			"title": "Free. Local. Open.",
-			"hotstrings": "text expansions and corrections, ready to use",
-			"settings": "settings, all optional",
-			"languages": "interface languages",
-			"accounts": "accounts, ads or cookies"
+			"link": "How we score a layout",
+			"kicker": "The layout",
+			"all": "All measures, in French and English"
 		},
 		"learn": {
 			"title": "Understand your keyboard.",
 			"lead": "Plain answers, with their sources.",
-			"link": "All articles"
+			"link": "All articles",
+			"kicker": "Learn"
 		},
-		"developers": {
-			"title": "Built from parts you can reuse.",
-			"lead": "{count} packages, documented from their own code. Draw a keyboard, measure a layout or expand text in your own project.",
-			"code_title": "Draw any layout as an accessible SVG",
-			"pending": "The packages are not on npm yet: use them from the repository.",
-			"link": "Read the package docs"
+		"expansion": {
+			"kicker": "Text expansion",
+			"title": "Type less. Write the same.",
+			"lead": "See what comes with {@app}.",
+			"link": "All {count} entries"
+		},
+		"figures": {
+			"kicker": "The app",
+			"title": "Complete, and optional.",
+			"lead": "Turn on what you need. The rest stays off.",
+			"hotstrings": "text expansions and corrections, ready to use",
+			"settings": "settings, all optional",
+			"languages": "interface languages"
+		},
+		"limits": {
+			"kicker": "Honestly",
+			"title": "What does not exist.",
+			"items": {
+				"phone": {
+					"title": "No phone version",
+					"text": "{@app} runs on Windows, macOS and Linux only."
+				},
+				"cloud": {
+					"title": "No account, no cloud",
+					"text": "Nothing is synchronised for you. Your abbreviations are text files that you copy yourself."
+				},
+				"signature": {
+					"title": "No signed Windows program yet",
+					"text": "Windows may ask you to confirm the first start."
+				},
+				"packages": {
+					"title": "No package on npm yet",
+					"text": "Developers use ours from the repository."
+				}
+			}
 		}
 	},
 	"app": {
@@ -500,7 +538,8 @@
 			"returns": "Returns",
 			"throws": "Throws",
 			"optional": "optional"
-		}
+		},
+		"code_title": "Draw any layout as an accessible SVG"
 	},
 	"changelog": {
 		"title": "Changelog: every {@app} and {@layout} release",
@@ -604,10 +643,10 @@
 		"title": "Text expansion: every abbreviation and correction in {@app}",
 		"description": "{@app} includes {count} ready-made abbreviations and corrections, in French and English. See the full lists, and how to add your own.",
 		"heading": "Every abbreviation, in the open.",
-		"lead": "{count} abbreviations and corrections come with {@app}. They work in any program and on any layout.",
+		"lead": "{count} abbreviations and corrections come with {@app}. Try one.",
 		"families": {
-			"title": "What is included",
-			"lead": "Turn each family on or off from the menu, or one part of it only.",
+			"title": "Six families.",
+			"lead": "Turn each one on or off, or one part of it only.",
 			"see": {
 				"one": "See the {count} entry",
 				"other": "See all {count} entries"
@@ -635,18 +674,21 @@
 			"english-magickey": {
 				"name": "English abbreviations",
 				"text": "Common phrases with the ★ key."
-			}
+			},
+			"kicker": "Included"
 		},
 		"find": {
-			"label": "Find an entry",
+			"label": "Type an abbreviation or a word",
 			"results": "Entries found",
 			"none": "No entry has these characters.",
 			"one": "1 entry found.",
 			"other": "# entries found.",
-			"first": "# entries found. The first % are shown."
+			"first": "# entries found. The first % are shown.",
+			"failed": "The list did not load. Check the connection and type again.",
+			"tries": ["asap", "réunion", "->"]
 		},
 		"how": {
-			"title": "How an abbreviation fires",
+			"title": "Nothing by accident.",
 			"items": {
 				"correction": {
 					"title": "Corrections need no key",
@@ -660,23 +702,28 @@
 					"title": "You see it coming",
 					"text": "A small preview can show the text before it is typed. Turn it on or off per family."
 				}
-			}
+			},
+			"kicker": "In use"
 		},
 		"own": {
-			"title": "Add your own",
+			"kicker": "Yours",
+			"title": "Add your own.",
 			"lead": "Your signature, an address, the answer you write ten times a day.",
-			"note": "Dates, personal details and scripts are off until you turn them on.",
-			"steps": [
-				"Select the text and add it from the menu, or write it in the editor.",
-				"Your abbreviations live in plain text files that you can copy to another computer.",
-				"Personal details are kept in one window. Abbreviations read them from there, so a new phone number is changed once.",
-				"Dates are worked out when you type them.",
-				"Programmers can compute the text with a short script."
-			]
-		},
-		"dictionary": {
-			"title": "An offline dictionary, if you want it",
-			"text": "It corrects typing mistakes and suggests the end of a word. It is off by default. A word it should leave alone goes on your own list."
+			"items": {
+				"select": {
+					"title": "From any text",
+					"text": "Select it and add it from the menu, or write it in the editor."
+				},
+				"files": {
+					"title": "In plain files",
+					"text": "Copy them to another computer: your abbreviations follow."
+				},
+				"variables": {
+					"title": "With live parts",
+					"text": "A date, your name, the clipboard: worked out when you type."
+				}
+			},
+			"link": "All {count} variables and filters"
 		},
 		"family": {
 			"title": "{name}: the full list in {@app}",
@@ -684,6 +731,24 @@
 			"lead": "{text} Here are the {count} entries, read from the files the app loads.",
 			"typed": "You type",
 			"written": "You get"
+		},
+		"limits": {
+			"kicker": "Honestly",
+			"title": "Where it stays out.",
+			"items": {
+				"passwords": {
+					"title": "Password fields",
+					"text": "{@app} leaves them alone."
+				},
+				"games": {
+					"title": "Some games",
+					"text": "Anti-cheat protection can block a program that types for you."
+				},
+				"dictionary": {
+					"title": "The dictionary is off",
+					"text": "It corrects typing mistakes and suggests the end of a word, offline. Turn it on if you want it; a word to leave alone goes on your list."
+				}
+			}
 		}
 	},
 	"ai": {
@@ -913,6 +978,37 @@
 				"Your own abbreviations and local AI are in the app only."
 			],
 			"link": "See what the app does"
+		}
+	},
+	"variables": {
+		"name": "Variables",
+		"title": "Variables in {@app}: dates, clipboard, personal details",
+		"description": "The {count} variables and filters an abbreviation of {@app} can hold, each with what it gives and the systems that have it, worked out in the page.",
+		"heading": "Text that adapts when you type it.",
+		"lead": "An abbreviation can hold {count} variables and filters. The results on this page come from the app's own code.",
+		"note": "Dates, personal details and scripts are off until you turn them on.",
+		"own": {
+			"kicker": "Try it",
+			"title": "Write one here.",
+			"lead": "Dates and random values are real. The clipboard, the names and the files are examples: the page reads nothing of yours.",
+			"label": "Your template",
+			"result": "What {@app} types",
+			"start": "Dear Ada,\nI will reply on {date:+3d,dddd DD MMMM}.",
+			"failed": "The live part did not load. Check the connection and reload the page."
+		},
+		"list": {
+			"kicker": "Reference",
+			"title": "The whole list.",
+			"lead": "Examples are computed for 1 December 2026, 9:05."
+		},
+		"table": {
+			"write": "You write",
+			"gives": "What it does",
+			"example": "Example",
+			"systems": "Systems",
+			"all": "All",
+			"none": "Not available yet",
+			"partly": "{system} partly"
 		}
 	}
 }

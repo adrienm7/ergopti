@@ -127,13 +127,14 @@ function checkScripts() {
 	assert.deepEqual(
 		scripts,
 		[
+			'site/EntryFinder.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'site/LayeredBoard.svelte: <script type="module" src={asset(\'js/board.js\')}>',
 			'(site)/+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
-			'[family]/+page.svelte: <script type="module" src={asset(\'js/find.js\')}>',
+			'variables/+page.svelte: <script type="module" src={asset(\'js/variables.js\')}>',
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the layered keyboard, the lists, the search page and the playground have the only scripts'
+		'the frame, the layered keyboard, the abbreviations and their variables, the search page and the playground have the only scripts'
 	);
 }
 
