@@ -41,6 +41,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
+const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots.cjs');
+const { moduleOf, redModulesOfLog, runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
@@ -1562,16 +1564,6 @@ const GATE_COMMANDS = {
 	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk' }
 };
 
-// The Lua interpreter each Lua driver's suite runs under inside WSL on a
-// Windows host: Linux CI runs LuaJIT, macOS CI runs Lua 5.4.
-const WSL_LUA = { hs: 'lua5.4', linux: 'luajit' };
-// The suites probe commands with `command -v`; WSL appends every Windows PATH
-// entry, and each probe then searches them through the slow Windows file
-// bridge. The Linux system PATH alone is what a Linux host gives them.
-const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
-// A broken WSL startup must not hold the push for minutes.
-const WSL_PROBE_TIMEOUT_MS = 30000;
-
 /**
  * Writes a --files list for a driver runner: one path per line, relative to
  * the runner's base folder below the application root.
@@ -1592,111 +1584,45 @@ function writeTestList(gate, files, base) {
 }
 
 /**
- * Checks that WSL answers with a Lua runtime.
- * @param {string} runtime Interpreter name inside WSL.
- * @returns {string|null} Why WSL cannot run it, or null when it can.
- */
-function wslUnavailable(runtime) {
-	const probe = spawnSync('wsl.exe', ['--exec', runtime, '-v'], {
-		encoding: 'utf8',
-		timeout: WSL_PROBE_TIMEOUT_MS,
-		windowsHide: true
-	});
-	if (!probe.error && probe.status === 0) return null;
-	return `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()})`;
-}
-
-/**
- * Builds the command that runs the listed test files of a Lua driver. On
- * Windows both Lua suites run in WSL, which owns the POSIX layer they need.
- * @param {string} gate hs or linux.
- * @param {string} listFile The --files list.
- * @param {string} root Checkout whose driver runs.
- * @returns {{command: string, args: string[]}|{skipped: string}|{error: Error}} The command.
- */
-function luaCommand(gate, listFile, root) {
-	const driver = DRIVER_OF_GATE[gate];
-	if (process.platform !== 'win32')
-		return {
-			command: 'npm',
-			args: ['run', gate === 'hs' ? 'test:hs' : 'test:linux', '--', `--files=${listFile}`]
-		};
-	const runtime = WSL_LUA[gate];
-	const reason = wslUnavailable(runtime);
-	if (reason) return { skipped: `${reason}; the ${driver} tests of this change run in CI only` };
-	const converted = spawnSync('wsl.exe', ['--exec', 'wslpath', '-u', listFile], {
-		encoding: 'utf8',
-		timeout: WSL_PROBE_TIMEOUT_MS,
-		windowsHide: true
-	});
-	if (converted.error || converted.status !== 0)
-		return { error: new Error(`wslpath could not translate ${listFile}`) };
-	return {
-		command: 'wsl.exe',
-		args: [
-			'--cd',
-			path.join(root, Features.APP_ROOT, driver),
-			'--exec',
-			'env',
-			`PATH=${WSL_LINUX_PATH}`,
-			runtime,
-			'tests/run.lua',
-			`--files=${converted.stdout.trim()}`
-		]
-	};
-}
-
-/**
  * Starts the listed test files of a Lua driver in the background, its output in
- * a log file, so that it runs while the other gates do; when WSL does not
- * answer, the gate is skipped with that reason and CI runs it.
+ * a log file, so that it runs while the other gates do. The shard runner
+ * (run-lua-shards.cjs) reports which files are red, or why the host cannot run
+ * the suite, in which case the gate is skipped with that reason and CI runs it.
  * @param {string} gate hs or linux.
  * @param {string[]} files Repo-relative test files of that driver.
- * @param {string} [root] Checkout whose driver runs.
- * @returns {{result: Promise<object>, log: string|null, child: object|null}}
+ * @returns {{result: Promise<object>, log: string, child: object}}
  *   The spawnSync-like outcome, the log path and the running process.
  */
-function startLuaFiles(gate, files, root = REPO_ROOT) {
-	const listFile = writeTestList(gate, files, DRIVER_OF_GATE[gate]);
-	const plan = luaCommand(gate, listFile, root);
-	if (!plan.command) {
-		fs.rmSync(listFile, { force: true });
-		return { result: Promise.resolve(plan), log: null, child: null };
-	}
+function startLuaFiles(gate, files) {
+	const driver = DRIVER_OF_GATE[gate];
+	const listFile = writeTestList(gate, files, driver);
 	const log = path.join(os.tmpdir(), `verify_change_${gate}_${process.pid}_${Date.now()}.log`);
+	const report = `${log}.json`;
 	const out = fs.openSync(log, 'w');
-	const child = spawn(plan.command, plan.args, {
-		cwd: root,
-		stdio: ['ignore', out, out],
-		windowsHide: true
-	});
+	const child = spawn(
+		process.execPath,
+		[
+			path.join(__dirname, 'run-lua-shards.cjs'),
+			`--driver=${driver}`,
+			`--files=${listFile}`,
+			`--report=${report}`
+		],
+		{ cwd: REPO_ROOT, stdio: ['ignore', out, out], windowsHide: true }
+	);
 	fs.closeSync(out);
 	const result = new Promise((resolve) => {
 		// The close event waits for the foreground gates, which block the event
 		// loop; the log's last write is when the suite actually finished.
 		const finishedAt = () => fs.statSync(log).mtimeMs;
 		child.on('error', (error) => resolve({ error, finishedAt: finishedAt() }));
-		child.on('close', (status, signal) => resolve({ status, signal, finishedAt: finishedAt() }));
-	}).finally(() => fs.rmSync(listFile, { force: true }));
+		child.on('close', (status, signal) => {
+			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
+			resolve({ status, signal, finishedAt: finishedAt(), ...outcome });
+		});
+	}).finally(() => {
+		for (const file of [listFile, report]) fs.rmSync(file, { force: true });
+	});
 	return { result, log, child };
-}
-
-/**
- * Runs the listed test files of a Lua driver in the foreground.
- * @param {string} gate hs or linux.
- * @param {string[]} files Repo-relative test files of that driver.
- * @param {string} root Checkout whose driver runs.
- * @returns {object} spawnSync-like result.
- */
-function runLuaFiles(gate, files, root) {
-	const listFile = writeTestList(gate, files, DRIVER_OF_GATE[gate]);
-	try {
-		const plan = luaCommand(gate, listFile, root);
-		if (!plan.command) return plan;
-		return spawnSync(plan.command, plan.args, { cwd: root, stdio: 'inherit', windowsHide: true });
-	} finally {
-		fs.rmSync(listFile, { force: true });
-	}
 }
 
 /**
@@ -2019,7 +1945,11 @@ function writeChangeScope(files) {
 
 // The gates that run JS checks and name their red checks in timing journals.
 const JS_GATES = new Set(['js', 'cross-cutting', 'feature-js']);
-const LUA_GATES = new Set(['hs', 'linux']);
+
+/** Whether a gate ran and did not pass. */
+function isRed(res) {
+	return !res.skipped && !res.preExisting && !(res.status === 0 && !res.signal && !res.error);
+}
 
 /**
  * Re-runs red results on the base of the change, in a temporary worktree
@@ -2078,8 +2008,6 @@ function baselineContext(baseRef) {
 			baseIds = resolveIds(JSON.parse(fs.readFileSync(path.join(baseRoot, MANIFEST_REL), 'utf8')));
 		return path.join(baseRoot, basePath(file, REPO_IDS, baseIds));
 	};
-	const isRed = (res) =>
-		!res.skipped && !res.preExisting && !(res.status === 0 && !res.signal && !res.error);
 	return {
 		/** Runs JS checks on the base; a check the base lacks is unknown there. */
 		js(ids) {
@@ -2112,17 +2040,47 @@ function baselineContext(baseRef) {
 			return { failed: Verdict.redChecksFromJournals(journal), unknown };
 		},
 		/**
-		 * Lists the files the base lacks; with no base, all of them, since
-		 * none can then be pre-existing.
+		 * Runs lists of test files of a Lua gate on the base, each list in its own
+		 * runner process. A list the base cannot run whole is unknown there.
+		 * @param {string} gate Lua gate name.
+		 * @param {string[][]} lists Repo-relative test files of the change.
+		 * @returns {Promise<{red: string[], unknown: boolean}[]>} One result per list.
 		 */
-		lacks(files) {
+		async lua(gate, lists) {
+			const unknown = { red: [], unknown: true };
 			let baseRoot;
 			try {
 				baseRoot = root();
 			} catch {
-				return [...files];
+				return lists.map(() => unknown);
 			}
-			return files.filter((file) => !fs.existsSync(inBase(baseRoot, file)));
+			const app = inBase(baseRoot, Features.APP_ROOT);
+			const runnable =
+				fs.existsSync(path.join(app, '_shared', 'tests', 'lua', 'core', 'runner_files.lua')) &&
+				lists.map((files) => files.every((file) => fs.existsSync(inBase(baseRoot, file))));
+			if (!runnable || !runnable.includes(true)) return lists.map(() => unknown);
+			const driver = DRIVER_OF_GATE[gate];
+			const outcome = await runLuaShards({
+				driver,
+				driverRoot: path.join(app, driver),
+				lists: lists.filter((_, index) => runnable[index]).map((files) => inDriver(gate, files)),
+				jobs: hostJobs(),
+				receipt: false
+			});
+			if (outcome.skipped) return lists.map(() => unknown);
+			const ran = [...outcome.shards];
+			return lists.map((files, index) => {
+				if (!runnable[index]) return unknown;
+				const shard = ran.shift();
+				if (shard.status === null) return unknown;
+				const named = redModulesOfLog(shard.output);
+				const red = files.filter((_, at) => named.has(moduleOf(shard.files[at])));
+				// A lone file's exit status is its verdict even when no line names it.
+				return {
+					red: files.length === 1 && shard.status !== 0 ? [...files] : red,
+					unknown: false
+				};
+			});
 		},
 		/** Runs one whole gate on the base; one the base cannot run is unknown there. */
 		gate(gate, info) {
@@ -2140,45 +2098,29 @@ function baselineContext(baseRef) {
 				return unknown;
 			const spec = GATE_COMMANDS[gate];
 			const script = gate === 'format' && info.changedOnly ? 'format:check:changed' : spec.npm;
-			if (script && !LUA_GATES.has(gate)) {
+			if (script) {
 				const scripts =
 					JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8')).scripts || {};
 				if (!scripts[script]) return unknown;
 			}
-			const filesOption = {
-				'ahk-suite': path.join(
+			if (Array.isArray(info.files)) {
+				const framework = path.join(
 					inBase(baseRoot, Features.APP_ROOT),
 					'windows',
 					'tests',
 					'test_framework.ahk'
-				),
-				hs: path.join(
-					inBase(baseRoot, Features.APP_ROOT),
-					'_shared',
-					'tests',
-					'lua',
-					'core',
-					'runner_files.lua'
-				),
-				linux: path.join(
-					inBase(baseRoot, Features.APP_ROOT),
-					'_shared',
-					'tests',
-					'lua',
-					'core',
-					'runner_files.lua'
+				);
+				if (
+					!fs.existsSync(framework) ||
+					!fs.readFileSync(framework, 'utf8').includes('_AHK_FILES_LIST')
 				)
-			}[gate];
-			if (Array.isArray(info.files) && filesOption) {
-				const owner = fs.existsSync(filesOption) ? fs.readFileSync(filesOption, 'utf8') : '';
-				if (gate === 'ahk-suite' ? !owner.includes('_AHK_FILES_LIST') : owner === '')
 					return unknown;
 			}
 			const saved = gateRoot;
 			gateRoot = baseRoot;
 			let res;
 			try {
-				res = LUA_GATES.has(gate) ? runLuaFiles(gate, info.files, baseRoot) : runGate(gate, info);
+				res = runGate(gate, info);
 			} finally {
 				gateRoot = saved;
 			}
@@ -2193,15 +2135,71 @@ function baselineContext(baseRef) {
 }
 
 /**
- * Re-runs some files of a Lua gate on the change.
+ * The names a Lua runner lists files under: relative to the driver folder.
  * @param {string} gate Lua gate name.
- * @param {string[]} files Files to run.
- * @returns {boolean} True when the run is red or did not complete.
+ * @param {string[]} files Repo-relative test files.
+ * @returns {string[]}
  */
-function luaFilesRedAlone(gate, files) {
-	console.log(`verify-change: re-running ${files.length} ${gate} test file(s) alone...`);
-	const res = runLuaFiles(gate, files, REPO_ROOT);
-	return !!(res.skipped || res.error || res.signal || res.status !== 0);
+function inDriver(gate, files) {
+	const prefix = `${Features.APP_ROOT}/${DRIVER_OF_GATE[gate]}/`;
+	return files.map((file) => file.slice(prefix.length));
+}
+
+/**
+ * Re-runs files of a Lua gate on the change, each alone in its own process.
+ * @param {string} gate Lua gate name.
+ * @param {string[]} files Repo-relative test files.
+ * @returns {Promise<string[]>} The files red alone.
+ */
+async function luaFilesRedAlone(gate, files) {
+	console.log(`verify-change: re-running ${files.length} red ${gate} test file(s) alone...`);
+	const driver = DRIVER_OF_GATE[gate];
+	const { shards } = await runLuaShards({
+		driver,
+		driverRoot: path.join(REPO_ROOT, Features.APP_ROOT, driver),
+		lists: inDriver(gate, files).map((file) => [file]),
+		jobs: hostJobs()
+	});
+	return files.filter((_, index) => shards[index].red.length > 0);
+}
+
+/**
+ * Turns a red Lua gate into the verdict of change-verdict.cjs, file by file:
+ * only the red files are re-run, alone and on the base.
+ * @param {string} gate Lua gate name.
+ * @param {object} info Its selection.
+ * @param {object} res Its red result, with the shards that ran.
+ * @param {object} baseline baselineContext().
+ * @param {(gate: string, files: string[]) => Promise<string[]>} [redAlone]
+ *   Re-runs files on the change; answers those red alone.
+ * @returns {Promise<object>} A red result, or one carrying preExisting.
+ */
+async function judgeLuaRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
+	const prefix = `${Features.APP_ROOT}/${DRIVER_OF_GATE[gate]}/`;
+	const repoPaths = (files) => files.map((file) => prefix + file);
+	// A runner that died before its report leaves every file of the change red.
+	const shards = res.shards
+		? res.shards.map(({ files, red }) => ({ files: repoPaths(files), red: repoPaths(red) }))
+		: [{ files: info.files, red: info.files }];
+	// A red run whose shards are all green failed outside any file: it blocks.
+	if (shards.every((shard) => shard.red.length === 0)) return res;
+	return conclude(
+		gate,
+		res,
+		await Verdict.classifyLuaFiles({
+			shards,
+			redAlone: (files) => redAlone(gate, files),
+			baseline: (lists) => baseline.lua(gate, lists)
+		})
+	);
+}
+
+/** Prints a verdict; only the reds the change introduced keep the gate red. */
+function conclude(gate, res, verdict) {
+	const lines = Verdict.describeVerdict(verdict);
+	for (const line of lines) console.log(`  ${gate}: ${line}`);
+	if (verdict.blocking.length > 0) return { ...res, status: res.status || 1 };
+	return { preExisting: lines.join('; ') || 'every red result was explained' };
 }
 
 /**
@@ -2212,25 +2210,11 @@ function luaFilesRedAlone(gate, files) {
  * @param {object} info Its selection.
  * @param {object} res Its red result.
  * @param {object} baseline baselineContext().
- * @param {(gate: string, files: string[]) => boolean} [redAlone] Re-runs Lua
- *   files on the change; true when red.
  * @returns {object} A red result, or one carrying preExisting.
  */
-function judgeRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
+function judgeRed(gate, info, res, baseline) {
 	let verdict;
-	const newFiles =
-		LUA_GATES.has(gate) && Array.isArray(info.files) && info.files.length > 0
-			? baseline.lacks(info.files)
-			: [];
-	if (newFiles.length > 0)
-		verdict = Verdict.classifyNewFiles({
-			gate,
-			files: info.files,
-			newFiles,
-			redAlone: (files) => redAlone(gate, files),
-			baseline: (files) => baseline.gate(gate, { ...info, files })
-		});
-	else if (JS_GATES.has(gate) && res.journal) {
+	if (JS_GATES.has(gate) && res.journal) {
 		const red = Verdict.redChecksFromJournals(res.journal);
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;
@@ -2254,10 +2238,7 @@ function judgeRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
 			retry: null,
 			baseline: () => baseline.gate(gate, info)
 		});
-	const lines = Verdict.describeVerdict(verdict);
-	for (const line of lines) console.log(`  ${gate}: ${line}`);
-	if (verdict.blocking.length > 0) return { ...res, status: res.status || 1 };
-	return { preExisting: lines.join('; ') || 'every red result was explained' };
+	return conclude(gate, res, verdict);
 }
 
 // Gates whose scoped run starts before the others and runs beside them.
@@ -2300,9 +2281,15 @@ function runGates(gates, changeGates, diagnose, baseline = null) {
 	const classifications = [];
 	const runStarted = Date.now();
 	const background = new Map();
+	let slots = null;
 	for (const gate of BACKGROUND_GATES) {
 		const info = gates.get(gate);
 		if (info && Array.isArray(info.files) && info.files.length > 0) {
+			// Two runners or more then share the host's cores (job-slots.cjs).
+			if (slots === null) {
+				slots = startSlotServer();
+				process.env[ADDRESS_VARIABLE] = slots.address;
+			}
 			background.set(gate, startLuaFiles(gate, info.files));
 			console.log(
 				`verify-change: ${gate} started in the background (${info.files.length} test file(s)).`
@@ -2362,15 +2349,23 @@ function runGates(gates, changeGates, diagnose, baseline = null) {
 	};
 	/** Lets a red gate block only on what the change introduced. */
 	const judge = (gate, info, res) => {
-		const red = !res.skipped && !(res.status === 0 && !res.signal && !res.error);
-		return baseline && red && !wasInterrupted(res) ? judgeRed(gate, info, res, baseline) : res;
+		return baseline && isRed(res) && !wasInterrupted(res)
+			? judgeRed(gate, info, res, baseline)
+			: res;
+	};
+	const release = () => {
+		if (slots !== null) {
+			slots.stop();
+			delete process.env[ADDRESS_VARIABLE];
+		}
+		if (baseline) baseline.dispose();
 	};
 	const finish = () => {
-		if (baseline) baseline.dispose();
+		release();
 		return reportGates(classifications, failed, diagnosticBlockers, diagnose);
 	};
 	const interrupted = () => {
-		if (baseline) baseline.dispose();
+		release();
 		return INTERRUPTED_EXIT;
 	};
 	for (const [gate, info] of gates) {
@@ -2385,8 +2380,12 @@ function runGates(gates, changeGates, diagnose, baseline = null) {
 		for (const [gate, run] of background) {
 			header(gate, gates.get(gate));
 			const res = await run.result;
-			if (run.log) printBackgroundLog(gate, run.log, res);
-			if (!record(gate, judge(gate, gates.get(gate), res), runStarted)) return interrupted();
+			printBackgroundLog(gate, run.log, res);
+			const judged =
+				baseline && isRed(res) && !wasInterrupted(res)
+					? await judgeLuaRed(gate, gates.get(gate), res, baseline)
+					: res;
+			if (!record(gate, judged, runStarted)) return interrupted();
 		}
 		return finish();
 	})();
@@ -2465,6 +2464,7 @@ module.exports = {
 	namesFile,
 	wasInterrupted,
 	judgeRed,
+	judgeLuaRed,
 	basePath,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered

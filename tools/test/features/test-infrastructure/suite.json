@@ -723,11 +723,19 @@
 		},
 		{
 			"id": "js-parallel-runners",
-			"ordinal": 875,
+			"ordinal": 888,
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
 			"args": ["tools/test/test-parallel-runners.cjs"],
 			"repro": "npm run test:parallel-runners"
+		},
+		{
+			"id": "js-lua-shards",
+			"ordinal": 889,
+			"name": "the sharded Lua suites run every listed file and name each red one",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-shards.cjs"],
+			"repro": "npm run test:lua-shards"
 		}
 	]
 }

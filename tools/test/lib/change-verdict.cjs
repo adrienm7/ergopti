@@ -15,9 +15,9 @@
  *    probe, a second run, a run on the base commit. No error text is read and
  *    nothing is called flaky.
  * 2. A check or test file the base does not have cannot be pre-existing: its
- *    red blocks. When a scoped file list mixes such new files with files
- *    the base has, the halves are judged apart (classifyNewFiles): the new
- *    files must pass alone, and only the base's own files can be pre-existing.
+ *    red blocks. The Lua suites are judged file by file (classifyLuaFiles):
+ *    only the red files run again, and a red the base shares never excuses
+ *    another file's red.
  * 3. The base runs in a temporary detached worktree, in the main checkout's
  *    ignored .claude/worktrees folder, with the isolated Git
  *    environment; its node_modules junction is removed with rmdir before the
@@ -74,43 +74,39 @@ function classifyFailures({ failed, requiresOf, missing, retry, baseline }) {
 }
 
 /**
- * Judges a red file-scoped gate whose file list holds files the base lacks.
- * The new files run alone on the change and must pass. The files the base
- * has run alone on the change; still red there, they run on the base, where
- * red is pre-existing and green (or a base that cannot run them) blocks. Two
- * halves that pass apart while the whole run was red fail only together,
- * which the change introduced: that blocks.
+ * Judges the red files of a Lua gate, each on its own. A file red alone is
+ * pre-existing only when it is red alone on the base too. A file that passes
+ * alone was red beside its shard, which the change introduced unless the same
+ * file is red on the base after the same earlier files. A file the base lacks
+ * can never be pre-existing.
  * @param {object} input Classification inputs.
- * @param {string} input.gate Gate name.
- * @param {string[]} input.files The scoped file list of the red run.
- * @param {string[]} input.newFiles Those the base lacks (non-empty).
- * @param {(files: string[]) => boolean} input.redAlone Runs files on the change; true when red.
- * @param {(files: string[]) => {failed: string[], unknown: string[]}} input.baseline Runs files on the base.
- * @returns {{environment: object[], passedAlone: string[], preExisting: string[], blocking: string[]}}
+ * @param {{files: string[], red: string[]}[]} input.shards Runner processes of the red run.
+ * @param {(files: string[]) => Promise<string[]>} input.redAlone Runs each file alone on
+ *   the change; returns the red ones.
+ * @param {(lists: string[][]) => Promise<{red: string[], unknown: boolean}[]>} input.baseline
+ *   Runs each list in one process on the base.
+ * @returns {Promise<{environment: object[], passedAlone: string[], preExisting: string[], blocking: string[]}>}
  */
-function classifyNewFiles({ gate, files, newFiles, redAlone, baseline }) {
-	if (newFiles.length === 0)
-		throw new Error(`classifyNewFiles(${gate}) needs at least one new file`);
-	const fresh = new Set(newFiles);
-	const existing = files.filter((file) => !fresh.has(file));
-	const verdict = (classes) => ({
-		environment: [],
-		passedAlone: [],
-		preExisting: [],
-		blocking: [],
-		...classes
+async function classifyLuaFiles({ shards, redAlone, baseline }) {
+	const red = shards.flatMap((shard) => shard.red);
+	if (red.length === 0) throw new Error('classifyLuaFiles needs at least one red file');
+	const alone = new Set(await redAlone(red));
+	const lists = shards.flatMap((shard) =>
+		shard.red.map((file) => ({
+			file,
+			list: alone.has(file) ? [file] : shard.files.slice(0, shard.files.indexOf(file) + 1)
+		}))
+	);
+	const base = await baseline(lists.map(({ list }) => list));
+	const verdict = { environment: [], passedAlone: [], preExisting: [], blocking: [] };
+	lists.forEach(({ file }, index) => {
+		if (!base[index].unknown && base[index].red.includes(file)) verdict.preExisting.push(file);
+		else
+			verdict.blocking.push(
+				alone.has(file) ? file : `${file} (green alone, red after the files of its shard)`
+			);
 	});
-	const newId = `${gate} (files the base lacks: ${newFiles.join(', ')})`;
-	if (redAlone(newFiles)) return verdict({ blocking: [newId] });
-	if (existing.length === 0 || !redAlone(existing))
-		return verdict({ blocking: [`${gate} (red only when its files run together)`] });
-	const existingId = `${gate} (files the base has)`;
-	const base = baseline(existing);
-	const redOnBase = base.unknown.length === 0 && base.failed.length > 0;
-	return verdict({
-		passedAlone: [newId],
-		...(redOnBase ? { preExisting: [existingId] } : { blocking: [existingId] })
-	});
+	return verdict;
 }
 
 /**
@@ -231,7 +227,7 @@ function createBaseWorktree(repoRoot, baseRef) {
 
 module.exports = {
 	classifyFailures,
-	classifyNewFiles,
+	classifyLuaFiles,
 	createBaseWorktree,
 	describeVerdict,
 	redChecksFromJournals
