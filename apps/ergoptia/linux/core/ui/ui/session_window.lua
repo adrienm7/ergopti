@@ -15,6 +15,7 @@
 
 local Logger = require("core.logger.engine.shim")
 local Json = require("core.text.engine.json")
+local PageWindow = require("core.ui.engine.webview.page_window")
 
 local M = {}
 
@@ -28,10 +29,7 @@ Window.__index = Window
 ---   boot must not }.
 --- @return table window
 function M.new(options)
-	for _, field in ipairs({ "app_id", "receiver", "name", "manager" }) do
-		if options[field] == nil then error("a session window needs its " .. field, 2) end
-	end
-	return setmetatable({ options = options, active = nil }, Window)
+	return PageWindow.create(Window, options, { "app_id", "receiver", "name", "manager" })
 end
 
 --- Revokes one session without touching a replacement page.

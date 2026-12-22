@@ -1033,6 +1033,7 @@ return {
 	"tests.unit.core.ui.tooltip.test_llm_overlay_lines",
 	"tests.unit.core.ui.tooltip.test_llm_overlay_shared_stack",
 	"tests.unit.core.ui.webview.test_page_messages",
+	"tests.unit.core.ui.webview.test_page_window",
 	"tests.unit.core.ui.webview.test_retired_bridge",
 	"tests.unit.menu.about.test_log_openers",
 	"tests.unit.menu.hotstrings.test_extension_hotstrings",

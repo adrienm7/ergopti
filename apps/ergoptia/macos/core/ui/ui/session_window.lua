@@ -20,6 +20,7 @@
 local WebviewResult = require("core.ui.adapters.webview_result")
 local WebviewChannel = require("core.ui.adapters.webview_channel")
 local Json = require("core.text.engine.json")
+local PageWindow = require("core.ui.engine.webview.page_window")
 
 local M = {}
 
@@ -49,10 +50,7 @@ Window.__index = Window
 ---   logger, geometry = function() -> { width, height } }.
 --- @return table window
 function M.new(options)
-	for _, field in ipairs({ "app_id", "bridge", "receiver", "name", "builder", "logger", "geometry" }) do
-		if options[field] == nil then error("a session window needs its " .. field, 2) end
-	end
-	return setmetatable({ options = options, active = nil, retiring = nil }, Window)
+	return PageWindow.create(Window, options, { "app_id", "bridge", "receiver", "name", "builder", "logger", "geometry" })
 end
 
 --- Revokes callbacks before any native close operation can reenter the host.
