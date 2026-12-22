@@ -66,7 +66,7 @@ try {
 	fs.writeFileSync(path.join(sandbox, '_shared', 'tray', 'data', 'ergopti_tray.png'), logo);
 	for (const format of ['deb', 'rpm', 'appimage']) {
 		const source = fs.readFileSync(
-			path.join(ROOT, `{tools}/build/build-linux-${format}.sh`),
+			repoPaths.abs('tools.build', `build-linux-${format}.sh`),
 			'utf8'
 		);
 		const section = source.match(

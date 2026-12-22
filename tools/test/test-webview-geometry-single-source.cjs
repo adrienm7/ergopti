@@ -19,7 +19,8 @@
  *            ui_builder.get_app_geometry("<id>") at open time. The module must
  *            NOT hardcode a numeric size (no `get_centered_frame(<number>` and no
  *            `math.min(<number>, math.floor(...)` clamp). Adding a literal back
- *            fails this test.
+ *            fails this test. A window hosted by core/ui/ui/session_window.lua
+ *            passes its app id there instead, and that host resolves it.
  *   Windows — migrated hosts consume the manifest owner at open time; the
  *            remaining geometry literals must equal the manifest for that app. The expected strings are
  *            BUILT from the manifest at test time, so if the manifest changes the
@@ -87,6 +88,61 @@ function resolvesMacosGeometry(source, id) {
 		})
 	);
 }
+
+// The shared macOS host of the pages driven by a portable session: it resolves the
+// geometry of the app id its caller passes.
+const MACOS_SESSION_HOST = 'core/ui/ui/session_window.lua';
+
+/** The Lua source without its comments. */
+function luaCode(source) {
+	return source.replace(/--\[(=*)\[[\s\S]*?\]\1\]|--[^\r\n]*/g, '');
+}
+
+/**
+ * Whether a macOS window hands its app id to the shared session host.
+ * @param {string} source The window module.
+ * @param {string} id The manifest app id.
+ * @param {(moduleName: string) => string} readShared Reads a shared Lua module.
+ * @returns {boolean}
+ */
+function delegatesToSessionHost(source, id, readShared) {
+	const code = luaCode(source);
+	const host = /^local (\w+) = require\("core\.ui\.ui\.session_window"\)$/m.exec(code);
+	if (!host) return false;
+	const call = new RegExp(`= ${host[1]}\\.new\\(\\{\\s*app_id = (\\w+)\\.APP_ID\\b`).exec(code);
+	if (!call) return false;
+	const session = new RegExp(`^local ${call[1]} = require\\("([\\w.]+)"\\)$`, 'm').exec(code);
+	if (!session) return false;
+	return new RegExp(`^M\\.APP_ID = "${id}"$`, 'm').test(luaCode(readShared(session[1])));
+}
+
+const sessionWindowFixture = [
+	'local Session = require("example.session")',
+	'local SessionWindow = require("core.ui.ui.session_window")',
+	'local window = SessionWindow.new({ app_id = Session.APP_ID, name = "x" })'
+].join('\n');
+for (const [name, source, shared, expected] of [
+	['delegated', sessionWindowFixture, 'M.APP_ID = "prompt_editor"', true],
+	['another app id', sessionWindowFixture, 'M.APP_ID = "another_editor"', false],
+	['commented app id', sessionWindowFixture, '-- M.APP_ID = "prompt_editor"', false],
+	[
+		'another host',
+		sessionWindowFixture.replace('core.ui.ui.session_window', 'core.ui.ui.other'),
+		'M.APP_ID = "prompt_editor"',
+		false
+	],
+	[
+		'commented call',
+		sessionWindowFixture.replace('local window', '-- local window'),
+		'M.APP_ID = "prompt_editor"',
+		false
+	]
+])
+	assert.equal(
+		delegatesToSessionHost(source, 'prompt_editor', () => shared),
+		expected,
+		`session window fixture: ${name}`
+	);
 
 const geometryFixtures = [
 	['direct', 'local geo = ui_builder.get_app_geometry("prompt_editor")', true],
@@ -579,6 +635,17 @@ for (const [driver, language, owner, expected] of [
 }
 
 // ---- macOS defer checks --------------------------------------------------
+const sessionHost = luaCode(
+	fs.readFileSync(path.join(ROOT, SP, 'macos', MACOS_SESSION_HOST), 'utf8')
+);
+if (
+	!/\bui_builder\.get_app_geometry\(self\.app_id\)/.test(sessionHost) ||
+	/get_centered_frame\(\s*\d/.test(sessionHost)
+)
+	errors.push(`macos/${MACOS_SESSION_HOST}: must size its window from the caller's app id`);
+/** Reads a shared Lua module by its require name. */
+const readShared = (name) =>
+	fs.readFileSync(path.join(ROOT, SP, '_shared', `${name.split('.').join('/')}.lua`), 'utf8');
 for (const [id, rel] of Object.entries(MACOS_MODULES)) {
 	if (!apps[id]) {
 		errors.push(`manifest is missing app id "${id}" (referenced by macOS ${rel})`);
@@ -586,7 +653,7 @@ for (const [id, rel] of Object.entries(MACOS_MODULES)) {
 	}
 	const abs = path.join(ROOT, SP, 'macos', rel);
 	const src = fs.readFileSync(abs, 'utf8');
-	if (!resolvesMacosGeometry(src, id)) {
+	if (!resolvesMacosGeometry(src, id) && !delegatesToSessionHost(src, id, readShared)) {
 		errors.push(`macos/${rel}: must resolve geometry via ui_builder.get_app_geometry("${id}")`);
 	}
 	if (/get_centered_frame\(\s*\d/.test(src)) {

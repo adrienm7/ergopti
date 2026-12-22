@@ -218,7 +218,7 @@ function checkFixtures() {
 		assert.equal(new Set(names).size, names.length, target.id + ': state names are unique');
 		assert.ok(!names.includes('filled'), target.id + ': « filled » is the base state');
 		const scripts = fs
-			.readdirSync(path.join(UI, target.id))
+			.readdirSync(path.join(UI, target.id), { recursive: true })
 			.filter((name) => name.endsWith('.js'))
 			.map((name) => fs.readFileSync(path.join(UI, target.id, name), 'utf8'))
 			.join('\n');
