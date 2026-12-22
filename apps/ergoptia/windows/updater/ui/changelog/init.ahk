@@ -181,7 +181,7 @@ _CLW_BuildWindow(Channel, Request) {
 
 	WinTitle := t("changelog_window.window_title")
 	g := Gui_Create("+Resize +MinSize860x540", WinTitle)
-	g.BackColor := "0x1c1c1e"
+	g.BackColor := WebView_PageBackground()
 	g.MarginX   := 0
 	g.MarginY   := 0
 

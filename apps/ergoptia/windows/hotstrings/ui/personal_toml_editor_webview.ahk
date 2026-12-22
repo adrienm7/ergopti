@@ -120,7 +120,7 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 	try {
 		if !_HsEdWeb_OpeningCurrent(SessionEpoch)
 			return true
-		g.BackColor := "0x1e1e1e"
+		g.BackColor := WebView_PageBackground()
 		g.MarginX := 0
 		g.MarginY := 0
 		Placeholder := g.Add("Text", "x0 y0 w960 h660", "")
