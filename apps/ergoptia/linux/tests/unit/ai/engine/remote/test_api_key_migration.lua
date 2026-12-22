@@ -210,6 +210,11 @@ end
 -- about a real child (CI 43024025237: each attempt ended "done" at once).
 local PROCESS_OWNERS = { "core.process.adapters.owned_process", "core.process.adapters.shell_runner", "diagnostics.engine.adapter_errors" }
 
+-- What fresh() replaces for one case.
+local CASE_MODULES = { "ai.engine.api.api_remote", "ai.engine.local_servers.catalogue",
+	"ai.engine.policy.provider_config_policy", "ai.engine.local_servers.auth", "ai.engine.settings.api_token_store",
+	"ai.engine.settings.api_entries", "ai.engine.settings.api_key_migration" }
+
 -- Longest wait for a child to answer: a bound on a loaded runner, never a
 -- timing the case relies on.
 local SETTLE_MS = 20000
@@ -217,7 +222,8 @@ local SETTLE_MS = 20000
 --- Runs a case over a fresh migration, always shutting it down after.
 --- @param fn function Receives (migration, entries, store, scheduler, log).
 local function with_migration(fn)
-	local saved = {}
+	local loaded, saved = {}, {}
+	for name, module in pairs(package.loaded) do loaded[name] = module end
 	for _, name in ipairs(PROCESS_OWNERS) do
 		saved[name] = package.loaded[name]
 		package.loaded[name] = nil
@@ -234,6 +240,9 @@ local function with_migration(fn)
 		if not called then error(failure, 0) end
 	end)
 	for _, name in ipairs(PROCESS_OWNERS) do package.loaded[name] = saved[name] end
+	-- The real secret-tool store and the entries bound to it leave with the case:
+	-- a later module would otherwise save its keys through this host's keyring.
+	for _, name in ipairs(CASE_MODULES) do package.loaded[name] = loaded[name] end
 	if not ok then error(err, 0) end
 end
 
