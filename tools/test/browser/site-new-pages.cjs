@@ -47,6 +47,8 @@ const APP_SECTIONS = Object.freeze(['expansion', 'features', 'taphold', 'privacy
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
+/** The scripts of every new page: the kept look before the first paint, then the settings. */
+const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
 /** The pages of the header that have a script of their own. */
 const PAGE_SCRIPTS = Object.freeze({ '/search': ['search.js'] });
 const STILL_MS = 1500;
@@ -107,7 +109,7 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 	);
 }
 
-/** A new page is a document: no script but the page's own, no layout that scrolls sideways. */
+/** A new page is a document: no script but the frame's and the page's own, no layout that scrolls sideways. */
 async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 	await visit(page, origin, basePath, route);
 	await expectNewHeader(page, origin, basePath, t, route);
@@ -116,7 +118,7 @@ async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 		main: document.querySelectorAll('main#content').length,
 		scripts: [...document.scripts]
 			.filter((script) => script.type !== 'application/ld+json')
-			.map((script) => new URL(script.src || 'inline:').pathname.split('/').at(-1)),
+			.map((script) => (script.src ? new URL(script.src).pathname.split('/').at(-1) : 'inline')),
 		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth
 	}));
 	assert.deepEqual(
@@ -124,7 +126,7 @@ async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 		{
 			headings: 1,
 			main: 1,
-			scripts,
+			scripts: [...FRAME_SCRIPTS, ...scripts],
 			sideways: false
 		},
 		'New page ' + route
@@ -378,31 +380,8 @@ async function exerciseStillness(context, origin, basePath, inflight, quietMs) {
 	}
 }
 
-/**
- * Give a page the reader's own text size and spacing. The former frame reads them from the
- * stored settings; a new page has no settings dialog, so the browser gives it the same.
- * @param {object} page
- * @param {string} route
- * @param {{text: string}} preferences The stored settings.
- * @param {string} spacing The reader's spacing style sheet.
- */
-async function applyReading(page, route, preferences, spacing) {
-	if (isNewPage(route)) {
-		await page.addStyleTag({
-			content: `html { font-size: ${preferences.text}%; } ${spacing}`
-		});
-		return;
-	}
-	assert.equal(
-		await page.evaluate(() => document.documentElement.getAttribute('data-a11y-text')),
-		preferences.text,
-		'The reading settings apply to ' + route
-	);
-}
-
 module.exports = {
 	HOME_CARDS,
-	applyReading,
 	exerciseFrame,
 	exerciseHome,
 	exerciseNewPages,

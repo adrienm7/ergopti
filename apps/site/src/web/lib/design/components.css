@@ -184,7 +184,7 @@
 		text-decoration: underline;
 	}
 
-	/* The choice needs :has(); a browser without it follows the system. */
+	/* The choice needs :has() or the site's script; a browser without both follows the system. */
 	.themes {
 		display: none;
 	}
@@ -196,6 +196,10 @@
 			flex-wrap: wrap;
 			gap: 0.25rem;
 		}
+	}
+
+	[data-script] .themes {
+		display: flex;
 	}
 
 	.themes legend {

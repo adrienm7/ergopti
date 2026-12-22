@@ -23,6 +23,16 @@ shown.
 			<img src={asset('img/logo/logo_simple.svg')} alt="" width="24" height="24" />
 			{t('site.name')}
 		</a>
+		<button class="settings-button" type="button" aria-haspopup="dialog" title={t('reading.title')}>
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+				<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+					<circle cx="12" cy="12" r="10.75" />
+					<path d="M6.5 9.25 12 10.5l5.5-1.25M12 10.5v4m-2.6 4.5 2.6-4.5 2.6 4.5" />
+				</g>
+				<circle cx="12" cy="6.75" r="1.5" fill="currentColor" />
+			</svg>
+			<span class="spoken">{t('reading.title')}</span>
+		</button>
 		<button class="menu-button" type="button" popovertarget="site-menu">{t('site.menu')}</button>
 		<nav id="site-menu" class="menu" popover aria-label={t('nav.label')}>
 			<ul>

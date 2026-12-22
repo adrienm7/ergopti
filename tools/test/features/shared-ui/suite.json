@@ -1010,6 +1010,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
 			"repro": "npm run test:site-design"
+		},
+		{
+			"id": "site-preferences",
+			"ordinal": 876,
+			"name": "the site's head script restores the kept theme and reading settings before the first paint and survives damaged or refused storage, and the visit counter is one setting that loads and allows nothing while it is empty",
+			"cmd": "node",
+			"args": ["tools/test/test-site-preferences.cjs"],
+			"repro": "npm run test:site-preferences"
 		}
 	]
 }

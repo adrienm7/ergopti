@@ -8,12 +8,40 @@
 			"title": "Site map",
 			"licence": "Free software under the MIT licence.",
 			"privacy": "This site sets no cookie and shows no ads.",
-			"theme": "Theme of this page",
-			"theme_auto": "System",
+			"counted": "It counts visits with GoatCounter, without following anyone.",
+			"theme": "Theme",
+			"theme_system": "System",
 			"theme_light": "Light",
 			"theme_dark": "Dark",
 			"source": "Source code"
 		}
+	},
+	"reading": {
+		"title": "Reading settings",
+		"lead": "They apply to the whole site and to {@lab}, and stay in this browser.",
+		"font": {
+			"label": "Font",
+			"default": "The site's own",
+			"hyperlegible": "Atkinson Hyperlegible",
+			"dyslexic": "OpenDyslexic"
+		},
+		"text": {
+			"label": "Text size",
+			"100": "100%",
+			"125": "125%",
+			"150": "150%",
+			"200": "200%"
+		},
+		"spacing": "Space out letters, words and lines",
+		"measure": "Shorter lines",
+		"align": "Align all text to the start",
+		"contrast": "Higher contrast",
+		"colors": "Keyboard colours for colour blindness",
+		"motion": "No animation",
+		"close": "Done",
+		"reset": "Reset",
+		"refused": "This browser refuses to keep the settings: they apply to this page only.",
+		"missing": "The settings did not load. Check the connection and reload the page."
 	},
 	"products": {
 		"layout": "{@layout}",
@@ -482,7 +510,8 @@
 			"text": [
 				"The pages work without JavaScript, without images and with the keyboard alone.",
 				"They follow your system's theme, reduced motion and forced colours, and keep their layout with text at 200%.",
-				"Each page starts with a link that skips to its content."
+				"Each page starts with a link that skips to its content.",
+				"The reading settings, in the header, change the font, the text size, the spacing, the contrast and the colours of the keyboards. They need JavaScript."
 			]
 		},
 		"checks": {

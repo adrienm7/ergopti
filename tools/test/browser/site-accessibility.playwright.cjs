@@ -405,10 +405,10 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 				: null;
 		// Every page carries the settings dialog, closed on load: its heading is
 		// settled by the dialog shown, in one scheme (the scan above judged it).
-		const settings = page.locator('#a11y-settings-button');
+		const settings = page.locator('#a11y-settings-button, .settings-button');
 		if (scheme === 'light' && (await settings.count()) > 0) {
 			await settings.click();
-			await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+			await page.locator('#a11y-settings, .settings').waitFor({ state: 'visible' });
 			htmlcsScans.push({
 				group: scanGroup(route, 'page'),
 				where: null,
@@ -516,6 +516,13 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await noteReferenceKeyboard(page, origin, basePath, walked);
 		await newPages.exerciseFrame(page, origin, basePath, () =>
 			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
+		);
+		await page.click('.settings-button');
+		await page.locator('.settings').waitFor({ state: 'visible' });
+		assert.deepEqual(
+			await scanFrame(page.mainFrame(), axeSource, '.settings'),
+			[],
+			"The new pages' settings dialog has no violation"
 		);
 	} finally {
 		await page.close();
@@ -927,11 +934,10 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 					await smoke.settleFrames(page);
 					await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 					if (settings.preferences)
-						await newPages.applyReading(
-							page,
-							route,
-							settings.preferences,
-							reading.TEXT_SPACING_CSS
+						assert.equal(
+							await page.evaluate(() => document.documentElement.getAttribute('data-a11y-text')),
+							settings.preferences.text,
+							'The reading settings apply to ' + route
 						);
 					const frames = page
 						.frames()
