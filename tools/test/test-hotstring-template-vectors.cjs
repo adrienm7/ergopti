@@ -236,6 +236,7 @@ for (const [key, value] of Object.entries(registry.limits)) {
 for (const list of [
 	registry.parse_refusals,
 	registry.render_refusals,
+	registry.draw_refusals,
 	registry.keys,
 	registry.date_tokens
 ]) {

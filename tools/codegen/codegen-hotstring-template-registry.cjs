@@ -42,6 +42,7 @@ for (const list of [
 	'keys',
 	'parse_refusals',
 	'render_refusals',
+	'draw_refusals',
 	'examples'
 ]) {
 	if (!Array.isArray(registry[list]) || registry[list].length === 0) {

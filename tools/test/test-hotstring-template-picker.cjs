@@ -97,7 +97,11 @@ for (const os of OS_LIST) {
 }
 for (const family of registry.families)
 	assert.ok(en[`hotstring_template.family.${family}`], `family ${family} has no label`);
-for (const reason of [...registry.parse_refusals, ...registry.render_refusals]) {
+for (const reason of [
+	...registry.parse_refusals,
+	...registry.render_refusals,
+	...registry.draw_refusals
+]) {
 	assert.ok(
 		en[`hotstring_template.refusal.${reason}`],
 		`refusal ${reason} has no plain-words text`
