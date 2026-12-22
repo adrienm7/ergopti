@@ -12,7 +12,24 @@
 				"licence": "open-source",
 				"price": "free",
 				"source": "https://bepo.fr/wiki/Accueil",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "History",
+						"url": "https://bepo.fr/wiki/Historique",
+						"why": "Project timeline"
+					},
+					{
+						"label": "Ergo-L comparison",
+						"url": "https://ergol.org/bepo/",
+						"why": "Independent criticism of pinky and index load"
+					},
+					{
+						"label": "Statistics",
+						"url": "https://bepo.fr/wiki/Statistiques",
+						"why": "Published row and hand shares"
+					}
+				]
 			},
 			"features": [
 				{
@@ -26,11 +43,55 @@
 					"support": "yes",
 					"fact": "Downloads for GNU/Linux and Unix, Windows, macOS and others.",
 					"source": "https://bepo.fr/wiki/Accueil"
+				},
+				{
+					"key": "french-optimised",
+					"support": "yes",
+					"fact": "Bépo is a community-designed French layout built on the method of August Dvorak.",
+					"source": "https://bepo.fr/wiki/Présentation"
+				},
+				{
+					"key": "standardised",
+					"support": "yes",
+					"fact": "Bépo 1.1 is the normative annex B of NF Z71-300, published in April 2019.",
+					"source": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "It offers 17 dead keys on AltGr, 5 on AltGr+Shift and 11 more by double press.",
+					"source": "https://bepo.fr/wiki/Touches_mortes"
+				},
+				{
+					"key": "digits-direct-access",
+					"support": "no",
+					"fact": "Digits are on Shift of the number row, which carries frequent symbols instead.",
+					"source": "https://bepo.fr/wiki/Version_1.1"
+				},
+				{
+					"key": "english-optimised",
+					"support": "no",
+					"fact": "English received no specific optimisation and the Ergo-L authors call bépo poorly suited to English.",
+					"source": "https://ergol.org/alternatives/"
+				},
+				{
+					"key": "low-pinky-load",
+					"support": "no",
+					"fact": "The Ergo-L authors measure right-pinky load above 11% in French and 13.7% in English.",
+					"source": "https://ergol.org/bepo/"
 				}
 			],
-			"better": [],
+			"better": [
+				"It is standardised by AFNOR and has a long-established community and association behind it.",
+				"Its written placement rules (paired characters adjacent, capitals on Shift) give a durable, documented design method."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Bépo puts digits on Shift, while Ergopti gives digits in direct access.",
+				"Bépo is optimised for French only, while Ergopti also optimises English and code.",
+				"Bépo places m, z, w and ç in the right outer columns, while Ergopti was designed to lower outer-column use."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/bepo.md"
 		},
 		{
 			"id": "optimot",
@@ -44,7 +105,23 @@
 				"licence": "source-available",
 				"price": "free",
 				"source": "https://optimot.fr/pilotes.html",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Presentation",
+						"url": "https://optimot.fr/presentation.html"
+					},
+					{
+						"label": "Release notes",
+						"url": "https://optimot.fr/release-notes.html",
+						"why": "Version history"
+					},
+					{
+						"label": "Ergo-L comparison",
+						"url": "https://ergol.org/bepo/",
+						"why": "Independent right-pinky measurement"
+					}
+				]
 			},
 			"features": [
 				{
@@ -52,11 +129,55 @@
 					"support": "partial",
 					"fact": "CC BY-NC-SA: free to modify and share; commercial exploitation has conditions.",
 					"source": "https://optimot.fr/"
+				},
+				{
+					"key": "french-optimised",
+					"support": "yes",
+					"fact": "Optimot is a French and English layout presented as an evolution of bépo.",
+					"source": "https://optimot.fr/presentation.html"
+				},
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "It has drivers for Windows, macOS and Linux.",
+					"source": "https://optimot.fr/"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "About 2,500 characters are reachable through dead keys.",
+					"source": "https://optimot.fr/touches-mortes.html"
+				},
+				{
+					"key": "ortholinear-variant",
+					"support": "yes",
+					"fact": "It targets ISO and ANSI staggered boards as well as ortholinear and split boards.",
+					"source": "https://optimot.fr/presentation.html"
+				},
+				{
+					"key": "low-pinky-load",
+					"support": "partial",
+					"fact": "The Ergo-L team measures 11.2% right-pinky load for literary French, which the author disputes at 10.3%.",
+					"source": "https://ergol.org/bepo/"
+				},
+				{
+					"key": "free-licence",
+					"support": "no",
+					"fact": "It is published under CC BY-NC-SA, which the Ergo-L team classifies as non-free.",
+					"source": "https://ergol.org/stats/"
 				}
 			],
-			"better": [],
+			"better": [
+				"It reaches about 2,500 characters through dead keys, a far larger repertoire than Ergopti's.",
+				"It offers official variants for ortholinear and split boards."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.",
+				"Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.",
+				"Ergopti began in 2022 as Optim7, a direct derivative of Optimot."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/optimot.md"
 		},
 		{
 			"id": "ergo-l",
@@ -70,7 +191,24 @@
 				"spdx": "WTFPL",
 				"price": "free",
 				"source": "https://ergol.org/installation/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Presentation",
+						"url": "https://ergol.org/presentation/",
+						"why": "SFU tables and design goals"
+					},
+					{
+						"label": "Analysis article",
+						"url": "https://ergol.org/articles/analyse_et_optimisation/",
+						"why": "Method and analyser critique"
+					},
+					{
+						"label": "Repository",
+						"url": "https://github.com/Nuclear-Squid/ergol",
+						"why": "Source, corpus and analyser"
+					}
+				]
 			},
 			"features": [
 				{
@@ -84,11 +222,62 @@
 					"support": "yes",
 					"fact": "Works on keyboards from 33 to 105 keys.",
 					"source": "https://ergol.org/"
+				},
+				{
+					"key": "french-optimised",
+					"support": "yes",
+					"fact": "Ergo-L is a layout for French and English typists and programmers, released as 1.0.0 on 23 May 2024.",
+					"source": "https://ergol.org/articles/ergol_1_0_0/"
+				},
+				{
+					"key": "direct-accented-letters",
+					"support": "no",
+					"fact": "Every French accent is reached through a single dead key, which costs 2.5 to 4.0% extra keystrokes in French.",
+					"source": "https://ergol.org/presentation/"
+				},
+				{
+					"key": "compact-keyboards",
+					"support": "yes",
+					"fact": "All letters stay within one key of home (1DFH), so it fits boards of 33 to 105 keys.",
+					"source": "https://ergol.org/presentation/"
+				},
+				{
+					"key": "left-hand-shortcuts",
+					"support": "yes",
+					"fact": "It keeps Ctrl-Q/A/S/Z/X/C/V on the left hand.",
+					"source": "https://ergol.org/presentation/"
+				},
+				{
+					"key": "digits-direct-access",
+					"support": "yes",
+					"fact": "Digits are in direct access.",
+					"source": "https://ergol.org/presentation/"
+				},
+				{
+					"key": "os-bundled",
+					"support": "yes",
+					"fact": "The layout ships in xkeyboard-config as fr(ergol) and drivers are built with Kalamine.",
+					"source": "https://github.com/Nuclear-Squid/ergol"
+				},
+				{
+					"key": "published-corpus",
+					"support": "yes",
+					"fact": "Its French and English corpora are downloadable from the repository.",
+					"source": "https://github.com/Nuclear-Squid/ergol/tree/main/corpus"
 				}
 			],
-			"better": [],
+			"better": [
+				"It fits compact boards of 33 keys thanks to its one-key-from-home rule.",
+				"It ships in xkeyboard-config, so Linux users need no driver install.",
+				"It publishes a downloadable corpus and an open analyser that make its figures reproducible."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Ergo-L reaches accents through one dead key, while Ergopti gives direct French accented letters.",
+				"Ergo-L targets compact boards, while Ergopti targets full ISO keyboards with a seventh right-hand column.",
+				"The authors concede that dedicated English layouts do better at English."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/ergo-l.md"
 		},
 		{
 			"id": "colemak",
@@ -101,7 +290,19 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://colemak.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "FAQ",
+						"url": "https://colemak.com/FAQ",
+						"why": "Design claims and conceded limits"
+					},
+					{
+						"label": "Workman author critique",
+						"url": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/",
+						"why": "D/H centre-column criticism"
+					}
+				]
 			},
 			"features": [
 				{
@@ -109,11 +310,50 @@
 					"support": "yes",
 					"fact": "Pre-installed on Mac, Linux and Windows newer than Windows 11 24H2; downloads for older Windows.",
 					"source": "https://colemak.com/"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Colemak is an English touch-typing layout released on 1 January 2006.",
+					"source": "https://colemak.com/FAQ"
+				},
+				{
+					"key": "easy-migration",
+					"support": "yes",
+					"fact": "Only 17 keys move from QWERTY and only 2 change hands.",
+					"source": "https://colemak.com/Easy_to_learn"
+				},
+				{
+					"key": "left-hand-shortcuts",
+					"support": "yes",
+					"fact": "Its QWERTY-proximity constraint keeps Z, X, C and V in place.",
+					"source": "https://colemak.com/FAQ"
+				},
+				{
+					"key": "os-bundled",
+					"support": "yes",
+					"fact": "Wikipedia says it ships natively on macOS, Linux, Android, ChromeOS and BSD, and on Windows since Windows 11 24H2.",
+					"source": "https://en.wikipedia.org/wiki/Colemak"
+				},
+				{
+					"key": "centre-column-use",
+					"support": "no",
+					"fact": "D and H sit in the lateral-stretch centre columns, which Mod-DH later fixed.",
+					"source": "https://colemakmods.github.io/mod-dh/"
 				}
 			],
-			"better": [],
+			"better": [
+				"It ships natively in the major operating systems, so users need no driver install.",
+				"It moves only 17 keys from QWERTY, so migration is far cheaper than for Ergopti.",
+				"It is the third most popular English touch-typing layout, with a large community."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Colemak is English only, while Ergopti targets French, English and code.",
+				"Both keep the left-hand shortcuts, but Colemak does it by staying close to QWERTY.",
+				"Platform list relies on Wikipedia, a secondary source."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/colemak.md"
 		},
 		{
 			"id": "workman",
@@ -126,7 +366,19 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://workmanlayout.org/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Original post",
+						"url": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/",
+						"why": "Design philosophy and comments"
+					},
+					{
+						"label": "carpalx thread",
+						"url": "https://mk.bcgsc.ca/carpalx/docs/workman-thread.txt",
+						"why": "carpalx effort comparison"
+					}
+				]
 			},
 			"features": [
 				{
@@ -140,11 +392,47 @@
 					"support": "yes",
 					"fact": "ZXCV shortcuts stay reachable with one hand; 21 keys differ from QWERTY.",
 					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Workman is an English layout published on 6 September 2010.",
+					"source": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/"
+				},
+				{
+					"key": "centre-column-use",
+					"support": "yes",
+					"fact": "It avoids the two centre columns, rejecting Colemak's placement of D and H there.",
+					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "effort-grid",
+					"support": "yes",
+					"fact": "Its design rests on a hand-centred effort model of per-finger reach and fold preferences.",
+					"source": "https://workmanlayout.org/"
+				},
+				{
+					"key": "low-sfb",
+					"support": "no",
+					"fact": "The Mod-DH comparison gives Workman 3.15% same-finger bigrams against 1.67% for Colemak.",
+					"source": "https://colemakmods.github.io/mod-dh/compare.html"
+				},
+				{
+					"key": "left-hand-shortcuts",
+					"support": "no",
+					"fact": "Moving Z, X, C and V breaks copy and paste shortcuts, per Shai's critique.",
+					"source": "https://forum.colemak.com/post/6772"
 				}
 			],
-			"better": [],
+			"better": [
+				"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Workman is English only and moves the shortcut letters that Ergopti keeps on the left.",
+				"The research did not record official installers, so no platform is listed."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/workman.md"
 		},
 		{
 			"id": "canary",
@@ -159,7 +447,19 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Releases",
+						"url": "https://github.com/Apsu/Canary/releases",
+						"why": "v1.0 with community OS builds"
+					},
+					{
+						"label": "Layouts Wiki entry",
+						"url": "https://layouts.wiki/layouts/english/2022/canary/",
+						"why": "Uniform statistics"
+					}
+				]
 			},
 			"features": [
 				{
@@ -167,11 +467,48 @@
 					"support": "yes",
 					"fact": "Designed for almost 0% SFBs and few redirects.",
 					"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Canary is an English layout for the 30 letter-and-punctuation keys released on 1 July 2022.",
+					"source": "https://github.com/Apsu/Canary"
+				},
+				{
+					"key": "angle-mod",
+					"support": "yes",
+					"fact": "It has a row-stagger version meant for the Angle Mod and an ortholinear version.",
+					"source": "https://github.com/Apsu/Canary"
+				},
+				{
+					"key": "drivers",
+					"support": "partial",
+					"fact": "The v1.0 release credits an XKB file and an MSKLC file to community members.",
+					"source": "https://github.com/Apsu/Canary/releases"
+				},
+				{
+					"key": "design-log",
+					"support": "yes",
+					"fact": "The README records each choice together with the alternative it rejected.",
+					"source": "https://github.com/Apsu/Canary"
+				},
+				{
+					"key": "hand-balance",
+					"support": "no",
+					"fact": "The AKL doc calls it an extreme example of vowel-hand load, about 33/67 with right-thumb space.",
+					"source": "https://docs.google.com/document/d/1_a5Nzbkwyk1o0bvTctZrtgsee9jSP-6I0q3A0_9Mzm0/edit"
 				}
 			],
-			"better": [],
+			"better": [
+				"It documents each rejected alternative in the README, which makes the design traceable.",
+				"It publishes a separate official form per board type (row-stagger with Angle Mod and ortholinear)."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Canary is English only, while Ergopti targets French and English.",
+				"Canary was made by a community collaboration, while Ergopti has a single designer."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/canary.md"
 		},
 		{
 			"id": "engram",
@@ -186,7 +523,23 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://api.keyman.com/keyboard/engram_en",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Engram-en page",
+						"url": "https://engram-layouts.xyz/engram-en"
+					},
+					{
+						"label": "Zenodo archive",
+						"url": "https://zenodo.org/records/22074579",
+						"why": "Archived code and data"
+					},
+					{
+						"label": "Engram 2021",
+						"url": "https://github.com/binarybottle/engram-2021",
+						"why": "Original Engram v2.0"
+					}
+				]
 			},
 			"features": [
 				{
@@ -200,12 +553,55 @@
 					"support": "yes",
 					"fact": "Installs on Windows, macOS and Linux through Keyman.",
 					"source": "https://raw.githubusercontent.com/binarybottle/engram/main/engram-en/README.md"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Engram-en, version 2025.10.31, replaced the original English Engram of 2021.",
+					"source": "https://github.com/binarybottle/engram"
+				},
+				{
+					"key": "other-languages",
+					"support": "yes",
+					"fact": "A Spanish Engram-es exists in both generations.",
+					"source": "https://github.com/binarybottle/engram"
+				},
+				{
+					"key": "peer-reviewed-method",
+					"support": "yes",
+					"fact": "The 2025 method based on crowdsourced typing preferences is described in an IJHCI article.",
+					"source": "https://github.com/binarybottle/engram"
+				},
+				{
+					"key": "open-pipeline",
+					"support": "yes",
+					"fact": "Code and data are published under open licences on GitHub and archived on Zenodo.",
+					"source": "https://zenodo.org/records/22074579"
+				},
+				{
+					"key": "keyman-distribution",
+					"support": "yes",
+					"fact": "Layouts are distributed through Keyman.",
+					"source": "https://github.com/binarybottle/engram"
+				},
+				{
+					"key": "low-sfb",
+					"support": "partial",
+					"fact": "The AKL doc's SFB for v2.0 rises from 1.126% without punctuation to 1.693% with it.",
+					"source": "https://docs.google.com/document/d/1_a5Nzbkwyk1o0bvTctZrtgsee9jSP-6I0q3A0_9Mzm0/edit"
 				}
 			],
-			"better": [],
+			"better": [
+				"Its open pipeline runs from measured human typing preferences to a layout, with a peer-reviewed method.",
+				"It regenerates layouts for another language from the same preference data."
+			],
 			"taken": [],
-			"differences": [],
-			"notes": "The former engram.dev domain now serves an online casino; never link it."
+			"differences": [
+				"Engram is designed first for ortholinear boards, while Ergopti targets full ISO keyboards.",
+				"Engram has no French version, while Ergopti is French first.",
+				"Distributed through Keyman; the research did not list the platforms, so none is listed."
+			],
+			"notes": "The former engram.dev domain now serves an online casino; never link it. Design rationale and criticisms: {layouts}/docs/research/engram.md"
 		},
 		{
 			"id": "colemak-dh",
@@ -218,7 +614,19 @@
 				"licence": "public-domain",
 				"price": "free",
 				"source": "https://colemakmods.github.io/mod-dh/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Typing effort model",
+						"url": "https://colemakmods.github.io/mod-dh/model.html",
+						"why": "Effort grid that justifies the mod"
+					},
+					{
+						"label": "Ergo mods",
+						"url": "https://dreymar.colemak.org/ergo-mods.html",
+						"why": "CurlAngle standard for row-stagger"
+					}
+				]
 			},
 			"features": [
 				{
@@ -238,11 +646,48 @@
 					"support": "yes",
 					"fact": "Keeps Colemak's low rate of same-finger bigrams; no key changes finger.",
 					"source": "https://colemakmods.github.io/mod-dh/"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Colemak Mod-DH is a modification of Colemak for English proposed in November 2014.",
+					"source": "https://forum.colemak.com/post/15897"
+				},
+				{
+					"key": "easy-migration",
+					"support": "yes",
+					"fact": "It moves D and H out of the centre columns without changing the finger of any key.",
+					"source": "https://colemakmods.github.io/mod-dh/"
+				},
+				{
+					"key": "angle-mod",
+					"support": "yes",
+					"fact": "On row-staggered boards it is used with the Angle mod, the CurlAngle standard.",
+					"source": "https://dreymar.colemak.org/ergo-mods.html"
+				},
+				{
+					"key": "effort-grid",
+					"support": "yes",
+					"fact": "Its typing effort model ranks the index bottom inner key above the top row and the centre column.",
+					"source": "https://colemakmods.github.io/mod-dh/model.html"
+				},
+				{
+					"key": "stable-recommendation",
+					"support": "partial",
+					"fact": "The recommendation moved from DHm to DHk and back to DHm in October 2020.",
+					"source": "https://dreymar.colemak.org/ergo-mods.html"
 				}
 			],
-			"better": [],
+			"better": [
+				"It separates physical geometry (staggered, Angle-modded or matrix) from the letter assignment in its published variants.",
+				"It ships in xkeyboard-config and several firmware formats, so it is easy to install."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Colemak Mod-DH is English only, while Ergopti targets French and English.",
+				"Its effort model was written by its own author, who acknowledges the bias."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/colemak-dh.md"
 		},
 		{
 			"id": "graphite",
@@ -256,7 +701,18 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://github.com/rdavison/graphite-layout",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Layouts Wiki entry",
+						"url": "https://layouts.wiki/layouts/english/2023/graphite/"
+					},
+					{
+						"label": "Commit history",
+						"url": "https://github.com/rdavison/graphite-layout/commits/main",
+						"why": "Initial commit and macOS bundle"
+					}
+				]
 			},
 			"features": [
 				{
@@ -264,11 +720,49 @@
 					"support": "partial",
 					"fact": "The author's repository ships installation files for macOS only.",
 					"source": "https://github.com/rdavison/graphite-layout/blob/main/INSTALL.md"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Graphite is a general-purpose English layout released on 9 April 2023.",
+					"source": "https://github.com/rdavison/graphite-layout/commits/main"
+				},
+				{
+					"key": "optimiser-designed",
+					"support": "yes",
+					"fact": "The letters were generated with Oxeylyzer, then the punctuation was tuned by hand over months.",
+					"source": "https://github.com/rdavison/graphite-layout"
+				},
+				{
+					"key": "qwerty-shift-pairs",
+					"support": "yes",
+					"fact": "It keeps every symbol on the same Shift layer as QWERTY so that shortcuts do not break.",
+					"source": "https://github.com/rdavison/graphite-layout"
+				},
+				{
+					"key": "published-metrics",
+					"support": "yes",
+					"fact": "The README publishes several analysers' outputs side by side, including a per-bigram SFB list.",
+					"source": "https://github.com/rdavison/graphite-layout"
+				},
+				{
+					"key": "documented-shortcomings",
+					"support": "yes",
+					"fact": "The README has a Shortcomings and Mitigations section naming BR, PH, MB, SC, SW and GS.",
+					"source": "https://github.com/rdavison/graphite-layout"
 				}
 			],
-			"better": [],
+			"better": [
+				"It publishes several analysers' outputs side by side, a model for reproducible reference data.",
+				"It documents its known weak bigrams with suggested alternate fingerings."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Graphite is English only, while Ergopti targets French and English.",
+				"Graphite keeps QWERTY Shift pairs, while Ergopti uses its own AltGr symbol layer.",
+				"Only a macOS bundle is recorded in the research."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/graphite.md"
 		},
 		{
 			"id": "hands-down",
@@ -287,6 +781,16 @@
 						"label": "QMK implementations",
 						"url": "https://github.com/moutis/HandsDown",
 						"why": "the repository itself is GPL-3.0"
+					},
+					{
+						"label": "Hands Down Neu",
+						"url": "https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu",
+						"why": "Recommended family"
+					},
+					{
+						"label": "More Variations",
+						"url": "https://sites.google.com/alanreiser.com/handsdown/home/more-variations",
+						"why": "Proposed French combos"
 					}
 				],
 				"checked": "2026-12-21"
@@ -303,11 +807,122 @@
 					"support": "partial",
 					"fact": "QMK firmware and Karabiner rules; no Windows or Linux system layout in the repository.",
 					"source": "https://github.com/moutis/HandsDown"
+				},
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Hands Down is a layout family designed mainly for English, with Japanese romaji in mind.",
+					"source": "https://sites.google.com/alanreiser.com/handsdown/home/design-notes"
+				},
+				{
+					"key": "firmware-implementation",
+					"support": "yes",
+					"fact": "QMK and ZMK implementations are on GitHub.",
+					"source": "https://github.com/moutis/HandsDown"
+				},
+				{
+					"key": "adaptive-keys",
+					"support": "yes",
+					"fact": "It removes residual SFBs with combos and Adaptive Keys such as AH typed as AU.",
+					"source": "https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu"
+				},
+				{
+					"key": "thumb-letter",
+					"support": "yes",
+					"fact": "The precious-metals variants of summer 2021 each put a letter on a thumb key.",
+					"source": "https://sites.google.com/alanreiser.com/handsdown/home"
+				},
+				{
+					"key": "low-sfs",
+					"support": "no",
+					"fact": "The AKL doc says it was designed without accounting for SFS, so you is a same-finger skipgram.",
+					"source": "https://docs.google.com/document/d/1_a5Nzbkwyk1o0bvTctZrtgsee9jSP-6I0q3A0_9Mzm0/edit"
 				}
 			],
-			"better": [],
+			"better": [
+				"It uses firmware combos and Adaptive Keys to remove the SFBs left after the letter layout is fixed.",
+				"It reduces pinky load from modifiers with home-row modifiers on a 34-key split board."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Hands Down's full benefit needs programmable firmware, while Ergopti works as an OS-level layout.",
+				"Hands Down is English first, while Ergopti is French first.",
+				"Firmware is listed as the official form; the OS bundles are not detailed per system in the research."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/hands-down.md"
+		},
+		{
+			"id": "halmak",
+			"product": {
+				"name": "Halmak",
+				"url": "https://github.com/MadRabbit/halmak",
+				"version": "Halmak 2.2",
+				"vendor": "Nikolay Nemshilov (MadRabbit, kaievns)",
+				"references": [
+					{
+						"label": "keyboard-genetics",
+						"url": "https://github.com/MadRabbit/keyboard-genetics",
+						"why": "Generator that produced it"
+					},
+					{
+						"label": "Layouts Wiki entry",
+						"url": "https://layouts.wiki/layouts/english/2010s/halmak/"
+					}
+				],
+				"platforms": ["macos", "linux", "android"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/MadRabbit/halmak",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "english-optimised",
+					"support": "yes",
+					"fact": "Halmak is an English layout generated in 2016 by a genetic algorithm.",
+					"source": "https://github.com/MadRabbit/halmak"
+				},
+				{
+					"key": "optimiser-designed",
+					"support": "yes",
+					"fact": "It was produced by the keyboard-genetics evolutionary generator.",
+					"source": "https://github.com/MadRabbit/keyboard-genetics"
+				},
+				{
+					"key": "drivers",
+					"support": "partial",
+					"fact": "It ships a macOS bundle plus Karabiner, Kinesis Advantage 2, Type Fu and Android integrations.",
+					"source": "https://github.com/MadRabbit/halmak"
+				},
+				{
+					"key": "low-sfb",
+					"support": "no",
+					"fact": "Independent analysers give it about 2.7 to 3.3% same-finger bigrams with repeats.",
+					"source": "https://thetypingcat.com/keyboard-layouts"
+				},
+				{
+					"key": "left-hand-shortcuts",
+					"support": "no",
+					"fact": "The C/V swap and the moved X and Z break the Ctrl/Cmd shortcuts.",
+					"source": "https://jwulf.github.io/blog/2019/11/ultimate-keyboard"
+				},
+				{
+					"key": "published-corpus",
+					"support": "no",
+					"fact": "The text used for evolution was never published.",
+					"source": "https://github.com/MadRabbit/keyboard-genetics"
+				}
+			],
+			"better": [
+				"It has the lowest finger travel of 36 layouts in The Typing Cat comparison, 69.2 m."
+			],
+			"taken": [],
+			"differences": [
+				"Halmak's fitness ignores rolls, redirects and skipgrams, while Ergopti scores them.",
+				"Halmak breaks the left-hand shortcuts, which Ergopti keeps."
+			],
+			"notes": "Design rationale and criticisms: {layouts}/docs/research/halmak.md"
 		}
 	]
 }

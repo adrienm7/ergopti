@@ -46,6 +46,9 @@ Their relative links to the app's shared UI helpers (`../i18n.js`,
 built-in corpus; `npm run codegen:hotstring-catalogue:js` writes
 `_generated/hotstring_catalogue.js`.
 
+[docs/research/](docs/research/README.md) holds the metric definitions of other
+analysers and the features they have and we lack.
+
 ## Tests
 
 Run the module's tests from the repository root:
@@ -81,6 +84,9 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).
 - **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).
+  - [Presentation](https://ergol.org/presentation/): SFU tables and design goals
+  - [Analysis article](https://ergol.org/articles/analyse_et_optimisation/): Method and analyser critique
+  - [Repository](https://github.com/Nuclear-Squid/ergol): Source, corpus and analyser
   - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.
 - **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).
   - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.
