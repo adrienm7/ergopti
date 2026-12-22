@@ -13,6 +13,10 @@
 			"theme_system": "System",
 			"theme_light": "Light",
 			"theme_dark": "Dark"
+		},
+		"copy": {
+			"text": "Development version: it can be broken or ahead of the app.",
+			"link": "Go to the site"
 		}
 	},
 	"languages": {
@@ -244,7 +248,8 @@
 			"title": "A few letters. A whole phrase.",
 			"lead": "Type an abbreviation and the magic key, ★. The text is there, in any program. Corrections need no key at all.",
 			"becomes": "becomes",
-			"link": "All {count} entries"
+			"link": "All {count} entries",
+			"shown": ["asap★", "gpo★", "fb★", "coeur"]
 		},
 		"features": {
 			"kicker": "And also",
@@ -631,7 +636,38 @@
 				"Choose {@layout} in the keyboard settings of your desktop."
 			]
 		},
-		"file": "Download for {system}"
+		"file": "Download for {system}",
+		"problems": {
+			"kicker": "If something is wrong",
+			"title": "Known problems, and what to do.",
+			"lead": "Still stuck? Ask below: we answer in English and in French.",
+			"items": {
+				"absent": {
+					"question": "The layout is not in the list",
+					"answer": "Restart the computer, or at least your session: each system reads its layouts when it starts. On Windows, look under the menu … of your language, then Add a keyboard. On a Mac, look under French, then under Others."
+				},
+				"excel": {
+					"question": "Excel empties the cell when I type +",
+					"answer": "This happens on Windows when + is typed with AltGr. Let {@app} emulate the layout: Excel then receives the character itself."
+				},
+				"variant": {
+					"question": "Which version do I pick on a Mac?",
+					"answer": "{@layout}, the standard one, or {@layout_plus} if you want the ★ key. Avoid the one with two +: its extra dead keys do not work on the lock screen, so you may not be able to type your password there."
+				},
+				"command": {
+					"question": "Is there a quicker way on Linux?",
+					"answer": "Yes, one command. It asks which version you want, installs it, checks that it works, and stops if it does not. It asks for your administrator password."
+				},
+				"diagnose": {
+					"question": "The layout does not work on Linux",
+					"answer": "Run this command. It changes nothing and prints a report on your system: join it to your question."
+				},
+				"deadkeys": {
+					"question": "Dead keys do nothing in some Linux programs",
+					"answer": "Under Wayland, some programs do not read the file that describes dead keys. Visual Studio Code is one of them. We know no complete remedy: letters that have their own key, such as é and ê, are not affected."
+				}
+			}
+		}
 	},
 	"accessibility": {
 		"title": "Accessibility statement",

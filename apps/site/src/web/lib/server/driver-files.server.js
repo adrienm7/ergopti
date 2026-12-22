@@ -8,6 +8,7 @@
  * ==============================================================================
  */
 
+import { withFrenchSpaces } from '../i18n/core.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -36,7 +37,8 @@ export function readJson(path) {
  * @returns {Record<string, unknown>} The filled catalogue.
  */
 export function readLocale(code) {
-	return products.fillCatalogue(readJson(resolve(LOCALES_ROOT, `${code}.json`)));
+	const texts = products.fillCatalogue(readJson(resolve(LOCALES_ROOT, `${code}.json`)));
+	return code === 'fr' ? withFrenchSpaces(texts) : texts;
 }
 
 /**
