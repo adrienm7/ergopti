@@ -29,6 +29,10 @@
 			"verdict": "self_explained",
 			"why": "its values are durations"
 		},
+		"configuration_menu.confirm_quit": {
+			"verdict": "self_explained",
+			"why": "says what is asked and when, under the « Quitting » header"
+		},
 		"configuration_menu.reading_font": {
 			"verdict": "self_explained",
 			"why": "names what changes; its values name the fonts"

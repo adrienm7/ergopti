@@ -2632,10 +2632,11 @@ Updater_OpenReleasesPage(*) {
 ; The document that lists every host the application contacts, as the installed
 ; version shipped it. AHK port of repository_url.lua document_url.
 ; @param Identity {Map} Updater_BuildIdentity().
-; @returns {String} On the release's own tag, else on the development branch.
+; @returns {String} On the release's own tag, else on the branch a source
+; checkout follows, which carries its channel's name.
 Updater_NetworkDocumentUrl(Identity := Updater_BuildIdentity()) {
 	Revision := (Identity["kind"] == "release" && Identity["version"] != "")
-		? "v" . RegExReplace(Identity["version"], "^v") : "dev"
+		? "v" . RegExReplace(Identity["version"], "^v") : UpdateChannels_UnreleasedBuildChannel()
 	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/docs/network-connections.md"
 }
 
