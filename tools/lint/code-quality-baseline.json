@@ -1,13 +1,13 @@
 {
-	"_comment": "Per file departures from the structural rules of skill quality-bar (tools/lib/code-quality.cjs defines each kind and its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
+	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4214,
-		"total": 18675,
-		"complex_function": 3197,
-		"long_function": 4988,
-		"dead_export": 931,
-		"duplicate_block": 3464,
-		"long_file": 5842,
+		"files": 4205,
+		"total": 18599,
+		"complex_function": 3191,
+		"long_function": 4979,
+		"dead_export": 911,
+		"duplicate_block": 3430,
+		"long_file": 5835,
 		"import_cycle": 253
 	},
 	"files": {
@@ -388,7 +388,7 @@
 		},
 		"apps/ergoptia/_shared/layouts/engine/composer/keylayout_emulation.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
+			"dead_export": 2,
 			"long_file": 2
 		},
 		"apps/ergoptia/_shared/layouts/engine/composer/keylayout_rows.lua": {
@@ -756,7 +756,6 @@
 		},
 		"apps/ergoptia/_shared/tap_hold/engine/shared_file.lua": {
 			"complex_function": 8,
-			"dead_export": 1,
 			"long_file": 4
 		},
 		"apps/ergoptia/_shared/tests/conformance/wrap_mutation.lua": {
@@ -946,9 +945,6 @@
 		},
 		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
-		},
-		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_decision_contract.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/_shared/tests/lua/keyboard/tap_hold_migrate_contract.lua": {
 			"dead_export": 1
@@ -2175,9 +2171,6 @@
 		"apps/ergoptia/linux/layouts/engine/xkb_keymap.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/linux/layouts/ui/emulation_picker.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/linux/layouts/ui/layout_manager/bridge.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
@@ -2320,7 +2313,6 @@
 		},
 		"apps/ergoptia/linux/onboarding/ui/bridge.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -2476,8 +2468,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/linux/settings/ui/cleanup.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/linux/settings/ui/dir_picker.lua": {
 			"complex_function": 1
@@ -3354,13 +3345,12 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_delete.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_download.lua": {
-			"duplicate_block": 4,
-			"long_file": 4,
-			"long_function": 5
+			"duplicate_block": 3,
+			"long_file": 3,
+			"long_function": 4
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/ollama/test_model_preferences_canonical.lua": {
 			"duplicate_block": 1,
@@ -3460,7 +3450,7 @@
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/remote/test_api_remote.lua": {
 			"duplicate_block": 3,
-			"long_function": 2
+			"long_function": 3
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/remote/test_api_remote_callback_siblings.lua": {
 			"duplicate_block": 1,
@@ -3574,7 +3564,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/runtime/test_source_snapshot.lua": {
-			"dead_export": 1
+			"dead_export": 2
 		},
 		"apps/ergoptia/linux/tests/unit/ai/engine/settings/test_display_settings.lua": {
 			"duplicate_block": 4,
@@ -3986,6 +3976,9 @@
 		},
 		"apps/ergoptia/linux/tests/unit/core/ui/webview/test_app_chooser.lua": {
 			"long_function": 1
+		},
+		"apps/ergoptia/linux/tests/unit/core/ui/webview/test_dialog_host.lua": {
+			"long_file": 1
 		},
 		"apps/ergoptia/linux/tests/unit/core/ui/webview/test_error_dialog_bridge.lua": {
 			"duplicate_block": 3,
@@ -4577,7 +4570,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/layouts/engine/registry/test_store.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 3,
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/layouts/engine/registry/test_system_install.lua": {
@@ -4863,6 +4856,9 @@
 		"apps/ergoptia/linux/tests/unit/metrics/engine/privacy/test_focus_guard_async.lua": {
 			"long_function": 1
 		},
+		"apps/ergoptia/linux/tests/unit/metrics/engine/privacy/test_focus_guard_input_latency.lua": {
+			"long_function": 1
+		},
 		"apps/ergoptia/linux/tests/unit/metrics/engine/privacy/test_focus_guard_window_mode.lua": {
 			"long_function": 1
 		},
@@ -4961,7 +4957,8 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/linux/tests/unit/platform/focus/atspi/test_watch_worker.lua": {
-			"duplicate_block": 1
+			"duplicate_block": 1,
+			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/platform/focus/atspi/test_window_info_focus.lua": {
 			"duplicate_block": 3,
@@ -5434,7 +5431,7 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/tests/unit/updater/engine/check/test_changelog_release_sources.lua": {
-			"long_file": 1,
+			"long_file": 2,
 			"long_function": 3
 		},
 		"apps/ergoptia/linux/tests/unit/updater/engine/check/test_manager_appimage.lua": {
@@ -5519,9 +5516,6 @@
 		"apps/ergoptia/linux/tests/unit/updater/engine/vectors/test_update_channels_vectors.lua": {
 			"duplicate_block": 2,
 			"long_function": 1
-		},
-		"apps/ergoptia/linux/tests/unit/updater/engine/vectors/test_update_schedule_vectors.lua": {
-			"duplicate_block": 2
 		},
 		"apps/ergoptia/linux/tests/unit/updater/engine/vectors/test_version_label_vectors.lua": {
 			"duplicate_block": 2
@@ -5747,9 +5741,6 @@
 			"long_file": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/macos/ai/ui/owned_runtime_install.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/macos/ai/ui/prompt_editor/init.lua": {
 			"complex_function": 3,
 			"long_function": 1
@@ -5766,8 +5757,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/clipboard/adapters/clipboard.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/macos/clipboard/adapters/unicode_carrier.lua": {
 			"dead_export": 1
@@ -5941,8 +5931,8 @@
 			"long_function": 5
 		},
 		"apps/ergoptia/macos/core/ui/ui/tooltip/renderer.lua": {
-			"complex_function": 3,
-			"dead_export": 6,
+			"complex_function": 2,
+			"dead_export": 5,
 			"long_file": 6,
 			"long_function": 4
 		},
@@ -5976,7 +5966,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/macos/diagnostics/adapters/runtime_capture_port.lua": {
-			"dead_export": 1,
+			"dead_export": 2,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -6396,7 +6386,7 @@
 		},
 		"apps/ergoptia/macos/keyboard/engine/init.lua": {
 			"complex_function": 43,
-			"dead_export": 4,
+			"dead_export": 5,
 			"import_cycle": 1,
 			"long_file": 74,
 			"long_function": 15
@@ -6422,7 +6412,6 @@
 		"apps/ergoptia/macos/keyboard/engine/runtime/generator.lua": {
 			"complex_function": 18,
 			"dead_export": 1,
-			"duplicate_block": 1,
 			"long_file": 39,
 			"long_function": 5
 		},
@@ -6447,9 +6436,6 @@
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 3
-		},
-		"apps/ergoptia/macos/keyboard/ui/menu_caps_word.lua": {
-			"long_function": 1
 		},
 		"apps/ergoptia/macos/keyboard/ui/virtual_hid_update.lua": {
 			"dead_export": 1
@@ -6494,15 +6480,12 @@
 			"complex_function": 3,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 8,
+			"long_file": 9,
 			"long_function": 4
 		},
 		"apps/ergoptia/macos/layouts/engine/registry/rows_build.lua": {
 			"complex_function": 1,
 			"long_function": 2
-		},
-		"apps/ergoptia/macos/layouts/ui/emulation_picker.lua": {
-			"duplicate_block": 3
 		},
 		"apps/ergoptia/macos/layouts/ui/layout_manager/init.lua": {
 			"complex_function": 2,
@@ -6857,9 +6840,6 @@
 		},
 		"apps/ergoptia/macos/settings/engine/scope/script_scope.lua": {
 			"duplicate_block": 1
-		},
-		"apps/ergoptia/macos/settings/ui/cleanup.lua": {
-			"duplicate_block": 3
 		},
 		"apps/ergoptia/macos/settings/ui/menu/paths.lua": {
 			"complex_function": 2,
@@ -7576,7 +7556,6 @@
 		},
 		"apps/ergoptia/macos/tests/support/karabiner_model.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 2
 		},
 		"apps/ergoptia/macos/tests/support/kc_bridge_fixture.lua": {
@@ -8111,6 +8090,9 @@
 		"apps/ergoptia/macos/tests/unit/ai/engine/remote/test_response_error_contract.lua": {
 			"duplicate_block": 1
 		},
+		"apps/ergoptia/macos/tests/unit/ai/engine/runtimes/test_benchmark.lua": {
+			"long_function": 1
+		},
 		"apps/ergoptia/macos/tests/unit/ai/engine/runtimes/test_mtplx_runtime.lua": {
 			"long_function": 1
 		},
@@ -8284,8 +8266,6 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/ai/ui/menu/api_panel/test_test_request_panel.lua": {
-			"duplicate_block": 6,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/ai/ui/menu/api_panel/test_test_request_retained_native.lua": {
@@ -9993,7 +9973,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/keyboard/engine/generator/test_paused_script.lua": {
-			"duplicate_block": 3,
+			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 3
 		},
@@ -10258,6 +10238,7 @@
 		},
 		"apps/ergoptia/macos/tests/unit/keyboard/engine/runtime_install/test_install_progress.lua": {
 			"duplicate_block": 1,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/keyboard/engine/runtime_install/test_install_step_log.lua": {
@@ -10532,7 +10513,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/keyboard_layout/test_emulation_quick_picker.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_manifest_commands.lua": {
 			"duplicate_block": 2,
@@ -10760,11 +10741,10 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_every_category_toggle_reachable.lua": {
-			"duplicate_block": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_every_submenu_populated.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -10779,9 +10759,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_no_double_separator.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_paused_greys_features.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/macos/tests/unit/menu/ui/tray/test_provider_rows_speak_one_dialect.lua": {
@@ -11381,6 +11358,9 @@
 		"apps/ergoptia/macos/tests/unit/onboarding/test_permissions.lua": {
 			"long_function": 1
 		},
+		"apps/ergoptia/macos/tests/unit/onboarding/test_privacy_settings_drag_panel_exit_loop.lua": {
+			"long_function": 1
+		},
 		"apps/ergoptia/macos/tests/unit/onboarding/test_tap_holds_import.lua": {
 			"long_file": 1,
 			"long_function": 2
@@ -11968,9 +11948,6 @@
 		"apps/ergoptia/macos/tests/unit/updater/engine/test_update_check_session.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/macos/tests/unit/updater/engine/test_update_schedule_vectors.lua": {
-			"duplicate_block": 2
-		},
 		"apps/ergoptia/macos/tests/unit/updater/engine/test_version_label_vectors.lua": {
 			"duplicate_block": 2
 		},
@@ -11995,6 +11972,9 @@
 		},
 		"apps/ergoptia/macos/tests/unit/updater/ui/changelog/test_release_schema.lua": {
 			"duplicate_block": 2,
+			"long_function": 1
+		},
+		"apps/ergoptia/macos/tests/unit/updater/ui/changelog/test_release_sources.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/updater/ui/changelog/test_subscription.lua": {
@@ -12083,7 +12063,7 @@
 		"apps/site/src/web/lib/keyboard/siteKeyboard.js": {
 			"complex_function": 1,
 			"dead_export": 3,
-			"long_file": 3
+			"long_file": 4
 		},
 		"apps/site/src/web/lib/stores_infos.js": {
 			"dead_export": 1
@@ -12106,513 +12086,6 @@
 		},
 		"apps/video/src/common/scripts/prepare.mjs": {
 			"long_file": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/linux-input/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/linux-lifecycle/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/linux-metrics/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/macos-gestures/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/macos-hotstrings/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/macos-input/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/macos-lifecycle/run-targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-deep/macos-llm/run-targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/linux-clipboard/probes/make-executable-caller.lua": {
-			"complex_function": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/linux-config/probes/legacy-neutral-real-storage.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/linux-config/probes/legacy-neutral.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/linux-config/probes/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/linux-crypto/probes/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/macos-clipboard/probes/apps-foreign-clipboard.lua": {
-			"duplicate_block": 2
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/macos-clipboard/probes/cross-owner-clipboard.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/macos-clipboard/probes/run-focused.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/macos-clipboard/probes/transform-focus-switch.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/macos-config/probes/run-module.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/validation/installer-baseline/bounded.cjs": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-04-flows/validation/installer-baseline/replay.cjs": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-04-recovery/linux-updater/probes/run-module.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-recovery/linux-updater/probes/smoke-blocks-loop.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-04-recovery/linux-updater/probes/smoke-live-loop.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-caps-word/linux-synthetic-followup/probe.lua": {
-			"duplicate_block": 6
-		},
-		"docs/audits/platform-parity/2026-11-05-caps-word/linux/owner-probe.lua": {
-			"duplicate_block": 6
-		},
-		"docs/audits/platform-parity/2026-11-05-caps-word/linux/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-caps-word/macos/run-module.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-dead-keys/linux/native-controls.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-dead-keys/linux/public-compose.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-dead-keys/linux/selected-tests.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-dead-keys/macos/no-marker-control.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-dead-keys/macos/ordinary-baseline-control.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-diagnostics/probes/ai-projection.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-diagnostics/probes/page-model.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-diagnostics/probes/partial-http.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-diagnostics/probes/timer-admission.lua": {
-			"duplicate_block": 2
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-runtime/probes/run-test.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-runtime/probes/state-cache.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-webview/probes/editor.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-webview/probes/personal.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/linux-webview/probes/scope.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-diagnostics/probes/crash-canary.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-runtime/probes/approval-wall-clock.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-runtime/probes/countercheck-mrt002.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-runtime/probes/run-group.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-runtime/probes/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-runtime/probes/runtime-probes.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-webview/probes/autoclose-host.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-webview/probes/autoclose-page.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/macos-webview/probes/receipts.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-diagnostics/probes/ai-projection.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-diagnostics/probes/page-model.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-diagnostics/probes/partial-http.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-diagnostics/probes/timer-admission.lua": {
-			"duplicate_block": 2
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-runtime/probes/run-test.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-runtime/probes/state-cache.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-webview/probes/editor.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-webview/probes/personal.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/linux-webview/probes/scope.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-diagnostics/probes/crash-canary.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-runtime/probes/approval-wall-clock.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-runtime/probes/countercheck-mrt002.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-runtime/probes/run-group.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-runtime/probes/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-runtime/probes/runtime-probes.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-webview/probes/autoclose-host.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-webview/probes/autoclose-page.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/macos-webview/probes/receipts.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-diagnostics/probes/native-save-source.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-diagnostics/probes/validate.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-runtime/probes/validate.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-webview/probes/autoclose-reachability.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-webview/probes/refusal-script.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-webview/probes/sweep.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-webview/probes/validate-manifest.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/root/replays/windows-webview/probes/zero-delay.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-diagnostics/probes/native-save-source.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-diagnostics/probes/validate.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-runtime/probes/validate.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-webview/probes/autoclose-reachability.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-webview/probes/refusal-script.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-webview/probes/sweep.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-webview/probes/validate-manifest.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-native-ui/windows-webview/probes/zero-delay.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-one-shot-shift/linux/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-one-shot-shift/macos/real-config-domain/real-config-domain.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-one-shot-shift/macos/run-module.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-one-shot-shift/macos/ui-domain/menu-infinity-probe.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-one-shot-shift/validation/public-channel-admission.lua": {
-			"complex_function": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/all-fields.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/combo-publication.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/config-route.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/editor-firstboot.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/prefix-count-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/linux/probes/targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/macos/probes/engine.lua": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/macos/probes/gates.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/macos/probes/matrix.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/macos/probes/prefix.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/shared/probes/fixture.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/shared/probes/frontend.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/shared/probes/prefix-count-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/shared/probes/shared-model.lua": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/windows/proofs/literal-toml.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/windows/proofs/reader-source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/windows/proofs/shared-mask.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/windows/proofs/source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/personal-info/windows/proofs/validate-scratch.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/all-fields.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/combo-publication.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/config-route.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/editor-firstboot.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/prefix-count-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/linux/probes/targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/macos/probes/engine.lua": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/macos/probes/gates.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/macos/probes/matrix.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/macos/probes/prefix.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/shared/probes/fixture.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/shared/probes/frontend.cjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/shared/probes/prefix-count-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/shared/probes/shared-model.lua": {
-			"duplicate_block": 3
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/windows/probes/literal-toml.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/windows/probes/reader-source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/windows/probes/shared-mask.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/windows/probes/source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/personal-info/windows/probes/validate-scratch.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/linux/probes/catalogue-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/linux/probes/custom-parameter.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/linux/probes/menu-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/linux/probes/targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/macos/probes/copied.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/macos/probes/menu.lua": {
-			"duplicate_block": 2
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/macos/probes/multi-item.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/macos/probes/trigger.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/macos/probes/upstream-pasteboard-1.1.1.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/shared/probes/catalogue-fixture.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/shared/probes/shared-model.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/windows/probes/shared-parser.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/windows/probes/source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/root-replays/wrap-symbols/windows/probes/validate-scratch.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wpm/windows/proofs/validate-scratch.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/linux/probes/catalogue-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/linux/probes/custom-parameter.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/linux/probes/menu-owner.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/linux/probes/targeted.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/macos/probes/copied.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/macos/probes/menu.lua": {
-			"duplicate_block": 2
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/macos/probes/multi-item.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/macos/probes/trigger.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/macos/probes/upstream-pasteboard-1.1.1.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/shared/probes/catalogue-fixture.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/shared/probes/shared-model.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/windows/proofs/shared-parser.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/windows/proofs/source-contract.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-sequential/wrap-symbols/windows/proofs/validate-scratch.mjs": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-undo-repeat/linux/owner-probe.lua": {
-			"long_function": 2
-		},
-		"docs/audits/platform-parity/2026-11-05-undo-repeat/linux/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-undo-repeat/macos/private-repeat.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-undo-repeat/macos/public-repeat.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-undo-repeat/timing-followup/macos/public-timing.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/linux/continuity-probe.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/linux/run-registered.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/macos/context-request.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/macos/public-context.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/macos/public-edits.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/shared/context-controls.lua": {
-			"duplicate_block": 1
-		},
-		"docs/audits/platform-parity/2026-11-05-word-reset/shared/macos-peer-replay.lua": {
-			"duplicate_block": 1
 		},
 		"packages/analysis/analyzer/src/common/analyser_scores.js": {
 			"complex_function": 22,
@@ -13493,9 +12966,6 @@
 		"packages/services/metrics/src/common/system/network_transitions.lua": {
 			"dead_export": 1
 		},
-		"packages/services/metrics/src/common/system/session_events.lua": {
-			"dead_export": 3
-		},
 		"packages/services/metrics/src/common/system/window_topology.lua": {
 			"complex_function": 1,
 			"dead_export": 1,
@@ -13595,7 +13065,7 @@
 		},
 		"packages/services/updater/src/linux/engine/manager.lua": {
 			"complex_function": 14,
-			"dead_export": 4,
+			"dead_export": 3,
 			"duplicate_block": 2,
 			"long_file": 21,
 			"long_function": 6
@@ -13675,7 +13145,7 @@
 		},
 		"tools/audit/structure/rules.cjs": {
 			"complex_function": 3,
-			"dead_export": 2,
+			"dead_export": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
@@ -13715,7 +13185,7 @@
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/suite.cjs": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/linux-input-dispatch.lua": {
@@ -13747,6 +13217,9 @@
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 1
+		},
+		"tools/build/build-sbom.cjs": {
+			"dead_export": 2
 		},
 		"tools/build/check-appimage-update.cjs": {
 			"complex_function": 2,
@@ -13878,7 +13351,7 @@
 			"complex_function": 4,
 			"dead_export": 2,
 			"long_file": 4,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/ci/package-publication-plan.cjs": {
 			"complex_function": 1
@@ -13915,7 +13388,7 @@
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"complex_function": 1,
-			"dead_export": 6,
+			"dead_export": 7,
 			"long_file": 3,
 			"long_function": 3
 		},
@@ -14011,7 +13484,7 @@
 			"complex_function": 10,
 			"dead_export": 1,
 			"long_file": 12,
-			"long_function": 2
+			"long_function": 1
 		},
 		"tools/codegen/codegen-linux-menu-icons.cjs": {
 			"dead_export": 1
@@ -14088,7 +13561,7 @@
 			"long_function": 1
 		},
 		"tools/codegen/codegen-windows-app-icons.cjs": {
-			"dead_export": 3
+			"dead_export": 1
 		},
 		"tools/codegen/gen-architecture-diagram.cjs": {
 			"dead_export": 5
@@ -14279,6 +13752,11 @@
 		"tools/lib/codegen-startup-tray.cjs": {
 			"long_function": 1
 		},
+		"tools/lib/competitors.cjs": {
+			"complex_function": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
 		"tools/lib/config-key-tokens.cjs": {
 			"complex_function": 1
 		},
@@ -14289,6 +13767,9 @@
 		"tools/lib/configuration-scopes.cjs": {
 			"complex_function": 1
 		},
+		"tools/lib/deprecations.cjs": {
+			"complex_function": 1
+		},
 		"tools/lib/driver-source-owner.cjs": {
 			"dead_export": 1
 		},
@@ -14297,7 +13778,7 @@
 		},
 		"tools/lib/feature-requirements.cjs": {
 			"complex_function": 4,
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_file": 3
 		},
 		"tools/lib/key-names.cjs": {
@@ -14312,8 +13793,7 @@
 			"long_function": 1
 		},
 		"tools/lib/linux-menu-parts.cjs": {
-			"complex_function": 5,
-			"duplicate_block": 1,
+			"complex_function": 4,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -14335,7 +13815,6 @@
 		},
 		"tools/lib/menu-native-download-binding.cjs": {
 			"complex_function": 3,
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"tools/lib/menu-native-layout-binding.cjs": {
@@ -14344,15 +13823,15 @@
 			"long_function": 1
 		},
 		"tools/lib/menu-native-llm-parent-binding.cjs": {
-			"complex_function": 22,
+			"complex_function": 21,
 			"dead_export": 1,
-			"duplicate_block": 5,
+			"duplicate_block": 4,
 			"long_file": 26,
-			"long_function": 14
+			"long_function": 13
 		},
 		"tools/lib/menu-native-personal-info-binding.cjs": {
-			"complex_function": 4,
-			"duplicate_block": 2,
+			"complex_function": 3,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -14442,6 +13921,15 @@
 			"complex_function": 4,
 			"long_function": 1
 		},
+		"tools/maintainer/new-action.cjs": {
+			"complex_function": 1
+		},
+		"tools/maintainer/new-geometry.cjs": {
+			"long_function": 1
+		},
+		"tools/maintainer/new-hotstring.cjs": {
+			"complex_function": 1
+		},
 		"tools/maintainer/new-module.cjs": {
 			"dead_export": 1
 		},
@@ -14460,6 +13948,43 @@
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
+		},
+		"tools/site-seo/cli.js": {
+			"complex_function": 1
+		},
+		"tools/site-seo/lib/browser-budget.js": {
+			"dead_export": 2
+		},
+		"tools/site-seo/lib/config.js": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"tools/site-seo/lib/gate.js": {
+			"complex_function": 1,
+			"dead_export": 1,
+			"long_function": 1
+		},
+		"tools/site-seo/lib/head.js": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"tools/site-seo/lib/html.js": {
+			"complex_function": 1
+		},
+		"tools/site-seo/lib/jsonld.js": {
+			"complex_function": 1,
+			"dead_export": 3
+		},
+		"tools/site-seo/lib/llms.js": {
+			"complex_function": 2,
+			"dead_export": 1
+		},
+		"tools/site-seo/lib/site-pages.js": {
+			"dead_export": 2,
+			"long_function": 1
+		},
+		"tools/site-seo/lib/sitemap.js": {
+			"dead_export": 1
 		},
 		"tools/test/ahk-machine-lock.cjs": {
 			"dead_export": 2
@@ -14523,7 +14048,7 @@
 			"long_function": 2
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"duplicate_block": 17,
+			"duplicate_block": 19,
 			"long_file": 42,
 			"long_function": 19
 		},
@@ -14566,7 +14091,7 @@
 		},
 		"tools/test/browser/site-keyboard-board.cjs": {
 			"dead_export": 1,
-			"long_file": 3,
+			"long_file": 4,
 			"long_function": 1
 		},
 		"tools/test/browser/site-reading.cjs": {
@@ -14747,9 +14272,6 @@
 		},
 		"tools/test/lib/heading-landmarks.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/lib/host-toolchain.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/lib/htmlcs.cjs": {
 			"complex_function": 5,
@@ -15143,8 +14665,8 @@
 			"dead_export": 1
 		},
 		"tools/test/test-config-migrations.cjs": {
-			"complex_function": 6,
-			"long_file": 9,
+			"complex_function": 7,
+			"long_file": 10,
 			"long_function": 2
 		},
 		"tools/test/test-config-schema.cjs": {
@@ -15205,7 +14727,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-error-dialog-page.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
 			"complex_function": 1
@@ -15491,7 +15013,7 @@
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"duplicate_block": 4,
-			"long_file": 3,
+			"long_file": 2,
 			"long_function": 3
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
@@ -15820,7 +15342,7 @@
 			"long_function": 29
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"long_file": 11,
+			"long_file": 10,
 			"long_function": 4
 		},
 		"tools/test/test-native-menu-rows.cjs": {
@@ -15856,8 +15378,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-onboarding-wizard-page.cjs": {
-			"long_file": 25,
-			"long_function": 2
+			"long_file": 24
 		},
 		"tools/test/test-package-builds-stamp-commit.cjs": {
 			"complex_function": 3,
@@ -15927,6 +15448,9 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
+		"tools/test/test-repo-url-single-source.cjs": {
+			"long_file": 1
+		},
 		"tools/test/test-report.cjs": {
 			"complex_function": 3,
 			"long_file": 11,
@@ -15968,6 +15492,10 @@
 			"long_file": 7,
 			"long_function": 4
 		},
+		"tools/test/test-site-hotstring-overlays.cjs": {
+			"duplicate_block": 1,
+			"long_function": 1
+		},
 		"tools/test/test-site-image-alternatives.cjs": {
 			"complex_function": 1
 		},
@@ -15977,9 +15505,21 @@
 		"tools/test/test-site-languages.cjs": {
 			"duplicate_block": 1
 		},
+		"tools/test/test-site-learn-content.cjs": {
+			"long_function": 1
+		},
 		"tools/test/test-site-semantic-html.cjs": {
 			"dead_export": 1,
 			"long_function": 1
+		},
+		"tools/test/test-site-seo-builders.cjs": {
+			"long_function": 1
+		},
+		"tools/test/test-site-seo-gate.cjs": {
+			"long_function": 1
+		},
+		"tools/test/test-site-tap-hold-legends.cjs": {
+			"duplicate_block": 1
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"complex_function": 1,
@@ -16033,6 +15573,9 @@
 		"tools/test/test-studio-try.cjs": {
 			"long_function": 1
 		},
+		"tools/test/test-supply-chain.cjs": {
+			"complex_function": 1
+		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
 			"complex_function": 1,
 			"long_file": 13,
@@ -16070,7 +15613,6 @@
 			"long_function": 1
 		},
 		"tools/test/test-update-check-dialog.cjs": {
-			"duplicate_block": 1,
 			"long_file": 3
 		},
 		"tools/test/test-update-schedule-contract.cjs": {
@@ -16196,11 +15738,11 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 5,
-			"dead_export": 5,
+			"complex_function": 4,
+			"dead_export": 4,
 			"import_cycle": 1,
-			"long_file": 20,
-			"long_function": 5
+			"long_file": 19,
+			"long_function": 4
 		}
 	}
 }

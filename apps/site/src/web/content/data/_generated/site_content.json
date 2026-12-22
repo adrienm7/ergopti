@@ -33417,10 +33417,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 880,
-			"windows_ahk_files": 2064,
-			"macos_lua_files": 2424,
-			"linux_lua_files": 1066,
+			"js_checks": 901,
+			"windows_ahk_files": 2069,
+			"macos_lua_files": 2432,
+			"linux_lua_files": 1073,
 			"shared_lua_files": 2
 		}
 	},

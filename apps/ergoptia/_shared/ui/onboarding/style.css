@@ -344,7 +344,7 @@ legend {
 	color: var(--scale-strong);
 	font-size: 0.8125rem;
 	font-weight: 600;
-	margin: 0 0 0.5rem;
+	margin: 0 0 var(--question-label-gap, 0.5rem);
 }
 
 .radio-row {
@@ -455,7 +455,7 @@ legend {
 	background: var(--scale-card);
 	border: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
-	margin: 0 0 0.75rem;
+	margin: var(--checklist-gap, 0) 0 0.75rem;
 	padding: 0.5rem 0.75rem;
 }
 

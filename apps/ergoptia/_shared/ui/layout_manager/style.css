@@ -214,7 +214,7 @@ h1 {
 }
 
 .empty {
-	color: var(--theme-grey-888);
+	color: var(--theme-hue-48484c);
 	font-size: 0.75rem;
 	text-align: center;
 }

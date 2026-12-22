@@ -128,9 +128,11 @@ body {
 	background: var(--surface);
 	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
+	/* A high zoom puts the buttons under the title rather than over it. */
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	padding: 0.625rem 1rem;
-	position: sticky;
+	position: var(--header-position);
 	top: 0;
 	z-index: 20;
 	-webkit-app-region: drag;
@@ -141,14 +143,15 @@ body {
 }
 
 .hdr h1 {
-	flex: 1;
+	/* Wide enough for its words: past that the buttons wrap below it. */
+	flex: 1 1 12rem;
 	font-size: 0.875rem;
 	font-weight: 600;
 }
 
 .content {
-	flex: 1;
-	overflow-y: auto;
+	flex: var(--entries-flex);
+	overflow-y: var(--entries-overflow);
 	padding: 0.875rem 1rem;
 }
 
@@ -634,7 +637,7 @@ body {
 	margin-bottom: 2.5rem;
 	max-width: 96vw;
 	padding: 1.25rem;
-	width: 35rem;
+	width: var(--modal-width, 35rem);
 }
 
 .modal h2 {

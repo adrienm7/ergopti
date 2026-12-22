@@ -143,6 +143,16 @@ function M.webkit_version(load_lgi)
 	return read and version or nil
 end
 
+--- Whether GTK has no display to draw on, whatever its require answered.
+--- @param lgi table The loaded lgi.
+--- @return boolean
+function M.display_absent(lgi)
+	if type(lgi.require) ~= "function" then return false end
+	local loaded, gdk = pcall(lgi.require, "Gdk", "3.0")
+	if not loaded or type(gdk) ~= "table" or not gdk.Display then return false end
+	return gdk.Display.get_default() == nil
+end
+
 --- The distribution family /etc/os-release describes.
 --- @param text string|nil The file's content.
 --- @return string|nil A key of M.FAMILY_MANAGERS, nil when unknown.

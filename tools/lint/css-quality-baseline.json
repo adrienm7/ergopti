@@ -6,6 +6,7 @@
 		"specificity": 373,
 		"unlayered": 3846,
 		"colour": 1170,
+		"important": 126,
 		"id_selector": 55,
 		"px": 2003
 	},
@@ -44,7 +45,7 @@
 			"colour": 14,
 			"important": 2,
 			"specificity": 7,
-			"unlayered": 178
+			"unlayered": 177
 		},
 		"apps/ergoptia/_shared/ui/hotstrings_config_window/style.css": {
 			"important": 1,

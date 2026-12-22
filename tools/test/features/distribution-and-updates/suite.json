@@ -759,7 +759,7 @@
 		},
 		{
 			"id": "minimum-system",
-			"ordinal": 879,
+			"ordinal": 898,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
 			"args": ["tools/test/test-minimum-system.cjs"],
@@ -767,7 +767,7 @@
 		},
 		{
 			"id": "changelog-minimum-system",
-			"ordinal": 880,
+			"ordinal": 899,
 			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-minimum-system.cjs"],
