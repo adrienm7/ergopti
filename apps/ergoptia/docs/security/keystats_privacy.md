@@ -101,6 +101,33 @@ The key is derived from this machine's stable identifier — the hardware UUID o
 - It protects against **off-machine** disclosure — a stolen disk, a backup, a synced folder, a database file copied to another computer. Without the originating machine's id, the encrypted columns are unreadable.
 - It does **not** protect against anything running **on the machine itself**. Any process that can run code as you can derive the same key, and this repository is public, so the derivation is not secret. If your threat model includes local malware or another user on the same account, at-rest encryption is not the control you want — disable the keystats instead.
 
+### 3.1 The metrics vault (version 2)
+
+Once a vault exists, every new value is sealed under a random key instead of the machine identifier. The code is `packages/services/metrics/src/common/privacy/vault_codec.lua` and `vault_keyring.lua`, mirrored by `windows/metrics/engine/privacy/vault.ahk`.
+
+**Keys.** One random 256-bit folder key seals the ledger. `vault.key`, at the root of the metrics folder, holds it wrapped once under a key derived from the recovery code and once per device under that device's own random key. A device key never enters the folder: DPAPI keeps it on Windows, the login Keychain on macOS, the Secret Service on Linux.
+
+**What it protects.**
+
+- A stolen disk, a leaked backup, a synced folder read by its host: without a device's secure store or the recovery code, the values are unreadable. Knowing the machine identifier no longer helps, unlike with version 1.
+- A changed value: each envelope carries an HMAC-SHA256 over its version, key id, IV and ciphertext, checked in time independent of the first difference and before any decryption.
+- A reinstall or a new computer: the recovery code opens the vault there.
+
+**What it does not protect.**
+
+- Anything that runs as the user while the driver runs. Such a process can ask the same secure store, or read the driver's memory.
+- Statistics that stay in clear on purpose: n-grams, counters, WPM, scancodes, application names, times.
+- The place of a value. The HMAC does not cover the row id, so someone who can write to the folder can delete rows, bring back an older file, or swap two sealed values. They cannot read or forge one.
+- A leaked recovery code combined with the `vault.key` of that time. Showing a new code retires the previous one in the current file; the folder key itself stays the same.
+
+**The recovery code needs no slow derivation.** It is not a password somebody chooses: it is 160 bits from the system's random source, written in 32 Crockford base32 characters, plus 4 check characters computed from them. The check characters appear in the code alone, never in the file, so they give no way to test a guess. PBKDF2 slows down each guess of a weak secret; here even 10¹⁸ guesses a second would need about 10²² years to try half of the codes, and 600,000 iterations instead of 2,048 would add 8 bits to 160. The count separates the wrapping key from the secret and is stored in the file, so a later version can raise it. It would have to be raised at once if a code of the user's choice were ever accepted. A file asking for more than 100,000 iterations is refused, so that a damaged or hostile synced file cannot freeze the driver.
+
+**IVs and key separation.** Every value gets a random 128-bit IV. The version 1 IV, a hash of the row id, repeats when a row is written again with another text and then shows how much of their beginning the two texts share. The MAC key, the key id and the key that seals former folder keys are HMAC-SHA256 outputs of the folder key under distinct context strings; AES alone uses the folder key itself.
+
+**Two devices and one file.** `vault.key` is replaced whole and flushed to disk, and a write counts only once it reads back. A sync tool can still keep one of two versions, so each device keeps its own copy of the last file it opened, outside the folder, and heals from it: a lost or cut file comes back, and a dropped device line is added again. When two devices each created a vault before syncing, the one that enters the surviving vault's code keeps its own folder key as a `former` line sealed under the surviving key, and every device reads both sets of rows. When two devices each show a new recovery code before syncing, only the code in the file that survives works.
+
+**No key in a command line.** macOS used `openssl enc -K <key>`, readable by every process in the process table. `openssl enc` has no other way to take a raw key, and Hammerspoon has no native AES, so `macos/core/crypto/aes_cbc.lua` computes AES-256-CBC inside the driver, checked against the NIST vectors and openssl. Linux calls OpenSSL's library and Windows calls CNG, both in process.
+
 ---
 
 ## 4. Verification — What Was Checked
