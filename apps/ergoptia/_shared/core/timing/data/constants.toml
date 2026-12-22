@@ -1854,6 +1854,11 @@ idle_wait_ms = 8
 idle_quiet_after_ms = 5000
 idle_quiet_wait_ms = 250
 
+# Linux: how long the login-startup helper (bash, systemctl) may take to answer
+# the menu in the background. A session bus that never answers then reads as an
+# unknown state, logged once. LX: onboarding/ui/menu_start_at_login.lua.
+start_at_login_status_timeout_ms = 10000
+
 # macOS: the longest release tag an update command carries (« v », a digit,
 # then URL-safe characters), a count of characters, not a duration.
 # HS: updater/adapters/update_launcher.lua. Swift: UpdaterCommandRouter.isReleaseTag
