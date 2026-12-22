@@ -3416,6 +3416,17 @@ local function main()
 				if rebuild_tray_menu then rebuild_tray_menu() end
 				return true
 			end,
+			on_toggle_confirm_quit = function()
+				local QuitConfirmation = require("core.lifecycle.engine.shutdown.quit_confirmation")
+				local wanted = not QuitConfirmation.get()
+				if not QuitConfirmation.set(wanted) then
+					Logger.error(LOG, "The Quit confirmation setting could not be saved; it is unchanged.")
+					return false
+				end
+				Logger.info(LOG, "Quit confirmation %s.", wanted and "enabled" or "disabled")
+				if rebuild_tray_menu then rebuild_tray_menu() end
+				return true
+			end,
 			on_toggle_error_dialog = function()
 				if not ErrorDialog then
 					Logger.error(LOG, "The error window did not load; its setting cannot change.")

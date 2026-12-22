@@ -18,7 +18,10 @@
 			"-",
 			"— Accessibility —",
 			"Font of the windows and menus: Default",
-			"Text spacing of the windows: Default"
+			"Text spacing of the windows: Default",
+			"-",
+			"— Quitting —",
+			"Ask before quitting"
 		],
 		"macos_only": ["macOS permissions…"],
 		"linux_children": {
@@ -44,7 +47,10 @@
 			"-",
 			"— Accessibilité —",
 			"Police des fenêtres et menus : Par défaut",
-			"Espacement du texte des fenêtres : Par défaut"
+			"Espacement du texte des fenêtres : Par défaut",
+			"-",
+			"— Fermeture —",
+			"Demander avant de quitter"
 		],
 		"macos_only": ["Autorisations macOS…"],
 		"linux_children": {

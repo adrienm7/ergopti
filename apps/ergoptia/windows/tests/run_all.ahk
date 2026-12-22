@@ -406,6 +406,7 @@ InstallHotstringHooks()
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
+#Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
 #Include ../core/fs/adapters/file_system.ahk
 #Include ../platform/focus/window_info.ahk
@@ -772,6 +773,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_check_session_vectors.ahk
 #Include unit/updater/engine/test_offline_update_check.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
 #Include ../menu/ui/builder/actions.ahk
 #Include unit/updater/engine/test_about_menu_channel_rows.ahk

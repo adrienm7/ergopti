@@ -10361,6 +10361,36 @@
 					}
 				},
 				{
+					"path": "script.confirm_quit",
+					"id": "confirm_quit",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Ask before quitting",
+					"label_key": "menu.configuration.confirm_quit",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
 					"path": "script.alt_gr_is_kana_remap",
 					"id": "alt_gr_is_kana_remap",
 					"family": "setting",
@@ -33718,11 +33748,11 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 385,
+		"settings": 386,
 		"settings_per_os": {
-			"windows": 272,
-			"macos": 349,
-			"linux": 330
+			"windows": 273,
+			"macos": 350,
+			"linux": 331
 		},
 		"settings_modules": 39,
 		"layouts": 6,
@@ -33755,9 +33785,9 @@
 		],
 		"tests": {
 			"js_checks": 899,
-			"windows_ahk_files": 2071,
-			"macos_lua_files": 2432,
-			"linux_lua_files": 1075,
+			"windows_ahk_files": 2072,
+			"macos_lua_files": 2433,
+			"linux_lua_files": 1076,
 			"shared_lua_files": 2
 		}
 	},

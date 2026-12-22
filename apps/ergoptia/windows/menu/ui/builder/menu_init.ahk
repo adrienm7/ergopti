@@ -624,7 +624,7 @@ _MI_StageReload() {
 
 _MI_StageQuit() {
 	Row := MenuRenderer_CommandRow("top_level", "quit",
-		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", ActivateExitApp)))
+		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", QuitConfirmation_FromTray)))
 	if Row is Map && Row.Has("action") {
 		; The caption, then the chord that quits after a tab (ScriptShortcutTrayLabel).
 		Row["label"] := ScriptShortcutTrayLabel(Row["label"], "script_quit")
@@ -656,14 +656,16 @@ _MI_BuildConfigurationMenu() {
 		MenuCommand.SETUP_WIZARD,        Onboarding_ShowFromMenu,
 		MenuCommand.PROXY_OVERRIDE,      ProxyOverride_Command,
 		MenuCommand.READING_FONT,        (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_FONT, Value),
-		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value)
+		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value),
+		ConfigLeaf.CONFIRM_QUIT,         (*) => QuitConfirmation_SetEnabled(!QuitConfirmation_IsEnabled())
 	)
 		Commands[Id] := Callback
 	; The reading choices of the windows tick their current value
 	; (core/ui/engine/webview/reading_preferences.ahk).
 	StateGetters := Map(
 		ConfigKey.SCRIPT_READING_FONT,    (*) => ReadingPrefs_Get(ConfigLeaf.READING_FONT),
-		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING))
+		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING),
+		"confirm_quit_enabled",           QuitConfirmation_IsEnabled)
 	return MenuRenderer_Build("configuration_menu", "Configuration", "", "", "", Commands, StateGetters)
 }
 

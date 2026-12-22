@@ -127,9 +127,14 @@ local function _build_configuration(ctx)
 		[require("settings.engine.keys").COMMAND.SETUP_WIZARD] = call_ctx("on_show_setup_wizard"),
 		-- Self-contained: the shared edit flow reads and writes its own setting.
 		[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE] = function() require("core.network.proxy_override").run() end,
+		[require("settings.engine.keys").LEAF.CONFIRM_QUIT] = call_ctx("on_toggle_confirm_quit"),
 	}
 
-	render_ctx.state_getters = {}
+	render_ctx.state_getters = {
+		confirm_quit_enabled = function()
+			return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+		end,
+	}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
 	-- The reading choices of the windows: each row's command and its tick come
 	-- from the choice's shared owner (core/ui/engine/webview/reading_preferences.lua).
