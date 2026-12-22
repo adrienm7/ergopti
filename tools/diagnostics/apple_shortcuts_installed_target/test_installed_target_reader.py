@@ -168,6 +168,41 @@ class InstalledTargetReaderTests(unittest.TestCase):
         self.assertTrue(changed)
         self.assertIn(str(refusal.exception), ("source_changed", "source_replaced"))
 
+    def read_while(self, act):
+        """Read the bundle, acting once its dictionary has been read."""
+        original = os.read
+        acted = []
+
+        def acting(fd, count):
+            raw = original(fd, count)
+            if raw == DICTIONARY and not acted:
+                acted.append(True)
+                act()
+            return raw
+
+        with patch.object(subject.os, "read", acting):
+            try:
+                return self.read()
+            finally:
+                self.assertEqual(acted, [True])
+
+    def test_neighbour_written_above_bundle_while_reading_accepted(self):
+        neighbour = self.bundle.parent / "another-process"
+        _receipt, _info, dictionary = self.read_while(lambda: neighbour.write_bytes(b"x"))
+        self.assertEqual(dictionary, DICTIONARY)
+
+    def test_ancestor_folder_replaced_while_reading_refused(self):
+        outer = self.bundle.parent / "outer"
+        outer.mkdir()
+        self.bundle = self.bundle.rename(outer / self.bundle.name)
+
+        def replace():
+            outer.rename(outer.with_name("moved"))
+            outer.mkdir()
+
+        with self.assertRaisesRegex(subject.MetadataRefused, "^source_replaced$"):
+            self.read_while(replace)
+
     def test_retained_descriptors_all_closed_on_refusal(self):
         self.write_info(CFBundleIdentifier="wrong")
         original_open, original_close = os.open, os.close

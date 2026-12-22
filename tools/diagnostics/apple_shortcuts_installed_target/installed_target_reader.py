@@ -82,6 +82,15 @@ def identity(info):
     )
 
 
+def folder_identity(info):
+    """Name a folder above the bundle, whatever is written beside its entry.
+
+    Its times and size follow every file another process creates there: they
+    say nothing of the bundle the retained descriptor leads to.
+    """
+    return (info.st_dev, info.st_ino, info.st_mode)
+
+
 def check_deadline(deadline):
     """Use the caller's original capture deadline without refreshing it."""
     require(type(deadline) is float and time.monotonic() < deadline, "deadline")
@@ -107,13 +116,13 @@ def read_bundle(path, deadline):
     edges = []
     files = []
 
-    def open_directory(parent, name):
+    def open_directory(parent, name, identify=identity):
         check_deadline(deadline)
         fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
         descriptors.append(fd)
         held = os.fstat(fd)
         require(stat.S_ISDIR(held.st_mode), "directory_type")
-        edges.append((parent, name, fd, identity(held)))
+        edges.append((parent, name, fd, identify, identify(held)))
         return fd
 
     def read_file(parent, name, reason):
@@ -133,15 +142,16 @@ def read_bundle(path, deadline):
             raw.extend(chunk)
         require(len(raw) == held.st_size and 0 < len(raw) <= LIMIT, reason + "_bound")
         require(identity(os.fstat(fd)) == identity(held), "source_changed")
-        files.append((parent, name, fd, identity(held)))
+        files.append((parent, name, fd, identity, identity(held)))
         return bytes(raw), identity(held)
 
     try:
         root_fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         descriptors.append(root_fd)
         bundle = root_fd
-        for part in parts:
-            bundle = open_directory(bundle, part)
+        for part in parts[:-1]:
+            bundle = open_directory(bundle, part, folder_identity)
+        bundle = open_directory(bundle, parts[-1])
         bundle_identity = identity(os.fstat(bundle))
         contents = open_directory(bundle, "Contents")
         info_raw, info_identity = read_file(contents, "Info.plist", "info")
@@ -168,10 +178,10 @@ def read_bundle(path, deadline):
         dictionary_raw, dictionary_identity = read_file(resources, declarations[0][1], "dictionary")
         # Byte-preserving observation only: no dictionary parser, entities or AE.
         check_deadline(deadline)
-        for parent, name, fd, expected in edges + files:
-            require(identity(os.fstat(fd)) == expected, "source_changed")
+        for parent, name, fd, identify, expected in edges + files:
+            require(identify(os.fstat(fd)) == expected, "source_changed")
             named = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            require(identity(named) == expected, "source_replaced")
+            require(identify(named) == expected, "source_replaced")
         require(identity(os.fstat(bundle)) == bundle_identity, "bundle_changed")
         check_deadline(deadline)
         receipt = {
