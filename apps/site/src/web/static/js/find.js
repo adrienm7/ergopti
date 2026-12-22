@@ -5,11 +5,12 @@
  * MODULE: Entry Finder
  * DESCRIPTION:
  * Searches the lists of a page while the visitor types, in what is typed and
- * in what is written. The page's own tables are the data: nothing is loaded,
- * and they come back as they were once the field is empty.
+ * in what is written. On the page of a list, its own tables are the data, and they
+ * come back as they were once the field is empty; elsewhere the page names the
+ * file of every entry, fetched when the visitor comes to the field.
  *
  * FEATURES & RATIONALE:
- * 1. The matches are copied to one short table instead of hiding rows of the
+ * 1. The matches go to one short table instead of hiding rows of the
  *    lists: a letter costs the same with ten entries or a thousand.
  * 2. Case, accents and the kind of apostrophe do not matter, and an asterisk
  *    finds the ★ key, which few keyboards have.
@@ -23,9 +24,11 @@ const finder = document.querySelector('.finder');
 const field = finder.querySelector('input');
 const status = finder.querySelector('[role=status]');
 const results = finder.querySelector('table');
-const lists = [...document.querySelectorAll('main details')];
 const words = finder.dataset;
+const lists = words.source ? [] : [...document.querySelectorAll('main details')];
 let index;
+// Each search takes the next number; an answer to an older one is dropped.
+let latest = 0;
 
 /** A text as it is compared. */
 function plain(text) {
@@ -37,26 +40,43 @@ function plain(text) {
 		.toLowerCase();
 }
 
-/** Every row of the lists with its two compared texts, read once. */
+/** The entries as [typed, written]: the file the page names, or its own tables. */
+async function cells() {
+	if (!words.source) {
+		const rows = lists.flatMap((list) => [...list.querySelectorAll('tbody tr')]);
+		return rows.map((row) => [...row.cells].map((cell) => cell.textContent));
+	}
+	const answer = await fetch(words.source);
+	if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
+	return answer.json();
+}
+
+/** Every entry with its two compared texts, read once. */
 function entries() {
-	index ??= lists.flatMap((list) =>
-		[...list.querySelectorAll('tbody tr')].map((row) => ({
-			row,
-			typed: plain(row.cells[0].textContent),
-			written: plain(row.cells[1].textContent)
-		}))
+	index ??= cells().then((rows) =>
+		rows.map((row) => ({ row, typed: plain(row[0]), written: plain(row[1]) }))
 	);
 	return index;
 }
 
 /** The entries that hold a search, the abbreviations it starts first. */
-function matches(query) {
+function matches(all, query) {
 	const [first, rest] = [[], []];
-	for (const entry of entries()) {
+	for (const entry of all) {
 		if (entry.typed.startsWith(query)) first.push(entry);
 		else if (entry.typed.includes(query) || entry.written.includes(query)) rest.push(entry);
 	}
 	return [...first, ...rest];
+}
+
+/** A row of the results. */
+function drawn({ row: [typed, written] }) {
+	const row = document.createElement('tr');
+	const code = document.createElement('code');
+	code.textContent = typed;
+	row.insertCell().append(code);
+	row.insertCell().textContent = written;
+	return row;
 }
 
 /** What the status says of a number of matches. */
@@ -66,19 +86,32 @@ function summary(count) {
 	return text.replace('#', count).replace('%', SHOWN);
 }
 
-function find() {
+async function find() {
+	const search = ++latest;
 	const query = plain(field.value.trim());
-	const found = query ? matches(query) : [];
-	for (const list of lists) list.hidden = query !== '';
-	results.hidden = found.length === 0;
-	results.tBodies[0].replaceChildren(
-		...found.slice(0, SHOWN).map(({ row }) => row.cloneNode(true))
-	);
-	status.textContent = query ? summary(found.length) : '';
+	try {
+		const found = query ? matches(await entries(), query) : [];
+		// The visitor typed on meanwhile: the next search shows its own.
+		if (search !== latest) return;
+		for (const list of lists) list.hidden = query !== '';
+		results.hidden = found.length === 0;
+		results.tBodies[0].replaceChildren(...found.slice(0, SHOWN).map(drawn));
+		status.textContent = query ? summary(found.length) : '';
+	} catch (error) {
+		// The next letter asks for the file again.
+		index = undefined;
+		status.textContent = words.failed;
+		console.error('[find] The list did not come:', error);
+	}
 }
 
-// The rows are read when the visitor comes to the field, so the first letter does not wait.
-field.addEventListener('focus', entries, { once: true });
+// The entries are read when the visitor comes to the field, so the first letter does not wait.
+field.addEventListener('focus', () => entries().catch(() => (index = undefined)), { once: true });
 field.addEventListener('input', find);
+finder.querySelector('ul').addEventListener('click', ({ target }) => {
+	if (!target.matches('button')) return;
+	field.value = target.textContent;
+	find();
+});
 // A browser that restores the page restores the field too.
 if (field.value) find();
