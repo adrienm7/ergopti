@@ -63,11 +63,23 @@ local function picker_items(Gestures)
 	return items
 end
 
+--- What the tap-holds take from the lone modifier taps.
+local function claimed(gestures)
+	local TapHold = require("tap_hold.engine.manager")
+	if not TapHold.is_initialized() then
+		return Driver.claimed_modifiers(Sequences.modifiers(), function() return false end)
+	end
+	return Driver.claimed_modifiers(Sequences.modifiers(), TapHold.claims_tap, function(key)
+		local tap = TapHold.get_tap_action(key)
+		if tap == nil or tap == "" then return nil end
+		return require("tap_hold.ui.menu_tap_holds")._tap_hold_action_label(tap, gestures)
+	end)
+end
+
 --- The ports of one editor session.
 local function ports(owner)
 	local Gestures = require("gestures.engine.manager")
 	local own = {
-		driver = DRIVER,
 		read = Sequences.read_config,
 		write = write,
 		pick = function(trigger, current, on_picked)
@@ -78,18 +90,10 @@ local function ports(owner)
 				end, picker_items(Gestures)) == true
 		end,
 		label = function(action) return Gestures.get_action_label(action) end,
-		claimed = function()
-			local TapHold = require("tap_hold.engine.manager")
-			if not TapHold.is_initialized() then return Driver.claimed_modifiers(Sequences.modifiers(), function() return false end) end
-			return Driver.claimed_modifiers(Sequences.modifiers(), TapHold.claims_tap, function(key)
-				local tap = TapHold.get_tap_action(key)
-				if tap == nil or tap == "" then return nil end
-				return require("tap_hold.ui.menu_tap_holds")._tap_hold_action_label(tap, Gestures)
-			end)
-		end,
+		claimed = function() return claimed(Gestures) end,
 		push = function(state) window:send(owner, state) end,
 	}
-	for name, port in pairs(Driver.editor_ports(Sequences, Manifest)) do own[name] = port end
+	for name, port in pairs(Driver.editor_ports(DRIVER, Sequences, Manifest)) do own[name] = port end
 	return own
 end
 

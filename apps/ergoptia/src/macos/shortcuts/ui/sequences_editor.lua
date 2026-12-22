@@ -71,25 +71,27 @@ local function pick(trigger, current, on_picked)
 	end) == true
 end
 
+--- What the tap-holds take from the lone modifier taps.
+local function claimed()
+	local Keyboard = require("keyboard.engine")
+	return Driver.claimed_modifiers(Sequences.modifiers(), Keyboard.claims_tap, function(key)
+		local tap = Keyboard.get_tap_action(key)
+		if tap == "none" then return nil end
+		return require("tap_hold.ui.menu_tap_holds").action_label(Keyboard, tap)
+	end)
+end
+
 --- The ports of one editor session.
 local function ports(owner)
 	local own = {
-		driver = DRIVER,
 		read = function() return (Sequences.read_config()) end,
 		write = write,
 		pick = pick,
 		label = function(action) return require("gestures.engine").get_action_label(action) end,
-		claimed = function()
-			local Keyboard = require("keyboard.engine")
-			return Driver.claimed_modifiers(Sequences.modifiers(), Keyboard.claims_tap, function(key)
-				local tap = Keyboard.get_tap_action(key)
-				if tap == "none" then return nil end
-				return require("tap_hold.ui.menu_tap_holds").action_label(Keyboard, tap)
-			end)
-		end,
+		claimed = claimed,
 		push = function(state) window:send(owner, state) end,
 	}
-	for name, port in pairs(Driver.editor_ports(Sequences, Manifest)) do own[name] = port end
+	for name, port in pairs(Driver.editor_ports(DRIVER, Sequences, Manifest)) do own[name] = port end
 	return own
 end
 
