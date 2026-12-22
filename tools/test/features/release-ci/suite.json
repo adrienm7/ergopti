@@ -402,6 +402,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-backport-mount-edits.cjs"],
 			"repro": "npm run test:backport-mount-edits"
+		},
+		{
+			"id": "mount-edits-gate",
+			"ordinal": 900,
+			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
+			"cmd": "node",
+			"args": ["tools/test/test-mount-edits-gate.cjs"],
+			"repro": "npm run test:mount-edits-gate"
 		}
 	]
 }

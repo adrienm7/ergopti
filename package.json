@@ -274,6 +274,7 @@
 		"test:lockfile-workspaces": "node ./tools/test/test-lockfile-workspaces.cjs",
 		"test:renumber-suite-ordinals": "node ./tools/test/test-renumber-suite-ordinals.cjs",
 		"test:backport-mount-edits": "node ./tools/test/test-backport-mount-edits.cjs",
+		"test:mount-edits-gate": "node ./tools/test/test-mount-edits-gate.cjs",
 		"ci:package-publication-plan": "node tools/ci/package-publication-plan.cjs",
 		"test:commit-scopes": "node ./tools/test/test-commit-scopes.cjs",
 		"test:module-readmes": "node ./tools/test/test-module-readmes.cjs",
