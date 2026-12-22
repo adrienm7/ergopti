@@ -82,9 +82,9 @@ function M.new(ports)
 				tostring(reason))
 			return nil
 		end
-		local iv = TextCrypto.iv_for(device_id, event_id, ports.sha256)
+		local iv = vault.random_iv()
 		if not iv then
-			Logger.error(LOG, "Cannot derive an IV for %s/%s — refusing to store plaintext.",
+			Logger.error(LOG, "No random IV for %s/%s — refusing to store plaintext.",
 				tostring(device_id), tostring(event_id))
 			return nil
 		end

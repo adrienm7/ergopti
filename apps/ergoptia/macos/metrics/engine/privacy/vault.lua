@@ -5,10 +5,10 @@
 --- DESCRIPTION:
 --- macOS counterpart of linux/metrics/engine/privacy/vault.lua. Supplies the
 --- ports of the shared vault keyring (_shared/metrics/engine/privacy/vault_keyring.lua)
---- and attaches it to the typed-text cipher: the driver's openssl primitive
---- (text_cipher.lua, secrets on standard input), /dev/urandom, the vault file
---- at the root of the metrics folder, and this device's key in the login
---- Keychain through the signed launcher (ai/engine/api/token_crypto.lua).
+--- and attaches it to the typed-text cipher: the in-process AES
+--- (core/crypto/aes_cbc.lua), /dev/urandom, the vault file at the root of the
+--- metrics folder, and this device's key in the login Keychain through the
+--- signed launcher (ai/engine/api/token_crypto.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The Keychain answers asynchronously and Hammerspoon has one run loop, so
@@ -18,8 +18,12 @@
 --- 2. Creating or opening a vault first provisions the device key in the
 ---    Keychain (provision); the keyring's synchronous store port then only
 ---    reads the cached key, and a store request it did not expect is refused.
---- 3. The vault file is replaced atomically (a sibling temporary file renamed
----    over it), so a crash never leaves a half-written vault.key.
+---    A key the Keychain already holds is kept: a new one would orphan every
+---    copy of the folder key this device wrapped before.
+--- 3. The vault file is replaced whole (core/fs/adapters/file_system.lua) and
+---    flushed with /bin/sync, the one flush a process without fsync
+---    has, so a crash never leaves a half-written vault.key; this device keeps
+---    its own copy of it in Application Support.
 --- 4. Initialization is owned: open() runs once per process.
 --- ==============================================================================
 
@@ -28,6 +32,10 @@ local M = {}
 local Logger = require("core.logger.engine.logger")
 local Keyring = require("metrics.engine.privacy.vault_keyring")
 local Sha256 = require("core.crypto.engine.sha256")
+local Aes = require("core.crypto.aes_cbc")
+local Random = require("core.crypto.adapters.random_source")
+local FileSystem = require("core.fs.adapters.file_system")
+local Shell = require("core.process.adapters.shell_runner")
 
 local LOG = "metrics.engine.privacy.vault"
 
@@ -35,12 +43,16 @@ local LOG = "metrics.engine.privacy.vault"
 local DEVICE_REFERENCE = "keychain:metrics-vault-device"
 local DEVICE_ENTRY_ID = "metrics-vault-device"
 
+--- This device's copy of the vault file, in the app's support folder.
+local COPY_FILE = "metrics_vault_copy.key"
+
 local _keyring = nil
 -- This device's key once the Keychain answered: raw bytes, false when it holds
 -- none, nil while the read is pending.
 local _device_key = nil
 local _device_reason = "keychain-pending"
 local _keychain_override = nil
+local _support_folder_override = nil
 
 
 
@@ -67,43 +79,32 @@ end
 
 --- Reads a whole file: its text, nil when absent, or false and a reason.
 local function read_text(path)
-	local handle, reason, code = io.open(path, "rb")
-	if not handle then
-		if code == 2 then return nil end
-		return false, tostring(reason)
-	end
-	local text = handle:read("*a")
-	handle:close()
-	if type(text) ~= "string" then return false, "read failed" end
-	return text
+	local text, status, detail = FileSystem.read_with_status(path)
+	if status == "ok" then return text end
+	if status == "absent" then return nil end
+	return false, tostring(detail)
 end
 
---- Replaces a file atomically with a sibling temporary file.
+--- Replaces a file whole, then asks for it to reach the disk.
 local function write_text(path, text)
-	local temporary = path .. ".tmp"
-	local handle, reason = io.open(temporary, "wb")
-	if not handle then return nil, tostring(reason) end
-	local written, write_reason = handle:write(text)
-	local closed = handle:close()
-	if not written or not closed then
-		os.remove(temporary)
-		return nil, tostring(write_reason or "write failed")
-	end
-	local renamed, rename_reason = os.rename(temporary, path)
-	if not renamed then
-		os.remove(temporary)
-		return nil, tostring(rename_reason)
+	local written, reason = FileSystem.write(path, text)
+	if written ~= true then return nil, tostring(reason) end
+	local flushed, flush_reason = Shell.exec_checked("/bin/sync")
+	if type(flushed) ~= "string" then
+		Logger.warn(LOG, "%s was replaced but not flushed to disk (%s).", path, tostring(flush_reason))
 	end
 	return true
 end
 
-local function random(count)
-	local handle = io.open("/dev/urandom", "rb")
-	if not handle then return nil end
-	local bytes = handle:read(count)
-	handle:close()
-	if type(bytes) ~= "string" or #bytes ~= count then return nil end
-	return bytes
+--- This device's copy of the vault file, outside the synced metrics folder.
+local function copy_path()
+	local folder = _support_folder_override
+	if not folder then
+		local home = os.getenv("HOME")
+		if type(home) ~= "string" or home:sub(1, 1) ~= "/" then error("the metrics vault needs an absolute HOME") end
+		folder = home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+	end
+	return folder .. "/" .. COPY_FILE
 end
 
 local function store_get()
@@ -116,8 +117,9 @@ local function store_put()
 	return nil, "the device key is provisioned in the Keychain before a vault is created or opened"
 end
 
---- Reads this device's key from the Keychain, then reloads the keyring.
-local function read_device_key(on_done)
+--- Asks the Keychain for this device's key and caches the answer.
+--- @param on_answer function Called without arguments once it answered.
+local function ask_keychain(on_answer)
 	keychain().decrypt_async(DEVICE_REFERENCE, function(ok, hex, reason)
 		local key = ok and from_hex(hex) or nil
 		if key and #key == 32 then
@@ -127,6 +129,13 @@ local function read_device_key(on_done)
 		else
 			_device_key, _device_reason = nil, "the Keychain refused the device key (" .. tostring(reason) .. ")"
 		end
+		on_answer()
+	end)
+end
+
+--- Reads this device's key from the Keychain, then reloads the keyring.
+local function read_device_key(on_done)
+	ask_keychain(function()
 		local state, locked = _keyring.load()
 		Logger.info(LOG, "Metrics vault %s%s.", state, locked and (" (" .. locked .. ")") or "")
 		if type(on_done) == "function" then on_done(state, locked) end
@@ -146,7 +155,7 @@ end
 --- Builds the keyring over the metrics folder and attaches it to the cipher.
 --- A vault that exists starts locked until the Keychain answers. Once per process.
 --- @param metrics_dir string The metrics folder (vault.key lives at its root).
---- @param cipher table The driver's text cipher (attach_vault, vault_aes).
+--- @param cipher table The driver's text cipher (attach_vault).
 --- @param on_done function|nil Receives (state, reason) once the vault settled.
 --- @return string state The state right now: "absent", "locked" or "unlocked".
 function M.open(metrics_dir, cipher, on_done)
@@ -155,13 +164,16 @@ function M.open(metrics_dir, cipher, on_done)
 	local path = metrics_dir:gsub("/+$", "") .. "/" .. Keyring.FILE_NAME
 	_keyring = Keyring.new({
 		digest = Sha256.digest,
-		random = random,
-		aes_encrypt = cipher.vault_aes.encrypt,
-		aes_decrypt = cipher.vault_aes.decrypt,
+		random = Random.bytes,
+		aes_encrypt = Aes.encrypt,
+		aes_decrypt = Aes.decrypt,
 		store_get = store_get,
 		store_put = store_put,
 		read_file = function() return read_text(path) end,
 		write_file = function(text) return write_text(path, text) end,
+		read_copy = function() return read_text(copy_path()) end,
+		write_copy = function(text) return write_text(copy_path(), text) end,
+		warn = function(message) Logger.warn(LOG, "%s", message) end,
 	})
 	Logger.start(LOG, "Opening the metrics vault…")
 	local state = _keyring.load()
@@ -175,12 +187,9 @@ function M.open(metrics_dir, cipher, on_done)
 	return state
 end
 
---- Ensures this device has its key in the Keychain before create() or
---- unlock_with_recovery(); the callback receives (ok, reason).
---- @param callback function
-function M.provision(callback)
-	if _device_key then return callback(true) end
-	local fresh = random(32)
+--- Stores a new device key in the Keychain, which holds none.
+local function store_fresh_key(callback)
+	local fresh = Random.bytes(32)
 	if not fresh then return callback(false, "no random source") end
 	keychain().encrypt_async(DEVICE_ENTRY_ID, to_hex(fresh), function(ok, _, reason)
 		if ok then
@@ -193,11 +202,27 @@ function M.provision(callback)
 	end)
 end
 
+--- Ensures this device has its key in the Keychain before create() or
+--- unlock_with_recovery(); the callback receives (ok, reason). The Keychain is
+--- asked first, and a refusal is never taken for an absent key.
+--- @param callback function
+function M.provision(callback)
+	if _device_key then return callback(true) end
+	if _device_key == false then return store_fresh_key(callback) end
+	ask_keychain(function()
+		if _device_key then return callback(true) end
+		if _device_key == false then return store_fresh_key(callback) end
+		callback(false, _device_reason)
+	end)
+end
+
 --- The open keyring, or nil before open().
 function M.keyring() return _keyring end
 
---- Replaces the Keychain port (test seam).
-function M._set_keychain_for_test(port) _keychain_override = port end
+--- Replaces the Keychain port and the support folder (test seam).
+function M._set_keychain_for_test(port, support_folder)
+	_keychain_override, _support_folder_override = port, support_folder
+end
 
 --- Forgets the keyring and the cached key (test seam: open() is once per process).
 function M._reset_for_test()

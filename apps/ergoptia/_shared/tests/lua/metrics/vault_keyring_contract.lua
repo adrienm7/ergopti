@@ -36,6 +36,8 @@ end
 
 --- One device: its own secure store over a vault file shared with other devices.
 --- Passing a previous device's store reopens that same device.
+--- The store also holds that device's own copy of the vault file and what the
+--- keyring reported.
 local function device(shared, seed, store)
 	local Keyring = require("metrics.engine.privacy.vault_keyring")
 	local digest = require("core.crypto.engine.sha256").digest
@@ -61,8 +63,21 @@ local function device(shared, seed, store)
 			return shared.text
 		end,
 		write_file = function(text)
-			shared.text = text
+			if shared.write_refused then return nil, shared.write_refused end
+			shared.text = shared.write_truncated and text:sub(1, 40) or text
 			return true
+		end,
+		read_copy = function()
+			if store.copy_unreadable then return false, store.copy_unreadable end
+			return store.copy
+		end,
+		write_copy = function(text)
+			store.copy = text
+			return true
+		end,
+		warn = function(message)
+			store.warnings = store.warnings or {}
+			store.warnings[#store.warnings + 1] = message
 		end,
 	}), store
 end
@@ -96,7 +111,28 @@ function M.register(helpers)
 	local Codec = require("metrics.engine.privacy.vault_codec")
 	local digest = require("core.crypto.engine.sha256").digest
 
+	--- Runs a case with a short derivation: its result is pinned by the RFC
+	--- vectors, and a case that opens several vaults would last seconds.
+	local function it(name, body)
+		helpers.it(name, function()
+			local iterations = Keyring.RECOVERY_ITERATIONS
+			Keyring.RECOVERY_ITERATIONS = 4
+			local ok, failure = pcall(body)
+			Keyring.RECOVERY_ITERATIONS = iterations
+			if not ok then error(failure, 0) end
+		end)
+	end
+
 	helpers.describe("metrics vault keyring", function()
+		helpers.it("stores its derivation count with the recovery wrapping", function()
+			local shared = {}
+			local keyring = device(shared, "a")
+			keyring.load()
+			local code = assert(keyring.create())
+			helpers.assert_eq(Keyring.parse(shared.text).recovery.iterations, 2048)
+			helpers.assert_true(device(shared, "b").unlock_with_recovery(code))
+		end)
+
 		helpers.it("derives PBKDF2-HMAC-SHA256 as RFC 7914 does", function()
 			helpers.assert_eq(to_hex(Keyring.pbkdf2_sha256("passwd", "salt", 1, digest)),
 				"55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc")
@@ -104,7 +140,7 @@ function M.register(helpers)
 				"c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a")
 		end)
 
-		helpers.it("reports an absent vault and creates one with a recovery code", function()
+		it("reports an absent vault and creates one with a recovery code", function()
 			local shared = {}
 			local keyring, store = device(shared, "a")
 			helpers.assert_eq(keyring.load(), "absent")
@@ -117,7 +153,7 @@ function M.register(helpers)
 			helpers.assert_eq(device(shared, "a2", store).load(), "unlocked", "the same device reopens it")
 		end)
 
-		helpers.it("opens on a second device only with the recovery code", function()
+		it("opens on a second device only with the recovery code", function()
 			local shared = {}
 			local first = device(shared, "a")
 			first.load()
@@ -137,7 +173,7 @@ function M.register(helpers)
 				"the second device now has its own copy")
 		end)
 
-		helpers.it("retires the previous recovery code when a new one is shown", function()
+		it("retires the previous recovery code when a new one is shown", function()
 			local shared = {}
 			local first = device(shared, "a")
 			first.load()
@@ -149,7 +185,7 @@ function M.register(helpers)
 			helpers.assert_true(device(shared, "d").unlock_with_recovery(new))
 		end)
 
-		helpers.it("stays locked and creates nothing when the vault file cannot be read", function()
+		it("stays locked and creates nothing when the vault file cannot be read", function()
 			local shared = { unreadable = "permission denied" }
 			local keyring = device(shared, "a")
 			local state, reason = keyring.load()
@@ -161,7 +197,7 @@ function M.register(helpers)
 			helpers.assert_nil(shared.text, "no vault replaced the unreadable one")
 		end)
 
-		helpers.it("refuses a tampered vault file", function()
+		it("refuses a tampered vault file", function()
 			local shared = {}
 			local first, store = device(shared, "a")
 			first.load()
@@ -169,12 +205,135 @@ function M.register(helpers)
 			shared.text = shared.text:gsub("(device:%x+:[^\n]-)(%x)\n", function(head, last)
 				return head .. (last == "0" and "1" or "0") .. "\n"
 			end, 1)
+			local copy = store.copy
+			store.copy = nil
 			local state, reason = device(shared, "a2", store).load()
 			helpers.assert_eq(state, "locked")
 			helpers.assert_eq(reason, "mac-mismatch")
+			store.copy = copy
+			helpers.assert_eq(device(shared, "a3", store).load(), "unlocked", "its own copy replaces the changed line")
+			helpers.assert_eq(shared.text, copy)
 		end)
 
-		helpers.it("seals version 2, reads version 1 and refuses a tampered value", function()
+		it("counts a write only once it reads back (vault-durable-write)", function()
+			for _, fault in ipairs({ { "write_refused", "disk full", "disk full" }, { "write_truncated", true, "write-not-verified" } }) do
+				local shared = { [fault[1]] = fault[2] }
+				local keyring = device(shared, "a")
+				keyring.load()
+				local code, reason = keyring.create()
+				helpers.assert_nil(code, "no code is shown for a vault that is not on disk")
+				helpers.assert_eq(reason, fault[3])
+				helpers.assert_eq(keyring.state(), "absent", "and nothing is sealed under its key")
+			end
+		end)
+
+		it("restores a lost, empty or damaged vault file from this device's copy (vault-own-copy)", function()
+			local shared = {}
+			local first, store = device(shared, "a")
+			first.load()
+			first.create()
+			local key, whole = first.active(), shared.text
+			for name, damaged in pairs({ lost = false, empty = "", truncated = whole:sub(1, 120), cut_at_a_line = whole:match("^(.-\n.-\n)") }) do
+				shared.text = damaged or nil
+				local again = device(shared, "a2", store)
+				helpers.assert_eq(again.load(), "unlocked", name)
+				helpers.assert_eq(again.active(), key, name)
+				helpers.assert_eq(shared.text, whole, name)
+			end
+			shared.text = "ergopti-vault-v9\nfuture\n"
+			local state, reason = device(shared, "a3", store).load()
+			helpers.assert_eq(state, "locked")
+			helpers.assert_eq(reason, "unknown-format")
+			helpers.assert_eq(shared.text, "ergopti-vault-v9\nfuture\n", "a later format is left untouched")
+		end)
+
+		it("creates no second vault over a lost one", function()
+			local shared = {}
+			local first, store = device(shared, "a")
+			first.load()
+			first.create()
+			shared.text = nil
+			local code, reason = device(shared, "a2", store).create()
+			helpers.assert_nil(code)
+			helpers.assert_eq(reason, "exists")
+		end)
+
+		it("adds its line again when a sync kept the other device's file (vault-sync-conflict)", function()
+			local shared = {}
+			local first, first_store = device(shared, "a")
+			first.load()
+			local code = assert(first.create())
+			local base = shared.text
+			local second, second_store = device(shared, "b")
+			second.load()
+			assert(second.unlock_with_recovery(code))
+			-- A third device joined from the same base, and its file won the sync
+			shared.text = base
+			local third, third_store = device(shared, "c")
+			third.load()
+			assert(third.unlock_with_recovery(code))
+			helpers.assert_eq(device(shared, "b2", second_store).load(), "unlocked", "the dropped device heals")
+			for name, store in pairs({ first = first_store, second = second_store, third = third_store }) do
+				store.copy = nil
+				helpers.assert_eq(device(shared, name, store).load(), "unlocked", name .. " is in the healed file")
+			end
+		end)
+
+		it("keeps both keys when two devices each created a vault (vault-two-creations)", function()
+			local a_side, b_side = {}, {}
+			local first = device(a_side, "a")
+			first.load()
+			local code = assert(first.create())
+			local second, second_store = device(b_side, "b")
+			second.load()
+			second.create()
+			local old_key, old_id = second.active()
+			local old_row = assert(cipher_for(second).encrypt("b", 1, "typed before the sync"))
+			-- The first device's file wins the sync
+			b_side.text = a_side.text
+			local synced = device(b_side, "b2", second_store)
+			local state, reason = synced.load()
+			helpers.assert_eq(state, "locked")
+			helpers.assert_eq(reason, "needs-recovery")
+			helpers.assert_true(synced.unlock_with_recovery(code))
+			helpers.assert_eq(synced.active(), (first.active()), "new rows use the surviving vault")
+			helpers.assert_eq(synced.key_hex_for(old_id), old_key, "the former key is kept")
+			helpers.assert_eq(cipher_for(synced).decrypt(old_row), "typed before the sync")
+			a_side.text = b_side.text
+			local other = device(a_side, "x")
+			other.load()
+			helpers.assert_true(other.unlock_with_recovery(code))
+			helpers.assert_eq(cipher_for(other).decrypt(old_row), "typed before the sync",
+				"every device of the folder reads the former vault's rows")
+		end)
+
+		it("refuses a derivation count that would freeze the driver (vault-kdf-bound)", function()
+			local shared = {}
+			local first = device(shared, "a")
+			first.load()
+			first.create()
+			local hostile = shared.text:gsub("(recovery:%x+:)%d+:", "%1999999999:")
+			helpers.assert_true(hostile ~= shared.text)
+			local _, reason = Keyring.parse(hostile)
+			helpers.assert_eq(reason, "malformed")
+		end)
+
+		it("seals every value under a fresh IV and separates its keys (vault-random-iv)", function()
+			local keyring = device({}, "a")
+			keyring.load()
+			keyring.create()
+			local cipher, seen = cipher_for(keyring), {}
+			for _ = 1, 50 do
+				local iv = Codec.unwrap(cipher.encrypt("dev", 7, "same row, same text"), keyring.mac_key_for, digest).iv_hex
+				helpers.assert_nil(seen[iv], "an IV never repeats, even for one row written again")
+				seen[iv] = true
+			end
+			local key_hex, key_id, mac_key = keyring.active()
+			helpers.assert_true(key_hex ~= to_hex(mac_key))
+			helpers.assert_nil(key_hex:find(key_id, 1, true), "the published id shows no part of the key")
+		end)
+
+		it("seals version 2, reads version 1 and refuses a tampered value", function()
 			local shared = {}
 			local keyring = device(shared, "a")
 			keyring.load()
@@ -189,7 +348,7 @@ function M.register(helpers)
 			helpers.assert_eq(cipher.decrypt("plain"), "plain")
 		end)
 
-		helpers.it("refuses to store typed text while the vault is locked", function()
+		it("refuses to store typed text while the vault is locked", function()
 			local shared = {}
 			local first = device(shared, "a")
 			first.load()

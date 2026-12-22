@@ -16,5 +16,11 @@
   device's own key. Once a keyring is attached, the shared typed-text cipher
   seals version 2, refuses a value whose MAC fails, and refuses to store typed
   text while the vault is locked on the device.
+- Hardened the metrics vault before any driver creates one: values are sealed
+  under random IVs, a write of `vault.key` counts only once it reads back, each
+  device heals a lost file or line from its own copy, two vaults created before
+  a sync keep both keys, a cut line refuses the file, and a file cannot ask for
+  an unbounded derivation. `text_crypto.lua` no longer composes commands that
+  carry a key.
 - Created from the shared metrics engine, its data and its dashboard helpers,
   served to the app at their old paths by generated mounts.

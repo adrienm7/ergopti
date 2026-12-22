@@ -147,6 +147,18 @@ function M.is_envelope(value)
 	return type(value) == "string" and value:sub(1, #M.MARKER + 1) == M.MARKER .. M.SEPARATOR
 end
 
+--- The four fields of a whole envelope, or nil when one is missing, cut or of
+--- the wrong length. Nothing is authenticated here.
+--- @param value any
+--- @return string|nil key_id, string iv_hex, string ciphertext_b64, string mac_hex
+function M.fields(value)
+	if type(value) ~= "string" then return nil end
+	local key_id, iv_hex, ciphertext_b64, mac_hex =
+		value:match("^" .. M.MARKER:gsub("%-", "%%-") .. ":(%x+):(%x+):([%w+/]+=*):(%x+)$")
+	if not key_id or #key_id ~= M.KEY_ID_HEX_LENGTH or #iv_hex ~= 32 or #mac_hex ~= 64 then return nil end
+	return key_id, iv_hex, ciphertext_b64, mac_hex
+end
+
 --- Seals the fields of one encrypted value into its envelope.
 --- @param key_id string The data key's identifier.
 --- @param iv_hex string 32 hex characters.
@@ -172,11 +184,8 @@ end
 --- @return string|nil reason "not-envelope", "malformed", "unknown-key" or "mac-mismatch".
 function M.unwrap(value, mac_key_for, digest)
 	if not M.is_envelope(value) then return nil, "not-envelope" end
-	local key_id, iv_hex, ciphertext_b64, mac_hex =
-		value:match("^" .. M.MARKER:gsub("%-", "%%-") .. ":(%x+):(%x+):([%w+/]+=*):(%x+)$")
-	if not key_id or #key_id ~= M.KEY_ID_HEX_LENGTH or #iv_hex ~= 32 or #mac_hex ~= 64 then
-		return nil, "malformed"
-	end
+	local key_id, iv_hex, ciphertext_b64, mac_hex = M.fields(value)
+	if not key_id then return nil, "malformed" end
 	local mac_key = mac_key_for(key_id)
 	if type(mac_key) ~= "string" then return nil, "unknown-key" end
 	local body = table.concat({ M.MARKER, key_id, iv_hex, ciphertext_b64 }, M.SEPARATOR)

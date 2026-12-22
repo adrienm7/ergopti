@@ -7,8 +7,9 @@
  * Recomputes vault_vectors.json with Node's own crypto, so the corpus the Lua
  * drivers replay on the shared vault codec is right by an implementation that
  * shares no code with them: HMAC-SHA256, the derived MAC key and key id, the
- * version 2 envelope's MAC and the recovery code's Crockford base32 and check
- * group.
+ * version 2 envelope's MAC, the recovery code's Crockford base32 and check
+ * group, the AES-256-CBC of sealed values, and a whole vault file opened with
+ * its recovery code and with a device key.
  * ==============================================================================
  */
 'use strict';
@@ -66,6 +67,50 @@ for (const vector of vectors.recovery) {
 	const text = base32(secret) + base32(check).slice(0, 4);
 	assert.strictEqual(text.match(/.{4}/g).join('-'), vector.code);
 }
+
+const keyId = (key) => hmac(key, 'ergopti-vault-key-id-v1').toString('hex').slice(0, 16);
+
+/** Checks an envelope's key id and MAC, then decrypts it. */
+function unseal(key, envelope) {
+	const [marker, id, iv, payload, mac] = envelope.split(':');
+	assert.strictEqual(marker, vectors.marker);
+	assert.strictEqual(id, keyId(key));
+	const body = [marker, id, iv, payload].join(':');
+	assert.strictEqual(hmac(hmac(key, 'ergopti-vault-mac-v1'), body).toString('hex'), mac);
+	const decipher = crypto.createDecipheriv('aes-256-cbc', key, hex(iv));
+	return Buffer.concat([decipher.update(Buffer.from(payload, 'base64')), decipher.final()]);
+}
+
+assert.ok(vectors.sealed.length >= 4, 'the corpus keeps its sealed values');
+for (const vector of vectors.sealed)
+	assert.strictEqual(
+		unseal(hex(vector.data_key), vector.envelope).toString('utf8'),
+		vector.plaintext
+	);
+
+const file = vectors.vault_file;
+const line = (kind) =>
+	file.text
+		.split('\n')
+		.find((entry) => entry.startsWith(`${kind}:`))
+		.split(':');
+const folderKey = hex(file.folder_key);
+const [, salt, iterations, ...recovery] = line('recovery');
+const code = vectors.recovery.find((entry) => entry.code === file.recovery_code);
+const wrapping = crypto.pbkdf2Sync(hex(code.secret), hex(salt), Number(iterations), 32, 'sha256');
+assert.strictEqual(line('folder')[1], keyId(folderKey));
+assert.strictEqual(unseal(wrapping, recovery.join(':')).toString(), file.folder_key);
+assert.strictEqual(line('device')[1], keyId(hex(file.device_key)));
+assert.strictEqual(
+	unseal(hex(file.device_key), line('device').slice(2).join(':')).toString(),
+	file.folder_key
+);
+assert.strictEqual(line('former')[1], keyId(hex(file.former_key)));
+assert.strictEqual(
+	unseal(hmac(folderKey, 'ergopti-vault-former-v1'), line('former').slice(2).join(':')).toString(),
+	file.former_key
+);
+
 assert.ok(vectors.recovery_refused.length >= 3, 'the corpus keeps its refused codes');
 
 console.log('[OK] The vault corpus matches an independent implementation.');
