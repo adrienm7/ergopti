@@ -500,6 +500,10 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/llm",
 			"from": ["{ai.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/updater",
+			"from": ["{updater.package}/tests/common/unit"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
