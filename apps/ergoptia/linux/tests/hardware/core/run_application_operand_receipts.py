@@ -196,9 +196,8 @@ def main():
                     env = dict(os.environ)
                     env.update(
                         {
-                            "PATH": str(wrapper_directory)
-                            + os.pathsep
-                            + os.environ.get("PATH", ""),
+                            # The driver never consults PATH: the observer stands in for gtk-launch.
+                            "ERGOPTI_FIXTURE_COMMANDS": str(wrapper_directory),
                             "ERGOPTI_APPLICATION_DIAGNOSTIC_CONTEXT": str(context_path),
                             "ERGOPTI_APPLICATION_NONCE": nonce,
                             "ERGOPTI_APPLICATION_POLL_TRACE": str(case_root / "poll.json"),

@@ -166,7 +166,7 @@ if ! kill -0 "${EDITOR_PID}" 2>/dev/null; then
 	kill ${PIDS} "${HOST}" 2>/dev/null
 	exit 2
 fi
-PATH="${SECRET_TOOL_SHIM}:${PATH}" luajit tests/hardware/run_daemon_live.lua
+ERGOPTI_FIXTURE_COMMANDS="${SECRET_TOOL_SHIM}" luajit tests/hardware/run_daemon_live.lua
 TYPED=$?
 kill -TERM "${HOST}" 2>/dev/null
 wait "${HOST}"

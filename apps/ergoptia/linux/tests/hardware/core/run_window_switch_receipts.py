@@ -468,11 +468,11 @@ def main():
             def install(body):
                 wrapper.write_text("#!/bin/sh\nset -eu\n" + body + "\nexec " + real + ' "$@"\n')
                 wrapper.chmod(493)
-                # The worker never consults PATH: its fixture reads this name.
-                env["ERGOPTI_FIXTURE_XDOTOOL"] = str(wrapper)
+                # The worker never consults PATH: its fixture reads this folder.
+                env["ERGOPTI_FIXTURE_COMMANDS"] = str(wrappers)
 
             def uninstall():
-                env.pop("ERGOPTI_FIXTURE_XDOTOOL", None)
+                env.pop("ERGOPTI_FIXTURE_COMMANDS", None)
 
             tree = command("xwininfo", "-int", "-tree", "-id", str(ids["right"])).stdout
             child_rows = re.split(r"(?:child|children):", tree, maxsplit=1)[1]

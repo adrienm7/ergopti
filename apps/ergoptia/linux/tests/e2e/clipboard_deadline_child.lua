@@ -37,15 +37,9 @@ local okay, detail = xpcall(function()
 	assert(uv.os_unsetenv("DISPLAY"))
 	assert(uv.os_setenv("WAYLAND_DISPLAY", "ergopti-private-fixture"))
 	assert(uv.os_setenv("XDG_SESSION_TYPE", "wayland"))
-	-- The driver runs its clipboard programs by their trusted path and never
-	-- consults PATH, so the private backends are what the resolver answers for
-	-- their two names; every other program keeps its trusted copy.
-	local SystemCommands = require("tests.support.core.system_commands_init")
-	local trusted_resolve = SystemCommands.resolve
-	SystemCommands.resolve = function(name)
-		if name == "wl-copy" or name == "wl-paste" then return root .. "/" .. name end
-		return trusted_resolve(name)
-	end
+	-- The private backends stand in for the two clipboard programs.
+	assert(uv.os_setenv("ERGOPTI_FIXTURE_COMMANDS", root))
+	require("tests.support.core.system_commands_init")
 	local Shell = require("core.process.adapters.shell_runner")
 	local current, delayed = Shell.quote(root .. "/current"), Shell.quote(root .. "/delayed")
 	-- A text-only selection: the stage lists the advertised types before it
