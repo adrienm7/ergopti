@@ -57,9 +57,15 @@ const NEAR_THE_MAXIMUM = new RegExp(
 const isDanceFile = (file) => /tap_dance/.test(path.basename(file));
 const mentionsDance = (line) => /dance/i.test(line);
 
+const SCANNED_ROOTS = [
+	abs('ergoptia.shared'),
+	abs('ergoptia.windows'),
+	abs('ergoptia.macos'),
+	abs('ergoptia.linux')
+];
 const tracked = execFileSync(
 	'git',
-	['ls-files', '--cached', '--others', '--exclude-standard', '--', abs('ergoptia')],
+	['ls-files', '--cached', '--others', '--exclude-standard', '--', ...SCANNED_ROOTS],
 	{ cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }
 )
 	.split('\n')
