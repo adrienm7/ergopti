@@ -19,16 +19,33 @@ const vm = require('node:vm');
 
 const UI = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
 
-/** Reads the custom properties declared in the first :root block of theme.css. */
+/** Reads the light custom properties of theme.css and of the generated scale its looks read. */
 function themeProperties() {
-	const css = fs.readFileSync(path.join(UI, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+	const css = ['theme.css', path.join('_generated', 'theme_scale.css')]
+		.map((sheet) => fs.readFileSync(path.join(UI, sheet), 'utf8'))
+		.join('\n')
+		.replace(/\/\*[\s\S]*?\*\//g, '');
 	const properties = new Map();
 	for (const block of css.matchAll(/:root\s*\{([^}]*)\}/g)) {
-		for (const match of block[1].matchAll(/(--theme-[\w-]+)\s*:\s*([^;]+);/g)) {
+		for (const match of block[1].matchAll(/(--(?:theme|scale)-[\w-]+)\s*:\s*([^;]+);/g)) {
 			if (!properties.has(match[1])) properties.set(match[1], match[2].trim());
 		}
 	}
 	return properties;
+}
+
+/**
+ * A custom property as a computed style answers it: its var() references replaced.
+ * @param {Map<string, string>} properties Each property name and its declared value.
+ * @param {string} name
+ * @returns {string} The value, or '' for a property nobody declares.
+ */
+function computedProperty(properties, name) {
+	const value = properties.get(name) ?? '';
+	return value.replace(/var\((--[\w-]+)\)/g, (_, reference) => {
+		if (!properties.has(reference)) throw new Error(`${name} reads ${reference}, declared nowhere`);
+		return computedProperty(properties, reference);
+	});
 }
 
 /**
@@ -41,7 +58,8 @@ function installThemeTokens(context) {
 	context.document = context.document || {};
 	context.document.documentElement = context.document.documentElement || {};
 	context.getComputedStyle = () => ({
-		getPropertyValue: (name) => (properties.has(name) ? ` ${properties.get(name)} ` : '')
+		getPropertyValue: (name) =>
+			properties.has(name) ? ` ${computedProperty(properties, name)} ` : ''
 	});
 	vm.runInContext(fs.readFileSync(path.join(UI, 'theme_tokens.js'), 'utf8'), context, {
 		filename: 'theme_tokens.js'
@@ -49,4 +67,4 @@ function installThemeTokens(context) {
 	return context;
 }
 
-module.exports = { installThemeTokens, themeProperties };
+module.exports = { computedProperty, installThemeTokens, themeProperties };
