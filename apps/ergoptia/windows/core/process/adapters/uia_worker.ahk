@@ -653,6 +653,7 @@ UIASW_WorkerScopeFollow() {
 UIASW_WorkerOnWinEvent(Hook, Event, Hwnd, ObjectId, ChildId, EventThread, EventTime) {
 	static EVENT_SYSTEM_FOREGROUND := 0x0003, EVENT_OBJECT_LOCATIONCHANGE := 0x800B
 	static OBJID_CARET := 0xFFFFFFF8
+	HotPath_NoteWinEvent()
 	Event &= 0xFFFFFFFF
 	if (Event = EVENT_OBJECT_LOCATIONCHANGE && (ObjectId & 0xFFFFFFFF) != OBJID_CARET)
 		return
