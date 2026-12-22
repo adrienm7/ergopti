@@ -24,6 +24,7 @@
 --- ==============================================================================
 
 local M = {}
+local hs = hs
 local Logger = require("core.logger.engine.logger")
 local LOG = "ax_web_accessibility"
 
@@ -65,21 +66,32 @@ local function set_true(element, attribute)
 	return result ~= nil, err
 end
 
+--- An application's bundle identifier, without an Accessibility read.
+--- @param pid number
+--- @return string|nil
+local function bundle_id_of(pid)
+	local ok, bundle = pcall(function()
+		local app = hs.application.applicationForPID(pid)
+		return app and app:bundleID() or nil
+	end)
+	return ok and type(bundle) == "string" and bundle or nil
+end
+
 --- Turns on the accessibility tree of a web-content application, once.
 --- @param pid number The frontmost application's pid.
---- @param ax_engine table hs.axuielement.
---- @param bundle_id string|nil The application's bundle identifier.
 --- @param unanswered_error string The messaging failure text.
 --- @return string status "asked_before", "manual", "enhanced", "unsupported" or "unanswered".
-function M.ensure(pid, ax_engine, bundle_id, unanswered_error)
+function M.ensure(pid, unanswered_error)
 	if type(pid) ~= "number" then return "unsupported" end
 	if _asked[pid] then return "asked_before" end
 	if _asked_count >= MAX_ASKED then _asked, _asked_count = {}, 0 end
 	_asked[pid], _asked_count = true, _asked_count + 1
-	if type(ax_engine) ~= "table" or type(ax_engine.applicationElementForPID) ~= "function" then return "unsupported" end
+	local loaded, ax_engine = pcall(require, "hs.axuielement")
+	if not loaded or type(ax_engine) ~= "table" or type(ax_engine.applicationElementForPID) ~= "function" then return "unsupported" end
 	local found, app = pcall(ax_engine.applicationElementForPID, pid)
 	if not found or type(app) ~= "table" and type(app) ~= "userdata" then return "unsupported" end
 	if type(app.setAttributeValue) ~= "function" then return "unsupported" end
+	local bundle_id = bundle_id_of(pid)
 	local set, err = set_true(app, "AXManualAccessibility")
 	if set then
 		Logger.info(LOG, "Accessibility tree of %s turned on (AXManualAccessibility), so its caret can be read.",

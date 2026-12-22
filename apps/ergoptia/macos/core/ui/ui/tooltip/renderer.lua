@@ -432,17 +432,6 @@ local function resolve_ax_anchor(pid)
 	return type(position) == "table" and position or nil, false
 end
 
---- The frontmost application's bundle identifier, without an AX read.
---- @param pid number
---- @return string|nil
-local function bundle_id_of(pid)
-	local ok, bundle = pcall(function()
-		local app = hs.application.applicationForPID(pid)
-		return app and app:bundleID() or nil
-	end)
-	return ok and type(bundle) == "string" and bundle or nil
-end
-
 --- Resolves the tooltip anchor and the screen it belongs on, asking the
 --- frontmost application at most one unanswered Accessibility read per render.
 --- @return table|nil anchor Table containing x, y, and optionally h and type.
@@ -451,10 +440,10 @@ function M.resolve_placement()
 	local pid = AXResponsiveness.frontmost_pid()
 	local askable = AXResponsiveness.is_askable(pid)
 	local anchor, unanswered = nil, false
+	_caret_field = nil
 	if askable and pid ~= nil then
 		-- Electron and Chromium expose their caret only once their tree is on.
-		local switched = WebAccessibility.ensure(pid, require("hs.axuielement"), bundle_id_of(pid),
-			AXResponsiveness.UNANSWERED_ERROR)
+		local switched = WebAccessibility.ensure(pid, AXResponsiveness.UNANSWERED_ERROR)
 		unanswered = switched == "unanswered"
 	end
 	if askable and not unanswered then anchor, unanswered = resolve_ax_anchor(pid) end
