@@ -252,6 +252,23 @@ function M.interrupt(self, out, now_ms)
 	if dance then run_dance(self, out, dance, dance.machine:other_down(now_ms), now_ms) end
 end
 
+--- Fills the table under_partner reads, in place: the engine keeps it.
+--- @param partners table Key code -> the codes of the keys it is released with.
+--- @param key_codes table Key id -> code.
+--- @param pairs_bound table Array of { key id, key id }.
+function M.fill_partners(partners, key_codes, pairs_bound)
+	for code in pairs(partners) do partners[code] = nil end
+	for _, pair in ipairs(pairs_bound) do
+		for index, key_id in ipairs(pair) do
+			local code, partner = key_codes[key_id], key_codes[pair[3 - index]]
+			if code and partner then
+				partners[code] = partners[code] or {}
+				table.insert(partners[code], partner)
+			end
+		end
+	end
+end
+
 --- Whether a key is pressed under one it is bound with (left Shift under left
 --- Ctrl): letting both go runs that shortcut, never the key's tap.
 --- @param self table The engine.
