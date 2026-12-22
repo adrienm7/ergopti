@@ -89,10 +89,15 @@ end
 -- =============================
 -- =============================
 
+local has_luv, luv = pcall(require, "luv")
+local now_ns = has_luv and luv.hrtime or function() return os.clock() * 1e9 end
+local boot_started_ns = now_ns()
 local booted, boot_error = xpcall(function() dofile(env.ERGOPTI_CONFIG_DIR .. "/init.lua") end, debug.traceback)
+local boot_ns = now_ns() - boot_started_ns
 World.flush_logs()
 if not booted then World.record("BOOT_RAISED", boot_error) end
-World.record("FACT", "timers_fired=" .. idle(VIRTUAL_MINUTE_SEC))
+-- The startup benchmark presses its key as soon as the boot's own work is done.
+World.record("FACT", "timers_fired=" .. idle(ACTION == "bench_startup" and 0 or VIRTUAL_MINUTE_SEC))
 World.flush_logs()
 -- What follows is the scenario's action, not the boot (hardening-h counts the
 -- Pythons each one started).
@@ -223,6 +228,7 @@ elseif ACTION:match("^bench_[%l_]+$") then
 	-- drives the taps and the clock and records its figures as E2E_BENCH lines.
 	dofile(REPO_DRIVER .. "/tests/bench/probe_" .. ACTION:sub(#"bench_" + 1) .. ".lua")({
 		world = World, hs = hs, idle = idle, app_root = RESOURCES,
+		now_ns = now_ns, boot_ns = boot_ns,
 		report = function(line) World.record("BENCH", line) end,
 	})
 elseif ACTION ~= "boot" then
@@ -240,4 +246,17 @@ World.record("FACT", "lease_workers=" .. World.lease_workers_started)
 World.record("FACT", "lease_phase=" .. (lease_ok and tostring(lease_phase) or "unreadable"))
 World.record("FACT", "native_reloads=" .. World.native_reloads)
 World.flush_logs()
+-- The preference domain outlives a real process: a benchmark that boots again
+-- must find what this boot stored, or it measures a first launch each time.
+if os.getenv("ERGOPTI_BOOT_KEEP_SETTINGS") == "1" then
+	local function literal(value)
+		if type(value) ~= "table" then return type(value) == "string" and string.format("%q", value) or tostring(value) end
+		local fields = {}
+		for key, field in pairs(value) do fields[#fields + 1] = "[" .. literal(key) .. "]=" .. literal(field) end
+		return "{" .. table.concat(fields, ",") .. "}"
+	end
+	local fh = assert(io.open(SETTINGS_FILE, "w"))
+	fh:write("return " .. literal(hs.settings.__store) .. "\n")
+	fh:close()
+end
 World.record("DONE", ACTION)

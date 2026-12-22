@@ -894,14 +894,34 @@ local function install_natives(hs, env, arch, machine_root)
 	-- (a Mac running the suite) has no -e.
 	local RESOLVE = 'p=$1; if [ -d "$p" ]; then (cd -P -- "$p" && pwd -P); elif [ -e "$p" ]; then '
 		.. 'd=$(cd -P -- "$(dirname -- "$p")" && pwd -P) && printf \'%s/%s\\n\' "${d%/}" "$(basename -- "$p")"; fi'
+	-- A boot resolves some 1,500 paths: with luv each is one system call, as it is
+	-- natively, instead of a shell that hides the boot's own time.
+	local has_luv, luv = pcall(require, "luv")
+	local function resolve_in_process(path)
+		local entry = luv.fs_stat(path)
+		if not entry then return nil end
+		if entry.type == "directory" then return (luv.fs_realpath(path)) end
+		local parent, name = path:match("^(.*)/([^/]+)$")
+		local directory = luv.fs_realpath(parent == nil and "." or parent == "" and "/" or parent)
+		return directory and directory:gsub("/$", "") .. "/" .. (name or path)
+	end
 	hs.fs.pathToAbsolute = function(path)
 		if type(path) ~= "string" or path == "" then return nil end
 		if path:sub(1, 1) == "~" then path = env.HOME .. path:sub(2) end
+		if has_luv then return resolve_in_process(path) end
 		local resolver = io.popen("sh -c " .. sh_quote(RESOLVE) .. " sh " .. sh_quote(path) .. " 2>/dev/null")
 		local resolved = resolver:read("*l")
 		resolver:close()
 		if type(resolved) ~= "string" or resolved == "" then return nil end
 		return resolved
+	end
+
+	-- Unique across processes, as a machine's are: the driver remembers the lease
+	-- tokens of earlier boots and refuses one it has seen.
+	local boot_time, issued = os.time() % 0x100000000, 0
+	hs.host.uuid = function()
+		issued = issued + 1
+		return string.format("%08x-0000-4000-8000-%012x", boot_time, issued)
 	end
 
 	-- The machine's selected input source, under its localised name.
@@ -1089,6 +1109,13 @@ local function install_natives(hs, env, arch, machine_root)
 		hs.canvas.new = function(frame, ...)
 			local canvas = canvas_new(frame, ...)
 			local render = type(canvas) == "table" and canvas.imageFromCanvas or nil
+			local show = type(canvas) == "table" and canvas.show or nil
+			if type(show) == "function" then
+				canvas.show = function(self, ...)
+					if M.on_canvas_show then M.on_canvas_show(self) end
+					return show(self, ...)
+				end
+			end
 			if type(render) == "function" and type(frame) == "table" and type(frame.w) == "number" then
 				canvas.imageFromCanvas = function(self, ...)
 					local image = render(self, ...)

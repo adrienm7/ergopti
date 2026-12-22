@@ -10,6 +10,8 @@
 --- USAGE (from the driver root; USER must name an account, as on a Mac):
 ---     USER=tester lua5.4 tests/bench/bench_booted_driver.lua --probe=keystrokes
 ---     USER=tester lua5.4 tests/bench/bench_booted_driver.lua --probe=idle
+---     USER=tester lua5.4 tests/bench/bench_booted_driver.lua --probe=journey
+---     USER=tester lua5.4 tests/bench/bench_booted_driver.lua --probe=startup --runs=20
 ---     ... --probe=keystrokes --max-key-bytes=20000   # fails above this mean
 ---     ... --probe=idle --max-wakeups=400             # fails above this rate
 ---
@@ -34,20 +36,28 @@ package.path = driver_root .. "/../_shared/?.lua;" .. driver_root .. "/../_share
 local SCENARIO = "the recommended preset imported from the menu"
 local MEASURED_ARCH = "arm64"
 
-local probe, max_key_bytes, max_wakeups = nil, nil, nil
+-- One boot takes about two seconds: enough samples for a median in half a minute.
+local DEFAULT_RUNS = 12
+local PROBES = { keystrokes = true, idle = true, journey = true, startup = true }
+
+local probe, max_key_bytes, max_wakeups, runs = nil, nil, nil, nil
 for _, argument in ipairs(arg or {}) do
 	local option, value = argument:match("^%-%-([%w%-]+)=(.+)$")
 	if option == "probe" then probe = value
 	elseif option == "max-key-bytes" then max_key_bytes = assert(tonumber(value), "--max-key-bytes must be a number")
 	elseif option == "max-wakeups" then max_wakeups = assert(tonumber(value), "--max-wakeups must be a number")
-	else error("unknown argument " .. argument .. " (use --probe=, --max-key-bytes=, --max-wakeups=)") end
+	elseif option == "runs" then runs = assert(tonumber(value), "--runs must be a number")
+	else error("unknown argument " .. argument .. " (use --probe=, --runs=, --max-key-bytes=, --max-wakeups=)") end
 end
-assert(probe == "keystrokes" or probe == "idle", "--probe must be keystrokes or idle")
+assert(PROBES[probe], "--probe must be keystrokes, idle, journey or startup")
+assert(runs == nil or probe == "startup", "--runs needs --probe=startup")
 assert(max_key_bytes == nil or probe == "keystrokes", "--max-key-bytes needs --probe=keystrokes")
 assert(max_wakeups == nil or probe == "idle", "--max-wakeups needs --probe=idle")
 assert((os.getenv("USER") or "") ~= "", "USER must name an account: the logger's privacy identity refuses a boot without one")
 
 local action, failures, key_bytes, wakeups = "bench_" .. probe, 0, nil, nil
+local steps, boots = { "restore_recommended" }, { startup = {}, reload = {}, quit = {} }
+for _ = 1, probe == "startup" and (runs or DEFAULT_RUNS) or 1 do steps[#steps + 1] = action end
 dofile(driver_root .. "/tests/e2e/boot/boot_scenarios.lua").run({
 	pass = function() end,
 	fail = function(label, _, actual)
@@ -57,17 +67,32 @@ dofile(driver_root .. "/tests/e2e/boot/boot_scenarios.lua").run({
 	skip = function(label) error("the benchmark cannot run here: " .. label) end,
 }, {
 	driver = driver_root, interpreter = arg[-1] or "lua5.4", scenario = SCENARIO,
-	steps = { "restore_recommended", action }, architectures = { MEASURED_ARCH },
+	steps = steps, architectures = { MEASURED_ARCH }, keep_settings = true,
 	on_output = function(step, _, output)
 		if step ~= action then return end
 		for line in output:gmatch("E2E_BENCH ([^\n]*)") do
-			print(line)
+			local boot, first_key, quit = line:match("^sample boot=([%d.]+) first_key=([%d.]+) quit=([%d.]+)")
+			if boot then
+				boots.startup[#boots.startup + 1] = boot + first_key
+				boots.reload[#boots.reload + 1] = quit + boot + first_key
+				boots.quit[#boots.quit + 1] = tonumber(quit)
+			else
+				print(line)
+			end
 			key_bytes = tonumber(line:match("^alloc%.keyDown .-mean=([%d.]+)")) or key_bytes
 			wakeups = tonumber(line:match("^idle .-wakeups/min=([%d.]+)")) or wakeups
 		end
 	end,
 })
 assert(failures == 0, "the driver under measurement failed its scenario")
+
+if probe == "startup" then
+	local Machine = dofile(driver_root .. "/tests/bench/probe_typing_machine.lua")
+	local printer = { report = print }
+	Machine.report_distribution(printer, "startup_first_key_ms", "ms", 1, boots.startup)
+	Machine.report_distribution(printer, "reload_first_key_ms", "ms", 1, boots.reload)
+	Machine.report_distribution(printer, "  of which quit", "ms", 1, boots.quit)
+end
 
 --- Fails the run when a figure exceeds its budget.
 --- @param budget number|nil Nil when the caller gave none.
