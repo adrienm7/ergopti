@@ -420,8 +420,9 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	}
 
 	function build() {
-		// A non-modal dialog (show(), not showModal()): the page stays usable
-		// beside it, Escape and « Close » end it and give the focus back.
+		// A non-modal dialog: the page stays usable beside it, Escape and
+		// « Close » end it and give the focus back. Its open attribute shows it,
+		// since the WebKit of macOS 11 knows neither show() nor close().
 		popover = el('dialog', 'la-popover');
 		popover.id = POPOVER_ID;
 		popover.hidden = true;
@@ -606,7 +607,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 				ownerPlace.push({ scope, rank: twinsIn(scope, trigger).indexOf(trigger) });
 		trigger.setAttribute('aria-expanded', 'true');
 		popover.hidden = false;
-		if (!popover.open) popover.show();
+		popover.setAttribute('open', '');
 		const box = trigger.getBoundingClientRect();
 		const page = document.documentElement.clientWidth;
 		const width = Math.min(POPOVER_WIDTH_PX, page - 2 * POPOVER_GUTTER_PX);
@@ -625,7 +626,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	function hide(restore = true) {
 		if (!popover || popover.hidden) return;
 		popover.hidden = true;
-		if (popover.open) popover.close();
+		popover.removeAttribute('open');
 		const previous = successor();
 		owner = null;
 		ownerPlace = null;
