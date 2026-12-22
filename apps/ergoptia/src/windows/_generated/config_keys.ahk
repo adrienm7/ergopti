@@ -647,6 +647,7 @@ class MenuCommand {
 	static SHORTCUTS_TOGGLE := "shortcuts_toggle"
 	static SHORTCUT_CHATGPT_EDITOR := "shortcut_chatgpt_editor"
 	static SHORTCUT_RESETS_WORD := "shortcut_resets_word"
+	static SHORTCUT_SEQUENCES_OPEN := "shortcut_sequences_open"
 	static SHORTCUT_WRAP_ON_TYPE := "shortcut_wrap_on_type"
 	static SHOW_APPS := "show_apps"
 	static SHOW_ERROR_DIALOG := "show_error_dialog"

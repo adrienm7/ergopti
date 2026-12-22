@@ -95,6 +95,17 @@ const model = {
 	unknown_continuation: grammar.unknown_continuation,
 	scope_modes: grammar.scope_modes,
 	keys,
+	// What each role's key is called on each driver; a role with no key is absent.
+	role_keys: Object.fromEntries(
+		DRIVERS.map((d) => [
+			d,
+			Object.fromEntries(
+				roles.modifier_order
+					.filter((role) => roles.roles[role][d] !== null)
+					.map((role) => [role, roles.roles[role][d]])
+			)
+		])
+	),
 	os_reserved: Object.fromEntries(DRIVERS.map((d) => [d, grammar.os_reserved[d] || []]))
 };
 

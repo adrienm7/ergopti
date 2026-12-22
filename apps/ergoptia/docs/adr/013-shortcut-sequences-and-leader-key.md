@@ -44,7 +44,8 @@ and the Linux daemon's own evdev stream.
 ## Decision
 
 1. **One trigger grammar, typed once.** A trigger id is its kind, then its
-   steps, joined by `-` (`double-primary_c`, `double-shift`, `seq-primary_k-s`,
+   steps, joined by `-` (`double-primary_c`, `double-shift`, `tap3-shift` up to
+   the shared maximum, `seq-primary_k-s`,
    `seq-primary_k-primary_c`, `seq-leader-w-v`). A step is a neutral slot of
    the one-shortcut model, a lone modifier role, a key, or (first step of a
    sequence only) the `leader` token. A bare key never starts a trigger: it
@@ -59,20 +60,30 @@ and the Linux daemon's own evdev stream.
    `_shared/tests/corpus/shortcuts/sequence_vectors.json` is replayed by all
    three.
 3. **One multi-tap counter.** `_shared/keyboard/engine/multi_tap.lua` (with its
-   twins) counts taps in a window for the double-tap shortcuts and for the tap
-   dance of the tap-hold engine. A modifier whose tap-hold carries a tap action
-   or a tap dance is never reported as a lone modifier tap, so the two never
-   compete for the same key.
-4. **Ambiguity is a conflict, found at binding time.** A repeated trigger, a
-   sequence that is the prefix of another, a double tap on the first step of a
+   twins) counts taps in a window for the repeated-tap shortcuts and for the tap
+   dance of the tap-hold engine. The most taps a key counts, `max_tap_count` in
+   `_shared/tap_hold/data/shared_file.toml` `[tap_dance]`, is the one maximum:
+   the codegen projects it, and a trigger past it is refused when the file is
+   read.
+4. **The tap-hold owns its key.** A key whose tap-hold carries a tap action or
+   any tap-dance slot is never a step: its taps run what the Tap-Hold module
+   says and end a run in progress, so nothing types or acts twice. The binding
+   is kept, and the editor warns about it, naming the keys still free to trigger
+   it. With the shipped tap-holds, Left Shift taps Copy and Cut, so a double
+   Shift is a double **Right** Shift.
+5. **Ambiguity is a conflict, found at binding time.** A repeated trigger, a
+   sequence that is the prefix of another, a run of taps on the first step of a
    sequence and a first step an assigned keyboard slot already takes are
    refused, with the other binding named. A chord the OS reserves is reported
    and kept. Scopes that cannot meet (only in A, only in B) never conflict.
-5. **Hook only what can start a trigger.** Windows and macOS register OS
+   Several counts on one key are not a conflict: the longest runs at its press,
+   and a shorter one waits until the window ends, another key comes, or the key
+   is held, as a tap dance does.
+6. **Hook only what can start a trigger.** Windows and macOS register OS
    hotkeys for the first steps only, and capture every key only while a
    sequence waits. Linux, which sees every key, asks the engine `is_hooked`
    first: one table lookup on an ordinary key.
-6. **Settings.** The switch, the double-tap window, the step timeout, the
+7. **Settings.** The switch, the double-tap window, the step timeout, the
    leader, the unknown-continuation policy (`pass` or `report`), the hint
    switch and its delay are manifest rows of `shortcut_sequences`, their
    defaults in the shared timing registry. Bindings live in
@@ -84,6 +95,12 @@ and the Linux daemon's own evdev stream.
    manifest row of `[shortcuts.sequences]`; `"none"` switches a trigger off.
    A shipped trigger is read after the user's own, so a conflict refuses the
    shipped one.
+8. **One editor, one session.** The window
+   `_shared/ui/shortcut_sequences_editor/` records a trigger or composes it from
+   lists, so nothing in it needs a key gesture. The session behind it
+   (`engine/sequences/editor.lua`, ported to AutoHotkey) validates, writes
+   `[shortcuts.sequences]` and reloads the hooks;
+   `sequence_editor_vectors.json` pins both.
 
 ## Consequences
 
@@ -93,13 +110,16 @@ and the Linux daemon's own evdev stream.
   double-tap shortcuts share one notion of "twice quickly".
 - No added latency on ordinary keys: they never reach the engine on Windows
   and macOS, and cost one lookup on Linux.
-- No guessing between a shorter and a longer binding: a step never waits to
+- No guessing between a shorter and a longer sequence: a step never waits to
   find out which one the user meant.
 
 ### Negative / Trade-offs
 
 - A swallowed first press is replayed after the window, so with swallowing on,
   the chord's own effect comes late by the double-tap window.
+- With two counts bound to one key, the shorter runs late by the same window.
+- A shortcut on a key the tap-hold owns does nothing until one of the two is
+  changed; the editor says so, the keyboard does not.
 - Detecting conflicts with application shortcuts is limited to the chords the
   OS reserves and to Ergopti's own slots: applications do not publish theirs.
 

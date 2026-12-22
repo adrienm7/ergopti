@@ -388,6 +388,7 @@ local BRIDGE_MODULES = {
 	personal_info_editor  = "hotstrings.ui.personal_info_editor.bridge",
 	numeric_prompt        = "core.ui.ui.numeric_prompt",
 	prompt_editor         = "ai.ui.prompt_editor.bridge",
+	shortcut_sequences_editor = "shortcuts.ui.sequences_editor",
 	user_workflows        = "shortcuts.ui.user_workflows_bridge",
 	keep_awake_library    = "core.ui.ui.keep_awake_library_bridge",
 	update_check          = "updater.ui.update_check",
@@ -521,6 +522,7 @@ M.TRAY_COMMAND_PAGES = {
 	show_typing = "metrics_typing",
 	[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = "ergotype",
 	[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
+	[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",
 }
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge

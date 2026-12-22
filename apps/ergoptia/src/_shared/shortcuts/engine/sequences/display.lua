@@ -65,6 +65,20 @@ function M.path(driver, steps, translate, leader)
 	return table.concat(names, ", ")
 end
 
+--- Names a trigger: its steps, and how many times a repeated tap is pressed.
+--- @param driver string
+--- @param trigger string A trigger the grammar parses.
+--- @param translate function
+--- @param leader string|nil
+--- @return string
+function M.trigger(driver, trigger, translate, leader)
+	local parsed, reason = Grammar.parse(trigger)
+	if parsed == nil then error("sequence display: " .. tostring(reason), 2) end
+	local keys = M.path(driver, parsed.steps, translate, leader)
+	if parsed.kind ~= Grammar.TAPS then return keys end
+	return M.fill(translate("shortcut_sequences.editor.times"), { keys = keys, n = tostring(parsed.count) })
+end
+
 --- Fills the named placeholders of a translated text ({key}, {label}).
 --- @param text string
 --- @param values table name -> text.
