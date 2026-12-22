@@ -109,7 +109,7 @@ body:has(> main.layout-optimizer) {
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .layout-optimizer p.lo-muted {
-	max-width: 60ch;
+	max-width: 55ch;
 }
 
 .lo-error {
@@ -697,7 +697,14 @@ body:has(> main.layout-optimizer) {
    with the page down to the 24 px targets of WCAG 2.5.8 before it scrolls; a
    pinned key is keyviz's pressed toggle (aria-pressed). */
 .lo-board .keyviz-root {
-	--keyviz-key-min: 24px;
+	--keyviz-key-min: var(--lo-key-min, 1.5rem);
+}
+
+/* The keys to pin are targets: a pitch of 3.1rem draws the 44 px of WCAG 2.5.5. */
+@layer components {
+	.lo-pin-board {
+		--lo-key-min: 3.1rem;
+	}
 }
 
 /* A dashed edge as well as its colour, so the mark is not colour alone. */
