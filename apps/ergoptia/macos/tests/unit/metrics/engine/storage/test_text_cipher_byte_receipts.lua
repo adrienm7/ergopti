@@ -3,20 +3,22 @@
 --- ==============================================================================
 --- MODULE: At-Rest Cipher Byte and Receipt Regression Tests (macOS)
 --- DESCRIPTION:
---- The macOS at-rest cipher runs openssl through hs.execute, which hands /bin/sh
---- a C string. It used to:
---- 1. place typed text in a heredoc, so a NUL truncated the command and openssl
+--- The macOS at-rest cipher derives its key with openssl and seals each value
+--- in this process. It used to run openssl per value, through hs.execute, and:
+--- 1. placed typed text in a heredoc, so a NUL truncated the command and openssl
 ---    encrypted only the prefix while a valid envelope was stored
 ---    (cipher-nul-transport-2026-10-21);
---- 2. ignore the exit status, so the partial stdout of a failed openssl (a bad
+--- 2. ignored the exit status, so the partial stdout of a failed openssl (a bad
 ---    decrypt prints the blocks before the padding check) became the value
 ---    (cipher-exit-receipt-2026-10-21);
---- 3. trust only the last pipeline stage, so a producer that delivered part of
+--- 3. trusted only the last pipeline stage, so a producer that delivered part of
 ---    the payload and failed still yielded a stored envelope
 ---    (cipher-pipeline-receipt-2026-10-21);
---- 4. carry the typed text and the hardware UUID as a printf operand of the
+--- 4. carried the typed text and the hardware UUID as a printf operand of the
 ---    `sh -c` command, which every local account can read in the process table
----    (cipher-plaintext-argv-2026-10-22).
+---    (cipher-plaintext-argv-2026-10-22);
+--- 5. carried the derived key, and the metrics vault's folder key, as openssl's
+---    -K argument, readable the same way (cipher-key-argv-2026-12-22).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -90,20 +92,15 @@ end)
 
 
 helpers.describe("metrics.engine.privacy.text_cipher_core: openssl success requires its exit status (cipher-exit-receipt-2026-10-21)", function()
-	helpers.it("returns no plaintext from a failed decryption that printed partial bytes", function()
-		local envelope = healthy_envelope("secret words")
-		with_cipher({ decrypt = { "secret wo", 1 } }, function(cipher, _, logs)
-			helpers.assert_eq(cipher.decrypt(envelope), "",
-				"partial output of a failed openssl must not become the stored value")
+	helpers.it("returns no part of a value whose payload is damaged", function()
+		local envelope = healthy_envelope(("secret words "):rep(4))
+		local head, payload = envelope:match("^(.*:)(.*)$")
+		local Aes = require("core.crypto.aes_cbc")
+		local cut = head .. Aes.encode_base64(Aes.decode_base64(payload):sub(1, 32))
+		with_cipher(nil, function(cipher, _, logs)
+			helpers.assert_eq(cipher.decrypt(cut), "",
+				"the blocks before a failed padding check must not become the stored value")
 			helpers.assert_true(#logs > 0, "the refused decryption must be logged")
-		end)
-	end)
-
-	helpers.it("refuses an envelope from a failed encryption that printed output", function()
-		with_cipher({ encrypt = { "4142", 1 } }, function(cipher, _, logs)
-			helpers.assert_eq(cipher.encrypt("mac", 7, "AB"), nil,
-				"a failed encryption must refuse to store, not wrap its stdout")
-			helpers.assert_true(#logs > 0, "the refused encryption must be logged")
 		end)
 	end)
 
@@ -116,11 +113,12 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: openssl success requi
 end)
 
 
-helpers.describe("metrics.engine.privacy.text_cipher_core: every pipeline stage is supervised (cipher-pipeline-receipt-2026-10-21)", function()
-	helpers.it("refuses an envelope when the stdin producer failed after a partial delivery", function()
-		with_cipher({ producer = 1 }, function(cipher)
-			helpers.assert_eq(cipher.encrypt("mac", 7, "twenty-seven typed bytes!!"), nil,
-				"a ciphertext of one delivered byte must not be stored for the whole value")
+helpers.describe("metrics.engine.privacy.text_cipher_core: the derivation's input is supervised (cipher-pipeline-receipt-2026-10-21)", function()
+	helpers.it("refuses to encrypt when the hardware UUID was only partly delivered", function()
+		with_cipher({ producer = 1 }, function(cipher, _, _, native)
+			helpers.assert_eq(cipher.encrypt("mac", 7, "typed"), nil,
+				"a key derived from a prefix of the UUID opens nothing after a restart")
+			helpers.assert_eq(#native.leftover_files(), 0, "a refused call must remove its output file")
 		end)
 	end)
 end)
@@ -133,8 +131,10 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: secrets never reach a
 			local envelope = cipher.encrypt("mac", 7, SECRET)
 			helpers.assert_true(TextCrypto.is_encrypted(envelope), "encryption must produce an envelope")
 			helpers.assert_eq(cipher.decrypt(envelope), SECRET, "the envelope must still round-trip")
-			helpers.assert_true(#seen >= 3, "derivation, encryption and decryption must all run")
+			helpers.assert_true(#seen >= 1, "the derivation must run")
 			for _, command in ipairs(seen) do
+				helpers.assert_nil(command:find(Double.KEY, 1, true),
+					"a key in an argument is readable by every local account")
 				helpers.assert_true(command:find(SECRET, 1, true) == nil,
 					"typed text in an sh -c argument is readable by every local account")
 				helpers.assert_true(command:find("0123456789ABCDEF", 1, true) == nil,
@@ -144,11 +144,12 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: secrets never reach a
 		end)
 	end)
 
-	helpers.it("refuses an envelope when standard input was only partly delivered", function()
-		with_cipher({ producer = 1 }, function(cipher, _, _, native)
-			helpers.assert_eq(cipher.encrypt("mac", 7, SECRET), nil,
-				"openssl saw a prefix, so its ciphertext is not the typed value's")
-			helpers.assert_eq(#native.leftover_files(), 0, "a refused call must remove its output file")
+	helpers.it("starts no process to seal or open a value (cipher-key-argv-2026-12-22)", function()
+		with_cipher(nil, function(cipher, seen)
+			helpers.assert_true(cipher.is_available(), "the key is derived first")
+			local before = #seen
+			for id = 1, 5 do cipher.decrypt(cipher.encrypt("mac", id, SECRET)) end
+			helpers.assert_eq(#seen, before)
 		end)
 	end)
 end)
@@ -164,26 +165,17 @@ helpers.describe("metrics.engine.privacy.text_cipher_core refuses private cleanu
 		end)
 	end)
 
-	helpers.it("refuses an envelope and retries exact cleanup before a later encryption", function()
-		local faults = {}
-		with_cipher(faults, function(cipher, _, logs, native)
-			helpers.assert_true(cipher.is_available(), "the independent key derivation must first commit")
-			faults.cleanup_refused = true
+	helpers.it("keeps the leftover and refuses every value while it remains", function()
+		with_cipher({ cleanup_refused = true }, function(cipher, _, logs, native)
 			helpers.assert_nil(cipher.encrypt("mac", 7, "private failed value"),
-				"an uncleared private output must not become a stored envelope")
+				"an uncleared private output must not lead to a stored envelope")
 			local allocations = native.allocation_count()
 			helpers.assert_nil(cipher.encrypt("mac", 8, "private later value"))
-			helpers.assert_eq(native.allocation_count(), allocations,
-				"retained cleanup must block another encryption output file")
+			helpers.assert_eq(native.allocation_count(), allocations, "a failed derivation is not retried per value")
 			helpers.assert_eq(#native.leftover_files(), 1)
-			faults.cleanup_refused = false
-			local envelope = cipher.encrypt("mac", 8, "private later value")
-			helpers.assert_true(TextCrypto.is_encrypted(envelope))
-			helpers.assert_eq(cipher.decrypt(envelope), "private later value")
-			helpers.assert_eq(#native.leftover_files(), 0)
 			for _, line in ipairs(logs) do
-				helpers.assert_true(not line:find("private failed value", 1, true))
-				helpers.assert_true(not line:find("private later value", 1, true))
+				helpers.assert_nil(line:find("private failed value", 1, true))
+				helpers.assert_nil(line:find("private later value", 1, true))
 			end
 		end)
 	end)

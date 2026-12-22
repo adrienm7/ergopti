@@ -218,25 +218,4 @@ function M.parse_derived_key(output)
 	return key
 end
 
---- Builds the per-value encryption command. No `-pbkdf2` here on purpose: the
---- key is already derived, and re-deriving would cost half a second per value.
---- @param key_hex string 64 hex characters.
---- @param iv_hex  string 32 hex characters.
---- @return string|nil command, string|nil reason
-function M.encrypt_command(key_hex, iv_hex)
-	if not M.is_hex(key_hex, M.KEY_HEX_LENGTH) then return nil, "key must be 64 hex characters" end
-	if not M.is_hex(iv_hex, M.IV_HEX_LENGTH) then return nil, "iv must be 32 hex characters" end
-	return "openssl enc -" .. M.CIPHER .. " -K " .. key_hex .. " -iv " .. iv_hex .. " -base64 -A"
-end
-
---- Builds the per-value decryption command.
---- @param key_hex string 64 hex characters.
---- @param iv_hex  string 32 hex characters.
---- @return string|nil command, string|nil reason
-function M.decrypt_command(key_hex, iv_hex)
-	if not M.is_hex(key_hex, M.KEY_HEX_LENGTH) then return nil, "key must be 64 hex characters" end
-	if not M.is_hex(iv_hex, M.IV_HEX_LENGTH) then return nil, "iv must be 32 hex characters" end
-	return "openssl enc -d -" .. M.CIPHER .. " -K " .. key_hex .. " -iv " .. iv_hex .. " -base64 -A"
-end
-
 return M
