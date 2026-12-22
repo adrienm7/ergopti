@@ -365,4 +365,17 @@ function Session:close()
 	self:suspend(false)
 end
 
+--- Opens the editor in a driver's session window, or brings forward the one
+--- already open.
+--- @param window table core/ui/ui/session_window.lua of the driver.
+--- @param ports function (owner) -> the ports of the new session.
+--- @return boolean opened
+function M.open(window, ports)
+	return window:open(function()
+		local owner = {}
+		owner.session = M.new(ports(owner))
+		return owner
+	end)
+end
+
 return M

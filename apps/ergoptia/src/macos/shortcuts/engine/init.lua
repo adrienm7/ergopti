@@ -303,7 +303,7 @@ end
 --- configuration that cannot be read is logged and leaves them unbound; the
 --- other shortcuts go on, so the transaction still commits.
 --- @return boolean started Always true: the child owns no native resource.
-function M.start_sequences()
+local function start_sequences()
 	local Sequences = require("shortcuts.engine.sequences")
 	Sequences.stop()
 	local started, refusal = pcall(Sequences.start, {
@@ -352,7 +352,7 @@ function M.start()
 		end, stop = KeyboardShortcuts.stop},
 		{name = "layer_wheel", start = function() return LayerWheel.start() end,
 			stop = LayerWheel.stop},
-		{name = "shortcut_sequences", start = function() return M.start_sequences() end,
+		{name = "shortcut_sequences", start = start_sequences,
 			stop = M.stop_sequences},
 	})
 	if committed ~= true and recovering_rebind then
