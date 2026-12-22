@@ -2190,6 +2190,18 @@ function M.get_range_payload(start_date, end_date, apps)
 	return payload
 end
 
+--- Opens a page-by-page count of the hotstrings a range of the store recorded.
+--- Like the other two systems it leaves out what is not flushed yet: a flush
+--- between two pages would otherwise count those hotstrings twice.
+--- @param start_date string|nil Inclusive range start.
+--- @param end_date string|nil Inclusive range end.
+--- @param apps table|nil Selected application IDs.
+--- @return table|nil read { step, usage }; nil, reason without a readable store.
+function M.open_hotstring_usage(start_date, end_date, apps)
+	if not SqliteReader or not sqlite_available() then return nil, "SQLite projection unavailable" end
+	return SqliteReader.open_hotstring_usage(_sqlite_path, start_date, end_date, apps, TextCipher)
+end
+
 --- Today's n-grams of every app, for the typing dashboard's live refresh.
 --- The page keeps the history it holds, so only today's rows are projected:
 --- the persisted ones, read from SQLite once per revision and day, plus the

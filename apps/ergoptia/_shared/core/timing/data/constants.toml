@@ -758,6 +758,14 @@ state_rename_retry_ms = 50
 # AHK: keystats_prefetch.ahk _KLPF_WatchStudioStage.
 studio_stage_poll_ms = 250
 
+# How many fired hotstrings the usage ranking reads at once. Each is opened, then
+# counted, so a page bounds the time macOS keeps a read lock and, on Linux, the
+# time the daemon's only thread spends before it serves keys again: a sealed row
+# costs about 80 microseconds there, most of it the vault's integrity check
+# (measured on 100,000 rows, 2026-12-22: 80 ms for 1,000 rows, 25 ms for 250).
+# HS and LX: metrics/engine/reader/sqlite_reader.lua. AHK: metrics/engine/view/hotstring_usage.ahk.
+hotstring_usage_page_rows = 200
+
 # Background ingest tick — how often buffered events are flushed to disk.
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
