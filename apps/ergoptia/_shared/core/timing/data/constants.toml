@@ -341,10 +341,9 @@ infinite_ttl_ms = 86400000
 # never queries the system each time.
 # HS: core/ui/adapters/system_accessibility.lua SETTINGS_TTL_SECONDS.
 accessibility_settings_ttl_ms = 1000
-# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, the
-# background gsettings refresh, and READ_TIMEOUT_MS, the bound of one read.
+# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, how often the
+# settings are read again.
 accessibility_settings_refresh_ms = 5000
-accessibility_settings_read_timeout_ms = 2000
 
 # Minimum hotstring tooltip duration before the chained LLM call fires.
 # AHK: keymap/llm_bridge.ahk _LLM_MIN_TOOLTIP_DURATION_SEC (pinned copy, seconds).
