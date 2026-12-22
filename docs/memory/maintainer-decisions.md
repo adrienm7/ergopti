@@ -91,9 +91,18 @@ fixed one must lower the count. Every pending reason is open work, not an
 exception: shipped shell scripts whose Lua tests or XCTests inject fakes
 through PATH (moving them means a path-rewriting test seam, the precedent
 being the App Cloner test that rewrites `/usr/libexec/PlistBuddy` in a
-script copy), the Linux installer scripts, which run before the daemon's
-resolver can load, and Linux commands kept in module-level constants or
-tables, which move to a resolve-at-use form.
+script copy), and the Linux installer scripts, which run before the
+daemon's resolver can load.
+
+Linux shell texts kept in module-level constants or tables write each
+program as `@{name}`, and the use site passes them through
+`SystemCommands.fill`: the constant stays readable, nothing is looked up at
+load, and an absent program becomes a path under `ABSENT_DIR`, so the shell
+answers 127 and an `a || b` cascade goes on as it did for a bare name. The
+owned process adapter resolves a bare argv[0] itself, because libuv searches
+PATH for one. The gate follows every form a program reaches a launch
+through (`tools/test/lib/linux-bare-programs.cjs`) and proves each on a
+planted source.
 
 Linux (maintainer decision 2026-12-20): NixOS has no `/usr/bin` or `/bin`
 tools and its wrapper puts `/nix/store` folders on PATH, so a `/usr/bin`

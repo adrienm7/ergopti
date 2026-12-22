@@ -34,6 +34,7 @@ const fs = require('fs');
 const path = require('path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { programVocabulary, bareProgramUses } = require('./lib/linux-bare-programs.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const DRIVERS = path.join(ROOT, repoPaths.expand('{ergoptia}'));
@@ -44,6 +45,8 @@ const MIN_FILES = { lua: 800, ahk: 300, ps1: 15, sh: 25, swift: 50 };
 // Floor of recognised spawn sites: a scanner that stopped recognising calls
 // would pass every file.
 const MIN_SPAWN_SITES = 150;
+// Floor of the program names the Linux driver asks its resolver about.
+const MIN_LINUX_PROGRAMS = 60;
 
 // Folders that hold no shipped code: tests, fixtures and the archived tree.
 const SKIPPED_DIRS = new Set(['tests', 'Tests', 'old', 'node_modules', '.build', 'fixtures']);
@@ -1363,6 +1366,69 @@ function checkLua(abs) {
 	}
 }
 
+/**
+ * Reports the programs the Linux Lua sources start by a bare name, whatever
+ * table, constant or wrapper the name goes through (lib/linux-bare-programs.cjs).
+ * @param {string[]} luaFiles Absolute paths of every Lua source.
+ */
+function checkLinuxPrograms(luaFiles) {
+	const sources = luaFiles
+		.map((abs) => ({ file: path.relative(ROOT, abs).split(path.sep).join('/'), abs }))
+		// install/ runs before the resolver can load: its files keep the exact
+		// pending counts of the installer pass (linux-installer).
+		.filter(
+			({ file }) => file.startsWith(LINUX_DRIVER) && !file.startsWith(`${LINUX_DRIVER}install/`)
+		)
+		.map(({ file, abs }) => {
+			const source = fs.readFileSync(abs, 'utf8');
+			return { file, source, tokens: luaTokens(source) };
+		});
+	const vocabulary = programVocabulary(sources.map(({ tokens }) => tokens));
+	if (!vocabulary.has('xdotool') || vocabulary.size < MIN_LINUX_PROGRAMS)
+		errors.push(`only ${vocabulary.size} Linux program name(s) read from the resolver's callers`);
+	const isProgram = (word) =>
+		(vocabulary.has(word) || KNOWN_EXTERNALS.has(word)) && !SHELL_BUILTINS.has(word);
+	for (const { file, source, tokens } of sources)
+		for (const { token, offset, word } of bareProgramUses(tokens, shellCommandWords, isProgram))
+			report(
+				file,
+				lineOf(source, token.offset + offset),
+				word,
+				'program started by a bare name: use SystemCommands.path, or @{name} in a constant'
+			);
+	proveLinuxPrograms(isProgram);
+}
+
+/** Proves the Linux rules on one planted source per launch form. */
+function proveLinuxPrograms(isProgram) {
+	const words = (source) =>
+		bareProgramUses(luaTokens(source), shellCommandWords, isProgram).map(({ word }) => word);
+	const planted = {
+		'a constant shell text': ['local GET = "gsettings get org.x mode 2>/dev/null"', 'gsettings'],
+		'a table field': ['local T = { up = { tool = "playerctl next" } }', 'playerctl'],
+		'a program outside the fixed list': ['Shell.exec_line("iwgetid -r")', 'iwgetid'],
+		'an environment prefix': ['Shell.exec("LC_ALL=C amixer sget Master")', 'amixer'],
+		'a command substitution': [`local S = 'grim -g "$(slurp)"'`, 'grim,slurp'],
+		'a local wrapper': ['checked_json("lswt")', ''],
+		'a wrapper with an argument': ['checked_json("lswt -j")', 'lswt'],
+		'a joined prefix': ['os.execute("xdg-open " .. quote(url))', 'xdg-open'],
+		'a direct libuv spawn': ['uv.spawn("gdbus", { args = {} }, done)', 'gdbus'],
+		'a protected libuv spawn': ['pcall(luv.spawn, "sha256sum", {})', 'sha256sum'],
+		'a joined argument list': ['local words = { "gdbus" } run(table.concat(words, " "))', 'gdbus'],
+		'a later literal of a concatenation': [`local S = 'exit 1; ' .. 'maim -s "$f"'`, 'maim'],
+		'a subcommand of a resolved program': ['run(openssl .. " base64 -d -A")', ''],
+		'a filled constant': ['local GET = "@{gsettings} get org.x mode 2>/dev/null"', ''],
+		'a resolved program': ['Shell.exec(SystemCommands.path("xdotool") .. " key a")', ''],
+		'a log line': ['Logger.warn(LOG, "wl-paste --watch ended")', ''],
+		'a refusal': ['return nil, "swaymsg -t get_inputs is not JSON"', '']
+	};
+	for (const [form, [source, expected]] of Object.entries(planted)) {
+		const found = words(source).join(',');
+		if (found !== expected)
+			errors.push(`the Linux rules read ${form} as « ${found} », expected « ${expected} »`);
+	}
+}
+
 // ====================================
 // ====================================
 // ======= 3/ AutoHotkey Sources =======
@@ -1570,6 +1636,7 @@ for (const [lang, list] of Object.entries(files)) {
 		);
 }
 files.lua.forEach(checkLua);
+checkLinuxPrograms(files.lua);
 files.ahk.forEach(checkAhk);
 files.ps1.forEach(checkPowerShell);
 files.sh.forEach(checkShellScript);
