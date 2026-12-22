@@ -26,6 +26,7 @@ local function with_fakes(case)
 	package.loaded["core.ui.ui.webview_manager"] = {
 		show = function(app) fakes.shown[#fakes.shown + 1] = app; fakes.epoch = fakes.epoch or 7; return true end,
 		current_epoch = function(app) if app == "hotstring_editor" then return fakes.editor_epoch end return fakes.epoch end,
+		set_placement = function(_, place) fakes.placements = fakes.placements or {}; fakes.placements[#fakes.placements + 1] = place or "none" end,
 		eval_js = function(_, script) fakes.scripts[#fakes.scripts + 1] = script; return true end,
 	}
 	package.loaded["shortcuts.engine.manager"] = {
@@ -39,7 +40,7 @@ local function with_fakes(case)
 		after = function(seconds, fn) fakes.timers[#fakes.timers + 1] = { seconds = seconds, fn = fn }; return {} end,
 	}
 	package.loaded["clipboard.adapters.clipboard"] = {
-		read_for_preview = function() return { concealed = true } end,
+		read_for_display = function() return nil, "concealed" end,
 		write = function(text) fakes.copied = text; return true end,
 	}
 	package.loaded["hotstrings.engine.catalogue.config"] = {
@@ -137,6 +138,42 @@ helpers.describe("hotstring palette bridge (Linux)", function()
 			Bridge.on_message("ready", nil, fakes.context)
 			Bridge.on_message({ action = "pause", session = last_state(fakes).session, minutes = 15 }, nil, fakes.context)
 			helpers.assert_eq(fakes.paused, 15)
+		end)
+	end)
+end)
+
+helpers.describe("hotstring palette bridge (Linux): a template that waits", function()
+	helpers.it("(template-choices) shows a short list at the caret and reports the choice once the window closed", function()
+		with_fakes(function(Bridge, fakes)
+			local chosen = {}
+			local request = { lines = { "Hello", "Hey" }, place = "at the caret", chosen = function(index) chosen[#chosen + 1] = index end }
+			helpers.assert_true(Bridge.choose(request))
+			helpers.assert_eq(fakes.placements, { "at the caret", "none" }, "only this opening is placed")
+			helpers.assert_eq(Bridge.choose(request), false, "one list at a time")
+			helpers.assert_eq(Bridge.open({ chosen = function() end }), false, "and its window is not handed over")
+			Bridge.on_message("ready", nil, fakes.context)
+			local state = last_state(fakes)
+			helpers.assert_eq(state.mode, "choose")
+			Bridge.on_message({ action = "insert", session = state.session, id = "r2" }, nil, fakes.context)
+			helpers.assert_eq(fakes.closed, 1)
+			helpers.assert_eq(#chosen, 0, "the focus goes back first")
+			fakes.timers[1].fn()
+			helpers.assert_eq(chosen, { 2 })
+		end)
+	end)
+
+	helpers.it("(template-choices) offers only the category's rows and hands the record to the template", function()
+		with_fakes(function(Bridge, fakes)
+			local entries, records = Bridge.catalogue()
+			local chosen
+			Bridge.open({ catalogue = { entries = { entries[2] }, records = records }, chosen = function(record) chosen = record end })
+			Bridge.on_message("ready", nil, fakes.context)
+			local state = last_state(fakes)
+			helpers.assert_eq(#state.entries, 1)
+			Bridge.on_message({ action = "insert", session = state.session, id = state.entries[1].id }, nil, fakes.context)
+			fakes.timers[1].fn()
+			helpers.assert_eq(chosen.trigger, "cv★")
+			helpers.assert_eq(#fakes.typed, 0, "the template types it, with the trigger erased")
 		end)
 	end)
 end)

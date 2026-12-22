@@ -51,7 +51,7 @@ require("metrics.engine.keystats")
 local function check(name, fn)
 	checks = checks + 1
 	local ok, reason = xpcall(fn, debug.traceback)
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	if ok then print("PASS " .. name) else
 		failures = failures + 1
 		io.stderr:write("FAIL " .. name .. ": " .. tostring(reason) .. "\n")
@@ -61,7 +61,7 @@ end
 local function seed(path, chars)
 	assert(Writer.open_db(path), "absolute native fixture bootstrap failed")
 	Writer.upsert_app_day("owned-device", "2000-01-01", "owned-app", { chars = chars })
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 end
 
 local function chars(path)
@@ -113,7 +113,7 @@ for index, case in ipairs(cases) do
 	check(case[1] .. " native write updates only the literal file", function()
 		assert(Writer.open_db(case[2]), "native literal write target could not open")
 		Writer.upsert_app_day("owned-device", "2000-01-01", "owned-app", { chars = 5 })
-		Writer.close_db()
+		require("tests.support.core.sqlite_flush_native").close(Writer)
 		assert(chars(literal) == 8, "native update did not reach the intended literal database")
 		if decoy then
 			assert(chars(decoy) == 7 and read(decoy) == decoy_before,
@@ -148,7 +148,7 @@ end)
 check("native first open creates the selected literal file only", function()
 	assert(Writer.open_db("file:new.sqlite"))
 	Writer.upsert_app_day("owned-device", "2000-01-01", "owned-app", { chars = 11 })
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(uv.fs_lstat(root .. "/file:new.sqlite"), "first open created the URI target instead")
 	assert(not uv.fs_lstat(root .. "/new.sqlite"), "first open created an unrelated URI target")
 	assert(chars(root .. "/file:new.sqlite") == 11)
@@ -166,7 +166,7 @@ check("public software keystats events flush into the selected literal database"
 	Keystats.on_keydown("a", now, "public-owned-app")
 	Keystats.on_keydown("b", now + 100, "public-owned-app")
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(Writer.open_db(root .. "/file:public.sqlite"))
 	local rows = assert(Writer.query_rows("SELECT text FROM events_typing WHERE app='public-owned-app';"))
 	assert(#rows == 1 and rows[1] == "ab", "public flush wrote raw event bytes to the URI-decoy database")
@@ -175,7 +175,7 @@ end)
 
 
 check("an open store survives a refused path switch and explicit close admits the next store", function()
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	local original, replacement = root .. "/owner-a.sqlite", root .. "/owner-b.sqlite"
 	assert(Writer.open_db(original))
 	assert(Writer.set_meta("owned-store", "original"))
@@ -183,13 +183,13 @@ check("an open store survives a refused path switch and explicit close admits th
 	assert(Writer.get_db_path() == original and Writer.is_available(), "refused switch lost the original store")
 	assert(not uv.fs_lstat(replacement), "refused switch created or migrated another database")
 	assert(Writer.set_meta("owned-store", "retained"), "refusal disabled writes to the original store")
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(Writer.open_db(replacement), "explicit close did not permit canonical bootstrap of the replacement")
 	assert(Writer.set_meta("owned-store", "replacement"))
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(Writer.open_db(original))
 	assert(Writer.get_meta("owned-store") == "retained", "switching stores changed the original data")
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 end)
 
 assert(uv.chdir(initial_cwd))

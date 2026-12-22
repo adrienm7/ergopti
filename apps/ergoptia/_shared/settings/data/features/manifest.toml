@@ -196,6 +196,11 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
 
+# Typography while typing: design page typography.md.
+[sections.hotstrings.typography]
+description_key = "menu.hotstrings.typography"
+platforms = ["ahk", "hs", "linux"]
+
 
 
 # ===================
@@ -439,6 +444,34 @@ type = "enum"
 enum_values = ["default", "wide"]
 description_key = "menu.configuration.reading_spacing"
 platforms = ["ahk", "hs", "linux"]
+
+# Whether the menu's Quit row asks first (Configuration menu). Off by default: a
+# row that names its action is the decision (maintainer, 2026-12-20), and the
+# next start undoes a quit. Only that row asks: the shortcut and gesture action,
+# a logoff, a shutdown, an update, a reload and a second launch never do.
+[[features.script]]
+id = "confirm_quit"
+requires = { macos = [], linux = [], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.confirm_quit"
+platforms = ["ahk", "hs", "linux"]
+
+# Whether the app has a Dock icon while one of its windows is open (Configuration
+# menu). Off by default: the app lives in the menu bar. macOS only, to be tried
+# on a real Mac before it is recommended.
+[[features.script]]
+id = "dock_icon_with_windows"
+requires = { macos = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.dock_icon_with_windows"
+platforms = ["hs"]
+reason_key = "platform_reason.dock_icon_is_macos"
 
 # "auto" reads the AltGr family from the layout; true and false force it when
 # that probe is wrong. It is a parameter, not an activation: it tells the driver
@@ -1354,6 +1387,24 @@ type = "feature"
 description_key = "menu.hotstrings.french_autocorrection.circumflex"
 
 [[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents"
+
+[[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents_shared"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents_shared"
+
+[[features.hotstrings.french_autocorrection]]
 id = "diaeresis"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
@@ -1520,6 +1571,15 @@ recommended = { enabled = false, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.french_magickey.abbreviations_tech"
+
+[[features.hotstrings.french_magickey]]
+id = "polite_formulas"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.polite_formulas"
 
 [[features.hotstrings.french_magickey]]
 id = "ordinals"
@@ -1763,6 +1823,83 @@ recommended = []
 family = "setting"
 type = "array"
 description_key = "menu.hotstrings.dictionary.disabled_apps"
+
+
+# =======================================
+# ===== 3.2.9 hotstrings.typography =====
+# =======================================
+
+# Typography while typing (design page typography.md): apostrophes, quotes,
+# no-break spaces, the ellipsis and dashes, corrected as they are typed. The one
+# switch starts off until the maintainer decides its default (asked on
+# 2026-12-22); the kinds under it are on, so it is enough. The rules are
+# hotstrings/engine/dynamic/typography.lua (macOS, Linux) and its Windows and browser
+# ports, held together by typography_vectors.json. The switch is not named
+# `enabled`: Windows reads a section with that leaf as one feature.
+[[features.hotstrings.typography]]
+id = "active"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.typography.active"
+
+[[features.hotstrings.typography]]
+id = "apostrophe"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.apostrophe"
+
+[[features.hotstrings.typography]]
+id = "quotes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.quotes"
+
+[[features.hotstrings.typography]]
+id = "spaces"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.spaces"
+
+[[features.hotstrings.typography]]
+id = "ellipsis"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.ellipsis"
+
+[[features.hotstrings.typography]]
+id = "dashes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.dashes"
+
+# Whose rules apply: the quotes, and whether a sign takes a no-break space.
+[[features.hotstrings.typography]]
+id = "language"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "fr"
+recommended = "fr"
+family = "setting"
+type = "string"
+enum_values = ["da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko"]
+description_key = "menu.hotstrings.typography.language"
 
 
 # ===================
@@ -5304,7 +5441,15 @@ restore_exclude = []
 # recommendation through its own tap-hold writer. A checklist's pre-selection is
 # the manifest `recommended` value, and every question starts at No.
 [onboarding]
-order = ["tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics"]
+order = ["tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "typography", "llm", "metrics"]
+
+# The step that closes the wizard: the user types one shipped hotstring in the
+# window and sees it expand (maintainer, 2026-12-22). It is offered when the
+# answers turn that hotstring on, and never asks for anything. A brand name, so
+# it reads the same in every language; its output comes from the hotstring file.
+[onboarding.practice]
+path = { ahk = "hotstrings.magic_key.text_expansion_brands.enabled", hs = "hotstrings.modules.magickey.text_expansion_brands", linux = "hotstrings.modules.magickey.text_expansion_brands" }
+trigger = "gg★"
 
 [onboarding.pages.tap_holds]
 title_key = "menu.tapholds.title"
@@ -5436,6 +5581,27 @@ custom_label_key = "onboarding.magic_key.option_custom"
 # custom trigger would be saved, then stop the Windows driver at every start.
 max_characters = 1
 options = [{ value = "★", label_key = "onboarding.magic_key.option_blackstar" }, { value = "ù", label_key = "onboarding.magic_key.option_ugrave" }, { value = ";", label_key = "onboarding.magic_key.option_semicolon" }]
+
+# Typography while typing: off by default, offered in one click with an example
+# (maintainer, 2026-12-22). One question of the hotstrings scope, not a scope.
+[onboarding.pages.typography]
+scope = "hotstrings"
+title_key = "menu.hotstrings.typography"
+question_key = "onboarding.typography.question"
+description_key = "onboarding.page.typography.description"
+master = { ahk = "hotstrings.typography.active", hs = "hotstrings.typography.active", linux = "hotstrings.typography.active" }
+checklist = "none"
+# The hotstrings switch gates the typing engine that corrects.
+hotstrings_off_key = "onboarding.typography.hotstrings_off"
+
+# Until a language is configured, the rules follow the wizard's language: each
+# interface language has its own.
+[[onboarding.pages.typography.controls]]
+id = "typography_language"
+label_key = "menu.hotstrings.typography.language"
+path = "hotstrings.typography.language"
+language_names = true
+examples = { data = "hotstrings/data/typography.json", typed_key = "onboarding.typography.typed", shown_key = "onboarding.typography.shown" }
 
 [onboarding.pages.llm]
 title_key = "menu.llm.title"

@@ -46,4 +46,24 @@ function M.is_repository_url(value, owner, repo)
 	return true
 end
 
+--- The repository page of a document, as the installed version shipped it.
+--- @param owner string Repository owner.
+--- @param repo string Repository name.
+--- @param identity table { kind, version } of the running build.
+--- @param document string Path from the repository root.
+--- @return string url On the release's own tag, else on the development branch.
+function M.document_url(owner, repo, identity, document)
+	local revision = "dev"
+	if type(identity) == "table" and identity.kind == "release" and type(identity.version) == "string"
+		and identity.version ~= "" then
+		revision = "v" .. identity.version:gsub("^v", "")
+	end
+	local url = "https://" .. Identifiers.hosts.github .. "/" .. owner .. "/" .. repo .. "/blob/" .. revision .. "/" .. document
+	assert(M.is_repository_url(url, owner, repo), "not a page of this repository: " .. url)
+	return url
+end
+
+-- The document that lists every host the application contacts.
+M.NETWORK_DOCUMENT = require("core.text.engine.repo_paths").ids.docs .. "/network-connections.md"
+
 return M

@@ -54,6 +54,8 @@ copy_tree() {
 LINUX_SRC="${REPO_ROOT}/apps/ergoptia/linux"
 SHARED_SRC="${REPO_ROOT}/apps/ergoptia/_shared"
 SHARED_RELATIVE="apps/ergoptia/_shared"
+# What the bundle leaves out of both trees, with the reason for each group.
+BUNDLE_MANIFEST="${SCRIPT_DIR}/linux-bundle-manifest.json"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-${REPO_ROOT}/build/linux}"
 case "$BUILD_DIR" in
@@ -136,7 +138,7 @@ mkdir -p "${BUILD_DIR}/linux"
 mkdir -p "${BUILD_DIR}/_shared"
 
 # ============================================================================
-# 2. Copy driver sources (exclude vendor)
+# 2. Copy driver sources (without the groups of linux-bundle-manifest.json)
 # ============================================================================
 echo "--- Copying Linux driver sources ---"
 
@@ -146,7 +148,7 @@ echo "--- Copying Linux driver sources ---"
 # and loses language names and gestures without locale_table.lua and
 # gesture_emit_actions.lua. Every file in there is tracked and read at runtime,
 # so an allow-list of one was only ever going to rot.
-copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude vendor
+copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude-groups "${BUNDLE_MANIFEST}" --target linux
 
 # Generate the private native backend from the canonical C/header after the
 # tracked copy. Ignored local .so files and prior private fixture outputs never
@@ -165,10 +167,9 @@ echo "--- Copying _shared tree ---"
 
 # Every shared WebView application is production runtime data. Copying only the
 # four root helpers produced a valid-looking bundle in which all fifteen window
-# openers rendered an app-not-found page. Keep the complete offline UI tree;
-# Corpus fixtures and website-only source-review declarations are development data.
-copy_tree "${SHARED_SRC}/" "${BUILD_DIR}/_shared/" --exclude corpus \
-	--exclude settings/data/features/behaviors.json
+# openers rendered an app-not-found page. Keep the complete offline UI tree; the
+# manifest names the development data that stays out.
+copy_tree "${SHARED_SRC}/" "${BUILD_DIR}/_shared/" --exclude-groups "${BUNDLE_MANIFEST}" --target _shared
 
 # Every Linux package (.deb, .rpm, AppImage, Flatpak, tarball) is made from this
 # shared tree, and none of them carries a .git: without the stamp the daemon's
@@ -246,8 +247,6 @@ REQUIRED_FILES=(
 	"linux/core/i18n/engine/i18n.lua"
 	"linux/core/timing/engine/timings.lua"
 	"linux/core/ui/ui/webkit_host.lua"
-	"linux/tests/run.lua"
-	"linux/tests/helpers.lua"
 	# Every tracked file under _generated/. The daemon refuses to start without
 	# the manifest, and degrades without the other three, so their absence must
 	# fail the build rather than the user's first launch.
@@ -385,6 +384,11 @@ done
 UI_FILE_COUNT=0
 while IFS= read -r -d '' tracked; do
 	relative="${tracked#"${SHARED_RELATIVE}/ui/"}"
+	# Documentation is the one kind of file the manifest leaves out of the pages.
+	case "$relative" in
+		*/LICENSES.md) ;;
+		*.md) continue ;;
+	esac
 	UI_FILE_COUNT=$((UI_FILE_COUNT + 1))
 	if [ ! -f "${BUILD_DIR}/_shared/ui/${relative}" ]; then
 		echo "  MISSING UI ASSET: _shared/ui/${relative}"
@@ -416,6 +420,11 @@ if [ $MISSING -gt 0 ]; then
 fi
 
 FILE_COUNT=$(find "${BUILD_DIR}" -type f | wc -l)
+# Compared byte for byte above; from here on the bundle's Lua carries no comment.
+# Every statement keeps its line, so a trace names the repository's lines.
+node "${SCRIPT_DIR}/compact-lua-payload.cjs" "${BUILD_DIR}/linux"
+node "${SCRIPT_DIR}/compact-lua-payload.cjs" "${BUILD_DIR}/_shared"
+
 echo "  OK — all ${#REQUIRED_FILES[@]} required files and ${UI_FILE_COUNT} UI assets present (${FILE_COUNT} total files)."
 
 # ============================================================================

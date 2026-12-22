@@ -106,7 +106,7 @@ _MagicKeyPhysicalKeys() {
 	static Keys := 0
 	if !IsObject(Keys) {
 		Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json"
-		Keys := JsonParse(FSReadStrict(Path))["keys"]
+		Keys := JsonParseShared(Path, FSReadStrict(Path))["keys"]
 	}
 	return Keys
 }

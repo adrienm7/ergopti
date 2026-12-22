@@ -18,6 +18,7 @@ return {
 	"tests.meta.corpus.test_corpus_cross_driver",
 	"tests.meta.corpus.test_corpus_diagnostics",
 	"tests.meta.corpus.test_corpus_hotstring_engine",
+	"tests.meta.corpus.test_corpus_hotstring_usage",
 	"tests.meta.corpus.test_corpus_hotstrings_config_resolve",
 	"tests.meta.corpus.test_corpus_keymap_layers",
 	"tests.meta.corpus.test_corpus_keystats_aggregation",

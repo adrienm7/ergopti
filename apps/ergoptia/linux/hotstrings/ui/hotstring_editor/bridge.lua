@@ -49,6 +49,8 @@ local Storage = require("core.fs.adapters.storage")
 local MagicKey = require("hotstrings.engine.magic_key")
 local Json = require("core.text.engine.json")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
+local RequestPorts = require("hotstrings.ui.hotstring_editor.request_ports")
 
 local LOG = "bridge.hsEditor"
 local APP_NAME = "hotstring_editor"
@@ -293,6 +295,8 @@ local function build_payload(state, open_mode, parsed, opening)
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
 						template          = e.template == true,
+						alternatives      = e.alternatives,
+						pick              = e.pick,
 						-- Omitted rather than defaulted when absent: nil means "inherit
 						-- the source default", and writing a number here would silently
 						-- pin every entry to whatever that default happened to be.
@@ -300,6 +304,8 @@ local function build_payload(state, open_mode, parsed, opening)
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = ActionEntry.erase_of(e),
+						-- Off when the file says `enabled = false`.
+						enabled           = e.enabled ~= false,
 					}
 				end
 				sections[#sections + 1] = {
@@ -495,10 +501,13 @@ local function save_all(state, data, context)
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
 						template          = e.template == true,
+						alternatives      = e.alternatives,
+						pick              = e.pick,
 						priority          = type(e.priority) == "number" and e.priority or nil,
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = e.erase_trigger,
+						enabled           = e.enabled ~= false,
 					}
 				end
 			end
@@ -607,13 +616,15 @@ end
 
 --- Records what the hotstring palette asks the next opening to show: a new
 --- hotstring filled with its trigger and text, or an existing one by trigger.
---- @param intent table { kind = "create"|"edit", trigger, output? }
+--- The shortcut asks for a new one with the selected text (source "selection").
+--- @param intent table { kind = "create"|"edit", trigger, output?, source?, too_long? }
 function M.set_pending_intent(intent)
 	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
 		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
 		error("set_pending_intent(): not a palette intent", 2)
 	end
-	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output }
+	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output,
+		source = intent.source, too_long = intent.too_long }
 	Logger.debug(LOG, "Editor open intent: %s.", intent.kind)
 end
 
@@ -851,6 +862,13 @@ function M.on_message(payload, state, context)
 		end)
 		return nil
 	end
+	if EditorRequests.handle(RequestPorts.new({
+		push = function(name, answer)
+			return call_page(context, name, answer, "The " .. name .. " answer could not reach the hotstring editor.")
+		end,
+		personal_path = function() return personal_path(state) end,
+		save_title = function() return i18n_label("editor.hotstrings.export") end,
+	}), action, data) then return nil end
 
 	if action == "close" then
 		-- Sent only by the shortcut auto-close. It must retire the exact window

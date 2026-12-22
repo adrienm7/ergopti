@@ -129,17 +129,19 @@ end
 --- @param Updater table The facade whose identity the menu reads.
 --- @return string title
 --- @return table row The rendered row.
-local function version_row(Updater)
+--- @param checks table|nil The automatic-check owner of the menu context.
+--- @return string title, table row, table rows The version row, then every row.
+local function version_row(Updater, checks)
 	package.loaded["updater.ui.menu_about"] = nil
 	local About = helpers.load_with_stubs("updater.ui.menu_about")
 	local catalogue = french()
 	require("core.i18n.engine.i18n").get = function(key) return catalogue[key] or key end
 	local owner = { get = function() return "dev" end, set = function() end }
-	local rows = About.build({ channel_owner = owner }, {
+	local rows = About.build({ channel_owner = owner, update_checks = checks }, {
 		start_at_login = function() error("Building About must not change startup.") end,
 		uninstall = function() error("Building About must not uninstall the application.") end,
 	}).submenu
-	return rows[1].title, rows[1]
+	return rows[1].title, rows[1], rows
 end
 
 
@@ -226,6 +228,36 @@ helpers.describe("menu_about: the version row names the build and its commit", f
 			local _, row = version_row(Updater)
 			helpers.assert_true(row.disabled ~= true, "the version row is not greyed")
 			helpers.assert_eq(type(row.fn), "function", "a click on the version row does something")
+		end)
+	end)
+
+	helpers.it("(last-check-row) names the found release and says when the last automatic check ran", function()
+		helpers.with_stub_scope(FIXTURE_MODULES, function()
+			local Updater = load_updater(false, "1.2.3")
+			Updater.build_identity = function() return { kind = "release", version = "1.2.3", commit = SHORT } end
+			local at = os.time({ year = 2026, month = 12, day = 22, hour = 9, min = 5, sec = 0 })
+			local record = { last_check_at = at, last_success_at = at }
+			local found = { tag = "v1.2.4", channel = "dev" }
+			local checks = {
+				latest = function() return found end, check_record = function() return record end,
+				interval = function() return 3600 end, interval_code = function() return "1h" end,
+			}
+			local function last_check(rows)
+				for _, row in ipairs(rows) do
+					if type(row.title) == "string" and row.title:find("Dernière vérification automatique", 1, true) then return row end
+				end
+			end
+			local title, _, rows = version_row(Updater, checks)
+			helpers.assert_eq(title, "Version 1.2.3 (" .. SHORT .. ") — v1.2.4 disponible")
+			local row = last_check(rows)
+			helpers.assert_eq(row.title, "Dernière vérification automatique : 22/12/2026 à 09:05")
+			helpers.assert_true(row.disabled == true and row.fn == nil, "it informs and runs nothing")
+			record, found = { last_check_at = at, failures = 1 }, nil
+			title, _, rows = version_row(Updater, checks)
+			helpers.assert_eq(title, "Version 1.2.3 (" .. SHORT .. ")")
+			helpers.assert_eq(last_check(rows).title, "Dernière vérification automatique : 22/12/2026 à 09:05 (échec)")
+			_, _, rows = version_row(Updater, nil)
+			helpers.assert_eq(last_check(rows).title, "Dernière vérification automatique : aucune pour l’instant")
 		end)
 	end)
 

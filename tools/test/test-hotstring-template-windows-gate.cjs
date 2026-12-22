@@ -32,8 +32,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
@@ -54,20 +56,12 @@ for (const code of LOCALES) {
 }
 
 // 2. The picker.
-const context = vm.createContext({ TextEncoder, TextDecoder });
-const generated = read('ui/_generated/hotstring_template_registry.js');
-const generatedRegistry = vm.runInContext(`${generated}\n;HOTSTRING_TEMPLATE_REGISTRY`, context);
+const { registry: generatedRegistry, Template, Picker } = loadTemplatePage();
 assert.deepStrictEqual(
 	JSON.parse(JSON.stringify(generatedRegistry.pending_executors)),
 	{},
 	'the editor script is regenerated from the registry'
 );
-const load = (relative, name) => {
-	vm.runInContext(read(relative), context, { filename: relative });
-	return vm.runInContext(name, context);
-};
-const Template = load('ui/hotstring_template.js', 'HOTSTRING_TEMPLATE');
-const Picker = load('ui/hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
 const model = Picker.create(generatedRegistry, Template.create(generatedRegistry));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const itemsOf = (os) => plain(model.catalogue(os)).flatMap((group) => group.items);
@@ -146,7 +140,12 @@ function runPage(platform, { output, templateChecked, body }) {
 		TextEncoder,
 		TextDecoder,
 		// The « saved » notice waits for the reader's next key or click.
-		document: { getElementById: fields, createElement: () => element(), addEventListener() {} },
+		document: {
+			getElementById: fields,
+			createElement: () => element(),
+			querySelectorAll: () => [],
+			addEventListener() {}
+		},
 		makeHostBridge: () => () => {},
 		setTimeout: (callback) => {
 			callback();
@@ -162,6 +161,8 @@ function runPage(platform, { output, templateChecked, body }) {
 	});
 	page.window = page;
 	page._i18n_strings = en;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(page);
 	vm.runInContext(source.slice(0, markerAt), page, { filename: 'hotstring_editor/script.js' });
 	vm.runInContext(
 		`
@@ -246,8 +247,8 @@ assert.match(
 const preservation = ahk('hotstrings/engine/catalogue/personal_toml_preservation.ahk');
 assert.match(
 	preservation,
-	/"is_case_sensitive_strict", "template", "priority", "action"/,
-	'the writer keeps the canonical member order of the shared writer (template before priority)'
+	/"is_case_sensitive_strict", "template", "alternatives", "pick", "priority", "action"/,
+	'the writer keeps the canonical member order of the shared writer (the template keys before priority)'
 );
 assert.match(preservation, /Value\["template"\] := TOML_Bool\(true\)/);
 assert.match(preservation, /Entry\["template"\] := Value\["template"\]\.Value/);

@@ -141,6 +141,11 @@ _Updater_CheckStateWrite(Key, Value) {
 	return ST_Set(Key, Value)
 }
 
+; @returns {String} The About row that says when the automatic check last ran.
+Updater_MenuLastCheckLabel() {
+	return Updater_LastCheckRowLabel(_Updater_CheckState())
+}
+
 /**
  * When a check last succeeded, and whether a week of failures may point at a
  * firewall (UpdateSchedule_CheckHealth), for the update window. It reads the

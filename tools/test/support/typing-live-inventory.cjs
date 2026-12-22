@@ -15,7 +15,15 @@ const full = read('full.json'),
 	live = read('live.json'),
 	range = read('range.json');
 const day = Object.keys(full.metrics_manifest)[0];
-const table = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/metrics_typing/table.js');
+const page = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/metrics_typing');
+// The table's own scripts, in the order the page loads them: a part split out of
+// table.js is loaded here as soon as the page loads it.
+const table_scripts = [
+	...fs
+		.readFileSync(path.join(page, 'index.html'), 'utf8')
+		.matchAll(/<script src="(table(?:_[a-z_]+)?\.js)">/g)
+].map((match) => path.join(page, match[1]));
+assert.ok(table_scripts.length > 0, 'the page must load its table scripts');
 const specs =
 	mode === 'chars'
 		? [['c', 'a']]
@@ -43,7 +51,8 @@ for (const [kind, token] of specs) {
 	f.context.cancelAnimationFrame = (id) => frames.delete(id);
 	// Keep genuine tab selection, data preparation and table rendering. Only DOM
 	// surfaces and native delivery are controlled by this existing VM fixture.
-	vm.runInContext(fs.readFileSync(table, 'utf8'), f.context, { filename: table });
+	for (const script of table_scripts)
+		vm.runInContext(fs.readFileSync(script, 'utf8'), f.context, { filename: script });
 	function pump() {
 		for (let round = 0; round < 30; round++) {
 			f.dispatch();

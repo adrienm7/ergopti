@@ -57,16 +57,14 @@ function fixture(name) {
 	context.getSelection = () => null;
 	const script = path.join(__dirname, `../../apps/ergoptia/_shared/ui/${name}/script.js`);
 	// The hotstring page loads the generated template registry and the engine and picker
-	// libraries before its own script; load the same files in the same order.
+	// libraries, then its own parts, before its script; load the same files in the same order.
 	const page = fs.readFileSync(path.join(path.dirname(script), 'index.html'), 'utf8');
 	for (const match of page.matchAll(
-		/<script src="\.\.\/((?:_generated\/)?hotstring_template\w*\.js)"/g
+		/<script src="(\.\.\/(?:_generated\/)?hotstring_template\w*\.js|(?!script\.js)\w+\.js)"/g
 	))
-		vm.runInContext(
-			fs.readFileSync(path.join(path.dirname(script), '..', match[1]), 'utf8'),
-			context,
-			{ filename: match[1] }
-		);
+		vm.runInContext(fs.readFileSync(path.join(path.dirname(script), match[1]), 'utf8'), context, {
+			filename: match[1]
+		});
 	vm.runInContext(fs.readFileSync(script, 'utf8'), context);
 	return { context, element, document, posts };
 }

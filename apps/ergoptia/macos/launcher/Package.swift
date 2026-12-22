@@ -124,7 +124,11 @@ let package = Package(
 				// this entry the loader cannot find Sparkle.framework at runtime
 				// because SPM does not inject this path automatically for dynamic
 				// frameworks that land in Contents/Frameworks/ (not next to the binary).
-				.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])
+				.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
+				// A release carries no debug map: it names object files of the build
+				// machine that no user has, 0.7 MB in each of the two copies the app
+				// ships. The function names stay, so crash reports still name them.
+				.unsafeFlags(["-Xlinker", "-S"], .when(configuration: .release))
 			]
 		),
 		.testTarget(

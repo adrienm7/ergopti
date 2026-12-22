@@ -483,7 +483,7 @@ function M.storage(opts)
 end
 
 --- A clipboard that remembers what was written to it.
---- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string }
+--- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string, concealed = boolean }
 --- @return table
 function M.clipboard(opts)
 	opts = opts or {}
@@ -491,15 +491,16 @@ function M.clipboard(opts)
 
 	function fake.is_available() return opts.available ~= false end
 	function fake.read() return fake.contents end
-	-- opts.concealed models a password manager's item (x-kde-passwordManagerHint).
-	function fake.read_for_preview()
-		if opts.concealed == true then return { concealed = true } end
-		if fake.contents == "" then return {} end
-		return { text = fake.contents }
-	end
 	function fake.read_checked()
 		if opts.available == false then return false, "", "clipboard unavailable" end
 		return true, fake.contents, nil
+	end
+	-- A password manager's content (opts.concealed, x-kde-passwordManagerHint) is never handed out.
+	function fake.read_for_display()
+		if opts.available == false then return nil, "unreadable" end
+		if opts.concealed then return nil, "concealed" end
+		if fake.contents == "" then return nil, "empty" end
+		return fake.contents
 	end
 	-- The change counter moves on every write, even of the same text, as the X11
 	-- owner's TIMESTAMP does; unavailable is the Wayland answer.
@@ -636,6 +637,7 @@ function M.sqlite_writer(opts)
 
 	function fake.is_available() return available end
 	function fake.flush_transport_available() return available end
+	function fake.release_flush_transport() return true end
 	function fake.has_private_file_debt() return false end
 	function fake.open_db(path) fake.path = path ; if not available then return false, "sqlite_unavailable" end; return true end
 	function fake.ensure_token_encoding() return true end

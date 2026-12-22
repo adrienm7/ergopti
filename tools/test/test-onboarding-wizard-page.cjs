@@ -70,11 +70,14 @@ const APPROVED_ORDER = [
 	'gestures',
 	'keyboard_layout',
 	'hotstrings',
+	'typography',
 	'llm',
 	'metrics'
 ];
 
 // The language and folder steps before the pages, the import offer after them.
+// A fresh wizard answers No everywhere, so it has no practice step
+// (test-onboarding-practice-step.cjs).
 const STEP_COUNT = 2 + APPROVED_ORDER.length + 1;
 
 // Each driver's own generated manifest: the independent authority on which
@@ -332,6 +335,8 @@ function cataloguePaths(driver) {
 		if (page.master) paths.add(page.master.path);
 		if (page.sub_switch) paths.add(page.sub_switch.path);
 		if (page.magic_key) paths.add(page.magic_key.path);
+		for (const control of page.controls || [])
+			for (const write of control.choices[0].writes || []) paths.add(write.path);
 		(function walk(groups) {
 			for (const group of groups) {
 				if (group.path) paths.add(group.path);
@@ -354,8 +359,13 @@ function cataloguePaths(driver) {
 		['key_combinations'],
 		'the combination scope belongs to the existing Shortcuts question'
 	);
+	// A page that names a scope asks one question of a scope that has its page.
+	const { pages: declared } = manifestToml.onboarding;
+	const questions = APPROVED_ORDER.filter((id) => declared[id].scope !== undefined);
+	assert.deepEqual(questions, ['typography']);
+	assert.ok(questions.every((id) => scopes.includes(declared[id].scope)));
 	assert.deepEqual(
-		[...scopes].sort(),
+		[...scopes, ...questions].sort(),
 		[...APPROVED_ORDER].sort(),
 		'the wizard covers every root scope, including its nested scopes'
 	);
@@ -450,8 +460,8 @@ function cataloguePaths(driver) {
 			if (!page.el('page-question').classList.contains('hidden')) answer(page, true);
 			page.click('btn-next');
 		}
-		page.click('btn-next');
-		const done = page.messages.find((m) => m.action === 'finish');
+		// The import offer, then the practice step the hotstrings' Yes brings.
+		const done = finish(page);
 		assert.ok(
 			done.answers.operations.length > APPROVED_ORDER.length,
 			`${driver}: Yes everywhere imports items`
@@ -1632,7 +1642,7 @@ function assertSeparated(row, where) {
 			onboarding: { pages: { hotstrings: { magic_key: choice } } }
 		});
 		const manifest = original.replace(
-			/\[onboarding\.pages\.hotstrings\.magic_key\][\s\S]*?(?=\[onboarding\.pages\.llm\])/,
+			/\[onboarding\.pages\.hotstrings\.magic_key\][\s\S]*?(?=\[onboarding\.pages\.typography\])/,
 			declaration + '\n'
 		);
 		const module = { exports: {} };

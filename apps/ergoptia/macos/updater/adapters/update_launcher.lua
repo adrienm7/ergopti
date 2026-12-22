@@ -86,6 +86,16 @@ local function open_command(url)
 	return false, ok and "Launch Services refused the URL" or ErrorDescription.describe(accepted_or_error)
 end
 
+--- Opens a page of the repository in the browser. A refusal is logged with the
+--- address, so the user can still reach it.
+--- @param url string
+--- @return boolean opened
+function M.open_page(url)
+	local opened, reason = open_command(url)
+	if not opened then Logger.error(LOG, "The page %s could not be opened: %s.", tostring(url), tostring(reason)) end
+	return opened
+end
+
 --- Shows a refused update command: a dialog, or a notification when the
 --- dialog itself fails, never silence.
 --- @param reason string|nil

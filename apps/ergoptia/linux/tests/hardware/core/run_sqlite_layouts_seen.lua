@@ -148,7 +148,7 @@ check("healthy completed revision cache retains existing reuse and all read pass
 	assert(count(cached, day, "owned-layout-app", active_metadata) == 4)
 	assert(layout_bytes() == accepted_bytes and raw_bytes() == raw)
 end)
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

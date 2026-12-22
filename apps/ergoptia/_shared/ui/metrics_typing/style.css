@@ -717,6 +717,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	}
 
 	.hs-rankings {
+		align-items: start;
 		display: grid;
 		gap: 1rem;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -749,6 +750,12 @@ input[type='date']::-webkit-datetime-edit-year-field {
 
 	.hs-ranking tr:last-child > * {
 		border-bottom: none;
+	}
+
+	.hs-ranking-note {
+		color: var(--text-muted);
+		font-size: 0.8125rem;
+		margin-block: 1rem 0;
 	}
 
 	.hs-ranking .num {

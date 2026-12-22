@@ -81,6 +81,27 @@ return ((panel's |URLs|()'s firstObject())'s |path|()) as text
 ]], WindowTitles.compose(title), HOME_DIR), "choose_folder")
 end
 
+--- Asks for files to read, several at once and of any type.
+--- @param title string Translated, brandless.
+--- @return table paths Empty when the panel is cancelled.
+function M.choose_files(title)
+	local ok, paths = Logger.run_modal(hs.osascript.applescript, text_utils.applescript_format([[
+use framework "AppKit"
+use scripting additions
+set panel to current application's NSOpenPanel's openPanel()
+panel's setTitle:"%s"
+panel's setDirectoryURL:(current application's NSURL's fileURLWithPath:"%s")
+panel's setCanChooseFiles:true
+panel's setCanChooseDirectories:false
+panel's setAllowsMultipleSelection:true
+set response to panel's runModal()
+if response is not (current application's NSModalResponseOK) then return {}
+return ((panel's |URLs|()'s valueForKey:"path") as list)
+]], WindowTitles.compose(title), HOME_DIR))
+	if ok ~= true or type(paths) ~= "table" then error("file_panel.choose_files: the native panel failed", 2) end
+	return paths
+end
+
 --- Asks for one file name to write.
 --- @param title string Translated, brandless.
 --- @param default_name string

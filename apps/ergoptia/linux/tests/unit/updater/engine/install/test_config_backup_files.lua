@@ -736,7 +736,8 @@ helpers.describe("installer-native-exit-receipt", function()
 			Fixture.write(scripts .. "/stage-linux-private-runtime.sh", "#!/bin/bash\nmkdir -p -- \"$2\"\n")
 			local builder = helpers.driver_root() .. "/../../../tools/build/build-linux-bundle-archive.sh"
 			assert(uv.fs_copyfile(builder, scripts .. "/builder.sh"))
-			helpers.assert_true(Shell.run("ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
+			-- Packed with gzip: the release's libdeflate is not on a test machine.
+			helpers.assert_true(Shell.run("ERGOPTI_PACKAGE_COMPRESSION=fast ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
 			local accepted, reason = Installer.DEFAULT_OPS.validate_archive(archive)
 			helpers.assert_eq(accepted, true, tostring(reason))
 			-- An actual parent component remains unsafe even though dots within

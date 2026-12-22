@@ -581,6 +581,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
 			"repro": "npm run test:ahk-ai-runtime-boundary"
+		},
+		{
+			"id": "js-0571",
+			"ordinal": 899,
+			"name": "docs/network-connections.md names every external host the code declares",
+			"cmd": "node",
+			"args": ["tools/test/test-network-connections-document.cjs"],
+			"repro": "node tools/test/test-network-connections-document.cjs"
 		}
 	]
 }

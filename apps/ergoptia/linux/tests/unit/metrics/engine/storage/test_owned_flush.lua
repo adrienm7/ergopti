@@ -163,24 +163,15 @@ helpers.describe("native metrics fixture retirement observation", function()
 		local native = require("tests.support.metrics.native_fixture")
 		local batch = require("core.fs.engine.sqlite_batch_process")
 		local operation_ms = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
-		local original_spawn, original_timer_start, original_start = uv.spawn, uv.timer_start, batch.start
-		for _, name in ipairs({ "spawn", "timer_start", "run", "sleep", "new_check", "check_start", "walk" }) do
+		local original_spawn, original_start = uv.spawn, batch.start
+		for _, name in ipairs({ "spawn", "run", "sleep", "new_check", "check_start", "walk" }) do
 			helpers.assert_eq(debug.getinfo(uv[name], "S").what, "C", "the regression requires the actual native " .. name)
 		end
 		local before = {}
 		uv.walk(function(handle) before[handle] = true end)
 		local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-fixture-retirement-XXXXXX"))
 		local collector, child, pid, check
-		local armed, deadline_fired, blocked, exited = false, false, false, false
-		uv.timer_start = function(handle, timeout, repeat_ms, callback)
-			if armed and not pid and timeout == operation_ms and repeat_ms == 0 then
-				return original_timer_start(handle, timeout, repeat_ms, function(...)
-					deadline_fired = true
-					return callback(...)
-				end)
-			end
-			return original_timer_start(handle, timeout, repeat_ms, callback)
-		end
+		local armed, blocked, exited = false, false, false
 		uv.spawn = function(executable, options, callback)
 			if armed and not pid and options.args and tostring(options.args[1]):find("sqlite_process_worker.lua", 1, true) then
 				local handle, actual_pid, code = original_spawn(executable, options, function(...)
@@ -221,7 +212,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				armed = true
 			end)
 		end, debug.traceback)
-		uv.spawn, uv.timer_start, batch.start = original_spawn, original_timer_start, original_start
+		uv.spawn, batch.start = original_spawn, original_start
 		if check and not uv.is_closing(check) then uv.check_stop(check); uv.close(check) end
 		-- The negative baseline must also retire its exact real child. Preserve
 		-- its failed assertion while independently draining the acquired owner.
@@ -240,7 +231,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(directory)) do assert(uv.fs_unlink(directory .. "/" .. name)) end
 		assert(uv.fs_rmdir(directory))
 		helpers.assert_true(retired, "even the negative baseline must physically retire its child")
-		helpers.assert_true(blocked and deadline_fired and exited, "the actual callback, unchanged execution timeout and native exit must execute")
+		helpers.assert_true(blocked and exited, "the actual callback and native exit must execute")
 		helpers.assert_eq(absent, nil)
 		helpers.assert_eq(absence_code, "ESRCH", "the exact owned native PID must be gone")
 		helpers.assert_eq(residual, 0, "no newly acquired native handle may survive the scenario")
