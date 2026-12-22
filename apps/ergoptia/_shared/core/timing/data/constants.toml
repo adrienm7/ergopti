@@ -562,11 +562,18 @@ native_switcher_deadline_ms = 8000
 # HS: gestures/native_app_switcher_action.lua.
 native_switcher_poll_ms = 20
 
-# How often the macOS Trackpad and Dock gesture preferences are read again, so a
-# slot whose macOS gesture was turned on is greyed and held back, and comes back
-# once it is off (one `defaults read` per domain, never on the touch path).
+# How often macOS looks at whether the Trackpad and Dock gesture preferences must
+# be read again, so a slot whose macOS gesture was turned on is greyed and held
+# back, and comes back once it is off (one `defaults read` per domain, never on
+# the touch path). A tick reads them only after System Settings was in front.
 # HS: gestures/conflicts.lua start_watch.
 system_prefs_recheck_ms = 20000
+
+# How often the same preferences are read when System Settings was never in front:
+# a change made from a terminal or by a management profile. Each read starts four
+# programs, so an idle laptop pays for them once per period.
+# HS: gestures/conflicts.lua start_watch.
+system_prefs_idle_recheck_ms = 300000
 
 # Slow health-check cadence once touch frames are flowing normally.
 # HS: gestures/init.lua HEALTH_CHECK_INTERVAL_SEC.

@@ -3687,8 +3687,9 @@ Exposé, Look up, the three-finger swipes or drag), the Ergopti slots it covers
 are greyed in the Gestures menu with a suffix of about 20 characters
 (« — pris par macOS ») and the engine does not fire them; turning the macOS
 gesture off brings them back without a reload (`gestures/conflicts.lua`
-rechecks the Trackpad and Dock preferences every `system_prefs_recheck_ms`,
-off the touch path, and never writes them). The long explanation goes in
+rechecks the Trackpad and Dock preferences within `system_prefs_recheck_ms` of
+a visit to System Settings, and every `system_prefs_idle_recheck_ms` for a
+change made elsewhere, off the touch path, and never writes them). The long explanation goes in
 « Infos… », never in a row: every menu row stays short so the menu does not
 stretch.
 

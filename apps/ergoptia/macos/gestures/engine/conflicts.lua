@@ -17,9 +17,11 @@
 ---    engine never swallows for two fingers, so every two-finger swipe slot is
 ---    always taken; the two-finger tap is taken while it is the secondary click
 ---    (« Click or tap with two fingers » with « Tap to click »).
---- 3. The snapshot is re-read by a cheap timer (recheck), off the touch path, so
----    turning a macOS gesture back on greys and suspends its slot, and turning it
----    off brings the slot back, without a reload.
+--- 3. The snapshot is re-read off the touch path (start_watch), so turning a
+---    macOS gesture back on greys and suspends its slot, and turning it off
+---    brings the slot back, without a reload. A read starts one program per
+---    domain, so an idle Mac reads again only after System Settings was in
+---    front, plus a slow read for a change made anywhere else.
 --- ==============================================================================
 
 local M = {}
@@ -27,6 +29,7 @@ local M = {}
 local Logger      = require("core.logger.engine.logger")
 local i18n        = require("core.i18n.engine.i18n")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local FrontApplication = require("hotstrings.adapters.front_application")
 local Timings     = require("core.timing.engine.timings")
 local TextUtils = require("core.text.engine.utils_core")
 local LOG         = "gestures.conflicts"
@@ -68,6 +71,8 @@ local boot_notified = false
 -- Last logged posture per system group ("conflict" or "disabled"). Every menu
 -- rebuild asks for the active conflicts, so only a change is worth a line.
 local logged_posture = {}
+-- System Settings kept the bundle identifier of System Preferences.
+local SETTINGS_BUNDLE_ID = "com.apple.systempreferences"
 local SETTINGS_URL = "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
 local THREE_FINGER_DRAG_KEYS = { "TrackpadThreeFingerDrag", "com.apple.trackpad.threeFingerDragGesture" }
 -- A two-finger tap is a click only under « Tap to click »: the Trackpad domains
@@ -642,18 +647,52 @@ function M.set_state_listener(listener)
 	state_listener = type(listener) == "function" and listener or nil
 end
 
---- Re-reads the preferences on a slow timer, off the touch path: a `defaults
---- read` per domain, never a watcher on the hot path.
+--- Follows System Settings coming to the front, so the timer knows when the
+--- gesture preferences can have changed.
+--- @param watch table The recheck watch.
+--- @param front table FrontApplication-like { watch } port.
+local function follow_settings(watch, front)
+	local ok, activations = pcall(front.watch, function(bundle_id)
+		watch.settings_in_front = bundle_id == SETTINGS_BUNDLE_ID
+		if watch.settings_in_front then watch.settings_visited = true end
+	end)
+	if ok and activations then watch.activations = activations; return end
+	Logger.warn(LOG, "Application activations are unavailable; the gesture settings are read on every recheck.")
+end
+
+--- Whether this tick must read the preferences: System Settings was in front
+--- since the last read, an earlier read left a slot unverified, activations
+--- cannot be followed, or the slow recheck of every other change is due.
+--- @param watch table The recheck watch.
+--- @return boolean
+local function recheck_is_due(watch)
+	watch.since_read_sec = watch.since_read_sec + watch.interval_sec
+	local due = watch.activations == nil or watch.settings_visited or snapshot_incomplete or not snapshot_ready
+		or watch.since_read_sec >= Timings.sec("gestures", "system_prefs_idle_recheck_ms")
+	if due then
+		watch.since_read_sec = 0
+		-- Still in front: the next tick reads again.
+		watch.settings_visited = watch.settings_in_front
+	end
+	return due
+end
+
+--- Re-reads the preferences from a slow timer, off the touch path, when they
+--- can have changed: a `defaults read` per domain, never on the hot path.
 --- @param scheduler table|nil TimerScheduler-like { every, cancel } (tests).
+--- @param front table|nil FrontApplication-like { watch } (tests).
 --- @return boolean started
-function M.start_watch(scheduler)
+function M.start_watch(scheduler, front)
 	if watch_handle and watch_handle.active then return true end
 	if watch_handle and M.stop_watch() ~= true then return false end
 	local timers = scheduler or require("core.events.timer_scheduler")
-	local watch = { timers = timers, active = false, starting = true }
+	local watch = { timers = timers, active = false, starting = true, since_read_sec = 0,
+		interval_sec = Timings.sec("gestures", "system_prefs_recheck_ms"),
+		settings_visited = false, settings_in_front = false }
 	watch_handle = watch
-	local ok, handle, committed = pcall(timers.every, Timings.sec("gestures", "system_prefs_recheck_ms"),
-		function() if watch_handle == watch and watch.active then M.recheck() end end)
+	local ok, handle, committed = pcall(timers.every, watch.interval_sec, function()
+		if watch_handle == watch and watch.active and recheck_is_due(watch) then M.recheck() end
+	end)
 	watch.starting = false
 	if not ok or not handle or committed ~= true then
 		if type(handle) == "table" and handle.timer ~= nil then
@@ -670,6 +709,7 @@ function M.start_watch(scheduler)
 		return false
 	end
 	watch.handle, watch.active = handle, true
+	follow_settings(watch, front or FrontApplication)
 	Logger.debug(LOG, "System gesture settings recheck armed.")
 	return true
 end
@@ -681,6 +721,14 @@ function M.stop_watch()
 	watch.active = false
 	watch.cancelled = true
 	if watch.starting then return false end
+	if watch.activations then
+		local stopped, stop_error = pcall(watch.activations.stop, watch.activations)
+		if not stopped then
+			Logger.error(LOG, "The System Settings watcher remains pending cleanup: %s.", tostring(stop_error))
+			return false
+		end
+		watch.activations = nil
+	end
 	local ok, cancelled = pcall(watch.timers.cancel, watch.handle)
 	if not ok or cancelled ~= true then
 		Logger.error(LOG, "The system gesture settings recheck remains pending cleanup.")
