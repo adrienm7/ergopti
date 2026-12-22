@@ -127,7 +127,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_analysis folder of the app tree."
+						"Created from the Lab's layout_analysis folder of the app tree.",
+						"The keys of the n-gram board and of the fingering map are at least 44 px wide (WCAG 2.5.5). Where the board has less room, it scrolls in its own box."
 					]
 				}
 			],
@@ -2983,7 +2984,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_optimizer folder of the app tree."
+						"Created from the Lab's layout_optimizer folder of the app tree.",
+						"The keys to pin are at least 44 px wide (WCAG 2.5.5)."
 					]
 				}
 			],
@@ -9893,7 +9895,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Created from the layout_editor page and the layout_try folder of the app tree."
+						"Created from the layout_editor page and the layout_try folder of the app tree.",
+						"The editor's keys are at least 44 px wide (WCAG 2.5.5). The panel beside the board gives it the room, and goes under it in a window too narrow for both."
 					]
 				}
 			],
