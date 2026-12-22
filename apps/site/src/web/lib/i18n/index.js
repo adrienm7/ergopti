@@ -12,7 +12,7 @@
  */
 
 import products from '#manifest/products.json' with { type: 'json' };
-import { createTranslator, productNames } from './core.js';
+import { createTranslator, fillProducts, productNames } from './core.js';
 import en from './locales/en.json' with { type: 'json' };
 
 /** The catalogue of each locale the site is written in, the default first. */
@@ -28,6 +28,15 @@ const FORMATS = Object.freeze({ en: 'en-GB' });
 export const DEFAULT_LOCALE = LOCALES[0];
 
 const NAMES = Object.freeze(productNames(products));
+
+/**
+ * A text of a data file with its product placeholders filled.
+ * @param {string} text Such as « {@app} runs on Linux ».
+ * @returns {string} The text with the current names.
+ */
+export function fillNames(text) {
+	return fillProducts(text, NAMES);
+}
 
 /**
  * The translator of one locale.

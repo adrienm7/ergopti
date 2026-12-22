@@ -114,6 +114,15 @@
 			margin-inline: calc(-1 * var(--gutter));
 		}
 
+		/* Four small characters per key need the full board: it scrolls inside its box. */
+		.board.whole {
+			--board-overflow: 0%;
+		}
+
+		.board.whole .keyviz {
+			inline-size: 46rem;
+		}
+
 		.board::before {
 			inset-inline: 0;
 		}

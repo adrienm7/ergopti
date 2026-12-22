@@ -209,32 +209,6 @@
 			}
 		}
 
-		.hero {
-			padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem) var(--band);
-			text-align: center;
-		}
-
-		.hero h1 {
-			font-size: var(--title-hero);
-			letter-spacing: -0.035em;
-			line-height: 1;
-		}
-
-		.tag {
-			color: var(--accent);
-			font-family: var(--display);
-			font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
-			font-weight: 650;
-			letter-spacing: -0.02em;
-			line-height: 1.2;
-			margin-block-start: 0.75rem;
-		}
-
-		.hero .lead {
-			margin: 1.25rem auto 2rem;
-			max-inline-size: 40rem;
-		}
-
 		.expansions {
 			display: grid;
 			gap: 0.75rem;
@@ -279,27 +253,6 @@
 			margin: 1.75rem auto 0;
 			max-inline-size: 42rem;
 			text-align: center;
-		}
-
-		.wide {
-			font-size: var(--title);
-			max-inline-size: 46rem;
-		}
-
-		.features {
-			display: grid;
-			gap: 3rem 3.5rem;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-			margin-block-start: var(--gap-large);
-		}
-
-		.features h3 {
-			font-size: var(--title-small);
-		}
-
-		.features p {
-			color: var(--muted);
-			margin-block-start: 0.625rem;
 		}
 
 		.tapholds {
@@ -388,27 +341,6 @@
 			margin-block-start: 1rem;
 		}
 
-		.platforms {
-			display: grid;
-			gap: var(--gap);
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-			margin-block-start: var(--gap-large);
-		}
-
-		.platforms > li {
-			display: flex;
-			flex-direction: column;
-			gap: 0.875rem;
-		}
-
-		.platforms h3 {
-			align-items: center;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.625rem;
-		}
-
-		.small,
 		.platforms details {
 			color: var(--muted);
 			font-size: var(--text-small);

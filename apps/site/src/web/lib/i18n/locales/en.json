@@ -21,7 +21,11 @@
 		"lab": "{@lab}",
 		"trainer": "{@trainer}"
 	},
-	"platforms": { "windows": "Windows", "macos": "macOS", "linux": "Linux" },
+	"platforms": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux"
+	},
 	"nav": {
 		"label": "Main",
 		"layout": "Layout",
@@ -32,7 +36,8 @@
 		"compare": "Compare",
 		"developers": "Developers",
 		"accessibility": "Accessibility",
-		"changelog": "Changelog"
+		"changelog": "Changelog",
+		"download": "Download"
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
@@ -203,12 +208,295 @@
 		"name": "Learn",
 		"contents": "In this article",
 		"reviewed": "Checked against its sources on",
-		"reading": { "one": "{count} minute read", "other": "{count} minutes read" },
+		"reading": {
+			"one": "{count} minute read",
+			"other": "{count} minutes read"
+		},
 		"terms": "Words used here",
 		"related": "Read next",
 		"sources": "Sources",
 		"accessed": "read on {date}",
 		"pending": "value pending",
-		"table": "Table"
+		"table": "Table {count}",
+		"title": "Learn: keyboard layouts, typing and text expansion",
+		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, each checked against its sources, with a glossary and measured posts.",
+		"heading": "Understand your keyboard.",
+		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources and the day we last checked them.",
+		"articles": "Start here",
+		"posts": "From the blog",
+		"glossary": "Glossary",
+		"blog": "Blog",
+		"all_posts": "All posts",
+		"all_terms": {
+			"one": "{count} term explained",
+			"other": "{count} terms explained"
+		},
+		"glossary_lead": "The words of keyboard layouts and typing, each in one plain sentence first.",
+		"blog_title": "Blog: keyboard layouts, measured and compared",
+		"blog_description": "Posts on keyboard layout research, metrics and the choices behind {@layout}, dated from the project's own history and checked against their sources.",
+		"blog_lead": "How we measure layouts, what the studies really say, and why {@layout} is the way it is.",
+		"published": "Published",
+		"aliases": "Also called: {names}",
+		"term_title": "{term}: definition",
+		"category": {
+			"metrics": "Measures",
+			"input": "How typing reaches the computer",
+			"layouts": "Layouts",
+			"operating-systems": "Operating systems",
+			"hardware": "Keyboards",
+			"typing": "Typing",
+			"ergonomics": "Comfort",
+			"text-expansion": "Text expansion"
+		}
+	},
+	"layout": {
+		"title": "{@layout}: the keyboard layout for French, English and code",
+		"description": "The {@layout} layout keeps your fingers on the home row, French accents within reach and code symbols grouped. See every layer, the measures and the limits.",
+		"tag": "Made for French, English and code.",
+		"lead": "The most frequent letters sit where your fingers rest. Digits stay on the top row, and Ctrl with A, C, V, X or Z stays on the left hand.",
+		"download": "Install the layout",
+		"try": "Try it in your browser",
+		"board": "The {@layout} keyboard, four characters per key: alone, with Shift, with AltGr, and with both",
+		"caption": "Version {version}. Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter.",
+		"numbers": {
+			"title": "What changes under your fingers.",
+			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
+			"home_row": "of keystrokes on the home row",
+			"sfb": "of letter pairs typed by one finger",
+			"distance": "travelled per character",
+			"redirect": "of three-key sequences zigzag on one hand",
+			"against": "AZERTY: {value}"
+		},
+		"facts": {
+			"title": "What you get.",
+			"digits": {
+				"title": "Digits without Shift",
+				"text": "The top row types 1 to 0 directly, unlike AZERTY."
+			},
+			"french": {
+				"title": "French, done properly",
+				"text": "é, è, ê and à have their own keys. Guillemets, œ and no-break spaces are on the layers."
+			},
+			"symbols": {
+				"title": "Symbols by family",
+				"text": "Brackets, operators and quotes sit together under AltGr."
+			},
+			"keyboards": {
+				"title": "Your keyboard, as it is",
+				"text": "Versions for European (ISO) and American (ANSI) keyboards. Nothing to buy."
+			}
+		},
+		"honest": {
+			"title": "What it does not do well.",
+			"text": "No layout is best at everything. We write down the compromises we made, and what you will miss.",
+			"compromises": "Known compromises",
+			"not_for": "What it is not built for"
+		},
+		"next": {
+			"title": "See it next to the others.",
+			"text": "Same text, same analyser, same weights.",
+			"link": "Compare layouts"
+		}
+	},
+	"compare": {
+		"subnav": {
+			"label": "Comparisons",
+			"layouts": "Layouts",
+			"apps": "Apps",
+			"trainers": "Typing trainers"
+		},
+		"layouts": {
+			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
+			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyser on the same French and English text.",
+			"heading": "Layouts, measured on the same text.",
+			"lead": "Every number below is computed from the layout files by our analyser. We chose the weights of the score, so read the measures too.",
+			"caption": "{corpus}, {language}",
+			"score": "Score (QWERTY = 100)",
+			"layout": "Layout",
+			"best": "best",
+			"method": "Bold marks the best value of a column. Text: {title}, licence {licence}.",
+			"how": "How we score a layout",
+			"facts": "The layouts, and what they do better",
+			"first": "First released {year}",
+			"languages": {
+				"fr": "French",
+				"en": "English"
+			}
+		},
+		"apps": {
+			"title": "Keyboard apps compared: Kanata, AutoHotkey, Espanso and more",
+			"description": "Remappers, text expanders and automation apps compared, each with the version we read, its date and its sources, and what each one does better than {@app}.",
+			"heading": "Apps, with what they do better.",
+			"lead": "We read each project's own pages. A dash means that we found no answer there, not that the feature is missing."
+		},
+		"trainers": {
+			"title": "Typing trainers compared: Monkeytype, Keybr and more",
+			"description": "Typing trainers compared on custom layouts, French, adaptive lessons, statistics and ads, with sources, and what each does better than {@trainer}.",
+			"heading": "Typing trainers, side by side.",
+			"lead": "We read each project's own pages. A dash means that we found no answer there, not that the feature is missing."
+		},
+		"table": {
+			"name": "Name",
+			"version": "Version read",
+			"systems": "Systems",
+			"price": "Price",
+			"yes": "Yes",
+			"no": "No",
+			"unknown": "Not found"
+		},
+		"read_on": "Read on {date}",
+		"undated": "no version number",
+		"released": "{version}, {date}",
+		"better": "What it does better",
+		"differ": "How we differ",
+		"source": "Sources",
+		"website": "Website",
+		"features": {
+			"key_remapping": "Remaps keys",
+			"layers": "Layers",
+			"tap_hold": "Tap-hold",
+			"combos_chords": "Key combos",
+			"per_application_rules": "Rules per app",
+			"text_expansion": "Text expansion",
+			"gui_configuration": "Settings window",
+			"config_format": "Settings format",
+			"keyboard_layout_install": "Installs layouts",
+			"ai_features": "AI",
+			"custom_layouts": "Custom layouts",
+			"french_language": "French",
+			"adaptive_lessons": "Adaptive lessons",
+			"ngram_drills": "Letter-group drills",
+			"offline": "Offline",
+			"statistics_history": "Statistics",
+			"accounts_required": "Needs an account",
+			"ads": "Ads",
+			"multiplayer": "Races"
+		},
+		"os": {
+			"windows": "Windows",
+			"macos": "macOS",
+			"linux": "Linux",
+			"web": "Web",
+			"ios": "iOS",
+			"android": "Android",
+			"chromeos": "ChromeOS",
+			"bsd": "BSD",
+			"freebsd": "FreeBSD",
+			"firmware": "Keyboard firmware",
+			"any": "Any"
+		}
+	},
+	"developers": {
+		"title": "Developers: keyboard and text-expansion packages",
+		"description": "Packages to draw keyboards, analyse layouts, optimise them and expand text, each documented from its own source code.",
+		"heading": "Parts you can reuse.",
+		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT licence.",
+		"pending": "None is on npm yet: clone the repository to use them.",
+		"groups": {
+			"analysis": "Analysis",
+			"features": "Features",
+			"layout": "Layouts",
+			"services": "Services"
+		},
+		"api": {
+			"one": "{count} documented item",
+			"other": "{count} documented items"
+		},
+		"no_api": "Data only",
+		"package": {
+			"title": "{name}: reference",
+			"install": "Not published to npm yet",
+			"where": "Where to change what",
+			"reference": "Reference",
+			"changelog": "Changes",
+			"source": "Source code",
+			"params": "Parameters",
+			"returns": "Returns",
+			"throws": "Throws",
+			"optional": "optional"
+		}
+	},
+	"changelog": {
+		"title": "Changelog: every {@app} and {@layout} release",
+		"description": "The stable releases of {@app} and {@layout} with their dates, newest first, each linked to its notes and files.",
+		"heading": "Changelog",
+		"lead": "Every stable release, newest first. Dates are in Paris time.",
+		"notes": "Notes and files of {version}",
+		"prereleases": {
+			"one": "{count} test version before it",
+			"other": "{count} test versions before it"
+		}
+	},
+	"download": {
+		"title": "Download {@app} and the {@layout} layout",
+		"description": "Download {@app} for Windows, macOS and Linux, or install the {@layout} keyboard layout on its own, step by step for each system.",
+		"heading": "Download",
+		"lead": "{@app} installs the layout for you. You can also install the layout alone.",
+		"app": "{@app}, the app",
+		"layout": "{@layout}, the layout alone",
+		"release": "Latest stable version: {version}, {date}",
+		"steps": {
+			"windows": [
+				"Download the installer and open it.",
+				"Choose Install, then restart the computer.",
+				"Open Settings, Time and language, Language and region. Add the {@layout} keyboard to your language."
+			],
+			"macos": [
+				"Download the zip file and unzip it.",
+				"Move the bundle to the Library/Keyboard Layouts folder of your home folder. No administrator rights are needed.",
+				"Log out and back in. Add {@layout} in System Settings, Keyboard, Input Sources."
+			],
+			"linux": [
+				"Download the XKB files, or let {@app} install the layout.",
+				"Restart the session once it is installed.",
+				"Choose {@layout} in the keyboard settings of your desktop."
+			]
+		},
+		"file": "Download {file}"
+	},
+	"accessibility": {
+		"title": "Accessibility statement",
+		"description": "How the {@layout} site, {@lab} and {@app} aim for WCAG 2.2 AAA, how it is checked, the gaps we know of, and how to report a barrier.",
+		"heading": "Accessibility",
+		"lead": "Everyone should be able to use this site, {@lab} and {@app}. Our goal is WCAG 2.2 at level AAA, the strictest one.",
+		"report": "Tell us about a barrier",
+		"report_text": "Say which page it is, what you wanted to do and, if you can, your browser and assistive tool.",
+		"report_link": "Report it on GitHub",
+		"status": {
+			"title": "Where we are",
+			"text": [
+				"Partly conformant. Work started on 16 November 2026. The gaps we know of are listed below."
+			]
+		},
+		"site": {
+			"title": "What this site does",
+			"text": [
+				"The pages work without JavaScript, without images and with the keyboard alone.",
+				"They follow your system's theme, reduced motion and forced colours, and keep their layout with text at 200%.",
+				"Each page starts with a link that skips to its content."
+			]
+		},
+		"checks": {
+			"title": "How it is checked",
+			"text": [
+				"Automatic checks (axe, with the AAA rules) read the pages in the light and dark themes. They find only part of the problems, so manual checks complete them."
+			]
+		},
+		"gaps": {
+			"title": "Known gaps",
+			"text": [
+				"Keyboard drawings in {@lab} do not name all their keys for screen readers yet.",
+				"The charts of {@lab} do not all have their figures as a table yet.",
+				"The windows of {@app} have not been checked with the screen readers of Windows, macOS and Linux yet.",
+				"On a narrow screen, the keys of the optimiser are smaller than 44 pixels."
+			]
+		}
+	},
+	"notfound": {
+		"title": "Page not found",
+		"heading": "This key types nothing.",
+		"lead": "The page you asked for does not exist, or it has moved.",
+		"home": "Go to the home page",
+		"learn": "Browse Learn"
 	}
 }

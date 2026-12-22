@@ -157,26 +157,6 @@
 
 <style>
 	@layer page {
-		.hero {
-			padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) var(--band);
-			text-align: center;
-		}
-
-		.hero h1 {
-			font-size: var(--title-hero);
-			letter-spacing: -0.035em;
-			line-height: 1;
-		}
-
-		.hero .lead {
-			margin: 1.5rem auto 2rem;
-			max-inline-size: 38rem;
-		}
-
-		.stage {
-			margin-block-start: clamp(2.5rem, 2rem + 3vw, 4rem);
-		}
-
 		.tools {
 			display: grid;
 			gap: var(--gap);
@@ -300,11 +280,6 @@
 
 		.split .lead {
 			margin-block: 1rem;
-		}
-
-		.small {
-			color: var(--muted);
-			font-size: var(--text-small);
 		}
 
 		.articles li {

@@ -8,4 +8,4 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<Reading page={data.article} />
+<Reading page={data.page} />

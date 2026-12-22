@@ -57,6 +57,20 @@ const AUDITED_ROUTES = Object.freeze([
 	...SITE_ROUTES,
 	'/lab/optimiser',
 	'/accessibilite',
+	'/404',
+	'/accessibility',
+	'/changelog',
+	'/compare',
+	'/compare/apps',
+	'/compare/trainers',
+	'/developers',
+	'/developers/keyviz',
+	'/download',
+	'/learn',
+	'/learn/blog',
+	'/learn/blog/rolls-or-alternation',
+	'/learn/glossary',
+	'/learn/glossary/same-finger-bigram',
 	'/learn/what-are-home-row-mods'
 ]);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);

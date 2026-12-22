@@ -2260,6 +2260,90 @@
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The release status of a system beside its name, from the generated data."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/404/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of the page, which holds one message."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/404/+page.svelte",
+			"element": "div.actions",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The row of links under a lead."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/accessibility/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column around the sections of the statement."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/developers/[package]/+page.svelte",
+			"element": "div.prose",
+			"count": 1,
+			"kind": "mount",
+			"reason": "Holds a README section rendered from Markdown; the section element is around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/download/+page.svelte",
+			"element": "span.badge",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The release status of a system beside its name, from the generated data."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"element": "div.hero",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"element": "div.actions",
+			"count": 2,
+			"kind": "layout",
+			"reason": "The row of links under a lead."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"element": "div.stage",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The space around the keyboard figure."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"element": "div.wrap",
+			"count": 4,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
+			"element": "div.intro",
+			"count": 2,
+			"kind": "layout",
+			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/learn/blog/+page.svelte",
+			"element": "div.shelf",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of the list of posts, the only content under the title."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/learn/glossary/+page.svelte",
+			"element": "div (none)",
+			"count": 1,
+			"kind": "layout",
+			"reason": "A dt and dd pair of the glossary's dl, which HTML groups with a div; it carries the term's anchor."
 		}
 	],
 	"svelteIgnores": [
@@ -2277,6 +2361,11 @@
 			"file": "apps/site/src/web/routes/ergopti/utilisation/introduction_utilisation.svelte",
 			"codes": ["a11y_no_noninteractive_tabindex"],
 			"reason": "The scrolling table box is a named region that takes the focus so the keyboard can scroll it (WCAG 2.1.1, axe scrollable-region-focusable)."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Scroller.svelte",
+			"codes": ["a11y_no_noninteractive_tabindex"],
+			"reason": "A box that scrolls must take the focus for the arrow keys to scroll it (WCAG 2.1.1, axe scrollable-region-focusable)."
 		}
 	]
 }

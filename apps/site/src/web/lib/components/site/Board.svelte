@@ -8,14 +8,23 @@ modifiers run off its edges.
 
 <script>
 	import '#lib/design/board.css';
+	import Scroller from '#lib/components/site/Scroller.svelte';
 
-	/** @type {{svg: string, label: string, caption: string}} */
-	let { svg, label, caption } = $props();
+	/** @type {{svg: string, label: string, caption: string, whole?: boolean}} */
+	let { svg, label, caption, whole = false } = $props();
 </script>
 
-<figure class="board">
+{#snippet drawing()}
 	<div class="keyviz-root" role="img" aria-label={label}>
 		{@html svg}
 	</div>
+{/snippet}
+
+<figure class="board" class:whole>
+	{#if whole}
+		<Scroller {label}>{@render drawing()}</Scroller>
+	{:else}
+		{@render drawing()}
+	{/if}
 	<figcaption>{caption}</figcaption>
 </figure>

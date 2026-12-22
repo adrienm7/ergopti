@@ -16,6 +16,11 @@ headings, its contents, the words it uses and its sources.
 	let { page } = $props();
 	const { t, locale } = translator();
 	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+	const PARENT = {
+		articles: { route: ROUTES.learn, label: 'learn.name' },
+		glossary: { route: ROUTES.glossary, label: 'learn.glossary' },
+		posts: { route: ROUTES.blog, label: 'learn.blog' }
+	};
 	const day = (iso) => dates.format(new Date(iso));
 </script>
 
@@ -25,10 +30,18 @@ headings, its contents, the words it uses and its sources.
 
 <article class="reading wrap">
 	<header>
-		<p class="crumb"><a href={resolve(ROUTES.learn)}>{t('learn.name')}</a></p>
+		<p class="crumb">
+			<a href={resolve(PARENT[page.folder].route)}>{t(PARENT[page.folder].label)}</a>
+		</p>
 		<h1>{page.title}</h1>
+		{#if page.aliases.length}
+			<p class="aliases">{t('learn.aliases', { names: page.aliases.join(', ') })}</p>
+		{/if}
 		<p class="summary">{page.summary}</p>
 		<p class="meta">
+			{#if page.published}
+				{t('learn.published')} <time datetime={page.published}>{day(page.published)}</time> ·
+			{/if}
 			{t('learn.reading', { count: page.minutes })} · {t('learn.reviewed')}
 			<time datetime={page.reviewed}>{day(page.reviewed)}</time>
 		</p>
