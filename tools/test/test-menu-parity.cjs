@@ -129,6 +129,16 @@ const OPENS_SUBMENU = {
 		kind: 'compose',
 		native_sources: { linux: 'linux/menu/ui/builder/builder.lua' }
 	},
+	// The warning that the system switches the layout with the same two keys.
+	shortcut_sequences_notices: {
+		menu: 'shortcut_sequences_layout_switch_rows',
+		platforms: ['ahk', 'linux'],
+		kind: 'compose',
+		native_sources: {
+			ahk: 'windows/shortcuts/ui/menu/shortcuts.ahk',
+			linux: 'linux/shortcuts/ui/menu/shortcuts.lua'
+		}
+	},
 	// The empty native Input Sources provider composes its actual shared command.
 	active_layouts: {
 		menu: 'layout_active_source_empty_commands',
