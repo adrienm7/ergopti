@@ -39,6 +39,8 @@ local Gdk = lgi.require("Gdk", "3.0")
 local Pango = lgi.require("Pango")
 local PangoCairo = lgi.require("PangoCairo")
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Renderer = require("core.ui.adapters.graphics_renderer")
 if not Renderer.is_available() then abort("the renderer cannot bind GTK.") end
 local Config = require("core.ui.ui.tooltip.config")

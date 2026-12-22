@@ -15,6 +15,8 @@
 --- Exits 0 and prints "ALL SAME" when every case agrees.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local ffi = require("ffi")
 local luv = require("luv")

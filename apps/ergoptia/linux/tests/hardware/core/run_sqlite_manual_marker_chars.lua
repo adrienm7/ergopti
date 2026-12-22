@@ -1,6 +1,8 @@
 --- tests/hardware/core/run_sqlite_manual_marker_chars.lua
 --- Native production software event-protocol scalar audit; no physical input claim.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-core-scalar-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do

@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Parser = require("layouts.engine.xkb_keymap")
 local Rmlvo = require("layouts.engine.xkb_rmlvo")
 local Shell = require("core.process.adapters.shell_runner")

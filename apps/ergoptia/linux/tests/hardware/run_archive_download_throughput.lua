@@ -36,6 +36,8 @@ assert(total_mib and total_mib > 0 and total_mib % 1 == 0, "the size is a whole 
 local total = total_mib * MIB
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Paths = require("settings.engine.paths")
 local KEY = require("settings.engine.keys").KEY
 local Writer = require("core.text.engine.toml_codec.writer")

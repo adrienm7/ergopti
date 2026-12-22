@@ -5,6 +5,8 @@
 local uv = require("luv")
 local root = assert(os.getenv("HTTP_CONDITIONAL_ROOT"))
 local mode = assert(os.getenv("HTTP_CONDITIONAL_MODE"))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Paths = require("settings.engine.paths")
 Paths.home = function() return root end
 -- Boot creates the cache folder (settings/engine/migration/legacy_folder_migration.lua run());

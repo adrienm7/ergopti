@@ -24,6 +24,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Installer = require("updater.engine.installer")
 local Budget = require("updater.engine.install_budget")
 local Shell = require("core.process.adapters.shell_runner")

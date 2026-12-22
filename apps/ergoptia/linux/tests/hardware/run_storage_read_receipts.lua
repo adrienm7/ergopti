@@ -5,6 +5,8 @@
 --- No filesystem API is mocked; TOML persistence is outside this fixture.
 local uv = require("luv")
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 -- The application folder under every XDG base, from the shared registry.
 local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-storage-XXXXXX"))

@@ -39,6 +39,8 @@ local ok_webkit = pcall(function() return lgi.require("WebKit2", "4.1") end)
 if not ok_webkit then abort("WebKit2GTK is not available to lgi.") end
 local Gtk = lgi.require("Gtk", "3.0")
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local EventLoop = require("core.events.loop")
 local register_idle = EventLoop.add_idle_handler
 local idle_registrations = 0

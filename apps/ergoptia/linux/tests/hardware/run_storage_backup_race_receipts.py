@@ -30,6 +30,8 @@ FOLDER = json.loads(
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Storage = require("core.fs.adapters.storage")
 print("ready"); io.stdout:flush()
 assert(Storage.get("value", "default") == "default")

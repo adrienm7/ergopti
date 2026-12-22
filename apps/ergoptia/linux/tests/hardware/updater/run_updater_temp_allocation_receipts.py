@@ -16,6 +16,8 @@ import tempfile
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 local Manager = require("updater.engine.manager")
 local ScriptActions = require("shortcuts.engine.script_actions")

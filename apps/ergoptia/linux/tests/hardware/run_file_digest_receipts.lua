@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Digest = require("core.fs.adapters.file_digest")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-digest-XXXXXX"))
 local directories, files = { root }, {}

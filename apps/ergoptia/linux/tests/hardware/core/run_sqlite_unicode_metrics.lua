@@ -8,6 +8,8 @@
 
 -- Genuine public software metrics ingestion; native SQLite, no clock/provider doubles.
 local uv=require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json=require("core.text.engine.json")
 local root=assert(os.getenv("OWN_METRICS_UNICODE_ROOT"))
