@@ -313,6 +313,11 @@ global HSE_ClickResetsWord := ""
 global HSE_BackspaceRestoreEnabled := ""
 global HSE_BackspaceRestoreWindowMs := ""
 
+; hotstrings.reminder_mode, published the same way: what a text typed by hand
+; although a hotstring produces it does ("off", "reminder" or "strict"). ""
+; reads the manifest default.
+global HSE_ReminderMode := ""
+
 ; hotstrings.cascade_max_arrows, published the same way: how many expansions
 ; (arrows) a chain of hotstrings may hold, 1 = a single expansion. "" reads the
 ; manifest default (HSE_CascadeMaxArrowsCurrent, in cascade.ahk). The
@@ -1415,6 +1420,22 @@ HSE_ClickResetsWordCurrent() {
 				? ManifestDefaultFor(ConfigKey.HOTSTRINGS_CLICK_RESETS_WORD)
 				: HSE_ClickResetsWord
 		return Value ? true : false
+}
+
+; What a text typed by hand although a hotstring produces it does: the published
+; value, or the manifest default before the loader ran.
+; @returns {String} "off", "reminder" or "strict".
+HSE_ReminderModeCurrent() {
+		global HSE_ReminderMode
+		return HSE_ReminderMode == "" ? ManifestDefaultFor(ConfigKey.HOTSTRINGS_REMINDER_MODE) : HSE_ReminderMode
+}
+
+; Whether a value is one hotstrings.reminder_mode accepts (the shared
+; reminder.is_mode).
+; @param Value {Any}
+; @returns {Boolean}
+HSE_ValidReminderMode(Value) {
+		return Value is String && (Value == "off" || Value == "reminder" || Value == "strict")
 }
 
 ; Whether a Backspace right after an expansion undoes it: the published value,

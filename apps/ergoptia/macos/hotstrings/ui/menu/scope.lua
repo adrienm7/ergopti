@@ -54,6 +54,7 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.EXPANSION_DELAY, setter = "set_base_delay", getter = "get_base_delay" },
 	{ key = require("settings.engine.keys").LEAF.IDLE_RESET_SECONDS, setter = "set_idle_reset_seconds", getter = "get_idle_reset_seconds" },
 	{ key = require("settings.engine.keys").LEAF.CASCADE_MAX_ARROWS, setter = "set_cascade_max_arrows", getter = "get_cascade_max_arrows" },
+	{ key = require("settings.engine.keys").LEAF.REMINDER_MODE, setter = "set_reminder_mode", getter = "get_reminder_mode" },
 	{ key = require("settings.engine.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },

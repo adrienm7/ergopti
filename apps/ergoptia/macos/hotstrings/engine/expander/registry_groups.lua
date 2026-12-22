@@ -55,6 +55,13 @@ function M.note_registry_mutation(kind)
 	_publication_epoch = _publication_epoch + 1
 end
 
+--- The token of the live corpus: another value means the mappings or the
+--- groups may have changed.
+--- @return integer token
+function M.publication_token()
+	return _publication_epoch
+end
+
 --- Guard: verifies that M.init() was called before any public function.
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True if _state is ready, false otherwise.

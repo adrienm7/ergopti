@@ -2102,12 +2102,13 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 ; @returns {Boolean} True when this function owns the Backspace's buffer effect:
 ;   the trigger went out or is going out, or a failure left the context reset.
 HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn := 0, NowTick := unset) {
-		global HSE_Buffer, HSE_SUPPRESS_RELEASE_DELAY_MS, _SendHook
-		global _PrefixInputContextGeneration, _PrefixFocusedControlToken
+		global HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
 		if !IsObject(Undo) or A_IsSuspended or !IsSet(_PrefixInputContextGeneration)
 				return false
+		; An erased text (reminder.ahk) keeps its own window, the banner's.
+		WindowMs := Undo.HasOwnProp("WindowMs") ? Undo.WindowMs : HSE_BackspaceRestoreWindowMsCurrent()
 		if (!HSE_BackspaceRestoreEnabledCurrent() or !HSE_BackspaceRestoreWithinWindow(
-				Undo.CommittedTick, IsSet(NowTick) ? NowTick : A_TickCount, HSE_BackspaceRestoreWindowMsCurrent())) {
+				Undo.CommittedTick, IsSet(NowTick) ? NowTick : A_TickCount, WindowMs)) {
 				LoggerDebug("HSE", "Undo: the Backspace came after the undo window; it deletes a character.")
 				return false
 		}
@@ -2139,9 +2140,27 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 				return _HSE_UndoThroughOwner(Undo, Remaining - 1, Left, Host, NativeSendFn?, SchedulerFn)
 		Burst := (Remaining > 1 ? "{BackSpace " . (Remaining - 1) . "}" : "")
 				. (Undo.Restored != "" ? "{Text}" . Undo.Restored : "")
+		Sent := _HSE_SendOwnedBurst(Burst, Undo.IsPrivate, "Undo")
+		_HSE_ResetUndoContext(Sent)
+		if !Sent
+				return true
+		_HSE_ApplyRestoredBuffer(Undo)
+		_HSE_LogUndoRestored(Undo)
+		return true
+}
+
+; Sends one atomic edit of the driver's own outside a hotstring's dispatch: an
+; expansion's undo, or the erase of a text typed by hand (reminder.ahk). The
+; watcher and the metrics hold it as synthetic until its echoes have drained.
+; @param Burst {String} The Send string of the whole edit.
+; @param IsPrivate {Boolean} Whether its text may not be recorded.
+; @param What {String} What the edit is, for the failure log.
+; @returns {Boolean} False, logged, when the sender refused or raised.
+_HSE_SendOwnedBurst(Burst, IsPrivate, What) {
+		global HSE_SUPPRESS_RELEASE_DELAY_MS, _SendHook
 		PrefixWatcherSuppress(true)
 		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring", Undo.IsPrivate)
+		try SyntheticOwner := KL_MarkSynthetic("hotstring", IsPrivate)
 		Sent := false
 		SendError := ""
 		try {
@@ -2161,16 +2180,10 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 				SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
 				SetTimer((*) => KL_ClearSynthetic(SyntheticOwner), -HSE_SUPPRESS_RELEASE_DELAY_MS)
 		}
-		_HSE_ResetUndoContext(Sent)
-		if Sent
-				_HSE_ApplyRestoredBuffer(Undo)
-		if !Sent {
-				LoggerError("HSE", "Undo: restoring the trigger failed ({1}); the context is reset.",
+		if !Sent
+				LoggerError("HSE", "{1}: the edit was not sent ({2}); the context is reset.", What,
 						SendError != "" ? SendError : "send refused")
-				return true
-		}
-		_HSE_LogUndoRestored(Undo)
-		return true
+		return Sent
 }
 
 ; Starts a new input context for the undo: the preview, the last sent
@@ -2204,6 +2217,8 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				_HSE_TrimBufferToCapacity()
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
 		} finally Critical(PreviousCritical)
+		if Undo.HasOwnProp("OnUndone")
+				Undo.OnUndone.Call()
 		; The restored characters are the last ones sent, stamped now: the time
 		; gate of a trigger typed again (« ★ » after « adn ») measures from them,
 		; as it measures from the letters when the trigger is typed.

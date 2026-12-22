@@ -276,6 +276,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.reminder_mode",
+		"family": "setting",
+		"labels": {
+			"fr": "Rappel quand le texte d'un hotstring est tapé à la main",
+			"en": "Reminder when you type a hotstring's text by hand"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.typed_languages",
 		"family": "setting",
 		"labels": {

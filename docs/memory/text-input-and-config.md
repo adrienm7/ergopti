@@ -624,6 +624,31 @@ and a typed language without a dictionary turns autocorrection off in that
 window: do not relax this to "guess", a wrong correction of a real word is the
 failure users notice.
 
+### project-hotstring-reminder-is-memory-only
+
+`hotstrings.reminder_mode` (off, reminder, strict; off by default) names the
+trigger of a text typed by hand, and in strict mode erases that text. Rules that
+must hold on the three systems:
+
+- The reverse index and the policy are shared
+  (`packages/features/hotstrings/src/common/matcher/opportunity.lua` and
+  `reminder.lua`); Windows ports them (`opportunity.ahk`, `reminder.ahk`). The
+  vectors `opportunity_vectors.json` are replayed by the three suites.
+- The index is asked only when white space ends the text, never at a letter, and
+  is built only when the setting is on.
+- Only an unbroken run of typed keys counts. An expansion, a paste, a caret move
+  or any buffer change the driver did not see typed ends the run.
+- The typed text lives in memory only: never logged, stored, or sent to a
+  notification history. That is why the notice is a banner (or a transient
+  private `notify-send` on Linux) and not a Notification Center entry. The typing
+  tooltip was refused because the next key closes it.
+- Strict erases only where the count and the undo are known. Terminals (Ctrl+Z
+  suspends the program), Enter and Tab, the Windows 11 Notepad editor and a
+  browser address bar with inline completion get the reminder alone. An unread
+  field gets nothing.
+- An erase the user undoes (Backspace at once, or the application's own undo)
+  pauses that trigger, otherwise strict mode would fight the user.
+
 ## Configuration and serialization
 
 ### project-config-v2-refactor

@@ -1877,6 +1877,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/corpus/test_corpus_hotstring_opportunity.ahk
 #Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
@@ -2255,6 +2256,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary.ahk
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk

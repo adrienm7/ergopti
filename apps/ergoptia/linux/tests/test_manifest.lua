@@ -838,6 +838,7 @@ return {
 	"tests.unit.layouts.engine.registry.test_channel",
 	"tests.unit.hotstrings.engine.expander.test_studio_corpus_text",
 	"tests.unit.hotstrings.engine.reminder.test_opportunity_contract",
+	"tests.unit.hotstrings.engine.reminder.test_reminder_daemon",
 	"tests.unit.ai.engine.settings.test_settings",
 	"tests.unit.ai.engine.prediction.test_messages",
 	"tests.unit.ai.engine.prediction.test_parser_spacing",

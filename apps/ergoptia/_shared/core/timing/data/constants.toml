@@ -1141,6 +1141,17 @@ ax_walk_max_depth = 8
 atspi_browser_walk_max_depth = 14
 atspi_browser_walk_max_nodes = 6000
 
+# The reminder of a text typed by hand although a hotstring produces it
+# (hotstrings.reminder_mode). A trigger that saves fewer characters is not
+# worth a bubble: one character is what a typo correction saves. Once reminded,
+# or once its erase is undone, a trigger stays silent for the pause. The bubble
+# stays long enough to be read while the typing goes on.
+# HS: hotstrings/engine/expander/reminder.lua. LX: hotstrings/engine/reminder.lua.
+# AHK: hotstrings/engine/matcher/opportunity.ahk.
+reminder_min_saved_chars = 2
+reminder_trigger_pause_ms = 300000
+reminder_display_ms = 4000
+
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.

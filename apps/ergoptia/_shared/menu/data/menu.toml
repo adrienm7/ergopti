@@ -3294,6 +3294,20 @@ choice_registry = "hotstrings.cascade_max_arrows"
 show_current_choice = true
 current_choice_label_value = true
 
+# What a text typed by hand does when an active hotstring produces it
+# (hotstrings.reminder_mode): nothing, a reminder of the trigger, or the
+# reminder and the text erased.
+[[menu.hotstrings_params_group]]
+type = "---"
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "reminder_mode"
+path = "hotstrings.reminder_mode"
+i18n = "menu.hotstrings.reminder_mode"
+show_current_choice = true
+current_choice_label_value = true
+
 # The "linux" values across this menu were added on 2026-08-04. Before them the
 # manifest projected exactly ONE row for Linux — a bare separator — while
 # _build_gestures in menu/ui/builder/builder.lua has always built a master toggle, both bulk

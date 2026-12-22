@@ -110,6 +110,7 @@ local KEY_MAP = {
 	expansion_delay                      = { sec = "hotstrings"                                        },
 	idle_reset_seconds                   = { sec = "hotstrings"                                        },
 	cascade_max_arrows                   = { sec = "hotstrings"                                        },
+	reminder_mode                        = { sec = "hotstrings"                                        },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »
 	-- (hotstrings/engine/expander/language_filter.lua).
 	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },

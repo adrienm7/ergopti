@@ -55,7 +55,7 @@ return function(helpers)
 		local function ask(buffer, can_erase)
 			if not layer.wants(" ") then return nil end
 			return layer.ask({ buffer = buffer, hand_typed = #buffer, start_is_boundary = true,
-				can_erase = can_erase ~= false })
+				can_erase = function() return can_erase ~= false end })
 		end
 		return layer, state, run_turns, ask
 	end
@@ -122,6 +122,21 @@ return function(helpers)
 		run_turns()
 		helpers.assert_eq(ask("rendez-vous "), nil, "nor after the new build")
 		helpers.assert_eq(state.builds, 2, "one build per catalogue")
+	end)
+
+	helpers.it("the notice names the typed text and the trigger, and cuts a long text", function()
+		local texts = { ["hotstring_reminder.notice"] = "« {1} » : {2}", ["hotstring_reminder.notice_erased"] = "x {1} : {2}" }
+		local function t(key) return texts[key] end
+		helpers.assert_eq(Reminder.notice({ action = "remind", typed = "c'était 100%", trigger = "ct★" }, t),
+			"« c'était 100% » : ct★")
+		helpers.assert_eq(Reminder.notice({ action = "erase", typed = "é", trigger = "%1" }, t), "x é : %1")
+		helpers.assert_eq(Reminder.notice({ action = "remind", typed = ("é"):rep(41), trigger = "a" }, t),
+			"« " .. ("é"):rep(40) .. "… » : a")
+	end)
+
+	helpers.it("the erased text is the typed text and its tail", function()
+		local found = Opportunity.find(index, "rendez-vous. ", 13, true)
+		helpers.assert_eq(found.typed .. found.tail, "rendez-vous. ")
 	end)
 
 	helpers.it("an unknown mode is refused", function()

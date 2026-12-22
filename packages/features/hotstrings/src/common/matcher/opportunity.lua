@@ -76,6 +76,21 @@ local function outranks(candidate, holder)
 	return candidate.seq < holder.seq
 end
 
+--- An exact entry owns its own spelling only; the others own every casing.
+local function holder_keys(trigger)
+	return { "=" .. trigger, "~" .. TextUtils.trig_fold(trigger) }
+end
+
+--- Whether an entry, typed as spelled, gives its own output.
+local function owns_trigger(holders, entry)
+	local best
+	for _, key in ipairs(holder_keys(entry.trigger)) do
+		local holder = holders[key]
+		if holder and (best == nil or outranks(holder, best)) then best = holder end
+	end
+	return best.output == entry.output
+end
+
 --- Whether an entry's output can be recognised in typed text at all.
 local function is_offerable(entry, min_saved)
 	if entry.is_private or entry.opaque then return false end
@@ -97,15 +112,14 @@ function M.build(entries, min_saved)
 	end
 	-- Every entry takes part, the ones never offered included: a private rule or
 	-- a mask that owns a trigger makes a lower rule of that trigger a wrong advice.
-	local holder = {}
+	local holders = {}
 	for _, entry in ipairs(entries) do
-		local key = TextUtils.trig_fold(entry.trigger)
-		if holder[key] == nil or outranks(entry, holder[key]) then holder[key] = entry end
+		local key = holder_keys(entry.trigger)[entry.mode == "exact" and 1 or 2]
+		if holders[key] == nil or outranks(entry, holders[key]) then holders[key] = entry end
 	end
 	local by_output, longest, size = {}, 0, 0
 	for _, entry in ipairs(entries) do
-		if is_offerable(entry, min_saved)
-			and holder[TextUtils.trig_fold(entry.trigger)].output == entry.output then
+		if is_offerable(entry, min_saved) and owns_trigger(holders, entry) then
 			local text = normalised(entry.output):gsub("%s+$", "")
 			local key = TextUtils.trig_fold(text)
 			local bucket = by_output[key]
@@ -195,9 +209,9 @@ end
 ---   expansion, a paste, a prediction or a caret move in between.
 --- @param start_is_boundary boolean Whether the buffer's start opens a word.
 --- @param is_blocked function|nil (entry) -> boolean, a rule not in force here.
---- @return table|nil { trigger, typed, erase (code points of the typed text, its
----   closing marks and the white space), erasable (whether they may be erased),
----   entry }
+--- @return table|nil { trigger, typed, tail (the closing marks and the white
+---   space after it), erase (code points of both), erasable (whether they may be
+---   erased), entry }
 function M.find(index, buffer, hand_typed, start_is_boundary, is_blocked)
 	if index.size == 0 or hand_typed < 2 then return nil end
 	is_blocked = is_blocked or never
@@ -222,7 +236,7 @@ function M.find(index, buffer, hand_typed, start_is_boundary, is_blocked)
 				local entry, trigger = producer(index, text, is_blocked)
 				if entry then
 					best = { trigger = trigger, typed = table.concat(cps, "", start, stop),
-						erase = last - start + 1, erasable = erasable, entry = entry }
+						tail = table.concat(cps, "", stop + 1, last), erase = last - start + 1, erasable = erasable, entry = entry }
 				end
 			end
 		end

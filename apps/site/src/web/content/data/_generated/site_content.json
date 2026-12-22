@@ -3969,7 +3969,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Created from the app's shared tree: the Lua engine in `src/common/`, its two generated tables in `_generated/engine/`, and the cross-driver vectors in `tests/common/unit/`. The app still reads them at their old paths through module mounts."
+						"Created from the app's shared tree: the Lua engine in `src/common/`, its two generated tables in `_generated/engine/`, and the cross-driver vectors in `tests/common/unit/`. The app still reads them at their old paths through module mounts.",
+						"`matcher/opportunity.lua` and `matcher/reminder.lua`: recognise a text typed by hand that a hotstring produces, and decide between a reminder and an erase."
 					]
 				}
 			],
@@ -10703,6 +10704,44 @@
 					"active_by_default": false,
 					"label": "Chained hotstrings (an expansion can trigger the next one)",
 					"label_key": "menu.hotstrings.cascade_max_arrows",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.reminder_mode",
+					"id": "reminder_mode",
+					"family": "setting",
+					"type": "enum",
+					"default": "off",
+					"recommended": "off",
+					"enum_values": [
+						"off",
+						"reminder",
+						"strict"
+					],
+					"active_by_default": false,
+					"label": "Reminder when you type a hotstring's text by hand",
+					"label_key": "menu.hotstrings.reminder_mode",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -42242,11 +42281,11 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 378,
+		"settings": 379,
 		"settings_per_os": {
-			"windows": 265,
-			"macos": 342,
-			"linux": 323
+			"windows": 266,
+			"macos": 343,
+			"linux": 324
 		},
 		"settings_modules": 38,
 		"layouts": 6,
@@ -42279,9 +42318,9 @@
 		],
 		"tests": {
 			"js_checks": 898,
-			"windows_ahk_files": 2070,
-			"macos_lua_files": 2440,
-			"linux_lua_files": 1084,
+			"windows_ahk_files": 2072,
+			"macos_lua_files": 2442,
+			"linux_lua_files": 1086,
 			"shared_lua_files": 2
 		}
 	},

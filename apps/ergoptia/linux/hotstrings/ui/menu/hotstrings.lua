@@ -1842,6 +1842,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[COMMAND.CASCADE_MAX_ARROWS] = function(arrows)
 				return word_reset_changed(WordReset.set_cascade_max_arrows(arrows))
 			end
+			params_ctx.commands[COMMAND.REMINDER_MODE] = function(mode)
+				return word_reset_changed(WordReset.set_reminder_mode(mode))
+			end
+			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_REMINDER_MODE] = WordReset.reminder_mode
 			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_click_resets_word())
 			end

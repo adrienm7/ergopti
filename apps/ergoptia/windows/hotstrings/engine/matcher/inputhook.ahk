@@ -1342,6 +1342,9 @@ _PrefixTakeUndoOnKeyDown(VK) {
 		return false
 	Undo := HSE_Undoable
 	HSE_Undoable := ""
+	; The application's own undo brings an erased text back: the user keeps it.
+	if (VK == 0x5A && Undo.HasOwnProp("OnUndone") && _PrefixShortcutModifierHeld())
+		Undo.OnUndone.Call()
 	if (VK != 0x08 || _PrefixShortcutModifierHeld())
 		return false
 	return HSE_UndoExpansion(Undo)
@@ -1632,7 +1635,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; trigger a STAR match (e.g. a personal ``,a → ja`` rule fires
 			; on the « a », not on the comma).
 			_HseFeedTick := HotPath_Now()
+			BufferBeforeChar := HSE_Buffer
 	                HSEMatch := HSE_FeedChar(Char, true)
+			HotstringReminder_Typed(BufferBeforeChar, Char)
 			HotPath_LogIfSlow("HSE.FeedChar", _HseFeedTick)
 			; Physical input cannot pass the native hook after capture admission. A
 			; callback already posted just before admission can still arrive here; it is
@@ -1687,6 +1692,12 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; hotstring and no fallback answered this end character. Its correction is
 			; an end-character Spec, dispatched below like any autocorrection.
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
+			; Above it, hotstrings.reminder_mode: a text typed by hand although a
+			; hotstring produces it is reminded, or erased with this character.
+			if (HSEMatch == "" and HotstringReminder_OnChar(Char)) {
+				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
+				return
+			}
 			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
 				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
@@ -1876,6 +1887,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		; voids it (HSE_UndoExpansion).
 		if _PrefixTakeUndoOnKeyDown(VK)
 			return
+		HotstringReminder_OnKeyDown(VK)
 		; A long enough pause before this key starts a new word, whatever the
 		; key does next (a Backspace or a navigation key then applies on top).
 		_PrefixApplyIdleReset(A_TickCount)
@@ -1963,8 +1975,11 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; is off; the prediction still learns that the caret moved.
 			if (!IsArrow or HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD))
 				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart)
-			else if LoggerIsDebugEnabled()
-				LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
+			else {
+				HotstringReminder_CaretMoved()
+				if LoggerIsDebugEnabled()
+					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
+			}
 			if IsSet(LLM_Bridge_FeedKeyDownIfActive)
 				LLM_Bridge_FeedKeyDownIfActive(VK, true)
 		}
@@ -2110,7 +2125,9 @@ _PrefixWordTail(Buf) {
 _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
+	BufferBefore := HSE_Buffer
 	HSE_FeedBackspace(true, true)
+	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
 		; Empty does not always mean "nothing to step back over". Typing a
 		; terminator resets the preview while the engine keeps it, so deleting

@@ -668,6 +668,25 @@ type = "number"
 preset_values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 description_key = "menu.hotstrings.cascade_max_arrows"
 
+# What happens when the user types by hand a text an active hotstring produces
+# (« c'était » although « ct★ » exists): nothing, a bubble that names the
+# trigger, or the bubble and the text erased so that the trigger has to be
+# typed. Judged in memory when a white space ends the word; nothing typed is
+# stored. Off by default: it is a learning aid the user asks for. The rule is
+# _shared/hotstrings/engine/matcher/opportunity.lua and reminder.lua, and their
+# Windows twin hotstrings/engine/matcher/opportunity.ahk, held together by
+# _shared/tests/corpus/hotstrings/opportunity_vectors.json.
+[[features.hotstrings]]
+id = "reminder_mode"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "off"
+recommended = "off"
+family = "setting"
+type = "enum"
+enum_values = ["off", "reminder", "strict"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.reminder_mode"
+
 # « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
 # user also types. A bundled entry whose `conflicts` tag (the languages in which
 # a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets

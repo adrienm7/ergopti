@@ -1869,6 +1869,13 @@ local function main()
 			end
 		end
 
+		-- hotstrings.reminder_mode: a text typed by hand although a hotstring
+		-- produces it is reminded, or in strict mode erased as an expansion to
+		-- nothing. Only in a field whose verdict is known, as the text is shown.
+		if not result and hotstrings_on and _metrics_admitted then
+			result = require("hotstrings.engine.reminder").on_char(ch, _cached_app_id)
+		end
+
 		-- The dictionary layer when nothing else matched: the word this end
 		-- character finished is corrected as an autocorrection hotstring (same
 		-- burst, Backspace undo and ledger below). A dynamic rule claiming the
@@ -1948,7 +1955,7 @@ local function main()
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.
-					if _metrics_admitted then
+					if _metrics_admitted and not result.erased then
 						keystats.record_hotstring(app_id, result.trigger,
 							parsed_output and parsed_output.text or result.replacement,
 							now_ms, result.group, result.backspace_count, result.is_private, replay_terminator)
@@ -1970,6 +1977,8 @@ local function main()
 						trigger     = result.typed_trigger,
 						replacement = result.replacement,
 						is_private  = result.is_private,
+						-- A strict-mode erase: its undo gives the typed text back.
+						erased      = result.erased,
 						destination = destination,
 						-- The terminator typed back AFTER the replacement: it is the
 						-- character an immediate Backspace actually removes.
@@ -2463,6 +2472,10 @@ local function main()
 			-- Readline caret and text edits also invalidate a terminal's old completion.
 			-- Conservatively retire terminal Alt word commands too; combined chords
 			-- and AltGr text retain their existing handling.
+			-- The application's own undo brings an erased text back: the user keeps it.
+			if _undoable and _undoable.erased and key == "z" and mods.ctrl then
+				require("hotstrings.engine.reminder").declined(_undoable)
+			end
 			-- Withdraw before dispatch so a bound action can start its own request.
 			if prediction_engine and ((mods.ctrl and not (mods.alt or mods.meta or mods.altgr)
 				and (key == "v" or key == "z" or (not mods.shift and (key == "x" or key == "y" or key == "a"
@@ -2582,9 +2595,10 @@ local function main()
 		-- hotstrings.backspace_restore_window_ms after the commit, inclusive; a
 		-- later Backspace is an ordinary one and edits the buffer below.
 		local BackspaceRestore = require("hotstrings.engine.backspace_restore")
+		local Reminder = _undoable and _undoable.erased and require("hotstrings.engine.reminder")
 		if one_character and _undoable and not opts.dry_run
 			and BackspaceRestore.within_window(_undoable.committed_ms, Monotonic.now_ms(),
-				WordReset.backspace_restore_window_ms()) then
+				Reminder and Reminder.DISPLAY_MS or WordReset.backspace_restore_window_ms()) then
 			-- The original expansion owns both the field and its privacy policy.
 			-- Focus/log/clipboard callbacks can retire the global Undo while this
 			-- operation is in progress, so read only this captured commit record.
@@ -2592,6 +2606,13 @@ local function main()
 			_undoable = nil
 			local restored = BackspaceRestore.restored_text(undo.trigger, undo.magic_key, undo.replayed)
 			local remaining = injector.caret_steps(undo.replacement .. (undo.replayed or ""))
+			if undo.erased then
+				-- Nothing was typed in place of an erased text: the Backspace removed
+				-- what stood before it, and the undo types both back.
+				restored, undo.buffer_before = Reminder.restored_text(undo)
+				remaining = restored and 1 or 0
+				if restored then Reminder.declined(undo) end
+			end
 			if restored == "" then
 				-- The repeat key's lone magic key: the Backspace already removed the
 				-- repeated character and nothing else comes back ("po★" -> "poo" ->
@@ -4319,6 +4340,24 @@ local function main()
 			Layer.apply_settings("startup")
 		end)
 		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
+	end)
+
+	-- The reminder of a text typed by hand although a hotstring produces it: its
+	-- index is built on a later turn, and only when hotstrings.reminder_mode is on.
+	event_loop.defer(function()
+		local started, failure = pcall(function()
+			require("hotstrings.engine.reminder").init({
+				engine = engine,
+				defer = event_loop.defer,
+				notify = function(text)
+					if notifier then notifier.send(text, { level = "info", private = true, transient = true }) end
+				end,
+				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+				caret_steps = injector.caret_steps,
+				is_blocked = require("hotstrings.engine.matcher").language_blocked,
+			})
+		end)
+		if not started then Logger.error(LOG, "The hotstring reminder was not started: %s.", tostring(failure)) end
 	end)
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait
