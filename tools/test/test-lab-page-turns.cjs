@@ -17,7 +17,8 @@
  *    gets a turn between two slices;
  * 2. work no longer wanted stops at the next turn and can go on later from
  *    where it was, each item done once and in order;
- * 3. the panel ranks in slices, never with a loop of its own.
+ * 3. the panel ranks in slices, never with a loop of its own, and scores the
+ *    other analysers the same way, one at a time.
  * ==============================================================================
  */
 
@@ -113,6 +114,14 @@ async function main() {
 		(panel.match(/E\.analyse\(pool\[/g) || []).length,
 		1,
 		'the ranked layouts are scored in one place'
+	);
+	const analysers = panel.match(/function drawAnalysers\([^)]*\) \{[\s\S]*?\n\t\t\}/);
+	assert.ok(analysers, 'analysis_panel.js lost drawAnalysers');
+	assert.match(analysers[0], /TURN\.inSlices\(\s*scores\.length,/, 'one analyser per item');
+	assert.equal(
+		(panel.match(/SCORES\.score\(/g) || []).length,
+		1,
+		'the other analysers are scored in one place'
 	);
 	console.log('test-lab-page-turns: slices bounded by time, resumable, used by the panel.');
 }
