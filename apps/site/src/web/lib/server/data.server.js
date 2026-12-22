@@ -109,6 +109,56 @@ export function betterOn(corpusId, metric, ids) {
 }
 
 /**
+ * The measures of every layout on one corpus, best score first.
+ * @param {string} corpusId The corpus.
+ * @param {string[]} metricIds The measures to show after the score.
+ * @returns {object} The corpus, its metrics and a row per layout, best values marked.
+ */
+export function metricTable(corpusId, metricIds) {
+	const corpus = byId(metrics.corpora, corpusId);
+	const shown = metricIds.map((id) => byId(metrics.metrics, id));
+	const complete = corpus.results.filter((result) => !result.incomplete);
+	const best = (read, better) => Math[better === 'lower' ? 'min' : 'max'](...complete.map(read));
+	const columns = [
+		{ read: (r) => r.mark, better: 'higher', digits: 1 },
+		...shown.map(({ id, better, digits }) => ({ read: (r) => r.metrics[id], better, digits }))
+	].map((column) => ({ ...column, best: best(column.read, column.better) }));
+	return {
+		id: corpusId,
+		title: corpus.title,
+		licence: corpus.licence,
+		language: corpus.language,
+		metrics: shown.map(({ id, name, unit }) => ({ id, name, unit })),
+		rows: [...complete]
+			.sort((a, b) => b.mark - a.mark)
+			.map((result) => ({
+				id: result.layout,
+				name: byId(metrics.layouts, result.layout).name,
+				ours: result.layout === LAYOUT,
+				values: columns.map(({ read, best: top, better, digits }) => ({
+					value: read(result),
+					best: better !== 'none' && read(result) === top,
+					digits
+				}))
+			}))
+	};
+}
+
+/**
+ * One measure of two layouts, as the pages print it.
+ * @param {string} corpusId The corpus.
+ * @param {string} metric The metric's id.
+ * @param {string} other The layout to put beside ours.
+ * @returns {{ours: number, theirs: number, unit: string, digits: number}} The values.
+ */
+export function versus(corpusId, metric, other) {
+	const { results } = byId(metrics.corpora, corpusId);
+	const { unit, digits } = byId(metrics.metrics, metric);
+	const value = (id) => results.find((r) => r.layout === id).metrics[metric];
+	return { ours: value(LAYOUT), theirs: value(other), unit, digits };
+}
+
+/**
  * What a shipped hotstring writes.
  * @param {string} trigger The trigger as the catalogue spells it.
  * @returns {{keys: string[], output: string}} The keys to press and the text.

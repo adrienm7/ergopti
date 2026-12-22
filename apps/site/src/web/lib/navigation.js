@@ -17,10 +17,17 @@ export const ROUTES = Object.freeze({
 	lab: '/lab',
 	trainer: '/lab/ergotype',
 	learn: '/learn',
+	glossary: '/learn/glossary',
+	blog: '/learn/blog',
 	compare: '/compare',
+	compareApps: '/compare/apps',
+	compareTrainers: '/compare/trainers',
+	download: '/download',
 	developers: '/developers',
 	accessibility: '/accessibility',
 	changelog: '/changelog',
+	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
+	notFor: '/learn/blog/what-ergopti-is-not-built-for',
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
 });
 
@@ -31,10 +38,14 @@ export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare',
 export const FOOTER = Object.freeze([
 	...HEADER.slice(0, 3),
 	'trainer',
+	'download',
 	...HEADER.slice(3),
 	'changelog',
 	'accessibility'
 ]);
+
+/** The former Lab tab where a layout is tried without installing it. */
+export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';
 
 /** The repository, and the release page that lists every published file. */
 export const REPOSITORY = 'https://github.com/adrienm7/ergopti';
