@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
-const { themeProperties } = require('./theme-tokens.cjs');
+const { computedProperty, themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 
 /**
@@ -169,7 +169,7 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 		// The theme's and the page's custom properties, as the browser answers
 		// them for the light look.
 		getComputedStyle() {
-			return { getPropertyValue: (name) => properties.get(name) ?? '' };
+			return { getPropertyValue: (name) => computedProperty(properties, name) };
 		},
 		fetch:
 			ports.fetch ??
