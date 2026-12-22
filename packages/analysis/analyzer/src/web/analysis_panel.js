@@ -64,6 +64,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
+	const TURN = window.LAYOUT_ANALYSIS_TURN;
 	const SCORES = window.LAYOUT_ANALYSER_SCORES;
 	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
 	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
@@ -262,8 +263,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			previous: null,
 			// drawnSignature() of the analysis shown, null when none is.
 			drawn: null,
-			library: null,
-			libraryKey: '',
+			// The ranking kept (rankingFor), null when none is.
+			ranking: null,
 			timer: null,
 			generation: 0
 		};
@@ -643,41 +644,61 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			]);
 		}
 
-		/**
-		 * The ranked layouts' standings on these settings (whether each is
-		 * complete, and its score: what E.rankOrder compares), computed once.
-		 */
-		function libraryScores(tablesOf, settings) {
+		/** The ranking a corpus, keyboard and settings need: the one kept, or a new one. */
+		function rankingFor(settings) {
 			const pool = rankPool();
-			const libraryIds = new Set(E.libraryLayouts().map((layout) => layout.id));
 			const key = rankKey(settings, pool);
-			if (state.libraryKey !== key) {
-				const options = {
-					keyboard: state.keyboard,
-					format: keyboardFormat(),
-					weights: settings.weights,
-					floors: settings.floors,
-					grades: settings.grades,
-					idealLoad: settings.idealLoad,
-					shortcuts: settings.shortcuts,
-					formWeights: settings.formWeights,
-					profile: settings.profile
-				};
-				// Each layout on its own tables (its magic key character, when typed
-				// with the shortcuts), as the Comparer ranks them.
-				state.library = E.rank(
-					pool.map((layout) => E.analyse(layout, tablesOf(layout), options))
-				).map((r) => ({
-					incomplete: r.incomplete,
-					// A library layout (not the user's own): the percentiles' references.
-					library: libraryIds.has(r.layout.id),
-					score: { total: r.score.total },
-					// The listed metrics, for each one's percentile among the ranked layouts.
-					metrics: Object.fromEntries(PANEL_METRICS.map((id) => [id, r.metrics[id]]))
-				}));
-				state.libraryKey = key;
-			}
-			return state.library;
+			if (!state.ranking || state.ranking.key !== key) state.ranking = { key, pool, scores: [] };
+			return state.ranking;
+		}
+
+		/** Whether every layout of a ranking is scored. */
+		function isRanked(ranking) {
+			return ranking.scores.length === ranking.pool.length;
+		}
+
+		/**
+		 * Scores the layouts of a ranking still to score: whether each is
+		 * complete, and its score (what E.rankOrder compares). The page answers
+		 * meanwhile, and a ranking stopped by an edit goes on from where it was,
+		 * since the edited layout is not in it.
+		 * @param {object} ranking - rankingFor()'s; its scores follow its pool.
+		 * @param {function(object): object} tablesOf - A layout's own tables (its
+		 *   magic key character, when typed with the shortcuts), as the Comparer
+		 *   ranks them.
+		 * @param {object} settings - comparerSettings().
+		 * @param {function(): boolean} wanted - Whether to go on.
+		 * @returns {Promise<boolean>} Whether every layout is scored.
+		 */
+		function scoreRanking(ranking, tablesOf, settings, wanted) {
+			const { pool, scores } = ranking;
+			const libraryIds = new Set(E.libraryLayouts().map((layout) => layout.id));
+			const options = {
+				keyboard: state.keyboard,
+				format: keyboardFormat(),
+				weights: settings.weights,
+				floors: settings.floors,
+				grades: settings.grades,
+				idealLoad: settings.idealLoad,
+				shortcuts: settings.shortcuts,
+				formWeights: settings.formWeights,
+				profile: settings.profile
+			};
+			return TURN.inSlices(
+				pool.length,
+				(at) => {
+					const r = E.analyse(pool[at], tablesOf(pool[at]), options);
+					scores.push({
+						incomplete: r.incomplete,
+						// A library layout (not the user's own): the percentiles' references.
+						library: libraryIds.has(r.layout.id),
+						score: { total: r.score.total },
+						// The listed metrics, for each one's percentile among the ranked layouts.
+						metrics: Object.fromEntries(PANEL_METRICS.map((id) => [id, r.metrics[id]]))
+					});
+				},
+				{ from: scores.length, wanted }
+			);
 		}
 
 		function showError(text) {
@@ -785,12 +806,19 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			note.textContent = settings.profile
 				? `${t('layout_analysis.panel.weights_note')} ${t('layout_analysis.fingering.custom')}`
 				: t('layout_analysis.panel.weights_note');
-			if (state.libraryKey !== rankKey(settings, rankPool()))
-				headline.textContent = t('layout_analysis.panel.ranking');
-			// The first ranking of a corpus takes a moment: let the page paint first.
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			if (mine !== state.generation) return;
-			const scores = libraryScores(tablesOf, settings);
+			const ranking = rankingFor(settings);
+			if (!isRanked(ranking)) headline.textContent = t('layout_analysis.panel.ranking');
+			// The first ranking of a corpus takes seconds: the page paints first, and
+			// a newer run, a folded panel or other tables stop this one.
+			const wanted = () => mine === state.generation && node.open && ranking === state.ranking;
+			await TURN.nextTask();
+			if (!wanted() || !(await scoreRanking(ranking, tablesOf, settings, wanted))) return;
+			// What the panel shows changed during the ranking: analyse that instead.
+			if (signature !== drawnSignature()) {
+				schedule();
+				return;
+			}
+			const { scores } = ranking;
 			// A complete layout ranks before an incomplete one, then by score.
 			const rank = 1 + scores.filter((other) => E.rankOrder(other, result) < 0).length;
 			headline.className = 'la-panel-score';
@@ -1284,7 +1312,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			}
 			state.previous = null;
 			state.drawn = null;
-			state.libraryKey = '';
+			state.ranking = null;
 			schedule();
 		}
 		document.addEventListener(NGRAMS_EVENT, (event) => useMyTyping(event.detail));
