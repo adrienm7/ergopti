@@ -1536,6 +1536,15 @@ tray_host_bus_timeout_ms = 1000
 # single-owner gate of Ergoptia.ahk (RegistryEarlyGet).
 quit_handshake_margin_ms = 2000
 
+# How long a second Windows launch waits on the single-owner mutex before it
+# looks at the owner again: an owner still booting publishes its session a few
+# seconds after it took the mutex. AHK: core/lifecycle/engine/reload/second_launch.ahk.
+second_launch_poll_ms = 200
+
+# The largest session.json a second Windows launch reads: a longer file is not
+# the driver's. AHK: platform/system/second_launch.ahk.
+session_file_max_bytes = 4096
+
 # Deadline for a controlled reload (menu, source watcher, field run). An
 # in-process reload takes about 1 s. Past this bound, a reload whose stages never
 # settled reloads natively instead of staying up with the Karabiner remaps

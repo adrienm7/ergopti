@@ -329,18 +329,32 @@ class SessionLockTests(unittest.TestCase):
                     text=True,
                 )
 
-            if second_driver:
-                relocated = root / second_driver
+            def installed(name):
+                """A copy of the launcher whose notifier, named by its absolute
+                path, is the stand-in."""
+                folder = root / name
                 for part in ("install", "_generated"):
-                    shutil.copytree(driver / part, relocated / part)
-            first = launch(driver, first_clone)
+                    shutil.copytree(driver / part, folder / part)
+                script = folder / "install/launch.sh"
+                text = script.read_text(encoding="utf-8")
+                self.assertIn("/usr/bin/notify-send", text)
+                script.write_text(
+                    text.replace("/usr/bin/notify-send", str(stubs / "notify-send")),
+                    encoding="utf-8",
+                )
+                return folder
+
+            original = installed("original")
+            first = launch(original, first_clone)
             second = None
             try:
                 deadline = time.monotonic() + 10
                 while not (marks.exists() and "start" in marks.read_text()):
                     self.assertLess(time.monotonic(), deadline, "the first daemon never started")
                     time.sleep(0.05)
-                second = launch(relocated if second_driver else driver, second_clone)
+                second = launch(
+                    installed(second_driver) if second_driver else original, second_clone
+                )
                 deadline = time.monotonic() + 10
                 while second.poll() is None and marks.read_text().count("start") < 2:
                     self.assertLess(time.monotonic(), deadline, "the second launch never settled")

@@ -12,7 +12,6 @@
 
 #Requires AutoHotkey v2.0
 
-global SECOND_LAUNCH_SESSION_MAX_BYTES := 4096
 ; PROCESS_QUERY_LIMITED_INFORMATION: granted across integrity levels, so a
 ; driver running as administrator can still be identified.
 global SECOND_LAUNCH_QUERY_LIMITED := 0x1000
@@ -53,7 +52,7 @@ SecondLaunch_Owner(Paths := SecondLaunch_SessionPaths()) {
 SecondLaunch_OwnerIn(Path) {
 	Text := "", Published := 0
 	try {
-		if FileExist(Path) && FileGetSize(Path) <= SECOND_LAUNCH_SESSION_MAX_BYTES {
+		if FileExist(Path) && FileGetSize(Path) <= RegistryEarlyGet("ui", "session_file_max_bytes") {
 			Published := SecondLaunch_FileWriteTime(Path)
 			Text := FileRead(Path, "UTF-8")
 		}

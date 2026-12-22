@@ -64,6 +64,6 @@ function M.document_url(owner, repo, identity, document)
 end
 
 -- The document that lists every host the application contacts.
-M.NETWORK_DOCUMENT = "docs/network-connections.md"
+M.NETWORK_DOCUMENT = require("core.text.engine.repo_paths").ids.docs .. "/network-connections.md"
 
 return M

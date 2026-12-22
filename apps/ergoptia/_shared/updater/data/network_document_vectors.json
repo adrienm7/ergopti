@@ -1,5 +1,5 @@
 {
-	"_comment": "Where Configuration > Network opens docs/network-connections.md: on the installed release's own tag, else on the development branch. Replayed by the three drivers against {root}, the repository page.",
+	"_comment": "Where Configuration > Network opens the network-connections document: on the installed release's own tag, else on the development branch. Replayed by the three drivers against {root}, the repository page, and {docs}, the documents' folder.",
 	"document_url": [
 		{
 			"id": "release",
@@ -7,7 +7,7 @@
 				"kind": "release",
 				"version": "2.3.0"
 			},
-			"expected": "{root}/blob/v2.3.0/docs/network-connections.md"
+			"expected": "{root}/blob/v2.3.0/{docs}/network-connections.md"
 		},
 		{
 			"id": "prerelease",
@@ -15,7 +15,7 @@
 				"kind": "release",
 				"version": "0.0.0-dev.150"
 			},
-			"expected": "{root}/blob/v0.0.0-dev.150/docs/network-connections.md"
+			"expected": "{root}/blob/v0.0.0-dev.150/{docs}/network-connections.md"
 		},
 		{
 			"id": "tagged-version",
@@ -23,7 +23,7 @@
 				"kind": "release",
 				"version": "v2.3.0"
 			},
-			"expected": "{root}/blob/v2.3.0/docs/network-connections.md"
+			"expected": "{root}/blob/v2.3.0/{docs}/network-connections.md"
 		},
 		{
 			"id": "local-build",
@@ -31,7 +31,7 @@
 				"kind": "local",
 				"version": ""
 			},
-			"expected": "{root}/blob/dev/docs/network-connections.md"
+			"expected": "{root}/blob/dev/{docs}/network-connections.md"
 		},
 		{
 			"id": "release-without-version",
@@ -39,7 +39,7 @@
 				"kind": "release",
 				"version": ""
 			},
-			"expected": "{root}/blob/dev/docs/network-connections.md"
+			"expected": "{root}/blob/dev/{docs}/network-connections.md"
 		}
 	]
 }

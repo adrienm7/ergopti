@@ -17,7 +17,8 @@ _TND_Url() {
 	Root := RegExReplace(Updater_ReleasesPageUrl(), "/releases$")
 	for Vector in Vectors {
 		Url := Updater_NetworkDocumentUrl(Vector["identity"])
-		AssertEqual(StrReplace(Vector["expected"], "{root}", Root), Url, Vector["id"])
+		Expected := StrReplace(StrReplace(Vector["expected"], "{root}", Root), "{docs}", RepoPaths.Ids["docs"])
+		AssertEqual(Expected, Url, Vector["id"])
 		AssertTrue(_Updater_IsAllowedManualUrl(Url), Vector["id"] . " may be opened")
 	}
 }

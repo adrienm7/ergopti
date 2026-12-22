@@ -127,7 +127,9 @@ const EARLY_AHK_KEYS = [
 	['tooltip', 'caret_follow_retry_ms'],
 	// The bound a second launch waits for the running copy's controlled exit (MLC-003).
 	['ui', 'user_quit_deadline_ms'],
-	['ui', 'quit_handshake_margin_ms']
+	['ui', 'quit_handshake_margin_ms'],
+	['ui', 'second_launch_poll_ms'],
+	['ui', 'session_file_max_bytes']
 ];
 for (const [section, key] of EARLY_AHK_KEYS) {
 	const value = registry[section]?.[key];

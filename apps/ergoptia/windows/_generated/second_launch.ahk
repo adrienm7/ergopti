@@ -21,6 +21,16 @@ SecondLaunchEntryScripts() {
 	return ["Ergoptia.ahk", "ErgoptiPlus.ahk"]
 }
 
+; The name of each sentence, for the code that picks one. The prefix keeps clear
+; of the members every class has, such as Clone.
+class SecondLaunchText {
+	static REASON_CLONE := "clone"
+	static REASON_DENIED := "denied"
+	static REASON_LOCK_FAILED := "lock_failed"
+	static REASON_STILL_RUNNING := "still_running"
+	static REASON_UNIDENTIFIED := "unidentified"
+}
+
 /**
  * One sentence in one language, or in English for a language without catalogue.
  * @param {String} Language ISO 639 code, such as NativeSystemUiLanguageCode's.

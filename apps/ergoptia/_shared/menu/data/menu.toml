@@ -1147,7 +1147,7 @@ type = "command"
 id = "proxy_override"
 i18n = "menu.debug.proxy_override"
 
-# Opens docs/network-connections.md as the installed version shipped it: every
+# Opens the network-connections document as the installed version shipped it: every
 # host the application contacts, what for and when.
 [[menu.configuration_menu]]
 type = "command"

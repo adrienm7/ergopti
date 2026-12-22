@@ -89,6 +89,7 @@ p {
 	overflow-wrap: anywhere;
 }
 
+.health,
 .logged {
 	color: var(--muted);
 	font-size: 0.75rem;
@@ -141,6 +142,7 @@ p {
 	color: var(--ok);
 }
 
+.health.stale,
 .status.fail {
 	color: var(--fail);
 }
