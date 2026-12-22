@@ -10,9 +10,6 @@
 		"powershell": {
 			"why": "Wine ships a powershell.exe that does nothing and exits 0: no worker script runs."
 		},
-		"curl": {
-			"why": "A Wine prefix has no System32\\curl.exe, and the driver starts it by that absolute path."
-		},
 		"host-programs": {
 			"why": "Windows programs a real machine has and a prefix lacks: node.exe, git.exe, tar.exe and the .NET compiler."
 		},
@@ -52,10 +49,10 @@
 			"unstable": true
 		},
 		"console-bytes": {
-			"why": "cmd.exe re-encodes redirected bytes and prints nothing through some handles."
+			"why": "cmd.exe expands ! and % in paths, re-encodes redirected bytes and prints nothing through some handles, unlike Windows' own."
 		},
 		"win32-details": {
-			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, lowercase tables or invalid layout handles."
+			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables or invalid layout handles."
 		},
 		"unexplained": {
 			"why": "Red in both full runs of 2026-12-22 and not investigated yet."
@@ -68,7 +65,8 @@
 	"tests": {
 		"e2e": {
 			"run_e2e.ahk": {
-				"e2e[native-edit] supplementary trigger and completion preserve native edits (unicode-erase)": "edit-surrogates"
+				"e2e[native-edit] supplementary trigger and completion preserve native edits (unicode-erase)": "edit-surrogates",
+				"e2e[native-edit] utf8_trigger_with_a_character_outside_the_bmp": "edit-surrogates"
 			}
 		},
 		"meta/core/lifecycle/engine": {
@@ -154,62 +152,12 @@
 				"LLM agent: retained calendar owner verifies private ACL and refuses collision (agent-ics-private-acl)": "access-control"
 			},
 			"test_agent_requester.ahk": {
-				"Jev native requester: live retains managed publication authority (jev-native-requester)": "curl",
-				"LLM agent: local requester native custody origin withdrawal=0 (agent-local-requester)": "curl",
-				"LLM agent: local requester native custody preflight withdrawal=0 (agent-local-requester)": "curl",
-				"LLM agent: local requester native custody spawn withdrawal=0 (agent-local-requester)": "curl",
-				"LLM agent: local requester native custody spawn withdrawal=1 (agent-local-requester)": "curl",
-				"LLM agent: local requester native custody write withdrawal=0 (agent-local-requester)": "curl",
-				"LLM agent: local requester native custody write withdrawal=1 (agent-local-requester)": "curl",
-				"LLM agent: local requester preserves newer pending job withdrawal=0 (agent-local-pending-requester)": "curl",
-				"LLM agent: local requester preserves newer pending job withdrawal=1 (agent-local-pending-requester)": "curl",
-				"LLM agent: queued local source is independent from prediction switch disabled=0 (agent-local-independent-queue)": "curl",
-				"LLM agent: queued local source is independent from prediction switch disabled=1 (agent-local-independent-queue)": "curl"
-			},
-			"test_vision.ahk": {
-				"LLM public tone: local newer-action admission withdrawal=0 (public-local-requester)": "curl",
-				"LLM public translation: local newer-action admission withdrawal=0 (public-local-requester)": "curl"
+				"Jev native requester: live retains managed publication authority (jev-native-requester)": "powershell"
 			}
 		},
 		"unit/ai/api": {
 			"test_enable_admission.ahk": {
 				"AI enable admission: genuine native curl holds OFF until exact version and refuses malformed/redirect origins": "powershell"
-			},
-			"test_ollama_curl_personal_config.ahk": {
-				"Ollama curl: control proves an inherited .curlrc is honoured without --disable (ollama-curl-personal-config)": "curl",
-				"Ollama curl: the deferred request ignores an inherited .curlrc (ollama-curl-personal-config)": "curl",
-				"Ollama curl: the streaming request ignores an inherited .curlrc (ollama-curl-personal-config)": "curl"
-			},
-			"test_ollama_streaming.ahk": {
-				"LLM_OllamaGenerate_Streaming: cancellation during payload write prevents curl launch (AHK-153)": "curl",
-				"LLM_OllamaGenerate_Streaming: cancellation during private-directory setup prevents payload write (AHK-153)": "curl",
-				"Ollama public stream: HTTP200 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP201 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP299 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP302 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP400 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP401 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP404 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP429 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP500 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: HTTP503 complete response admission (ollama-stream-http-admission)": "curl",
-				"Ollama public stream: terminal marker closes native HTTP200 response (ollama-stream-after-done-native)": "curl",
-				"Ollama stream: capability-read cancellation owns its reservation (ollama-stream-early-reservation)": "curl",
-				"Ollama stream: unchanged capability read reaches payload staging (ollama-stream-early-reservation)": "curl",
-				"_LLM_Ollama_DoSpawn: cancellation during payload write prevents curl launch (AHK-153)": "curl"
-			},
-			"test_remote_async_registry.ahk": {
-				"api_remote: a throwing owned launcher cannot leak its child (AHK-079)": "curl",
-				"api_remote: cancellation during curl Run cannot miss unpublished owner (remote-cancel-publication-race)": "curl",
-				"api_remote: owned launch failure aborts dispatch without adoption (AHK-079)": "curl"
-			},
-			"test_remote_requests.ahk": {
-				"remote proxy: cancelled admission cannot stage or launch": "curl",
-				"remote proxy: first generation waits and admits one private child": "curl",
-				"remote proxy: late admission cannot consume a successor": "curl",
-				"remote proxy: resolution consumes the request timeout": "curl",
-				"remote proxy: the fixed-route seam refuses a proxy it cannot authenticate": "curl",
-				"remote proxy: unresolved receipt cannot become direct generation": "curl"
 			},
 			"test_test_entry.ahk": {
 				"LLM managed HTTP 200 preserves canonical terminal details (managed-http-classification)": "powershell",
@@ -222,49 +170,14 @@
 		},
 		"unit/ai/menu": {
 			"test_build_submenu.ahk": {
-				"ai-generation-groups: one separator with every reset row drawn": "thread-cycles",
-				"ai-generation-groups: one separator with no local model": "thread-cycles",
-				"ai-generation-groups: one separator with the AI off": "thread-cycles",
-				"ai-generation-groups: one separator with the AI on": "thread-cycles",
-				"ai-menu-no-clear: an unsavable configuration greys the restore row and still draws no clear row": "thread-cycles",
-				"ai-menu-no-clear: the drawn AI submenu has a restore row and no clear row": "thread-cycles",
-				"ai-test-prediction-row: the block stands with no API entry": "thread-cycles",
-				"ai-test-prediction-row: the block stands with no local model": "thread-cycles",
-				"ai-test-prediction-row: the block stands with the AI off": "thread-cycles",
-				"ai-test-prediction-row: the block stands with the AI on": "thread-cycles",
-				"llm fixed parents: actual main builder reads current shared captions and real children": "thread-cycles",
-				"llm fixed parents: actual native handles ticks greying and callback lifetime survive": "thread-cycles",
-				"llm fixed parents: real off-state and withdrawal retain unrelated native owners": "thread-cycles",
-				"llm fixed parents: valid empty native navigation and missing-child refusal remain distinct": "thread-cycles",
-				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles",
-				"llm menu: the off submenu opens on its reachable switch (llm-menu-disabled-greyed)": "thread-cycles",
-				"llm native local owner: api_entry_id reentry preserves the published successor": "thread-cycles",
-				"llm native local owner: enabled reentry preserves the published successor": "thread-cycles",
-				"llm native local owner: profile_id reentry preserves the published successor": "thread-cycles"
-			}
-		},
-		"unit/ai/prediction": {
-			"test_prompt_prediction.ahk": {
-				"LLM prompt prediction: local custody origin newer (local-prediction-custody)": "curl",
-				"LLM prompt prediction: local custody origin unchanged (local-prediction-custody)": "curl",
-				"LLM prompt prediction: local custody queue bridge (local-prediction-custody)": "curl",
-				"LLM prompt prediction: local custody queue newer (local-prediction-custody)": "curl",
-				"LLM prompt prediction: local custody queue unchanged (local-prediction-custody)": "curl",
-				"LLM warmup completed retry: owned HTTP200 keeps its completed request (warmup-completed-success-retry)": "curl"
+				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles"
 			}
 		},
 		"unit/ai/servers": {
-			"test_crash_orphan_cleanup.ahk": {
-				"LLM curl artifacts: remote-only dispatch schedules common cleanup (ahk2-03-remote-sweep)": "curl"
-			},
 			"test_curl_literal_paths.ahk": {
-				"curl command: cancellation retires the retained curl descendant (curl-wrapped-tree-retirement)": "curl",
-				"curl command: exclamation paths stay literal (curl-literal-paths)": "curl",
-				"curl command: inherited variable collisions cannot change results (curl-literal-paths)": "curl",
-				"curl command: mixed Unicode and shell characters stay literal (curl-literal-paths)": "curl",
-				"curl command: percent paths stay literal (curl-literal-paths)": "curl",
-				"curl command: quoted paths preserve literal shell characters (curl-literal-paths)": "curl",
-				"curl command: retirement proves exact Job quiescence and preserves another curl (curl-wrapped-tree-retirement)": "curl"
+				"curl command: exclamation paths stay literal (curl-literal-paths)": "console-bytes",
+				"curl command: percent paths stay literal (curl-literal-paths)": "console-bytes",
+				"curl command: retirement proves exact Job quiescence and preserves another curl (curl-wrapped-tree-retirement)": "win32-details"
 			},
 			"test_local_server_join.ahk": {
 				"Local join: acknowledged address and exact key update preserves model and backend": "timing",
@@ -325,11 +238,6 @@
 			},
 			"test_ollama_runtime_uninstall.ahk": {
 				"managed Ollama uninstall: refuses a link below the managed root (oll-11)": "reparse-points"
-			},
-			"test_temp_artifact_terminal_ownership.ahk": {
-				"AHK-006 temp artifact ownership: Ollama launcher throw deletes every pre-poll path (ahk-006-temp-artifact-terminal-ownership)": "curl",
-				"AHK-006 temp artifact ownership: Ollama poll throw retains pre-poll cleanup ownership (ahk-006-temp-artifact-terminal-ownership)": "curl",
-				"AHK-006 temp artifact ownership: remote launch failure deletes payload stdout token status and exit (ahk-006-temp-artifact-terminal-ownership)": "curl"
 			}
 		},
 		"unit/core/fs/sqlite": {
@@ -375,14 +283,11 @@
 			}
 		},
 		"unit/core/network/adapters": {
-			"test_curl_start_check.ahk": {
-				"curl-start-check: the file reading and the entry's scheduling": "curl"
-			},
 			"test_dispatch_nonblocking.ahk": {
 				"HTTP transport: held response never stalls the AHK heartbeat (network-dispatch-nonblocking)": "powershell"
 			},
 			"test_managed_curl_empty_header.ahk": {
-				"managed transport: empty and space-only header values reach the wire (managed-curl-empty-header)": "curl"
+				"managed transport: empty and space-only header values reach the wire (managed-curl-empty-header)": "powershell"
 			},
 			"test_managed_remote_fixture_scope.ahk": {
 				"managed remote native: producer and cleanup guard own token and scope (managed-fixture-root-scope)": "powershell",
@@ -516,11 +421,6 @@
 				"diagnostics: the emitted snapshot is one INFO line carrying every field": "unexplained"
 			}
 		},
-		"unit/diagnostics/ui": {
-			"test_log_export.ahk": {
-				"log export: the Debug row follows the logs folder row": "thread-cycles"
-			}
-		},
 		"unit/gestures/engine": {
 			"test_restart_worker_device_tree.ahk": {
 				"gestures: a refused touchpad restart publishes its reason (touchpad-restart-nested-devices)": "powershell",
@@ -556,9 +456,6 @@
 				"hotstring units: marked Windows and unmarked scalar devices coexist (hotstring-count-units)": "zone-exports",
 				"hotstring units: recovered recount retries an unchanged ledger (hotstring-recount-retry)": "zone-exports",
 				"hotstring units: writer receipts preserve native Unicode counts (hotstring-count-units)": "zone-exports"
-			},
-			"test_ergopti_extension_hotstrings.ahk": {
-				"hotstring extension frame: real file-pack refusal releases every owned native child and exact dispatch bindings": "thread-cycles"
 			}
 		},
 		"unit/hotstrings/engine/engine": {
@@ -637,9 +534,6 @@
 			},
 			"test_digit_row_probe.ahk": {
 				"digit row: the built-in Ergopti over AZERTY keeps its digits on Shift with digits first (digit-row-builtin-ergopti-shift)": "keyboard-layouts"
-			},
-			"test_extension_menu.ahk": {
-				"layout-extension-menu: real section callback preserves desired state and compensates native refusal": "thread-cycles"
 			},
 			"test_rows_policy.ahk": {
 				"layout row external native modifier flags: held (layout-row-external-native-flags)": "keyboard-layouts",

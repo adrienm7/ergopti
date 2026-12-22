@@ -19,6 +19,9 @@
  *    registry and profile are copies, so a clone takes milliseconds and no run
  *    inherits what an earlier test left behind.
  *
+ * 4. Windows ships System32\curl.exe and Wine does not. The prefix receives the
+ *    pinned official build, so the tests of the driver's transfers run for real.
+ *
  * USAGE:  node wine-host.cjs --install | --status
  * ==============================================================================
  */
@@ -35,7 +38,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const INSTALL_COMMAND = `sudo bash ${repoPaths.rel('tools', 'dev', 'install-cloud-host.sh')}`;
 const INTERPRETER = 'AutoHotkey64.exe';
 const TEMPLATE = 'prefix';
-const STAMP = 'wine-version';
+const STAMP = 'prefix-contents';
+const CURL = 'curl.exe';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 15000;
 const DISPLAY_POLL_MS = 50;
@@ -48,6 +52,20 @@ const SCREEN = '1280x1024x24';
 function pinnedRuntime() {
 	const file = repoPaths.abs('updater', 'data', 'windows_release_toolchain.json');
 	return JSON.parse(fs.readFileSync(file, 'utf8')).runtime;
+}
+
+/**
+ * Reads the Windows curl a prefix receives.
+ * @returns {{version: string, asset: string, url: string, sha256: string}} The pin.
+ */
+function pinnedCurl() {
+	const file = repoPaths.abs('tools', 'dev', 'cloud-host-pins.json');
+	return JSON.parse(fs.readFileSync(file, 'utf8')).windows_curl;
+}
+
+/** @returns {string} What the cached prefix must hold: its Wine and its curl. */
+function prefixContents(version) {
+	return `${version} curl ${pinnedCurl().version}`;
 }
 
 /** @returns {string} The per-user folder holding the archive and the prefix. */
@@ -89,8 +107,9 @@ function unavailable() {
 	if (sha256(path.join(cacheDir(), pin.asset)) !== pin.sha256)
 		return repair(`the pinned AutoHotkey ${pin.version} archive is not in ${cacheDir()}`);
 	const stamp = path.join(cacheDir(), TEMPLATE, STAMP);
-	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== version)
-		return repair(`${cacheDir()} holds no prefix of ${version}`);
+	const wanted = prefixContents(version);
+	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== wanted)
+		return repair(`${cacheDir()} holds no prefix of ${wanted}`);
 	return null;
 }
 
@@ -172,7 +191,25 @@ function desktopEnv(prefix, display) {
 }
 
 /**
- * Stores the pinned archive and initialises the prefix sessions are cloned from.
+ * Downloads a pinned archive into the cache unless it is there; a file whose
+ * digest differs is never kept.
+ * @param {{asset: string, url: string, sha256: string}} pin The pin.
+ * @returns {string} The archive.
+ */
+function fetchPinned(pin) {
+	const archive = path.join(cacheDir(), pin.asset);
+	if (sha256(archive) === pin.sha256) return archive;
+	must('curl', ['-fsSL', '--retry', '4', '-o', `${archive}.part`, pin.url]);
+	if (sha256(`${archive}.part`) !== pin.sha256) {
+		fs.rmSync(`${archive}.part`);
+		throw new Error(`the sha256 of ${pin.url} is not the pinned one`);
+	}
+	fs.renameSync(`${archive}.part`, archive);
+	return archive;
+}
+
+/**
+ * Stores the pinned archives and initialises the prefix sessions are cloned from.
  */
 function install() {
 	const version = wineVersion();
@@ -180,18 +217,12 @@ function install() {
 	const cache = cacheDir();
 	fs.mkdirSync(cache, { recursive: true });
 	const pin = pinnedRuntime();
-	const archive = path.join(cache, pin.asset);
-	if (sha256(archive) !== pin.sha256) {
-		must('curl', ['-fsSL', '--retry', '4', '-o', `${archive}.part`, pin.url]);
-		if (sha256(`${archive}.part`) !== pin.sha256) {
-			fs.rmSync(`${archive}.part`);
-			throw new Error(`the sha256 of ${pin.url} is not the pinned one`);
-		}
-		fs.renameSync(`${archive}.part`, archive);
-	}
+	fetchPinned(pin);
 	const prefix = path.join(cache, TEMPLATE);
 	const stamp = path.join(prefix, STAMP);
-	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== version) {
+	const wanted = prefixContents(version);
+	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== wanted) {
+		const curl = fetchPinned(pinnedCurl());
 		fs.rmSync(prefix, { recursive: true, force: true });
 		const { display, child } = startDisplay();
 		try {
@@ -202,7 +233,9 @@ function install() {
 		} finally {
 			child.kill();
 		}
-		fs.writeFileSync(stamp, `${version}\n`);
+		const system = path.join(prefix, 'drive_c', 'windows', 'system32');
+		must('unzip', ['-q', '-j', curl, `*/bin/${CURL}`, '-d', system]);
+		fs.writeFileSync(stamp, `${wanted}\n`);
 	}
 	console.log(`wine-host: ${version} with AutoHotkey ${pin.version} is ready in ${cache}`);
 }

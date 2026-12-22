@@ -24,7 +24,7 @@ const ledger = require('./lib/ahk-wine-ledger.cjs');
 const wine = require('./lib/wine-host.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 855;
+const LEDGER_CEILING = 780;
 
 // ==================================================
 // ==================================================

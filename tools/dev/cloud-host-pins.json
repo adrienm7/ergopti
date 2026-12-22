@@ -22,5 +22,11 @@
 			"url": "http://archive.ubuntu.com/ubuntu/pool/universe/n/nsis/nsis_3.10-2ubuntu2_amd64.deb",
 			"sha256": "a467b73f6498fa77eb7f5e69dbb3a740bff67fb5a136b74e2d85d5f077478538"
 		}
-	]
+	],
+	"windows_curl": {
+		"version": "8.24.0_4",
+		"asset": "curl-8.24.0_4-win64-mingw.zip",
+		"url": "https://curl.se/windows/dl-8.24.0_4/curl-8.24.0_4-win64-mingw.zip",
+		"sha256": "0dde57adcdb805c3eb0a1200d944527c19c16bddc84c5465ce3efdad7b4e4064"
+	}
 }

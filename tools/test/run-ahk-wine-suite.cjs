@@ -26,9 +26,11 @@
  * USAGE:
  *   node run-ahk-wine-suite.cjs --load-check | --e2e
  *   node run-ahk-wine-suite.cjs --files=<list> | --all
- *       [--with-meta] [--root=<checkout>] [--workers=N] [--budget=<seconds>] [--report=<json>]
+ *       [--with-meta] [--isolate] [--root=<checkout>] [--workers=N] [--budget=<seconds>] [--report=<json>]
  * A list holds one path below windows/tests/ per line; --with-meta appends every
- * meta test, which reads the driver's sources and so watches the whole change.
+ * meta test, which reads the driver's sources and so watches the whole change;
+ * --isolate gives each file its own process, which separates a red of the file
+ * from one an earlier file caused.
  * Exit: 0 green, 1 red, 2 usage or host error.
  * ==============================================================================
  */
@@ -54,8 +56,9 @@ const ENTRY_POINTS = [
 const LOAD_TIMEOUT_MS = 60000;
 // Loading the suite costs about 6 s, so a batch must hold clearly more work.
 const BATCH_FILES = 60;
-// No test of the suite is silent for longer than this on a loaded host.
-const STALL_MS = 90000;
+// The slowest passing test, a real encrypted file exchange, took 160 s on a loaded
+// host; a test silent for longer than this waits for something that never comes.
+const STALL_MS = 200000;
 const POLL_MS = 250;
 // The files of a menu change and every meta test take 450 s on 4 idle cores; the
 // Lua suites that run beside them in a pre-push check took them past 600 s.
@@ -306,15 +309,14 @@ function abortedFile(file, tests, reason) {
  * @param {string} driver The checkout's windows/ folder.
  * @param {string[]} files Paths below tests/, in the order to run them.
  * @param {number} deadline Epoch milliseconds after which no test runs.
+ * @param {boolean} [isolate] Whether each file gets its own process.
  * @returns {Promise<{tests: object[], notRun: string[]}>} One entry per test, and
  *   the files the budget left out.
  */
-async function runSuite(session, driver, files, deadline) {
+async function runSuite(session, driver, files, deadline, isolate) {
 	const testsDir = path.join(driver, 'tests');
-	const size = Math.max(
-		1,
-		Math.min(BATCH_FILES, Math.ceil(files.length / session.desktops.length))
-	);
+	const share = Math.min(BATCH_FILES, Math.ceil(files.length / session.desktops.length));
+	const size = isolate ? 1 : Math.max(1, share);
 	const queue = [];
 	for (let index = 0; index < files.length; index += size)
 		queue.push(files.slice(index, index + size));
@@ -383,7 +385,7 @@ function parseArguments(argv) {
 	};
 	for (const argument of argv) {
 		const [name, value] = argument.split(/=(.*)/s);
-		if (['--load-check', '--e2e', '--all', '--with-meta'].includes(name))
+		if (['--load-check', '--e2e', '--all', '--with-meta', '--isolate'].includes(name))
 			options[name.slice(2)] = true;
 		else if (['--root', '--files', '--report'].includes(name) && value)
 			options[name.slice(2)] = path.resolve(value);
@@ -444,7 +446,8 @@ async function main() {
 			session,
 			driver,
 			files,
-			started + options.budget * 1000
+			started + options.budget * 1000,
+			options.isolate
 		);
 		const verdict = ledger.judge(tests, ledger.read(), wine.wineVersion());
 		report({ tests, notRun, ...verdict });
