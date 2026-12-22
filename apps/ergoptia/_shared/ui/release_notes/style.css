@@ -21,8 +21,8 @@ body {
 }
 
 body {
-	background: var(--theme-white);
-	color: var(--theme-grey-1a1a1a);
+	background: var(--scale-canvas);
+	color: var(--scale-text);
 	font-family:
 		'Segoe UI',
 		-apple-system,
@@ -43,7 +43,7 @@ body {
 /* =============================== */
 
 .empty-notes {
-	color: var(--theme-grey-888);
+	color: var(--scale-muted);
 	font-style: italic;
 	text-align: center;
 }
@@ -65,7 +65,7 @@ body {
 }
 
 .release-notes .md-h2 {
-	border-bottom: 0.0625rem solid var(--theme-grey-ddd);
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	font-size: 1.2em;
 	padding-bottom: 0.2em;
 }
@@ -99,7 +99,7 @@ body {
 }
 
 .release-notes code {
-	background: var(--theme-grey-f3f3f3);
+	background: var(--scale-panel);
 	border-radius: 0.1875rem;
 	font-family: Consolas, 'SF Mono', monospace;
 	font-size: 0.92em;
@@ -107,7 +107,7 @@ body {
 }
 
 .release-notes pre {
-	background: var(--theme-grey-f3f3f3);
+	background: var(--scale-panel);
 	border-radius: 0.25rem;
 	overflow-x: auto;
 	padding: 0.7em 1em;
@@ -119,22 +119,22 @@ body {
 }
 
 .release-notes blockquote {
-	border-inline-start: 0.1875rem solid var(--theme-grey-ccc);
-	color: var(--theme-grey-555);
+	border-inline-start: 0.1875rem solid var(--scale-card-edge);
+	color: var(--scale-muted);
 	margin: 0.4em 0;
 	padding: 0.2em 0.8em;
 }
 
 .release-notes hr {
 	border: none;
-	border-top: 0.0625rem solid var(--theme-grey-ddd);
+	border-top: 0.0625rem solid var(--scale-separator);
 	margin: 0.6em 0;
 }
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
    by its colour alone (WCAG 1.4.1); the dark blue sits too close to the text. */
 .release-notes a {
-	color: var(--theme-hue-004a99);
+	color: var(--scale-accent);
 	cursor: pointer;
 	text-decoration: underline;
 }
@@ -150,7 +150,7 @@ body {
 
 .release-notes th,
 .release-notes td {
-	border: 0.0625rem solid var(--theme-grey-ddd);
+	border: 0.0625rem solid var(--scale-separator);
 	padding: 0.25em 0.6em;
 	text-align: start;
 }
@@ -163,7 +163,7 @@ td > a:only-child {
 }
 
 .release-notes th {
-	background: var(--theme-grey-f5f5f5);
+	background: var(--scale-head);
 	font-weight: 600;
 }
 
