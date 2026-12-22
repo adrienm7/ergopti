@@ -28,6 +28,27 @@ _HPLS_RecordsFastAndSlowSamples() {
 Test("hotpath: aggregate fast and slow samples without callback content (hotpath-latency-statistics)",
 	_HPLS_RecordsFastAndSlowSamples)
 
+; Production records a usual sample without entering Record: both must leave the
+; same statistics, at every boundary where one hands over to the other.
+_HPLS_FastPathMatchesTheRecord() {
+	Owner := _HotPathStatisticsOwner()
+	Saved := Owner.Stats
+	Reference := HotPathLatencyStatistics(4)
+	try {
+		Owner.Stats := HotPathLatencyStatistics(4)
+		; [milliseconds, slow threshold]: a first sample, faster, slower, at and past
+		; one millisecond, and a threshold below a sample shorter than that.
+		for Pair in [[0.3, 5], [0.1, 5], [0.9, 5], [0.999, 5], [1, 5], [4, 5], [6, 5], [60, 5], [0.5, 0.4], [0.2, 0.2], [0, 5]] {
+			HotPath_RecordLatency("fast", Pair[1], Pair[2])
+			Reference.Record("fast", Pair[1], Pair[2])
+			for Name, Value in Reference.Series["fast"].OwnProps()
+				AssertEqual(Value, Owner.Stats.Series["fast"].%Name%, Format("{1} after {2} ms", Name, Pair[1]))
+		}
+	} finally Owner.Stats := Saved
+}
+Test("hotpath: the usual sample is counted as the full record counts it (hotpath-latency-statistics)",
+	_HPLS_FastPathMatchesTheRecord)
+
 _HPLS_BoundsLabelMemory() {
 	Stats := HotPathLatencyStatistics(1)
 	AssertTrue(Stats.Record("first", 0.2, 5))
