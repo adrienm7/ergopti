@@ -1269,9 +1269,13 @@ function M.enable_group(name)
 		end
 		if loaded ~= true then return false end
 
+		-- The load sorted the corpus and rebuilt its indexes; only a hook can have
+		-- added to it since.
 		local hook = _state.group_post_load_hooks[name]
-		if type(hook) == "function" then hook() end
-		_callbacks.sort_mappings()
+		if type(hook) == "function" then
+			hook()
+			_callbacks.sort_mappings()
+		end
 		return true
 	end)
 end
