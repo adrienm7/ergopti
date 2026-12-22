@@ -452,6 +452,34 @@ for _SCEO_Mode in ["owned", "foreign", "restore-refusal", "cancelled", "focus-ch
 	Test("selection private empty continuation: " . _SCEO_Mode . " (selection-on-empty-owner)",
 		_SCAS_WithFixture.Bind(_SCEO_Case.Bind(_SCEO_Mode)))
 
+; A caller that only asks whether anything is selected waits less than the driver's
+; own bound, and its unanswered copy settles on time through the real poll.
+_SCEO_ShorterWait(State, Ports) {
+	global _SelectionCaptureJob, GET_SELECTION_TIMEOUT_SEC
+	SavedClipboard := ClipboardAll()
+	try {
+		A_Clipboard := ""
+		Foreground := WinExist("A")
+		Ports["foreground"] := () => Foreground
+		for Wait in [0, 40] {
+			_SCAS_Finish(State, Ports, "shorter-wait setup")
+			Ports["timeout_ms"] := Wait
+			Job := _SCAS_Begin(State, Ports)
+			State["job"] := Job
+			Job["started"] := A_TickCount
+			_SelectionCapturePoll(Job)
+			AssertTrue(_SelectionCaptureJob == Job, "an answer is waited for")
+			Job["started"] := A_TickCount - 60
+			_SelectionCapturePoll(Job)
+			AssertEqual(Wait == 0, _SelectionCaptureJob == Job, "after 60 ms, with a wait of " . Wait)
+		}
+		AssertEqual("timeout", Job["end_reason"])
+		AssertTrue(GET_SELECTION_TIMEOUT_SEC * 1000 > 60)
+	} finally A_Clipboard := SavedClipboard
+}
+Test("selection private empty continuation: a caller may wait less (selection-on-empty-owner)",
+	_SCAS_WithFixture.Bind(_SCEO_ShorterWait))
+
 _SCEO_InvalidOption(State, Ports) {
 	global _SelectionCaptureJob, _SelectionCaptureNextId
 	Incumbent := _SelectionCaptureJob
