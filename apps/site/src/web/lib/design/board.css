@@ -4,7 +4,6 @@
 
 @layer components {
 	.board {
-		--board-overflow: 0%;
 		--hatch-strength: 0.25;
 		isolation: isolate;
 		position: relative;
@@ -50,8 +49,7 @@
 	}
 
 	.board .keyviz {
-		inline-size: calc(100% + 2 * var(--board-overflow));
-		margin-inline: calc(-1 * var(--board-overflow));
+		inline-size: 100%;
 		max-inline-size: none;
 		min-inline-size: 0;
 	}
@@ -144,18 +142,13 @@
 	}
 
 	@media (max-width: 47.99rem) {
+		/* A drawing takes the screen's whole width, every key and character on it. */
 		.board {
-			--board-overflow: 13%;
 			margin-inline: calc(-1 * var(--gutter));
 		}
 
-		/* Four small characters per key need the full board: it scrolls inside its box. */
-		.board.whole {
-			--board-overflow: 0%;
-		}
-
-		/* Wide enough for keys of 2.75 rem; its box scrolls, so nothing in it is cut. */
-		.board.whole :where(.keyviz-root) {
+		/* Keys to tap are 2.75 rem wide: the board scrolls inside its box, uncut. */
+		.board.tappable :where(.keyviz-root) {
 			inline-size: 46.5rem;
 			overflow: visible;
 		}
