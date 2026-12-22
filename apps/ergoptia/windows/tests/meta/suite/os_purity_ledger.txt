@@ -87,7 +87,7 @@ calls:ui hotstrings/ui/personal_toml_editor.ahk 1
 calls:ui menu/ui/builder/actions.ahk 1
 calls:ui menu/ui/builder/rebuild.ahk 1
 calls:ui updater/ui/changelog/init.ahk 3
-calls:ui shortcuts/ui/menu/shortcuts.ahk 2
+calls:ui shortcuts/ui/menu/shortcuts.ahk 1
 calls:ui onboarding/ui/answers.ahk 1
 calls:ui onboarding/ui/webview.ahk 3
 calls:ui metrics/ui/wpm/category_color.ahk 1
