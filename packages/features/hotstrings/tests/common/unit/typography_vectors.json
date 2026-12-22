@@ -1,5 +1,5 @@
 {
-	"_comment": "Typography while typing (docs/design/typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic.",
+	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic.",
 	"vectors": [
 		{
 			"name": "the maintainer’s example",

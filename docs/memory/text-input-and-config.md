@@ -627,8 +627,8 @@ failure users notice.
 ### project-typography-is-asked-last-and-keeps-its-own-text
 
 Typography while typing (`docs/design/typography.md`) is one engine with ports,
-not catalogue entries: Lua in `_shared/hotstrings/engine/typography/`, AutoHotkey in
-`windows/hotstrings/engine/typography/`, TypeScript in `hotstrings-web`, all held
+not catalogue entries: Lua in `_shared/hotstrings/engine/dynamic/typography/`, AutoHotkey in
+`windows/hotstrings/engine/dynamic/typography/`, TypeScript in `hotstrings-web`, all held
 to `typography_vectors.json`. A driver asks it after the hotstrings, the repeat key
 and the dictionary, and sends its edit as an ordinary hotstring result. Two traps:
 the hotstring buffer forgets text while the caret stays (three seconds' pause, a

@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"description": "Typography while typing (docs/design/typography.md): every character, marker and list the rules read. Each string of characters is a set of single characters. `letters` holds inclusive code point ranges. `languages`: the quotes with the space inside them, the inner quotes (empty: the outer ones again), the no-break space each sign takes before it (absent: none) and what a leading apostrophe before a letter becomes (empty: unchanged). `code`: what marks a word, a line or a string literal as code. `excluded` adds to _shared/dictionary/data/excluded_apps.json, with the same identities. Replayed by typography_vectors.json.",
+	"description": "Typography while typing (design page typography.md): every character, marker and list the rules read. Each string of characters is a set of single characters. `letters` holds inclusive code point ranges. `languages`: the quotes with the space inside them, the inner quotes (empty: the outer ones again), the no-break space each sign takes before it (absent: none) and what a leading apostrophe before a letter becomes (empty: unchanged). `code`: what marks a word, a line or a string literal as code. `excluded` adds to _shared/dictionary/data/excluded_apps.json, with the same identities. Replayed by typography_vectors.json.",
 	"category": "autocorrection",
 	"section": "typography",
 	"context_chars": 256,

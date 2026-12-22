@@ -652,11 +652,11 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"apps/ergoptia/linux/hotstrings/engine/typography/typography_settings.lua",
-				"apps/ergoptia/linux/hotstrings/engine/typography/typography_result.lua",
-				"apps/ergoptia/linux/ergopti_hotstrings.lua",
-				"apps/ergoptia/linux/tests/unit/hotstrings/engine/typography/test_typography_settings.lua",
-				"apps/ergoptia/linux/tests/unit/hotstrings/engine/typography/test_typography_daemon.lua"
+				"{ergoptia.linux}/hotstrings/engine/dynamic/typography/typography_settings.lua",
+				"{ergoptia.linux}/hotstrings/engine/dynamic/typography/typography_result.lua",
+				"{ergoptia.linux}/ergopti_hotstrings.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/dynamic/typography/test_typography_settings.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/dynamic/typography/test_typography_daemon.lua"
 			]
 		}
 	},

@@ -110,7 +110,7 @@ local function _apply_hotstrings_scope(ctx, mode)
 	-- The scope rewrites the hotstrings section, the dictionary leaves included: the layer follows.
 	if committed == true then
 		require("dictionary.engine.dictionary_layer").on_config_changed("hotstrings scope")
-		require("hotstrings.engine.typography.typography_settings").refresh("hotstrings scope")
+		require("hotstrings.engine.dynamic.typography.typography_settings").refresh("hotstrings scope")
 	end
 	if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 	return committed
@@ -1072,7 +1072,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	local function language_name(code) return Languages.name(code, LocaleTable) end
 	-- « Typographie à la frappe »: the ports of its shared rows.
 	local function typography_ports()
-		local TypographySettings = require("hotstrings.engine.typography.typography_settings")
+		local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
 		return {
 			t = i18n_safe, settings = TypographySettings.current(), languages = TypographySettings.languages(),
 			label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
@@ -1081,7 +1081,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	end
 	local providers = {
 		["hotstring_typography_language"] = function()
-			return require("hotstrings.engine.typography.rows").language_rows(typography_ports())
+			return require("hotstrings.engine.dynamic.typography.rows").language_rows(typography_ports())
 		end,
 		["hotstring_typed_languages"] = function()
 			local app = LanguageSettings.current_app()
@@ -1793,7 +1793,7 @@ local function _manifest_hotstring_rows(ctx, config)
 		["hotstrings_typography"] = function(c)
 			local typography_ctx = {}
 			for key, value in pairs(c) do typography_ctx[key] = value end
-			typography_ctx.feature_rows = require("hotstrings.engine.typography.rows").feature_rows(typography_ports())
+			typography_ctx.feature_rows = require("hotstrings.engine.dynamic.typography.rows").feature_rows(typography_ports())
 			return ManifestMenu.build("hotstrings_typography_group", "Hotstrings", nil, nil, typography_ctx, providers)
 		end,
 		["hotstrings_params"] = function(c)

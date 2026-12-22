@@ -397,7 +397,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 		if type(keymap.set_typography_settings) == "function" then
 			try("hotstrings", "keymap.set_typography_settings", function()
 				return keymap.set_typography_settings(
-					require("hotstrings.engine.typography.typography_settings").of_state(state))
+					require("hotstrings.engine.dynamic.typography.typography_settings").of_state(state))
 			end)
 		end
 	end

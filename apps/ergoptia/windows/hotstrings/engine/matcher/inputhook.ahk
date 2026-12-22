@@ -1700,7 +1700,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 					HSE_LastEndChar := Char
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-			; dashes (docs/design/typography.md), an immediate Spec with no end character.
+			; dashes (design page typography.md), an immediate Spec with no end character.
 			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
 				HSEMatch := TypographyLayer_Spec(Char)
 				if (HSEMatch != "")

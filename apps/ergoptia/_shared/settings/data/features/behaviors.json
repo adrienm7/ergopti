@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "732c17ec08064778a5849df613091f0467b60371cdb73ec6f24520d96262ac44"
+			"sha256": "487894e350709b0046f8b670cc7d08a8079c8dd6be92b740ee86b216a82e2bf1"
 		},
 		{
 			"id": "windows-undo",
@@ -29,21 +29,21 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "c6a675c0b13280971617067d96fe67fc8dcd3f98e70dc3e1b1abedc1a6084466"
+			"sha256": "ed25877ddf9f9a1c658601cc688da07b59eee6fad2820cfd4bf245e16892dd93"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "efc3d10fc9de0f35f14392cde190cf6a054c898391905f6c0b56aa3179309bf1"
+			"sha256": "9e81378fb0e8ca2b7d1de3dc5382c62ccef224ce5b288e173a76ef8864553062"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "c6a675c0b13280971617067d96fe67fc8dcd3f98e70dc3e1b1abedc1a6084466"
+			"sha256": "ed25877ddf9f9a1c658601cc688da07b59eee6fad2820cfd4bf245e16892dd93"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "47131ec20dba2c6207963c7b81d34724883a678e2b388e03361a7166a51aeeb8"
+			"sha256": "81f165c77026caaafdc61a12b1f889673f0b1c4e97debe76270f3f0c72c7d437"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -78,7 +78,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "efc3d10fc9de0f35f14392cde190cf6a054c898391905f6c0b56aa3179309bf1"
+			"sha256": "9e81378fb0e8ca2b7d1de3dc5382c62ccef224ce5b288e173a76ef8864553062"
 		},
 		{
 			"id": "linux-dead-capture",

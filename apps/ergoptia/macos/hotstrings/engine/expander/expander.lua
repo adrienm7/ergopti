@@ -26,7 +26,7 @@ local text_utils = require("core.text.engine.utils")
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
-local TypographyLayer = require("hotstrings.engine.typography.layer")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -1836,7 +1836,7 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	return true
 end
 
---- Sends a typographic edit (hotstrings/engine/typography/typography_output.lua)
+--- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)
 --- as an immediate hotstring; the key typed is held back, not yet on screen.
 --- @param edit table { erase, insert, undoable, opens_word }: the layer's answer.
 --- @param chars string The character typed, the end of `edit.erase` and of the buffer.
