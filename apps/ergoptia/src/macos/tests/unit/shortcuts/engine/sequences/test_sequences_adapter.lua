@@ -21,6 +21,8 @@ local EN = require("core.text.engine.json").decode(assert(io.open(
 	helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb")):read("*a"))
 
 local function replace(name, value)
+	-- A fake for a module that does not exist hides a require that fails for real.
+	assert(package.searchpath(name, package.path), "no module to replace: " .. name)
 	if held[name] == nil then held[name] = package.loaded[name] or false end
 	package.loaded[name] = value
 end

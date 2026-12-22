@@ -18,6 +18,8 @@ local held = {}
 local config_path = nil
 
 local function replace(name, value)
+	-- A fake for a module that does not exist hides a require that fails for real.
+	assert(package.searchpath(name, package.path), "no module to replace: " .. name)
 	if held[name] == nil then held[name] = package.loaded[name] or false end
 	package.loaded[name] = value
 end
@@ -50,7 +52,7 @@ local function fixture(body, world)
 	file:close()
 	replace("settings.engine.paths", { config = function() return config_path end })
 	replace("core.i18n.engine.i18n", { get = function(name) return EN[name] or name end })
-	replace("core.timing.engine.monotonic", { now_ms = function() return seen.now end })
+	replace("core.logger.engine.monotonic", { now_ms = function() return seen.now end })
 	replace("shortcuts.engine.keyboard_shortcuts", {
 		get_assignments = function() return world.slots or {} end,
 		collision_identity = function(key)
