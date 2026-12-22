@@ -716,10 +716,11 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						}
 
 						_hpRetire := HotPath_Now()
+						AlreadyRevealed := false
 						if IsObject(Reuse) && !Parked {
 							; Redraw the visible windows, then move their ownership to the
 							; candidate: the retired record keeps no window to hide or free.
-							_TooltipApplyPlanInPlace(Row, Reuse.Border, Pos.X, Pos.Y)
+							AlreadyRevealed := _TooltipApplyPlanInPlace(Row, Reuse.Border, Pos.X, Pos.Y)
 							PreparedSurface.Rows := [Row]
 							PreparedSurface.Border := Reuse.Border
 							PreparedSurface.ContentHwnds := Reuse.ContentHwnds
@@ -803,7 +804,8 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						}
 
 						_hpReveal := HotPath_Now()
-						_TooltipRevealPreparedSurfaces(PreparedSurface, _TooltipRevealNative, Breakdown)
+						if !AlreadyRevealed
+							_TooltipRevealPreparedSurfaces(PreparedSurface, _TooltipRevealNative, Breakdown)
 						; This total contains the preceding three reveal_* children.
 						HotPath_BreakdownMark("reveal_total", _hpReveal, Breakdown)
 
@@ -1433,6 +1435,8 @@ _TooltipReuseRow(Surface, Plan) {
 ; @param Border {Gui} The surface's layered border.
 ; @param X {Integer} Physical screen X.
 ; @param Y {Integer} Physical screen Y.
+; @returns {Boolean} True when only the place changed: both windows are then
+;   already where the reveal would put them, on top and painted.
 _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		Plan := Row.Plan
 		Ctls := Row.Controls
@@ -1478,6 +1482,14 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 						TooltipRWindowSetRedraw(G.Hwnd, true)
 				}
 		}
+		; The usual key inside one suggestion only moves the caret. Nothing is drawn, so
+		; one call per window moves it and keeps it on top, the border last.
+		if (!Changed && IsObject(Border) && Border._TooltipPoolKey == _TooltipBorderPoolKey(
+				Geometry.W, Geometry.H, Geometry.Diam, Round(_TOOLTIP_BORDER_ALPHA * 255))) {
+				if !TooltipRWindowMoveOnTop(G.Hwnd, X, Y) || !TooltipRWindowMoveOnTop(Border.Hwnd, X, Y)
+						throw OSError(A_LastError, "SetWindowPos (tooltip caret move)")
+				return true
+		}
 		; NOACTIVATE | NOZORDER, plus NOSIZE when the size is unchanged.
 		Flags := 0x0014 | (Resized ? 0 : 0x0001)
 		if !TooltipRWindowPlace(G.Hwnd, X, Y, Geometry.W, Geometry.H, Flags)
@@ -1485,6 +1497,7 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		if Changed && Visible
 				TooltipRWindowRedrawNow(G.Hwnd)
 		_TooltipBuildBorder(X, Y, Plan.W, Plan.H, Border)
+		return false
 }
 
 ; Cache of measurement HFONTs keyed by family, device-pixel height and weight.

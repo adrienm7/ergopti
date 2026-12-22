@@ -189,6 +189,61 @@ _TPWR_NextWordReusesTheHiddenWindowBody() {
 Test("tooltip reuse: the next word's preview reuses the hidden window (preview-window-reuse)",
 	_TPWR_NextWordReusesTheHiddenWindow)
 
+; Where a window sits, and how many visible windows of Hwnds are above it.
+_TPWR_Placement(Hwnd, Hwnds) {
+	static GW_HWNDPREV := 3
+	Rect := Buffer(16, 0)
+	DllCall("User32\GetWindowRect", "Ptr", Hwnd, "Ptr", Rect)
+	Above := 0, Walk := Hwnd
+	while Walk := DllCall("User32\GetWindow", "Ptr", Walk, "UInt", GW_HWNDPREV, "Ptr") {
+		for Other in Hwnds
+			Above += Other == Walk
+	}
+	return { X: NumGet(Rect, 0, "Int"), Y: NumGet(Rect, 4, "Int"), Above: Above }
+}
+
+; Each key moved both windows, then placed both on top again in the reveal: four
+; window placements for a caret that moved. Two do both.
+_TPWR_CaretMoveStaysOnTopInOneCallPerWindow() {
+	_TPWR_Run(_TPWR_CaretMoveStaysOnTopInOneCallPerWindowBody)
+}
+
+_TPWR_CaretMoveStaysOnTopInOneCallPerWindowBody() {
+	Original := _TooltipRevealNative.GetOwnPropDesc("ShowOnTop")
+	Raised := []
+	Cover := Gui("+AlwaysOnTop -Caption +E0x08000000")
+	try {
+		_TooltipRevealNative.DefineProp("ShowOnTop",
+			{ Call: (Self, Hwnd) => (Raised.Push(Hwnd), (Original.Call)(Self, Hwnd)) })
+		First := _TPWR_Show(_TPWR_Rows("abcdef"))
+		Content := First.Rows[1].Gui.Hwnd, Border := First.Border.Hwnd
+		Before := _TPWR_Placement(Content, [])
+		AssertEqual(2, Raised.Length, "the first preview is revealed")
+		; Another always-on-top window comes over the preview between two keys.
+		Cover.Show("NA x190 y190 w300 h120")
+		DllCall("User32\SetWindowPos", "Ptr", Cover.Hwnd, "Ptr", -1, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x13)
+		Windows := [Content, Border, Cover.Hwnd]
+		AssertEqual(0, _TPWR_Placement(Cover.Hwnd, Windows).Above, "the other window covers the preview")
+
+		_TooltipShowNow(_TPWR_Rows("abcdef"), 0, false, , -1, 0, { Type: "caret", X: 240, Y: 230, H: 16 })
+		AssertEqual(2, Raised.Length, "a caret move needs no second placement by the reveal")
+		Moved := _TPWR_Placement(Content, Windows), Ring := _TPWR_Placement(Border, Windows)
+		AssertEqual(Before.X + 40, Moved.X, "the content follows the caret")
+		AssertEqual(Before.Y + 30, Moved.Y, "the content follows the caret down")
+		AssertEqual(Moved.X . "," . Moved.Y, Ring.X . "," . Ring.Y, "the border follows its content")
+		AssertEqual(0, Ring.Above, "the border is on top of everything")
+		AssertEqual(1, Moved.Above, "the content is right below its border, above the other window")
+
+		_TPWR_Show(_TPWR_Rows("abcdefgh ijk"))
+		AssertEqual(4, Raised.Length, "a text that changed goes through the reveal")
+	} finally {
+		_TooltipRevealNative.DefineProp("ShowOnTop", Original)
+		Cover.Destroy()
+	}
+}
+Test("tooltip reuse: a caret move places each window once and keeps it on top (preview-window-reuse)",
+	_TPWR_CaretMoveStaysOnTopInOneCallPerWindow)
+
 
 
 
