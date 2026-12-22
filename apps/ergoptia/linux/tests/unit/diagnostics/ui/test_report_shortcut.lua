@@ -41,13 +41,11 @@ helpers.describe("Linux bug report shortcut (report-shortcut)", function()
 	end)
 
 	helpers.it("listens in every window of the driver", function()
-		local source = helpers.read_driver_source and helpers.read_driver_source("function M.app_caption") or nil
-		if source == nil then
-			local file = assert(io.open("core/ui/ui/webview_manager.lua", "r"))
-			source = file:read("*a")
-			file:close()
-		end
-		helpers.assert_true(source:find("window.on_key_press_event = function(_, event)", 1, true) ~= nil,
-			"the one GTK window factory hands its keys to the shortcut")
+		local factory = assert(helpers.read_driver_unit("window.on_key_press_event = function(_, event)"))
+		helpers.assert_true(factory:find("M.own_window_key(event)", 1, true) ~= nil,
+			"the one GTK window factory hands its keys to the installed handler")
+		local daemon = assert(helpers.read_driver_unit("webview_manager.own_window_key = function(event)"))
+		helpers.assert_true(daemon:find('require("diagnostics.ui.report_shortcut").on_key_press(event)', 1, true) ~= nil,
+			"the daemon installs the shortcut as that handler")
 	end)
 end)

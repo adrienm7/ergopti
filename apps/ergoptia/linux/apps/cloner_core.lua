@@ -247,7 +247,7 @@ end
 local function is_own_program(program, words)
 	local own = require("core.fs.engine.app_dirs").linux.folder_name
 	for _, word in ipairs({ program, words[1] or "" }) do
-		local name = (word:match("([^/]+)$") or ""):lower()
+		local name = (NativePath.basename(word) or ""):lower()
 		-- The command, an AppImage named after it and its version, or the name the
 		-- commands keep from before the rename.
 		if name == own or name:sub(1, #own + 1) == own .. "-" or name == "ergopti-hotstrings" then return true end
