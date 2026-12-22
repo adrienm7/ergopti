@@ -4786,6 +4786,14 @@
 			"id": "parameter_preview_presence"
 		},
 		{
+			"type": "list",
+			"id": "parameter_preview_placement",
+			"platforms": [
+				"linux"
+			],
+			"reason_key": "platform_reason.tooltip_caret_needs_x11"
+		},
+		{
 			"type": "---"
 		},
 		{

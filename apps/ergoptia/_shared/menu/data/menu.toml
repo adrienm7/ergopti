@@ -4281,6 +4281,15 @@ id = "parameter_preview_magic"
 type = "list"
 id = "parameter_preview_presence"
 
+# Why the bubbles are not at the text caret: Wayland gives an application no
+# position outside its own window. One inert row with its reason, drawn only in
+# such a session; Windows, macOS and an X11 session place them at the caret.
+[[menu.hotstrings_preview_frame]]
+type = "list"
+id = "parameter_preview_placement"
+platforms = ["linux"]
+reason_key = "platform_reason.tooltip_caret_needs_x11"
+
 [[menu.hotstrings_preview_frame]]
 type = "---"
 

@@ -291,6 +291,10 @@ technical = "macOS embeds the URL editor below its Ctrl+G shortcut and Windows k
 kind = "os_api"
 technical = "Under Wayland a client gets no global cursor position, and the current desktop only from sway, Hyprland or KDE Plasma; Windows and macOS measure both on every session."
 
+[reasons."platform_reason.tooltip_caret_needs_x11"]
+kind = "os_api"
+technical = "Wayland clients get surface-local coordinates only, so AT-SPI screen extents are window-relative there and no caret can be placed on the screen; X11, Windows and macOS report it on every session."
+
 [reasons."platform_reason.only_linux_migrates_in_the_background"]
 kind = "os_concept"
 technical = "The Linux daemon converts stored metrics to encrypted form in the background; Windows and macOS convert on the next launch and have no progress to show."
