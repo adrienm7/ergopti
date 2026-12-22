@@ -54,7 +54,8 @@ end
 --- @return table fields `{ max_count, taps = { [n] = field }, holds = { [n] =
 ---   field }, all = { field }, prefixes = { tap, hold } }`. `taps[n]` is the
 ---   action of n taps; `holds[n]` is the hold of press n, after n - 1 taps.
----   Also `at_once`, the set of the key ids whose taps never wait.
+---   Also `at_once`, the set of the key ids whose taps never wait, and
+---   `risky`, the set of those often pressed several times in a row.
 function M.parse(section)
 	if type(section) ~= "table" then error("shared tap-hold file spec: [tap_dance] is missing", 0) end
 	local max_count = section.max_tap_count
@@ -66,7 +67,7 @@ function M.parse(section)
 		error("shared tap-hold file spec: [tap_dance] needs two distinct field names", 0)
 	end
 	local fields = { max_count = max_count, taps = {}, holds = {}, all = {}, prefixes = prefixes,
-		at_once = key_set(section, "at_once_keys") }
+		at_once = key_set(section, "at_once_keys"), risky = key_set(section, "risky_keys") }
 	for count = 2, max_count do
 		fields.taps[count] = field_name(section.tap_field, count)
 		fields.all[#fields.all + 1] = fields.taps[count]
@@ -97,6 +98,17 @@ function M.classify(fields, name)
 		end
 	end
 	return nil
+end
+
+--- Whether a key entry has a tap-dance slot.
+--- @param fields table See M.parse.
+--- @param entry table A key's fields.
+--- @return boolean
+function M.has_slot(fields, entry)
+	for _, field in ipairs(fields.all) do
+		if type(entry[field]) == "string" and entry[field] ~= "" then return true end
+	end
+	return false
 end
 
 return M

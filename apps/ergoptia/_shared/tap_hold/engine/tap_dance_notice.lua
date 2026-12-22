@@ -4,9 +4,10 @@
 --- MODULE: Tap-Dance Notices (shared)
 --- DESCRIPTION:
 --- Tells the user about a tap-dance setting of their tap-hold file that is
---- refused. A refusal that reached only the log looks like a key that does
---- nothing (unknown_hold_notice.lua beside this file has the field report). The
---- Windows loader tells the same notice (_TapHoldReportDanceLimit).
+--- refused, or that can run by accident. What reaches only the log looks like a
+--- key that does nothing (unknown_hold_notice.lua beside this file has the field
+--- report). The Windows loader tells the same notices (_TapHoldReportDanceLimit,
+--- _TapHoldReportRiskyDance).
 --- ==============================================================================
 
 local M = {}
@@ -36,6 +37,13 @@ end
 --- @param log_tag string The caller's log tag.
 function M.notify_limit(key_id, field, max_count, driver, send_options, logger, log_tag)
 	send("notify.tap_dance_too_many_taps", key_id, { field, max_count }, driver, send_options, logger, log_tag)
+end
+
+--- A tap dance on a key often pressed several times in a row.
+--- @param key_id string Tap-hold key id, e.g. "space".
+--- @param driver string See M.notify_limit, and the next three.
+function M.notify_risky(key_id, driver, send_options, logger, log_tag)
+	send("notify.tap_dance_risky_key", key_id, {}, driver, send_options, logger, log_tag)
 end
 
 return M

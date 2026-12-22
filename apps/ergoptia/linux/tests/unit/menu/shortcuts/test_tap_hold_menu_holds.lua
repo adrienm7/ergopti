@@ -480,6 +480,11 @@ helpers.describe("tap-dance rows derive from the shared maximum (tap-dance-max)"
 				helpers.assert_type(tap.fn, "function", "the row opens the picker of its slot")
 				helpers.assert_type(hold.fn, "function", "the row opens the picker of its slot")
 			end
+			helpers.assert_eq(#rows, 9 + DANCE_ROWS, "no warning on a key pressed once at a time")
+			local space = assert(find(key_rows(section), i18n.get("key_name.space"))).menu
+			helpers.assert_eq(#space, 10 + DANCE_ROWS)
+			helpers.assert_eq(space[10].title, i18n.get("menu.tapholds.key_dance_risk"), "the warning stands above the choice")
+			helpers.assert_true(space[10].disabled == true, "and is no command")
 		end)
 		restore(Manager)
 		if not ok then error(err, 0) end
@@ -739,6 +744,9 @@ helpers.describe("declared complete per-key delay tail", function()
 						tap_hold_key_global_delay_caption = function() return "200 ms" end,
 						tap_hold_key_delay_is_global = function() return inherited end,
 						tap_hold_key_delay_has_override = function() return not inherited end,
+						tap_hold_key_takes_dance = function() return true end,
+						tap_hold_key_lacks_dance = function() return false end,
+						tap_hold_key_dance_is_risky = function() return false end,
 					}
 					local rows = assert(renderer.template_rows(corpus.complete_section, commands, getters, {
 						tap_hold_key_hold = {},
