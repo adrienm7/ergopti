@@ -5,6 +5,7 @@ local helpers = require("tests.helpers")
 local function fixture()
 	local enabled, available, migrating, conversions = false, true, false, 0
 	package.loaded["metrics.engine.privacy.text_cipher"] = {
+		vault_state = function() return "absent" end,
 		set_enabled = function(value) enabled = value; return true end,
 			prepare_roi_encryption = function() return true end,
 			abandon_roi_encryption = function() return true end,

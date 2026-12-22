@@ -16,6 +16,10 @@
   device's own key. Once a keyring is attached, the shared typed-text cipher
   seals version 2, refuses a value whose MAC fails, and refuses to store typed
   text while the vault is locked on the device.
+- Added the vault pass of the typed-text migration: clear and version 1 values
+  are sealed row by row, each new envelope is opened again before the old form
+  is dropped, and a value of another machine is kept. `journal/ledger_rewrite.lua`
+  seals a stored `data.sql` the same way, resumably, while rows are appended.
 - Hardened the metrics vault before any driver creates one: values are sealed
   under random IVs, a write of `vault.key` counts only once it reads back, each
   device heals a lost file or line from its own copy, two vaults created before

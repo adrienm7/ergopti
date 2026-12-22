@@ -818,6 +818,7 @@ function M.init(opts)
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
 	_ledger.exporter, _ledger.refusal = nil, nil
+	_ledger.vault_id, _ledger.rebuilding_for = nil, nil
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(LedgerSetup.resolve, hostname, options.metrics_dir)
@@ -923,10 +924,14 @@ function M.init(opts)
 	-- unconditionally would re-read every stored row at every daemon start, on
 	-- machines that may never have enabled the setting at all.
 	if sqlite_available() then
-		local mode = _encrypt_enabled and MigrationPlan.MODE_ENCRYPT or MigrationPlan.MODE_DECRYPT
+		local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
 		local device = _device_id
 		after_admission[#after_admission + 1] = function()
-			if sqlite_available() then TextMigration.resume(mode, device) end
+			if mode == nil or not sqlite_available() then return end
+			-- A vault pass always starts: a daemon stopped between the opening of a
+			-- vault and its first batch left no cursor to resume, and a finished
+			-- pass only reads the rows added after its cursor.
+			if mode == MigrationPlan.MODE_VAULT then TextMigration.start(mode, device) else TextMigration.resume(mode, device) end
 		end
 	end
 
@@ -2685,6 +2690,10 @@ end
 --- @return boolean The posture actually in force after the call.
 function M.set_encrypt_enabled(enabled)
 	local want = (enabled == true)
+	if not want and TextCipher.vault_state() ~= "absent" then
+		Logger.warn(LOG, "At-rest encryption stays on: this device's metrics have a vault.")
+		return true
+	end
 	if want then Roi.activation_blocked = true; Roi.close_text() end
 	if M.has_flush_debt() or _flush_stopping then return false end
 	if not Preferences.admit() then return false end
@@ -2720,9 +2729,8 @@ function M.migrate_stored_text()
 	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return false end
 	if not Preferences.admit() then return false end
 	TextMigration.cancel()
-	return TextMigration.start(
-		_encrypt_enabled and MigrationPlan.MODE_ENCRYPT or MigrationPlan.MODE_DECRYPT,
-		_device_id)
+	local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
+	return mode ~= nil and TextMigration.start(mode, _device_id)
 end
 
 --- Advances the at-rest migration by one bounded batch.
@@ -2732,6 +2740,21 @@ end
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
 	TextMigration.pump()
+end
+
+--- The folder key id whose vault pass rewrote stored rows that data.sql still
+--- holds in their old form, or nil. The answer is stored with the rows, so a
+--- daemon stopped between the two regenerates the file at its next start.
+--- @return string|nil folder_id
+local function vault_rebuild_due()
+	if TextMigration.get_progress().completed ~= MigrationPlan.MODE_VAULT then return nil end
+	local _, folder_id = require("metrics.engine.privacy.vault").keyring().active()
+	if folder_id == nil or _ledger.vault_id == folder_id then return nil end
+	if SqliteWriter.get_meta(MetricsLedger.VAULT_META) == folder_id then
+		_ledger.vault_id = folder_id
+		return nil
+	end
+	return folder_id
 end
 
 --- Exports the next bounded slice of committed rows to this device's ledger.
@@ -2749,17 +2772,26 @@ function M.pump_ledger()
 	-- After the migration check, so a migration that ends while keys arrive
 	-- still requests its rebuild at the first quiet tick.
 	if not InputActivity.config_folder_quiet() then return end
-	if _ledger.saw_migration then
-		_ledger.saw_migration = false
+	local rebuild_for = _ledger.rebuilding_for == nil and vault_rebuild_due() or nil
+	-- A vault pass that converted nothing leaves the file as it is
+	if rebuild_for ~= nil or (_ledger.saw_migration and TextMigration.get_progress().converted > 0) then
 		_ledger.exporter:request_rebuild()
 		_ledger.pending = true
+		_ledger.rebuilding_for = rebuild_for
 	end
+	_ledger.saw_migration = false
 	if not _ledger.pending then
 		M.pump_import()
 		return
 	end
 	local status, reason = _ledger.exporter:step()
-	if status == "idle" then _ledger.pending = false end
+	if status == "idle" then
+		_ledger.pending = false
+		if _ledger.rebuilding_for ~= nil and SqliteWriter.set_meta(MetricsLedger.VAULT_META, _ledger.rebuilding_for) == true then
+			_ledger.vault_id, _ledger.rebuilding_for = _ledger.rebuilding_for, nil
+			Logger.info(LOG, "Every stored row and the metrics ledger are sealed by the vault.")
+		end
+	end
 	if status == "failed" and reason ~= _ledger.refusal then
 		_ledger.refusal = reason
 		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
@@ -2847,7 +2879,8 @@ function M.apply_configuration(candidate)
 	for _, app in ipairs(candidate.disabled_apps) do
 		if type(app) ~= "string" then return false end
 	end
-	if TextCipher.is_enabled() ~= candidate.cipher_enabled then
+	-- A vault stays on whatever a restored or recommended configuration says
+	if TextCipher.vault_state() == "absent" and TextCipher.is_enabled() ~= candidate.cipher_enabled then
 		if candidate.cipher_enabled and not TextCipher.is_available() then
 			Logger.error(LOG, "Collector configuration requires an unavailable cipher.")
 			return false
@@ -2881,7 +2914,8 @@ function M.get_privacy_state()
 		private_filter_enabled     = _private_filter_enabled,
 		secure_filter_enabled      = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt                    = _encrypt_enabled,
+		encrypt                    = _encrypt_enabled or TextCipher.vault_state() ~= "absent",
+		vault                      = TextCipher.vault_state(),
 		private_window             = _verdict.private_window,
 		secure_field               = _verdict.secure_field,
 		suppressed                 = _suppressed,

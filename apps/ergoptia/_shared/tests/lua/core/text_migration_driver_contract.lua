@@ -29,7 +29,10 @@ function M.register(helpers)
 		return logger
 	end
 
+	local vault_state = "absent"
 	local cipher = {
+		vault_state = function() return vault_state end,
+		legacy_available = function() return true end,
 		encrypt = function(_, _, value) return TextCrypto.wrap(IV, "w:" .. value) end,
 		decrypt = function(value) return (value:gsub("^.*w:", "")) end,
 	}
@@ -218,6 +221,22 @@ function M.register(helpers)
 			helpers.assert_true(module.start_for_posture(false))
 			clock.run()
 			helpers.assert_eq(store.rows[1].values.text, "t1", "decrypt restores the original bytes")
+		end)
+
+		helpers.it("(vault-migration) sliced: an open vault starts its own pass and a locked one starts none", function()
+			local store, timers = backend(1), scheduler()
+			local module = build(store, { scheduler = timers, device_id = function() return "here" end })
+			vault_state = "locked"
+			local locked_start, locked_resume = module.start_for_posture(true), module.resume_for_posture(true)
+			vault_state = "unlocked"
+			local resumed = module.resume_for_posture(false)
+			local mode = module.get_progress().mode
+			module.cancel()
+			vault_state = "absent"
+			helpers.assert_eq(locked_start, false)
+			helpers.assert_eq(locked_resume, false)
+			helpers.assert_true(resumed, "a vault opened just before a stop left no cursor to resume")
+			helpers.assert_eq(mode, Plan.MODE_VAULT)
 		end)
 
 		helpers.it("(text-migration-driver-contract) the backend seam swaps and restores the real backend", function()
