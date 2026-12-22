@@ -253,7 +253,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
   holds the same n-gram counts as the store beside it, in clear like them (at-rest encryption covers typed text,
   not these aggregates), in a folder no sync carries. A saved read out of its format, of another schema or of
   another source is logged and never shown; the format's accepted and refused cases are the vectors of
-  `_shared/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json`, replayed by the three drivers. A metrics
+  `packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json`, replayed by the three drivers. A metrics
   purge and the dashboard's cache reset remove it (a purge reports success only once it is gone), and a macOS
   cache rebuilt from the ledgers, whose `meta.rev` starts again, drops the previous one. On Windows a read that
   overlapped a purge is read again rather than saved; macOS and Linux read and save on the main loop, so the
