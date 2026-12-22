@@ -248,7 +248,7 @@ function buildAggregatedData() {
 	let targetTsStart = 0;
 	const anchorTs = currentSelectedDate ? parseDateKey(currentSelectedDate) : allDates[0].ts;
 
-	if (Object.hasOwn(METRICS_PERIOD_DAYS, currentPeriod)) {
+	if (Object.prototype.hasOwnProperty.call(METRICS_PERIOD_DAYS, currentPeriod)) {
 		// The selected recorded day is included, independent of local timezone changes.
 		targetTsStart = shiftMetricsDay(anchorTs, 1 - METRICS_PERIOD_DAYS[currentPeriod]);
 	}

@@ -83,7 +83,8 @@ function fields(line) {
 
 /** A virtual-key name of the LAYOUT column (« A », « 1 », « OEM_1 », « SPACE »). */
 function vkOf(name, line) {
-	if (!Object.hasOwn(C.VK, name)) throw new KlcError(`unknown virtual key ${name}`, line);
+	if (!Object.prototype.hasOwnProperty.call(C.VK, name))
+		throw new KlcError(`unknown virtual key ${name}`, line);
 	return C.VK[name];
 }
 
@@ -170,7 +171,7 @@ function fromKlc(bytes, options = {}) {
 		switch (section) {
 			case 'ATTRIBUTES': {
 				const flag = head.toLowerCase();
-				if (!Object.hasOwn(C.LOCALE_FLAGS, flag))
+				if (!Object.prototype.hasOwnProperty.call(C.LOCALE_FLAGS, flag))
 					throw new KlcError(`unknown attribute ${head}`, number);
 				attributes.push(flag);
 				return;
