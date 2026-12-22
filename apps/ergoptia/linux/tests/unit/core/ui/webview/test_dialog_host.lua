@@ -82,6 +82,29 @@ h.describe("owned dialog host command line (owned-dialog-host)", function()
 		h.assert_eq(patterns, { "*.png", "*.jpg" })
 	end)
 
+	h.it("(owned-dialog-host) malformed command lines are refused, never shown", function()
+		for _, argv in ipairs({
+			{},
+			{ "--title=T" },
+			{ "--question", "--info" },
+			{ "--question", "--bogus" },
+			{ "--question", "stray" },
+			{ "--list", "a", "b" },
+			{ "--list", "--column=A", "--column=B", "only-one" },
+			{ "--list", "--column=A", "--print-column=2", "x" },
+			{ "--entry", "--width=0" },
+			{ "--question", "--title" },
+			{ "--info", "--extra-button=Remove" },
+			{ "--question", "--extra-button=" },
+		}) do
+			local request, reason = Host.parse(argv)
+			h.assert_nil(request, table.concat(argv, " "))
+			h.assert_true(type(reason) == "string" and reason ~= "", "a refusal names its reason")
+		end
+	end)
+end)
+
+h.describe("owned dialog host save panel and private text (vault-dialog)", function()
 	h.it("(vault-dialog) a save panel is a file chooser that asks before replacing", function()
 		local request = assert(Host.parse({ "--file-selection", "--save", "--confirm-overwrite", "--filename=/home/me/a.x" }))
 		h.assert_true(request.options.save)
@@ -126,27 +149,6 @@ h.describe("owned dialog host command line (owned-dialog-host)", function()
 		h.assert_nil(there, "the file is gone before the window opens")
 		h.assert_eq(Host.main(argv, sink(), sink(), function() error("no window") end), Host.EXIT_IO_ERROR)
 		h.assert_nil(Host.parse({ "--question", "--text=a", "--text-file=/b" }))
-	end)
-
-	h.it("(owned-dialog-host) malformed command lines are refused, never shown", function()
-		for _, argv in ipairs({
-			{},
-			{ "--title=T" },
-			{ "--question", "--info" },
-			{ "--question", "--bogus" },
-			{ "--question", "stray" },
-			{ "--list", "a", "b" },
-			{ "--list", "--column=A", "--column=B", "only-one" },
-			{ "--list", "--column=A", "--print-column=2", "x" },
-			{ "--entry", "--width=0" },
-			{ "--question", "--title" },
-			{ "--info", "--extra-button=Remove" },
-			{ "--question", "--extra-button=" },
-		}) do
-			local request, reason = Host.parse(argv)
-			h.assert_nil(request, table.concat(argv, " "))
-			h.assert_true(type(reason) == "string" and reason ~= "", "a refusal names its reason")
-		end
 	end)
 end)
 

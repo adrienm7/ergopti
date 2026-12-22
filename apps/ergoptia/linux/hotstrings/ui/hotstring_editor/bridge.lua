@@ -683,7 +683,7 @@ end
 --- (_shared/metrics/engine/transfer/backup_job.lua describes it).
 --- @param result table { ok, folder, copied, reason }
 --- @return boolean
-function M.show_backup_result(result, context)
+local function show_backup_result(result, context)
 	return call_page(context, "metricsBackupResult", {
 		ok = result.ok, folder = result.folder, reason = result.reason,
 		copied = Json.array(result.copied),
@@ -847,7 +847,7 @@ function M.on_message(payload, state, context)
 	if action == "metrics.backup_now" then
 		-- Answered later: the copy runs in children of the daemon
 		require("metrics.engine.transfer.host").service().backup.now(function(result)
-			M.show_backup_result(result, context)
+			show_backup_result(result, context)
 		end)
 		return nil
 	end
