@@ -524,7 +524,7 @@ _MKTB_ChildSource() {
 		AssertTrue(Owner != "", "the real round-trip dependency requires its unique owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	NativeSend := _DriverFuncBody("_LLM_TerminalOutputSendInputNative")
+	NativeSend := _DriverFuncBody("_LLM_TerminalOutputPacketNative")
 	AssertTrue(NativeSend != "", "the native serializer consumer must remain the actual primitive")
 	Code .= NativeSend . "`n"
 	; Keep the exact current boot seam, including a future publication call,

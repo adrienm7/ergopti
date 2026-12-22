@@ -1,0 +1,239 @@
+{
+	"description": "Caret geometry vectors: collapsed-range fallback, plausibility, source order and per-process memory. Generated from _shared/core/ui/data/tooltip/caret.js caretTestVectors(); every driver replays them.",
+	"vectors": [
+		{
+			"id": "range_caret_box",
+			"description": "A provider that answers the collapsed range keeps its own box.",
+			"op": "range",
+			"input": {
+				"caret": {
+					"x": 400,
+					"y": 300,
+					"w": 1,
+					"h": 20
+				},
+				"previous": null,
+				"next": null
+			},
+			"expected": {
+				"x": 400,
+				"y": 300,
+				"w": 0,
+				"h": 20,
+				"from": "caret"
+			}
+		},
+		{
+			"id": "range_zero_height_uses_previous",
+			"description": "Chromium answers a zero-height box: the previous character’s right edge stands in.",
+			"op": "range",
+			"input": {
+				"caret": {
+					"x": 400,
+					"y": 300,
+					"w": 0,
+					"h": 0
+				},
+				"previous": {
+					"x": 390,
+					"y": 302,
+					"w": 9,
+					"h": 18
+				},
+				"next": {
+					"x": 400,
+					"y": 302,
+					"w": 9,
+					"h": 18
+				}
+			},
+			"expected": {
+				"x": 399,
+				"y": 302,
+				"w": 0,
+				"h": 18,
+				"from": "previous"
+			}
+		},
+		{
+			"id": "range_origin_uses_next",
+			"description": "At the start of a line (previous dropped) the next character’s left edge stands in.",
+			"op": "range",
+			"input": {
+				"caret": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"previous": null,
+				"next": {
+					"x": 120,
+					"y": 340,
+					"w": 8,
+					"h": 18
+				}
+			},
+			"expected": {
+				"x": 120,
+				"y": 340,
+				"w": 0,
+				"h": 18,
+				"from": "next"
+			}
+		},
+		{
+			"id": "range_nothing",
+			"description": "An empty field with no usable box resolves nothing.",
+			"op": "range",
+			"input": {
+				"caret": null,
+				"previous": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 0
+				},
+				"next": null
+			},
+			"expected": null
+		},
+		{
+			"id": "plausible_inside_window",
+			"description": "A caret inside the focused window is used.",
+			"op": "plausible",
+			"input": {
+				"rect": {
+					"x": 500,
+					"y": 400,
+					"w": 0,
+					"h": 20
+				},
+				"frame": {
+					"x": 100,
+					"y": 100,
+					"w": 1200,
+					"h": 800
+				},
+				"maxHeight": 80
+			},
+			"expected": true
+		},
+		{
+			"id": "plausible_too_tall",
+			"description": "A box taller than max_caret_height is the field, not the caret.",
+			"op": "plausible",
+			"input": {
+				"rect": {
+					"x": 500,
+					"y": 400,
+					"w": 0,
+					"h": 120
+				},
+				"frame": {
+					"x": 100,
+					"y": 100,
+					"w": 1200,
+					"h": 800
+				},
+				"maxHeight": 80
+			},
+			"expected": false
+		},
+		{
+			"id": "plausible_outside_window",
+			"description": "A stale caret of another window is refused.",
+			"op": "plausible",
+			"input": {
+				"rect": {
+					"x": 1800,
+					"y": 400,
+					"w": 0,
+					"h": 20
+				},
+				"frame": {
+					"x": 100,
+					"y": 100,
+					"w": 1200,
+					"h": 800
+				},
+				"maxHeight": 80
+			},
+			"expected": false
+		},
+		{
+			"id": "plausible_origin",
+			"description": "The bare origin is a provider’s \"unknown\", never a caret.",
+			"op": "plausible",
+			"input": {
+				"rect": {
+					"x": 0,
+					"y": 0,
+					"w": 0,
+					"h": 20
+				},
+				"frame": null,
+				"maxHeight": 80
+			},
+			"expected": false
+		},
+		{
+			"id": "order_default",
+			"description": "Without memory the driver order is kept.",
+			"op": "order",
+			"input": {
+				"layers": ["native", "msaa", "uia_caret", "uia_selection"],
+				"learned": null
+			},
+			"expected": ["native", "msaa", "uia_caret", "uia_selection"]
+		},
+		{
+			"id": "order_learned_first",
+			"description": "The source that last answered for the process is asked first.",
+			"op": "order",
+			"input": {
+				"layers": ["native", "msaa", "uia_caret", "uia_selection"],
+				"learned": "uia_caret"
+			},
+			"expected": ["uia_caret", "native", "msaa", "uia_selection"]
+		},
+		{
+			"id": "order_unknown_learned",
+			"description": "A remembered source the driver does not have is ignored.",
+			"op": "order",
+			"input": {
+				"layers": ["native", "msaa"],
+				"learned": "atspi"
+			},
+			"expected": ["native", "msaa"]
+		},
+		{
+			"id": "memory_fresh",
+			"description": "A source remembered within the TTL is returned.",
+			"op": "memory",
+			"input": {
+				"entry": {
+					"layer": "msaa",
+					"atMs": 1000
+				},
+				"nowMs": 5000,
+				"ttlMs": 30000
+			},
+			"expected": "msaa"
+		},
+		{
+			"id": "memory_expired",
+			"description": "A source remembered past the TTL is forgotten.",
+			"op": "memory",
+			"input": {
+				"entry": {
+					"layer": "msaa",
+					"atMs": 1000
+				},
+				"nowMs": 31000,
+				"ttlMs": 30000
+			},
+			"expected": null
+		}
+	]
+}

@@ -4,12 +4,12 @@
  * ==============================================================================
  * MODULE: How-to Recipes Gate
  * DESCRIPTION:
- * Keeps docs/howto/ true to the tree: a recipe that names a moved file or a
+ * Keeps the how-to recipes true to the tree: a recipe that names a moved file or a
  * renamed npm script sends a contributor nowhere, and nothing else fails.
- * 1. Every recipe is listed in docs/howto/README.md, and every listed link
+ * 1. Every recipe is listed in their README.md, and every listed link
  *    is a recipe.
- * 2. Every repository path a recipe spells in code (`packages/...`,
- *    `tools/...`) exists; a path with a placeholder (`<id>`) is checked up to
+ * 2. Every repository path a recipe spells in code (`<root>/...`
+ *    under a root of ROOTS) exists; a path with a placeholder (`<id>`) is checked up to
  *    its first placeholder.
  * 3. Every `npm run <script>` a recipe spells is a script of the root
  *    package.json, and every relative Markdown link resolves.
@@ -22,9 +22,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const HOWTO_REL = 'docs/howto';
+const ROOT = repoPaths.REPO_ROOT;
+const HOWTO_REL = repoPaths.rel('docs', 'howto');
+// A folder no package group holds, for the planted recipe.
+const ABSENT_PACKAGE = repoPaths.rel('packages', 'a');
 const INDEX = 'README.md';
 const ROOTS = Object.freeze(['apps/', 'packages/', 'tools/', 'docs/', '.github/', 'manifest/']);
 
@@ -60,14 +63,14 @@ function checkRecipe(rel, text, tree) {
 }
 
 const planted = checkRecipe(
-	'docs/howto/x.md',
-	'Run `npm run no-such-script` on `tools/no/such.cjs`, see [x](missing.md).',
+	`${HOWTO_REL}/x.md`,
+	`Run \`npm run no-such-script\` on \`${repoPaths.rel('tools', 'no', 'such.cjs')}\`, see [x](missing.md).`,
 	{ exists: () => false, scripts: new Set() }
 );
 assert.equal(planted.length, 3, planted.join('\n'));
 assert.deepEqual(
-	checkRecipe('docs/howto/x.md', 'Edit `packages/a/<id>/b.toml`.', {
-		exists: (rel) => rel === 'packages/a',
+	checkRecipe(`${HOWTO_REL}/x.md`, `Edit \`${ABSENT_PACKAGE}/<id>/b.toml\`.`, {
+		exists: (rel) => rel === ABSENT_PACKAGE,
 		scripts: new Set()
 	}),
 	[]

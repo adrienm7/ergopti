@@ -89,9 +89,15 @@ function resolvePosition(anchor, canvasSize, screenFrame, opts = {}) {
 		posX = screenFrame.x + (screenFrame.w - canvasSize.w) / 2;
 		posY = screenFrame.y + screenFrame.h - canvasSize.h - cfg.windowOffsetY;
 	} else if (anchor.type === 'caret' || anchor.type === 'screen') {
-		// Point anchor — position below-right of the caret.
+		// Point anchor — position below-right of the caret. Flipped above the
+		// caret's line when it would not fit below: the clamp alone would push
+		// the tooltip back up over the line being typed, which is the text it
+		// annotates.
 		posX = anchor.x + cfg.caretOffsetX;
 		posY = anchor.y + (anchor.h ?? 0) + cfg.caretOffsetY;
+		if (posY + canvasSize.h > screenFrame.y + screenFrame.h - cfg.screenMargin) {
+			posY = anchor.y - canvasSize.h - cfg.caretOffsetY;
+		}
 	} else if (anchor.type === 'input_box') {
 		// Wide anchor — centre tooltip under the element; flip above if it
 		// would overflow the bottom screen edge.
@@ -344,12 +350,14 @@ function layoutTestVectors() {
 		},
 		{
 			id: 'caret_near_bottom',
-			description: 'Caret near bottom — clamped upward so tooltip stays on screen.',
+			description: 'Caret near bottom — flipped above the caret line instead of clamped over it.',
 			anchor: { type: 'caret', x: 500, y: 1020, w: 0, h: 20 },
 			canvasSize: canvas,
 			screenFrame: screen,
-			// Unclamped y = 1058, but max = 1080 - 80 - 5 = 995.
-			expected: { x: 515, y: 995 }
+			// Below would be y = 1058, past max = 1080 - 80 - 5 = 995: the clamp
+			// would cover the caret line (1020..1040), so it flips above:
+			// 1020 - 80 - 18 = 922.
+			expected: { x: 515, y: 922 }
 		},
 		{
 			id: 'input_box_normal',

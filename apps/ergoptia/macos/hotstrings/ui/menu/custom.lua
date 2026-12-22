@@ -754,19 +754,22 @@ function M.build_custom(ctx, counts)
 	})
 	if type(menu_items) ~= "table" then return nil end
 
-	-- The parent tick summarizes the desired gates. The shared commands select
-	-- these groups together without starting capture or inferring mixed state.
-	local all_personal_enabled = true
+	-- The parent row is ticked by the family rule of every other category
+	-- (Labels.family_checked): one gate open and one hotstring active. It read
+	-- checked only while every personal file and the custom group were on, so
+	-- one file of two on read « Personnels (12) » unticked beside a partly
+	-- ticked « Autocorrection »; Windows and Linux draw the same rule
+	-- (personal-family-check).
+	local any_gate_open = custom_enabled == true and type(custom_secs) == "table"
 	for _, gname in ipairs(personal_group_names) do
-		if not groupEnabled(ctx, gname) then all_personal_enabled = false; break end
+		if groupEnabled(ctx, gname) then any_gate_open = true; break end
 	end
-	local both_enabled = all_personal_enabled and custom_enabled
 	local scope_names = {}
 	for _, name in ipairs(personal_group_names) do scope_names[#scope_names + 1] = name end
 	if type(custom_secs) == "table" then scope_names[#scope_names + 1] = "custom" end
 	return {
 		label   = title_str,
-		checked = both_enabled or nil,
+		checked = Labels.family_checked(any_gate_open, total_count) or nil,
 		submenu = scope_menu(scope_names, {}, menu_items),
 	}
 end

@@ -42,9 +42,9 @@ local function with_backend(route, body)
 		write(root .. "/current", "saved")
 		write(root .. "/" .. route, "#!/bin/sh\nset -eu\n/bin/cat > " .. Shell.quote(root .. "/stdin")
 			.. "\nif [ -f " .. Shell.quote(root .. "/delayed") .. " ]; then /bin/sleep 2; fi\n"
-			.. "/usr/bin/cat " .. Shell.quote(root .. "/stdin") .. " > " .. Shell.quote(root .. "/current")
+			.. helpers.program("cat") .. " " .. Shell.quote(root .. "/stdin") .. " > " .. Shell.quote(root .. "/current")
 			.. "\nprintf done > " .. Shell.quote(root .. "/completed") .. "\n")
-		assert(Shell.run("/usr/bin/chmod 700 " .. Shell.quote(root .. "/" .. route)))
+		assert(Shell.run(helpers.program("chmod") .. " 700 " .. Shell.quote(root .. "/" .. route)))
 		package.loaded["core.process.adapters.shell_runner"] = {
 			has_command = function(name)
 				return name == route or (route == "wl-copy" and name == "wl-paste")
@@ -78,7 +78,7 @@ local function with_backend(route, body)
 		body(require("clipboard.adapters.clipboard"), state)
 	end, debug.traceback)
 	for _, name in ipairs(names) do package.loaded[name] = previous[name] end
-	local cleaned = Shell.run("/usr/bin/rm -rf " .. Shell.quote(root))
+	local cleaned = Shell.run(helpers.program("rm") .. " -rf " .. Shell.quote(root))
 	if not okay then error(detail, 0) end
 	assert(cleaned, "private clipboard process files must be removed")
 end

@@ -26,11 +26,11 @@ _OIA_RecordLevel(Keys) {
 }
 
 _OIA_TextSenderSendsAtLevelZero() {
-	global _AHK_SendInput, _OIA_Levels
-	Saved := _AHK_SendInput
+	global _AHK_SendBatch, _OIA_Levels
+	Saved := _AHK_SendBatch
 	PreviousLevel := A_SendLevel
 	_OIA_Levels := []
-	_AHK_SendInput := _OIA_RecordLevel
+	_AHK_SendBatch := _OIA_RecordLevel
 	try {
 		; A tap-hold hotkey thread runs at its #InputLevel, 2.
 		SendLevel(2)
@@ -44,7 +44,7 @@ _OIA_TextSenderSendsAtLevelZero() {
 				"TextSender output must go out at its own SendLevel, never the calling hotkey's")
 		AssertEqual(2, A_SendLevel, "the calling thread's SendLevel must be restored")
 	} finally {
-		_AHK_SendInput := Saved
+		_AHK_SendBatch := Saved
 		SendLevel(PreviousLevel)
 	}
 }

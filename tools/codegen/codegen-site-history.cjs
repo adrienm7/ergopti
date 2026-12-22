@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site History Generator
  * DESCRIPTION:
- * Writes apps/site/src/web/content/data/_history/site_history.json at site build: the
+ * Writes {site}/content/data/_history/site_history.json at site build: the
  * stable releases from the Git tags (version, date, prerelease count) and
  * the « last updated » date of each module and content source, and the
  * publication date of each Learn post (the first commit of the phrases its
@@ -22,7 +22,7 @@
  *    publish without history (the page then hides those dates).
  *
  * USAGE:
- *   node tools/codegen/codegen-site-history.cjs [--allow-incomplete]
+ *   node {tools.codegen}/codegen-site-history.cjs [--allow-incomplete]
  * ==============================================================================
  */
 
@@ -36,6 +36,9 @@ const { loadModules } = require('../lib/modules.cjs');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+
+/** This generator, as its output and its messages name it. */
+const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
 
 /** The file this generator writes (ignored by Git). */
 const OUTPUT = repoPaths.rel('site', 'content/data/_history/site_history.json');
@@ -55,7 +58,7 @@ const CHANGELOG_VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 /** The sources whose last change the site quotes beside the modules. */
 const SOURCES = Object.freeze([
 	// The other modules' competitors.json files sit in folders already listed.
-	`${repoPaths.rel('ergoptia')}/competitors.json`,
+	`${repoPaths.expand('{ergoptia}')}/competitors.json`,
 	repoPaths.rel('layouts.registry'),
 	repoPaths.rel('ergoptia.hotstrings_catalogue')
 ]);
@@ -120,6 +123,45 @@ function lastUpdated(root, rel) {
 }
 
 /**
+ * Reads one front matter scalar, plain or quoted.
+ * @param {string} raw The text after the key or the dash.
+ * @returns {string} The value.
+ */
+function frontMatterScalar(raw) {
+	const value = raw.trim();
+	if (/^'.*'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
+	if (/^".*"$/.test(value)) return JSON.parse(value);
+	return value;
+}
+
+/** Appends one line of a `changelog` block to its versions. */
+function readChangelogLine(line, changelog, where) {
+	const item = /^\s+-\s+(.+)$/.exec(line);
+	if (!item) throw new Error(`${where}: unreadable changelog line « ${line} »`);
+	changelog.push(frontMatterScalar(item[1]));
+}
+
+/** Reads one line of a `history` block: a new entry, or a field of the last one. */
+function readHistoryLine(line, history, where) {
+	const item = /^\s+-\s+(path|text):\s*(.+)$/.exec(line);
+	const field = /^\s+(path|text):\s*(.+)$/.exec(line);
+	if (item) history.push({ [item[1]]: frontMatterScalar(item[2]) });
+	else if (field && history.length)
+		history[history.length - 1][field[1]] = frontMatterScalar(field[2]);
+	else throw new Error(`${where}: unreadable history line « ${line} »`);
+}
+
+/** Throws on a history entry without its path or text, or a changelog that is no version. */
+function checkFrontMatterHistory({ history, changelog }, where) {
+	for (const entry of history)
+		if (typeof entry.path !== 'string' || typeof entry.text !== 'string')
+			throw new Error(`${where}: a history entry needs both path and text`);
+	for (const version of changelog)
+		if (!CHANGELOG_VERSION.test(version))
+			throw new Error(`${where}: changelog « ${version} » is not a version`);
+}
+
+/**
  * Reads the `history` and `changelog` blocks of a post's front matter: the
  * two shapes the Learn content writes, read strictly rather than through a
  * general YAML parser.
@@ -131,12 +173,6 @@ function lastUpdated(root, rel) {
 function frontMatterHistory(text, where) {
 	const match = /^---\n([\s\S]*?)\n---\n/.exec(text.replace(/\r\n/g, '\n'));
 	if (!match) throw new Error(`${where}: no front matter`);
-	const scalar = (raw) => {
-		const value = raw.trim();
-		if (/^'.*'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
-		if (/^".*"$/.test(value)) return JSON.parse(value);
-		return value;
-	};
 	const history = [];
 	const changelog = [];
 	let block = null;
@@ -147,27 +183,12 @@ function frontMatterHistory(text, where) {
 			if (block === 'changelog' && top[2].startsWith('['))
 				changelog.push(...JSON.parse(top[2]).map(String));
 			else if (block && top[2]) throw new Error(`${where}: ${block} must be a list`);
-			continue;
+		} else if (block && line.trim()) {
+			if (block === 'changelog') readChangelogLine(line, changelog, where);
+			else readHistoryLine(line, history, where);
 		}
-		if (!block || !line.trim()) continue;
-		if (block === 'changelog') {
-			const item = /^\s+-\s+(.+)$/.exec(line);
-			if (!item) throw new Error(`${where}: unreadable changelog line « ${line} »`);
-			changelog.push(scalar(item[1]));
-			continue;
-		}
-		const item = /^\s+-\s+(path|text):\s*(.+)$/.exec(line);
-		const field = /^\s+(path|text):\s*(.+)$/.exec(line);
-		if (item) history.push({ [item[1]]: scalar(item[2]) });
-		else if (field && history.length) history[history.length - 1][field[1]] = scalar(field[2]);
-		else throw new Error(`${where}: unreadable history line « ${line} »`);
 	}
-	for (const entry of history)
-		if (typeof entry.path !== 'string' || typeof entry.text !== 'string')
-			throw new Error(`${where}: a history entry needs both path and text`);
-	for (const version of changelog)
-		if (!CHANGELOG_VERSION.test(version))
-			throw new Error(`${where}: changelog « ${version} » is not a version`);
+	checkFrontMatterHistory({ history, changelog }, where);
 	return { history, changelog };
 }
 
@@ -252,7 +273,7 @@ function buildHistory({ allowIncomplete = false, root = ROOT, paths } = {}) {
 	const tracked = paths || [...loadModules().map((module) => module.dir), ...SOURCES];
 	return {
 		schema_version: 1,
-		generator: 'tools/codegen/codegen-site-history.cjs',
+		generator: SCRIPT,
 		time_zone: 'Europe/Paris',
 		complete,
 		problems,

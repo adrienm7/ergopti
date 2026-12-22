@@ -51,6 +51,8 @@ local function window_owner(clock)
 			clock.now = clock.now + waited
 			return nil
 		end,
+		-- The real worker's last receipt: nothing ever answers.
+		snapshot = function() return nil end,
 		authority = function() return "unanswered" end,
 		-- The real worker's non-waiting read: nothing ever answers.
 		poll = function() return nil, false end,

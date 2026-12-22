@@ -75,7 +75,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Serves the test itself as its home page, so visitors can try it at once.
   - Does better: Runs leaderboards with server-side anti-cheat checks.
   - Does better: A polished test with many modes and themes, a large community and leaderboards.
-  - Does better: Many layouts and languages built in, {@layout} among them.
+  - Does better: Many layouts and languages built in, Ergopti among them.
   - Deliberate difference: It is test-centric rather than lesson-centric.
   - Deliberate difference: About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor.
   - Deliberate difference: Ergotype trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test.
@@ -90,7 +90,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Distinguishes best and current confidence and focuses the weakest key.
   - Does better: Projects how many lessons remain per key.
   - Does better: Mature adaptive lessons around the weakest keys, with detailed progress graphs.
-  - Does better: Open source, with French alternative layouts built in, {@layout} among them.
+  - Does better: Open source, with French alternative layouts built in, Ergopti among them.
   - Deliberate difference: It ships French layouts including Bépo, Ergo-L, Optimot and Ergopti.
   - Deliberate difference: Users report that emulation of French layouts such as Ergopti advanced the cursor only for the OS layout's keys.
   - Deliberate difference: Ergotype is part of the same project as the layout and the app, so lessons, layouts and statistics share one source.

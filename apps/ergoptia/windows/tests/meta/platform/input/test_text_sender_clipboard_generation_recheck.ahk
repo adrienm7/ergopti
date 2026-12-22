@@ -16,7 +16,7 @@
 ; text while it is still in flight.
 ;
 ; The fix adds, immediately after the ClipWait block and before
-; _TextSenderSendInput("^v", "clipboard paste"), a generation re-check:
+; _TextSenderSendBatch("^v", "clipboard paste"), a generation re-check:
 ;
 ;   if (Generation != _TEXT_CLIPBOARD_GENERATION) {
 ;       CB_RestoreAll(Saved)
@@ -83,7 +83,7 @@ _TSCGR_CheckGenerationRecheck() {
 	; After ClipWait there must be a generation re-check before the paste.
 	ClipWaitPos  := InStr(Body, "ClipWait(")
 	RecheckPos   := InStr(Body, "Generation != _TEXT_CLIPBOARD_GENERATION", , Max(1, ClipWaitPos))
-	SendInputPos := InStr(Body, '_TextSenderSendInput("^v", "clipboard paste")')
+	SendInputPos := InStr(Body, '_TextSenderSendBatch("^v", "clipboard paste")')
 
 	Assert(ClipWaitPos > 0, "_TextSendClipboard must call ClipWait()")
 	Assert(RecheckPos > 0,

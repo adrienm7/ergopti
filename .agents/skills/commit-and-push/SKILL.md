@@ -1,6 +1,6 @@
 ---
 name: commit-and-push
-description: Apply this repository's commit, push, and CI discipline. Use before every commit or push and while monitoring CI.
+description: Apply this repository's commit, push and CI discipline (maintainer identity, no AI trailers, hooks installed, Conventional Commits, linear history, dev and main pushed only on explicit request, Release-As). Use before every commit or push, when a harness asks for an attribution trailer, while monitoring CI, or for "commit", "pousse", "push", "tu peux pusher", "watch CI".
 ---
 
 # Commit and push discipline

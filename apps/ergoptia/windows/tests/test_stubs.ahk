@@ -199,6 +199,7 @@ global Features := Map(
             "text_expansion_emojis",        Map("enabled", true),
             "text_expansion_symbols",       Map("enabled", true),
             "text_expansion_symbols_typst", Map("enabled", true),
+            "text_expansion_emoji_shortcodes", Map("enabled", true),
         ),
         "dynamic", Map(
             "date",                              Map("enabled", true),
@@ -614,13 +615,13 @@ SimulateMicrosoftOffice() {
 ; Replaces the injectable send primitives from platform/input/text_sender.ahk with
 ; no-ops so no real keystroke ever reaches the OS while tests are running.
 ; This mirrors the _SendHook pattern used for hotstring engine tests.
-; _AHK_SendText and _AHK_SendInput are declared as globals in text_sender.ahk
+; _AHK_SendText and _AHK_SendBatch are declared as globals in text_sender.ahk
 ; and re-assigned here (test_stubs.ahk is loaded before the adapter in run_all.ahk,
 ; so these globals are declared here first and overwritten when text_sender.ahk
 ; loads — we therefore install the no-op AFTER the adapter is included, via a
 ; dedicated function called from run_all.ahk's body).
 global _AHK_SendText  := (Text) => 0   ; no-op — never reaches SendText()
-global _AHK_SendInput := (Keys) => 0   ; no-op — never reaches SendInput()
+global _AHK_SendBatch := (Keys) => 0   ; no-op — never reaches SendInput()
 global _AHK_SendEvent := (Keys) => 0   ; no-op — never reaches SendEvent()
 global _AHK_InputHookFactory := (Options) => _NoOpInputHook()
 
@@ -640,9 +641,9 @@ class _NoOpInputHook {
 ; InstallSendNoOps must be called AFTER #Include text_sender.ahk in run_all.ahk
 ; to win the last-assignment race and lock every primitive to a no-op.
 InstallSendNoOps() {
-    global _AHK_SendText, _AHK_SendInput, _AHK_SendEvent, _AHK_InputHookFactory
+    global _AHK_SendText, _AHK_SendBatch, _AHK_SendEvent, _AHK_InputHookFactory
     _AHK_SendText  := (Text) => 0
-    _AHK_SendInput := (Keys) => 0
+    _AHK_SendBatch := (Keys) => 0
     _AHK_SendEvent := (Keys) => 0
     _AHK_InputHookFactory := (Options) => _NoOpInputHook()
 }
@@ -909,7 +910,7 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset, PublishC
 	return _Stub_AppendLogAccept
 }
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
 	global _Stub_FlushBufferCalls, _Stub_FlushBufferMutates
 	global _Stub_FlushBufferDeferred
 	DeferredByActiveFlush := _Stub_FlushBufferDeferred
@@ -993,6 +994,8 @@ class Keystats {
 	static health_privacy_hits := 0
 	static _retry_snapshots := []
 	static _flush_in_progress := false
+	; The open row's last activity tick, read by the flush tick (journal/row_format.ahk).
+	static row_activity_tick := 0
     ; Ledger location + lifecycle flag, read by metrics/engine/
     ; keystats_text_migration.ahk. AHK v2 THROWS on an undeclared static, so a
     ; missing field here is a crash in the migration test rather than a skip.

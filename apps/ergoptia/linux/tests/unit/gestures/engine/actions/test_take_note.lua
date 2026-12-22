@@ -19,7 +19,7 @@ local Files = require("core.fs.adapters.file_system")
 local function fixture(body, handler)
 	local folder = os.tmpname()
 	os.remove(folder)
-	assert(Shell.run("/usr/bin/mkdir -p -- " .. Shell.quote(folder)))
+	assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(folder)))
 	local saved_data, saved_notifier = Paths.data, package.loaded["platform.focus.application_notifier"]
 	local launches, notices = {}, {}
 	Paths.data = function(rel) helpers.assert_eq(rel, "notes"); return folder end
@@ -30,7 +30,7 @@ local function fixture(body, handler)
 		if command == "xdg-mime query default text/plain" then
 			return { ok = true, output = handler or "" }
 		end
-		if command:match("^/usr/bin/mkdir ") then return true end
+		if command:match("^" .. helpers.program("mkdir") .. " ") then return true end
 		error("Unexpected shell command: " .. command)
 	end)
 	local path = folder .. "/Notes_" .. os.date("%d_%m_%Y") .. ".txt"
@@ -39,7 +39,7 @@ local function fixture(body, handler)
 	Shell._reset_runner()
 	Paths.data, package.loaded["platform.focus.application_notifier"] = saved_data, saved_notifier
 	os.remove(path)
-	assert(Shell.run("/usr/bin/rmdir -- " .. Shell.quote(folder)))
+	assert(Shell.run(helpers.program("rmdir") .. " -- " .. Shell.quote(folder)))
 	if not ok then error(err, 0) end
 end
 

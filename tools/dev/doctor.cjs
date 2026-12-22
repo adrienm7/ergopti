@@ -31,8 +31,9 @@ const { spawnSync } = require('node:child_process');
 const toolchain = require('../test/lib/host-toolchain.cjs');
 const prerequisites = require('../test/lib/host-prerequisites.cjs');
 const { HOST_PREREQUISITES } = require('../test/lib/js-feature-inventory.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const MISE_REL = 'mise.toml';
 const PYTHON_PIN_REL = '.python-version';
 const HOOKS_PATH = '.husky';

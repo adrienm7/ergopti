@@ -1,5 +1,7 @@
 # Repeat, recovery and behavioral inventory parity
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited source: `b17e47ed3bb92c106703d3e3482b3c2973f5bc1e`, November 5, 2026.
 
 Four reviewers stayed on one bounded module: magic-key repeat, its following
@@ -149,14 +151,14 @@ those paths are provenance, not dependencies of the portable decisive programs.
 Three worker-hashed JSON receipts changed presentation under repository Prettier.
 Their exact original bytes are retained as `.txt` copies, with original/current
 digests and verified JSON-value equality in
-[format-provenance.json](validation/format-provenance.json). Historical claim values remain unchanged; canonical evidence hashes describe
+format-provenance.json. Historical claim values remain unchanged; canonical evidence hashes describe
 the current formatted archive.
 
 ## Delivery validation qualification
 
 The historical URS-002 observation and pre-repair `validation/current-dictionary.json`
 remain unchanged. The root repair is separately demonstrated by the actual module
-import in [final-dictionary.json](validation/final-dictionary.json), replayable with
+import in final-dictionary.json, replayable with
 `node validation/final-dictionary-check.mjs /path/to/ergopti`. The root TODO records
 this repair; the canonical finding remains pinned to the audited source.
 
@@ -167,7 +169,7 @@ production website build passed. A separate genuine Linux archive execution
 passed three native cases and fifteen checks with zero skipped over the earlier
 staged snapshot, before late metadata edits. It is not desktop input receiving.
 Exact commands, failures, subsequent receipts and source qualifications are retained
-in the shared [delivery qualification](../2026-11-05-word-reset/validation/delivery/qualification.json).
+in the shared delivery qualification.
 Windows audit findings remain source-only; no whole-repository exhaustiveness,
 physical-editor receiving, latency or memory-growth certificate is claimed.
 
@@ -175,7 +177,7 @@ The original aggregate also rejected formatting in two audit evidence files;
 those files were subsequently formatted with the pinned repository formatter.
 That correction is recorded separately from the unsuccessful aggregate result.
 
-The subsequent [final candidate receipt](../2026-11-05-word-reset/validation/delivery/final-receipt.json) records a successful full
+The subsequent final candidate receipt records a successful full
 format check, both source-claim checks after rebase, and an actual Linux archive
 rerun on integrated candidate `07299374d0176f33188d7fe42c935fe99f92c513`: three cases, fifteen checks, zero
 skipped. It supersedes only the earlier native snapshot qualification, not the

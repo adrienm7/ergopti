@@ -24,6 +24,8 @@ local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "platform.focus.atspi_focus"
 local STATE_ACTIVE = 1
 local STATE_FOCUSED = 12
+-- AtspiCoordType: coordinates relative to the screen.
+local ATSPI_COORD_TYPE_SCREEN = 0
 local MAX_DEPTH = 64
 local MAX_NODES = 4096
 
@@ -77,6 +79,8 @@ local function load_native_backend()
 		int atspi_text_get_caret_offset(void *object, void **error);
 		ErgoptiAtspiSelectionRange *atspi_text_get_selection(void *object, int index, void **error);
 		char *atspi_text_get_text(void *object, int start_offset, int end_offset, void **error);
+		typedef struct { int x; int y; int width; int height; } ErgoptiAtspiRect;
+		ErgoptiAtspiRect *atspi_text_get_character_extents(void *object, int offset, int coord_type, void **error);
 		void g_error_free(void *error);
 	]])
 	if not ok_cdef then return nil end
@@ -218,6 +222,31 @@ local function load_native_backend()
 		end)
 		gobject.g_object_unref(text_object)
 		return called and length or nil
+	end
+	-- Geometry only, never text: the boxes of the characters after and before
+	-- the caret, in screen coordinates (ATSPI_COORD_TYPE_SCREEN).
+	function backend.caret_boxes(node)
+		local text_object = atspi.atspi_accessible_get_text_iface(node)
+		if text_object == nil then return nil end
+		local called, after, before = pcall(function()
+			local slot = ffi.new("void *[1]")
+			local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
+			if release_error(slot) or offset == nil or offset < 0 then return nil end
+			local function box(at)
+				if at < 0 then return nil end
+				local native = atspi.atspi_text_get_character_extents(text_object, at, ATSPI_COORD_TYPE_SCREEN, slot)
+				local failed = release_error(slot)
+				if native == nil then return nil end
+				local rect = { x = tonumber(native.x), y = tonumber(native.y), w = tonumber(native.width), h = tonumber(native.height) }
+				glib.g_free(native)
+				if failed then return nil end
+				return rect
+			end
+			return box(offset), box(offset - 1)
+		end)
+		gobject.g_object_unref(text_object)
+		if not called then return nil end
+		return after, before
 	end
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")

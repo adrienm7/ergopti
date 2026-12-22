@@ -1,6 +1,6 @@
 ---
 name: orchestrate-pass
-description: Orchestrate a bounded multi-agent pass with independent verification. Use when one context cannot cover the task safely.
+description: Orchestrate a bounded multi-agent pass with in-process subagents or a workflow (scout first, base on the latest dev, read-only fan-out, two-lens verification, structured results, per-OS fix passes). Use when one context cannot cover the task safely, for "lance des agents", "fais une passe multi-agents", "fan out", "parallelise this audit"; use coordinate-cloud-sessions for cloud child sessions.
 ---
 
 # Running a multi-agent pass

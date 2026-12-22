@@ -674,7 +674,7 @@
 		},
 		{
 			"id": "js-contributor-templates",
-			"ordinal": 842,
+			"ordinal": 846,
 			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
 			"cmd": "node",
 			"args": ["tools/test/test-contributor-templates.cjs"],
@@ -682,7 +682,7 @@
 		},
 		{
 			"id": "js-doctor",
-			"ordinal": 844,
+			"ordinal": 851,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
@@ -690,7 +690,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 850,
+			"ordinal": 868,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 852,
+			"ordinal": 870,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -706,11 +706,20 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 853,
+			"ordinal": 871,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
 			"repro": "npm run test:deprecations"
+		},
+		{
+			"id": "agent-skills-references",
+			"always": true,
+			"ordinal": 872,
+			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
+			"cmd": "node",
+			"args": ["tools/test/test-agent-skills-references.cjs"],
+			"repro": "npm run test:agent-skills-references"
 		}
 	]
 }

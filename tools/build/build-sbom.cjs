@@ -7,7 +7,7 @@
  * Writes the CycloneDX 1.5 software bill of materials a release carries
  * (engineering platform item 9). It lists, from committed files only:
  * - the third-party libraries the drivers ship inside their windows
- *   (apps/ergoptia/_shared/ui/vendor/vendor-manifest.json, with their
+ *   (the vendor-manifest.json of the shared pages, with their
  *   SHA-256), scope "required";
  * - the npm packages the site and the workspaces install at run time
  *   (package-lock.json entries that are not dev-only), scope "required";
@@ -29,8 +29,8 @@
  *    planted inputs.
  *
  * USAGE:
- *   node tools/build/build-sbom.cjs --version <x.y.z> --out <file>
- *   node tools/build/build-sbom.cjs --check   (build in memory and validate)
+ *   node build-sbom.cjs --version <x.y.z> --out <file>
+ *   node build-sbom.cjs --check   (build in memory and validate)
  * ==============================================================================
  */
 
@@ -39,22 +39,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
+// The MTPLX runtime's lock, below the ai package.
+const MTPLX_LOCK = ['src', 'macos', 'engine', 'runtimes', 'mtplx_python', 'uv.lock'];
 const SOURCES = Object.freeze({
-	vendor: 'apps/ergoptia/_shared/ui/vendor/vendor-manifest.json',
+	vendor: repoPaths.rel('lab.ui', 'vendor', 'vendor-manifest.json'),
 	npm: 'package-lock.json',
 	python: Object.freeze([
-		Object.freeze({ rel: 'apps/ergoptia/macos/uv.lock', scope: 'required' }),
+		Object.freeze({ rel: repoPaths.rel('ergoptia.macos', 'uv.lock'), scope: 'required' }),
 		Object.freeze({
-			rel: 'packages/services/ai/src/macos/engine/runtimes/mtplx_python/uv.lock',
+			rel: repoPaths.rel('ai.package', ...MTPLX_LOCK),
 			scope: 'required'
 		}),
 		Object.freeze({ rel: 'uv.lock', scope: 'excluded' })
 	])
 });
 const SPEC_VERSION = '1.5';
-const PRODUCT = 'ergoptia';
+const PRODUCT = products.name('app', 'slug');
 
 /**
  * Reads the packages of a uv.lock file. The lock is TOML, but its package

@@ -1,23 +1,14 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$comment": "The format of every competitors.json, one per module folder (apps/<app>, packages/<group>/<pkg>). tools/lib/competitors.cjs validates each file against this schema with the module registry's schema-subset validator, enforces the cross-file rules (one owner of each product's shared facts, references by id), and renders each README's Competitors section; tools/test/test-competitors.cjs is the gate. The site comparison tables read these files through that loader.",
+	"$comment": "The format of every competitors.json, one per module folder (apps/<app>, packages/<group>/<pkg>). tools/lib/competitors.cjs validates each file against this schema with the module registry's schema-subset validator, enforces the cross-file rules (one owner of each product's shared facts, references by id), and renders each README's Competitors section; tools/test/test-competitors.cjs is the gate. The site comparison tables read these files through that loader. A module is its folder's name. A repository path is written from its id in manifest/paths.json ({id}/...), a product name from manifest/products.json ({@name}); the loader fills both.",
 	"title": "Module competitors",
 	"type": "object",
 	"additionalProperties": false,
-	"required": ["schema", "module", "competitors"],
+	"required": ["schema", "competitors"],
 	"properties": {
-		"$schema": {
-			"type": "string",
-			"description": "Relative path to this schema, for editor completion."
-		},
 		"schema": {
 			"const": 1,
 			"description": "The competitors format version."
-		},
-		"module": {
-			"type": "string",
-			"pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-			"description": "The module this file belongs to: its folder name."
 		},
 		"ergopti": {
 			"type": "array",
@@ -249,7 +240,7 @@
 				},
 				"source": {
 					"type": "string",
-					"pattern": "^(https://[^\\s]+|[A-Za-z0-9_.-]+(/[A-Za-z0-9_.@-]+)*)$"
+					"pattern": "^(https://[^\\s]+|(\\{[a-z0-9_.]+\\}|[A-Za-z0-9_.-]+)(/[A-Za-z0-9_.@-]+)*)$"
 				}
 			}
 		},
@@ -325,8 +316,8 @@
 				},
 				"product_ref": {
 					"type": "string",
-					"pattern": "^(apps/[a-z0-9-]+|packages/[a-z]+/[a-z0-9-]+)$",
-					"description": "The module folder whose competitors.json owns this id."
+					"pattern": "^\\{[a-z0-9_.]+\\}(/[a-z0-9-]+)*$",
+					"description": "The module folder whose competitors.json owns this id, written from its path id."
 				},
 				"areas": {
 					"$ref": "#/$defs/textList"

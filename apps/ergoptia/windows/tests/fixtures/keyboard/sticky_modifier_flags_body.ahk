@@ -15,7 +15,7 @@ global HSE_Buffer := "seed", _PrefixBuffer := "seed"
 global _TH_OwnedModifiers := Map(), LayerEnabled := false, _TapHoldTapInDispatch := ""
 global _SSM := {Mode: A_Args[2], Window: 0, Edit: 0, Hook: 0, Received: [], Payloads: [], Errors: [],
 	Injected: 0, NativeShiftReleased: false, Failure: 0, TransactionCritical: false, Finishes: []}
-global _AHK_SendInput := _SSM_Replay
+global _AHK_SendBatch := _SSM_Replay
 
 _SSM_Require(Condition, Message) {
 	if !Condition

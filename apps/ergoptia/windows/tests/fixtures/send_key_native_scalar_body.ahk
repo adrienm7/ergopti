@@ -19,7 +19,7 @@ global _PrefixDeferredGeneration := 0, _TriggerSet := Map(), _TooltipDequeueActi
 global _TooltipGeneration := 0, _TooltipActiveSurface := 0, _TooltipRequestSerial := 0
 global _KLLastShownSuggestion := 0, Keystats := {initialized: false}
 global _SNK := {Mode: A_Args[2], Window: 0, Edit: 0, Payloads: [], Errors: [], Critical: false, Finishes: 0, Hides: 0}
-global _AHK_SendInput := _SNK_NativeSend
+global _AHK_SendBatch := _SNK_NativeSend
 
 _SNK_Require(Condition, Message) {
 	if !Condition

@@ -45,7 +45,7 @@ helpers.describe("storage adapter preserves corrupt input for recovery", functio
 		local command = "/usr/bin/timeout 4 " .. Shell.quote(assert(arg and arg[-1])) .. " " .. Shell.quote(fixture)
 			.. " " .. Shell.quote(root)
 		local result = os.execute(command)
-		assert(Shell.run("/usr/bin/rm -rf -- " .. Shell.quote(root)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(root)))
 		helpers.assert_true(result == true or result == 0, "recovery must avoid blocking and preserve the corrupt file")
 	end)
 

@@ -139,7 +139,9 @@ const functionBody = (source, name) => {
 const mainBody = functionBody(build, 'main');
 const helperBody = functionBody(build, 'build_native_helper');
 assert(
-	mainBody.includes('\tverify_app_signature "$APP_PATH/Contents/Frameworks/Hammerspoon.app"'),
+	mainBody.includes(
+		'\tverify_app_signature "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"'
+	),
 	'The full build retains the nested application signature preflight'
 );
 const producerCall =
@@ -150,7 +152,9 @@ assert(
 );
 assert(
 	mainBody.indexOf(producerCall) >
-		mainBody.indexOf('verify_app_signature "$APP_PATH/Contents/Frameworks/Hammerspoon.app"'),
+		mainBody.indexOf(
+			'verify_app_signature "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"'
+		),
 	'Full native signatures are verified before archiving'
 );
 assert(helperBody.includes('\tzip_app\n'), 'The native helper retains its actual ZIP call');

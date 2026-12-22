@@ -5,6 +5,8 @@
 --- DESCRIPTION:
 --- Opens the owned console in front, then gives small windows the shared minimum
 --- geometry after AppKit has created the window. Existing large windows stay put.
+--- Its title, the engine's « Hammerspoon Console », is hidden: the user never
+--- installed Hammerspoon (Windows names its debug window after the app).
 --- ==============================================================================
 
 local M = {}
@@ -58,6 +60,8 @@ function M.open()
 		Logger.error(LOG, "Cannot open console: %s.", tostring(detail))
 		return false
 	end
+	local hidden, hide_error = pcall(OwnWindow.hide_console_title)
+	if not hidden then Logger.error(LOG, "Cannot hide the console title: %s.", tostring(hide_error)) end
 	local scheduled = DeferredWork.after(0, function()
 		local placed, err = pcall(function() place(read_ratios()) end)
 		if not placed then Logger.error(LOG, "Cannot place console: %s.", tostring(err)) end

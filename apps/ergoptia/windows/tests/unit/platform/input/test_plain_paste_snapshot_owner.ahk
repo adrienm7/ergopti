@@ -41,7 +41,7 @@ _PPSNT_ChildSource(Client) {
 	AssertTrue(Body != "", "The complete genuine public client body must resolve")
 	Masked := _DriverMaskNonCode(&Body)
 	Position := 1, Overlaid := "", Count := 0
-	while RegExMatch(Masked, "\bSendInput(?=[ `t]*\()", &Site, Position) {
+	while RegExMatch(Masked, "\bTextSender_SendBatch(?=[ `t]*\()", &Site, Position) {
 		Overlaid .= SubStr(Body, Position, Site.Pos - Position) . "_PPSN_Send"
 		Position := Site.Pos + Site.Len
 		Count += 1

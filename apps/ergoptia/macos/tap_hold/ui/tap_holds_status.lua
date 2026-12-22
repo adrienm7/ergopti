@@ -77,6 +77,7 @@ M.OWNED_REASONS = {
 	artifact_fetch_failed = unreachable,
 	capture_start_refused = unreachable,
 	capture_identity_refused = unreachable,
+	capture_app_identity_refused = unreachable,
 	capture_lost = unreachable,
 	capture_start_timeout = unreachable,
 	readiness_timer_refused = unreachable,

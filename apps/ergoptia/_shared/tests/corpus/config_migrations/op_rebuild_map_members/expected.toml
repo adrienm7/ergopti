@@ -1,0 +1,18 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map_members/expected.toml
+
+[_meta]
+schema_version = 2
+
+[layout]
+game_keys = "physical"
+game_chat_vision = { "com.mojang.minecraft" = { height = 0.05, image = "com.mojang.minecraft.png", width = 0.4, x = 0.05, y = 0.9 }, steam = { detector = "template", height = 0.1, image = "steam.png", threshold = 0.9, width = 0.3, x = 0.1, y = 0.8 } }
+
+[layout.foreign_refs.com.example]
+image = "a.png"
+colour = "red"
+
+[layout.rooted_refs]
+stray = 1
+
+[layout.rooted_refs.com.example]
+image = "b.png"

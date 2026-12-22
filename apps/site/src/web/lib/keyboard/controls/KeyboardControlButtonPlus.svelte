@@ -1,7 +1,13 @@
 <script>
 	import { get } from 'svelte/store';
 	import * as stores_infos from '#lib/stores_infos.js';
-	import { KEYCAP_LAYER, NAV_LAYER, keptLayer, shownModel } from '#lib/keyboard/siteKeyboard.js';
+	import {
+		HOTSTRING_LAYERS,
+		KEYCAP_LAYER,
+		NAV_LAYER,
+		keptLayer,
+		shownModel
+	} from '#lib/keyboard/siteKeyboard.js';
 
 	export let id;
 
@@ -14,7 +20,7 @@
 	});
 
 	// The layer stays unless the other variant cannot show it: a dead key only
-	// one variant has, or the navigation layer, Ergopti+'s own.
+	// one variant has, or the navigation and hotstring layers, Ergopti+'s own.
 	function togglePlus() {
 		const newPlus = plusValue === 'yes' ? 'no' : 'yes';
 		const models = get(stores_infos.layoutModels);
@@ -24,7 +30,7 @@
 					newPlus === 'yes' && models.plus !== null,
 					layerValue
 				)
-			: newPlus === 'no' && layerValue === NAV_LAYER
+			: newPlus === 'no' && (layerValue === NAV_LAYER || HOTSTRING_LAYERS.includes(layerValue))
 				? KEYCAP_LAYER
 				: layerValue;
 

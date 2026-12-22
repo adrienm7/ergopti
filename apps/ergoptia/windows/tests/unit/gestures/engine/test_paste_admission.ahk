@@ -30,7 +30,7 @@ _GPA_Invoke(Route) {
 }
 
 _GPA_WithFixture(Fn, Held := false) {
-	global _AHK_SendInput, _TapHoldModifierIsHeld, TapHold, _TH_TapHoldTrackState
+	global _AHK_SendBatch, _TapHoldModifierIsHeld, TapHold, _TH_TapHoldTrackState
 	global _TH_PressesTakenByCombination, _TH_LastTapHoldCancelReason, _TapHoldTapInDispatch
 	global GestureAssignments, KeyboardShortcutAssignments, Features
 	global GestureLeftClickHeld, GestureRightClickHeld, GestureKeyboardHook
@@ -39,7 +39,7 @@ _GPA_WithFixture(Fn, Held := false) {
 	; The unit runner omits feature_state, which owns this production global.
 	; Own the fixture map only during dispatch and preserve true prior absence.
 	SavedKeyboard := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
-	Saved := { Send: _AHK_SendInput, Held: _TapHoldModifierIsHeld, Tap: TapHold,
+	Saved := { Send: _AHK_SendBatch, Held: _TapHoldModifierIsHeld, Tap: TapHold,
 		Track: _TH_TapHoldTrackState, Combinations: _TH_PressesTakenByCombination,
 		Reason: _TH_LastTapHoldCancelReason, Dispatch: _TapHoldTapInDispatch,
 		Gestures: GestureAssignments,
@@ -48,7 +48,7 @@ _GPA_WithFixture(Fn, Held := false) {
 		Suspended: A_IsSuspended, Critical: A_IsCritical }
 	State := { Sent: [], Owners: [], DriverPaste: [], Provenance: [], Token: 0,
 		Dispatched: false, Restores: 0, Error: 0 }
-	_AHK_SendInput := _GPA_RecordSend.Bind(State)
+	_AHK_SendBatch := _GPA_RecordSend.Bind(State)
 	_TapHoldModifierIsHeld := (Name) => Held && Name == "LShift"
 	TapHold := Map("keys", Map("left_ctrl", Map("tap_action", "paste",
 		"time_activation_seconds", 0.2)), "layers", Map())
@@ -68,7 +68,7 @@ _GPA_WithFixture(Fn, Held := false) {
 	} finally {
 		if State.Token
 			CB_EndOwnedTransaction(State.Token)
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_TapHoldModifierIsHeld := Saved.Held
 		TapHold := Saved.Tap
 		_TH_TapHoldTrackState := Saved.Track
