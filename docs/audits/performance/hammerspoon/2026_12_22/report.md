@@ -97,7 +97,8 @@ Recognition alone, microseconds per key that completes nothing, median / p99:
   single share left. A cache compiled on the user's own Mac and compared with the
   sources byte for byte would save 105 to 140 ms, 185 ms with a check of size, date
   and inode. Lua does not verify bytecode, so a file any program of the user can
-  write would run with the driver's rights. Needs the maintainer.
+  write would run with the driver's rights, and comparing the sources does not
+  detect it. The maintainer waits for a Mac measurement (TODO.md, macOS).
 - **Memory of the boot**: with the collector paused, glibc keeps 35 MB more resident
   (126 MB after 6,500 keys instead of 91). A pause at 300 % instead keeps 4 MB more
   and saves two thirds of the time. How much a Mac gives back is not known.
