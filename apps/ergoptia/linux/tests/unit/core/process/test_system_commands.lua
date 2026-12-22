@@ -295,7 +295,7 @@ helpers.describe("system_commands: production ports without luv", function()
 	-- --help: without luv the ports read the host through LuaJIT's FFI, and
 	-- must answer what luv answers.
 	helpers.it("reads the host through the FFI exactly as through luv", function()
-		local module_file = helpers.driver_root() .. "/core/process/engine/system_commands.lua"
+		local module_file = assert(helpers.driver_module_path("core.process.engine.system_commands"))
 		local with_luv = assert(loadfile(module_file))().production_deps()
 		local loaded, preload = package.loaded["luv"], package.preload["luv"]
 		package.loaded["luv"] = nil

@@ -17,7 +17,10 @@
 --- 3. One icon: showing another bundle retires the current one first.
 --- 4. Owned process: the task is pinned until its exit, its standard input is
 ---    left open so the icon leaves with the runtime, and hide() terminates it.
----    An exit nobody asked for is logged with the role's own reason.
+---    An exit nobody asked for is logged with the role's own reason. Only a
+---    streaming hs.task keeps that input open: Hammerspoon closes the input of
+---    any other task before it launches it, so the icon read the end of its
+---    input and left at every launch, on every Mac (drag-icon-stdin-open).
 --- 5. Never a relaunch loop: the assistant asks for the icon on every 500 ms
 ---    follow tick and every redraw, so an icon process that exits at once was
 ---    started again twice a second, each start of the AppKit role flashing a
@@ -37,7 +40,7 @@ local LOG = "onboarding.adapters.privacy_settings_drag_panel"
 M.WAITING = "the icon waits before its next launch"
 M.GAVE_UP = "the icon exited early too often and is not launched again"
 
--- The running icon: { handle, app_path, at, hiding }, or nil. Pins the task.
+-- The running icon: { handle, app_path, at, hiding, said }, or nil. Pins the task.
 local _panel = nil
 
 -- The relaunch breaker of the icon process, built on first use.
@@ -142,19 +145,27 @@ function M.show(app_path, x, y)
 		return false, "launcher unavailable: " .. tostring(err)
 	end
 	Logger.start(LOG, "Showing the drag icon of %s…", app_path)
-	local panel = { app_path = app_path, at = at }
+	local panel = { app_path = app_path, at = at, said = "" }
 	panel.handle = require("core.process.adapters.shell_runner").spawn(launcher, M.argv(app_path, x, y),
 		function(code, _, stderr)
 			if _panel == panel then _panel = nil end
+			-- A streaming task hands over what it says as it says it, so the exit alone may carry no reason.
+			local detail = (type(stderr) == "string" and stderr ~= "" and stderr or panel.said):gsub("%s+$", "")
+			if detail == "" then detail = "the role gave no reason" end
 			-- A reset() since this launch started a new breaker generation; this exit is not its.
-			if panel.breaker == _breaker then guard.exited(panel.hiding == true, stderr) end
+			if panel.breaker == _breaker then guard.exited(panel.hiding == true, detail) end
 			if panel.hiding then
 				Logger.info(LOG, "The drag icon of %s exited with %s.", app_path, tostring(code))
 			else
-				Logger.error(LOG, "The drag icon of %s exited by itself with %s: %s.", app_path, tostring(code),
-					tostring(stderr))
+				Logger.error(LOG, "The drag icon of %s exited by itself with %s: %s.", app_path, tostring(code), detail)
 			end
-		end, nil, environment)
+		end,
+		-- Streaming is what keeps the icon's standard input open (FEATURES 4).
+		function(_, _, stderr)
+			-- The role writes one line at a time and its last one names its end.
+			if type(stderr) == "string" and stderr ~= "" then panel.said = stderr end
+			return true
+		end, environment)
 	panel.breaker = guard
 	if panel.handle.start() ~= true then
 		guard.abandon()

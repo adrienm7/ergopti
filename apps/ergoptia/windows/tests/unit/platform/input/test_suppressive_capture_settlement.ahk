@@ -102,7 +102,7 @@ _SICU_ChildSource() {
 		AssertTrue(Owner != "", "the native capture dependency requires its real owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_LLM_TerminalOutputSendInputNative",
+	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_LLM_TerminalOutputPacketNative",
 		"MagicKeyEditor", "_MagicKeyEditorClose", "_MagicKeyEditorStopOwned"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the native capture function requires its genuine body: " . Name)
@@ -438,7 +438,7 @@ _OSPC_ChildSource() {
 	}
 	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable",
 		"TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_SendVerdictSucceeded", "_EmitReachedScreen", "_TextSenderAtSendLevel",
-		"KS_AltGrKeyName", "KS_AltGrSendKey", "KS_AltGrAddsFakeLCtrl", "KS_IsMenuModifier", "TapHoldSyntheticKeyDown", "TapHoldSyntheticKeyUp", "TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "_TH_ReleaseStrayAltGrLCtrl", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList", "_TH_SyntheticKeyLabel", "_TH_UserHoldsDeliveredKey", "_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending", "_TH_RetrySyntheticKeyRelease", "TextPressKey", "TextSendMenuMask", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderModifierWords", "_TextSenderKeystroke", "_TextSenderSustainedKey", "_TextSenderSustainedViaEvent", "_TextSenderSendInput"] {
+		"KS_AltGrKeyName", "KS_AltGrSendKey", "KS_AltGrAddsFakeLCtrl", "KS_IsMenuModifier", "TapHoldSyntheticKeyDown", "TapHoldSyntheticKeyUp", "TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "_TH_ReleaseStrayAltGrLCtrl", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList", "_TH_SyntheticKeyLabel", "_TH_UserHoldsDeliveredKey", "_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending", "_TH_RetrySyntheticKeyRelease", "TextPressKey", "TextSendMenuMask", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderModifierWords", "_TextSenderKeystroke", "_TextSenderSustainedKey", "_TextSenderSustainedViaEvent", "_TextSenderSendBatch"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "The unchanged one-shot owner must exist: " . Name)
 		Code .= Definition . "`n"

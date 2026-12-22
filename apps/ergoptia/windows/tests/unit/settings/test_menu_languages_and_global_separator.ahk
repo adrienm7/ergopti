@@ -137,11 +137,16 @@ _MLG_FindRow(Rows, Label) {
 ; the language selector made a slow leaf (« Slow Menu.populate_leaf … list=
 ; locales; rows=20 », maintainer's log 2026-12-21). The flag is loaded once per
 ; session and every row reuses the handle.
+; The sink keeps the flag's own line only: the first line a test logs also
+; closes the logger's open streak, so an ERROR an earlier test repeated writes
+; its « identical lines suppressed » summary, at ERROR, during this one.
+; The logger would drop a second identical line, so the loads are what prove
+; that a flag which could not be read is not read again.
 _MLG_FlagIsLoadedOnce() {
 	Cache := I18nFlagMenuIconCache()
 	Saved := Cache.Clone()
 	Lines := []
-	LoggerSetTestSink((Line) => InStr(Line, "[ERROR]") ? Lines.Push(Line) : 0)
+	LoggerSetTestSink((Line) => InStr(Line, "[ERROR] [i18n] The flag of locale") ? Lines.Push(Line) : 0)
 	try {
 		Cache.Clear()
 		Loads := []
@@ -168,8 +173,14 @@ _MLG_FlagIsLoadedOnce() {
 		; included: start from an empty cache so the failing loader is called.
 		Cache.Clear()
 		AssertEqual("", I18nFlagMenuIcon("xx", CountingLoad), "a locale without a flag draws none")
-		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "an unreadable flag draws none")
-		AssertEqual("", I18nFlagMenuIcon("de", (Path, Options) => 0), "and is not read again")
+		Refusals := []
+		RefusingLoad(Path, Options) {
+			Refusals.Push(Path)
+			return 0
+		}
+		AssertEqual("", I18nFlagMenuIcon("de", RefusingLoad), "an unreadable flag draws none")
+		AssertEqual("", I18nFlagMenuIcon("de", RefusingLoad), "nor on the next build")
+		AssertEqual(1, Refusals.Length, "the unreadable flag is not read again")
 		AssertEqual(1, Lines.Length, "the unreadable flag is logged once")
 	} finally {
 		LoggerClearTestSink()

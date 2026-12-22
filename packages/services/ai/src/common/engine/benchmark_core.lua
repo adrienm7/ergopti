@@ -207,7 +207,8 @@ end
 --- @param ports table { post = function(url, body, on_result(status, body, elapsed_ms)), now_ms = function() }.
 --- @param session table { openai_base_url, model_id }.
 --- @param data table Shared data (as build_request) plus benchmark = benchmark.json.
---- @param hooks table { progress = function(done, total, text), cancelled = function() -> boolean }.
+--- @param hooks table { progress = function(done, total, cell), cancelled = function() -> boolean }; the
+---        cell { words, strategy } is the driver's to word in the user's language, never English text.
 --- @param on_done function Receives (cells, cancelled): cells = { { words, strategy, samples } },
 ---        sample = { first_ms, all_ms, tokens, error }.
 function M.run_sweep(ports, session, data, hooks, on_done)
@@ -291,7 +292,7 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 			step()
 			return
 		end
-		hooks.progress(done_count, total, string.format("%dw %s", job.cell.words, job.cell.strategy))
+		hooks.progress(done_count, total, { words = job.cell.words, strategy = job.cell.strategy })
 		measure(job, sample)
 	end
 	step()

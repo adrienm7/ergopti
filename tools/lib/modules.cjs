@@ -99,6 +99,7 @@ const KNOWN_KEYWORDS = new Set([
 	'enum',
 	'pattern',
 	'minLength',
+	'minItems',
 	'required',
 	'properties',
 	'additionalProperties',
@@ -146,6 +147,8 @@ function validateNode(value, node, root, where, errors) {
 		if (node.pattern && !new RegExp(node.pattern, 'u').test(value))
 			errors.push(`${where}: must match ${node.pattern}`);
 	}
+	if (Array.isArray(value) && node.minItems !== undefined && value.length < node.minItems)
+		errors.push(`${where}: must hold at least ${node.minItems} items`);
 	if (Array.isArray(value) && node.items)
 		value.forEach((item, i) => validateNode(item, node.items, root, `${where}/${i}`, errors));
 	if (jsonType(value) === 'object') {

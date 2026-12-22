@@ -17,16 +17,16 @@
 ; Run Body with the send ports recorded as "input:" or "event:" entries, on
 ; the given layout family.
 _AZFL_WithSends(Kana, AltGrLevel, Body) {
-	global _AHK_SendInput, _AHK_SendEvent
+	global _AHK_SendBatch, _AHK_SendEvent
 	Sent := []
-	Saved := { Input: _AHK_SendInput, Event: _AHK_SendEvent, Family: _TestSetAltGrFamily(Kana, AltGrLevel) }
-	_AHK_SendInput := (Keys) => Sent.Push("input:" . Keys)
+	Saved := { Input: _AHK_SendBatch, Event: _AHK_SendEvent, Family: _TestSetAltGrFamily(Kana, AltGrLevel) }
+	_AHK_SendBatch := (Keys) => Sent.Push("input:" . Keys)
 	_AHK_SendEvent := (Keys) => Sent.Push("event:" . Keys)
 	try {
 		Body.Call()
 		return Sent
 	} finally {
-		_AHK_SendInput := Saved.Input
+		_AHK_SendBatch := Saved.Input
 		_AHK_SendEvent := Saved.Event
 		_TestRestoreAltGrFamily(Saved.Family)
 	}

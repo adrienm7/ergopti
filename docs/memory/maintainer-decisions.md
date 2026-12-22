@@ -4343,9 +4343,12 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 
 Reverted on 2026-11-26 before the v1.0.10 release: a control that becomes a
 password field on the same accessible object sends no focus event, so a key
-reading the last receipt typed into it (secure focus e2e). The per-key barrier
-is back; the decision stands for when the worker reports role and state
-changes of the focused object. The original text follows.
+reading the last receipt typed into it (secure focus e2e). Re-landed on
+2026-12-21: the focus worker also subscribes to
+`object:property-change:accessible-role` and treats a role change of the
+focused control as a focus event (unknown at once, then a fresh receipt). The
+receipt carries only the control's role, its focus and its frame's activation,
+each now an event. The original text follows.
 
 Maintainer decision (Arch, KDE Plasma Wayland field report: Brave and Discord
 answer a fresh AT-SPI query in about 20 ms, and each key waited for one):
@@ -4729,3 +4732,15 @@ dispatcher, the deferred submenus and the menu loop's hook accounting, lose the 
 a WebView tray could be refused (`project-webview-windows-refuse-never-substitute`). macOS needs nothing (NSMenu is
 already rounded, translucent and dark-aware); Linux cannot (the shell draws dbusmenu in its theme). Action: do not
 propose a translucent or custom tray menu again without a new request from the maintainer.
+
+## Competitors are tracked per module (2026-12-21)
+
+The maintainer chose one `competitors.json` per module (apps/<app>, packages/<group>/<pkg>, and apps/ergoptia for
+tap-hold and remapping) over one global list, with the format « data file plus notes »: sourced facts with a URL and
+the date checked, what they do better, what we took (branch or commit) and the deliberate differences, validated by
+`manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, licence, price,
+links) in one owner entry; the others reference it with `product_ref`. Each README's Competitors section is generated
+from the file (`npm run gen:competitors-readme`), the site comparison tables read the files through
+`tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
+diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
+add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.

@@ -615,8 +615,30 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		});
 	}
 
+	/**
+	 * The layouts the user keeps, the Comparer's own layouts (« Mine »): the
+	 * host's store when it offers one (the app's data folder,
+	 * LAYOUT_ANALYSIS_HOST.store), else the ones this browser's Comparer
+	 * settings hold (SETTINGS_KEY `imported`). Unreadable browser storage holds
+	 * none, as the Comparer reads it; a store that fails rejects.
+	 * @returns {Promise<object[]>} Stored layouts, in the shape layoutFromRows reads.
+	 */
+	async function ownLayouts() {
+		const host = window.LAYOUT_ANALYSIS_HOST || {};
+		if (host.store) return host.store.list();
+		let saved;
+		try {
+			const raw = window.localStorage.getItem(SETTINGS_KEY);
+			saved = raw ? JSON.parse(raw) : {};
+		} catch {
+			saved = {};
+		}
+		return Array.isArray(saved && saved.imported) ? saved.imported : [];
+	}
+
 	return {
 		SETTINGS_KEY,
+		ownLayouts,
 		TEXT_DEBOUNCE_MS,
 		TEXT_MODES,
 		plainTables,

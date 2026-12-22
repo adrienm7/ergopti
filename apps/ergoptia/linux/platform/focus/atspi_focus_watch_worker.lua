@@ -15,9 +15,18 @@ end
 --- role, native identity and monotonic lifecycle receipts, never accessible text.
 --- A selection request ("S<n>", sent only when a replacement fires in a browser)
 --- adds the focused field's selected length, a count read from offsets.
+--- Besides focus, activation and the active frame's name, the focused control's
+--- role change is an event: a field turned into a password field on the same
+--- object sends no focus event (a GTK entry hidden with set_visibility), and a
+--- physical key reads this worker's last receipt without asking again.
 --- ==============================================================================
 
 local M = {}
+
+--- The AT-SPI events the worker listens to. The role event is what tells an
+--- ordinary field that becomes a password field without losing the focus.
+M.EVENT_TYPES = { "object:state-changed:focused", "window:activate", "window:deactivate",
+	"object:property-change:accessible-name", "object:property-change:accessible-role" }
 
 local G_BUS_TYPE_SESSION = 2
 local A11Y_BUS, A11Y_PATH, A11Y_STATUS = "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status"
@@ -154,8 +163,6 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local control_callback, idle_callback = nil, nil
 	local loop, listener, timer = nil, nil, nil
 	local event_callback, timer_callback = nil, nil
-	local events = { "object:state-changed:focused", "window:activate", "window:deactivate",
-		"object:property-change:accessible-name" }
 	local registered = {}
 
 	local accessibility = nil
@@ -263,6 +270,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				-- active frame policy. Compare native objects, never label text.
 				if kind == "object:property-change:accessible-name"
 					and (not handles or handles.window ~= native.source) then return end
+				-- The receipt carries the focused control's role: only that
+				-- control's role change can make it stale. Without a retained
+				-- control a scan is already pending.
+				if kind == "object:property-change:accessible-role"
+					and (not handles or handles.focus ~= native.source) then return end
 				focus_generation = focus_generation + 1
 				emit("unknown"); schedule()
 			end)
@@ -271,7 +283,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end)
 		listener = atspi.atspi_event_listener_new(event_callback, nil, nil)
 		assert(listener ~= nil, "AT-SPI listener allocation failed")
-		for _, event_type in ipairs(events) do
+		for _, event_type in ipairs(M.EVENT_TYPES) do
 			local error_slot = ffi.new("void *[1]")
 			local admitted = atspi.atspi_event_listener_register(listener, event_type, error_slot) ~= 0
 			if error_slot[0] ~= nil then glib.g_error_free(error_slot[0]); admitted = false end

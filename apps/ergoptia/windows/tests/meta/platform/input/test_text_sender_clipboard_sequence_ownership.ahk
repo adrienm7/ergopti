@@ -31,7 +31,7 @@ _TSCSO_ClipboardTransactionOwnsSequence() {
 		and InStr(Receipt, 'DllCall("User32\GetClipboardOwner", "Ptr") != A_ScriptHwnd') > SetterPos
 		and InStr(Receipt, 'StrGet(Pointer, -Length, "UTF-16") == Text') > SetterPos,
 		"receipt ownership requires the exact mutation, native owner and complete UTF-16 payload")
-	PastePos := InStr(Body, '_TextSenderSendInput("^v", "clipboard paste")')
+	PastePos := InStr(Body, '_TextSenderSendBatch("^v", "clipboard paste")')
 	Assert(OwnedPos > 0 and PastePos > OwnedPos,
 		"clipboard injection must capture an ownership sequence before Ctrl+V")
 	RecheckPos := InStr(Body, "CB_GetSequenceNumber() != OwnedSequence")

@@ -1278,6 +1278,8 @@ end
 local NOT_INSTALLED = function() return ManifestMenu.template_rows("tap_hold_owned_not_installed_rows", {}) end
 -- An installed runtime the capture's identity proof refused: the install retires and replaces it.
 local IDENTITY_REFUSED = function() return ManifestMenu.template_rows("tap_hold_owned_identity_refused_rows", {}) end
+-- This copy of the app failed the same proof: a runtime reinstall cannot mend it, the row names the app's.
+local APP_IDENTITY_REFUSED = function() return ManifestMenu.template_rows("tap_hold_owned_app_identity_refused_rows", {}) end
 local SERVICE_STOPPED = function() return ManifestMenu.template_rows("tap_hold_owned_service_stopped_rows", {}) end
 local CLOSE_FAILED = function() return ManifestMenu.template_rows("tap_hold_owned_close_failed_rows", {}) end
 local BLOCK_ROWS = {
@@ -1293,6 +1295,7 @@ local BLOCK_ROWS = {
 	artifact_fetch_failed = function() return ManifestMenu.template_rows("tap_hold_owned_fetch_failed_rows", {}) end,
 	capture_start_refused = function() return ManifestMenu.template_rows("tap_hold_owned_capture_refused_rows", {}) end,
 	capture_identity_refused = IDENTITY_REFUSED,
+	capture_app_identity_refused = APP_IDENTITY_REFUSED,
 }
 
 --- The reasons this menu explains, so a test can hold them to the owner's
@@ -1378,6 +1381,8 @@ local BLOCK_FIXES = {
 	runtime_not_installed = "install",
 	virtual_hid_absent = "install",
 	capture_identity_refused = "install",
+	-- Only a reinstall of the app mends it, which no row can run: the tray's Reload keeps the way out.
+	capture_app_identity_refused = "reload",
 	runtime_job_not_loaded = "repair",
 	virtual_hid_incompatible = "vhid_update",
 	artifact_unpinned = "reload",

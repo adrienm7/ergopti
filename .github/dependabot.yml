@@ -3,7 +3,7 @@
 # Weekly dependency updates, one entry per lockfile and one group per entry,
 # so each module's bumps arrive as one pull request against dev (main only
 # moves by fast-forward from dev). Every lockfile directory of the repository
-# has its entry; tools/test/test-supply-chain.cjs refuses a lockfile that has
+# has its entry; test-supply-chain.cjs refuses a lockfile that has
 # none and an entry whose lockfile is gone. Test fixtures are not dependencies,
 # and a lockfile a generator mounts is updated at its source, never in the mount.
 

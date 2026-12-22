@@ -298,6 +298,13 @@ module.exports = [
 		keys: () => ctx.keysOf('layout_editor.scope.', model('LayoutEditorModel.PLATFORMS'))
 	},
 	{
+		prefix: 'layout_editor.start.group_',
+		files: [PAGE],
+		source: 'the ids of the « Start from » groups in editor_page.js',
+		keys: () =>
+			ctx.keysOf('layout_editor.start.group_', ctx.matches(PAGE, /\{ id: '([a-z_]+)', prefix: /g))
+	},
+	{
 		prefix: 'layout_editor.status_kind.',
 		files: [PAGE],
 		source:

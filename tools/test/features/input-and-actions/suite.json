@@ -956,8 +956,16 @@
 			"repro": "npm run test:action-catalogue-copilot"
 		},
 		{
+			"id": "hotstring-quote-word-boundaries-single-source",
+			"ordinal": 842,
+			"name": "a curly double quote opens a word for word-start hotstrings on Windows, macOS and Linux alike",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-quote-word-boundaries-single-source.cjs"],
+			"repro": "npm run test:hotstring-quote-word-boundaries-single-source"
+		},
+		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 852,
+			"ordinal": 860,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],

@@ -149,7 +149,7 @@ _SSM_ChildSource() {
 	}
 	for Name in ["StickyModifierNames", "StickyModifierConfigureHook", "StickyModifier", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "KS_AltGrKeyName", "KS_AltGrSendKey", "TextPressKey", "_TextSenderNormalizeModifierKey",
 		"_TextSenderModifierPrefix", "_TextSenderKeystroke", "_TextSenderModifierWords", "_TextSenderSustainedKey",
-		"_TextSenderSendInput", "_TextSenderAtSendLevel", "_SendVerdictSucceeded", "HSE_WordResetFlagCurrent",
+		"_TextSenderSendBatch", "_TextSenderAtSendLevel", "_SendVerdictSucceeded", "HSE_WordResetFlagCurrent",
 		"_PrefixHasIncompleteFragment", "TapHoldOwnsShortcut", "TapHoldTapInDispatch",
 		"_TH_SyntheticKeyList", "_TH_HoldMakesShortcuts"] {
 		Body := _DriverFuncBody(Name)

@@ -134,6 +134,21 @@ helpers.describe("ShellRunner: streaming input lifetime", function()
 			"a duplicate native completion must not replay user-visible teardown")
 	end)
 
+	helpers.it("refuses input after the launch of a non-streaming task, whose input Hammerspoon closed (drag-icon-stdin-open)", function()
+		local native_task = { inputs = {} }
+		function native_task:start() return self end
+		function native_task:setInput(data) self.inputs[#self.inputs + 1] = data; return self end
+		function native_task:terminate() return self end
+		local runner = helpers.load_with_stubs("core.process.adapters.shell_runner", {
+			task = { new = function() return native_task end },
+		})
+		local handle = runner.spawn("/bin/cat", {}, function() end)
+		helpers.assert_true(handle.set_input("queued before the launch\n"), "input queued first is written, then closed")
+		helpers.assert_true(handle.start())
+		helpers.assert_eq(handle.set_input("too late\n"), false, "the native task would accept bytes nobody reads")
+		helpers.assert_eq(native_task.inputs, { "queued before the launch\n" })
+	end)
+
 	helpers.it("returns false for every native input refusal shape", function()
 		for _, outcome in ipairs({ "false", "nil", "throw" }) do
 			local native_task = {}

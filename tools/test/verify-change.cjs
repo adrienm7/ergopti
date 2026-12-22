@@ -1425,9 +1425,13 @@ function scopeGates(selected, files, changedText, inventory) {
 	if (selected.has('format')) selected.get('format').changedOnly = true;
 	const js = selected.get('js');
 	if (js) {
+		// A selected js gate stands in for the cross-cutting gate
+		// (omitCoveredGates), so its scoped list carries the always-run checks:
+		// without them a change the js rule matched ran no ratchet at all.
 		const ids = new Set([
 			...(selected.get('feature-js')?.checks || []),
-			...jsChecksForFiles(inventory, files)
+			...jsChecksForFiles(inventory, files),
+			...Features.alwaysCheckIds(inventory)
 		]);
 		js.checks = inventory.checks.filter((check) => ids.has(check.id)).map((check) => check.id);
 		js.sample = js.checks.slice(0, 3);

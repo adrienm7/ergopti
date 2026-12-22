@@ -71,6 +71,7 @@ M.KINDS = { question = true, info = true, warning = true, error = true, entry = 
 
 -- Options that take a value, written --name=value or --name value.
 local VALUE_OPTIONS = { title = true, text = true, ["ok-label"] = true, ["cancel-label"] = true,
+	["extra-button"] = true,
 	["entry-text"] = true, column = true, ["print-column"] = true, ["hide-column"] = true,
 	filename = true, ["file-filter"] = true, width = true, height = true, accept = true }
 
@@ -92,6 +93,8 @@ local GTK_DIALOG_MODAL = 1
 local GTK_MESSAGE_INFO, GTK_MESSAGE_WARNING, GTK_MESSAGE_QUESTION, GTK_MESSAGE_ERROR = 0, 1, 2, 3
 local GTK_BUTTONS_NONE = 0
 local GTK_RESPONSE_OK, GTK_RESPONSE_CANCEL = -5, -6
+-- GTK leaves positive response ids to the application: the question's third button.
+local GTK_RESPONSE_EXTRA = 1
 local GTK_FILE_CHOOSER_ACTION_OPEN, GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER = 0, 2
 local GTK_WIN_POS_CENTER = 1
 local G_TYPE_STRING = 16 * 4
@@ -154,6 +157,11 @@ function M.parse(argv)
 		index = index + 1
 	end
 	if not request.kind then return nil, "no dialog kind" end
+	-- Zenity's third answer: the label on stdout with the cancellation status.
+	if request.options["extra-button"] ~= nil then
+		if request.kind ~= "question" then return nil, "--extra-button applies to a question only" end
+		if request.options["extra-button"] == "" then return nil, "--extra-button needs a label" end
+	end
 	if request.options.accept ~= nil then
 		if request.kind ~= "entry" then return nil, "--accept applies to an entry only" end
 		if not M.ACCEPT_RULES[request.options.accept] then return nil, "unknown --accept rule " .. request.options.accept end
@@ -400,10 +408,11 @@ local function add_answer_buttons(lib, dialog, request)
 	lib.gtk.gtk_dialog_set_default_response(dialog, GTK_RESPONSE_OK)
 end
 
---- Runs a question or a message.
+--- Runs a question or a message. A question's extra button answers as
+--- zenity's does: its label on stdout with the cancellation status.
 --- @param lib table
 --- @param request table
---- @return number status
+--- @return number status, string|nil answer
 local function run_message(lib, request)
 	local plain = request.options["no-markup"] and (request.options.text or "") or ""
 	local dialog = lib.gtk.gtk_message_dialog_new(nil, GTK_DIALOG_MODAL, MESSAGE_TYPES[request.kind], GTK_BUTTONS_NONE,
@@ -412,6 +421,8 @@ local function run_message(lib, request)
 	frame(lib, dialog, request)
 	if request.kind == "question" then
 		lib.gtk.gtk_dialog_add_button(dialog, label(lib, request.options["cancel-label"], "_No"), GTK_RESPONSE_CANCEL)
+		local extra = request.options["extra-button"]
+		if extra ~= nil then lib.gtk.gtk_dialog_add_button(dialog, extra, GTK_RESPONSE_EXTRA) end
 		lib.gtk.gtk_dialog_add_button(dialog, label(lib, request.options["ok-label"], "_Yes"), GTK_RESPONSE_OK)
 		-- A destructive question defaults to the safe answer when asked to.
 		lib.gtk.gtk_dialog_set_default_response(dialog,
@@ -424,6 +435,7 @@ local function run_message(lib, request)
 	lib.gtk.gtk_widget_destroy(dialog)
 	-- A message is acknowledged however it closes; only a question has a no.
 	if request.kind ~= "question" then return M.EXIT_ACCEPTED end
+	if response == GTK_RESPONSE_EXTRA then return M.EXIT_CANCELLED, request.options["extra-button"] end
 	return response == GTK_RESPONSE_OK and M.EXIT_ACCEPTED or M.EXIT_CANCELLED
 end
 
@@ -605,7 +617,7 @@ function M.main(argv, io_out, io_err, binder)
 	end
 	local status, answer
 	if MESSAGE_TYPES[request.kind] then
-		status = run_message(lib, request)
+		status, answer = run_message(lib, request)
 	elseif request.kind == "entry" then
 		status, answer = run_entry(lib, request)
 	elseif request.kind == "list" then

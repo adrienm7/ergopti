@@ -50,9 +50,12 @@ const NETWORK_RETRY = fs.readFileSync(
 );
 const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
-const INSTALLED_SOURCE_ID = JSON.parse(
+const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
-).signing_ids.installed_physical_source;
+);
+const INSTALLED_SOURCE_ID = IDENTIFIERS.signing_ids.installed_physical_source;
+// The embedded engine's folder, as the build reads it from identifiers.sh.
+const ENGINE_BUNDLE = IDENTIFIERS.app.engine_bundle;
 const P12_BYTES = Buffer.from('not a real pkcs12, only bytes to round-trip');
 const P12_PASSWORD = 'p12-password-under-test';
 const errors = [];
@@ -161,6 +164,7 @@ BUILD_SCRIPT_DIR="$T/build-scripts"
 LAUNCHER_DIR="$T/launcher"
 BUNDLE_ID="fr.ergopti.ergoptia"
 ERGOPTI_APP_BUNDLE="Ergoptia.app"
+ERGOPTI_APP_ENGINE_BUNDLE="${ENGINE_BUNDLE}"
 ERGOPTI_VERSION=0.0.0-dev ERGOPTI_BUILD=1 ERGOPTI_CHANNEL=main
 HAMMERSPOON_VERSION=1.1.1
 ${installedSourceModule}
@@ -194,7 +198,7 @@ assemble_native_runtime() {
 }
 assemble_app() {
 	assemble_native_runtime
-	mkdir -p "$APP_PATH/Contents/Frameworks/Hammerspoon.app" \\
+	mkdir -p "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \\
 		"$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket"
 	: > "$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket/core.so"
 }
@@ -389,7 +393,7 @@ function checkKeychain(run, label) {
 const FULL_ORDER = [
 	'/socket/core.so',
 	INSTALLED_SOURCE_SUFFIX,
-	'/Contents/Frameworks/Hammerspoon.app',
+	`/Contents/Frameworks/${ENGINE_BUNDLE}`,
 	'/Contents/Frameworks/Sparkle.framework',
 	'/Contents/MacOS/Ergoptia',
 	'/Ergoptia.app'
@@ -529,7 +533,7 @@ const failed = replay(BUILD, {
 	base64: B64,
 	password: P12_PASSWORD,
 	dr: CERT_DR,
-	failOn: 'Hammerspoon.app'
+	failOn: ENGINE_BUNDLE
 });
 check(failed.status !== 0, 'a failed signature must fail the build');
 check(

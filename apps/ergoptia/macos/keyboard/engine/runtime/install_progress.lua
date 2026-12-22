@@ -26,6 +26,10 @@
 ---    administrator password, the file copy, the services), so the window's
 ---    step log shows the current action, not only the step (field report
 ---    2026-12-18: an empty log area under « Préparation… »).
+--- 6. Hand-Over: a part that the next one continues without a break (the
+---    install, then the in-place admission, then the driver approval it may
+---    wait for) hands its session over instead of ending it, so the window and
+---    its step log stay one (field report 2026-12-21).
 --- ==============================================================================
 
 local M = {}
@@ -49,6 +53,9 @@ M.NOTE_OUTCOMES = { running = true, done = true, failed = true }
 --- Each step's position in M.STEPS.
 M.STEP_INDEX = {}
 for index, step in ipairs(M.STEPS) do M.STEP_INDEX[step] = index end
+
+--- The parts that report, held once in _shared.
+M.ORIGIN = Names.ORIGIN
 
 --- The kinds of event observers receive, held once in _shared.
 M.EVENT = Names.EVENT
@@ -156,6 +163,11 @@ function M.step(origin, step, info, retry)
 		Logger.error(LOG, "Install progress step refused: origin %s, step %s.", tostring(origin), tostring(step))
 		return false
 	end
+	if _session and _session.origin ~= origin and _session.successor == origin then
+		-- The running part yielded to this one: the same window and step log go on.
+		Logger.info(LOG, "Remap engine install passed from %s to %s.", _session.origin, origin)
+		_session.origin, _session.successor, _session.retry = origin, nil, nil
+	end
 	if _session and _session.origin ~= origin then
 		Logger.error(LOG, "Install progress step %s of %s refused: %s is still running.", step, origin,
 			_session.origin)
@@ -230,6 +242,44 @@ function M.finish(origin, outcome, reason, detail)
 	else
 		error("install_progress.finish(): unknown outcome " .. tostring(outcome), 2)
 	end
+	return true
+end
+
+--- Hands the running session of an origin to the part that continues it,
+--- publishing nothing: the same window, step and step log go on, and the first
+--- origin's later reports are ignored (field report 2026-12-21: the in-place
+--- admission after the install was only in the menu bar and the Tap-Holds title).
+--- @param origin string The origin that began the session.
+--- @param successor string The origin that continues it.
+--- @return boolean handed False when no session of the origin runs.
+function M.hand_over(origin, successor)
+	assert(type(successor) == "string" and successor ~= "" and successor ~= origin,
+		"install_progress.hand_over(): a different successor is required")
+	if not _session or _session.origin ~= origin then
+		Logger.debug(LOG, "Install progress hand-over of %s to %s ignored: no session of its own.", tostring(origin),
+			successor)
+		return false
+	end
+	Logger.info(LOG, "Remap engine install (%s) continues as %s at step %s.", origin, successor, _session.step)
+	_session.origin, _session.successor = successor, nil
+	return true
+end
+
+--- Lets a later part take the running session over with its first step, so a
+--- part that waits (the in-place admission) does not refuse the one it may
+--- start (the driver approval watch). Until then the origin still reports.
+--- @param origin string The origin that began the session.
+--- @param successor string The origin whose first step takes the session over.
+--- @return boolean accepted False when no session of the origin runs.
+function M.yield_to(origin, successor)
+	assert(type(successor) == "string" and successor ~= "" and successor ~= origin,
+		"install_progress.yield_to(): a different successor is required")
+	if not _session or _session.origin ~= origin then
+		Logger.debug(LOG, "Install progress yield of %s to %s ignored: no session of its own.", tostring(origin),
+			successor)
+		return false
+	end
+	_session.successor = successor
 	return true
 end
 

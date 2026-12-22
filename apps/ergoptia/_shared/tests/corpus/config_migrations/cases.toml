@@ -117,5 +117,7 @@ cases = [
 	"shipped_retired_hotstring_switches_hand_edited_on_windows",
 	"op_rebuild_map",
 	"shipped_app_keyed_maps_rebuilt_on_macos",
-	"shipped_app_keyed_maps_kept_on_windows_and_linux"
+	"shipped_app_keyed_maps_kept_on_windows_and_linux",
+	"op_rebuild_map_members",
+	"shipped_game_chat_vision_rebuilt_on_macos"
 ]
