@@ -19,7 +19,7 @@
  *    registry and profile are copies, so a clone takes milliseconds and no run
  *    inherits what an earlier test left behind.
  *
- * USAGE:  node tools/test/lib/wine-host.cjs --install | --status
+ * USAGE:  node wine-host.cjs --install | --status
  * ==============================================================================
  */
 
@@ -32,7 +32,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const INSTALL_COMMAND = 'sudo bash tools/dev/install-cloud-host.sh';
+const INSTALL_COMMAND = `sudo bash ${repoPaths.rel('tools', 'dev', 'install-cloud-host.sh')}`;
 const INTERPRETER = 'AutoHotkey64.exe';
 const TEMPLATE = 'prefix';
 const STAMP = 'wine-version';
@@ -81,8 +81,9 @@ function unavailable() {
 	if (process.platform !== 'linux') return 'Wine runs the AutoHotkey suite on Linux hosts only';
 	const version = wineVersion();
 	if (version === null) return repair('Wine is not installed');
+	const folders = (process.env.PATH || '').split(path.delimiter);
 	for (const tool of ['Xvfb', 'unzip'])
-		if (spawnSync('sh', ['-c', `command -v ${tool}`]).status !== 0)
+		if (!folders.some((folder) => fs.existsSync(path.join(folder, tool))))
 			return repair(`${tool} is not installed`);
 	const pin = pinnedRuntime();
 	if (sha256(path.join(cacheDir(), pin.asset)) !== pin.sha256)
@@ -288,10 +289,8 @@ function windowsPath(file) {
 
 module.exports = {
 	INSTALL_COMMAND,
-	pinnedRuntime,
-	cacheDir,
+	wineVersion,
 	unavailable,
-	install,
 	openSession,
 	windowsPath
 };
@@ -304,7 +303,7 @@ if (require.main === module) {
 		console.log(reason ? `wine-host: ${reason}` : 'wine-host: ready');
 		process.exitCode = reason ? 1 : 0;
 	} else {
-		console.error('usage: node tools/test/lib/wine-host.cjs --install | --status');
+		console.error('usage: node wine-host.cjs --install | --status');
 		process.exitCode = 2;
 	}
 }

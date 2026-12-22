@@ -20,18 +20,21 @@
 #    account name from their logs, which would erase every « dev » channel name.
 #
 # USAGE:
-#   sudo bash tools/dev/install-cloud-host.sh [--user <name>]   # the whole host
-#   bash tools/dev/install-cloud-host.sh --wine-runtime         # AutoHotkey only
+#   sudo bash install-cloud-host.sh [--user <name>]   # the whole host
+#   bash install-cloud-host.sh --wine-runtime         # AutoHotkey only
 #
 # --wine-runtime needs no root: it stores the pinned AutoHotkey archive and one
-# initialised Wine prefix in the running user's cache (tools/test/lib/wine-host.cjs).
+# initialised Wine prefix in the running user's cache (wine-host.cjs).
 # ==============================================================================
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-SELF="tools/dev/install-cloud-host.sh"
-PINS="$ROOT/tools/dev/cloud-host-pins.json"
+DEV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+TOOLS_ROOT="$(dirname "$DEV_DIR")"
+ROOT="$(dirname "$TOOLS_ROOT")"
+SELF="$(basename "${BASH_SOURCE[0]}")"
+PINS="$DEV_DIR/cloud-host-pins.json"
+WINE_HOST="$TOOLS_ROOT/test/lib/wine-host.cjs"
 TOOLS_DIR=/opt/ergopti-host
 BIN_DIR=/usr/local/bin
 GATE_USER=runner
@@ -70,8 +73,14 @@ fetch() {
 install_packages() {
 	local packages=(
 		wine wine64 xvfb unzip
-		lua5.4 luajit lua-luv lua-filesystem
+		lua5.4 luajit lua-luv lua-filesystem lua-posix lua-lgi
 		libsecret-tools sqlite3 libxml2-utils p7zip-full iproute2 python3-venv
+		# The native X11 and network gates of the Linux driver, as ci-linux.yml installs them.
+		libxkbcommon-x11-0 libxkbcommon-tools libx11-xcb1 libxtst6 xkb-data x11-xkb-utils
+		openbox xdotool wmctrl x11-utils x11-xserver-utils xfonts-base
+		glib-networking gsettings-desktop-schemas dconf-gsettings-backend dbus
+		# The sandboxed run of install.sh looks for the host's xdg-open.
+		xdg-utils
 	)
 	say "installing the Ubuntu packages"
 	apt-get update -qq
@@ -110,7 +119,7 @@ install_powershell() {
 
 install_ruff() {
 	local version
-	version="$("$BIN_DIR/node" "$ROOT/tools/lint/format.cjs" --ruff-version)"
+	version="$("$BIN_DIR/node" "$TOOLS_ROOT/lint/format.cjs" --ruff-version)"
 	if [ ! -x "$TOOLS_DIR/ruff-$version/bin/ruff" ]; then
 		say "installing Ruff $version"
 		python3 -m venv "$TOOLS_DIR/ruff-$version"
@@ -167,7 +176,7 @@ while [ "$#" -gt 0 ]; do
 			shift 2
 			;;
 		--wine-runtime)
-			exec node "$ROOT/tools/test/lib/wine-host.cjs" --install
+			exec node "$WINE_HOST" --install
 			;;
 		*) die "unknown option '$1'" ;;
 	esac
@@ -192,7 +201,7 @@ install_go
 create_user
 say "preparing Wine for $GATE_USER"
 runuser -u "$GATE_USER" -- env HOME="$(getent passwd "$GATE_USER" | cut -d: -f6)" \
-	"$BIN_DIR/node" "$ROOT/tools/test/lib/wine-host.cjs" --install
+	"$BIN_DIR/node" "$WINE_HOST" --install
 
 cat <<EOF
 [cloud-host] ready. Work as $GATE_USER from now on:

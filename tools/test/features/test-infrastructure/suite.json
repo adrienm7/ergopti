@@ -761,6 +761,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-browser-scenarios.cjs"],
 			"repro": "npm run test:browser-scenarios"
+		},
+		{
+			"id": "js-ahk-wine-suite",
+			"ordinal": 898,
+			"name": "a Linux host runs the Windows suite under Wine, and the ledger of what Wine cannot pass only shrinks",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-wine-suite.cjs"],
+			"repro": "npm run test:ahk-wine-suite"
 		}
 	]
 }
