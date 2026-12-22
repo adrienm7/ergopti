@@ -3,15 +3,24 @@
 <script>
 	import Community from '#lib/components/site/Community.svelte';
 	import { resolve } from '$app/paths';
+	import Figures from '#lib/components/site/Figures.svelte';
+	import Ideas from '#lib/components/site/Ideas.svelte';
+	import Keys from '#lib/components/site/Keys.svelte';
 	import LayeredBoard from '#lib/components/site/LayeredBoard.svelte';
+	import Ranking from '#lib/components/site/Ranking.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES, TRY_LAYOUT } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, number } = translator();
-	const FACTS = ['digits', 'french', 'symbols', 'keyboards'];
 	const measure = (value, { unit, digits }) =>
 		`${number(value, { minimumFractionDigits: digits })}${unit === '%' ? '%' : ` ${unit}`}`;
+	const figure = (row, note) => ({
+		value: measure(row.ours, row),
+		text: t(`layout.numbers.${row.id}`),
+		note: t(note, { ...row, value: measure(row.theirs, row) })
+	});
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -33,87 +42,62 @@
 	/>
 </div>
 
-<section class="band alt">
-	<div class="wrap">
-		<div class="intro">
-			<h2>{t('layout.numbers.title')}</h2>
-			<p class="lead">{t('layout.numbers.lead')}</p>
-		</div>
-		<ul class="numbers">
-			{#each data.measures as row (row.id)}
-				<li>
-					<strong>{measure(row.ours, row)}</strong>
-					{t(`layout.numbers.${row.id}`)}
-					<small>{t('layout.numbers.against', { value: measure(row.theirs, row) })}</small>
-				</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section
+	tone="alt"
+	kicker={t('layout.numbers.kicker')}
+	title={t('layout.numbers.title')}
+	lead={t('layout.numbers.lead')}
+>
+	<Figures items={data.measures.map((row) => figure(row, 'layout.numbers.against'))} />
+</Section>
 
-<section class="band">
-	<div class="wrap">
-		<h2 class="wide">{t('layout.facts.title')}</h2>
-		<ul class="features">
-			{#each FACTS as id (id)}
-				<li>
-					<h3>{t(`layout.facts.${id}.title`)}</h3>
-					<p>{t(`layout.facts.${id}.text`)}</p>
-				</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section kicker={t('layout.facts.kicker')} title={t('layout.facts.title')}>
+	<Ideas path="layout.facts" ids={data.facts.map(({ id }) => id)} cards pairs>
+		{#snippet before(id)}
+			<p class="sketch" aria-hidden="true">
+				<Keys keys={data.facts.find((fact) => fact.id === id).keys} />
+			</p>
+		{/snippet}
+	</Ideas>
+</Section>
 
-<section class="band night">
-	<div class="wrap">
-		<div class="intro">
-			<h2>{t('layout.honest.title')}</h2>
-			<p class="lead">{t('layout.honest.text')}</p>
-			<div class="actions">
-				<a class="more" href={resolve(ROUTES.compromises)}>{t('layout.honest.compromises')}</a>
-				<a class="more" href={resolve(ROUTES.notFor)}>{t('layout.honest.not_for')}</a>
-			</div>
-		</div>
-	</div>
-</section>
-
-<section class="band">
-	<div class="wrap intro">
-		<h2>{t('layout.next.title')}</h2>
-		<p class="lead">{t('layout.next.text')}</p>
+<Section
+	tone="alt"
+	kicker={t('layout.next.kicker')}
+	title={t('layout.next.title')}
+	lead={t('layout.next.text')}
+>
+	<article class="column chart">
+		<Ranking title={t('home.measure.french')} note={t('home.measure.corpus')} rows={data.french} />
+	</article>
+	<p class="next-page">
 		<a class="more" href={resolve(ROUTES.compare)}>{t('layout.next.link')}</a>
-	</div>
-</section>
+	</p>
+</Section>
+
+<Section
+	tone="night"
+	kicker={t('layout.honest.kicker')}
+	title={t('layout.honest.title')}
+	lead={t('layout.honest.text')}
+>
+	<Figures items={data.behind.map((row) => figure(row, 'layout.honest.better'))} />
+	<p class="next-page actions">
+		<a class="more" href={resolve(ROUTES.compromises)}>{t('layout.honest.compromises')}</a>
+		<a class="more" href={resolve(ROUTES.notFor)}>{t('layout.honest.not_for')}</a>
+	</p>
+</Section>
 
 <Community />
 
 <style>
 	@layer page {
-		.numbers {
-			display: grid;
-			gap: 2rem;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		.sketch {
+			margin-block-end: 1.25rem;
+		}
+
+		.chart {
 			margin-block-start: var(--gap-large);
-		}
-
-		.numbers li {
-			color: var(--muted);
-		}
-
-		.numbers strong {
-			color: var(--ink);
-			display: block;
-			font-family: var(--display);
-			font-size: var(--title);
-			letter-spacing: -0.03em;
-			line-height: 1.1;
-		}
-
-		.numbers small {
-			display: block;
-			font-size: var(--text-small);
-			margin-block-start: 0.375rem;
 		}
 	}
 </style>

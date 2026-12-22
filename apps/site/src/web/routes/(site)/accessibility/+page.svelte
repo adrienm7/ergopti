@@ -33,6 +33,7 @@
 		.statement {
 			display: grid;
 			gap: 2.5rem;
+			justify-content: center;
 			padding-block-end: var(--band);
 		}
 

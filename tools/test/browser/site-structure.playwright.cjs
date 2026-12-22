@@ -31,6 +31,7 @@ const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
+const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
@@ -948,6 +949,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
+	await exerciseLiveParts(page, origin, basePath);
 	await exerciseMotion(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);

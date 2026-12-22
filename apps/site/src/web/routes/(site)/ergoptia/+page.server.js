@@ -1,10 +1,12 @@
 // apps/site/src/web/routes/(site)/ergoptia/+page.server.js
 
+import { figures } from '../../../content/data/catalog/app_figures.json';
 import { content, hotstring, requiredValue } from '#lib/server/data.server.js';
 import { softwareApplication } from '#site-seo/lib/jsonld.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
-import { DOWNLOADS } from '#lib/server/downloads.server.js';
+import { APP_DOWNLOADS } from '#lib/server/downloads.server.js';
+import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { ROUTES } from '#lib/navigation.js';
 import products from '#manifest/products.json' with { type: 'json' };
 
@@ -15,6 +17,7 @@ const SHOWN = ['asap★', 'gpo★', 'fb★', 'coeur'];
 
 /** The app page's data, read at build time. */
 export function load() {
+	const { counts } = content;
 	return {
 		head: pageHead({
 			path: ROUTES.app,
@@ -31,14 +34,15 @@ export function load() {
 			]
 		}),
 		expansions: SHOWN.map(hotstring),
-		hotstrings: content.counts.hotstrings,
-		actions: content.counts.actions,
+		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
+		actions: counts.actions,
 		threshold: requiredValue(`tap_hold.${app}.default_activation_ms`),
-		platforms: Object.entries(DOWNLOADS).map(([id, { app }]) => ({
-			id,
-			href: app,
-			status: content.platforms[id].status,
-			gaps: content.platforms[id].gaps.map((gap) => gap.reason)
-		}))
+		counts: {
+			hotstrings: counts.hotstrings,
+			settings: counts.settings,
+			languages: counts.ui_languages.length
+		},
+		figures,
+		systems: APP_DOWNLOADS
 	};
 }

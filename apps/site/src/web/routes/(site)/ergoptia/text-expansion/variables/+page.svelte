@@ -138,12 +138,6 @@ what the visitor writes. Without a script the field is not shown.
 			white-space: pre-wrap;
 		}
 
-		.note {
-			color: var(--muted);
-			margin-block-start: 1rem;
-			text-align: center;
-		}
-
 		h3 {
 			font-size: var(--title-small);
 			margin-block: 3rem 0.5rem;

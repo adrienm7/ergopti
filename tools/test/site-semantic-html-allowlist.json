@@ -1451,13 +1451,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "div.wrap",
-			"count": 7,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
 			"element": "div.hero",
 			"count": 1,
 			"kind": "layout",
@@ -1472,13 +1465,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "div.intro",
-			"count": 3,
-			"kind": "layout",
-			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
 			"element": "span.arrow",
 			"count": 1,
 			"kind": "styling-hook",
@@ -1486,45 +1472,10 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "div (none)",
-			"count": 2,
-			"kind": "layout",
-			"reason": "The text column of the privacy band, and a dt and dd pair of a dl, which HTML groups with a div."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "div.held",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The hold pair of the dl, which HTML groups with a div."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
 			"element": "div.online",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The full-width row of the privacy grid with its own heading."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "span.badge",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The release status of a system beside its name, from the generated data."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/ai/+page.svelte",
-			"element": "div.wrap",
-			"count": 2,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section around it."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/settings/+page.svelte",
-			"element": "div.wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section around it."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/help/+page.svelte",
@@ -1569,13 +1520,6 @@
 			"reason": "Holds a README section rendered from Markdown; the section element is around it."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/download/+page.svelte",
-			"element": "span.badge",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The release status of a system beside its name, from the generated data."
-		},
-		{
 			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
 			"element": "div.hero",
 			"count": 1,
@@ -1585,23 +1529,9 @@
 		{
 			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
 			"element": "div.actions",
-			"count": 2,
+			"count": 1,
 			"kind": "layout",
 			"reason": "The row of links under a lead."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
-			"element": "div.wrap",
-			"count": 4,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
-			"element": "div.intro",
-			"count": 2,
-			"kind": "layout",
-			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/learn/blog/+page.svelte",
@@ -1616,6 +1546,27 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "A dt and dd pair of the glossary's dl, which HTML groups with a div; it carries the term's anchor."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Downloads.svelte",
+			"element": "span.badge",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The release status of a system beside its name, from the generated data."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/TapHold.svelte",
+			"element": "div (none)",
+			"count": 1,
+			"kind": "layout",
+			"reason": "A term and its description, the one group HTML lets a dl hold; it also carries the role being shown."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/help/+page.svelte",
+			"element": "div (none)",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The answer of a question, whose address opens the disclosure that holds it."
 		}
 	],
 	"svelteIgnores": [

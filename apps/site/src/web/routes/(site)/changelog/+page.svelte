@@ -40,6 +40,8 @@
 			display: grid;
 			gap: 0.25rem 2rem;
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+			margin-inline: auto;
+			max-inline-size: 48rem;
 			padding-block: 1.25rem;
 		}
 

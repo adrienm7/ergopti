@@ -3,14 +3,17 @@
 <script>
 	import { asset, resolve } from '$app/paths';
 	import Board from '#lib/components/site/Board.svelte';
+	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES } from '#lib/navigation.js';
 	import products from '#manifest/products.json' with { type: 'json' };
 
 	let { data } = $props();
-	const { t, list } = translator();
+	const { t } = translator();
 	const TRIES = ['expand', 'double', 'capslock', 'undo'];
+	const LIMITS = ['system', 'browser', 'mac', 'own'];
 	/** The layout the live part starts with, which has the ★ key. */
 	const LAYOUT = `${products.products.layout.current.slug}_plus`;
 </script>
@@ -20,7 +23,7 @@
 	<script type="module" src={asset('js/playground.js')}></script>
 </svelte:head>
 
-<PageTitle title={t('playground.heading')} lead={t('playground.lead')} />
+<PageTitle kicker={t('products.app')} title={t('playground.heading')} lead={t('playground.lead')} />
 
 <section class="wrap" aria-labelledby="playground-board">
 	<h2 id="playground-board" class="spoken">{t('playground.board')}</h2>
@@ -43,32 +46,19 @@
 	</section>
 </section>
 
-<section class="band wrap">
-	<h2>{t('playground.try.title')}</h2>
-	<ul class="features">
-		{#each TRIES as id (id)}
-			<li>
-				<h3>{t(`playground.try.${id}.title`)}</h3>
-				<p>{t(`playground.try.${id}.text`)}</p>
-			</li>
-		{/each}
-	</ul>
-</section>
+<Section tone="alt" kicker={t('playground.try.kicker')} title={t('playground.try.title')}>
+	<Ideas path="playground.try" ids={TRIES} cards pairs />
+</Section>
 
-<section class="band wrap">
-	<h2>{t('playground.limits.title')}</h2>
-	<ul class="limits">
-		{#each list('playground.limits.items') as item (item)}<li>{item}</li>{/each}
-	</ul>
-	<a class="more" href={resolve(ROUTES.app)}>{t('playground.limits.link')}</a>
-</section>
+<Section kicker={t('playground.limits.kicker')} title={t('playground.limits.title')}>
+	<Ideas path="playground.limits.items" ids={LIMITS} pairs />
+	<p class="next-page">
+		<a class="more" href={resolve(ROUTES.app)}>{t('playground.limits.link')}</a>
+	</p>
+</Section>
 
 <style>
 	@layer page {
-		h2 {
-			font-size: var(--title);
-		}
-
 		/* Holds the height of the live part, so that starting it moves nothing below. */
 		.live {
 			align-content: start;
@@ -141,15 +131,6 @@
 		.live :global(.figures button) {
 			cursor: pointer;
 			margin-inline-start: 1rem;
-		}
-
-		.limits {
-			display: grid;
-			gap: 0.75rem;
-			list-style: disc;
-			margin-block: 1.5rem;
-			max-inline-size: 38rem;
-			padding-inline-start: 1.25rem;
 		}
 	}
 </style>

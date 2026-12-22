@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import AppPages from '#lib/components/site/AppPages.svelte';
 	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
+	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
@@ -20,18 +21,11 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-{#snippet ideas(section)}
-	<ul class="features">
-		{#each IDEAS[section] as id (id)}
-			<li>
-				<h3>{t(`expansion.${section}.items.${id}.title`)}</h3>
-				<p>{t(`expansion.${section}.items.${id}.text`)}</p>
-			</li>
-		{/each}
-	</ul>
-{/snippet}
-
-<PageTitle title={t('expansion.heading')} lead={t('expansion.lead', { count: data.count })} />
+<PageTitle
+	kicker={t('products.app')}
+	title={t('expansion.heading')}
+	lead={t('expansion.lead', { count: data.count })}
+/>
 <AppPages />
 <EntryFinder source="{resolve(ROUTES.expansion)}/entries.json" />
 
@@ -62,7 +56,7 @@
 </Section>
 
 <Section kicker={t('expansion.how.kicker')} title={t('expansion.how.title')}
-	>{@render ideas('how')}</Section
+	><Ideas path="expansion.how.items" ids={IDEAS.how} /></Section
 >
 
 <Section
@@ -71,7 +65,7 @@
 	title={t('expansion.own.title')}
 	lead={t('expansion.own.lead')}
 >
-	{@render ideas('own')}
+	<Ideas path="expansion.own.items" ids={IDEAS.own} />
 	<p class="next-page">
 		<a class="more" href={resolve(ROUTES.variables)}
 			>{t('expansion.own.link', { count: data.variables })}</a
@@ -80,7 +74,7 @@
 </Section>
 
 <Section kicker={t('expansion.limits.kicker')} title={t('expansion.limits.title')}
-	>{@render ideas('limits')}</Section
+	><Ideas path="expansion.limits.items" ids={IDEAS.limits} /></Section
 >
 
 <style>
@@ -109,11 +103,6 @@
 
 		samp {
 			font-family: inherit;
-		}
-
-		.next-page {
-			margin-block-start: 2.5rem;
-			text-align: center;
 		}
 	}
 </style>

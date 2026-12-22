@@ -62,6 +62,7 @@ script, the page says so and leads to the lists.
 		.finder {
 			display: grid;
 			gap: 1.25rem;
+			justify-content: center;
 			justify-items: start;
 			padding-block-end: var(--band);
 		}

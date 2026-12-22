@@ -2,86 +2,65 @@
 
 <script>
 	import AppPages from '#lib/components/site/AppPages.svelte';
+	import Figures from '#lib/components/site/Figures.svelte';
+	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Scroller from '#lib/components/site/Scroller.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 
 	let { data } = $props();
-	const { t, list } = translator();
+	const { t, number } = translator();
 	const DOES = ['continue', 'correct', 'rewrite'];
+	const PRIVATE = ['passwords', 'excluded', 'off'];
 	const ENGINES = ['ollama', 'mlx', 'server'];
+	const figures = [
+		{ value: number(data.models), text: t('ai.models.count_text') },
+		{ value: number(data.makers.length), text: t('ai.models.makers_text') },
+		{ value: `${data.range.min} – ${data.range.max}`, text: t('ai.models.range_text') }
+	];
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<PageTitle title={t('ai.heading')} lead={t('ai.lead')} />
+<PageTitle kicker={t('products.app')} title={t('ai.heading')} lead={t('ai.lead')} />
 <AppPages />
 
-<section class="band wrap">
-	<h2>{t('ai.does.title')}</h2>
-	<ul class="features">
-		{#each DOES as id (id)}
-			<li>
-				<h3>{t(`ai.does.items.${id}.title`)}</h3>
-				<p>
-					{t(`ai.does.items.${id}.text`, {
-						ms: data.defaults.debounceMs,
-						suggestions: data.defaults.numPredictions
-					})}
-				</p>
-			</li>
-		{/each}
-	</ul>
-</section>
+<Section kicker={t('ai.does.kicker')} title={t('ai.does.title')}>
+	<Ideas
+		path="ai.does.items"
+		ids={DOES}
+		values={{ ms: data.defaults.debounceMs, suggestions: data.defaults.numPredictions }}
+	/>
+</Section>
 
-<section class="band night">
-	<div class="wrap">
-		<h2>{t('ai.privacy.title')}</h2>
-		<ul class="points">
-			{#each list('ai.privacy.items') as item (item)}<li>{item}</li>{/each}
+<Section tone="night" kicker={t('ai.privacy.kicker')} title={t('ai.privacy.title')}>
+	<Ideas path="ai.privacy.items" ids={PRIVATE} />
+</Section>
+
+<Section kicker={t('ai.engines.kicker')} title={t('ai.engines.title')} lead={t('ai.engines.lead')}>
+	<Ideas path="ai.engines.items" ids={ENGINES} cards />
+</Section>
+
+<Section
+	tone="alt"
+	kicker={t('ai.remote.kicker')}
+	title={t('ai.remote.title')}
+	lead={t('ai.remote.lead', { characters: data.defaults.contextLength })}
+>
+	<p class="note">{t('ai.remote.keys')}</p>
+	<details class="fold providers column">
+		<summary>{t('ai.remote.list', { count: data.providers.length })}</summary>
+		<ul>
+			{#each data.providers as name (name)}<li>{name}</li>{/each}
 		</ul>
-	</div>
-</section>
+	</details>
+</Section>
 
-<section class="band wrap">
-	<h2>{t('ai.engines.title')}</h2>
-	<h3>{t('ai.engines.local')}</h3>
-	<ul class="features engines">
-		{#each ENGINES as id (id)}
-			<li class="card">
-				<h4>{t(`ai.engines.${id}.name`)}</h4>
-				<p>{t(`ai.engines.${id}.text`)}</p>
-			</li>
-		{/each}
-	</ul>
-	<section class="text">
-		<h3>{t('ai.engines.remote')}</h3>
-
-		<p>{t('ai.engines.remote_text', { count: data.providers.length })}</p>
-		<p>
-			<strong>{t('ai.engines.remote_warning', { characters: data.defaults.contextLength })}</strong>
-		</p>
-		<p>{t('ai.engines.keys')}</p>
-		<details class="providers">
-			<summary>{t('ai.engines.list')}</summary>
-			<ul>
-				{#each data.providers as name (name)}<li>{name}</li>{/each}
-			</ul>
-		</details>
-	</section>
-</section>
-
-<section class="band alt">
-	<div class="wrap">
-		<h2>{t('ai.models.title')}</h2>
-		<p class="text">
-			{t('ai.models.lead', {
-				models: data.models,
-				makers: data.makers.length,
-				smallest: data.range.min,
-				largest: data.range.max
-			})}
-		</p>
+<Section kicker={t('ai.models.kicker')} title={t('ai.models.title')} lead={t('ai.models.lead')}>
+	<Figures items={figures} />
+	<details class="fold makers">
+		<summary>{t('ai.models.list')}</summary>
 		<Scroller label={t('ai.models.caption')}>
 			<table class="matrix">
 				<caption class="spoken">{t('ai.models.caption')}</caption>
@@ -105,68 +84,29 @@
 				</tbody>
 			</table>
 		</Scroller>
-	</div>
-</section>
+	</details>
+</Section>
 
-<section class="band wrap">
-	<h2>{t('ai.profiles.title')}</h2>
-	<p class="text">{t('ai.profiles.lead')}</p>
-	<ul class="points">
+<Section
+	tone="alt"
+	kicker={t('ai.profiles.kicker')}
+	title={t('ai.profiles.title')}
+	lead={t('ai.profiles.lead')}
+>
+	<ul class="chips">
 		{#each data.profiles as label (label)}<li>{label}</li>{/each}
 	</ul>
-</section>
+</Section>
 
 <style>
 	@layer page {
-		h2 {
-			font-size: var(--title);
+		.fold {
+			margin-block-start: 2.5rem;
 		}
 
-		h3 {
-			font-size: var(--title-small);
-			margin-block-start: 2rem;
-		}
-
-		.features h3 {
-			margin-block-start: 0;
-		}
-
-		h4 {
-			font-size: 1.1875rem;
-		}
-
-		.engines {
-			gap: var(--gap);
-			margin-block-start: 1rem;
-		}
-
-		.text {
-			margin-block-start: 1rem;
-			max-inline-size: 38rem;
-		}
-
-		.text > p {
-			margin-block-start: 0.75rem;
-		}
-
-		.points {
-			display: grid;
-			gap: 0.75rem;
-			list-style: disc;
-			margin-block-start: 1.5rem;
-			max-inline-size: 38rem;
-			padding-inline-start: 1.25rem;
-		}
-
-		details ul {
+		.providers ul {
 			columns: 12rem;
 			padding-block-end: 1rem;
-		}
-
-		summary {
-			align-content: center;
-			cursor: pointer;
-			min-block-size: var(--target);
 		}
 	}
 </style>

@@ -1,8 +1,7 @@
 // apps/site/src/web/routes/(site)/download/+page.server.js
 
 import history from '../../../content/data/_history/site_history.json';
-import { content } from '#lib/server/data.server.js';
-import { DOWNLOADS } from '#lib/server/downloads.server.js';
+import { APP_DOWNLOADS, DOWNLOADS } from '#lib/server/downloads.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
@@ -20,11 +19,6 @@ export function load() {
 		}),
 		version: latest.version,
 		day: latest.date.slice(0, 10),
-		systems: Object.entries(DOWNLOADS).map(([id, { app, layout }]) => ({
-			id,
-			app,
-			layout,
-			status: content.platforms[id].status
-		}))
+		systems: APP_DOWNLOADS.map((system) => ({ ...system, layout: DOWNLOADS[system.id].layout }))
 	};
 }

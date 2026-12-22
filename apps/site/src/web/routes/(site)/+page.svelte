@@ -4,6 +4,8 @@
 	import { resolve } from '$app/paths';
 	import Board from '#lib/components/site/Board.svelte';
 	import Community from '#lib/components/site/Community.svelte';
+	import Figures from '#lib/components/site/Figures.svelte';
+	import Ideas from '#lib/components/site/Ideas.svelte';
 	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import Ranking from '#lib/components/site/Ranking.svelte';
@@ -124,28 +126,23 @@
 	title={t('home.figures.title')}
 	lead={t('home.figures.lead')}
 >
-	<ul class="figures">
-		{#each Object.entries(data.counts) as [id, value] (id)}
-			<li class="card"><strong>{number(value)}</strong> {t(`home.figures.${id}`)}</li>
-		{/each}
-		{#each data.figures as { id, value, unit, conditions } (id)}
-			<li class="card">
-				<strong>{number(value)} {unit}</strong>
-				{t(`home.figures.${id}`)} <small>{conditions}</small>
-			</li>
-		{/each}
-	</ul>
+	<Figures
+		items={[
+			...Object.entries(data.counts).map(([id, value]) => ({
+				value: number(value),
+				text: t(`home.figures.${id}`)
+			})),
+			...data.figures.map(({ id, value, unit, conditions }) => ({
+				value: `${number(value)} ${unit}`,
+				text: t(`home.figures.${id}`),
+				note: conditions
+			}))
+		]}
+	/>
 </Section>
 
 <Section kicker={t('home.limits.kicker')} title={t('home.limits.title')}>
-	<ul class="features pairs">
-		{#each LIMITS as id (id)}
-			<li>
-				<h3>{t(`home.limits.items.${id}.title`)}</h3>
-				<p>{t(`home.limits.items.${id}.text`)}</p>
-			</li>
-		{/each}
-	</ul>
+	<Ideas path="home.limits.items" ids={LIMITS} pairs />
 </Section>
 
 <Section
@@ -249,10 +246,6 @@
 			margin-block: 2rem;
 		}
 
-		.next-page {
-			text-align: center;
-		}
-
 		.chart {
 			margin: var(--gap-large) auto 0;
 			max-inline-size: 36rem;
@@ -261,32 +254,6 @@
 		.honest {
 			color: var(--muted);
 			margin-block: 2rem 1rem;
-		}
-
-		.figures {
-			display: grid;
-			gap: var(--gap);
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-			margin-block-start: var(--gap-large);
-		}
-
-		.figures li {
-			color: var(--muted);
-			text-align: center;
-		}
-
-		.figures strong {
-			color: var(--ink);
-			display: block;
-			font-family: var(--display);
-			font-size: var(--title);
-			letter-spacing: -0.03em;
-			line-height: 1.1;
-		}
-
-		.figures small {
-			display: block;
-			font-size: var(--text-small);
 		}
 
 		.articles {
