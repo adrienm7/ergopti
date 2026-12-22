@@ -682,3 +682,16 @@ helpers.describe("Config.load_tap_hold_keys: a modifier held before the key", fu
 		helpers.assert_eq(found, 5, "every native-under-modifier key must be in the shipped data")
 	end)
 end)
+
+helpers.describe("Key binding: whose tap it is", function()
+	helpers.it("(claims-tap) a tap or a dance slot claims the taps, a hold alone does not", function()
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local slot = Binding.action_fields()[3]
+		helpers.assert_true(Binding.is_dance_field(slot), "the third action field is a dance slot")
+		helpers.assert_true(Binding.claims_tap({ tap = "copy", hold = "shift" }))
+		helpers.assert_true(Binding.claims_tap({ tap = "none", hold = "shift", [slot] = "cut" }),
+			"a dance with no single tap still counts the taps")
+		helpers.assert_true(not Binding.claims_tap({ tap = "none", hold = "shift" }))
+		helpers.assert_true(not Binding.claims_tap(nil))
+	end)
+end)

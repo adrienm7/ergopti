@@ -4940,6 +4940,16 @@ function M.get_tap_action(key_id)
 	return cfg and cfg.tap or "none"
 end
 
+--- Whether a tap of a key is a tap-hold rule's to run: the key has a tap action
+--- or a tap-dance slot. Nothing else may read such a tap (a double-tap shortcut
+--- on the same modifier), or one gesture would act twice.
+--- @param key_id string Key id as defined in tap_hold_keys.json.
+--- @return boolean
+function M.claims_tap(key_id)
+	if not require_state("claims_tap") then return false end
+	return require("keyboard.engine.runtime.key_binding").claims_tap(_state.tap_hold_config[key_id])
+end
+
 --- Returns the current hold action id for a key.
 --- @param key_id string Key id as defined in tap_hold_keys.json.
 --- @return string action_id

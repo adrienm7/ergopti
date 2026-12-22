@@ -1064,6 +1064,17 @@ function M.has_tap_dance(key_id)
 	return dance ~= nil and dance.id == key_id
 end
 
+--- Whether a tap of a key is the tap-hold engine's to run: the key has a tap
+--- action or a tap-dance slot. Nothing else may read such a tap (a double-tap
+--- shortcut on the same modifier), or one gesture would act twice.
+--- @param key_id string
+--- @return boolean
+function M.claims_tap(key_id)
+	local tap = M.get_tap_action(key_id)
+	if tap ~= nil and tap ~= "" then return true end
+	return M.has_tap_dance(key_id)
+end
+
 --- Captures an editor's original configuration, independently of input authority.
 --- Disabled features, an absent user file and a pause remain editable: a pause
 --- stops typing, not configuration (EDD-1). The reload of an edit made while
