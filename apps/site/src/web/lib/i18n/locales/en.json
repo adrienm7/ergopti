@@ -588,6 +588,14 @@
 				"text": "Common phrases with the ★ key."
 			}
 		},
+		"find": {
+			"label": "Find an entry",
+			"results": "Entries found",
+			"none": "No entry has these characters.",
+			"one": "1 entry found.",
+			"other": "# entries found.",
+			"first": "# entries found. The first % are shown."
+		},
 		"how": {
 			"title": "How an abbreviation fires",
 			"items": {

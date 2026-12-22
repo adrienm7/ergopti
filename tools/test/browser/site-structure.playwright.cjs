@@ -29,6 +29,7 @@ const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
+const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { menuOf, siteLayoutModel, visit } = newPages;
@@ -1050,6 +1051,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
+	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);
 	await exerciseTextReplacements(page, origin, basePath);

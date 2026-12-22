@@ -2,8 +2,7 @@
 
 <!--
 The search. js/search.js fills the page from the Pagefind index the
-build writes; it is the only script of the new pages. The words it shows are
-given to it as data attributes, so they stay in the catalogue. Without a
+build writes. The words it shows are given to it as data attributes, so they stay in the catalogue. Without a
 script, the page says so and leads to the lists.
 -->
 
@@ -34,8 +33,15 @@ script, the page says so and leads to the lists.
 	data-failed={t('search.failed')}
 >
 	<form method="get">
-		<label for="query">{t('search.label')}</label>
-		<input id="query" name="q" type="search" autocomplete="off" spellcheck="false" />
+		<label class="search-label" for="query">{t('search.label')}</label>
+		<input
+			class="search-field"
+			id="query"
+			name="q"
+			type="search"
+			autocomplete="off"
+			spellcheck="false"
+		/>
 		<button class="button" type="submit">{t('search.submit')}</button>
 	</form>
 	<p role="status"></p>
@@ -69,18 +75,7 @@ script, the page says so and leads to the lists.
 		}
 
 		label {
-			font-weight: 600;
 			grid-column: 1 / -1;
-		}
-
-		input {
-			background: var(--raised);
-			border: var(--hairline) solid var(--edge);
-			border-radius: var(--round);
-			color: var(--ink);
-			inline-size: 100%;
-			min-block-size: 3rem;
-			padding-inline: 1.25rem;
 		}
 
 		ol {

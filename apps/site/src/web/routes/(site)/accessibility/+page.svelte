@@ -40,7 +40,7 @@
 			display: grid;
 			gap: 0.75rem;
 			justify-items: start;
-			max-inline-size: 42rem;
+			max-inline-size: 38rem;
 		}
 
 		h2 {

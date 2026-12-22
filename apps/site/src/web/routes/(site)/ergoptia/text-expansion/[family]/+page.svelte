@@ -1,6 +1,8 @@
 <!-- apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte -->
 
 <script>
+	import { asset } from '$app/paths';
+	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import Opening from '#lib/components/site/Opening.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES } from '#lib/navigation.js';
@@ -9,7 +11,10 @@
 	const { t, number } = translator();
 </script>
 
-<svelte:head>{@html data.head}</svelte:head>
+<svelte:head>
+	{@html data.head}
+	<script type="module" src={asset('js/find.js')}></script>
+</svelte:head>
 
 <Opening
 	title={data.name}
@@ -20,6 +25,8 @@
 	parent={{ route: ROUTES.expansion, label: t('expansion.name') }}
 />
 
+<EntryFinder lang={data.lang} />
+
 <!-- Folded, a list of a thousand rows costs no layout; a family of one part shows it at once. -->
 {#each data.sections as { id, label, entries } (id)}
 	<details class="wrap part" open={data.sections.length === 1}>
@@ -27,7 +34,7 @@
 			<h2 {id}>{label}</h2>
 			<small>{number(entries.length)}</small>
 		</summary>
-		<table class="matrix">
+		<table class="matrix entries">
 			<caption class="spoken">{label}</caption>
 			<thead>
 				<tr>
@@ -69,17 +76,6 @@
 			color: var(--muted);
 			font-size: var(--text-small);
 			margin-inline-start: 0.5rem;
-		}
-
-		.matrix {
-			max-inline-size: 44rem;
-			table-layout: fixed;
-		}
-
-		.matrix td {
-			overflow-wrap: anywhere;
-			padding-block: 0.375rem;
-			white-space: pre-wrap;
 		}
 	}
 </style>
