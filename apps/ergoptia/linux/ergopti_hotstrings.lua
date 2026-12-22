@@ -94,6 +94,10 @@ do
 	local entry = assert(debug.getinfo(1, "S").source:match("^@(.+)$"), "the entry point has no file")
 	local EntryGuard = assert(loadfile(shared_tree_of(SCRIPT_DIR) .. "/core/lifecycle/engine/entry_guard.lua"))()
 	if not EntryGuard.is_guarded(boot_guard) then
+		-- LuaJIT drops all compiled code once 1,000 traces or 512 KB of it exist.
+		-- The daemon holds about 4,500: a menu rebuild overflowed the cache twice,
+		-- and each time the next keys ran interpreted while it compiled again.
+		if jit then jit.opt.start("maxtrace=8000", "maxmcode=16384") end
 		-- Loading the modules makes about 24 MB, most of it kept: collecting eight
 		-- times on the way found little to free. main() turns the collector on
 		-- again; the boot after it leaves garbage that would stay as memory.
