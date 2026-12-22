@@ -31,6 +31,10 @@ local function with_editor(test)
 			state.notifications = state.notifications + 1
 		end }
 		package.loaded["core.fs.adapters.file_system"] = { read_with_status = function() return "source", "ok" end }
+		-- One installed import source: the disk look-up itself has its own tests.
+		package.loaded["hotstrings.engine.import_sources"] = {
+			detected = function() return { { id = "espanso", path = "/virtual/espanso/match" } } end,
+		}
 		package.loaded["core.text.engine.toml.reader"] = {
 			parse = function() return state.parsed or { sections_order = {}, sections = {} }, true end,
 		}

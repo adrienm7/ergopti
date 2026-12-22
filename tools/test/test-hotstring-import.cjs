@@ -30,9 +30,11 @@
  *    line, replaces single-line rows and refuses multi-line ones, the default
  *    path per OS follows app_dirs.toml, and undo restores the backup only
  *    while the file is still the one the import wrote.
- * 7. One file, two reports: an AutoHotkey script with hotstrings and remaps
+ * 7. Installed tools: the command line finds the same tools as the drivers'
+ *    windows over _shared/tests/corpus/import_detection/cases.json.
+ * 8. One file, two reports: an AutoHotkey script with hotstrings and remaps
  *    gets both, in the shared library and on the command line.
- * 8. One load order: the editor page loads exactly the loader's scripts, in
+ * 9. One load order: the editor page loads exactly the loader's scripts, in
  *    its order, so the drivers and the command line run the same code.
  *
  * USAGE: npm run test:hotstring-import [-- --update]
@@ -582,7 +584,51 @@ try {
 checks++;
 
 // ====================================
-// ======= 7/ One file, two reports ===
+// ======= 7/ Installed tools =========
+// ====================================
+
+// The drivers replay the same cases (import_detection_contract.lua, and
+// test_import_detection.ahk); the command line names each match of a pattern,
+// they name its folder.
+const detectionCases = JSON.parse(
+	fs.readFileSync(shared('tests', 'corpus', 'import_detection', 'cases.json'), 'utf8')
+).cases;
+for (const system of ['windows', 'macos', 'linux'])
+	assert.ok(
+		detectionCases.filter((entry) => entry.system === system).length >= 2,
+		`${system}: the detection corpus holds its cases`
+	);
+for (const entry of detectionCases) {
+	const paths = entry.system === 'windows' ? path.win32 : path.posix;
+	const known = (candidate) =>
+		entry.paths.some((one) => one === candidate || one.startsWith(candidate + paths.sep));
+	const found = File.detectInstalled(catalogue, {
+		platform: { windows: 'win32', macos: 'darwin', linux: 'linux' }[entry.system],
+		env: entry.env,
+		home: entry.env.HOME || '',
+		exists: known,
+		list: (folder) =>
+			entry.paths
+				.filter((one) => one.startsWith(folder + paths.sep))
+				.map((one) => one.slice(folder.length + 1).split(paths.sep)[0])
+	});
+	const chosen = new Map(
+		found.map((one) => {
+			const expected = entry.expected.find((row) => row.id === one.id);
+			const isMatch = expected && paths.dirname(one.path) === expected.path;
+			return [one.id, isMatch ? paths.dirname(one.path) : one.path];
+		})
+	);
+	same(
+		[...chosen].map(([id, where]) => ({ id, path: where })),
+		entry.expected,
+		`${entry.id}: installed tools`
+	);
+}
+checks++;
+
+// ====================================
+// ======= 8/ One file, two reports ===
 // ====================================
 
 const script = [
@@ -629,7 +675,7 @@ try {
 checks++;
 
 // ====================================
-// ======= 8/ One load order ==========
+// ======= 9/ One load order ==========
 // ====================================
 
 const page = fs.readFileSync(shared('ui', 'hotstring_editor', 'index.html'), 'utf8');

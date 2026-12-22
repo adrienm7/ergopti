@@ -574,6 +574,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include updater/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
 #Include onboarding/engine/start_at_login.ahk
+#Include hotstrings/engine/import_detection.ahk
 #Include updater/ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
 #Include diagnostics/engine/field_run/input_probe.ahk

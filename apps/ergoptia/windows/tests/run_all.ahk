@@ -360,6 +360,7 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
 #Include ../onboarding/engine/start_at_login.ahk
+#Include ../hotstrings/engine/import_detection.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
@@ -1161,6 +1162,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
 #Include unit/onboarding/test_metrics_path.ahk
+#Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
 #Include unit/gestures/engine/test_binding_identity.ahk

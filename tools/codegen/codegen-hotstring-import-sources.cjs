@@ -60,9 +60,26 @@ for (const row of catalogue.sources) {
 		throw new Error(`import sources: ${row.id} shares a file with no reader of the other kind`);
 	for (const [system, list] of Object.entries(row.locations || {})) {
 		if (!SYSTEMS.has(system)) throw new Error(`import sources: ${row.id} names OS ${system}`);
-		for (const location of list)
-			if (typeof location.base !== 'string' || !Array.isArray(location.segments))
+		for (const location of list) {
+			if (
+				typeof location.base !== 'string' ||
+				!Array.isArray(location.segments) ||
+				!location.segments.length
+			)
 				throw new Error(`import sources: ${row.id} has a location without base or segments`);
+			// The drivers match names in one folder: a * ends the last segment only,
+			// and never lists the base itself.
+			const patterns = location.segments.filter((segment) => segment.includes('*'));
+			const last = location.segments[location.segments.length - 1];
+			if (
+				patterns.length &&
+				(patterns.length > 1 ||
+					patterns[0] !== last ||
+					last.indexOf('*') !== last.length - 1 ||
+					location.segments.length < 2)
+			)
+				throw new Error(`import sources: ${row.id} has a * outside the end of a last segment`);
+		}
 	}
 }
 

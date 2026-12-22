@@ -67,7 +67,8 @@ function fillSegment(segment) {
 /** Resolves a base (an environment variable, HOME) with its XDG fallback. */
 function resolveBase(base, fallback, env, home) {
 	if (base === 'HOME') return home;
-	if (env[base]) return env[base];
+	// The XDG specification has a relative value ignored, as if it were unset.
+	if (env[base] && (!fallback || path.posix.isAbsolute(env[base]))) return env[base];
 	if (fallback) return path.join(home, ...fallback);
 	throw new Error(`migrate: ${base} is not set`);
 }
@@ -106,7 +107,10 @@ function personalFile(options = {}) {
 /**
  * The tools of import_sources.json whose data folder exists here.
  * @param {Object} catalogue - import_sources.json.
- * @param {Object} [options] - { platform, env, home }.
+ * The drivers' windows look the same locations up (import_detection.lua and
+ * .ahk) and name a pattern's folder; the command line reads what it is given,
+ * so it names each match.
+ * @param {Object} [options] - { platform, env, home, exists(path), list(folder) }.
  * @returns {Array<{id: string, name: string, path: string}>} What was found.
  */
 function detectInstalled(catalogue, options = {}) {
@@ -114,6 +118,9 @@ function detectInstalled(catalogue, options = {}) {
 	const env = options.env || process.env;
 	const home = options.home || os.homedir();
 	const system = systemOf(platform);
+	const paths = system === 'windows' ? path.win32 : path.posix;
+	const exists = options.exists || fs.existsSync;
+	const list = options.list || fs.readdirSync;
 	const found = [];
 	for (const row of catalogue.sources) {
 		for (const location of (row.locations || {})[system] || []) {
@@ -123,19 +130,20 @@ function detectInstalled(catalogue, options = {}) {
 			} catch (_) {
 				continue;
 			}
+			if (!paths.isAbsolute(base)) continue;
 			let candidates = [base];
 			for (const segment of location.segments) {
 				const next = [];
 				for (const folder of candidates) {
-					if (!segment.endsWith('*')) next.push(path.join(folder, segment));
-					else if (fs.existsSync(folder))
-						for (const name of fs.readdirSync(folder).sort())
-							if (name.startsWith(segment.slice(0, -1))) next.push(path.join(folder, name));
+					if (!segment.endsWith('*')) next.push(paths.join(folder, segment));
+					else if (exists(folder))
+						for (const name of list(folder).sort())
+							if (name.startsWith(segment.slice(0, -1))) next.push(paths.join(folder, name));
 				}
 				candidates = next;
 			}
 			for (const candidate of candidates)
-				if (fs.existsSync(candidate)) found.push({ id: row.id, name: row.name, path: candidate });
+				if (exists(candidate)) found.push({ id: row.id, name: row.name, path: candidate });
 		}
 	}
 	return found;

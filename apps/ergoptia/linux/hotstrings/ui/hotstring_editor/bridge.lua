@@ -344,6 +344,8 @@ local function build_payload(state, open_mode, parsed, opening)
 		platform         = "linux",
 		actions          = Json.array(require("gestures.engine.manager").get_hotstring_action_choices()),
 		workflows        = Json.array(require("shortcuts.engine.workflows").choices() or {}),
+		-- The tools the import dialog names first: existence checks only.
+		import_detected  = require("hotstrings.engine.import_sources").detected(),
 	}
 end
 

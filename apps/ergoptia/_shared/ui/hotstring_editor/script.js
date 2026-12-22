@@ -1819,6 +1819,9 @@ function showSavedNotice() {
 		document.addEventListener(type, hide, { capture: true, once: true });
 }
 
+// The import sources the host found on this computer: [{ id, path }].
+let importDetected = [];
+
 // The import dialog (hotstring_import/wizard.js) reads and replaces the model
 // through this port only. A replaced model is saved at once, as every edit is;
 // rows the import adds get a new row identity where the host tracks them.
@@ -1840,12 +1843,14 @@ window.HotstringEditorPort = Object.freeze({
 	openModal,
 	closeModal,
 	t: _t,
-	platform: hostOs
+	platform: hostOs,
+	importDetected: () => importDetected
 });
 
 window.initData = function (d) {
 	rowIdentityMode = d.row_identity === true;
 	nextNewRowId = 0;
+	importDetected = Array.isArray(d.import_detected) ? d.import_detected : [];
 	D = d;
 	TRIGGER_CHAR = d.trigger_char || '★';
 	STAR = d.star || '★';

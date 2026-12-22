@@ -91,8 +91,31 @@ writer owns `tap_hold.toml`, so the dialog and the command line give the
 fragment to copy or to set from the Tap-Hold menu. A firmware keymap names a
 key by what it taps, so a mod-tap maps only when it taps a catalogue key.
 
-## Not done yet
+A script holding both hotstrings and remaps (AutoHotkey) gets both reports,
+in the dialog and on the command line: the catalogue's `same_file_as` names
+the other reader of the same file. Any other file goes to the kind that
+recognizes it best.
 
-- Auto-detection of installed tools runs in `npm run migrate -- --detect`;
-  the dialog lists each tool's default folder for the user to drop, as a page
-  cannot read the disk without the driver.
+## Tools found on the computer
+
+A page cannot look at the disk, so each driver does and passes
+`import_detected` (`[{ id, path }]`) in the init payload of the editor and of
+the setup wizard. The dialog lists each tool with the path to choose; the
+wizard only names them.
+
+- The folders are the catalogue's `locations`, nothing else. A `*` ends a last
+  segment only (the generator refuses it elsewhere); the path given is then the
+  folder it matched in. A base that is unset or relative is skipped, with the
+  XDG fallback where the catalogue names one.
+- Existence only: one test per location, plus the names of a pattern's folder
+  (at most `MAX_LISTED`). No file is opened before the user chooses it.
+- It runs while a window opens, never on the typing path. A failure is logged
+  and answers an empty list.
+- The log holds a count, never a tool or a path.
+- macOS and Linux share `_shared/hotstrings/engine/import_detection.lua`,
+  Windows has `hotstrings/engine/import_detection.ahk` and the command line
+  `detectInstalled()`; all replay
+  `_shared/tests/corpus/import_detection/cases.json`.
+
+A tool that keeps nothing in a default folder (`locations` empty: it exports
+on demand, or its folder is the user's choice) is not detected.
