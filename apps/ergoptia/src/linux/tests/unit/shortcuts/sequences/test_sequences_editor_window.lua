@@ -22,11 +22,13 @@ local function with_window(body, run)
 	file:close()
 	local host, saved = { scripts = {}, reloads = 0, suspended = {} }, {}
 	local function replace(name, value)
+		-- A fake for a module that does not exist hides a require that fails for real.
+		assert(package.searchpath(name, package.path), "no module to replace: " .. name)
 		saved[#saved + 1] = { name, package.loaded[name] }
 		package.loaded[name] = value
 	end
 	replace("settings.engine.paths", { config = function() return path end, get = function() return path end })
-	replace("core.timing.engine.monotonic", { now_ms = function() return 0 end })
+	replace("core.logger.engine.monotonic", { now_ms = function() return 0 end })
 	replace("shortcuts.engine.sequences", nil)
 	local real = require("shortcuts.engine.sequences")
 	package.loaded["shortcuts.engine.sequences"] = {
