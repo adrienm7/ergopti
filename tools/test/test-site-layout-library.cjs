@@ -53,7 +53,7 @@ function run(...texts) {
 const markupOf = (page) => read('ui', page, 'index.html');
 const files = layoutLibrary(markupOf);
 const wholeText = read(FOLDER, 'analysis_data.js');
-const loader = read('ui', 'layout_analysis', 'library_layouts.js');
+const loader = read('ui', 'layout_analysis', 'board', 'library_layouts.js');
 const named = files.get(`${FOLDER}/${NAMED}`);
 const whole = plain(run(wholeText).LAYOUT_ANALYSIS_DATA);
 

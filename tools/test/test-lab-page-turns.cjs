@@ -117,7 +117,7 @@ function panelSlices() {
 	assert.ok(ranking, 'analysis_panel.js lost scoreRanking');
 	assert.match(ranking[0], /return TURN\.inSlices\(/, 'the panel ranks in slices');
 	assert.equal(
-		(panel.match(/E\.analyse\(pool\[/g) || []).length,
+		(panel.match(/RANKING\.scoreOf\(/g) || []).length,
 		1,
 		'the ranked layouts are scored in one place'
 	);

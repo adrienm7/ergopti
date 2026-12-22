@@ -53,7 +53,7 @@ const SCRIPTS = [
 	'../i18n.js',
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',
-	'../layout_analysis/library_layouts.js',
+	'../layout_analysis/board/library_layouts.js',
 	'../layout_analysis/analysis_engine.js',
 	'../layout_analysis/info_popover.js',
 	// keyviz draws the board, through the Lab's adapter.

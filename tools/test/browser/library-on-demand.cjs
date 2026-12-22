@@ -5,7 +5,7 @@
  * MODULE: Library Layouts Loaded on Demand
  * DESCRIPTION:
  * Opens « Essayer » and the typing trainer in the form the site publishes
- * (tools/build/site-layout-library.cjs): most layouts named only. Run by
+ * (site-layout-library.cjs): most layouts named only. Run by
  * studio-try.playwright.cjs, on its server.
  *
  * WHAT IT PROVES, on both pages:
