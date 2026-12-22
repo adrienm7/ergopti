@@ -162,12 +162,14 @@ function main(argv, out) {
 		const { name, entries } = Loader.readEntries(path.resolve(given));
 		const source = Import.makeSource(name, entries);
 		const remapChosen = chosen && Remap.formats.some((format) => format.id === chosen);
-		const remap = chosen ? (remapChosen ? [{ id: chosen, score: 1 }] : []) : Remap.detect(source);
-		const hotstring = chosen ? [] : Import.detect(source);
-		// A remap file is reported, never imported as hotstrings.
-		if (remap.length && (!hotstring.length || remap[0].score > hotstring[0].score))
-			printRemaps(Remap.parse(source, remapCatalog, remap[0].id), Remap, out);
-		else results.push(Import.parse(source, chosen));
+		const reports = chosen
+			? { hotstrings: remapChosen ? null : chosen, remaps: remapChosen ? chosen : null }
+			: Remap.reports(source, Import.detect(source), Import.catalogueEntry);
+		// A script holding both gets both reports; a source nothing recognizes
+		// goes to the hotstring importer, which prints its structure.
+		if (reports.remaps) printRemaps(Remap.parse(source, remapCatalog, reports.remaps), Remap, out);
+		if (reports.hotstrings) results.push(Import.parse(source, reports.hotstrings));
+		else if (!reports.remaps) results.push(Import.parse(source));
 	}
 	if (!results.length) return 0;
 	const planned = Import.plan(results, model, {

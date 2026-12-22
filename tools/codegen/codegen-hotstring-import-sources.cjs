@@ -53,6 +53,11 @@ for (const row of catalogue.sources) {
 	if (!KINDS.has(row.kind)) throw new Error(`import sources: ${row.id} has kind ${row.kind}`);
 	if (!Array.isArray(row.extensions) || !row.extensions.length)
 		throw new Error(`import sources: ${row.id} lists no extension`);
+	if (
+		row.same_file_as !== undefined &&
+		!catalogue.sources.some((other) => other.id === row.same_file_as && other.kind !== row.kind)
+	)
+		throw new Error(`import sources: ${row.id} shares a file with no reader of the other kind`);
 	for (const [system, list] of Object.entries(row.locations || {})) {
 		if (!SYSTEMS.has(system)) throw new Error(`import sources: ${row.id} names OS ${system}`);
 		for (const location of list)
