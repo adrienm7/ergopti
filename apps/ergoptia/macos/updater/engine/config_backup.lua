@@ -4,7 +4,7 @@
 --- MODULE: Configuration Backup (macOS)
 --- DESCRIPTION:
 --- Binds the shared configuration backup owner (_shared/updater/engine/
---- config_backup.lua, assembled by config_backup_binding.lua) to this driver: the configuration folder of
+--- config_backup.lua, assembled by config_backup/binding.lua) to this driver: the configuration folder of
 --- settings/engine/paths.lua and file ports over the FileSystem adapter's
 --- classified reads, create-only writes and compare-and-publish. The Versions
 --- window backs the configuration up through it before installing a release,
@@ -33,11 +33,11 @@ local ConfigPaths = require("settings.engine.paths")
 local FsDir       = require("core.fs.engine.dir")
 local FileSystem  = require("core.fs.adapters.file_system")
 local JsonCodec   = require("core.fs.adapters.json_codec")
-local Binding     = require("updater.engine.config_backup_binding")
+local Binding     = require("updater.engine.config_backup.binding")
 local Storage     = require("core.fs.adapters.storage")
 local Json        = require("core.text.engine.json")
 
-local LOG = "updater.engine.config_backup_core"
+local LOG = "updater.engine.config_backup.core"
 
 -- Test seam: replaces the owner options' ports (io, clock, roots).
 M._overrides = nil
