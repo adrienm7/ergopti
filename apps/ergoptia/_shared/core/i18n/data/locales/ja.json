@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Web アドレス用にエンコードする",
 	"hotstring_template.filter.urldecode": "Web アドレスをデコードする",
 	"hotstring_template.filter.slug": "URL 向けのスラッグにする",
+	"hotstring_template.filter.snake": "snake_case_形式の名前を作る",
+	"hotstring_template.filter.sentence": "文として書く。すべて大文字を直す",
 	"hotstring_template.filter.reverse": "文字を逆順にする",
 	"hotstring_template.filter.length": "文字数を数える",
 	"hotstring_template.filter.replace": "A を B に置き換える",

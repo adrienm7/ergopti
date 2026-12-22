@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Кодує для веб-адреси",
 	"hotstring_template.filter.urldecode": "Декодує веб-адресу",
 	"hotstring_template.filter.slug": "Робить slug-для-адреси",
+	"hotstring_template.filter.snake": "Створює ім’я_в_snake_case",
+	"hotstring_template.filter.sentence": "Пише як речення. Виправляє ВЕЛИКІ ЛІТЕРИ",
 	"hotstring_template.filter.reverse": "Перевертає символи",
 	"hotstring_template.filter.length": "Рахує символи",
 	"hotstring_template.filter.replace": "Замінює A на B",

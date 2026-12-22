@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Koduje do adresu internetowego",
 	"hotstring_template.filter.urldecode": "Dekoduje adres internetowy",
 	"hotstring_template.filter.slug": "Tworzy slug-przyjazny-dla-url",
+	"hotstring_template.filter.snake": "Tworzy nazwę_w_snake_case",
+	"hotstring_template.filter.sentence": "Zapisuje jako zdanie. Poprawia WIELKIE LITERY",
 	"hotstring_template.filter.reverse": "Odwraca znaki",
 	"hotstring_template.filter.length": "Liczy znaki",
 	"hotstring_template.filter.replace": "Zamienia A na B",

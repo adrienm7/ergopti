@@ -1689,6 +1689,40 @@
 			"commits": []
 		},
 		{
+			"name": "filter-snake",
+			"template": "{clipboard|snake}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  Réunion Budget 2027 -- Été ! "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "reunion_budget_2027_ete"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-sentence",
+			"template": "{clipboard|sentence}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "BONJOUR À TOUS. ÇA VA ? 3 ÉLÈVES! ok"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Bonjour à tous. Ça va ? 3 élèves! Ok"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "filter-reverse-length",
 			"template": "{clipboard|reverse} {clipboard|length}",
 			"env": {

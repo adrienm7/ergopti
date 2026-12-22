@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "يرمّز لعنوان ويب",
 	"hotstring_template.filter.urldecode": "يفك ترميز عنوان ويب",
 	"hotstring_template.filter.slug": "ينشئ slug-صالحًا-للعناوين",
+	"hotstring_template.filter.snake": "ينشئ اسمًا بصيغة snake_case",
+	"hotstring_template.filter.sentence": "يكتبه كجملة. يصحّح الأحرف الكبيرة",
 	"hotstring_template.filter.reverse": "يعكس الأحرف",
 	"hotstring_template.filter.length": "يعدّ الأحرف",
 	"hotstring_template.filter.replace": "يستبدل A بـ B",

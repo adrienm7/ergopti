@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Zakóduje pro webovou adresu",
 	"hotstring_template.filter.urldecode": "Dekóduje webovou adresu",
 	"hotstring_template.filter.slug": "Vytvoří slug-vhodný-pro-url",
+	"hotstring_template.filter.snake": "Vytvoří název_ve_snake_case",
+	"hotstring_template.filter.sentence": "Zapíše jako větu. Opraví VELKÁ PÍSMENA",
 	"hotstring_template.filter.reverse": "Obrátí znaky",
 	"hotstring_template.filter.length": "Spočítá znaky",
 	"hotstring_template.filter.replace": "Nahradí A za B",

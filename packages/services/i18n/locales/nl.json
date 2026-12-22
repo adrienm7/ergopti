@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Codeert voor een webadres",
 	"hotstring_template.filter.urldecode": "Decodeert een webadres",
 	"hotstring_template.filter.slug": "Maakt een url-vriendelijke-slug",
+	"hotstring_template.filter.snake": "Maakt een naam_in_snake_case",
+	"hotstring_template.filter.sentence": "Schrijft het als een zin. Herstelt HOOFDLETTERS",
 	"hotstring_template.filter.reverse": "Keert de tekens om",
 	"hotstring_template.filter.length": "Telt de tekens",
 	"hotstring_template.filter.replace": "Vervangt A door B",

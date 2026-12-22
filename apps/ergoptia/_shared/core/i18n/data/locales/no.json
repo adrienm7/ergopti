@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Koder for en nettadresse",
 	"hotstring_template.filter.urldecode": "Dekoder en nettadresse",
 	"hotstring_template.filter.slug": "Lager en url-vennlig-slug",
+	"hotstring_template.filter.snake": "Lager et navn_i_snake_case",
+	"hotstring_template.filter.sentence": "Skriver det som en setning. Retter VERSALER",
 	"hotstring_template.filter.reverse": "Snur tegnene",
 	"hotstring_template.filter.length": "Teller tegnene",
 	"hotstring_template.filter.replace": "Erstatter A med B",

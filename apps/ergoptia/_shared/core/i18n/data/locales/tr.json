@@ -2258,6 +2258,8 @@
 	"hotstring_template.filter.urlencode": "Web adresi için kodlar",
 	"hotstring_template.filter.urldecode": "Web adresini çözer",
 	"hotstring_template.filter.slug": "URL-uyumlu-bir-slug üretir",
+	"hotstring_template.filter.snake": "snake_case_biçiminde_ad_üretir",
+	"hotstring_template.filter.sentence": "Cümle olarak yazar. BÜYÜK HARFLERİ düzeltir",
 	"hotstring_template.filter.reverse": "Karakterleri tersine çevirir",
 	"hotstring_template.filter.length": "Karakterleri sayar",
 	"hotstring_template.filter.replace": "A'yı B ile değiştirir",
