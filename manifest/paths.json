@@ -612,7 +612,12 @@
 		"{github}/actions/*/action.yml",
 		"{ergoptia.macos}/launcher/Tests/**/*.swift"
 	],
-	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
+	"history": [
+		"{docs.audits}/**",
+		"{docs}/design/structure-plan/**",
+		"{ergoptia.docs}/adr/**",
+		"{tools.test}/fixtures/windows-upgrade-prior.json"
+	],
 	"former": {
 		"site": ["src", "src/site"],
 		"site_media": ["static/media"],
