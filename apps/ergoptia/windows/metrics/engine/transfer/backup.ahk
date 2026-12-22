@@ -21,14 +21,8 @@
 
 #Requires AutoHotkey v2.0
 
-global KL_BACKUP_STATE_FILE := "metrics_backup.json"
-global KL_BACKUP_NO_FOLDER := "no-backup-folder"
-global KL_BACKUP_VAULT_LOCKED := "vault-locked"
-global KL_BACKUP_COPY_FAILED := "copy-failed:"
-
-; Seconds between two automatic copies, and before a failed one is tried again.
-global KL_BACKUP_INTERVAL_SECONDS := 24 * 60 * 60
-global KL_BACKUP_RETRY_SECONDS := 60 * 60
+; The KL_BACKUP_* and KL_TRANSFER_* constants.
+#Include ../../../_generated/metrics_vault.ahk
 
 class KLBackup {
 	; The remembered Map("folder", String, "copied_at", Integer), "" before its first read.
@@ -101,7 +95,7 @@ KL_Backup_Now(MetricsDir, ConfigDir) {
 	if KL_VAULT_State != "unlocked"
 		return Finish(KL_BACKUP_VAULT_LOCKED)
 	if !KL_Backup_IsSealed()
-		return Finish(KL_BACKUP_COPY_FAILED . "ledger-not-sealed")
+		return Finish(KL_BACKUP_NOT_SEALED)
 	if KLBackup.running
 		return Finish(KL_BACKUP_COPY_FAILED . "already-running")
 	if !DirExist(Folder)

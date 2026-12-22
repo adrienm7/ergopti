@@ -21,9 +21,8 @@
 
 #Requires AutoHotkey v2.0
 
-global KL_TRANSFER_HEADER := "ergopti-transfer-v1"
-global KL_TRANSFER_EXTENSION := "metrics-transfer"
-global KL_TRANSFER_SALT_MARK := "Salted__"
+; The KL_TRANSFER_* constants.
+#Include ../../../_generated/metrics_vault.ahk
 
 
 

@@ -201,7 +201,7 @@ KL_VaultMenu_Backup(*) {
 	Result := KL_Backup_Now(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 	if !Result["ok"]
 		return _KL_VaultMenu_Refuse(Result["reason"],
-			Result["reason"] == KL_BACKUP_COPY_FAILED . "ledger-not-sealed" ? "vault_sealing" : "backup_failed")
+			Result["reason"] == KL_BACKUP_NOT_SEALED ? "vault_sealing" : "backup_failed")
 	_KL_VaultMenu_Port("inform", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("backup_done", Result["folder"]))
 	return true
 }
