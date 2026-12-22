@@ -136,6 +136,8 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 	await visit(page, origin, basePath, route);
 	await expectNewHeader(page, origin, basePath, t, route);
+	const robots = await page.locator('meta[name=robots]').getAttribute('content');
+	assert.equal(robots.includes('noindex'), basePath !== '', 'Only the site itself is indexed');
 	const shape = await page.evaluate(() => ({
 		headings: document.querySelectorAll('h1').length,
 		main: document.querySelectorAll('main#content').length,
