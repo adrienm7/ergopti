@@ -1044,6 +1044,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
 			"repro": "node tools/test/test-hotstring-choice-page.cjs"
+		},
+		{
+			"id": "hotstring-editor-results",
+			"ordinal": 903,
+			"name": "hotstring editor: other results in order, errors as typed, and functions added to the variable at the caret",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-editor-results.cjs"],
+			"repro": "node tools/test/test-hotstring-editor-results.cjs"
 		}
 	]
 }
