@@ -118,6 +118,31 @@ if ((lifecycle.match(markerAssignment) || []).length !== 0) {
 	errors.push('lifecycle.ahk must not initialize the marker after its boot timer is already armed');
 }
 
+// A renamed or moved copy asks the running one to quit (MLC-003). Its wait must
+// not swallow keys beside the live owner, a reload successor must never ask the
+// instance that started it, and a refusal is logged, then shown.
+{
+	const code = entry.replace(/^\s*;.*$/gm, '');
+	const takeover = code.indexOf('SecondLaunch_TakeOver(');
+	const reject = code.indexOf('_DriverMutexDecision != DRIVER_MUTEX_ACQUIRED');
+	const exit = code.indexOf('ExitApp(', reject);
+	const refusal = code.slice(reject, exit);
+	const firstWait = code.indexOf('"WaitForSingleObject"');
+	const released = code.indexOf('Suspend(true)', firstWait);
+	if (firstWait < 0 || released < firstWait || takeover < released || reject < takeover)
+		errors.push(
+			'a second launch must release its static hotkeys before it waits for the running copy'
+		);
+	if (!code.includes('global _DriverOnlyWaits := _ReloadInheritedLaunchTick != ""'))
+		errors.push('a reload successor must only wait for the instance that started it');
+	if (!/== SECOND_LAUNCH_WAIT_TIMEOUT && !_DriverOnlyWaits\)/.test(code.slice(firstWait, takeover)))
+		errors.push('only a launch that nothing watches may ask the running copy to quit');
+	const logged = refusal.indexOf('LoggerAppendBootstrapLine(');
+	const shown = refusal.indexOf('SecondLaunch_ShowRefusal(');
+	if (logged < 0 || shown < logged)
+		errors.push('a refused second launch must log its reason, then show it to the user');
+}
+
 if (errors.length) {
 	console.error('\x1b[31m[ERROR] AHK startup contract:\x1b[0m');
 	for (const error of errors) console.error(`    - ${error}`);
