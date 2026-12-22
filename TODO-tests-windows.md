@@ -299,6 +299,14 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
+      « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
+      "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line
+      never breaks before the ? or after the «). (2) Type `l'` then Backspace at once: `l'` comes back straight
+      and `eau` after it stays straight. (3) Type fast for a minute: no letter is lost or swapped around a
+      converted sign. (4) `12:30`, `https://example.org`, ` :)` and a password field keep what is typed. (5) In
+      Windows Terminal, VS Code and a remote desktop: nothing converts. (6) Wait five seconds inside an open
+      quotation, then close it: it closes with ` »`.
 - [ ] <!-- field-point: address_bar_retitle_keeps_word --> **A title change keeps the word being typed (maintainer,
       2026-12-09: « ab » of « abc★ » was lost in an address bar):** add a personal hotstring « abc★ » → « alphabet ».
       In Chrome, Edge and Firefox, click the address bar and type « abc★ » while the bar retitles the window (its

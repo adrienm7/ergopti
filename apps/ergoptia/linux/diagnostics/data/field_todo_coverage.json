@@ -566,6 +566,12 @@
 			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the daemon callbacks, the settings and the shared rules are unit-tested (test_typography_daemon, test_typography_settings, test_typography_contract)."
+		},
+		{
 			"id": "address_bar_retitle_keeps_word",
 			"title": "A title change keeps the word being typed",
 			"checks": [],

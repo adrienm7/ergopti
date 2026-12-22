@@ -624,6 +624,20 @@ and a typed language without a dictionary turns autocorrection off in that
 window: do not relax this to "guess", a wrong correction of a real word is the
 failure users notice.
 
+### project-typography-is-asked-last-and-keeps-its-own-text
+
+Typography while typing (`docs/design/typography.md`) is one engine with ports,
+not catalogue entries: Lua in `_shared/hotstrings/engine/typography/`, AutoHotkey in
+`windows/hotstrings/engine/typography/`, TypeScript in `hotstrings-web`, all held
+to `typography_vectors.json`. A driver asks it after the hotstrings, the repeat key
+and the dictionary, and sends its edit as an ordinary hotstring result. Two traps:
+the hotstring buffer forgets text while the caret stays (three seconds' pause, a
+final hotstring, Enter), so every such reset calls the layer's `hold`, and every
+caret move its `forget`; and a no-break space counts as a letter for the matchers,
+so after `«` and its space the buffer restarts at a word start (`opens_word`). The
+settings leaf is `active`, because Windows reads a section with an `enabled` leaf
+as one alpha feature. A rule change goes to the three engines with a vector.
+
 ## Configuration and serialization
 
 ### project-config-v2-refactor
