@@ -29,7 +29,6 @@ local M = {}
 local Logger      = require("core.logger.engine.logger")
 local i18n        = require("core.i18n.engine.i18n")
 local ShellRunner = require("core.process.adapters.shell_runner")
-local FrontApplication = require("hotstrings.adapters.front_application")
 local Timings     = require("core.timing.engine.timings")
 local TextUtils = require("core.text.engine.utils_core")
 local LOG         = "gestures.conflicts"
@@ -708,7 +707,7 @@ function M.start_watch(scheduler, front)
 		return false
 	end
 	watch.handle, watch.active = handle, true
-	follow_settings(watch, front or FrontApplication)
+	follow_settings(watch, front or require("hotstrings.adapters.front_application"))
 	Logger.debug(LOG, "System gesture settings recheck armed.")
 	return true
 end
