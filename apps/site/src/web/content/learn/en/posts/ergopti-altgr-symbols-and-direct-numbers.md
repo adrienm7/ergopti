@@ -42,7 +42,15 @@ sources:
     url: https://optimot.fr/
     publisher: Optimot
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: AltGr key (Wikipedia, secondary)
+    url: https://en.wikipedia.org/wiki/AltGr_key
+    publisher: Wikipedia
+    accessed: 2026-12-22
+  - title: Dead key (Wikipedia, secondary)
+    url: https://en.wikipedia.org/wiki/Dead_key
+    publisher: Wikipedia
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 On many French layouts, you reach for the top row and hold Shift to type a

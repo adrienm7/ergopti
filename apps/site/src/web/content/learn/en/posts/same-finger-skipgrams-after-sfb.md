@@ -36,40 +36,44 @@ sources:
   - title: Semimak
     url: https://www.semilin.dev/blog/semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Reflection on Semimak, 3 months later
     url: https://www.semilin.dev/blog/reflection-on-semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 200 WPM - Final Reflection on Semimak
     url: https://www.semilin.dev/blog/final-reflection-on-semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: genkey default configuration (config.toml)
     url: https://raw.githubusercontent.com/semilin/genkey/master/config.toml
     publisher: semilin (genkey)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Oxeylyzer README
     url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
     publisher: O-X-E-Y (Oxeylyzer)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
+  - title: Oxeylyzer configuration (config.toml)
+    url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/config.toml
+    publisher: O-X-E-Y (Oxeylyzer)
+    accessed: 2026-12-22
   - title: Keyboard layouts doc, 3rd edition (section 4.5, Same finger skipgrams)
     url: https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
     publisher: AKL community
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Recurva README
     url: https://raw.githubusercontent.com/GalileoBlues/Recurva/main/README.md
     publisher: GalileoBlues
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossaire (SFS, SKS)
     url: https://ergol.org/ressources/glossaire/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Layout analysis engine (Metrics)
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 For years, layout designers chased one number: the share of
@@ -122,7 +126,8 @@ Two remarks on that table.
 First, the Oxeylyzer README explains its small ratio: skipgrams are usually
 about 6% of a normal layout's text and SFBs about 1%, so 0.11 makes skipgrams
 "66% as important as sfbs" overall. A small per-event weight can still mean a
-large total.
+large total. The README lags behind the tool: its current configuration file
+weighs `sfs` at -1 against -7 for `sfbs`, a ratio of one seventh.
 
 Second, the weights are guesses. semi says so plainly. They were chosen from
 the author's own experience and that of faster typists, not from a measured

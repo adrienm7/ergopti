@@ -37,32 +37,32 @@ sources:
   - title: Sturdy
     url: https://oxey.dev/layouts/sturdy/index.html
     publisher: Oxey
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Oxeylyzer README (Redirects and Bad Redirects)
     url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
     publisher: O-X-E-Y (Oxeylyzer)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Graphite README
     url: https://raw.githubusercontent.com/rdavison/graphite-layout/main/README.md
     publisher: rdavison
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layouts doc, 3rd edition (sections 8.7 to 8.9, redirects)
     url: https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
     publisher: AKL community
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Semimak
     url: https://www.semilin.dev/blog/semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossaire (Redirection, Mauvaise redirection)
     url: https://ergol.org/ressources/glossaire/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Layout analysis engine (Metrics)
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 A [redirect](term:redirect) is a one-hand run of three keys where the fingers
@@ -90,7 +90,7 @@ you look at three keys.
 
 ## The index rule
 
-All the analysers that have a "bad" class agree on its core. Oxeylyzer's
+The sources we read that define a "bad" class agree on its core. Oxeylyzer's
 README: bad redirects are redirects where "none of the keys include index,
 which makes them worse". The Ergo-L glossary goes further and calls a
 redirect without the index "one of the worst sequences" you can type on a
@@ -123,13 +123,14 @@ z k q g w  b h ' ; ,
 Look at how the rule shows up:
 
 - **The vowels sit together on the right**, on the ring, middle and pinky
-  fingers, with `n` and `.` on the index. The doc explains why this helps:
-  most English trigrams mix vowels and consonants, so with the vowels on one
-  hand, many trigrams alternate instead of redirecting.
+  fingers, with `n` and `.` on the index. The doc
+  explains why this helps: most trigrams mix vowels and consonants, and with
+  the vowels kept to one hand's middle, ring and pinky fingers, a one-hand
+  trigram with both uses that hand's index, so it is not a bad redirect.
 - **The left index carries a lot**. Oxey notes the `lr` middle-finger column
   makes the left index pick up "a lot of the slack", built around `d` and
-  `y`. Heavy index use is the price of keeping the other fingers out of
-  index-free direction changes.
+  `y`. Oxey writes that this "is not always
+  good".
 - **Rejected options.** The generator also found home rows like `rnts` and
   `stnd`. Oxey turned them down: one needed an `rn` middle-finger column, the
   other put even more on the left index.

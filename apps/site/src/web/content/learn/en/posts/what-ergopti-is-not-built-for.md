@@ -39,7 +39,11 @@ sources:
     url: https://ergol.org
     publisher: Ergo-L
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: Présentation (Ergo-L), definition of 1DFH
+    url: https://ergol.org/presentation/
+    publisher: Ergo-L
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 A layout made for one set of needs fits others less well. The Ergopti author

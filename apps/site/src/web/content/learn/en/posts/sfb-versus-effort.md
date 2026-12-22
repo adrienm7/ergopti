@@ -37,52 +37,52 @@ sources:
   - title: Carpalx, typing effort model
     url: https://mk.bcgsc.ca/carpalx/?typing_effort
     publisher: Martin Krzywinski, BC Cancer Genome Sciences Centre
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Carpalx, model parameters
     url: https://mk.bcgsc.ca/carpalx/?model_parameters
     publisher: Martin Krzywinski, BC Cancer Genome Sciences Centre
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Halmak README
     url: https://raw.githubusercontent.com/kaievns/halmak/master/README.md
     publisher: Nikolay Nemshilov
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keyboard-genetics README
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/README.md
     publisher: Nikolay Nemshilov
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keyboard-genetics src/config.js
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/config.js
     publisher: Nikolay Nemshilov
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keyboard-genetics src/runner.js
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/runner.js
     publisher: Nikolay Nemshilov
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keyboard-genetics src/stats.js
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/stats.js
     publisher: Nikolay Nemshilov
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: BEAKL (Deskthority wiki)
     url: https://deskthority.net/wiki/BEAKL
     publisher: Deskthority
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard effort grid image and its file history (Deskthority wiki)
     url: https://deskthority.net/wiki/File:Keyboard_effort_grid.png
     publisher: Deskthority
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Semimak
     url: https://www.semilin.dev/blog/semimak
     publisher: semilin
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: What makes a keyboard layout good?
     url: https://www.semilin.dev/blog/layout-quality
     publisher: semilin
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard effort grids, post by stevep99 (Colemak forum)
     url: https://forum.colemak.com/post/23833/
     publisher: Colemak forum
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 "Hard to type" sounds simple. It is not. One family of tools asks how far
@@ -151,8 +151,9 @@ October 2017 (lower is easier):
 | Home   | 0.5 0 0 0 0.2       | 5 0.5 0.5 0.5 2 | 5 0.5 0.5 0.5 1.5 |
 | Bottom | 0.7 0.2 0.4 0.2 0.5 | 9 2 3 1 5       | 7 2 5 1.5 7       |
 
-Each revision pushed the pinky and inner columns further away from the home
-block. The wiki says the recommended layouts were then generated with an
+The two later grids set the pinky and inner columns far above the home
+block. The last one still raised some costs and lowered others: the top pinky
+went from 9 to 12, the bottom pinky from 9 to 7. The wiki says the recommended layouts were then generated with an
 optimiser called AdNW/Opt. A grid like this rewards putting frequent letters
 on strong fingers. It says nothing directly about two letters landing on the
 same finger.
@@ -168,10 +169,11 @@ accounts for finger strength.
 The code shows what the score really is. The program types the text key by
 key and adds each key's effort until it reaches a fixed budget
 (`EFFORT_LIMIT`, 3,000,000 in `config.js`). The score is how many characters
-it typed before the budget ran out. Two penalties are added on the way. When
+it typed before the budget ran out. Penalties are added on the way. When
 a different key follows on the same finger, the program adds the previous
 key's effort plus one, times 10. On the same hand but another finger, it adds
-the same amount times 1. Finger distance is added up and reported, but it
+the same amount times 1. A smaller one applies
+right after a Shift press. Finger distance is added up and reported, but it
 does not enter the total that ranks layouts.
 
 The README claims Halmak is 134% more efficient than QWERTY. That number
@@ -179,11 +181,10 @@ comes from `keyboard-genetics` itself, on a corpus of online articles that
 was never published, so nobody can rerun it. It also uses Halmak's own idea
 of efficiency. It cannot be compared with any other tool's number.
 
-## The turn to SFB and SFS
+## A shift to SFB and SFS
 
-Around 2021, the alternative keyboard layout (AKL) community moved the weight
-the other way. semilin, the author of
-[Semimak](https://www.semilin.dev/blog/semimak), found the plain SFB rate
+Some layout authors moved the weight the other way. semilin, the author of
+[Semimak](https://www.semilin.dev/blog/semimak) (released in 2021), found the plain SFB rate
 "somewhat superficial", because the finger and the distance matter. Their
 tool, genkey, scores a weighted finger speed: SFBs plus skipgrams with a
 smaller weight for each extra gap, scaled by distance and by each finger's
@@ -235,7 +236,7 @@ become one score is in
   how much a few cost numbers can move.
 - Halmak's score is the text typed within an effort budget; its "+134%"
   only holds for that model and a private corpus.
-- The AKL turn to SFB and SFS came from typists who felt same-finger moves
-  more than distance.
+- Semimak's author weighs same-finger moves, with and without a key in
+  between, by distance and finger speed.
 - Ask any score for its definition, its corpus and its tool before you
   compare it with another.
