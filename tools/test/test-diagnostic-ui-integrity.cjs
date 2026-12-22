@@ -165,10 +165,18 @@ for (const host of [
 			/return Snapshot\.init_message\(session,/.test(read(host)),
 		'the host must send Snapshot.init_message, which declares no guided collection'
 	);
+// The scale's sheet holds the one dark block; the page reads it and spells no
+// colour of its own, which would stay light on a dark system.
+const followsTheScale =
+	/@media \(prefers-color-scheme: dark\)/.test(read('_shared/ui/_generated/theme_scale.css')) &&
+	html.includes('href="../_generated/theme_scale.css"') &&
+	!/<html[^>]*data-theme/.test(html) &&
+	/--background:\s*var\(--(?:theme|scale)-/.test(style) &&
+	!/:[^;{}]*(?:#[0-9a-f]{3,8}\b|rgba?\(\s*\d)/i.test(style.replace(/\/\*[\s\S]*?\*\//g, ''));
 report(
 	'Shared: the page follows a dark system appearance',
-	/@media \(prefers-color-scheme: dark\)/.test(style),
-	'style.css has no dark appearance'
+	followsTheScale,
+	'the page must read the generated scale, which flips with the system, and neither pin a theme nor spell a colour'
 );
 
 // ===================================
