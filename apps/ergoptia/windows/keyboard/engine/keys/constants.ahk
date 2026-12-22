@@ -1919,8 +1919,8 @@ TapHoldInvokeAction(KeyId, ActionId) {
 			; copy key twice. Not Blind: a Shift held elsewhere would make Paste
 			; of Ctrl+Insert.
 			TapCopyCheckStop()
-			Send := TextPressKey.Bind(Chord.Key, Chord.Mods)
-			return ActionId == "paste" ? _GestureWithPasteAdmission(Send) : Send.Call()
+			Press := TextPressKey.Bind(Chord.Key, Chord.Mods)
+			return ActionId == "paste" ? _GestureWithPasteAdmission(Press) : Press.Call()
 		}
 		if ActionId == "paste"
 			return _GestureWithPasteAdmission(TapHoldEmitKeyTap.Bind(Action.Key, Action.Mods))
