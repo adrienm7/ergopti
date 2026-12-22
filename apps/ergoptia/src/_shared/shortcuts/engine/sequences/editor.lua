@@ -85,7 +85,7 @@ end
 --- @param action string
 --- @param options table { swallow?, scope?, apps? }
 --- @return string|table value
-function M.binding_value(action, options)
+local function binding_value(action, options)
 	local scoped = options.scope ~= nil and options.scope ~= "all"
 	if not scoped and options.swallow ~= true then return action end
 	local value = { action = action }
@@ -256,7 +256,7 @@ function HANDLERS.assign(self, message)
 	local opened = self:run(self.ports.pick, trigger, existing and existing.action or Config.NO_ACTION, function(action)
 		if self.closed or type(action) ~= "string" or action == "" then return false end
 		local now = binding_of(self, trigger)
-		local value = action ~= Config.NO_ACTION and M.binding_value(action, now or {}) or action
+		local value = action ~= Config.NO_ACTION and binding_value(action, now or {}) or action
 		-- « None » in the picker unbinds: a row of the user's own goes away.
 		local shipped = now ~= nil and now.shipped
 		local row = (action ~= Config.NO_ACTION or shipped) and binding_row(self, trigger, value)
@@ -299,7 +299,7 @@ function HANDLERS.options(self, message)
 		apps[index] = app
 	end
 	if message.scope ~= "all" and #apps == 0 then return nil end
-	return self:commit({ binding_row(self, binding.trigger, M.binding_value(binding.action,
+	return self:commit({ binding_row(self, binding.trigger, binding_value(binding.action,
 		{ swallow = message.swallow, scope = message.scope, apps = apps })) })
 end
 

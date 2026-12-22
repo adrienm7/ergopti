@@ -25,12 +25,10 @@
  * ==============================================================================
  */
 
-(function (root, factory) {
-	if (!root.ShortcutSequences)
-		throw new Error('shortcut sequence recorder: load the shortcut sequence core first');
-	root.ShortcutSequenceRecorder = factory(root.ShortcutSequences);
-})(window, function (Core) {
-	'use strict';
+'use strict';
+{
+	const Core = window.ShortcutSequences;
+	if (!Core) throw new Error('shortcut sequence recorder: load the shortcut sequence core first');
 
 	const ROLE_ORDER = ['primary', 'secondary', 'alt', 'meta', 'shift'];
 	// The event code of each key whose step id is not its character.
@@ -206,5 +204,5 @@
 		}
 	}
 
-	return { Recorder };
-});
+	window.ShortcutSequenceRecorder = { Recorder };
+}

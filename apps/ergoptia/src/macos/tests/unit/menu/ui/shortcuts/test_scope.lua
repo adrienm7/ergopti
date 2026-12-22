@@ -368,7 +368,7 @@ helpers.describe("macOS ordinary obsolete shortcut parent policy", function()
 				.. 'tap_keys = ' .. literal .. ' # taps retained\n[future]\nkeep = 7\n'
 			local expected = '[shortcuts]\nkeyboard = { secondary_star = "none", future = "keep" } # keyboard retained\n'
 				.. 'tap_keys = ' .. literal .. ' # taps retained\n[future]\nkeep = 7\n\n[shortcuts.script_control]\n'
-				.. 'script_altgr_backspace = "none"\nscript_altgr_delete = "none"\nscript_altgr_enter = "none"\nscript_altgr_escape = "none"\n'
+				.. 'script_altgr_backspace = "none"\nscript_altgr_delete = "none"\nscript_altgr_enter = "none"\nscript_altgr_escape = "none"\n\n[shortcuts.sequences]\ndouble-shift = "none"\n'
 			Fixture.run(function(f)
 				local committed, detail = f.owner.apply("clear")
 				helpers.assert_eq(committed, true, detail)
