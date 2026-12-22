@@ -46,22 +46,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["fr", "sv"]
 		},
-		"hotstring_template.month_3": {
-			"reason": "loanword-or-cognate",
-			"locales": ["de"]
-		},
-		"hotstring_template.month_7": {
-			"reason": "loanword-or-cognate",
-			"locales": ["de"]
-		},
-		"hotstring_template.month_8": {
-			"reason": "loanword-or-cognate",
-			"locales": ["de"]
-		},
-		"hotstring_template.month_10": {
-			"reason": "loanword-or-cognate",
-			"locales": ["de"]
-		},
 		"layout_analysis.user_metrics.name": {
 			"reason": "loanword-or-cognate",
 			"locales": ["de"]

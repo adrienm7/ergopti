@@ -7,6 +7,7 @@
 // entry could not be saved. The field must be read in the language it changes
 // to, and every template it produces must be one the template engine accepts.
 const assert = require('node:assert/strict');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -41,13 +42,7 @@ vm.runInContext(source.slice(0, marker), context);
 const registry = JSON.parse(
 	fs.readFileSync(path.join(ui, '../hotstrings/data/template_variables.json'), 'utf8')
 );
-const engine = vm
-	.runInNewContext(
-		fs.readFileSync(path.join(ui, 'hotstring_template.js'), 'utf8') + '\n;HOTSTRING_TEMPLATE',
-		{ TextEncoder, TextDecoder },
-		{ filename: 'hotstring_template.js' }
-	)
-	.create(registry);
+const engine = loadTemplatePage().Template.create(registry);
 
 const asTemplate = (commands) =>
 	context.serializeEditor({ childNodes: context.parseToNodes(commands, false) }, true);

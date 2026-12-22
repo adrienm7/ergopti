@@ -35,6 +35,7 @@ local TemplateEntry = require("hotstrings.engine.template.entry")
 local Providers = require("hotstrings.engine.template.providers")
 local Counters = require("hotstrings.engine.template.counters")
 local Executor = require("hotstrings.engine.template.executor")
+local OsRandom = require("core.crypto.engine.os_random")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
@@ -46,34 +47,14 @@ local LOG = "hotstrings.engine.template.runner"
 local _generation = 0
 local _pending_timers = {}
 
---- Fills 16 random bytes from the kernel.
---- @return string bytes
-local function random_bytes(count)
-	local handle = assert(io.open("/dev/urandom", "rb"), "no random source")
-	local bytes = handle:read(count)
-	handle:close()
-	assert(bytes and #bytes == count, "the random source returned too little")
-	return bytes
-end
-
 --- A version 4 UUID in its canonical text form.
 --- @return string
 local function uuid_v4()
-	local bytes = { random_bytes(16):byte(1, 16) }
+	local bytes = { assert(OsRandom.bytes(16), "no random source"):byte(1, 16) }
 	bytes[7] = bytes[7] % 16 + 0x40
 	bytes[9] = bytes[9] % 64 + 0x80
 	return (string.format(string.rep("%02x", 16), unpack(bytes)):gsub("^(........)(....)(....)(....)(.+)$",
 		"%1-%2-%3-%4-%5"))
-end
-
---- A random integer in [min, max], inclusive.
---- @param min integer
---- @param max integer
---- @return integer
-local function random_integer(min, max)
-	local value = 0
-	for _, byte in ipairs({ random_bytes(6):byte(1, 6) }) do value = value * 256 + byte end
-	return min + value % (max - min + 1)
 end
 
 --- The translated notice of a refusal.
@@ -158,7 +139,7 @@ end
 --- @param destination table|nil The admitted destination of the expansion (nil: a secure
 ---   or unknown field).
 --- @param deps table|nil Test seams { engine, sink, providers, now_ms, clock, counters_path,
----   random, uuid, notify, deadline_ms }.
+---   random, secure_random, uuid, language, notify, deadline_ms }.
 --- @return table outcome { ok = true } when the first output segment landed,
 ---   { ok = false, refused = true, reason, name } when nothing was typed,
 ---   { ok = false, error } when the output failed.
@@ -189,9 +170,11 @@ function M.fire(result, destination, deps)
 		now = { year = moment.year, month = moment.month, day = moment.day, hour = moment.hour,
 			min = moment.min, sec = moment.sec },
 		timestamp = clock.time(),
+		lang = (deps.language or require("core.i18n.engine.locale").current_locale)(),
 		provider = Template.values_provider(values),
 		uuid = deps.uuid or uuid_v4,
-		random = deps.random or random_integer,
+		random = deps.random or OsRandom.integer,
+		secure_random = deps.secure_random or OsRandom.integer,
 		counter = function(name) return Counters.next_value(counters_path, name) end,
 	}
 	local rendered = engine.render(result.template, env)
