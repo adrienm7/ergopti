@@ -359,6 +359,50 @@ const api = (runs, jobsByRun) => (endpoint) => {
 			site: null
 		}
 	);
+	// The jobs of several runs are read together, every page of them, and the
+	// newest green verdict still wins; once all are found nothing more is read.
+	const many = Array.from({ length: 25 }, (_, index) => ({
+		id: 100 - index,
+		head_sha: index.toString(16).padStart(40, '0'),
+		conclusion: 'failure'
+	}));
+	const filler = Array.from({ length: 60 }, (_, index) => ({ name: 'Job ' + index }));
+	const paged = {};
+	for (const run of many) paged[run.id] = [...filler, verdict('Windows', 'failure')];
+	paged[97].push(verdict('Windows', 'success'));
+	paged[95].push(verdict('Windows', 'success'), verdict('macOS', 'success'));
+	paged[88].push(verdict('Linux', 'success'), {
+		name: Impact.SITE_BASELINE_JOB,
+		conclusion: 'success'
+	});
+	const readPage = (endpoint) => {
+		if (endpoint.includes('/workflows/ci.yml/runs?')) return { workflow_runs: many };
+		const [, id, size, page] = endpoint.match(/\/runs\/(\d+)\/jobs.*per_page=(\d+)&page=(\d+)$/);
+		const jobs = paged[id];
+		return { total_count: jobs.length, jobs: jobs.slice((page - 1) * size, page * size) };
+	};
+	const batches = [];
+	const proven = {};
+	assert.deepEqual(
+		Impact.laneBaselines(
+			'adrienm7/ergopti',
+			readPage,
+			() => true,
+			proven,
+			(endpoints) => {
+				batches.push(endpoints.length);
+				return endpoints.map(readPage);
+			}
+		),
+		{
+			windows: many[3].head_sha,
+			macos: many[5].head_sha,
+			linux: many[12].head_sha,
+			site: many[12].head_sha
+		}
+	);
+	assert.deepEqual(proven, { windows: '97', macos: '95', linux: '88', site: '88' });
+	assert.deepEqual(batches, [10, 10, 10, 10], 'two batches of runs, two pages each');
 	checks++;
 	refuses(() => Impact.laneBaselines('../foreign', api(runs, jobs), () => true));
 	refuses(() =>

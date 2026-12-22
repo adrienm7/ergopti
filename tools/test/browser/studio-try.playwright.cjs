@@ -95,9 +95,10 @@ async function ergopti(browser, origin) {
 		/AltGr/,
 		'the keyboard shows the AltGr level'
 	);
+	// A key that shows only a symbol is named with a word for screen readers.
 	assert.equal(
 		await page.getAttribute('#lt-board [data-key-id="KeyA"] .keyviz-button', 'aria-label'),
-		'<',
+		'Key <',
 		'the keyviz board draws the AltGr level of the key'
 	);
 	await page.keyboard.press('KeyA');

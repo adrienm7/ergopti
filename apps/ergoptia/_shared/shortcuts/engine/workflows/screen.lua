@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The screen steps of a user workflow (wait_for, click_target, capture, ocr and
 --- the « visible » condition) on top of one driver's screen vision service
---- (docs/design/screen-vision.md). This module owns what the steps mean; the
+--- ({ergoptia.docs}/design/screen-vision.md). This module owns what the steps mean; the
 --- driver only says how to capture, decode an embedded image, match, read and
 --- click. It is the `screen` port of the workflow effects.
 ---

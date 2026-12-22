@@ -7,7 +7,7 @@
  * Writes the NSIS script of a standalone, unsigned installer for the four DLL
  * images build.cjs makes, and builds it with makensis on any OS. The installer
  * is only built and listed here, never run: installing needs Windows and is the
- * maintainer's check (docs/design/layout-windows-dll.md).
+ * maintainer's check (packages/layout/generator/docs/layout-windows-dll.md).
  *
  * FEATURES & RATIONALE:
  * 1. One DLL per Windows architecture: the native image in System32 (x86, x64

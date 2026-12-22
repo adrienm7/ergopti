@@ -55,7 +55,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 // Generators and their outputs both come from the shared registry, so "what
@@ -71,6 +70,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // be overwritten in the working tree and never restored — the same bug this
 // guard was fixed for once already, one layer up.
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
+const { runGenerator } = require('../build/run-generator.cjs');
 
 // Sanity: the files this guard is specifically about must be in the registry.
 // If one moves, the gate would otherwise go green over nothing.
@@ -128,9 +128,7 @@ const created = [];
 const restorationErrors = [];
 
 try {
-	for (const g of GENERATORS) {
-		execFileSync('node', [path.join(ROOT, 'tools', g.script)], { cwd: ROOT, stdio: 'pipe' });
-	}
+	for (const g of GENERATORS) runGenerator(g.script);
 } catch (err) {
 	regenerationFailed = true;
 	regenerationError = err;

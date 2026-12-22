@@ -1,0 +1,4 @@
+# Office AutoCorrect export
+teh	the
+adn	and
+broken-line-without-tab

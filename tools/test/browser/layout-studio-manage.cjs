@@ -4,8 +4,9 @@
  * ==============================================================================
  * MODULE: Studio Layout Management Browser Cases
  * DESCRIPTION:
- * The cases of the Studio's import and layout management (docs/audits/
- * layout-analysers/ux-study.md, items 5, 9, 13, 14, 15 and 16), driven in
+ * The cases of the Studio's import and layout management
+ * (packages/analysis/analyzer/docs/layout-analysers/ux-study.md, items 5, 9,
+ * 13, 14, 15 and 16), driven in
  * Chromium by layout-editor.playwright.cjs on its loopback server. Each case
  * carries the slug of its item so a failure names it.
  * ==============================================================================

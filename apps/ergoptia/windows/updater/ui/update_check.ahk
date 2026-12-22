@@ -152,6 +152,7 @@ UpdateCheck_ShowResult(Request, Answer) {
 			State["detail"] := Key == UC_REASONS[Reason] ? Answer.Get("detail", "") : ""
 			State["log_path"] := LoggerTodayLogPath()
 		}
+		_UpdateCheck_AddHealth(State)
 	}
 	Release := (Phase == "available") ? Answer["release"] : 0
 	if (Phase == "available") {
@@ -271,6 +272,19 @@ _UpdateCheck_ReleaseNotes(Release) {
 
 ; The page's state message. Release text is data: an HTML-safe JSON literal, as
 ; in the update prompt's seed (_Updater_ReleaseNotesSeed).
+; Adds when a check last succeeded, and whether a week of failures may point at
+; a firewall (UpdateSchedule_CheckHealth), to a failed answer. An unreadable
+; record was logged by its reader and leaves the answer without it.
+; @param State {Map} A failed answer's window state; it is modified.
+_UpdateCheck_AddHealth(State) {
+	Health := Updater_CheckHealth()
+	if !IsObject(Health)
+		return
+	State["stale"] := Health.Stale
+	if (Health.LastSuccessAt != "")
+		State["last_success_at"] := Health.LastSuccessAt
+}
+
 ; @param State {Map} The window's state.
 ; @returns {String} JSON
 _UpdateCheck_StateJson(State) {
@@ -299,6 +313,10 @@ _UpdateCheck_StateJson(State) {
 		; A notice names its sentence only: no log for the page to offer
 		Json .= ',"reason_key":' . JsonStringLiteral(State["reason_key"])
 	}
+	if State.Has("stale")
+		Json .= ',"stale":' . (State["stale"] ? "true" : "false")
+	if State.Has("last_success_at")
+		Json .= ',"last_success_at":' . Integer(State["last_success_at"])
 	return Json . '}'
 }
 

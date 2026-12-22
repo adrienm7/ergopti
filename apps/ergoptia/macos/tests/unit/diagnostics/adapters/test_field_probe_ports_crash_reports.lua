@@ -37,6 +37,9 @@ helpers.describe("field run crash report port", function()
 			.. '{"procPath":"/Users/someone/x","exception":{"type":"EXC_CRASH","signal":"SIGKILL"},'
 			.. '"termination":{"namespace":"CODESIGNING"}}')
 		write(reports .. "/ollama-2026-10-30.hang", "hang\n")
+		-- The embedded engine reports under its executable's name, told apart from the launcher's.
+		local engine = require("core.text.engine.identifiers").app.engine_executable
+		write(reports .. "/" .. engine .. "-2026-10-30-205213.ips", "{}\n")
 		write(reports .. "/Safari-2026-10-30.ips", "{}\n")
 		write(reports .. "/Hammerspoon-2026-10-01.ips", "{}\n")
 		local old = os.time() - 3 * 86400
@@ -70,13 +73,14 @@ helpers.describe("field run crash report port", function()
 		helpers.assert_eq(errors, 0, "an absent folder is no report, not an error")
 		helpers.assert_eq(counts.driver, 0)
 		helpers.assert_eq(counts.other, 1)
-		helpers.assert_eq(#counts.owned, 2, "the old Hammerspoon report is not counted")
+		helpers.assert_eq(#counts.owned, 3, "the old Hammerspoon report is not counted")
 		helpers.assert_eq(counts.earlier.ergoptiplus, 1, "an earlier start's report is counted apart")
 		helpers.assert_eq(counts.driver_earlier, 0)
 		local kinds = {}
 		for _, entry in ipairs(counts.owned) do kinds[entry.process] = entry.kind end
 		helpers.assert_eq(kinds.ergoptia, "crash:exc_crash:sigkill:codesigning")
 		helpers.assert_eq(kinds.ollama, "hang")
+		helpers.assert_eq(kinds[engine:lower()], "crash", "the engine's own report is named apart")
 		for _, name in ipairs(entries) do os.remove(reports .. "/" .. name) end
 		lfs.rmdir(reports); lfs.rmdir(home .. "/Library/Logs"); lfs.rmdir(home .. "/Library"); lfs.rmdir(home)
 	end)

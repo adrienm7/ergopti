@@ -200,7 +200,7 @@ the analysers miss [4].
 7. Ergopti repository,
    `apps/site/src/web/routes/ergopti/informations/introduction_informations.svelte`
    (local file, read 2026-12-21)
-8. Ergopti repository, `docs/history/layouts/0_old/ergodox/` (Optim7 v1 to
+8. Ergopti repository, `packages/layout/layouts/docs/history/0_old/ergodox/` (Optim7 v1 to
    v37 KLA files; local, read 2026-12-21)
 9. Ergopti repository,
    `packages/layout/layouts/catalog/platforms/web/kla_iso/others/optimot.fr.iso.json`

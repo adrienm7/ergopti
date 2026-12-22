@@ -20,6 +20,7 @@ import subprocess
 import tempfile
 import time
 
+import macos_engine
 from hs_delayed_timer_probe import (
     AppleScriptPreference,
     CONTRACT as TIMER_CONTRACT,
@@ -145,7 +146,7 @@ def installed_product(app, domain, runner=subprocess.run):
     macos, shared = module_roots(app)
     if not (macos / "init.lua").is_file() or not shared.is_dir():
         raise RuntimeError("The installed product lacks its native module owners")
-    embedded = app / "Contents/Frameworks/Hammerspoon.app"
+    embedded = macos_engine.engine_bundle(app)
     with (embedded / "Contents/Info.plist").open("rb") as handle:
         info = plistlib.load(handle)
     if (
@@ -258,15 +259,17 @@ class StartupPreference:
 class NativeStartupBootstrap:
     """Bind an authentic installed runtime before admitting its one native feature."""
 
-    def __init__(self, app, output, domain, processes, runner=subprocess.run):
+    def __init__(self, app, output, domain, processes, runner=subprocess.run, executable=None):
+        # The application's own engine, unless the caller embedded another signed
+        # runtime there, whose executable keeps the name its signature seals.
         self.app = app
         self.output = output
         self.domain = domain
         self.processes = processes
         self.runner = runner
-        self.executable = executable_path(app)
+        self.executable = executable_path(app) if executable is None else executable
         self.launcher = app / "Contents/MacOS/Ergoptia"
-        self.embedded = app / "Contents/Frameworks/Hammerspoon.app"
+        self.embedded = macos_engine.engine_bundle(app)
         self.nonce = secrets.token_hex(16)
         self.preference = StartupPreference(domain, runner)
         self.pid = None

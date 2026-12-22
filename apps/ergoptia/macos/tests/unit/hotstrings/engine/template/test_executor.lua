@@ -8,7 +8,7 @@
 --- never block, paste, notify, beep, open, workflow and the caret steps; the
 --- secure-field gate, the prefetch deadline, the refusals, the cancellations and
 --- the counters that commit only after success. The worked examples of
---- docs/design/hotstring-templates.md run end to end.
+--- packages/features/hotstrings/docs/hotstring-templates.md run end to end.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

@@ -85,6 +85,8 @@ local APP_NAME = "hotstring_editor"
 -- reading the mode off the message meant "shortcut" was unreachable and the
 -- quick-add flow the page gates on it could never run.
 local _pending_mode = "menu"
+-- What the hotstring palette asked the next opening to show, or nil.
+local _pending_intent = nil
 
 -- Lazily-loaded codecs. Required at call time rather than at load so a driver
 -- missing the codec still boots and reports the failure when the window opens.
@@ -344,6 +346,8 @@ local function build_payload(state, open_mode, parsed, opening)
 		platform         = "linux",
 		actions          = Json.array(require("gestures.engine.manager").get_hotstring_action_choices()),
 		workflows        = Json.array(require("shortcuts.engine.workflows").choices() or {}),
+		-- The tools the import dialog names first: existence checks only.
+		import_detected  = require("hotstrings.engine.catalogue.import_sources").detected(),
 	}
 end
 
@@ -572,15 +576,45 @@ end
 --- Records how the next window opening should be presented to the page.
 ---
 --- Called by whoever opens the editor. "shortcut" makes the page jump straight
---- to the default section's add-entry field; "menu" opens it normally.
---- @param mode string "menu" or "shortcut".
+--- to the default section's add-entry field; "import" opens its « Importer
+--- depuis une autre application… » dialog; "menu" opens it normally.
+--- @param mode string "menu", "shortcut" or "import".
 function M.set_pending_mode(mode)
-	if mode ~= "menu" and mode ~= "shortcut" then
+	if mode ~= "menu" and mode ~= "shortcut" and mode ~= "import" then
 		Logger.error(LOG, "set_pending_mode(): '%s' is not an open mode.", tostring(mode))
 		return
 	end
 	_pending_mode = mode
 	Logger.debug(LOG, "Editor open mode: %s.", mode)
+end
+
+--- Opens the editor on its « Importer depuis une autre application… » dialog:
+--- the tray row and the setup wizard's last answer. An editor already open gets
+--- the dialog at once and comes forward; a new one opens on it through its init
+--- payload.
+--- @param manager table The webview manager.
+--- @return boolean opened
+function M.open_import(manager)
+	if type(manager.eval_js) == "function" and manager.eval_js(APP_NAME, "HotstringImportWizard.open()") == true then
+		return manager.show(APP_NAME)
+	end
+	M.set_pending_mode("import")
+	local opened = manager.show(APP_NAME)
+	-- A refused window must not leave the next ordinary opening on the dialog.
+	if not opened then M.set_pending_mode("menu") end
+	return opened
+end
+
+--- Records what the hotstring palette asks the next opening to show: a new
+--- hotstring filled with its trigger and text, or an existing one by trigger.
+--- @param intent table { kind = "create"|"edit", trigger, output? }
+function M.set_pending_intent(intent)
+	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
+		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
+		error("set_pending_intent(): not a palette intent", 2)
+	end
+	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output }
+	Logger.debug(LOG, "Editor open intent: %s.", intent.kind)
 end
 
 --- Translates a key, falling back to the key itself.
@@ -654,7 +688,9 @@ function M.push_init(state, context)
 	end
 
 	local ok_payload, encoded = pcall(function()
-		return json_mod.encode(build_payload(state, _pending_mode, opening.parsed, opening))
+		local payload = build_payload(state, _pending_mode, opening.parsed, opening)
+		payload.intent = _pending_intent
+		return json_mod.encode(payload)
 	end)
 	if not ok_payload or type(encoded) ~= "string" then
 		Logger.error(LOG, "Cannot push initData(): payload encoding failed (%s).", tostring(encoded))
@@ -680,8 +716,9 @@ function M.push_init(state, context)
 	end
 
 	-- One shortcut opening must not make every later menu opening behave like a
-	-- shortcut one.
+	-- shortcut one, nor one palette request every later opening.
 	_pending_mode = "menu"
+	_pending_intent = nil
 	return _opening == opening
 end
 

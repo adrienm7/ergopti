@@ -12,24 +12,33 @@ a task list.
   driver, moved from the root README.
 - [`gallery.md`](gallery.md): the layout's layers, the feature list and the
   clips of every Ergoptia feature.
-- [`platform-inventory.md`](platform-inventory.md): the generated behavior and
-  configuration inventories and the platform parity audits.
+- [`apps/ergoptia/docs/platform-inventory.md`](../apps/ergoptia/docs/platform-inventory.md):
+  the generated behavior and configuration inventories and the platform parity
+  audits, kept with the app.
 - [`TESTING.md`](TESTING.md): how to run every test suite locally exactly as CI
   does, and how to read a red CI check.
 - [`glossary.md`](glossary.md): the technical terms of the code; a test checks
   it against the code.
 - [`memory/`](memory/README.md): short lessons that stop the same bug coming
   back, read by agents and developers before touching an area.
-- [`design/`](design/): how a feature works or is planned (layout composer,
-  developer mode, shortcuts model, Windows input hooks and state transitions).
+- [`design/`](design/): the repository structure plan and its move map. A
+  module's own design documents live in its `docs/` folder, next to its code:
+  [`apps/ergoptia/docs/design/`](../apps/ergoptia/docs/design/) for the drivers
+  (developer mode, shortcuts model, Windows input hooks, owned runtimes, the
+  proxy relay), and `packages/<group>/<package>/docs/` for a package (the
+  layout analysis, editor, optimizer and hotstring templates).
 - [`howto/`](howto/README.md): short contributor recipes (add a language or a
   layout, publish a package, debug a Windows keyboard stall), checked against
   the tree.
-- [`tooling/`](tooling/): maintainer how-tos (RTK, update signing, Windows live
-  checks and diagnostics, SignPath application, antivirus false positives).
-- [`audits/`](audits/): the three 28 October audit handovers, whose evidence
-  archives are the only copy, two data files that a test or a tool reads, and
-  the [study of the public layout analysers](audits/layout-analysers/report.md).
+- [`tooling/`](tooling/): repository-wide maintainer how-tos (RTK, CI and
+  releases, update signing, SignPath application, repository paths, field
+  report coverage, and the native DLL build its pinned recipe cites). The
+  Windows driver's other how-tos (live checks, diagnostics, antivirus false
+  positives, proxy relay testing) are in
+  [`apps/ergoptia/docs/tooling/`](../apps/ergoptia/docs/tooling/).
+- [`audits/`](audits/): the three 28 October audit handovers (their evidence
+  archives are in Git history: `git show 6d46dc93:<path>`), two data files that a test or a tool reads, and
+  the [study of the public layout analysers](../packages/analysis/analyzer/docs/layout-analysers/report.md).
 
 Older handovers, prompts and reports were removed on 29 October; they stay in
 Git history at commit `49c62d77a1`.

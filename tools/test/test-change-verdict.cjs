@@ -27,7 +27,9 @@ const path = require('node:path');
 const Verdict = require('./lib/change-verdict.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
-const { judgeRed, classifyGateResult, basePath } = require('./verify-change.cjs');
+const { writeJournal } = require('./lib/journal-fixture.cjs');
+const { APP_ROOT } = require('./lib/change-features.cjs');
+const { judgeRed, judgeLuaRed, classifyGateResult, basePath } = require('./verify-change.cjs');
 
 const none = () => [];
 
@@ -159,19 +161,7 @@ try {
 
 const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-verdict-journal-'));
 try {
-	fs.mkdirSync(path.join(journal, 'runner'));
-	fs.writeFileSync(
-		path.join(journal, 'runner', 'timings.ndjson'),
-		[
-			{ type: 'start', check_id: 'ok' },
-			{ type: 'result', check_id: 'ok', status: 'PASS' },
-			{ type: 'start', check_id: 'red' },
-			{ type: 'result', check_id: 'red', status: 'FAIL' },
-			{ type: 'start', check_id: 'killed' }
-		]
-			.map((row) => JSON.stringify(row))
-			.join('\n')
-	);
+	writeJournal(path.join(journal, 'runner'));
 	assert.deepEqual(
 		Verdict.redChecksFromJournals(journal).sort(),
 		['killed', 'red'],
@@ -205,74 +195,123 @@ assert.equal(
 	'a gate the base cannot run proves nothing and blocks'
 );
 
-// A Lua file list mixing files the base lacks with files it has: the pre-push
-// run of 2026-12-20 was refused on a red the base shared (the IPv6 TCP probe)
-// because a new test file made the whole base run unknown.
-const luaInfo = { files: ['old_a.lua', 'old_b.lua', 'new_c.lua'] };
-const luaBase = (redOnBase) => {
-	const calls = [];
-	return {
-		calls,
-		lacks: (files) => files.filter((file) => file.startsWith('new_')),
-		gate: (gate, info) => {
-			calls.push(info.files);
-			// Like baselineContext().gate: a file the base lacks makes the run unknown.
-			if (info.files.some((file) => file.startsWith('new_')))
-				return { failed: [], unknown: [gate] };
-			return { failed: redOnBase ? [gate] : [], unknown: [] };
+// The Lua suites are judged file by file. The pre-push run of 2026-12-20 was
+// refused on a red the base shared (the IPv6 TCP probe) because a new test file
+// made the whole base run unknown; and one red on the base used to excuse every
+// other red of the suite.
+/**
+ * Judges a red Lua gate against synthetic runs.
+ * @param {object} runs
+ * @param {{files: string[], red: string[]}[]} runs.shards The red run.
+ * @param {string[]} [runs.alone] Files red when run alone on the change.
+ * @param {string[]} [runs.base] Files red on the base, alone or after others.
+ * @returns {Promise<{kind: string, lists: string[][], retried: string[]}>}
+ */
+async function judgeLua({ shards, alone = [], base = [] }) {
+	const prefix = `${APP_ROOT}/linux/`;
+	const lists = [];
+	const retried = [];
+	const judged = await judgeLuaRed(
+		'linux',
+		{ files: shards.flatMap((shard) => shard.files).map((file) => prefix + file) },
+		{
+			status: 1,
+			shards: shards.map(({ files, red }) => ({
+				files: files.map((file) => prefix + file),
+				red: red.map((file) => prefix + file)
+			}))
 		},
-		js: none,
-		dispose() {}
-	};
-};
-const redWhen = (redFiles) => (gate, files) => files.some((file) => redFiles.includes(file));
-const judgeLua = (base, redAlone) =>
-	classifyGateResult('linux', judgeRed('linux', luaInfo, red, base, redAlone), true).kind;
+		{
+			lua: async (gate, asked) => {
+				assert.equal(gate, 'linux');
+				return asked.map((files) => {
+					const names = files.map((file) => file.slice(prefix.length));
+					lists.push(names);
+					// Like baselineContext().lua: a file the base lacks makes its list unknown.
+					if (names.some((file) => file.startsWith('new_'))) return { red: [], unknown: true };
+					return { red: files.filter((_, at) => base.includes(names[at])), unknown: false };
+				});
+			}
+		},
+		async (gate, files) => {
+			const names = files.map((file) => file.slice(prefix.length));
+			retried.push(...names);
+			return files.filter((_, at) => alone.includes(names[at]));
+		}
+	);
+	return { kind: classifyGateResult('linux', judged, true).kind, lists, retried };
+}
 
-let sharedBase = luaBase(true);
-assert.equal(
-	judgeLua(sharedBase, redWhen(['old_a.lua'])),
-	'pre-existing',
-	'new files green alone and old files red on the base too: pre-existing'
-);
-assert.deepEqual(
-	sharedBase.calls,
-	[['old_a.lua', 'old_b.lua']],
-	'the base runs only the files it has'
-);
-assert.equal(
-	judgeLua(luaBase(true), redWhen(['new_c.lua'])),
-	'candidate-regression',
-	'a red new file blocks even when the base is red'
-);
-assert.equal(
-	judgeLua(luaBase(false), redWhen(['old_a.lua'])),
-	'candidate-regression',
-	'old files red on the change and green on the base block'
-);
-assert.equal(
-	judgeLua(luaBase(true), redWhen([])),
-	'candidate-regression',
-	'halves that pass apart while the whole run was red block'
-);
-assert.throws(
-	() =>
-		Verdict.classifyNewFiles({
-			gate: 'hs',
-			files: ['a.lua'],
-			newFiles: [],
-			redAlone: () => true,
-			baseline: () => ({ failed: [], unknown: [] })
-		}),
-	/needs at least one new file/,
-	'classifyNewFiles refuses an empty new-file list'
-);
-const unknownBase = { ...luaBase(true), gate: () => ({ failed: [], unknown: ['linux'] }) };
-assert.equal(
-	judgeLua(unknownBase, redWhen(['old_a.lua'])),
-	'candidate-regression',
-	'a base that cannot run the old files proves nothing and blocks'
-);
+/** The Lua verdicts: what may be excused by the base, and what never is. */
+async function luaVerdicts() {
+	const shards = [
+		{ files: ['old_a.lua', 'old_b.lua', 'new_c.lua'], red: ['old_b.lua'] },
+		{ files: ['old_d.lua'], red: [] }
+	];
+	const shared = await judgeLua({ shards, alone: ['old_b.lua'], base: ['old_b.lua'] });
+	assert.equal(shared.kind, 'pre-existing', 'a file red alone on both sides is pre-existing');
+	assert.deepEqual(shared.retried, ['old_b.lua'], 'only the red file runs again on the change');
+	assert.deepEqual(shared.lists, [['old_b.lua']], 'the base runs only the red file');
+
+	assert.equal(
+		(await judgeLua({ shards, alone: ['old_b.lua'], base: ['old_a.lua'] })).kind,
+		'candidate-regression',
+		'another red file of the base excuses nothing'
+	);
+	assert.equal(
+		(await judgeLua({ shards, alone: ['old_b.lua'] })).kind,
+		'candidate-regression',
+		'a file red on the change and green on the base blocks'
+	);
+	const fresh = [{ files: ['old_a.lua', 'new_c.lua'], red: ['old_a.lua', 'new_c.lua'] }];
+	assert.equal(
+		(await judgeLua({ shards: fresh, alone: ['old_a.lua', 'new_c.lua'], base: ['old_a.lua'] }))
+			.kind,
+		'candidate-regression',
+		'a red new file blocks beside a pre-existing red'
+	);
+	const ordered = await judgeLua({ shards });
+	assert.equal(
+		ordered.kind,
+		'candidate-regression',
+		'a file red only after its shard blocks when the base is green in that order'
+	);
+	assert.deepEqual(
+		ordered.lists,
+		[['old_a.lua', 'old_b.lua']],
+		'the base replays the red file after the same earlier files'
+	);
+	assert.equal(
+		(await judgeLua({ shards, base: ['old_b.lua'] })).kind,
+		'pre-existing',
+		'an order the base fails in too is pre-existing'
+	);
+	const silent = { status: 1, shards: [{ files: ['old_a.lua'], red: [] }] };
+	const unowned = await judgeLuaRed('linux', { files: [] }, silent, {}, () => {
+		throw new Error('nothing to re-run');
+	});
+	assert.equal(
+		classifyGateResult('linux', unowned, true).kind,
+		'candidate-regression',
+		'a red run that names no red file blocks'
+	);
+	const dead = await judgeLuaRed(
+		'linux',
+		{ files: [`${APP_ROOT}/linux/old_a.lua`] },
+		{ status: null, signal: null, error: new Error('no runner') },
+		{ lua: async (_, asked) => asked.map(() => ({ red: [], unknown: false })) },
+		async (_, files) => files
+	);
+	assert.notEqual(
+		classifyGateResult('linux', dead, true).kind,
+		'pre-existing',
+		'a runner without a report has every file red'
+	);
+	await assert.rejects(
+		Verdict.classifyLuaFiles({ shards: [{ files: ['a.lua'], red: [] }] }),
+		/needs at least one red file/
+	);
+}
 
 // A folder move leaves every test file at another path in the base: each is
 // compared with its base self through the base's manifest, the longest id first,
@@ -311,6 +350,8 @@ assert.equal(
 	assert.equal(basePath('zz_new/application/x', current, base), 'zz_new/application/x');
 }
 
-console.log(
-	'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
+luaVerdicts().then(() =>
+	console.log(
+		'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
+	)
 );

@@ -335,7 +335,13 @@ helpers.describe("the real Linux tray reads as text", function()
 					walk(row.menu, path .. " > " .. title)
 				end
 			end
-			walk(tray(locale, (realistic_context())), "")
+			-- Without tesseract the tray draws one more row, the widest reason; the
+			-- host's own tools must not decide whether it is judged.
+			local SystemCommands = require("core.process.engine.system_commands")
+			SystemCommands._set_available(function(name) if name ~= "tesseract" then return true end end)
+			local drawn, failure = pcall(function() walk(tray(locale, (realistic_context())), "") end)
+			SystemCommands._set_available(nil)
+			if not drawn then error(failure, 0) end
 			helpers.assert_true(rows >= MIN_ROWS, "the walk stopped early at " .. rows .. " rows")
 			helpers.assert_eq(alike, {}, "two rows of one menu must differ in what a panel shows of them")
 			helpers.assert_eq(long, {}, "a row wider than a panel can show")

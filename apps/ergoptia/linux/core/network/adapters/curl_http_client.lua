@@ -662,7 +662,7 @@ local function curl_args(url, headers, body, options)
 			-- Kerberos ticket, as Windows' WinHTTP answers with the signed-in user
 			-- (NET-002). Only for a proxy URL without its own credentials, which an
 			-- empty proxy-user would replace, and a curl that reports SPNEGO;
-			-- NTLM stays refused (docs/design/proxy-auth-relay.md).
+			-- NTLM stays refused ({ergoptia.docs}/design/proxy-auth-relay.md).
 			local authority = tostring(selection.proxy):match("^[%a][%w+.-]*://([^/?#]*)") or ""
 			if options.proxy_negotiate_available == true and not authority:find("@", 1, true) then
 				lines[#lines + 1] = "proxy-anyauth"

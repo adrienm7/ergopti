@@ -74,47 +74,16 @@
 --- (owned-revision-config-keys) pins the keys it may carry.
 --- ==============================================================================
 
-local M = {}
+local Conditions = require("tests.support.karabiner_conditions")
 
-local Conditions = require("tests.support.keyboard.engine.karabiner_conditions")
-local RuleIndex = require("tests.support.keyboard.engine.karabiner_rule_index")
-
--- modifier_definition.hpp get_modifier_flags: the flags each `modifiers`
--- name stands for. A to-event modifier presses the first one.
-local FLAGS_BY_MODIFIER = {
-	any           = {},
-	caps_lock     = { "caps_lock" },
-	command       = { "left_command", "right_command" },
-	control       = { "left_control", "right_control" },
-	fn            = { "fn" },
-	option        = { "left_option", "right_option" },
-	shift         = { "left_shift", "right_shift" },
-	left_command  = { "left_command" },
-	left_control  = { "left_control" },
-	left_option   = { "left_option" },
-	left_shift    = { "left_shift" },
-	right_command = { "right_command" },
-	right_control = { "right_control" },
-	right_option  = { "right_option" },
-	right_shift   = { "right_shift" },
+local M = {
+	FLAGS = Conditions.FLAGS,
+	MODIFIER_KEY_CODES = Conditions.MODIFIER_KEY_CODES,
+	test_modifiers = Conditions.test_modifiers,
 }
-
--- modifier_flag_manager.hpp make_modifier_flags: every flag the manager reports.
-M.FLAGS = {
-	"caps_lock",
-	"left_control", "left_shift", "left_option", "left_command",
-	"right_control", "right_shift", "right_option", "right_command",
-	"fn",
-}
-
--- momentary_switch_event.hpp make_modifier_flag: the key codes that raise a
--- flag of their own. Caps Lock is a lock, not one of them.
-local MODIFIER_KEY_CODES = {
-	left_control = true, left_shift = true, left_option = true, left_command = true,
-	right_control = true, right_shift = true, right_option = true, right_command = true,
-	fn = true,
-}
-M.MODIFIER_KEY_CODES = MODIFIER_KEY_CODES
+local MODIFIER_KEY_CODES = Conditions.MODIFIER_KEY_CODES
+local conditions_hold = Conditions.conditions_hold
+local flags_of = Conditions.flags_of
 
 -- simultaneous_options.hpp key_order: the chord key orders Karabiner accepts.
 -- from_event_definition.hpp test_key_order matches `strict` against the
@@ -125,66 +94,11 @@ local KEY_DOWN_ORDERS = { insensitive = true, strict = true, strict_inverse = tr
 
 
 
--- ==========================================
--- ==========================================
--- ======= 1/ Matching and Conditions =======
--- ==========================================
--- ==========================================
-
---- Returns the flags one `modifiers` name stands for, failing on an unknown name.
---- @param modifier string Karabiner modifier name.
---- @return table flags Ordered flag names.
-local function flags_of(modifier)
-	local flags = FLAGS_BY_MODIFIER[modifier]
-	assert(flags ~= nil, "unmodelled Karabiner modifier '" .. tostring(modifier) .. "'")
-	return flags
-end
-
---- Reports whether a dense list holds a value.
---- @param list table|nil Candidate list.
---- @param value any Value to find.
---- @return boolean found
-local function contains(list, value)
-	for _, item in ipairs(list or {}) do
-		if item == value then return true end
-	end
-	return false
-end
-
---- Models from_modifiers_definition::test_modifiers.
---- @param modifiers table|nil The manipulator's `from.modifiers`.
---- @param pressed table Set of pressed flag names.
---- @return table|nil claimed Set of flags the manipulator claims, nil when it does not match.
-function M.test_modifiers(modifiers, pressed)
-	modifiers = modifiers or {}
-	local claimed = {}
-	if contains(modifiers.mandatory, "any") then
-		for _, flag in ipairs(M.FLAGS) do
-			if pressed[flag] then claimed[flag] = true end
-		end
-		return claimed
-	end
-
-	local allowed = {}
-	for _, modifier in ipairs(modifiers.mandatory or {}) do
-		local found = nil
-		for _, flag in ipairs(flags_of(modifier)) do
-			allowed[flag] = true
-			if found == nil and pressed[flag] then found = flag end
-		end
-		if found == nil then return nil end
-		claimed[found] = true
-	end
-	if not contains(modifiers.optional, "any") then
-		for _, modifier in ipairs(modifiers.optional or {}) do
-			for _, flag in ipairs(flags_of(modifier)) do allowed[flag] = true end
-		end
-		for _, flag in ipairs(M.FLAGS) do
-			if pressed[flag] and not allowed[flag] then return nil end
-		end
-	end
-	return claimed
-end
+-- ================================
+-- ================================
+-- ======= 1/ Modifier Keys =======
+-- ================================
+-- ================================
 
 --- Reports whether the last unfiltered `to` entry is a modifier key.
 --- @param events table|nil The manipulator's `to`.
@@ -310,7 +224,7 @@ end
 local function filtered(engine, events)
 	local kept = {}
 	for _, event in ipairs(events or {}) do
-		if Conditions.hold(event.conditions, engine.variables, engine.now) then kept[#kept + 1] = event end
+		if conditions_hold(event.conditions, engine.variables, engine.now) then kept[#kept + 1] = event end
 	end
 	return kept
 end
@@ -436,6 +350,37 @@ local function release_held(engine, session)
 	session.deferred_flags = {}
 end
 
+-- Manipulators by physical key, in rule order, for each rule graph, so find()
+-- scans only one key's candidates, and the place of each manipulator in that
+-- order. Weak keys release an index with its graph.
+local KEY_INDEX = setmetatable({}, { __mode = "k" })
+local PLACES = setmetatable({}, { __mode = "k" })
+
+--- Returns the per-key manipulator index of one rule graph.
+--- @param rules table The profile's complex_modifications rules.
+--- @return table index Key code → manipulators, in rule order.
+--- @return table places Manipulator → its place in rule order.
+local function key_index(rules)
+	local index = KEY_INDEX[rules]
+	if index ~= nil then return index, PLACES[rules] end
+	index = {}
+	local places, place = {}, 0
+	for _, rule in ipairs(rules) do
+		for _, manipulator in ipairs(rule.manipulators or {}) do
+			place = place + 1
+			places[manipulator] = place
+			local from = manipulator.from or {}
+			if from.key_code ~= nil and from.simultaneous == nil then
+				local list = index[from.key_code] or {}
+				list[#list + 1] = manipulator
+				index[from.key_code] = list
+			end
+		end
+	end
+	KEY_INDEX[rules], PLACES[rules] = index, places
+	return index, places
+end
+
 --- Finds the manipulator Karabiner runs for one key: the first, in rule order,
 --- whose key, modifiers and conditions all match.
 --- @param key_code string Physical key.
@@ -443,10 +388,10 @@ end
 --- @return table|nil claimed Flags it claims.
 function Engine:find(key_code)
 	local pressed = self:pressed()
-	local index = RuleIndex.of(self.rules)
+	local index = key_index(self.rules)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		local claimed = M.test_modifiers(manipulator.from.modifiers, pressed)
-		if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 			return manipulator, claimed
 		end
 	end
@@ -483,33 +428,22 @@ local function start_session(engine, manipulator, claimed)
 	return session
 end
 
---- The timer that falls first, up to an instant.
---- @param engine table Engine.
---- @param target number The instant advance() goes to.
---- @return table|nil held The session whose held-down timer falls.
---- @return table|nil delayed The manipulator whose delayed action falls.
---- @return number|nil due When, nil when none falls.
-local function next_due(engine, target)
-	local held, delayed, due
-	for _, session in pairs(engine.sessions) do
-		local time = session.held_due
-		if time and time <= target and (due == nil or time < due) then held, due = session, time end
-	end
-	for manipulator, pending in pairs(engine.delayed) do
-		if pending.due <= target and (due == nil or pending.due < due) then
-			held, delayed, due = nil, manipulator, pending.due
-		end
-	end
-	return held, delayed, due
-end
-
 --- Advances the pinned timer callbacks, preserving event order at their due time.
 --- @param milliseconds number Finite non-negative elapsed time.
 function Engine:advance(milliseconds)
 	assert(type(milliseconds) == "number" and milliseconds >= 0 and milliseconds < math.huge)
 	local target = self.now + milliseconds
 	while true do
-		local held, delayed, due = next_due(self, target)
+		local held, delayed, due
+		for _, session in pairs(self.sessions) do
+			local time = session.held_due
+			if time and time <= target and (due == nil or time < due) then held, due = session, time end
+		end
+		for manipulator, pending in pairs(self.delayed) do
+			if pending.due <= target and (due == nil or pending.due < due) then
+				held, delayed, due = nil, manipulator, pending.due
+			end
+		end
 		if due == nil then break end
 		self.now = due
 		if held then
@@ -534,7 +468,7 @@ end
 --- @param engine table Engine.
 --- @param last integer|nil Place of the last manipulator reached, nil for all.
 local function cancel_delayed(engine, last)
-	local _, places = RuleIndex.of(engine.rules)
+	local _, places = key_index(engine.rules)
 	local reached = {}
 	for manipulator in pairs(engine.delayed) do
 		if last == nil or places[manipulator] <= last then reached[#reached + 1] = manipulator end
@@ -556,11 +490,11 @@ function Engine:down(key_code)
 		session.alone = false
 		session.held_due = nil
 	end
-	local index, places = RuleIndex.of(self.rules)
+	local index, places = key_index(self.rules)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		cancel_delayed(self, places[manipulator])
 		local claimed = M.test_modifiers(manipulator.from.modifiers, self:pressed())
-		if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 			self.sessions[key_code] = start_session(self, manipulator, claimed)
 			local own = self.delayed[manipulator]
 			self.delayed[manipulator] = nil
@@ -574,6 +508,23 @@ function Engine:down(key_code)
 	record(self, "down", { key_code = key_code })
 	self.sessions[key_code] = { passthrough = true, alone = true }
 	return nil
+end
+
+--- Whether a chord's keys came down in the order its manipulator accepts.
+--- @param simultaneous table The chord's keys, in the order it lists them.
+--- @param order string key_down_order.
+--- @param keys table Physical keys, in press order.
+--- @return boolean
+local function chord_order_matches(simultaneous, order, keys)
+	assert(KEY_DOWN_ORDERS[order], "unmodelled Karabiner key_down_order '" .. tostring(order) .. "'")
+	for index, entry in ipairs(simultaneous) do
+		local matches
+		if order == "strict" then matches = entry.key_code == keys[index]
+		elseif order == "strict_inverse" then matches = entry.key_code == keys[#keys + 1 - index]
+		else matches = Conditions.contains(keys, entry.key_code) end
+		if not matches then return false end
+	end
+	return true
 end
 
 --- Presses a simultaneous chord, its keys in the given order within the
@@ -594,20 +545,9 @@ function Engine:chord(keys)
 			local simultaneous = from.simultaneous
 			if type(simultaneous) == "table" and #simultaneous == #keys then
 				local options = from.simultaneous_options or {}
-				local order = options.key_down_order or "insensitive"
-				assert(KEY_DOWN_ORDERS[order], "unmodelled Karabiner key_down_order '" .. tostring(order) .. "'")
-				local matches = true
-				for index, entry in ipairs(simultaneous) do
-					if order == "strict" then
-						matches = matches and entry.key_code == keys[index]
-					elseif order == "strict_inverse" then
-						matches = matches and entry.key_code == keys[#keys + 1 - index]
-					else
-						matches = matches and contains(keys, entry.key_code)
-					end
-				end
+				local matches = chord_order_matches(simultaneous, options.key_down_order or "insensitive", keys)
 				local claimed = matches and M.test_modifiers(from.modifiers, pressed) or nil
-				if claimed ~= nil and Conditions.hold(manipulator.conditions, self.variables, self.now) then
+				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
 					local session = start_session(self, manipulator, claimed)
 					session.remaining = {}
 					session.key_up_when = options.key_up_when or "any"

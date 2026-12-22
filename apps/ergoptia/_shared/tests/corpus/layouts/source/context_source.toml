@@ -1,4 +1,4 @@
-# A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
+# A layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md):
 # a repeat key on the ISO key left of Z (the skip-repeat key on its Shift
 # level), a magic key on the key right of L that breaks the E-D same-finger
 # pair, a circumflex dead key and a few letters. No native layout file holds

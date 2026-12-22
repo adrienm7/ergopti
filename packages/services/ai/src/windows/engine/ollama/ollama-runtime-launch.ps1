@@ -32,7 +32,7 @@ param(
 	[Parameter(Mandatory = $true)][ValidateRange(1, 2147483647)][int]$ProxyRelayProbeMs,
 	# The TCP connect deadline of each PAC list relay that has a successor entry.
 	[Parameter(Mandatory = $true)][ValidateRange(1, 600000)][int]$ProxyListProbeMs,
-	# Absent while the relay is not installed (docs/design/proxy-auth-relay.md).
+	# Absent while the relay is not installed ({ergoptia.docs}/design/proxy-auth-relay.md).
 	[string]$ProxyRelayPath = '',
 	[string]$ProxyRelaySha256 = ''
 )

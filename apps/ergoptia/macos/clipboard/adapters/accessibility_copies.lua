@@ -27,7 +27,9 @@ local LSREGISTER = "/System/Library/Frameworks/CoreServices.framework/Frameworks
 	.. "LaunchServices.framework/Support/lsregister"
 
 -- The runtime lives inside the launcher; the dialog names the app the user sees.
-local EMBEDDED_SUFFIX = "/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
+-- Any folder name: another copy can be a release from before or after the
+-- engine's folder was renamed, and the probe already matched its identifier.
+local EMBEDDED_PATTERN = "^(.+)/Contents/Frameworks/[^/]+%.app$"
 
 -- An awk program over `lsregister -dump`: prints the path of every record whose
 -- identifier is the awk variable id. A separate argument rather than inline
@@ -62,10 +64,7 @@ M.SCRIPT = table.concat({
 --- @param runtime_path string Path of a runtime bundle.
 --- @return string path
 function M.app_path(runtime_path)
-	if runtime_path:sub(-#EMBEDDED_SUFFIX) == EMBEDDED_SUFFIX then
-		return runtime_path:sub(1, #runtime_path - #EMBEDDED_SUFFIX)
-	end
-	return runtime_path
+	return runtime_path:match(EMBEDDED_PATTERN) or runtime_path
 end
 
 --- Turns the probe's lines into the apps to name, launcher paths first.

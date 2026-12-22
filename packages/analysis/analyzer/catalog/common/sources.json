@@ -5,40 +5,40 @@
 	"references": {
 		"engine_doc": {
 			"title": "Ergopti — layout analysis engine",
-			"path": "docs/design/layout-analysis.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysis.md",
 			"anchor": "metrics"
 		},
 		"engine_doc_bonuses": {
 			"title": "Ergopti — layout analysis engine: coverage and simplicity bonuses",
-			"path": "docs/design/layout-analysis.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysis.md",
 			"anchor": "coverage-and-simplicity-bonuses"
 		},
 		"engine_doc_ways": {
 			"title": "Ergopti — layout analysis engine: ways of typing",
-			"path": "docs/design/layout-analysis.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysis.md",
 			"anchor": "ways-of-typing"
 		},
 		"engine_doc_context": {
 			"title": "Ergopti — magic and repeat keys in the layout model",
-			"path": "docs/design/magic-and-repeat-keys.md"
+			"path": "packages/layout/format/docs/magic-and-repeat-keys.md"
 		},
 		"study": {
 			"title": "Ergopti — study of the layout analysers",
-			"path": "docs/audits/layout-analysers/report.md"
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md"
 		},
 		"study_weights": {
 			"title": "Ergopti — study, default weights",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "11-default-weights"
 		},
 		"study_finger_load": {
 			"title": "Ergopti — study, ideal finger load",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "16-ideal-finger-load"
 		},
 		"study_shortcuts": {
 			"title": "Ergopti — study, shortcut letters",
-			"path": "docs/audits/layout-analysers/report.md",
+			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md",
 			"anchor": "17-shortcut-letters"
 		},
 		"kld": {
@@ -138,67 +138,67 @@
 		},
 		"analyser_doc_kla": {
 			"title": "Ergopti — how the KLA (Keyboard Layout Analyzer) score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "kla-keyboard-layout-analyzer"
 		},
 		"analyser_doc_kla_stevep": {
 			"title": "Ergopti — how the KLA, SteveP's fork score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "kla-steveps-fork"
 		},
 		"analyser_doc_klanext": {
 			"title": "Ergopti — how the KLAnext (reconstructed) score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "klanext-reconstructed"
 		},
 		"analyser_doc_a200": {
 			"title": "Ergopti — how the a200 (200-analyzer) score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "a200-200-analyzer"
 		},
 		"analyser_doc_carpalx": {
 			"title": "Ergopti — how the carpalx score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "carpalx"
 		},
 		"analyser_doc_keygen": {
 			"title": "Ergopti — how the keygen score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "keygen"
 		},
 		"analyser_doc_genkey": {
 			"title": "Ergopti — how the genkey score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "genkey"
 		},
 		"analyser_doc_oxeylyzer": {
 			"title": "Ergopti — how the Oxeylyzer score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "oxeylyzer"
 		},
 		"analyser_doc_keycraft": {
 			"title": "Ergopti — how the keycraft score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "keycraft"
 		},
 		"analyser_doc_dariogoetz": {
 			"title": "Ergopti — how the Keyboard Layout Optimizer (dariogoetz) score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "keyboard-layout-optimizer-dariogoetz"
 		},
 		"analyser_doc_cmini": {
 			"title": "Ergopti — how the cmini score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "cmini"
 		},
 		"analyser_doc_ergol": {
 			"title": "Ergopti — how the Ergo-L analyser and Kalamine statistics score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "ergo-l-analyser-and-kalamine-statistics"
 		},
 		"analyser_doc_cyanophage": {
 			"title": "Ergopti — how the Cyanophage optimiser score is reproduced",
-			"path": "docs/design/analyser-scores.md",
+			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "cyanophage-optimiser"
 		},
 		"kla_stevep": {

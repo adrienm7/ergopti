@@ -5412,11 +5412,12 @@ function M.owned_install_journal()
 end
 
 --- Admits the owned runtime again in place after its install or service
---- repair. The install is offered only while the owner is blocked before any
+--- repair. Most installs are offered while the owner is blocked before any
 --- capture, so this launch's single-use capture is still unspent and the
 --- activation rule starts the owner again without a reload; it reloads by
---- itself when a capture was spent (field report 2026-12-18: the reload after
---- every install restarted the app and offered the install again).
+--- itself when a capture was spent, as after an older runtime refused it
+--- (field report 2026-12-18: the reload after every install restarted the app
+--- and offered the install again).
 --- @return boolean applied False when the owner could not be bound.
 function M.readmit_owned_runtime()
 	if not M._owned.selected() then

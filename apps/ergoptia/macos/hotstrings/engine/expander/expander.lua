@@ -1200,7 +1200,7 @@ local function types_text_only(ops)
 	return true
 end
 
---- Runs a template entry that matched (docs/design/hotstring-templates.md, "The
+--- Runs a template entry that matched (packages/features/hotstrings/docs/hotstring-templates.md, "The
 --- operation executor contract"). A template that reads the desktop through a slow
 --- provider (the browser address, the selection, a file) first keeps the trigger as
 --- typed, then fetches its values off the event tap and erases the trigger only once

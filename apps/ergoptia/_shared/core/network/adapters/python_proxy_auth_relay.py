@@ -2,7 +2,7 @@
 """Speak the sign-in relay's command line and read its probe line, in Python.
 
 The Python mirror of core/network/engine/proxy_auth_relay_core.lua for the
-macOS managed daemon's owner (docs/design/proxy-auth-relay.md, "macOS managed
+macOS managed daemon's owner ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed
 daemon"). Pure policy over _shared/core/network/data/proxy_auth_relay.json: the
 caller runs the processes. Reasons and statuses never carry a URL, host, header
 or token; the shared probe vectors pin this reader to the Go relay and the Lua one.

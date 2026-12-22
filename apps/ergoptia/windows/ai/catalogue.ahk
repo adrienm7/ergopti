@@ -13,7 +13,7 @@
 ; 1. The gesture registry, the action picker and the parameter prompts list
 ;    and validate AI actions from these files, so a driver variant that leaves
 ;    ai/graph.ahk out of the parse while the AI is off
-;    (docs/design/windows-ai-parse-split.md) keeps them.
+;    ({ergoptia.docs}/design/windows-ai-parse-split.md) keeps them.
 ; 2. Nothing here calls a provider or owns a timer: global initializers are
 ;    constants, so this file loads before the runtime and before
 ;    LLM_Defaults_Load without reading a default.

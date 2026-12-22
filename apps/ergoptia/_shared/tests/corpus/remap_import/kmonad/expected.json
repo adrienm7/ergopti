@@ -1,0 +1,35 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": "ctrl"
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:caps"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_modifier": "ctrl"
+			},
+			"key": "enter",
+			"tap": "enter",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "config.kbd:ret"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.enter]\ntap_action = \"\"\nhold_modifier = \"ctrl\"\n"
+}

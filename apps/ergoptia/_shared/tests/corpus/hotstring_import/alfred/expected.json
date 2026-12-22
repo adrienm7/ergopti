@@ -1,0 +1,65 @@
+[
+	{
+		"source": "Work.alfredsnippets",
+		"format": "alfred",
+		"items": [
+			{
+				"trigger": ";clips",
+				"output": "{clipboard_history:2} and {clipboard|trim|upper} on {date:+1d,YYYY}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": ["Work"],
+				"lookalikes": ["clipboard_history"],
+				"where": "Clips [A3].json"
+			},
+			{
+				"trigger": ";thx",
+				"output": "Thanks,\n{cursor}\nAda",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": ["Work"],
+				"lookalikes": [],
+				"where": "Thanks [A1].json"
+			},
+			{
+				"trigger": ";today",
+				"output": "Today is {date:dddd DD MMMM YYYY}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": ["Work"],
+				"lookalikes": ["date_token_approximated"],
+				"where": "Today [A2].json"
+			}
+		],
+		"skipped": [
+			{
+				"code": "nested_snippet",
+				"label": ";nest",
+				"where": "Nested [A4].json",
+				"detail": "{snippet:thx}"
+			},
+			{
+				"code": "no_trigger",
+				"label": "Viewer only",
+				"where": "Viewer [A5].json",
+				"detail": null
+			}
+		],
+		"warnings": []
+	}
+]

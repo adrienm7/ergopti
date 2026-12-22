@@ -14,16 +14,16 @@ sources:
   - title: Computer keyboard
     url: https://en.wikipedia.org/wiki/Computer_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'The Voyager: A powerful, low-profile, split ergonomic keyboard'
     url: https://www.zsa.io/voyager
     publisher: ZSA Technology Labs
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossary of QMK Terms
     url: https://docs.qmk.fm/reference_glossary
     publisher: QMK Firmware
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 A full-size US board typically has 104 keys, and 105 is the norm in much of
@@ -41,8 +41,8 @@ turn the letter keys into a [number layer](term:number-layer) or a
 fingers rarely leave the [home row](term:home-row). The cost is a learning
 curve, and some shortcuts need a little more thought.
 
-Smaller is not automatically better. A compact board helps most when its
-layers are well designed and the [thumb cluster](term:thumb-cluster) carries
-the layer keys. On an ordinary laptop keyboard, an app such as
+Smaller is not automatically better: check where the layers put the keys you
+use most, and which keys, such as those of a [thumb cluster](term:thumb-cluster),
+switch layers. On an ordinary laptop keyboard, an app such as
 [Ergoptia](page:ergoptia) can add layers and [tap-hold](term:tap-hold) keys
 in software instead.

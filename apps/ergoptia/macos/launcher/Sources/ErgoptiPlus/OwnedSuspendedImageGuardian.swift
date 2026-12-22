@@ -464,7 +464,7 @@ enum OwnedSuspendedImageGuardian {
 				&& (empty ? held.st_size == 0 : held.st_size > 0 && held.st_size <= ManagedNetworkBootstrapPolicy.maximumMetadataBytes)
 		}
 		guard bootstrapAdmitted(empty: true) else { _ = send("V1 REFUSED \(ESTALE)"); return 0 }
-		// The sign-in relay is the daemon's sibling (docs/design/proxy-auth-relay.md,
+		// The sign-in relay is the daemon's sibling ({ergoptia.docs}/design/proxy-auth-relay.md,
 		// "macOS managed daemon"); it holds the log capture's stderr writer, so it
 		// stops before the capture can settle.
 		var relay: SuspendedImageProxyRelay?

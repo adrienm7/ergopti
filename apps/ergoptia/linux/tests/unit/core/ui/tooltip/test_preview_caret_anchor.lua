@@ -87,6 +87,36 @@ helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
 		state.watch.stop()
 	end) end)
 
+	helpers.it("keeps the caret of a field a refresh confirms", function() fresh(function()
+		local state = watch_fixture()
+		state.message("caret", { x = 400, y = 300, w = 0, h = 18 })
+		state.watch.pump()
+		helpers.assert_true(state.watch.invalidate())
+		helpers.assert_nil(AtspiCaret.cached(AtspiFocus.cached_snapshot()), "no caret is answered while the focus is unknown")
+		state.message("snapshot")
+		state.watch.pump()
+		local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
+		helpers.assert_eq(caret and caret.x, 400, "the same field has not moved its caret")
+		state.watch.stop()
+	end) end)
+
+	helpers.it("reports the drained caret moves once, however many arrived", function() fresh(function()
+		local state = watch_fixture()
+		helpers.assert_eq(state.watch.take_caret_move(), false, "a focus receipt is no caret move")
+		state.message("caret", { x = 400, y = 300, w = 0, h = 18 })
+		state.message("caret", { x = 408, y = 300, w = 0, h = 18 })
+		state.watch.pump()
+		helpers.assert_eq(state.watch.take_caret_move(), true)
+		helpers.assert_eq(state.watch.take_caret_move(), false, "a burst makes one tooltip move")
+		helpers.assert_eq(AtspiCaret.cached(AtspiFocus.cached_snapshot()).x, 408, "at the last place")
+		state.message("caret", { x = 416, y = 300, w = 0, h = 18 })
+		state.path = "/field/two"
+		state.message("snapshot")
+		state.watch.pump()
+		helpers.assert_eq(state.watch.take_caret_move(), false, "a move of the field that lost the focus is dropped")
+		state.watch.stop()
+	end) end)
+
 	helpers.it("refuses a malformed caret frame", function() fresh(function()
 		local state = watch_fixture()
 		state.message("caret", { x = 400, y = 300, w = 0, h = 0 })
@@ -152,6 +182,59 @@ helpers.describe("preview caret rung (caret-tooltip)", function()
 	helpers.it("refuses a rectangle taller than a caret", function()
 		local anchor = anchor_with(true, { x = 400, y = 300, w = 0, h = 400 })
 		helpers.assert_true(anchor == nil or anchor.type ~= "caret")
+	end)
+end)
+
+helpers.describe("visible preview caret follow (caret-tooltip)", function()
+	--- Follows the caret over a recording renderer.
+	--- @param case table { x11?, visible?, caret?, refuse? }
+	--- @return boolean moved, table moves The anchors the renderer received.
+	local function follow(case)
+		local moves, moved = {}, nil
+		local names = { "core.ui.engine.display_server", "core.ui.adapters.graphics_renderer" }
+		local saved = {}
+		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
+		fresh(function()
+			package.loaded["core.ui.engine.display_server"] = { is_x11 = function() return case.x11 ~= false end,
+				is_wayland = function() return case.x11 == false end }
+			package.loaded["core.ui.adapters.graphics_renderer"] = {
+				is_visible = function() return case.visible ~= false end,
+				move = function(anchor) moves[#moves + 1] = anchor; return case.refuse ~= true end,
+			}
+			AtspiCaret.cached = function() return case.caret end
+			local preview = require("core.ui.ui.tooltip.preview")
+			preview.init({ style = { positioning = { window_bottom_inset = 0, max_caret_height = 80 } } })
+			moved = preview.follow_caret()
+		end)
+		for _, name in ipairs(names) do package.loaded[name] = saved[name] end
+		return moved, moves
+	end
+	local CARET = { x = 408, y = 300, w = 0, h = 18 }
+
+	helpers.it("moves the bubble on screen to the caret", function()
+		local moved, moves = follow({ caret = CARET })
+		helpers.assert_eq(moved, true)
+		helpers.assert_eq(moves, { { type = "caret", x = 408, y = 300, h = 18 } })
+	end)
+
+	helpers.it("moves nothing hidden, unlocated, implausible or under Wayland", function()
+		for name, case in pairs({ hidden = { caret = CARET, visible = false }, unlocated = {},
+			tall = { caret = { x = 1, y = 1, w = 0, h = 400 } }, wayland = { caret = CARET, x11 = false } }) do
+			local moved, moves = follow(case)
+			helpers.assert_eq(moved, false, name)
+			helpers.assert_eq(#moves, 0, name)
+		end
+		helpers.assert_eq((follow({ caret = CARET, refuse = true })), false, "a refused move is not reported as done")
+	end)
+
+	helpers.it("is asked by the event loop after its keys, never by a key", function()
+		local handle = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
+		local daemon = handle:read("*a")
+		handle:close()
+		local keys = assert(daemon:find('RuntimeGuard.call("keyboard pump"', 1, true))
+		local asked = assert(daemon:find("watch.take_caret_move()", 1, true), "the loop follows the caret")
+		helpers.assert_true(keys < asked, "the keys of a tick go first")
+		helpers.assert_nil(daemon:find("follow_caret", asked + 200, true), "nothing else follows it")
 	end)
 end)
 

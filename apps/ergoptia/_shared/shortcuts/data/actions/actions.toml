@@ -1303,6 +1303,11 @@ platform = "all"
 platform = "all"
 emit_ahk = "#."
 
+[sg_actions.hotstring_palette]
+# The quick search over the hotstrings (_shared/ui/hotstring_palette), which
+# types the chosen one where the user was typing.
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -2135,6 +2140,7 @@ items = [
     "open_system_settings",
     "pick_color",
     "open_emoji_picker",
+    "hotstring_palette",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",

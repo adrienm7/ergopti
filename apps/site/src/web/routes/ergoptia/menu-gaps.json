@@ -1467,6 +1467,22 @@
 		}
 	},
 	{
+		"path": "hotstrings_preview_frame.parameter_preview_placement",
+		"visibility": "hide",
+		"labels": { "fr": "parameter_preview_placement", "en": "parameter_preview_placement" },
+		"platforms": { "windows": false, "macos": false, "linux": true },
+		"reasons": {
+			"windows": {
+				"en": "Linux only: under Wayland an application gets no position outside its own window, so the preview bubbles are placed at the bottom of the screen; in an X11 session they follow the text cursor. Windows and macOS place them at the cursor in every session.",
+				"fr": "Linux uniquement : sous Wayland, une application ne reçoit aucune position hors de sa fenêtre ; les bulles de prévisualisation se placent donc en bas de l’écran. Dans une session X11, elles suivent le curseur de texte. Windows et macOS les placent au curseur dans toutes les sessions."
+			},
+			"macos": {
+				"en": "Linux only: under Wayland an application gets no position outside its own window, so the preview bubbles are placed at the bottom of the screen; in an X11 session they follow the text cursor. Windows and macOS place them at the cursor in every session.",
+				"fr": "Linux uniquement : sous Wayland, une application ne reçoit aucune position hors de sa fenêtre ; les bulles de prévisualisation se placent donc en bas de l’écran. Dans une session X11, elles suivent le curseur de texte. Windows et macOS les placent au curseur dans toutes les sessions."
+			}
+		}
+	},
+	{
 		"path": "hotstrings_delays_frame.parameter_delay_ai_acceptance",
 		"visibility": "hide",
 		"labels": { "fr": "parameter_delay_ai_acceptance", "en": "parameter_delay_ai_acceptance" },
@@ -3054,7 +3070,7 @@
 		"path": "linux_component_problems.component_problem_screen_vision_ocr",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Aucune reconnaissance de texte n’est disponible (sous Linux, installer tesseract) ; les cibles en image fonctionnent toujours",
+			"fr": "Aucune reconnaissance de texte (sous Linux, installer tesseract) ; les cibles en image fonctionnent toujours",
 			"en": "No text recognition is available (on Linux, install tesseract); image targets still work"
 		},
 		"platforms": { "windows": false, "macos": false, "linux": true },

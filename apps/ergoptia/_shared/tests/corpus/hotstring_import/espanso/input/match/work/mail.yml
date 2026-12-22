@@ -1,0 +1,10 @@
+matches:
+  - trigger: ":sig"
+    replace: "Best regards,\nAda"
+  - trigger: ":coin"
+    replace: "{{pick}}"
+    vars:
+      - name: pick
+        type: random
+        params:
+          choices: ["heads", "tails"]

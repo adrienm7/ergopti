@@ -4,7 +4,7 @@
 --- MODULE: Shared Proxy Sign-In Relay Policy
 --- DESCRIPTION:
 --- Decides when a client goes through Ergopti's local authenticating relay
---- (docs/design/proxy-auth-relay.md) and speaks the relay's command line: the
+--- ({ergoptia.docs}/design/proxy-auth-relay.md) and speaks the relay's command line: the
 --- probe that asks the selected proxy whether it demands an NTLM/Negotiate
 --- sign-in, and the run that serves one child for its lifetime. Pure policy;
 --- the platform owner runs the processes.

@@ -324,6 +324,9 @@ jobs:
       - name: Test the shared hotstring editor confirmation
         run: npm run test:browser:hotstrings-confirm
 
+      - name: Hotstring import dialog
+        run: npm run test:browser:hotstring-import
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 

@@ -14,12 +14,12 @@ sources:
   - title: Typing
     url: https://en.wikipedia.org/wiki/Typing
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'How We Type: Movement Strategies and Performance in Everyday Typing'
     url: https://userinterfaces.aalto.fi/how-we-type/
     publisher: Aalto University
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The name describes it well: you hunt for the key with your eyes, then peck

@@ -231,7 +231,7 @@ class SuspendedImageOwner:
         self._outgoing_closed = None
         self._bootstrap_closed = None
         self._logs_closed = None
-        # The sibling sign-in relay (docs/design/proxy-auth-relay.md): ("route",
+        # The sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md): ("route",
         # port, token) or ("refused", reason) before IMAGE_READY; the token only
         # reaches the bootstrap snapshot, never a receipt or a log.
         self.relay = None

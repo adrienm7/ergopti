@@ -459,7 +459,7 @@ class ActualOwnerControls(unittest.TestCase):
         self.assertTrue(operation.settle())
         self.assertEqual(len(operation._buffers["stderr"]), 65536)
 
-    # The sibling sign-in relay (docs/design/proxy-auth-relay.md, "macOS managed daemon")
+    # The sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon")
     def test_relay_route_precedes_the_image_and_its_close_is_required(self):
         operation = self.guardian(mode="relay", relay=True)
         operation.start()

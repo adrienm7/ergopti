@@ -109,7 +109,7 @@ LayoutRegistry_Settings() {
 /**
  * The [composer] table of _shared/layouts/data/defaults.json: the reserved
  * id the per-layer composer's layout is installed under, the folder that keeps
- * the user's composition and its bounds (docs/design/layout-composer.md).
+ * the user's composition and its bounds (packages/layout/editor/docs/layout-composer.md).
  * @returns {Map}
  */
 LayoutRegistry_Composer() {

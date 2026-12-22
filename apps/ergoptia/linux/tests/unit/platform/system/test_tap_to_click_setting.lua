@@ -74,6 +74,10 @@ helpers.describe("tap-to-click setting: each desktop's answer", function()
 			function(Setting, commands)
 				helpers.assert_eq(Setting.read(PAD), { known = true, enabled = true, map = "lrm", source = "xinput" })
 				helpers.assert_true(commands[1]:find("^/usr/bin/timeout 1 ") ~= nil, "every query is bounded")
+				local xinput = require("core.process.engine.system_commands").path("xinput")
+				helpers.assert_true(commands[1]:find("$(" .. xinput .. " list --id-only)", 1, true) ~= nil
+					and commands[1]:find("do " .. xinput .. " list-props", 1, true) ~= nil,
+					"both calls run the trusted xinput, not PATH's: " .. commands[1])
 			end)
 		local Setting = require(MODULE)
 		helpers.assert_eq(Setting.parse_xinput(XINPUT:gsub("Enabled %(302%):\t1", "Enabled (302):\t0"), PAD.path).enabled, false)

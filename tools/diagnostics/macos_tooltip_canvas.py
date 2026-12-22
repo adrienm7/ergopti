@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 
+import macos_engine
 import macos_owned_process as owner
 from macos_webview_binding import qualify as qualify_webview_binding
 from macos_action_picker_pool import qualify as qualify_action_picker_pool
@@ -237,7 +238,7 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
     unchanged()
     overlay = scratch / "script-native-overlay.app"
     overlay.mkdir(mode=0o700)
-    embedded = overlay / "Contents/Frameworks/Hammerspoon.app"
+    embedded = macos_engine.engine_bundle(overlay)
     embedded.parent.mkdir(parents=True)
     # A symlink would permit executable identity to canonicalize to another
     # owner. Preserve the selected signed app bytes with the existing ditto copy.
@@ -271,9 +272,9 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
     script_output = output / "script-scope"
     script_output.mkdir(mode=0o700)
     executable = embedded / "Contents/MacOS/Hammerspoon"
-    summary = NativeStartupBootstrap(overlay, script_output, domain, processes).observe(
-        "script_scope"
-    )
+    summary = NativeStartupBootstrap(
+        overlay, script_output, domain, processes, executable=executable
+    ).observe("script_scope")
     summary = require_summary(summary, executable, domain, CONTRACT, QUALIFICATION)
     require(processes(executable) == [], "Native Script overlay process remains live")
     unchanged()

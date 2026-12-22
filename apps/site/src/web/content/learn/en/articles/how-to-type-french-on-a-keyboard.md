@@ -9,15 +9,15 @@ sources:
   - title: Clavier informatique, dossier de presse (NF Z71-300 press kit, 2 April 2019)
     url: https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: French (Standard, AZERTY) Keyboard
     url: https://learn.microsoft.com/en-us/globalization/keyboards/kbdfrna
     publisher: Microsoft Learn
@@ -29,7 +29,7 @@ sources:
   - title: Canadian Multilingual Standard Keyboard
     url: https://learn.microsoft.com/en-us/globalization/keyboards/kbdcan
     publisher: Microsoft Learn
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: CSA keyboard
     url: https://en.wikipedia.org/wiki/CSA_keyboard
     publisher: Wikipedia
@@ -41,7 +41,7 @@ sources:
   - title: Use input sources to type in other languages on Mac
     url: https://support.apple.com/guide/mac-help/use-input-sources-to-type-in-other-languages-mchlp1406/mac
     publisher: Apple Support
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Compose(5), X client mappings for multi-key input sequences
     url: https://www.x.org/archive/current/doc/man/man5/Compose.5.xhtml
     publisher: X.Org Foundation
@@ -49,11 +49,11 @@ sources:
   - title: en_US.UTF-8 Compose table (libX11)
     url: https://gitlab.freedesktop.org/xorg/lib/libx11/-/raw/master/nls/en_US.UTF-8/Compose.pre
     publisher: freedesktop.org
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: xkeyboard-config, symbols/fr
     url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
     publisher: freedesktop.org
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: General Punctuation code chart (U+2000–U+206F)
     url: https://www.unicode.org/charts/PDF/U2000.pdf
     publisher: Unicode Consortium
@@ -61,7 +61,7 @@ sources:
   - title: Espace fine insécable
     url: https://fr.wikipedia.org/wiki/Espace_fine_ins%C3%A9cable
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Disposition de clavier bépo
     url: https://bepo.fr/wiki/Accueil
     publisher: bepo.fr
@@ -69,12 +69,24 @@ sources:
   - title: Ergo‑L
     url: https://ergol.org/
     publisher: ergol.org
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Optimot
     url: https://www.optimot.fr/
     publisher: Patrick Jamet
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: French (Legacy, AZERTY) keyboard
+    url: https://learn.microsoft.com/en-us/globalization/keyboards/kbdfr
+    publisher: Microsoft Learn
+    accessed: 2026-12-22
+  - title: United States-International keyboard
+    url: https://learn.microsoft.com/en-us/globalization/keyboards/kbdusx
+    publisher: Microsoft Learn
+    accessed: 2026-12-22
+  - title: VkKeyScanExA function (AltGr converted to Ctrl+Alt)
+    url: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-vkkeyscanexa
+    publisher: Microsoft Learn
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - dead-key
   - altgr
@@ -116,15 +128,15 @@ French.
 French writes accents on vowels and a cedilla under c. The acute é is by far the most common. In the
 French Wikipedia corpus that Ergopti's analyser uses, the shares of all characters are:
 
-| Character | Name                | Share of characters                                     |
-| --------- | ------------------- | ------------------------------------------------------- |
-| e         | plain e, for scale  | {{data:corpus.fr_wikipedia_1m.char_share.e}}            |
-| é         | e with acute accent | {{data:corpus.fr_wikipedia_1m.char_share.e_acute}}      |
-| è         | e with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.e_grave}}      |
-| à         | a with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.a_grave}}      |
-| ê         | e with circumflex   | {{data:corpus.fr_wikipedia_1m.char_share.e_circumflex}} |
-| ç         | c with cedilla      | {{data:corpus.fr_wikipedia_1m.char_share.c_cedilla}}    |
-| œ         | the o-e ligature    | {{data:corpus.fr_wikipedia_1m.char_share.oe}}           |
+| Character | Name                | Share of characters                          |
+| --------- | ------------------- | -------------------------------------------- |
+| e         | plain e, for scale  | {{data:corpus.fr_wikipedia_1m.char_share.e}} |
+| é         | e with acute accent | {{data:corpus.fr_wikipedia_1m.char_share.é}} |
+| è         | e with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.è}} |
+| à         | a with grave accent | {{data:corpus.fr_wikipedia_1m.char_share.à}} |
+| ê         | e with circumflex   | {{data:corpus.fr_wikipedia_1m.char_share.ê}} |
+| ç         | c with cedilla      | {{data:corpus.fr_wikipedia_1m.char_share.ç}} |
+| œ         | the o-e ligature    | {{data:corpus.fr_wikipedia_1m.char_share.œ}} |
 
 These values come from a [corpus](term:corpus), a large sample of real text, so they change a
 little with the kind of text. See [character frequency](term:character-frequency) for how they are
@@ -209,8 +221,9 @@ AltGr is the right Alt key, and Windows treats it like Ctrl + Alt.
 ### macOS
 
 Go to **System Settings > Keyboard > Text Input > Edit**, then click **+** and pick a French input
-source. Apple's French layout is not the same as the PC one: several symbols sit on other keys,
-which is why Linux keeps a separate "French (Macintosh)" variant. The Option key does the job of
+source. Apple's French layout is not the same as the PC one. The Linux layout database keeps a
+separate "French (Macintosh)" variant, where symbols such as ! and § sit on other keys than on the
+PC layout. The Option key does the job of
 AltGr. Apple also offers a press-and-hold menu: hold a letter such as `e` and pick é, è, ê or ë.
 Option combinations act as dead keys, and the Keyboard Viewer shows which keys are dead.
 
@@ -231,7 +244,7 @@ French typography has its own rules for spaces around punctuation.
   inside each one: « comme ceci ».
 - **Before ; ! ?** the usual rule is a [narrow no-break space](term:narrow-no-break-space), U+202F
   in Unicode. It is thinner than a normal space and never lets the line break before the sign.
-- **Before :** many French references use a normal no-break space (U+00A0) instead.
+- **Before :** some French typographic references use a normal no-break space (U+00A0) instead.
 
 AFNOR's press kit gives the reason for no-break spaces: they stop a « ? » or « ! » from landing
 alone at the start of the next line. English does not use these spaces, and they break program code,
