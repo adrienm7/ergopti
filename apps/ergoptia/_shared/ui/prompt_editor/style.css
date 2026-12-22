@@ -293,7 +293,7 @@ select:focus {
 /* ======================================= */
 /* ======================================= */
 
-#ac-popup {
+.ac-popup {
 	background: var(--surface);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.5rem;
@@ -306,7 +306,7 @@ select:focus {
 	z-index: 999;
 }
 
-#ac-popup.on {
+.ac-popup.on {
 	display: block;
 }
 
