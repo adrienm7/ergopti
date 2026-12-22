@@ -145,6 +145,23 @@ return function(helpers, Session)
 			helpers.assert_eq(h.replayed, { "primary_c" })
 		end)
 
+		helpers.it("(sequence-session) a tap the tap-hold engine claims is no step and ends the run", function()
+			local h = harness({ { trigger = "double-shift", action = "palette" } })
+			--- One lone tap of a Shift key, 40 ms long, ending at `at`.
+			local function tap(at, claimed)
+				h.advance(at - 40)
+				h.session:modifier("shift", true, {})
+				h.advance(at)
+				h.session:modifier("shift", false, { claimed = claimed })
+			end
+			tap(100, false)
+			tap(200, true)
+			tap(300, false)
+			helpers.assert_eq(h.fired, {}, "free, claimed, free is no double tap")
+			tap(400, false)
+			helpers.assert_eq(h.fired, { "palette@sequence__double-shift" }, "two free taps in a row are")
+		end)
+
 		helpers.it("(sequence-session) a timer armed before a newer decision is stale", function()
 			local h = harness({ { trigger = "double-primary_c", action = "copy_twice", swallow = true } })
 			h.session:press("primary_c")
