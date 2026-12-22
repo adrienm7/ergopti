@@ -1,0 +1,26 @@
+{
+	"powershell": {
+		"version": "7.4.13",
+		"url": "https://github.com/PowerShell/PowerShell/releases/download/v7.4.13/powershell-7.4.13-linux-x64.tar.gz",
+		"sha256": "59e5df675dacbfe45374c32c1bf2480168a33243423c9b19252d0476fd1b748c"
+	},
+	"go": {
+		"version": "1.24.13",
+		"url": "https://go.dev/dl/go1.24.13.linux-amd64.tar.gz",
+		"sha256": "1fc94b57134d51669c72173ad5d49fd62afb0f1db9bf3f798fd98ee423f8d730"
+	},
+	"debs": [
+		{
+			"package": "nsis-common",
+			"version": "3.10-2ubuntu2",
+			"url": "http://archive.ubuntu.com/ubuntu/pool/universe/n/nsis/nsis-common_3.10-2ubuntu2_all.deb",
+			"sha256": "85235ccadf16de6ea9d9893f06e37e4767fba23c18030a0b6f29e484adb57bf8"
+		},
+		{
+			"package": "nsis",
+			"version": "3.10-2ubuntu2",
+			"url": "http://archive.ubuntu.com/ubuntu/pool/universe/n/nsis/nsis_3.10-2ubuntu2_amd64.deb",
+			"sha256": "a467b73f6498fa77eb7f5e69dbb3a740bff67fb5a136b74e2d85d5f077478538"
+		}
+	]
+}
