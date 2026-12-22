@@ -278,6 +278,7 @@
 		"test:module-mounts": "node ./tools/test/test-module-mounts.cjs",
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
+		"test:move-to-package": "node ./tools/test/test-move-to-package.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",
 		"test:package-publication": "node ./tools/test/test-package-publication.cjs",
 		"test:lockfile-workspaces": "node ./tools/test/test-lockfile-workspaces.cjs",
