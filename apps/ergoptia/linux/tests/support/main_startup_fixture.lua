@@ -171,7 +171,8 @@ function M.run(options)
 		bind_pointer_position = function() record("metrics.pointer_bound") end,
 		load_media_policy = function() record("typing.media_policy") end,
 		get_categories = function() return {} end,
-		get_session_stats = function() return { keystrokes = 0, words = 0, duration_ms = 0 } end }
+		get_session_stats = function() return { keystrokes = 0, words = 0, duration_ms = 0 } end,
+		is_collecting = function() return false end }
 	env.capture_owned_scancodes = {}
 	env.script_actions = { is_paused = function() return false end }
 	env.secure_focus_guard = { has_context_operation = function() return false end, blocks_text = function() return false end }
