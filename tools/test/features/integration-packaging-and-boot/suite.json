@@ -320,6 +320,14 @@
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
 			"repro": "npm run test:compact-lua-payload",
 			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "js-recompress-zip",
+			"ordinal": 877,
+			"name": "the recompressed Windows bundle keeps every member and byte",
+			"cmd": "node",
+			"args": ["tools/test/test-recompress-zip.cjs"],
+			"repro": "npm run test:recompress-zip"
 		}
 	]
 }
