@@ -289,6 +289,42 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
+// Strings: a placeholder is filled everywhere it stands, a value is text (its
+// own braces are no placeholder), one with no value stays visible, and a
+// fraction whose decimals nobody chose is refused even when the string drops it.
+{
+	const strings = {
+		'_meta.locale': 'en',
+		twice: '{name} beats {name} by {count}, {left} and {}',
+		plain: 'No value here'
+	};
+	const reader = { window: { _i18n_strings: strings } };
+	reader.window.window = reader.window;
+	vm.createContext(reader.window);
+	vm.runInContext(fs.readFileSync(path.join(PAGE_DIR, 'info_popover.js'), 'utf8'), reader.window);
+	const { t } = vm.runInContext('LAYOUT_ANALYSIS_INFO', reader.window);
+	const filled = 'A {count} beats A {count} by 1,234, {left} and {}';
+	for (const pass of ['first', 'kept'])
+		check(
+			t('twice', { name: 'A {count}', count: 1234 }) === filled,
+			`strings: ${pass} fill reads « ${t('twice', { name: 'A {count}', count: 1234 })} »`
+		);
+	check(
+		t('plain', { count: 2 }) === strings.plain && t('plain') === strings.plain,
+		'strings: plain'
+	);
+	check(t('missing.key') === 'missing.key', 'strings: an unknown key shows itself');
+	let refused = '';
+	try {
+		t('plain', { count: 0.5 });
+	} catch (error) {
+		refused = error.message;
+	}
+	check(refused.includes('plain {count} is 0.5'), `strings: a fraction passed (${refused})`);
+	strings.plain = 'Now {count}';
+	check(t('plain', { count: 2 }) === 'Now 2', 'strings: a string replaced later is followed');
+}
+
 // The site sizes its frame from this message (contract with apps/site/src/web/routes/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
