@@ -40,6 +40,47 @@ function M.has_several(entry)
 	return entry.alternatives ~= nil or entry.pick ~= nil
 end
 
+--- Whether the two keys hold values a personal file can store: a list of texts and a
+--- mode. A bare value written by hand is kept, so one wrong row never blocks a save;
+--- admission is what refuses it.
+--- @param entry table A row of the editor model.
+--- @return boolean
+function M.saveable(entry)
+	if type(entry.pick) == "table" then return false end
+	if type(entry.alternatives) ~= "table" then return true end
+	for key, text in pairs(entry.alternatives) do
+		if type(key) ~= "number" or type(text) ~= "string" then return false end
+	end
+	return true
+end
+
+--- The two keys as the file stores them; an empty list is no list.
+--- @param entry table A saveable row.
+--- @param normalize function (text) -> the text as the writer stores a template output.
+--- @return table|nil alternatives
+--- @return string|nil pick
+function M.stored(entry, normalize)
+	local list = entry.alternatives
+	if type(list) ~= "table" then return list, entry.pick end
+	if #list == 0 then return nil, entry.pick end
+	local texts = {}
+	for index, text in ipairs(list) do texts[index] = normalize(text) end
+	return texts, entry.pick
+end
+
+--- Whether two rows hold the same other results, in the same order, and the same mode.
+--- @param a table A row.
+--- @param b table A row.
+--- @return boolean
+function M.same(a, b)
+	local left, right = a.alternatives, b.alternatives
+	if a.pick ~= b.pick or type(left) ~= type(right) then return false end
+	if type(left) ~= "table" then return left == right end
+	if #left ~= #right then return false end
+	for index, text in ipairs(left) do if right[index] ~= text then return false end end
+	return true
+end
+
 --- The results of an entry as texts, or nil when the list is malformed: it must hold
 --- texts, none empty and none written twice.
 local function texts_of(entry, limits)
