@@ -69,9 +69,9 @@ for (const mode of [
 			if (name === 'fs') return io;
 			if (name === 'path') return path;
 			if (name === '../build/generators.cjs') return registry;
-			if (name === 'child_process')
+			if (name === '../build/run-generator.cjs')
 				return {
-					execFileSync() {
+					runGenerator() {
 						generated = true;
 						if (!mode.startsWith('healthy')) {
 							const written = mode === 'single-drift' ? outputs.slice(-1) : outputs;

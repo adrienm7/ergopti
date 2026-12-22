@@ -30,6 +30,7 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
+const { runGenerator } = require('../build/run-generator.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -82,7 +83,7 @@ function main() {
 			continue;
 		if (!g.precommitInputs && !underRoots) continue;
 		try {
-			execFileSync('node', [path.join(ROOT, 'tools', g.script)], { cwd: ROOT, stdio: 'pipe' });
+			runGenerator(g.script);
 		} catch (err) {
 			console.error(`[regen-staged] ${g.script} failed:`);
 			console.error(String(err.stdout || '') + String(err.stderr || ''));
