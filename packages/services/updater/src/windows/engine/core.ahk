@@ -2884,7 +2884,8 @@ _Updater_SpanInstalls(Json, Span, FeedOnly) {
 }
 
 ; Why this PC cannot run one indexed release, or 0. The floors its notes state
-; are remembered on its span: a cached list keeps its index.
+; are remembered on its span, read with its assets for an API list and here for
+; a feed list, which names none.
 ; @returns {Map|Integer} MinimumSystem_Refusal's result.
 _Updater_SpanSystemRefusal(Json, Span) {
 	if !Span.Has("floors")
@@ -2967,11 +2968,15 @@ _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 ; about; the asset's integrity is _Updater_FindAsset's to check at install.
 ; @param ReleaseJson {String} One release object of the list.
 ; @param AssetName {String}
+; @param Notes {VarRef} Receives the release's notes, read in the same pass: they
+;   state the minimum system, which every candidate is asked about next.
 ; @returns {Boolean}
-_Updater_ReleaseNamesAsset(ReleaseJson, AssetName) {
-	try Members := JsonObjectMembers(ReleaseJson, ["assets"])
+_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := "") {
+	Notes := ""
+	try Members := JsonObjectMembers(ReleaseJson, ["assets", "body"])
 	catch
 		return false
+	Notes := _Updater_ReleaseString(Members, "body")
 	Assets := Members.Get("assets", 0)
 	if !(Assets is Array)
 		return false
@@ -2989,9 +2994,11 @@ _Updater_ReleaseNamesAsset(ReleaseJson, AssetName) {
 ; @param AssetName {String}
 ; @returns {Boolean}
 _Updater_SpanCarriesAsset(Json, Span, AssetName) {
-	if !Span.Has("carries") || (Span["carries"]["name"] !== AssetName)
-		Span["carries"] := Map("name", AssetName,
-			"value", _Updater_ReleaseNamesAsset(SubStr(Json, Span["start"], Span["length"]), AssetName))
+	if !Span.Has("carries") || (Span["carries"]["name"] !== AssetName) {
+		Named := _Updater_ReleaseNamesAsset(SubStr(Json, Span["start"], Span["length"]), AssetName, &Notes)
+		Span["carries"] := Map("name", AssetName, "value", Named)
+		Span["floors"] := MinimumSystem_Parse(Notes)
+	}
 	return Span["carries"]["value"]
 }
 
