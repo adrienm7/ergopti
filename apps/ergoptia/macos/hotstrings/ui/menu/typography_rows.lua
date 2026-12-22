@@ -5,14 +5,14 @@
 --- DESCRIPTION:
 --- The hotstrings menu's « Typographie à la frappe » group
 --- (_shared/menu/data/menu.toml hotstrings_typography_group), whose rows
---- _shared/hotstrings/engine/typography/rows.lua builds. A change is saved, then
+--- _shared/hotstrings/engine/dynamic/typography/rows.lua builds. A change is saved, then
 --- published to the layer through the keymap, which applies it at once.
 --- ==============================================================================
 
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
-local Rows = require("hotstrings.engine.typography.rows")
-local Settings = require("hotstrings.engine.typography.typography_settings")
+local Rows = require("hotstrings.engine.dynamic.typography.rows")
+local Settings = require("hotstrings.engine.dynamic.typography.typography_settings")
 local Logger = require("core.logger.engine.logger")
 local i18n = require("core.i18n.engine.i18n")
 

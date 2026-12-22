@@ -2,7 +2,7 @@
 
 /**
  * The typography rules: the vectors every Ergopti engine replays, then the
- * properties of docs/design/typography.md on whole texts. Correct typography
+ * properties of design page typography.md on whole texts. Correct typography
  * never changes, code and addresses never change, and three French novels
  * typed the plain way come back as their typographic originals.
  */
@@ -139,7 +139,7 @@ describe('French novels typed the plain way', () => {
 		) ?? [];
 
 	// The rates measured on 2026-12-22. What is left is mostly the files' own
-	// plain marks and quotations they never close (docs/design/typography.md).
+	// plain marks and quotations they never close (design page typography.md).
 	it.each([
 		['hemon_maria_chapdelaine', true, 0.995],
 		['hemon_maria_chapdelaine', false, 0.994],

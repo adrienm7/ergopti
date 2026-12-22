@@ -43,7 +43,7 @@ local ConfigSchema = require("hotstrings.engine.catalogue.config_schema")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local TypographySettings = require("hotstrings.engine.typography.typography_settings")
+local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
 
 local LOG = "menu.hotstrings_scope"
 

@@ -28,4 +28,4 @@
 #Include ../catalogue/personal_info_mask.ahk
 #Include ../catalogue/personal_info_preview.ahk
 #Include ../../../dictionary/engine/layer.ahk
-#Include ../typography/layer.ahk
+#Include ../dynamic/typography/layer.ahk

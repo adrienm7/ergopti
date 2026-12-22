@@ -2895,10 +2895,10 @@ type = "---"
 type = "list"
 id = "hotstring_dictionary_languages"
 
-# Typography while typing (docs/design/typography.md): its switch, one switch per
+# Typography while typing (design page typography.md): its switch, one switch per
 # kind, then a list row whose data is « Règles typographiques » with the two
-# languages. Same rows on the three OS: _shared/hotstrings/engine/typography/rows.lua
-# for macOS and Linux, windows/hotstrings/engine/typography/layer.ahk.
+# languages. Same rows on the three OS: _shared/hotstrings/engine/dynamic/typography/rows.lua
+# for macOS and Linux, windows/hotstrings/engine/dynamic/typography/layer.ahk.
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_typography"

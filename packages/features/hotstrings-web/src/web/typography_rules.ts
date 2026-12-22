@@ -2,7 +2,7 @@
 
 /**
  * One rule per character the typography concerns, and what the next character
- * does to a conversion that was only provisional (docs/design/typography.md).
+ * does to a conversion that was only provisional (design page typography.md).
  * A rule receives the text before the caret and answers an edit or null.
  */
 
