@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Transférer mes statistiques vers un nouvel ordinateur…",
 	"menu.metrics.vault_import": "Importer…",
 	"menu.metrics.backup_to": "Garder une copie de mes statistiques dans…",
-	"menu.metrics.encrypt_vault_reason": "Le coffre garde le texte saisi chiffré.",
+	"menu.metrics.encrypt_vault_reason": "Coffre actif : le texte saisi reste chiffré",
 	"dialog.metrics.vault_title": "Coffre des statistiques",
 	"dialog.metrics.vault_create": "Un coffre va chiffrer tout le texte saisi, passé et à venir. Il s’ouvre tout seul sur cet ordinateur. Sur un autre, il ne s’ouvre qu’avec un code de secours, affiché une seule fois : prévoir de quoi le noter.",
 	"dialog.metrics.vault_renew": "Un nouveau code de secours va s’afficher une seule fois. Le précédent ne fonctionnera plus.",

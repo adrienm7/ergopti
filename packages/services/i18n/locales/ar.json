@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "نقل إحصاءاتي إلى حاسوب جديد…",
 	"menu.metrics.vault_import": "استيراد…",
 	"menu.metrics.backup_to": "الاحتفاظ بنسخة من إحصاءاتي في…",
-	"menu.metrics.encrypt_vault_reason": "تُبقي الخزنة النص المكتوب مشفّرًا.",
+	"menu.metrics.encrypt_vault_reason": "الخزنة مفعّلة: يبقى النص المكتوب مشفّرًا",
 	"dialog.metrics.vault_title": "خزنة الإحصاءات",
 	"dialog.metrics.vault_create": "ستشفّر الخزنة كل النص المكتوب، السابق واللاحق. تُفتح تلقائيًا على هذا الحاسوب. أما على حاسوب آخر فلا تُفتح إلا برمز استرداد يُعرض مرة واحدة: يُرجى تجهيز ما يلزم لتدوينه.",
 	"dialog.metrics.vault_renew": "سيُعرض رمز استرداد جديد مرة واحدة. وسيتوقف الرمز السابق عن العمل.",

@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "統計を新しいコンピューターへ移す…",
 	"menu.metrics.vault_import": "インポート…",
 	"menu.metrics.backup_to": "統計のコピーの保存先…",
-	"menu.metrics.encrypt_vault_reason": "保管庫が入力テキストを暗号化しています。",
+	"menu.metrics.encrypt_vault_reason": "保管庫が有効: 入力したテキストは暗号化されたままです",
 	"dialog.metrics.vault_title": "統計の保管庫",
 	"dialog.metrics.vault_create": "保管庫は、これまでとこれからの入力テキストをすべて暗号化します。このコンピューターでは自動的に開きます。別のコンピューターでは、一度だけ表示される復旧コードでのみ開きます。書き留める用意をしてください。",
 	"dialog.metrics.vault_renew": "新しい復旧コードが一度だけ表示されます。以前のコードは使えなくなります。",

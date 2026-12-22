@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Transferir minhas estatísticas para um novo computador…",
 	"menu.metrics.vault_import": "Importar…",
 	"menu.metrics.backup_to": "Manter uma cópia das minhas estatísticas em…",
-	"menu.metrics.encrypt_vault_reason": "O cofre mantém criptografado o texto digitado.",
+	"menu.metrics.encrypt_vault_reason": "Cofre ativo: o texto digitado continua criptografado",
 	"dialog.metrics.vault_title": "Cofre das estatísticas",
 	"dialog.metrics.vault_create": "Um cofre vai criptografar todo o texto digitado, passado e futuro. Ele abre sozinho neste computador. Em outro, só abre com um código de recuperação, mostrado uma única vez: tenha algo à mão para anotá-lo.",
 	"dialog.metrics.vault_renew": "Um novo código de recuperação será mostrado uma única vez. O anterior deixará de funcionar.",

@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "将我的统计数据转移到新电脑…",
 	"menu.metrics.vault_import": "导入…",
 	"menu.metrics.backup_to": "将我的统计数据副本保存到…",
-	"menu.metrics.encrypt_vault_reason": "保险库会使输入的文本保持加密。",
+	"menu.metrics.encrypt_vault_reason": "保险库已启用：输入的文本保持加密",
 	"dialog.metrics.vault_title": "统计数据保险库",
 	"dialog.metrics.vault_create": "保险库将加密所有输入的文本，包括过去和将来的。它在这台电脑上会自动打开。在其他电脑上，只能用仅显示一次的恢复代码打开：请准备好记录。",
 	"dialog.metrics.vault_renew": "新的恢复代码只会显示一次。之前的代码将失效。",

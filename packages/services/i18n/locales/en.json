@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Transfer my statistics to a new computer…",
 	"menu.metrics.vault_import": "Import…",
 	"menu.metrics.backup_to": "Keep a copy of my statistics in…",
-	"menu.metrics.encrypt_vault_reason": "The vault keeps the typed text encrypted.",
+	"menu.metrics.encrypt_vault_reason": "Vault active: the typed text stays encrypted",
 	"dialog.metrics.vault_title": "Statistics vault",
 	"dialog.metrics.vault_create": "A vault will encrypt all typed text, past and future. It opens by itself on this computer. On another one, it opens only with a recovery code, shown once: have something ready to write it down.",
 	"dialog.metrics.vault_renew": "A new recovery code will be shown once. The previous one will stop working.",

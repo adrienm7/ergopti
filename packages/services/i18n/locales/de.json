@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Meine Statistiken auf einen neuen Computer übertragen…",
 	"menu.metrics.vault_import": "Importieren…",
 	"menu.metrics.backup_to": "Eine Kopie meiner Statistiken aufbewahren in…",
-	"menu.metrics.encrypt_vault_reason": "Der Tresor hält den getippten Text verschlüsselt.",
+	"menu.metrics.encrypt_vault_reason": "Tresor aktiv: Der getippte Text bleibt verschlüsselt",
 	"dialog.metrics.vault_title": "Statistik-Tresor",
 	"dialog.metrics.vault_create": "Ein Tresor verschlüsselt den gesamten getippten Text, bisherigen und künftigen. Auf diesem Computer öffnet er sich von selbst. Auf einem anderen öffnet er sich nur mit einem Wiederherstellungscode, der einmal angezeigt wird: Bitte etwas zum Notieren bereithalten.",
 	"dialog.metrics.vault_renew": "Ein neuer Wiederherstellungscode wird einmal angezeigt. Der bisherige funktioniert danach nicht mehr.",

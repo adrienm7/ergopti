@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Przenieś moje statystyki na nowy komputer…",
 	"menu.metrics.vault_import": "Importuj…",
 	"menu.metrics.backup_to": "Przechowuj kopię moich statystyk w…",
-	"menu.metrics.encrypt_vault_reason": "Sejf utrzymuje wpisany tekst zaszyfrowany.",
+	"menu.metrics.encrypt_vault_reason": "Sejf aktywny: wpisany tekst pozostaje zaszyfrowany",
 	"dialog.metrics.vault_title": "Sejf statystyk",
 	"dialog.metrics.vault_create": "Sejf zaszyfruje cały wpisany tekst, dotychczasowy i przyszły. Na tym komputerze otwiera się sam. Na innym otworzy się tylko kodem odzyskiwania, pokazywanym jeden raz: przygotuj coś do zapisania go.",
 	"dialog.metrics.vault_renew": "Nowy kod odzyskiwania zostanie pokazany jeden raz. Poprzedni przestanie działać.",

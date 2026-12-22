@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Přenést moje statistiky do nového počítače…",
 	"menu.metrics.vault_import": "Importovat…",
 	"menu.metrics.backup_to": "Uchovávat kopii mých statistik v…",
-	"menu.metrics.encrypt_vault_reason": "Trezor udržuje napsaný text zašifrovaný.",
+	"menu.metrics.encrypt_vault_reason": "Trezor je aktivní: napsaný text zůstává zašifrovaný",
 	"dialog.metrics.vault_title": "Trezor statistik",
 	"dialog.metrics.vault_create": "Trezor zašifruje veškerý napsaný text, dosavadní i budoucí. Na tomto počítači se otevírá sám. Na jiném se otevře jen záchranným kódem, který se zobrazí jednou: připravte si, kam ho zapsat.",
 	"dialog.metrics.vault_renew": "Jednou se zobrazí nový záchranný kód. Předchozí přestane fungovat.",

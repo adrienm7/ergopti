@@ -7770,7 +7770,7 @@
 	"menu.metrics.vault_transfer": "Overfør statistikken min til en ny datamaskin…",
 	"menu.metrics.vault_import": "Importer…",
 	"menu.metrics.backup_to": "Behold en kopi av statistikken min i…",
-	"menu.metrics.encrypt_vault_reason": "Hvelvet holder den skrevne teksten kryptert.",
+	"menu.metrics.encrypt_vault_reason": "Hvelvet er aktivt: den skrevne teksten forblir kryptert",
 	"dialog.metrics.vault_title": "Statistikkhvelv",
 	"dialog.metrics.vault_create": "Et hvelv krypterer all skrevet tekst, både tidligere og kommende. Det åpner seg selv på denne datamaskinen. På en annen åpnes det bare med en gjenopprettingskode som vises én gang: ha noe klart til å skrive den ned med.",
 	"dialog.metrics.vault_renew": "En ny gjenopprettingskode vises én gang. Den forrige slutter å virke.",
