@@ -22,7 +22,7 @@ end
 -- What each remap getter answers: every key passes through, the timings are the
 -- double's own defaults. get_tap_timeout answers nil and is written out.
 local REMAP_ANSWERS = {
-	get_enabled = true, get_combo_symmetric = false,
+	get_enabled = true, get_tap_holds_enabled = true, get_combo_symmetric = false,
 	get_tap_action = "none", get_hold_action = "none", get_dance_slot = "none",
 	get_combo_combo_action = "none", get_combo_tap_action = "none", get_combo_hold_action = "none",
 	get_tap_hold_timeout = 200, get_sticky_timeout = 1000,
