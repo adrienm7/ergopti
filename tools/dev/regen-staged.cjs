@@ -17,9 +17,12 @@
  * 3. Bounded cost: a generator may name its own `precommitInputs` (the layout
  *    analysis, 13 s, runs only for its sources) or a `precommitSkip` reason
  *    (a host tool a development machine may lack); CI still runs them all.
- * 4. No unrelated edit is committed: an output with unstaged changes is refused
+ * 4. Chains are followed: a generator also runs when one that ran before it in
+ *    this commit changed one of its inputs. The article data keys once stayed
+ *    behind the site content they are drawn from, and the drift guard was red.
+ * 5. No unrelated edit is committed: an output with unstaged changes is refused
  *    before anything runs, as format.cjs --staged refuses a partly staged file.
- * 5. Fail fast: a failing generator stops the commit with its own output.
+ * 6. Fail fast: a failing generator stops the commit with its own output.
  *
  * USAGE:  node tools/dev/regen-staged.cjs
  * ==============================================================================
@@ -56,6 +59,23 @@ function gitPaths(args) {
 	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
+/**
+ * Whether the pre-commit regeneration must run a generator.
+ * @param {{precommitSkip?: string, precommitInputs?: string[]}} generator Registry entry.
+ * @param {string[]} sources Staged sources.
+ * @param {() => string[]} regenerated Outputs the earlier generators changed;
+ *   asked only when the staged sources do not decide.
+ * @returns {boolean}
+ */
+function mustRun(generator, sources, regenerated) {
+	if (generator.precommitSkip) return false;
+	const inputs = generator.precommitInputs;
+	// A generator without its own inputs runs only for a change under a source root.
+	if (!inputs) return sources.some((p) => SOURCE_ROOTS.some((root) => p.startsWith(root)));
+	const touched = (paths) => paths.some((p) => inputs.some((input) => p.startsWith(input)));
+	return touched(sources) || touched(regenerated());
+}
+
 function main() {
 	const outputs = new Set(allOutputs());
 	const sources = gitPaths(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMRD']).filter(
@@ -65,8 +85,6 @@ function main() {
 				GENERATORS.some((g) => (g.precommitInputs || []).some((i) => p.startsWith(i))))
 	);
 	if (sources.length === 0) return;
-	// A generator without its own inputs runs only for a change under a source root.
-	const underRoots = sources.some((p) => SOURCE_ROOTS.some((root) => p.startsWith(root)));
 
 	const unstaged = gitPaths(['diff', '--name-only', '-z']).filter((p) => outputs.has(p));
 	if (unstaged.length > 0) {
@@ -77,11 +95,10 @@ function main() {
 		process.exit(1);
 	}
 
+	const changedOutputs = () =>
+		gitPaths(['diff', '--name-only', '-z']).filter((p) => outputs.has(p));
 	for (const g of GENERATORS) {
-		if (g.precommitSkip) continue;
-		if (g.precommitInputs && !sources.some((p) => g.precommitInputs.some((i) => p.startsWith(i))))
-			continue;
-		if (!g.precommitInputs && !underRoots) continue;
+		if (!mustRun(g, sources, changedOutputs)) continue;
 		try {
 			runGenerator(g.script);
 		} catch (err) {
@@ -91,11 +108,13 @@ function main() {
 		}
 	}
 
-	const changed = gitPaths(['diff', '--name-only', '-z']).filter((p) => outputs.has(p));
+	const changed = changedOutputs();
 	if (changed.length === 0) return;
 	execFileSync('git', ['add', '--', ...changed], { cwd: ROOT });
 	console.log('[regen-staged] regenerated and staged:');
 	for (const p of changed) console.log('  ' + p);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { mustRun };
