@@ -13,13 +13,14 @@
 		<script src="../host_bridge.js"></script>
 	</head>
 	<body>
-		<header id="hdr">
+		<header id="hdr" class="hdr">
 			<hgroup class="hdr-text">
-				<h1 id="title"></h1>
-				<p id="subtitle"></p>
+				<h1 id="title" class="title"></h1>
+				<p id="subtitle" class="subtitle"></p>
 			</hgroup>
 			<button
 				id="toc-btn"
+				class="toc-btn"
 				type="button"
 				data-i18n-title="dialog.action_picker.contents"
 				onclick="toggleToc()"
@@ -31,20 +32,21 @@
 		<!-- Table-of-contents drawer: lists every heading (indented by level).
 		     Right after its button, so the keyboard reaches it next; it opens in
 		     the flow above the search field, never over the list. -->
-		<nav id="toc" aria-labelledby="toc-title" hidden>
+		<nav id="toc" class="toc" aria-labelledby="toc-title" hidden>
 			<h2 id="toc-title" class="theme-sr-only" data-i18n="dialog.action_picker.contents"></h2>
-			<ul id="toc-inner"></ul>
+			<ul id="toc-inner" class="toc-inner"></ul>
 		</nav>
 
 		<!-- The field filters the list and moves its highlight: a combobox whose
 		     active option a screen reader announces as the arrows move it. The
 		     script names the list boxes it controls and the active option. -->
-		<search id="search-bar" role="search" aria-labelledby="title">
+		<search id="search-bar" class="search-bar" role="search" aria-labelledby="title">
 			<!-- A shown label names the field: a placeholder vanishes as one
 			     types (WCAG 3.3.2, 2.5.3). -->
 			<label for="search" class="search-label" data-i18n="common.search"></label>
 			<input
 				id="search"
+				class="search"
 				type="text"
 				role="combobox"
 				aria-autocomplete="list"
@@ -58,32 +60,33 @@
 		<!-- A keyboard stop of its own: the list scrolls, and the arrows and Enter
 		     work from it as from the search field (WCAG 2.1.1). Each run of
 		     actions under a heading is a list box of options. -->
-		<main id="list" tabindex="0" aria-labelledby="title"></main>
+		<main id="list" class="list" tabindex="0" aria-labelledby="title"></main>
 
 		<!-- The editor of a send_text / send_key / send_shortcut value, or of the
 		     prompt and count of an llm_prompt_prediction, the vision backend of a
 		     screen action or the target language of a translation, shown in place of the
 		     list once such an action is picked, so it is the main landmark then
 		     (one main is shown at a time). -->
-		<section id="param" role="main" aria-labelledby="param-title" hidden>
-			<h2 id="param-title"></h2>
-			<p id="param-prompt"></p>
-			<p id="param-hint"></p>
+		<section id="param" class="param" role="main" aria-labelledby="param-title" hidden>
+			<h2 id="param-title" class="param-title"></h2>
+			<p id="param-prompt" class="param-prompt"></p>
+			<p id="param-hint" class="param-hint"></p>
 			<input
 				id="param-input"
+				class="param-input"
 				aria-labelledby="param-title param-prompt"
 				type="text"
 				autocomplete="off"
 				autocorrect="off"
 				spellcheck="false"
 			/>
-			<p id="param-choice" hidden>
+			<p id="param-choice" class="param-choice" hidden>
 				<label id="param-profile-label" for="param-profile"></label>
 				<select id="param-profile"></select>
 				<label id="param-count-label" for="param-count"></label>
 				<select id="param-count"></select>
 			</p>
-			<p id="param-vision" hidden>
+			<p id="param-vision" class="param-vision" hidden>
 				<label id="param-vision-provider-label" for="param-vision-provider"></label>
 				<select id="param-vision-provider"></select>
 				<label id="param-vision-model-label" for="param-vision-model"></label>
@@ -95,13 +98,19 @@
 					spellcheck="false"
 				/>
 			</p>
-			<p id="param-language" hidden>
+			<p id="param-language" class="param-language" hidden>
 				<label id="param-language-label" for="param-language-select"></label>
 				<select id="param-language-select"></select>
 			</p>
 			<!-- Groups named by ARIA rather than fieldsets: their names are the
 			     action's title and the provider's label, not a legend of their own. -->
-			<div id="param-program" role="group" aria-labelledby="param-title" hidden>
+			<div
+				id="param-program"
+				class="param-program"
+				role="group"
+				aria-labelledby="param-title"
+				hidden
+			>
 				<section
 					id="param-program-automation"
 					aria-labelledby="param-program-automation-title"
@@ -113,6 +122,7 @@
 				</section>
 				<div
 					id="param-program-provider"
+					class="param-program-provider"
 					role="group"
 					aria-labelledby="param-program-provider-label"
 					hidden
@@ -125,22 +135,22 @@
 				<label id="param-program-executable-label" for="param-program-executable"></label>
 				<input id="param-program-executable" type="text" autocomplete="off" spellcheck="false" />
 				<p id="param-program-arguments-label"></p>
-				<ol id="param-program-arguments"></ol>
+				<ol id="param-program-arguments" class="param-program-arguments"></ol>
 				<button id="param-program-add" type="button"></button>
 			</div>
-			<p id="param-error" role="alert" hidden></p>
+			<p id="param-error" class="param-error" role="alert" hidden></p>
 			<footer class="param-buttons">
 				<button id="param-back" type="button"></button>
-				<button id="param-save" type="button"></button>
+				<button id="param-save" class="param-save" type="button"></button>
 			</footer>
 		</section>
 
-		<p id="empty" role="status" hidden></p>
+		<p id="empty" class="empty" role="status" hidden></p>
 
-		<footer id="ftr">
-			<output id="count" for="search"></output>
-			<button id="btn-edit-current" type="button" hidden></button>
-			<button id="btn-cancel" type="button" onclick="doCancel()"></button>
+		<footer id="ftr" class="ftr">
+			<output id="count" class="count" for="search"></output>
+			<button id="btn-edit-current" class="btn-edit-current" type="button" hidden></button>
+			<button id="btn-cancel" class="btn-cancel" type="button" onclick="doCancel()"></button>
 		</footer>
 
 		<script src="../program_parameter.js"></script>
