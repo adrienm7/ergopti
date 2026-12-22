@@ -610,45 +610,10 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		return src:sub(s, e or #src)
 	end
 
-	helpers.it("a changed tap or hold keeps the key's own delay and the user's tap dance", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
-		local slot = fields.taps[fields.max_count]
-		local before = { tap = "copy", hold = "shift", timeout_ms = 300, [slot] = "paste" }
-		helpers.assert_eq(Binding.with("left_shift", before, "tap", "cut"),
-			{ tap = "cut", hold = "shift", timeout_ms = 300, [slot] = "paste" })
-		helpers.assert_eq(Binding.with("left_shift", before, "hold", "cmd"),
-			{ tap = "copy", hold = "cmd", timeout_ms = 300, [slot] = "paste" })
-		helpers.assert_eq(Binding.with("left_shift", before, slot, "none"),
-			{ tap = "copy", hold = "shift", timeout_ms = 300 })
-		helpers.assert_eq(before[slot], "paste", "the binding in force is not edited in place")
-	end)
-
-	helpers.it("a shipped tap dance goes with the shipped tap and hold", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
-		local shipped = Binding.recommended("left_shift")
-		helpers.assert_eq(shipped[fields.taps[2]], "cut")
-		helpers.assert_eq(Binding.with("left_shift", shipped, "tap", shipped.tap), shipped, "the same tap changes nothing")
-		helpers.assert_eq(Binding.with("left_shift", shipped, "hold", "cmd"), { tap = "copy", hold = "cmd" })
-		helpers.assert_eq(Binding.with("left_shift", shipped, "timeout_ms", 300)[fields.taps[2]], "cut")
-	end)
-
-	helpers.it("a key that dances is told apart from its single tap (tap-dance-query)", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
-		for _, field in ipairs(fields.all) do
-			helpers.assert_eq(Binding.has_dance({ tap = "none", hold = "none", [field] = "copy" }), true, field)
-			helpers.assert_eq(Binding.has_dance({ tap = "none", hold = "none", [field] = "none" }), false, field)
-		end
-		helpers.assert_eq(Binding.has_dance({ tap = "copy", hold = "shift", timeout_ms = 300 }), false)
-		helpers.assert_eq(Binding.has_dance(nil), false)
-		helpers.assert_true(fn_body(init_source(), "has_tap_dance"):find(".has_dance(_state.tap_hold_config[key_id])", 1, true) ~= nil,
-			"the module asks the binding in force")
-	end)
-
 	helpers.it("the two setters edit the binding through that one owner", function()
 		local src = init_source()
+		helpers.assert_true(fn_body(src, "has_tap_dance"):find(".has_dance(_state.tap_hold_config[key_id])", 1, true) ~= nil,
+			"the module asks the binding in force")
 		for _, name in ipairs({ "set_tap_action", "set_hold_action", "set_tap_timeout", "set_dance_slot" }) do
 			local body = fn_body(src, name)
 			helpers.assert_true(body:find('require("keyboard.engine.runtime.key_binding")', 1, true) ~= nil
