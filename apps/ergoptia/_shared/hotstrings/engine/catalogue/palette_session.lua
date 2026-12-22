@@ -22,6 +22,7 @@
 --- ==============================================================================
 
 local BasicString = require("core.text.engine.toml_codec.basic_string")
+local TextUtils = require("core.text.engine.utils_core")
 local TimedPause = require("shortcuts.engine.timed_pause")
 local Timings = require("core.timing.engine.timings")
 
@@ -155,7 +156,7 @@ end
 --- @return string|nil notice The host's reason for a refusal.
 function Session:create(payload)
 	if type(payload.trigger) ~= "string" or type(payload.output) ~= "string" then return nil end
-	local trigger = payload.trigger:match("^%s*(.-)%s*$")
+	local trigger = TextUtils.trim(payload.trigger)
 	if trigger == "" or payload.output:match("^%s*$") then return nil end
 	local committed, notice = self:run(self.ports.create, trigger, payload.output)
 	return committed == true, notice or "hotstring_palette.new.refused"
