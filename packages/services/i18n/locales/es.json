@@ -473,6 +473,7 @@
 	"import.undone": "Importación deshecha.",
 	"import.undone_edited": "Importación deshecha; {count} hotstrings que modificó desde entonces se dejaron como estaban.",
 	"import.read_error": "No se pudo leer {name}.",
+	"import.read_done": "Fuentes leídas: {count}. La vista previa está actualizada.",
 	"import.copy_failed": "No se pudo copiar: seleccione el texto y cópielo.",
 	"import.detected.title": "Encontradas en este ordenador",
 	"import.detected.hint": "Elija o suelte la carpeta o el archivo indicado: no se lee nada de él antes.",

@@ -473,6 +473,7 @@
 	"import.undone": "Import vrácen zpět.",
 	"import.undone_edited": "Import vrácen zpět; {count} hotstrings, které jste od té doby změnili, zůstalo beze změny.",
 	"import.read_error": "Nelze přečíst {name}.",
+	"import.read_done": "Přečtené zdroje: {count}. Náhled je aktuální.",
 	"import.copy_failed": "Kopírování se nezdařilo: vyberte text a zkopírujte jej.",
 	"import.detected.title": "Nalezeno v tomto počítači",
 	"import.detected.hint": "Vyberte nebo přetáhněte uvedenou složku či soubor: do té doby se z nich nic nečte.",

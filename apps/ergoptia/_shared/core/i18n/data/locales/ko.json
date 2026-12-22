@@ -473,6 +473,7 @@
 	"import.undone": "가져오기를 실행 취소했습니다.",
 	"import.undone_edited": "가져오기를 실행 취소했습니다. 그 후에 변경한 hotstrings {count}개는 그대로 두었습니다.",
 	"import.read_error": "{name}을(를) 읽을 수 없습니다.",
+	"import.read_done": "읽은 소스: {count}개. 미리보기가 최신 상태입니다.",
 	"import.copy_failed": "복사하지 못했습니다. 텍스트를 선택하여 복사하세요.",
 	"import.detected.title": "이 컴퓨터에서 찾음",
 	"import.detected.hint": "표시된 폴더나 파일을 선택하거나 끌어다 놓으세요. 그 전에는 내용을 읽지 않습니다.",

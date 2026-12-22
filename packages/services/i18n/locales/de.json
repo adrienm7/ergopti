@@ -473,6 +473,7 @@
 	"import.undone": "Import rückgängig gemacht.",
 	"import.undone_edited": "Import rückgängig gemacht; {count} seitdem geänderte hotstrings wurden unverändert gelassen.",
 	"import.read_error": "{name} konnte nicht gelesen werden.",
+	"import.read_done": "Gelesene Quellen: {count}. Die Vorschau ist aktuell.",
 	"import.copy_failed": "Das Kopieren ist fehlgeschlagen: Markieren Sie den Text und kopieren Sie ihn.",
 	"import.detected.title": "Auf diesem Computer gefunden",
 	"import.detected.hint": "Wählen Sie den angezeigten Ordner oder die Datei aus oder legen Sie sie ab: Vorher wird nichts daraus gelesen.",

@@ -104,6 +104,8 @@ body {
 	background: var(--surface);
 	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
+	/* A high zoom puts the buttons under the title rather than over it. */
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	padding: 0.625rem 1rem;
 	position: sticky;
@@ -117,7 +119,8 @@ body {
 }
 
 #hdr h1 {
-	flex: 1;
+	/* Wide enough for its words: past that the buttons wrap below it. */
+	flex: 1 1 12rem;
 	font-size: 0.875rem;
 	font-weight: 600;
 }
@@ -126,6 +129,23 @@ body {
 	flex: 1;
 	overflow-y: auto;
 	padding: 0.875rem 1rem;
+}
+
+/* A window this short (a 400 % zoom) has no room for a fixed header above the
+   entries and a bulk bar below them: the header scrolls away with the list. */
+@media (max-height: 20rem) {
+	#app {
+		overflow-y: auto;
+	}
+
+	#hdr {
+		position: static;
+	}
+
+	#content {
+		flex: none;
+		overflow-y: visible;
+	}
 }
 
 /* The section list, the entries of a section and their tags are lists that

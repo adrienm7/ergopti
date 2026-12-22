@@ -473,6 +473,7 @@
 	"import.undone": "Importen er fortrudt.",
 	"import.undone_edited": "Importen er fortrudt; {count} hotstrings, du har ændret siden, blev ladt uændret.",
 	"import.read_error": "Kunne ikke læse {name}.",
+	"import.read_done": "Læste kilder: {count}. Forhåndsvisningen er opdateret.",
 	"import.copy_failed": "Kopieringen mislykkedes: markér teksten, og kopiér den.",
 	"import.detected.title": "Fundet på denne computer",
 	"import.detected.hint": "Vælg eller slip den viste mappe eller fil: intet i den læses før det.",

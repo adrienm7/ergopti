@@ -473,6 +473,7 @@
 	"import.undone": "İçe aktarma geri alındı.",
 	"import.undone_edited": "İçe aktarma geri alındı; o zamandan beri değiştirdiğiniz {count} hotstrings olduğu gibi bırakıldı.",
 	"import.read_error": "{name} okunamadı.",
+	"import.read_done": "Okunan kaynaklar: {count}. Önizleme güncel.",
 	"import.copy_failed": "Kopyalama başarısız oldu: metni seçip kopyalayın.",
 	"import.detected.title": "Bu bilgisayarda bulunanlar",
 	"import.detected.hint": "Gösterilen klasörü veya dosyayı seçin ya da bırakın: bundan önce içinden hiçbir şey okunmaz.",

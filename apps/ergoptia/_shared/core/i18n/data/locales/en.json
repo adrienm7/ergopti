@@ -473,6 +473,7 @@
 	"import.undone": "Import undone.",
 	"import.undone_edited": "Import undone; {count} hotstrings you changed since were left as they are.",
 	"import.read_error": "Could not read {name}.",
+	"import.read_done": "Sources read: {count}. The preview is up to date.",
 	"import.copy_failed": "The copy failed: select the text and copy it.",
 	"import.detected.title": "Found on this computer",
 	"import.detected.hint": "Choose or drop the folder or file shown: nothing in it is read before that.",

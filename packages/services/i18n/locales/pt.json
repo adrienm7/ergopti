@@ -473,6 +473,7 @@
 	"import.undone": "Importação anulada.",
 	"import.undone_edited": "Importação anulada; {count} hotstrings que alterou desde então ficaram como estavam.",
 	"import.read_error": "Não foi possível ler {name}.",
+	"import.read_done": "Fontes lidas: {count}. A pré-visualização está atualizada.",
 	"import.copy_failed": "A cópia falhou: selecione o texto e copie-o.",
 	"import.detected.title": "Encontradas neste computador",
 	"import.detected.hint": "Escolha ou largue a pasta ou o ficheiro indicado: nada é lido antes disso.",

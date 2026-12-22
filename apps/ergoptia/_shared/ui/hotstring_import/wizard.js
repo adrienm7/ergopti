@@ -26,7 +26,8 @@
  *    open, without touching a row the user edited since.
  * 5. Keyboard and screen readers: a labelled dialog that keeps the focus
  *    (the editor's openModal), native buttons, inputs and tables with
- *    headers, and every change announced in a status line.
+ *    headers, and every change announced in a status line. A redraw of the
+ *    preview keeps the focus and the opened disclosures where they were.
  * 6. The tools the driver found on this computer come first, each with the
  *    folder to choose: the driver only tested that it exists, and nothing in
  *    it is read before the user chooses it.
@@ -51,8 +52,11 @@ var HotstringImportWizard = (function () {
 	const ROW_COLUMNS = ['status', 'trigger', 'output', 'category', 'resolution'];
 	const RESOLUTIONS = ['keep', 'replace', 'rename'];
 	const REMAP_COLUMNS = ['key', 'kind', 'result'];
+	const CHOOSE_FILES_ID = 'import-choose-files';
 
 	let sources = [];
+	// The sources of the last drop or pick that could not be read, by name.
+	let unread = [];
 	// The user's answers to the advice, kept across redraws: a trigger to use
 	// instead of the source's, and the rows left out of the import, each by its
 	// source, place and original trigger.
@@ -135,6 +139,7 @@ var HotstringImportWizard = (function () {
 			id: 'import-files',
 			multiple: true,
 			hidden: true,
+			'aria-label': t('import.choose_files'),
 			on: { change: onPicked }
 		});
 		const folderInput = el('input', {
@@ -143,6 +148,7 @@ var HotstringImportWizard = (function () {
 			multiple: true,
 			webkitdirectory: true,
 			hidden: true,
+			'aria-label': t('import.choose_folder'),
 			on: { change: onPicked }
 		});
 		const drop = el(
@@ -157,6 +163,7 @@ var HotstringImportWizard = (function () {
 				el('div', { className: 'import-actions' }, [
 					el('button', {
 						type: 'button',
+						id: CHOOSE_FILES_ID,
 						className: 'btn btn-s',
 						text: t('import.choose_files'),
 						on: { click: () => fileInput.click() }
@@ -196,7 +203,7 @@ var HotstringImportWizard = (function () {
 				on: { change: refresh }
 			})
 		]);
-		const modal = el('div', { className: 'overlay', id: MODAL_ID }, [
+		const modal = el('div', { className: 'overlay', id: MODAL_ID, on: { keydown: onKeydown } }, [
 			el(
 				'section',
 				{
@@ -316,6 +323,11 @@ var HotstringImportWizard = (function () {
 		HotstringEditorPort.closeModal(MODAL_ID);
 	}
 
+	/** Escape closes the dialog, unless it cancels a character being composed. */
+	function onKeydown(event) {
+		if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) close();
+	}
+
 	// ====================================
 	// ====================================
 	// ======= 2/ Reading sources =========
@@ -340,36 +352,38 @@ var HotstringImportWizard = (function () {
 			item.webkitGetAsEntry ? item.webkitGetAsEntry() : null
 		);
 		if (items.length && items.every(Boolean)) {
-			for (const entry of items) await addSource(entry.name, await readEntry(entry, ''));
+			for (const entry of items) await addSource(entry.name, () => readEntry(entry, ''));
 		} else {
 			for (const file of event.dataTransfer.files)
-				await addSource(file.name, [await readFile(file, file.name)]);
+				await addSource(file.name, async () => [await readFile(file, file.name)]);
 		}
-		refresh();
+		sourcesRead();
 	}
 
 	/** A file input change: a folder pick is one source, picked files one each. */
 	async function onPicked(event) {
 		const files = [...event.target.files];
 		if (event.target.id === 'import-folder' && files.length) {
-			const root = files[0].webkitRelativePath.split('/')[0];
-			const entries = [];
+			await addSource(files[0].webkitRelativePath.split('/')[0], () =>
+				Promise.all(
+					files.map((file) => readFile(file, file.webkitRelativePath.split('/').slice(1).join('/')))
+				)
+			);
+		} else
 			for (const file of files)
-				entries.push(await readFile(file, file.webkitRelativePath.split('/').slice(1).join('/')));
-			await addSource(root, entries);
-		} else for (const file of files) await addSource(file.name, [await readFile(file, file.name)]);
+				await addSource(file.name, async () => [await readFile(file, file.name)]);
 		event.target.value = '';
-		refresh();
+		sourcesRead();
 	}
 
 	async function onPasted() {
 		const area = document.getElementById('import-paste-text');
 		if (!area.value.trim()) return;
-		await addSource(t('import.pasted_name'), [
+		await addSource(t('import.pasted_name'), async () => [
 			{ path: 'pasted.txt', bytes: new TextEncoder().encode(area.value) }
 		]);
 		area.value = '';
-		refresh();
+		sourcesRead();
 	}
 
 	async function readFile(file, relative) {
@@ -401,9 +415,15 @@ var HotstringImportWizard = (function () {
 		return result;
 	}
 
-	async function addSource(name, entries) {
+	/**
+	 * Reads one source and files its reports: one, or both when the source
+	 * holds hotstrings and remaps.
+	 * @param {string} name - The source's name.
+	 * @param {function(): Promise<Array<{path: string, bytes: Uint8Array}>>} read - Reads its files.
+	 */
+	async function addSource(name, read) {
 		try {
-			const source = HOTSTRING_IMPORT.makeSource(name, entries);
+			const source = HOTSTRING_IMPORT.makeSource(name, await read());
 			const reports = REMAP_IMPORT.reports(
 				source,
 				HOTSTRING_IMPORT.detect(source),
@@ -413,8 +433,20 @@ var HotstringImportWizard = (function () {
 				sources.push({ source, format: reports.hotstrings, remap: null });
 			if (reports.remaps) sources.push({ source, format: null, remap: reports.remaps });
 		} catch (_) {
-			announce(t('import.read_error', { name }));
+			unread.push(name);
 		}
+	}
+
+	/** Shows the preview of what was just read, and says so. */
+	function sourcesRead() {
+		refresh();
+		const read = new Set(sources.map((entry) => entry.source)).size;
+		announce(
+			unread.length
+				? unread.map((name) => t('import.read_error', { name })).join(' ')
+				: t('import.read_done', { count: read })
+		);
+		unread = [];
 	}
 
 	// ====================================
@@ -460,16 +492,39 @@ var HotstringImportWizard = (function () {
 		return value || t('import.default_category');
 	}
 
+	/**
+	 * Redraws the preview without losing the reader's place: the focus goes back
+	 * to the control it was on, or to the nearest one of its kind left when the
+	 * redraw removed it, and an opened disclosure stays open.
+	 * @param {HTMLElement} container - The preview.
+	 * @param {Array<Node>} children - Its new content.
+	 */
+	function redraw(container, children) {
+		const focused = container.contains(document.activeElement) ? document.activeElement.id : null;
+		const opened = [...container.querySelectorAll('details[open]')].map((details) => details.id);
+		container.replaceChildren(...children);
+		for (const id of opened) {
+			const details = document.getElementById(id);
+			if (details) details.open = true;
+		}
+		if (focused === null) return;
+		const [, kind, index] = /^(.*?)(?:-(\d+))?$/.exec(focused);
+		let target = document.getElementById(focused);
+		for (let before = Number(index) - 1; !target && before >= 0; before--)
+			target = document.getElementById(`${kind}-${before}`);
+		(target || document.getElementById(CHOOSE_FILES_ID)).focus();
+	}
+
 	function draw() {
 		const container = document.getElementById('import-groups');
 		const hotstringSources = sources.filter((entry) => !entry.remap);
-		container.replaceChildren(
+		redraw(container, [
 			...[drawAdvice()].filter(Boolean),
 			...planned.groups.map((group, index) =>
 				drawGroup(group, sources.indexOf(hotstringSources[index]))
 			),
 			...sources.filter((entry) => entry.remap).map((entry) => drawRemapGroup(entry))
-		);
+		]);
 		const count = planned.groups.reduce(
 			(total, group) =>
 				total +
@@ -504,14 +559,16 @@ var HotstringImportWizard = (function () {
 				)
 			)
 		);
+		const titleId = `import-title-${index}`;
 		const counts = { new: 0, duplicate: 0, conflict: 0 };
 		group.rows.forEach((row) => counts[row.status]++);
 		const header = el('header', { className: 'import-group-head' }, [
-			el('h3', { text: group.source }),
+			el('h3', { id: titleId, text: group.source }),
 			el('label', { for: `import-format-${index}`, text: t('import.format_label') }),
 			formatSelect,
 			el('button', {
 				type: 'button',
+				id: `import-remove-${index}`,
 				className: 'btn btn-sm btn-s',
 				text: t('import.remove_source'),
 				'aria-label': `${t('import.remove_source')} ${group.source}`,
@@ -537,13 +594,10 @@ var HotstringImportWizard = (function () {
 					type: 'button',
 					className: 'btn btn-sm btn-s',
 					text: t('import.copy_report'),
-					on: {
-						click: () =>
-							navigator.clipboard.writeText(report).then(() => announce(t('import.copied')))
-					}
+					on: { click: () => copy(report, t('import.copied')) }
 				})
 			);
-			return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+			return el('section', { className: 'import-group', 'aria-labelledby': titleId }, parts);
 		}
 		parts.push(
 			el('p', {
@@ -558,7 +612,7 @@ var HotstringImportWizard = (function () {
 		if (group.rows.length) parts.push(rowsTable(group, index));
 		if (group.skipped.length)
 			parts.push(
-				el('details', {}, [
+				el('details', { id: `import-skipped-${index}` }, [
 					el('summary', { text: `${t('import.skipped_title')} (${group.skipped.length})` }),
 					el(
 						'ul',
@@ -573,7 +627,7 @@ var HotstringImportWizard = (function () {
 			);
 		if (group.warnings.length)
 			parts.push(
-				el('details', {}, [
+				el('details', { id: `import-warnings-${index}` }, [
 					el('summary', { text: `${t('import.warnings_title')} (${group.warnings.length})` }),
 					el(
 						'ul',
@@ -584,7 +638,7 @@ var HotstringImportWizard = (function () {
 					)
 				])
 			);
-		return el('section', { className: 'import-group', 'aria-label': group.source }, parts);
+		return el('section', { className: 'import-group', 'aria-labelledby': titleId }, parts);
 	}
 
 	/** The imported rows of a plan that carry a trigger. */
@@ -602,7 +656,8 @@ var HotstringImportWizard = (function () {
 	function drawAdvice() {
 		const advice = HOTSTRING_IMPORT.advise(planned, HotstringEditorPort.data());
 		if (!advice.length) return null;
-		const items = advice.map((entry) => {
+		const items = advice.map((entry, index) => {
+			const id = `import-advice-${index}`;
 			const values = {
 				trigger: entry.triggers[0],
 				triggers: entry.triggers.join(' », « '),
@@ -613,6 +668,7 @@ var HotstringImportWizard = (function () {
 			if (entry.suggestion)
 				action = el('button', {
 					type: 'button',
+					id,
 					className: 'btn btn-sm btn-s',
 					text: t('import.advice.use_suggestion', values),
 					on: {
@@ -630,6 +686,7 @@ var HotstringImportWizard = (function () {
 				const keep = entry.triggers.find((trigger) => !imported.has(trigger)) || entry.triggers[0];
 				action = el('button', {
 					type: 'button',
+					id,
 					className: 'btn btn-sm btn-s',
 					text: t('import.advice.keep_one', { trigger: keep }),
 					on: {
@@ -666,6 +723,7 @@ var HotstringImportWizard = (function () {
 			REMAP_IMPORT.catalogue(REMAP_IMPORT_CATALOG),
 			entry.remap
 		);
+		const titleId = `import-title-${sources.indexOf(entry)}`;
 		const fragment = REMAP_IMPORT.fragment(report.items);
 		const head = el(
 			'tr',
@@ -691,9 +749,10 @@ var HotstringImportWizard = (function () {
 		);
 		const parts = [
 			el('header', { className: 'import-group-head' }, [
-				el('h3', { text: `${entry.source.name} — ${t('import.remap.title')}` }),
+				el('h3', { id: titleId, text: `${entry.source.name} — ${t('import.remap.title')}` }),
 				el('button', {
 					type: 'button',
+					id: `import-remove-${sources.indexOf(entry)}`,
 					className: 'btn btn-sm btn-s',
 					text: t('import.remove_source'),
 					'aria-label': `${t('import.remove_source')} ${entry.source.name}`,
@@ -711,7 +770,7 @@ var HotstringImportWizard = (function () {
 				{
 					className: 'import-table-wrap',
 					tabindex: '0',
-					role: 'region',
+					role: 'group',
 					'aria-label': entry.source.name
 				},
 				[
@@ -731,13 +790,10 @@ var HotstringImportWizard = (function () {
 					type: 'button',
 					className: 'btn btn-sm btn-s',
 					text: t('import.remap.copy_fragment'),
-					on: {
-						click: () =>
-							navigator.clipboard.writeText(fragment).then(() => announce(t('import.remap.copied')))
-					}
+					on: { click: () => copy(fragment, t('import.remap.copied')) }
 				})
 			);
-		return el('section', { className: 'import-group', 'aria-label': entry.source.name }, parts);
+		return el('section', { className: 'import-group', 'aria-labelledby': titleId }, parts);
 	}
 
 	function rowsTable(group, groupIndex) {
@@ -766,26 +822,31 @@ var HotstringImportWizard = (function () {
 			let resolution = el('span', { text: '—' });
 			if (row.status !== 'new') {
 				const id = `import-resolution-${groupIndex}-${rowIndex}`;
-				resolution = el(
-					'select',
-					{
-						id,
-						'aria-label': `${t('import.col.resolution')} ${row.item.trigger}`,
-						on: {
-							change: (event) => {
-								row.resolution = event.target.value;
-								draw();
+				// The visible label repeats the column's name: at a high zoom the
+				// header row is off screen. The trigger tells the lists apart.
+				resolution = el('label', { for: id, className: 'import-resolution' }, [
+					`${t('import.col.resolution')} `,
+					el('span', { className: 'theme-sr-only', text: row.item.trigger }),
+					el(
+						'select',
+						{
+							id,
+							on: {
+								change: (event) => {
+									row.resolution = event.target.value;
+									draw();
+								}
 							}
-						}
-					},
-					RESOLUTIONS.map((value) =>
-						el('option', {
-							value,
-							selected: row.resolution === value,
-							text: t('import.resolution.' + value)
-						})
+						},
+						RESOLUTIONS.map((value) =>
+							el('option', {
+								value,
+								selected: row.resolution === value,
+								text: t('import.resolution.' + value)
+							})
+						)
 					)
-				);
+				]);
 			}
 			const status =
 				t('import.status.' + row.status) +
@@ -810,7 +871,7 @@ var HotstringImportWizard = (function () {
 		});
 		return el(
 			'div',
-			{ className: 'import-table-wrap', tabindex: '0', role: 'region', 'aria-label': group.source },
+			{ className: 'import-table-wrap', tabindex: '0', role: 'group', 'aria-label': group.source },
 			[el('table', { className: 'import-table' }, [el('thead', {}, [head]), el('tbody', {}, body)])]
 		);
 	}

@@ -473,6 +473,7 @@
 	"import.undone": "Import annulé.",
 	"import.undone_edited": "Import annulé ; {count} hotstrings modifiés depuis ont été laissés tels quels.",
 	"import.read_error": "Impossible de lire {name}.",
+	"import.read_done": "Sources lues : {count}. L'aperçu est à jour.",
 	"import.copy_failed": "La copie a échoué : sélectionner le texte et le copier.",
 	"import.detected.title": "Trouvées sur cet ordinateur",
 	"import.detected.hint": "Choisir ou déposer le dossier ou le fichier indiqué : rien n'y est lu avant ce choix.",

@@ -473,6 +473,7 @@
 	"import.undone": "Importen er angret.",
 	"import.undone_edited": "Importen er angret; {count} hotstrings du har endret siden, ble latt være som de var.",
 	"import.read_error": "Kunne ikke lese {name}.",
+	"import.read_done": "Leste kilder: {count}. Forhåndsvisningen er oppdatert.",
 	"import.copy_failed": "Kopieringen mislyktes: merk teksten og kopier den.",
 	"import.detected.title": "Funnet på denne datamaskinen",
 	"import.detected.hint": "Velg eller slipp mappen eller filen som vises: ingenting i den leses før det.",

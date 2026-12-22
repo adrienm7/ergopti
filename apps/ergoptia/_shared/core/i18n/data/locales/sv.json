@@ -473,6 +473,7 @@
 	"import.undone": "Importen har ångrats.",
 	"import.undone_edited": "Importen har ångrats; {count} hotstrings som du har ändrat sedan dess lämnades som de var.",
 	"import.read_error": "Det gick inte att läsa {name}.",
+	"import.read_done": "Lästa källor: {count}. Förhandsvisningen är uppdaterad.",
 	"import.copy_failed": "Kopieringen misslyckades: markera texten och kopiera den.",
 	"import.detected.title": "Hittades på den här datorn",
 	"import.detected.hint": "Välj eller släpp mappen eller filen som visas: inget i den läses före det.",
