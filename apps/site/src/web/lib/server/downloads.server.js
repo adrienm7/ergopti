@@ -17,11 +17,36 @@ const app = content.products.app.asset_stem;
 const layout = content.products.layout.asset_stem;
 
 /**
- * Per system, the app's file and the layout's. The macOS app has had two file
- * names, so its link opens the release page, which always lists the right one.
+ * Per system, the app's file and the layout's: the link that works for every
+ * release, then the files js/downloads.js looks for in the latest one, by how
+ * their name ends. The macOS app has had two names, so its link opens the
+ * release page, which always lists the right file.
  */
 export const DOWNLOADS = Object.freeze({
-	windows: { app: file(`${app}.exe`), layout: file(`${layout}_windows.exe`) },
-	macos: { app: LATEST_RELEASE, layout: file(`${layout}_macOS.zip`) },
-	linux: { app: file(`${app}-x86_64.AppImage`), layout: file(`${layout}_xkb.zip`) }
+	windows: {
+		app: file(`${app}.exe`),
+		appFiles: [`${app}.exe`],
+		layout: file(`${layout}_windows.exe`)
+	},
+	macos: {
+		app: LATEST_RELEASE,
+		appFiles: ['.app.zip'],
+		layout: file(`${layout}_macOS.zip`)
+	},
+	linux: {
+		app: file(`${app}-x86_64.AppImage`),
+		appFiles: [`${app}-x86_64.AppImage`],
+		layout: file(`${layout}_xkb.zip`)
+	}
 });
+
+/** The app's downloads as the pages list them, with what each system lacks. */
+export const APP_DOWNLOADS = Object.freeze(
+	Object.entries(DOWNLOADS).map(([id, { app, appFiles }]) => ({
+		id,
+		app,
+		files: appFiles,
+		status: content.platforms[id].status,
+		gaps: content.platforms[id].status ? content.platforms[id].gaps.map(({ reason }) => reason) : []
+	}))
+);

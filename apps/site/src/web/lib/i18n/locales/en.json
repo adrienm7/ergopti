@@ -240,15 +240,6 @@
 	"app": {
 		"title": "{@app}: text expansion, tap-hold keys and local AI",
 		"description": "{@app} is a free app for Windows, macOS and Linux. It expands abbreviations, corrects typos, gives keys a second role and suggests text with local AI.",
-		"subnav": {
-			"label": "{@app}",
-			"expansion": "Text expansion",
-			"features": "Features",
-			"taphold": "Tap-hold",
-			"privacy": "Privacy",
-			"download": "Download",
-			"community": "Help"
-		},
 		"hero": {
 			"tag": "Type less. Write more.",
 			"lead": "A free app that expands abbreviations, corrects typos and gives your keys a second role. It works in every program, on the layout you already use.",
@@ -256,32 +247,30 @@
 			"more": "See what it does"
 		},
 		"expansion": {
-			"title": "A few letters. A whole phrase.",
-			"lead": "Type an abbreviation and the magic key, ★. The text is there, in any program. You choose which key is ★, and corrections need no key at all.",
+			"kicker": "Text expansion",
+			"title": "A few letters. A whole phrase.",
+			"lead": "Type an abbreviation and the magic key, ★. The text is there, in any program. Corrections need no key at all.",
 			"becomes": "becomes",
-			"note": "{count} expansions and corrections are included, in French and English. Add your own."
+			"link": "All {count} entries"
 		},
 		"features": {
-			"title": "What a keyboard should have done all along.",
-			"hotstrings": {
-				"title": "Text expansion",
-				"text": "Signatures, set phrases, symbols and code templates from a short abbreviation."
-			},
+			"kicker": "And also",
+			"title": "The rest of the toolbox.",
+			"lead": "Each one is a switch in the menu. Leave off what you do not need.",
 			"autocorrect": {
 				"title": "Autocorrection",
-				"text": "Missing accents, ligatures and capitals are fixed as you type. You decide the exceptions."
-			},
-			"taphold": {
-				"title": "Tap-hold keys",
-				"text": "One key, two jobs: a tap types, a hold turns it into Ctrl or a navigation layer."
+				"text": "Missing accents, ligatures and capitals are fixed as you type. You decide the exceptions.",
+				"link": "See the corrections"
 			},
 			"ai": {
 				"title": "Local AI",
-				"text": "A model on your own machine finishes your sentence. One key accepts it."
+				"text": "A model on your own machine finishes your sentence. One key accepts it.",
+				"link": "How the local AI works"
 			},
 			"gestures": {
 				"title": "Shortcuts and gestures",
-				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it."
+				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it.",
+				"link": "What you can change"
 			},
 			"metrics": {
 				"title": "Typing metrics",
@@ -289,8 +278,8 @@
 			}
 		},
 		"taphold": {
-			"title": "Give Caps Lock a real job.",
-			"lead": "These are the defaults on Windows and Linux. A press shorter than {ms} ms is a tap. Change every key, action and delay from the menu.",
+			"title": "One key, two jobs.",
+			"lead": "Tap for one thing, hold for another. These are the defaults on Windows and Linux: shorter than {ms} ms is a tap. Press them to try.",
 			"tap": "Tap",
 			"hold": "Hold",
 			"caps": "Caps Lock",
@@ -299,7 +288,8 @@
 			"alt": "Left Alt",
 			"alt_tap": "Backspace",
 			"alt_hold": "Arrows and navigation",
-			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt."
+			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt. Every key, action and delay can be changed.",
+			"kicker": "Tap-hold keys"
 		},
 		"privacy": {
 			"title": "What it does not do.",
@@ -311,7 +301,9 @@
 				"To download the layout files you select.",
 				"To download an AI engine or model you choose, only once you enable AI.",
 				"To open a prefilled bug report in your browser, only when you ask. You read it before you post it."
-			]
+			],
+			"kicker": "Privacy",
+			"link": "What the app and this site do with your data"
 		},
 		"download": {
 			"title": "Windows, macOS, Linux.",
@@ -323,8 +315,8 @@
 			},
 			"macos": {
 				"detail": "The app, in a zip file.",
-				"action": "Get it for macOS",
-				"note": "Opens the latest release. Pick the file that ends in .app.zip."
+				"action": "Download for macOS",
+				"note": "Unzip it, then move the app to your Applications folder. If a list of files opens instead, take the one that ends in .app.zip."
 			},
 			"linux": {
 				"detail": "An AppImage, for X11 and Wayland.",
@@ -335,14 +327,15 @@
 				"one": "{count} difference with the other systems",
 				"other": "{count} differences with the other systems"
 			},
-			"all": "All files and versions"
+			"all": "All files and versions",
+			"kicker": "Download"
 		},
-		"more": {
-			"title": "Go further",
-			"expansion": "Every abbreviation, in full lists.",
-			"ai": "What the local AI does, and what it never reads.",
-			"settings": "Settings, languages, updates and removal.",
-			"help": "Short answers to common questions."
+		"subnav": {
+			"label": "{@app}"
+		},
+		"figures": {
+			"kicker": "In numbers",
+			"title": "Ready when you are."
 		}
 	},
 	"learn": {
@@ -363,8 +356,8 @@
 		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, each checked against its sources, with a glossary and measured posts.",
 		"heading": "Understand your keyboard.",
 		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources and the day we last checked them.",
-		"articles": "Start here",
-		"posts": "From the blog",
+		"articles": "Start here.",
+		"posts": "Measured, then written.",
 		"glossary": "Glossary",
 		"blog": "Blog",
 		"all_posts": "All posts",
@@ -372,7 +365,7 @@
 			"one": "{count} term explained",
 			"other": "{count} terms explained"
 		},
-		"glossary_lead": "The words of keyboard layouts and typing, each in one plain sentence first.",
+		"glossary_lead": "Each one starts with one plain sentence.",
 		"blog_title": "Blog: keyboard layouts, measured and compared",
 		"blog_description": "Posts on keyboard layout research, metrics and the choices behind {@layout}, dated from the project's own history and checked against their sources.",
 		"blog_lead": "How we measure layouts, what the studies really say, and why {@layout} is the way it is.",
@@ -388,7 +381,12 @@
 			"typing": "Typing",
 			"ergonomics": "Comfort",
 			"text-expansion": "Text expansion"
-		}
+		},
+		"start": {
+			"kicker": "Articles",
+			"lead": "The questions everyone asks first."
+		},
+		"glossary_title": "Every word, explained."
 	},
 	"layout": {
 		"title": "{@layout}: the keyboard layout for French, English and code",
@@ -403,13 +401,14 @@
 			"title": "What changes under your fingers.",
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
 			"home_row": "of keystrokes on the home row",
-			"sfb": "of letter pairs typed by one finger",
+			"sfb": "of letter pairs typed by a single finger",
 			"distance": "travelled per character",
 			"redirect": "of three-key sequences zigzag on one hand",
-			"against": "AZERTY: {value}"
+			"against": "AZERTY: {value}",
+			"kicker": "Measured"
 		},
 		"facts": {
-			"title": "What you get.",
+			"title": "Everything has its place.",
 			"digits": {
 				"title": "Digits without Shift",
 				"text": "The top row types 1 to 0 directly, unlike AZERTY."
@@ -425,18 +424,22 @@
 			"keyboards": {
 				"title": "Your keyboard, as it is",
 				"text": "Versions for European (ISO) and American (ANSI) keyboards. Nothing to buy."
-			}
+			},
+			"kicker": "The layout"
 		},
 		"honest": {
-			"title": "What it does not do well.",
-			"text": "No layout is best at everything. We write down the compromises we made, and what you will miss.",
+			"kicker": "Honestly",
+			"title": "Where others do better.",
+			"text": "No layout is best at everything. On these three measures, another one is ahead.",
+			"better": "{other}: {value}",
 			"compromises": "Known compromises",
 			"not_for": "What it is not built for"
 		},
 		"next": {
+			"kicker": "Side by side",
 			"title": "See it next to the others.",
-			"text": "Same text, same analyser, same weights.",
-			"link": "Compare layouts"
+			"text": "Same text, same analyser, same weights. QWERTY is 100, higher is better.",
+			"link": "All measures, layout by layout"
 		}
 	},
 	"compare": {
@@ -449,32 +452,43 @@
 		"layouts": {
 			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
 			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyser on the same French and English text.",
-			"heading": "Layouts, measured on the same text.",
-			"lead": "Every number below is computed from the layout files by our analyser. We chose the weights of the score, so read the measures too.",
+			"heading": "Layouts, on the same text.",
+			"lead": "Every number is computed from the layout files, by our own analyser.",
 			"caption": "{corpus}, {language}",
 			"score": "Score (QWERTY = 100)",
 			"layout": "Layout",
 			"best": "best",
-			"method": "Bold marks the best value of a column. Text: {title}, licence {licence}.",
+			"method": "Text: {title}, licence {licence}.",
 			"how": "How we score a layout",
-			"facts": "The layouts, and what they do better",
+			"facts": "What each one does better.",
 			"first": "First released {year}",
 			"languages": {
 				"fr": "French",
 				"en": "English"
-			}
+			},
+			"ranking": {
+				"kicker": "The score",
+				"title": "One number to start with.",
+				"lead": "QWERTY is 100, higher is better."
+			},
+			"measures": {
+				"kicker": "The measures",
+				"title": "Then the ones that matter to you.",
+				"lead": "We chose the weights of the score, so read the measures too. Bold marks the best value of a column."
+			},
+			"facts_lead": "From their own pages, with the day we read them."
 		},
 		"apps": {
 			"title": "Keyboard apps compared: Kanata, AutoHotkey, Espanso and more",
 			"description": "Remappers, text expanders and automation apps compared, each with the version we read, its date and its sources, and what each one does better than {@app}.",
 			"heading": "Apps, with what they do better.",
-			"lead": "We read each project's own pages. A dash means that we found no answer there, not that the feature is missing."
+			"lead": "Read on each project's own pages, with the version and the day."
 		},
 		"trainers": {
 			"title": "Typing trainers compared: Monkeytype, Keybr and more",
 			"description": "Typing trainers compared on custom layouts, French, adaptive lessons, statistics and ads, with sources, and what each does better than {@trainer}.",
 			"heading": "Typing trainers, side by side.",
-			"lead": "We read each project's own pages. A dash means that we found no answer there, not that the feature is missing."
+			"lead": "Read on each project's own pages, with the version and the day."
 		},
 		"table": {
 			"name": "Name",
@@ -483,7 +497,10 @@
 			"price": "Price",
 			"yes": "Yes",
 			"no": "No",
-			"unknown": "Not found"
+			"unknown": "Not found",
+			"kicker": "Side by side",
+			"title": "Who has what.",
+			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing."
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",
@@ -525,19 +542,36 @@
 			"freebsd": "FreeBSD",
 			"firmware": "Keyboard firmware",
 			"any": "Any"
-		}
+		},
+		"honest": {
+			"kicker": "Honestly",
+			"title": "What each one does better.",
+			"lead": "Pick the right tool, even when it is not ours."
+		},
+		"details": "How we differ, and the sources"
 	},
 	"developers": {
 		"title": "Developers: keyboard and text-expansion packages",
 		"description": "Packages to draw keyboards, analyse layouts, optimise them and expand text, each documented from its own source code.",
 		"heading": "Parts you can reuse.",
 		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT licence.",
-		"pending": "None is on npm yet: clone the repository to use them.",
 		"groups": {
-			"analysis": "Analysis",
-			"features": "Features",
-			"layout": "Layouts",
-			"services": "Services"
+			"layout": {
+				"kicker": "Layouts",
+				"title": "Read, draw and write layouts."
+			},
+			"analysis": {
+				"kicker": "Analysis",
+				"title": "Measure and optimise."
+			},
+			"features": {
+				"kicker": "Features",
+				"title": "What the app is made of."
+			},
+			"services": {
+				"kicker": "Services",
+				"title": "Around the app."
+			}
 		},
 		"api": {
 			"one": "{count} documented item",
@@ -556,7 +590,12 @@
 			"throws": "Throws",
 			"optional": "optional"
 		},
-		"code_title": "Draw any layout as an accessible SVG"
+		"code_title": "Draw any layout as an accessible SVG",
+		"start": {
+			"kicker": "Start here",
+			"title": "From a layout file to a drawing.",
+			"lead": "None is on npm yet: clone the repository to use them."
+		}
 	},
 	"changelog": {
 		"title": "Changelog: every {@app} and {@layout} release",
@@ -572,11 +611,16 @@
 	"download": {
 		"title": "Download {@app} and the {@layout} layout",
 		"description": "Download {@app} for Windows, macOS and Linux, or install the {@layout} keyboard layout on its own, step by step for each system.",
-		"heading": "Download",
-		"lead": "{@app} installs the layout for you. You can also install the layout alone.",
-		"app": "{@app}, the app",
-		"layout": "{@layout}, the layout alone",
-		"release": "Latest stable version: {version}, {date}",
+		"heading": "Get it, free.",
+		"lead": "{@app} installs the layout for you. You can also take the layout alone.",
+		"app": {
+			"kicker": "The app"
+		},
+		"layout": {
+			"kicker": "The layout alone",
+			"lead": "Three steps on each system. Skip this if you install {@app}."
+		},
+		"release": "Version {version}, {date}",
 		"steps": {
 			"windows": [
 				"Download the installer and open it.",
@@ -594,7 +638,7 @@
 				"Choose {@layout} in the keyboard settings of your desktop."
 			]
 		},
-		"file": "Download {file}"
+		"file": "Download for {system}"
 	},
 	"accessibility": {
 		"title": "Accessibility statement",
@@ -775,7 +819,7 @@
 		"heading": "A second pair of hands. On your machine.",
 		"lead": "{@app} can suggest your next words or fix the sentence you just wrote. The model runs on your own computer. It is off until you turn it on.",
 		"does": {
-			"title": "What it does",
+			"title": "It finishes, corrects, rewrites.",
 			"items": {
 				"continue": {
 					"title": "Suggests what comes next",
@@ -789,35 +833,36 @@
 					"title": "Rewrites and translates",
 					"text": "Ready-made profiles clean up a sentence, change its tone or translate it."
 				}
-			}
+			},
+			"kicker": "What it does"
 		},
 		"engines": {
-			"title": "Pick where it runs",
-			"local": "On your computer",
-			"ollama": {
-				"name": "Ollama",
-				"text": "Windows, macOS and Linux. {@app} can install its own copy and leaves yours alone."
-			},
-			"mlx": {
-				"name": "MLX",
-				"text": "Macs with Apple silicon only. It uses the graphics part of the chip."
-			},
-			"server": {
-				"name": "Your own server",
-				"text": "Any local server that speaks the OpenAI format."
-			},
-			"remote": "With an online provider",
-			"remote_text": {
-				"one": "You can also use your own key with {count} provider.",
-				"other": "You can also use your own key with one of {count} providers."
-			},
-			"remote_warning": "The text before your cursor, up to {characters} characters, is then sent to that provider. This only happens if you set it up.",
-			"keys": "Keys are never stored in plain text. They go to the Keychain on macOS, to DPAPI on Windows and to the desktop keyring on Linux.",
-			"list": "See the providers"
+			"kicker": "The engine",
+			"title": "Pick where it runs.",
+			"lead": "Three ways to keep it on your own computer.",
+			"items": {
+				"ollama": {
+					"title": "Ollama",
+					"text": "Windows, macOS and Linux. {@app} can install its own copy and leaves yours alone."
+				},
+				"mlx": {
+					"title": "MLX",
+					"text": "Macs with Apple silicon only. It uses the graphics part of the chip."
+				},
+				"server": {
+					"title": "Your own server",
+					"text": "Any local server that speaks the OpenAI format."
+				}
+			}
 		},
 		"models": {
-			"title": "Pick a model",
-			"lead": "The app lists {models} open models from {makers} makers, from {smallest} to {largest} parameters. It shows the memory and disk space each one needs before you download it.",
+			"kicker": "The model",
+			"title": "Small or large, your choice.",
+			"lead": "The app shows the memory and disk space each model needs before you download it.",
+			"count_text": "open models to choose from",
+			"makers_text": "makers",
+			"range_text": "parameters, from the smallest to the largest",
+			"list": "See the models by maker",
 			"caption": "Open models by maker",
 			"maker": "Maker",
 			"families": "Families",
@@ -825,16 +870,37 @@
 			"sizes": "Parameters"
 		},
 		"profiles": {
-			"title": "Pick a profile, or write one",
+			"kicker": "The instruction",
+			"title": "Pick a profile, or write one.",
 			"lead": "A profile is the instruction the model receives. These come with the app."
 		},
 		"privacy": {
-			"title": "What it never reads",
-			"items": [
-				"Password fields and password managers. If {@app} cannot tell, it treats the field as private.",
-				"The apps you exclude from the menu.",
-				"Anything at all while AI is off, which is the default."
-			]
+			"kicker": "Privacy",
+			"title": "What it never reads.",
+			"items": {
+				"passwords": {
+					"title": "Your passwords",
+					"text": "Password fields and password managers are skipped. If {@app} cannot tell, it treats the field as private."
+				},
+				"excluded": {
+					"title": "The apps you exclude",
+					"text": "Pick them in the menu, one by one."
+				},
+				"off": {
+					"title": "Anything, while it is off",
+					"text": "Off is the default. Nothing is read or downloaded before you turn it on."
+				}
+			}
+		},
+		"remote": {
+			"kicker": "Online, if you ask",
+			"title": "Or bring your own key.",
+			"lead": "The text before your cursor, up to {characters} characters, then goes to that provider. This only happens if you set it up.",
+			"keys": "Keys are never stored in plain text. They go to the Keychain on macOS, to DPAPI on Windows and to the desktop keyring on Linux.",
+			"list": {
+				"one": "See the {count} provider",
+				"other": "See the {count} providers"
+			}
 		}
 	},
 	"settings": {
@@ -844,7 +910,7 @@
 		"heading": "Every choice is yours.",
 		"lead": "{count} settings, all in the menu, with no file to edit. The defaults are meant to work on their own.",
 		"areas": {
-			"title": "What you can change",
+			"title": "What you can change.",
 			"caption": "Settings by area and system",
 			"area": "Area",
 			"note": "Some settings exist on one system only. The menu says why when one is not available.",
@@ -857,10 +923,11 @@
 				"layout": "Keyboard layout",
 				"gestures": "Trackpad gestures",
 				"other": "Everything else"
-			}
+			},
+			"kicker": "By area"
 		},
 		"daily": {
-			"title": "Day to day",
+			"title": "You stay in charge.",
 			"items": {
 				"pause": {
 					"title": "Pause it",
@@ -886,11 +953,13 @@
 					"title": "Remove it",
 					"text": "Uninstall from the menu. You then choose to keep your data or to erase everything."
 				}
-			}
+			},
+			"kicker": "Day to day"
 		},
 		"languages": {
-			"title": "{count} languages",
-			"lead": "Menus, windows and messages are translated. The app starts in the language of your system."
+			"title": "It speaks {count} languages.",
+			"lead": "Menus, windows and messages are translated. The app starts in the language of your system.",
+			"kicker": "Languages"
 		}
 	},
 	"help": {
@@ -936,8 +1005,7 @@
 				"question": "How do I remove it?",
 				"answer": "Choose Uninstall in its menu. It tells you where your data is, then asks if you want to keep it or erase it."
 			}
-		},
-		"more": "Still stuck? Ask on GitHub"
+		}
 	},
 	"playground": {
 		"name": "Playground",
@@ -968,7 +1036,7 @@
 			"options": "What to try"
 		},
 		"try": {
-			"title": "Things to try",
+			"title": "Things to try.",
 			"expand": {
 				"title": "An abbreviation",
 				"text": "Type asap, then ★. The whole phrase appears."
@@ -984,16 +1052,30 @@
 			"undo": {
 				"title": "A change of mind",
 				"text": "Press Backspace right after an expansion to get back what you typed."
-			}
+			},
+			"kicker": "Ideas"
 		},
 		"limits": {
-			"title": "What a web page cannot do",
-			"items": [
-				"Shortcuts and system actions are named, not run.",
-				"The browser keeps some keys for itself, such as Ctrl+W.",
-				"The rules are those of Windows and Linux. A Mac decides a tap or a hold a little differently.",
-				"Your own abbreviations and local AI are in the app only."
-			],
+			"kicker": "Honestly",
+			"title": "What a web page cannot do.",
+			"items": {
+				"system": {
+					"title": "Run system actions",
+					"text": "Shortcuts and system actions are named, not run."
+				},
+				"browser": {
+					"title": "Take every key",
+					"text": "The browser keeps some for itself, such as Ctrl+W."
+				},
+				"mac": {
+					"title": "Copy a Mac exactly",
+					"text": "The rules here are those of Windows and Linux. A Mac tells a tap from a hold a little differently."
+				},
+				"own": {
+					"title": "Know your own settings",
+					"text": "Your abbreviations and local AI are in the app only."
+				}
+			},
 			"link": "See what the app does"
 		}
 	},
