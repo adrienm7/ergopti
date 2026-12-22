@@ -2463,22 +2463,30 @@
 							total: state.results.length
 						})
 					: '';
-			renderActive();
+			renderActive(true);
+		}
+
+		/** Draws the overview: its leaders, its chart, its table and its worst n-grams. */
+		function renderOverview() {
+			renderLeaders();
+			renderChart();
+			renderTable();
+			renderNgrams();
 		}
 
 		/**
-		 * Draws the overview and the sub-tab shown; the others are drawn when
-		 * they are chosen.
+		 * Draws the sub-tab shown; the others are drawn when they are chosen.
+		 * The overview is always current: drawn with every change, whichever tab
+		 * is shown, and so never by a tab change, which it made wait for a table
+		 * of every compared layout, 800 and more, that nobody sees.
+		 * @param {boolean} changed - Whether the results or what filters them changed.
 		 */
-		function renderActive() {
+		function renderActive(changed) {
 			fillFrame();
+			if (changed) renderOverview();
 			const draw = {
-				overview: () => {
-					renderLeaders();
-					renderChart();
-					renderTable();
-					renderNgrams();
-				},
+				// Drawn above.
+				overview: () => {},
 				fingers: () => {
 					renderFingerTable();
 					renderHands();
@@ -2509,9 +2517,7 @@
 				// The help is static text, filled with the page's strings.
 				help: () => {}
 			};
-			// The ranking is cheap and always current, whichever tab is shown.
-			draw.overview();
-			if (state.tab !== DEFAULT_TAB) draw[state.tab]();
+			draw[state.tab]();
 			renderFrameDiff();
 		}
 
@@ -3506,7 +3512,7 @@
 				save();
 			}
 			showTab();
-			renderActive();
+			renderActive(false);
 		}
 
 		/**
