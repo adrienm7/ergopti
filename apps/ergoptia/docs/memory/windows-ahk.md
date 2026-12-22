@@ -162,6 +162,15 @@ snapshot tests in another module's file.
 leak, not a Wine limit. That is how a deferred submenu left busy by a failed
 diagnostic sample was found, a defect of the driver itself.
 
+Debian's and Ubuntu's `wineserver` aborts with `free(): invalid pointer` when
+`/run/user/<uid>` is missing (a container user): create it and export
+`XDG_RUNTIME_DIR`. The whole driver boots there too, through the startup smoke's
+`_DriverStartupSmokeInspect` seam; Wine has no Windows PowerShell, so the private
+copy must leave out `ShellRunner_CheckWinPsAtStart`, which waits forever inside
+the boot. `tools/dev/bench-ahk-keystroke.cjs --wine` does both. A native call
+costs far more than on Windows (`GetKeyState` about 20 us): give the script time
+and the number of native calls beside a Wine duration.
+
 ### project-ahk-session-tests-need-no-resident-driver
 
 The session-exclusive phase of `ahk-parallel.cjs` shares the desktop with any
@@ -288,6 +297,17 @@ parameter (VkKeyScanExW) the callee then reads the address's low bits as the
 character: the digit-row probe got -1 on every layout, whose high byte read
 as Shift. Action: pass a character as `"UShort", Ord(Char)` and treat -1 as
 "not on this layout" (`KS_LayoutDigitsAreShifted`).
+
+### project-ahk-dllcall-reloads-a-library-nobody-holds
+
+`DllCall("bcrypt\...")` loads a library that is not in the process and unloads it
+when the call returns. A digest makes seven bcrypt calls: 13.4 ms against 0.03 ms
+once bcrypt stays loaded (Wine 9, 2026-12-22), and the boot computes 28 digests.
+An object or a function pointer such a call returned also dangles afterwards
+(Oleacc). Action: a module calling a library AutoHotkey does not import declares
+it with `#DllLoad "name.dll"`, unless a rare window owns its own load and release
+(GDI+). To list the libraries nobody holds, ask `GetModuleHandleW` for each name
+in a booted driver.
 
 ### project-ahk-map-delete-raises-on-missing-key
 
