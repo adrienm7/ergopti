@@ -57,6 +57,8 @@ M.GROUPS = {
 		"tests/unit/updater/engine/archive/",
 		"tests/unit/updater/engine/test_asset_signature.lua",
 		"tests/unit/diagnostics/engine/control/",
+		"tests/unit/metrics/engine/",
+		"tests/unit/settings/",
 	} },
 	{ name = "input", prefixes = {
 		"tests/unit/hotstrings/engine/",
