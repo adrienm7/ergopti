@@ -19,7 +19,6 @@ local Ports = require("hotstrings.engine.catalogue.palette_ports")
 local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 local ChoiceSession = require("hotstrings.engine.catalogue.choice_session")
 local Logger = require("core.logger.engine.shim")
-local Json = require("core.text.engine.json")
 local SessionWindow = require("core.ui.ui.session_window")
 
 local M = { bridge_name = Session.BRIDGE_NAME }
@@ -84,22 +83,6 @@ local function insert_later(owner, record)
 	return true
 end
 
---- Opens the personal editor with the palette's request.
---- @param intent table { kind, trigger, output? }
---- @return boolean opened
-local function open_editor(intent)
-	local manager = require("core.ui.ui.webview_manager")
-	-- An open editor keeps its document; the request opens its form there.
-	if manager.current_epoch("hotstring_editor") ~= nil then
-		local encoded = Json.encode(intent)
-		if type(encoded) ~= "string" then error("the palette's editor request could not be encoded") end
-		manager.eval_js("hotstring_editor", "if(window.openIntent)window.openIntent(" .. encoded .. ")")
-		return manager.show("hotstring_editor") == true
-	end
-	require("hotstrings.ui.hotstring_editor.bridge").set_pending_intent(intent)
-	return manager.show("hotstring_editor") == true
-end
-
 --- The ports of one palette session.
 --- @param owner table
 --- @param options table See `M.open`.
@@ -113,7 +96,7 @@ local function ports(owner, options)
 		keys = function() return KEYS end,
 		insert = function(record) return insert_later(owner, record) end,
 		after_close = after_close,
-		open_editor = open_editor,
+		open_editor = require("hotstrings.ui.hotstring_editor.opening").open_with_intent,
 		pause = require("shortcuts.engine.timed_pause_owner").start,
 	}, options)
 end

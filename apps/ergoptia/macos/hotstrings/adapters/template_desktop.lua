@@ -108,7 +108,8 @@ function M.clipboard_text()
 end
 
 --- The selected text read directly through Accessibility.
---- @return string|nil
+--- @return string|nil text
+--- @return boolean|nil answered True when the field itself said what it holds.
 function M.selection_ax()
 	return require("shortcuts.engine.actions.text").read_ax_selection()
 end

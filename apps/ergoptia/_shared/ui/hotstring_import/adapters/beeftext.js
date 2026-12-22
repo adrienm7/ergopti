@@ -18,7 +18,7 @@
  *    #{delay:ms}; #{input:…} asks for a value, #{combo:…} nests another
  *    combo, #{envVar:…} and the shell-script variable read the system: all are
  *    skipped and listed.
- * 3. A disabled combo is listed, not imported; the group becomes the category.
+ * 3. A disabled combo arrives turned off; the group becomes the category.
  * ==============================================================================
  */
 
@@ -103,7 +103,6 @@ HOTSTRING_IMPORT.registerSyntax('beeftext', (body, ctx) => {
 	function readCombo(combo, groups, where, ctx, collect) {
 		if (!combo || typeof combo !== 'object') return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
 		const trigger = String(combo.keyword !== undefined ? combo.keyword : combo.comboText || '');
-		if (combo.enabled === false) return collect.skip(ctx.SKIP.DISABLED, trigger, where);
 		const loose = combo.matchingMode === LOOSE || combo.useLooseMatch === true;
 		const translated = ctx.syntax(
 			'beeftext',
@@ -116,7 +115,8 @@ HOTSTRING_IMPORT.registerSyntax('beeftext', (body, ctx) => {
 			flags: { is_word: !loose, auto_expand: true },
 			label: combo.name || '',
 			category: groups.get(combo.group) ? [groups.get(combo.group)] : [],
-			where
+			where,
+			enabled: combo.enabled !== false
 		});
 	}
 

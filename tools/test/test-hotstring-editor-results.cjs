@@ -147,10 +147,11 @@ function box(first, entry, max = 4) {
 }
 
 // The page wires both.
-const script = read('script.js');
-assert.match(script, /resultsForm\(\)\.fill\(e\)/);
-assert.match(script, /resultsForm\(\)\.read\(entry\)/);
-assert.match(script, /entry\.kind === 'filter'/);
+const form = read('entry_form.js');
+assert.match(form, /resultsForm\(\)\.fill\(e\)/);
+assert.match(form, /resultsForm\(\)\.read\(entry\)/);
+assert.match(form, /resultsForm\(\)\.check\(\)/);
+assert.match(read('script.js'), /entry\.kind === 'filter'/);
 
 console.log(
 	'hotstring editor results: the list, its order, its errors and the transformations hold'

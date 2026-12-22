@@ -699,6 +699,8 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 						-- The opt-in output template; written only when set, so every
 						-- entry without it keeps the exact bytes it had before.
 						if e.template == true then line = line .. ", template = true" end
+						-- An entry the user turned off; written only when off.
+						if e.enabled == false then line = line .. ", enabled = false" end
 						for _, field in ipairs({ "alternatives", "pick" }) do
 							if e[field] ~= nil then line = line .. ", " .. field .. " = " .. Codec.encode_value(e[field]) end
 						end

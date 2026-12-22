@@ -161,6 +161,37 @@ function M.write_transient(text, receipt)
 	return written, returned
 end
 
+--- Whether the pasteboard carries one of the nspasteboard.org markers.
+--- @return boolean|nil concealed Nil when its types cannot be read.
+local function concealed()
+	-- One type list per pasteboard item.
+	local ok, items = pcall(function() return hs.pasteboard.allContentTypes() end)
+	if not ok or type(items) ~= "table" then return nil end
+	for _, types in ipairs(items) do
+		for _, uti in ipairs(types) do
+			for _, marker in ipairs(TRANSIENT_TYPES) do
+				if uti == marker then return true end
+			end
+		end
+	end
+	return false
+end
+
+--- Reads the clipboard to show it to the user, never a password manager's.
+--- The types are checked before the text, so a secret is never read, and again
+--- after it, since another application may have copied in between.
+--- @return string|nil text
+--- @return string|nil reason "empty", "concealed" or "unreadable".
+function M.read_for_display()
+	local before = concealed()
+	if before ~= false then return nil, before and "concealed" or "unreadable" end
+	local text = M.read()
+	local after = concealed()
+	if after ~= false then return nil, after and "concealed" or "unreadable" end
+	if text == nil or text == "" then return nil, "empty" end
+	return text
+end
+
 --- Saves ALL current clipboard data (all pasteboard types: text, images, files, etc.).
 --- Uses readAllData() so non-text content (images, RTF, file URLs) is preserved.
 --- Returns nil when the clipboard is empty; a truthy table otherwise.

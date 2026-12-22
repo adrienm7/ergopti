@@ -5,7 +5,8 @@
  * MODULE: Hotstring Import Wizard — Reading Sources
  * DESCRIPTION:
  * Reads what the user drops, picks or pastes: each file, folder or pasted text
- * is one source.
+ * is one source. A host whose web view opens no file input reads the files
+ * itself and hands them over through window.importFiles.
  * ==============================================================================
  */
 
@@ -13,7 +14,7 @@
 (function (parts) {
 	'use strict';
 
-	const { t } = parts;
+	const { state, t } = parts;
 
 	function onDragOver(event) {
 		event.preventDefault();
@@ -69,6 +70,18 @@
 		area.value = '';
 		parts.sourcesRead();
 	}
+
+	/** Receives the files a host read for the page ({ name, data } in Base64). */
+	async function onHostFiles(result) {
+		if (!result || result.ok !== true) return;
+		for (const file of result.files) {
+			const bytes = Uint8Array.from(atob(file.data), (character) => character.charCodeAt(0));
+			await parts.addSource(file.name, async () => [{ path: file.name, bytes }]);
+		}
+		state.unread.push(...result.unread);
+		parts.sourcesRead();
+	}
+	window.importFiles = onHostFiles;
 
 	Object.assign(parts, { onDragOver, onDragLeave, onDrop, onPicked, onPasted });
 })(HOTSTRING_IMPORT_WIZARD_PARTS);

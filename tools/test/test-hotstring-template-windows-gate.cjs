@@ -32,6 +32,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
@@ -139,7 +140,12 @@ function runPage(platform, { output, templateChecked, body }) {
 		TextEncoder,
 		TextDecoder,
 		// The « saved » notice waits for the reader's next key or click.
-		document: { getElementById: fields, createElement: () => element(), addEventListener() {} },
+		document: {
+			getElementById: fields,
+			createElement: () => element(),
+			querySelectorAll: () => [],
+			addEventListener() {}
+		},
 		makeHostBridge: () => () => {},
 		setTimeout: (callback) => {
 			callback();
@@ -149,17 +155,14 @@ function runPage(platform, { output, templateChecked, body }) {
 		HOTSTRING_TEMPLATE_REGISTRY: generatedRegistry,
 		HOTSTRING_TEMPLATE: Template,
 		HOTSTRING_TEMPLATE_PICKER: Picker,
-		// The parts of template_tools.js the page calls while an entry opens and saves.
-		resultsForm: () => ({ fill() {}, read() {}, refresh() {}, check: () => true, count: () => 0 }),
-		refreshTransformSamples() {},
-		trackTemplateCaret() {},
-		wireChordHelper() {},
 		__platform: platform,
 		__payloads: [],
 		__elements: elements
 	});
 	page.window = page;
 	page._i18n_strings = en;
+	// The scripts the page loads before script.js, as the page loads them.
+	loadCompanions(page);
 	vm.runInContext(source.slice(0, markerAt), page, { filename: 'hotstring_editor/script.js' });
 	vm.runInContext(
 		`

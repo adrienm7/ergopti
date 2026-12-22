@@ -10,7 +10,7 @@
  * ==============================================================================
  */
 
-/* global HOTSTRING_IMPORT_PARTS, jsyaml, fflate, HOTSTRING_IMPORT_SOURCES, HOTSTRING_TEMPLATE, HOTSTRING_TEMPLATE_REGISTRY */
+/* global HOTSTRING_IMPORT_PARTS, jsyaml, fflate, HOTSTRING_IMPORT_SOURCES, HOTSTRING_TEMPLATE, HOTSTRING_TEMPLATE_REGISTRY, HOTSTRING_TEMPLATE_RESULTS */
 (function (parts) {
 	'use strict';
 
@@ -50,6 +50,14 @@
 							: undefined,
 					'HOTSTRING_TEMPLATE_REGISTRY'
 				)
+			),
+		results: () =>
+			dependency(
+				() =>
+					typeof HOTSTRING_TEMPLATE_RESULTS !== 'undefined'
+						? HOTSTRING_TEMPLATE_RESULTS
+						: undefined,
+				'HOTSTRING_TEMPLATE_RESULTS'
 			)
 	};
 

@@ -80,6 +80,7 @@
 		"complete",
 		"completion",
 		"compose_conflicts",
+		"concealed",
 		"connector_automation_refused",
 		"connector_exit_failed",
 		"connector_input_not_written",

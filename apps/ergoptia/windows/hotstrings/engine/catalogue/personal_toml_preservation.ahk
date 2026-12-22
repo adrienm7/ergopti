@@ -51,6 +51,9 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 		; template that is not a boolean stays foreign source, preserved as is.
 		if Value.Has("template") && !(Value["template"] is TOML_Bool)
 			return false
+		; A turned-off row stays the editor's own; a non-boolean one stays foreign.
+		if Value.Has("enabled") && !(Value["enabled"] is TOML_Bool)
+			return false
 		; So does a list that holds anything but texts.
 		if !HsTplResultsSaveable(Value)
 			return false
@@ -64,6 +67,8 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 			Entry[Field] := Value[Field].Value
 		if Value.Has("template")
 			Entry["template"] := Value["template"].Value
+		if Value.Has("enabled")
+			Entry["enabled"] := Value["enabled"].Value
 		for Field in ["alternatives", "pick"]
 			if Value.Has(Field)
 				Entry[Field] := Value[Field]
@@ -109,6 +114,11 @@ _PersonalTomlEntryValue(Entry, Previous := 0) {
 		Value["priority"] := Entry["priority"]
 	else if Value.Has("priority")
 		Value.Delete("priority")
+	; An entry the user turned off; written only when off.
+	if !Entry.Get("enabled", true)
+		Value["enabled"] := TOML_Bool(false)
+	else if Value.Has("enabled")
+		Value.Delete("enabled")
 	; An action entry writes its action and workflow, and erase_trigger only
 	; when false; clearing the action drops all three.
 	for Field in ["action", "workflow", "erase_trigger"]
@@ -156,13 +166,13 @@ _PersonalTomlRenderEntry(Entry, Original := 0) {
 	; remain typed data, including nested inline tables and literal dotted keys.
 	Members := []
 	for Field in ["output", "is_word", "auto_expand", "is_case_sensitive", "final_result",
-			"is_case_sensitive_strict", "template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger"] {
+			"is_case_sensitive_strict", "template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger", "enabled"] {
 		if Value.Has(Field)
 			Members.Push(Field . " = " . TOML_RenderValue(Value[Field]))
 	}
 	for Field, Child in Value {
 		if !InStr("|output|is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict|template"
-				. "|alternatives|pick|priority|action|workflow|erase_trigger|", "|" . Field . "|")
+				. "|alternatives|pick|priority|action|workflow|erase_trigger|enabled|", "|" . Field . "|")
 			Members.Push(TOML_RenderKey(Field) . " = " . TOML_RenderValue(Child))
 	}
 	Tail := "`n"

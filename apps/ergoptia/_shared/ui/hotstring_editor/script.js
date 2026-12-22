@@ -141,14 +141,26 @@ function templateSpellingOf(token) {
 /**
  * The reverse of templateSpellingOf for a template whose box is cleared: a bare
  * {key:left} becomes the command {Left}; {enter} and {tab} already are commands.
+ * A doubled brace becomes the command that types one; the braces inside a tag stay.
  * @param {string} text - A template output.
  * @returns {string} The output with the command keys spelled as commands.
  */
 function commandsFromTemplate(text) {
-	return text.replace(/\{key:([a-z]+)\}/g, (whole, key) => {
-		const token = TOKEN_NAMES.find((name) => name.toLowerCase() === key);
+	return text.replace(/\{\{|\}\}|\{(?:\\.|[^{}\\])*\}/g, (whole) => {
+		if (whole === '{{' || whole === '}}') return '{' + whole[0] + '}';
+		const key = /^\{key:([a-z]+)\}$/.exec(whole);
+		const token = key && TOKEN_NAMES.find((name) => name.toLowerCase() === key[1]);
 		return token ? '{' + token + '}' : whole;
 	});
+}
+
+/**
+ * The braces a plain output types, as a template spells them: {{} is {{ and {}} is }}.
+ * @param {string} text - An output read from a field without the template language.
+ * @returns {string} The same text for a template.
+ */
+function bracesForTemplate(text) {
+	return text.replace(/\{([{}])\}/g, '$1$1');
 }
 
 /**
@@ -281,6 +293,8 @@ function showAlert(msg) {
 }
 
 let _confirmCb = null;
+// The callbacks of the dialog's other buttons, by button id (opts.alternatives).
+let _confirmAlternatives = {};
 
 /**
  * Displays a confirmation dialog requiring user approval before executing an action.
@@ -306,6 +320,18 @@ function showConfirm(msg, fn, opts = {}) {
 	okBtn.style.background = opts.okColor || 'var(--theme-hue-8a1a14)';
 
 	_confirmCb = fn;
+	// Up to two other answers, each a { label, run } (a conflict's « Save turned
+	// off » and « Turn the other off »).
+	_confirmAlternatives = {};
+	['confirm-alt-1', 'confirm-alt-2'].forEach((id, i) => {
+		const alternative = (opts.alternatives || [])[i];
+		const button = document.getElementById(id);
+		button.hidden = !alternative;
+		if (alternative) {
+			button.textContent = alternative.label;
+			_confirmAlternatives[id] = alternative.run;
+		}
+	});
 	openModal('confirm-modal');
 }
 
@@ -479,7 +505,7 @@ function parseToNodes(text, plain) {
 	if (plain) {
 		text.split(/\{enter\}/).forEach((part, i) => {
 			if (i > 0) nodes.push(makeEnterBreak());
-			if (part) nodes.push(document.createTextNode(part));
+			if (part) nodes.push(...SPACE_MARKS.nodes(part));
 		});
 		return nodes.length > 0 ? nodes : [document.createTextNode('')];
 	}
@@ -487,13 +513,13 @@ function parseToNodes(text, plain) {
 	let last = 0;
 	let m;
 	while ((m = re.exec(text)) !== null) {
-		if (m.index > last) nodes.push(document.createTextNode(text.slice(last, m.index)));
+		if (m.index > last) nodes.push(...SPACE_MARKS.nodes(text.slice(last, m.index)));
 		const tname = normToken(m[1]);
 		if (tname === 'Enter') nodes.push(makeEnterBreak());
 		else nodes.push(makeChip(tname));
 		last = re.lastIndex;
 	}
-	if (last < text.length) nodes.push(document.createTextNode(text.slice(last)));
+	if (last < text.length) nodes.push(...SPACE_MARKS.nodes(text.slice(last)));
 	return nodes;
 }
 
@@ -946,18 +972,18 @@ function dispOutput(s, template) {
 	if (!s) return '';
 	const display = toShown(s);
 	// A template shows as the text it is: its braces are not command chips.
-	if (template) return escapeHtml(display);
+	if (template) return SPACE_MARKS.html(escapeHtml(display));
 	const tokens = /\{([^}]+)\}/g;
 	let out = '';
 	let last = 0;
 	let match;
 	while ((match = tokens.exec(display)) !== null) {
-		out += escapeHtml(display.slice(last, match.index));
+		out += SPACE_MARKS.html(escapeHtml(display.slice(last, match.index)));
 		const canon = normToken(match[1]);
 		out += '<kbd class="tc" data-tok="' + escapeHtml(canon) + '">' + escapeHtml(canon) + '</kbd>';
 		last = tokens.lastIndex;
 	}
-	out += escapeHtml(display.slice(last));
+	out += SPACE_MARKS.html(escapeHtml(display.slice(last)));
 	if (!compactView) {
 		out = out.replace(/<kbd class="tc" data-tok="Enter">Enter<\/kbd>/g, '<br>');
 	}
@@ -1036,6 +1062,7 @@ function togSec(si) {
  * @returns {boolean} True when no query is active or the entry matches.
  */
 function entryMatches(e) {
+	if (!TRIGGER_INSIGHT.admits(e)) return false;
 	if (!searchQuery) return true;
 	const hay = (
 		(e.trigger || '') +
@@ -1050,16 +1077,17 @@ function entryMatches(e) {
 }
 
 window.onSearch = function (v) {
-	searchQuery = (v || '').toLowerCase().trim();
+	// « #name » words narrow the list to a category; the rest is the text sought.
+	searchQuery = PLACES.takeCategories((v || '').toLowerCase().trim());
 	const clr = document.getElementById('search-clear');
-	if (clr) clr.style.display = searchQuery ? 'flex' : 'none';
+	if (clr) clr.style.display = (v || '').trim() ? 'flex' : 'none';
 	render();
 };
 
 window.clearSearch = function () {
 	const inp = document.getElementById('search-input');
 	if (inp) inp.value = '';
-	searchQuery = '';
+	searchQuery = PLACES.takeCategories('');
 	const clr = document.getElementById('search-clear');
 	if (clr) clr.style.display = 'none';
 	render();
@@ -1069,7 +1097,13 @@ function render() {
 	const cont = document.getElementById('secs-container');
 	const empty = document.getElementById('empty');
 	const noRes = document.getElementById('no-results');
-	const searching = searchQuery.length > 0;
+	TRIGGER_INSIGHT.refresh();
+	PLACES.drawChips();
+	PLACES.refresh();
+	// The conflicts filter narrows the list as a search does.
+	const searching = searchQuery.length > 0 || TRIGGER_INSIGHT.filtering();
+	// A category shows whole, and like a search it hides the order of the rest.
+	const narrowed = searching || PLACES.narrowed();
 
 	empty.style.display = 'none';
 	if (noRes) noRes.style.display = 'none';
@@ -1077,8 +1111,11 @@ function render() {
 	if (!D || !D.sections || !D.sections.length) {
 		cont.innerHTML = '';
 		empty.style.display = 'block';
+		TRIGGER_INSIGHT.afterRender(0, 0);
 		return;
 	}
+	let shownRows = 0;
+	let totalRows = 0;
 
 	let html = '';
 	let shownSections = 0;
@@ -1090,13 +1127,16 @@ function render() {
 		allEntries.forEach((e, ei) => {
 			if (entryMatches(e)) idx.push(ei);
 		});
+		totalRows += allEntries.length;
+		if (!PLACES.admits(s)) return;
+		shownRows += idx.length;
 		// While searching, drop sections that have no matching entry entirely.
 		if (searching && idx.length === 0) return;
 		shownSections++;
 
 		const cnt = allEntries.length;
 		// Force-expand while searching so matches are always visible.
-		const exp = searching ? true : isSectionExpanded(s);
+		const exp = narrowed ? true : isSectionExpanded(s);
 
 		html += '<li class="sec-card" id="sc-' + si + '">';
 		html += '<header class="sec-head' + (exp ? ' open' : '') + '">';
@@ -1106,7 +1146,7 @@ function render() {
 		const secName = escapeHtml(s.description || s.name);
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
-		if (!searching)
+		if (!narrowed)
 			html +=
 				'<button type="button" class="drag-handle" id="dh-' +
 				si +
@@ -1137,6 +1177,16 @@ function render() {
 			'</button></h2>';
 		html += '<small class="sec-cnt">(' + (searching ? idx.length : cnt) + ')</small>';
 		html +=
+			'<button type="button" class="sec-export btn btn-sm btn-s" aria-label="' +
+			escapeHtml(_t('editor.hotstrings.export')) +
+			' ' +
+			secName +
+			'" onclick="LIBRARY_EXPORT.section(' +
+			si +
+			')" onmousedown="event.stopPropagation()">' +
+			escapeHtml(_t('editor.hotstrings.export')) +
+			'</button>';
+		html +=
 			'<button type="button" class="sec-del" aria-label="' +
 			escapeHtml(_t('common.delete')) +
 			' ' +
@@ -1151,58 +1201,7 @@ function render() {
 		if (exp) {
 			html += '<ul class="entries ' + (compactView ? 'compact' : 'expanded') + '">';
 			idx.forEach((ei) => {
-				const e = allEntries[ei];
-				html +=
-					'<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,' +
-					si +
-					',' +
-					ei +
-					')">';
-				html +=
-					'<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="' +
-					si +
-					'" data-ei="' +
-					ei +
-					'" aria-label="' +
-					escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger) +
-					'" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>';
-				html +=
-					'<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispTrig(e.trigger) +
-					'</button></div>';
-				html += '<span class="e-arrow" aria-hidden="true">→</span>';
-				html +=
-					'<div class="e-out-cell"><p class="e-out" data-f="out" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispOutput(e.output, e.template === true) +
-					'</p></div>';
-				// The options the entry has, as a list of tags.
-				const tag = (field, key) =>
-					'<li class="tag on" data-f="' + field + '">' + escapeHtml(_t(key)) + '</li>';
-				html += '<ul class="e-tags">';
-				if (e.is_word) html += tag('cb-word', 'editor.hotstrings.tag_word');
-				if (e.auto_expand) html += tag('cb-auto', 'editor.hotstrings.tag_auto');
-				if (e.is_case_sensitive) html += tag('cb-case', 'editor.hotstrings.tag_case');
-				if (e.final_result) html += tag('cb-final', 'editor.hotstrings.tag_final');
-				if (e.template === true) html += tag('cb-template', 'editor.hotstrings.tag_template');
-				if (e.action) html += tag('e-action', 'editor.hotstrings.tag_action');
-				if (typeof e.priority === 'number')
-					html += '<li class="tag on tag-prio" data-f="prio">P' + e.priority + '</li>';
-				html += '</ul>';
-				html +=
-					'<button type="button" class="e-del" aria-label="' +
-					escapeHtml(_t('common.delete') + ' ' + e.trigger) +
-					'" title="' +
-					escapeHtml(_t('common.delete')) +
-					'" onclick="delEntryStop(event,' +
-					si +
-					',' +
-					ei +
-					')">✕</button>';
-				html += '</li>';
+				html += entryRowHtml(allEntries[ei], si, ei);
 			});
 			html += '</ul>';
 			// The add button is hidden on a filtered view to avoid appending into
@@ -1218,7 +1217,8 @@ function render() {
 		html += '</li>';
 	});
 
-	if (searching && shownSections === 0) {
+	TRIGGER_INSIGHT.afterRender(shownRows, totalRows);
+	if (narrowed && shownSections === 0) {
 		cont.innerHTML = '';
 		if (noRes) noRes.style.display = 'block';
 		return;
@@ -1228,7 +1228,7 @@ function render() {
 
 	// Drag-to-reorder is only wired in the unfiltered view (handles aren't rendered
 	// while searching, and reordering a partial list would corrupt section order).
-	if (searching) return;
+	if (narrowed) return;
 	D.sections.forEach((_, si) => {
 		const handle = document.getElementById('dh-' + si);
 		const card = document.getElementById('sc-' + si);
@@ -1451,6 +1451,7 @@ function resetEntryForm() {
 	document.getElementById('cb-auto').checked = true;
 	document.getElementById('cb-case').checked = false;
 	document.getElementById('cb-final').checked = false;
+	document.getElementById('cb-enabled').checked = true;
 	document.getElementById('e-prio').value = '';
 	document.getElementById('e-action').value = '';
 	document.getElementById('cb-erase').checked = true;
@@ -1461,9 +1462,19 @@ function resetEntryForm() {
 	updateCbDescs();
 	checkPh();
 	refreshTemplateState();
+	TRIGGER_INSIGHT.showVerdict();
+	TEST_ZONE.reset();
+	CLIPBOARD_PREFILL.reset();
+	EDITOR_STORE.formOpened();
 }
 
-function showAddEntry(si) {
+/**
+ * Opens the form of a new hotstring.
+ * @param {number} si - Section index.
+ * @param {boolean} [fromClipboard] - False for a copy of another entry, which
+ *   brings its own text.
+ */
+function showAddEntry(si, fromClipboard = true) {
 	initTemplatePanel();
 	edEntry = { si: si, ei: null };
 	const secName = D.sections[si].description || D.sections[si].name;
@@ -1471,7 +1482,10 @@ function showAddEntry(si) {
 		_t('editor.hotstrings.add_entry_title') || 'New hotstring — Section « %s »'
 	).replace('%s', secName);
 	resetEntryForm();
+	EDITOR_STORE.showVersions(null);
+	EDITOR_STORE.formOpened();
 	openModal('entry-modal');
+	if (fromClipboard) CLIPBOARD_PREFILL.request();
 	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
@@ -1484,25 +1498,11 @@ function showEditEntry(si, ei, focusField) {
 		_t('editor.hotstrings.edit_entry_title') || 'Edit hotstring — Section « %s »'
 	).replace('%s', secName);
 
-	setTrigContent(document.getElementById('e-trig'), e.trigger || '');
-	document.getElementById('cb-template').checked = e.template === true;
-	setEditorContent(document.getElementById('e-out'), e.output || '', e.template === true);
-
-	document.getElementById('cb-word').checked = !!e.is_word;
-	document.getElementById('cb-auto').checked = !!e.auto_expand;
-	document.getElementById('cb-case').checked = !!e.is_case_sensitive;
-	document.getElementById('cb-final').checked = !!e.final_result;
-	document.getElementById('e-prio').value = typeof e.priority === 'number' ? e.priority : '';
-	selectActionValue(actionValueOf(e));
-	document.getElementById('cb-erase').checked = e.erase_trigger !== false;
-	resultsForm().fill(e);
-	updateActionFields();
-
-	clearEntryErrors();
-	updateHints();
-	updateCbDescs();
-	checkPh();
-	refreshTemplateState();
+	fillEntryForm(e, { trigger: true });
+	CLIPBOARD_PREFILL.reset();
+	EDITOR_STORE.showVersions(e.trigger);
+	EDITOR_STORE.formOpened();
+	PLACES.visit(si, ei);
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -1528,172 +1528,26 @@ function showEditEntry(si, ei, focusField) {
 	}, 80);
 }
 
-// Sorting uses the same normalized key for single edits and bulk moves. The
-// original trigger is never changed, and ASCII punctuation keeps its old order.
-// The comparison is French collation, as tools/format_toml.py sorts the shipped
-// catalogue: « été » sorts with « e », not after « z » as raw code units put it,
-// and « cœur » with « coeur ». Two keys equal at that level keep a fixed order
-// through their code units, so « e » stays before « é ».
-const TRIGGER_COLLATOR = new Intl.Collator('fr', { sensitivity: 'base' });
-
-function compareTriggers(a, b) {
-	const key = (entry) =>
-		(entry.trigger || '')
-			.toLowerCase()
-			.normalize('NFC')
-			.replace(/[^\p{L}\p{M}\p{N}_]/gu, '');
-	const left = key(a);
-	const right = key(b);
-	const collated = TRIGGER_COLLATOR.compare(left, right);
-	if (collated !== 0) return collated;
-	return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function saveEntry(andNew) {
-	clearEntryErrors();
-	const trig = serializeTrigEditor(document.getElementById('e-trig'));
-	const asTemplate = isTemplateMode();
-	const out = serializeEditor(document.getElementById('e-out'), asTemplate);
-
-	if (!trig) {
-		setFieldError(
-			'e-trig',
-			'trig-err',
-			_t('editor.hotstrings.err_trigger_empty') || 'The trigger is required.'
-		);
-		setTimeout(() => document.getElementById('e-trig').focus(), 0);
-		return;
-	}
-	// An entry that runs an action may type nothing.
-	if (!out.trim() && document.getElementById('e-action').value === '') {
-		setFieldError(
-			'e-out',
-			'out-err',
-			_t('editor.hotstrings.err_output_empty') || 'The replacement is required.'
-		);
-		setTimeout(() => document.getElementById('e-out').focus(), 0);
-		return;
-	}
-
-	// A template that does not parse is refused here with its reason, as the
-	// loader refuses it: an entry saved invalid would never fire.
-	if (asTemplate && templatePendingReason() === null) {
-		const check = templateModel().validate(out, hostOs());
-		if (!check.ok) {
-			setFieldError('e-out', 'out-err', templateModel().describeRefusal(check, _t));
-			setTimeout(() => document.getElementById('e-out').focus(), 0);
-			return;
-		}
-		const refused = resultsForm().count() > 0 ? resultRefusal(out) : null;
-		if (refused !== null) {
-			setFieldError('e-out', 'out-err', refused);
-			setTimeout(() => document.getElementById('e-out').focus(), 0);
-			return;
-		}
-		if (!resultsForm().check()) return;
-	}
-
-	let dupSection = null;
-	D.sections.forEach((s, si2) => {
-		(s.entries || []).forEach((e2, ei2) => {
-			if (dupSection) return;
-			if (edEntry.ei !== null && edEntry.si === si2 && ei2 === edEntry.ei) return;
-			if (e2.trigger === trig) dupSection = s.description || s.name;
-		});
-	});
-
-	const executeSave = () => {
-		const entry = {
-			trigger: trig,
-			output: out,
-			is_word: document.getElementById('cb-word').checked,
-			auto_expand: document.getElementById('cb-auto').checked,
-			is_case_sensitive: document.getElementById('cb-case').checked,
-			final_result: document.getElementById('cb-final').checked,
-			// The box is the user's "case-sensitive": an exact match, not only a
-			// replacement kept as written. Field report of 2026-10-30: a checked
-			// personal "sru" -> "SRU" still fired on a typed "SRU".
-			is_case_sensitive_strict: document.getElementById('cb-case').checked
-		};
-		if (asTemplate) {
-			entry.template = true;
-			resultsForm().read(entry);
-		}
-		if (rowIdentityMode) {
-			entry.origin_id =
-				edEntry.ei === null
-					? 'new:' + ++nextNewRowId
-					: D.sections[edEntry.si].entries[edEntry.ei].origin_id;
-		}
-		// Optional collision-priority override; omitted when the field is blank
-		// so the entry inherits the personal source default.
-		const prio = parsePrio(document.getElementById('e-prio').value);
-		if (prio !== null) entry.priority = prio;
-		applyActionFields(entry);
-
-		const si = edEntry.si;
-		if (edEntry.ei === null) {
-			D.sections[si].entries.push(entry);
-			// Sections start collapsed; open this one so the new row is visible
-			// (the shortcut mode adds to a section the user never opened).
-			D.sections[si]._exp = true;
-		} else D.sections[si].entries[edEntry.ei] = entry;
-
-		D.sections[si].entries.sort(compareTriggers);
-
-		persist();
-
-		if (andNew) {
-			edEntry = { si: si, ei: null };
-			const secName = D.sections[si].description || D.sections[si].name;
-			document.getElementById('entry-modal-title').textContent = (
-				_t('editor.hotstrings.add_entry_title') || 'Create a hotstring — Section « %s »'
-			).replace('%s', secName);
-			resetEntryForm();
-			setTimeout(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
-			return;
-		}
-
-		if (openMode === 'shortcut' && autoClose) {
-			closeModal('entry-modal');
-			toLua('close', {});
-			return;
-		}
-		closeModal('entry-modal');
-	};
-
-	if (dupSection) {
-		showConfirm(
-			(
-				_t('editor.hotstrings.err_trigger_dup_msg') ||
-				'The trigger <strong>%s</strong> already exists in <em>%s</em>.<br><br>Do you really want to redefine it?'
-			)
-				.replace('%s', escapeHtml(toShown(trig)))
-				.replace('%s', escapeHtml(dupSection)),
-			executeSave,
-			{
-				okLabel: _t('editor.hotstrings.btn_redefine') || 'Redefine',
-				okColor: ThemeTokens.color('hue-5c3800'),
-				isWarning: true
-			}
-		);
-	} else {
-		executeSave();
-	}
-}
-
 function delEntryStop(e, si, ei) {
 	e.stopPropagation();
 	delEntry(si, ei);
 }
 
-function delEntry(si, ei) {
+/**
+ * Deletes an entry after the user confirms it.
+ * @param {number} si - Section index.
+ * @param {number} ei - Entry index.
+ * @param {Function} [after] - Runs once the entry is gone (the list keyboard
+ *   gives the focus to the next row).
+ */
+function delEntry(si, ei, after) {
 	const trig = toShown(D.sections[si].entries[ei].trigger);
 	showConfirm(
 		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', escapeHtml(trig)),
 		function () {
 			D.sections[si].entries.splice(ei, 1);
 			persist();
+			if (after) after();
 		}
 	);
 }
@@ -1800,6 +1654,8 @@ function persist() {
 					is_case_sensitive_strict: !!e.is_case_sensitive_strict
 				};
 				if (e.template === true) o.template = true;
+				// Written only when off: the file keeps the entry, no engine fires it.
+				if (e.enabled === false) o.enabled = false;
 				if (Array.isArray(e.alternatives) && e.alternatives.length) o.alternatives = e.alternatives;
 				if (e.pick) o.pick = e.pick;
 				if (rowIdentityMode && typeof e.origin_id === 'string') o.origin_id = e.origin_id;
@@ -1816,6 +1672,8 @@ function persist() {
 	});
 	toLua('save', payload);
 	render();
+	LIBRARY_HISTORY.record();
+	EDITOR_STORE.record();
 
 	showSavedNotice();
 }
@@ -1854,11 +1712,20 @@ window.HotstringEditorPort = Object.freeze({
 		D.sections = next.sections;
 		persist();
 	},
+	compare: (a, b) => compareTriggers(a, b),
 	openModal,
 	closeModal,
 	t: _t,
 	platform: hostOs,
-	importDetected: () => importDetected
+	importDetected: () => importDetected,
+	// Asks a host whose web view opens no file input for the files; it answers
+	// window.importFiles. False where the page's own input works.
+	pickFiles() {
+		if (D.file_picker !== true) return false;
+		toLua('import_pick', {});
+		return true;
+	},
+	hostPicksFiles: () => D.file_picker === true
 });
 
 window.initData = function (d) {
@@ -1882,6 +1749,10 @@ window.initData = function (d) {
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
 	render();
+	SELECTED_TEXT.describe();
+	LIBRARY_HISTORY.start();
+	EDITOR_STORE.start();
+	EDITOR_STORE.load();
 
 	// The tray's « Importer depuis une autre application… » opens the editor here.
 	if (openMode === 'import') HotstringImportWizard.open();
@@ -1892,14 +1763,23 @@ window.initData = function (d) {
 	}
 };
 
+/** @return {number} The section of a new hotstring: the default one, else the first. */
+function newEntrySection() {
+	return Math.max(
+		D.sections.findIndex((s) => s.name === defaultSec),
+		0
+	);
+}
+
 /**
- * Carries out what the hotstring palette asked when it opened the editor: a new
- * hotstring filled with its trigger and text, in the default section or the
- * first one, or an existing hotstring opened for editing by its trigger.
- * @param {{kind: string, trigger: string, output?: string}|undefined} intent
+ * Carries out what opened the editor: the hotstring palette's new hotstring,
+ * filled with its trigger and text, or existing one, by its trigger; or a new
+ * hotstring with the text selected when the shortcut was pressed.
+ * @param {{kind: string, trigger: string, output?: string, source?: string}|undefined} intent
  * @return {boolean} Whether an intent was carried out.
  */
 function openIntent(intent) {
+	if (intent && intent.source === 'selection') return SELECTED_TEXT.receive(intent);
 	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
 	if (intent.kind === 'edit') {
 		for (let si = 0; si < D.sections.length; si += 1) {
@@ -1912,10 +1792,8 @@ function openIntent(intent) {
 		return false;
 	}
 	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
-	const found = D.sections.findIndex((s) => s.name === defaultSec);
-	const si = found >= 0 ? found : 0;
 	setTimeout(() => {
-		showAddEntry(si);
+		showAddEntry(newEntrySection());
 		setTrigContent(document.getElementById('e-trig'), intent.trigger);
 		setEditorContent(document.getElementById('e-out'), intent.output, false);
 		updateHints();
@@ -2103,7 +1981,9 @@ function onTemplateToggle() {
 	// Read the field in the language it is changing to: a command chip or an
 	// Enter line break becomes the template's own {enter} or {key:left}, never a
 	// {Enter} the template refuses as an unknown variable.
-	const text = on ? serializeEditor(ed, true) : commandsFromTemplate(serializeEditor(ed, false));
+	const text = on
+		? bracesForTemplate(serializeEditor(ed, true))
+		: commandsFromTemplate(serializeEditor(ed, false));
 	setEditorContent(ed, text, on);
 	clearFieldError('e-out', 'out-err');
 	updateCbDescs();
@@ -2389,6 +2269,15 @@ document.getElementById('confirm-modal').addEventListener('keydown', (e) => {
 // pending `_confirmCb` is set but never fired — delete actions silently no-op.
 document.getElementById('confirm-ok').addEventListener('click', runConfirm);
 document.getElementById('confirm-cancel').addEventListener('click', cancelConfirm);
+['confirm-alt-1', 'confirm-alt-2'].forEach((id) =>
+	document.getElementById(id).addEventListener('click', () => {
+		const run = _confirmAlternatives[id];
+		_confirmCb = null;
+		_confirmAlternatives = {};
+		closeModal('confirm-modal');
+		if (run) run();
+	})
+);
 
 /**
  * Runs the pending confirmation callback (if any) and closes the dialog.
@@ -2398,6 +2287,7 @@ document.getElementById('confirm-cancel').addEventListener('click', cancelConfir
 function runConfirm() {
 	const cb = _confirmCb;
 	_confirmCb = null;
+	_confirmAlternatives = {};
 	closeModal('confirm-modal');
 	if (cb) cb();
 }
@@ -2408,6 +2298,7 @@ function runConfirm() {
  */
 function cancelConfirm() {
 	_confirmCb = null;
+	_confirmAlternatives = {};
 	closeModal('confirm-modal');
 }
 
@@ -2768,5 +2659,13 @@ document.addEventListener('click', function (e) {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+	TRIGGER_INSIGHT.wire();
+	TEST_ZONE.wire();
+	LIST_KEYS.wire();
+	CLIPBOARD_PREFILL.wire();
+	LIBRARY_EXPORT.wire();
+	EDITOR_STORE.wire();
+	PLACES.wire();
+	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

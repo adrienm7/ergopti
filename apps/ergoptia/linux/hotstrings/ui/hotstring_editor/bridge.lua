@@ -49,6 +49,8 @@ local Storage = require("core.fs.adapters.storage")
 local MagicKey = require("hotstrings.engine.magic_key")
 local Json = require("core.text.engine.json")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
+local RequestPorts = require("hotstrings.ui.hotstring_editor.request_ports")
 
 local LOG = "bridge.hsEditor"
 local APP_NAME = "hotstring_editor"
@@ -302,6 +304,8 @@ local function build_payload(state, open_mode, parsed, opening)
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = ActionEntry.erase_of(e),
+						-- Off when the file says `enabled = false`.
+						enabled           = e.enabled ~= false,
 					}
 				end
 				sections[#sections + 1] = {
@@ -503,6 +507,7 @@ local function save_all(state, data, context)
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = e.erase_trigger,
+						enabled           = e.enabled ~= false,
 					}
 				end
 			end
@@ -611,13 +616,15 @@ end
 
 --- Records what the hotstring palette asks the next opening to show: a new
 --- hotstring filled with its trigger and text, or an existing one by trigger.
---- @param intent table { kind = "create"|"edit", trigger, output? }
+--- The shortcut asks for a new one with the selected text (source "selection").
+--- @param intent table { kind = "create"|"edit", trigger, output?, source?, too_long? }
 function M.set_pending_intent(intent)
 	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
 		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
 		error("set_pending_intent(): not a palette intent", 2)
 	end
-	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output }
+	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output,
+		source = intent.source, too_long = intent.too_long }
 	Logger.debug(LOG, "Editor open intent: %s.", intent.kind)
 end
 
@@ -631,18 +638,17 @@ local function i18n_label(key)
 	return (type(value) == "string" and value ~= "") and value or key
 end
 
---- Shows a message inside the editor window.
----
---- The page defines showAlert (script.js:183) and that is the only channel this
---- driver has into it — there is no native notification path here, and a failure
---- that reaches only the log is a failure the user never learns about.
---- @param message string Already translated.
+--- Calls one function of the page that sent a message, if it is still open.
+--- @param context table|nil Trusted routing context of that message.
+--- @param method string A function the page may define on window.
+--- @param value any What it receives.
+--- @param failure string What the log says when the page cannot be reached.
 --- @return boolean
-function M.show_alert(message, context)
+local function call_page(context, method, value, failure)
 	local ok_json, json_mod = pcall(require, "core.text.engine.json")
 	local ok_mgr, Manager = pcall(require, "core.ui.ui.webview_manager")
 	if not ok_json or not ok_mgr or type(Manager.eval_js) ~= "function" then
-		Logger.error(LOG, "%s", tostring(message))
+		Logger.error(LOG, "%s", failure)
 		return false
 	end
 	local epoch = type(context) == "table" and context.epoch or nil
@@ -664,13 +670,24 @@ function M.show_alert(message, context)
 			and Manager.page_current == page_current
 	end
 	if not current() then return false end
-	local ok_enc, encoded = pcall(json_mod.encode, tostring(message))
+	local ok_enc, encoded = pcall(json_mod.encode, value)
 	if not ok_enc then
-		Logger.error(LOG, "%s", tostring(message))
+		Logger.error(LOG, "%s", failure)
 		return false
 	end
 	if not current() then return false end
-	return Manager.eval_js(APP_NAME, "if(window.showAlert)showAlert(" .. encoded .. ")")
+	return Manager.eval_js(APP_NAME, "if(window." .. method .. ")" .. method .. "(" .. encoded .. ")")
+end
+
+--- Shows a message inside the editor window.
+---
+--- The page defines showAlert (script.js:183) and that is the only channel this
+--- driver has into it — there is no native notification path here, and a failure
+--- that reaches only the log is a failure the user never learns about.
+--- @param message string Already translated.
+--- @return boolean
+function M.show_alert(message, context)
+	return call_page(context, "showAlert", tostring(message), tostring(message))
 end
 
 --- Pushes the payload into the page by calling its own entry point.
@@ -826,6 +843,14 @@ function M.on_message(payload, state, context)
 			tostring(effective_epoch or epoch), tostring(accepted))
 		return { ok = accepted == true, epoch = effective_epoch or epoch }
 	end
+
+	if EditorRequests.handle(RequestPorts.new({
+		push = function(name, answer)
+			return call_page(context, name, answer, "The " .. name .. " answer could not reach the hotstring editor.")
+		end,
+		personal_path = function() return personal_path(state) end,
+		save_title = function() return i18n_label("editor.hotstrings.export") end,
+	}), action, data) then return nil end
 
 	if action == "close" then
 		-- Sent only by the shortcut auto-close. It must retire the exact window

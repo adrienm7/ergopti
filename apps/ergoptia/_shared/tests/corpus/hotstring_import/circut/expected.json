@@ -58,6 +58,21 @@
 				"category": [],
 				"lookalikes": [],
 				"where": "Main.circutprofile#4"
+			},
+			{
+				"trigger": ";draft",
+				"output": "wip",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Main.circutprofile#5",
+				"enabled": false
 			}
 		],
 		"skipped": [
@@ -66,12 +81,6 @@
 				"label": ";pw",
 				"where": "Main.circutprofile#3",
 				"detail": "{password:32}"
-			},
-			{
-				"code": "disabled",
-				"label": ";draft",
-				"where": "Main.circutprofile#5",
-				"detail": null
 			}
 		],
 		"warnings": []

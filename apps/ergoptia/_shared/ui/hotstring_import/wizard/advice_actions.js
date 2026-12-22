@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Hotstring Import Wizard — Advice Actions
  * DESCRIPTION:
- * The button that follows an advice: it uses the suggested trigger, or leaves
- * out every trigger of a text but one.
+ * The button that follows an advice: it uses the suggested trigger, leaves out
+ * every trigger of a text but one, or turns one off.
  * ==============================================================================
  */
 
@@ -42,12 +42,23 @@
 			state.excluded.add(row.item.key);
 	};
 
+	/** Turns off the imported rows of a trigger; one that conflicts keeps the user's. */
+	const turnOff = (trigger) => {
+		for (const row of rowsWith(trigger)) row.resolution = row.status === 'new' ? 'off' : 'keep';
+	};
+
 	/** The button that follows an advice. */
 	function adviceAction(entry, id, values) {
 		if (entry.suggestion)
 			return parts.button(
 				t('import.advice.use_suggestion', values),
 				applied(() => useSuggestion(entry)),
+				{ id }
+			);
+		if (entry.off)
+			return parts.button(
+				t('import.advice.turn_off', { trigger: entry.off }),
+				applied(() => turnOff(entry.off)),
 				{ id }
 			);
 		// Keep the trigger the user already has, else the first one imported.

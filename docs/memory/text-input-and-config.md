@@ -910,3 +910,41 @@ key (maintainer's decisions of 2026-11-21 and 2026-11-22,
 user-chosen, detected or layout-declared physical source. Its layout default and its « ★ (ù) » display live in
 `packages/features/hotstrings/catalog/common/magic_key.json`; a driver that shows the magic key
 calls the shared display rule instead of substituting ★ itself.
+
+## Personal hotstring editor
+
+### project-hotstring-editor-host-requests
+
+Besides its data and its saves, the shared page asks its host for the clipboard
+of a new hotstring, a place to save an export, its own file and, on macOS, the
+files of an import. macOS and Linux answer through
+`hotstrings/engine/catalogue/editor_requests.lua`, Windows through
+`personal_toml_editor_webview.ahk`; each request gets one answer through a page
+function. Action: add a request to both, with its case in
+`editor_requests_contract.lua` and `test_editor_requests.ahk`.
+
+A clipboard shown to the user goes through `read_for_display()` /
+`CB_ReadForDisplay()`, never `read()`: they refuse a password manager's content
+before reading it, by the markers the drivers put on their own payloads, and
+check again after the read.
+
+Drafts and earlier versions live in `<personal file>.editor.json`, which no
+engine loads. Never put a draft in the TOML: engines refuse an empty trigger.
+
+### project-selected-text-opens-a-new-hotstring
+
+`open_hotstrings_editor` reads the selected text before the editor takes the
+focus and hands it to the page as an intent with `source: "selection"`. Each
+driver reads it with its existing selection owner, never a second capture path:
+`hotstrings/adapters/editor_selection.lua` on macOS and Linux,
+`hotstrings/ui/hotstring_editor_shortcut.ahk` on Windows. Any failure is
+« nothing selected », which is the plain window toggle.
+
+On Linux PRIMARY outlives its selection and may belong to another window. Take
+it only when the focused field confirms a selection through AT-SPI, or when the
+field cannot answer and X11 says the focused application owns PRIMARY. Wayland
+does not name the owner, so an unconfirmed text there is no selection.
+
+On Windows only a copy tells that nothing is selected, so every plain opening
+costs `editor_selection_timeout_ms`. An editor that copies its whole line
+without a selection (VS Code) cannot be told apart from a selected line.

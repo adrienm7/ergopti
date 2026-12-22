@@ -182,7 +182,8 @@ local function load_native_backend()
 			if native == nil then return nil end
 			local first, last = tonumber(native.start_offset), tonumber(native.end_offset)
 			glib.g_free(native)
-			if failed or first < 0 or last <= first or last - first > ProcessLimits.defaults().max_output_bytes then return nil end
+			if failed or first < 0 or last <= first then return nil end
+			if last - first > ProcessLimits.defaults().max_output_bytes then return nil, "too_long" end
 			return { first = first, last = last }
 		end
 		local called, selected, reason = pcall(function()
@@ -696,10 +697,14 @@ function M.start_context_capture(field, options, callback)
 	return operation
 end
 
+-- What a field that has no selected text to give answers instead.
+local SELECTION_ANSWERS = { no_selection = true, too_long = true }
+
 --- Starts an explicit selection observation with the existing cold RPC deadline.
 --- @param field table Original native field identity.
 --- @param options table Exact owned lifetime and admission callback.
---- @param callback function Receives a snapshot only after native settlement.
+--- @param callback function Receives a snapshot only after native settlement, or
+---   nil and, when the field itself answered, "no_selection" or "too_long".
 --- @return table|nil operation
 function M.start_selection_capture(field, options, callback)
 	if type(field) ~= "table" or type(field.bus) ~= "string" or not field.bus:match("^:%d+%.%d+$")
@@ -741,8 +746,9 @@ function M.start_selection_capture(field, options, callback)
 		local decoded, frame = pcall(function() return encoded and require("core.text.engine.json").decode(encoded) end)
 		local held = decoded and type(frame) == "table" and frame.field or nil
 		local selection = decoded and type(frame) == "table" and frame.selection or nil
-		if type(held) ~= "table" or held.bus ~= expected.bus or held.path ~= expected.path or held.role ~= expected.role
-			or type(selection) ~= "table" or selection.bus ~= expected.bus or selection.path ~= expected.path or selection.role ~= expected.role
+		local answered = type(held) == "table" and held.bus == expected.bus and held.path == expected.path and held.role == expected.role
+		if answered and SELECTION_ANSWERS[frame.reason] then callback(nil, frame.reason); return end
+		if not answered or type(selection) ~= "table" or selection.bus ~= expected.bus or selection.path ~= expected.path or selection.role ~= expected.role
 			or type(selection.first) ~= "number" or selection.first < 0 or selection.first % 1 ~= 0
 			or type(selection.last) ~= "number" or selection.last <= selection.first or selection.last % 1 ~= 0
 			or span and (selection.first ~= span.first or selection.last ~= span.last)

@@ -45,6 +45,8 @@ local function normalized(entry, normalize)
 	if entry.priority ~= nil then result.priority = entry.priority end
 	-- The opt-in output template is written only when set.
 	if entry.template == true then result.template = true end
+	-- An entry the user turned off; written only when off.
+	if entry.enabled == false then result.enabled = false end
 	result.alternatives, result.pick = Results.stored(entry, function(text) return normalize(text, true) end)
 	-- An action entry's fields; the default erase_trigger is never written.
 	if entry.action ~= nil then
@@ -54,12 +56,14 @@ local function normalized(entry, normalize)
 	return result
 end
 
-local OWNED = { output = true, template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true, erase_trigger = true }
+local OWNED = { output = true, template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true,
+	erase_trigger = true, enabled = true }
 -- The owned fields an edit may remove: an absent value drops the source's.
-local REMOVABLE = { template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true, erase_trigger = true }
+local REMOVABLE = { template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true,
+	erase_trigger = true, enabled = true }
 for _, field in ipairs(FLAGS) do OWNED[field] = true end
 local OWNED_ORDER = { "output", "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict",
-	"template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger" }
+	"template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger", "enabled" }
 local function render_value(value, record)
 	if not record or type(record.value) ~= "table" then return Codec.encode_value(value) end
 	local keys, members = {}, {}
@@ -81,6 +85,7 @@ end
 
 local function same_entry(a, b)
 	if a.output ~= b.output or a.priority ~= b.priority or (a.template == true) ~= (b.template == true) then return false end
+	if (a.enabled ~= false) ~= (b.enabled ~= false) then return false end
 	if a.action ~= b.action or a.workflow ~= b.workflow or ActionEntry.erase_of(a) ~= ActionEntry.erase_of(b) then
 		return false
 	end

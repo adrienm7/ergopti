@@ -291,6 +291,9 @@ local function parse_entry(line, hotstring)
 		final_result      = result.final_result      or false,
 		-- Opt-in output template (packages/features/hotstrings/docs/hotstring-templates.md): absent means false.
 		template          = result.template == true,
+		-- A personal entry the user turned off (`enabled = false`): the file keeps
+		-- it, the editor shows it, the loaders register nothing. Absent means on.
+		enabled           = result.enabled ~= false,
 		-- The other results of a template and how one is taken: as written, admission checks them.
 		alternatives      = result.alternatives,
 		pick              = result.pick,
@@ -892,7 +895,14 @@ function M.registration_order(data, category, section_entries)
 	for _, section in ipairs(data.sections_order or {}) do
 		local entries = section_entries and section_entries[section]
 			or (data.sections[section] and data.sections[section].entries)
-		for index in ipairs(entries or {}) do
+		-- A caller's registrations have holes where an entry was skipped (refused,
+		-- turned off, « never correct this word »): ipairs stopped at the first
+		-- hole, so one skipped entry dropped every later entry of its section.
+		local last = 0
+		for index in pairs(entries or {}) do
+			if type(index) == "number" and index > last then last = index end
+		end
+		for index = 1, last do
 			records[#records + 1] = { section = section, index = index }
 		end
 	end

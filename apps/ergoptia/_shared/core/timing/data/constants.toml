@@ -1127,6 +1127,23 @@ template_prefetch_poll_ms = 15
 # LX: hotstrings/engine/template/providers.lua.
 template_small_file_bytes = 256
 
+# The shortcut that opens the personal editor, pressed on a selected text: how
+# long the driver waits for that text before it opens the editor without it.
+# Every opening with nothing selected waits this long where only a copy can
+# tell, so it stays under what a user feels. On Linux an accessibility helper
+# answers instead, only when a selection was published at all; it starts a
+# process, hence its longer wait.
+# AHK: hotstrings/engine/catalogue/editor_selection.ahk.
+# HS: hotstrings/adapters/editor_selection.lua.
+# LX: hotstrings/adapters/editor_selection.lua.
+editor_selection_timeout_ms = 150
+editor_selection_accessibility_timeout_ms = 400
+
+# The longest selected text that becomes a hotstring, in characters: beyond it
+# the text is a document. The page says so and adds nothing.
+# JS: _shared/ui/hotstring_editor/selected_text.js MAX_CHARS.
+editor_selection_max_chars = 20000
+
 # What the Accessibility walk of a browser window may visit to find the address
 # bar of a hotstring template's `{url}`: the bar sits within a few levels of the
 # window, so a deeper or wider tree is not walked further.

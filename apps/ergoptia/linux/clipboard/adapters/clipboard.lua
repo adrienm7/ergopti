@@ -495,6 +495,44 @@ function M.read_checked()
 	return read_backend_checked(selected_backend)
 end
 
+--- Whether the clipboard's owner marks its content as a secret, with the hint
+--- password managers offer (the one this driver puts on its own payloads).
+--- @param selected_backend table
+--- @return boolean|nil concealed Nil when the offered types cannot be read.
+local function concealed(selected_backend)
+	if not selected_backend.list_types then return nil end
+	local ok, types = Shell.exec_checked(selected_backend.list_types)
+	if not ok then return nil end
+	for offered in types:gmatch("[^\r\n]+") do
+		if offered == TRANSIENT_HINT.name then return true end
+	end
+	return false
+end
+
+--- Reads the clipboard to show it to the user, never a password manager's.
+--- The types are checked before the text, so a secret is never read, and again
+--- after it, since another owner may have taken the clipboard in between. A
+--- session whose tool cannot list the types (xsel) answers nothing: it cannot
+--- tell a secret from a text.
+--- @return string|nil text
+--- @return string|nil reason "empty", "concealed" or "unreadable".
+function M.read_for_display()
+	local selected_backend = backend()
+	if not selected_backend then return nil, "unreadable" end
+	local before = concealed(selected_backend)
+	if before == nil then
+		if selected_backend.owned and selected_backend.owned() == false then return nil, "empty" end
+		return nil, "unreadable"
+	end
+	if before then return nil, "concealed" end
+	local ok, contents = read_backend_checked(selected_backend)
+	if not ok then return nil, "unreadable" end
+	local after = concealed(selected_backend)
+	if after ~= false then return nil, after and "concealed" or "unreadable" end
+	if contents == "" then return nil, "empty" end
+	return contents
+end
+
 --- Decodes the TIMESTAMP an X11 selection owner answers: xclip prints the raw
 --- 32-bit property, little-endian, and some builds print it as decimal text.
 --- @param raw string xclip's output.

@@ -879,6 +879,7 @@ GetSelectionAsync(OnReady, Ports := 0) {
 				"owner_token", 0,
 				"expected_change", 0,
 				"timer", 0,
+				"timeout_ms", Ports.Get("timeout_ms", 0),
 				"starting", true,
 				"mutated", false
 		)
@@ -1061,10 +1062,13 @@ _SelectionCapturePoll(Job) {
 				_SelectionCaptureReadReady(Job)
 				return
 		}
-		if (Elapsed >= Round(GET_SELECTION_TIMEOUT_SEC * 1000)) {
-				try LoggerWarn("hotstring_engine",
+		; A caller that waits less asks whether anything is selected at all: an
+		; unanswered copy is then an ordinary answer, not a warning.
+		Shorter := Job.Get("timeout_ms", 0)
+		if (Elapsed >= (Shorter ? Shorter : Round(GET_SELECTION_TIMEOUT_SEC * 1000))) {
+				try (Shorter ? LoggerDebug : LoggerWarn)("hotstring_engine",
 						"GetSelectionAsync timed out after {1}s; returning no selection.",
-						GET_SELECTION_TIMEOUT_SEC)
+						Shorter ? Shorter / 1000 : GET_SELECTION_TIMEOUT_SEC)
 				_SelectionCaptureFinish(Job, "", false, "timeout")
 		}
 }
