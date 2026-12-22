@@ -124,6 +124,9 @@ async function checkClickedFieldKeepsFocus({ openEditor, label }) {
 	for (const [form, open, first, clicked] of [
 		['new entry', () => showAddEntry(0), 'e-trig', 'e-out'],
 		['entry edit', () => showEditEntry(0, 0), 'e-trig', 'e-out'],
+		['edit from the replacement', () => showEditEntry(0, 0, 'out'), 'e-out', 'e-prio'],
+		['edit from the priority', () => showEditEntry(0, 0, 'prio'), 'e-prio', 'e-out'],
+		['edit from an option', () => showEditEntry(0, 0, 'cb-word'), 'cb-word', 'e-out'],
 		['next entry', () => (showAddEntry(0), nextEntry()), 'e-trig', 'e-out'],
 		['new section', () => showAddSec(), 'sec-id', 'sec-desc']
 	])
