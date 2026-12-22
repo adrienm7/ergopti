@@ -194,7 +194,7 @@
 	"tree:menu/engine": "linux+macos+windows",
 	"tree:menu/ui": "linux+macos+windows",
 	"tree:metrics": "linux+macos+windows",
-	"tree:metrics/adapters": "linux+macos",
+	"tree:metrics/adapters": "linux+macos+windows",
 	"tree:metrics/engine": "linux+macos+windows",
 	"tree:metrics/ui": "linux+macos+windows",
 	"tree:onboarding": "linux+macos+windows",
