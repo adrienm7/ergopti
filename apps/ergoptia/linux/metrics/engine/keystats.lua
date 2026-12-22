@@ -121,7 +121,7 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 -- logs is asking for when they tick it.
 local TextMigration = require("metrics.engine.privacy.text_migration")
 -- The per-device data.sql the macOS and Windows drivers import.
-local MetricsLedger = require("metrics.engine.ledger")
+local DeviceLedger = require("metrics.engine.journal.device_ledger")
 local MigrationPlan = require("metrics.engine.privacy.text_migration_core")
 -- Battery, network, lock and suspend. Optional: a machine with none of the
 -- tools it reads simply reports nothing, and the typing path must not care.
@@ -276,8 +276,6 @@ local _recovered_walks = nil
 local _persisted_open_walk = nil
 -- Assigned beside the flush capture; declared here so init() binds the local.
 local decode_open_walk
--- Assigned beside init(); declared here so init() binds the table.
-local LedgerSetup = {}
 -- The monotonic stamp of each application's last manual keystroke. Kept
 -- across flushes: a fresh pending buffer has none, and its first keystroke
 -- then read as zero milliseconds after the previous one, however long ago
@@ -479,13 +477,8 @@ end
 -- Device identifier: the by_device/ folder this host owns (metrics_ledger).
 local _device_id = "linux-unknown"
 
--- The per-device ledger: `exporter` (nil when refused, with `refusal`),
--- `saw_migration` (the at-rest migration ran at the previous pump) and
--- `pending` (committed rows may await export; no query is spawned otherwise).
--- `importer` replays the other devices' ledgers once this one is exported;
--- `import_after` is the monotonic instant of the next scan while all are caught up.
-local _ledger = { exporter = nil, refusal = nil, saw_migration = false, pending = false,
-	importer = nil, import_after = 0 }
+-- The application whose ledger row is the last one typed in.
+local _typed_row = { app = nil }
 
 -- Session start timestamp for export.
 local _session_started_at = nil
@@ -675,105 +668,6 @@ local function migrate_legacy_categories()
 	end
 end
 
---- Reads one line of a kernel or system identity file.
---- @param path string
---- @return string|nil
-local function read_identity_line(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local line = handle:read("*l")
-	handle:close()
-	line = type(line) == "string" and line:gsub("%s+", "") or ""
-	return line ~= "" and line or nil
-end
-
---- Resolves this host's ledger identity (metrics_ledger.resolve_identity).
---- @param hostname string Kernel nodename.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
---- @return table|string identity, or the refusal.
-LedgerSetup.resolve = function(hostname, metrics_dir)
-	local ConfigPaths = require("settings.engine.paths")
-	local ports = MetricsLedger.native_ports()
-	local identity, reason = MetricsLedger.resolve_identity({
-		metrics_dir = metrics_dir or ConfigPaths.config("metrics"),
-		-- The systemd machine id, the stable per-installation identity the
-		-- dbus copy mirrors on hosts without systemd.
-		host_signature = read_identity_line("/etc/machine-id") or read_identity_line("/var/lib/dbus/machine-id"),
-		hostname = hostname, os_version = read_identity_line("/proc/sys/kernel/osrelease") or "",
-		legacy_registered = function(id)
-			local rows = SqliteWriter.query_rows("SELECT count(*) FROM devices WHERE device_id='"
-				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
-			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
-		end,
-		random_bytes = function(count)
-			local handle = io.open("/dev/urandom", "rb")
-			if not handle then return nil end
-			local bytes = handle:read(count)
-			handle:close()
-			return bytes
-		end,
-		now_ts = os.date("%Y-%m-%d %H:%M:%S") .. ".000",
-		list = ports.list, read = ports.read,
-	})
-	if not identity then return reason end
-	return identity
-end
-
---- Creates and prepares the exporter of this device's ledger.
---- @param identity table Resolved identity.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
-LedgerSetup.start = function(identity, metrics_dir)
-	local ledger = MetricsLedger.new({
-		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
-		identity = identity,
-		store = { query_rows = SqliteWriter.query_rows, get_meta = SqliteWriter.get_meta, exec_sql = SqliteWriter.exec_sql },
-		fs = MetricsLedger.native_ports(),
-		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
-		logger = Logger,
-	})
-	local prepared, reason = ledger:prepare()
-	if not prepared then
-		_ledger.refusal = tostring(reason)
-		Logger.error(LOG, "Metrics ledger refused (%s); metrics stay on this device only.", _ledger.refusal)
-		return
-	end
-	_ledger.exporter, _ledger.pending = ledger, true
-	Logger.info(LOG, "Metrics ledger ready: %s.", ledger.path)
-	LedgerSetup.start_import(identity, metrics_dir)
-end
-
---- Creates the importer of the other devices' ledgers (ledger_import).
---- @param identity table This device's identity.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
-LedgerSetup.start_import = function(identity, metrics_dir)
-	local LedgerImport = require("metrics.engine.ledger_import")
-	local LedgerRebuild = require("metrics.engine.ledger_rebuild")
-	local Paths = require("core.fs.engine.paths")
-	local schema_path = Paths.shared("metrics/data/db/schema.sql")
-	local schema = schema_path and require("core.fs.adapters.file_system").read(schema_path)
-	local Digest = require("core.network.engine.openssl_digest")
-	if type(schema) ~= "string" or not Digest.streaming then
-		Logger.error(LOG, "Foreign metrics import refused (%s); other devices' metrics are not shown.",
-			type(schema) ~= "string" and "schema.sql is unreadable" or "no streaming SHA-256")
-		return
-	end
-	local store = { query_rows = SqliteWriter.query_rows, exec_sql = SqliteWriter.exec_sql }
-	_ledger.importer = LedgerImport.new({
-		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
-		local_device_id = identity.device_id, schema = schema, store = store,
-		fs = LedgerImport.native_ports(), digest_stream = Digest.stream,
-		rebuild = function(device_id)
-			return LedgerRebuild.render({ store = store, device_id = device_id, schema = schema,
-				decrypt = TextCipher.decrypt,
-				statement = SqliteWriter.derived_statement })
-		end,
-		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
-		logger = Logger,
-	})
-	_ledger.import_after = 0
-	Logger.info(LOG, "Foreign metrics import ready.")
-end
-
 --- Initialises the keystats.
 --- @param opts table { log_dir?, password_apps?, sqlite_path?, metrics_dir?, defer?,
 ---   persistent_sqlite? (the daemon: one long-lived sqlite3 for the synchronous writer) }
@@ -820,17 +714,15 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	_ledger.exporter, _ledger.refusal = nil, nil
-	VaultPass.reset()
+	DeviceLedger.reset(SqliteWriter)
 	local identity = nil
 	if sqlite_opened then
-		local resolved, identity_or_reason = pcall(LedgerSetup.resolve, hostname, options.metrics_dir)
+		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)
 		if resolved and type(identity_or_reason) == "table" then
 			identity = identity_or_reason
 			_device_id = identity.device_id
 		else
-			_ledger.refusal = tostring(identity_or_reason)
-			Logger.error(LOG, "Metrics ledger refused (%s); metrics stay on this device only.", _ledger.refusal)
+			DeviceLedger.refuse(identity_or_reason)
 		end
 	end
 	_pointer.bind_fractions(_sqlite_path, _device_id)
@@ -859,7 +751,7 @@ function M.init(opts)
 	local after_admission = {}
 	if sqlite_ready and identity then
 		local metrics_dir = options.metrics_dir
-		after_admission[#after_admission + 1] = function() LedgerSetup.start(identity, metrics_dir) end
+		after_admission[#after_admission + 1] = function() DeviceLedger.start(identity, metrics_dir) end
 	end
 	local sqlite_unavailable = not SqliteWriter or (open_called and open_result == false and open_reason == "sqlite_unavailable")
 	_storage_blocked = not sqlite_ready and not sqlite_unavailable
@@ -1285,14 +1177,14 @@ end
 
 --- Closes the ledger row left open: its application or window is no longer the
 --- one typed in, so coming back never continues it (the shared row rule).
-function _ledger.close_row()
-	local left = _ledger.row_app and _pending_typing_events[_ledger.row_app]
+function _typed_row.close()
+	local left = _typed_row.app and _pending_typing_events[_typed_row.app]
 	if left and #left.runs > 0 then left.runs[#left.runs].closed = true end
 end
 
 --- Ends the typing burst, and the ledger row: the focus moved to another window.
 function M.end_typing_burst()
-	_ledger.close_row()
+	_typed_row.close()
 	LiveWpm.record_break(_live, Monotonic.now_ms())
 end
 
@@ -1301,9 +1193,9 @@ ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
 	local pending = _pending_typing_events[app_id]
 	if not pending then pending = { runs = {} }; _pending_typing_events[app_id] = pending end
 	-- A key typed in another application closes the row left open there
-	if _ledger.row_app ~= app_id then
-		_ledger.close_row()
-		_ledger.row_app = app_id
+	if _typed_row.app ~= app_id then
+		_typed_row.close()
+		_typed_row.app = app_id
 	end
 	local run = pending.runs[#pending.runs]
 	-- A run is one events_typing row: the shared row rule closes it after a
@@ -2805,21 +2697,6 @@ function M.pump_migration()
 	TextMigration.pump()
 end
 
---- Runs one step of the export and reports a refusal once.
-function _ledger.export_step()
-	local status, reason = _ledger.exporter:step()
-	if status == "idle" then
-		_ledger.pending = false
-		VaultPass.ledger_written()
-	end
-	if status == "failed" and reason ~= _ledger.refusal then
-		_ledger.refusal = reason
-		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
-	elseif status ~= "failed" and _ledger.refusal ~= nil then
-		_ledger.refusal = nil
-	end
-end
-
 --- Exports the next bounded slice of committed rows to this device's ledger.
 --- Driven from the daemon's periodic tick, between flushes: the export reads
 --- only committed rows and must not race the flush owner's transaction. A
@@ -2829,50 +2706,13 @@ end
 --- share each file call held the next key for a round trip. The store stays
 --- the authority, so a later export loses nothing and the cursor keeps the order.
 function M.pump_ledger()
-	if not _ledger.exporter or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
-	local migrating = TextMigration.is_running()
-	if migrating then _ledger.saw_migration = true; return end
-	-- After the migration check, so a migration that ends while keys arrive
-	-- still requests its rebuild at the first quiet tick.
-	if not InputActivity.config_folder_quiet() then return end
-	local progress = TextMigration.get_progress()
-	-- A vault pass that converted nothing leaves the file as it is
-	if VaultPass.take_rebuild(progress.completed) or (_ledger.saw_migration and progress.converted > 0) then
-		_ledger.exporter:request_rebuild()
-		_ledger.pending = true
-	end
-	_ledger.saw_migration = false
-	if not _ledger.pending then
-		-- The day's copy, once this device's own file is up to date
-		if VaultPass.is_settled() then TransferHost.service().backup.daily() end
-		M.pump_import()
-		return
-	end
-	_ledger.export_step()
-end
-
---- Imports the next bounded slice of the other devices' ledgers. Runs only
---- from pump_ledger, so only while the keyboard is quiet and once this
---- device's own export is idle; while every device is caught up it rescans
---- every ledger_import_interval_ms (a scan lists and stats <config>/metrics).
-function M.pump_import()
-	if not _ledger.importer or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
-	if TextMigration.is_running() then return end
-	local now = Monotonic.now_ms()
-	if now < _ledger.import_after then return end
-	local status = _ledger.importer:step()
-	_ledger.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
+	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
+	DeviceLedger.pump()
 end
 
 --- The ledger's state, for diagnostics.
 --- @return table { available, path?, device_id, refusal? }
-function M.ledger_status()
-	if not _ledger.exporter then return { available = false, device_id = _device_id, refusal = _ledger.refusal } end
-	local status = _ledger.exporter:status()
-	status.available = true
-	status.refusal = _ledger.refusal
-	return status
-end
+function M.ledger_status() return DeviceLedger.status(_device_id) end
 
 --- Snapshot of the at-rest migration, for the menu and for diagnostics.
 --- @return table
@@ -3483,7 +3323,7 @@ function M.pump_flush()
 			_projection_cache = { manifest = {}, today = {} }
 			_last_flush_committed, _flush_state = true, nil
 			-- Committed rows wait for the ledger's next bounded export.
-			_ledger.pending = true
+			DeviceLedger.request_export()
 			prune_calendar(state.snapshot.calendar)
 			if state.snapshot.system then SystemMetrics.acknowledge(state.snapshot.system) end
 			Logger.info(LOG, "Session flush received its SQLite COMMIT and native cleanup acknowledgement.")

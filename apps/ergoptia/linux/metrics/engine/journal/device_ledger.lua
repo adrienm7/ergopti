@@ -1,0 +1,236 @@
+--- metrics/engine/journal/device_ledger.lua
+
+--- ==============================================================================
+--- MODULE: Device Ledger (Linux)
+--- DESCRIPTION:
+--- Owns this device's data.sql and the import of the other devices' for the
+--- keystats module: which by_device/ folder is this host's, when committed rows
+--- are exported, when a finished text migration regenerates the file, and the
+--- day's statistics copy once the file is up to date.
+---
+--- FEATURES & RATIONALE:
+--- 1. keystats.lua keeps the store and its flush, and pumps this module only
+---    between flushes: the export reads committed rows and must not race the
+---    flush owner's transaction.
+--- 2. A refusal keeps the metrics on this device only; it never blocks capture.
+--- ==============================================================================
+
+local M = {}
+
+local InputActivity = require("core.events.input_activity")
+local Logger = require("core.logger.engine.shim")
+local Monotonic = require("core.logger.engine.monotonic")
+local Ledger = require("metrics.engine.ledger")
+local TextCipher = require("metrics.engine.privacy.text_cipher")
+local TextMigration = require("metrics.engine.privacy.text_migration")
+local Timings = require("core.timing.engine.timings")
+local TransferHost = require("metrics.engine.transfer.host")
+local VaultPass = require("metrics.engine.privacy.vault_pass")
+
+local LOG = "metrics.engine.journal.device_ledger"
+
+--- `exporter` (nil when refused, with `refusal`), `saw_migration` (the at-rest
+--- migration ran at the previous pump) and `pending` (committed rows may await
+--- export; no query is spawned otherwise). `importer` replays the other devices'
+--- ledgers once this one is exported; `import_after` is the monotonic instant of
+--- the next scan while all are caught up.
+local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0 }
+
+--- The metrics database the keystats module opened (metrics.engine.journal.sqlite_writer).
+local _store = nil
+
+
+
+
+
+-- ========================
+-- ========================
+-- ======= 1/ Setup =======
+-- ========================
+-- ========================
+
+--- Takes the store just opened, and forgets the ledger of the former one.
+--- @param store table metrics.engine.journal.sqlite_writer, as keystats.lua holds it.
+function M.reset(store)
+	_store = store
+	_state.exporter, _state.refusal = nil, nil
+	VaultPass.reset()
+end
+
+--- Records why this device has no ledger.
+--- @param reason any
+function M.refuse(reason)
+	_state.refusal = tostring(reason)
+	Logger.error(LOG, "Metrics ledger refused (%s); metrics stay on this device only.", _state.refusal)
+end
+
+--- Reads one line of a kernel or system identity file.
+--- @param path string
+--- @return string|nil
+local function read_identity_line(path)
+	local handle = io.open(path, "rb")
+	if not handle then return nil end
+	local line = handle:read("*l")
+	handle:close()
+	line = type(line) == "string" and line:gsub("%s+", "") or ""
+	return line ~= "" and line or nil
+end
+
+--- Resolves this host's ledger identity (ledger.resolve_identity).
+--- @param hostname string Kernel nodename.
+--- @param metrics_dir string|nil Override of <config>/metrics (tests).
+--- @return table|string identity, or the refusal.
+function M.resolve(hostname, metrics_dir)
+	local ConfigPaths = require("settings.engine.paths")
+	local ports = Ledger.native_ports()
+	local identity, reason = Ledger.resolve_identity({
+		metrics_dir = metrics_dir or ConfigPaths.config("metrics"),
+		-- The systemd machine id, the stable per-installation identity the
+		-- dbus copy mirrors on hosts without systemd.
+		host_signature = read_identity_line("/etc/machine-id") or read_identity_line("/var/lib/dbus/machine-id"),
+		hostname = hostname, os_version = read_identity_line("/proc/sys/kernel/osrelease") or "",
+		legacy_registered = function(id)
+			local rows = _store.query_rows("SELECT count(*) FROM devices WHERE device_id='"
+				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
+			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
+		end,
+		random_bytes = function(count)
+			local handle = io.open("/dev/urandom", "rb")
+			if not handle then return nil end
+			local bytes = handle:read(count)
+			handle:close()
+			return bytes
+		end,
+		now_ts = os.date("%Y-%m-%d %H:%M:%S") .. ".000",
+		list = ports.list, read = ports.read,
+	})
+	if not identity then return reason end
+	return identity
+end
+
+--- Creates the importer of the other devices' ledgers (ledger_import).
+--- @param identity table This device's identity.
+--- @param metrics_dir string|nil Override of <config>/metrics (tests).
+local function start_import(identity, metrics_dir)
+	local LedgerImport = require("metrics.engine.ledger_import")
+	local LedgerRebuild = require("metrics.engine.ledger_rebuild")
+	local Paths = require("core.fs.engine.paths")
+	local schema_path = Paths.shared("metrics/data/db/schema.sql")
+	local schema = schema_path and require("core.fs.adapters.file_system").read(schema_path)
+	local Digest = require("core.network.engine.openssl_digest")
+	if type(schema) ~= "string" or not Digest.streaming then
+		Logger.error(LOG, "Foreign metrics import refused (%s); other devices' metrics are not shown.",
+			type(schema) ~= "string" and "schema.sql is unreadable" or "no streaming SHA-256")
+		return
+	end
+	local store = { query_rows = _store.query_rows, exec_sql = _store.exec_sql }
+	_state.importer = LedgerImport.new({
+		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
+		local_device_id = identity.device_id, schema = schema, store = store,
+		fs = LedgerImport.native_ports(), digest_stream = Digest.stream,
+		rebuild = function(device_id)
+			return LedgerRebuild.render({ store = store, device_id = device_id, schema = schema,
+				decrypt = TextCipher.decrypt,
+				statement = _store.derived_statement })
+		end,
+		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
+		logger = Logger,
+	})
+	_state.import_after = 0
+	Logger.info(LOG, "Foreign metrics import ready.")
+end
+
+--- Creates and prepares the exporter of this device's ledger.
+--- @param identity table Resolved identity.
+--- @param metrics_dir string|nil Override of <config>/metrics (tests).
+function M.start(identity, metrics_dir)
+	local ledger = Ledger.new({
+		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
+		identity = identity,
+		store = { query_rows = _store.query_rows, get_meta = _store.get_meta, exec_sql = _store.exec_sql },
+		fs = Ledger.native_ports(),
+		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
+		logger = Logger,
+	})
+	local prepared, reason = ledger:prepare()
+	if not prepared then
+		return M.refuse(reason)
+	end
+	_state.exporter, _state.pending = ledger, true
+	Logger.info(LOG, "Metrics ledger ready: %s.", ledger.path)
+	start_import(identity, metrics_dir)
+end
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 2/ Export and import =======
+-- ====================================
+-- ====================================
+
+--- Asks for an export: rows were committed.
+function M.request_export() _state.pending = true end
+
+--- Runs one step of the export and reports a refusal once.
+local function export_step()
+	local status, reason = _state.exporter:step()
+	if status == "idle" then
+		_state.pending = false
+		VaultPass.ledger_written()
+	end
+	if status == "failed" and reason ~= _state.refusal then
+		_state.refusal = reason
+		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
+	elseif status ~= "failed" and _state.refusal ~= nil then
+		_state.refusal = nil
+	end
+end
+
+--- Imports the next bounded slice of the other devices' ledgers. Runs only
+--- while the keyboard is quiet and once this device's own export is idle; while
+--- every device is caught up it rescans every ledger_import_interval_ms (a scan
+--- lists and stats <config>/metrics).
+local function import_step()
+	if not _state.importer then return end
+	local now = Monotonic.now_ms()
+	if now < _state.import_after then return end
+	local status = _state.importer:step()
+	_state.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
+end
+
+--- One tick of the export, then of the import. The store must be available and
+--- hold no flush in flight.
+function M.pump()
+	if not _state.exporter then return end
+	if TextMigration.is_running() then _state.saw_migration = true; return end
+	-- After the migration check, so a migration that ends while keys arrive
+	-- still requests its rebuild at the first quiet tick.
+	if not InputActivity.config_folder_quiet() then return end
+	local progress = TextMigration.get_progress()
+	-- A vault pass that converted nothing leaves the file as it is
+	if VaultPass.take_rebuild(progress.completed) or (_state.saw_migration and progress.converted > 0) then
+		_state.exporter:request_rebuild()
+		_state.pending = true
+	end
+	_state.saw_migration = false
+	if _state.pending then return export_step() end
+	-- The day's copy, once this device's own file is up to date
+	if VaultPass.is_settled() then TransferHost.service().backup.daily() end
+	import_step()
+end
+
+--- The ledger's state, for diagnostics.
+--- @param device_id string This device's id.
+--- @return table { available, path?, device_id, refusal? }
+function M.status(device_id)
+	if not _state.exporter then return { available = false, device_id = device_id, refusal = _state.refusal } end
+	local status = _state.exporter:status()
+	status.available = true
+	status.refusal = _state.refusal
+	return status
+end
+
+return M
