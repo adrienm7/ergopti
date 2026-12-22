@@ -93,14 +93,17 @@ end
 -- ===============================================
 
 helpers.describe("logger repeat collapsing: macOS arming and tick", function()
-	helpers.it("arms once with one tick at the registry's logger flush interval", function()
+	helpers.it("arms once with one tick at the registry's repeat sweep interval", function()
 		with_driven_logger(function()
 			local scheduler = fake_scheduler()
 			helpers.assert_eq(Logger.enable_repeat_collapsing(scheduler), true)
 			helpers.assert_eq(Logger.repeat_collapsing_enabled(), true)
 			helpers.assert_eq(#scheduler.ticks, 1, "arming must commit exactly one periodic tick")
-			helpers.assert_eq(scheduler.ticks[1].interval_sec, Timings.sec("logger", "flush_interval_ms"),
-				"the tick runs at the shared registry's logger flush interval")
+			helpers.assert_eq(scheduler.ticks[1].interval_sec, Timings.sec("logger", "repeat_sweep_ms"),
+				"the tick runs at the shared registry's repeat sweep interval")
+			-- Twice a second for a ten-minute window woke an idle Mac for nothing.
+			helpers.assert_true(scheduler.ticks[1].interval_sec * 60 >= Timings.sec("logger", "repeat_window_ms") / 60,
+				"the sweep must stay in proportion to the window it closes")
 
 			local again, err = Logger.enable_repeat_collapsing(scheduler)
 			helpers.assert_eq(again, false, "a second arming must be refused")
