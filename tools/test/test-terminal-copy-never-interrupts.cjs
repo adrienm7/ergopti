@@ -36,14 +36,14 @@ assert.throws(() => chordsOf(section({ copy: 'ctrl+c' }), 'linux'), /interrupts/
 assert.throws(() => chordsOf(section({ source: '' }), 'linux'), /source/);
 assert.throws(() => chordsOf(section({ apps: ['Term'] }), 'linux'), /lowercase/);
 
-const dispatch = fs.readFileSync(
-	repoPaths.abs('ergoptia.windows', 'hotstrings/engine/matcher/dispatch.ahk'),
-	'utf8'
+// The terminals the driver paces its typing for (HSE_TERMINAL_INPUT_EXES).
+const policy = JSON.parse(
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'hotstrings/data/insertion_policy.json'), 'utf8')
 );
-const list = dispatch.match(/HSE_TERMINAL_INPUT_EXES := Map\(([\s\S]*?)\n\)/);
-assert.ok(list, 'the terminal list of the Windows driver was not found');
-const paced = [...list[1].matchAll(/"([^"]+)", true/g)].map((match) => match[1]);
-assert.ok(paced.length > 5, 'the terminal list of the Windows driver was not read');
+const terminal = policy.hosts.find((host) => host.id === 'terminal');
+assert.ok(terminal, 'the insertion policy names no terminal');
+const paced = terminal.windows.map((exe) => exe.toLowerCase());
+assert.ok(paced.length > 5, 'the terminal list of the insertion policy was not read');
 assert.deepEqual(
 	paced.filter((exe) => !windows.apps[exe]),
 	[],
