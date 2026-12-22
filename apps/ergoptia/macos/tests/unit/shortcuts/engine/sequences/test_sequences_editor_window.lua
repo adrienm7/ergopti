@@ -22,6 +22,8 @@ local function with_window(body, run)
 	file:close()
 	local host, saved = { scripts = {}, reloads = 0, suspended = {} }, {}
 	local function replace(name, value)
+		-- A fake for a module that does not exist hides a require that fails for real.
+		assert(package.searchpath(name, package.path), "no module to replace: " .. name)
 		saved[#saved + 1] = { name, package.loaded[name] }
 		package.loaded[name] = value
 	end
