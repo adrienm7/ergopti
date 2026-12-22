@@ -21,12 +21,12 @@ const path = require('path');
 const toml = require('smol-toml');
 const { stripComments } = require('../lib/script-source.cjs');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '../../apps/ergoptia');
 const PATH = 'shortcuts.tap_keys.number_row_left';
 const ACTION = 'screenshot_fullscreen_save';
 const PLATFORMS = ['ahk', 'hs', 'linux'];
-const read = (file) => fs.readFileSync(path.join(SP, file), 'utf8').replace(/^﻿/, '');
+const read = (file) => fs.readFileSync(appPath(file), 'utf8').replace(/^﻿/, '');
 
 /**
  * Checks the recommendation and every driver's capture of it.

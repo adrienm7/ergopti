@@ -42,9 +42,9 @@ const path = require('path');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const DRIVERS = repoPaths.abs('ergoptia');
 
 // The anchor: a directory only counts as the extensions tree if it holds a pack.
 const ANCHOR_REL = path.join('ergopti-demo', 'manifest.toml');
@@ -77,7 +77,7 @@ function assertIsExtensionsTree(label, dir) {
 
 // ─── 0. The tree itself ───────────────────────────────────────────────────────
 
-const CANONICAL = path.join(DRIVERS, 'extensions');
+const CANONICAL = appPath('extensions');
 assertIsExtensionsTree('canonical tree', CANONICAL);
 
 // ─── 1. Windows: the single resolver ─────────────────────────────────────────
@@ -96,7 +96,7 @@ if (!entry) {
 		);
 	} else {
 		const suffix = m[1].replace(/\\/g, path.sep).replace(/^[\\/]+/, '');
-		assertIsExtensionsTree('windows _ExtensionsDir', path.join(DRIVERS, suffix));
+		assertIsExtensionsTree('windows _ExtensionsDir', appPath(suffix));
 	}
 
 	// The bundled pack's shortcut menu is pulled in by a relative #Include, which
@@ -106,7 +106,7 @@ if (!entry) {
 		errors.push('windows/Ergoptia.ahk: no `#Include *i …extensions…` line found.');
 	} else {
 		const relInclude = inc[1].trim().replace(/\\/g, path.sep);
-		const resolved = path.resolve(path.join(DRIVERS, 'windows'), relInclude);
+		const resolved = path.resolve(appPath('windows'), relInclude);
 		if (!fs.existsSync(resolved)) {
 			errors.push(
 				`windows/Ergoptia.ahk: "#Include *i ${inc[1].trim()}" resolves to ` +
@@ -297,7 +297,7 @@ if (catalogueRouteErrors(catalogue).length === 0)
 // (section 3b), so the bundled tree has one resolver there too.
 const MAC_SITES = ['apps/ergoptia/macos/init.lua'];
 
-const MAC_DRIVER_ROOT = path.join(DRIVERS, 'macos');
+const MAC_DRIVER_ROOT = appPath('macos');
 let macSitesSeen = 0;
 
 for (const rel of MAC_SITES) {
@@ -349,10 +349,7 @@ for (const rel of LUA_DISCOVERY_OWNERS) {
 		);
 		continue;
 	}
-	assertIsExtensionsTree(
-		`${rel} ("${matches[0][1]}")`,
-		path.join(DRIVERS, '_shared', matches[0][1])
-	);
+	assertIsExtensionsTree(`${rel} ("${matches[0][1]}")`, appPath('_shared', matches[0][1]));
 }
 
 // ─── 4. The Windows bundler ships the tree ───────────────────────────────────

@@ -65,11 +65,11 @@ const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LINUX_BUILDER = path.join(SP, 'linux', 'menu', 'ui', 'builder', 'builder.lua');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LINUX_BUILDER = appPath('linux', 'menu', 'ui', 'builder', 'builder.lua');
 
 // The separator id, which carries no identity and cannot be compared by name.
 const SEPARATOR = '---';
@@ -332,7 +332,7 @@ if (!quitAppend) {
 
 const DRIVER_ROOTS = {
 	hs: {
-		file: path.join(SP, 'macos', 'menu', 'ui', 'builder', 'builder.lua'),
+		file: appPath('macos', 'menu', 'ui', 'builder', 'builder.lua'),
 		label: 'macos/menu/ui/builder/builder.lua',
 		// The dispatch loop, which must read the WHOLE array, not a tail of it.
 		loop: 'for _, entry in ipairs(load_top_level()) do',
@@ -343,7 +343,7 @@ const DRIVER_ROOTS = {
 		key: /^\t\t\["(\w+)"\]\s*=/gm
 	},
 	ahk: {
-		file: path.join(SP, 'windows', 'menu', 'ui', 'builder', 'menu_init.ahk'),
+		file: appPath('windows', 'menu', 'ui', 'builder', 'menu_init.ahk'),
 		label: 'windows/menu/ui/builder/menu_init.ahk',
 		loop: '_MI_StageTopLevel(MenuManifest_LoadTopLevel(), Builders)',
 		factory: 'Builders := _MI_TopLevelBuilders()',
@@ -607,7 +607,7 @@ for (const locale of [
 	const dictionary = fillCatalogue(
 		JSON.parse(
 			fs.readFileSync(
-				path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', locale + '.json'),
+				appPath('_shared', 'core', 'i18n', 'data', 'locales', locale + '.json'),
 				'utf8'
 			)
 		)

@@ -24,10 +24,10 @@ const os = require('node:os');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
 const ScriptAssembly = require('./lib/script-assembly.cjs');
-const WORKER = path.join(DRIVER_ROOT, 'windows', 'vendor', 'ergopti_diagnostics.ps1');
-const CONTRACT = path.join(DRIVER_ROOT, '_shared', 'diagnostics', 'data', 'collection.json');
+const { appPath } = require('../lib/paths.cjs');
+const WORKER = appPath('windows', 'vendor', 'ergopti_diagnostics.ps1');
+const CONTRACT = appPath('_shared', 'diagnostics', 'data', 'collection.json');
 const WORKER_EXIT_BOUND_MS = 60000;
 const BRIEF_HOLD_MS = 300;
 
@@ -62,7 +62,7 @@ async function runWorker(scratch, holdMs) {
 	const id = 'ergopti-diagnostic-' + crypto.randomBytes(16).toString('hex');
 	const session = path.join(scratch, id);
 	fs.mkdirSync(session);
-	const vendor = path.join(DRIVER_ROOT, 'windows', 'vendor');
+	const vendor = appPath('windows', 'vendor');
 	const request = {
 		schema_version: 1,
 		redaction_verified: true,
@@ -74,7 +74,7 @@ async function runWorker(scratch, holdMs) {
 		runtime: '2.0.0',
 		contract_path: CONTRACT,
 		components: [
-			{ id: 'driver', path: path.join(DRIVER_ROOT, 'windows', 'Ergoptia.ahk') },
+			{ id: 'driver', path: appPath('windows', 'Ergoptia.ahk') },
 			{ id: 'runtime', path: process.execPath },
 			{ id: 'native_owner', path: path.join(vendor, 'ergopti_nav_owner.dll') },
 			{ id: 'native_manifest', path: path.join(vendor, 'ergopti_nav_owner.manifest.json') },

@@ -29,11 +29,11 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DEFAULTS_PATH = path.join(SP, '_shared', 'layouts', 'data', 'defaults.json');
-const UPDATER_DEFAULTS_PATH = path.join(SP, '_shared', 'updater', 'data', 'defaults.json');
+const DEFAULTS_PATH = appPath('_shared', 'layouts', 'data', 'defaults.json');
+const UPDATER_DEFAULTS_PATH = appPath('_shared', 'updater', 'data', 'defaults.json');
 
 let failures = 0;
 
@@ -152,10 +152,10 @@ check('the scalars are positive and the branch is a plain name', () => {
 
 check('no driver source spells the registry host or folder', () => {
 	const files = [
-		...driverSources(path.join(SP, 'windows'), ['.ahk']),
-		...driverSources(path.join(SP, 'macos'), ['.lua']),
-		...driverSources(path.join(SP, 'linux'), ['.lua']),
-		...driverSources(path.join(SP, '_shared'), ['.lua'])
+		...driverSources(appPath('windows'), ['.ahk']),
+		...driverSources(appPath('macos'), ['.lua']),
+		...driverSources(appPath('linux'), ['.lua']),
+		...driverSources(appPath('_shared'), ['.lua'])
 	];
 	assert.ok(files.length > 300, `scanned only ${files.length} driver files`);
 	const offenders = [];
@@ -217,14 +217,7 @@ check('registry metadata lookup does not become a URL settings client', () => {
 
 // The Lua drivers share one registry client, which receives the decoded
 // defaults; each driver settings constructor reads the two files itself.
-const SHARED_LUA_CLIENT = path.join(
-	SP,
-	'_shared',
-	'layouts',
-	'engine',
-	'registry',
-	'registry_core.lua'
-);
+const SHARED_LUA_CLIENT = appPath('_shared', 'layouts', 'engine', 'registry', 'registry_core.lua');
 
 /** Finds settings constructors through their real module binding, not pure lookups. */
 function constructsLuaRegistrySettings(source) {
@@ -354,10 +347,7 @@ check('registry configuration ownership excludes pure lookup and decorative refe
 });
 
 check('the actual settings owner refuses withdrawal of either shared defaults input', () => {
-	const source = fs.readFileSync(
-		path.join(SP, 'macos/layouts/engine/registry/registry.lua'),
-		'utf8'
-	);
+	const source = fs.readFileSync(appPath('macos/layouts/engine/registry/registry.lua'), 'utf8');
 	assert.strictEqual(constructsLuaRegistrySettings(source), true);
 	assertRegistryDefaults(source, 'actual macOS owner');
 	for (const input of ['layouts/data/defaults.json', 'updater/data/defaults.json']) {
@@ -374,11 +364,11 @@ check(
 	'every registry client reads the URL template and owner/repo from the shared defaults',
 	() => {
 		const platforms = {
-			windows: driverSources(path.join(SP, 'windows'), ['.ahk']),
-			macos: driverSources(path.join(SP, 'macos'), ['.lua']),
-			linux: driverSources(path.join(SP, 'linux'), ['.lua'])
+			windows: driverSources(appPath('windows'), ['.ahk']),
+			macos: driverSources(appPath('macos'), ['.lua']),
+			linux: driverSources(appPath('linux'), ['.lua'])
 		};
-		const shared = driverSources(path.join(SP, '_shared'), ['.lua']);
+		const shared = driverSources(appPath('_shared'), ['.lua']);
 		const code = (file) =>
 			stripComments(fs.readFileSync(file, 'utf8'), path.extname(file)).replace(/\\\\?/g, '/');
 		const templateUsers = [...Object.values(platforms).flat(), ...shared].filter(
@@ -414,7 +404,7 @@ check("every copy of the registry id rule is the index builder's", () => {
 		'windows/layouts/engine/keylayout/registry.ahk': /LAYOUT_REGISTRY_ID_PATTERN\s*:=\s*"([^"]+)"/
 	};
 	for (const [rel, declaration] of Object.entries(copies)) {
-		const match = declaration.exec(fs.readFileSync(path.join(SP, ...rel.split('/')), 'utf8'));
+		const match = declaration.exec(fs.readFileSync(appPath(...rel.split('/')), 'utf8'));
 		assert.ok(match, `${rel} declares no registry id pattern`);
 		assert.strictEqual(
 			match[1],
@@ -424,7 +414,7 @@ check("every copy of the registry id rule is the index builder's", () => {
 	}
 	const schema = JSON.parse(
 		fs.readFileSync(
-			path.join(SP, '_shared', 'settings', 'data', 'config_schema', 'config.schema.json'),
+			appPath('_shared', 'settings', 'data', 'config_schema', 'config.schema.json'),
 			'utf8'
 		)
 	);
@@ -439,7 +429,7 @@ check("every copy of the registry id rule is the index builder's", () => {
 // Every registry request announces itself the same way; a second Lua copy of
 // the user agent drifts the day one of them is bumped.
 check("every copy of the registry user agent is the shared client's", () => {
-	const read = (rel) => fs.readFileSync(path.join(SP, ...rel.split('/')), 'utf8');
+	const read = (rel) => fs.readFileSync(appPath(...rel.split('/')), 'utf8');
 	const shared = /^M\.USER_AGENT\s*=\s*"([^"]+)"$/m.exec(
 		read('_shared/layouts/engine/registry/registry_core.lua')
 	);
@@ -482,7 +472,7 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 		.filter((entry) => entry.source === entry.dest)
 		.map((entry) => entry.source);
 	const ergopti = fs.readFileSync(
-		path.join(SP, 'windows', 'layouts', 'engine', 'registry', 'ergopti.ahk'),
+		appPath('windows', 'layouts', 'engine', 'registry', 'ergopti.ahk'),
 		'utf8'
 	);
 	const ids = [...ergopti.matchAll(/^global ERGOPTI_(?:PLUS_)?LAYOUT_ID := "([a-z_]+)"$/gm)].map(

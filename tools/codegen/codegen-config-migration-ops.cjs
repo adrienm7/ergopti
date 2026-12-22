@@ -24,11 +24,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared/settings/data/config_schema/migrations.toml');
-const TARGET = path.join(SP, 'windows/_generated/config_migration_ops.ahk');
+const SOURCE = appPath('_shared/settings/data/config_schema/migrations.toml');
+const TARGET = appPath('windows/_generated/config_migration_ops.ahk');
 
 const OP_OPENING = '#   { op = "';
 const FIELD_PATTERN = /^([a-z][a-z0-9_]*)(\?|\s*=\s*.+)?$/;

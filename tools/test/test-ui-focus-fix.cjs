@@ -39,6 +39,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -686,7 +687,7 @@ function walk(dir, exts, out = []) {
  * @returns {{files: number, findings: {file: string, line: number, kind: string, text: string}[]}}
  */
 function scanRoot(root) {
-	const files = walk(path.join(DRIVERS_ROOT, root.dir), Object.keys(root.detectors));
+	const files = walk(appPath(root.dir), Object.keys(root.detectors));
 	const findings = [];
 	for (const file of files) {
 		const raw = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');

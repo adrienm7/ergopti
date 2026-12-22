@@ -33,8 +33,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const Generator = require('../build/build-features-manifest.js');
+const { appPath } = require('../lib/paths.cjs');
 
 const LUA = process.env.LUA || 'lua';
 const DRIVER_ROOTS = { hs: 'macos', linux: 'linux' };
@@ -75,7 +75,7 @@ function runLua(driverRoot, body) {
 		SERIALIZER +
 		body;
 	const result = spawnSync(LUA, ['-'], {
-		cwd: path.join(SP, driverRoot),
+		cwd: appPath(driverRoot),
 		input: source,
 		encoding: 'utf8',
 		timeout: 20000
@@ -108,7 +108,7 @@ let checks = 0;
 
 for (const platform of Object.keys(DRIVER_ROOTS)) {
 	const driverRoot = DRIVER_ROOTS[platform];
-	const file = path.join(SP, driverRoot, '_generated', 'features_manifest.lua');
+	const file = appPath(driverRoot, '_generated', 'features_manifest.lua');
 
 	// 2. The driver file is one projection call and nothing else.
 	const body = fs

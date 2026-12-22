@@ -28,14 +28,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'value_schema', 'value_schema.json');
-const OUTPUT = path.join(SP, 'windows', '_generated', 'value_schema.ahk');
-const LUA_OUTPUT = path.join(SP, '_shared', 'settings', 'engine', 'value_schema_data.lua');
-const CHECK_SOURCE = path.join(SP, '_shared', 'settings', 'data', 'value_schema', 'value_check.js');
-const BROWSER_OUTPUT = path.join(SP, '_shared', 'ui', 'value_check.js');
+const SOURCE = appPath('_shared', 'settings', 'data', 'value_schema', 'value_schema.json');
+const OUTPUT = appPath('windows', '_generated', 'value_schema.ahk');
+const LUA_OUTPUT = appPath('_shared', 'settings', 'engine', 'value_schema_data.lua');
+const CHECK_SOURCE = appPath('_shared', 'settings', 'data', 'value_schema', 'value_check.js');
+const BROWSER_OUTPUT = appPath('_shared', 'ui', 'value_check.js');
 const RUN_HINT = 'npm run codegen:value-schema';
 
 // ==========================================

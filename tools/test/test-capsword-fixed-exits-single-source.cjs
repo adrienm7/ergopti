@@ -17,9 +17,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 /**
  * Reads one tracked source file as text.
@@ -27,7 +27,7 @@ const PLUS = path.join(ROOT, 'apps', 'ergoptia');
  * @returns {string}
  */
 function read(rel) {
-	return fs.readFileSync(path.join(PLUS, rel), 'utf8').replace(/^﻿/, '');
+	return fs.readFileSync(appPath(rel), 'utf8').replace(/^﻿/, '');
 }
 
 /**

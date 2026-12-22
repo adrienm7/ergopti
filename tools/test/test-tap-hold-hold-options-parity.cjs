@@ -30,12 +30,12 @@ const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
-const SHARED_LUA = path.join(SP, '_shared', 'tap_hold', 'engine', 'hold_options.lua');
-const AHK_WRITER = path.join(SP, 'windows', 'tap_hold', 'engine', 'writer.ahk');
+const DEFAULTS = appPath('_shared', 'tap_hold', 'data', 'defaults.toml');
+const SHARED_LUA = appPath('_shared', 'tap_hold', 'engine', 'hold_options.lua');
+const AHK_WRITER = appPath('windows', 'tap_hold', 'engine', 'writer.ahk');
 
 const errors = [];
 
@@ -120,7 +120,7 @@ if (modifiers && modifiers.length > 0) {
 
 	// The Linux menu must actually offer the picker — the point of the exercise. Its
 	// tap-hold submenu is built by the tap-hold feature's own menu module.
-	const linuxMenu = readSourceFile(path.join(SP, 'linux', 'tap_hold', 'ui', 'menu_tap_holds.lua'));
+	const linuxMenu = readSourceFile(appPath('linux', 'tap_hold', 'ui', 'menu_tap_holds.lua'));
 	if (!/tap_hold\.engine\.hold_options/.test(linuxMenu)) {
 		errors.push(
 			'linux/tap_hold/ui/menu_tap_holds.lua no longer builds its hold picker from the shared catalogue. ' +
@@ -152,7 +152,7 @@ function readInlineTable(field) {
 	}
 	return table;
 }
-const AHK_LOADER = path.join(SP, 'windows', 'tap_hold', 'engine', 'loader.ahk');
+const AHK_LOADER = appPath('windows', 'tap_hold', 'engine', 'loader.ahk');
 const aliasTables = ['modifier_aliases', 'left_modifier_aliases'];
 const aliases = {};
 for (const field of aliasTables) {

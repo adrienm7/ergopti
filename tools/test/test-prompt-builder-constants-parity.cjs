@@ -32,27 +32,27 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 // Each source, with the shape its language declares constants in.
 const SOURCES = [
 	{
 		label: 'shared Lua',
-		file: path.join(SP, '_shared', 'ai', 'engine', 'prediction', 'prompt_builder_core.lua'),
+		file: appPath('_shared', 'ai', 'engine', 'prediction', 'prompt_builder_core.lua'),
 		pattern: /^M\.([A-Z_]+)\s*=\s*([-\d.]+)\s*$/gm,
 		fix: 'edit _shared/ai/engine/prediction/prompt_builder_core.lua'
 	},
 	{
 		label: 'shared JS',
-		file: path.join(SP, '_shared', 'core', 'text', 'data', 'domain', 'PromptBuilder.js'),
+		file: appPath('_shared', 'core', 'text', 'data', 'domain', 'PromptBuilder.js'),
 		pattern: /^const ([A-Z_]+)\s*=\s*([-\d.]+)\s*;/gm,
 		fix: 'edit _shared/core/text/data/domain/PromptBuilder.js'
 	},
 	{
 		label: 'generated AHK',
-		file: path.join(SP, 'windows', '_generated', 'prompt_builder.ahk'),
+		file: appPath('windows', '_generated', 'prompt_builder.ahk'),
 		pattern: /^global PB_([A-Z_]+)\s*:=\s*([-\d.]+)\s*$/gm,
 		fix: 're-run the generator (npm run gen) — never edit the emitted file'
 	}

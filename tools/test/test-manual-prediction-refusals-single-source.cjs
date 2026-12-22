@@ -21,15 +21,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCES = {
-	windows: path.join(SP, 'windows', 'ai', 'ui', 'menu', 'settings.ahk'),
-	macos: path.join(SP, 'macos', 'ai', 'engine', 'prediction', 'engine.lua'),
-	linux: path.join(SP, 'linux', 'ai', 'engine', 'prediction', 'engine.lua')
+	windows: appPath('windows', 'ai', 'ui', 'menu', 'settings.ahk'),
+	macos: appPath('macos', 'ai', 'engine', 'prediction', 'engine.lua'),
+	linux: appPath('linux', 'ai', 'engine', 'prediction', 'engine.lua')
 };
-const EN = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const EN = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 const EXPECTED_REASONS = ['paused', 'disabled', 'backend_not_ready', 'empty_context'];
 
 const errors = [];

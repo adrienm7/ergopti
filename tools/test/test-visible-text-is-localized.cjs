@@ -31,9 +31,9 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 /**
  * Lists AutoHotkey sources that ship in the driver, tests excluded.
@@ -53,7 +53,7 @@ function walkAhk(dir, out = []) {
 
 // 1. Windows notifications.
 const literalNotices = [];
-for (const file of walkAhk(path.join(DRIVERS, 'windows'))) {
+for (const file of walkAhk(appPath('windows'))) {
 	const lines = fs.readFileSync(file, 'utf8').split('\n');
 	lines.forEach((line, index) => {
 		const code = line.replace(/;.*$/, '');
@@ -70,7 +70,7 @@ assert.deepEqual(
 
 // 2. macOS personal-information editor labels.
 const editor = fs.readFileSync(
-	path.join(DRIVERS, 'macos', 'hotstrings', 'ui', 'personal_info_editor', 'init.lua'),
+	appPath('macos', 'hotstrings', 'ui', 'personal_info_editor', 'init.lua'),
 	'utf8'
 );
 const ACRONYMS = new Set(['IBAN', 'BIC']);
@@ -81,7 +81,7 @@ assert.deepEqual(literalLabels, [], `field labels must use i18n.get: ${literalLa
 
 // 3. Linux shortcut labels.
 const shortcuts = fs.readFileSync(
-	path.join(DRIVERS, 'linux', 'shortcuts', 'engine', 'keyboard_shortcuts.lua'),
+	appPath('linux', 'shortcuts', 'engine', 'keyboard_shortcuts.lua'),
 	'utf8'
 );
 for (const french of ['"Espace"', '"Entrée"']) {
@@ -89,7 +89,7 @@ for (const french of ['"Espace"', '"Entrée"']) {
 }
 
 // 4. Platform reasons never name an engine the Linux driver no longer runs.
-const LOCALES = path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
 	const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const [key, value] of Object.entries(catalogue)) {

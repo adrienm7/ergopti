@@ -43,9 +43,9 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const REGISTRY_PATH = '_shared/core/timing/data/constants.toml';
 const MS_PER_SEC = 1000;
 
@@ -320,8 +320,8 @@ function pinErrors(registry, readSource, pins) {
 
 /** Runs the gate on the real tree, then proves it can fail. */
 function main() {
-	const registry = toml.parse(fs.readFileSync(path.join(SP, REGISTRY_PATH), 'utf8'));
-	const readSource = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+	const registry = toml.parse(fs.readFileSync(appPath(REGISTRY_PATH), 'utf8'));
+	const readSource = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 	const errors = [
 		...pinErrors(registry, readSource, PINS),
 		...sourcePinErrors(registry, readSource, SOURCE_PINS)

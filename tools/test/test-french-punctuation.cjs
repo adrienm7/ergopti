@@ -27,10 +27,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { frenchPunctuationDefect } = require('./lib/menu-row-text.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(ERGOPTI, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const KEY = 'common.label_value';
 const LOCALE_COUNT = 21;
 const DRIVERS = ['_shared', 'windows', 'macos', 'linux'];
@@ -79,7 +79,7 @@ for (const name of files) {
 }
 assert.equal(french[KEY], '{1} : {2}');
 
-const scanned = DRIVERS.flatMap((driver) => sources(path.join(ERGOPTI, driver)));
+const scanned = DRIVERS.flatMap((driver) => sources(appPath(driver)));
 assert.ok(scanned.length >= MIN_SOURCES, `only ${scanned.length} sources scanned`);
 const joins = scanned.flatMap((file) =>
 	fs

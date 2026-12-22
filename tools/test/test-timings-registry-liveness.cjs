@@ -58,6 +58,7 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { PINS, SOURCE_PINS } = require('./test-keystats-timings-single-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
@@ -361,7 +362,7 @@ function selfTest() {
 }
 
 function main() {
-	const registry = toml.parse(fs.readFileSync(path.join(SP, REGISTRY_REL), 'utf8'));
+	const registry = toml.parse(fs.readFileSync(appPath(REGISTRY_REL), 'utf8'));
 	const sources = productionSources();
 	const errors = [];
 	if (sources.length < MIN_SOURCE_FILES)

@@ -25,21 +25,16 @@
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
-const { shared } = require('../lib/paths.cjs');
+const { shared, appPath } = require('../lib/paths.cjs');
 
-const DRIVERS = path.dirname(shared());
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const REGISTRY = JSON.parse(read(shared('layouts', 'data', 'keycodes', 'physical_keys.json')));
 const CORPUS = JSON.parse(read(shared('tests', 'corpus', 'layer_editor', 'layer_keys.json')));
 const DEFAULTS = TOML.parse(read(shared('tap_hold', 'data', 'defaults.toml')));
 const PRESET = TOML.parse(read(shared('layouts', 'data', 'layers.recommended.toml')));
-const WINDOWS_NAV = read(
-	path.join(DRIVERS, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer_save.ahk')
-);
-const LINUX_ENGINE = read(path.join(DRIVERS, 'linux', 'tap_hold', 'engine', 'engine.lua'));
-const MACOS_NAV_LAYER = read(
-	path.join(DRIVERS, 'macos', 'keyboard', 'engine', 'layers', 'nav_layer.lua')
-);
+const WINDOWS_NAV = read(appPath('windows', 'keyboard', 'engine', 'layers', 'nav_layer_save.ahk'));
+const LINUX_ENGINE = read(appPath('linux', 'tap_hold', 'engine', 'engine.lua'));
+const MACOS_NAV_LAYER = read(appPath('macos', 'keyboard', 'engine', 'layers', 'nav_layer.lua'));
 
 // Floor: a table that stopped being read must not pass empty.
 const MIN_TAP_HOLD_KEYS = 10;

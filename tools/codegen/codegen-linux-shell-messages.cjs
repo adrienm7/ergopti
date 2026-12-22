@@ -35,11 +35,11 @@
 const fs = require('fs');
 const path = require('path');
 const { fillCatalogue } = require('../lib/products.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const OUTPUT_DIR = path.join(SP, 'linux', '_generated', 'shell_messages');
+const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const OUTPUT_DIR = appPath('linux', '_generated', 'shell_messages');
 const PREFIX = 'linux_shell.';
 // Sentences the three drivers share, under the name the launcher prints them by.
 const SHARED = { 'second_launch.clone': 'launch.clone_running' };
@@ -47,7 +47,7 @@ const SOURCE_LOCALE = 'en';
 const PLACEHOLDER = /\{([1-9])\}/g;
 
 const order = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')
 ).order;
 
 /**

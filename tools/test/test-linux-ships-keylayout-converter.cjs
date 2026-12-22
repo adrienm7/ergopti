@@ -41,6 +41,7 @@ const os = require('os');
 const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -54,7 +55,7 @@ const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
 const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/_shared/layouts/data/defaults.json'));
 const DRIVERS = path.join(ROOT, 'apps/ergoptia');
-const DRIVER = path.join(DRIVERS, 'linux');
+const DRIVER = appPath('linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
 const INSTALL_SH = 'apps/ergoptia/linux/install.sh';
@@ -408,7 +409,7 @@ check('a checkout install.sh ships and owns the XKB helpers below the installed 
 			`stage_xkb_helpers "$SRC" ${shellQuote(bashPath(stage))}`,
 			`cp -r ${shellQuote(bashPath(stage))}/. ${shellQuote(bashPath(path.join(lib, 'linux')))}/`,
 			`bash ${shellQuote(bashPath(OWNERSHIP))} ${shellQuote(bashPath(DRIVER))} ` +
-				`${shellQuote(bashPath(path.join(DRIVERS, '_shared')))} ${shellQuote(bashPath(lib))} ` +
+				`${shellQuote(bashPath(appPath('_shared')))} ${shellQuote(bashPath(lib))} ` +
 				`${shellQuote(bashPath(path.join(stage, 'xkb_generation/data')))} linux/xkb_generation/data ` +
 				`${shellQuote(bashPath(path.join(stage, 'xkb_installation')))} linux/xkb_installation ` +
 				`${shellQuote(bashPath(path.join(stage, SYSTEM_DIR)))} linux/${SYSTEM_DIR}`
