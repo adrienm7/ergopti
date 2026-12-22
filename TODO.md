@@ -356,6 +356,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- **Compiled-module cache, to decide after a Mac measurement (maintainer, 2026-12-22: wait).** A boot compiles about 780
+  Lua modules from source each time. A cache compiled on the user's own Mac by its own engine would skip that.
+  Harness figures, Lua 5.4.6 on Linux, on a start-up of about 785 ms: 105 to 140 ms less when each source is compared
+  byte for byte (23 MB of cache), about 185 ms with its size, date and inode only (9 MB). (1) Measure first: on a Mac,
+  add up the « Boot stage requires » lines of the driver log; they time each module's load, its own code included, so
+  they are the most a cache could save. Under 100 ms, drop the idea. (2) The blocker is security, not staleness: Lua
+  does not verify bytecode, the user's cache folder is writable by any of their programs, and the driver would run it
+  with its Accessibility rights. Comparing the sources does not detect altered bytecode. It needs an authenticated
+  cache, for example signed with a key kept in the Keychain; whether that is feasible and keeps the gain is not known.
+  Linux's package (docs/memory/maintainer-decisions.md, 2026-11-11) is a different case: it belongs to the installed
+  tree. (3) Independent of the cache: `core/fs/adapters/toml_cache.lua` already runs Lua files from that same folder
+  (the parsed hotstring files). Load them as data, or authenticate them.
 - **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
   now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
   after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
