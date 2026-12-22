@@ -96,7 +96,7 @@ function loadInventory(root) {
 			closedKeys(
 				check,
 				['id', 'ordinal', 'name', 'cmd', 'args', 'repro'],
-				['platforms', 'always', 'requires']
+				['platforms', 'always', 'requires', 'exclusive']
 			);
 			// "requires" names the host prerequisites the check cannot run without
 			// (the host-prerequisites library beside this one); verify-change reports a red
@@ -113,6 +113,10 @@ function loadInventory(root) {
 			// every change, whatever files it touches.
 			if (Object.hasOwn(check, 'always'))
 				requireInventory(check.always === true, 'always must be true when present');
+			// "exclusive" marks a check that plants files in the real tree: the
+			// runner starts it alone, once every other check has ended.
+			if (Object.hasOwn(check, 'exclusive'))
+				requireInventory(check.exclusive === true, 'exclusive must be true when present');
 			requireInventory(
 				text(check.id) && /^[a-z][a-z0-9-]*$/.test(check.id) && !ids.has(check.id),
 				'duplicate or invalid check identity'

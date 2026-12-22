@@ -649,6 +649,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
+		"test:rerun-unstarted": "node ./tools/test/test-rerun-unstarted.cjs",
 		"test:parallel-runners": "node ./tools/test/test-parallel-runners.cjs",
 		"test:lua-shards": "node ./tools/test/test-lua-shards.cjs",
 		"test:generated-writes": "node ./tools/test/test-generated-writes.cjs",

@@ -117,6 +117,9 @@ async function slots() {
 	}
 }
 
+// A planted check that is red when another one runs beside it.
+const EXCLUSIVE = 'exclusive-check';
+
 /** The planted checks: what each does, and whether the suite must call it red. */
 const PLANTED = [
 	['passes', 'console.log("fine")', false],
@@ -126,7 +129,17 @@ const PLANTED = [
 	['floods', 'process.stdout.write("x\\n".repeat(2 * 1024 * 1024))', true],
 	['late-red', 'setTimeout(() => process.exit(3), 300)', true],
 	['reads-stdin', 'process.stdin.resume().on("end", () => process.exit(0))', false],
-	['also-passes', '', false]
+	['also-passes', '', false],
+	...['a', 'b', 'c'].map((id) => [
+		`busy-${id}`,
+		`const fs = require("fs"); fs.writeFileSync("busy-${id}.txt", ""); setTimeout(() => fs.rmSync("busy-${id}.txt"), 400)`,
+		false
+	]),
+	[
+		EXCLUSIVE,
+		'process.exit(require("fs").readdirSync(".").some((name) => /^busy-.*txt$/.test(name)) ? 1 : 0)',
+		false
+	]
 ];
 
 /** Builds a checkout holding the real runner and the planted checks alone. */
@@ -157,7 +170,8 @@ function plantedCheckout() {
 					name: `planted ${id}`,
 					cmd: '$NODE_EXECUTABLE',
 					args: [`${id}.cjs`],
-					repro: `node ${id}.cjs`
+					repro: `node ${id}.cjs`,
+					...(id === EXCLUSIVE ? { exclusive: true } : {})
 				};
 			})
 		})
@@ -205,6 +219,9 @@ function plantedFaults() {
 	}
 	const green = runPlanted(checkout, ['passes', 'reads-stdin', 'also-passes'], 3);
 	assert.equal(green.status, 0, `green checks pass together:\n${green.output}`);
+	// Asked for first and with a free worker, an exclusive check still waits.
+	const alone = runPlanted(checkout, [EXCLUSIVE, 'busy-a', 'busy-b', 'busy-c'], 4);
+	assert.equal(alone.status, 0, `an exclusive check runs beside no other:\n${alone.output}`);
 }
 
 /** Side-by-side checks lose no failure and wait for every case. */

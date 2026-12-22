@@ -306,7 +306,8 @@
 			"name": "untracked driver artifacts cannot contaminate commit-candidate gates",
 			"cmd": "node",
 			"args": ["tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"],
-			"repro": "node tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"
+			"repro": "node tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs",
+			"exclusive": true
 		},
 		{
 			"id": "js-0289",
