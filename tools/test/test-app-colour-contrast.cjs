@@ -294,9 +294,9 @@ for (const [what, colour] of [
 	);
 // The download window's statistics were #888 (4.4:1), its Cancel red 4.1:1 on its wash.
 const windowGround = ground(DOWNLOAD_CSS);
-for (const selector of ['#model', '#subtitle', '#stats', '#detail-line'])
+for (const selector of ['.model', '.subtitle', '.stats', '.detail-line'])
 	readable(paint(prop(block(DOWNLOAD_CSS, selector), 'color')), windowGround, selector);
-const cancel = block(DOWNLOAD_CSS, '#btn-cancel');
+const cancel = block(DOWNLOAD_CSS, '.btn-cancel');
 readable(
 	paint(prop(cancel, 'color')),
 	paint(prop(cancel, 'background'), windowGround),

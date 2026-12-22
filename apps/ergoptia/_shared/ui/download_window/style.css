@@ -53,20 +53,20 @@ h1 {
 	margin-bottom: 0.25rem;
 }
 
-#model {
+.model {
 	color: var(--theme-hue-c8c8cc);
 	font-family: 'SF Mono', monospace;
 	font-size: 0.6875rem;
 	word-break: break-all;
 }
 
-#subtitle {
+.subtitle {
 	color: var(--theme-grey-ccc);
 	font-size: 0.75rem;
 	margin-top: 0.125rem;
 }
 
-#ui-controls {
+.ui-controls {
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0; /* Garantit que l'UI ne s'écrase jamais face au terminal */
@@ -75,7 +75,7 @@ h1 {
 
 .header-group,
 .progress-group,
-#bootstrap-group {
+.bootstrap-group {
 	display: flex;
 	flex-direction: column;
 }
@@ -86,12 +86,12 @@ h1 {
 
 /* The subtitle is redundant with the step-line in bootstrap mode and unused
    in download mode (which has its own progress text), so hide it globally. */
-#subtitle {
+.subtitle {
 	display: none;
 }
 
 /* In download mode: hide the bootstrap-only block. */
-body.mode-download #bootstrap-group {
+body.mode-download .bootstrap-group {
 	display: none;
 }
 
@@ -99,18 +99,18 @@ body.mode-download #bootstrap-group {
 body.mode-bootstrap .progress-group {
 	display: none;
 }
-body.mode-bootstrap #model {
+body.mode-bootstrap .model {
 	display: none;
 }
 /* The terminal log is just as important during MLX install (uv sync,
    downloads, wheel builds) as it is during a model download — keep it
    visible so the user sees real progress, not a static 0 % bar. */
-body.mode-bootstrap #log-area {
+body.mode-bootstrap .log-area {
 	display: block;
 }
-body.mode-bootstrap #btn-cancel,
-body.mode-bootstrap #btn-term,
-body.mode-bootstrap #btn-retry {
+body.mode-bootstrap .btn-cancel,
+body.mode-bootstrap .btn-term,
+body.mode-bootstrap .btn-retry {
 	display: none !important;
 }
 body.mode-bootstrap .btn-row {
@@ -125,7 +125,7 @@ body.mode-bootstrap .btn-row {
 
 /* A progress element drawn as the track and its gradient fill; the
    WebKit and Chromium engines of the three hosts style its two parts. */
-#bar-fill {
+.bar-fill {
 	appearance: none;
 	background: var(--theme-gray4-dark);
 	border: 0;
@@ -138,29 +138,29 @@ body.mode-bootstrap .btn-row {
 	width: 100%;
 }
 
-#bar-fill::-webkit-progress-bar {
+.bar-fill::-webkit-progress-bar {
 	background: var(--theme-gray4-dark);
 	border-radius: 0.25rem;
 }
 
-#bar-fill::-webkit-progress-value {
+.bar-fill::-webkit-progress-value {
 	background: linear-gradient(90deg, var(--theme-green-dark), var(--theme-green));
 	border-radius: 0.25rem;
 	transition: width 0.35s ease;
 }
 
-#bar-fill.error::-webkit-progress-value {
+.bar-fill.error::-webkit-progress-value {
 	background: linear-gradient(90deg, var(--theme-red-dark), var(--theme-hue-ff6b5f));
 }
 
-#status-line {
+.status-line {
 	align-items: center; /* Align vertically % text with the file count text */
 	display: flex;
 	margin-bottom: 0.5rem;
 	width: 100%;
 }
 
-#pct {
+.pct {
 	color: var(--theme-green-dark);
 	font-size: 1.875rem;
 	font-weight: 700;
@@ -169,7 +169,7 @@ body.mode-bootstrap .btn-row {
 	margin-bottom: 0;
 }
 
-#file-count {
+.file-count {
 	color: var(--theme-hue-ccdddd);
 	font-family: 'SF Mono', monospace;
 	font-size: 0.6875rem;
@@ -177,7 +177,7 @@ body.mode-bootstrap .btn-row {
 	margin-inline-start: auto; /* Pushed to the end of the line */
 }
 
-#stats {
+.stats {
 	/* A light grey holds 7:1 on the window (WCAG 1.4.6). */
 	color: var(--theme-hue-c8c8cc);
 	font-size: 0.75rem;
@@ -186,16 +186,16 @@ body.mode-bootstrap .btn-row {
 	min-height: 2.75rem;
 }
 
-#stats b {
+.stats b {
 	color: var(--theme-grey-ccc);
 	font-weight: 600;
 }
 
-#eta-container {
+.eta-container {
 	font-size: 0.8125rem;
 }
 
-#eta {
+.eta {
 	color: var(--theme-white);
 	font-size: 1rem;
 }
@@ -204,18 +204,18 @@ body.mode-bootstrap .btn-row {
 /* ===== 3.1) Bootstrap step / detail / bar ===== */
 /* ============================================== */
 
-#step-line {
+.bootstrap-step {
 	color: var(--theme-hue-ebebee);
 	font-size: 0.8125rem;
 	font-weight: 500;
 	margin-bottom: 0.375rem;
 }
 
-body.is-error #step-line {
+body.is-error .bootstrap-step {
 	color: var(--theme-hue-ffc4bf);
 }
 
-#detail-line {
+.detail-line {
 	color: var(--theme-hue-c8c8cc);
 	direction: rtl; /* Truncate from the LEFT so the trailing actionable info stays visible */
 	font-family: 'SF Mono', monospace;
@@ -229,7 +229,7 @@ body.is-error #step-line {
 }
 
 /* The bootstrap progress element, a thin track and a fill coloured by kind. */
-#bootstrap-bar-fill {
+.bootstrap-bar-fill {
 	appearance: none;
 	background: var(--theme-gray4-dark);
 	border: 0;
@@ -240,12 +240,12 @@ body.is-error #step-line {
 	width: 100%;
 }
 
-#bootstrap-bar-fill::-webkit-progress-bar {
+.bootstrap-bar-fill::-webkit-progress-bar {
 	background: var(--theme-gray4-dark);
 	border-radius: 0.125rem;
 }
 
-#bootstrap-bar-fill::-webkit-progress-value {
+.bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-hue-4da6ff);
 	border-radius: 0.125rem;
 	transition:
@@ -253,19 +253,19 @@ body.is-error #step-line {
 		background 0.25s ease;
 }
 
-body.kind-mlx_install #bootstrap-bar-fill::-webkit-progress-value {
+.kind-mlx_install .bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-hue-4da6ff);
 }
-body.kind-ollama_install #bootstrap-bar-fill::-webkit-progress-value {
+.kind-ollama_install .bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-hue-73d98c);
 }
-body.kind-mlx_model #bootstrap-bar-fill::-webkit-progress-value {
+.kind-mlx_model .bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-hue-9973f2);
 }
-body.kind-ollama_model #bootstrap-bar-fill::-webkit-progress-value {
+.kind-ollama_model .bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-hue-f2bf4d);
 }
-body.is-error #bootstrap-bar-fill::-webkit-progress-value {
+.is-error .bootstrap-bar-fill::-webkit-progress-value {
 	background: var(--theme-red-dark);
 }
 
@@ -293,40 +293,40 @@ button {
 	padding: 0.375rem 0.875rem;
 }
 
-#btn-cancel {
+.btn-cancel {
 	background: rgba(255, 59, 48, 0.12);
 	border-color: rgba(255, 59, 48, 0.45);
 	/* The system red was 4.1:1 on its own wash. */
 	color: var(--theme-hue-ffc4bf);
 }
 
-#btn-cancel:hover {
+.btn-cancel:hover {
 	background: rgba(255, 59, 48, 0.22);
 }
 
-#btn-cancel:disabled {
+.btn-cancel:disabled {
 	cursor: default;
 	opacity: 0.35;
 }
 
-#btn-term {
+.btn-term {
 	background: rgba(100, 100, 100, 0.15);
 	border-color: rgba(150, 150, 150, 0.35);
 	color: var(--theme-grey-ccc);
 	margin-inline-start: auto; /* Pushed to the end of the line */
 }
 
-#btn-term:hover {
+.btn-term:hover {
 	background: rgba(100, 100, 100, 0.28);
 }
 
-#btn-retry {
+.btn-retry {
 	background: rgba(48, 209, 88, 0.12);
 	border-color: rgba(48, 209, 88, 0.45);
 	color: var(--theme-green-dark);
 }
 
-#btn-retry:hover {
+.btn-retry:hover {
 	background: rgba(48, 209, 88, 0.22);
 }
 
@@ -338,26 +338,26 @@ button {
 
 /* Rendered while empty, so its first text is announced: a status shown
    together with that text is not (NVDA, Orca). Empty, it takes no room. */
-#done-msg {
+.done-msg {
 	font-size: 0.8125rem;
 	font-weight: 600;
 	margin-inline-start: 0.75rem;
 	margin-top: 0;
 }
 
-#done-msg:empty {
+.done-msg:empty {
 	margin: 0;
 }
 
-#done-msg.ok {
+.done-msg.ok {
 	color: var(--theme-green-dark);
 }
 
-#done-msg.error {
+.done-msg.error {
 	color: var(--theme-hue-ff9d9d);
 }
 
-#log-area {
+.log-area {
 	background: var(--theme-hue-1a1a1c);
 	border-radius: 0.375rem;
 	color: var(--theme-hue-c8c8cc);
@@ -377,37 +377,37 @@ button {
 	word-break: break-word;
 }
 
-#log-area::-webkit-scrollbar {
+.log-area::-webkit-scrollbar {
 	width: 0.25rem;
 }
 
 /* The remap engine install's live step log: the current action stands out,
    a failed one is red, finished ones recede. */
-#log-area .step-line {
+.log-area .step-line {
 	display: block;
 	padding: 0.0625rem 0;
 }
 
-#log-area .step-done,
-#log-area .step-cancelled {
+.log-area .step-done,
+.log-area .step-cancelled {
 	color: var(--theme-grey-ccc);
 }
 
-#log-area .step-running {
+.log-area .step-running {
 	color: var(--theme-white);
 	font-weight: 600;
 }
 
-#log-area .step-failed {
+.log-area .step-failed {
 	color: var(--theme-hue-ff9d9d);
 	font-weight: 600;
 }
 
-#log-area::-webkit-scrollbar-track {
+.log-area::-webkit-scrollbar-track {
 	background: transparent;
 }
 
-#log-area::-webkit-scrollbar-thumb {
+.log-area::-webkit-scrollbar-thumb {
 	background: var(--theme-grey-444);
 	border-radius: 0.125rem;
 }
