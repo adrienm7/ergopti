@@ -1589,7 +1589,7 @@ local _repeat_tick = nil
 --- Arms repeat collapsing (spec § 4.2) and commits its periodic flush tick.
 --- Boot calls this once the native sink owns the file: a summary emitted by the
 --- tick is an ordinary line and needs that destination. The tick runs at the
---- registry's logger flush interval on the TimerScheduler, never on the HID path.
+--- registry's repeat sweep interval on the TimerScheduler, never on the HID path.
 --- @param scheduler table TimerScheduler-shaped adapter (every / cancel).
 --- @return boolean armed True when collapsing and its tick are both committed.
 --- @return string|nil error_message Exact refusal reason.
@@ -1602,7 +1602,7 @@ function M.enable_repeat_collapsing(scheduler)
 		return false, "repeat collapsing needs a scheduler with every() and cancel()"
 	end
 	-- Required here, not at load: infra.timings itself requires this module.
-	local interval_sec = require("core.timing.engine.timings").sec("logger", "flush_interval_ms")
+	local interval_sec = require("core.timing.engine.timings").sec("logger", "repeat_sweep_ms")
 	Core.enable_repeat_collapsing()
 	local ok, handle_or_err, committed = pcall(scheduler.every, interval_sec, function()
 		Core.flush_repeats(false)

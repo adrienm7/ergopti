@@ -1044,12 +1044,13 @@ copy_verify_ms = 300
 
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
 # the remap runtime turns ready, waits or fails after the menu was built. It
-# only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
+# only reads in-memory state, like the AI title's watch (ai_health_watch_ms). The
+# title shows inside an open menu only, so two seconds are never seen as late.
 # The tray's shortcut hints follow the same remap state at the same pace: they
 # name the right Option key only while the Karabiner rules are in force.
 # HS: tap_hold/ui/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
 # (menu/ui/title_status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 # On a layout whose AltGr adds a fake LCtrl (AZERTY, bepo), Windows sends that
 # LCtrl in the same instant as the AltGr press and its Up just before AltGr's.
@@ -1167,7 +1168,7 @@ reminder_notice_max_chars = 40
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1726,6 +1727,13 @@ repeat_window_ms = 600000
 # evicted to make room for a new one.
 # AHK: logger.ahk LOGGER_REPEAT_CAPACITY. Shared core: REPEAT_CAPACITY.
 repeat_streak_capacity = 64
+
+# How often macOS looks for a repeat streak whose window ended, to log its summary
+# although no line of the streak comes any more. A small share of
+# repeat_window_ms: the summary may wait that long, and an idle Mac wakes up
+# twice a minute for it. The other drivers close their streaks on the drain below.
+# HS: core/logger/engine/logger.lua enable_repeat_collapsing.
+repeat_sweep_ms = 30000
 
 # Interval at which the queued-write drain appends pending lines in one call.
 # AHK: logger.ahk LOGGER_FLUSH_INTERVAL_MS.

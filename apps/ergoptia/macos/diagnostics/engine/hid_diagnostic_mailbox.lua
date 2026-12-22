@@ -39,9 +39,11 @@ local KIND_DYNAMIC_RESOLVER = "dynamic_resolver"
 -- Diagnostics are exceptional and latched by producer identity. Sixty-four
 -- records cover the complete built-in provider/rule set while bounding memory
 -- if a future registry installs an unbounded number of failing callbacks.
+-- The pump wakes the Mac for as long as the driver runs, for a mailbox that is
+-- almost always empty: a failure reaches the log two seconds late at most.
 M.DEFAULT_STATE = {
 	capacity = 64,
-	pump_interval_sec = 0.25,
+	pump_interval_sec = 2,
 }
 
 -- Lua numbers are exact integers through 2^53. Saturating counters keep the
