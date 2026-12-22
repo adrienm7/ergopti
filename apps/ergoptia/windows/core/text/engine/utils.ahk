@@ -225,13 +225,13 @@ _TextCompleteTailScalar(Text) {
 		throw TypeError("_TextCompleteTailScalar expects a string.")
 	if Text == ""
 		return ""
+	; A last unit outside the surrogates is a character of its own: the usual
+	; answer, asked about a dozen times for each key.
+	Unit := NumGet(StrPtr(Text), (StrLen(Text) - 1) * 2, "UShort")
+	if Unit < 0xD800 || Unit > 0xDFFF
+		return SubStr(Text, -1)
 	Tail := SubStr(Text, -_TextTailCodeUnits(Text, 1))
-	if StrLen(Tail) == 1 {
-		Unit := NumGet(StrPtr(Tail), 0, "UShort")
-		if Unit >= 0xD800 && Unit <= 0xDFFF
-			return ""
-	}
-	return Tail
+	return StrLen(Tail) == 1 ? "" : Tail
 }
 
 

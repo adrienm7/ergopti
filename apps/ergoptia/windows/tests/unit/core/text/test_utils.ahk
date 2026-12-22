@@ -271,3 +271,45 @@ _SNP_NativeProofKeepsTheVerdict() {
 }
 Test("text source: the native proof refuses what the scan refuses (scalar-native-proof)",
 	_SNP_NativeProofKeepsTheVerdict)
+
+; The last complete character of a text: a high and low pair, or one unit that is
+; no surrogate; "" when the text ends in half a pair.
+_SNP_CompleteTail(Units) {
+	if !Units.Length
+		return ""
+	Last := Units[Units.Length]
+	if Last < 0xD800 || Last > 0xDFFF
+		return Chr(Last)
+	Previous := Units.Length > 1 ? Units[Units.Length - 1] : 0
+	return Last >= 0xDC00 && Previous >= 0xD800 && Previous <= 0xDBFF ? _SNP_Text([Previous, Last]) : ""
+}
+
+_SNP_Text(Units) {
+	Text := Buffer((Units.Length + 1) * 2, 0)
+	for Index, Unit in Units
+		NumPut("UShort", Unit, Text, (Index - 1) * 2)
+	return StrGet(Text, "UTF-16")
+}
+
+_SNP_CompleteTailOfEveryEnding() {
+	Alphabet := [0x41, 0xE9, 0x2605, 0xD7FF, 0xD800, 0xDBFF, 0xDC00, 0xDFFF, 0xE000]
+	Cases := [[]]
+	for First in Alphabet {
+		Cases.Push([First])
+		for Second in Alphabet {
+			Cases.Push([First, Second])
+			for Third in Alphabet
+				Cases.Push([First, Second, Third])
+		}
+	}
+	for Units in Cases {
+		Label := ""
+		for Unit in Units
+			Label .= Format("{:04X} ", Unit)
+		; StrCompare: two texts holding half a pair must differ by their units.
+		AssertEqual(0, StrCompare(_SNP_CompleteTail(Units), _TextCompleteTailScalar(_SNP_Text(Units)), true),
+			"the last character of [" . RTrim(Label) . "]")
+	}
+}
+Test("text: the last complete character, whatever the text ends in (complete-tail-scalar)",
+	_SNP_CompleteTailOfEveryEnding)
