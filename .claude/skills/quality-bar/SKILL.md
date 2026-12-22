@@ -48,7 +48,9 @@ moves toward the rule, never away from it.
   shade, gradient, border, shadow and dark-theme value is derived from them, so
   changing one value re-themes everything. Contrast stays AAA for any base hue.
 - No `px`: rem, em, %, ch, viewport units and clamp(), breakpoints included.
-- Zero `!important`. A simple cascade: explicit `@layer` order, flat low
+- Zero `!important`. A simple cascade: explicit `@layer` order on the website
+  (never in an app window before its WebView floors rise, which
+  `test-app-windows-engine-floor.cjs` holds), flat low
   specificity, no ID selectors, no dependence on file order, no dead CSS. One
   token file per UI surface is the single source of its scales.
 

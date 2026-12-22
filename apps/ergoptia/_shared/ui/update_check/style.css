@@ -83,6 +83,7 @@ p {
 	overflow-wrap: anywhere;
 }
 
+.health,
 .logged,
 .withheld {
 	color: var(--muted);
@@ -91,18 +92,12 @@ p {
 	overflow-wrap: anywhere;
 }
 
-/* A layer of its own: the page's rules are unlayered and win over it. */
-@layer update-check.health {
-	.health {
-		color: var(--muted);
-		font-size: 0.9rem;
-		--paragraph-gap: 0.6rem;
-		overflow-wrap: anywhere;
-	}
+.health {
+	--paragraph-gap: 0.6rem;
+}
 
-	.health.stale {
-		color: var(--fail);
-	}
+.health.stale {
+	color: var(--fail);
 }
 
 .others {

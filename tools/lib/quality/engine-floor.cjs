@@ -15,14 +15,16 @@
  * 1. Parsed, never matched as text: a comment or a string names no function.
  * 2. Each entry states the first engines that have it, so raising a floor is
  *    deleting the entries it covers.
- * 3. A page feature an engine without it only ignores (inert, a CSS rule) is
- *    not listed: the page still works there.
+ * 3. A page feature an engine without it only ignores (inert, a CSS
+ *    declaration) is not listed: the page still works there. An @layer block
+ *    is: the engine drops every rule in it.
  * ==============================================================================
  */
 
 'use strict';
 
 const { parse } = require('@babel/parser');
+const postcss = require('postcss');
 
 /** Functions read from a global object: « Object.hasOwn ». */
 const STATIC_FUNCTIONS = Object.freeze({
@@ -112,4 +114,42 @@ function scanEngineFloor(source) {
 	return found;
 }
 
-module.exports = { scanEngineFloor };
+/** An inline script a page holds: no src, and not data (JSON, a template). */
+const INLINE_SCRIPT =
+	/<script\b(?![^>]*\b(?:src|type="(?!module"|text\/javascript"))[^>]*)[^>]*>/gi;
+
+/**
+ * Lists what the scripts written in a page use that the oldest WebView lacks.
+ * @param {string} html Page text.
+ * @returns {{line: number, name: string, since: string}[]} Lines of the page.
+ */
+function scanPage(html) {
+	const text = html.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ' '));
+	const found = [];
+	for (const tag of text.matchAll(INLINE_SCRIPT)) {
+		const start = tag.index + tag[0].length;
+		const above = text.slice(0, start).split('\n').length - 1;
+		const script = text.slice(start, text.indexOf('</script>', start));
+		for (const late of scanEngineFloor(script)) found.push({ ...late, line: late.line + above });
+	}
+	return found;
+}
+
+/**
+ * Lists the @layer rules of a stylesheet.
+ * @param {string} css Stylesheet text.
+ * @returns {{line: number, name: string, since: string}[]}
+ */
+function scanSheet(css) {
+	const found = [];
+	postcss.parse(css).walkAtRules('layer', (rule) => {
+		found.push({
+			line: rule.source.start.line,
+			name: '@layer',
+			since: 'Chromium 99, Safari 15.4'
+		});
+	});
+	return found;
+}
+
+module.exports = { scanEngineFloor, scanPage, scanSheet };
