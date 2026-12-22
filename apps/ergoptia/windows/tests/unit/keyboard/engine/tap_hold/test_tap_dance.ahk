@@ -4,7 +4,7 @@
 ; MODULE: The tap dance as the Windows driver runs it
 ; DESCRIPTION:
 ; The decision machine is held by the shared corpus
-; (tests/meta/corpus/test_corpus_tap_dance.ahk). This file drives the runtime
+; (tests/meta/keyboard/tap_hold/test_corpus_tap_dance.ahk). This file drives the runtime
 ; around it (tap_hold/engine/tap_dance.ahk) with a clock and senders of its own:
 ; what is pressed, released and tapped, in which order, for the presses that
 ; went wrong before it: a Shift tapped then held for a capital, a key whose

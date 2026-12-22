@@ -13,7 +13,7 @@
 local M = {}
 
 -- The case count, pinned so a truncated corpus fails instead of shrinking the
--- contract. windows/tests/meta/corpus/test_corpus_tap_dance.ahk pins it too.
+-- contract. windows/tests/meta/keyboard/tap_hold/test_corpus_tap_dance.ahk pins it too.
 M.CASE_COUNT = 40
 
 local OPS = { down = true, up = true, other_down = true, tick = true, cancel = true }
