@@ -245,15 +245,42 @@ _TTD_KeysWaitOnlyForWhatIsTypedFirst() {
 Test("tap dance: another key waits only for what is typed before it (tap-dance-interrupt)", _TTD_KeysWaitOnlyForWhatIsTypedFirst)
 
 _TTD_TypingKeyUnderAModifierIsItself() {
+	global _ALTGR_KANA_FIXUP
 	Body(World) {
-		World["held"]["LAlt"] := true
+		global _ALTGR_KANA_FIXUP
+		World["held"]["Alt"] := true
 		AssertFalse(TapDanceKeyEligible("tab"), "Alt+Tab is the window switch")
-		World["held"].Delete("LAlt")
+		World["held"].Delete("Alt")
 		AssertTrue(TapDanceKeyEligible("tab"))
+		_ALTGR_KANA_FIXUP := true
+		World["held"][KS_AltGrKeyName()] := true
+		AssertFalse(TapDanceKeyEligible("tab"), "AltGr+Tab is the layout's, on a Kana one too")
 	}
-	_TTD_With(Map("tab", Map(TapDanceTapFields()[1], "copy")), Body)
+	Saved := IsSet(_ALTGR_KANA_FIXUP) ? _ALTGR_KANA_FIXUP : false
+	try
+		_TTD_With(Map("tab", Map(TapDanceTapFields()[1], "copy")), Body)
+	finally
+		_ALTGR_KANA_FIXUP := Saved
 }
 Test("tap dance: a typing key under a modifier is the key itself (tap-dance-typing)", _TTD_TypingKeyUnderAModifierIsItself)
+
+; The two scans of the layer's hotkeys leave the tap-dance criterion to this test.
+_TTD_EveryKeyStandsDownOnAnotherKeysLayer() {
+	Body(World) {
+		global LayerEnabled
+		for KeyId in _TapDanceKeyNames() {
+			LayerEnabled := false
+			AssertTrue(TapDanceKeyEligible(KeyId) || TapDanceKeyEligible(KeyId, true), KeyId . " has a slot")
+			LayerEnabled := true
+			AssertFalse(TapDanceKeyEligible(KeyId) || TapDanceKeyEligible(KeyId, true), KeyId . " under another key's layer")
+		}
+	}
+	Keys := Map()
+	for KeyId in _TapDanceKeyNames()
+		Keys[KeyId] := Map(TapDanceTapFields()[1], "copy")
+	_TTD_With(Keys, Body)
+}
+Test("tap dance: a key stands down while another key holds the layer (tap-dance-layer)", _TTD_EveryKeyStandsDownOnAnotherKeysLayer)
 
 
 

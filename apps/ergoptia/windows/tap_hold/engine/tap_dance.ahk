@@ -378,10 +378,31 @@ _TapDanceHoldsOnlyItself(KeyId, HoldSlots) {
 	return HoldSlots.Has(1)
 }
 
+; What each count's hold does, the key's ordinary hold at 1.
+_TapDanceHoldSlots(TapHold, KeyId) {
+	Entry := TapHold["keys"][KeyId]
+	HoldSlots := Map()
+	for Index, Field in TapDanceHoldFields() {
+		if (TapDanceSlotValue(Entry, Field) != "")
+			HoldSlots[Index + 1] := _TapDanceHoldSpec(KeyId, TapDanceSlotValue(Entry, Field))
+	}
+	if IsObject(Ordinary := _TapDanceOrdinaryHold(TapHold, KeyId))
+		HoldSlots[1] := Ordinary
+	return HoldSlots
+}
+
+; Whether the dance of KeyId lets its physical press through. The #HotIf
+; criteria ask it, so it builds no dance: that reads settings a key pressed
+; while the driver starts would find missing.
+_TapDancePassesThrough(TapHold, KeyId) {
+	Dances := _TapDanceState()["dances"]
+	return Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId]) ? Dances[KeyId]["passthrough"]
+		: _TapDanceHoldsOnlyItself(KeyId, _TapDanceHoldSlots(TapHold, KeyId))
+}
+
 ; The dance of KeyId for the configuration in force, built on first use. A
 ; dance under way is finished as it began: its key-up belongs to it.
 _TapDanceFor(TapHold, KeyId) {
-	global TAPHOLD_ROLL_KEYS
 	Dances := _TapDanceState()["dances"]
 	if Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId])
 		return Dances[KeyId]
@@ -389,20 +410,14 @@ _TapDanceFor(TapHold, KeyId) {
 	if Dances.Has(KeyId) && Dances[KeyId]["print"] == Print
 		return Dances[KeyId]
 	Entry := TapHold["keys"][KeyId]
-	Taps := Map(1, true), Holds := Map(), TapSlots := Map(), HoldSlots := Map()
+	Taps := Map(1, true), Holds := Map(), TapSlots := Map(), HoldSlots := _TapDanceHoldSlots(TapHold, KeyId)
 	for Index, Field in TapDanceTapFields() {
 		if (TapDanceSlotValue(Entry, Field) != "")
 			Taps[Index + 1] := true, TapSlots[Index + 1] := TapDanceSlotValue(Entry, Field)
 	}
-	for Index, Field in TapDanceHoldFields() {
-		if (TapDanceSlotValue(Entry, Field) != "")
-			HoldSlots[Index + 1] := _TapDanceHoldSpec(KeyId, TapDanceSlotValue(Entry, Field))
-	}
-	if IsObject(Ordinary := _TapDanceOrdinaryHold(TapHold, KeyId))
-		HoldSlots[1] := Ordinary
 	for Count, Spec in HoldSlots
 		Holds[Count] := Spec["id"]
-	Interrupt := TAPHOLD_ROLL_KEYS.Has(KeyId) ? "tap" : "hold"
+	Interrupt := _TapDanceIsTypingKey(KeyId) ? "tap" : "hold"
 	HeldAsModifier := Interrupt == "hold" && HoldSlots.Has(1) && HoldSlots[1].Has("mods")
 	Duration := TapHoldDuration(TapHold, KeyId)
 	Dance := Map("print", Print, "key", KeyId, "taps", TapSlots, "holds", HoldSlots,
@@ -416,6 +431,13 @@ _TapDanceFor(TapHold, KeyId) {
 		"eager_down", false, "held", "", "touched", false, "lent", 0)
 	Dances[KeyId] := Dance
 	return Dance
+}
+
+; Whether KeyId is a typing key of the shared list. A #HotIf criterion asks, and
+; one can run before the list is read.
+_TapDanceIsTypingKey(KeyId) {
+	global TAPHOLD_ROLL_KEYS
+	return IsSet(TAPHOLD_ROLL_KEYS) && TAPHOLD_ROLL_KEYS.Has(KeyId)
 }
 
 ; The action of each count's tap, the single one's at 1.
@@ -443,10 +465,10 @@ TapDanceKeyEligible(KeyId, PassThrough := false) {
 	if !(Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId])) {
 		if LayerEnabled || !TapDanceHas(TapHold, KeyId)
 			return false
-		if TAPHOLD_ROLL_KEYS.Has(KeyId) && TapHoldRollHeldModifiers()
+		if _TapDanceIsTypingKey(KeyId) && (TapHoldRollHeldModifiers() || TapHoldKanaAltGrHeld())
 			return false
 	}
-	return _TapDanceFor(TapHold, KeyId)["passthrough"] == PassThrough
+	return _TapDancePassesThrough(TapHold, KeyId) == PassThrough
 }
 
 ; Whether the next key must wait for what the dance under way types first. A
@@ -738,7 +760,10 @@ TapDanceLendLCtrlToAltGr(AsAltGr) {
 	Dance["eager_down"] := false
 	_TapDanceReleaseHold(Dance)
 	Owner := TapHoldNewOwner()
-	Dance["lent"] := (AsAltGr && TapHoldSyntheticKeyDown("LCtrl", Owner)) ? Owner : true
+	Lent := Owner
+	if !AsAltGr || !TapHoldSyntheticKeyDown("LCtrl", Owner)
+		Lent := true
+	Dance["lent"] := Lent
 	return true
 }
 
