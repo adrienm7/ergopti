@@ -1018,26 +1018,10 @@ function M.render_stacked(rows, state, start_watchers_callback)
 		-- Resolve position (same anchor cascade as render()).
 		local anchor, screen_frame = M.resolve_placement()
 
-		local pos_x, pos_y
-		if anchor then
-			if anchor.type == "caret" then
-				pos_x = anchor.x + Config.layout.caret_offset_x
-				pos_y = anchor.y + (anchor.h or 0) + Config.layout.caret_offset_y
-			else
-				pos_x = anchor.x - canvas_width / 2
-				pos_y = anchor.y + Config.layout.window_offset_y
-				if pos_y + total_height > screen_frame.y + screen_frame.h then
-					pos_y = anchor.y - total_height - Config.layout.window_offset_y
-				end
-			end
-		else
-			pos_x = screen_frame.x + (screen_frame.w - canvas_width) / 2
-			pos_y = screen_frame.y + screen_frame.h - total_height - Config.layout.window_offset_y
-		end
-		pos_x = math.max(screen_frame.x + Config.layout.screen_margin,
-			math.min(pos_x, screen_frame.x + screen_frame.w - canvas_width - Config.layout.screen_margin))
-		pos_y = math.max(screen_frame.y + Config.layout.screen_margin,
-			math.min(pos_y, screen_frame.y + screen_frame.h - total_height - Config.layout.screen_margin))
+		-- The shared placement, as render(): this copy of it had missed the flip
+		-- above the caret's line and covered the text at the bottom of a screen.
+		local placed = M.compute_position(anchor, { w = canvas_width, h = total_height }, screen_frame)
+		local pos_x, pos_y = placed.x, placed.y
 
 		M.stacked_canvas:frame({ x = pos_x, y = pos_y, w = canvas_width, h = total_height })
 

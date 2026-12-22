@@ -300,3 +300,15 @@ helpers.describe("tooltip render: the combined footer is measured exactly once",
 			.. "measured and then bailed. Drawn: %s", table.concat(drawn, " | ")))
 	end)
 end)
+
+helpers.describe("stacked tooltip placement (caret-tooltip)", function()
+	helpers.it("flips the stacked rows above the caret's line at the bottom of the screen", function()
+		local source = assert(io.open("core/ui/ui/tooltip/renderer.lua", "rb"))
+		local text = source:read("*a")
+		source:close()
+		local body = assert(text:match("function M%.render_stacked(.-)\nend\n"))
+		helpers.assert_true(body:find("M.compute_position(anchor", 1, true) ~= nil,
+			"the stacked rows use the shared placement, whose flip the corpus pins")
+		helpers.assert_nil(body:find("caret_offset_y", 1, true), "and keep no copy of it")
+	end)
+end)
