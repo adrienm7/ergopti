@@ -94,6 +94,7 @@
 		"test:layout-context-keys": "node ./tools/test/test-layout-context-keys.cjs",
 		"test:layout-context-keys-all-sources": "node ./tools/test/test-layout-context-keys-all-sources.cjs",
 		"test:layout-analysis-views": "node ./tools/test/test-layout-analysis-views.cjs",
+		"test:site-locale-packs": "node ./tools/test/test-site-locale-packs.cjs",
 		"test:lab-strings": "node ./tools/test/test-lab-strings.cjs",
 		"test:site-compact-scripts": "node ./tools/test/test-site-compact-scripts.cjs",
 		"test:layout-analysis-walks": "node ./tools/test/test-layout-analysis-walks.cjs",

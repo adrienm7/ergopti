@@ -606,7 +606,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 880,
+			"ordinal": 881,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],

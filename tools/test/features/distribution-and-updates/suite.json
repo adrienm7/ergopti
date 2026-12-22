@@ -764,6 +764,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-compact-scripts.cjs"],
 			"repro": "npm run test:site-compact-scripts"
+		},
+		{
+			"id": "site-locale-packs",
+			"ordinal": 880,
+			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
+			"cmd": "node",
+			"args": ["tools/test/test-site-locale-packs.cjs"],
+			"repro": "npm run test:site-locale-packs"
 		}
 	]
 }

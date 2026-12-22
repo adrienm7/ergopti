@@ -30,6 +30,7 @@
  *    a visitor of the Lab downloads. The published copy drops both and
  *    renames nothing, since these classic scripts find each other by their
  *    global names. The app keeps the readable files.
+ * 7. A Lab page's strings, not the application's: site-locale-packs.cjs.
  *
  * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
@@ -42,6 +43,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { localePacks } = require('./site-locale-packs.cjs');
 
 /** The generated public tree, ignored by Git (manifest/paths.json public_tree). */
 const OUTPUT_REL = repoPaths.manifest.public_tree;
@@ -198,6 +200,13 @@ async function main() {
 		const compact = await compactScript(source, text);
 		fs.writeFileSync(target, compact);
 		saved += text.length - compact.length;
+	}
+	// The Lab pages' own strings, beside the shared tree's published files.
+	const shared = path.posix.dirname(publicUrl(`${PAGES_REL}/i18n.js`, repoPaths.manifest));
+	for (const [file, text] of localePacks()) {
+		const target = path.join(out, shared, '..', file);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, text);
 	}
 	console.log(
 		`build-site-static: ${files.length} files in ${OUTPUT_REL}/, ${Math.round(saved / BYTES_PER_KB)} KB of comments and spacing left out`
