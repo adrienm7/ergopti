@@ -6,7 +6,7 @@ title: Narrow no-break space
 term: Narrow no-break space
 aliases: [NNBSP, U+202F, espace fine insécable, thin no-break space, no-break thin space]
 category: typing
-summary: A narrow no-break space is a thin space, encoded as U+202F, that keeps two pieces of text on the same line, used in French before some punctuation and inside guillemets.
+summary: A narrow no-break space is a thin space, encoded as U+202F, that keeps two pieces of text on the same line. French uses it before some punctuation and inside guillemets.
 description: What the narrow no-break space (U+202F) is, where French typography uses it, and how it differs from an ordinary no-break space.
 related_terms: [guillemets, afnor-azerty, bepo, ergopti, hotstring]
 pages: [ergopti]
