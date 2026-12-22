@@ -49,7 +49,7 @@ Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effa
 
 Vous pouvez demander quelles données nous avons sur vous, et les faire corriger ou effacer. Vous pouvez aussi vous opposer à leur usage ou le faire limiter. En pratique, nous n’avons rien qui nomme un visiteur : nous ne pouvons donc souvent pas retrouver « vos » données.
 
-Pour exercer ces droits, écrivez-nous par le [formulaire privé de GitHub](site:private) ou par un message privé à l’éditeur sur [Discord](site:discord). Dites ce que vous voulez : voir vos données, les corriger, les effacer, ou vous opposer à leur usage. Ne le demandez pas dans un ticket public, que tout le monde peut lire. Nous répondons dans le mois. Il n’y a pas d’adresse électronique.
+Pour exercer ces droits, écrivez-nous par le [formulaire privé de GitHub](site:private) ou par un message privé à l’éditeur sur [Discord](site:discord). Dites ce que vous voulez : voir vos données, les corriger, les effacer, ou vous opposer à leur usage. Ne le demandez pas dans un ticket public, que tout le monde peut lire. Il n’y a pas d’adresse électronique.
 
 {contact}
 
