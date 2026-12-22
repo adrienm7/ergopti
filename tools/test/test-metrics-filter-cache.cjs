@@ -4,6 +4,10 @@
  * MODULE: Metrics Filter Projection Cache Regression Tests
  * DESCRIPTION:
  * Exercises the scripts loaded by the real dashboards, including native updates.
+ *
+ * Its callers give it a 4 GB heap: each of about a thousand pages stays alive
+ * while a promise job of its own waits for the event loop, which this
+ * synchronous file never turns, and together they reach Node's 2 GB default.
  * ==============================================================================
  */
 

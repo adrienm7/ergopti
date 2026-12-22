@@ -55,7 +55,7 @@
 			"ordinal": 56,
 			"name": "metrics filter projection caches and native invalidation",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-filter-cache.cjs"],
+			"args": ["--max-old-space-size=4096", "tools/test/test-metrics-filter-cache.cjs"],
 			"repro": "npm run test:metrics-filter-cache"
 		},
 		{
