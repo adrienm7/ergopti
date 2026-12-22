@@ -699,6 +699,8 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 						-- The opt-in output template; written only when set, so every
 						-- entry without it keeps the exact bytes it had before.
 						if e.template == true then line = line .. ", template = true" end
+						-- An entry the user turned off; written only when off.
+						if e.enabled == false then line = line .. ", enabled = false" end
 						-- Individual collision-priority override — written only when
 						-- set so entries that inherit the source default stay free
 						-- of the key (matches the AHK editor's on-disk format).

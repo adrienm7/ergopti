@@ -320,6 +320,8 @@ local function load_js_data(open_mode)
 							action            = e.action,
 							workflow          = e.workflow,
 							erase_trigger     = ActionEntry.erase_of(e),
+							-- Off when the file says `enabled = false`.
+							enabled           = e.enabled ~= false,
 						})
 					end
 				end
