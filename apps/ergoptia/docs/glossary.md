@@ -334,7 +334,7 @@ corrected tail words, orange for new continuation words, and no colour (gray)
 for unchanged text. Implemented by `process_prediction` in the shared Lua canon
 `packages/services/ai/src/common/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
 `packages/services/ai/src/windows/engine/api/parser.ahk`), pinned cross-driver by
-`_shared/tests/corpus/llm/process_prediction_vectors.json`. (Superseded the
+`packages/services/ai/tests/common/unit/process_prediction_vectors.json`. (Superseded the
 removed `TokenParser.js` word-level reference, 2026-06-13.)
 
 ---
