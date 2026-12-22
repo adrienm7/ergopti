@@ -16,8 +16,9 @@
 --- 2. Without a running Secret Service the vault cannot be created or opened
 ---    on this device: the refusal names that reason (store.unavailable) for the
 ---    menu, and the cipher keeps refusing typed text while a vault exists.
---- 3. The vault file is replaced atomically (a sibling temporary file renamed
----    over it), so a crash never leaves a half-written vault.key.
+--- 3. The vault file is replaced whole and synced (core/fs/engine/private_file.lua),
+---    so a crash never leaves a half-written vault.key, and this device keeps
+---    its own copy of it in the driver's state folder.
 --- 4. Initialization is owned: open() runs once per process and a second call
 ---    is refused, so two keyrings can never seal under two folder keys.
 --- ==============================================================================
@@ -28,6 +29,7 @@ local Logger = require("core.logger.engine.shim")
 local Keyring = require("metrics.engine.privacy.vault_keyring")
 local Sha256 = require("core.crypto.engine.sha256")
 local NativeCipher = require("core.network.engine.openssl_cipher")
+local PrivateFile = require("core.fs.engine.private_file")
 
 local LOG = "metrics.engine.privacy.vault"
 
@@ -35,12 +37,15 @@ local LOG = "metrics.engine.privacy.vault"
 --- reference of this device's key.
 local DEVICE_REFERENCE_FILE = "metrics_vault_device.ref"
 
+--- This device's copy of the vault file, beside that reference.
+local COPY_FILE = "metrics_vault_copy.key"
+
 --- The secret-tool entry id of this device's key.
 local DEVICE_ENTRY_ID = "metrics-vault-device"
 
 local _keyring = nil
 local _store_override = nil
-local _reference_path_override = nil
+local _state_folder_override = nil
 
 
 
@@ -65,9 +70,10 @@ local function token_store()
 	return _store_override or require("ai.engine.settings.api_token_store")
 end
 
-local function reference_path()
-	return _reference_path_override
-		or require("settings.engine.paths").state(DEVICE_REFERENCE_FILE)
+--- A file of this device's own state, never in the synced metrics folder.
+local function state_path(name)
+	if _state_folder_override then return _state_folder_override .. "/" .. name end
+	return require("settings.engine.paths").state(name)
 end
 
 --- Reads a whole file: its text, nil when absent, or false and a reason.
@@ -81,25 +87,6 @@ local function read_text(path)
 	handle:close()
 	if type(text) ~= "string" then return false, "read failed" end
 	return text
-end
-
---- Replaces a file atomically with a sibling temporary file.
-local function write_text(path, text)
-	local temporary = path .. ".tmp"
-	local handle, reason = io.open(temporary, "wb")
-	if not handle then return nil, tostring(reason) end
-	local written, write_reason = handle:write(text)
-	local closed = handle:close()
-	if not written or not closed then
-		os.remove(temporary)
-		return nil, tostring(write_reason or "write failed")
-	end
-	local renamed, rename_reason = os.rename(temporary, path)
-	if not renamed then
-		os.remove(temporary)
-		return nil, tostring(rename_reason)
-	end
-	return true
 end
 
 local function random(count)
@@ -126,7 +113,7 @@ end
 --- This device's key from the Secret Service: raw bytes, nil when never
 --- stored, or nil and the reason the store refused.
 local function store_get()
-	local reference, read_reason = read_text(reference_path())
+	local reference, read_reason = read_text(state_path(DEVICE_REFERENCE_FILE))
 	if reference == false then return nil, read_reason end
 	if reference == nil then return nil end
 	reference = reference:gsub("%s+$", "")
@@ -142,7 +129,7 @@ local function store_put(_, raw)
 		return nil, "no Secret Service accepted the device key (is GNOME Keyring or KWallet running?): "
 			.. tostring(reason)
 	end
-	return write_text(reference_path(), reference .. "\n")
+	return PrivateFile.replace(state_path(DEVICE_REFERENCE_FILE), reference .. "\n")
 end
 
 
@@ -173,7 +160,10 @@ function M.open(metrics_dir, cipher)
 		store_get = store_get,
 		store_put = store_put,
 		read_file = function() return read_text(path) end,
-		write_file = function(text) return write_text(path, text) end,
+		write_file = function(text) return PrivateFile.replace(path, text) end,
+		read_copy = function() return read_text(state_path(COPY_FILE)) end,
+		write_copy = function(text) return PrivateFile.replace(state_path(COPY_FILE), text) end,
+		warn = function(message) Logger.warn(LOG, "%s", message) end,
 	})
 	Logger.start(LOG, "Opening the metrics vault…")
 	local state, reason = _keyring.load()
@@ -200,9 +190,9 @@ end
 --- The open keyring, or nil before open().
 function M.keyring() return _keyring end
 
---- Replaces the Secret Service and the reference path (test seam).
-function M._set_store_for_test(store, path)
-	_store_override, _reference_path_override = store, path
+--- Replaces the Secret Service and the state folder (test seam).
+function M._set_store_for_test(store, folder)
+	_store_override, _state_folder_override = store, folder
 end
 
 --- Forgets the keyring (test seam: open() is once per process).

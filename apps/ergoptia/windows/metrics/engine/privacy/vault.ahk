@@ -20,7 +20,12 @@
 ;    the synced folder: a copied folder opens only with the recovery code.
 ; 3. Fail closed: a vault file that exists but does not open here leaves the
 ;    keyring locked, and KL_Enc_Encrypt then refuses to store typed text.
-; 4. No DllCall here: CNG and DPAPI stay in core/crypto/crypto.ahk and file
+; 4. vault.key is replaced whole and flushed (FSWriteReplaceOwned), and a write
+;    counts only once it reads back. This device keeps its own copy of the last
+;    file it opened in the local app folder and heals a lost file or line from
+;    it; two vaults created before a sync keep both keys (`former` lines). The
+;    rules are vault_keyring.lua's, sections FEATURES & RATIONALE 5 to 7.
+; 5. No DllCall here: CNG and DPAPI stay in core/crypto/crypto.ahk and file
 ;    access in core/fs/adapters, per the OS-purity ratchet.
 ; ==============================================================================
 
@@ -46,18 +51,24 @@ global KL_VAULT_ALPHABET := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 global KL_VAULT_FILE_HEADER := "ergopti-vault-v1"
 global KL_VAULT_FILE_NAME := "vault.key"
 global KL_VAULT_DEVICE_FILE_NAME := "vault_device.key"
+global KL_VAULT_COPY_FILE_NAME := "vault_copy.key"
 global KL_VAULT_DPAPI_ENTROPY := "ergopti-metrics-vault-device"
 global KL_VAULT_RECOVERY_ITERATIONS := 2048
+global KL_VAULT_MAX_RECOVERY_ITERATIONS := 100000
+global KL_VAULT_FORMER_CONTEXT := "ergopti-vault-former-v1"
 global KL_VAULT_SALT_BYTES := 16
+global KL_VAULT_IV_BYTES := 16
 
 ; Keyring state: "" before KL_Vault_Load, then "absent", "locked" or "unlocked".
 global KL_VAULT_State := ""
 global KL_VAULT_LockedReason := ""
 global KL_VAULT_FolderKey := ""
 global KL_VAULT_FolderId := ""
-global KL_VAULT_MacKeyBuf := ""
+; Every folder key this device opened: key id -> Map("key", Buffer, "mac", Buffer).
+global KL_VAULT_Known := Map()
 global KL_VAULT_FilePath := ""
 global KL_VAULT_DeviceKeyPath := ""
+global KL_VAULT_CopyPath := ""
 
 
 
@@ -157,6 +168,12 @@ KL_Vault_Pbkdf2(Secret, Salt, Iterations) {
 ; Whether a stored value is a version 2 envelope (by its marker only).
 KL_Vault_IsEnvelope(Value) {
 	return (Value is String) && SubStr(Value, 1, StrLen(KL_VAULT_MARKER) + 1) == KL_VAULT_MARKER . ":"
+}
+
+; Whether a value has the four whole fields of an envelope; nothing is authenticated.
+KL_Vault_IsWholeEnvelope(Value) {
+	return (Value is String)
+		&& RegExMatch(Value, "\Aergopti-enc-v2:[0-9a-fA-F]{16}:[0-9a-fA-F]{32}:[A-Za-z0-9+/]+=*:[0-9a-fA-F]{64}\z") > 0
 }
 
 ; Seals the fields of one encrypted value into its envelope.
@@ -295,7 +312,7 @@ KL_Vault_ParseRecoveryCode(Code, &Reason := "") {
 
 ; Wraps the folder key under a wrapping key as one envelope of its hex text.
 _KL_Vault_Seal(WrapKey, FolderKey) {
-	Iv := CryptoRandomBytes(16)
+	Iv := CryptoRandomBytes(KL_VAULT_IV_BYTES)
 	Plain := _KL_Vault_Utf8(KL_Vault_Hex(FolderKey))
 	Cipher := CryptoAesCbc(WrapKey, Iv, Plain.Ptr, Plain.Size, true)
 	if !(Cipher is Buffer)
@@ -325,76 +342,184 @@ _KL_Vault_Open(WrapKey, Envelope, FolderId, &Reason) {
 	return Key
 }
 
-; Parses a vault file into a Map, or "" with a reason.
+; Parses a vault file into a Map, or "" with a reason. A cut line refuses the
+; whole file: publishing it again would make the loss of a recovery code permanent.
 KL_Vault_ParseFile(Text, &Reason := "") {
+	Reason := "malformed"
 	Lines := []
 	for Line in StrSplit(StrReplace(Text, "`r`n", "`n"), "`n")
 		if Line != ""
 			Lines.Push(Line)
-	if !Lines.Length || Lines[1] !== KL_VAULT_FILE_HEADER {
+	if !Lines.Length
+		return ""
+	if Lines[1] !== KL_VAULT_FILE_HEADER {
 		Reason := "unknown-format"
 		return ""
 	}
-	File := Map("folder_id", "", "recovery", "", "devices", Map(), "order", [])
+	File := _KL_Vault_NewFile("")
 	loop Lines.Length - 1 {
 		Line := Lines[A_Index + 1]
 		if RegExMatch(Line, "\Afolder:([0-9a-fA-F]{16})\z", &M) && File["folder_id"] == ""
 			File["folder_id"] := M[1]
-		else if RegExMatch(Line, "\Arecovery:([0-9a-fA-F]{32}):(\d+):(.+)\z", &M) && KL_Vault_IsEnvelope(M[3])
+		else if RegExMatch(Line, "\Arecovery:([0-9a-fA-F]{32}):(\d{1,9}):(.+)\z", &M) && KL_Vault_IsWholeEnvelope(M[3])
 			&& !(File["recovery"] is Map)
 			File["recovery"] := Map("salt", M[1], "iterations", Integer(M[2]), "envelope", M[3])
-		else if RegExMatch(Line, "\Adevice:([0-9a-fA-F]{16}):(.+)\z", &M) && KL_Vault_IsEnvelope(M[2])
-			&& !File["devices"].Has(M[1]) {
-			File["devices"][M[1]] := M[2]
-			File["order"].Push(M[1])
-		} else {
-			Reason := "malformed"
+		else if RegExMatch(Line, "\Adevice:([0-9a-fA-F]{16}):(.+)\z", &M) && KL_Vault_IsWholeEnvelope(M[2])
+			&& !File["devices"].Has(M[1])
+			_KL_Vault_AddLine(File, "devices", "order", M[1], M[2])
+		else if RegExMatch(Line, "\Aformer:([0-9a-fA-F]{16}):(.+)\z", &M) && KL_Vault_IsWholeEnvelope(M[2])
+			&& !File["former"].Has(M[1])
+			_KL_Vault_AddLine(File, "former", "former_order", M[1], M[2])
+		else
 			return ""
-		}
 	}
-	if File["folder_id"] == "" || !(File["recovery"] is Map) || File["recovery"]["iterations"] < 1 {
-		Reason := "malformed"
+	if File["folder_id"] == "" || !(File["recovery"] is Map) || File["recovery"]["iterations"] < 1
+		|| File["recovery"]["iterations"] > KL_VAULT_MAX_RECOVERY_ITERATIONS
 		return ""
-	}
 	Reason := ""
 	return File
 }
 
-; Serializes a parsed vault file; device lines keep their first-seen order.
+; An empty parsed file of one folder key.
+_KL_Vault_NewFile(FolderId) {
+	return Map("folder_id", FolderId, "recovery", "", "devices", Map(), "order", [], "former", Map(), "former_order", [])
+}
+
+; Sets one keyed line of a parsed file and keeps the first-seen order.
+_KL_Vault_AddLine(File, Kind, OrderKind, Id, Envelope) {
+	if !File[Kind].Has(Id)
+		File[OrderKind].Push(Id)
+	File[Kind][Id] := Envelope
+}
+
+; Serializes a parsed vault file; device and former lines keep their first-seen order.
 KL_Vault_SerializeFile(File) {
 	Text := KL_VAULT_FILE_HEADER . "`nfolder:" . File["folder_id"] . "`nrecovery:" . File["recovery"]["salt"] . ":"
 		. File["recovery"]["iterations"] . ":" . File["recovery"]["envelope"] . "`n"
 	for Id in File["order"]
 		Text .= "device:" . Id . ":" . File["devices"][Id] . "`n"
+	for Id in File["former_order"]
+		Text .= "former:" . Id . ":" . File["former"][Id] . "`n"
 	return Text
 }
 
-; Points the keyring at its two files. Once per process.
+; Points the keyring at its three files. Once per process.
 ; @param MetricsDir {String} The metrics folder (vault.key lives at its root).
-; @param DeviceKeyPath {String} The DPAPI blob of this device's key, outside the synced folder.
-KL_Vault_Init(MetricsDir, DeviceKeyPath) {
-	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath
+; @param LocalDir {String} This device's own folder, never the synced one: the
+;   DPAPI blob of its key and its copy of the vault file.
+KL_Vault_Init(MetricsDir, LocalDir) {
+	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath
 	if KL_VAULT_FilePath != ""
 		throw Error("KL_Vault_Init: the metrics vault is already initialized")
 	KL_VAULT_FilePath := RTrim(MetricsDir, "\/") . "\" . KL_VAULT_FILE_NAME
-	KL_VAULT_DeviceKeyPath := DeviceKeyPath
+	KL_VAULT_DeviceKeyPath := RTrim(LocalDir, "\/") . "\" . KL_VAULT_DEVICE_FILE_NAME
+	KL_VAULT_CopyPath := RTrim(LocalDir, "\/") . "\" . KL_VAULT_COPY_FILE_NAME
 	LoggerInfo("Keystats", "Metrics vault: file {1}.", KL_VAULT_FilePath)
 }
 
-_KL_Vault_ReadFile() {
-	return FSExists(KL_VAULT_FilePath) ? FSReadStrict(KL_VAULT_FilePath) : ""
+; Reads a small text file.
+; @param Status {VarRef} "ok", "absent", or why an existing file cannot be read.
+; @return {String} Its text; "" unless Status is "ok".
+_KL_Vault_ReadText(Path, &Status) {
+	try {
+		if !FSStrictExists(Path) {
+			Status := "absent"
+			return ""
+		}
+		Text := FSReadStrict(Path)
+		Status := "ok"
+		return Text
+	} catch as Err {
+		Status := "unreadable: " . Err.Message
+		return ""
+	}
+}
+
+; This device's copy of the vault file: a Map, or "" with a Reason unless there is none.
+_KL_Vault_OwnCopy(&Reason) {
+	Reason := ""
+	Text := _KL_Vault_ReadText(KL_VAULT_CopyPath, &Status)
+	if Status == "absent"
+		return ""
+	if Status != "ok" {
+		Reason := Status
+		return ""
+	}
+	return KL_Vault_ParseFile(Text, &Reason)
+}
+
+; The vault file, or this device's copy when the file was lost or damaged. A file
+; of a later format is neither: it stays locked and untouched.
+; @param Lost {VarRef} True when the copy answered.
+_KL_Vault_CurrentFile(&Reason, &Lost) {
+	Lost := false
+	Text := _KL_Vault_ReadText(KL_VAULT_FilePath, &Status)
+	if Status != "ok" && Status != "absent" {
+		Reason := Status
+		return ""
+	}
+	if Status == "ok" {
+		File := KL_Vault_ParseFile(Text, &Reason)
+		if (File is Map) || Reason != "malformed"
+			return File
+	}
+	Copy := _KL_Vault_OwnCopy(&CopyReason)
+	if Copy is Map {
+		Lost := true, Reason := ""
+		return Copy
+	}
+	Reason := CopyReason != "" ? CopyReason : Status == "absent" ? "absent" : "malformed"
+	return ""
+}
+
+; Replaces one of the keyring's files whole and flushed. The stage name is this
+; process's own: a stage left by a crash must not refuse every later write.
+_KL_Vault_Replace(Path, Text, &Detail) {
+	static Sequence := 0
+	Sequence += 1
+	return FSWriteReplaceOwned(Path, Text, "." . A_ScriptHwnd . "-" . Sequence . ".tmp", &Detail)
+}
+
+; Keeps this device's copy equal to the vault file.
+_KL_Vault_KeepCopy(Text) {
+	Kept := _KL_Vault_ReadText(KL_VAULT_CopyPath, &Status)
+	if Status == "ok" && Kept == Text
+		return
+	if !_KL_Vault_Replace(KL_VAULT_CopyPath, Text, &Detail)
+		LoggerWarn("Keystats", "This device's copy of the vault file could not be written ({1}).", Detail)
+}
+
+; Publishes a vault file; it counts only once it reads back.
+_KL_Vault_Publish(File, &Reason) {
+	Text := KL_Vault_SerializeFile(File)
+	if !_KL_Vault_Replace(KL_VAULT_FilePath, Text, &Detail) {
+		Reason := "write-failed: " . Detail
+		return false
+	}
+	Written := _KL_Vault_ReadText(KL_VAULT_FilePath, &Status)
+	if Status != "ok" || !(Written == Text) {
+		Reason := "write-not-verified"
+		return false
+	}
+	_KL_Vault_KeepCopy(Text)
+	return true
 }
 
 ; This device's wrapping key, created and stored when Create is true.
 _KL_Vault_DeviceKey(Create, &Reason) {
 	Reason := ""
-	if FSExists(KL_VAULT_DeviceKeyPath) {
-		Key := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(FSReadStrict(KL_VAULT_DeviceKeyPath))), KL_VAULT_DPAPI_ENTROPY)
+	Stored := _KL_Vault_ReadText(KL_VAULT_DeviceKeyPath, &Status)
+	if Status == "ok" {
+		Key := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(Stored, " `t`r`n")), KL_VAULT_DPAPI_ENTROPY)
 		if !(Key is Buffer) || Key.Size != KL_VAULT_KEY_BYTES {
 			Reason := "store-corrupt"
 			return ""
 		}
 		return Key
+	}
+	if Status != "absent" {
+		Reason := Status
+		return ""
 	}
 	if !Create {
 		Reason := "needs-recovery"
@@ -406,20 +531,43 @@ _KL_Vault_DeviceKey(Create, &Reason) {
 		Reason := "store-failed"
 		return ""
 	}
-	FSWriteDurable(KL_VAULT_DeviceKeyPath, CryptoBase64Encode(Blob))
+	if !_KL_Vault_Replace(KL_VAULT_DeviceKeyPath, CryptoBase64Encode(Blob), &Detail) {
+		Reason := "store-failed: " . Detail
+		return ""
+	}
 	return Key
 }
 
-_KL_Vault_Unlock(Key) {
-	global KL_VAULT_State, KL_VAULT_LockedReason, KL_VAULT_FolderKey, KL_VAULT_FolderId, KL_VAULT_MacKeyBuf
-	KL_VAULT_FolderKey := Key, KL_VAULT_FolderId := KL_Vault_KeyId(Key), KL_VAULT_MacKeyBuf := KL_Vault_MacKey(Key)
+; The key that seals former folder keys, so a folder key never seals a key directly.
+_KL_Vault_FormerKey(Key) {
+	return KL_Vault_Hmac(Key, _KL_Vault_Utf8(KL_VAULT_FORMER_CONTEXT))
+}
+
+_KL_Vault_Learn(Key) {
+	KL_VAULT_Known[KL_Vault_KeyId(Key)] := Map("key", Key, "mac", KL_Vault_MacKey(Key))
+}
+
+; Takes the folder key and every former key its file carries.
+_KL_Vault_Unlock(Key, File) {
+	global KL_VAULT_State, KL_VAULT_LockedReason, KL_VAULT_FolderKey, KL_VAULT_FolderId, KL_VAULT_Known
+	KL_VAULT_FolderKey := Key, KL_VAULT_FolderId := KL_Vault_KeyId(Key), KL_VAULT_Known := Map()
+	_KL_Vault_Learn(Key)
+	for Id in File["former_order"] {
+		Former := _KL_Vault_Open(_KL_Vault_FormerKey(Key), File["former"][Id], Id, &Reason)
+		if Former is Buffer
+			_KL_Vault_Learn(Former)
+		else
+			LoggerWarn("Keystats", "The former folder key {1} could not be opened ({2}).", Id, Reason)
+	}
 	KL_VAULT_State := "unlocked", KL_VAULT_LockedReason := ""
 }
 
 _KL_Vault_Lock(Reason) {
-	global KL_VAULT_State, KL_VAULT_LockedReason, KL_VAULT_FolderKey, KL_VAULT_FolderId, KL_VAULT_MacKeyBuf
-	KL_VAULT_FolderKey := "", KL_VAULT_FolderId := "", KL_VAULT_MacKeyBuf := ""
+	global KL_VAULT_State, KL_VAULT_LockedReason, KL_VAULT_FolderKey, KL_VAULT_FolderId, KL_VAULT_Known
+	KL_VAULT_FolderKey := "", KL_VAULT_FolderId := "", KL_VAULT_Known := Map()
 	KL_VAULT_State := Reason == "absent" ? "absent" : "locked", KL_VAULT_LockedReason := Reason == "absent" ? "" : Reason
+	if KL_VAULT_State == "locked"
+		LoggerWarn("Keystats", "Metrics vault locked on this device ({1}); typed text is not stored.", Reason)
 	return KL_VAULT_State
 }
 
@@ -431,56 +579,118 @@ _KL_Vault_NewRecovery(Key) {
 		"envelope", _KL_Vault_Seal(WrapKey, Key)), KL_Vault_RecoveryCode(Secret)]
 }
 
-; Adds or replaces this device's wrapped copy in a parsed file.
-_KL_Vault_AddDevice(File, Key, &Reason) {
-	Wrapping := _KL_Vault_DeviceKey(true, &Reason)
-	if !(Wrapping is Buffer)
-		return false
+; Opens this device's line of a parsed file.
+_KL_Vault_OpenLine(File, Wrapping, &Reason) {
 	Id := KL_Vault_KeyId(Wrapping)
-	if !File["devices"].Has(Id)
-		File["order"].Push(Id)
-	File["devices"][Id] := _KL_Vault_Seal(Wrapping, Key)
+	if !File["devices"].Has(Id) {
+		Reason := "needs-recovery"
+		return ""
+	}
+	return _KL_Vault_Open(Wrapping, File["devices"][Id], File["folder_id"], &Reason)
+}
+
+; Adds the former keys of this device's copy that a synced file lacks: the lines
+; of the same vault as they are, and the key of another vault this device created
+; or used before, sealed under the current one.
+; @param Changed {VarRef} Whether a line was added.
+; @return {Boolean} False with a Reason when the other vault could not be carried over.
+_KL_Vault_KeepFormer(File, Key, Copy, Wrapping, &Changed, &Reason) {
+	Changed := false, Reason := ""
+	if !(Copy is Map)
+		return true
+	Carried := []
+	if Copy["folder_id"] == File["folder_id"] {
+		for Id in Copy["former_order"]
+			Carried.Push([Id, Copy["former"][Id]])
+	} else {
+		Other := _KL_Vault_OpenLine(Copy, Wrapping, &Reason)
+		if !(Other is Buffer)
+			return false
+		SealKey := _KL_Vault_FormerKey(Key)
+		Carried.Push([Copy["folder_id"], _KL_Vault_Seal(SealKey, Other)])
+		for Id in Copy["former_order"] {
+			Former := _KL_Vault_Open(_KL_Vault_FormerKey(Other), Copy["former"][Id], Id, &Reason)
+			if !(Former is Buffer)
+				return false
+			Carried.Push([Id, _KL_Vault_Seal(SealKey, Former)])
+		}
+	}
+	for Entry in Carried {
+		if Entry[1] == File["folder_id"] || File["former"].Has(Entry[1])
+			continue
+		_KL_Vault_AddLine(File, "former", "former_order", Entry[1], Entry[2])
+		Changed := true
+	}
 	return true
 }
 
-; Reads the vault file and opens it with this device's key when it can.
+; Reads the vault file, opens it with this device's key when it can and heals what
+; a sync lost from this device's copy.
 ; @return {String} "absent", "locked" or "unlocked" (KL_VAULT_LockedReason says why).
 KL_Vault_Load() {
 	if KL_VAULT_FilePath == ""
 		throw Error("KL_Vault_Load: call KL_Vault_Init first")
-	Text := _KL_Vault_ReadFile()
-	if Text == ""
-		return _KL_Vault_Lock("absent")
-	File := KL_Vault_ParseFile(Text, &Reason)
+	File := _KL_Vault_CurrentFile(&Reason, &Healed)
 	if !(File is Map)
 		return _KL_Vault_Lock(Reason)
 	Wrapping := _KL_Vault_DeviceKey(false, &Reason)
 	if !(Wrapping is Buffer)
 		return _KL_Vault_Lock(Reason)
-	Id := KL_Vault_KeyId(Wrapping)
-	if !File["devices"].Has(Id)
-		return _KL_Vault_Lock("needs-recovery")
-	Key := _KL_Vault_Open(Wrapping, File["devices"][Id], File["folder_id"], &Reason)
+	Copy := _KL_Vault_OwnCopy(&CopyReason)
+	if CopyReason != ""
+		LoggerWarn("Keystats", "This device's copy of the vault file is unusable ({1}).", CopyReason)
+	Key := _KL_Vault_OpenLine(File, Wrapping, &Reason)
+	if !(Key is Buffer) && (Copy is Map) && Copy["folder_id"] == File["folder_id"] {
+		Key := _KL_Vault_OpenLine(Copy, Wrapping, &CopyReason)
+		if Key is Buffer {
+			Id := KL_Vault_KeyId(Wrapping)
+			_KL_Vault_AddLine(File, "devices", "order", Id, Copy["devices"][Id])
+			Healed := true
+		}
+	}
 	if !(Key is Buffer)
 		return _KL_Vault_Lock(Reason)
-	_KL_Vault_Unlock(Key)
+	Kept := _KL_Vault_KeepFormer(File, Key, Copy, Wrapping, &Changed, &Reason)
+	if !Kept
+		LoggerWarn("Keystats", "The former vault of this device could not be carried over ({1}).", Reason)
+	_KL_Vault_Unlock(Key, File)
+	if Healed || Changed {
+		if _KL_Vault_Publish(File, &Reason)
+			LoggerWarn("Keystats", "The vault file had lost entries of this device; they were restored from its copy.")
+		else
+			LoggerWarn("Keystats", "The vault file could not be healed ({1}).", Reason)
+	} else if Kept {
+		; A copy whose key could not be carried over is the last trace of that
+		; key: it is never overwritten.
+		_KL_Vault_KeepCopy(KL_Vault_SerializeFile(File))
+	}
 	LoggerSuccess("Keystats", "Metrics vault unlocked.")
 	return KL_VAULT_State
 }
 
 ; Creates a vault and returns the recovery code to show once, or "" with a reason.
 KL_Vault_Create(&Reason := "") {
-	if _KL_Vault_ReadFile() != "" {
-		Reason := "exists"
+	_KL_Vault_ReadText(KL_VAULT_FilePath, &Status)
+	if Status != "absent" {
+		Reason := Status == "ok" ? "exists" : Status
+		return ""
+	}
+	Copy := _KL_Vault_OwnCopy(&Reason)
+	if (Copy is Map) || Reason != "" {
+		Reason := Reason != "" ? Reason : "exists"
 		return ""
 	}
 	Key := CryptoRandomBytes(KL_VAULT_KEY_BYTES)
 	Recovery := _KL_Vault_NewRecovery(Key)
-	File := Map("folder_id", KL_Vault_KeyId(Key), "recovery", Recovery[1], "devices", Map(), "order", [])
-	if !_KL_Vault_AddDevice(File, Key, &Reason)
+	File := _KL_Vault_NewFile(KL_Vault_KeyId(Key))
+	File["recovery"] := Recovery[1]
+	Wrapping := _KL_Vault_DeviceKey(true, &Reason)
+	if !(Wrapping is Buffer)
 		return ""
-	FSWriteDurable(KL_VAULT_FilePath, KL_Vault_SerializeFile(File))
-	_KL_Vault_Unlock(Key)
+	_KL_Vault_AddLine(File, "devices", "order", KL_Vault_KeyId(Wrapping), _KL_Vault_Seal(Wrapping, Key))
+	if !_KL_Vault_Publish(File, &Reason)
+		return ""
+	_KL_Vault_Unlock(Key, File)
 	LoggerSuccess("Keystats", "Metrics vault created.")
 	return Recovery[2]
 }
@@ -488,7 +698,7 @@ KL_Vault_Create(&Reason := "") {
 ; Opens the vault with a recovery code and adds this device's copy.
 ; @param Reason {VarRef} Why not: "malformed", "check-mismatch", "wrong-code", …
 KL_Vault_UnlockWithRecovery(Code, &Reason := "") {
-	File := KL_Vault_ParseFile(_KL_Vault_ReadFile(), &Reason)
+	File := _KL_Vault_CurrentFile(&Reason, &Lost)
 	if !(File is Map)
 		return false
 	Secret := KL_Vault_ParseRecoveryCode(Code, &Reason)
@@ -500,10 +710,25 @@ KL_Vault_UnlockWithRecovery(Code, &Reason := "") {
 		Reason := Reason == "unknown-key" ? "wrong-code" : Reason
 		return false
 	}
-	if !_KL_Vault_AddDevice(File, Key, &Reason)
+	Wrapping := _KL_Vault_DeviceKey(true, &Reason)
+	if !(Wrapping is Buffer)
 		return false
-	FSWriteDurable(KL_VAULT_FilePath, KL_Vault_SerializeFile(File))
-	_KL_Vault_Unlock(Key)
+	Copy := _KL_Vault_OwnCopy(&Reason)
+	; A copy that cannot be read may still hold another vault's key; a damaged
+	; one holds nothing any more.
+	if Reason != "" && Reason != "malformed"
+		return false
+	; Without this device's key the copy opens nothing any more: its other vault,
+	; if any, was already lost with that key.
+	Id := KL_Vault_KeyId(Wrapping)
+	if (Copy is Map) && !Copy["devices"].Has(Id)
+		Copy := ""
+	if !_KL_Vault_KeepFormer(File, Key, Copy, Wrapping, &Changed, &Reason)
+		return false
+	_KL_Vault_AddLine(File, "devices", "order", Id, _KL_Vault_Seal(Wrapping, Key))
+	if !_KL_Vault_Publish(File, &Reason)
+		return false
+	_KL_Vault_Unlock(Key, File)
 	LoggerSuccess("Keystats", "Metrics vault opened with the recovery code.")
 	return true
 }
@@ -514,7 +739,7 @@ KL_Vault_RenewRecovery(&Reason := "") {
 		Reason := "locked"
 		return ""
 	}
-	File := KL_Vault_ParseFile(_KL_Vault_ReadFile(), &Reason)
+	File := _KL_Vault_CurrentFile(&Reason, &Lost)
 	if !(File is Map)
 		return ""
 	if File["folder_id"] != KL_VAULT_FolderId {
@@ -523,20 +748,26 @@ KL_Vault_RenewRecovery(&Reason := "") {
 	}
 	Recovery := _KL_Vault_NewRecovery(KL_VAULT_FolderKey)
 	File["recovery"] := Recovery[1]
-	FSWriteDurable(KL_VAULT_FilePath, KL_Vault_SerializeFile(File))
+	if !_KL_Vault_Publish(File, &Reason)
+		return ""
 	LoggerSuccess("Keystats", "Metrics vault: a new recovery code replaces the previous one.")
 	return Recovery[2]
 }
 
-; The MAC key of a key id while unlocked, else "".
+; The MAC key of a folder key this device opened, else "".
 KL_Vault_MacKeyFor(Id) {
-	return (KL_VAULT_State == "unlocked" && Id = KL_VAULT_FolderId) ? KL_VAULT_MacKeyBuf : ""
+	return KL_VAULT_Known.Has(Id) ? KL_VAULT_Known[Id]["mac"] : ""
+}
+
+; The AES key of a folder key this device opened, else "".
+KL_Vault_KeyFor(Id) {
+	return KL_VAULT_Known.Has(Id) ? KL_VAULT_Known[Id]["key"] : ""
 }
 
 ; Forgets the keyring and its files (test seam: KL_Vault_Init is once per process).
 KL_Vault_ResetForTest() {
-	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_State
+	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath, KL_VAULT_State
 	_KL_Vault_Lock("absent")
 	KL_VAULT_State := ""
-	KL_VAULT_FilePath := "", KL_VAULT_DeviceKeyPath := ""
+	KL_VAULT_FilePath := "", KL_VAULT_DeviceKeyPath := "", KL_VAULT_CopyPath := ""
 }

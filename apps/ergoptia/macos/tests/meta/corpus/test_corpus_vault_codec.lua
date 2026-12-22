@@ -13,4 +13,5 @@ local handle = assert(io.open(helpers.shared("tests/corpus/keystats/vault_vector
 local vectors = assert(Json.decode(handle:read("*a")), "the vault vectors must decode")
 handle:close()
 
-require("tests.lua.metrics.vault_codec_contract").register(helpers, { vectors = vectors })
+require("tests.lua.metrics.vault_codec_contract").register(helpers,
+	{ vectors = vectors, aes = require("core.crypto.aes_cbc") })

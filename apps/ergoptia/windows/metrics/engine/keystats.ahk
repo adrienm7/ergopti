@@ -1100,8 +1100,9 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
     ; The metrics vault's file sits at the folder's root, shared by every
-    ; device that syncs it; this device's key stays in the local app folder.
-    KL_Vault_Init(metrics_dir, AppFoldersRoot() . KL_VAULT_DEVICE_FILE_NAME)
+    ; device that syncs it; this device's key and its copy of that file stay in
+    ; the local app folder.
+    KL_Vault_Init(metrics_dir, AppFoldersRoot())
     KL_Vault_Load()
     state_loaded := KL_LoadState()
 	; A prepared rotation must finish before an old offset is read against the

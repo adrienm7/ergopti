@@ -209,7 +209,4 @@ M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
 M.attach_vault = Cipher.attach_vault
 
---- The AES primitive of this driver, for the metrics vault's keyring.
-M.vault_aes = Aes
-
 return M

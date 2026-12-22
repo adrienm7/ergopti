@@ -23,7 +23,8 @@ end
 
 --- Registers the contract with a driver's test helpers.
 --- @param helpers table Test helpers of the driver suite.
---- @param env table { vectors = decoded vault_vectors.json }
+--- @param env table { vectors = decoded vault_vectors.json, aes = the driver's
+---   AES primitive { encrypt(key_hex, iv_hex, text) -> base64, decrypt } }
 function M.register(helpers, env)
 	local Vault = require("metrics.engine.privacy.vault_codec")
 	local digest = require("core.crypto.engine.sha256").digest
@@ -74,6 +75,41 @@ function M.register(helpers, env)
 			helpers.assert_eq(reason, "unknown-key")
 			_, reason = Vault.unwrap("ergopti-enc-v1:00:AA==", known, digest)
 			helpers.assert_eq(reason, "not-envelope")
+		end)
+
+		helpers.it("seals and opens real values with the driver's own AES", function()
+			for _, vector in ipairs(vectors.sealed) do
+				local key = unhex(vector.data_key)
+				local mac_key = Vault.mac_key(key, digest)
+				local fields = assert(Vault.unwrap(vector.envelope, function() return mac_key end, digest))
+				helpers.assert_eq(env.aes.decrypt(vector.data_key, fields.iv_hex, fields.ciphertext_b64), vector.plaintext)
+				helpers.assert_eq(Vault.wrap(Vault.key_id(key, digest), vector.iv_hex,
+					env.aes.encrypt(vector.data_key, vector.iv_hex, vector.plaintext), mac_key, digest), vector.envelope)
+			end
+		end)
+
+		helpers.it("opens the corpus vault file with its code and with its device key", function()
+			local Keyring = require("metrics.engine.privacy.vault_keyring")
+			local file = vectors.vault_file
+			for _, device_key in ipairs({ unhex(file.device_key), ("n"):rep(32) }) do
+				local text, copy = file.text, nil
+				local keyring = Keyring.new({
+					digest = digest, random = function(count) return ("r"):rep(count) end,
+					aes_encrypt = env.aes.encrypt, aes_decrypt = env.aes.decrypt,
+					store_get = function() return device_key end,
+					store_put = function() error("the device key exists") end,
+					read_file = function() return text end,
+					write_file = function(value) text = value return true end,
+					read_copy = function() return copy end,
+					write_copy = function(value) copy = value return true end,
+					warn = error,
+				})
+				if keyring.load() == "locked" then
+					helpers.assert_true(keyring.unlock_with_recovery(file.recovery_code))
+				end
+				helpers.assert_eq((keyring.active()), file.folder_key)
+				helpers.assert_eq(keyring.key_hex_for(Vault.key_id(unhex(file.former_key), digest)), file.former_key)
+			end
 		end)
 
 		helpers.it("formats and reads back every recovery code", function()

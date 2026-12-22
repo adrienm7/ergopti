@@ -1,5 +1,5 @@
 {
-	"_description": "Metrics vault codec vectors (envelope version 2, key ids, recovery codes), computed with Python's hmac and hashlib. The macOS and Linux suites replay them on _shared/metrics/engine/privacy/vault_codec.lua and the JS gate on Node's crypto. Raw bytes are hex.",
+	"_description": "Metrics vault codec vectors (envelope version 2, key ids, recovery codes), computed with Python's hmac and hashlib. The macOS and Linux suites replay them on _shared/metrics/engine/privacy/vault_codec.lua and the JS gate on Node's crypto. Raw bytes are hex. `sealed` holds real AES-256-CBC values and `vault_file` one whole vault.key, both made by Node's crypto.",
 	"marker": "ergopti-enc-v2",
 	"hmac": [
 		{
@@ -88,5 +88,38 @@
 			"code": "U410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
 			"reason": "malformed"
 		}
-	]
+	],
+	"sealed": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "b54c6b17f826410bbb7872ca75b5b0f3",
+			"plaintext": "a",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:b54c6b17f826410bbb7872ca75b5b0f3:7rmJhltpJuqSvt0ma9Hmjg==:fed7e4f4e3e624e5d2dc46eb637d5c6187c1662d4f06637e120db616de3e0e7c"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "2a4ad415636b84964d4b71c3051bed02",
+			"plaintext": "exactly 16 bytes",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:2a4ad415636b84964d4b71c3051bed02:WHsoP0EHYHydJBREZ17twiKib8ZTxK2eWU+9kkMB0bA=:d3e28dd24f00fb8e3ef61d6edd5b97bce6adc7b3fa8da71291b030bacf42ae4a"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "d4e92ae0203577497b23f36c08ebab53",
+			"plaintext": "Texte tapé — « déjà vu »\n\ttab",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:d4e92ae0203577497b23f36c08ebab53:WJnJ8TNFk0Nb+4zcEPWo7sL0BMkGqKPB+479Lvqg+Sh7FKO2A/9WAKqUvOTm5bDy:850197d3a05fa69e3a7b281d7a942454210596597a6435547a79481052e8b18e"
+		},
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"iv_hex": "2d6b7ab90a5f55f8c41d6c5d70c8acd4",
+			"plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:2d6b7ab90a5f55f8c41d6c5d70c8acd4:d2lvKpxbcgYuD8NsiJbOeMJ8ygVzldNh0HF5iBuoV9fOHxksWG83MS+y6TeiUPLfmEHh+bdz8mFMr8IOPhjqukpsS/5nIo0cl13P+3YA2uUlWPyBbjj6i/sVXML1c9PoNfBRdMc5sBm/34q6VpsXhBF40spLTwZgQ1wKFetZb6Gk7CKARYkD2XJL//2rqI0Jyq35Lovq/Dd4Wh3I7yO4YY7TWqOUxj4I53q6SRfVn7SvH0iZAM24rx7SX30yg86eHDLBNXCe0idCJieYPTgOupzi/mAnaLodzk7/n41EiWtFMyw+5oXCzcVow3/fvZOgi65CXm7wNNxNCddfcJ4NoGMZ1xSoLXCjt7pyyCPZ3clrlthaDzLVsLTQWNsODBTaKKsPmWzNgCIau1nDvIeSVg==:50df61235389a9116a1cfb94f923a0c6ae5620db1e60919430c30ee94e08f826"
+		}
+	],
+	"vault_file": {
+		"recovery_code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+		"device_key": "68144a455282fe71975ae0cc4e3d7ba4f8a76b86b66c85a028b940be9d76c7eb",
+		"folder_key": "3d23ad1340194ea4015c7df4c8178b3982d3eafe937866407f5cf22b9beb1ea8",
+		"former_key": "e722f8a52027dd951cb8b079eab2c887aec504366253e7772ebe88aea881a122",
+		"text": "ergopti-vault-v1\nfolder:5646fe5e71d6b8a9\nrecovery:0e46d95a082803fb1df243efe8779cd2:2048:ergopti-enc-v2:00b343fc650009de:417edbb06796974227ddcb3f920c0a1d:qXKvzqKUTLv9L9tHvYvnoegKxVdKMvBZXzarwwkp3uP7tyJj510V4WssFSCL7jmGNoXv7agdiD4p28KEOJm2+X0DfDqWPzIoQINNSlyl8iQ=:2d5d7f1b0b31122baf4b4433aa8c55b07f163e8984dee5130e61d7af7f98323b\ndevice:7aeaf0f4706b5d73:ergopti-enc-v2:7aeaf0f4706b5d73:3baa8eb8d3542260ea800fa9f517fd1e:33yg/DgvIN3hKV0OgL5pg4JSkdNbzQv0dVPUaNJAeA3bjg2Jtin5B4xwtbZrgzC7+9Xp8MQzBFa1JEtyfp0uAgg+oBIqetQFTC9rzY2R+yU=:cdd9c6c6bae11eb739119899d9280970e67e43dcbbd8f368a54d3b01c42981d8\nformer:cbde3e0a4a7a2ce2:ergopti-enc-v2:22aafc68a6a65f19:ce256baf6686849c56fbf34a73652ffb:Vua9WdvXISL0m3LUqP7D5hbemsriXyEhizf9bqh1c2Ejul7YnDu8qRuumCd4A1mk9VLrvCnkviDCchHlmV35M0bMNj3Kkh+JAhtVoLylz8g=:ee7f959ab95ba598154413f3fdc0b67d8e5d1878fa8cd0b1af712d13b4b68905\n"
+	}
 }

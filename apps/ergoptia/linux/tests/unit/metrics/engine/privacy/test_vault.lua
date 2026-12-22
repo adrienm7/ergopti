@@ -37,14 +37,14 @@ end
 local function temporary_folder()
 	local dir = os.tmpname()
 	os.remove(dir)
-	assert(Shell.run("mkdir -- " .. Shell.quote(dir)))
+	assert(Shell.run("mkdir -p -- " .. Shell.quote(dir .. "/state")))
 	return dir
 end
 
 --- A fresh vault module and a scripted cipher that records the attached keyring.
 local function fresh(store, folder)
 	local Vault = helpers.fresh_module("metrics.engine.privacy.vault")
-	Vault._set_store_for_test(store, folder .. "/device.ref")
+	Vault._set_store_for_test(store, folder .. "/state")
 	local cipher = { attached = nil }
 	function cipher.attach_vault(keyring) cipher.attached = keyring end
 	return Vault, cipher
@@ -65,6 +65,37 @@ helpers.describe("metrics vault (Linux ports)", function()
 		local again, again_cipher = fresh(store, folder)
 		helpers.assert_eq(again.open(folder, again_cipher), "unlocked")
 		helpers.assert_true(again_cipher.attached == again.keyring(), "the keyring is attached to the cipher")
+		Shell.run("rm -rf -- " .. Shell.quote(folder))
+	end)
+
+	helpers.it("restores a deleted vault file from this device's own copy (vault-own-copy)", function()
+		local folder, store = temporary_folder(), fake_store(false)
+		local Vault, cipher = fresh(store, folder)
+		Vault.open(folder, cipher)
+		assert(Vault.keyring().create())
+		local function read(path)
+			local handle = assert(io.open(path, "rb"))
+			local text = handle:read("*a")
+			handle:close()
+			return text
+		end
+		local text = read(folder .. "/vault.key")
+		helpers.assert_eq(read(folder .. "/state/metrics_vault_copy.key"), text)
+		assert(os.remove(folder .. "/vault.key"))
+		local again, again_cipher = fresh(store, folder)
+		helpers.assert_eq(again.open(folder, again_cipher), "unlocked")
+		helpers.assert_eq(read(folder .. "/vault.key"), text)
+		Shell.run("rm -rf -- " .. Shell.quote(folder))
+	end)
+
+	helpers.it("creates no vault when its file cannot be written", function()
+		local folder = temporary_folder()
+		local Vault, cipher = fresh(fake_store(false), folder)
+		helpers.assert_eq(Vault.open(folder .. "/missing", cipher), "absent")
+		local code, reason = Vault.keyring().create()
+		helpers.assert_nil(code)
+		helpers.assert_true(tostring(reason):find("cannot create", 1, true) ~= nil, tostring(reason))
+		helpers.assert_eq(Vault.keyring().state(), "absent")
 		Shell.run("rm -rf -- " .. Shell.quote(folder))
 	end)
 

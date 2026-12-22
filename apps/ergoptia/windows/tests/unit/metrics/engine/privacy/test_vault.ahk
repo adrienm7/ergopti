@@ -94,7 +94,7 @@ _KLV_WithVault(Body) {
 	DirCreate(Root)
 	try {
 		KL_Vault_ResetForTest()
-		KL_Vault_Init(Root, Root . "\device_a.key")
+		_KLV_InitDevice(Root, "device_a")
 		Body(Root)
 	} finally {
 		KL_Vault_ResetForTest()
@@ -103,11 +103,24 @@ _KLV_WithVault(Body) {
 	}
 }
 
-; Reopens the vault of Root as the device whose key is at DeviceKey.
-_KLV_AsDevice(Root, DeviceKey) {
+; Points the keyring at Root as the device whose local folder is Device.
+_KLV_InitDevice(Root, Device) {
+	DirCreate(Root . "\" . Device)
+	KL_Vault_Init(Root, Root . "\" . Device)
+}
+
+; Reopens the vault of Root as the device whose local folder is Device.
+_KLV_AsDevice(Root, Device) {
 	KL_Vault_ResetForTest()
-	KL_Vault_Init(Root, Root . "\" . DeviceKey)
+	_KLV_InitDevice(Root, Device)
 	return KL_Vault_Load()
+}
+
+; Replaces a file's text exactly.
+_KLV_Put(Path, Text) {
+	if FileExist(Path)
+		FileDelete(Path)
+	FileAppend(Text, Path, "UTF-8-RAW")
 }
 
 _KLV_CreateAndReopen() {
@@ -120,20 +133,126 @@ _KLV_CreateAndReopenBody(Root) {
 	AssertEqual("unlocked", KL_VAULT_State)
 	AssertEqual("", KL_Vault_Create(&Reason))
 	AssertEqual("exists", Reason)
-	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a.key"), "the same device reopens it")
-	AssertEqual("locked", _KLV_AsDevice(Root, "device_b.key"))
+	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a"), "the same device reopens it")
+	AssertEqual("locked", _KLV_AsDevice(Root, "device_b"))
 	AssertEqual("needs-recovery", KL_VAULT_LockedReason)
 	AssertTrue(KL_Vault_UnlockWithRecovery(StrLower(Code), &Reason), "the second device opens with the code")
-	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_b.key"), "the second device now has its own copy")
+	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_b"), "the second device now has its own copy")
 	NewCode := KL_Vault_RenewRecovery(&Reason)
 	AssertTrue(NewCode != "" && NewCode != Code, "a new code replaces the old one")
-	_KLV_AsDevice(Root, "device_c.key")
+	_KLV_AsDevice(Root, "device_c")
 	AssertFalse(KL_Vault_UnlockWithRecovery(Code, &Reason))
 	AssertEqual("wrong-code", Reason, "the old code is retired")
 	AssertTrue(KL_Vault_UnlockWithRecovery(NewCode, &Reason))
 }
 Test("Metrics vault: a recovery code opens a second device and a new code retires the old (vault-keyring)",
 	_KLV_CreateAndReopen)
+
+_KLV_SealedCorpus() {
+	Vectors := _KLV_Vectors()
+	AssertTrue(Vectors["sealed"].Length >= 4, "the corpus keeps its sealed values")
+	for Vector in Vectors["sealed"] {
+		Key := KL_Vault_Unhex(Vector["data_key"]), Iv := KL_Vault_Unhex(Vector["iv_hex"])
+		Plain := _KL_Vault_Utf8(Vector["plaintext"])
+		Cipher := CryptoAesCbc(Key, Iv, Plain.Ptr, Plain.Size, true)
+		Cipher.Size := Cipher.UsedSize
+		AssertEqual(Vector["envelope"], KL_Vault_Wrap(KL_Vault_KeyId(Key), Vector["iv_hex"],
+			CryptoBase64Encode(Cipher), KL_Vault_MacKey(Key)), "CNG writes the corpus bytes")
+	}
+}
+Test("Metrics vault: sealed corpus values match CNG's AES (vault-codec)", _KLV_SealedCorpus)
+
+_KLV_CorpusFile() {
+	_KLV_WithVault(_KLV_CorpusFileBody)
+}
+_KLV_CorpusFileBody(Root) {
+	Expected := _KLV_Vectors()["vault_file"]
+	_KLV_Put(Root . "\vault.key", Expected["text"])
+	AssertEqual("locked", KL_Vault_Load())
+	AssertTrue(KL_Vault_UnlockWithRecovery(Expected["recovery_code"], &Reason), "the corpus code opens it: " . Reason)
+	AssertEqual(Expected["folder_key"], KL_Vault_Hex(KL_VAULT_FolderKey))
+	Former := KL_Vault_Unhex(Expected["former_key"])
+	AssertEqual(Expected["former_key"], KL_Vault_Hex(KL_Vault_KeyFor(KL_Vault_KeyId(Former))), "the former key opens")
+}
+Test("Metrics vault: the vault file another system wrote opens with its code (vault-keyring)", _KLV_CorpusFile)
+
+_KLV_OwnCopy() {
+	_KLV_WithVault(_KLV_OwnCopyBody)
+}
+_KLV_OwnCopyBody(Root) {
+	Path := Root . "\vault.key"
+	KL_Vault_Load()
+	AssertTrue(KL_Vault_Create(&Reason) != "", "created: " . Reason)
+	Whole := FileRead(Path, "UTF-8"), Key := KL_Vault_Hex(KL_VAULT_FolderKey)
+	for Damaged in ["", SubStr(Whole, 1, 120)] {
+		_KLV_Put(Path, Damaged)
+		AssertEqual("exists", (KL_Vault_Create(&Reason), Reason), "an empty or cut file is not an absent vault")
+		AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a"))
+		AssertEqual(Key, KL_Vault_Hex(KL_VAULT_FolderKey))
+		AssertEqual(Whole, FileRead(Path, "UTF-8"), "the copy restores the damaged file")
+	}
+	FileDelete(Path)
+	AssertEqual("", KL_Vault_Create(&Reason), "no second vault replaces a lost one")
+	AssertEqual("exists", Reason)
+	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a"))
+	AssertEqual(Whole, FileRead(Path, "UTF-8"))
+	_KLV_Put(Path, "ergopti-vault-v9`nfuture`n")
+	AssertEqual("locked", _KLV_AsDevice(Root, "device_a"))
+	AssertEqual("unknown-format", KL_VAULT_LockedReason)
+	AssertEqual("ergopti-vault-v9`nfuture`n", FileRead(Path, "UTF-8"), "a later format is left untouched")
+}
+Test("Metrics vault: this device's copy restores a lost or damaged vault file (vault-own-copy)", _KLV_OwnCopy)
+
+_KLV_WriteRefused() {
+	_KLV_WithVault(_KLV_WriteRefusedBody)
+}
+_KLV_WriteRefusedBody(Root) {
+	KL_Vault_ResetForTest()
+	DirCreate(Root . "\local")
+	KL_Vault_Init(Root . "\missing", Root . "\local")
+	AssertEqual("absent", KL_Vault_Load())
+	AssertEqual("", KL_Vault_Create(&Reason), "no code is shown for a vault that is not on disk")
+	AssertTrue(InStr(Reason, "write-failed") == 1, Reason)
+	AssertEqual("absent", KL_VAULT_State, "and nothing is sealed under its key")
+}
+Test("Metrics vault: a vault that cannot be written is not created (vault-durable-write)", _KLV_WriteRefused)
+
+_KLV_TwoCreations() {
+	_KLV_WithVault(_KLV_TwoCreationsBody)
+}
+_KLV_TwoCreationsBody(Root) {
+	Path := Root . "\vault.key"
+	KL_Enc_SetEnabled(true)
+	KL_Vault_Load()
+	Code := KL_Vault_Create(&Reason)
+	Surviving := FileRead(Path, "UTF-8"), SurvivingId := KL_VAULT_FolderId
+	FileDelete(Path)
+	AssertEqual("absent", _KLV_AsDevice(Root, "device_b"))
+	KL_Vault_Create(&Reason)
+	Row := KL_Enc_Encrypt("b", 1, "typed before the sync")
+	_KLV_Put(Path, Surviving)
+	AssertEqual("locked", _KLV_AsDevice(Root, "device_b"))
+	AssertEqual("needs-recovery", KL_VAULT_LockedReason)
+	AssertTrue(KL_Vault_UnlockWithRecovery(Code, &Reason), Reason)
+	AssertEqual(SurvivingId, KL_VAULT_FolderId, "new rows use the surviving vault")
+	AssertEqual("typed before the sync", KL_Enc_Decrypt(Row), "the former key is kept")
+	_KLV_AsDevice(Root, "device_c")
+	AssertTrue(KL_Vault_UnlockWithRecovery(Code, &Reason), Reason)
+	AssertEqual("typed before the sync", KL_Enc_Decrypt(Row), "every device reads the former vault's rows")
+	; A sync brings back the file without the two joined devices
+	_KLV_Put(Path, Surviving)
+	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_c"), "a dropped device heals its line")
+	AssertEqual("typed before the sync", KL_Enc_Decrypt(Row))
+}
+Test("Metrics vault: two vaults created before a sync keep both keys (vault-two-creations)", _KLV_TwoCreations)
+
+_KLV_KdfBound() {
+	Reason := ""
+	Hostile := RegExReplace(_KLV_Vectors()["vault_file"]["text"], "(recovery:[0-9a-f]+:)\d+:", "${1}999999999:")
+	AssertEqual("", KL_Vault_ParseFile(Hostile, &Reason), "a hostile count would freeze the driver")
+	AssertEqual("malformed", Reason)
+}
+Test("Metrics vault: a derivation count beyond the bound is refused (vault-kdf-bound)", _KLV_KdfBound)
 
 _KLV_CipherV2() {
 	_KLV_WithVault(_KLV_CipherV2Body)
@@ -145,10 +264,11 @@ _KLV_CipherV2Body(Root) {
 	Stored := KL_Enc_Encrypt("dev", 7, "texte tapé")
 	AssertTrue(KL_Vault_IsEnvelope(Stored), "a vault seals version 2")
 	AssertEqual("texte tapé", KL_Enc_Decrypt(Stored))
+	AssertTrue(KL_Enc_Encrypt("dev", 7, "texte tapé") != Stored, "one row written again gets a fresh IV (vault-random-iv)")
 	Last := SubStr(Stored, -1)
 	AssertEqual("", KL_Enc_Decrypt(SubStr(Stored, 1, -1) . (Last == "0" ? "1" : "0")), "a MAC mismatch is refused")
 	AssertEqual("plain", KL_Enc_Decrypt("plain"))
-	_KLV_AsDevice(Root, "device_b.key")
+	_KLV_AsDevice(Root, "device_b")
 	AssertEqual("", KL_Enc_Encrypt("dev", 8, "typed"), "a locked vault refuses, with no version 1 fallback")
 	AssertFalse(KL_Enc_IsAvailable())
 }
