@@ -1949,16 +1949,14 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 }
 
 ; match.ahk filters candidates by the typed languages and dispatch.ahk notes the
-; entry each fire produced and reads the insertion policy while loading, so the
-; matcher owns those dependencies instead of relying on another module having
-; been included first.
+; entry each fire produced, so the matcher owns that dependency instead of
+; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
 #Include %A_LineFile%\..\..\catalogue\app_scope.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
 #Include inline_completion.ahk
-#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
 #Include %A_LineFile%\..\..\expander\insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk

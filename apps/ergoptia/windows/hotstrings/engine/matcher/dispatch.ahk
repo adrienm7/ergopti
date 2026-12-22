@@ -19,6 +19,10 @@
 ; Included by hotstrings/engine/matcher/engine_main.ahk.
 ; ==============================================================================
 
+; HSE_TERMINAL_INPUT_EXES reads the policy while this file loads, so the
+; dependency cannot wait for another module to include it.
+#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
+
 ; Number of milliseconds we wait after the SendEvent burst before
 ; releasing HSE_Suppressed. Just enough margin for the OS message loop
 ; to drain the BackSpace/Replacement events through the InputHook so
