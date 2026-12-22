@@ -136,8 +136,9 @@ Enter. A click, an arrow or a change of field forgets it.
 
 ## Proof
 
-1. Idempotence: text that is already typographic, typed again, never changes.
-2. Neutrality: code, URLs, e-mail addresses, times, IPv6 and JSON never change.
+1. Idempotence: the typographic texts of the vectors, typed again, never change.
+2. Neutrality: the code, URLs, e-mail addresses, times, IPv6 and JSON of the
+   vectors never change.
 3. French corpus: three novels whose files carry full typography are typed the
    plain way, with and without the habit spaces, and compared with the original.
 4. The Lua, JavaScript and AutoHotkey engines give the same answer on the
