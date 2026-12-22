@@ -295,13 +295,13 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	} else if (Action == "metrics.backup_now") {
 		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_BackupNow, SessionEpoch))
 	} else if (Action == "new_clipboard") {
-		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data), -1)
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data))
 	} else if (Action == "export_file") {
-		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_ExportFile, Data), -1)
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_ExportFile, Data))
 	} else if (Action == "store_read") {
-		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreRead), -1)
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreRead))
 	} else if (Action == "store_write") {
-		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreWrite, Data), -1)
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreWrite, Data))
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
