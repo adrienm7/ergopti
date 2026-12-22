@@ -24,19 +24,18 @@
 	--bg: var(--theme-bg);
 	--surface: var(--theme-surface);
 	--surface-2: var(--theme-surface-2);
-	--border: var(--theme-grey-d8d8de);
+	--border: var(--theme-separator);
 	--text: var(--theme-text);
 	--sub: var(--theme-sub);
 	--accent: var(--theme-accent);
 	--accent-soft: var(--theme-accent-soft);
-	--shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.08);
+	--shadow: 0 0.0625rem 0.1875rem rgba(var(--scale-shadow-rgb), 0.08);
 	--radius: 0.625rem;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--border: var(--theme-gray4-dark);
-		--shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.4);
+		--shadow: 0 0.0625rem 0.1875rem rgba(var(--scale-shadow-rgb), 0.4);
 	}
 }
 
@@ -537,7 +536,7 @@ body {
 }
 
 .param-error {
-	color: var(--theme-hue-d70015);
+	color: var(--scale-fail);
 }
 
 .param-buttons {
