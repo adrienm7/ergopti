@@ -461,6 +461,8 @@ _OnbWeb_InjectInitData(SessionEpoch := unset, ReadFn := OnboardingReadCurrentVal
 		; The page fills the metrics consent warning with this path; later folder
 		; changes arrive through resolveMetricsPath -> window.setMetricsPath.
 		. ",metrics_path:" . _OnbWeb_JsStr(_Onboarding_MetricsPathFor(ConfigDir))
+		; The tools the import step names: existence checks only.
+		. ",import_detected:" . ImportDetection_PayloadJson()
 		. ",strings:" . StringsFn.Call(_ob_locale)
 		. "})"
 	return _OnbWeb_Eval(js, SessionEpoch)
@@ -596,8 +598,8 @@ _OnbWeb_LoadExistingConfig(Dir, Request, SessionEpoch := unset, ReadFn := Onboar
 
 ; Validates the page's finish payload before anything changes.
 ; @param Answers any The payload's "answers" value.
-; @returns {Map|String} "locale", "config_dir", "rows" and "tap_hold_keys", or
-;   why it was refused.
+; @returns {Map|String} "locale", "config_dir", "rows", "tap_hold_keys" and
+;   "import_now", or why it was refused.
 _OnbWeb_FinishPlan(Answers) {
 	if !(Answers is Map)
 		return "the answers are not an object"
@@ -616,8 +618,11 @@ _OnbWeb_FinishPlan(Answers) {
 	TapHoldKeys := OnboardingTapHoldKeys(Index, Answers.Get("operations", ""))
 	if !(TapHoldKeys is Array)
 		return TapHoldKeys
+	ImportNow := Answers.Get("import_now", "")
+	if !_OnboardingIsBoolean(ImportNow)
+		return "the import answer is not true or false"
 	return Map("locale", Locale, "config_dir", ConfigDir, "rows", Rows,
-		"tap_hold_keys", TapHoldKeys)
+		"tap_hold_keys", TapHoldKeys, "import_now", ImportNow)
 }
 
 ; Commits the validated answers through _Onboarding_Commit (config.toml, the
@@ -658,7 +663,8 @@ _OnbWeb_Finish(Answers, SessionEpoch := unset) {
 	; config/path owners remain held until that callback, and a refused reload
 	; leaves this retry surface intact.
 	TapHoldKeys := Plan["tap_hold_keys"]
-	return _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset)
+	return OnboardingImportRequest_AroundCommit(Plan["import_now"],
+		() => _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset))
 }
 
 ; Starts the elevated touchpad-gesture configuration (registry value set + PnP

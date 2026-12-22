@@ -54,7 +54,7 @@ _TOAN_Op(Path, Value) => Map("path", Path, "value", Value)
 
 ; A finish payload in the shape the page sends.
 _TOAN_Answers(Operations, Locale := "fr", ConfigDir := "") {
-	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations)
+	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations, "import_now", 0)
 }
 
 ; The row a batch writes for a path, or 0.
@@ -307,7 +307,14 @@ _TOAN_FinishPlanValidatesBeforeAnyChange() {
 	AssertEqual(1, TapHolds["rows"].Length, "the category switch is the only config.toml row")
 	AssertEqual(1, TapHolds["tap_hold_keys"].Length)
 	AssertEqual("right_ctrl", TapHolds["tap_hold_keys"][1])
+	AssertEqual(0, Plan["import_now"], "the import is declined unless the last step asks for it")
+	WithoutImport := _TOAN_Answers([_TOAN_Op("gestures.enabled", true)])
+	WithoutImport.Delete("import_now")
+	Unclear := _TOAN_Answers([_TOAN_Op("gestures.enabled", true)])
+	Unclear["import_now"] := "true"
 	Invalid := [
+		WithoutImport,
+		Unclear,
 		_TOAN_Answers([_TOAN_Op("gestures.enabled", true)], "xx"),
 		_TOAN_Answers([_TOAN_Op("gestures.enabled", true)], "fr", 7),
 		Map("locale", "fr", "config_dir", "", "use_ergopti", true),

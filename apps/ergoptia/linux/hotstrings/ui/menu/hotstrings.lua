@@ -1333,18 +1333,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 				{ personal_hotstring_open_editor = function() return ctx.webview.show("hotstring_editor") end },
 				{ personal_hotstring_editor_ready = editor_ready })
-			-- « Importer depuis une autre application… »: an open editor opens its
-			-- import dialog at once; a new one opens on it through its init payload.
-			local function open_import()
-				if type(ctx.webview.eval_js) == "function"
-					and ctx.webview.eval_js("hotstring_editor", "HotstringImportWizard.open()") == true then
-					return true
-				end
-				require("hotstrings.ui.hotstring_editor.bridge").set_pending_mode("import")
-				return ctx.webview.show("hotstring_editor")
-			end
 			local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
-				{ personal_hotstring_import = open_import },
+				{ personal_hotstring_import = function()
+					return require("hotstrings.ui.hotstring_editor.bridge").open_import(ctx.webview)
+				end },
 				{ personal_hotstring_editor_ready = editor_ready })
 
 			local ok_editor, Editor = pcall(require, "hotstrings.ui.hotstring_editor.bridge")

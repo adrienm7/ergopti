@@ -3720,6 +3720,18 @@ local function main()
 			end
 		end,
 	})
+	-- The wizard's last answer: the import dialog it asked for before this restart.
+	if webview_manager and opts.tray == true and not opts.dry_run then
+		require("onboarding.engine.import_request").open_pending(require("core.fs.adapters.storage"),
+			function() return require("hotstrings.ui.hotstring_editor.bridge").open_import(webview_manager) == true end,
+			function()
+				if notifier and ok_i18n and i18n_mod then
+					notifier.send(i18n_mod.get("import.onboarding.open_failed"), {
+						title = i18n_mod.get("common.error_title"), level = "error",
+					})
+				end
+			end)
+	end
 
 	if not privacy_owners.startup_checkpoint() then return end
 	if updater then

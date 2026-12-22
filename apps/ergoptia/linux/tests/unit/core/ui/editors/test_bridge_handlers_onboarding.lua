@@ -76,8 +76,13 @@ helpers.describe("ui.bridge_handlers", function()
 			local default_dir = scratch_dir()
 			local values = { locale = "en", config_dir = default_dir }
 			local captured = { pushes = {}, writes = {}, prepared = {}, hidden = 0, titles = {},
-				restarts = {}, notices = 0, errors = {} }
+				restarts = {}, notices = 0, errors = {}, stored = {} }
 			local state = {
+				storage = {
+					set = function(key, value) captured.stored[key] = value; return true end,
+					has = function(key) return captured.stored[key] ~= nil end,
+					delete = function(key) captured.stored[key] = nil; return true end,
+				},
 				layout = "qwerty",
 				manifest = helpers.load_module("menu.engine.manifest_reader"),
 				i18n = {
@@ -529,7 +534,7 @@ helpers.describe("ui.bridge_handlers", function()
 			local state, values, captured = onboarding_state()
 			local target = scratch_dir()
 			local result = finish(state, {
-				locale = "fr", config_dir = target .. "/",
+				locale = "fr", import_now = false, config_dir = target .. "/",
 				operations = {
 					{ path = "gestures.enabled", value = true },
 					{ path = "metrics.enabled", value = false },
@@ -554,11 +559,45 @@ helpers.describe("ui.bridge_handlers", function()
 			helpers.assert_eq(captured.errors, {})
 		end)
 
+		helpers.it("(onboarding-import) leaves the import for the restarted daemon, and only once saved", function()
+			local key = require("onboarding.engine.import_request").STORAGE_KEY
+			local operations = { { path = "gestures.enabled", value = true } }
+			local state, _, captured = onboarding_state()
+			state.restart = function()
+				captured.at_restart = captured.stored[key]
+				return true
+			end
+			helpers.assert_true(finish(state, { locale = "en", import_now = true, config_dir = "", operations = operations }).done)
+			helpers.assert_eq(captured.at_restart, true, "the request is stored before this process ends")
+			helpers.assert_true(finish(state, { locale = "en", import_now = false, config_dir = "", operations = operations }).done)
+			helpers.assert_eq(captured.stored[key], nil, "a later No drops it")
+
+			state, _, captured = onboarding_state()
+			state.writer.batch_write = function() return false, "refused" end
+			helpers.assert_eq(finish(state, { locale = "en", import_now = true, config_dir = "", operations = operations }).done, false)
+			helpers.assert_eq(captured.stored[key], nil, "a refused setup asks for nothing")
+
+			state, _, captured = onboarding_state()
+			helpers.assert_eq(finish(state, { locale = "en", import_now = "true", config_dir = "", operations = operations }).done, false)
+			helpers.assert_eq(captured.errors, { "onboarding.error.invalid_answers" })
+
+			state, _, captured = onboarding_state()
+			state.storage.set = function() return false end
+			helpers.assert_true(finish(state, { locale = "en", import_now = true, config_dir = "", operations = operations }).done,
+				"an answer that cannot be stored never holds the finished setup back")
+			helpers.assert_eq(#captured.restarts, 1)
+		end)
+
+		helpers.it("(onboarding-import) tells the page which import sources are installed", function()
+			local state = onboarding_state()
+			helpers.assert_type(handler._build_init_data(state).import_detected, "table")
+		end)
+
 		helpers.it("tells the user the answers apply at the next start when the daemon cannot restart", function()
 			local state, _, captured = onboarding_state()
 			state.restart = function() return false end
 			local result = finish(state, {
-				locale = "en", config_dir = "", operations = { { path = "gestures.enabled", value = true } },
+				locale = "en", import_now = false, config_dir = "", operations = { { path = "gestures.enabled", value = true } },
 			})
 			helpers.assert_eq(result, { done = true, restarted = false })
 			helpers.assert_eq(#captured.writes, 1, "the answers are already saved")
@@ -579,7 +618,7 @@ helpers.describe("ui.bridge_handlers", function()
 					return Writer.import_recommended(path, keys, preset)
 				end,
 			}, { __index = Writer })
-			local result = finish(state, { locale = "en", config_dir = target, operations = {
+			local result = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 				{ path = "tap_holds.keys.caps_lock", value = true },
 				{ path = "gestures.enabled", value = true },
 				{ path = "tap_holds.keys.left_alt", value = false },
@@ -608,7 +647,7 @@ helpers.describe("ui.bridge_handlers", function()
 		-- Ergopti's recommended layer along, never over the user's own file.
 		local function import_left_alt(state, target)
 			helpers.assert_true(os.execute("mkdir -p '" .. target .. "'"))
-			return finish(state, { locale = "en", config_dir = target, operations = {
+			return finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 				{ path = "tap_holds.keys.left_alt", value = true },
 			} })
 		end
@@ -659,7 +698,7 @@ helpers.describe("ui.bridge_handlers", function()
 			local state = onboarding_state()
 			local target = scratch_dir()
 			helpers.assert_true(os.execute("mkdir -p '" .. target .. "'"))
-			finish(state, { locale = "en", config_dir = target, operations = {
+			finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 				{ path = "tap_holds.keys.caps_lock", value = true },
 				{ path = "tap_holds.keys.left_alt", value = false },
 			} })
@@ -690,7 +729,7 @@ helpers.describe("ui.bridge_handlers", function()
 				FILE_NAME = "tap_hold.toml",
 				import_recommended = function() calls = calls + 1; return true end,
 			}
-			local result = finish(state, { locale = "en", config_dir = "", operations = {
+			local result = finish(state, { locale = "en", import_now = false, config_dir = "", operations = {
 				{ path = "tap_holds.keys.caps_lock", value = false },
 				{ path = "gestures.enabled", value = false },
 			} })
@@ -705,7 +744,7 @@ helpers.describe("ui.bridge_handlers", function()
 				FILE_NAME = "tap_hold.toml",
 				import_recommended = function() return false, "tap_hold.toml does not parse" end,
 			}
-			local result = finish(state, { locale = "en", config_dir = "", operations = {
+			local result = finish(state, { locale = "en", import_now = false, config_dir = "", operations = {
 				{ path = "tap_holds.keys.caps_lock", value = true },
 			} })
 			helpers.assert_eq(result, { done = true, restarted = true })
@@ -726,7 +765,7 @@ helpers.describe("ui.bridge_handlers", function()
 				folder_at_write = values.config_dir
 				return batch_write(path, updates)
 			end
-			local result = finish(state, { locale = "en", config_dir = target,
+			local result = finish(state, { locale = "en", import_now = false, config_dir = target,
 				operations = { { path = "hotstrings.groups.distancesreduction", value = true } } })
 			helpers.assert_true(result.done)
 			helpers.assert_eq(folder_at_write, target, "the folder switches before any choice is written")
@@ -738,7 +777,7 @@ helpers.describe("ui.bridge_handlers", function()
 		helpers.it("(onboarding-linux-trigger) accepts the layout defaults and any one character", function()
 			for _, char in ipairs({ "ù", ";", "e" }) do
 				local state, _, captured = onboarding_state()
-				local result = finish(state, { locale = "en", config_dir = "", operations = {
+				local result = finish(state, { locale = "en", import_now = false, config_dir = "", operations = {
 					{ path = "hotstrings.trigger_char", value = char },
 				} })
 				helpers.assert_true(result.done, char)
@@ -762,7 +801,7 @@ helpers.describe("ui.bridge_handlers", function()
 				local changes = 0
 				state.i18n.persist_locale = function() changes = changes + 1; return true end
 				state.config_paths.set_config_dir = function() changes = changes + 1; return true end
-				local result = finish(state, { locale = "fr", config_dir = scratch_dir(), operations = {
+				local result = finish(state, { locale = "fr", import_now = false, config_dir = scratch_dir(), operations = {
 					{ path = "gestures.enabled", value = true },
 					{ path = "hotstrings.trigger_char", value = case[1] },
 				} })
@@ -778,7 +817,7 @@ helpers.describe("ui.bridge_handlers", function()
 				captured.errors = {}
 				state.i18n.persist_locale = function(value) values.locale = value; return true end
 				state.config_paths.set_config_dir = function(value) values.config_dir = value; return true end
-				local retried = finish(state, { locale = "en", config_dir = "", operations = {
+				local retried = finish(state, { locale = "en", import_now = false, config_dir = "", operations = {
 					{ path = "hotstrings.trigger_char", value = "§" },
 				} })
 				helpers.assert_true(retried.done)
@@ -802,11 +841,11 @@ helpers.describe("ui.bridge_handlers", function()
 					helpers.assert_true(ready.loaded)
 					helpers.assert_eq(ready.values["hotstrings.trigger_char"], stale)
 					helpers.assert_contains(captured.pushes[#captured.pushes].code, '"request":17', "the selected folder keeps its request identity")
-					local retained = finish(state, { locale = "en", config_dir = target, operations = {} })
+					local retained = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {} })
 					helpers.assert_true(retained.done)
 					local fh = assert(io.open(path, "r")); local kept = fh:read("*a"); fh:close()
 					helpers.assert_eq(kept, raw, "an untouched outdated trigger and future neighbor remain byte-exact")
-					local replaced = finish(state, { locale = "en", config_dir = target, operations = {
+					local replaced = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 						{ path = "hotstrings.trigger_char", value = "§" },
 					} })
 					helpers.assert_true(replaced.done)
@@ -841,11 +880,11 @@ helpers.describe("ui.bridge_handlers", function()
 					local ready = handler.on_message({ action = "loadExistingConfig", config_dir = target, request = 23 }, state)
 					helpers.assert_true(ready.loaded)
 					helpers.assert_eq(ready.values["hotstrings.trigger_char"], fixture.value)
-					local retained = finish(state, { locale = "en", config_dir = target, operations = {} })
+					local retained = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {} })
 					helpers.assert_true(retained.done)
 					local fh = assert(io.open(path, "r")); local bytes = fh:read("*a"); fh:close()
 					helpers.assert_eq(bytes, raw, "without explicit trigger intent the complete source is byte-exact")
-					local changed = finish(state, { locale = "en", config_dir = target, operations = {
+					local changed = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 						{ path = "hotstrings.trigger_char", value = "§" },
 					} })
 					helpers.assert_true(changed.done)
@@ -894,7 +933,7 @@ helpers.describe("ui.bridge_handlers", function()
 					end
 					return opened(original_stage(open_path, mode))
 				end
-				local refused = finish(state, { locale = "fr", config_dir = target, operations = {
+				local refused = finish(state, { locale = "fr", import_now = false, config_dir = target, operations = {
 					{ path = "hotstrings.trigger_char", value = "§" },
 				} })
 				NativeWriter.open = original_stage
@@ -908,7 +947,7 @@ helpers.describe("ui.bridge_handlers", function()
 				helpers.assert_eq(bytes, concurrent, "the real exact-source fence preserves the external edit")
 				helpers.assert_nil(original_open(helpers.stage_path(path), "r"), "no rejected staging file remains")
 				captured.errors = {}
-				local retried = finish(state, { locale = "en", config_dir = target, operations = {
+				local retried = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 					{ path = "hotstrings.trigger_char", value = "§" },
 				} })
 				helpers.assert_true(retried.done)
@@ -935,7 +974,7 @@ helpers.describe("ui.bridge_handlers", function()
 					helpers.assert_true(os.execute("mkdir -p '" .. target .. "'"))
 					write_file(path, '[_meta]\nschema_version = 7\n[future]\nkeep = "independent"\n')
 					state.writer = require("core.text.engine.toml_codec.writer")
-					local result = finish(state, { locale = "en", config_dir = target, operations = {
+					local result = finish(state, { locale = "en", import_now = false, config_dir = target, operations = {
 						{ path = "hotstrings.trigger_char", value = candidate },
 					} })
 					helpers.assert_true(result.done)
@@ -963,18 +1002,18 @@ helpers.describe("ui.bridge_handlers", function()
 
 		helpers.it("rejects malformed finish data without writing or closing", function()
 			for label, answers in pairs({
-				["string value"] = { locale = "en", config_dir = "",
+				["string value"] = { locale = "en", import_now = false, config_dir = "",
 					operations = { { path = "gestures.enabled", value = "true" } } },
-				["relative folder"] = { locale = "en", config_dir = "relative",
+				["relative folder"] = { locale = "en", import_now = false, config_dir = "relative",
 					operations = { { path = "gestures.enabled", value = true } } },
-				["unshipped locale"] = { locale = "xx", config_dir = "",
+				["unshipped locale"] = { locale = "xx", import_now = false, config_dir = "",
 					operations = { { path = "gestures.enabled", value = true } } },
-				["retired marker"] = { locale = "en", config_dir = "",
+				["retired marker"] = { locale = "en", import_now = false, config_dir = "",
 					operations = { { path = "script.onboarding_done", value = true } } },
-				["duplicate path"] = { locale = "en", config_dir = "", operations = {
+				["duplicate path"] = { locale = "en", import_now = false, config_dir = "", operations = {
 					{ path = "gestures.enabled", value = true }, { path = "gestures.enabled", value = false },
 				} },
-				["legacy answers"] = { locale = "en", config_dir = "", use_ergopti = true },
+				["legacy answers"] = { locale = "en", import_now = false, config_dir = "", use_ergopti = true },
 			}) do
 				local state, values, captured = onboarding_state()
 				local default_dir = values.config_dir
@@ -1010,7 +1049,7 @@ helpers.describe("ui.bridge_handlers", function()
 				local default_dir = values.config_dir
 				arrange(state)
 				local result = finish(state, {
-					locale = "fr", config_dir = scratch_dir(),
+					locale = "fr", import_now = false, config_dir = scratch_dir(),
 					operations = { { path = "gestures.enabled", value = true } },
 				})
 				helpers.assert_eq(result.done, false, label)

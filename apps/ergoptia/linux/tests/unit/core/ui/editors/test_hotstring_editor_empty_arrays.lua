@@ -88,6 +88,33 @@ helpers.describe("hotstring editor payload arrays", function()
 		helpers.assert_true(encoded:find('"import_detected":[]', 1, true) ~= nil)
 	end)
 
+	helpers.it("opens on the import dialog: at once in an open editor, else with its page (onboarding-import)", function()
+		local shown, evaluated = 0, {}
+		local payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_true(handler.open_import({
+				eval_js = function(app, code) evaluated = { app, code }; return false end,
+				show = function(app) helpers.assert_eq(app, "hotstring_editor"); shown = shown + 1; return true end,
+			}))
+		end))
+		helpers.assert_eq(evaluated, { "hotstring_editor", "HotstringImportWizard.open()" })
+		helpers.assert_eq({ shown, payload.open_mode }, { 1, "import" })
+
+		payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_true(handler.open_import({
+				eval_js = function() return true end,
+				show = function() shown = shown + 1; return true end,
+			}))
+		end))
+		helpers.assert_eq({ shown, payload.open_mode }, { 2, "menu" }, "the open window comes forward and keeps its mode")
+
+		payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_eq(handler.open_import({
+				eval_js = function() return false end, show = function() return false end,
+			}), false)
+		end))
+		helpers.assert_eq(payload.open_mode, "menu", "a refused window leaves no import mode behind")
+	end)
+
 	helpers.it("sends an action entry's fields and the action choices", function()
 		local payload = Json.decode(pushed_payload(
 			"[[Mine]]\n\"wf\" = { output = \"\", action = \"run_workflow\", workflow = \"wf_1\", erase_trigger = false }\n"

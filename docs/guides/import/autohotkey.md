@@ -4,7 +4,7 @@
 
 ## Export
 
-Drop your `.ahk` script on the import dialog: its hotstrings are read, the rest is left alone.
+Drop your `.ahk` script on the import dialog: its hotstrings are read, and its remaps get a report of their own.
 
 ## What is imported
 
@@ -16,7 +16,8 @@ Drop your `.ahk` script on the import dialog: its hotstrings are read, the rest 
 
 - Hotstrings that run code (`X` option, or a body of code after `::btw::`).
 - `O`, `B0`, `K`, `P`, `Z` have no Ergoptia equivalent: the preview flags them.
-- Hotkeys and remaps (`^j::…`) are shortcuts, not hotstrings.
+- Hotkeys and remaps (`^j::…`, `CapsLock::Esc`) are not hotstrings: the same
+  file gets [a second report](autohotkey_remaps.md) for them.
 
 Everything not imported is listed in the preview with its reason; nothing is
 dropped silently.

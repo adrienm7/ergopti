@@ -1018,6 +1018,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],
 			"repro": "node tools/test/test-tray-paused-icon-shape.cjs"
+		},
+		{
+			"id": "onboarding-import-step",
+			"ordinal": 875,
+			"name": "the first-run wizard ends on the offer to import from another application on every platform, starts it at No and never refuses Finish, and each host names the installed tools, keeps the answer across the restart and opens the import dialog",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-import-step.cjs"],
+			"repro": "npm run test:onboarding-import-step"
 		}
 	]
 }

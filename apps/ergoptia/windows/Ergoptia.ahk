@@ -575,6 +575,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include updater/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
 #Include onboarding/engine/start_at_login.ahk
+#Include onboarding/engine/import_request.ahk
 #Include hotstrings/engine/import_detection.ahk
 #Include updater/ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
@@ -1775,6 +1776,9 @@ if _DriverStartupSmokeDir == ""
 ; Obsolete configuration keys are a maintenance task, not a runtime error.
 ; Offer the existing backed-up cleanup only after the driver is ready.
 SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
+; The setup wizard's last answer: the import dialog it asked for before the
+; Reload that applied its answers.
+SetTimer(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
 ; A configuration folder behind the network delays keystrokes; say so once.
 ConfigVolumeWarnIfRemote(_ConfigDir)
 if _LangMenuBuildPending

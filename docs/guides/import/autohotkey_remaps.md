@@ -4,7 +4,8 @@
 
 ## Export
 
-Drop your `.ahk` script (its hotstrings are imported as hotstrings).
+Drop your `.ahk` script: one file gets both reports, its hotstrings to import
+and its remaps.
 
 ## What Ergoptia can reproduce
 
