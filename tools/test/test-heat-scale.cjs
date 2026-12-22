@@ -29,6 +29,7 @@ const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
 
 const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
+const SCALE = fs.readFileSync(shared('ui', '_generated', 'theme_scale.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
 const EDITOR_CSS = fs.readFileSync(shared('ui', 'layout_editor', 'style.css'), 'utf8');
 const COMPARER = fs.readFileSync(shared('ui', 'layout_analysis', 'comparer_page.js'), 'utf8');
@@ -140,14 +141,11 @@ for (let step = 0; step <= 100; step++) {
 }
 
 // 4/ Every key keeps its edge against the light and the dark surface.
-const chart = THEME.slice(THEME.indexOf('5/ Chart look'));
-const edges = [
-	[token(block(chart, ':root'), 'theme-chart-ramp-edge'), '#ffffff'],
-	[
-		token(block(chart, ":root[data-theme='dark']"), 'theme-chart-ramp-edge'),
-		token(THEME, 'theme-gray5-dark')
-	]
-];
+const dark = block(SCALE, ":root[data-theme='dark']");
+const edges = [SCALE, dark].map((look) => [
+	token(look, 'scale-chart-ramp-edge'),
+	token(look, 'scale-card')
+]);
 for (const [edge, surface] of edges)
 	assert.ok(
 		contrast(channels(edge), channels(surface)) >= NON_TEXT_CONTRAST,
