@@ -368,6 +368,7 @@
 		"test:report-button-contrast": "node ./tools/test/test-report-button-contrast.cjs",
 		"test:metrics-open-rows-wording": "node ./tools/test/test-metrics-open-rows-wording.cjs",
 		"test:hex-colours": "node ./tools/test/test-hex-colours.cjs",
+		"test:shared-ui-classes-survive-scripts": "node ./tools/test/test-shared-ui-classes-survive-scripts.cjs",
 		"test:shared-ui-theme": "node ./tools/test/test-shared-ui-theme.cjs",
 		"test:app-colour-contrast": "node ./tools/test/test-app-colour-contrast.cjs",
 		"test:ergopti-plus-languages": "node ./tools/test/test-ergopti-plus-languages.cjs",
