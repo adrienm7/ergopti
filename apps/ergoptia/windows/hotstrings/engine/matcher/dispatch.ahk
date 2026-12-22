@@ -56,17 +56,7 @@ global _HSE_BurstInputHook := 0
 ; A zero-delay run of Backspaces can therefore collapse onto one stale snapshot,
 ; after which the replacement is appended to the untouched trigger. Keep the
 ; host list narrow: ordinary GUI controls retain the faster SendInput path.
-global HSE_TERMINAL_INPUT_EXES := Map(
-		"windowsterminal.exe", true,
-		"openconsole.exe", true,
-		"conhost.exe", true,
-		"wezterm-gui.exe", true,
-		"alacritty.exe", true,
-		"kitty.exe", true,
-		"mintty.exe", true,
-		"tabby.exe", true,
-		"hyper.exe", true
-)
+global HSE_TERMINAL_INPUT_EXES := InsertionPolicyProcesses("terminal")
 global _HSE_TerminalOwner := 0
 global _HSE_TerminalOwnerSerial := 0
 global _HSE_TerminalReplayPending := 0
@@ -736,7 +726,10 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 				? "{Text}" . Owner["PlainInsertedText"] . TrailingText
 				: Owner["SendPayload"]
 					. (TrailingText != "" ? "{Text}" . TrailingText : "")
-			OutputSucceeded := _HSE_SendTerminalPaced(
+			OutputSucceeded := Owner.Has("InsertionSteps")
+				? _HSE_SendWithAltGrUp(HSE_InsertionPlay.Bind(Owner,
+					Owner["Backspaces"] + _TextCodepointLength(TrailingText), TrailingText))
+				: _HSE_SendTerminalPaced(
 				Owner["Backspaces"] + _TextCodepointLength(TrailingText),
 				Tail, Owner["DelayMs"],
 				Owner.Has("PublicationCurrent") ? _HSE_EmitOwnedTerminalBurst.Bind(Owner) : Owner["EmitFn"],
@@ -1754,6 +1747,19 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; read first, and the deferred owner below types the expansion then.
 					IsInlineProbe := !IsObject(EntryAction) && !IsNotepadApp && !IsTerminalApp
 						&& HSE_InlineCompletionWanted(OutputHost, BSCount)
+					; An application that cuts a fast burst, a text too long to type, or a
+					; line break that must not press Enter leaves the burst for the
+					; deferred owner (insertion_output.ahk). An action entry keeps its
+					; burst: the soft line breaks alone are taken from the plan.
+					InsertionRule := InsertionPolicyRule(exe)
+					InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0
+						: HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
+					if (InsertionSteps is Array) && IsObject(EntryAction) {
+						Replacement := InsertionPolicyTypedKeys(InsertionSteps)
+						OnlyText := false
+						InsertionSteps := 0
+					}
+					IsInsertion := InsertionSteps is Array
 					SentBurst := ""   ; exactly what we injected — captured for the fire-trace
 					ReplacementPart := OnlyText ? ("{Text}" . Replacement) : Replacement
 					; Consume the end-char when it is explicitly listed as consumed —
@@ -1773,7 +1779,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
-				} else if IsTerminalApp || IsInlineProbe {
+				} else if IsTerminalApp || IsInlineProbe || IsInsertion {
 						; OpenTUI/React-style prompts commit deletion state once per render
 						; turn. SendInput's zero-delay Backspace array makes every handler see
 						; the same pre-deletion value; the following text then appends to the
@@ -1783,7 +1789,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						; terminal before the native capture replays later physical input.
 						; A browser's owner is not paced: it waits only for the field's
 						; selection, then types the burst unpaced as the atomic branch does.
-						TerminalDelayMs := IsInlineProbe ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
+						TerminalDelayMs := (IsInlineProbe || IsInsertion) ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 						_AtCrit := Critical("On")
 						try {
 								if _SendHook {
@@ -1829,8 +1835,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									DeferredOwner["PublicationCurrent"] := Spec.PublicationCurrent
 								if Spec.HasOwnProp("UserCodeGeneration")
 									DeferredOwner["UserCodeOwned"] := true
-								if IsInlineProbe
+								if IsInlineProbe || IsInsertion
 									DeferredOwner["UndoRoute"] := _HSE_UndoRoute(OutputHost)
+								if IsInsertion {
+									DeferredOwner["InsertionRule"] := InsertionRule
+									DeferredOwner["InsertionSteps"] := InsertionSteps
+									DeferredOwner["InsertionTail"] := Plan["tail"]
+								}
 								TerminalOwnershipTransferred := true
 								BeginResult := IsInlineProbe
 									? _HSE_BeginOwnedTerminalTransaction(DeferredOwner,

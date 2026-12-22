@@ -1953,5 +1953,6 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
 #Include inline_completion.ahk
+#Include insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk

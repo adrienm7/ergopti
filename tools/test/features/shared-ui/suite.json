@@ -944,7 +944,7 @@
 		},
 		{
 			"id": "site-tap-hold-legends",
-			"ordinal": 867,
+			"ordinal": 868,
 			"name": "the site's plus-variant tap-hold legends are derived from the drivers' tap-hold defaults, and drift in that file reaches or refuses the drawing",
 			"cmd": "node",
 			"args": ["tools/test/test-site-tap-hold-legends.cjs"],
@@ -952,7 +952,7 @@
 		},
 		{
 			"id": "site-hotstring-overlays",
-			"ordinal": 868,
+			"ordinal": 869,
 			"name": "the site's plus-variant « Virgule » and « Suffixes (À) » layers are read from the Ergopti extension's hotstring files on the keys of its .keylayout, refuse drift, and are named in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
@@ -960,7 +960,7 @@
 		},
 		{
 			"id": "layouts-web-emulation",
-			"ordinal": 869,
+			"ordinal": 870,
 			"name": "the browser's keylayout emulation types every shared keystroke and [layout] option vector as the drivers do, its legends are what a key types from rest, and every registry layout compiles",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/layout/layouts/tests/web/unit/keylayout_emulation.test.js"],
@@ -968,7 +968,7 @@
 		},
 		{
 			"id": "hotstrings-web-catalogue",
-			"ordinal": 870,
+			"ordinal": 871,
 			"name": "the shipped hotstring catalogue in the browser: its projection matches the generator and the manifest defaults, and it replays the output-token, catalogue-regression and family-sample corpora through @ergopti/hotstrings-web",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/features/hotstrings/tests/web/unit/*.test.js"],
@@ -976,7 +976,7 @@
 		},
 		{
 			"id": "emulator-web",
-			"ordinal": 871,
+			"ordinal": 872,
 			"name": "the web emulator routes physical keys through every real adapter (layout, tap-hold, navigation layer, CapsWord, repeat key, shipped hotstrings, metrics) as a visitor types",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -989,7 +989,7 @@
 		},
 		{
 			"id": "layout-analysis-properties",
-			"ordinal": 872,
+			"ordinal": 873,
 			"name": "layout analysis metrics hold under a left-right mirror, a row swap and a reversed text, partition every key bigram and trigram, equal a plain re-count of the Keyboard Layouts Doc definitions and stay near the Ergo-L analyser's published QWERTY values",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-properties.cjs"],
@@ -997,7 +997,7 @@
 		},
 		{
 			"id": "css-px-to-rem",
-			"ordinal": 873,
+			"ordinal": 874,
 			"name": "the px to rem converter turns declaration lengths into rem and query lengths into em at the 16 px root, leaves strings and selectors alone and refuses a sheet whose root sets its font size, and no app window stylesheet sizes its root",
 			"cmd": "node",
 			"args": ["tools/test/test-css-px-to-rem.cjs"],
@@ -1005,7 +1005,7 @@
 		},
 		{
 			"id": "web-theme-scale",
-			"ordinal": 874,
+			"ordinal": 875,
 			"name": "the app windows' colour scale, derived at build from two base hues, keeps AAA text and 3:1 control edges for every hue of the wheel in the light and the dark appearance",
 			"cmd": "node",
 			"args": ["tools/test/test-web-theme-scale.cjs"],
@@ -1013,7 +1013,7 @@
 		},
 		{
 			"id": "tray-paused-icon-shape",
-			"ordinal": 875,
+			"ordinal": 876,
 			"name": "the paused tray logo differs from the running one by its outline, not only its colour",
 			"cmd": "node",
 			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],
@@ -1021,7 +1021,7 @@
 		},
 		{
 			"id": "onboarding-import-step",
-			"ordinal": 879,
+			"ordinal": 880,
 			"name": "the first-run wizard ends on the offer to import from another application on every platform, starts it at No and never refuses Finish, and each host names the installed tools, keeps the answer across the restart and opens the import dialog",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-import-step.cjs"],
@@ -1029,7 +1029,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-search",
-			"ordinal": 880,
+			"ordinal": 881,
 			"name": "hotstring palette search (accent folding, trigger word, exact trigger first, #category pills, pause command, history)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-search.cjs"],
@@ -1037,7 +1037,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-page",
-			"ordinal": 881,
+			"ordinal": 882,
 			"name": "hotstring palette page (personal first, exact trigger first, Enter, actions, modifier digits and keycaps, history, category pills, pause, concealed clipboard, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-page.cjs"],
@@ -1045,7 +1045,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-palette-intent",
-			"ordinal": 882,
+			"ordinal": 883,
 			"name": "the personal editor opens the palette's New prefilled in the default section and its Edit on the hotstring's trigger",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
@@ -1053,7 +1053,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-limits-single-source",
-			"ordinal": 883,
+			"ordinal": 884,
 			"name": "the hotstring palette's history size, pause bounds and private mask are the page's on the Lua hosts and Windows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],

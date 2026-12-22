@@ -101,7 +101,7 @@
 		},
 		{
 			"id": "js-module-graph",
-			"ordinal": 885,
+			"ordinal": 886,
 			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
 			"cmd": "node",
 			"args": ["tools/test/test-module-graph.cjs"],
@@ -109,7 +109,7 @@
 		},
 		{
 			"id": "js-0569",
-			"ordinal": 886,
+			"ordinal": 887,
 			"name": "generated files are replaced whole, and only when they change",
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],

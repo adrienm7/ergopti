@@ -83,6 +83,38 @@ A key that passed the hook before admission is already on screen and fed; the
 worker refuses to edit around it, which is logged as a warning (« yielded »),
 not an error. `(hsfix-notepad-interleave)` and `(hsfix-notepad-capture)` pin it.
 
+### project-insertion-policy
+
+`packages/features/hotstrings/catalog/common/insertion_policy.json` decides, per
+application and per text, whether an expansion is typed, typed one key at a time
+(« paced ») or pasted once. It is projected (`codegen:insertion-policy`) into Lua
+and AutoHotkey data, planned by `matcher/insertion_policy.lua` and its Windows
+twin, and replayed by `insertion_policy_vectors.json`. Each host carries its
+sources in `evidence`. What to know before changing it:
+
+- An output stores each of its line breaks as an Enter KEY (`send_input.parse_output`,
+  and the editor writes `{Enter}` for a new line), so a multi-line expansion used to
+  send a chat message line by line. `line_breaks: "soft"` (the chat applications)
+  makes every Enter of an output a line break, the last one included; elsewhere only
+  an Enter with text on both sides is one, so `ls{Enter}` still runs. The Enter the
+  user types to complete a trigger is theirs and is always pressed. To send from a
+  chat application on purpose, a template writes `{key:enter}`; `{enter}` is a line
+  break (`line_break` on its operation).
+- The paste is a plan, never a promise: a clipboard another family borrows, an
+  image, or formats that cannot be put back refuse it (decision of 6 November 2026),
+  and the text is typed with the application's own line-break chord. That chord is
+  per system: WhatsApp for Mac takes Option+Enter and SENDS on Shift+Enter (May
+  2026), Telegram sends on Option+Enter. Never use one chord for all.
+- WhatsApp pastes before it has finished deleting: `pre_paste_ms` separates the
+  erase and the paste there, which are one burst everywhere else.
+- The policy also owns the terminal lists and the Notepad rule. A terminal and a
+  remote desktop keep `line_breaks: "enter"` and are never pasted into for a length
+  or a line break (macOS terminals keep their 50-character paste).
+- Windows plays a plan in the deferred output owner (`insertion_output.ahk`), whose
+  native capture holds the keys typed meanwhile; an action entry keeps its atomic
+  burst and only takes the soft line breaks. Linux plays it in the injector's
+  transaction, macOS in `emit_tokens` with the whole batch paced.
+
 ### project-hotstring-engine-internals
 
 Each physical character enters the custom engine exactly once. Windows and macOS

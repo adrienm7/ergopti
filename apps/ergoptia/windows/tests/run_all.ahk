@@ -592,6 +592,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_root_coordinator.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_pacing.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_transaction_owner.ahk
+#Include unit/hotstrings/engine/engine/test_insertion_policy.ahk
 #Include unit/hotstrings/engine/engine/test_output_host_resolver_independent_of_metrics.ahk
 #Include unit/gestures/engine/test_modifier_release_ownership.ahk
 #Include unit/gestures/engine/test_unhook_ownership.ahk

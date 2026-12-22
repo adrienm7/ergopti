@@ -590,7 +590,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 876,
+			"ordinal": 877,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
@@ -598,7 +598,7 @@
 		},
 		{
 			"id": "metrics-hotstrings",
-			"ordinal": 877,
+			"ordinal": 878,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hotstrings.cjs"],
@@ -606,7 +606,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 878,
+			"ordinal": 879,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],

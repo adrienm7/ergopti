@@ -1336,6 +1336,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-markdown-links.cjs"],
 			"repro": "npm run test:markdown-links"
+		},
+		{
+			"id": "insertion-policy-single-source",
+			"ordinal": 867,
+			"name": "insertion policy: one list decides where an expansion is typed, paced or pasted on the three drivers",
+			"cmd": "node",
+			"args": ["tools/test/test-insertion-policy-single-source.cjs"],
+			"repro": "npm run test:insertion-policy-single-source"
 		}
 	]
 }

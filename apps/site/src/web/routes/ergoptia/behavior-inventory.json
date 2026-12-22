@@ -25,7 +25,7 @@
 				{
 					"file": "apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk",
 					"symbol": "HSE_TryRepeatKey(MagicKey)",
-					"sha256": "38934525850f07492673a974524ba1994d8c36635d888fa6a5e812157543540e"
+					"sha256": "f405f730a6a5ae8ebe267b9621a60ba9969043a620cbd9956aca221cb7b24f98"
 				}
 			],
 			"macos": [
@@ -80,7 +80,7 @@
 				{
 					"file": "apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk",
 					"symbol": "HSE_UndoExpansion(Undo",
-					"sha256": "4c8dcf42cf339cb27753c5e9e224a760f5e60a2b1c0b10f1485b77d9f2938cf7"
+					"sha256": "2f376fdd269db0d960b4abc93e71efc03672f922c91652f692ee5eb367ee03ff"
 				}
 			],
 			"macos": [
@@ -130,7 +130,7 @@
 				{
 					"file": "apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk",
 					"symbol": "HSE_TryRepeatKey(MagicKey)",
-					"sha256": "38934525850f07492673a974524ba1994d8c36635d888fa6a5e812157543540e"
+					"sha256": "f405f730a6a5ae8ebe267b9621a60ba9969043a620cbd9956aca221cb7b24f98"
 				}
 			],
 			"macos": [
