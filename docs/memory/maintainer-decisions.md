@@ -5,17 +5,16 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
-## The first hotstring preview is drawn at once (2026-12-22)
+## The WebView floors rise after v1.3 (2026-12-22)
 
-Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on
-the three OSes: a requested preview is drawn on the next turn, and
-`[tooltip] preview_render_throttle_ms` only separates two draws. It replaces the
-fixed wait before every draw (2026-12-12), which was 30 of the 34 ms between a
-key and its preview. The window runs from the last draw and survives a hide, so a
-burst does not flicker. The rule is
-`_shared/core/ui/engine/tooltip/draw_throttle.lua`; every driver replays
-`_shared/tests/corpus/tooltip/draw_throttle_vectors.json`. Action: never add a
-wait before the first preview again, and never draw inside the key's own handling.
+Decided by the maintainer on 2026-12-22: the app windows will require WebView2
+99, macOS 12.3 and WebKitGTK 2.36, so that `@layer` can be used, but only in the
+release after v1.3, which stays the last one for macOS 11 (and 12.0 to 12.2).
+The higher step (`color-mix()`, `oklch()`) was not chosen. Action: until v1.3 is
+released, keep WebView2 87, macOS 11 and WebKitGTK 2.32, and put no raised floor
+or `@layer` on dev; then follow the plan in
+`docs/audits/quality-bar-2026-12-21/webview-floors.md`, whose first step has to
+ship in v1.3 itself.
 
 ## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
 
