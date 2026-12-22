@@ -3447,8 +3447,9 @@ local function main()
 		rebuild_tray_menu = privacy_owners.menu_rebuild.request
 		-- A preset edit or an automatic click changes the « Anti-veille » rows.
 		require("shortcuts.engine.actions.auto_click").on_change(function() rebuild_tray_menu() end)
+		-- Drawn by the loop's first turn. Drawn here, before the keyboard is captured,
+		-- the menu greyed every remap row and that turn built it all again.
 		rebuild_tray_menu()
-		privacy_owners.menu_rebuild.pump()
 
 		if not privacy_owners.startup_checkpoint() then return end
 		else
@@ -3486,7 +3487,7 @@ local function main()
 		-- looks identical in the log to one where the adapter failed to load.
 		Logger.info(LOG, "Tray icon disabled (no --tray) — running headless.")
 	end
-	BootProfiler.stage_done("tray", (opts.tray and tray_menu) and "tray icon shown" or "headless")
+	BootProfiler.stage_done("tray", (opts.tray and tray_menu) and "tray loaded" or "headless")
 	if not privacy_owners.startup_checkpoint() then return end
 
 	BootProfiler.stage("services")

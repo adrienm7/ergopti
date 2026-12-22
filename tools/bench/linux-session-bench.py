@@ -478,6 +478,14 @@ def budget_rows(report):
             60,
             "the quiet wait of the event loop",
         ),
+        # Three before 2026-12-22 (one before the keyboard was captured, thrown
+        # away), two after: the first, and one once the input sources are listed.
+        (
+            "tray start: menu builds",
+            report.get("daemon_spans_tray", {}).get("tray.build", {}).get("n"),
+            2,
+            "the first build waits for the loop's first turn",
+        ),
         (
             "tray: root re-open (median)",
             median_of(report, "tray_root_reopen_ms"),
@@ -491,6 +499,10 @@ def budget_rows(report):
 # nothing before the exit flush, and these two have no unit seam (GTK rows,
 # a forwarded write under the grab).
 REQUIRED_SPANS = (("daemon_spans", "input.latency"), ("daemon_spans_tray", "tray.fill"))
+
+
+# The rows of budget_rows() that count instead of timing.
+COUNTED = ("boot: layout resolves", "idle daemon: wake-ups", "tray start: menu builds")
 
 
 def judge_budgets(report):
@@ -509,7 +521,7 @@ def judge_budgets(report):
         ok = value is not None and value <= budget
         held = held and ok
         # The counts among the durations are named by their labels.
-        unit = "" if what.startswith(("boot: layout resolves", "idle daemon: wake-ups")) else " ms"
+        unit = "" if what.startswith(COUNTED) else " ms"
         print(
             "  %s %s: %s%s (budget %s%s, %s)"
             % ("ok  " if ok else "FAIL", what, value, unit, budget, unit, basis)
