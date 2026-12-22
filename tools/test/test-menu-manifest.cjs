@@ -2566,9 +2566,18 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			[
 				{ type: 'include', section },
 				{ type: 'include', section: 'tap_hold_key_delay_tail' },
-				{ type: 'include', section: 'tap_hold_key_dance_tail' }
+				{
+					type: 'include',
+					section: 'tap_hold_key_dance_tail',
+					present_when: 'tap_hold_key_takes_dance'
+				},
+				{
+					type: 'include',
+					section: 'tap_hold_key_no_dance_tail',
+					present_when: 'tap_hold_key_lacks_dance'
+				}
 			],
-			'complete root includes unchanged head before the delay tail, then the tap-dance tail'
+			'complete root includes unchanged head before the delay tail, then the tap dance or why there is none'
 		);
 		assert.equal(target[section][0].type, 'include', 'head begins with a real declared include');
 		assert.equal(
