@@ -41,4 +41,14 @@ helpers.describe("boot deferrals are owned (init-boot-deferrals-owned)", functio
 		helpers.assert_true(code:find('schedule_boot_deferral%("keyboard layout checks", require%("core%.timing%.engine%.timings"%)%.sec%("ui", "pending_layout_activation_delay_ms"%)') ~= nil,
 			"the probe cleanup runs from an owned deferral")
 	end)
+
+	helpers.it("compares the whole hotstring catalogue after the boot, never during it (hs-perf-boot-collisions)", function()
+		local code = init_code()
+		local _, calls = code:gsub("collision_report[^_]", "")
+		helpers.assert_eq(calls, 1, "the report must have one caller")
+		local deferral = code:find('schedule_boot_deferral("hotstring collision report"', 1, true)
+		helpers.assert_true(deferral ~= nil, "the report must run from an owned deferral")
+		helpers.assert_true(code:find("xpcall(keymap.collision_report, debug.traceback)", deferral, true) ~= nil,
+			"a failure must reach the log with its traceback")
+	end)
 end)

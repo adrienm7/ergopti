@@ -603,7 +603,8 @@ end
 --- The collision report of the live registry: the triggers its enabled groups
 --- resolve against each other, the winner and why, as one log line
 --- (_shared/hotstrings/engine/matcher/collisions.lua). Private entries never
---- reach it, since their trigger is a fragment of a secret.
+--- reach it, since their trigger is a fragment of a secret. It compares the whole
+--- catalogue: init.lua asks for it after the boot.
 --- @return string|nil line Nil when nothing collides.
 function M.collision_report()
 	if not require_state("collision_report") then return nil end
