@@ -101,6 +101,11 @@ jobs:
       - name: Split the load between opening files and parsing each subsystem
         run: node tools/dev/bench-ahk-parse.cjs --rounds=10
 
+      - name: Count the keys a reload leaves unserved, pressed fast then at a typing pace
+        run: |
+          node tools/dev/bench-ahk-reload.cjs --reloads=5
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120
+
       - name: Checkout the baseline
         if: inputs.baseline != ''
         uses: actions/checkout@v4
