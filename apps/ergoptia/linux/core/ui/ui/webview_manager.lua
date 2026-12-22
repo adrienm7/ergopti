@@ -300,6 +300,10 @@ local function _probe_gtk()
 		Logger.debug(LOG, "lgi.WebKit2 not available — webview rendering disabled.")
 		return false
 	end
+	if require("core.ui.engine.gui_stack").display_absent(lgi) then
+		Logger.debug(LOG, "GTK has no display to draw on — webview rendering disabled.")
+		return false
+	end
 	_lgi = lgi
 	Logger.success(LOG, "GTK/WebKit2GTK available via lgi — webview rendering enabled.")
 	return true, type(native) == "table" or type(native) == "userdata"
