@@ -103,13 +103,13 @@ end
 --- @param reason string What asked, for the log.
 --- @return boolean applied
 function M.refresh(reason)
-	local called, value = pcall(read_settings)
+	local called, outcome = pcall(read_settings)
 	if not called then
-		Logger.error(LOG, "Typography settings refresh (%s) refused: %s.", reason, tostring(value))
+		Logger.error(LOG, "Typography settings refresh (%s) refused: %s.", reason, tostring(outcome))
 		return false
 	end
-	_settings = value
-	return not _started or Layer.configure(value)
+	_settings = outcome
+	return not _started or Layer.configure(outcome)
 end
 
 --- The settings in force.
