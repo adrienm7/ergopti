@@ -129,7 +129,9 @@ helpers.describe("registry: suffix candidates (hs-perf-tail-scan)", function()
 		end
 		helpers.assert_true(reached > 0, "a star trigger must match")
 	end)
+end)
 
+helpers.describe("registry: suffix candidates of a corpus that changes (hs-perf-tail-scan)", function()
 	helpers.it("follow every change of the corpus", function()
 		local registry, expander, state = fresh()
 		--- The triggers matching one text, in order.

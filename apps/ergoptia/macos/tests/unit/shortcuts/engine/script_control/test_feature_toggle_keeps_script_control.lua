@@ -325,7 +325,6 @@ helpers.describe("menu_shortcuts feature toggle is wired to the binding-only pai
 		package.loaded["shortcuts.engine.actions.text"] = {
 			WRAP_GROUPS = {},
 			build_active_wrap_pairs = function() return {} end,
-			active_wrap_pairs_for = function() return {} end,
 		}
 		package.loaded["core.i18n.engine.i18n"] = {
 			get = function(key) return key end,
