@@ -1,11 +1,10 @@
-// packages/analysis/analyzer/src/web/page_turn.js
+// _shared/ui/page_turn.js
 
 /**
  * ==============================================================================
- * MODULE: Layout Analysis Page Turns
+ * MODULE: Page Turns
  * DESCRIPTION:
- * Lets a long computation of the Lab's pages run on the page's thread without
- * freezing it: the work is cut into slices by time, and the page gets a turn
+ * Lets a page's long computation run on its own thread without freezing it: the work is cut into slices by time, and the page gets a turn
  * (input, paint) between two of them. Scoring the whole layout library takes
  * seconds on a laptop and over ten on a phone.
  *
@@ -22,7 +21,7 @@
 
 // A classic script's top-level var is a global of the page.
 // eslint-disable-next-line no-unused-vars
-var LAYOUT_ANALYSIS_TURN = (function () {
+var ERGOPTI_PAGE_TURN = (function () {
 	'use strict';
 
 	// How long a slice runs before the page gets a turn (ms): one frame, well
@@ -58,9 +57,9 @@ var LAYOUT_ANALYSIS_TURN = (function () {
 	 */
 	async function inSlices(count, work, how) {
 		if (!Number.isInteger(count) || count < 0)
-			throw new TypeError(`layout_analysis: ${count} is not a number of items`);
+			throw new TypeError(`page_turn: ${count} is not a number of items`);
 		if (typeof work !== 'function' || !how || typeof how.wanted !== 'function')
-			throw new TypeError('layout_analysis: sliced work needs work() and wanted()');
+			throw new TypeError('page_turn: sliced work needs work() and wanted()');
 		let at = how.from === undefined ? 0 : how.from;
 		while (at < count) {
 			const until = performance.now() + SLICE_MS;

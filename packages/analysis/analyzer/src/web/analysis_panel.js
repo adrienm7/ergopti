@@ -64,7 +64,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
-	const TURN = window.LAYOUT_ANALYSIS_TURN;
+	const TURN = window.ERGOPTI_PAGE_TURN;
 	const SCORES = window.LAYOUT_ANALYSER_SCORES;
 	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
 	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
@@ -808,8 +808,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				: t('layout_analysis.panel.weights_note');
 			const ranking = rankingFor(settings);
 			if (!isRanked(ranking)) headline.textContent = t('layout_analysis.panel.ranking');
-			// The first ranking of a corpus takes seconds: the page paints first, and
-			// a newer run, a folded panel or other tables stop this one.
+			// It takes seconds: a newer run, a folded panel or other tables stop it.
 			const wanted = () => mine === state.generation && node.open && ranking === state.ranking;
 			await TURN.nextTask();
 			if (!wanted() || !(await scoreRanking(ranking, tablesOf, settings, wanted))) return;
