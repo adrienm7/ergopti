@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Preenchido a partir da área de transferência.",
 	"editor.hotstrings.clipboard_clear": "Esvaziar",
 	"editor.hotstrings.export": "Exportar…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Exportado para {path}.",
 	"editor.hotstrings.export_failed": "Não foi possível escrever o ficheiro. Verifique se a pasta permite escrita e tem espaço livre e tente de novo.",
 	"editor.hotstrings.export_nothing": "Não há nenhum hotstring para exportar.",

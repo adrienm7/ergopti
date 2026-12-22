@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Заповнено з буфера обміну.",
 	"editor.hotstrings.clipboard_clear": "Очистити",
 	"editor.hotstrings.export": "Експорт…",
-	"editor.hotstrings.export_file_name": "хотстринги",
 	"editor.hotstrings.export_done": "Експортовано до {path}.",
 	"editor.hotstrings.export_failed": "Не вдалося записати файл. Перевірте право на запис до папки й вільне місце та спробуйте ще раз.",
 	"editor.hotstrings.export_nothing": "Немає хотстрингів для експорту.",

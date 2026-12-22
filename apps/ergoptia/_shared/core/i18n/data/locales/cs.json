@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Vyplněno ze schránky.",
 	"editor.hotstrings.clipboard_clear": "Vyprázdnit",
 	"editor.hotstrings.export": "Exportovat…",
-	"editor.hotstrings.export_file_name": "hotstringy",
 	"editor.hotstrings.export_done": "Exportováno do {path}.",
 	"editor.hotstrings.export_failed": "Soubor nelze zapsat. Zkontrolujte, zda lze do složky zapisovat a je v ní místo, a zkuste to znovu.",
 	"editor.hotstrings.export_nothing": "Není co exportovat.",

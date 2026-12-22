@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Ifyllt från urklipp.",
 	"editor.hotstrings.clipboard_clear": "Töm",
 	"editor.hotstrings.export": "Exportera…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Exporterat till {path}.",
 	"editor.hotstrings.export_failed": "Filen kunde inte skrivas. Kontrollera att mappen är skrivbar och har ledigt utrymme och försök igen.",
 	"editor.hotstrings.export_nothing": "Det finns ingen hotstring att exportera.",

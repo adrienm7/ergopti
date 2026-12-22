@@ -2089,7 +2089,6 @@
 	"editor.hotstrings.clipboard_filled": "Filled from the clipboard.",
 	"editor.hotstrings.clipboard_clear": "Empty it",
 	"editor.hotstrings.export": "Export…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Exported to {path}.",
 	"editor.hotstrings.export_failed": "The file could not be written. Check that the folder is writable and has free space, then try again.",
 	"editor.hotstrings.export_nothing": "There is no hotstring to export.",

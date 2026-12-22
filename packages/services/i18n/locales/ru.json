@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Заполнено из буфера обмена.",
 	"editor.hotstrings.clipboard_clear": "Очистить",
 	"editor.hotstrings.export": "Экспорт…",
-	"editor.hotstrings.export_file_name": "хотстринги",
 	"editor.hotstrings.export_done": "Экспортировано в {path}.",
 	"editor.hotstrings.export_failed": "Не удалось записать файл. Проверьте права на запись в папку и свободное место и повторите попытку.",
 	"editor.hotstrings.export_nothing": "Нет хотстрингов для экспорта.",

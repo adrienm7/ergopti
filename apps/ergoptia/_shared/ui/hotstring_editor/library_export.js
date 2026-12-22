@@ -24,6 +24,8 @@ var LIBRARY_EXPORT = (function () {
 	'use strict';
 
 	const FORMAT = 'personal-hotstrings/1';
+	// Several hotstrings have no name of their own.
+	const SELECTION_FILE = 'personal-hotstrings';
 	const FLAGS = ['is_word', 'auto_expand', 'is_case_sensitive', 'final_result', 'template'];
 
 	// How many entries the file being saved leaves out.
@@ -119,7 +121,7 @@ var LIBRARY_EXPORT = (function () {
 		});
 		const list = [...groups.values()];
 		const only = list.length === 1 && list[0].entries.length === 1 ? list[0].entries[0] : null;
-		return send(only ? toShown(only.trigger) : _t('editor.hotstrings.export_file_name'), list);
+		return send(only ? toShown(only.trigger) : SELECTION_FILE, list);
 	}
 
 	/**

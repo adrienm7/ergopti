@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Panodan dolduruldu.",
 	"editor.hotstrings.clipboard_clear": "Boşalt",
 	"editor.hotstrings.export": "Dışa aktar…",
-	"editor.hotstrings.export_file_name": "hotstringler",
 	"editor.hotstrings.export_done": "{path} konumuna aktarıldı.",
 	"editor.hotstrings.export_failed": "Dosya yazılamadı. Klasörün yazılabilir olduğunu ve boş alanı denetleyip yeniden deneyin.",
 	"editor.hotstrings.export_nothing": "Dışa aktarılacak hotstring yok.",

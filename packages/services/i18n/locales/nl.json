@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Ingevuld vanaf het klembord.",
 	"editor.hotstrings.clipboard_clear": "Leegmaken",
 	"editor.hotstrings.export": "Exporteren…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Geëxporteerd naar {path}.",
 	"editor.hotstrings.export_failed": "Het bestand kon niet worden geschreven. Controleer schrijfrechten en vrije ruimte en probeer het opnieuw.",
 	"editor.hotstrings.export_nothing": "Er is geen hotstring om te exporteren.",

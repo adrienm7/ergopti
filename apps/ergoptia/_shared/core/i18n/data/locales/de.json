@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "Aus der Zwischenablage übernommen.",
 	"editor.hotstrings.clipboard_clear": "Leeren",
 	"editor.hotstrings.export": "Exportieren…",
-	"editor.hotstrings.export_file_name": "Hotstrings",
 	"editor.hotstrings.export_done": "Exportiert nach {path}.",
 	"editor.hotstrings.export_failed": "Die Datei konnte nicht geschrieben werden. Prüfen Sie Schreibrechte und freien Speicher und versuchen Sie es erneut.",
 	"editor.hotstrings.export_nothing": "Es gibt keinen Hotstring zu exportieren.",

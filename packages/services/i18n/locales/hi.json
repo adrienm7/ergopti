@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "क्लिपबोर्ड से भरा गया।",
 	"editor.hotstrings.clipboard_clear": "खाली करें",
 	"editor.hotstrings.export": "निर्यात करें…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "{path} में निर्यात किया गया।",
 	"editor.hotstrings.export_failed": "फ़ाइल लिखी नहीं जा सकी। जाँचें कि फ़ोल्डर में लिखने की अनुमति और खाली जगह है, फिर दोबारा कोशिश करें।",
 	"editor.hotstrings.export_nothing": "निर्यात करने के लिए कोई हॉटस्ट्रिंग नहीं है।",

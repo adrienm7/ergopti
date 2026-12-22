@@ -2089,7 +2089,6 @@
 	"editor.hotstrings.clipboard_filled": "Rempli depuis le presse-papiers.",
 	"editor.hotstrings.clipboard_clear": "Vider",
 	"editor.hotstrings.export": "Exporter…",
-	"editor.hotstrings.export_file_name": "hotstrings",
 	"editor.hotstrings.export_done": "Exporté dans {path}.",
 	"editor.hotstrings.export_failed": "Le fichier n’a pas pu être écrit. Vérifiez que le dossier est accessible en écriture et qu’il reste de la place, puis réessayez.",
 	"editor.hotstrings.export_nothing": "Il n’y a aucun hotstring à exporter.",

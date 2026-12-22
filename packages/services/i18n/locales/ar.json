@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "مملوء من الحافظة.",
 	"editor.hotstrings.clipboard_clear": "إفراغ",
 	"editor.hotstrings.export": "تصدير…",
-	"editor.hotstrings.export_file_name": "الاختصارات",
 	"editor.hotstrings.export_done": "تم التصدير إلى {path}.",
 	"editor.hotstrings.export_failed": "تعذّرت كتابة الملف. تحقّق من إمكانية الكتابة في المجلد ومن المساحة المتاحة، ثم أعد المحاولة.",
 	"editor.hotstrings.export_nothing": "لا يوجد اختصار لتصديره.",

@@ -2094,7 +2094,6 @@
 	"editor.hotstrings.clipboard_filled": "已从剪贴板填入。",
 	"editor.hotstrings.clipboard_clear": "清空",
 	"editor.hotstrings.export": "导出…",
-	"editor.hotstrings.export_file_name": "热字串",
 	"editor.hotstrings.export_done": "已导出到 {path}。",
 	"editor.hotstrings.export_failed": "无法写入文件。请检查文件夹的写入权限和可用空间，然后重试。",
 	"editor.hotstrings.export_nothing": "没有可导出的热字串。",
