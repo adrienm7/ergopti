@@ -232,6 +232,29 @@ var REMAP_IMPORT = (function () {
 	}
 
 	/**
+	 * The reports a source gets: its hotstrings, its remaps, or both when the
+	 * two readers share one file (an AutoHotkey script; the catalogue's
+	 * same_file_as). Otherwise the better recognized kind wins: a remap file is
+	 * reported, never imported as hotstrings.
+	 * @param {Object} source - A HOTSTRING_IMPORT source.
+	 * @param {Array<{id: string, score: number}>} hotstrings - HOTSTRING_IMPORT.detect(source).
+	 * @param {function(string): Object} entryOf - HOTSTRING_IMPORT.catalogueEntry.
+	 * @returns {{hotstrings: ?string, remaps: ?string}} The reader of each report; both null
+	 *   for a source nothing recognizes.
+	 */
+	function reports(source, hotstrings, entryOf) {
+		const remap = detect(source)[0];
+		const hotstring = hotstrings[0];
+		if (!remap || !hotstring)
+			return { hotstrings: hotstring ? hotstring.id : null, remaps: remap ? remap.id : null };
+		if (entryOf(remap.id).same_file_as === hotstring.id)
+			return { hotstrings: hotstring.id, remaps: remap.id };
+		return remap.score > hotstring.score
+			? { hotstrings: null, remaps: remap.id }
+			: { hotstrings: hotstring.id, remaps: null };
+	}
+
+	/**
 	 * The [tap_hold.keys.<id>] sections of the items that map, the last one of
 	 * a key winning as in the source tools.
 	 * @param {Array<Object>} items - Judged items.
@@ -260,6 +283,7 @@ var REMAP_IMPORT = (function () {
 		},
 		parseSexp,
 		detect,
+		reports,
 		parse,
 		judge,
 		fragment

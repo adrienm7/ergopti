@@ -27,6 +27,8 @@
  * 5. Keyboard and screen readers: a labelled dialog that keeps the focus
  *    (the editor's openModal), native buttons, inputs and tables with
  *    headers, and every change announced in a status line.
+ * 6. A file two readers share (an AutoHotkey script with hotstrings and
+ *    remaps) gets both reports.
  *
  * The editor exposes HotstringEditorPort (data, replace, openModal,
  * closeModal, t, platform); nothing here reaches into its internals.
@@ -335,16 +337,14 @@ var HotstringImportWizard = (function () {
 	async function addSource(name, entries) {
 		try {
 			const source = HOTSTRING_IMPORT.makeSource(name, entries);
-			const detected = HOTSTRING_IMPORT.detect(source);
-			const remap = REMAP_IMPORT.detect(source);
-			// A remap file is reported, never imported as hotstrings: it ranks
-			// first when it is recognized better than as a hotstring source.
-			const remapFirst = remap.length && (!detected.length || remap[0].score > detected[0].score);
-			sources.push({
+			const reports = REMAP_IMPORT.reports(
 				source,
-				format: !remapFirst && detected.length ? detected[0].id : null,
-				remap: remapFirst ? remap[0].id : null
-			});
+				HOTSTRING_IMPORT.detect(source),
+				HOTSTRING_IMPORT.catalogueEntry
+			);
+			if (reports.hotstrings || !reports.remaps)
+				sources.push({ source, format: reports.hotstrings, remap: null });
+			if (reports.remaps) sources.push({ source, format: null, remap: reports.remaps });
 		} catch (_) {
 			announce(t('import.read_error', { name }));
 		}

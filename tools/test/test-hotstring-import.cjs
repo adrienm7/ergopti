@@ -30,7 +30,9 @@
  *    line, replaces single-line rows and refuses multi-line ones, the default
  *    path per OS follows app_dirs.toml, and undo restores the backup only
  *    while the file is still the one the import wrote.
- * 7. One load order: the editor page loads exactly the loader's scripts, in
+ * 7. One file, two reports: an AutoHotkey script with hotstrings and remaps
+ *    gets both, in the shared library and on the command line.
+ * 8. One load order: the editor page loads exactly the loader's scripts, in
  *    its order, so the drivers and the command line run the same code.
  *
  * USAGE: npm run test:hotstring-import [-- --update]
@@ -580,7 +582,54 @@ try {
 checks++;
 
 // ====================================
-// ======= 7/ One load order ==========
+// ======= 7/ One file, two reports ===
+// ====================================
+
+const script = [
+	'#Requires AutoHotkey v2.0',
+	'::btw::by the way',
+	'CapsLock::Esc',
+	'^j::Send "x"',
+	':*:sig::Camille'
+].join('\n');
+const ahk = (text, name = 'mine.ahk') =>
+	Import.makeSource(name, [{ path: name, bytes: new TextEncoder().encode(text) }]);
+const reportsOf = (source) => Remap.reports(source, Import.detect(source), Import.catalogueEntry);
+same(
+	reportsOf(ahk(script)),
+	{ hotstrings: 'autohotkey', remaps: 'autohotkey_remaps' },
+	'a script holding both gets both reports'
+);
+same(reportsOf(ahk('CapsLock::Esc\n')), { hotstrings: null, remaps: 'autohotkey_remaps' });
+same(reportsOf(ahk('::btw::by the way\n')), { hotstrings: 'autohotkey', remaps: null });
+same(reportsOf(ahk('nothing here\n', 'notes.bin')), { hotstrings: null, remaps: null });
+// Two tools that merely share an extension never both claim a file.
+same(Remap.reports(ahk('CapsLock::Esc\n'), [{ id: 'csv', score: 0.1 }], Import.catalogueEntry), {
+	hotstrings: null,
+	remaps: 'autohotkey_remaps'
+});
+
+const Migrate = require('../migrate/migrate.cjs');
+const both = fs.mkdtempSync(path.join(os.tmpdir(), 'hotstring-import-both-'));
+try {
+	fs.writeFileSync(path.join(both, 'mine.ahk'), script);
+	const printed = [];
+	const code = Migrate.main(
+		[path.join(both, 'mine.ahk'), `--target=${path.join(both, 'personal_hotstrings.toml')}`],
+		(line) => printed.push(line)
+	);
+	const output = printed.join('\n');
+	assert.equal(code, 0);
+	assert.match(output, /\+ btw → "by the way"/, 'the command line previews the hotstrings');
+	assert.match(output, /✓ caps_lock \(remap\)/, 'and reports the remaps of the same script');
+	assert.match(output, /✗ j \(shortcut\)/);
+} finally {
+	fs.rmSync(both, { recursive: true, force: true });
+}
+checks++;
+
+// ====================================
+// ======= 8/ One load order ==========
 // ====================================
 
 const page = fs.readFileSync(shared('ui', 'hotstring_editor', 'index.html'), 'utf8');
