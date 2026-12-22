@@ -618,32 +618,21 @@ function M.set_language_settings(hotstrings)
 	return true
 end
 
---- Publishes the dictionary layer's settings (hotstrings.dictionary: autocorrect,
---- completion, languages, disabled_apps); the layer loads or releases its
---- dictionaries on a timer turn of its own (dictionary/engine/dictionary_layer.lua).
---- @param dictionary table The four leaves; an absent one is its manifest default.
+--- Publishes the dictionary layer's settings (dictionary/engine/dictionary_layer.lua).
+--- @param dictionary table The hotstrings.dictionary leaves; an absent one is its manifest default.
 --- @return boolean committed
 function M.set_dictionary_settings(dictionary)
-	local ok, err = pcall(DictionaryLayer.configure, dictionary or {})
-	if not ok then
-		Logger.error(LOG, "Dictionary settings refused: %s", tostring(err))
-		return false
-	end
-	return true
+	return DictionaryLayer.publish(dictionary or {})
 end
 
 --- Returns what a text typed by hand although a hotstring produces it does.
 --- @return string "off", "reminder" or "strict".
-function M.get_reminder_mode()
-	return Reminder.mode()
-end
+M.get_reminder_mode = Reminder.mode
 
 --- Sets what a text typed by hand although a hotstring produces it does.
 --- @param mode string hotstrings.reminder_mode.
 --- @return boolean committed False for a value that is not one of its modes.
-function M.set_reminder_mode(mode)
-	return Reminder.set_mode(mode)
-end
+M.set_reminder_mode = Reminder.set_mode
 
 --- Publishes the hotstrings.typography settings (hotstrings/engine/dynamic/typography/layer.lua).
 --- @param typography table Its leaves; an absent one is its manifest default.
@@ -1688,19 +1677,10 @@ local function run_trigger_checks()
 		end
 	end
 
-	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-	-- dashes (design page typography.md), never in a field nobody could read
-	-- nor where only the user's own hotstrings run.
-	if TypographyLayer.is_on() and not is_ignored then
-		if _tc_window_mode or not LanguageFilter.runs(false) then
-			TypographyLayer.forget()
-		elseif require("hotstrings.engine.dynamic.typography.typography_output")
-			.try(CoreState, chars, Expander.apply_typography) then
-			return true
-		end
-	end
-
-	return false
+	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
+	return not is_ignored and TypographyLayer.is_on()
+		and require("hotstrings.engine.dynamic.typography.typography_output")
+			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
 end
 
 

@@ -369,11 +369,9 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 	-- From this point through ownership publication every operation is a bounded
 	-- Lua table mutation. Native clocks, timers, target lookup, callback
 	-- registration and snapshot validation all completed while rollback was exact.
-	if suppress_deadline then
-		-- The caret has not moved: a quotation around the hotstring stays open.
-		if not is_private then TypographyLayer.hold(_state.buffer) end
-		_state.commit_suppress_rescan(suppress_deadline)
-	end
+	-- The caret has not moved: a quotation around the hotstring stays open.
+	if suppress_deadline and not is_private then TypographyLayer.hold(_state.buffer) end
+	if suppress_deadline then _state.commit_suppress_rescan(suppress_deadline) end
 	if paced_owner then SyntheticInput.commit_collected_paced(paced_owner) end
 	if replay_owner then TerminatorReplay.commit_prepared(replay_owner) end
 	-- The replacement is typed output: its delimiters end CapsWord like keys do.
@@ -1170,6 +1168,15 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 	return winner
 end
 
+--- Wipes the buffer like any output that presses a key: the caret is no longer
+--- behind the typed text.
+local function forget_buffer()
+	_state.buffer = ""
+	_state.start_is_word_boundary = false
+	_state.start_is_line_start = false
+	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+end
+
 --- Lets the text an expansion produced complete further hotstrings, until the
 --- chain holds the configured number of arrows (expansions), and returns ONE net
 --- edit for the whole chain.
@@ -1199,10 +1206,7 @@ end
 --- @param m table The matched mapping.
 --- @return boolean true: the expansion fired.
 local function run_entry_action(m)
-	_state.buffer = ""
-	_state.start_is_word_boundary = false
-	_state.start_is_line_start = false
-	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+	forget_buffer()
 	require("hotstrings.engine.action_runner").run({ action = m.action, workflow = m.workflow })
 	return true
 end
@@ -1234,15 +1238,6 @@ local function fire_template(m, spec)
 	-- Whether the expansion is still wanted: the guard compares the driver's state
 	-- with what it was when the trigger was typed (hotstrings/engine/template/runtime.lua).
 	local current = TemplateRuntime.guard(_state, km_utils)
-
-	--- Wipes the buffer like any output that presses a key: the caret is no longer
-	--- behind the typed text.
-	local function forget_buffer()
-		_state.buffer = ""
-		_state.start_is_word_boundary = false
-		_state.start_is_line_start = false
-		if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
-	end
 
 	--- Erases the trigger and executes the rendered operations as one transaction.
 	local function replace(rendered, event_on_screen, private, mark_typed)
@@ -1879,25 +1874,8 @@ end
 --- @return boolean fired
 function M.apply_typography(edit, chars)
 	if not require_state("apply_typography") then return false end
-	-- After an idle reset the edit may reach further back than the buffer.
-	local buffer_before = _state.buffer:sub(1, math.max(0, #_state.buffer - #edit.erase))
-	local boundary_before = _state.start_is_word_boundary
-	local deletes = text_utils.utf8_len(edit.erase) - text_utils.utf8_len(chars)
-	local applied = M.perform_text_replacement(deletes,
-		function() return km_utils.emit_text(edit.insert) end,
-		function()
-			_state.buffer = buffer_before .. edit.insert
-			if _state.llm_context_text ~= nil then LlmContext.replace_tail(_state, deletes + text_utils.utf8_len(chars), edit.insert) end
-		end,
-		false, false, "hotstring", "typography", false)
-	if applied ~= true then return false end
-	remember_undo(edit.undoable, edit.erase, edit.insert, nil, false, true, buffer_before, boundary_before)
-	if edit.opens_word then
-		TypographyLayer.hold(_state.buffer)
-		_state.buffer, _state.start_is_word_boundary, _state.start_is_line_start = "", true, false
-		if _state.undoable then _state.undoable.buffer_after = "" end
-	end
-	return true
+	return require("hotstrings.engine.dynamic.typography.typography_output").send(_state,
+		{ replace = M.perform_text_replacement, remember_undo = remember_undo }, edit, chars)
 end
 
 --- Types an accepted dictionary completion: the missing letters when the

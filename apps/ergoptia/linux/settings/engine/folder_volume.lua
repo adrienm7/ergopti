@@ -73,4 +73,13 @@ function M.check(path, deps)
 	return true
 end
 
+
+--- Checks the configuration folder in use. A network share makes every file
+--- access wait for the network: said at each start, which also follows a folder
+--- change (the paths editor and the onboarding restart the daemon).
+--- @param notifier table|nil { send = fn(body, opts) }.
+function M.check_at_start(notifier)
+	M.check(require("settings.engine.paths").get_config_dir(), { notifier = notifier })
+end
+
 return M

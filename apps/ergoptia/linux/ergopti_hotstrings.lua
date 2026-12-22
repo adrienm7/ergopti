@@ -438,9 +438,7 @@ local ShutdownCoordinator = require("core.lifecycle.engine.shutdown.coordinator"
 local shutdown_runtime = prediction_engine and prediction_engine.shutdown_runtime
 local shutdown_webviews = webview_manager and webview_manager.shutdown
 if webview_manager then
-	webview_manager.own_window_key = function(event)
-		return require("diagnostics.ui.report_shortcut").on_key_press(event)
-	end
+	webview_manager.own_window_key = function(event) return require("diagnostics.ui.report_shortcut").on_key_press(event) end
 end
 local runtime_shutdown_ack = not prediction_engine
 local shutdown = ShutdownCoordinator.new({
@@ -1914,12 +1912,10 @@ local function main()
 		end
 
 		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-		-- dashes (design page typography.md), never in a field nobody could read
-		-- nor where only the user's own hotstrings run.
+		-- dashes (design page typography.md), never in a field nobody could read.
 		if not result and hotstrings_on then
 			result = require("hotstrings.engine.dynamic.typography.typography_result").of(ch, engine, _cached_app_id,
-				_metrics_admitted and not secure_focus_guard.blocks_text()
-				and not require("hotstrings.engine.catalogue.language_settings").personal_only())
+				_metrics_admitted and not secure_focus_guard.blocks_text())
 		end
 
 		-- Ordinary and single-field dynamic expansions share the admitted field.
@@ -2317,14 +2313,7 @@ local function main()
 			-- Selection reads and writes share the daemon's exact field identity.
 			privacy_guard = secure_focus_guard.blocks_text,
 		})
-		require("hotstrings.adapters.editor_selection").init({
-			read = function(...) return privacy_owners.selection.read(...) end,
-			cancel = function() return privacy_owners.selection.cancel() end,
-			focus_id = secure_focus_guard.focused_text_identity, blocks_text = secure_focus_guard.blocks_text,
-			clipboard = require("clipboard.adapters.clipboard"),
-			owns_primary = require("platform.focus.x11_focus").active_window_owns_primary,
-			after = require("core.events.timer_scheduler").after,
-		})
+		require("hotstrings.adapters.editor_selection").start(privacy_owners, secure_focus_guard)
 		prediction_engine.init({
 			engine        = engine,
 			context       = engine:ai_context(),
@@ -3474,15 +3463,7 @@ local function main()
 				return true
 			end,
 			on_toggle_confirm_quit = function()
-				local QuitConfirmation = require("core.lifecycle.engine.shutdown.quit_confirmation")
-				local wanted = not QuitConfirmation.get()
-				if not QuitConfirmation.set(wanted) then
-					Logger.error(LOG, "The Quit confirmation setting could not be saved; it is unchanged.")
-					return false
-				end
-				Logger.info(LOG, "Quit confirmation %s.", wanted and "enabled" or "disabled")
-				if rebuild_tray_menu then rebuild_tray_menu() end
-				return true
+				return require("core.lifecycle.engine.shutdown.quit_confirmation").toggle(rebuild_tray_menu)
 			end,
 			on_toggle_error_dialog = function()
 				if not ErrorDialog then
@@ -3714,9 +3695,7 @@ local function main()
 			persist = true,
 			action_handlers = ActionHandlers.compose(script_actions.handlers, shortcuts, prediction_engine),
 			-- The text selected at the press starts a new hotstring.
-			window_shortcuts = {
-				hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut,
-			},
+			window_shortcuts = { hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut },
 			is_paused = function() return opts.dry_run or script_actions.is_paused() end,
 		})
 		Logger.info(LOG, "Gestures manager initialised.")
@@ -4346,34 +4325,18 @@ local function main()
 	privacy_owners.finish_startup()
 	if not privacy_owners.startup_checkpoint() then return end
 	if event_loop.run ~= privacy_owners.startup.await_retirement then error("Startup event-loop ownership changed", 0) end
-	-- The first key used to load the shortcut assignments (a config read and a
-	-- TOML decode, about 8 ms in a measured X11 session) inside its own
-	-- dispatch. They load once per process either way; the loop's first idle
-	-- tick takes them now, after the ready announcement.
-	event_loop.defer(function()
-		local loaded, failure = pcall(require("shortcuts.engine.keyboard_shortcuts").get_assignments)
-		if not loaded then
-			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
-		end
-	end)
+	event_loop.defer(require("shortcuts.engine.keyboard_shortcuts").load_ahead)
 	-- The first preview's fonts and window, before the user is in a word.
 	if tooltip_preview then
 		event_loop.defer(function() RuntimeGuard.call("preview prewarm", tooltip_preview.prewarm) end)
 	end
-	-- A configuration folder on a network share makes every file access wait
-	-- for the network: say so at each start, which also follows a folder
-	-- change (the paths editor and the onboarding restart the daemon).
 	event_loop.defer(function()
 		RuntimeGuard.call("configuration folder volume check", function()
-			require("settings.engine.folder_volume").check(require("settings.engine.paths").get_config_dir(),
-				{ notifier = notifier })
+			require("settings.engine.folder_volume").check_at_start(notifier)
 		end)
 	end)
 	-- Typography reads its rules after « ready », only when its switch is on.
-	event_loop.defer(function()
-		local called, failure = pcall(require("hotstrings.engine.dynamic.typography.typography_settings").start)
-		if not called then Logger.error(LOG, "The typography layer was not started: %s.", tostring(failure)) end
-	end)
+	event_loop.defer(require("hotstrings.engine.dynamic.typography.typography_settings").start_or_report)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.

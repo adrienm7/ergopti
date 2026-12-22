@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4211,
-		"total": 18659,
-		"complex_function": 3189,
-		"long_function": 5064,
-		"dead_export": 905,
-		"duplicate_block": 3416,
-		"long_file": 5836,
+		"files": 4193,
+		"total": 18557,
+		"complex_function": 3184,
+		"long_function": 4971,
+		"dead_export": 904,
+		"duplicate_block": 3414,
+		"long_file": 5835,
 		"import_cycle": 249
 	},
 	"files": {
@@ -81,8 +81,7 @@
 			"dead_export": 1
 		},
 		"apps/ergoptia/_shared/core/network/data/pac_helpers.js": {
-			"complex_function": 2,
-			"long_function": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/_shared/core/network/engine/failure.lua": {
 			"complex_function": 1
@@ -1258,9 +1257,6 @@
 		"apps/ergoptia/_shared/tests/lua/workflows/workflow_screen_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/_shared/ui/a11y_prefs.js": {
-			"long_function": 1
-		},
 		"apps/ergoptia/_shared/ui/action_picker/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 1,
@@ -1269,78 +1265,66 @@
 		},
 		"apps/ergoptia/_shared/ui/changelog/atom_feed.js": {
 			"complex_function": 3,
-			"long_file": 1,
-			"long_function": 1
+			"long_file": 1
 		},
 		"apps/ergoptia/_shared/ui/changelog/release_body.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/changelog/script.js": {
 			"complex_function": 5,
 			"long_file": 11
 		},
-		"apps/ergoptia/_shared/ui/config_cleanup/script.js": {
-			"long_function": 1
-		},
 		"apps/ergoptia/_shared/ui/download_window/network_failure.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/download_window/script.js": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/edit_history.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/_shared/ui/emulation_picker/script.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/error_dialog/script.js": {
-			"duplicate_block": 2,
-			"long_function": 1
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/_shared/ui/field_report/script.js": {
-			"duplicate_block": 2,
-			"long_function": 1
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/_shared/ui/healthcheck/checks.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/healthcheck/model.js": {
 			"complex_function": 6,
 			"long_file": 11,
-			"long_function": 4
+			"long_function": 3
 		},
 		"apps/ergoptia/_shared/ui/healthcheck/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 1,
-			"long_file": 2,
-			"long_function": 1
+			"long_file": 2
 		},
 		"apps/ergoptia/_shared/ui/hotstring_editor/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 5,
-			"long_file": 23,
-			"long_function": 5
+			"long_file": 22,
+			"long_function": 2
 		},
 		"apps/ergoptia/_shared/ui/hotstring_template.js": {
 			"complex_function": 13,
 			"long_file": 11,
-			"long_function": 8
+			"long_function": 7
 		},
 		"apps/ergoptia/_shared/ui/hotstring_template_picker.js": {
 			"complex_function": 2,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/_shared/ui/hotstrings_config_window/script.js": {
 			"long_file": 1
 		},
 		"apps/ergoptia/_shared/ui/issue_link.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/keep_awake_library/script.js": {
 			"duplicate_block": 1,
@@ -1358,7 +1342,7 @@
 		"apps/ergoptia/_shared/ui/markdown.js": {
 			"complex_function": 3,
 			"long_file": 3,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/_shared/ui/metrics_apps/charts.js": {
 			"duplicate_block": 2,
@@ -1411,9 +1395,6 @@
 			"complex_function": 1,
 			"long_file": 9
 		},
-		"apps/ergoptia/_shared/ui/program_parameter.js": {
-			"long_function": 1
-		},
 		"apps/ergoptia/_shared/ui/prompt_editor/script.js": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -1422,22 +1403,19 @@
 		},
 		"apps/ergoptia/_shared/ui/redact.js": {
 			"duplicate_block": 2,
-			"long_file": 1,
-			"long_function": 1
+			"long_file": 1
 		},
 		"apps/ergoptia/_shared/ui/repository_links.js": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/transfer_progress.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/update_channels.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/_shared/ui/update_check/script.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/_shared/ui/user_workflows/script.js": {
 			"complex_function": 1,
@@ -1445,12 +1423,9 @@
 			"long_file": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/_shared/ui/version_order.js": {
-			"long_function": 1
-		},
 		"apps/ergoptia/_shared/ui/workflow_model.js": {
 			"complex_function": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/linux/ai/ui/enable_refusal.lua": {
 			"complex_function": 1
@@ -1959,7 +1934,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/gestures/engine/user_actions.lua": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/linux/gestures/ui/conflicts.lua": {
@@ -2056,9 +2031,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/template/providers.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/runner.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/user_hotstring_runtime.lua": {
@@ -2348,7 +2320,7 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/platform/focus/atspi_focus.lua": {
-			"complex_function": 9,
+			"complex_function": 8,
 			"dead_export": 1,
 			"duplicate_block": 4,
 			"import_cycle": 1,
@@ -9820,7 +9792,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/template/test_expansion.lua": {
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/ui/hotstring_windows/test_config_window_javascript.lua": {
 			"complex_function": 1
@@ -12024,7 +11996,7 @@
 		"apps/ergotype/src/web/page.js": {
 			"complex_function": 2,
 			"long_file": 11,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergotype/tests/web/e2e/ergotype.playwright.cjs": {
 			"duplicate_block": 2,
@@ -12034,19 +12006,16 @@
 			"long_file": 1
 		},
 		"apps/lab/src/common/layout_try/typing.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/lab/src/web/layout_editor/editor_page.js": {
 			"complex_function": 4,
 			"long_file": 59,
-			"long_function": 16
-		},
-		"apps/lab/src/web/layout_editor/standalone.js": {
-			"long_function": 1
+			"long_function": 15
 		},
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"complex_function": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
 			"complex_function": 1,
@@ -12092,103 +12061,86 @@
 		"packages/analysis/analyzer/src/common/analyser_scores.js": {
 			"complex_function": 22,
 			"long_file": 28,
-			"long_function": 10
+			"long_function": 9
 		},
 		"packages/analysis/analyzer/src/common/analysis_engine.js": {
 			"complex_function": 37,
 			"duplicate_block": 4,
 			"long_file": 93,
-			"long_function": 21
+			"long_function": 20
 		},
 		"packages/analysis/analyzer/src/common/layout_formats.js": {
 			"complex_function": 12,
 			"long_file": 29,
-			"long_function": 4
+			"long_function": 3
 		},
 		"packages/analysis/analyzer/src/common/pdf_text.js": {
 			"complex_function": 6,
 			"long_file": 5,
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
 			"complex_function": 2,
 			"duplicate_block": 1,
 			"long_file": 6,
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/web/analyser_tab.js": {
 			"complex_function": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/web/analysis_panel.js": {
 			"complex_function": 2,
 			"duplicate_block": 2,
 			"long_file": 9,
-			"long_function": 3
+			"long_function": 2
 		},
 		"packages/analysis/analyzer/src/web/board/best_swaps.js": {
-			"long_function": 3
-		},
-		"packages/analysis/analyzer/src/web/board/board_image.js": {
-			"long_function": 1
+			"long_function": 2
 		},
 		"packages/analysis/analyzer/src/web/board/keyviz_board.js": {
-			"duplicate_block": 2,
-			"long_function": 1
-		},
-		"packages/analysis/analyzer/src/web/board/worst_groups.js": {
-			"long_function": 1
+			"duplicate_block": 2
 		},
 		"packages/analysis/analyzer/src/web/comparer_page.js": {
 			"complex_function": 7,
 			"duplicate_block": 5,
 			"long_file": 86,
-			"long_function": 17
+			"long_function": 16
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
-			"long_file": 2,
-			"long_function": 1
+			"long_file": 2
 		},
 		"packages/analysis/analyzer/src/web/fingering_editor.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/web/info_popover.js": {
-			"long_file": 3,
-			"long_function": 1
-		},
-		"packages/analysis/analyzer/src/web/score_settings.js": {
-			"long_function": 1
+			"long_file": 3
 		},
 		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"complex_function": 5,
 			"long_file": 11,
-			"long_function": 4
+			"long_function": 3
 		},
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
 			"complex_function": 2,
 			"duplicate_block": 3,
 			"long_file": 26,
-			"long_function": 6
+			"long_function": 5
 		},
 		"packages/analysis/optimizer/src/web/optimizer_runner.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/ergotype-engine/src/common/engine/board.js": {
-			"duplicate_block": 2,
-			"long_function": 1
-		},
-		"packages/features/ergotype-engine/src/common/engine/drills.js": {
-			"long_function": 1
+			"duplicate_block": 2
 		},
 		"packages/features/ergotype-engine/src/common/engine/keys.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"packages/features/ergotype-engine/src/common/engine/session.js": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/hotstrings-web/src/web/editor_model.ts": {
 			"duplicate_block": 1
@@ -12289,14 +12241,8 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"packages/features/hotstrings/src/common/template/datetime.lua": {
-			"complex_function": 1
-		},
-		"packages/features/hotstrings/src/common/template/filters.lua": {
-			"complex_function": 1
-		},
 		"packages/features/hotstrings/src/common/template/parser.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_function": 3
 		},
 		"packages/features/hotstrings/src/common/template/regex.lua": {
@@ -12308,63 +12254,48 @@
 		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"complex_function": 2,
-			"long_file": 4,
-			"long_function": 1
+			"long_file": 4
 		},
 		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
 			"complex_function": 4,
 			"long_file": 9,
-			"long_function": 4
+			"long_function": 3
 		},
 		"packages/layout/editor/src/common/layout_composer/reference_layouts.js": {
-			"duplicate_block": 4,
-			"long_function": 1
+			"duplicate_block": 4
 		},
 		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
 			"complex_function": 8,
 			"long_file": 11,
-			"long_function": 5
+			"long_function": 4
 		},
 		"packages/layout/editor/src/common/layout_composer/source_emulation.js": {
 			"complex_function": 3,
 			"long_file": 2,
-			"long_function": 3
+			"long_function": 2
 		},
 		"packages/layout/editor/src/common/layout_composer/source_model.js": {
 			"complex_function": 2,
 			"long_file": 4,
-			"long_function": 2
-		},
-		"packages/layout/editor/src/common/layout_composer/target_compiler.js": {
 			"long_function": 1
 		},
 		"packages/layout/editor/src/common/layout_editor/editor_model.js": {
 			"complex_function": 1,
-			"long_file": 4,
-			"long_function": 1
-		},
-		"packages/layout/editor/src/common/layout_editor/lua_runner.js": {
-			"long_function": 1
+			"long_file": 4
 		},
 		"packages/layout/editor/src/common/layout_editor/source_io.js": {
 			"complex_function": 1,
-			"long_file": 6,
-			"long_function": 1
-		},
-		"packages/layout/editor/src/common/layout_editor/zip_writer.js": {
-			"long_function": 1
+			"long_file": 6
 		},
 		"packages/layout/editor/src/web/layout_composer/target_export.js": {
 			"complex_function": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/layout/editor/src/web/layout_editor/unicode_names.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"complex_function": 1
 		},
 		"packages/layout/editor/src/web/layout_editor/workspace.js": {
-			"complex_function": 2,
-			"long_function": 1
+			"complex_function": 2
 		},
 		"packages/layout/generator/src/common/kbd-dll/constants.cjs": {
 			"dead_export": 1
@@ -12923,9 +12854,6 @@
 		"packages/services/i18n/src/macos/locale.lua": {
 			"duplicate_block": 1
 		},
-		"packages/services/i18n/src/web/i18n.js": {
-			"long_function": 1
-		},
 		"packages/services/metrics/src/common/aggregator/helpers.lua": {
 			"duplicate_block": 1
 		},
@@ -13029,16 +12957,11 @@
 			"dead_export": 2,
 			"long_file": 4
 		},
-		"packages/services/metrics/src/web/metrics_chart_values.js": {
-			"long_function": 1
-		},
 		"packages/services/metrics/src/web/metrics_freshness.js": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"packages/services/metrics/src/web/metrics_rebuild_banner.js": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"packages/services/updater/src/common/data/version.js": {
 			"duplicate_block": 1
@@ -14844,11 +14767,7 @@
 		"tools/test/test-hotstring-catalogue-collisions.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"tools/test/test-hotstring-catalogue-regressions.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-hotstring-editor-action-entry.cjs": {
 			"duplicate_block": 1
@@ -15303,13 +15222,13 @@
 			"complex_function": 19,
 			"duplicate_block": 34,
 			"long_file": 121,
-			"long_function": 18
+			"long_function": 8
 		},
 		"tools/test/test-menu-parity.cjs": {
 			"complex_function": 8,
 			"duplicate_block": 18,
 			"long_file": 74,
-			"long_function": 8
+			"long_function": 4
 		},
 		"tools/test/test-menu-provider-kind-matches-type.cjs": {
 			"complex_function": 1
@@ -15415,8 +15334,7 @@
 			"duplicate_block": 1
 		},
 		"tools/test/test-onboarding-wizard-page.cjs": {
-			"long_file": 24,
-			"long_function": 4
+			"long_file": 24
 		},
 		"tools/test/test-package-builds-stamp-commit.cjs": {
 			"complex_function": 3,

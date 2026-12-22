@@ -103,6 +103,20 @@ function M.init(daemon)
 	_daemon = daemon
 end
 
+--- Wires the adapter to the daemon's own owners.
+--- @param owners table Holds `selection` (selection_transaction.lua), read at each use.
+--- @param focus_guard table The secure-focus guard.
+function M.start(owners, focus_guard)
+	M.init({
+		read = function(...) return owners.selection.read(...) end,
+		cancel = function() return owners.selection.cancel() end,
+		focus_id = focus_guard.focused_text_identity, blocks_text = focus_guard.blocks_text,
+		clipboard = require("clipboard.adapters.clipboard"),
+		owns_primary = require("platform.focus.x11_focus").active_window_owns_primary,
+		after = require("core.events.timer_scheduler").after,
+	})
+end
+
 --- Reads the selected text. Every failure is « nothing selected »: the editor
 --- opens as it always did.
 --- @param done function fn(text|nil, too_long|nil, source|nil), called exactly once.

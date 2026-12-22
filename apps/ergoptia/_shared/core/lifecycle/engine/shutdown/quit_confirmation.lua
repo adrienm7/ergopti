@@ -32,6 +32,20 @@ local M = require("settings.engine.scope.script_choice").new(
 -- True while the question is open.
 local _asking = false
 
+--- Turns the question on or off from its menu row.
+--- @param on_changed function|nil Redraws the menu.
+--- @return boolean committed
+function M.toggle(on_changed)
+	local wanted = not M.get()
+	if not M.set(wanted) then
+		Logger.error(LOG, "The Quit confirmation setting could not be saved; it is unchanged.")
+		return false
+	end
+	Logger.info(LOG, "Quit confirmation %s.", wanted and "enabled" or "disabled")
+	if on_changed then on_changed() end
+	return true
+end
+
 --- Quits from the menu row, after the question when the setting is on.
 --- @param ports table {
 ---   ask = function(title, text, quit_label, cancel_label) -> true to quit, false

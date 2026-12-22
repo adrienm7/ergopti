@@ -19,6 +19,7 @@ local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local CaretText = require("platform.focus.atspi_caret_text")
+local SelectionAnswer = require("platform.focus.atspi_selection_answer")
 local ProcessLimits = require("ai.engine.policy.process_limits")
 local SystemCommands = require("core.process.engine.system_commands")
 
@@ -722,9 +723,6 @@ function M.start_context_capture(field, options, callback)
 	return operation
 end
 
--- What a field that has no selected text to give answers instead.
-local SELECTION_ANSWERS = { no_selection = true, too_long = true }
-
 --- Starts an explicit selection observation with the existing cold RPC deadline.
 --- @param field table Original native field identity.
 --- @param options table Exact owned lifetime and admission callback.
@@ -744,9 +742,7 @@ function M.start_selection_capture(field, options, callback)
 	-- integer. Rounding down never grants time beyond the original deadline.
 	timeout = math.floor(timeout)
 	local span = options.span
-	if span and (type(span) ~= "table" or type(span.first) ~= "number" or span.first < 0 or span.first % 1 ~= 0
-		or type(span.last) ~= "number" or span.last <= span.first or span.last % 1 ~= 0
-		or span.last - span.first > ProcessLimits.defaults().max_output_bytes) then return nil end
+	if span and not SelectionAnswer.is_span(span, ProcessLimits.defaults().max_output_bytes) then return nil end
 	local loaded, native = pcall(require, "luv")
 	if not loaded or type(native.exepath) ~= "function" then return nil end
 	local executable = native.exepath()
@@ -769,19 +765,7 @@ function M.start_selection_capture(field, options, callback)
 	}, function(result)
 		local body = table.concat(chunks)
 		chunks = {}
-		local encoded = not invalid and result.ok == true and body:match("^SELECTION:(.*)$") or nil
-		local decoded, frame = pcall(function() return encoded and require("core.text.engine.json").decode(encoded) end)
-		local held = decoded and type(frame) == "table" and frame.field or nil
-		local selection = decoded and type(frame) == "table" and frame.selection or nil
-		local answered = type(held) == "table" and held.bus == expected.bus and held.path == expected.path and held.role == expected.role
-		if answered and SELECTION_ANSWERS[frame.reason] then callback(nil, frame.reason, CaretText.admit(frame.around)); return end
-		if not answered or type(selection) ~= "table" or selection.bus ~= expected.bus or selection.path ~= expected.path or selection.role ~= expected.role
-			or type(selection.first) ~= "number" or selection.first < 0 or selection.first % 1 ~= 0
-			or type(selection.last) ~= "number" or selection.last <= selection.first or selection.last % 1 ~= 0
-			or span and (selection.first ~= span.first or selection.last ~= span.last)
-			or type(selection.text) ~= "string" or selection.text == "" then callback(nil); return end
-		callback({ bus = selection.bus, path = selection.path, role = selection.role,
-			first = selection.first, last = selection.last, text = selection.text })
+		callback(SelectionAnswer.admit(not invalid and result.ok == true and body or "", expected, span))
 	end)
 	operation:on_settled(function() chunks = {} end)
 	return operation

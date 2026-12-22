@@ -136,6 +136,12 @@ function M.start()
 	return Layer.configure(M.current())
 end
 
+--- Starts the layer from the loop: a failure leaves typography off, in the log.
+function M.start_or_report()
+	local called, failure = pcall(M.start)
+	if not called then Logger.error(LOG, "The typography layer was not started: %s.", tostring(failure)) end
+end
+
 
 
 

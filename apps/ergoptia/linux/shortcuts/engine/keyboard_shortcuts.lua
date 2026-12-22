@@ -499,6 +499,17 @@ function M.get_assignments()
 	return copy
 end
 
+--- Loads the assignments on the loop's first idle turn, after the ready
+--- announcement. The first key used to load them (a config read and a TOML
+--- decode, about 8 ms in a measured X11 session) inside its own dispatch; they
+--- load once per process either way.
+function M.load_ahead()
+	local loaded, failure = pcall(load_assignments)
+	if not loaded then
+		Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
+	end
+end
+
 --- Lists exact configured physical entries, including explicit native reservations.
 --- @return table entries Sorted detached records { id, label, action }.
 function M.physical_assignments()

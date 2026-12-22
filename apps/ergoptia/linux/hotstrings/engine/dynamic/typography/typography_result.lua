@@ -33,7 +33,8 @@ end
 --- @return table|nil result
 function M.of(ch, engine, app_id, field_admitted)
 	if not Layer.is_on() then return nil end
-	if not field_admitted then
+	-- Nor where only the user's own hotstrings run (hotstrings.personal_only_apps).
+	if not field_admitted or require("hotstrings.engine.catalogue.language_settings").personal_only() then
 		Layer.forget()
 		return nil
 	end
