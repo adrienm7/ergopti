@@ -21,7 +21,7 @@ Access date of every URL below: 2026-12-21.
   rolls and finger load of each candidate on the French and English corpora;
   what the analysers miss (the v2.1 trade of SFBs for comfort).
 - **Sources.** [ergopti.md](ergopti.md), [optimot.md](optimot.md),
-  [bepo.md](bepo.md); `docs/history/layouts/0_old/` (the Optim7 files).
+  [bepo.md](bepo.md); `packages/layout/layouts/docs/history/0_old/` (the Optim7 files).
 
 ## 2. SFB against effort: two ways to say « hard to type »
 
@@ -240,4 +240,4 @@ Access date of every URL below: 2026-12-21.
   `hand_run` chain is not time-symmetric.
 - **Sources.** [metrics.md](metrics.md),
   `tools/test/test-layout-analysis-properties.cjs`,
-  `docs/audits/layout-analysers/report.md`.
+  `packages/analysis/analyzer/docs/layout-analysers/report.md`.

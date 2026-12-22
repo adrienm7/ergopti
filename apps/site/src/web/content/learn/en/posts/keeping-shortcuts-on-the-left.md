@@ -72,11 +72,11 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (section 17, Shortcut letters)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/audits/layout-analysers/report.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics, shortcut_left)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21

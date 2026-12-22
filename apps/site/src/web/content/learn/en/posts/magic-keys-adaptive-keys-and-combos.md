@@ -69,7 +69,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Magic and repeat keys in the layout model
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/magic-and-repeat-keys.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/format/docs/magic-and-repeat-keys.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21

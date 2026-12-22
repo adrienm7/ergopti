@@ -6,8 +6,8 @@ What the layout research of this folder found in other tools and layout
 projects that Ergopti's analyser, Lab and typing trainer (Ergotype) do not
 offer, ranked by value to the project. It builds on, and does not repeat, three
 earlier studies: the analyser study
-(`docs/audits/layout-analysers/report.md`, section 10 « Ideas from the other
-analysers »), the UX study (`docs/audits/layout-analysers/ux-study.md`,
+(`packages/analysis/analyzer/docs/layout-analysers/report.md`, section 10 « Ideas from the other
+analysers »), the UX study (`packages/analysis/analyzer/docs/layout-analysers/ux-study.md`,
 section 7 « Top 15 ») and the trainer review
 (`apps/ergotype/docs/competitor-review.md`). An item those studies already
 hold is named once with a pointer, never re-ranked here.
@@ -18,7 +18,7 @@ or trust, **P2** adopts a tool's best idea, **P3** polish.
 
 Every « we lack » statement was checked on 2026-12-21 against the engine
 (`packages/analysis/analyzer/src/common/analysis_engine.js`), its design
-document (`docs/design/layout-analysis.md`) and the trainer engine
+document (`packages/analysis/analyzer/docs/layout-analysis.md`) and the trainer engine
 (`packages/features/ergotype-engine/src/common/engine/`).
 
 ## Summary
@@ -51,7 +51,7 @@ document (`docs/design/layout-analysis.md`) and the trainer engine
   1.20 % in genkey; designers quote these tools' numbers in their READMEs, so
   our figures look « wrong » until the reader knows the denominator [S].
 - **Have.** The Lab already shows each analyser's own score beside ours
-  (`analyser_scores.js`, docs/design/analyser-scores.md) and reproduces cmini
+  (`analyser_scores.js`, packages/analysis/analyzer/docs/analyser-scores.md) and reproduces cmini
   and a200 to floating point. The gap is the metric-by-metric view on the
   layout page, not the computation.
 

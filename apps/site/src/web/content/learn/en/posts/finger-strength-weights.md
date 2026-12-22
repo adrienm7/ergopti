@@ -73,7 +73,7 @@ sources:
     publisher: GalileoBlues/Gallium
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics, fingering profiles, ideal finger load)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Analysis model (ideal_finger_load, same_finger_factor)

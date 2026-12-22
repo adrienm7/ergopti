@@ -53,7 +53,7 @@ sources:
     publisher: GalileoBlues/Gallium
     accessed: 2026-12-21
   - title: Layout analysis engine (Model, keyboards)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Informations sur la disposition Ergopti (changelog, version 2.0)

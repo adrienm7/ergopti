@@ -75,7 +75,7 @@ sources:
     publisher: Håkon Hallingstad
     accessed: 2026-12-22
   - title: Layout analysis engine (thumb keys)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: One-handed use of Ergopti (French)

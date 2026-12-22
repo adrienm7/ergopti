@@ -67,7 +67,7 @@ sources:
     publisher: GalileoBlues/Recurva
     accessed: 2026-12-21
   - title: Layout optimizer (Model, Search, Change penalty, Existing layouts)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-optimizer.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/optimizer/docs/layout-optimizer.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Informations sur la disposition Ergopti (genesis, changelog)

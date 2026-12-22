@@ -36,7 +36,7 @@ history:
     text: 'Findings of the property tests'
 sources:
   - title: Layout analysis engine (Model, Metrics)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Hand-computed metric vectors
@@ -44,7 +44,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (Fidelity of the reproductions)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/audits/layout-analysers/report.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergo-L analyser source (layout-analyzer.js)

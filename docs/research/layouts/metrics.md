@@ -4,11 +4,11 @@
 
 How each layout analyser defines the metrics layout designers quote, where
 the definitions disagree, how the Ergopti analyser (`analysis_engine.js`,
-defined in `docs/design/layout-analysis.md`) answers each disagreement, and
+defined in `packages/analysis/analyzer/docs/layout-analysis.md`) answers each disagreement, and
 which metrics it still lacks. The tool-by-tool detail, read from each tool's
 source code at a pinned commit, is in [\_tool-survey.md](_tool-survey.md); the
 earlier study that reproduced the tools' scores inside the Lab is
-`docs/audits/layout-analysers/report.md`. Every external fact below is cited;
+`packages/analysis/analyzer/docs/layout-analysers/report.md`. Every external fact below is cited;
 « engine » statements are read from our own code and tests.
 
 ## Summary
@@ -196,7 +196,7 @@ same-hand runs, row jumps, graded SFB and travel, thumb letters [engine].
   of the doc's definitions on the same text. The re-count showed that the
   engine's `alternation` includes the trigrams whose ends share a finger,
   which the design document's wording (« no repeated finger ») left
-  ambiguous; `docs/design/layout-analysis.md` now says so.
+  ambiguous; `packages/analysis/analyzer/docs/layout-analysis.md` now says so.
 - **Published values.** On the Ergo-L analyser's en+fr tables, our QWERTY SFB
   (6.31) and repeat (2.68) stay within 0.3 and 0.25 points of its published
   6.17 and 2.55 [9]; the gap is the denominator difference above.
@@ -230,7 +230,7 @@ S. Layout analyzers and metric definitions: tool survey —
 1. O-X-E-Y/oxeylyzer, commit 5a85ca0 —
    https://github.com/O-X-E-Y/oxeylyzer (accessed 2026-12-21)
 2. Keyboard Layout Analyzers study, Ergopti repository —
-   `docs/audits/layout-analysers/report.md` (read 2026-12-21)
+   `packages/analysis/analyzer/docs/layout-analysers/report.md` (read 2026-12-21)
 3. O-X-E-Y/oxeylyzer-2, commit 52b271a —
    https://github.com/O-X-E-Y/oxeylyzer-2 (accessed 2026-12-21)
 4. semilin/genkey, commit f1f4173 — https://github.com/semilin/genkey

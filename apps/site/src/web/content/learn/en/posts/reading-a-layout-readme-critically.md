@@ -74,7 +74,7 @@ sources:
     publisher: semi (semilin)
     accessed: 2026-12-21
   - title: Layout analysis engine
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
