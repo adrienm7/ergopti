@@ -53,9 +53,24 @@ _KLRDC_ReleaseRoot() {
 	global _KLRDC_FixtureRoot
 	if (_KLRDC_FixtureRoot = "")
 		return
-	DirDelete(RTrim(_KLRDC_FixtureRoot, "\\"), true)
+	; Given up before its removal: a root that refuses to go fails this test alone.
+	; Kept, it failed every later test of the process (28 of them under Wine).
+	Root := RTrim(_KLRDC_FixtureRoot, "\\")
 	_KLRDC_FixtureRoot := ""
+	DirDelete(Root, true)
 }
+
+_KLRDC_AStuckRootFailsAlone() {
+	global _KLRDC_FixtureRoot
+	Saved := _KLRDC_FixtureRoot
+	_KLRDC_FixtureRoot := A_Temp . "\ergopti_klrdc_absent_" . A_ScriptHwnd . "_" . A_TickCount . "\"
+	try {
+		AssertThrows(_KLRDC_ReleaseRoot, "a root that cannot be removed fails its own test")
+		AssertEqual("", _KLRDC_FixtureRoot, "the next test acquires a root of its own")
+	} finally _KLRDC_FixtureRoot := Saved
+}
+Test("KLR durable cache fixture: a root that cannot be removed fails one test alone (klr-fixture-stuck-root)",
+	_KLRDC_AStuckRootFailsAlone)
 
 _KLRDC_RefusesAnOccupiedFixtureRoot() {
 	Candidate := A_Temp . "\ergopti_klrdc_occupied_" . A_ScriptHwnd . "_" . A_TickCount
