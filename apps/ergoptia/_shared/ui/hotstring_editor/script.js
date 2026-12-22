@@ -1864,6 +1864,7 @@ function persist() {
 	});
 	toLua('save', payload);
 	render();
+	LIBRARY_HISTORY.record();
 
 	showSavedNotice();
 }
@@ -1901,6 +1902,7 @@ window.initData = function (d) {
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
 	render();
+	LIBRARY_HISTORY.start();
 
 	if (openMode === 'shortcut' && defaultSec) {
 		const si = D.sections.findIndex((s) => s.name === defaultSec);
@@ -2795,5 +2797,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIBRARY_IMPORT.wire();
 	TEST_ZONE.wire();
 	LIST_KEYS.wire();
+	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

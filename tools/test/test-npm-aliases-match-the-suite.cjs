@@ -121,6 +121,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit save a conflict turned off or turn the other entry
 	// off in their own step of Core / js.
 	'tools/test/browser/hotstring-editor-turned-off.playwright.cjs',
+	// Real Chromium and WebKit undo and redo library edits in their own step of
+	// Core / js.
+	'tools/test/browser/hotstring-editor-history.playwright.cjs',
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;

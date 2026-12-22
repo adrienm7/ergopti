@@ -39,7 +39,12 @@ function element() {
 		classList: { add() {}, remove() {} },
 		setAttribute() {},
 		addEventListener() {},
-		focus() {}
+		focus() {},
+		// The Undo and Redo group the page builds into the header.
+		append() {},
+		remove() {},
+		insertBefore() {},
+		querySelectorAll: () => []
 	};
 }
 
@@ -66,7 +71,8 @@ function loadEditor(data) {
 			getElementById: byId,
 			querySelectorAll: () => [],
 			addEventListener() {},
-			documentElement: { lang: 'en' }
+			documentElement: { lang: 'en' },
+			createElement: () => element()
 		},
 		makeHostBridge: () => () => {},
 		setTimeout: () => 1,

@@ -1,3 +1,12 @@
 {
-	"files": {}
+	"files": {
+		"edit_history.js": [
+			{
+				"tag": "div",
+				"where": "document.createElement('div')",
+				"count": 1,
+				"reason": "The Undo and Redo group: role=\"group\" names the pair for assistive technology, and no element means a group of two buttons and their status line."
+			}
+		]
+	}
 }
