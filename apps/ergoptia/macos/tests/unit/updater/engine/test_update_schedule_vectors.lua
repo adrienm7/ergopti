@@ -139,4 +139,14 @@ helpers.describe("updater.engine.schedule — health vectors", function()
 			helpers.assert_eq(health.last_success_at, v.expect.last_success_at, "health vector " .. v.id .. " last success")
 		end
 	end)
+
+	helpers.it("shows and stores the update mode like the other drivers (update-mode)", function()
+		helpers.assert_true(#vectors.mode >= 4, "the mode vectors must be present")
+		for _, v in ipairs(vectors.mode) do
+			helpers.assert_eq(Schedule.mode_choice(v.interval, timing), v.choice, "mode vector " .. v.id .. " choice")
+			helpers.assert_eq(Schedule.interval_for_mode(timing.default_check_interval_sec, v.interval), v.notify,
+				"mode vector " .. v.id .. " notify")
+			helpers.assert_eq(Schedule.interval_for_mode(0, v.interval), v.off, "mode vector " .. v.id .. " off")
+		end
+	end)
 end)

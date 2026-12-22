@@ -48,7 +48,6 @@ end
 
 
 
-
 -- =====================================
 -- =====================================
 -- ======= 1/ Timing Validation ========
@@ -113,7 +112,6 @@ end
 
 
 
-
 -- ===========================
 -- ===========================
 -- ======= 2/ Presets ========
@@ -160,7 +158,6 @@ function M.snap_interval(seconds, timing)
 	end
 	return best.seconds, best.code, best.seconds ~= seconds
 end
-
 
 
 
@@ -221,7 +218,6 @@ function M.record_check(state, now, ok)
 	end
 	return next_state
 end
-
 
 
 
@@ -316,6 +312,34 @@ function M.check_health(state, now, interval, timing)
 		health.stale = now - last_success >= timing.stale_success_sec + interval
 	end
 	return health
+end
+
+
+
+
+-- =============================
+-- =============================
+-- ======= 6/ Mode =============
+-- =============================
+-- =============================
+
+--- The « New versions » choice a stored interval stands for. The mode is no
+--- second setting: « off » is the interval 0, « notify » any other, so the two
+--- menu rows cannot disagree. No mode installs a release by itself.
+--- @param interval number Stored interval in seconds (0 = never).
+--- @param timing table defaults.json timing.
+--- @return number choice 0 for off, the default interval for notify.
+function M.mode_choice(interval, timing)
+	return interval == 0 and 0 or timing.default_check_interval_sec
+end
+
+--- The interval a click on a « New versions » choice stores: notify keeps the
+--- frequency in force and starts at the default when checks were off.
+--- @param choice number A mode_choice value.
+--- @param interval number Stored interval in seconds.
+--- @return number seconds
+function M.interval_for_mode(choice, interval)
+	return (choice == 0 or interval == 0) and choice or interval
 end
 
 return M

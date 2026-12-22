@@ -302,6 +302,35 @@ function checkHealth(state, now, interval, timing) {
 	return health;
 }
 
+// ==========================================
+// ==========================================
+// ======= 6/ Mode ==========================
+// ==========================================
+// ==========================================
+
+/**
+ * The « New versions » choice a stored interval stands for. The mode is no
+ * second setting: « off » is the interval 0, « notify » any other, so the two
+ * menu rows cannot disagree. No mode installs a release by itself.
+ * @param {number} interval - Stored interval in seconds (0 = never).
+ * @param {Object} timing - defaults.json timing.
+ * @return {number} 0 for off, the default interval for notify.
+ */
+function modeChoice(interval, timing) {
+	return interval === 0 ? 0 : timing.default_check_interval_sec;
+}
+
+/**
+ * The interval a click on a « New versions » choice stores: notify keeps the
+ * frequency in force and starts at the default when checks were off.
+ * @param {number} choice - A modeChoice value.
+ * @param {number} interval - Stored interval in seconds.
+ * @return {number}
+ */
+function intervalForMode(choice, interval) {
+	return choice === 0 || interval === 0 ? choice : interval;
+}
+
 export {
 	validateTiming,
 	snapInterval,
@@ -310,5 +339,7 @@ export {
 	jitterSeconds,
 	nextDue,
 	delayUntil,
-	checkHealth
+	checkHealth,
+	modeChoice,
+	intervalForMode
 };

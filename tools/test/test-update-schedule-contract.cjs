@@ -48,7 +48,16 @@ const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
-const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4, health: 8 };
+const MIN_VECTORS = {
+	due: 15,
+	jitter: 8,
+	snap: 10,
+	sanitize: 6,
+	record: 4,
+	delay: 4,
+	health: 8,
+	mode: 4
+};
 
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
@@ -101,6 +110,21 @@ function sameRecord(a, b) {
 // ======= 1/ Vectors ======================
 // ==========================================
 // ==========================================
+
+/** Replays the « New versions » choice and the interval each of its clicks stores. */
+function checkModeVectors(schedule, timing, vectors) {
+	for (const v of vectors.mode || []) {
+		const got = [
+			schedule.modeChoice(v.interval, timing),
+			schedule.intervalForMode(timing.default_check_interval_sec, v.interval),
+			schedule.intervalForMode(0, v.interval)
+		];
+		expect(
+			got.join() === [v.choice, v.notify, v.off].join(),
+			`mode ${v.id}: choice, notify and off give ${got}, expected ${[v.choice, v.notify, v.off]}`
+		);
+	}
+}
 
 /** Replays the vectors of a week of failed checks. */
 function checkHealthVectors(schedule, timing, vectors) {
@@ -169,6 +193,7 @@ function checkVectors(schedule, timing, vectors) {
 		);
 	}
 	checkHealthVectors(schedule, timing, vectors);
+	checkModeVectors(schedule, timing, vectors);
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
