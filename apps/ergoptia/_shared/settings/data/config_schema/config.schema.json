@@ -396,7 +396,7 @@
 				"sequences": {
 					"description": "Double-tap and chord-sequence shortcuts (ADR 013): trigger id (_shared/shortcuts/data/shortcut_sequences.json) -> action id, or an inline table for a swallowed first press or a per-application scope.",
 					"type": "object",
-					"propertyNames": { "pattern": "^(double|seq)-[a-z0-9_-]+$" },
+					"propertyNames": { "pattern": "^(double|tap[1-9][0-9]*|seq)-[a-z0-9_-]+$" },
 					"additionalProperties": {
 						"oneOf": [
 							{ "type": "string", "minLength": 1 },

@@ -71,7 +71,7 @@ end
 --- @return boolean
 function M:is_candidate(key)
 	local engine = self.engine
-	return engine.node ~= nil or engine.deferred ~= nil or engine.counter.id ~= nil or self.first_keys[key] == true
+	return engine.node ~= nil or engine.deferred ~= nil or engine.due ~= nil or engine.counter.id ~= nil or self.first_keys[key] == true
 end
 
 --- The steps the driver must hook (Windows-style registrars read this).
@@ -120,7 +120,9 @@ end
 --- Applies one decision; returns whether the key is swallowed.
 local function apply(self, decision, ctx)
 	if decision == nil then return false end
-	if decision.replay then self.deps.replay(decision.replay) end
+	if decision.replay then
+		for _ = 1, decision.replay_times or 1 do self.deps.replay(decision.replay) end
+	end
 	if not self.engine:waiting() then hide(self) elseif self.hints_shown then
 		self.deps.hints_on(entries(self, ctx), self.engine:path_display())
 	end

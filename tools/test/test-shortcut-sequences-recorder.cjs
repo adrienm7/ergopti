@@ -102,13 +102,13 @@ const cases = [
 		'Ctrl+C twice quickly is a double tap',
 		'windows',
 		['+Control', 'c', '@200', 'c', '-Control'],
-		{ trigger: 'double-primary_c', kind: 'double', steps: ['primary_c'] }
+		{ trigger: 'double-primary_c', kind: 'taps', count: 2, steps: ['primary_c'] }
 	],
 	[
 		'Cmd+C twice quickly is the same double tap on macOS',
 		'macos',
 		['+Meta', 'c', '@150', 'c', '-Meta'],
-		{ trigger: 'double-primary_c', kind: 'double', steps: ['primary_c'] }
+		{ trigger: 'double-primary_c', kind: 'taps', count: 2, steps: ['primary_c'] }
 	],
 	[
 		'Ctrl+C twice slowly is a sequence of two chords',
@@ -120,7 +120,29 @@ const cases = [
 		'Shift tapped alone twice is a double Shift',
 		'windows',
 		['+Shift', '-Shift', '@200', '+Shift', '-Shift'],
-		{ trigger: 'double-shift', kind: 'double', steps: ['shift'] }
+		{ trigger: 'double-shift', kind: 'taps', count: 2, steps: ['shift'] }
+	],
+	[
+		'Shift tapped alone three times is a triple Shift',
+		'linux',
+		['+Shift', '-Shift', '@200', '+Shift', '-Shift', '@400', '+Shift', '-Shift'],
+		{ trigger: 'tap3-shift', kind: 'taps', count: 3, steps: ['shift'] }
+	],
+	[
+		'five taps are recorded, a sixth is not',
+		'windows',
+		['+Control', ...Array.from({ length: 6 }, () => ['c', '@100']).flat(), '-Control'],
+		{ trigger: 'tap5-primary_c', kind: 'taps', count: 5, steps: ['primary_c'] }
+	],
+	[
+		'three taps with a slow one are no run of taps',
+		'linux',
+		['+Control', 'c', '@100', 'c', '@500', 'c', '-Control'],
+		{
+			trigger: 'seq-primary_c-primary_c-primary_c',
+			kind: 'sequence',
+			steps: ['primary_c', 'primary_c', 'primary_c']
+		}
 	],
 	[
 		'a capital under Shift is no Shift tap',
