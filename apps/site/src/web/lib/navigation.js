@@ -9,8 +9,10 @@
  * ==============================================================================
  */
 
+import products from '#manifest/products.json' with { type: 'json' };
+
 /** The section of the app's pages. */
-const APP = '/ergoptia';
+const APP = `/${products.products.app.current.route}`;
 
 /** The route of every page another page links to. */
 export const ROUTES = Object.freeze({
