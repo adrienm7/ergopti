@@ -1489,6 +1489,12 @@ onboarding_startup_delay_ms = 2000
 # waits for the listener event of its native worker (managed_ollama_serve.py).
 ollama_deps_poll_ms = 3000
 
+# How long after Ctrl+Shift+R (Cmd+Shift+R on macOS) reported a bug the same
+# shortcut is ignored: a held key repeats, and each report opens a form. AHK:
+# diagnostics/ui/report_shortcut.ahk. HS and Linux: the shared
+# diagnostics/engine/report_shortcut.lua.
+bug_report_shortcut_repeat_ms = 2000
+
 # Hard deadline for a user-requested quit (menubar Quit, script_quit gesture).
 # Once accepted, the controlled exit (Karabiner lease fence, synthetic-input
 # drain, local teardown, logger drain) must finish within this bound; otherwise

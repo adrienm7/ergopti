@@ -1304,6 +1304,16 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		if window == nil or window == false or attempt.cancelled
 			or not contextual_title_live(app_name, contextual_receipt) then return false, "native acquisition revoked" end
 
+		-- Ctrl+Shift+R opens the bug report from any of our windows.
+		local ok_keys, keys_err = pcall(function()
+			window.on_key_press_event = function(_, event)
+				return require("diagnostics.ui.report_shortcut").on_key_press(event)
+			end
+		end)
+		if not ok_keys then
+			Logger.warn(LOG, "The bug report shortcut is unavailable in '%s': %s.", app_name, tostring(keys_err))
+		end
+
 		-- Set minimum size if supported.
 		local ok_size, size_err = pcall(function()
 			window:set_size_request(geometry.min_width, geometry.min_height)

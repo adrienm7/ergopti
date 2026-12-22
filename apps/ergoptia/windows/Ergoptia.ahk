@@ -611,6 +611,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include diagnostics/engine/field_run/input_probe.ahk
 #Include core/lifecycle/engine/driver_control.ahk
 #Include diagnostics/ui/error_dialog.ahk
+#Include diagnostics/ui/report_shortcut.ahk
 #Include updater/ui/update_check.ahk
 #Include diagnostics/engine/reports/crash_reporter.ahk
 #Include core/text/engine/json.ahk
@@ -1594,6 +1595,7 @@ SetTimer(ShellRunner_CheckWinPsAtStart, -1)
 ProxyOverride_ScheduleSealAtStart()
 HTTP_ScheduleCurlCheck(_LLM_Menu.Get("enabled", false))
 HealthCheck_StartWindowControl()
+ReportShortcut_Init()
 ; The counted operations of the whole boot (parses, reads, rebuilds), published as
 ; their own window so the first minute's interval record starts from ready. Flushed
 ; before the boot tail ends: a save or a queued tray waiting for it would run at the
