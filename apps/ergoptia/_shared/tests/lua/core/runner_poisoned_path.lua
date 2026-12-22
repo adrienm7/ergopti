@@ -158,7 +158,8 @@ end
 function M.install(drivers_root)
 	if _installed ~= nil then error("runner_poisoned_path.install called twice", 2) end
 	if package.config:sub(1, 1) ~= "/" then return false end
-	local suffix = "/" .. expand("{ergoptia}")
+	-- The folder that holds the shared tree and the drivers side by side.
+	local suffix = "/" .. assert(expand("{ergoptia.shared}"):match("^(.+)/[^/]+$"))
 	if drivers_root:sub(-#suffix) ~= suffix then error("runner_poisoned_path: unexpected drivers root " .. drivers_root, 2) end
 	local repo_root = drivers_root:sub(1, #drivers_root - #suffix)
 	local base = os.tmpname()

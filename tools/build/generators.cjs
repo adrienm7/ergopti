@@ -292,7 +292,7 @@ const GENERATORS = [
 		outputs: [
 			'{metrics}/_generated/privacy/hotstring_family_data.lua',
 			'{metrics}/_generated/web/metrics_hotstring_families.js',
-			'{ergoptia}/windows/_generated/hotstring_families.ahk'
+			'{ergoptia.windows}/_generated/hotstring_families.ahk'
 		]
 	},
 	{
@@ -505,7 +505,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-second-launch.cjs',
-		outputs: ['{ergoptia}/windows/_generated/second_launch.ahk']
+		outputs: ['{ergoptia.windows}/_generated/second_launch.ahk']
 	},
 	{
 		script: 'codegen/codegen-linux-shell-messages.cjs',
