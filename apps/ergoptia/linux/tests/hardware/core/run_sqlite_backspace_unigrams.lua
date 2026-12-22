@@ -70,4 +70,4 @@ check('second empty flush is idempotent for stored markers and raw event groups'
 end)
 assert(W.exec_sql("VACUUM INTO '"..profile.."/readonly.sqlite';"))
 local f=assert(io.open(profile..'/observation.json','wb')); assert(f:write(J.encode({day=day,manual_delay=manual_delay,before=before,after=after}))); assert(f:close())
-W.close_db(); assert(checks==14,'mandatory14 native subjects'); print('PROFILE '..profile); print('RUNTIME '.._VERSION..'; '..tostring(jit and jit.version or 'stock')..'; luv '..uv.version_string()..'; Clock '..Clock.backend()); print(string.format('Native canonical backspace unigram retention: %d checks, %d failures',checks,failures)); os.exit(failures==0 and 0 or 1)
+require("tests.support.core.sqlite_flush_native").close(W); assert(checks==14,'mandatory14 native subjects'); print('PROFILE '..profile); print('RUNTIME '.._VERSION..'; '..tostring(jit and jit.version or 'stock')..'; luv '..uv.version_string()..'; Clock '..Clock.backend()); print(string.format('Native canonical backspace unigram retention: %d checks, %d failures',checks,failures)); os.exit(failures==0 and 0 or 1)

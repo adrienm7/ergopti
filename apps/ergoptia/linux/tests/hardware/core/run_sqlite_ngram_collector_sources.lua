@@ -57,7 +57,7 @@ local filtered = R.read_ngrams(db, today, today, { "absent-owned" })
 local excluded = R.read_ngrams(db, "1900-01-01", "1900-01-01", { "owned-collector" })
 assert(W.exec_sql("VACUUM INTO '" .. root .. "/accepted.sqlite';"))
 local sqlite_version = assert(W.query_rows("SELECT sqlite_version();"))[1]
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({ root = root, today = today, reader = reader, split = split,
 	public_range = public_range, dashboard = dashboard, words = words,
 	split_words = split_words, filtered = filtered, excluded = excluded,

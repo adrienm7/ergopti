@@ -789,9 +789,10 @@ initial_ingest_delay_ms = 250
 # once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
 typing_journal_interval_ms = 30000
 
-# Hard deadline for one private SQLite child, including its stdin feed.
+# Hard deadline for one private SQLite script, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
-# separate owned phases; no new phase starts before physical cleanup ACK.
+# separate scripts of one long-lived worker; past the deadline the worker is
+# ended, and no new script starts before its physical cleanup ACK.
 sqlite_operation_timeout_ms = 1000
 
 # Linux: the longest wait for the persistent sqlite3 child's acknowledgement of
@@ -2202,6 +2203,10 @@ caret_push_bytes = 512
 # closed receipts. Read through macos/_generated/registry_limits.lua.
 # HS: core/process/adapters/owned_program_runner.lua.
 owned_program_protocol_bytes = 512
+
+# What one script of the metrics flush may answer on Linux: an id, a count or
+# nothing. LX: core/fs/engine/sqlite_batch_process.lua.
+sqlite_flush_protocol_bytes = 256
 
 # What one text recognition may print: the words and boxes of a whole window
 # (768 KiB, about 20,000 words). LX: platform/system/vision/tesseract_ocr.lua.

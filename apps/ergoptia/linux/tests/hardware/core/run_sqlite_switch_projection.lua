@@ -163,7 +163,7 @@ end)
 check("all native projection passes preserve owned raw and aggregate row bytes", function()
 	assert(raw_bytes() == raw and aggregate_bytes() == aggregate)
 end)
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

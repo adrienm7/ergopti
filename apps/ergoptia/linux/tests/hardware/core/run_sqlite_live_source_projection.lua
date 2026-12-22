@@ -76,7 +76,7 @@ check("projections never flush pending software rows",function()
  assert(W.query_rows("SELECT SUM(c) FROM ngram_chars WHERE app='owned-flushed' AND token='a';")[1]=="2")
 end)
 assert(checks==15,"native live source subject floor15")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove(path)
  local stat=assert(uv.fs_lstat(path))
  if stat.type=="directory" then

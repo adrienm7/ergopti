@@ -119,6 +119,6 @@ eval("document.querySelector('[onclick=\"open_app_modal()\"]').click(); document
 -- so the restored ALL shows its live count again, as the initial prefetch did.
 check('actual ALL restore preserves literal counts',function() assert(eval("String(app_state.data.c.h.count===7 && app_state.data.c.u?.count===3 && app_state.data.c.z.count===2)")=='true') end)
 check('actual retained query renders healthy counts',function() assert(eval("apply_local_filters(); apply_local_filters(); String(app_state.data.c.h.count===7 && app_state.data.c.u?.count===3 && typingFilterPerformance.hits>0)")=='true') end)
-assert(checks==9,'renderer subject floor9'); W.close_db()
+assert(checks==9,'renderer subject floor9'); require("tests.support.core.sqlite_flush_native").close(W)
 local file=assert(io.open(os.getenv('ERGOPTI_NATIVE_WEBVIEW_RECEIPT') or (profile .. '/receipt.json'),'w')); assert(file:write(J.encode({checks=checks,passed=checks-failed,failed=failed})) and file:close())
 print(string.format('Native virtual WebKit: %d checks, %d failures',checks,failed)); os.exit(failed==0 and 0 or 1)
