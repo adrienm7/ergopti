@@ -61,8 +61,18 @@
 		}
 	},
 	"legal": {
-		"updated": { "en": "Last changed on", "fr": "Dernière modification le" },
-		"languages": { "en": "Read it in English", "fr": "Lire en français" }
+		"updated": {
+			"en": "Last changed on",
+			"fr": "Dernière modification le"
+		},
+		"languages": {
+			"en": "Read it in English",
+			"fr": "Lire en français"
+		},
+		"draft": {
+			"en": "Draft. The publisher has not confirmed this page yet.",
+			"fr": "Brouillon. L’éditeur n’a pas encore confirmé cette page."
+		}
 	},
 	"community": {
 		"title": "Get help, take part.",

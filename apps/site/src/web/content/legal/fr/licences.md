@@ -5,7 +5,7 @@ description: La licence du projet, et les travaux d’autres auteurs qui font fo
 
 ## Notre travail
 
-La disposition, les applications, les paquets et ce site sont sous [licence MIT]({repository}/blob/main/LICENSE) : vous pouvez les utiliser, les modifier et les partager, à condition de garder la mention de droit d’auteur.
+La disposition, les applications, les paquets et ce site sont sous [licence MIT](site:repository/blob/main/LICENSE) : vous pouvez les utiliser, les modifier et les partager, à condition de garder la mention de droit d’auteur.
 
 ## Polices
 
@@ -26,7 +26,7 @@ Toutes sous licence SIL Open Font License 1.1, et servies par ce site.
 
 ## L’application et le Lab
 
-Les principaux composants qu’ils contiennent. Les mentions complètes accompagnent chaque paquet et sont [dans le dépôt]({repository}).
+Les principaux composants qu’ils contiennent. Les mentions complètes accompagnent chaque paquet et sont [dans le dépôt](site:repository).
 
 - [AutoHotkey v2](https://www.autohotkey.com) : GPL-2.0
 - [Hammerspoon](https://www.hammerspoon.org) : MIT
@@ -35,7 +35,10 @@ Les principaux composants qu’ils contiennent. Les mentions complètes accompag
 - [Chart.js](https://www.chartjs.org) : MIT
 - [fengari](https://fengari.io) : MIT
 - [smol-toml](https://github.com/squirrelchat/smol-toml) : BSD-3-Clause
-- Dictionnaires : [Lexique](http://www.lexique.org), [12dicts et AGID](http://wordlist.aspell.net), [FrequencyWords](https://github.com/hermitdave/FrequencyWords), sous CC BY-SA 4.0
+- [Lexique](https://www.lexique.org), mots français, adaptés : CC BY-SA 4.0
+- [12dicts](http://wordlist.aspell.net/12dicts/), mots anglais : domaine public
+- [AGID](http://wordlist.aspell.net), formes des mots anglais : licence de son auteur, jointe au dictionnaire
+- [FrequencyWords](https://github.com/hermitdave/FrequencyWords), fréquence des mots, adaptée : CC BY-SA 4.0
 
 ## Noms des autres
 
