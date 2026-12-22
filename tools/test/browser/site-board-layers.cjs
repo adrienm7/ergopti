@@ -35,7 +35,15 @@ function shown(page) {
 			chosen: document.querySelector('.layered select').value,
 			captions: [...document.querySelectorAll('.layered figcaption p')]
 				.filter(visible)
-				.map((text) => text.textContent)
+				.map((text) => text.textContent),
+			sizes: [...document.querySelectorAll('.layered figcaption, .layered figcaption p')]
+				.filter(visible)
+				.map((text) => getComputedStyle(text).fontSize),
+			offset: Math.round(
+				drawings[0].getBoundingClientRect().left +
+					drawings[0].getBoundingClientRect().right -
+					document.documentElement.clientWidth
+			)
 		};
 	});
 }
@@ -85,6 +93,8 @@ async function exerciseBoardLayers(page, origin, basePath, start) {
 	assert.equal(first.drawings, 1, 'One drawing is shown');
 	assert.equal(first.chosen, start, 'The list names the drawing of this width');
 	assert.equal(first.captions.length, 1, 'One caption explains it');
+	assert.equal(new Set(first.sizes).size, 1, `The caption has one size: ${first.sizes}`);
+	assert.ok(Math.abs(first.offset) <= 1, `The drawing is centred: ${first.offset} px off`);
 
 	const dead = await page
 		.locator('.layered optgroup')
