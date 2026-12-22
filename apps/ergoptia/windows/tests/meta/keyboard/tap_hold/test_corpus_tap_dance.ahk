@@ -76,11 +76,11 @@ _CTD_Run(Machine, Op, At) {
 }
 
 _CTD_ReplayAll() {
-	for _, Case in _CTD_Corpus()["cases"] {
-		Machine := _CTD_Machine(Case["dance"])
-		AssertEqual(Case["is_dance"] ? 1 : 0, Machine.IsDance() ? 1 : 0, Case["id"] . ": is_dance")
-		for Index, Step in Case["steps"] {
-			Where := Case["id"] . " step " . Index . " (" . Step[1] . " at " . Step[2] . ")"
+	for _, Row in _CTD_Corpus()["cases"] {
+		Machine := _CTD_Machine(Row["dance"])
+		AssertEqual(Row["is_dance"] ? 1 : 0, Machine.IsDance() ? 1 : 0, Row["id"] . ": is_dance")
+		for Index, Step in Row["steps"] {
+			Where := Row["id"] . " step " . Index . " (" . Step[1] . " at " . Step[2] . ")"
 			AssertEqual(Step[3], _CTD_Spell(_CTD_Run(Machine, Step[1], Step[2])), Where . ": decisions")
 			if (Step.Length >= 4 && Step[4].Has("deadline")) {
 				Expected := Step[4]["deadline"]

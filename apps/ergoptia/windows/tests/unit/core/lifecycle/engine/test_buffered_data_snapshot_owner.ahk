@@ -100,14 +100,14 @@ _B91S_TypedBooleans() {
 _B91S_ActionFields() {
 	Owner := BufferedDataSnapshotOwner()
 	Generated := GestureEmitActionsData()["escape"]
-	Entry := { Fn: _GestureMakeKeyEmitter(Generated.Key, Generated.Mods), Key: Generated.Key, Mods: Generated.Mods }
+	Entry := { Fn: _GestureMakeKeyEmitter(Generated.Key, Generated.Mods, "escape"), Key: Generated.Key, Mods: Generated.Mods }
 	Source := Map("escape", Entry)
 	OldImage := _TH_CloneData(Source)
 	Token := Owner.Capture(Source)
 	AssertTrue(Owner.Matches(Source, Token), "the genuine generated action fields and original Func identity match")
 	AssertTrue(OldImage["escape"] = Entry, "the old clone actually aliases the mutable plain action entry")
 	OriginalFn := Entry.Fn
-	Entry.Fn := _GestureMakeKeyEmitter("Escape", [])
+	Entry.Fn := _GestureMakeKeyEmitter("Escape", [], "escape")
 	AssertFalse(Owner.Matches(Source, Token), "another genuine emitter with equal key semantics is a different source function")
 	Entry.Fn := OriginalFn
 	Entry.Key := "Backspace"
@@ -245,7 +245,7 @@ _B91S_OwnHelperCall(Name) {
 
 _B91S_OwnCallableLeaf() {
 	Owner := BufferedDataSnapshotOwner()
-	Fn := _GestureMakeKeyEmitter("Escape", [])
+	Fn := _GestureMakeKeyEmitter("Escape", [], "escape")
 	Source := { Fn: Fn, Key: "Escape", Mods: [] }
 	Token := Owner.Capture(Source)
 	Context := { Calls: 0 }

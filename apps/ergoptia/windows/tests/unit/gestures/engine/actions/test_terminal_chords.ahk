@@ -23,16 +23,16 @@ _TCH_Chord(ActionId, Host) {
 }
 
 _TCH_EachWindowGetsItsKeys() {
-	for _, Case in [
+	for _, Row in [
 		["notepad.exe", "Ctrl+c", "Ctrl+x", "Ctrl+v"],
 		["WindowsTerminal.exe", "Ctrl+Insert*", "Ctrl+Insert*", "Shift+Insert*"],
 		["mintty.exe", "Ctrl+Insert*", "Ctrl+Insert*", "Shift+Insert*"],
 		["alacritty.exe", "Ctrl+Shift+c*", "Ctrl+Shift+c*", "Ctrl+Shift+v*"],
 	] {
-		Host := _TCH_Host(Case[1])
-		AssertEqual(Case[2], _TCH_Chord("copy", Host), Case[1] . " copy")
-		AssertEqual(Case[3], _TCH_Chord("cut", Host), Case[1] . " cut")
-		AssertEqual(Case[4], _TCH_Chord("paste", Host), Case[1] . " paste")
+		Host := _TCH_Host(Row[1])
+		AssertEqual(Row[2], _TCH_Chord("copy", Host), Row[1] . " copy")
+		AssertEqual(Row[3], _TCH_Chord("cut", Host), Row[1] . " cut")
+		AssertEqual(Row[4], _TCH_Chord("paste", Host), Row[1] . " paste")
 	}
 }
 Test("terminal chords: each window gets its own keys (terminal-copy-never-interrupts)", _TCH_EachWindowGetsItsKeys)
