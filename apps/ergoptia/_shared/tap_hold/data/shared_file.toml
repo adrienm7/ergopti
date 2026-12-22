@@ -103,7 +103,7 @@ right_option = "right_ctrl"
 # A tap dance counts from 2 to max_tap_count taps, and that number is written
 # HERE ONLY: the machine, the loaders, the writers, the menu rows, the JSON
 # Schema, the messages and the tests all derive from it
-# (tools/test/test-tap-dance-fields-single-source.cjs refuses another copy).
+# ({tools.test}/test-tap-dance-fields-single-source.cjs refuses another copy).
 #
 # The [tap_hold.keys.<key id>] fields are derived too, {n} being a number of
 # taps: tap_field is the action of n taps (2 to max_tap_count) and hold_field

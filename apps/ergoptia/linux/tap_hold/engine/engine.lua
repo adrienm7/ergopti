@@ -43,7 +43,7 @@
 ---    taps up to lone_tap_max_ms (tap_holds.lone_modifier_tap_max_ms, shared
 ---    rule in tap_hold.lone_tap); 0 keeps the strict threshold.
 --- 7. A key with a tap-dance slot (the action of several taps, or a hold
----    after some taps) is decided by the shared machine (tap_hold.tap_dance),
+---    after some taps) is decided by the shared machine (dance_keys.lua),
 ---    in front of everything above (section 3/). Its term is the key's
 ---    threshold; a typing key types its tap when another key is struck under
 ---    it, any other key takes its hold. A key without a slot never reaches
@@ -54,12 +54,11 @@ local EvdevCodes = require("platform.input.evdev_codes")
 local OneShotShift = require("tap_hold.engine.one_shot_shift_core")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local OneShotTimeout = require("tap_hold.engine.one_shot_timeout")
-local TapDance = require("tap_hold.engine.tap_dance")
-local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
+local DanceKeys = require("tap_hold.engine.dance_keys")
 local InputEvent = require("platform.input.event")
 
 local M = {}
-local build_dances
+local DANCE_OPS
 -- Only the installed wrapper supplies the hook-backed port. Pure engine users
 -- have no native authority and can leave it unset.
 local roll_origin_ports = setmetatable({}, { __mode = "k" })
@@ -240,108 +239,6 @@ local function modifier_codes(key_id, value, left_forced)
 	return codes
 end
 
--- The tap-dance fields, as the loader derives them from
--- _shared/tap_hold/data/shared_file.toml [tap_dance]. The engine is given
--- them so it reads no file.
-local function dance_field_names(options)
-	local names = options.tap_dance_fields
-	if names == nil then return nil end
-	if type(names) ~= "table" or type(names.taps) ~= "table" or type(names.holds) ~= "table"
-		or type(names.max_count) ~= "number" or type(names.at_once) ~= "table" then
-		error("tap_dance_fields must be the loader's { taps, holds, max_count, at_once }", 3)
-	end
-	return names
-end
-
---- What a tap-dance hold holds: { mods } for a modifier combination, { layer }
---- for a layer, { action } for a tap action run once when the hold starts.
-local function dance_hold(key_id, value)
-	if value == "nav" then return { layer = value } end
-	local all_modifiers = true
-	for part in value:gmatch("[^+]+") do
-		if not M.MODIFIER_CODES[part] then all_modifiers = false end
-	end
-	if all_modifiers then return { mods = modifier_codes(key_id, value, nil) } end
-	return { action = value }
-end
-
---- What a hold holds, as the machine compares holds: two slots with the same
---- identity are the same hold.
-local function hold_identity(spec)
-	if spec.layer then return "layer:" .. spec.layer end
-	if spec.action then return "action:" .. spec.action end
-	local codes = {}
-	for index, mod in ipairs(spec.mods) do codes[index] = mod end
-	table.sort(codes)
-	return "mods:" .. table.concat(codes, "+")
-end
-
---- The key's ordinary hold, count 1's, or nil: what its own configuration
---- holds, or the modifier it is when nothing is configured (a left Shift that
---- only dances is still Shift).
-local function ordinary_hold(code, entry)
-	if entry and entry.layer then return { layer = entry.layer } end
-	if entry and #entry.mods > 0 then return { mods = entry.mods } end
-	if MODIFIER_KEYS[code] then return { mods = { code } } end
-	return nil
-end
-
---- One machine per key that has a tap-dance slot, by evdev code, or nil when
---- no key has one (the hot path then never looks further).
-build_dances = function(self, options, roll_keys)
-	local names = dance_field_names(options)
-	if not names then return nil end
-	local dances = nil
-	for key_id, config in pairs(type(options.keys) == "table" and options.keys or {}) do
-		local code = M.KEY_CODES[key_id]
-		if code and type(config) == "table" and config.enabled ~= false then
-			local taps, holds, slot_taps, slot_holds = { [1] = true }, {}, {}, {}
-			for count, field in pairs(names.taps) do
-				if type(config[field]) == "string" and config[field] ~= "" then
-					taps[count], slot_taps[count] = true, config[field]
-				end
-			end
-			for count, field in pairs(names.holds) do
-				if type(config[field]) == "string" and config[field] ~= "" then
-					slot_holds[count] = dance_hold(key_id, config[field])
-				end
-			end
-			local entry = self.by_code[code]
-			slot_holds[1] = ordinary_hold(code, entry)
-			for count, spec in pairs(slot_holds) do holds[count] = hold_identity(spec) end
-			local tap_actions = { [1] = type(config.tap_action) == "string" and config.tap_action or "" }
-			for count, action in pairs(slot_taps) do tap_actions[count] = action end
-			local interrupt = roll_keys[key_id] and "tap" or "hold"
-			local held_as_modifier = interrupt == "hold" and slot_holds[1] ~= nil and slot_holds[1].mods ~= nil
-			local shape = TapDance.shape({ taps = taps, holds = holds,
-				term_ms = math.floor((tonumber(config.time_activation_seconds) or 0) * 1000 + 0.5),
-				interrupt = interrupt, max_count = names.max_count, at_once = names.at_once[key_id] == true,
-				early = TapDanceFields.early_taps(names, tap_actions, holds),
-				-- A key held as a modifier keeps its own rules: pressed alone it taps
-				-- up to the lone window, and a brush is no tap (section 6.).
-				lone_tap_ms = entry and entry.lone_modifier and self.lone_tap_max_ms or 0,
-				tap_min_ms = held_as_modifier and self.tap_min_ms or 0 })
-			if TapDance.is_dance(shape) then
-				dances = dances or {}
-				dances[code] = {
-					code = code, id = key_id, shape = shape, machine = TapDance.new(shape),
-					tap_one = type(config.tap_action) == "string" and config.tap_action or "",
-					taps = slot_taps, holds = slot_holds,
-					-- A modifier hold that takes the other key's press takes it at
-					-- key-down too, whatever its count, as the key's ordinary hold does
-					-- (section 1.): a chord or a click under it never waits.
-					eager = interrupt == "hold",
-					needs_up = TAP_NEEDS_UP[key_id] or {},
-					needs_up_at_release = entry and entry.tap_needs_up_at_release or {},
-					held = nil,
-					sources = {}, -- the keyboards holding the key: source -> generation
-				}
-			end
-		end
-	end
-	return dances
-end
-
 --- Creates an engine for one configuration.
 --- @param opts table {
 ---   keys = { [key_id] = { tap_action, hold_modifier, hold_layer, time_activation_seconds, enabled } },
@@ -436,21 +333,7 @@ function M.new(opts)
 			if type(config.hold_modifier) == "string" and config.hold_modifier ~= "" then
 				-- The loader hands over canonical ids only: anything else here is a
 				-- bug upstream, never a hold to drop without a word.
-				for part in config.hold_modifier:gmatch("[^+]+") do
-					local modifier_code = M.MODIFIER_CODES[part]
-					-- The right Ctrl and right Shift keys hold their own side, as on
-					-- Windows (_TapHoldOwnSideModifier), unless the file spelled the
-					-- modifier with a left alias (lctrl, lshift).
-					local own_side = OWN_SIDE_MODIFIER_CODES[key_id]
-					if own_side and own_side[part] and not left_forced[part] then
-						modifier_code = own_side[part]
-					end
-					if not modifier_code then
-						error(string.format("tap-hold key '%s': '%s' is not a canonical hold modifier",
-							tostring(key_id), config.hold_modifier), 2)
-					end
-					mods[#mods + 1] = modifier_code
-				end
+				mods = modifier_codes(key_id, config.hold_modifier, left_forced)
 			end
 			local layer = type(config.hold_layer) == "string" and config.hold_layer ~= "" and config.hold_layer or nil
 			local tap = type(config.tap_action) == "string" and config.tap_action or ""
@@ -507,7 +390,8 @@ function M.new(opts)
 		end
 		::continue::
 	end
-	self.dances = build_dances(self, options, roll_keys)
+	self.ops = DANCE_OPS
+	self.dances = DanceKeys.build(self, options, roll_keys)
 	return setmetatable(self, { __index = M })
 end
 
@@ -1762,163 +1646,17 @@ end
 -- =========================================
 -- =========================================
 
+-- What dance_keys.lua runs its decisions with.
+DANCE_OPS = {
+	KEY_CODES = M.KEY_CODES, KEY_TAPS = M.KEY_TAPS, MODIFIER_CODES = M.MODIFIER_CODES,
+	MODIFIER_KEYS = MODIFIER_KEYS, TAP_NEEDS_UP = TAP_NEEDS_UP, NATIVE_UNDER_MODIFIER = NATIVE_UNDER_MODIFIER,
+	modifier_codes = modifier_codes, press = press, release = release, cancel_taps = cancel_taps,
+	type_key_tap = type_key_tap, mask_lone_release = mask_lone_release, arm_one_shot = arm_one_shot,
+	reset_repeat_off_layer = reset_repeat_off_layer, modifier_held = modifier_held,
+}
+
 -- The engine's own process, which a dance key bypasses.
 local tap_hold_process = M.process
-
---- Runs one tap action of a dance key, as the key's release runs its tap. An
---- action the hook runs is a row of its own, in its place among the keys: an
---- action run after them would copy once the letter struck next had replaced
---- the selection.
-local function run_dance_tap(self, out, dance, tap, now_ms)
-	if tap == "none" then return end
-	if tap ~= "" and tap ~= "one_shot_shift" and not M.KEY_TAPS[tap]
-		and self.tap_blocked and self.tap_blocked(tap) == true then tap = "" end
-	if tap == "one_shot_shift" then
-		arm_one_shot(self, now_ms)
-		return
-	end
-	local typed = tap == "" and dance.code or M.KEY_TAPS[tap]
-	if typed then tap = type_key_tap(self, out, { id = dance.id }, typed, now_ms) end
-	if tap ~= nil then out[#out + 1] = { tap = tap, binding = "tap_hold__" .. dance.id } end
-end
-
-local function press_dance_hold(self, out, dance, spec)
-	local held = { mods = {}, layer = false }
-	for _, mod in ipairs(spec.mods or {}) do
-		press(self, out, mod)
-		held.mods[#held.mods + 1] = mod
-	end
-	if spec.layer then
-		held.layer = true
-		self.layer_depth = self.layer_depth + 1
-	end
-	dance.held = held
-end
-
-local function release_dance_hold(self, out, dance)
-	local held = dance.held
-	if not held then return end
-	dance.held = nil
-	for index = #held.mods, 1, -1 do release(self, out, held.mods[index]) end
-	if held.layer then
-		self.layer_depth = math.max(0, self.layer_depth - 1)
-		reset_repeat_off_layer(self)
-	end
-end
-
---- Lets go of a modifier taken at key-down whose press turned out a tap,
---- masked if alone it would open a menu.
-local function release_eager_hold(self, out, dance)
-	if not dance.eager_down then return end
-	dance.eager_down = nil
-	mask_lone_release(self, out, { emitted = dance.held and dance.held.mods or {} })
-	release_dance_hold(self, out, dance)
-end
-
---- Runs the machine's decisions for one dance key, appending to `out`.
-local function run_dance(self, out, dance, decisions, now_ms)
-	for _, decision in ipairs(decisions) do
-		if decision.kind == "tap" then
-			release_eager_hold(self, out, dance)
-			local slot, times = TapDance.tap_plan(dance.shape, decision.count)
-			local tap = slot == 1 and dance.tap_one or dance.taps[slot]
-			for _ = 1, times do run_dance_tap(self, out, dance, tap, now_ms) end
-		elseif decision.kind == "hold" then
-			local spec = dance.holds[decision.count]
-			if dance.eager_down then
-				dance.eager_down = nil
-			elseif spec.action then
-				run_dance_tap(self, out, dance, spec.action, now_ms)
-			else
-				press_dance_hold(self, out, dance, spec)
-			end
-		else
-			-- Pressed alone and released: masked as any lone modifier release is.
-			if dance.machine.alone then mask_lone_release(self, out, { emitted = dance.held and dance.held.mods or {} }) end
-			release_dance_hold(self, out, dance)
-		end
-	end
-	if not dance.machine:busy() and self.dance_active == dance then self.dance_active = nil end
-end
-
---- Another key's press interrupts the active dance: its decisions run before
---- that key.
-local function interrupt_dance(self, out, now_ms)
-	local dance = self.dance_active
-	if dance then run_dance(self, out, dance, dance.machine:other_down(now_ms), now_ms) end
-end
-
---- The key goes down on the first keyboard that holds it.
-local function dance_down(self, out, dance, now_ms)
-	local machine, code = dance.machine, dance.code
-	-- A tap-hold key held under it is used in a chord, as any key makes it.
-	cancel_taps(self, code)
-	local blocked = false
-	for _, needed_up in ipairs(dance.needs_up) do blocked = blocked or self.physical_down[needed_up] == true end
-	self.physical_down[code] = true
-	self.dance_active = dance
-	local decisions = machine:down(now_ms)
-	local spec = dance.holds[machine.count]
-	if dance.eager and machine.phase == "down" and spec and spec.mods then
-		press_dance_hold(self, out, dance, spec)
-		dance.eager_down = true
-	end
-	run_dance(self, out, dance, decisions, now_ms)
-	-- LCtrl struck under CapsLock or LAlt is part of their chord, never a tap.
-	if blocked then interrupt_dance(self, out, now_ms) end
-end
-
---- The key comes up on the last keyboard that held it.
-local function dance_up(self, out, dance, now_ms)
-	local machine = dance.machine
-	for _, needed_up in ipairs(dance.needs_up_at_release) do
-		if self.physical_down[needed_up] then interrupt_dance(self, out, now_ms) break end
-	end
-	self.physical_down[dance.code] = nil
-	local decisions = machine:up(now_ms)
-	-- Released with a later count waiting, or a brush: the modifier goes up now.
-	if #decisions == 0 then release_eager_hold(self, out, dance) end
-	run_dance(self, out, dance, decisions, now_ms)
-end
-
---- The event of a dance key itself. The same key held on two keyboards is one
---- press: the first keyboard starts it, the last one to let go ends it, and
---- being held twice at once is no tap, as for a tap-hold key.
---- @return table out
-local function dance_key(self, dance, value, now_ms, receipt)
-	local out = {}
-	local source = type(receipt) == "table" and receipt.source or ""
-	local generation = type(receipt) == "table" and receipt.generation or 0
-	if value == REPEAT then
-		-- Only an at-once key repeats, on the keyboard that holds it.
-		if dance.shape.at_once and dance.sources[source] == generation and dance.machine.phase == "fired" then
-			run_dance(self, out, dance, dance.machine:down(now_ms), now_ms)
-		end
-	elseif value == DOWN then
-		if dance.sources[source] ~= nil then return out end
-		local shared = next(dance.sources) ~= nil
-		dance.sources[source] = generation
-		if shared then
-			run_dance(self, out, dance, dance.machine:other_down(now_ms), now_ms)
-		else
-			if self.dance_active ~= dance then interrupt_dance(self, out, now_ms) end
-			dance_down(self, out, dance, now_ms)
-		end
-	elseif dance.sources[source] == generation then
-		dance.sources[source] = nil
-		if next(dance.sources) == nil then dance_up(self, out, dance, now_ms) end
-	end
-	return out
-end
-
---- Whether this event of a dance key is its dance's: a press already under
---- way, or a new one off the layer and, for a typing key, under no modifier
---- (Alt+Tab, Ctrl+Backspace are the key itself, as for a tap-hold key).
-local function dance_takes(self, dance, value)
-	if dance.machine:key_down() then return true end
-	return value == DOWN and self.layer_depth == 0
-		and not (NATIVE_UNDER_MODIFIER[dance.code] and modifier_held(self))
-end
 
 --- Each event goes through the tap dance first, then the engine's own process.
 --- A key without a slot, with no dance under way, costs one nil test.
@@ -1926,30 +1664,16 @@ function M:process(code, value, now_ms, receipt)
 	local dances = self.dances
 	if dances == nil then return tap_hold_process(self, code, value, now_ms, receipt) end
 	local dance = dances[code]
-	if dance and dance_takes(self, dance, value) then return dance_key(self, dance, value, now_ms, receipt) end
+	if dance and DanceKeys.takes(self, dance, value) then return DanceKeys.key(self, dance, value, now_ms, receipt) end
 	if value ~= DOWN or not self.dance_active then return tap_hold_process(self, code, value, now_ms, receipt) end
 	local out = {}
-	interrupt_dance(self, out, now_ms)
+	DanceKeys.interrupt(self, out, now_ms)
 	if #out == 0 then return tap_hold_process(self, code, value, now_ms, receipt) end
 	local rows, tap, binding, journal = tap_hold_process(self, code, value, now_ms, receipt)
 	-- The other key's own decision, after the dance's.
 	if rows == nil then out[#out + 1] = { code = code, value = value, physical = true }
 	else for _, row in ipairs(rows) do out[#out + 1] = row end end
 	return out, tap, binding, journal
-end
-
---- The active dance's due decisions, a click under it first.
---- @param rows table M:tick's rows, appended to, each with its owner.
-local function tick_dance(self, rows, now_ms)
-	local dance = self.dance_active
-	if not dance then return end
-	local out = {}
-	if self.dance_interrupted then interrupt_dance(self, out, now_ms) end
-	run_dance(self, out, dance, dance.machine:tick(now_ms), now_ms)
-	for _, row in ipairs(out) do
-		row.owner = dance.code
-		rows[#rows + 1] = row
-	end
 end
 
 --- A click, its release or a wheel turn: it makes every held tap-hold key a
@@ -2044,8 +1768,7 @@ end
 ---   replayed key runs, with its own canonical `binding`.
 function M:tick(now_ms)
 	local out = {}
-	if self.dance_active then tick_dance(self, out, now_ms) end
-	self.dance_interrupted = nil
+	DanceKeys.tick(self, out, now_ms)
 	local pending = self.undecided
 	if pending and now_ms - self.held[pending].down_at > self.by_code[pending].threshold_ms then
 		local events, tap, binding, journal = resolve_roll(self, pending, "hold", now_ms)
@@ -2078,12 +1801,7 @@ end
 --- Releases everything this engine holds down and forgets its state.
 --- @return table events Key-ups, in the reverse of the order they went down.
 function M:release_all()
-	-- A dance under way is forgotten; its held keys go up with the rest below.
-	for _, dance in pairs(self.dances or {}) do
-		dance.machine:cancel()
-		dance.held, dance.eager_down, dance.sources = nil, nil, {}
-	end
-	self.dance_active, self.dance_interrupted = nil, nil
+	DanceKeys.forget(self)
 	native_sources[self] = nil
 	instant_sources[self] = nil
 	layer_sources[self] = nil
@@ -2146,18 +1864,12 @@ end
 --- @return table rows The dance's decisions, which leave before the pair's.
 function M:combination_interrupt(now_ms)
 	local out = {}
-	interrupt_dance(self, out, now_ms)
+	DanceKeys.interrupt(self, out, now_ms)
 	return out
 end
 function M:combination_lift(code)
-	local dance = self.dances and self.dances[code]
-	if dance and dance.held then
-		local out, frame = {}, { dance = dance, held = dance.held, lifted = { mods = {}, layer = false } }
-		for index = #dance.held.mods, 1, -1 do release(self, out, dance.held.mods[index]) end
-		if dance.held.layer then self.layer_depth = self.layer_depth - 1 end
-		dance.held = frame.lifted
-		return out, frame
-	end
+	local lent, dance_frame = DanceKeys.lift(self, code)
+	if dance_frame then return lent, dance_frame end
 	local first = self.held[code]
 	if not first or first.undecided then return {}, nil end
 	first.cancelled = true
@@ -2169,15 +1881,8 @@ function M:combination_lift(code)
 	return out, frame
 end
 function M:combination_restore(frame)
+	if frame and frame.dance then return DanceKeys.restore(self, frame) end
 	local out = {}
-	if frame and frame.dance then
-		-- Its key released meanwhile: nothing is held to give back.
-		if frame.dance.held ~= frame.lifted then return out end
-		for _, code in ipairs(frame.held.mods) do press(self, out, code) end
-		if frame.held.layer then self.layer_depth = self.layer_depth + 1 end
-		frame.dance.held = frame.held
-		return out
-	end
 	if not frame or self.held[frame.code] ~= frame.first then return out end
 	for _, code in ipairs(frame.emitted) do press(self, out, code) end
 	if frame.layer then self.layer_depth = self.layer_depth + 1 end

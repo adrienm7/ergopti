@@ -66,7 +66,7 @@ local M = {}
 -- ===================================
 
 --- What another key does while the dance key is down on a count with a hold.
-M.INTERRUPT = { hold = true, tap = true }
+local INTERRUPT = { hold = true, tap = true }
 
 --- The decision kinds the host runs, in the order they are returned.
 --- `tap`: run the tap of `count` (see M.tap_plan). `hold`: start the hold of
@@ -75,6 +75,40 @@ M.DECISIONS = { tap = true, hold = true, release = true }
 
 local function whole(value)
 	return type(value) == "number" and value >= 0 and value == math.floor(value) and value < math.huge
+end
+
+-- Refuses a dance whose fields, the counts aside, are no use.
+local function check_spec(spec)
+	if type(spec) ~= "table" then error("a tap dance needs a table", 3) end
+	if not whole(spec.term_ms) then
+		error("a tap dance needs term_ms, the key's tap-hold threshold in whole ms", 3)
+	end
+	if not INTERRUPT[spec.interrupt] then
+		error("a tap dance's interrupt is 'hold' or 'tap', not " .. tostring(spec.interrupt), 3)
+	end
+	if not whole(spec.max_count) or spec.max_count < 2 then
+		error("a tap dance needs max_count, the shared maximum of taps", 3)
+	end
+	for name, kind in pairs({ at_once = "boolean", early = "table", taps = "table", holds = "table" }) do
+		if spec[name] ~= nil and type(spec[name]) ~= kind then error("a tap dance's " .. name .. " is a " .. kind, 3) end
+	end
+	for _, name in ipairs({ "lone_tap_ms", "tap_min_ms" }) do
+		if spec[name] ~= nil and not whole(spec[name]) then
+			error("a tap dance's " .. name .. " is in whole ms", 3)
+		end
+	end
+end
+
+-- The counts of `source` that have an action, and the last of them.
+local function counted(source, max_count)
+	local actions, last = {}, 1
+	for count, action in pairs(source or {}) do
+		if not whole(count) or count < 1 or count > max_count then
+			error(string.format("a tap dance counts 1 to %d taps, not %s", max_count, tostring(count)), 3)
+		end
+		if action then actions[count], last = action, math.max(last, count) end
+	end
+	return actions, last
 end
 
 --- Validates a dance and returns its normalized shape. `taps[n]` and
@@ -86,42 +120,12 @@ end
 ---   at_once = boolean|nil, early = {[n]=true}|nil, lone_tap_ms = number|nil, tap_min_ms = number|nil }
 --- @return table shape The same fields, checked, plus `last`, the last count with an action.
 function M.shape(spec)
-	if type(spec) ~= "table" then error("a tap dance needs a table", 2) end
-	if not whole(spec.term_ms) then
-		error("a tap dance needs term_ms, the key's tap-hold threshold in whole ms", 2)
-	end
-	if not M.INTERRUPT[spec.interrupt] then
-		error("a tap dance's interrupt is 'hold' or 'tap', not " .. tostring(spec.interrupt), 2)
-	end
-	if not whole(spec.max_count) or spec.max_count < 2 then
-		error("a tap dance needs max_count, the shared maximum of taps", 2)
-	end
-	for _, name in ipairs({ "lone_tap_ms", "tap_min_ms" }) do
-		if spec[name] ~= nil and not whole(spec[name]) then
-			error("a tap dance's " .. name .. " is in whole ms", 2)
-		end
-	end
-	if spec.at_once ~= nil and type(spec.at_once) ~= "boolean" then
-		error("a tap dance's at_once is true or false", 2)
-	end
-	if spec.early ~= nil and type(spec.early) ~= "table" then error("a tap dance's early is a set of counts", 2) end
-	local slots, last = { taps = {}, holds = {} }, 1
-	for _, name in ipairs({ "taps", "holds" }) do
-		local source = spec[name] or {}
-		if type(source) ~= "table" then error("a tap dance's " .. name .. " must be a table", 2) end
-		for count, action in pairs(source) do
-			if not whole(count) or count < 1 or count > spec.max_count then
-				error(string.format("a tap dance counts 1 to %d taps, not %s", spec.max_count, tostring(count)), 2)
-			end
-			if action then
-				slots[name][count] = action
-				if count > last then last = count end
-			end
-		end
-	end
-	return { taps = slots.taps, holds = slots.holds, term_ms = spec.term_ms, interrupt = spec.interrupt,
-		max_count = spec.max_count, at_once = spec.at_once == true, early = spec.early or {}, lone_tap_ms = spec.lone_tap_ms or 0,
-		tap_min_ms = spec.tap_min_ms or 0, last = last }
+	check_spec(spec)
+	local taps, last_tap = counted(spec.taps, spec.max_count)
+	local holds, last_hold = counted(spec.holds, spec.max_count)
+	return { taps = taps, holds = holds, term_ms = spec.term_ms, interrupt = spec.interrupt,
+		max_count = spec.max_count, at_once = spec.at_once == true, early = spec.early or {},
+		lone_tap_ms = spec.lone_tap_ms or 0, tap_min_ms = spec.tap_min_ms or 0, last = math.max(last_tap, last_hold) }
 end
 
 --- Whether a dance has anything past the single tap and hold: without it the
@@ -252,39 +256,39 @@ function Machine:down(now_ms)
 	return out
 end
 
---- The key comes up.
---- @param now_ms number
---- @return table decisions
-function Machine:up(now_ms)
-	local out = {}
-	if self.phase == "holding" then
-		out[1] = decision("release", self.count)
-		if self.alone and is_ordinary_hold(self) and now_ms - self.down_at <= self.shape.lone_tap_ms then
-			out[2] = decision("tap", 1)
-		end
-		self.phase, self.count, self.at_ms = "idle", 0, nil
-		return out
-	end
-	if self.phase == "fired" and self.alone then
-		open_gap(self, now_ms)
-		return out
-	end
-	if self.phase == "spent" or self.phase == "fired" then
-		self.phase, self.count, self.at_ms = "idle", 0, nil
-		return out
-	end
-	if self.phase ~= "down" then return out end
+-- The key comes up after a tap of the count under way: a brush counts nothing,
+-- and a later count with an action keeps the dance open.
+local function end_press(self, out, now_ms)
 	if self.count == 1 and self.shape.holds[1] and now_ms - self.down_at < self.shape.tap_min_ms then
 		self.phase, self.count, self.at_ms = "idle", 0, nil
 		return out
 	end
 	if self.shape.at_once or self.shape.early[self.count] then
 		fire_at_once(self, out)
+	elseif not more_after(self.shape, self.count) then
+		return finish_tap(self, out, false)
+	end
+	open_gap(self, now_ms)
+	return out
+end
+
+--- The key comes up.
+--- @param now_ms number
+--- @return table decisions
+function Machine:up(now_ms)
+	local out = {}
+	if self.phase == "down" then return end_press(self, out, now_ms) end
+	if self.phase == "fired" and self.alone then
 		open_gap(self, now_ms)
 		return out
 	end
-	if not more_after(self.shape, self.count) then return finish_tap(self, out, false) end
-	open_gap(self, now_ms)
+	if self.phase == "holding" then
+		out[1] = decision("release", self.count)
+		if self.alone and is_ordinary_hold(self) and now_ms - self.down_at <= self.shape.lone_tap_ms then
+			out[2] = decision("tap", 1)
+		end
+	end
+	if self:key_down() then self.phase, self.count, self.at_ms = "idle", 0, nil end
 	return out
 end
 
