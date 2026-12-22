@@ -130,8 +130,7 @@ const PINNED_PASSAGES = Object.freeze([
 	['apps/site/src/web/lib/components/LegacyShell.svelte', 'VERSION DE DEV', 'fr'],
 	['apps/site/src/web/lib/components/LegacyShell.svelte', 'découvrez les nouveautés', 'fr'],
 	['apps/site/src/web/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
-	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
-	['apps/site/src/web/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
+	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr']
 ]);
 // Labels drawn from data in another language (the app's languages, each under
 // its own name): the element itself says which one.

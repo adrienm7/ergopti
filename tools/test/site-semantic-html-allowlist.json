@@ -64,13 +64,6 @@
 			"reason": "The aria-hidden « | » separators between the footer links."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/Footer.svelte",
-			"element": "span.min-width-600",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Hides a part of the text on narrow windows (a media query hook inside a run of text)."
-		},
-		{
 			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#ergopti-header",
 			"count": 1,
@@ -108,16 +101,16 @@
 		{
 			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span (none)",
-			"count": 3,
+			"count": 1,
 			"kind": "decorative",
-			"reason": "The aria-hidden spacer and the « – » and « — » separators between the header links."
+			"reason": "The aria-hidden « — » separator between the community links of the folded menu."
 		},
 		{
 			"file": "apps/site/src/web/lib/components/Header.svelte",
-			"element": "span.links",
+			"element": "div.community",
 			"count": 1,
 			"kind": "layout",
-			"reason": "Groups the two icon links on the brand line; they sit inside the banner landmark, a third nav for two icons would only add noise."
+			"reason": "The row of the two community icons after the menu, laid out as one flex item of the header; the links name themselves."
 		},
 		{
 			"file": "apps/site/src/web/lib/components/Header.svelte",
