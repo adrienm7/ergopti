@@ -518,6 +518,21 @@
 		},
 		{
 			"os": "macos",
+			"tool": "`openssl`, `gzip`, `wc`, `sync`",
+			"programs": ["openssl", "gzip", "wc", "sync"],
+			"used_for": "Statistics transfer file: compression, encryption and sizes (`macos/metrics/adapters/transfer_host.lua`); `sync` flushes the metrics vault's file and a rewritten ledger before they replace the former ones (`macos/metrics/engine/privacy/vault.lua`, `macos/core/fs/adapters/ledger_rewrite_files.lua`)",
+			"today": "System",
+			"current_class": "SYS",
+			"version_needed": "any LibreSSL macOS ships: `enc -aes-256-cbc -md sha256` without `-pbkdf2`, which 2.8.3 lacks",
+			"if_missing": "The export, the import or the vault refuses with its reason; nothing is replaced",
+			"pin_possible": "No (OS)",
+			"decision": "SYS",
+			"decision_text": "SYS",
+			"alternative": null,
+			"status": "done"
+		},
+		{
+			"os": "macos",
 			"tool": "`spctl`, `xmllint`, `sqlite3`",
 			"programs": ["spctl", "xmllint", "sqlite3"],
 			"used_for": "Field run checks only: Gatekeeper verdict, plist reads, keystats database facts (`macos/diagnostics/engine/field_check/checks.lua`, `macos/diagnostics/engine/field_check/probes.lua`)",
