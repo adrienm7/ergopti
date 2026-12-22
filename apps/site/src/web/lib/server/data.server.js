@@ -1,0 +1,150 @@
+// apps/site/src/web/lib/server/data.server.js
+
+/**
+ * ==============================================================================
+ * MODULE: Site Data
+ * DESCRIPTION:
+ * What the pages show of the generated content data and of the layout's own
+ * file. Every function answers one question and throws when the data no longer
+ * holds what a page names, which stops the build instead of printing a gap.
+ * ==============================================================================
+ */
+
+import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';
+import keylayout from '../../../../../../packages/layout/layouts/catalog/common/ergopti/ergopti.keylayout?raw';
+import content from '../../content/data/_generated/site_content.json';
+import dataKeys from '../../content/data/_generated/data_keys.json';
+import metrics from '../../content/data/_generated/layout_metrics.json';
+
+export { content };
+
+const LAYOUT = 'ergopti';
+/** The physical keys the eight fingers rest on, left to right. */
+const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
+
+/**
+ * Find an entry by its id.
+ * @template {{id: string}} T
+ * @param {T[]} list The entries.
+ * @param {string} id The wanted id.
+ * @returns {T} The entry.
+ * @throws {Error} When the list has no such entry.
+ */
+function byId(list, id) {
+	const found = list.find((entry) => entry.id === id);
+	if (!found) throw new Error(`site data: no entry ${id}`);
+	return found;
+}
+
+/**
+ * The value of a data key, as the Learn content names them.
+ * @param {string} key A dotted key of data_keys.json.
+ * @returns {string|number|undefined} The value, undefined while no generator emits it.
+ */
+export function dataValue(key) {
+	return dataKeys.keys[key]?.value;
+}
+
+/**
+ * The value of a data key a page cannot do without.
+ * @param {string} key A dotted key of data_keys.json.
+ * @returns {string|number} The value.
+ * @throws {Error} When the key is absent.
+ */
+export function requiredValue(key) {
+	const value = dataValue(key);
+	if (value === undefined) throw new Error(`site data: no data key ${key}`);
+	return value;
+}
+
+/**
+ * Layouts ranked by their score on one corpus.
+ * @param {string} corpusId The corpus.
+ * @param {string[]} ids The layouts to rank.
+ * @returns {{id: string, name: string, score: number, share: number, ours: boolean}[]}
+ *   Best first; `share` is the bar's length in % of the best score.
+ */
+export function ranking(corpusId, ids) {
+	const { results } = byId(metrics.corpora, corpusId);
+	const rows = ids.map((id) => {
+		const result = results.find((r) => r.layout === id);
+		if (!result) throw new Error(`site data: ${id} is not measured on ${corpusId}`);
+		return { id, name: byId(metrics.layouts, id).name, score: result.mark, ours: id === LAYOUT };
+	});
+	rows.sort((a, b) => b.score - a.score);
+	return rows.map((row) => ({ ...row, share: (row.score / rows[0].score) * 100 }));
+}
+
+/**
+ * How many measures the score weighs.
+ * @returns {number} The weights other than zero.
+ */
+function scoredMetrics() {
+	const prefix = 'analysis.weights.';
+	return Object.entries(dataKeys.keys).filter(
+		([key, { value }]) => key.startsWith(prefix) && value !== 0
+	).length;
+}
+
+/**
+ * The layout that beats ours on a metric, null when none does.
+ * @param {string} corpusId The corpus.
+ * @param {string} metric The metric's id.
+ * @param {string[]} ids The layouts to compare with.
+ * @returns {{other: string, theirs: number, ours: number, metrics: number}|null} The comparison.
+ */
+export function betterOn(corpusId, metric, ids) {
+	const { better } = byId(metrics.metrics, metric);
+	const { results } = byId(metrics.corpora, corpusId);
+	const value = (id) => results.find((r) => r.layout === id).metrics[metric];
+	const sign = better === 'lower' ? 1 : -1;
+	const best = [...ids].sort((a, b) => sign * (value(a) - value(b)))[0];
+	if (best === LAYOUT) return null;
+	return {
+		other: byId(metrics.layouts, best).name,
+		theirs: value(best),
+		ours: value(LAYOUT),
+		metrics: scoredMetrics()
+	};
+}
+
+/**
+ * What a shipped hotstring writes.
+ * @param {string} trigger The trigger as the catalogue spells it.
+ * @returns {{keys: string[], output: string}} The keys to press and the text.
+ * @throws {Error} When the catalogue's examples no longer have it.
+ */
+export function hotstring(trigger) {
+	for (const family of content.hotstrings.families)
+		for (const section of family.sections)
+			for (const example of section.examples ?? [])
+				if (example.trigger === trigger) return { keys: [...trigger], output: example.output };
+	throw new Error(`site data: no shipped hotstring ${trigger}`);
+}
+
+const model = parseKeylayout(keylayout, { convention: 'iso' });
+
+/** The version of the layout the pages draw. */
+export const layoutVersion = byId(content.layouts, LAYOUT).version;
+
+/**
+ * The letters under the resting fingers, read from the layout's file.
+ * @returns {string[]} Eight characters, left pinky to right pinky.
+ */
+export function homeRow() {
+	return HOME_KEYS.map((code) => model.keys[code].base.text);
+}
+
+/**
+ * The layout as a picture: a static SVG with no focus stop and no name of its
+ * own, for a figure that describes it.
+ * @param {{single?: string, slots?: string[]}} layers One layer alone, or the four corners' layers.
+ * @returns {string} SVG.
+ */
+export function board(layers) {
+	const view = buildViewModel(model, getGeometry('iso'), layers);
+	return renderSvg(view, { keyRole: 'img' })
+		.replace(/<desc[\s\S]*?<\/desc>/g, '')
+		.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
+		.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+}

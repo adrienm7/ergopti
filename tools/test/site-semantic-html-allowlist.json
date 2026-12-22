@@ -323,95 +323,88 @@
 			"reason": "The row of the controls under a keyboard drawing (KeyboardControls.css); the buttons and selects inside are named."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The flex-grow box between the header and the footer that keeps the footer at the bottom."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div#contenu",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The skip link target: an empty element that takes the focus (tabindex=\"-1\") right before the page content."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.path1",
 			"count": 2,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.path2",
 			"count": 2,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div.conteneur",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Centring box of the reference keyboard overlay."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div.dev-banner-content",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Stacks the two lines of the development banner inside its link."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.banner-sign",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "A construction sign beside the development banner label, hidden from assistive technology; out of the label so its colour emoji paint is not read as the label background."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.banner-label",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The development banner label alone in its element, apart from its decorative signs."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.banner-line",
 			"count": 4,
 			"kind": "styling-hook",
 			"reason": "One line of the corner banner link text; not a paragraph, the reader 2 em spacing would spill it out of the banner."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "span.button-link",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The button look of the development banner link text."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div.bg-blue",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The page box (#page): the flex column of the site header, the content and the footer, so the sticky header holds down to the footer; body itself is SvelteKit’s."
 		},
 		{
-			"file": "apps/site/src/web/routes/+layout.svelte",
+			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
 			"element": "div.clavier-reference",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The full-window panel of the reference keyboard that its toggle button shows and hides (aria-controls); the aside around them names it."
-		},
-		{
-			"file": "apps/site/src/web/routes/+page.svelte",
-			"element": "span.product-link",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The coloured « Découvrir → » call inside a product card link."
 		},
 		{
 			"file": "apps/site/src/web/routes/accessibilite/+page.svelte",
@@ -454,20 +447,6 @@
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Empty spacer at the end of the Ergoptia pages."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/+page.svelte",
-			"element": "div.ep-wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/+page.svelte",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The summary text inside each page link of the overview, under the link title."
 		},
 		{
 			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
@@ -2043,6 +2022,244 @@
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The « Apparence » label of the theme control (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Board.svelte",
+			"element": "div.keyviz-root",
+			"count": 1,
+			"kind": "mount",
+			"reason": "The box keyviz's stylesheet hangs on; role=\"img\" and its label name the drawing it holds."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"element": "span (none)",
+			"count": 2,
+			"kind": "styling-hook",
+			"reason": "The small note under the chart title in its figcaption, and the bar itself inside its aria-hidden track."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"element": "span.name",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The layout name, first column of a ranking row; the list item is the row."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"element": "span.track",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The bar of a ranking row, hidden from assistive technology: the score beside it says the value."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"element": "span.score",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The score, last column of a ranking row, in tabular figures."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/Reading.svelte",
+			"element": "div.prose",
+			"count": 1,
+			"kind": "mount",
+			"reason": "Holds the article rendered from Markdown and sets its measure; the article element is around it."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/SiteFooter.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/SiteHeader.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
+		},
+		{
+			"file": "apps/site/src/web/lib/components/site/SiteFooter.svelte",
+			"element": "span (none)",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The visible text of a theme radio: the checked input styles it as its next sibling, inside its label."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.hero",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.actions",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The row of the two links under the lead."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.stage",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The space around the keyboard figure."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.wrap",
+			"count": 5,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.intro",
+			"count": 3,
+			"kind": "layout",
+			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.sketch",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The small drawing above a tool's name, hidden from assistive technology; the text below says it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "span.columns",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The bar chart sketch of the Lab card, inside the hidden drawing."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "span (none)",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "One bar of that sketch."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "span.typed",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The typed line of the trainer card, inside the hidden drawing."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "span.done",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The letters already typed in that line."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "span.next",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The caret before the next letter of that line."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.charts",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The grid of the French and English rankings, each a figure."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div.honest",
+			"count": 1,
+			"kind": "layout",
+			"reason": "Sets the paragraph on what others do better apart, under its own heading."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/+page.svelte",
+			"element": "div (none)",
+			"count": 2,
+			"kind": "layout",
+			"reason": "The text column of a two-column band."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.wrap",
+			"count": 6,
+			"kind": "layout",
+			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.hero",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The page opening: its h1 titles the whole page, so a section of its own would repeat main."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.actions",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The row of the two links under the lead."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.intro",
+			"count": 3,
+			"kind": "layout",
+			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "span.arrow",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The arrow between the keys and the text they write, with its spoken word."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "span (none)",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The drawn arrow, hidden from assistive technology."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "span.spoken",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The word a screen reader says for the arrow."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div (none)",
+			"count": 2,
+			"kind": "layout",
+			"reason": "The text column of the privacy band, and a dt and dd pair of a dl, which HTML groups with a div."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.held",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The hold pair of the dl, which HTML groups with a div."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "div.online",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The full-width row of the privacy grid with its own heading."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
+			"element": "span.badge",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The release status of a system beside its name, from the generated data."
 		}
 	],
 	"svelteIgnores": [

@@ -354,6 +354,8 @@
 		"test:ergopti-plus-languages": "node ./tools/test/test-ergopti-plus-languages.cjs",
 		"test:site-languages": "node ./tools/test/test-site-languages.cjs",
 		"test:site-video-captions": "node ./tools/test/test-site-video-captions.cjs",
+		"test:site-design": "node ./tools/test/test-site-design.cjs",
+		"codegen:site-tokens": "node ./tools/codegen/codegen-site-tokens.cjs",
 		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
 		"test:site-directory-redirect": "node ./tools/test/test-site-directory-redirect.cjs",
 		"test:site-former-routes": "node ./tools/test/test-site-former-routes.cjs",
@@ -1035,6 +1037,8 @@
 		"tocbot": "^4.30.0"
 	},
 	"devDependencies": {
+		"@fontsource-variable/inter-tight": "^5.3.1",
+		"@fontsource/instrument-serif": "^5.3.1",
 		"@guidepup/guidepup": "0.40.0",
 		"@guidepup/setup": "0.29.3",
 		"@stryker-mutator/core": "^9.6.1",
@@ -1048,6 +1052,7 @@
 		"html_codesniffer": "2.5.1",
 		"husky": "^8.0.0",
 		"lint-staged": "^16.1.5",
+		"marked": "^18.4.2",
 		"playwright": "1.58.2",
 		"pm2": "^7.1.4",
 		"prettier": "^3.6.2",

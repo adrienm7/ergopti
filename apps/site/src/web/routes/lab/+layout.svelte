@@ -20,6 +20,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 -->
 
 <script>
+	import LegacyShell from '#lib/components/LegacyShell.svelte';
 	import { onMount } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -126,48 +127,50 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 	let currentLabel = $derived(items.find((item) => item.current)?.label);
 </script>
 
-<div class="studio-shell">
-	<div class="studio-bar">
-		<!-- « Ergopti Lab » and its mark on the left of its tabs (maintainer, 2026-11-18). -->
-		<span class="studio-brand">
-			<img src={asset('img/logo/studio.svg')} alt="" width="24" height="24" />
-			<span class="studio-brand-name">Ergopti Lab</span>
-		</span>
-		<button
-			type="button"
-			class="studio-menu-button"
-			aria-expanded={menuOpen}
-			aria-controls="studio-menu"
-			bind:this={menuButton}
-			onclick={() => (menuOpen = !menuOpen)}
-		>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-				><path d="M4 6h16M4 12h16M4 18h16" /></svg
-			><span class="visually-hidden">Onglets et apparence d’Ergopti Lab, onglet actuel :</span>
-			{currentLabel}
-		</button>
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div
-			id="studio-menu"
-			class="studio-menu bg-blue"
-			class:open={menuOpen}
-			onkeydown={closeOnEscape}
-		>
-			<SubNav label="Onglets d’Ergopti Lab" {items} compact />
-			<label class="studio-theme">
-				<span>Apparence</span>
-				<select bind:value={theme} onchange={chooseTheme}>
-					{#each THEME_CHOICES as choice (choice)}
-						<option value={choice}>{THEME_LABELS[choice]}</option>
-					{/each}
-				</select>
-			</label>
+<LegacyShell>
+	<div class="studio-shell">
+		<div class="studio-bar">
+			<!-- « Ergopti Lab » and its mark on the left of its tabs (maintainer, 2026-11-18). -->
+			<span class="studio-brand">
+				<img src={asset('img/logo/studio.svg')} alt="" width="24" height="24" />
+				<span class="studio-brand-name">Ergopti Lab</span>
+			</span>
+			<button
+				type="button"
+				class="studio-menu-button"
+				aria-expanded={menuOpen}
+				aria-controls="studio-menu"
+				bind:this={menuButton}
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="M4 6h16M4 12h16M4 18h16" /></svg
+				><span class="visually-hidden">Onglets et apparence d’Ergopti Lab, onglet actuel :</span>
+				{currentLabel}
+			</button>
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div
+				id="studio-menu"
+				class="studio-menu bg-blue"
+				class:open={menuOpen}
+				onkeydown={closeOnEscape}
+			>
+				<SubNav label="Onglets d’Ergopti Lab" {items} compact />
+				<label class="studio-theme">
+					<span>Apparence</span>
+					<select bind:value={theme} onchange={chooseTheme}>
+						{#each THEME_CHOICES as choice (choice)}
+							<option value={choice}>{THEME_LABELS[choice]}</option>
+						{/each}
+					</select>
+				</label>
+			</div>
 		</div>
+		<main class="studio-workspace" bind:this={workspace}>
+			{@render children()}
+		</main>
 	</div>
-	<main class="studio-workspace" bind:this={workspace}>
-		{@render children()}
-	</main>
-</div>
+</LegacyShell>
 
 <style>
 	/* Below the fixed header (and the dev banner), the shell fills the screen. */

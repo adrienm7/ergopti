@@ -3617,6 +3617,10 @@
 		"apps/site/src/web/lib/components/Ergoptia.svelte": {
 			"app": 2
 		},
+		"apps/site/src/web/lib/components/LegacyShell.svelte": {
+			"app": 1,
+			"lab": 1
+		},
 		"apps/site/src/web/lib/components/SubNav.svelte": {
 			"app": 1,
 			"lab": 1
@@ -3651,14 +3655,6 @@
 		},
 		"apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonPlus.svelte": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/+page.svelte": {
-			"app": 2,
-			"lab": 2
 		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"app": 11,
@@ -3784,12 +3780,6 @@
 		},
 		"apps/site/src/web/routes/ergoptia/+layout.svelte": {
 			"app": 10
-		},
-		"apps/site/src/web/routes/ergoptia/+page.server.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/+page.svelte": {
-			"app": 11
 		},
 		"apps/site/src/web/routes/ergoptia/AiSection.svelte": {
 			"app": 1

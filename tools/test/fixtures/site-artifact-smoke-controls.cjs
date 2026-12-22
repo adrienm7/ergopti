@@ -720,7 +720,10 @@ async function run() {
 			const sourceFile = path.join(__dirname, '../browser/site-artifact-smoke.playwright.cjs');
 			const source = fs.readFileSync(sourceFile, 'utf8');
 			const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-			const html = fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web/app.html'), 'utf8');
+			// The shared template, then what LegacyShell adds to the former pages.
+			const html = ['app.html', 'lib/legacy-head.html']
+				.map((file) => fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web', file), 'utf8'))
+				.join('');
 			const resources = [
 				[
 					'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100..900&display=swap',
@@ -759,7 +762,7 @@ async function run() {
 			assert.deepEqual(
 				authored,
 				resources.map(([url]) => url),
-				'closed app.html external script/style roster'
+				'closed external script/style roster: only the former pages load any'
 			);
 			const unknown = [
 				...resources.flatMap(([url]) => [

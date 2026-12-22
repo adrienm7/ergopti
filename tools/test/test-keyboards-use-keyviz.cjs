@@ -173,6 +173,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-picture',
+		file: `${SITE}/lib/server/data.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'video-board',
 		file: `${VIDEO}/src/common/components/KeyvizBoard.tsx`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

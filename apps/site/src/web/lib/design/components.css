@@ -1,0 +1,442 @@
+/* apps/site/src/web/lib/design/components.css */
+
+/* The parts more than one page uses. A page's own rules live in its component, in the page layer. */
+
+@layer components {
+	/* ======= Page frame ======= */
+
+	.wrap {
+		margin-inline: auto;
+		max-inline-size: calc(var(--page) + 2 * var(--gutter));
+		padding-inline: var(--gutter);
+	}
+
+	.skip {
+		background: var(--ink);
+		color: var(--bg);
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		padding: 0.75rem 1.25rem;
+		position: absolute;
+		transform: translateY(-120%);
+		z-index: 3;
+	}
+
+	.skip:focus {
+		transform: none;
+	}
+
+	.top {
+		background: var(--surface);
+		font-size: var(--text-small);
+	}
+
+	.top-row {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 2rem;
+		justify-content: space-between;
+		min-block-size: 3.25rem;
+		padding-block: 0.25rem;
+	}
+
+	.brand {
+		align-items: center;
+		color: var(--ink);
+		display: inline-flex;
+		font-family: var(--display);
+		font-size: 1.1875rem;
+		font-weight: 650;
+		gap: 0.5rem;
+		letter-spacing: -0.02em;
+		min-block-size: var(--target);
+		text-decoration: none;
+	}
+
+	.menu ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.25rem;
+	}
+
+	.menu a {
+		align-items: center;
+		color: var(--muted);
+		display: flex;
+		min-block-size: var(--target);
+		padding-inline: 0.75rem;
+		text-decoration: none;
+	}
+
+	.menu a:hover,
+	.menu a[aria-current] {
+		color: var(--ink);
+	}
+
+	.menu a[aria-current] {
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 0.125rem;
+		text-underline-offset: 0.5em;
+	}
+
+	.menu-button {
+		display: none;
+	}
+
+	/* The popover is the menu of a narrow screen only. */
+	@media (min-width: 48rem) {
+		.menu {
+			background: none;
+			border: 0;
+			color: inherit;
+			display: block;
+			inset: auto;
+			margin-inline-end: -0.75rem;
+			overflow: visible;
+			padding: 0;
+			position: static;
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		@supports selector(:popover-open) {
+			.menu-button {
+				background: none;
+				border: var(--hairline) solid var(--edge);
+				border-radius: var(--round);
+				color: var(--ink);
+				cursor: pointer;
+				display: block;
+				font-weight: 600;
+				min-block-size: var(--target);
+				padding-inline: 1.125rem;
+			}
+
+			.menu {
+				background: var(--raised);
+				border: var(--hairline) solid var(--line);
+				border-radius: var(--radius);
+				box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 28%);
+				color: var(--ink);
+				inline-size: auto;
+				inset: 4rem var(--gutter) auto;
+				padding: 0.75rem;
+			}
+
+			.menu ul {
+				flex-direction: column;
+			}
+
+			.menu a {
+				color: var(--ink);
+				font-size: 1.25rem;
+				min-block-size: 3.25rem;
+			}
+		}
+	}
+
+	.foot {
+		background: var(--surface);
+		border-block-start: var(--hairline) solid var(--line);
+		color: var(--muted);
+		font-size: var(--text-small);
+		padding-block: 2.5rem;
+	}
+
+	.foot-row {
+		display: grid;
+		gap: 1.75rem;
+	}
+
+	.foot ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.75rem;
+	}
+
+	.foot a {
+		align-items: center;
+		color: inherit;
+		display: flex;
+		min-block-size: var(--target);
+		text-decoration: none;
+	}
+
+	.foot a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	/* The choice needs :has(); a browser without it follows the system. */
+	.themes {
+		display: none;
+	}
+
+	@supports selector(:has(a)) {
+		.themes {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.25rem;
+		}
+	}
+
+	.themes legend {
+		float: inline-start;
+		margin-inline-end: 0.75rem;
+	}
+
+	.themes label {
+		align-items: center;
+		cursor: pointer;
+		display: inline-flex;
+		min-block-size: var(--target);
+	}
+
+	.themes input {
+		block-size: 0.0625rem;
+		inline-size: 0.0625rem;
+		opacity: 0;
+		position: absolute;
+	}
+
+	.themes span {
+		border: var(--hairline) solid transparent;
+		border-radius: var(--round);
+		padding: 0.25rem 0.875rem;
+	}
+
+	.themes :checked + span {
+		border-color: var(--edge);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.themes :focus-visible + span {
+		outline: 0.1875rem solid var(--accent);
+		outline-offset: 0.125rem;
+	}
+
+	/* ======= Bands and headings ======= */
+
+	.band {
+		padding-block: var(--band);
+	}
+
+	.band.alt {
+		background: var(--surface);
+	}
+
+	.night {
+		background: var(--bg);
+		color: var(--ink);
+	}
+
+	/* In the dark theme the page is already night: the band lifts off it instead. */
+	.band.night {
+		border-block: var(--hairline) solid var(--line);
+	}
+
+	.intro {
+		margin-inline: auto;
+		max-inline-size: 58rem;
+		text-align: center;
+	}
+
+	.intro h2 {
+		font-size: var(--title);
+	}
+
+	.lead {
+		color: var(--muted);
+		font-size: var(--text-lead);
+		line-height: 1.5;
+	}
+
+	.intro .lead {
+		margin: 1.125rem auto 0;
+		max-inline-size: 36rem;
+	}
+
+	/* ======= Actions ======= */
+
+	.actions {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.75rem;
+		justify-content: center;
+	}
+
+	.button {
+		align-items: center;
+		background: var(--action);
+		border: 0.125rem solid transparent;
+		border-radius: var(--round);
+		color: var(--on-action);
+		display: inline-flex;
+		font-weight: 600;
+		justify-content: center;
+		min-block-size: 3rem;
+		padding: 0.5rem 1.625rem;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		background: var(--ink);
+		color: var(--bg);
+	}
+
+	.more {
+		align-items: center;
+		display: inline-flex;
+		font-weight: 600;
+		min-block-size: var(--target);
+		text-decoration: none;
+	}
+
+	.more::after {
+		content: '›' / '';
+		margin-inline-start: 0.4em;
+		transition: transform 0.15s;
+	}
+
+	.more:hover {
+		text-decoration: underline;
+	}
+
+	.more:hover::after {
+		transform: translateX(0.2em);
+	}
+
+	/* ======= Cards ======= */
+
+	.card {
+		background: var(--raised);
+		border: var(--hairline) solid var(--line);
+		border-radius: var(--radius);
+		padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+	}
+
+	.card h3 {
+		font-size: var(--title-small);
+	}
+
+	.card p {
+		color: var(--muted);
+	}
+
+	/* ======= Keycaps ======= */
+
+	.cap,
+	.keys kbd {
+		background: var(--raised);
+		border: var(--hairline) solid var(--edge);
+		border-block-end-width: 0.1875rem;
+		border-radius: 0.4375rem;
+		color: var(--ink);
+		display: inline-grid;
+		font-family: var(--sans);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1;
+		min-block-size: 2.25rem;
+		min-inline-size: 2.25rem;
+		padding: 0.25rem 0.5rem;
+		place-items: center;
+	}
+
+	@media (max-width: 29.99rem) {
+		.keys kbd {
+			min-block-size: 1.875rem;
+			min-inline-size: 1.75rem;
+			padding: 0.125rem;
+		}
+	}
+
+	.keys {
+		display: inline-flex;
+		flex-wrap: wrap;
+		font-family: inherit;
+		gap: 0.25rem;
+	}
+
+	.badge {
+		background: var(--tint);
+		border: var(--hairline) solid var(--accent);
+		border-radius: var(--round);
+		color: var(--accent);
+		font-family: var(--sans);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		padding: 0.125rem 0.625rem;
+		text-transform: capitalize;
+	}
+
+	/* ======= Ranking ======= */
+
+	.ranking figcaption {
+		display: grid;
+		margin-block-end: 1.25rem;
+	}
+
+	.ranking figcaption strong {
+		font-family: var(--display);
+		font-size: var(--title-small);
+		letter-spacing: -0.02em;
+	}
+
+	.ranking figcaption span {
+		color: var(--muted);
+		font-size: var(--text-small);
+	}
+
+	.ranking li {
+		align-items: center;
+		display: grid;
+		gap: 0.875rem;
+		grid-template-columns: minmax(0, 7.5rem) minmax(2rem, 1fr) auto;
+		padding-block: 0.3125rem;
+	}
+
+	.ranking .track {
+		block-size: 0.75rem;
+	}
+
+	.ranking .track span {
+		background: var(--edge);
+		block-size: 100%;
+		border-end-end-radius: 0.25rem;
+		border-start-end-radius: 0.25rem;
+		display: block;
+		inline-size: var(--share);
+	}
+
+	.ranking .ours {
+		font-weight: 700;
+	}
+
+	.ranking .ours .track span {
+		background: var(--accent);
+	}
+
+	.ranking .score {
+		font-variant-numeric: tabular-nums;
+		min-inline-size: 2.25rem;
+		text-align: end;
+	}
+
+	.scroll {
+		overflow-x: auto;
+	}
+
+	@media (forced-colors: active) {
+		.ranking .track span {
+			background: CanvasText;
+		}
+	}
+}

@@ -207,10 +207,21 @@ function checkRouteCoverage() {
 	assert.ok(pages.length >= 15, 'The route walk found the site pages');
 	for (const file of pages) {
 		if (fs.readFileSync(file, 'utf8').includes('LegacyRedirect')) continue;
-		const route = '/' + path.relative(routesRoot, path.dirname(file)).split(path.sep).join('/');
-		const normalized = route === '/' ? '/' : route.replace(/\/$/, '');
+		// A route group, (site), is in no URL; a [parameter] needs one of its pages audited.
+		const segments = path
+			.relative(routesRoot, path.dirname(file))
+			.split(path.sep)
+			.filter((segment) => segment && !/^\(.+\)$/.test(segment));
+		const normalized = '/' + segments.join('/');
+		const matches = (route) => {
+			const parts = route.split('/').filter(Boolean);
+			return (
+				parts.length === segments.length &&
+				segments.every((segment, i) => /^\[.+\]$/.test(segment) || segment === parts[i])
+			);
+		};
 		assert.ok(
-			scan.AUDITED_ROUTES.includes(normalized),
+			scan.AUDITED_ROUTES.some(matches),
 			'Page missing from the accessibility audit: ' + normalized
 		);
 	}
@@ -883,7 +894,7 @@ checkLocales();
  */
 function checkBannerLabelHoldsNoEmoji() {
 	const layout = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/routes/+layout.svelte'),
+		path.join(ROOT, 'apps/site/src/web/lib/components/LegacyShell.svelte'),
 		'utf8'
 	);
 	const start = layout.indexOf('<aside class="banner"');

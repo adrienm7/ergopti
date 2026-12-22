@@ -1,0 +1,7 @@
+import { buildViewModel, getGeometry,
+  parseKeylayout, renderSvg } from '@ergopti/keyviz';
+
+const layout = parseKeylayout(file);
+const iso = getGeometry('iso');
+const board = buildViewModel(layout, iso);
+const svg = renderSvg(board);

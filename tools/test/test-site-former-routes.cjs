@@ -69,8 +69,12 @@ const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean
 
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
 function isRealPage(route) {
-	const page = path.join(routeDir(route.split('?')[0]), '+page.svelte');
-	return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+	const parts = route.split('?')[0].split('/').filter(Boolean);
+	// A page of the new shell sits in the (site) route group, which no URL shows.
+	return [ROUTES, path.join(ROUTES, '(site)')].some((root) => {
+		const page = path.join(root, ...parts, '+page.svelte');
+		return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+	});
 }
 
 /** Runs a former page's inline forwarding script on a visited address; returns where it goes. */
@@ -118,11 +122,12 @@ async function checkForwardLeadsHead(nav) {
 		const page = await render(from, template);
 		const forward = page.indexOf(nav.legacyForwardScript(from));
 		assert.ok(forward > 0, `${from} carries its forward`);
+		// -1: the template has none, so nothing can stand before the forward.
 		const firstBlocking = page.search(
 			/<script\b(?!>\(function\(\)\{var p=)|<link\b[^>]*stylesheet/
 		);
 		assert.ok(
-			firstBlocking > forward,
+			firstBlocking === -1 || firstBlocking > forward,
 			`${from} forwards before any script or stylesheet of the template`
 		);
 	}

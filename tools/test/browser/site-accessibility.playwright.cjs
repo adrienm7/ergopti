@@ -53,7 +53,12 @@ const htmlcs = require('../lib/htmlcs.cjs');
 
 // Pages audited: every real page of the site, plus the pages the artifact
 // smoke list does not carry (the Optimiser tab, the accessibility statement).
-const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
+const AUDITED_ROUTES = Object.freeze([
+	...SITE_ROUTES,
+	'/lab/optimiser',
+	'/accessibilite',
+	'/learn/what-are-home-row-mods'
+]);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser

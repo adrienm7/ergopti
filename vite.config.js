@@ -25,6 +25,9 @@ const config = {
 				// public map, so a folder move keeps every URL.
 				assets: repoPaths.manifest.public_tree
 			},
+			// The stylesheets of a page travel inside it: no request stands before the
+			// first paint. The tools under /lab keep their larger ones as files.
+			inlineStyleThreshold: 32768,
 			// Nothing on the site reads updated.current, so keep the SvelteKit 2
 			// behaviour of never polling _app/version.json.
 			version: {

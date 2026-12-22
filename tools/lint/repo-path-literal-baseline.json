@@ -2212,6 +2212,9 @@
 		"apps/site/src/web/lib/components/Header.svelte": {
 			"slash": 1
 		},
+		"apps/site/src/web/lib/components/LegacyShell.svelte": {
+			"slash": 2
+		},
 		"apps/site/src/web/lib/css/accessibility.css": {
 			"slash": 1
 		},
@@ -2235,9 +2238,6 @@
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"slash": 1
-		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"slash": 2
 		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"slash": 1
