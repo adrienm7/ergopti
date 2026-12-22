@@ -7,6 +7,7 @@
 	import '#lib/design/components.css';
 	import '#lib/design/settings.css';
 	import { asset } from '$app/paths';
+	import { page } from '$app/state';
 	import SiteHeader from '#lib/components/site/SiteHeader.svelte';
 	import ReadingSettings from '#lib/components/site/ReadingSettings.svelte';
 	import SiteFooter from '#lib/components/site/SiteFooter.svelte';
@@ -14,6 +15,8 @@
 
 	let { children, data } = $props();
 	const { t } = translator();
+	// The frame is in English: a page in another language says so of it.
+	const frame = $derived(page.route.id?.startsWith('/(site)/fr/') ? { lang: 'en' } : {});
 </script>
 
 <svelte:head>
@@ -22,10 +25,10 @@
 	<script type="module" src={asset('js/site.js')}></script>
 </svelte:head>
 
-<a class="skip" href="#content">{t('site.skip')}</a>
-<SiteHeader />
+<a class="skip" href="#content" {...frame}>{t('site.skip')}</a>
+<SiteHeader {...frame} />
 <main id="content" tabindex="-1" data-pagefind-body>
 	{@render children()}
 </main>
-<SiteFooter counted={data.counter !== null} />
-<ReadingSettings />
+<SiteFooter counted={data.counter !== null} {...frame} />
+<ReadingSettings {...frame} />

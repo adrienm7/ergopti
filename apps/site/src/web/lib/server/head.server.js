@@ -22,19 +22,20 @@ export const seo = validateConfig(seoConfig, { products, paths });
 const LANGUAGE = 'en';
 
 /**
- * The head of a page written in English only. Every page is a WebPage node;
+ * The head of a page, in English unless `language` says otherwise. Every page is a WebPage node;
  * the home page also defines the site, the project and its author, which the
  * other pages refer to.
- * @param {{path: string, title: string, description: string, modified?: string, jsonld?: object[]}} page
- *   The page; `jsonld` holds the nodes it adds.
+ * @param {{path: string, title: string, description: string, modified?: string,
+ *   language?: string, translations?: string[], jsonld?: object[]}} page The page; `translations`
+ *   lists its languages, `jsonld` holds the nodes it adds.
  * @returns {string} HTML for svelte:head.
  */
-export function pageHead({ jsonld = [], ...page }) {
+export function pageHead({ jsonld = [], language = LANGUAGE, ...page }) {
 	const node = webPage(seo, {
 		path: page.path,
 		name: page.title,
 		description: page.description,
-		inLanguage: LANGUAGE,
+		inLanguage: language,
 		dateModified: page.modified
 	});
 	const site =
