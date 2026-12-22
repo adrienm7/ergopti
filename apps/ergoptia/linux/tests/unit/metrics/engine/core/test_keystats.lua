@@ -1335,4 +1335,47 @@ helpers.describe("keystats cuts rows by the shared row rule (ledger-row-format)"
     package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
     if not ok then error(err, 0) end
   end)
+
+  it("dates a row by its first key and opens a new one at midnight (ledger-row-date)", function()
+    local Calendar = require("metrics.engine.calendar")
+    local Monotonic = require("core.logger.engine.monotonic")
+    local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]
+    local previous_now, previous_capture = Monotonic.now_ms, Calendar.capture
+    local rows = {}
+    package.loaded["metrics.engine.journal.sqlite_writer"] = setmetatable({
+      insert_typing_events = function(_, events)
+        for _, row in ipairs(events) do rows[#rows + 1] = row end
+        return true
+      end,
+    }, { __index = function() return function() return true end end })
+    require("tests.support.core.sqlite_flush_fake").attach(package.loaded["metrics.engine.journal.sqlite_writer"])
+    local midnight = os.time({ year = 2026, month = 12, day = 22, hour = 0 }) * 1000
+    local wall = midnight - 60000
+    Monotonic.now_ms = function() return wall - midnight + 100000 end
+    Calendar.capture = function()
+      return { wall_ms = wall, mono_ms = Monotonic.now_ms(),
+        date = os.date("%Y-%m-%d", math.floor(wall / 1000)),
+        ts = os.date("!%Y-%m-%d %H:%M:%S", math.floor(wall / 1000)) }
+    end
+    local ok, err = pcall(function()
+      package.loaded["core.fs.adapters.storage"] = Fakes.storage()
+      package.loaded["metrics.engine.keystats"] = nil
+      local kl = require("metrics.engine.keystats")
+      kl.init({})
+      require("tests.support.metrics.consent_fixture").enable(kl)
+      for _, key in ipairs({ { -3000, "a" }, { -1000, "b" }, { 1000, "c" }, { 2000, "d" } }) do
+        wall = midnight + key[1]
+        kl.on_keydown(key[2], Monotonic.now_ms(), "code")
+      end
+      wall = midnight + 60000
+      kl.flush()
+      helpers.assert_eq(#rows, 2, "no row counts keys of two days")
+      helpers.assert_eq({ rows[1].text, rows[2].text }, { "ab", "cd" })
+      helpers.assert_eq(rows[1].ts, os.date("!%Y-%m-%d %H:%M:%S", midnight / 1000 - 3), "the first key dates the row")
+      helpers.assert_eq(rows[2].ts, os.date("!%Y-%m-%d %H:%M:%S", midnight / 1000 + 1))
+    end)
+    Monotonic.now_ms, Calendar.capture = previous_now, previous_capture
+    package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
+    if not ok then error(err, 0) end
+  end)
 end)

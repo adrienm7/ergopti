@@ -205,7 +205,8 @@ The ledger row rule (row format 2) is one catalog for the three drivers:
 boundary marker (Enter, Tab, Esc, the arrows, Home, End, Page Up, Page Down,
 Delete, F1-F12), when it holds 256 keystrokes, when the typing context changes,
 and before a keystroke that follows 5 s of silence; a row with no keystroke
-closes 5 s after it opened. A space or a full stop does not close a row, and
+closes 5 s after it opened. A row is dated by its first keystroke, whenever it is
+written, and a keystroke of another local day opens a new row. A space or a full stop does not close a row, and
 neither does the Windows 200 ms flush tick nor the Linux 5 s tick. Each
 keystroke is `[token, delay_ms, meta]`, and `meta` holds only `s` (1 on a
 synthetic keystroke), `st`, `kc`, `sk` and `erase`; a row of format 1 also
