@@ -60,6 +60,10 @@
 			"rr": "Double-struck letters"
 		}
 	},
+	"legal": {
+		"updated": { "en": "Last changed on", "fr": "Dernière modification le" },
+		"languages": { "en": "Read it in English", "fr": "Lire en français" }
+	},
 	"community": {
 		"title": "Get help, take part.",
 		"lead": "Both places are open to everyone. Ask in English or in French.",
@@ -126,6 +130,9 @@
 		"compare": "Compare",
 		"developers": "Developers",
 		"accessibility": "Accessibility",
+		"notice": "Legal notice",
+		"privacy": "Privacy",
+		"licences": "Licences",
 		"changelog": "Changelog",
 		"download": "Download",
 		"search": "Search",
