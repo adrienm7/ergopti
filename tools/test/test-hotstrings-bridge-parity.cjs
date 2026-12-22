@@ -65,8 +65,8 @@ const WINDOWS = {
 
 // The shared handler of the editor's requests (clipboard, export, own file, import).
 const EDITOR_REQUESTS = {
-	module: 'hotstrings.engine.editor.requests',
-	file: path.join(SP, '_shared', 'hotstrings', 'engine', 'editor', 'requests.lua')
+	module: 'hotstrings.engine.catalogue.editor_requests',
+	file: path.join(SP, '_shared', 'hotstrings', 'engine', 'catalogue', 'editor_requests.lua')
 };
 
 // Actions a bridge may legitimately not handle, with the reason. Empty, and it
