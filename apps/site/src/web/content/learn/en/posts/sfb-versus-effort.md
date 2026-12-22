@@ -208,18 +208,17 @@ Wikipedia sample. Our analyser has no per-key effort grid, so travel
 distance stands in for the effort side. Read each column on its own: they
 answer different questions.
 
-| Layout     | SFB                                            | SFS                                            | Travel per character (mm)                           |
-| ---------- | ---------------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
-| QWERTY     | {{data:analysis.qwerty.sfb.en_wikipedia_1m}}   | {{data:analysis.qwerty.sfs.en_wikipedia_1m}}   | {{data:analysis.qwerty.distance.en_wikipedia_1m}}   |
-| Dvorak     | {{data:analysis.dvorak.sfb.en_wikipedia_1m}}   | {{data:analysis.dvorak.sfs.en_wikipedia_1m}}   | {{data:analysis.dvorak.distance.en_wikipedia_1m}}   |
-| Colemak    | {{data:analysis.colemak.sfb.en_wikipedia_1m}}  | {{data:analysis.colemak.sfs.en_wikipedia_1m}}  | {{data:analysis.colemak.distance.en_wikipedia_1m}}  |
-| Workman    | {{data:analysis.workman.sfb.en_wikipedia_1m}}  | {{data:analysis.workman.sfs.en_wikipedia_1m}}  | {{data:analysis.workman.distance.en_wikipedia_1m}}  |
-| Halmak 2.2 | {{data:analysis.halmak.sfb.en_wikipedia_1m}}   | {{data:analysis.halmak.sfs.en_wikipedia_1m}}   | {{data:analysis.halmak.distance.en_wikipedia_1m}}   |
-| BEAKL 15   | {{data:analysis.beakl_15.sfb.en_wikipedia_1m}} | {{data:analysis.beakl_15.sfs.en_wikipedia_1m}} | {{data:analysis.beakl_15.distance.en_wikipedia_1m}} |
-| Ergopti    | {{data:analysis.ergopti.sfb.en_wikipedia_1m}}  | {{data:analysis.ergopti.sfs.en_wikipedia_1m}}  | {{data:analysis.ergopti.distance.en_wikipedia_1m}}  |
+| Layout  | SFB                                           | SFS                                           | Travel per character (mm)                          |
+| ------- | --------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
+| QWERTY  | {{data:analysis.qwerty.sfb.en_wikipedia_1m}}  | {{data:analysis.qwerty.sfs.en_wikipedia_1m}}  | {{data:analysis.qwerty.distance.en_wikipedia_1m}}  |
+| Dvorak  | {{data:analysis.dvorak.sfb.en_wikipedia_1m}}  | {{data:analysis.dvorak.sfs.en_wikipedia_1m}}  | {{data:analysis.dvorak.distance.en_wikipedia_1m}}  |
+| Colemak | {{data:analysis.colemak.sfb.en_wikipedia_1m}} | {{data:analysis.colemak.sfs.en_wikipedia_1m}} | {{data:analysis.colemak.distance.en_wikipedia_1m}} |
+| Workman | {{data:analysis.workman.sfb.en_wikipedia_1m}} | {{data:analysis.workman.sfs.en_wikipedia_1m}} | {{data:analysis.workman.distance.en_wikipedia_1m}} |
+| Ergopti | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.sfs.en_wikipedia_1m}} | {{data:analysis.ergopti.distance.en_wikipedia_1m}} |
 
-BEAKL was designed for boards with thumb keys and extra layers, and Halmak
-for a standard board, so a row-staggered ISO board is not their home ground.
+Halmak 2.2 and BEAKL 15 are in the analyser's library too. BEAKL was designed
+for boards with thumb keys and extra layers, and Halmak for a standard board,
+so compare them on the board they were made for.
 You can redo the comparison on other boards in
 [Compare layouts in Ergopti Lab](page:lab-compare). How SFB is counted there
 is in [How we measure SFB](post:how-we-measure-sfb), and how many metrics

@@ -152,19 +152,21 @@ corpus is not among them. So we measure on the closest corpora we do ship:
 an English news sample and an English Wikipedia sample. They are modern, and
 they are not the same mix of genres.
 
-| Home-row usage (our engine) | English news                                  | English Wikipedia                                  |
-| --------------------------- | --------------------------------------------- | -------------------------------------------------- |
-| QWERTY                      | {{data:analysis.qwerty.home_row.en_news_1m}}  | {{data:analysis.qwerty.home_row.en_wikipedia_1m}}  |
-| Dvorak                      | {{data:analysis.dvorak.home_row.en_news_1m}}  | {{data:analysis.dvorak.home_row.en_wikipedia_1m}}  |
-| Maltron                     | {{data:analysis.maltron.home_row.en_news_1m}} | {{data:analysis.maltron.home_row.en_wikipedia_1m}} |
+| Home-row usage (our engine) | English news                                 | English Wikipedia                                 |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------- |
+| QWERTY                      | {{data:analysis.qwerty.home_row.en_news_1m}} | {{data:analysis.qwerty.home_row.en_wikipedia_1m}} |
+| Dvorak                      | {{data:analysis.dvorak.home_row.en_news_1m}} | {{data:analysis.dvorak.home_row.en_wikipedia_1m}} |
+
+The tables here give no Maltron figures. Maltron is in the analyser's library,
+so you can measure it in the [Lab](page:lab-compare).
 
 ### Gap 2: what is a "home row" when a letter sits on the thumb?
 
 Malt's Table 6 counts "letters keyed on the home row". The paper does not say
 whether the thumb `E` counts as a home-row letter. Our `home_row` metric
 counts presses on the home row of the board, and a thumb key is not on it. If
-Malt counted the thumb as home, our Maltron figure will read lower for that
-reason alone, while QWERTY and Dvorak, which have no thumb letter, are not
+Malt counted the thumb as home, a Maltron figure from our engine will read
+lower for that reason alone, while QWERTY and Dvorak, which have no thumb letter, are not
 affected. This is the first thing to check when the numbers disagree.
 
 ### Gap 3: what was counted, and over what?
@@ -175,11 +177,10 @@ gives raw counts, not percentages, and does not say whether a doubled letter
 (`ll`) counts as "keying twice in succession". Our engine keeps the two
 apart:
 
-| Our engine, English news | Same-finger bigram                       | Same-key repeat                             |
-| ------------------------ | ---------------------------------------- | ------------------------------------------- |
-| QWERTY                   | {{data:analysis.qwerty.sfb.en_news_1m}}  | {{data:analysis.qwerty.repeat.en_news_1m}}  |
-| Dvorak                   | {{data:analysis.dvorak.sfb.en_news_1m}}  | {{data:analysis.dvorak.repeat.en_news_1m}}  |
-| Maltron                  | {{data:analysis.maltron.sfb.en_news_1m}} | {{data:analysis.maltron.repeat.en_news_1m}} |
+| Our engine, English news | Same-finger bigram                      | Same-key repeat                            |
+| ------------------------ | --------------------------------------- | ------------------------------------------ |
+| QWERTY                   | {{data:analysis.qwerty.sfb.en_news_1m}} | {{data:analysis.qwerty.repeat.en_news_1m}} |
+| Dvorak                   | {{data:analysis.dvorak.sfb.en_news_1m}} | {{data:analysis.dvorak.repeat.en_news_1m}} |
 
 Dividing Malt's counts by the 5,930,220 keystrokes gives rough rates (our
 arithmetic on Malt's printed numbers): about 4.6 per 100 keystrokes for

@@ -173,12 +173,10 @@ modifiers. Two metrics speak directly to the symbol layer.
 and `altgr_usage` the share typed with AltGr. Both count against a layout in
 the global score, because a held modifier is an extra press.
 
-On these corpora, Ergopti types {{data:analysis.ergopti.altgr_usage.code_javascript}} %
-of the lodash characters with AltGr, {{data:analysis.ergopti.altgr_usage.code_python}} %
-of the rich ones and {{data:analysis.ergopti.altgr_usage.code_rust}} % of the
-ripgrep ones. On French Wikipedia the same share is
-{{data:analysis.ergopti.altgr_usage.fr_wikipedia_1m}} %. You can compare other
-layouts on the same code in the [Lab](page:lab-compare).
+You can measure any layout on these three corpora in the
+[Lab](page:lab-compare). For comparison, on French Wikipedia prose Ergopti
+types {{data:analysis.ergopti.altgr_usage.fr_wikipedia_1m}} % of characters
+with AltGr.
 
 A share like this does not say whether a symbol is in a good place. For that,
 the same pair metrics as for letters apply: a `(` typed by the same finger as

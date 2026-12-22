@@ -161,14 +161,12 @@ metric research, not a hidden choice.
 
 What we can show is the gap-1 picture, on one corpus and one keyboard:
 
-| English Wikipedia sample (our engine) | SFB                                              | SFS (gap 1)                                      |
-| ------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
-| QWERTY                                | {{data:analysis.qwerty.sfb.en_wikipedia_1m}}     | {{data:analysis.qwerty.sfs.en_wikipedia_1m}}     |
-| Dvorak                                | {{data:analysis.dvorak.sfb.en_wikipedia_1m}}     | {{data:analysis.dvorak.sfs.en_wikipedia_1m}}     |
-| Colemak                               | {{data:analysis.colemak.sfb.en_wikipedia_1m}}    | {{data:analysis.colemak.sfs.en_wikipedia_1m}}    |
-| Semimak JQ                            | {{data:analysis.semimak_jq.sfb.en_wikipedia_1m}} | {{data:analysis.semimak_jq.sfs.en_wikipedia_1m}} |
-| Sturdy                                | {{data:analysis.sturdy.sfb.en_wikipedia_1m}}     | {{data:analysis.sturdy.sfs.en_wikipedia_1m}}     |
-| Ergopti                               | {{data:analysis.ergopti.sfb.en_wikipedia_1m}}    | {{data:analysis.ergopti.sfs.en_wikipedia_1m}}    |
+| English Wikipedia sample (our engine) | SFB                                           | SFS (gap 1)                                   |
+| ------------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| QWERTY                                | {{data:analysis.qwerty.sfb.en_wikipedia_1m}}  | {{data:analysis.qwerty.sfs.en_wikipedia_1m}}  |
+| Dvorak                                | {{data:analysis.dvorak.sfb.en_wikipedia_1m}}  | {{data:analysis.dvorak.sfs.en_wikipedia_1m}}  |
+| Colemak                               | {{data:analysis.colemak.sfb.en_wikipedia_1m}} | {{data:analysis.colemak.sfs.en_wikipedia_1m}} |
+| Ergopti                               | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.sfs.en_wikipedia_1m}} |
 
 Notice how much larger the SFS column is than the SFB column, for every
 layout. That is the point of the metric: once SFBs are low, skipgrams become
@@ -176,7 +174,8 @@ the bigger same-finger cost. In Ergopti's global score, `sfs` weighs
 {{data:analysis.weights.sfs}} points per percentage point, against
 {{data:analysis.weights.sfb}} for `sfb`.
 
-These values are ours: one tool, one corpus, one ISO board. A skipgram
+Semimak and Sturdy are in the analyser's library; add them in the
+[Lab](page:lab-compare). These values are ours: one tool, one corpus, one ISO board. A skipgram
 percentage from genkey or Oxeylyzer counts other gaps on another text, so do
 not put it in the same column. To see the pairs behind the numbers, open
 [Compare layouts](page:lab-compare) and use the trace on a short sentence.

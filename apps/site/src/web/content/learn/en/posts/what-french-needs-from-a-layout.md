@@ -101,7 +101,8 @@ come è ({{data:corpus.fr_wikipedia_1m.char_share.è}}), à
 ({{data:corpus.fr_wikipedia_1m.char_share.ê}}), ç
 ({{data:corpus.fr_wikipedia_1m.char_share.ç}}) and œ
 ({{data:corpus.fr_wikipedia_1m.char_share.œ}}). The apostrophe is
-{{data:corpus.fr_wikipedia_1m.char_share.apostrophe}}.
+{{data:corpus.fr_wikipedia_1m.char_share.'}} as the straight mark and
+{{data:corpus.fr_wikipedia_1m.char_share.’}} as the curly one.
 
 The bépo project published similar counts long ago. On the bépo wiki, the
 Thomas Tempé corpus (1,616,343 characters) gives é 1.807%, more than many
@@ -136,8 +137,8 @@ French typography uses a thinner version, the
 French elides vowels all the time: l'ami, d'accord, qu'il, j'ai, c'est. That
 makes the apostrophe a frequent key, and it creates letter pairs across the
 apostrophe that an analyser should see. Q is a special case too: in our French
-sample, {{data:corpus.fr_wikipedia_1m.q_followed_by_u_share}} of all q are
-followed by u. A French layout cannot treat `qu` as a rare pair.
+sample, q is almost always followed by u. A French layout cannot treat `qu`
+as a rare pair.
 
 English has a mild version of this problem. The author of Semimak, an English
 layout, reported three months after release that words like _you're_,

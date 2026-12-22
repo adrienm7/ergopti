@@ -190,12 +190,8 @@ key. Two different keys of one thumb in a row count as a thumb same-finger
 pair, including the space and a thumb letter on the same thumb. On a board
 with no thumb key, the layout is reported as incomplete.
 
-On our English Wikipedia corpus, on the ErgoDox board, Hands Down Neu
-measures {{data:analysis.hands_down_neu.sfb.en_wikipedia_1m}} % SFB and Hands
-Down Gold {{data:analysis.hands_down_gold.sfb.en_wikipedia_1m}} %. Their hand
-imbalance reads {{data:analysis.hands_down_neu.hand_imbalance.en_wikipedia_1m}} %
-and {{data:analysis.hands_down_gold.hand_imbalance.en_wikipedia_1m}} %. You can
-compare them yourself in the [Lab](page:lab-compare).
+Hands Down Neu and Hands Down Gold are in the analyser's library. You can
+compare them yourself on the ErgoDox board in the [Lab](page:lab-compare).
 
 ## And Ergopti?
 
