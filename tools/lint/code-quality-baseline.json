@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar (tools/lib/code-quality.cjs defines each kind and its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4214,
-		"total": 18675,
-		"complex_function": 3197,
-		"long_function": 4988,
-		"dead_export": 931,
-		"duplicate_block": 3464,
-		"long_file": 5842,
+		"files": 4204,
+		"total": 18598,
+		"complex_function": 3191,
+		"long_function": 4978,
+		"dead_export": 911,
+		"duplicate_block": 3430,
+		"long_file": 5835,
 		"import_cycle": 253
 	},
 	"files": {
@@ -15654,9 +15654,6 @@
 		},
 		"tools/test/test-managed-bootstrap-policy.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/test-managed-network-failure-ui.cjs": {
-			"long_function": 1
 		},
 		"tools/test/test-managed-ollama-handoff.cjs": {
 			"long_file": 3
